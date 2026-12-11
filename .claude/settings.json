@@ -4,16 +4,13 @@
   },
   "permissions": {
     "allow": [
+      "Bash(cmake:*)",
+      "Bash(ctest:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",
       "Bash(git show:*)",
       "Bash(git status:*)",
-      "Bash(python3:*)",
-      "Bash(sio-cost:*)",
-      "Bash(sio-docs:*)",
-      "Bash(sio-policy:*)",
       "Bash(sio-vault:*)",
-      "Bash(sio:*)",
       "Bash(vio-cost:*)",
       "Bash(vio-docs:*)",
       "Bash(vio-policy:*)",

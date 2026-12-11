@@ -1,0 +1,117 @@
+{
+  "project": "HackCAD",
+  "kind": "prototype",
+  "forge": "none",
+  "docs": {
+    "branch": "docs",
+    "worktree": "../HackCAD.docs",
+    "tiers": [
+      "definition",
+      "design",
+      "specification",
+      "implementation"
+    ]
+  },
+  "tiers": {
+    "definition": {
+      "repository": "../HackCAD.docs",
+      "source": "definition/",
+      "version": "definition/VERSION",
+      "docs": "docs/",
+      "docsPrefix": "definition/"
+    },
+    "design": {
+      "repository": "../HackCAD.docs",
+      "source": "design/",
+      "version": "design/VERSION",
+      "docs": "docs/",
+      "docsPrefix": "design/"
+    },
+    "specification": {
+      "repository": "../HackCAD.docs",
+      "source": "specification/",
+      "version": "specification/VERSION",
+      "docs": "docs/",
+      "docsPrefix": "specification/"
+    },
+    "implementation": {
+      "repository": "."
+    }
+  },
+  "spec": "../HackCAD.docs/docs/specification",
+  "review": {
+    "preset": "prototype"
+  },
+  "health": {
+    "audit_every": 10,
+    "thresholds": "defaults"
+  },
+  "labels": [
+    {
+      "name": "refactor",
+      "description": "Behaviour-preserving change, usually filed by an auditor"
+    }
+  ],
+  "implementation": {
+    "kind": "app",
+    "language": "cpp",
+    "platforms": [
+      "macos",
+      "linux",
+      "windows"
+    ],
+    "framework": "qt",
+    "targets": [
+      "desktop"
+    ],
+    "dependencies": [
+      {
+        "name": "qt6",
+        "evaluated": false
+      },
+      {
+        "name": "opencascade",
+        "evaluated": false
+      },
+      {
+        "name": "planegcs",
+        "evaluated": false
+      },
+      {
+        "name": "eigen",
+        "evaluated": false
+      },
+      {
+        "name": "clipper2",
+        "evaluated": false
+      },
+      {
+        "name": "lib3mf",
+        "evaluated": false
+      },
+      {
+        "name": "dawn",
+        "evaluated": false
+      },
+      {
+        "name": "googletest",
+        "evaluated": false
+      }
+    ],
+    "template": "qt-app",
+    "profiles": [
+      "impl-common",
+      "impl-app",
+      "impl-qt",
+      "impl-macos",
+      "impl-linux",
+      "impl-windows"
+    ],
+    "build": "cmake -S . -B build && cmake --build build",
+    "test": "ctest --test-dir build",
+    "site": {
+      "branch": "docs",
+      "worktree": "../HackCAD.docs"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# written by sio init — defaults for every SpecItOut implementation project
+# written by vio init — defaults for every SpecItOut implementation project
 
 # Claude Code: commit only shareable settings and project agents, commands and skills
 .claude/*
@@ -14,7 +14,7 @@
 .specitout/*.local.json
 
 # MkDocs build output (the implementation site lives on the docs branch)
-/site/
+site/
 
 # Secrets: never commit an environment file; .env.example documents the variables
 .env
@@ -33,8 +33,5 @@ Thumbs.db
 # Logs
 *.log
 
-# python-cli: build outputs and tool state
-__pycache__/
-*.egg-info/
-.venv/
-dist/
+# qt-app: build outputs and tool state
+build/
