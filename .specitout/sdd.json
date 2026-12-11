@@ -1,7 +1,7 @@
 {
   "project": "HackCAD",
   "kind": "prototype",
-  "forge": "none",
+  "forge": "github",
   "docs": {
     "branch": "docs",
     "worktree": "../HackCAD.docs",
@@ -113,5 +113,7 @@
       "branch": "docs",
       "worktree": "../HackCAD.docs"
     }
-  }
+  },
+  "owner": "hackpgh",
+  "repo": "HackCAD-prototype"
 }
