@@ -148,7 +148,7 @@ SCR-SHELL-02 | screens | active | 0.4.0 r2 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.0 r1 | - | Command search
 SCR-SHELL-04 | screens | active | 0.4.0 r1 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.4.0 r1 | - | Toolbar: tool-set switcher and pictures
-SCR-SHELL-06 | screens | active | 0.4.2 r2 | - | View controls
+SCR-SHELL-06 | screens | active | 0.4.3 r3 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel

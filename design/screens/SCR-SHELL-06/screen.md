@@ -2,15 +2,15 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.4.2
-rev: 2
+version: 0.4.3
+rev: 3
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1 (E1 E2 E4 E5 S1 I2 I3 I4 I5), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
 satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16]
-hash: f5e83f7e1af5
+hash: b65fe6b898f1
 pins: [definition@0.3.0]
 refs: [DLG-SHELL-03]
 ---
