@@ -66,6 +66,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `edit_extrude` | `feature` and at least one of `width`, `depth`, `distance` | Undo Edit Extrude 1 |
 | `rename_feature` | `feature`, `name` | Undo Rename Plate |
 | `delete_feature` | `feature` | Undo Delete Plate |
+| `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
 
 - IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
@@ -112,7 +113,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 - **No reading back.** A shell learns the IDs of parts and features from events, but not their names or settings; that is
   `hc_query`, not built.
-- **Few commands in the app.** Only the units in the status bar send one. The tests send the others.
+- **Few commands in the app.** Only the units and the project type send one. The tests send the others.
 - **Workspaces.** The shortcuts work in the one window there is. R-APP-002.C6 asks for every workspace; the tabs come with
   issue 8, and the test has to be extended there.
 - **Refusals** are written to the program's log, not shown.

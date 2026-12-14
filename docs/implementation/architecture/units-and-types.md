@@ -6,7 +6,7 @@ title: Units and project types
 
 How a project shows and reads lengths, what a project type is, where a space puts its own, and where the choices of a member are
 kept. It realizes A-PROF-1 and part of A-DOC-1 and A-UI-1 as far as they are built, and implements R-APP-009, R-APP-010,
-R-TYPE-001, R-TYPE-002 and the setting of R-VIEW-002.C2.
+R-TYPE-001, R-TYPE-002, R-TYPE-007, R-TYPE-009 and the setting of R-VIEW-002.C2.
 
 ## Who does what
 
@@ -16,10 +16,12 @@ flowchart TD
   space["‹space folder›/profiles/*.json"] -->|"2 s at most"| profiles
   profiles -->|hc_load_profiles| types["ProjectTypes<br/><small>reads beside the windows</small>"]
   settings["Settings<br/><small>settings.ini</small>"] -->|space folder| types
+  store["ProfileStore<br/><small>‹profile folder›/hackcad-settings.json</small>"] <--> settings
   settings -->|navigation| viewport["Viewport"]
   dialog["SettingsDialog<br/><small>DLG-SHELL-03</small>"] --> settings
   types -->|"what is wrong"| dialog
   types --> project["Project"]
+  change["TypeDialog<br/><small>DLG-SHELL-01</small>"] -->|set_type| project
   units["core/units.cpp"] -->|"hc_show_length, hc_read_length"| project
   project --> field["LengthField"]
   project --> status["StatusBar<br/><small>units, SCR-SHELL-04.E2</small>"]
@@ -34,7 +36,9 @@ flowchart TD
 | `cmake/HackCADData.cmake` | Builds these files and the schema into the core |
 | `src/shell/project_types.h` | `ProjectTypes`: reads the types on a thread and keeps what was wrong |
 | `src/shell/settings.h` | `Settings`: what a member or a computer chose |
-| `src/shell/settings_dialog.h` | `SettingsDialog`: the pages Navigation and Files so far |
+| `src/shell/profile_store.h` | `ProfileStore`: the settings that go with a member, in a folder and in a copy |
+| `src/shell/settings_dialog.h` | `SettingsDialog`: the pages Navigation, Learning and Files so far |
+| `src/shell/type_dialog.h` | `TypeDialog` and `changeType()`: another type or other tool sets for the open project |
 | `src/shell/length_field.h` | `LengthField`: the field for a length |
 
 ## Lengths
@@ -79,11 +83,48 @@ A project keeps the ID of its type and the built-in type that one is based on. `
 from `type`, this computer does not know the type and opens the project as the built-in one. Saving keeps the original ID, and the app says so once when the
 project opens. The [start screen](window.md) chooses the type, the units and the tool sets of a new project, which are stored with it.
 
+### Changing the type of a project
+
+The menu of the project type in the window and Project ▸ Tool sets do it, or the dialog for both at once. All of them go through `changeType()`, which sends one
+command, `set_type`, and nothing when there is no difference. The core changes `type`, `basedOn` and `toolSets` and reports them as settings, so the
+toolbar, the library and the tabs follow the event, and Undo is like any other.
+
+- Units, parts and features stay: a woodworking project that becomes a 3D print keeps its inches.
+- A set that the new type has by itself is left out of the project's own, and is not there again when the type changes back.
+- A project whose type is unknown here shows as the built-in one. Changing only its tool sets keeps its own type.
+
 ## Settings
 
 `settings.ini` is in the app's configuration folder; only `main.cpp` names it. It also has what the [window](window.md) remembers: its
 place, the widths of its panels and the last ten projects. A choice is written when it is made, and its signal
 reaches the windows at once. File ▸ Settings… opens the dialog; on macOS it is in the app menu.
+
+### The profile of a member
+
+Guided mode, "Show all tools" and the navigation belong to the member. `ProfileStore` keeps them in `hackcad-settings.json` in the profile folder that page Files
+names, each with the time of its last change:
+
+`{"schema":1,"settings":{"guided":{"value":false,"changed":1797206400000}}}`
+
+Without a folder they are in the app's configuration folder only.
+
+```mermaid
+flowchart TD
+  set["A setting is changed"] --> copy["Copy on this computer<br/><small>at once</small>"]
+  copy --> job["Read the folder, merge, write it<br/><small>on a thread</small>"]
+  job -->|answers| merged["Of each setting the last change counts<br/><small>in the file, the copy and the windows</small>"]
+  job -->|"away, or silent for 2 s"| away["Page Files says so<br/><small>the copy goes on</small>"]
+  away -->|"every 10 s"| job
+```
+
+- **To add a setting of a member:** give `Settings` a function that reads `m_profile.value("name", otherwise)` and one that calls `m_profile.set()`.
+  `set()` also keeps names that this version does not know.
+- Each folder has a copy of its own, so two members who share a computer do not get each other's settings. The first folder that is chosen takes along what was
+  set before, unless it has something itself.
+- A file that cannot be read is renamed to `hackcad-settings.json.damaged`. One from a newer version is read and never written.
+- "Last" goes by the clocks of the computers. A change made here is always later than the one it replaces, even if the other clock was ahead.
+
+**Guided mode** only adds explanations, today the sentences in the hint bar. It must not reach the core: commands and results are the same with and without it.
 
 A test makes `Settings` without a file name, or with one in a temporary folder.
 
@@ -94,11 +135,15 @@ A test makes `Settings` without a file name, or with one in a temporary folder.
 | `units_test.cpp` | Texts for lengths, reading them, switching back and forth |
 | `profiles_test.cpp` | The shipped types, a space's files, faulty ones, a folder that is gone or does not answer |
 | `length_field_test` | The field, the hover, and the units in the status bar |
+| `type_change_test` | Type and tool sets from every place, undo, "Show all tools", missing types, the dialog with larger letters |
+| `member_profile_test` | Two members on one computer, a folder that is away or does not answer, damaged and newer files, guided mode |
 | `settings_test` | Settings in a file, the dialog, and the space folder |
 
 ## Known limits
 
 - **No screen of the app shows a length yet.** `LengthField` is finished and tested, and waits for the first panel with a dimension.
 - **No formulas** in a length field until expressions exist.
-- **The type of an open project** cannot be changed yet, nor its tool sets (issue 9).
-- **The settings have two of six pages**, and "Member profile folder" is missing on page Files.
+- **Things made with a tool set** cannot be opened for editing after the set is gone, because nothing can be made with one yet (R-TYPE-007.C5).
+- **The settings have three of six pages.** Theme, scale and language have no control; the profile keeps them if another version sets them. Page Learning has only
+  guided mode.
+- **Guided mode** does not yet change the toolbar's pictures or how dimensions look, and no hint can be dismissed (R-TYPE-009.C6).

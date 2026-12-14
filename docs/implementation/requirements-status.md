@@ -13,16 +13,19 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-007 | Autosave | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-008 | Crash recovery by replay | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 
-## Partly implemented (4)
+## Partly implemented (7)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
+| R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
+| R-TYPE-008 | Command search | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
+| R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.4.3 | 0.4.3 | 2026-12-14 | #7 |
 
-## Not started (351)
+## Not started (348)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -328,9 +331,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
-| R-TYPE-007 | Change the type, add tool sets, show all tools | — | 0.2.0 |  |  |
-| R-TYPE-008 | Command search | — | 0.2.0 |  |  |
-| R-TYPE-009 | Guided mode belongs to the member | — | 0.2.0 |  |  |
 | R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
 | R-TYPE-011 | Show or hide toolbar pictures | — | 0.2.0 |  |  |
 | R-TYPE-012 | One picture per tool | — | 0.2.0 |  |  |

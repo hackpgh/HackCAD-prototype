@@ -50,6 +50,7 @@ flowchart TD
 | none | Every text in quotation marks in the clause has to be in the control |
 | `except` | Quoted texts that are not fixed wording, or not built yet, each with the reason. The report lists them |
 | `words` | Wording that the clause gives without quotation marks. It has to be in the clause |
+| `in` | The label of the element whose control has this one in it, such as a line in the rows of a list |
 | `state` | The element exists only in this state, such as `"panel closed"`. It is looked for there and nowhere else |
 
 Rules that are easy to run into:
@@ -85,7 +86,7 @@ A new palette reaches open windows only while the event loop runs. A test that c
 ## Known limits
 
 - **Not every element.** `built.json` lists them. The [window](window.md) is there with all its regions, but many are
-  still empty. Help is greyed out, because it has no items yet. Whoever adds the first one enables the menu.
+  still empty. SCR-SHELL-03 is drawn with a tool that no issue has built yet; the test builds a stand-in.
 - The screens with the 3D view are not checked on a computer without a graphics device; the report says so. Their picture shows two boards
   instead of the mockup's model, which no command can make yet.
 - The mockup of SCR-SHELL-06 shows the bottom view, which is not built as drawn there.

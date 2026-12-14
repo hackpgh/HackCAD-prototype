@@ -758,7 +758,7 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 **States.**
 
-- state set in use: a tool set to be turned off has features in the project → "Its tools will be hidden; what you made with them stays"
+- state set turned off: a tool set that the project has is turned off, whether or not anything was made with it → "Its tools will be hidden; what you made with them stays"
 - state type needs no set: a set the type includes is on and cannot be turned off → its switch is locked with "Part of ‹type›"
 
 **Elements.**
@@ -1131,7 +1131,7 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
 - entry: "Create", a template, or opening a project from SCR-SHELL-01
 - Ctrl/Cmd+1 to 5 → Model, Assembly, Drawing, CAM, Print; an absent tab's shortcut does nothing
 - changing the tab keeps the selection, the undo history and unsaved work
-- "Show all tools" in E2 → the toolbar shows every tool, grouped by craft, until it is turned off
+- "Show all tools" in E2 → the toolbar shows every tool, grouped by craft, until it is turned off; it belongs to the member and not to the project, so it stays on when another project opens
 - Ctrl/Cmd+K → SCR-SHELL-03; Ctrl/Cmd+E → DLG-EXPORT-01; F1 → help for the active tool; G → guided mode on or off
 - Ctrl/Cmd+S saves, Ctrl/Cmd+Z undoes, Shift+Ctrl/Cmd+Z redoes
 - dragging the edge of a side panel resizes it; the width is remembered per member
@@ -1212,7 +1212,7 @@ ZStack(alignment: .topLeading) {
 **States.**
 
 - state nothing typed: → the last five tools the member used, under "Recent"
-- state no match: → "Nothing matches “‹text›”" and "Browse all tools"
+- state no match: → "Nothing matches “‹text›”" and "Browse all tools", which lists every tool by craft
 - state tool needs a selection: → choosing it starts the tool, and the hint bar asks for the pick
 
 **Elements.**
@@ -1222,7 +1222,7 @@ ZStack(alignment: .topLeading) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Search field | typed by the member | has the focus; placeholder "Search tools, parts, settings, help" |
-| Results in the groups "Tools", "Library", "Settings", "Help" | every tool of every type, library items, settings, help topics | each tool shows its picture, name, few-word description and shortcut; tools of another type also show that type's name |
+| Results in the groups "Tools", "Library", "Settings", "Help" | every tool of every type, library shelves and items, settings, help topics | each tool shows its picture, name, few-word description and shortcut; tools of another type also show that type's name, and tools of another workspace that workspace's |
 | Reason line on a tool that cannot run now | the tool's selection rule | such as "Select an edge first" |
 
 </div>
@@ -1231,7 +1231,7 @@ ZStack(alignment: .topLeading) {
 
 - entry: Ctrl/Cmd+K, or a click on SCR-SHELL-02.E3
 - Up and Down move through results; Enter runs the highlighted one; Esc closes and returns the focus
-- results update with each character; common names from other programs also match, such as "round" for Fillet and "push" for Extrude
+- results update with each character, and have every word that was typed; common names from other programs also match, such as "round" for Fillet and "push" for Extrude
 
 ### SCR-SHELL-04 Status bar { #scr-shell-04 }
 

@@ -44,7 +44,7 @@ flowchart LR
 | The kernel adapter makes boxes, extrudes, joins, cuts, intersects, measures and meshes | Also revolve, fillet, shell, STEP and the history of faces (A-KERN-1) |
 | The document holds its type, its units, parts and extruded blocks, with log, undo and events | Also the graph of references and expressions (A-DOC-1) |
 | A `.hackcad` file holds the manifest and the document | Also library parts, drawings, a thumbnail and the shape cache (A-FILE-1) |
-| The window has its regions; tools, library, properties, hints and command search are shown without a function | All of them working (A-UI-1) |
+| The window has its regions and a command search; most tools, the library, the properties and the hints are shown without a function | All of them working (A-UI-1) |
 | Only the tests use Eigen | The sketch solver (A-SOLV-1) |
 | The 3D view shows bodies, shaded with edges | Also sketches, previews, toolpaths and display modes (A-REND-1) |
 | No sketching | The components listed in the specification |

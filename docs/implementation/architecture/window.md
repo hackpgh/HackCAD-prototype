@@ -5,7 +5,7 @@ title: Window and projects
 # Window and projects
 
 What the window shows, how a project is created, opened, saved and closed without losing work, and where an issue puts its tools and
-panels. It realizes part of A-UI-1 and implements R-APP-011 and R-TYPE-003 to R-TYPE-006.
+panels. It realizes part of A-UI-1 and implements R-APP-011, R-TYPE-003 to R-TYPE-006 and R-TYPE-008.
 
 ## Who does what
 
@@ -23,6 +23,8 @@ flowchart TD
   bar --> tools["ToolRegister<br/><small>which tool can use what</small>"]
   view <--> selection["Selection<br/><small>one for the window</small>"]
   selection --> tools
+  frame --> find["CommandSearch<br/><small>SCR-SHELL-03</small>"]
+  tools --> find
   selection --> status
 ```
 
@@ -36,6 +38,9 @@ flowchart TD
 | `side_panel.h` | `PanelArea`: the panels, their widths, and the rails below 1440 px |
 | `model_tree.h` | The model tree and the history timeline. Both show and change the selection |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
+| `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
+| `command_search.h`, `search_index.h` | The command search, and what it finds in which order |
+| `type_dialog.h` | Project type and tool sets, DLG-SHELL-01 |
 | `status_bar.h` | Save state, units, what is selected, one message |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
 
@@ -85,15 +90,38 @@ one that is there.
 ## To build a tool
 
 1. `window.tools().build("fillet", start, end)`. `start` runs when the tool is chosen, `end` when it stops without a result.
-2. If the selection it needs is not right yet, change the table in `tool_register.cpp`. Toolbar, menus and tooltips follow.
+2. Its description, other names, key and picture, and the selection it needs, are one row of the table in `tool_words.cpp`. Toolbar, menus,
+   tooltips and the command search follow.
 3. A tool that is in no project type is added with `add()`. Better, give it a place in `data/`.
 
 Tools that no issue has built are shown as in the mockup, disabled, and their tooltip says that they come in a later version. The menus Insert and
 Project show the same actions. A built tool that cannot use the selection says what to select, as in "Select an edge first".
 
+A tool that needs a selection and is started without one, from the command search or by its key, is active at once, and the hint bar asks for what it needs.
+The keys of tools are single letters. They work while a project is open, and not while somebody types.
+
+"Show all tools" in the menu of the project type puts every registered tool on the toolbar, by craft: first those that several crafts share. What
+does not fit is in a menu for each craft under "More ▾". The choice belongs to the member, not to the project.
+
 The active tool keeps its place however narrow the toolbar is: the smallest width of `ToolStrip` has room for it and for "More ▾".
 
 To fill a region, put the content into it in `WorkspaceFrame`. Until then it shows its name or its empty text (R-TYPE-004.C6).
+
+## Command search
+
+Ctrl+K, ⌘K on macOS, or the field at the top opens it. The field in the window is only a button that looks like one: the search has its own field in a popup
+over it, so the window keeps its focus for afterwards.
+
+- **What is found:** every registered tool, the shelves of all types and tool sets, and the settings in `SettingsDialog::searchEntries()`. **Whoever adds
+  a setting adds a line there**, with the object name of its control; a test opens each of them.
+- **Order:** a name that is the same, one that begins so, the same other name, words that begin so, then anything inside names and descriptions. Among equals,
+  what can be used now comes first, then what the project has. The group with the best match is on top.
+- Capitals and accents do not count, and every word that was typed has to be found.
+- Choosing a tool goes to the workspace Model first, if another one is open. It never changes the project type.
+- A tool or shelf that does not exist yet is found, says so, and cannot be chosen. So a person learns that it is coming.
+- The last five tools are kept in the settings of the computer, under "Recent".
+
+A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are entries of that kind.
 
 ## Tests
 
@@ -103,6 +131,7 @@ To fill a region, put the content into it in `WorkspaceFrame`. Until then it sho
 | `start_screen_test` | Step 1 of the tutorials, units, names, keyboard, the last projects |
 | `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾" |
+| `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
 | `status_bar_test` | What is selected, areas and lengths, the time of a rebuild, shortened texts |
 
 `tests/shell/answer.h` presses the buttons of questions and cancels one that nobody expected, so a test fails instead of waiting. The dialogs for
@@ -110,6 +139,7 @@ files belong to the system, so a test replaces `askWhereToSave` and `askWhatToOp
 
 Things that cost time here: a `QTabBar` gives tabs without text an empty place; a card has to leave its parent before `deleteLater()`, or it
 is still found for a moment; a `QScrollArea` takes the keyboard focus without showing it; a window with a project cannot be narrower than about 760 px;
+a popup closes when another window opens, so `screens_test` puts its picture onto that of the window before anything else;
 fonts differ in width between the systems, so a test of a layout tries a range of widths and larger fonts, not a few sizes that fit here.
 
 ## Known limits
@@ -117,9 +147,9 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 - **R-TYPE-004.C7:** the core works on the thread of the window, so a long rebuild holds it up. A background core comes with issue 27.
 - **Start screen:** templates, samples and the tutorial are shown but cannot be used. The list of the last projects has one picture for all, and
   does not mark missing files. Dropping a file on the window does nothing. "Open last autosave" is not offered for a damaged file.
-- **Regions with little in them:** the command search is disabled, the library names the shelves of the type or tool set and has nothing on them,
+- **Regions with little in them:** the command search has no help topics and no library items, the library names the shelves of the type or tool set and has nothing on them,
   the properties name only what is selected, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
   and no dragging; the timeline has no rollback bar.
 - **Toolbar:** icons and names only. Pictures and their switch come with issue 38.
 - **Printer and bed check** (SCR-SHELL-04.E5) is missing, since there are no printers yet.
-- The project type in the window cannot be changed yet (issue 9).
+- **Most tools cannot be used yet.** Each comes with its own issue, so "Show all tools" is mostly a list of what is coming.

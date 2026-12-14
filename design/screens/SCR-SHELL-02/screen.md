@@ -2,14 +2,14 @@
 id: SCR-SHELL-02
 title: Main window
 status: active
-version: 0.4.5
-rev: 3
+version: 0.4.7
+rev: 4
 maturity: draft
 area: SHELL
 serves: [F-TYPE-3, F-TYPE-1 (E2 I4), F-TYPE-4 (E9), F-VIEW-1 (E7 E8), F-APP-1 (E13 S7), F-APP-2 (E13 S6 I6), F-HIST-1 (E11), F-LIB-1 (E6), F-FAB-1 (E5)]
 satisfies: [F-TYPE-3.AC1, F-TYPE-3.AC3, F-TYPE-3.AC4]
 source: [SRC-16#p2, SRC-16#p3, SRC-16#p4, SRC-16#p5, SRC-16#p6, SRC-16#p10, SRC-15#p35]
-hash: dd7c6b7104ec
+hash: 7d6b78716310
 pins: [definition@0.3.0]
 refs: [DLG-EXPORT-01, DLG-SHELL-01, SCR-HELP-01, SCR-HELP-02, SCR-HELP-03, SCR-SHELL-01, SCR-SHELL-03, SCR-SHELL-04, SCR-SHELL-05, SCR-SHELL-06]
 ---
@@ -40,7 +40,7 @@ S10: state unknown project type: this computer lacks the type that a space added
 I1: entry: "Create", a template, or opening a project from SCR-SHELL-01
 I2: Ctrl/Cmd+1 to 5 → Model, Assembly, Drawing, CAM, Print; an absent tab's shortcut does nothing
 I3: changing the tab keeps the selection, the undo history and unsaved work
-I4: "Show all tools" in E2 → the toolbar shows every tool, grouped by craft, until it is turned off
+I4: "Show all tools" in E2 → the toolbar shows every tool, grouped by craft, until it is turned off; it belongs to the member and not to the project, so it stays on when another project opens
 I5: Ctrl/Cmd+K → SCR-SHELL-03; Ctrl/Cmd+E → DLG-EXPORT-01; F1 → help for the active tool; G → guided mode on or off
 I6: Ctrl/Cmd+S saves, Ctrl/Cmd+Z undoes, Shift+Ctrl/Cmd+Z redoes
 I7: dragging the edge of a side panel resizes it; the width is remembered per member
