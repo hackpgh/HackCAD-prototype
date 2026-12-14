@@ -76,13 +76,13 @@ libmount, libxcrypt, libcap and others. A trial on an ARM computer therefore doe
 
 | Test case | Result | Run |
 |---|---|---|
-| R-APP-904 TC-1, three jobs | Partly. All jobs green on `main`, but that push changed no core file. A push that did change one started the three jobs, and its macOS job was cancelled | 49243158561, 49262048324 |
+| R-APP-904 TC-1, three jobs | Proven: a push that changed `src/core/title.cpp` started them, and all were green | 49265852183 |
 | R-APP-904 TC-2, one system fails | Proven: only `win-x64` failed, and its JUnit file names `trial.fails_on_windows_only` | 49262036880 |
 | R-APP-904 TC-3, warnings | Proven: `build.warnings` passed on all three systems | 49243158561 |
-| R-APP-904 TC-4, the cache | Partly. After a change to a test only, all three jobs restored the cache and built no library. A changed baseline has not been tried | 49262036880 |
+| R-APP-904 TC-4, the cache | Proven: after a change to a test only, all three build jobs restored the cache and built no library. With another baseline the key differed, nothing was restored and the libraries were built again; only the `reports` job was run to its end, so this was seen for the core's libraries, not for Qt | 49262036880, 49265862478 |
 | R-APP-904 TC-5, pinned actions | Proven: the three tests passed on all three systems | 49243158561 |
 | R-APP-905 TC-1, memory errors | Proven: only `sanitizers` failed, with both messages | 49262042126 |
-| R-APP-905 TC-2, reports do not block | Partly. Coverage fell to 2.4%, `core::untested` was listed and no job failed, but the macOS job was cancelled, so the run is not green | 49262048324 |
+| R-APP-905 TC-2, reports do not block | Proven: all jobs green with coverage at 2.4% and `core::untested` listed | 49265852183 |
 
 `build.comment_report` is skipped on macOS, where Doxygen is not installed; it runs on Linux and Windows.
 
