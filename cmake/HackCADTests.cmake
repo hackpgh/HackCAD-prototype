@@ -13,6 +13,11 @@ function(hackcad_add_shell_test target)
     set_target_properties(${target} PROPERTIES AUTOMOC ON)
     add_test(NAME shell.${target} COMMAND ${target})
     set(environment "QT_QPA_PLATFORM=offscreen")
+    if(WIN32)
+        # Without a display Qt does not look for Windows' fonts itself, and all text would be boxes.
+        file(TO_CMAKE_PATH "$ENV{SystemRoot}/Fonts" fonts)
+        list(APPEND environment "QT_QPA_FONTDIR=${fonts}")
+    endif()
     if(WIN32 AND HACKCAD_QT_FROM STREQUAL "vcpkg")
         # vcpkg copies Qt's DLLs beside the program, and Qt then looks for its plugins there too.
         list(APPEND environment

@@ -1,4 +1,4 @@
-"""What can be read from the workflow without running it (R-APP-904 C1, C2, C4-C6; R-APP-905 C1, C4).
+"""What can be read from the workflow without running it (R-APP-904 C1, C2, C4-C6; R-APP-905 C1, C4; R-APP-915 C5).
 
 Python has no YAML reader of its own, so these look at the text.
 """
@@ -34,6 +34,12 @@ class Workflow(unittest.TestCase):
     def test_results_are_kept_when_tests_fail(self):
         step = job(self.text, "build").split("- name: Keep the test results")[1].split("- name:")[0]
         for part in ("if: ${{ !cancelled() }}", "junit.xml", "ctest.log", "retention-days: 14"):
+            self.assertIn(part, step)
+
+    def test_pictures_of_the_screens_are_offered(self):
+        step = job(self.text, "build").split("- name: Keep the pictures of the screens")[1].split("- name:")[0]
+        for part in ("if: ${{ !cancelled() }}", "name: screens-${{ matrix.preset }}",
+                     "path: build/${{ matrix.preset }}/screens\n", "if-no-files-found: error"):
             self.assertIn(part, step)
 
     def test_cache_key_names_preset_baseline_and_manifest(self):

@@ -44,6 +44,14 @@ jobs:
             build/${{ matrix.preset }}/junit.xml
             build/${{ matrix.preset }}/ctest.log
           retention-days: 14
+      - name: Keep the pictures of the screens
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-${{ matrix.preset }}
+          path: build/${{ matrix.preset }}/screens
+          if-no-files-found: error
+          retention-days: 14
       - name: Keep the logs of libraries that did not build
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

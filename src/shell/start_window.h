@@ -10,7 +10,7 @@
 
 class QAction;
 
-/** Shows the app's name, and an Edit menu with Undo and Redo. */
+/** The beginning of the main window, SCR-SHELL-02: its menu bar, of which only Edit has items, and the app's name. */
 class StartWindow : public QMainWindow {
     Q_OBJECT
 public:

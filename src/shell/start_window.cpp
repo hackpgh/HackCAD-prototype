@@ -1,6 +1,7 @@
 #include "start_window.h"
 
 #include "hackcad/hc_api.h"
+#include "screen_part.h"
 
 #include <QAction>
 #include <QLabel>
@@ -17,8 +18,22 @@ StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent
     setCentralWidget(name);
     resize(640, 400);
 
-    auto *edit = menuBar()->addMenu(tr("&Edit"));
-    edit->setObjectName(QStringLiteral("editMenu"));
+    nameScreenPart(*menuBar(), QLatin1StringView("SCR-SHELL-02.E13"), tr("Menu bar"));
+    // A menu is enabled by the code that puts the first item into it.
+    const auto addMenu = [this](const QString &title, const char *objectName) {
+        auto *menu = menuBar()->addMenu(title);
+        menu->setObjectName(QLatin1StringView(objectName));
+        menu->menuAction()->setEnabled(false);
+        return menu;
+    };
+    addMenu(tr("&File"), "fileMenu");
+    auto *edit = addMenu(tr("&Edit"), "editMenu");
+    edit->menuAction()->setEnabled(true);
+    addMenu(tr("&View"), "viewMenu");
+    addMenu(tr("&Insert"), "insertMenu");
+    addMenu(tr("&Project"), "projectMenu");
+    addMenu(tr("&Help"), "helpMenu");
+
     // Not QKeySequence::Redo, which is Ctrl+Y on Windows. Qt turns Ctrl into Cmd on macOS.
     m_undo = edit->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_Z), &project, &Project::undo);
     m_redo = edit->addAction(QString(), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Z), &project, &Project::redo);

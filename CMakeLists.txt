@@ -33,8 +33,8 @@ target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen
 
 if(HACKCAD_BUILD_SHELL)
     # The app without its main(), so that tests can open the same windows.
-    add_library(hackcad_shell STATIC src/shell/project.cpp src/shell/project.h src/shell/start_window.cpp
-        src/shell/start_window.h)
+    add_library(hackcad_shell STATIC src/shell/project.cpp src/shell/project.h src/shell/screen_part.h
+        src/shell/start_window.cpp src/shell/start_window.h src/shell/theme.cpp src/shell/theme.h)
     set_target_properties(hackcad_shell PROPERTIES AUTOMOC ON)
     target_include_directories(hackcad_shell PUBLIC src/shell) # not src/: the core is private
     target_link_libraries(hackcad_shell PUBLIC Qt6::Widgets hackcad_core PRIVATE hackcad_warnings)

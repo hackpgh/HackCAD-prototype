@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# What vcpkg needs from Ubuntu to build Open CASCADE and Qt, and what the memory checks and reports need.
+# What vcpkg needs from Ubuntu to build Open CASCADE and Qt, and what the memory checks, reports
+# and pictures of the screens need (a font).
 set -euo pipefail
 
 clang_version=$(clang++ -dumpversion | cut -d. -f1)
@@ -10,4 +11,5 @@ sudo apt-get install -y -q --no-install-recommends \
     libegl1-mesa-dev libgl1-mesa-dev libglu1-mesa-dev \
     libx11-dev libx11-xcb-dev libxext-dev libxi-dev libxkbcommon-dev libxkbcommon-x11-dev libxrender-dev \
     '^libxcb.*-dev$' \
+    fontconfig fonts-dejavu-core \
     doxygen "libclang-rt-$clang_version-dev" "llvm-$clang_version"

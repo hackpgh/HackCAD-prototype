@@ -18,6 +18,11 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(edit_menu_test shell/edit_menu_test.cpp)
     target_link_libraries(edit_menu_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(edit_menu_test)
+    add_executable(screens_test shell/screen_check.cpp shell/screen_check.h shell/screens_test.cpp)
+    target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""
+        "HACKCAD_PICTURES=\"${CMAKE_BINARY_DIR}/screens\"")
+    target_link_libraries(screens_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(screens_test)
 endif()
 
 # --- build: the build description itself
@@ -72,6 +77,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC)
 endif()
 hackcad_add_build_test(build.comment_report buildsystem/test_comment_report.py)
 set_tests_properties(build.comment_report PROPERTIES SKIP_RETURN_CODE 77) # without Doxygen
+hackcad_add_build_test(build.screen_clauses buildsystem/test_screen_clauses.py)
 hackcad_add_build_test(build.workflow buildsystem/test_workflow.py)
 hackcad_add_build_test(build.dependency_check buildsystem/test_dependency_check.py)
 
@@ -83,3 +89,8 @@ endif()
 add_test(NAME dependency_record
     COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/check_dependencies.py" ${built})
 set_tests_properties(dependency_record PROPERTIES LABELS build)
+
+# The copy of the design that the mockup check reads, against the design where that is at hand.
+add_test(NAME screen_clauses
+    COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/screen_clauses.py" --check)
+set_tests_properties(screen_clauses PROPERTIES LABELS build SKIP_RETURN_CODE 77)

@@ -1,0 +1,21 @@
+{
+  "SCR-SHELL-02": {
+    "title": "Main window",
+    "clauses": {
+      "E1": "Workspace tabs \"Model\", \"Assembly\", \"Drawing\", \"CAM\" and, by rule, \"Print\" | the project type and body processes | top left; the current tab is underlined and bold",
+      "E2": "Project type chip, such as \"3D print ▾\" | the project | beside the tabs; opens a menu with the four types, \"Show all tools\" and \"Tool sets…\" (DLG-SHELL-01)",
+      "E3": "Command search field \"Search tools, parts, settings, help\" with its shortcut | — | top centre; opens SCR-SHELL-03",
+      "E4": "Context toolbar | the selection, the type profile and the tool-set switcher | below the tabs; only tools that apply, in profile order; the active tool is highlighted; detailed in SCR-SHELL-05",
+      "E5": "Model tree | parts, bodies and features | left panel; each body has a process chip; drag to reorder, right-click for actions; a \"Sketches\" tab sits beside it",
+      "E6": "Library rail | shelves of the type profile and tool sets | left, below the tree; drag an item into the viewport or onto a face",
+      "E7": "Viewport | the model | centre; hover highlights, click selects, drag manipulates; dimensions are edited in place",
+      "E8": "View cube | the camera | upper right of the viewport; detailed in SCR-SHELL-06",
+      "E9": "Properties panel | the active tool or the selection | right; step card (SCR-HELP-02) above the fields; \"OK\" and \"Cancel\" always at the bottom",
+      "E10": "Hint bar | the active tool and selection | bottom of the viewport; detailed in SCR-HELP-01",
+      "E11": "History timeline | the features in order | below the hint bar; rollback bar; failed features red with a link to the error coach",
+      "E12": "Status bar | project and selection | bottom edge; detailed in SCR-SHELL-04",
+      "E13": "Menu bar \"File\", \"Edit\", \"View\", \"Insert\", \"Project\", \"Help\" | — | the system menu bar on macOS, the top of the window elsewhere; every menu item shows its shortcut"
+    },
+    "not_in_mockup": []
+  }
+}
