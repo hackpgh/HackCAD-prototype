@@ -1,0 +1,1 @@
+One line that answers "is my work safe, what units am I in, what have I selected?". Other areas add their own message to E4: the sketcher names what is still free, and the print tools show the bed check in E5.

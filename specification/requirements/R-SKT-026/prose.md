@@ -1,0 +1,14 @@
+**Requirement.** Project copies edges into the sketch from any body in the project: a single edge, or all the edges of a face. They arrive at their true position, seen square to the sketch. Lines stay lines and circles stay circles; a tilted circle becomes an ellipse.
+
+Each copied edge stays linked to its source. When the source part changes, the copy changes before the sketch is solved, and everything measured from it follows. Projected lines cannot be dragged and never count as free. They can close a region, so a projected hole becomes a hole. Projecting the same edge twice does nothing, and an edge that was built from this very sketch is refused with that reason.
+
+**Rationale.** SRC-27 sizes an end plate from a rail and a shelf from a motor this way: "the motor's own holes become the shelf's holes, so they line up by design."
+
+**Verification.** Projected coordinates equal the exact projection before and after the source changes.
+
+- TC-1 (GoogleTest): A motor's boss and holes.
+- TC-2 (GoogleTest): Follow a change.
+- TC-3 (GoogleTest): Fixed, and never free.
+- TC-4 (GoogleTest): A projected hole is a hole.
+- TC-5 (GoogleTest): Twice, and in a circle.
+- TC-6 (GoogleTest): A tilted circle.

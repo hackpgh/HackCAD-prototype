@@ -1,0 +1,1 @@
+A CNC machine in the space: how far it travels, how fast, how it changes tools and which G-code it reads (SRC-15#p55-57). Travel can be unknown, as for the Genmitsu today; then the machine can be chosen for planning but not posted to. The Genmitsu changes tools inside a job and re-measures Z with a bitsetter (SRC-31).

@@ -1,0 +1,1 @@
+Material as you buy it: a 2×4, a sheet of 3/4 in plywood, a flat bar, a copper-clad blank. It records both the name size and the real size (a 2×4 is 1.5 × 3.5 in; 3/4 in plywood is 23/32 in), because parts are cut from the real one (SRC-15#p6, SRC-15#p47). Members can correct sizes to match their supplier.

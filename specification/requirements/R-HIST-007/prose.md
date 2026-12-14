@@ -1,0 +1,7 @@
+**Requirement.** The corpus is a set of saved models with edits and expected results. Each tutorial model is saved after every step, as far as the current stage can build it. For each model there is a list of edits, such as "grid = 50", and for each reference the place where its face or edge must be afterwards, written as geometry ("the flat face at Z = 21"), so that the test does not trust the names it checks.
+
+After each edit every reference is right, marked as a guess, lost, or wrong. A wrong one was found with certainty but lies elsewhere. A single wrong reference fails the build. So does a share of less than 95% of edits that rebuild without a failed step. A report shows the results per step type and what has changed since the last accepted run. The corpus runs on all three systems with every change to the core, every fixed naming fault adds its model, and it has at least 200 models by release 1.0. Each step type is covered by a resize, a divided face, a merged face, a line drawn again, a reorder and a suppressed step.
+
+**Rationale.** The 95% target and the 200 models come from the sources (SRC-15#p3, SRC-15#p58), and the plan asks for the corpus from the first modelling stage and for fixes before new features (SRC-29#p7, SRC-29#p9). Zero silent errors is stricter than the sources and follows from the promise never to guess silently.
+
+**Verification.** The harness is tested with a resolver that is wrong on purpose.

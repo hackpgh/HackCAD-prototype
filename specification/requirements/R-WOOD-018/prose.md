@@ -1,0 +1,5 @@
+**Requirement.** The parts are arranged on real sheets, usually 48 × 96 in, with the width of the saw's cut (1/8 in) between them. Their grain follows the sheet's grain while "Keep grain direction" is on; otherwise they may be turned. Every layout can be cut on a table saw, with cuts that go right across the piece in hand, and the first three cuts are numbered. Parts that are not rectangular count as their surrounding rectangle. Each sheet shows how much of it is used, for example "81 % used". A part too large for a sheet is listed and the rest is laid out. The result is the same every time, takes at most 5 seconds for 60 parts, and prints one page per sheet with names, sizes and grain. If a part changes, the layout is marked as out of date.
+
+**Rationale.** The result tells members how many sheets to buy and where to cut first (SRC-23#p18). The tutorial's 81 % depends on parts whose sizes it does not give, so it is an example and not a test. Straight cuts across, the time limit and the three numbered cuts are assumed.
+
+**Verification.** GoogleTest with exact fits; every result is checked for distance, edges, grain and cuts.

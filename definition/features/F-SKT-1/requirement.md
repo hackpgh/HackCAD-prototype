@@ -1,0 +1,28 @@
+---
+id: F-SKT-1
+title: Sketch on any face or plane
+status: active
+version: 0.2.0
+rev: 0
+page: FEAT.SKT
+slot: features
+order: 1
+source: [SRC-15#p10, SRC-15#p14, SRC-15#p23, SRC-15#p45, SRC-16#p12, SRC-18#p19, SRC-20#p6, SRC-23#p8, SRC-27#p6, SRC-27#p8]
+requires: [F-APP-1, F-VIEW-1]
+hash: 1a0377113ba5
+---
+
+G1: A member can start drawing on any flat part of the model without building a plane first, and the drawing stays with that face when the model changes.
+C1: Must: start a sketch on any planar face, datum plane or origin plane (SK-1).
+C2: Must: accept a face of any body, including a library part and a body other than the active part.
+C3: Must: keep the sketch attached to its face, so the sketch follows when the face moves or changes size (SK-1).
+C4: Must: keep a sketch whose face has disappeared, flagged, so that it can be attached again.
+C5: Should: offer a sketch on a plane through the face when the face is too small or faces the wrong way to sketch on (UF-05).
+C6: Must: offer a tangent plane at the picked point, or a projected sketch, when the picked face is curved.
+AC1: A sketch started on a planar face has its origin at the face's centroid, and the view turns to look straight at the face (UC-1). (SRC-20#p6, step 4)
+AC2: A sketch on the top face of a 20 in board that is then made longer moves with the face, and its shapes keep their distances to the sketch origin (UC-1). (SRC-20#p6, step 4)
+AC3: A sketch starts on the end face of a rail and on the top face of a motor, neither of which belongs to the part being designed (UC-1). (SRC-27#p6, step 5; SRC-27#p8, step 7)
+AC4: When the face a sketch sits on no longer exists, the sketch and all its geometry are still in the project, marked as needing a new face (UC-1).
+AC5: Picking the narrow front strip of a cabinet top offers a sketch on a plane through it, and choosing the Right plane starts the sketch there (UC-2). (SRC-23#p8, step 7)
+AC6: Picking a curved face offers a tangent plane at the picked point instead of refusing (UC-2).
+N1: The origin planes and datum planes are part of every part; sketching needs no set-up step.

@@ -1,0 +1,5 @@
+The electronics module. One project has one netlist: the list of which pins are connected. Boards, breadboards and the schematic are views that each hold only placement and copper or wires; a connection changed in one view is changed in the netlist, and the other views show the difference as an airwire still to make or an extra connection to remove (SRC-15#p45).
+
+A board can be drawn here (one or two layers), built on a breadboard, perfboard, stripboard or bus-pattern board, or linked from KiCad as a read-only reference that reloads when its file changes. A linked board is found by path and content hash, and its holes and connectors keep their names over a reload so that joints survive (SRC-15#p45). Either way the result is a part with component bodies, so enclosures work the same for all of them.
+
+The module also derives wiring lists, pin maps, build sheets and machine configuration files, and runs the design check: clearance, width, unconnected pins and safety rules such as an E-stop wired only to a pin.

@@ -1,0 +1,24 @@
+---
+id: R-ELEC-015
+title: First schematic from the netlist
+status: active
+version: 0.2.0
+rev: 0
+page: REQ.ELEC
+slot: reqs
+order: 15
+source: [F-ELEC-3.C11, F-ELEC-3.AC12, SRC-21#p8, SRC-28#p15]
+requires: [R-ELEC-001, R-ELEC-014]
+constrained_by: [A-ELEC-1, A-LIB-1, A-UI-1]
+design: [SCR-ELEC-03.E2, SCR-ELEC-03.E3, SCR-ELEC-03.E6, SCR-ELEC-03.S1, SCR-ELEC-03.S2, SCR-ELEC-03.I1, SCR-ELEC-03.I4]
+hash: 918f2668a711
+---
+
+C1: A-ELEC-1 MUST produce a schematic from the netlist with one symbol per part and every net drawn as lines or as net labels, without storing any connection in the schematic.
+C2: A-LIB-1 MUST give every electronic library part an ANSI symbol with its pins, and A-ELEC-1 uses a box with pin names for a part without one.
+C3: A-ELEC-1 MUST place symbols without overlap and draw lines that do not pass through symbols.
+C4: A-ELEC-1 MUST draw a dot where three or more ends of one net meet, and none where lines only cross.
+C5: A-ELEC-1 MUST label each symbol with its designator and value.
+C6: A-ELEC-1 MUST keep the positions of existing symbols when a part is added, and find room for the new one.
+C7: A-UI-1 MUST offer no command in the Schematic view that adds, removes or changes a connection, and say that the view is read-only when one is tried.
+V1: The night light's schematic has 6 symbols and 6 nets, and reading its drawn lines and labels back gives the netlist.

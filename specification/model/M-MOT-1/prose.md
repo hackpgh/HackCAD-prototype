@@ -1,0 +1,1 @@
+Motion added on top of joints. A link makes one joint follow another by a ratio, as gears and belts do; a drive turns a joint; a study says which joint to run, over what range and what to plot (SRC-15#p17, SRC-15#p22). Plots and collisions are results and are not saved.

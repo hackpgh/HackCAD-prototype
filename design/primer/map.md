@@ -2,3 +2,292 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
+DLG-ASM-01 | screens | active | 0.1.0 r0 | - | Joint
+DLG-CAM-01 | screens | active | 0.1.0 r0 | - | Job setup
+DLG-CAM-02 | screens | active | 0.1.0 r0 | - | Add setup
+DLG-CAM-03 | screens | active | 0.1.0 r0 | - | Post G-code
+DLG-CAM-04 | screens | active | 0.1.0 r0 | - | Machine setup
+DLG-CAM-05 | screens | active | 0.1.0 r0 | - | Relief
+DLG-CAM-06 | screens | active | 0.1.0 r0 | - | Height map
+DLG-DRAW-01 | screens | active | 0.1.0 r0 | - | New sheet
+DLG-ELEC-01 | screens | active | 0.1.0 r0 | - | Add board
+DLG-ELEC-02 | screens | active | 0.1.0 r0 | - | Promote
+DLG-ELEC-03 | screens | active | 0.1.0 r0 | - | Enclosure from board
+DLG-ELEC-04 | screens | active | 0.1.0 r0 | - | Control openings
+DLG-ELEC-05 | screens | active | 0.1.0 r0 | - | Export config
+DLG-ELEC-06 | screens | active | 0.1.0 r0 | - | Mounting plate
+DLG-ELEC-07 | screens | active | 0.1.0 r0 | - | Reference board
+DLG-ELEC-08 | screens | active | 0.1.0 r0 | - | Measure my display
+DLG-EXPORT-01 | screens | active | 0.1.0 r0 | - | Export sheet
+DLG-EXPORT-02 | screens | active | 0.1.0 r0 | - | Cutting file options
+DLG-EXPORT-03 | screens | active | 0.1.0 r0 | - | PDF options
+DLG-EXPORT-04 | screens | active | 0.1.0 r0 | - | Import
+DLG-HELP-01 | screens | active | 0.1.0 r0 | - | Report a problem
+DLG-HELP-02 | screens | active | 0.1.0 r0 | - | Tester reports settings
+DLG-LIB-01 | screens | active | 0.1.0 r0 | - | Publish as template
+DLG-LIB-02 | screens | active | 0.1.0 r0 | - | Publish as sample project
+DLG-LIB-03 | screens | active | 0.1.0 r0 | - | Measure from my plate
+DLG-LIB-04 | screens | active | 0.1.0 r0 | - | Review a request or a suggestion
+DLG-MODEL-01 | screens | active | 0.1.0 r0 | - | Error coach for a step
+DLG-MOTION-01 | screens | active | 0.1.0 r0 | - | Gear pair
+DLG-MOTION-02 | screens | active | 0.1.0 r0 | - | Belt drive
+DLG-MOTION-03 | screens | active | 0.1.0 r0 | - | Linkage
+DLG-MOTION-04 | screens | active | 0.1.0 r0 | - | Make links
+DLG-MOTION-05 | screens | active | 0.1.0 r0 | - | Mirror mechanism
+DLG-MOTION-06 | screens | active | 0.1.0 r0 | - | Lift mechanism
+DLG-PARAM-01 | screens | active | 0.1.0 r0 | - | New parameter
+DLG-PARAM-02 | screens | active | 0.1.0 r0 | - | Delete a parameter in use
+DLG-PARAM-03 | screens | active | 0.1.0 r0 | - | Paste a parameter set
+DLG-PARAM-04 | screens | active | 0.1.0 r0 | - | Batch export
+DLG-PRINT-01 | screens | active | 0.1.0 r0 | - | Printer picker and printer profile
+DLG-SHELL-01 | screens | active | 0.1.0 r0 | - | Project type and tool sets
+DLG-SHELL-02 | screens | active | 0.1.0 r0 | - | Restore your work
+DLG-SHELL-03 | screens | active | 0.1.0 r0 | - | Settings
+DLG-SKETCH-01 | screens | active | 0.1.0 r0 | - | Sketch on a plane through this
+DLG-SKETCH-02 | screens | active | 0.1.0 r0 | - | Constraints that fit the selection
+DLG-SKETCH-03 | screens | active | 0.1.0 r0 | - | Conflict card
+DLG-SKETCH-04 | screens | active | 0.1.0 r0 | - | Project from part
+DLG-SKETCH-05 | screens | active | 0.1.0 r0 | - | Add or reference chooser
+DLG-WOOD-01 | screens | active | 0.1.0 r0 | - | Cabinet and Drawers
+DLG-WOOD-02 | screens | active | 0.1.0 r0 | - | Turning template
+DLG-WOOD-03 | screens | active | 0.1.0 r0 | - | Plan set
+FL-ASM-01 | flows | active | 0.1.0 r0 | - | A dropped part proposes a joint
+FL-CAM-01 | flows | active | 0.1.0 r0 | - | Can this job be posted?
+FL-CAM-02 | flows | active | 0.1.0 r0 | - | Machine setup and air cut
+FL-DRAW-01 | flows | active | 0.1.0 r0 | - | Make and finish a sheet
+FL-ELEC-01 | flows | active | 0.1.0 r0 | - | Get a board into the project
+FL-ELEC-02 | flows | active | 0.1.0 r0 | - | Wire the next connection
+FL-ELEC-03 | flows | active | 0.1.0 r0 | - | From breadboard to a clean board
+FL-ELEC-04 | flows | active | 0.1.0 r0 | - | Wire a moving or unsafe part
+FL-EXPORT-01 | flows | active | 0.1.0 r0 | - | Export and checks
+FL-EXPORT-02 | flows | active | 0.1.0 r0 | - | Cutting file check
+FL-EXPORT-03 | flows | active | 0.1.0 r0 | - | Import a file
+FL-HELP-01 | flows | active | 0.1.0 r0 | - | When a hint shows
+FL-HELP-02 | flows | active | 0.1.0 r0 | - | Tutorial step
+FL-HELP-03 | flows | active | 0.1.0 r0 | - | From failure to fix
+FL-HELP-04 | flows | active | 0.1.0 r0 | - | Sending a report
+FL-LIB-01 | flows | active | 0.1.0 r0 | - | Insert, snap and join
+FL-LIB-02 | flows | active | 0.1.0 r0 | - | Publish and approve
+FL-MACH-01 | flows | active | 0.1.0 r0 | - | Pattern steps
+FL-MODEL-01 | flows | active | 0.1.0 r0 | - | Select, preview, commit
+FL-MODEL-02 | flows | active | 0.1.0 r0 | - | Rebuild and repair
+FL-MODEL-03 | flows | active | 0.1.0 r0 | - | Edit an earlier step
+FL-MODEL-04 | flows | active | 0.1.0 r0 | - | Choose and test a fit
+FL-MOTION-01 | flows | active | 0.1.0 r0 | - | Finding a gear pair that fits
+FL-PARAM-01 | flows | active | 0.1.0 r0 | - | What typing a name in a value field does
+FL-PRINT-01 | flows | active | 0.1.0 r0 | - | From bodies to plates
+FL-SHELL-01 | flows | active | 0.1.0 r0 | - | Every tool: select, preview, commit
+FL-SHELL-02 | flows | active | 0.1.0 r0 | - | Open or start a project
+FL-SHELL-03 | flows | active | 0.1.0 r0 | - | Reach a tool that is not showing
+FL-SHELL-04 | flows | active | 0.1.0 r0 | - | Choose a way to look
+FL-SHELL-05 | flows | active | 0.1.0 r0 | - | See-through and the status block
+FL-SHELL-06 | flows | active | 0.1.0 r0 | - | Pictures or compact
+FL-SHELL-07 | flows | active | 0.1.0 r0 | - | Choose a look
+FL-SHELL-08 | flows | active | 0.1.0 r0 | - | Change a personal setting
+FL-SKETCH-01 | flows | active | 0.1.0 r0 | - | Which plane a new sketch gets
+FL-SKETCH-02 | flows | active | 0.1.0 r0 | - | What happens when a rule or size is added
+FL-SKETCH-03 | flows | active | 0.1.0 r0 | - | Bringing a sketch in from the Sketches panel
+FL-WOOD-01 | flows | active | 0.1.0 r0 | - | Join, test, fix
+SCR-ASM-01 | screens | active | 0.1.0 r0 | - | Assembly workspace
+SCR-ASM-02 | screens | active | 0.1.0 r0 | - | Explode and interference
+SCR-ASM-03 | screens | active | 0.1.0 r0 | - | Bill of materials
+SCR-ASM-04 | screens | active | 0.1.0 r0 | - | Position panel
+SCR-CAM-01 | screens | active | 0.1.0 r0 | - | CAM workspace
+SCR-CAM-02 | screens | active | 0.1.0 r0 | - | Operation panel
+SCR-CAM-03 | screens | active | 0.1.0 r0 | - | Simulation
+SCR-CAM-04 | screens | active | 0.1.0 r0 | - | Setup sheet
+SCR-CAM-05 | screens | active | 0.1.0 r0 | - | Board milling
+SCR-CAM-06 | screens | active | 0.1.0 r0 | - | Tool library
+SCR-DRAW-01 | screens | active | 0.1.0 r0 | - | Drawing workspace
+SCR-ELEC-01 | screens | active | 0.1.0 r0 | - | Breadboard view
+SCR-ELEC-02 | screens | active | 0.1.0 r0 | - | Board view
+SCR-ELEC-03 | screens | active | 0.1.0 r0 | - | Schematic view
+SCR-ELEC-04 | screens | active | 0.1.0 r0 | - | Linked board panel
+SCR-ELEC-05 | screens | active | 0.1.0 r0 | - | Layout result card and fix chip
+SCR-ELEC-06 | screens | active | 0.1.0 r0 | - | Wiring list
+SCR-ELEC-07 | screens | active | 0.1.0 r0 | - | Pin map
+SCR-ELEC-08 | screens | active | 0.1.0 r0 | - | Build sheet
+SCR-ELEC-09 | screens | active | 0.1.0 r0 | - | Electronics design check
+SCR-HELP-01 | screens | active | 0.1.0 r0 | - | Hint bar
+SCR-HELP-02 | screens | active | 0.1.0 r0 | - | Step card
+SCR-HELP-03 | screens | active | 0.1.0 r0 | - | Error coach
+SCR-HELP-04 | screens | active | 0.1.0 r0 | - | Interactive tutorial
+SCR-LIB-01 | screens | active | 0.1.0 r0 | - | Library rail
+SCR-LIB-02 | screens | active | 0.1.0 r0 | - | Insert and join panel
+SCR-LIB-03 | screens | active | 0.1.0 r0 | - | Sample gallery on the start screen
+SCR-MACH-01 | screens | active | 0.1.0 r0 | - | Metal stock shelf
+SCR-MACH-02 | screens | active | 0.1.0 r0 | - | Tolerance and fit
+SCR-MACH-03 | screens | active | 0.1.0 r0 | - | Hole wizard: threads and screws
+SCR-MACH-04 | screens | active | 0.1.0 r0 | - | Mark as machined
+SCR-MACH-05 | screens | active | 0.1.0 r0 | - | Casting
+SCR-MODEL-01 | screens | active | 0.1.0 r0 | - | Model workspace
+SCR-MODEL-02 | screens | active | 0.1.0 r0 | - | History bar
+SCR-MODEL-03 | screens | active | 0.1.0 r0 | - | Split view
+SCR-MODEL-04 | screens | active | 0.1.0 r0 | - | Editing banner and Used by strip
+SCR-MODEL-05 | screens | active | 0.1.0 r0 | - | Extrude and Push-pull
+SCR-MODEL-06 | screens | active | 0.1.0 r0 | - | Fillet and Chamfer
+SCR-MODEL-07 | screens | active | 0.1.0 r0 | - | Shell and Draft
+SCR-MODEL-08 | screens | active | 0.1.0 r0 | - | Hole
+SCR-MODEL-09 | screens | active | 0.1.0 r0 | - | Fit
+SCR-MODEL-10 | screens | active | 0.1.0 r0 | - | Split, Lip and Two-part enclosure
+SCR-MODEL-11 | screens | active | 0.1.0 r0 | - | Pattern, Mirror and Combine
+SCR-MODEL-12 | screens | active | 0.1.0 r0 | - | Edge profile
+SCR-MODEL-13 | screens | active | 0.1.0 r0 | - | Revolve, Sweep and Loft
+SCR-MODEL-14 | screens | active | 0.1.0 r0 | - | Text, artwork and scales
+SCR-MODEL-15 | screens | active | 0.1.0 r0 | - | Print features
+SCR-MOTION-01 | screens | active | 0.1.0 r0 | - | Motion panel
+SCR-MOTION-02 | screens | active | 0.1.0 r0 | - | Links and drive
+SCR-PARAM-01 | screens | active | 0.1.0 r0 | - | Parameters panel
+SCR-PARAM-02 | screens | active | 0.1.0 r0 | - | Value field
+SCR-PARAM-03 | screens | active | 0.1.0 r0 | - | Variant table
+SCR-PARAM-04 | screens | active | 0.1.0 r0 | - | Condition row
+SCR-PRINT-01 | screens | active | 0.1.0 r0 | - | Print tab
+SCR-PRINT-02 | screens | active | 0.1.0 r0 | - | Compare orientations
+SCR-SHELL-01 | screens | active | 0.1.0 r0 | - | Start screen
+SCR-SHELL-02 | screens | active | 0.1.0 r0 | - | Main window
+SCR-SHELL-03 | screens | active | 0.1.0 r0 | - | Command search
+SCR-SHELL-04 | screens | active | 0.1.0 r0 | - | Status bar
+SCR-SHELL-05 | screens | active | 0.1.0 r0 | - | Toolbar: tool-set switcher and pictures
+SCR-SHELL-06 | screens | active | 0.1.0 r0 | - | View controls
+SCR-SHELL-07 | screens | active | 0.1.0 r0 | - | Section view panel
+SCR-SHELL-08 | screens | active | 0.1.0 r0 | - | Status block
+SCR-SHELL-09 | screens | active | 0.1.0 r0 | - | Appearance panel
+SCR-SKETCH-01 | screens | active | 0.1.0 r0 | - | Sketch mode
+SCR-SKETCH-02 | screens | active | 0.1.0 r0 | - | Constraints list
+SCR-SKETCH-03 | screens | active | 0.1.0 r0 | - | Corners panel
+SCR-SKETCH-04 | screens | active | 0.1.0 r0 | - | Dimension tool and labels
+SCR-SKETCH-05 | screens | active | 0.1.0 r0 | - | Text panel
+SCR-SKETCH-06 | screens | active | 0.1.0 r0 | - | Sketches panel
+SCR-SKETCH-07 | screens | active | 0.1.0 r0 | - | Linked sketch chip and banner
+SCR-SKETCH-08 | screens | active | 0.1.0 r0 | - | Interface sketch panel
+SCR-WOOD-01 | screens | active | 0.1.0 r0 | - | Lumber and sheet shelves, and the Stock list
+SCR-WOOD-02 | screens | active | 0.1.0 r0 | - | Cut from stock
+SCR-WOOD-03 | screens | active | 0.1.0 r0 | - | Joinery
+SCR-WOOD-04 | screens | active | 0.1.0 r0 | - | Test fit and build order
+SCR-WOOD-05 | screens | active | 0.1.0 r0 | - | Panel from boards
+SCR-WOOD-06 | screens | active | 0.1.0 r0 | - | Turning profile
+SCR-WOOD-07 | screens | active | 0.1.0 r0 | - | Inlay
+SCR-WOOD-08 | screens | active | 0.1.0 r0 | - | Cut list, Lumber order and Sheet layout
+SCR-WOOD-09 | screens | active | 0.1.0 r0 | - | Process chips
+UC-ASM-01 | usecases | active | 0.1.0 r0 | - | Insert a part and join it
+UC-ASM-02 | usecases | active | 0.1.0 r0 | - | Build and check a large assembly
+UC-ASM-03 | usecases | active | 0.1.0 r0 | - | Position whole parts with constraints
+UC-ASM-04 | usecases | active | 0.1.0 r0 | - | Print the bill of materials
+UC-CAM-01 | usecases | active | 0.1.0 r0 | - | Set up and simulate a two-sided job
+UC-CAM-02 | usecases | active | 0.1.0 r0 | - | Carve a relief
+UC-CAM-03 | usecases | active | 0.1.0 r0 | - | Mill a circuit board
+UC-CAM-04 | usecases | active | 0.1.0 r0 | - | Set up an unknown machine
+UC-CAM-05 | usecases | active | 0.1.0 r0 | - | Post a job and try it in air
+UC-CAM-06 | usecases | active | 0.1.0 r0 | - | Machine a casting held in a vise
+UC-DRAW-01 | usecases | active | 0.1.0 r0 | - | Draw a part and take it to the bench
+UC-DRAW-02 | usecases | active | 0.1.0 r0 | - | Change the model and bring the sheet along
+UC-DRAW-03 | usecases | active | 0.1.0 r0 | - | Finish a shop drawing with holes and tolerances
+UC-ELEC-01 | usecases | active | 0.1.0 r0 | - | Fit an enclosure around a board
+UC-ELEC-02 | usecases | active | 0.1.0 r0 | - | Link a KiCad board or draw a simple one
+UC-ELEC-03 | usecases | active | 0.1.0 r0 | - | Plan and test a circuit on a breadboard
+UC-ELEC-04 | usecases | active | 0.1.0 r0 | - | Promote a breadboard and finish the board
+UC-ELEC-05 | usecases | active | 0.1.0 r0 | - | Check the circuit in another view
+UC-ELEC-06 | usecases | active | 0.1.0 r0 | - | Wire modules and configure the machine
+UC-ELEC-07 | usecases | active | 0.1.0 r0 | - | Mount modules and boards that are not in the library
+UC-ELEC-08 | usecases | active | 0.1.0 r0 | - | Keep a case in step with KiCad
+UC-ELEC-09 | usecases | active | 0.1.0 r0 | - | Place a part from the case
+UC-ELEC-10 | usecases | active | 0.1.0 r0 | - | Build the board at the bench
+UC-EXPORT-01 | usecases | active | 0.1.0 r0 | - | Export bodies to STL
+UC-EXPORT-02 | usecases | active | 0.1.0 r0 | - | Export a face or sketch for the laser or CNC
+UC-EXPORT-03 | usecases | active | 0.1.0 r0 | - | Send a multicolour print to the slicer
+UC-EXPORT-04 | usecases | active | 0.1.0 r0 | - | Print a plan at true scale
+UC-EXPORT-05 | usecases | active | 0.1.0 r0 | - | Bring in a part or a mesh
+UC-HELP-01 | usecases | active | 0.1.0 r0 | - | Make a part with guidance
+UC-HELP-02 | usecases | active | 0.1.0 r0 | - | Build a first part in the tutorial
+UC-HELP-03 | usecases | active | 0.1.0 r0 | - | Repair a failed step
+UC-HELP-04 | usecases | active | 0.1.0 r0 | - | Report a problem as a tester
+UC-LIB-01 | usecases | active | 0.1.0 r0 | - | Publish a part as a template
+UC-LIB-02 | usecases | active | 0.1.0 r0 | - | Insert a part and join it
+UC-LIB-03 | usecases | active | 0.1.0 r0 | - | Publish and use a sample project
+UC-LIB-04 | usecases | active | 0.1.0 r0 | - | Suggest a change to a shared part
+UC-LIB-05 | usecases | active | 0.1.0 r0 | - | Use a router base or measure a plate
+UC-MACH-01 | usecases | active | 0.1.0 r0 | - | A plate with toleranced holes
+UC-MACH-02 | usecases | active | 0.1.0 r0 | - | From finished part to pattern
+UC-MODEL-01 | usecases | active | 0.1.0 r0 | - | Sketch on a face and push or pull it
+UC-MODEL-02 | usecases | active | 0.1.0 r0 | - | Recover from a step that cannot be rebuilt
+UC-MODEL-03 | usecases | active | 0.1.0 r0 | - | Find and fix the step that spoiled the shape
+UC-MODEL-04 | usecases | active | 0.1.0 r0 | - | Edit a sketch that already made a solid
+UC-MODEL-05 | usecases | active | 0.1.0 r0 | - | Reorder or switch off a step
+UC-MODEL-06 | usecases | active | 0.1.0 r0 | - | Round and bevel edges
+UC-MODEL-07 | usecases | active | 0.1.0 r0 | - | Hollow a body or make a two-part case
+UC-MODEL-08 | usecases | active | 0.1.0 r0 | - | Make a hole, a socket or a fit
+UC-MODEL-09 | usecases | active | 0.1.0 r0 | - | Repeat, mirror and combine
+UC-MODEL-10 | usecases | active | 0.1.0 r0 | - | Run a profile around edges
+UC-MODEL-11 | usecases | active | 0.1.0 r0 | - | Put lettering, artwork or a scale on a part
+UC-MODEL-12 | usecases | active | 0.1.0 r0 | - | Add a clip, hinge, spring or light window
+UC-MOTION-01 | usecases | active | 0.1.0 r0 | - | Make a matched gear pair
+UC-MOTION-02 | usecases | active | 0.1.0 r0 | - | Lay out a belt drive
+UC-MOTION-03 | usecases | active | 0.1.0 r0 | - | Test and tune a mechanism
+UC-MOTION-04 | usecases | active | 0.1.0 r0 | - | Design a linkage and mirror it
+UC-MOTION-05 | usecases | active | 0.1.0 r0 | - | Check a lift against its spring
+UC-PARAM-01 | usecases | active | 0.1.0 r0 | - | Change one value and let the model follow
+UC-PARAM-02 | usecases | active | 0.1.0 r0 | - | Name a number while typing it
+UC-PARAM-03 | usecases | active | 0.1.0 r0 | - | Copy a set of parameters to another project
+UC-PARAM-04 | usecases | active | 0.1.0 r0 | - | Build and export a family of sizes
+UC-PARAM-05 | usecases | active | 0.1.0 r0 | - | Let a switch turn a feature on or off
+UC-PRINT-01 | usecases | active | 0.1.0 r0 | - | Colour, lay out and check a multicolour print
+UC-PRINT-02 | usecases | active | 0.1.0 r0 | - | Choose a printer and keep the part on its bed
+UC-SHELL-01 | usecases | active | 0.1.0 r0 | - | Start a project for my craft
+UC-SHELL-02 | usecases | active | 0.1.0 r0 | - | Get work back after a crash
+UC-SHELL-03 | usecases | active | 0.1.0 r0 | - | Find a tool, switch workspace or change the type
+UC-SHELL-04 | usecases | active | 0.1.0 r0 | - | Look around and inside a model
+UC-SHELL-05 | usecases | active | 0.1.0 r0 | - | Keep the working part visible in an assembly
+UC-SHELL-06 | usecases | active | 0.1.0 r0 | - | Learn the toolbar from its pictures
+UC-SHELL-07 | usecases | active | 0.1.0 r0 | - | Preview a finish
+UC-SHELL-08 | usecases | active | 0.1.0 r0 | - | Set HackCAD up for the way I work
+UC-SHELL-09 | usecases | active | 0.1.0 r0 | - | Undo an experiment
+UC-SHELL-10 | usecases | active | 0.1.0 r0 | - | Save a project and open it elsewhere
+UC-SKETCH-01 | usecases | active | 0.1.0 r0 | - | Sketch on a face or plane and finish
+UC-SKETCH-02 | usecases | active | 0.1.0 r0 | - | Make a sketch fully defined
+UC-SKETCH-03 | usecases | active | 0.1.0 r0 | - | Settle a clash between two rules
+UC-SKETCH-04 | usecases | active | 0.1.0 r0 | - | Take outlines and holes from another part
+UC-SKETCH-05 | usecases | active | 0.1.0 r0 | - | Round corners in groups
+UC-SKETCH-06 | usecases | active | 0.1.0 r0 | - | Dimension a bracket with a set angle
+UC-SKETCH-07 | usecases | active | 0.1.0 r0 | - | Put words on a panel
+UC-SKETCH-08 | usecases | active | 0.1.0 r0 | - | Reuse a sketch, as a copy or as a reference
+UC-SKETCH-09 | usecases | active | 0.1.0 r0 | - | Share a shape between parts
+UC-WOOD-01 | usecases | active | 0.1.0 r0 | - | From stock to a tested bookshelf
+UC-WOOD-02 | usecases | active | 0.1.0 r0 | - | Cabinet with drawers, and a wide top
+UC-WOOD-03 | usecases | active | 0.1.0 r0 | - | Design a turned leg and print its template
+UC-WOOD-04 | usecases | active | 0.1.0 r0 | - | Inlay a compass rose
+UC-WOOD-05 | usecases | active | 0.1.0 r0 | - | Cut list, shopping and plans
+UC-WOOD-06 | usecases | active | 0.1.0 r0 | - | One project, several shops
+UXR-ASM-001 | requirements | active | 0.1.0 r0 | - | Placed, partly placed and free look different without colour
+UXR-CAM-001 | requirements | active | 0.1.0 r0 | - | The safe choice is the default
+UXR-CAM-002 | requirements | active | 0.1.0 r0 | - | Shop words are explained where they are used
+UXR-DRAW-001 | requirements | active | 0.1.0 r0 | - | Sheets look the same for everyone
+UXR-ELEC-001 | requirements | active | 0.1.0 r0 | - | One selection in every view
+UXR-ELEC-002 | requirements | active | 0.1.0 r0 | - | Colours and marks on boards
+UXR-ELEC-003 | requirements | active | 0.1.0 r0 | - | Say what is wrong and what to do
+UXR-ELEC-004 | requirements | active | 0.1.0 r0 | - | The underside is always marked and mirrored
+UXR-HELP-001 | requirements | active | 0.1.0 r0 | - | What fades and what stays
+UXR-HELP-002 | requirements | active | 0.1.0 r0 | - | How messages are worded
+UXR-LIB-001 | requirements | active | 0.1.0 r0 | - | Sizes always name their source
+UXR-LIB-002 | requirements | active | 0.1.0 r0 | - | The insert mode is always visible
+UXR-MACH-001 | requirements | active | 0.1.0 r0 | - | Standards are shown by name
+UXR-MODEL-001 | requirements | active | 0.1.0 r0 | - | Every tool works the same way
+UXR-MODEL-002 | requirements | active | 0.1.0 r0 | - | Problems are shown where they are
+UXR-MODEL-003 | requirements | active | 0.1.0 r0 | - | One meaning per colour in history
+UXR-MOTION-001 | requirements | active | 0.1.0 r0 | - | One mechanism, one place
+UXR-MOTION-002 | requirements | active | 0.1.0 r0 | - | Playback and plots stay usable without animation or colour
+UXR-PARAM-001 | requirements | active | 0.1.0 r0 | - | Every number field is the same field
+UXR-PARAM-002 | requirements | active | 0.1.0 r0 | - | Values read in the project's units
+UXR-PRINT-001 | requirements | active | 0.1.0 r0 | - | Gaps are shown with a number and a plain word
+UXR-SHELL-001 | requirements | active | 0.1.0 r0 | - | One cycle for every tool
+UXR-SHELL-002 | requirements | active | 0.1.0 r0 | - | Colour roles, never colour alone
+UXR-SHELL-003 | requirements | active | 0.1.0 r0 | - | Keyboard map
+UXR-SHELL-004 | requirements | active | 0.1.0 r0 | - | Size, density and motion
+UXR-SHELL-005 | requirements | active | 0.1.0 r0 | - | Units and values in fields
+UXR-SHELL-006 | requirements | active | 0.1.0 r0 | - | Empty panels and recommendations explain themselves
+UXR-SHELL-007 | requirements | active | 0.1.0 r0 | - | The lower-right corner holds overlays
+UXR-SKETCH-001 | requirements | active | 0.1.0 r0 | - | Sketch states never rely on colour
+UXR-SKETCH-002 | requirements | active | 0.1.0 r0 | - | Keys inside sketch mode
+UXR-SKETCH-003 | requirements | active | 0.1.0 r0 | - | Nothing in a sketch changes silently
+UXR-SKETCH-004 | requirements | active | 0.1.0 r0 | - | Plain names for sketch items and rules
+UXR-SKETCH-005 | requirements | active | 0.1.0 r0 | - | Linked values light up together
+UXR-WOOD-001 | requirements | active | 0.1.0 r0 | - | Shop words, true sizes

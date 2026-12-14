@@ -1,5 +1,5 @@
 site_name: HackCAD
-site_description: The HackCAD definition.
+site_description: HackCAD, approachable CAD/CAM for makers. Definition, design, specification, implementation and user guide.
 docs_dir: docs
 
 theme:
@@ -33,11 +33,54 @@ markdown_extensions:
 nav:
   - Definition:
       - Home: definition/index.md
+      - Implementation plan: definition/implementation-plan.md
+      - Features:
+          - App and documents: definition/features/app.md
+          - Project types and workspaces: definition/features/type.md
+          - Viewport and display: definition/features/view.md
+          - Sketching: definition/features/skt.md
+          - Parameters and variants: definition/features/prm.md
+          - History and rebuild: definition/features/hist.md
+          - Modelling features: definition/features/feat.md
+          - Component library: definition/features/lib.md
+          - Import and export: definition/features/xch.md
+          - 3D printing: definition/features/prt.md
+          - Drawings: definition/features/drw.md
+          - Fabrication process: definition/features/fab.md
+          - Woodworking: definition/features/wood.md
+          - Machining and casting: definition/features/mach.md
+          - CAM: definition/features/cam.md
+          - Assemblies: definition/features/asm.md
+          - Mechanisms and motion: definition/features/mot.md
+          - Electronics: definition/features/elec.md
       - Change history: definition/meta/change-history.md
   - Design:
       # outline: design
   - Specification:
       - Home: specification/index.md
+      - Architecture:
+          - Elements: specification/architecture/elements.md
+          - Data model: specification/architecture/model.md
+          - Decisions: specification/architecture/decisions.md
+      - Requirements:
+          - App and documents: specification/requirements/app.md
+          - Project types and workspaces: specification/requirements/type.md
+          - Viewport and display: specification/requirements/view.md
+          - Sketching: specification/requirements/skt.md
+          - Parameters and variants: specification/requirements/prm.md
+          - History and rebuild: specification/requirements/hist.md
+          - Modelling features: specification/requirements/feat.md
+          - Component library: specification/requirements/lib.md
+          - Import and export: specification/requirements/xch.md
+          - 3D printing: specification/requirements/prt.md
+          - Drawings: specification/requirements/drw.md
+          - Fabrication process: specification/requirements/fab.md
+          - Woodworking: specification/requirements/wood.md
+          - Machining and casting: specification/requirements/mach.md
+          - CAM: specification/requirements/cam.md
+          - Assemblies: specification/requirements/asm.md
+          - Mechanisms and motion: specification/requirements/mot.md
+          - Electronics: specification/requirements/elec.md
       - Change history: specification/meta/change-history.md
   - Implementation:
       - Home: implementation/index.md

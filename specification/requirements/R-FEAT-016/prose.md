@@ -1,0 +1,9 @@
+**Requirement.** A hole step has a type (Simple, Counterbore, Countersink, Tapped, Heat-set insert or Slot), a screw or insert, a depth, and one or more positions. The sizes come from the library entry of the screw or insert, each with its source; the step remembers "M3 socket head", not the numbers, so changing to M4 changes every size. With Custom the member types them. A hole goes Through all material in its path or to a depth; the depth is measured where the hole has its full diameter, and a drilled hole ends in a 118° point. A countersink is just deep enough for the screw head to be level with the surface. Holes are placed by X and Y, on sketch points, or centred on a round edge, and follow these. A slot has the width of the hole, and "±1.5" lets the screw move 1.5 mm to each side.
+
+A blind hole that breaks through gets an amber warning; a hole that misses the part is red.
+
+The first tables hold M2 to M8, #4 to 1/4 in, #10, M2 to M5 heat-set inserts and the 1/4-20 insert. Clearance holes follow ISO 273 medium and the US normal fit; tap drills are nominal diameter minus pitch. These standards are assumed, because the sources name no table. Full thread standards come with F-MACH-3.
+
+**Rationale.** Choosing the screw instead of looking up diameters removes a common mistake (SRC-18#p25).
+
+**Verification.** Measures of a hole of each type.

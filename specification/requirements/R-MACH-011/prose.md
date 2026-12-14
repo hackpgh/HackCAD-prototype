@@ -1,0 +1,5 @@
+**Requirement.** Faces marked as machined get extra metal, 2 mm unless changed (0 to 10 mm), so there is something to cut. A bore gets smaller by twice that: Ø22 becomes Ø18. Holes along the pull direction under Ø12 are cast solid and drilled later, because small holes cast badly; the limit can be changed, and single holes kept. A hole that the allowance would close is filled too. Holes at an angle to the pull would need a separate sand core. The core check finds them; those under Ø20 are set to Drill after casting, larger ones to Sand core, and the member can change each. The reason is given in one line. Holes to drill later are put on a list for the machining job. A hole made with a core is solid on the pattern, open in the as-cast part, and listed as "needs a sand core".
+
+**Rationale.** The 2 mm, Ø12 and Ø20 are from SRC-22#p11 and p12 and UF-41. The two limits are for different holes: Ø12 for holes along the pull, Ø20 for holes across it. The 5° and the 10 mm limit are assumed. HackCAD does not model the core or its prints.
+
+**Verification.** GoogleTest on the side plate.

@@ -1,0 +1,39 @@
+---
+id: SCR-DRAW-01
+title: Drawing workspace
+status: active
+version: 0.1.0
+rev: 0
+maturity: draft
+area: DRAW
+serves: [F-DRW-1, F-DRW-2 (E4 E5 S5 I5 I6), F-DRW-3 (E6 I7), F-DRW-4 (E7 E8 S6)]
+satisfies: [F-DRW-1.AC1, F-DRW-1.AC3, F-DRW-1.AC4, F-DRW-1.AC5, F-DRW-1.AC6, F-DRW-2.AC1, F-DRW-2.AC2, F-DRW-2.AC4, F-DRW-3.AC1, F-DRW-3.AC3, F-DRW-4.AC1, F-DRW-4.AC2, F-DRW-4.AC4]
+source: [SRC-15#p38, SRC-16#p17, SRC-16#p18, SRC-18#p31, SRC-20#p16, SRC-20#p17]
+hash: 68c2aa58b192
+pins: [definition@0.2.0]
+---
+
+E1: Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours
+E2: Sheet list | all sheets | thumbnails with names; "New sheet" at the end
+E3: Title block | document and part properties | name, material, scale, units, general tolerance, drawn by, date, sheet 1 of 2; click a cell to edit it
+E4: Toolbar | — | "Add view", "Section", "Detail", "Dimension", "Import model dims", "Hole table", "Fit", "Tolerance", "Finish symbol", "Note", "Cut list", "Export"
+E5: Suggestion line | hint bar | "This part has hidden depths · Add a section"
+E6: Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth"; can be dragged like a view
+E7: Properties panel | the selected view, dimension or symbol | scale, hidden lines on or off, label, tolerance
+E8: Tolerance panel | — | a picture button per characteristic with its name ("Flatness", "Position"), value, datums
+S1: state no sheets: → "No drawings yet · Click New sheet to draw a part"
+S2: state updating: the model changed → views show their last lines with a small spinner; the sheet stays usable
+S3: state for review: a dimension or frame lost its edge → amber with an exclamation circle and "The edge this measured is gone · Pick another edge or Remove"
+S4: state source missing: the drawn part was deleted → the sheet keeps its last views in grey with "The part was deleted"
+S5: state section drawing: after Section → the line across the view follows the mouse with arrows showing the looking direction
+S6: state unknown datum: a frame refers to a removed datum → amber, as S3
+I1: entry: the Drawing tab
+I2: click one edge → its length, or its diameter when round; click two edges or points → the distance or the angle; click to place
+I3: drag a view → it snaps into line with the view it was projected from; Alt drags it freely
+I4: double-click a dimension that came from the model → opens that feature's value in Model
+I5: Section: click two points across a view, then click where the section goes
+I6: Import model dims → places them; Undo takes them all away again
+I7: hover a row of the hole table → its hole is highlighted, and the reverse
+I8: D starts Dimension; Delete removes the selected dimension or view; Ctrl/Cmd+E exports
+A1: views, dimensions and table rows can be reached with Tab and are announced, for example "Dimension, 3 1/2 inches, width, top view"
+A2: dashed and solid lines differ in pattern and not only in weight

@@ -1,0 +1,1 @@
+One solid piece of a part. The document stores only what the user decided about it (name, colour, filament slot, material); its shape is computed. Colour and slot go into 3MF files and material into the BOM (SRC-15#p46).

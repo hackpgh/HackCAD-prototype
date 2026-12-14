@@ -1,0 +1,3 @@
+**Problem.** Rounding is the step that fails most often in kernels like Open CASCADE, and the one that breaks most when the model changes. Members also end up with dozens of fillet steps, each with its own number.
+
+**Change.** One step holds all edges, sorted into groups A, B, C, each with one value or parameter. Picking one edge takes the whole smooth chain. Chamfers can be set by distance and angle, so an underside that prints without supports is one entry. Corners where different rounds meet can be blended smoothly. When a round cannot be built, HackCAD names the edge and offers a size that fits, or a chamfer.

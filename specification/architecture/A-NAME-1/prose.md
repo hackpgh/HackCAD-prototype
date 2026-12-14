@@ -1,0 +1,5 @@
+Gives faces and edges names that survive a rebuild, so a fillet still finds its edge after an earlier dimension changes. A name is the path that made the face or edge: feature ID, sketch entity ID and role, such as `extrude-7/line-3/side` (SRC-15#p45).
+
+References in the document store these names. After a rebuild the resolver first looks for the same name. If it is gone or ambiguous, the resolver looks for the closest match by geometry and marks the reference as a guess, so the user is told; if nothing is close enough, the reference is reported lost and the repair screen lets the user pick again. This is the biggest technical risk in the project (SRC-15#p60-61), so it is tested on a growing set of saved models: every tutorial step is stored, an upstream value is changed, and all references must still resolve (SRC-29#p7).
+
+Names are built from the operation history the kernel adapter returns. OCCT's own naming framework is not used, because HackCAD's names must also work without a kernel-specific document.

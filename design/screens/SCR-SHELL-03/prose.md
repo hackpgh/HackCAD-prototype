@@ -1,0 +1,1 @@
+The way to reach any tool from any project type. Members who know what they want, but not where it lives, type its name; the result also teaches the shortcut. Matching names from other programs is an assumption that helps members arriving from SketchUp or Fusion.

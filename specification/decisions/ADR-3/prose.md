@@ -1,0 +1,5 @@
+**Context.** Parametric solid modelling needs booleans, fillets, shells, STEP and hidden lines at production quality. Writing a kernel takes years, Parasolid costs money that does not fit a free app, and the Rust kernels are too young (SRC-15#p43, SRC-17#p3).
+
+**Decision.** HackCAD uses Open CASCADE 8 (LGPL-2.1 with an exception) and hides it behind a kernel adapter. The sketch solver (PlaneGCS) is wrapped in the same way by the solver component.
+
+**Consequences.** We get a proven kernel that builds for every target, including iPadOS and WebAssembly. We also get its weaknesses: fillets and booleans sometimes fail, so each operation is checked, errors are caught per feature, and the user is told what would work (SRC-15#p61). Faces have no lasting identity in the kernel, so HackCAD names them itself. Because nothing outside the adapter includes a kernel header, another kernel could replace it. Open CASCADE is large; its viewer modules are left out, since HackCAD draws with its own renderer.

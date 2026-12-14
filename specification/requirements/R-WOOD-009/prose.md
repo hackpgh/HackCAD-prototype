@@ -1,0 +1,5 @@
+**Requirement.** Click the cabinet's opening and say how many drawers (1 to 12). Each box is exactly the opening less the gap of the chosen slides on both sides, and as long as the slides. Heights are even, or graduated with the smallest on top; for three drawers the heights are in the proportion 3 : 4 : 5. Overlay fronts cover 3/8 in around the opening; inset fronts sit 1/8 in inside it; neighbouring fronts are 1/8 in apart. Boxes are 1/2 in plywood with rabbets and a 1/4 in bottom, and 1 in lower than their front. Boxes and fronts go to the cut list, slides to the shopping list. Slides that are too long for the cabinet are refused and a shorter one is named. Choices are shown as pictures, with a section of the opening that names each gap.
+
+**Rationale.** For the mill stand (SRC-23#p7) the opening is 19.58 in wide, so a box is 18.58 in. The proportion for graduated drawers, the gaps between fronts, the box height and the 1/2 in behind the slides are assumed.
+
+**Verification.** GoogleTest for sizes, Qt Test for pictures.

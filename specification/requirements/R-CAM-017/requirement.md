@@ -1,0 +1,24 @@
+---
+id: R-CAM-017
+title: Flipped setup on registration pins
+status: active
+version: 0.2.0
+rev: 0
+page: REQ.CAM
+slot: reqs
+order: 17
+source: [F-CAM-1.AC4, F-CAM-1.AC5, F-CAM-1.C4]
+constrained_by: [A-CAM-1]
+design: [DLG-CAM-02.E1, DLG-CAM-02.E3, DLG-CAM-02.E4, DLG-CAM-02.E6, DLG-CAM-02.S1, DLG-CAM-02.S2]
+requires: [R-CAM-009, R-CAM-003]
+hash: 570fae296285
+---
+
+C1: A-CAM-1 MUST turn the blank by 180 degrees about the stock's centre line parallel to X or to Y, so that a flip on X takes (x, y, z) to (x, -y, -z) measured from the stock's centre.
+C2: A-CAM-1 MUST place two pins on the flip axis, one in each margin, with a default diameter of 6.35 mm, and with at least 3 mm of material between a hole and both the stock's edge and the part.
+C3: A-CAM-1 MUST refuse to place pins when the margin is narrower than the pin's diameter plus 6 mm, giving the margin that is needed.
+C4: A-CAM-1 MUST make drilling the pin holes the first operation of the first setup, through the stock and 6 mm into the spoilboard.
+C5: A-CAM-1 MUST work out where each pin hole lies after the flip and report an error naming the pin and the distance when it misses its hole by more than 0.05 mm.
+C6: A-CAM-1 MUST treat a failed pin check as a reason that blocks posting.
+C7: A-CAM-1 MUST move the outline cut to the last setup and cut it last there.
+V1: The router table's pins are at (0.25, 7.5) and (20.75, 7.5) in, and land on themselves after the flip.

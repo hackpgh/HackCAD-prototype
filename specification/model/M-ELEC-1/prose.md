@@ -1,0 +1,1 @@
+An electronic part and the nets its pins are on. All the nets together are the project's one netlist, shared by every board, breadboard and schematic (SRC-15#p47). Parts are placed on layouts, but connections exist only here.

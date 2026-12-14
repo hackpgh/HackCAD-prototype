@@ -1,0 +1,5 @@
+**Requirement.** A printer profile is a data file. It holds the printer's name, build volume (X × Y × Z in mm), nozzle diameter, number of filament slots, clearances, and where each number came from. Two ship with the app: **Prusa MK4**, 250 × 210 × 220 mm, one slot; and **Bambu P1S + AMS**, 256 × 256 × 256 mm, four slots. Both have a 0.4 mm nozzle. A file with a missing or impossible value (a size of 0, or a slot count outside 1–16) is skipped with a message that names the file and the field; the other profiles still load. The project remembers which printer was chosen, and choosing one can be undone.
+
+**Rationale.** Space admins can add a printer by adding a file. The 250 × 210 mm bed is from SRC-25#p6 and the four slots from SRC-24#p22. The MK4 height, the P1S volume and the nozzle sizes are not in the sources: verify them against the makers' published specifications before release. The 16-slot limit is assumed (four AMS units of four).
+
+**Verification.** GoogleTest loads the shipped files and broken copies of them; Qt Test drives the printer picker.

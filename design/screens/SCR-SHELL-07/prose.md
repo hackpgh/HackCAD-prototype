@@ -1,0 +1,1 @@
+A slice through the view for checking walls, lips and clearances. It is a way of looking, not a feature: nothing joins the history and exports are unaffected. The hatching means colour is not the only cue for cut material. Arrow-key steps are assumed.

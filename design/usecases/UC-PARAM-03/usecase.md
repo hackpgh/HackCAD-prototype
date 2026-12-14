@@ -1,0 +1,26 @@
+---
+id: UC-PARAM-03
+title: Copy a set of parameters to another project
+status: active
+version: 0.1.0
+rev: 0
+area: PARAM
+serves: [F-PRM-2]
+realizes: [F-PRM-2.UC-2]
+satisfies: [F-PRM-2.AC4]
+persona: all
+screens: [SCR-PARAM-01, DLG-PARAM-03]
+source: [SRC-15#p39, SRC-18#p6]
+maturity: draft
+hash: b419d55f0427
+pins: [definition@0.2.0]
+---
+
+G1: Reuse a system's sizes in a second project.
+P1: One project holds the parameters, for example in a group named Gridfinity.
+T1: The member opens the group's menu in the Parameters panel.
+S1: Choose Copy set. The set is on the clipboard.
+S2: Open the other project and choose Paste set in its Parameters panel.
+S3: Check the list of what will be added, and settle any name that exists already (DLG-PARAM-03).
+X1: S2 — the clipboard holds no set → Paste set is grey.
+O1: The second project has its own copies. Changing one project does not change the other.

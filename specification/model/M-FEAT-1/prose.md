@@ -1,0 +1,1 @@
+One step in the history: a sketch, an extrude, a fillet, a joint cut. It stores its type, what it refers to and its settings. The ordered list of features is the timeline the user sees (SRC-15#p46). Modules add their own types, so the settings are checked against the schema of the type.

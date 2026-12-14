@@ -1,0 +1,32 @@
+---
+id: DLG-ELEC-01
+title: Add board
+status: active
+version: 0.1.0
+rev: 0
+area: ELEC
+source: [SRC-19#p4, SRC-19#p5, SRC-21#p3, SRC-28#p10, SRC-16#p22, SRC-18#p37]
+serves: [F-ELEC-1 (E1 E3 I2), F-ELEC-2 (E1 E2 I2), F-ELEC-3 (E1 E4 E5 I3), F-ELEC-9 (E1 E6 I4), F-ELEC-7 (E6 I4)]
+satisfies: [F-ELEC-1.AC1, F-ELEC-1.AC5, F-ELEC-3.AC1]
+maturity: draft
+hash: c2d73ce6313d
+pins: [definition@0.2.0]
+---
+
+E1: Route cards | fixed list: "Draw a board here", "Link a KiCad file", "Proto board", "Reference board" | pick one; each card has a picture and one line: "Mill it in the space", "Made by a fab house", "Plan and test on a breadboard or perfboard", "Type the size of a board you have"
+E2: Continue | — | enabled once a card is picked; "Draw a board here" closes the dialog and opens the Board view on a millimetre grid with the outline tool active
+E3: File picker | `.kicad_pcb`, `.step`, `.stp` | shown for "Link a KiCad file"; picking a file links it at once
+E4: Proto board types | "Breadboard" (Full, Half, Mini), "Perfboard", "Stripboard", "Bus-pattern board" | each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered"
+E5: Size fields | "Columns" and "Rows" in holes | shown for Perfboard, Stripboard and Bus-pattern board; defaults 24 × 18
+E6: Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page
+E7: Add board | — | creates the proto board; the button is disabled until a type and a valid size are chosen
+S1: state start: nothing picked → Continue is disabled and the hint bar reads "Pick how you want to make the board."
+S2: state size not valid: a size outside 1 to 100 holes → the field is outlined in red with "Use 1 to 100 holes."
+S3: state file not supported: the file is from another KiCad version → "This file was saved by KiCad 7. HackCAD reads KiCad 9 and 10. In KiCad, choose File ▸ Export ▸ STEP and link that file." with Choose another file (the numbers come from the file and the app)
+S4: state file not readable: the file is damaged or is not a board → "HackCAD couldn't read a board in this file." with the first problem found and Choose another file
+I1: entry: Board in the Electronics toolbar, or "Board" in command search
+I2: exit: drawing opens SCR-ELEC-02; a linked file opens SCR-ELEC-02 with the panel of SCR-ELEC-04
+I3: exit: a proto board opens SCR-ELEC-01; Netlist (if the project has none yet) and "Breadboard layout" appear in the model tree
+I4: exit: a reference board opens DLG-ELEC-07
+I5: Esc or Cancel closes the dialog and changes nothing
+A1: arrow keys move between cards, Space picks, Enter continues; each card is announced with its name and its line

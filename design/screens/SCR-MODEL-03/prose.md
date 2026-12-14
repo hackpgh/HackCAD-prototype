@@ -1,0 +1,1 @@
+Split view compares one step with the finished part. The left side can be looked at and measured but not changed: changing history always goes through the editing banner, so there is one way to do it.

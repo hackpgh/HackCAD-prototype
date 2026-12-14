@@ -1,0 +1,5 @@
+Solves sketches: given lines, arcs and circles plus constraints and dimensions, it finds positions that satisfy all of them, and says what is still free. It wraps PlaneGCS, the solver from FreeCAD (SRC-15#p43, SRC-17#p3), and adds what HackCAD needs to explain itself: each remaining freedom as a direction, and each clash as the smallest useful set of rules that disagree.
+
+The same solver places parts on boards and plates. There each part is a rigid body with two positions and an angle, and only the directions the solver reports as free may be moved by auto layout (SRC-15#p46).
+
+The component is stateless: a sketch and a drag target go in, positions and a report come out. Property tests throw random drags at it and check that constraints still hold and that the count of freedoms is right (SRC-15#p58). The repeatability limit of 1e-6 mm is assumed. PlaneGCS is LGPL, so it is built as its own shared library. Its upstream source also uses Boost.Graph headers; that extra dependency is to be evaluated when the solver is first added.

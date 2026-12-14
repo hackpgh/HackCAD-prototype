@@ -1,0 +1,1 @@
+The plan for cutting something. A job picks a machine and stock; each setup is one way the stock is held (side, zero, pins); each operation is one tool doing one thing (SRC-15#p57). Toolpaths are computed and not stored. The geometry can be model features, the layers of a board, or a height field made from a depth map.

@@ -1,0 +1,1 @@
+A reusable part with adjustable settings: a screw, a stepper motor, an ESP32 board, a drawer slide, or a template published by a member. It is a HackCAD part with exposed parameters, a size table, connectors for snapping and a footprint for what it cuts into its host (SRC-15#p47, SRC-15#p50-51).

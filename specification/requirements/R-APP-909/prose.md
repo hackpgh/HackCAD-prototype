@@ -1,0 +1,5 @@
+**Requirement.** A benchmark program measures three things people feel: solving a sketch of 200 entities (budget 16 ms), previewing a typical extrude edit (100 ms), and rebuilding a part with 50 features (1 s). CI runs it on every push, for the new version and for the version it is compared with, one after the other on the same machine. The build fails when any result is over its budget or more than 10% slower than before. The results are kept and shown as a table.
+
+**Rationale.** These budgets are what makes dragging feel live (SRC-15#p57), and small losses add up unless someone counts them. Hosted CI machines differ from run to run, so comparing two versions on the same machine is fairer than comparing with a stored number. To calm the noise, each value is the median of 20 runs, and a slowdown must show twice. Those two rules are assumed; the budgets and the 10% come from the sources. The budgets on the slowest supported computer are checked separately before 1.0.
+
+**Verification.** The comparison is tested with made-up results, and a trial branch with an added delay fails.

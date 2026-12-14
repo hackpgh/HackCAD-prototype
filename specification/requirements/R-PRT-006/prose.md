@@ -1,0 +1,5 @@
+**Requirement.** For a body, HackCAD proposes up to six ways to lie on the bed: flat sides on which it would stand without tipping, leaving out those that do not fit the printer or look the same. Each shows its height, how much area would need support, and its surface finish. Finish depends on gentle slopes, which print as visible steps: less than 5 % of the surface is "smooth", 5–20 % "fair", more is "rough". The recommended one needs the least support; ties go to the better finish, then the larger flat area, then the lower height, and one sentence says which of these decided. A body without a flat side gets its three most stable positions and the note "No flat side". The member can also click any flat face. Their choice is kept when the part is edited or packed. Results for a normal body (up to 100,000 triangles) appear within 2 seconds.
+
+**Rationale.** Comparing is how members learn (UF-62, SRC-15#p28). The sources give no numbers for finish, number of candidates or time: the limits here are assumed and can be tuned after the first usability session.
+
+**Verification.** GoogleTest on solids whose best side is known.

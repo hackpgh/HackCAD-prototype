@@ -1,0 +1,5 @@
+**Requirement.** The History bar lists the steps of the active part in build order with icon, name and key value ("Fillet 2 · r_top = 12"). New steps are numbered per tool, with the next number never used in that part, so "Fillet 2" never means two different steps; the member can rename them. A click rolls the history back to a step, a double-click edits it, and Roll to end returns. The position of the rollback bar belongs to the part, is saved with it, and can be undone. Only the steps before the bar are built, and normally they come from the cache. A step made while rolled back is inserted at the bar, and later steps follow it when the history is rolled forward. A sketch that is not fully defined, and the first step built on it, carry a blue dot; they work normally. With the keyboard, Left and Right move between steps, Enter edits and Space suppresses.
+
+**Rationale.** This is the timeline members know from Fusion (SRC-15#p17, SRC-28#p4). Numbers that are never reused keep error messages unambiguous.
+
+**Verification.** A scripted session in the app and unit tests of the commands.

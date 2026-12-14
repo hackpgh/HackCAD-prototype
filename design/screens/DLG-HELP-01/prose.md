@@ -1,0 +1,1 @@
+A short form with nothing hidden: the preview is the whole report. The system details cannot be edited in the form, so what the developer reads is reliable. A tester who does not want to share them can cancel.

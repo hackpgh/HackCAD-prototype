@@ -1,0 +1,1 @@
+The card under the board reports what auto layout did. It names any connection that is still open and what is in its way, and it offers the next step. The fix chip appears right beside an overlap while a part is being moved.

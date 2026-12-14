@@ -1,0 +1,5 @@
+The only door into the core. Every shell (the Qt app now, the iPad slices and the web version after 1.0) calls the same C functions in the same process: commands go in, events and meshes come out, all described by one versioned schema (SRC-15#p42-43, SRC-17#p7). Shells never see a B-rep shape, so a shell can be replaced without touching geometry code.
+
+The functions are declared in one header, `hackcad/hc_api.h`, and start with `hc_`. Commands, events and queries are UTF-8 JSON validated against the schema files that live beside the header in the code repository; meshes are plain binary arrays, because they are large. Lengths cross the interface in millimetres and angles in degrees (assumed: the sources do not fix the interface units); a value the user typed also travels as its original expression, such as `3 in + 5 mm`.
+
+Commands that only change intent return at once. Geometry is computed on the core's worker threads and announced later by events, so a shell polls events from its own loop and never waits inside a call. The contract tests call these functions directly and check every command and event against the schema (SRC-15#p59).

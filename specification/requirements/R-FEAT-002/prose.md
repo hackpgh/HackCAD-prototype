@@ -1,0 +1,5 @@
+**Requirement.** One step can extrude several closed regions or flat faces. The distance goes to one side, to both sides equally (the typed value is the total), or to each side separately; or the shape ends at a picked face and follows it. It can start at an offset from the sketch. The sides can lean by −45° to +45° (assumed limits); a positive taper leans them in. The result makes a new body, joins, cuts, or keeps the overlap, on every body it touches unless the member picks some. After a join, faces in one plane become one face. Errors are given when there is nothing to join or cut, when the taper closes the shape before its end ("the sides meet before 26 mm"), and when the end face is not met. Every field takes a number with unit, an expression or a parameter.
+
+**Rationale.** These options are those of the reference guide (SRC-18#p23). The tutorials use the offset start (carriage), the taper (case) and New body, Join and Cut.
+
+**Verification.** Volumes and bounding boxes against hand calculations.

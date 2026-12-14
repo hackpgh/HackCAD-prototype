@@ -1,0 +1,3 @@
+**Problem.** How a part lies on the bed decides whether it needs supports, how smooth it looks and where it can break. New members do not know this, and members printing a set of parts spend time dragging copies around in the slicer.
+
+**Change.** HackCAD lays each body flat side down, and shows the alternatives side by side with their finish and supports so the member learns why. Overhangs steeper than 45° turn red before anything is exported. Packing fills the bed with the right number of each part, starts a new plate when one is full, and keeps different materials apart. The slicer still makes the supports and the toolpaths.

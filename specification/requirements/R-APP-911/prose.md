@@ -1,0 +1,5 @@
+**Requirement.** On the hardware floor, a PC with 8 GB of memory and an integrated graphics chip such as a typical five-year-old lab machine, HackCAD shows an empty document that answers to the mouse in under 3 seconds. The time runs from starting the program to the first drawn frame of the empty Model workspace, and it is the median of five starts after the computer has been restarted and has settled. The app can measure itself: `HackCAD --measure-startup` opens an empty document, prints the time of each phase and closes. The three speed budgets that CI watches must also hold on this machine.
+
+**Rationale.** Shop PCs are shared and often old; a slow start is the first thing a new member sees (SRC-15#p57). CI machines are faster than the floor, so this must be measured on a real one. The measuring option, the median of five and the wait after restart are assumed.
+
+**Verification.** A tester runs the measurements on the shop's floor machine and keeps the output with the release. An automatic test checks that the option works and reports every phase.

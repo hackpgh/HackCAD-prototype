@@ -1,0 +1,5 @@
+Turns the feature list into shapes. Each feature type is a pure function `evaluate(inputs, params) -> {shape, naming}`; the evaluator walks the graph from the first changed feature and reuses any result whose input hash it has seen (SRC-15#p44). Because the functions are pure, each feature is tested on its own with golden volumes, areas and face counts (SRC-15#p58).
+
+There are two kinds of job. A preview job evaluates only the feature being edited against its cached parents and returns a coarse mesh, so a drag stays live. A commit triggers a full-quality rebuild. Both run on worker threads, and a newer job cancels an older one (SRC-15#p42, SRC-15#p45). A failure is caught on the feature that failed and reported there; the features before it keep their result (SRC-15#p57).
+
+The built-in feature types live here: sketch-based solids, fillets, holes, patterns, fits, decoration, print features and casting states. Other modules register more types through the same interface. The cached result of every step also feeds the History bar pictures and the "final result while sketching" view.

@@ -1,0 +1,5 @@
+**Problem.** HackCAD is tried on real hardware at HackPGH almost daily. Problems noticed there are lost unless reporting them takes seconds and includes the facts a developer needs.
+
+**Change.** A tester writes a title and some notes. The app adds its version and build, the operating system, the graphics card and driver, and the active workspace, then shows exactly what will be posted. Sending creates an issue labelled `tester-report` in `hackpgh/HackCAD-prototype`. The repository is a setting, so it can change later. Testers enter their own GitHub token once. It is kept in the operating system's credential store, because lab computers are shared, and the app offers reporting only when a token is set. Reports are text only for now; attachments and a relay without personal tokens come later.
+
+**Done when.** A report becomes one labelled issue that matches its preview; without a token reporting is not offered; a failed send keeps the text and explains why; and the token appears in no file or log.

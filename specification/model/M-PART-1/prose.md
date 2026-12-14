@@ -1,0 +1,1 @@
+Something that gets made or bought: a plate, a drawer front, a printed bracket. It is an ordered list of features that produces one or more bodies. Its fabrication process, not the project type, decides which tools, checks and exporters fit it, which is how one project can mix wood, laser-cut and printed parts (SRC-15#p46).

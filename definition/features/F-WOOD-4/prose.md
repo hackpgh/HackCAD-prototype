@@ -1,0 +1,3 @@
+**Problem.** Five panels, three boxes of five parts each, three fronts, and every size depends on the plywood's thickness and the slides' gap. That is where hand-drawn cabinets fail.
+
+**Change.** The member gives a cabinet's outside size and gets five panels with their joints. A list shows every panel, with a way to edit each one or its joint. Click the opening for drawers: say how many, choose even or graduated heights and the slides, and the boxes come out the right width. Wide tops are made from boards with their rings alternating, and the app says why. Everything follows when a size changes.

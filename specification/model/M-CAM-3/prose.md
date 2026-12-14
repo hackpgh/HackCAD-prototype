@@ -1,0 +1,1 @@
+A cutter in the tool library. It has the name members use for it, its shape, and tested feeds per material, so the app can recommend it and simulate it (SRC-15#p55-56). Bits the space owns are preferred.

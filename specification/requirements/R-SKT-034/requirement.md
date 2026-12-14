@@ -1,0 +1,26 @@
+---
+id: R-SKT-034
+title: "Corner groups: one value for many corners"
+status: active
+version: 0.2.0
+rev: 0
+page: REQ.SKT
+slot: reqs
+order: 34
+source: [F-SKT-7.C1, F-SKT-7.C2, F-SKT-7.C3, F-SKT-7.C4, F-SKT-7.AC1, F-SKT-7.AC2, F-SKT-7.AC3, F-SKT-7.AC5]
+constrained_by: [A-DOC-1, A-SOLV-1]
+requires: [R-SKT-012, R-SKT-017, R-PRM-006]
+design: [SCR-SKETCH-03.E2, SCR-SKETCH-03.E3, SCR-SKETCH-03.E4, SCR-SKETCH-02.S4]
+hash: 4653d0d69693
+---
+
+C1: A-SOLV-1 MUST store a corner group as one equal constraint over its corners plus one radius or chamfer dimension.
+C2: A-SOLV-1 MUST make the corners of a group Round (a tangent arc of the radius), Chamfer (a straight cut that takes the same distance off both sides) or Sharp (no change, the same as 0).
+C3: A-SOLV-1 MUST regroup the corners of a four-cornered shape for All the same, Top / bottom, Left / right, Diagonals and Each its own, and offer only All the same and Each its own for other shapes.
+C4: A-SOLV-1 MUST give a group that is split off the type and the value expression of the group it came from, so that no corner moves.
+C5: A-SOLV-1 MUST give a corner that joins a group that group's type and value.
+C6: A-SOLV-1 MUST letter the groups A, B, C and so on, keep a group's letter while it exists, and give a new group the first unused letter.
+C7: A-SOLV-1 MUST write a group in the rule list as "Corners A (top) equal · R = r_corner".
+C8: A-SOLV-1 MUST leave the shape's other dimensions as they are when a corner changes, measured to the original corner points.
+C9: A-DOC-1 MUST record each regrouping, change of type and change of value as one undo step.
+V1: The handheld outline of SRC-18 is built step by step, and its radii, letters and overall size are read after each step.

@@ -1,0 +1,3 @@
+**Problem.** To cast a part you press a pattern into sand. The pattern must be bigger than the part, because metal shrinks; tapered, so that it lifts out; and thicker where the part will be machined. Made as a separate model, it is wrong as soon as the part changes.
+
+**Change.** HackCAD makes the pattern from the finished part and keeps three states: Finished, Pattern and As-cast. Only the finished part is edited; the others follow. Draft, machining allowance and shrinkage are added step by step, each with a reason and a sensible value. Small holes are left to be drilled. This is the lowest priority of the machining features.

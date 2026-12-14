@@ -1,0 +1,5 @@
+**Requirement.** Steps or whole bodies are repeated in one or two directions, around an axis, or along a path. The count includes the original and may be a parameter. A count of 1 leaves the original alone; a count of 0 leaves nothing, and the step stays in the history as "0 copies". Counts go up to 1,000 per direction and 10,000 in all (assumed). With "Fit evenly" the items are spread over a length with the same gap between them and at both ends. A full circle is divided equally; on a part circle the first and the last copy lie at its ends. Merge joins copies that touch into one body; those that do not touch stay separate, and the member is told. A single copy can be switched off by its dot. If some copies of a hole miss the body, the rest are still made and the number of misses is shown. Copies follow the original.
+
+**Rationale.** Parameter-driven counts make one model serve every size (SRC-25#p6, SRC-25#p11). Zero dividers is a normal choice in a family of bins and must not be an error.
+
+**Verification.** Counts, sizes and volumes.

@@ -1,0 +1,5 @@
+**Requirement.** When a feature cannot be built, the error coach says what failed, why, with the measured sizes, and offers two ways on. For example: "Fillet too large for this edge. The edge is 3 mm long and the radius is 2 mm. Try 1.5 mm · Edit fillet". If a size is the problem, the first button carries the largest value that works. That value is found by actually trying it and is rounded down to a tidy 0.5 mm or 1/32 in (rounding assumed). If none is found within 1 second, another helpful action is offered, such as a chamfer. The coach never blocks the window, and the rest of the model stays usable. A fix is one step that can be undone. When several features fail, the first is explained and the later ones are counted. Unknown failures get a general explanation with Edit and Suppress, and the technical text is under Details.
+
+**Rationale.** A refused operation without a reason is why members gave up on other programs (SRC-15#p38). A suggested value that fails too would be worse than none.
+
+**Verification.** GoogleTest on real failing models; Qt Test of the card.

@@ -1,0 +1,5 @@
+**Context.** The V1 plan makes tutorial steps the acceptance tests and compares the app's window with the tutorial screenshots (SRC-29#p1, SRC-29#p7). Those pictures were drawn by scripts during design, before the app existed, so the real app will never match them closely.
+
+**Decision.** Pictures are compared app to app. The first capture of a step that a person accepts becomes the baseline for that step and operating system; later captures are compared with it. Tutorial pictures guide the design and are never compared. The developer settled this on 2026-12-14 (plan section 0).
+
+**Consequences.** A difference means the app changed, which is what a regression test should say. Someone must look at the first capture and at every intended change, so accepting a baseline is a deliberate, documented command that shows up in review. Whether a step is right is decided by checks on the model, not by the picture. Baselines are kept per operating system, because fonts and graphics drivers differ.

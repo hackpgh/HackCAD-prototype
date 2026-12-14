@@ -1,0 +1,1 @@
+A named value such as `wall = 2 mm` that can be used in any number field. Its formula is kept exactly as typed; the result is computed. The scope says where the name is known and who may change it (SRC-15#p39).

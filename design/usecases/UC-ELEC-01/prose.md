@@ -1,0 +1,1 @@
+This is UC-04 of the design document. It works the same for a drawn, linked or measured board and for a plate of modules. For a handheld, whose two shells are modelled by hand, only steps 5 and 6 are used.

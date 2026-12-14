@@ -1,0 +1,5 @@
+**Requirement.** No library enters the build without a written evaluation. A file in the code repository, `docs/dependencies.md`, has one entry per library: what it is for and how hard that is to write ourselves, how stable and well kept it is, what it pulls in, how much of it we use, its licence, and the pinned version. The first entries are Qt 6, Open CASCADE, Eigen and GoogleTest. A check compares the file with the vcpkg manifest and fails when a library is missing or its licence is not allowed. Allowed licences are MIT, BSD, Boost, Apache-2.0, zlib and MPL-2.0; LGPL is allowed when the library is shared. GPL is never allowed.
+
+**Rationale.** One developer must be able to update, audit and rebuild everything (SRC-17#p2), and one GPL library would close the App Store to the later iPad apps (SRC-17#p9). The file name and the exact list of licences are assumed from the licences the sources accept.
+
+**Verification.** The check passes on the repository, and fails on copies of it with an unrecorded library, a GPL library, and an LGPL library built statically.

@@ -1,0 +1,5 @@
+**Problem.** A part starts as a flat outline. Drawing it line by line, then repairing gaps and copies by hand, is where beginners lose most of their time.
+
+**Change.** HackCAD draws the shapes makers use directly: lines, arcs, circles, rectangles from a corner or the centre, slots, polygons, ellipses and splines. Sizes can be typed while drawing. Corners can be rounded, outlines offset, stray pieces trimmed, and shapes mirrored or repeated. Mirrored, offset and patterned shapes keep following the original.
+
+Closed shapes shade, which shows that they can be pushed or pulled into a solid. A helper (construction) line guides other geometry without making a face.

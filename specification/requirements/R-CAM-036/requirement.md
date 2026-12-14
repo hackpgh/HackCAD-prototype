@@ -1,0 +1,24 @@
+---
+id: R-CAM-036
+title: "Board sequence: drilling, flip and outline"
+status: active
+version: 0.2.0
+rev: 0
+page: REQ.CAM
+slot: reqs
+order: 36
+source: [F-CAM-8.AC1, F-CAM-8.AC2, F-CAM-8.C3, F-CAM-8.C4]
+constrained_by: [A-CAM-1]
+design: [SCR-CAM-05.E2]
+requires: [R-CAM-035, R-CAM-017, R-CAM-011]
+hash: 4809c9d8a961
+---
+
+C1: A-CAM-1 MUST order a single-sided board as isolation, one drilling operation per hole size from the smallest up, and the outline with tabs.
+C2: A-CAM-1 MUST order a double-sided board as pin holes and top isolation in setup A, and bottom isolation, drilling and the outline in setup B, flipped on X by default.
+C3: A-CAM-1 MUST turn the bottom copper over to match the flip, so that the pads of both sides are concentric with their holes within 0.05 mm.
+C4: A-CAM-1 MUST drill with an owned drill within 0.05 mm of the hole's size, or mark the operation "needs a bit" and name the nearest one.
+C5: A-CAM-1 MUST cut the outline with a bit of at most 2 mm by default, with four tabs of 2 x 0.5 mm.
+C6: A-CAM-1 MUST keep the outline cut 0.2 mm or more away from copper, reporting where that is not possible.
+C7: A-CAM-1 MUST drill 0.5 mm into the spoilboard and no deeper.
+V1: The night light's job lists four operations, with 12 holes of 0.9 mm and 30 of 1.0 mm.

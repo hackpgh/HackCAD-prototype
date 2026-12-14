@@ -1,0 +1,1 @@
+The schematic shows the circuit with standard symbols, for checking against a datasheet or showing to someone. It is drawn from the netlist and is read-only in version 1; symbols can be moved to tidy it.

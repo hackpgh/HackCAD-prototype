@@ -1,0 +1,5 @@
+**Requirement.** Every body is made in exactly one way: print, cut, laser, CNC, cast, bought or ref (reference only). New bodies start with the usual one for the project type: cut for woodworking, print for 3D print and electronics, CNC for machining. A library part is bought unless its entry says otherwise; a part inserted as a reference is ref. Pieces of a split body and copies in a pattern keep the process. The member clicks the chip beside a body to change it, for several bodies at once if they are selected, and can undo it in one step. The chip shows an icon and a word, and a colour: print blue, cut amber, laser red, CNC orange, cast slate, bought pink, ref grey.
+
+**Rationale.** One project mixes shops (SRC-15#p46), so the process belongs to the part and not to the project. Names and colours are from SRC-18#p29. The starting process for electronics projects is assumed, because their own bodies are mostly printed cases.
+
+**Verification.** GoogleTest for the rules, Qt Test for the chip.

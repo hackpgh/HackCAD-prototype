@@ -1,0 +1,3 @@
+**Problem.** Every makerspace reinvents the same bins, brackets and cases, because members' files stay on their own computers.
+
+**Change.** A part can be published with a chosen set of open settings and the rest locked, to the member's own library or to the space's library on the network drive. The space library is looked after by an admin, who approves what others see. Whole projects can be published as samples on the start screen. Shared parts show their owner, and others can suggest changes. Nothing shared can contain program code, and projects keep a copy of what they use, so they work offline.

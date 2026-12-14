@@ -1,0 +1,1 @@
+Says how two instances are connected and how they can still move. It joins a named frame on one instance to a named frame on the other (SRC-15#p17). Limits accept parameters, so a slider can run from 0 to `travel`.

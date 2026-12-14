@@ -1,0 +1,5 @@
+**Requirement.** Pushing a tag such as `v0.1.0` makes CI build, test and package HackCAD for macOS, Linux and Windows, and attach the three packages to a GitHub pre-release. A package is a folder in an archive that runs without installing anything else: it holds the app, its libraries as separate files, the built-in library and profiles, all licence texts, and `INSTALL.txt`. The note says how to start the app on that system although it is not signed: on macOS through System Settings ▸ Privacy & Security ▸ Open Anyway, on Windows through More info ▸ Run anyway, and on Linux by unpacking and running it. The same workflow serves 0.2 and 0.3. Signed installers come with 1.0.
+
+**Rationale.** Testers at HackPGH should get a release after stage S5 without waiting for certificates (plan section 0). "Unsigned" means without a developer identity; Apple Silicon refuses to run code with no signature at all, so the macOS build carries a local, ad-hoc one. The licence texts and separate libraries meet the LGPL duties in ADR-5.
+
+**Verification.** A trial tag produces the pre-release, the packages start on clean machines, and a tester follows each note by hand.

@@ -1,0 +1,5 @@
+**Requirement.** The Filaments list has one row per slot of the printer. The member sets the material (PLA, PETG, ABS, ASA or TPU) and the colour; a new project starts with white PLA. Each row shows about how many grams the project needs. The estimate assumes walls 1.2 mm thick and 15 % infill: the volume of a 1.2 mm skin (never more than the whole volume), plus 15 % of what is inside, times the material's density and the quantity. A body counts wholly in its own slot, even if a face has another colour. Totals read "about 34 g", or "under 1 g". On a printer with one slot, using several colours shows a note that bodies are grouped by colour on separate plates.
+
+**Rationale.** The number is for knowing whether a spool will do (SRC-24#p22); the slicer gives the exact one. The wall and infill figures are assumed, as common slicer defaults. Densities are not in the sources: PLA 1.24, PETG 1.27, ABS 1.04, ASA 1.07 and TPU 1.21 g/cm³ are the starting values, to verify against filament makers' data sheets.
+
+**Verification.** GoogleTest on solids with known volume and area.

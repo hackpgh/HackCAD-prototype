@@ -1,0 +1,5 @@
+**Requirement.** Reports go through one interface, so that a relay server can later replace GitHub without changing the form. The GitHub sink creates one issue labelled `tester-report` in the configured repository, `hackpgh/HackCAD-prototype` by default, and returns its number and address. If the label does not exist it is created; if that fails, the issue is still created. Only HTTPS with certificate checks is used, and a send is given up after 15 seconds (assumed). Failures are told apart: no connection, token refused, repository not found, wait until a given time, or server error. A failed send is never repeated automatically, because that could create two issues. Sending does not block the app and can be cancelled.
+
+**Rationale.** Per-tester tokens are a temporary solution (SRC-17#p8); the interface keeps the change small.
+
+**Verification.** GoogleTest or Qt Test against a fake HTTP server on the local machine. The test build accepts its certificate; nothing is ever sent to GitHub from a test.

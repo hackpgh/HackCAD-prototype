@@ -1,0 +1,5 @@
+Loads everything a space can configure as data. A type profile sets the start templates, toolbar layout, units, library shelves, drawing template and export presets of a project type; there are four: Woodworking, 3D print, Electronics and Machining (SRC-15#p4-6, SRC-15#p45). A printer profile holds build volume, colour slots and clearance values. A machine profile holds travel, maximum feed and spindle speed, the tool-change method, probe and bitsetter support, and the G-code post (SRC-15#p55). The tool library lists the bits the space owns.
+
+Profiles ship with the app. A space can override them from a shared folder, and a user from their own folder; the nearest one wins field by field. Version 1 ships the Prusa MK4, the Bambu P1S with AMS, the Shapeoko 3 XL, and the Genmitsu as a machine that cannot post until its travel has been entered. The Genmitsu profile changes tools inside a job, because the space's own controller re-measures Z with a bitsetter (SRC-31).
+
+Adding a project type or a machine is therefore a data file, not code.
