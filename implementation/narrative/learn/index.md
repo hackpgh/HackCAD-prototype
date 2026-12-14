@@ -16,7 +16,7 @@ not claims from those documents.
 
 !!! note "Prototype status"
     HackCAD is a VibeItOut prototype. The documents describe the **target** design. The code on `main`
-    today is a small starting skeleton (a Qt window and one tested function), so most of what you read
+    today is a small starting skeleton (the build system, a Qt window and the first function of the C interface), so most of what you read
     here is a plan that the build queue is working through. See [Process](process.md).
 
 ## The pages
