@@ -1,0 +1,271 @@
+---
+title: "Requirements: Woodworking"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: REQ.WOOD
+---
+
+# Requirements: Woodworking
+
+### R-WOOD-001 — Lumber and sheet stock with true sizes
+
+**Requirement.** The library ships with common softwood boards (1× and 2× sizes), sheets of 48 × 96 in (plywood, birch plywood, MDF and hardboard) and rough hardwood in quarters (4/4 to 12/4) in walnut, maple, oak and cherry. Each has its name, the size it is sold as, the size it really is, and where that size comes from. Examples:
+
+| Name | Really is | Source |
+|---|---|---|
+| 2×4 | 1 1/2 × 3 1/2 in | SRC-15#p6 |
+| 1×4 | 3/4 × 3 1/2 in | PS 20 |
+| 2×6 | 1 1/2 × 5 1/2 in | PS 20 |
+| 2×8 | 1 1/2 × 7 1/4 in | PS 20 |
+| 2×10 | 1 1/2 × 9 1/4 in | PS 20 |
+| 3/4 in plywood | 23/32 in thick | SRC-15#p6 |
+| 3/4 in birch plywood | 0.71 in thick | SRC-23#p5 |
+| 3/4 in MDF | 0.75 in thick | SRC-20#p4 |
+
+A space or a member can correct a size to match their supplier, or add a stock; the shipped value stays available. Sizes must be above zero. Cards always show the true size under the name.
+
+**Rationale.** PS 20 is the American Softwood Lumber Standard (dry, surfaced sizes). The remaining table values must be checked against PS 20 when the data file is written; 1/2 and 1/4 in plywood actual sizes (commonly 15/32 and 7/32 in) and the hardwood species list are assumed and to verify against the standard and the space's supplier.
+
+**Verification.** GoogleTest reads the shipped table; Qt Test the cards.
+
+---
+
+### R-WOOD-002 — Use a stock in a project
+
+**Requires:** R-WOOD-001
+
+**Requirement.** Using a stock adds it to the project's own list, with a copy of its sizes, so the project opens on any computer. One stock can be the project's stock. Its thickness is then available everywhere as `stock.thickness` (and `stock.width`, `stock.name`): the milled thickness if one was given, else the actual one. Inside a part, the names mean that part's stock. Rough boards take a milled thickness, such as 3/4 for walnut 4/4, or a square, such as `leg_sq` for maple 12/4; more than the rough thickness is refused. If a thickness changes, parts and joints follow. "Use this stock", or a double-click on the card, sets the stock of the selected parts or of the next ones drawn. In an empty model it also places a sheet to cut from; that sheet is not a part.
+
+**Rationale.** Dadoes fit the first time only when they use the real thickness (SRC-23#p5).
+
+**Verification.** GoogleTest for values, Qt Test for the cards.
+
+---
+
+### R-WOOD-003 — Cut a part from stock
+
+**Requires:** R-WOOD-002, R-FAB-001
+
+**Requirement.** Cut from stock makes a part from two sizes: drag a rectangle on the sheet and type the length and width, or type only a length on a board, whose width is known. The thickness is the stock's. The part becomes a step in the history, its sizes can be formulas, and it remembers its stock, grain and finished size even after more cuts and joints. It is marked cut. A part that is larger than the sheet or board is refused, with the size that is too large; panels glued from boards are not limited in width. Without a stock, the tool asks for one first.
+
+**Rationale.** The link to the stock is what the cut list, the joints and the CNC job use later (SRC-20#p5).
+
+**Verification.** GoogleTest for the feature, Qt Test for the drag.
+
+---
+
+### R-WOOD-004 — Grain direction and the space's saw
+
+**Requires:** R-WOOD-003
+
+**Requirement.** An arrow on the part shows which way the grain runs, from the moment the rectangle is drawn. The two choices are named by the part's own sides, for example "along the 20 in side" and "along the 14 in side"; for a square they are called length and width. The direction belongs to the part and turns with it. It starts as the sheet's own grain. For a material without grain the panel says so. The width of the saw's cut (kerf) and whether to keep the grain direction come from the space's saw profile. It ships as "Table saw" with 1/8 in and grain kept; each setting has a one-line explanation.
+
+**Rationale.** "Along width" was ambiguous before the part existed (SRC-20#p27, UF-29). The 1/8 in kerf is from SRC-23#p18.
+
+**Verification.** Qt Test for names and arrow; GoogleTest for storage.
+
+---
+
+### R-WOOD-005 — Dado, rabbet and box joints
+
+**Requires:** R-WOOD-003
+
+**Requirement.** A joint is one step that changes two parts; undoing it restores both.
+
+- **Dado:** a groove in one part, as wide as the other part really is thick, 1/4 in deep. The other part gets 1/4 in longer and fills it.
+- **Rabbet:** a step at the end of one part, as wide as the other part is thick and half its own thickness deep. The other part gets longer to fill it.
+- **Box joint:** matching fingers along a corner. There are as many equal fingers as fit, always an odd number, with none narrower than the thinner part is thick.
+
+All these sizes can be changed. A fit gap from 0 to 1/16 in can be added for a looser joint; it starts at 0. When the stock or a part changes, the joint is worked out again. Parts must meet (within 1/64 in), and at least 1/16 in of wood must remain below a groove.
+
+**Rationale.** Width from the real thickness is from SRC-23#p6. The depths, the finger rule and the limits are assumed, from common shop practice, and can be changed in the panel.
+
+**Verification.** GoogleTest on volumes and contact.
+
+---
+
+### R-WOOD-006 — Mortise and tenon, dowels and pocket holes
+
+**Requires:** R-WOOD-005
+
+**Requirement.** - **Mortise and tenon:** a tongue on one part and a matching pocket in the other. The tenon is centred, a third of the part's thickness, 1 in long, with a 1/4 in shoulder all round; the mortise is the same size and as deep as the tenon is long. The part grows by the tenon's length, so the visible length between joints stays the same. If two mortises meet inside a leg, HackCAD says which ones.
+- **Dowel:** matching 3/8 in holes, 1 in deep in each part, two or more: 1 in from the edges and no more than 6 in apart.
+- **Pocket hole:** holes at 15° from the back of one part into the other, spaced the same way. The screws are added to the shopping list.
+
+Every size can be changed. "Apply to all" repeats a joint on every similar pair in one step, such as all four aprons of a table. At least 1/8 in of wood must remain.
+
+**Rationale.** The tenon of 1/4 in by 1 in with shoulders all round is from SRC-26#p10: 1/4 is a third of 3/4. The 15° angle is that of common pocket-hole jigs. Shoulder width, dowel sizes, spacing and the wood that must remain are assumed.
+
+**Verification.** GoogleTest on the coffee table's frame and on single joints.
+
+---
+
+### R-WOOD-007 — Point out parts that a joint made longer
+
+**Requires:** R-WOOD-006
+
+**Requirement.** When a joint makes a part longer, the part is highlighted and the panel says, for example, "8 joints · 4 parts got longer". The part's row in the cut list shows the full length to cut, and a note that says why: "+1 in tenon, 2 ends" for an apron with a tenon at each end, or "+1/4 in dado".
+
+**Rationale.** Members did not notice that tenons had changed their cut list (UF-49, SRC-26#p20). The sources write only "+1 in tenon"; the words "2 ends" are added because an apron with two tenons grows by 2 in.
+
+**Verification.** GoogleTest for the notes, Qt Test for the highlight.
+
+---
+
+### R-WOOD-008 — Cabinet from its outside size
+
+**Requires:** R-WOOD-005
+
+**Requirement.** Cabinet makes five panels from an outside size: two sides, a top, a bottom and a back. The sides are as deep and as high as the cabinet. The bottom sits in a dado and the top in a rabbet of the sides, each 1/4 in deep. The back, from 1/4 in plywood, sits in a groove 1/4 in deep, 1/4 in from the rear edge. For the mill stand, 21 wide, 26 deep and 27 high in 0.71 in birch plywood, this gives sides of 26 × 27, and a top and bottom 20.08 in long. Sizes can be formulas. After OK, a list shows the five panels; pointing at a row highlights the panel, and each has Edit joint and Edit panel. A panel changed on its own keeps its change when the cabinet is resized. Sizes that leave no room inside are refused.
+
+**Rationale.** Outside size, dado and rabbet, and the back in a groove are from SRC-23#p6; the list from UF-02. The 1/4 in depths and the groove's position are assumed.
+
+**Verification.** GoogleTest for sizes, Qt Test for the list.
+
+---
+
+### R-WOOD-009 — Drawers for an opening
+
+**Requires:** R-WOOD-008
+
+**Requirement.** Click the cabinet's opening and say how many drawers (1 to 12). Each box is exactly the opening less the gap of the chosen slides on both sides, and as long as the slides. Heights are even, or graduated with the smallest on top; for three drawers the heights are in the proportion 3 : 4 : 5. Overlay fronts cover 3/8 in around the opening; inset fronts sit 1/8 in inside it; neighbouring fronts are 1/8 in apart. Boxes are 1/2 in plywood with rabbets and a 1/4 in bottom, and 1 in lower than their front. Boxes and fronts go to the cut list, slides to the shopping list. Slides that are too long for the cabinet are refused and a shorter one is named. Choices are shown as pictures, with a section of the opening that names each gap.
+
+**Rationale.** For the mill stand (SRC-23#p7) the opening is 19.58 in wide, so a box is 18.58 in. The proportion for graduated drawers, the gaps between fronts, the box height and the 1/2 in behind the slides are assumed.
+
+**Verification.** GoogleTest for sizes, Qt Test for pictures.
+
+---
+
+### R-WOOD-010 — Panel from boards
+
+**Requires:** R-WOOD-003
+
+**Requirement.** A wide panel is glued from boards. The member gives its size, a lumber stock and about how wide the boards are; HackCAD uses as few equal boards as possible without going over that width. A 44 × 22 in top with boards about 5 1/2 in wide has four. Grain runs along the length, and every second board is turned over so that the growth rings alternate. The panel shows the board ends and says why: "Alternating rings keep the top flatter". Joints between boards can be dragged, down to 1 in per board. The panel behaves as one part, but the cut list shows every board. If the panel is later split, each piece is divided into boards again.
+
+**Rationale.** SRC-26#p11 gives the size and the four boards; SRC-26#p12 says the joints are planned again after the split. The 1 in limit is assumed.
+
+**Verification.** GoogleTest; Qt Test for the picture.
+
+---
+
+### R-WOOD-011 — Test fit
+
+**Requires:** R-WOOD-005, R-WOOD-006
+
+**Requirement.** Test fit compares the parts as they stand. A space of more than 0.010 in where a joint should touch is a gap (a fit gap set on purpose does not count). Two bodies that share more than 0.001 in are an overlap. The list gives the two parts and the size, largest first, for example "Gap 1/16 in · Shelf 2 in Left side". Gaps are outlined in amber, overlaps in red and hatched; a click shows the place. It runs by itself after each joint, without holding up the window, and takes at most 2 seconds for 50 parts. Fix fit changes the length of the part that goes into the joint. If that length is set by a parameter, HackCAD names the parameter and leaves the choice to the member. When nothing is found, it says "All joints fit".
+
+**Rationale.** SRC-16#p20 describes the automatic check and Fix fit. The limits are assumed: 0.010 in is about the thickness of two sheets of paper, and less than most saws can hold.
+
+**Verification.** GoogleTest with seeded faults, Qt Test for the list.
+
+---
+
+### R-WOOD-012 — Build order in an exploded view
+
+**Requires:** R-WOOD-005
+
+**Requirement.** The exploded view pulls the parts apart along the directions in which their joints come apart, and plays them back together one at a time. It starts with the part that has the most joints and adds neighbours in the order the joints were made. The member can drag the list into another order, which is kept in the project. If a part could not be put in because others already block its way, HackCAD says which ones. A slider goes from together to apart; Space plays, a second per step; the arrow keys step. With reduced motion turned on in the system, steps change without movement. None of this moves the parts in the model.
+
+**Rationale.** Members rehearse the glue-up (SRC-15#p6). The rule for the first order and the distances are assumed.
+
+**Verification.** GoogleTest for the order and directions, Qt Test for the controls.
+
+---
+
+### R-WOOD-013 — Turning profile and revolved leg
+
+**Requires:** R-WOOD-003
+
+**Requirement.** Turning profile opens a sketch on a plane through the middle of a square blank, with a fixed centre line. The member draws half the outline; the other half appears as a faint dashed ghost. Dimensions are diameters, measured across the full leg, and stations, measured from the top. Revolve leg turns the outline around the line and keeps only what is inside the blank. With a station in Keep square above, the blank stays square above it and is round below. A diameter larger than the blank, an outline that crosses the line, or one that is not closed is marked, and has to be repaired first. The leg remains a part cut from its blank, so the cut list shows the blank's size.
+
+**Rationale.** A turner works with callipers and stations (SRC-26#p6). Before UF-48, members had to think of an intersection themselves.
+
+**Verification.** GoogleTest for the shape, Qt Test for the sketch.
+
+---
+
+### R-WOOD-014 — Full-size turning template
+
+**Requires:** R-WOOD-013, R-DRW-001
+
+**Requirement.** The template is the whole profile at full size, with its centre line and a numbered mark at each station, and a table with every station's distance from the top and its diameter. It is spread over Letter or Tabloid pages with a 1/2 in margin. Pages overlap by 1/2 in and have cross marks for taping them together. Every page has a square marked "This square is 1 in" (25 mm in metric projects). Before the print window opens, a reminder asks the member to choose Actual size and to measure the square afterwards. The PDF is the same drawing.
+
+**Rationale.** A leg of 18 1/4 in needs two Letter pages, as in SRC-26#p8. A printer that fits the page shrinks by a few percent, which ruins a template (UF-54). Margin and overlap are assumed.
+
+**Verification.** GoogleTest measures the PDF; a manual check measures paper.
+
+---
+
+### R-WOOD-015 — Inlay pocket and insert
+
+**Requires:** R-WOOD-002, R-FAB-001
+
+**Requirement.** Inlay makes two things from one closed shape: a pocket, 1/8 in deep unless changed, and an insert from another wood. The insert is smaller all round by the fit: Tight (glue-in) 0.002 in, Standard 0.005 in or Loose 0.010 in. A round bit cannot cut a sharp inside corner, so corners are rounded the same way in both parts, to the radius of the bit. HackCAD uses the largest bit of 1/4, 1/8 and 1/16 in that reaches everywhere in the shape; for the compass rose that is the 1/8 in bit, which leaves corners of R1/16. Hovering the radius shows a picture of the bit and the corner. Places the bit cannot reach are marked. Both parts are marked CNC, and both change with the shape.
+
+**Rationale.** Standard 0.005 in and R1/16 are from SRC-26#p15. The numbers for Tight and Loose and the list of bits are assumed; try them in scrap with the space's bits and correct the presets.
+
+**Verification.** GoogleTest on offsets and radii; a manual check on the CNC.
+
+---
+
+### R-WOOD-016 — Cut list
+
+**Requires:** R-WOOD-003, R-WOOD-007, R-FAB-002
+
+**Requirement.** The cut list is worked out from the parts each time, so it is never out of date. Parts are grouped by stock; equal ones share a row with a quantity, such as "Leg × 4". Each row has the part, quantity, thickness, width, length (along the grain), grain and notes, with the largest parts first. "Rough sizes" adds 1/4 in of thickness and 1 in of length for milling, for rough boards only. A part that has no stock yet is listed apart with "Pick a stock". Clicking a row selects its parts in the model, and the reverse. The list can be saved as CSV, with sizes as fractions and as decimals.
+
+**Rationale.** The extra for milling is from SRC-26#p17; it does not apply to plywood or ready boards, which is an assumption. SRC-15#p47 says the cut list is never stored.
+
+**Verification.** GoogleTest on the tutorials' parts; Qt Test for selection.
+
+---
+
+### R-WOOD-017 — Board feet and lumber order
+
+**Requires:** R-WOOD-016
+
+**Requirement.** Rough lumber is sold by the board foot: thickness × width × length in inches, divided by 144. The order takes the thickness as sold (4/4 is 1 in), the part's width, and its length plus 1 in for milling. Square blanks are counted as wide as the rough board is thick. Waste is then added by grade: 20 % for FAS, 30 % for #1 common, or any number the member prefers. The total is rounded to the nearest board foot, at least 1. Wood thinner than 3/4 in is bought by the piece, 1 in larger on every side. Plywood is bought by the sheet, as the sheet layout counts them, and ready boards such as 2×4s by the number of 8 ft lengths.
+
+**Rationale.** With these rules the coffee table of SRC-26#p17 comes out as the tutorial says: walnut 10.15 bd ft, with 20 % waste 12.18, so 12; maple 4.81, with waste 5.78, so 6; and one piece of 8 × 8 in for the 6 in inlay. FAS at 20 % is from the source; 30 % for #1 common, the rounding and the by-the-piece limit are assumed.
+
+**Verification.** GoogleTest on the coffee table and on ready boards.
+
+---
+
+### R-WOOD-018 — Sheet layout
+
+**Requires:** R-WOOD-016, R-WOOD-004, R-DRW-001
+
+**Requirement.** The parts are arranged on real sheets, usually 48 × 96 in, with the width of the saw's cut (1/8 in) between them. Their grain follows the sheet's grain while "Keep grain direction" is on; otherwise they may be turned. Every layout can be cut on a table saw, with cuts that go right across the piece in hand, and the first three cuts are numbered. Parts that are not rectangular count as their surrounding rectangle. Each sheet shows how much of it is used, for example "81 % used". A part too large for a sheet is listed and the rest is laid out. The result is the same every time, takes at most 5 seconds for 60 parts, and prints one page per sheet with names, sizes and grain. If a part changes, the layout is marked as out of date.
+
+**Rationale.** The result tells members how many sheets to buy and where to cut first (SRC-23#p18). The tutorial's 81 % depends on parts whose sizes it does not give, so it is an example and not a test. Straight cuts across, the time limit and the three numbered cuts are assumed.
+
+**Verification.** GoogleTest with exact fits; every result is checked for distance, edges, grain and cuts.
+
+---
+
+### R-WOOD-019 — Printed plan set
+
+**Requires:** R-WOOD-012, R-WOOD-014, R-WOOD-016, R-WOOD-018, R-DRW-005
+
+**Requirement.** Plan set puts everything for the shop in one PDF, on Letter or Tabloid:
+
+1. **Overall:** front, side and top, with the outer sizes.
+2. **Exploded:** parts numbered in build order.
+3. **One sheet per part** that is cut, with its dimensions and how many to make. Equal parts share a sheet.
+4. **Joinery details:** each kind of joint, enlarged.
+5. **Cut list.**
+6. **Sheet layout,** when plywood or another sheet is used.
+
+Dimensions are fractions to 1/32 in. Parts with curves can have a full-size template, spread over pages. The member can leave sheets out or change their order, and the choice is remembered. The sheets are drawn from the model each time. If Test fit still has open reports, the window says so, but the plans can be exported.
+
+**Rationale.** The contents combine SRC-15#p6 (overview, a page per part, cut list, templates) with the coffee table's set of four sheets (SRC-26#p18): overall, exploded, leg and joinery. The four are the full set with the rest left out.
+
+**Verification.** GoogleTest on the PDF's pages and texts; Qt Test for the window.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

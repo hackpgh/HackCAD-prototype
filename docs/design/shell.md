@@ -1,0 +1,1173 @@
+# Start screen, application shell, tabs, toolbar, search
+
+## Use cases
+
+### UC-SHELL-01 Start a project for my craft { #uc-shell-01 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | member | — | [SCR-SHELL-01](#scr-shell-01), [SCR-SHELL-02](#scr-shell-02) | [FL-SHELL-02](#fl-shell-02) |
+
+**Serves.** [F-TYPE-1](../definition/features/type.md#f-type-1-project-type-at-creation-switchable-show-all-tools), [F-APP-1](../definition/features/app.md#f-app-1-projects-and-hackcad-documents) · **Satisfies.** F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.AC5, F-APP-1.AC6
+
+**Goal.** Open an empty project with the right units, tools and shelves, or return to recent work.
+
+**Preconditions.**
+
+1. HackCAD is running with no project open.
+
+**Trigger.** The member starts HackCAD or closes a project.
+
+**Main success scenario.**
+
+1. On SCR-SHELL-01 the member clicks a type card, such as "3D print".
+2. Under "Add tool sets" the member turns on what else the project needs, such as "+ Motion" and "+ Electronics".
+3. The member types the project name and leaves or changes the units.
+4. The member clicks "Create"; SCR-SHELL-02 opens on the Model workspace.
+
+**Alternatives and exceptions.**
+
+- **1a** the member clicks a recent project → it opens as it was saved
+- **1b** the member clicks a template → the project opens with that model, in the chosen units
+- **1c** the recent file is missing → "Locate…" finds it or "Remove from list" drops it
+- **3a** the name has a character files cannot use → the field says which, and Create waits
+
+**Postconditions and record.** An unsaved project of that type is open. The toolbar and library show the type's tools and shelves, plus those of the added sets.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SHELL-02 Get work back after a crash { #uc-shell-02 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-01](#scr-shell-01), [DLG-SHELL-02](#dlg-shell-02), [SCR-SHELL-02](#scr-shell-02) | [FL-SHELL-02](#fl-shell-02) |
+
+**Serves.** [F-APP-2](../definition/features/app.md#f-app-2-undo-autosave-and-crash-recovery) · **Satisfies.** F-APP-2.AC2, F-APP-2.AC3
+
+**Goal.** Carry on from the last finished change.
+
+**Preconditions.**
+
+1. The app or computer stopped while a project was open.
+
+**Trigger.** The member starts HackCAD again.
+
+**Main success scenario.**
+
+1. DLG-SHELL-02 names the project, the time of the last change and the number of unsaved changes.
+2. The member clicks "Restore"; the changes are replayed.
+3. SCR-SHELL-02 opens with the recovered project, and the status bar says "Unsaved changes".
+
+**Alternatives and exceptions.**
+
+- **2a** the member chooses "Open last saved version" → the file opens as saved and the recovery data is deleted
+- **2b** one change cannot be replayed → the project opens at the point before it, with a message
+- **2c** the member clicks "Decide later" → the same question is asked at the next start
+
+**Postconditions and record.** The recovered project is open, can be saved, and can be undone back through the replayed changes.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SHELL-03 Find a tool, switch workspace or change the type { #uc-shell-03 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-03](#scr-shell-03), [SCR-SHELL-04](#scr-shell-04), [SCR-SHELL-05](#scr-shell-05), [DLG-SHELL-01](#dlg-shell-01) | [FL-SHELL-03](#fl-shell-03) |
+
+**Serves.** [F-TYPE-3](../definition/features/type.md#f-type-3-workspace-tabs-and-tool-sets), [F-TYPE-1](../definition/features/type.md#f-type-1-project-type-at-creation-switchable-show-all-tools) · **Satisfies.** F-TYPE-3.AC1, F-TYPE-3.AC2, F-TYPE-3.AC3, F-TYPE-3.AC5, F-TYPE-1.AC3, F-TYPE-1.AC4
+
+**Goal.** Reach the right tools without losing the place in the work.
+
+**Preconditions.**
+
+1. A project is open.
+
+**Trigger.** The tool the member wants is not on the toolbar.
+
+**Main success scenario.**
+
+1. The member looks at the switcher in SCR-SHELL-05 and clicks "Electronics"; the tools and shelves change.
+2. For a tool in another workspace, the member clicks its tab or presses Ctrl/Cmd+1 to 5; the selection stays.
+3. For a tool by name, the member presses Ctrl/Cmd+K, types "gear" in SCR-SHELL-03 and presses Enter.
+4. If the project has changed character, the member opens DLG-SHELL-01 from the type chip and changes the type or the sets.
+
+**Alternatives and exceptions.**
+
+- **3a** the tool needs a selection → the hint bar asks for it
+- **3b** nothing matches → "Browse all tools" lists every tool by craft
+- **4a** a set in use is turned off → its tools are hidden and what was made with them stays
+
+**Postconditions and record.** The wanted tool is active and nothing in the model has changed.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SHELL-04 Look around and inside a model { #uc-shell-04 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-06](#scr-shell-06), [SCR-SHELL-07](#scr-shell-07) | [FL-SHELL-04](#fl-shell-04) |
+
+**Serves.** [F-VIEW-1](../definition/features/view.md#f-view-1-3d-viewport-view-cube-standard-views), [F-VIEW-2](../definition/features/view.md#f-view-2-display-modes), [F-VIEW-3](../definition/features/view.md#f-view-3-section-view) · **Satisfies.** F-VIEW-1.AC1, F-VIEW-1.AC3, F-VIEW-2.AC1, F-VIEW-3.AC2
+
+**Goal.** See and select the right place, outside, underneath or inside.
+
+**Preconditions.**
+
+1. A project with at least one body is open.
+
+**Trigger.** The member needs a face, an edge or a measurement that is not in view.
+
+**Main success scenario.**
+
+1. The member drags to orbit, or clicks a face of the view cube in SCR-SHELL-06.
+2. For the underside, the member clicks "Bottom"; the label, marker and ghosts appear.
+3. For a hidden part, the member chooses "X-ray" in the display menu.
+4. For a wall or gap, the member chooses View ▸ Section and drags the plane in SCR-SHELL-07.
+5. The member points at the wanted face until it lights up, and clicks it.
+
+**Alternatives and exceptions.**
+
+- **4a** the plane misses the model → the panel says so and the model stays whole
+- **4b** the picked face is curved → the panel asks for a flat one
+
+**Postconditions and record.** The wanted geometry is selected or has been inspected; the model and its history are unchanged.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SHELL-05 Keep the working part visible in an assembly { #uc-shell-05 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-08](#scr-shell-08) | [FL-SHELL-05](#fl-shell-05) |
+
+**Serves.** [F-VIEW-4](../definition/features/view.md#f-view-4-see-through-occluders), [F-VIEW-5](../definition/features/view.md#f-view-5-status-block) · **Satisfies.** F-VIEW-4.AC1, F-VIEW-4.AC2, F-VIEW-5.AC1, F-VIEW-5.AC2
+
+**Goal.** See a part behind others, and know why the view looks the way it does.
+
+**Preconditions.**
+
+1. An assembly or a sketch with references is open.
+
+**Trigger.** The member selects a part that other parts hide.
+
+**Main success scenario.**
+
+1. In SCR-SHELL-02 the member selects the lift panel; the parts in front of it fade and keep dashed edges.
+2. The member drags the panel, and its mechanism stays visible.
+3. The member clicks the pill in SCR-SHELL-08; it lists references, free parts and "Parts in front are see-through".
+4. The member hides one reference with its eye button.
+5. The member clicks empty space; the selection clears and every part is solid again.
+
+**Alternatives and exceptions.**
+
+- **3a** there is nothing to report → there is no pill
+
+**Postconditions and record.** The part was visible throughout; no part was hidden by hand.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SHELL-06 Learn the toolbar from its pictures { #uc-shell-06 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-05](#scr-shell-05) | [FL-SHELL-06](#fl-shell-06) |
+
+**Serves.** [F-TYPE-5](../definition/features/type.md#f-type-5-picture-toolbar) · **Satisfies.** F-TYPE-5.AC1, F-TYPE-5.AC2, F-TYPE-5.AC3, F-TYPE-5.AC4
+
+**Goal.** Choose the right tool from its picture, and later take the space back.
+
+**Preconditions.**
+
+1. Guided mode is on and pictures are showing.
+
+**Trigger.** The member knows the shape they want but not the tool's name.
+
+**Main success scenario.**
+
+1. The member reads the cards in SCR-SHELL-05 and clicks the one whose "after" picture matches.
+2. After each tool on the bar has been used 20 times, the strip offers to hide the pictures.
+3. The member clicks "Hide pictures"; the toolbar becomes compact.
+4. Later the member pauses on a button for half a second and sees the same picture.
+
+**Alternatives and exceptions.**
+
+- **2a** the member clicks "Keep them" → the pictures stay and the offer is not made again
+- **2b** the member clicks "Hide pictures" at the end of the toolbar before any offer → the toolbar is compact from then on
+
+**Postconditions and record.** The choice is stored for the member and used on every computer that shares their profile folder.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SHELL-07 Preview a finish { #uc-shell-07 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-09](#scr-shell-09), [SCR-SHELL-06](#scr-shell-06) | [FL-SHELL-07](#fl-shell-07) |
+
+**Serves.** [F-VIEW-6](../definition/features/view.md#f-view-6-appearance-materials) · **Satisfies.** F-VIEW-6.AC1, F-VIEW-6.AC2, F-VIEW-6.AC3
+
+**Goal.** Judge materials before buying or printing.
+
+**Preconditions.**
+
+1. The model has the bodies to compare.
+
+**Trigger.** The member wants to see how the piece will look.
+
+**Main success scenario.**
+
+1. The member selects the top and aprons and clicks "Appearance".
+2. In SCR-SHELL-09 the member clicks "Walnut", then selects the legs and clicks "Maple".
+3. The member clicks a board and drags its grain arrow to run lengthwise.
+4. The member turns on View ▸ "Realistic".
+5. For a print, the member chooses "Show print colours" in SCR-SHELL-06, then "Show materials" to return.
+
+**Alternatives and exceptions.**
+
+- **1a** nothing is selected → the panel asks for a body
+
+**Postconditions and record.** The looks are stored with the bodies; sizes and exports are unchanged.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SHELL-08 Set HackCAD up for the way I work { #uc-shell-08 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-SHELL-03](#dlg-shell-03), [SCR-SHELL-02](#scr-shell-02) | [FL-SHELL-08](#fl-shell-08) |
+
+**Serves.** [F-APP-5](../definition/features/app.md#f-app-5-installers-offline-use-accessibility-localisation), [F-TYPE-4](../definition/features/type.md#f-type-4-guided-mode) · **Satisfies.** F-APP-5.AC4, F-APP-5.AC5, F-TYPE-4.AC3
+
+**Goal.** Make the app readable and usable for this member only.
+
+**Preconditions.**
+
+1. HackCAD is open, perhaps on a shared computer.
+
+**Trigger.** Text is too small, the guidance is not wanted, or a mouse is not used.
+
+**Main success scenario.**
+
+1. The member presses Ctrl/Cmd+K, types "scale" and presses Enter; DLG-SHELL-03 opens at "Interface scale".
+2. The member chooses 200 %, then "High contrast"; the app changes at once.
+3. The member turns guided mode off, here or with G.
+4. In SCR-SHELL-02 the member moves between regions and runs tools from the keyboard.
+
+**Alternatives and exceptions.**
+
+- **3a** the profile folder cannot be reached → the change is kept on this computer until it can be
+
+**Postconditions and record.** The settings are stored in the member's profile folder; other members' settings are unchanged.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SHELL-09 Undo an experiment { #uc-shell-09 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-04](#scr-shell-04) | [FL-SHELL-01](#fl-shell-01) |
+
+**Serves.** [F-APP-2](../definition/features/app.md#f-app-2-undo-autosave-and-crash-recovery) · **Satisfies.** F-APP-2.AC1
+
+**Goal.** Try an idea and return to how things were.
+
+**Preconditions.**
+
+1. The project has several changes, some made in a sketch and some on the model.
+
+**Trigger.** The member does not like the result.
+
+**Main success scenario.**
+
+1. The member presses Ctrl/Cmd+Z; the last change is undone in SCR-SHELL-02, and the Edit menu names the next one ("Undo Fillet 2").
+2. The member keeps pressing until the model is right, including back into sketch changes.
+3. The member presses Shift+Ctrl/Cmd+Z to bring a change back.
+
+**Alternatives and exceptions.**
+
+- **3a** the member made a new change after undoing → there is nothing to redo and the command is grey
+
+**Postconditions and record.** The project is at the chosen state, and the status bar shows whether it differs from the saved file.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SHELL-10 Save a project and open it elsewhere { #uc-shell-10 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-04](#scr-shell-04), [SCR-SHELL-01](#scr-shell-01) | [FL-SHELL-02](#fl-shell-02) |
+
+**Serves.** [F-APP-1](../definition/features/app.md#f-app-1-projects-and-hackcad-documents) · **Satisfies.** F-APP-1.AC1, F-APP-1.AC2, F-APP-1.AC3, F-APP-1.AC5
+
+**Goal.** Carry on with the same project on another computer.
+
+**Preconditions.**
+
+1. A project is open.
+
+**Trigger.** The member is leaving this computer.
+
+**Main success scenario.**
+
+1. The member presses Ctrl/Cmd+S in SCR-SHELL-02; the first time, the system dialog suggests the project name.
+2. SCR-SHELL-04 says "Saved".
+3. On the other computer the member clicks "Open…" on SCR-SHELL-01 and picks the file.
+4. The member changes the units in SCR-SHELL-04 to the ones they prefer there; no size changes.
+
+**Alternatives and exceptions.**
+
+- **1a** the disk is full or the file is locked → "Can't save: ‹reason›" with "Save as…"; the file on disk is untouched
+- **3a** the file is older → it opens, and the first save upgrades it after keeping a copy of the original
+- **3b** the file is newer → a notice says so, and unknown data is kept
+
+**Postconditions and record.** The project is open with the same history, sizes and library parts.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+## Flows
+
+### FL-SHELL-01 Every tool: select, preview, commit { #fl-shell-01 }
+
+Use case [UC-SHELL-09](#uc-shell-09) · screens [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-04](#scr-shell-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Nothing selected"])
+  N2["Click geometry or choose a tool"]
+  N3{"Does the tool have what it needs?"}
+  N4["Hint bar asks for the pick"]
+  N5["Dashed preview follows every drag and keystroke"]
+  N6{"Is the input valid?"}
+  N7["Preview turns red with a one-line reason"]
+  N8{"Commit or cancel?"}
+  N9["Change joins the history and stays selected"]
+  N10["Tool ends; a second Esc clears the selection"]
+  N11{"Keep it?"}
+  N12["Ctrl/Cmd+Z returns to the state before"]
+  N13(["Ready for the next tool"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N5
+  N3 -- "no" --> N4
+  N4 --> N3
+  N5 --> N6
+  N6 -- "yes" --> N8
+  N6 -- "no" --> N7
+  N7 --> N5
+  N8 -- "Enter or OK" --> N9
+  N8 -- "Esc" --> N10
+  N9 --> N11
+  N10 --> N1
+  N11 -- "yes" --> N13
+  N11 -- "undo" --> N12
+  N12 --> N1
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** The one cycle that every tool follows, from push-pull to a CAM pocket. Clicking empty space never commits.
+
+### FL-SHELL-02 Open or start a project { #fl-shell-02 }
+
+Use case [UC-SHELL-01](#uc-shell-01), [UC-SHELL-02](#uc-shell-02), [UC-SHELL-10](#uc-shell-10) · screens [SCR-SHELL-01](#scr-shell-01), [SCR-SHELL-02](#scr-shell-02), [DLG-SHELL-02](#dlg-shell-02), [SCR-SHELL-04](#scr-shell-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Start HackCAD"])
+  N2{"Did the last session crash?"}
+  N3{"Restore the work?"}
+  N4["Replay the recorded changes"]
+  N5["Open the saved file"]
+  N6{"New or existing?"}
+  N7["Choose type, tool sets, name and units"]
+  N8{"Can the file be read?"}
+  N9["Say why; offer the last autosave"]
+  N10{"Which version wrote it?"}
+  N11["Upgrade it in memory"]
+  N12["Say it is newer; keep unknown data"]
+  N13(["Project open"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no" --> N6
+  N3 -- "Restore" --> N4
+  N3 -- "Last saved version" --> N5
+  N4 --> N13
+  N5 --> N13
+  N6 -- "new" --> N7
+  N6 -- "existing" --> N8
+  N7 --> N13
+  N8 -- "yes" --> N10
+  N8 -- "no" --> N9
+  N9 --> N6
+  N10 -- "same" --> N13
+  N10 -- "older" --> N11
+  N10 -- "newer" --> N12
+  N11 --> N13
+  N12 --> N13
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** "Decide later" in the restore dialog also leads to the start screen; the recovery data is kept for the next start.
+
+### FL-SHELL-03 Reach a tool that is not showing { #fl-shell-03 }
+
+Use case [UC-SHELL-03](#uc-shell-03) · screens [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-03](#scr-shell-03), [SCR-SHELL-04](#scr-shell-04), [SCR-SHELL-05](#scr-shell-05), [DLG-SHELL-01](#dlg-shell-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Wanted tool is not on the toolbar"])
+  N2{"Is the tool's name known?"}
+  N3["Ctrl/Cmd+K, type the name"]
+  N4{"Does it need a selection?"}
+  N5{"Is its tool set on?"}
+  N6["Choose the set in the switcher"]
+  N7["Turn the set on, or Show all tools"]
+  N8["Hint bar asks for the pick"]
+  N9(["Tool active"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no" --> N5
+  N3 --> N4
+  N4 -- "yes" --> N8
+  N4 -- "no" --> N9
+  N5 -- "yes" --> N6
+  N5 -- "no" --> N7
+  N6 --> N9
+  N7 --> N6
+  N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** A tool that belongs to another workspace opens that workspace when it is chosen in command search.
+
+### FL-SHELL-04 Choose a way to look { #fl-shell-04 }
+
+Use case [UC-SHELL-04](#uc-shell-04) · screens [SCR-SHELL-06](#scr-shell-06), [SCR-SHELL-07](#scr-shell-07)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Something is not in view"])
+  N2{"Where is it?"}
+  N3["Orbit, view cube or keys 1 to 7"]
+  N4["Display mode X-ray"]
+  N5["View ▸ Section, pick a plane"]
+  N6{"Does the plane cut the model?"}
+  N7["Drag the plane to the right depth"]
+  N8(["In view and selectable"]):::done
+  N1 --> N2
+  N2 -- "another side" --> N3
+  N2 -- "inside, whole part" --> N4
+  N2 -- "inside, at one depth" --> N5
+  N3 --> N8
+  N4 --> N8
+  N5 --> N6
+  N6 -- "yes" --> N7
+  N6 -- "no" --> N5
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** The ways can be combined: a section also works in x-ray.
+
+### FL-SHELL-05 See-through and the status block { #fl-shell-05 }
+
+Use case [UC-SHELL-05](#uc-shell-05) · screens [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-08](#scr-shell-08)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["A part is selected or moving"])
+  N2{"Are other parts in front of it?"}
+  N3["Fade them; keep dashed edges"]
+  N4{"References, free or faded parts to report?"}
+  N5["Show the pill with counts"]
+  N6{"Pill clicked or B pressed?"}
+  N7(["View continues"]):::done
+  N8["List references, free parts and see-through state"]
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no" --> N4
+  N3 --> N4
+  N4 -- "yes" --> N5
+  N4 -- "no" --> N7
+  N5 --> N6
+  N6 -- "yes" --> N8
+  N6 -- "no" --> N7
+  N8 --> N7
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** Both checks are repeated whenever the camera, the selection or the model changes.
+
+### FL-SHELL-06 Pictures or compact { #fl-shell-06 }
+
+Use case [UC-SHELL-06](#uc-shell-06) · screens [SCR-SHELL-05](#scr-shell-05)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Toolbar appears"])
+  N2{"Has the member chosen before?"}
+  N3(["Use the member's choice"]):::done
+  N4{"Is guided mode on?"}
+  N5["Show picture cards"]
+  N6{"Every tool on the bar used 20 times, offer not made yet?"}
+  N7{"Hide the pictures?"}
+  N8["Store the choice"]
+  N9(["Compact buttons with hover pictures"]):::done
+  N10(["Pictures stay"]):::done
+  N11["Store that the offer was made"]
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no" --> N4
+  N4 -- "yes" --> N5
+  N4 -- "no" --> N9
+  N5 --> N6
+  N6 -- "yes" --> N7
+  N6 -- "no" --> N10
+  N7 -- "Hide pictures" --> N8
+  N7 -- "Keep them" --> N11
+  N8 --> N9
+  N11 --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** The offer is made once per member, not once per toolbar.
+
+### FL-SHELL-07 Choose a look { #fl-shell-07 }
+
+Use case [UC-SHELL-07](#uc-shell-07) · screens [SCR-SHELL-09](#scr-shell-09), [SCR-SHELL-06](#scr-shell-06)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Open Appearance"])
+  N2{"Is a body selected?"}
+  N3["Panel asks for a body"]
+  N4["Click a swatch"]
+  N5{"Is it wood?"}
+  N6["Turn the grain arrow"]
+  N7{"Print colours or materials?"}
+  N8(["Realistic preview"]):::done
+  N9(["Filament colours"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N4
+  N2 -- "no" --> N3
+  N3 --> N2
+  N4 --> N5
+  N5 -- "yes" --> N6
+  N5 -- "no" --> N7
+  N6 --> N7
+  N7 -- "materials" --> N8
+  N7 -- "print colours" --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** Glowing and translucent looks follow the same path as metals.
+
+### FL-SHELL-08 Change a personal setting { #fl-shell-08 }
+
+Use case [UC-SHELL-08](#uc-shell-08) · screens [DLG-SHELL-03](#dlg-shell-03), [SCR-SHELL-02](#scr-shell-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Something does not suit me"])
+  N2["Find the setting"]
+  N3["Change it; it applies at once"]
+  N4{"Can the profile folder be reached?"}
+  N5(["Stored for the member everywhere"]):::done
+  N6["Store on this computer and copy when it is back"]
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 -- "yes" --> N5
+  N4 -- "no" --> N6
+  N6 --> N5
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** Settings on the "Files" page belong to the computer instead and are stored there.
+
+## Screens
+
+### DLG-SHELL-01 Project type and tool sets { #dlg-shell-01 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-03](#uc-shell-03) · **Status:** draft
+
+**Purpose.** Changes the starting choices of a project later. The line in E3 answers the worry that a change of type could damage the model.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state set in use: a tool set to be turned off has features in the project → "Its tools will be hidden; what you made with them stays"
+- state type needs no set: a set the type includes is on and cannot be turned off → its switch is locked with "Part of ‹type›"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| "Project type" cards | the type profiles | the current type is selected |
+| "Tool sets" switches | the project | one per set with a line on what it adds, such as "Motion: linkages, drives, motion studies" |
+| Line "Your model and units stay as they are" | — | always shown |
+| "Apply" and "Cancel" buttons | — | — |
+
+**Entry and exit.**
+
+- entry: Project ▸ Tool sets, Project ▸ Project type, or "Tool sets…" on the type chip
+- "Apply" changes the toolbar, shelves and tabs at once; it can be undone
+
+### DLG-SHELL-02 Restore your work { #dlg-shell-02 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-02](#uc-shell-02) · **Status:** draft
+
+**Purpose.** Shown once after a crash. Restore is the primary choice because losing work is the worse mistake. Deciding later loses nothing.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state never saved: the project has no file → E4 reads "Discard" and asks "Discard work on ‹name›? This can't be undone"
+- state partly recovered: a change could not be replayed → "Restored up to ‹time›. The last ‹n› changes couldn't be replayed"
+- state restoring: → a progress bar with the step count
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Text "HackCAD closed unexpectedly. Your work on ‹name› was kept" | the recovery data | one row per project that was open |
+| Details "Last change ‹time› · ‹n› changes since you last saved" | the recovery data | — |
+| "Restore" button | — | primary |
+| "Open last saved version" button | — | — |
+| "Decide later" link | — | keeps the recovery data |
+
+**Entry and exit.**
+
+- entry: shown by itself at the first start after a crash
+- "Restore" opens the project with the changes unsaved, and undo goes back through them
+
+### DLG-SHELL-03 Settings { #dlg-shell-03 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-08](#uc-shell-08) · **Status:** draft
+
+**Purpose.** One place for choices that follow the member (appearance, navigation, learning) or the computer (folders, network). A command search result for a setting opens its page with the control focused.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state folder unreachable: → amber "Can't reach ‹folder›. Using this computer's copy until it's back"
+- state language incomplete: → "‹language› is ‹n› % translated; the rest shows in English"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" | the member's settings | a change shows at once |
+| Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings | a picture shows the mouse buttons for each |
+| Page "Learning": "Guided mode" switch, "Show pictures on the toolbar" switch, "Reset hints" button | the member's settings | — |
+| Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live |
+| Page "Tester reports" | DLG-HELP-02 | — |
+| Page "Network": "Check for updates" switch | the member's settings | off at first; a line says "HackCAD sends nothing unless you ask it to" |
+
+**Entry and exit.**
+
+- entry: the app menu ▸ Settings on macOS, File ▸ Settings elsewhere, or a setting found with command search
+- changes apply at once; there is no Save button
+
+### SCR-SHELL-01 Start screen { #scr-shell-01 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-01](#uc-shell-01), [UC-SHELL-02](#uc-shell-02), [UC-SHELL-10](#uc-shell-10), [UC-HELP-02](help.md#uc-help-02) · **Status:** draft
+
+**Purpose.**
+
+The first screen a member sees. It asks what they are making rather than which tools they want, so a newcomer can start a project with two clicks and a name. Recent projects, templates, samples and the tutorial share the same screen.
+
+The "3D print" and "Casting" tool sets come from the mill stand and cast-frame tutorials (SRC-23#p3, SRC-22#p3). The design document lists only Motion, Electronics and CNC toolpaths.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state first run: no recent projects → "Recent" shows "No projects yet · Choose what you're making to start one"
+- state nothing chosen: no card selected → "Create" is disabled and its tooltip says "Choose what you're making first"
+- state invalid name: the name contains \ / : * ? " < > or | → red outline and a message naming the character, such as "A name can't contain :"; "Create" is disabled
+- state missing project: a recent file is not found → its row is grey with a warning triangle and "File not found"; its actions are "Locate…" and "Remove from list"
+- state cannot open: the chosen file is damaged → a message above the list says "‹name› can't be opened: ‹reason›"; "Open last autosave" is offered when there is one
+- state newer file: the file was saved by a newer HackCAD → "Made with HackCAD ‹version›. You can open it; parts this version doesn't know are kept but not shown" with "Open" and "Cancel"
+- state samples unavailable: the space library cannot be reached → "Samples" shows "The space library isn't connected"; the rest of the screen works
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Heading "What are you making?" with four cards: "Woodworking", "3D print", "Electronics", "Machining" | the type profiles | each card shows a picture and one line on what it sets; exactly one can be selected |
+| "Project name" field | typed by the member | placeholder "untitled"; used as the window title and the suggested file name |
+| "Units" choice: "Millimetres" / "Inches" | the selected type's default | changes when the type changes, until the member sets it |
+| "Add tool sets" chips: "+ Motion", "+ Electronics", "+ CNC toolpaths", "+ 3D print", "+ Casting" | the type profiles | any number can be on; an active chip shows a check mark; a set the type already includes is not listed |
+| "Create" button | — | primary button; enabled once a card is selected |
+| "Recent" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a click opens the project |
+| "Open…" button | — | opens the system file dialog for `.hackcad` files |
+| "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a project from the template with the name and units shown above |
+| "Samples" gallery | the space library | a card per published sample project; its content belongs to the library design |
+| "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Phone stand"; starts SCR-HELP-04 |
+
+**Entry and exit.**
+
+- entry: app launch, or File ▸ Close project
+- click a type card → E3 and E8 change to that type and the name field takes focus
+- Enter in the name field, or "Create" → the project opens in SCR-SHELL-02 in the Model workspace
+- drop a `.hackcad` file on the window → opens it, as E7 does
+- double-click a type card → creates the project with the values shown
+
+### SCR-SHELL-02 Main window { #scr-shell-02 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-01](#uc-shell-01), [UC-SHELL-02](#uc-shell-02), [UC-SHELL-03](#uc-shell-03), [UC-SHELL-05](#uc-shell-05), [UC-SHELL-08](#uc-shell-08), [UC-SHELL-09](#uc-shell-09), [UC-SHELL-10](#uc-shell-10), [UC-HELP-01](help.md#uc-help-01), [UC-HELP-03](help.md#uc-help-03) · **Status:** draft
+
+**Purpose.**
+
+The one window every workspace shares. The twelve regions are numbered as in the UX design (E1 to E12), and E13 adds the menu bar. What to do is on top, what exists is on the left, what you see is in the middle, what you are changing is on the right, and what happened is along the bottom.
+
+Regions stay in place in every workspace; only their contents change. The minimum window is 1280 × 800.
+
+F6 for moving between regions is an assumption; the sources fix only the focus order.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty project: no bodies → the tree shows "No parts yet · Click a plane and press S to sketch, or drag a part from the library"; the three origin planes are visible
+- state nothing selected: → the toolbar shows the type's starting tools; the properties panel shows "Select something to see its settings"
+- state tool active: → its button is highlighted, its fields fill the properties panel, and its result is previewed in the viewport
+- state narrow window: less than 1440 px wide → the left and right panels collapse to icon rails; a click on an icon opens the panel over the viewport
+- state feature failed: → the timeline item is red with a warning triangle, the viewport keeps the last good model, and the error coach opens (SCR-HELP-03)
+- state unsaved changes on close: → "Save changes to ‹name›?" with "Save", "Don't save" and "Cancel"
+- state read-only file: the file cannot be written → the title shows "Read-only" and Save opens "Save as…"
+- state graphics unavailable: no Direct3D 12, Metal or Vulkan device → the viewport shows "HackCAD can't use this computer's graphics" with the reason and "Copy details"; menus and Save still work
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Workspace tabs "Model", "Assembly", "Drawing", "CAM" and, by rule, "Print" | the project type and body processes | top left; the current tab is underlined and bold |
+| Project type chip, such as "3D print ▾" | the project | beside the tabs; opens a menu with the four types, "Show all tools" and "Tool sets…" (DLG-SHELL-01) |
+| Command search field "Search tools, parts, settings, help" with its shortcut | — | top centre; opens SCR-SHELL-03 |
+| Context toolbar | the selection, the type profile and the tool-set switcher | below the tabs; only tools that apply, in profile order; the active tool is highlighted; detailed in SCR-SHELL-05 |
+| Model tree | parts, bodies and features | left panel; each body has a process chip; drag to reorder, right-click for actions; a "Sketches" tab sits beside it |
+| Library rail | shelves of the type profile and tool sets | left, below the tree; drag an item into the viewport or onto a face |
+| Viewport | the model | centre; hover highlights, click selects, drag manipulates; dimensions are edited in place |
+| View cube | the camera | upper right of the viewport; detailed in SCR-SHELL-06 |
+| Properties panel | the active tool or the selection | right; step card (SCR-HELP-02) above the fields; "OK" and "Cancel" always at the bottom |
+| Hint bar | the active tool and selection | bottom of the viewport; detailed in SCR-HELP-01 |
+| History timeline | the features in order | below the hint bar; rollback bar; failed features red with a link to the error coach |
+| Status bar | project and selection | bottom edge; detailed in SCR-SHELL-04 |
+| Menu bar "File", "Edit", "View", "Insert", "Project", "Help" | — | the system menu bar on macOS, the top of the window elsewhere; every menu item shows its shortcut |
+
+**Entry and exit.**
+
+- entry: "Create", a template, or opening a project from SCR-SHELL-01
+- Ctrl/Cmd+1 to 5 → Model, Assembly, Drawing, CAM, Print; an absent tab's shortcut does nothing
+- changing the tab keeps the selection, the undo history and unsaved work
+- "Show all tools" in E2 → the toolbar shows every tool, grouped by craft, until it is turned off
+- Ctrl/Cmd+K → SCR-SHELL-03; Ctrl/Cmd+E → DLG-EXPORT-01; F1 → help for the active tool; G → guided mode on or off
+- Ctrl/Cmd+S saves, Ctrl/Cmd+Z undoes, Shift+Ctrl/Cmd+Z redoes
+- dragging the edge of a side panel resizes it; the width is remembered per member
+
+### SCR-SHELL-03 Command search { #scr-shell-03 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-03](#uc-shell-03) · **Status:** draft
+
+**Purpose.** The way to reach any tool from any project type. Members who know what they want, but not where it lives, type its name; the result also teaches the shortcut. Matching names from other programs is an assumption that helps members arriving from SketchUp or Fusion.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state nothing typed: → the last five tools the member used, under "Recent"
+- state no match: → "Nothing matches “‹text›”" and "Browse all tools"
+- state tool needs a selection: → choosing it starts the tool, and the hint bar asks for the pick
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Search field | typed by the member | has the focus; placeholder "Search tools, parts, settings, help" |
+| Results in the groups "Tools", "Library", "Settings", "Help" | every tool of every type, library items, settings, help topics | each tool shows its picture, name, few-word description and shortcut; tools of another type also show that type's name |
+| Reason line on a tool that cannot run now | the tool's selection rule | such as "Select an edge first" |
+
+**Entry and exit.**
+
+- entry: Ctrl/Cmd+K, or a click on SCR-SHELL-02.E3
+- Up and Down move through results; Enter runs the highlighted one; Esc closes and returns the focus
+- results update with each character; common names from other programs also match, such as "round" for Fillet and "push" for Extrude
+
+### SCR-SHELL-04 Status bar { #scr-shell-04 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-03](#uc-shell-03), [UC-SHELL-09](#uc-shell-09), [UC-SHELL-10](#uc-shell-10) · **Status:** draft
+
+**Purpose.** One line that answers "is my work safe, what units am I in, what have I selected?". Other areas add their own message to E4: the sketcher names what is still free, and the print tools show the bed check in E5.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state autosaved: an autosave has finished → E1 adds "recovery copy 14:32"
+- state autosave failed: the recovery copy cannot be written → E1 turns amber with an exclamation mark: "Can't autosave: ‹reason›"
+- state narrow window: → E4 shortens first, then E3; E1 and E2 always show
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Save state | the document | "Saved", "Unsaved changes" or "Saving…" |
+| Units and precision, such as "mm · 0.01" or "in · 1/32" | the document | a click opens a menu: "Millimetres", "Inches (fractions)", "Inches (decimals)" |
+| Selection summary | the selection | such as "1 face · 1,600 mm²", "3 bodies"; blank with no selection |
+| Message area | the active workspace | what is still free in a sketch ("2 things free: height, position"), or the time of the last rebuild |
+| Printer and bed check | the chosen printer profile | such as "Prusa MK4 · fits"; only in projects with a printer |
+
+**Entry and exit.**
+
+- entry: always visible in SCR-SHELL-02
+- hovering any shortened text shows it in full
+
+### SCR-SHELL-05 Toolbar: tool-set switcher and pictures { #scr-shell-05 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-03](#uc-shell-03), [UC-SHELL-06](#uc-shell-06) · **Status:** draft
+
+**Purpose.**
+
+The toolbar changes with the selection and the tool set, so it must always say which group is showing. The switcher sits before the first tool for that reason. Print is never a segment: it is a workspace tab, with its own plates and exports.
+
+The same picture is used here, in command search, on hover cards and in right-click menus. The History timeline follows the same Show pictures setting.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state no tool sets: → E1 is not shown
+- state guided mode on and no choice made: → pictures are shown
+- state offer due: every tool on the bar has been used 20 times and the offer was never made → E6 shows once
+- state too many tools for the width: → the last group moves into a "More ▾" menu at the right
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Tool-set switcher, such as "Model · Motion · Electronics" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled |
+| Tools of the current set | the selection and the type profile | only those that apply; a separator between groups |
+| Picture card | the tool's picture, name and description | before-and-after picture, name ("Fillet") and three to five words ("Round an edge"); the toolbar is about 76 px taller |
+| Compact button | the tool's icon and name | used when pictures are hidden |
+| "Show pictures" / "Hide pictures" toggle | the member's setting | at the right end of the toolbar, left of "Finish sketch" in a sketch |
+| Offer "You know these tools now. Hide the pictures to see more of your model?" with "Hide pictures" and "Keep them" | the member's tool use | a strip under the toolbar, not a dialog |
+
+**Entry and exit.**
+
+- entry: always visible in SCR-SHELL-02
+- clicking a segment of E1 swaps the tools and the library shelves; the workspace tab does not change
+- a change of selection changes E2; an active tool stays visible until it ends
+- pausing for half a second on E4 shows E3 as a card beside the button, with the shortcut
+- "Keep them" ends the offer for good; E5 still works at any time
+
+### SCR-SHELL-06 View controls { #scr-shell-06 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-04](#uc-shell-04), [UC-SHELL-07](#uc-shell-07) · **Status:** draft
+
+**Purpose.**
+
+Everything that changes how the model is seen, without changing the model. The bottom view gets special care, because members otherwise mirror a recess by mistake.
+
+The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open; the order 5 back, 6 bottom, 7 left is assumed. Mouse navigation is an open UX question (SRC-16#p35). SketchUp-style is assumed as the default, with Fusion-style as a setting.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state bottom view: → E4 and E5 show, the top's features are faint ghosts, and slots hidden below the surface are dashed
+- state empty project: → only the origin planes show; "Zoom to fit" frames them
+- state reduced motion: the system asks for less motion → the view cuts to the new direction instead of turning
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | turns with the model; a click on a face or corner turns the view to it |
+| Projection button "Perspective" / "Orthographic" | the camera | below the cube |
+| Display mode button | the view | shows the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray" |
+| View label "Bottom (flipped on X)" | the camera | top centre of the viewport, only in the bottom view |
+| Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, only in the bottom view |
+| View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked |
+
+**Entry and exit.**
+
+- entry: always visible in the viewport
+- middle-drag orbits, Shift+middle-drag pans, the wheel zooms at the pointer; "Navigation" in DLG-SHELL-03 offers Fusion-style instead
+- 1 front, 2 top, 3 right, 4 isometric, 5 back, 6 bottom, 7 left
+- O switches perspective and orthographic; in a sketch O is the Offset tool
+- hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; dragging left to right selects what is inside the box, and right to left also what it crosses
+- choosing a display mode or look keeps the camera and the selection
+
+### SCR-SHELL-07 Section view panel { #scr-shell-07 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-04](#uc-shell-04) · **Status:** draft
+
+**Purpose.** A slice through the view for checking walls, lips and clearances. It is a way of looking, not a feature: nothing joins the history and exports are unaffected. The hatching means colour is not the only cue for cut material. Arrow-key steps are assumed.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state cutting: → cut faces are filled in the body's colour with diagonal hatching; everything in front of the plane is hidden
+- state plane misses the model: → the panel says "The plane doesn't touch the model" and the model stays whole
+- state curved face picked: → "Pick a flat face"; the plane does not change
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| "Plane" choices "Front", "Top", "Right", "Pick a face" | origin planes or a flat face | starts on the plane most square to the view |
+| Section plane in the viewport with an arrow | the offset | translucent; dragging the arrow moves it |
+| "Offset" field | the plane's distance from its start | follows the drag; accepts typed values and units |
+| "Flip" button | — | shows the other half |
+| "Done" and "Close section" buttons | — | Done keeps the slice and closes the panel; Close section restores the whole view |
+| "Section on" chip at the top of the viewport | the view state | shown while a slice is active and the panel is closed; a click reopens the panel |
+
+**Entry and exit.**
+
+- entry: View ▸ Section, or "Section" in command search
+- dragging E2 updates the slice continuously
+- Esc closes the panel and removes the slice
+
+### SCR-SHELL-08 Status block { #scr-shell-08 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-05](#uc-shell-05) · **Status:** draft
+
+**Purpose.** The one home for anything unusual about the view. It sits in the lower-right corner, where other overlays (the history preview, a tool's picture) stack above it, so the toolbar and the middle of the model stay free. Later areas add their own counts, such as unmade connections on a proto board.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state nothing to report: all counts are zero and nothing is see-through → no block
+- state collapsed: → only E1
+- state expanded: → E2 to E5 above E1; empty lists are left out
+- state hidden reference: → its row is grey with a crossed eye and it still counts in E1
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Pill, such as "2 REF · 2 free" | counts from the view | dashed outline; lower-right corner of the viewport; parts with a count of zero are left out |
+| "References" list | the reference overlays | name, source and linked state per row |
+| Row actions "Show/Hide" (eye), "Copy into sketch", "Remove" | — | "Copy into sketch" is enabled only while a sketch is open |
+| "Free parts" list | parts not fully placed | a click selects the part |
+| "See-through" line | the view | "Parts in front are see-through" while that is active |
+
+**Entry and exit.**
+
+- entry: a click on E1, or B
+- B, the pointer leaving the block, or a change of tool collapses it
+- the state the member last chose is used when a project opens
+- "Remove" acts at once and can be undone
+
+### SCR-SHELL-09 Appearance panel { #scr-shell-09 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-07](#uc-shell-07) · **Status:** draft
+
+**Purpose.** Where a member gives bodies a realistic look. The grain arrow is the same one the woodworking tools record on the part, so turning it here also changes the direction in the cut list.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state nothing selected: → "Select one or more bodies to change how they look"
+- state mixed selection: the bodies have different looks → "Mixed"; choosing a swatch sets all of them
+- state print colours showing: → "You're seeing print colours" with "Show materials"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Swatch groups "Wood", "Metal", "Translucent", "Glowing" | the built-in appearances | such as "Walnut", "Maple", "PETG translucent"; a swatch and a name each |
+| "Applies to" line | the selection | such as "Top and 4 aprons" |
+| Grain arrow on the selected board | the part's grain direction | drag an end to turn it; snaps to the board's edges |
+| "Brightness" and "Colour" fields | a glowing appearance | shown only for "Glowing" |
+
+**Entry and exit.**
+
+- entry: "Appearance" on the toolbar, or a body's right-click menu
+- a click on a swatch applies it at once; it can be undone
+
+## UX requirements
+
+### UXR-SHELL-001 One cycle for every tool { #uxr-shell-001 }
+
+Members learn one cycle and it holds everywhere, from push-pull to a CAM pocket. Screens in other areas do not repeat these rules.
+
+| | Statement |
+|---|---|
+| C1 | Every tool MUST follow select, preview, commit, with "OK" and "Cancel" in the same place in the properties panel. |
+| C2 | A tool chosen with nothing selected MUST ask for the pick in the hint bar, not open an empty dialog. |
+| C3 | A dashed, translucent preview MUST appear at the first input and follow every drag and keystroke. |
+| C4 | Every drag MUST show its value beside the pointer; typing replaces it, Tab moves to the next field, and units and expressions are accepted. |
+| C5 | Enter or "OK" MUST commit; Esc MUST cancel the tool, and a second Esc MUST clear the selection; a click on empty space MUST NOT commit. |
+| C6 | Invalid input MUST turn the preview red with a one-line reason and MUST NOT open a dialog. |
+| V1 | Each tool's acceptance script runs the cycle: no selection, preview, invalid value, Esc, then commit. |
+
+### UXR-SHELL-002 Colour roles, never colour alone { #uxr-shell-002 }
+
+Colour-blind members and printed screenshots must read the same as the colour screen. Purple text is always a parameter value; violet dashed lines are always a reference.
+
+| | Statement |
+|---|---|
+| C1 | Colours MUST keep one meaning: blue accent for selection and active tool, light blue for hover, red for errors, amber for warnings and for editing an earlier step, green for valid, violet only for reference overlays, orange for what a step changed, neutral grey for reference objects. |
+| C2 | Every colour state MUST also have its paired cue: thicker outline (selected), thin outline (hover), dashed edges (preview), warning triangle (error), exclamation circle (warning), check mark (valid), "REF" label and dashes (reference overlay), lock icon (reference object). |
+| C3 | Text MUST have a contrast of at least 4.5:1 and geometry outlines at least 3:1 in every theme. |
+| C4 | A value that comes from a parameter MUST be purple and show its name. |
+| V1 | Screenshots of each state in greyscale are still told apart; contrast is measured per theme. |
+
+### UXR-SHELL-003 Keyboard map { #uxr-shell-003 }
+
+The sources give some letters two meanings: M is Joint in the UX design and Measure in the reference guide, and Space, O, R and C differ inside a sketch. This map follows the UX design outside sketches and leaves the letters inside a sketch to the sketch design. Measure has no shortcut here.
+
+| | Statement |
+|---|---|
+| C1 | Single-letter keys MUST work whenever the viewport has the focus and MUST NOT act while a value field is being typed in. |
+| C2 | Outside a sketch the keys MUST be: S sketch, E extrude or push-pull, R revolve, F fillet, C chamfer, H hole, P pattern, I insert part, M joint, D dimension, V split view, B status block, G guided mode, O projection, 1 to 7 standard views, W wire and J make jumper (Electronics). |
+| C3 | Space MUST repeat the last tool, except that in a sketch with a selection it lists the valid constraints, and in an exploded view it plays or reverses the explosion. |
+| C4 | The app-wide keys MUST be: Enter commit, Esc cancel then clear, Tab next value field, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z redo, Ctrl/Cmd+S save, Ctrl/Cmd+K command search, Ctrl/Cmd+E export, Ctrl/Cmd+1 to 5 workspaces, F1 help. |
+| C5 | In a sketch, the sketch tools' own letters MUST take precedence over C2. |
+| C6 | Every shortcut MUST show beside its command in menus, hover cards and command search. |
+| V1 | A script presses each key in the model, in a sketch and in a value field and checks the command that runs. |
+
+### UXR-SHELL-004 Size, density and motion { #uxr-shell-004 }
+
+These sizes apply to every screen in every area.
+
+| | Statement |
+|---|---|
+| C1 | The app MUST use the system font at 13 px for body text, 11.5 px for secondary text and 15 px for panel titles, with tabular figures for numbers, at 100 % scale. |
+| C2 | Viewport dimensions MUST be 12 px text on a halo. |
+| C3 | The smallest supported window MUST be 1280 × 800, and side panels MUST collapse to icon rails below 1440 px. |
+| C4 | Hit targets MUST be at least 24 × 24 px. |
+| C5 | Every focused control MUST show a visible focus ring. |
+| C6 | When the system asks for reduced motion, camera moves MUST cut and playback MUST step. |
+| V1 | Layout tests at 1280 × 800, at 100 % and 200 %, in each theme, find nothing cut off or overlapping. |
+
+### UXR-SHELL-005 Units and values in fields { #uxr-shell-005 }
+
+A fraction without spaces, such as 1-3/8, is a mixed number; with spaces, as in 1 - 3/8, it is a subtraction. The sources show only the first form, so the second half of this rule is assumed.
+
+| | Statement |
+|---|---|
+| C1 | Values MUST show in the project's units: fractional inches to 1/32 (woodworking), millimetres (3D print, electronics), three decimals (machining). |
+| C2 | Any unit typed MUST be accepted and converted, such as 25mm, 1-3/8, 1 3/8in and 0.75". |
+| C3 | Hovering a value MUST show it in the other unit system. |
+| C4 | Rounding for display MUST NOT change the stored value. |
+| V1 | A 25 mm value in an inch project shows as 31/32, hovers as 25 mm, and is still 25 mm after a switch of units. |
+
+### UXR-SHELL-006 Empty panels and recommendations explain themselves { #uxr-shell-006 }
+
+These rules come from the patterns found in the tutorial reviews. Designs in other areas follow them without repeating them.
+
+| | Statement |
+|---|---|
+| C1 | Every panel, tree and list MUST say what it is for when it is empty and offer the first action, such as "No parts yet · Drag stock from the library". |
+| C2 | Every recommended value MUST have a one-line reason under it. |
+| C3 | A craft or engineering term MUST have a one-line explanation on hover, with a picture where one helps. |
+| C4 | Presets MUST lead with plain words, such as "Fine · Medium · Coarse", with the numbers still on screen. |
+| C5 | A view, state or tool group that differs from the usual MUST be named by a visible control or label. |
+| V1 | A walk through every panel of a new project finds no blank panel and no unexplained term. |
+
+### UXR-SHELL-007 The lower-right corner holds overlays { #uxr-shell-007 }
+
+One known place for overlays means members never hunt for them and the model stays visible.
+
+| | Statement |
+|---|---|
+| C1 | Interactive overlays MUST sit in the viewport's lower-right corner and stack upwards: the status block at the bottom, then any preview. |
+| C2 | Overlays MUST NOT cover the centre of the viewport, and the toolbar and sketch header MUST stay free of them. |
+| V1 | With the status block open and a history preview showing at 1280 × 800, neither covers the viewport's centre or the other. |

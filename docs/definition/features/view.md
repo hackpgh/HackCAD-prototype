@@ -1,0 +1,139 @@
+---
+title: "Features: Viewport and display"
+def_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: FEAT.VIEW
+---
+
+# Features: Viewport and display
+
+### F-VIEW-1 — 3D viewport, view cube, standard views
+
+**Requires:** F-APP-1
+
+**Problem.** Newcomers get lost in 3D: they cannot tell which face they are on, or they cut a recess mirrored because the view was flipped.
+
+**Change.** The model is shown in 3D and turns, slides and zooms smoothly. One action goes to front, top, right, back, bottom, left or isometric, and the view can be perspective or orthographic. Whatever is under the pointer lights up before it is clicked, so members always know what they are about to select. Looking from below is labelled "Bottom (flipped on X)", with a marker for the front and back edges. The features on the top show through as faint ghosts, so a recess lands where it should.
+
+**Done when.** Each standard view is one action away; the highlighted thing is the thing selected; the bottom view carries its label, marker and ghosts; and orbiting a typical part runs at 60 frames per second on the hardware floor.
+
+**F-VIEW-1.UC-1 — Look around a part and pick a face**
+
+**Actor:** Member. **Precondition:** A project with a body is open.
+
+**Goal:** See the part from the needed side and select the right face.
+
+**Outcome:** The wanted face is selected and the view direction is known.
+
+**F-VIEW-1.UC-2 — Work on the underside**
+
+**Actor:** Woodworker adding a recess under a router table top. **Precondition:** The top has features on its upper side.
+
+**Goal:** Place the recess in line with the opening above without mirroring it by mistake.
+
+**Outcome:** The underside is in view, its orientation is clear, and the top's features can be lined up with.
+
+### F-VIEW-2 — Display modes
+
+**Requires:** F-VIEW-1
+
+**Problem.** A shaded model is easy to read but hides what is inside it. A wireframe shows everything but is hard to read. No single look suits every task.
+
+**Change.** The model can be shown shaded, shaded with edges, as a wireframe or as an x-ray. The current mode is always visible. Changing it affects only what is on screen, never the model, the selection or an export.
+
+**Done when.** A bearing inside a closed housing can be seen and selected in x-ray; each mode is two actions away; and exports do not depend on the mode.
+
+**F-VIEW-2.UC-1 — See inside without cutting**
+
+**Actor:** Member checking an assembly. **Precondition:** A part is hidden inside another.
+
+**Goal:** See and select the hidden part.
+
+**Outcome:** The part is selected, and the model itself is unchanged.
+
+### F-VIEW-3 — Section view
+
+**Requires:** F-VIEW-1
+
+**Problem.** Wall thickness, lips, sockets and fit gaps are invisible from outside, and members find mistakes there only after printing.
+
+**Change.** The view can be sliced along a plane the member picks, then moves or flips. Cut faces are filled and marked, so solid and empty cannot be confused. The slice exists only on screen: the model, its history and its exports stay whole.
+
+**Done when.** A section through a box with a 2 mm wall shows a filled band 2 mm thick; the view follows the plane as it is dragged; and closing the section restores the whole model with nothing added to the history.
+
+**F-VIEW-3.UC-1 — Check a wall or a fit from inside**
+
+**Actor:** Member about to print an enclosure. **Precondition:** The part is closed or the parts are fitted together.
+
+**Goal:** See the thickness and gaps inside.
+
+**Outcome:** The member has seen the inside at the place that matters, and the model is unchanged.
+
+### F-VIEW-4 — See-through occluders
+
+**Requires:** F-VIEW-2, F-VIEW-5
+
+**Problem.** In an assembly, the part that matters is often behind another one. Hiding parts by hand takes time, and members forget to show them again.
+
+**Change.** When something is selected or moving, the parts in front of it fade: a faint fill in their own colour, with dashed edges. The selection stays solid. This works when modelling, assembling and testing motion, and follows the view as it turns. Clearing the selection restores everything. The app also says when parts are faded, so nobody mistakes a faded part for a missing one.
+
+**Done when.** With the coffee table's lift panel selected, the front apron fades and the mechanism shows behind it; only parts in front are faded; and clearing the selection restores them all.
+
+**F-VIEW-4.UC-1 — Watch a hidden mechanism move**
+
+**Actor:** Member testing a lift-top table. **Precondition:** The moving part is behind an apron.
+
+**Goal:** See the mechanism through the parts in front of it.
+
+**Outcome:** The motion was visible throughout, and no part had to be hidden and shown again.
+
+### F-VIEW-5 — Status block
+
+**Requires:** F-VIEW-1
+
+**Problem.** References, unplaced parts and faded parts are easy to forget, and then the view looks wrong for no visible reason.
+
+**Change.** One small block in a fixed corner counts what is special about the view, such as "2 REF · 2 free". Opened, it lists each reference with its source and lets the member show, hide, copy or remove it. It also lists the free parts and says whether parts in front are faded. It closes by itself when the member moves on, remembers its state per member, and takes no space when there is nothing to report.
+
+**Done when.** Two references and two free parts read "2 REF · 2 free"; hiding a reference from the block hides it without removing it; and an ordinary view shows no block.
+
+**F-VIEW-5.UC-1 — Understand what the view is showing**
+
+**Actor:** Member drawing over a reference. **Precondition:** The view contains references or free parts.
+
+**Goal:** Find out what is only a reference and hide one of them.
+
+**Outcome:** The member knows the count and the source of each, and the chosen reference is hidden.
+
+### F-VIEW-6 — Appearance materials
+
+**Requires:** F-VIEW-2, F-PRT-2
+
+**Problem.** Wood species, grain direction and contrast change how furniture looks more than any dimension does, and lumber is expensive to buy twice. A translucent window is also hard to judge as a grey shape.
+
+**Change.** Bodies can be previewed as wood species, metals, translucent plastics and glowing parts. Wood shows its grain along the direction recorded for the part. For printed work, the member can change between materials and print colours, where each body shows its filament's colour. The preview is only a look: it changes no size and no exported shape.
+
+**Done when.** Walnut and maple are clearly different, with grain along each board; an LED glows through a translucent window; the view changes between print colours and materials and back; and no export changes.
+
+**F-VIEW-6.UC-1 — Choose the wood before buying it**
+
+**Actor:** Woodworker. **Precondition:** The table is modelled and its boards have a grain direction.
+
+**Goal:** Compare species and grain, including the contrast of an inlay.
+
+**Outcome:** The member has chosen a combination, and the cut list still holds the recorded grain.
+
+**F-VIEW-6.UC-2 — Preview a lit print**
+
+**Actor:** Member making a toy with LED windows. **Precondition:** The windows are separate translucent bodies.
+
+**Goal:** Judge the glow, then check the filament colours.
+
+**Outcome:** Both looks have been seen without changing the model.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

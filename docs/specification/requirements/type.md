@@ -1,0 +1,206 @@
+---
+title: "Requirements: Project types and workspaces"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: REQ.TYPE
+---
+
+# Requirements: Project types and workspaces
+
+### R-TYPE-001 — The four built-in project types
+
+**Requires:** R-APP-009
+
+**Requirement.** Four project types ship as data files: Woodworking, 3D print, Electronics and Machining. Each gives start templates, default units, the order of toolbar groups and library shelves, the tool sets it includes, a drawing template and default exports.
+
+| | Woodworking | 3D print | Electronics | Machining |
+|---|---|---|---|---|
+| Units | inch fractions | mm | mm | decimal inches |
+| Shelves | Lumber, Sheet goods, Hardware | Printer profiles, Hardware | Boards, Controls, Power, Motion | Metal stock, Profiles, Motion, Hardware |
+| Exports | PDF, CSV, DXF | STL, 3MF | G-code, STL | PDF, DXF, STEP |
+| Tools first | cut from stock, joinery, arrange, exploded view | split with pins, shell, fits, colour, orient | board, place part, route, enclosure | hole wizard, thread, pocket, chamfer, tolerance |
+
+Five tool sets can be added to any type: Motion, Electronics, CNC toolpaths, 3D print and Casting. Electronics is already part of the electronics type, and 3D print of the 3D print type. IDs of tools or shelves that do not exist yet are ignored and logged once, so a profile can be complete before every tool is built.
+
+Decimal inches for machining is assumed, because the design allows inches or millimetres and the cast-frame tutorial switches to millimetres. The shelf lists combine the design document's table with what the tutorials show.
+
+**Rationale.** Types as data keep one core for four crafts (SRC-15#p45).
+
+**Verification.** GoogleTest reads the shipped files.
+
+---
+
+### R-TYPE-002 — Space profiles override built-in ones
+
+**Requires:** R-TYPE-001
+
+**Requirement.** Profiles are read from the app and then from the folder `profiles/` in the space's shared folder. A space file with the same ID replaces only the keys it contains, so a file that reorders the shelves changes nothing else. A file with a new ID adds a project type. Every file is checked. A faulty one is ignored as a whole, and the app names the file, the key and the reason. If the shared folder does not answer within 2 seconds (assumed), the built-in types are used. A project remembers its type and the built-in type that one was based on, so it opens on a computer without the space's files. Profiles are data and cannot run code.
+
+**Rationale.** A space can adapt HackCAD to its shop (PT-3), and a typing mistake on the shared drive must not stop every lab computer.
+
+**Verification.** GoogleTest with temporary folders.
+
+---
+
+### R-TYPE-003 — Create a project on the start screen
+
+**Requires:** R-TYPE-001
+
+**Requirement.** The start screen appears when HackCAD starts without a file and when a project is closed. It asks "What are you making?" with one card per type. Nothing is selected at first, and Create waits until a type is chosen. Choosing a type sets its usual units, until the member chooses units themselves. Below are the tool sets the type does not already include. An empty name becomes "untitled" (assumed). Names that cannot be used as a file name on every system are refused as they are typed. Create, Enter or a double-click on a card opens an empty project in the Model workspace.
+
+**Rationale.** This is step 1 of every tutorial and the first impression of the app.
+
+**Verification.** Qt Test scripts of step 1 for three tutorials.
+
+---
+
+### R-TYPE-004 — Main window with fixed regions
+
+**Requires:** R-TYPE-003
+
+**Requirement.** A project has one window with twelve regions: workspace tabs, project type chip, command search, context toolbar, model tree, library rail, viewport, view cube, properties panel, hint bar, history timeline and status bar. What to do is on top, what exists is on the left, the model is in the middle, what is being changed is on the right, and what happened is along the bottom. The regions are in the same place in every workspace; only their contents change. The smallest window is 1280 × 800. Below 1440 px the side panels become icon rails that open over the view. Window size and panel widths are remembered per member, and a window is never left outside the visible screens. Every control has a fixed object name for the test scripts. The window answers a click or key within 0.1 seconds, even while geometry is being built (limit assumed).
+
+In the first stage, regions are placeholders with their name and empty text. Later stages fill them.
+
+**Rationale.** A window that never rearranges itself is the answer to members' complaint about workbench switching in FreeCAD (SRC-15#p2).
+
+**Verification.** Qt Test on positions and sizes.
+
+---
+
+### R-TYPE-005 — Workspace tabs keep everything
+
+**Requires:** R-TYPE-004
+
+**Requirement.** Every project has the tabs Model, Assembly, Drawing and CAM, in that order. 3D print projects also have Print. A click or Ctrl/Cmd+1 to 5 switches. The selection, undo list, unsaved work and each workspace's camera stay as they were. A tool that is still in use is cancelled, as with Esc, so switching never commits anything (assumed; the sources say only that nothing is lost). A switch takes at most 0.2 seconds (assumed), although a large drawing may still be filling in.
+
+Print in other project types is R-TYPE-010.
+
+**Rationale.** The tabs are views of one document. If switching lost anything, members would avoid it.
+
+**Verification.** Qt Test on the shell.
+
+---
+
+### R-TYPE-006 — Toolbar: tool sets and selection
+
+**Requires:** R-TYPE-004, R-TYPE-001
+
+**Requirement.** When a project uses tool sets, a switcher at the left of the Model toolbar shows "Model" and each set, with the current one filled. Choosing a set changes the tools and the library shelves, never the workspace tab. The toolbar offers only tools that can use what is selected, in the order the project type gives; with nothing selected it shows the type's starting tools. A flat face, for example, offers Sketch, Push-pull, Fillet and Hole. A tool in use stays visible until it ends. Tools that do not fit go into a "More ▾" menu. Every tool declares once what it can work on, and the toolbar, menus, command search and hints all use that declaration.
+
+**Rationale.** The camera slider review found that members lost their way when the toolbar changed with no visible control (UF-11).
+
+**Verification.** Qt Test with the shipped tools and a test tool.
+
+---
+
+### R-TYPE-007 — Change the type, add tool sets, show all tools
+
+**Requires:** R-TYPE-006, R-APP-002
+
+**Requirement.** The type and tool sets can be changed at any time from the type chip or Project ▸ Tool sets. Only those two fields of the project change, and the change can be undone. Units, parameters, features and bodies stay as they are, so a woodworking project switched to 3D print keeps its inches. The toolbar, shelves and tabs follow at once. "Show all tools" lists every tool, grouped by craft, and marks those that cannot use the current selection. Turning a tool set off hides its tools, but what was made with them stays and can still be edited.
+
+Keeping the units on a change of type is assumed from "the model underneath is identical" (SRC-15#p4).
+
+**Rationale.** Types are starting points, not walls (PT-1).
+
+**Verification.** GoogleTest on the document, Qt Test on the shell.
+
+---
+
+### R-TYPE-008 — Command search
+
+**Requires:** R-TYPE-006
+
+**Requirement.** Ctrl/Cmd+K opens a search over every tool of every type, library items, settings and help topics. Results update within 0.1 seconds of each key. An exact name comes first, then names that start with the text, then the rest; tools that can be used now come before those that cannot. Each tool shows its shortcut, and its type or workspace if that is not the current one. Choosing a tool runs it, moving to its workspace if needed, or says what to select first. Using a tool from another type does not change the project's type or tool sets. With nothing typed, the last five tools show; with no match, "Browse all tools" is offered.
+
+The sources describe the search (SRC-16#p4), but the plan names it in no draft. It is built with the shell because it is how every tool stays reachable from every type.
+
+**Rationale.** Tools can be hidden only if they are easy to find.
+
+**Verification.** Qt Test over the whole tool register.
+
+---
+
+### R-TYPE-009 — Guided mode belongs to the member
+
+**Requires:** R-TYPE-004
+
+**Requirement.** Guided mode is on for anyone without a stored setting. G, the Help menu or Settings turns it on or off at once. The setting, hint progress, theme, scale, language, navigation and toolbar choices are stored in the member's profile folder. This can be a folder on the network drive, so that it follows the member between lab computers; otherwise it is the system's normal per-user folder. If the network folder is missing, a local copy is used and changes are written later, the newest one winning (assumed). Nothing of this goes into project files. Guided mode changes only hints, step cards and two defaults (toolbar pictures and dimension style). Tools and results are the same either way.
+
+The setting itself is needed from the first stage, because dimension styles and the picture toolbar follow it. The teaching content comes later (R-APP-016, R-TYPE-013, R-TYPE-014).
+
+**Rationale.** Lab computers are shared; one member's progress must not change another's screen (SRC-16#p11).
+
+**Verification.** Qt Test with temporary profile folders.
+
+---
+
+### R-TYPE-010 — When the Print tab appears
+
+**Requires:** R-TYPE-005
+
+**Requirement.** 3D print projects always have the Print tab. In any other project it appears as soon as one body is marked for printing, and goes away when none is left. If Print is open at that moment, the Model workspace opens instead. The plate layout is kept and comes back with the tab. The app never jumps to Print by itself. The "3D print" tool set alone does not add the tab; only a body marked for printing does.
+
+**Rationale.** Mixed projects such as the mill stand have a few printed parts. The tab should be there when it is useful, not before (TU-1).
+
+**Verification.** Qt Test on the shell.
+
+---
+
+### R-TYPE-011 — Show or hide toolbar pictures
+
+**Requires:** R-TYPE-006, R-TYPE-009
+
+**Requirement.** With pictures shown, each tool is a card with a before-and-after picture, its name and a short description; the bar is about 76 px taller. With pictures hidden, tools are compact buttons, and resting the pointer on one for half a second shows the same card. Pictures show by default with guided mode on. Once a member has clicked "Show pictures" or "Hide pictures", that choice applies on every toolbar and on the history timeline. When every tool on the visible bar has been used 20 times, the app offers once to hide the pictures. It never asks again and never switches by itself.
+
+**Rationale.** Pictures explain a tool faster than words, but cost room that experienced members want (UF-109).
+
+**Verification.** Qt Test with a simulated use count.
+
+---
+
+### R-TYPE-012 — One picture per tool
+
+**Requires:** R-TYPE-006
+
+**Requirement.** Each tool has one entry with its picture, name and a description of three to five words ("Round an edge"). The toolbar, hover cards, command search and menus all use that entry. For tools that make or change solids, the picture is produced by the app's own off-screen renderer from a small sample model: before and after, with the changed part in orange. All other tools, such as constraints or the Wire tool, use simple SVG drawings kept in the repository. The build fails if a tool lacks a picture or a description of the right length. Pictures stay sharp from 100 to 200 % and readable in each theme.
+
+The design document takes pictures from the reference guide's renderer (UF-110). That renderer is not in the repository, so the app's renderer was chosen instead; no tutorial image is used.
+
+**Rationale.** A picture learned in one place then helps everywhere, and generated pictures cannot go out of date.
+
+**Verification.** A build check and Qt Test.
+
+---
+
+### R-TYPE-013 — Step cards
+
+**Requires:** R-TYPE-009, R-APP-016
+
+**Requirement.** Tools with several steps, such as joinery, splitting for the bed and CAM operations, show a numbered card at the top of the properties panel while guided mode is on. Done steps are ticked and the first open one is marked. A step is ticked when its result is there, in whatever order, and unticked when it is undone. The card only informs; it never locks a field. The one-line reasons under recommended values stay, even with guided mode off.
+
+How the card shrinks with experience is R-TYPE-014.
+
+**Rationale.** A list of steps shows a newcomer how far they are, which single hints cannot (PT-2).
+
+**Verification.** A check over the tool register and a Qt Test.
+
+---
+
+### R-TYPE-014 — Hints fade with success
+
+**Requires:** R-TYPE-013
+
+**Requirement.** For each member and tool, HackCAD counts successful uses: a commit that is not undone straight away (definition assumed). The hint is complete for the first three uses, short for the next three, and gone after six. The step card of a tool with five or more steps becomes a single progress line after six uses; shorter cards disappear. Error messages, reasons, questions and warnings never fade. Help ▸ "Reset hints" starts the member's counts again.
+
+**Rationale.** Guidance that does not fade gets switched off, and then it is missing for the next unfamiliar tool (SRC-16#p11).
+
+**Verification.** GoogleTest on the counting, Qt Test on one tool.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

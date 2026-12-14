@@ -1,0 +1,916 @@
+# Sketch mode, constraints, corners, dimensions
+
+## Use cases
+
+### UC-SKETCH-01 Sketch on a face or plane and finish { #uc-sketch-01 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-01](#dlg-sketch-01) | [FL-SKETCH-01](#fl-sketch-01) |
+
+**Serves.** [F-SKT-1](../definition/features/skt.md#f-skt-1-sketch-on-any-face-or-plane), [F-SKT-2](../definition/features/skt.md#f-skt-2-sketch-tools) · **Satisfies.** F-SKT-1.AC1, F-SKT-1.AC3, F-SKT-1.AC5, F-SKT-1.AC6, F-SKT-2.AC1, F-SKT-2.AC2, F-SKT-2.AC6
+
+**Goal.** Draw a closed outline where it belongs on the model and leave it ready to be made solid.
+
+**Preconditions.**
+
+1. A project is open in the Model workspace.
+
+**Trigger.** The member hovers a face or plane, which highlights, and clicks it.
+
+**Main success scenario.**
+
+1. Press S, or click Sketch. The camera turns to look straight at the face, a grid appears in project units, and the sketch toolbar replaces the Model toolbar (SCR-SKETCH-01).
+2. Click a drawing tool and place the shape. Its sizes appear as it is drawn; type a value and press Tab for the next one.
+3. Obvious rules are added while drawing, each with a small glyph. The closed region shades.
+4. Click Finish sketch, or press Enter. The camera returns to the 3D view.
+
+**Alternatives and exceptions.**
+
+- **1a** the face is too small or faces away → DLG-SKETCH-01 offers Sketch on a plane through this.
+- **1b** the face is curved → DLG-SKETCH-01 offers a tangent plane at the clicked point, or a projected sketch.
+- **3a** the outline crosses itself → no region shades and the hint bar names the crossing.
+- **2a** Alt is held while drawing → the shape is drawn without automatic rules.
+
+**Postconditions and record.** The sketch is in the history, attached to the face, with its regions ready for a feature. A sketch that is not fully defined carries a blue dot.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SKETCH-02 Make a sketch fully defined { #uc-sketch-02 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [SCR-SKETCH-02](#scr-sketch-02), [DLG-SKETCH-02](#dlg-sketch-02) | [FL-SKETCH-02](#fl-sketch-02) |
+
+**Serves.** [F-SKT-3](../definition/features/skt.md#f-skt-3-constraints-in-plain-words), [F-SKT-4](../definition/features/skt.md#f-skt-4-degrees-of-freedom-shown) · **Satisfies.** F-SKT-3.AC2, F-SKT-3.AC3, F-SKT-3.AC4, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3
+
+**Goal.** See what can still move and add just what is needed to stop it.
+
+**Preconditions.**
+
+1. A sketch is open and some of its lines are blue.
+
+**Trigger.** The status bar reads "2 things free: height, position".
+
+**Main success scenario.**
+
+1. Click the status bar text. The free items are highlighted, and arrows show how each can move.
+2. Select an item and press Space. A short list shows only the rules that fit, most likely first (DLG-SKETCH-02).
+3. Pick a rule, or add a dimension with D. The status bar counts down.
+4. Right-click the sketch and choose Lock position. The sketch is pinned to the origin.
+5. Read the rules in the Constraints list on the right; hide a glyph with the eye or remove a rule with the bin (SCR-SKETCH-02).
+
+**Alternatives and exceptions.**
+
+- **3a** the new rule clashes with another → UC-SKETCH-03.
+- **3b** the rule is already implied → it is dropped with a brief note in the hint bar.
+- **4a** the member leaves the sketch partly free → Finish sketch works, and the sketch's history step shows a blue dot.
+
+**Postconditions and record.** The sketch is black with solid handles and the status bar reads "Fully defined".
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SKETCH-03 Settle a clash between two rules { #uc-sketch-03 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-03](#dlg-sketch-03) | [FL-SKETCH-02](#fl-sketch-02) |
+
+**Serves.** [F-SKT-5](../definition/features/skt.md#f-skt-5-conflict-card) · **Satisfies.** F-SKT-5.AC1, F-SKT-5.AC2, F-SKT-5.AC4
+
+**Goal.** Understand which rules disagree and choose which one wins.
+
+**Preconditions.**
+
+1. A sketch is open whose two halves are each dimensioned 30.
+
+**Trigger.** The member dimensions the whole width and types 50.
+
+**Main success scenario.**
+
+1. The dimensions involved turn red with a warning triangle and the conflict card opens: "Width is 50, but the two halves are 30 + 30 = 60" (DLG-SKETCH-03).
+2. Hover a choice. The viewport previews what it would leave.
+3. Click Keep new, Keep old or Make it a reference.
+
+**Alternatives and exceptions.**
+
+- **3a** Esc or a click on the card's close button → the same as Keep old.
+- **3b** the member continues with another tool → the card stays and the new rule stays pending.
+
+**Postconditions and record.** The sketch holds the chosen rules. One undo returns to the state before the choice.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SKETCH-04 Take outlines and holes from another part { #uc-sketch-04 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-04](#dlg-sketch-04) | — |
+
+**Serves.** [F-SKT-6](../definition/features/skt.md#f-skt-6-project-model-edges-and-part-features) · **Satisfies.** F-SKT-6.AC1, F-SKT-6.AC2, F-SKT-6.AC3, F-SKT-6.AC4
+
+**Goal.** Put a bought part's real outline and holes into the open sketch.
+
+**Preconditions.**
+
+1. A sketch is open and the other part is in the project.
+
+**Trigger.** The member clicks Project on the sketch toolbar.
+
+**Main success scenario.**
+
+1. Hover the other part. Edges and faces that can be projected highlight; click the ones needed.
+2. Each clicked edge appears in the sketch in dashed blue with a link mark.
+3. Or choose Project ▸ From part, click the part, and tick features by name (DLG-SKETCH-04).
+4. Dimension or constrain new geometry to the projected lines. Press Esc to end Project.
+
+**Alternatives and exceptions.**
+
+- **3a** the part has no named features → the list says so and points back to clicking edges.
+- **2a** the source is later deleted → the projected lines stay, drawn grey with a broken-link mark, and the hint bar names them.
+
+**Postconditions and record.** The sketch holds linked reference geometry that follows the source part.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SKETCH-05 Round corners in groups { #uc-sketch-05 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-03](#scr-sketch-03) | — |
+
+**Serves.** [F-SKT-7](../definition/features/skt.md#f-skt-7-corners-panel) · **Satisfies.** F-SKT-7.AC1, F-SKT-7.AC2, F-SKT-7.AC3, F-SKT-7.AC4, F-SKT-7.AC6
+
+**Goal.** Give a handheld case outline 12 mm top corners, 30 mm grip corners and one tighter corner.
+
+**Preconditions.**
+
+1. A 240 × 105 rectangle is drawn and locked to the origin.
+
+**Trigger.** The member selects the rectangle; the Corners panel opens on the right (SCR-SKETCH-03).
+
+**Main success scenario.**
+
+1. Choose All the same and type =r_corner; give it 12 when asked. All four corners round and show A.
+2. Choose Top / bottom. The bottom pair becomes group B at the same value.
+3. In group B's field type =r_grip and give it 30. The bottom corners grow; the top ones do not move.
+4. Click the top-right corner's button and choose Own value, or Alt-click it. It becomes group C; type 4.
+5. To link corners again, Shift-click two corner buttons and choose Make equal, or drag a button onto another group's letter.
+
+**Alternatives and exceptions.**
+
+- **3a** the value is too large for its side → the corners and the side turn red and the card offers "Largest that fits: 52.5".
+
+**Postconditions and record.** Three groups exist: A r_corner = 12, B r_grip = 30, C 4. The constraint list shows one line per group.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SKETCH-06 Dimension a bracket with a set angle { #uc-sketch-06 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-04](#scr-sketch-04), [SCR-SKETCH-01](#scr-sketch-01) | — |
+
+**Serves.** [F-SKT-8](../definition/features/skt.md#f-skt-8-dimensions-and-dimension-styles) · **Satisfies.** F-SKT-8.AC1, F-SKT-8.AC2, F-SKT-8.AC3, F-SKT-8.AC4, F-SKT-8.AC6
+
+**Goal.** Place the intended angle and lengths, and read the sketch like a drawing.
+
+**Preconditions.**
+
+1. The bracket's outline is drawn.
+
+**Trigger.** The member presses D, or clicks Dimension.
+
+**Main success scenario.**
+
+1. Click the two lines that meet at the bend. Four ghost labels appear: 105° inside, 255° outside and 75° on either side.
+2. Move the mouse into the wanted angle. Its label turns bold; click to place it.
+3. Type =bend_angle and give it 105, or type a number. Press Enter.
+4. Click a line for a length, two points for a distance, or a circle for a diameter; type each value.
+5. Click Guided or Standard on the Dimensions switch at the bottom left to change how labels read (SCR-SKETCH-04).
+
+**Alternatives and exceptions.**
+
+- **2a** one line and then A → the angle to the horizontal.
+- **3a** the wrong angle was placed → right-click it and choose Flip to 75° or Flip to 255°; nothing moves.
+- **4a** the value is already fixed by the others → the conflict card offers to make it a reference, shown as (4.96).
+- **4b** one of the two items is a slot → the distance goes to its centre line; click an edge of the slot to measure to that edge.
+
+**Postconditions and record.** The dimensions drive the sketch and are drawn outside it without overlaps.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SKETCH-07 Put words on a panel { #uc-sketch-07 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-05](#scr-sketch-05) | — |
+
+**Serves.** [F-SKT-9](../definition/features/skt.md#f-skt-9-sketch-text) · **Satisfies.** F-SKT-9.AC1, F-SKT-9.AC2
+
+**Goal.** Put readable labels on a face as outlines.
+
+**Preconditions.**
+
+1. A sketch is open on the panel's face.
+
+**Trigger.** The member clicks Text on the sketch toolbar.
+
+**Main success scenario.**
+
+1. Click where the text starts and type STOP (SCR-SKETCH-05).
+2. Pick a font and type a height. The outlines update as each is changed.
+3. Click OK. The text can be dimensioned and aligned by its anchor point.
+
+**Alternatives and exceptions.**
+
+- **1a** the field is empty → OK is disabled and the hint bar says "Type the words first".
+- **2a** the font lacks a letter → that letter is drawn in the built-in font and named under the field.
+
+**Postconditions and record.** The letters are closed regions. Double-clicking the text opens the same panel again.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SKETCH-08 Reuse a sketch, as a copy or as a reference { #uc-sketch-08 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-06](#scr-sketch-06), [DLG-SKETCH-05](#dlg-sketch-05), [SCR-SKETCH-01](#scr-sketch-01) | [FL-SKETCH-03](#fl-sketch-03) |
+
+**Serves.** [F-SKT-10](../definition/features/skt.md#f-skt-10-sketch-reuse-sketches-panel-copy-reference-overlays) · **Satisfies.** F-SKT-10.AC1, F-SKT-10.AC2, F-SKT-10.AC3, F-SKT-10.AC4, F-SKT-10.AC5
+
+**Goal.** Find an earlier sketch and either copy it to a new place or line up with it.
+
+**Preconditions.**
+
+1. The project has at least two sketches.
+
+**Trigger.** The member opens the Sketches panel beside the model tree (SCR-SKETCH-06).
+
+**Main success scenario.**
+
+1. Filter by part or tag, and pick the card by its picture.
+2. With no sketch open, choose Use here ▸ Copy, pick a face, then pick an anchor: the origin, a named point or a centre.
+3. Drag the copy into place, press the rotate button for a 90° step, or mirror it. Press Enter.
+4. With a sketch open, drag the card onto the canvas. A chooser shows Add to this sketch and Show as reference, with a preview of each (DLG-SKETCH-05).
+5. Choose Show as reference. The lines appear in violet dashes with REF labels, and new geometry snaps and constrains to them.
+
+**Alternatives and exceptions.**
+
+- **4a** Esc on the chooser → nothing is added.
+- **5a** the reference is needed as real lines → right-click it and choose Copy into sketch.
+- **4b** the member chooses Add to this sketch → the lines become ordinary lines of the open sketch.
+
+**Postconditions and record.** Either an independent copy is on the chosen face, or the open sketch is constrained to a reference that is not part of it.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-SKETCH-09 Share a shape between parts { #uc-sketch-09 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SKETCH-06](#scr-sketch-06), [SCR-SKETCH-07](#scr-sketch-07), [SCR-SKETCH-08](#scr-sketch-08) | [FL-SKETCH-03](#fl-sketch-03) |
+
+**Serves.** [F-SKT-11](../definition/features/skt.md#f-skt-11-linked-and-interface-sketches) · **Satisfies.** F-SKT-11.AC1, F-SKT-11.AC2, F-SKT-11.AC3, F-SKT-11.AC4, F-SKT-11.AC5
+
+**Goal.** Keep one shape in step across parts, or make two parts that fit each other.
+
+**Preconditions.**
+
+1. The shape exists in one part, or a joint connects two parts.
+
+**Trigger.** The member selects a sketch in the Sketches panel, or selects a joint.
+
+**Main success scenario.**
+
+1. Choose Use here ▸ Linked and place the instance on the other part's face. A chain chip shows its source (SCR-SKETCH-07).
+2. Double-click the instance to change it. The source opens with the banner "Changes affect 3 parts".
+3. Finish sketch. Every linked part rebuilds.
+4. For a join, select the joint ▸ Interface sketch, draw the shape once, and set which part adds it, which one cuts it, and the Fit (SCR-SKETCH-08).
+
+**Alternatives and exceptions.**
+
+- **1a** the link would loop → the card is grey and its hover text gives the reason.
+- **2a** one part must differ → select its instance and choose Unlink; it becomes a normal copy.
+- **1b** a sketch that others link to is deleted → the app asks, and offers Unlink all and delete.
+
+**Postconditions and record.** Linked parts follow the source. Two joined parts match, with the clearance on each side.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+## Flows
+
+### FL-SKETCH-01 Which plane a new sketch gets { #fl-sketch-01 }
+
+Use case [UC-SKETCH-01](#uc-sketch-01) · screens [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-01](#dlg-sketch-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Sketch with a face or plane selected"])
+  N2{"Is the selection flat?"}
+  N3{"Is it large enough and facing the member?"}
+  N4["Attach to the face, origin at its centroid"]
+  N5["Offer Sketch on a plane through this"]
+  N6["Offer a tangent plane or a projected sketch"]
+  N7{"What does the member choose?"}
+  N8["Attach to the chosen plane"]
+  N9(["Sketch mode is open"]):::done
+  N10(["No sketch is made"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no" --> N6
+  N3 -- "yes" --> N4
+  N3 -- "no" --> N5
+  N4 --> N9
+  N5 --> N7
+  N6 --> N7
+  N7 -- "a plane" --> N8
+  N7 -- "use the face anyway" --> N4
+  N7 -- "cancel" --> N10
+  N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** "Use the face anyway" is offered only for a flat face.
+
+### FL-SKETCH-02 What happens when a rule or size is added { #fl-sketch-02 }
+
+Use case [UC-SKETCH-02](#uc-sketch-02), [UC-SKETCH-03](#uc-sketch-03) · screens [SCR-SKETCH-01](#scr-sketch-01), [SCR-SKETCH-02](#scr-sketch-02), [DLG-SKETCH-02](#dlg-sketch-02), [DLG-SKETCH-03](#dlg-sketch-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["A rule or a size is added"])
+  N2{"Is it already implied?"}
+  N3["Drop it and show a brief note"]
+  N4{"Does it clash with other rules?"}
+  N5["Mark the items red and explain; change nothing"]
+  N6{"Which one wins?"}
+  N7["Remove the clashing rule and add the new one"]
+  N8["Show the measured value in grey brackets"]
+  N9["Add it and solve"]
+  N10(["The sketch is consistent"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no" --> N4
+  N3 --> N10
+  N4 -- "yes" --> N5
+  N4 -- "no" --> N9
+  N5 --> N6
+  N6 -- "keep new" --> N7
+  N6 -- "keep old" --> N10
+  N6 -- "make it a reference" --> N8
+  N7 --> N10
+  N8 --> N10
+  N9 --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** A redundant size, unlike a redundant geometric rule, is kept as a reference so that the member still sees the number they asked for.
+
+### FL-SKETCH-03 Bringing a sketch in from the Sketches panel { #fl-sketch-03 }
+
+Use case [UC-SKETCH-08](#uc-sketch-08), [UC-SKETCH-09](#uc-sketch-09) · screens [SCR-SKETCH-06](#scr-sketch-06), [DLG-SKETCH-05](#dlg-sketch-05), [SCR-SKETCH-01](#scr-sketch-01), [SCR-SKETCH-07](#scr-sketch-07), [SCR-SKETCH-08](#scr-sketch-08)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["A sketch card is picked"])
+  N2{"Is a sketch open?"}
+  N3{"Add to this sketch or Show as reference?"}
+  N4["Copy its lines into the open sketch"]
+  N5["Show it in violet dashes, REF"]
+  N6{"Copy or Linked?"}
+  N7{"Would the link loop?"}
+  N8["Pick a face, then an anchor"]
+  N9["Drag, turn in 90° steps or mirror; Enter"]
+  N10(["The sketch is in use"]):::done
+  N11(["Nothing is added"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no" --> N6
+  N3 -- "add" --> N4
+  N3 -- "reference" --> N5
+  N3 -- "Esc" --> N11
+  N4 --> N10
+  N5 --> N10
+  N6 -- "copy" --> N8
+  N6 -- "linked" --> N7
+  N7 -- "yes" --> N11
+  N7 -- "no" --> N8
+  N8 --> N9
+  N9 --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** With Linked, a card that would loop is already grey in the panel, so the refusal is seen before it is clicked.
+
+## Screens
+
+### DLG-SKETCH-01 Sketch on a plane through this { #dlg-sketch-01 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-01](#uc-sketch-01) · **Status:** draft
+
+**Purpose.** The offer replaces a refusal. The member never has to learn what a datum plane is to get past a narrow strip.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state flat: the face is too small or faces away → E1, E2, E5
+- state curved: the face is not flat → E1, E3, E4, E2
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Reason line | "This face is too narrow to sketch on", "This face points away from you" or "This face is curved" | one line at the top of the pop-over, beside the clicked point |
+| Plane choices | Top plane, Front plane, Right plane, each moved to pass through the clicked point | hovering a choice shows the plane as a ghost; a click starts the sketch there; the plane closest to facing the member is first |
+| Tangent plane here | shown for a curved face | starts the sketch on the plane that touches the face at the clicked point |
+| Projected sketch | shown for a curved face | starts a flat sketch whose shapes are projected onto the curved face by the feature that uses it |
+| Use this face anyway | shown for a flat face | starts the sketch on the face itself |
+
+**Entry and exit.**
+
+- entry: Sketch on a face that is narrow, turned away or curved
+- Esc or a click elsewhere closes the pop-over; no sketch is made
+
+### DLG-SKETCH-02 Constraints that fit the selection { #dlg-sketch-02 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-02](#uc-sketch-02) · **Status:** draft
+
+**Purpose.** A short list at the pointer for members who know what they want but not what it is called.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state nothing selected: Space → Space repeats the last tool instead, and the list does not open
+- state no fit: the selection takes no constraint → "Nothing fits these items · Select two lines, or a point and a line"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Constraint list | only those valid for the selection, most likely first | each row shows the glyph, the name, its key and a few words, such as "⊥ Perpendicular · Shift+L · Keeps them at 90°" |
+| Constrain ▾ menu | all constraints in the order of the reference guide | those that do not fit the selection are grey, and their hover text says what to select |
+
+**Entry and exit.**
+
+- entry: Space with sketch geometry selected, or a right-click ▸ Constrain
+- keys: Shift plus C Coincident, H Horizontal, V Vertical, P Parallel, L Perpendicular, T Tangent, E Equal, S Symmetric, M Midpoint, O Concentric, K Lock, X Construction
+- hovering a row previews the result as a ghost; Enter or a click applies it
+
+### DLG-SKETCH-03 Conflict card { #dlg-sketch-03 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-03](#uc-sketch-03) · **Status:** draft
+
+**Purpose.** The card is a small panel beside the red items, not a window in the middle of the screen. The member can still turn, zoom and read the sketch before choosing.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state open: a clash exists → the items are red and the geometry has not moved
+- state several ways out: more than one old rule could go → Keep new offers a menu of the single rules whose removal settles it, the most recent first
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Title | "These rules disagree" with a warning triangle | fixed |
+| Explanation | the rules and values in words: "Width is 50, but the two halves are 30 + 30 = 60" | hovering a named rule highlights it in the canvas |
+| Keep new button | "Keep 50 · removes: right half is 30" | names every rule it would remove |
+| Keep old button | "Keep 60" | discards the new rule |
+| Make it a reference button | "Show (60), don't enforce it" | shown when the new rule is a dimension |
+
+**Entry and exit.**
+
+- hovering a button previews its result in the canvas
+- Esc is the same as Keep old
+- undo after a choice restores the sketch and does not reopen the card
+
+### DLG-SKETCH-04 Project from part { #dlg-sketch-04 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-04](#uc-sketch-04) · **Status:** draft
+
+**Purpose.** A list for choosing a part's slots and holes by name when they are hard to click.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: the part has no named features → "This part has no named features · Click its edges or faces instead"
+- state already projected: the feature is in the sketch → its row is ticked
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Part name | the clicked part | a dropdown changes to another part |
+| Feature list | the part's named features, such as "Outer V-slot, left", "End holes", "Mounting holes (4)" | a tick projects the feature at once; unticking removes it |
+| Search field | "Find a feature" | filters by name; shown when the list has more than 10 rows |
+| Done button | fixed label | closes the menu and keeps what is ticked |
+
+**Entry and exit.**
+
+- entry: Project ▸ From part, then click a part or pick it in the tree
+- hovering a row highlights the feature on the part, also when it is hidden behind other geometry
+
+### DLG-SKETCH-05 Add or reference chooser { #dlg-sketch-05 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-08](#uc-sketch-08) · **Status:** draft
+
+**Purpose.** Neither choice is the default, because a wrong guess silently changes the part.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state open: a sketch was dropped on the canvas, or picked in the panel with a sketch open → both choices at the drop point, neither preselected
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Add to this sketch | "Copy the lines here to edit" with a preview in the sketch's own line style | adds ordinary lines |
+| Show as reference | "Line up with it, never part of this sketch" with a preview in violet dashes | adds a reference overlay |
+
+**Entry and exit.**
+
+- hovering a choice shows it in place
+- Esc or a click elsewhere adds nothing
+
+### SCR-SKETCH-01 Sketch mode { #scr-sketch-01 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-01](#uc-sketch-01), [UC-SKETCH-02](#uc-sketch-02), [UC-SKETCH-03](#uc-sketch-03), [UC-SKETCH-04](#uc-sketch-04), [UC-SKETCH-06](#uc-sketch-06), [UC-SKETCH-08](#uc-sketch-08) · **Status:** draft
+
+**Purpose.**
+
+Sketch mode is a mode of the Model workspace, not a separate window. It keeps the shell's regions and changes their contents: the toolbar holds drawing tools, the right panel holds the rules and corners, and the status bar says what is still free.
+
+SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc and Enter both finish a sketch, as the sources say, once no tool is active.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: the sketch has no geometry → grid and origin only; the hint bar reads "Pick a tool and draw your first shape"
+- state free or defined: while editing → free geometry is blue with open handles, fully defined geometry is ink with solid handles
+- state fully defined: nothing can move → all geometry is ink and the status bar reads "Fully defined"
+- state conflict: rules disagree → the items involved are red with a warning triangle, and DLG-SKETCH-03 is open
+- state crossing: an outline crosses itself → no shading, the crossing is circled, and the hint bar reads "This outline crosses itself here"
+- state source lost: a projected edge's source is gone → the edge is grey dashed with a broken-link mark; the hint bar reads "1 projected edge lost its source"
+- state face lost: the sketch's face is gone → banner "This sketch lost its face" with the button Pick a new face; the sketch stays editable
+- state solving failed: the solver finds no solution → the last good geometry stays, and the hint bar reads "That move isn't possible with the rules you have"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted |
+| Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch |
+| Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection |
+| Value field at the cursor | the sizes of the shape being drawn | typing replaces the value; Tab moves to the next; Enter accepts |
+| Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule |
+| Show all / Show dimensions / Show none | three-way toggle in the hint bar | filters glyphs and dimension labels in the canvas, never the rules themselves |
+| Free-motion arrows | the remaining directions of the selected item | appear on selecting blue geometry; they are not handles |
+| Status bar text | "2 things free: height, position", "Fully defined" or "Two rules disagree" | click highlights the free items |
+| Projected geometry | copied edges | dashed blue with a link mark; snaps and takes rules, cannot be dragged |
+| Region shading | closed regions | light fill; hovering one thickens its outline |
+| Hint bar | one sentence for the active tool | for example "Click the centre, then drag the long axis" |
+
+**Entry and exit.**
+
+- entry: S, or Sketch with a face or plane selected; or double-click a sketch in the history or the model tree
+- exit: Finish sketch, or Enter when no tool or field is active; Esc first cancels the tool, then clears the selection, and with neither active finishes the sketch
+- drawing keys: L Line, R or Q Rectangle, C Circle, A Arc, O Offset, hold T Trim, X Construction, D Dimension
+- Line: click point to point and double-click to stop; drag from an endpoint for a tangent arc
+- hold Alt while drawing to add no automatic rules; a faint glyph shows each one as it is added
+- right-click the sketch ▸ Lock position: pins it to the origin, or to a selected projected point
+- rectangle: two corners, or hold Ctrl for centre then corner; selecting the finished rectangle opens SCR-SKETCH-03
+- hold T and drag across pieces to remove them; hold Shift as well to extend instead
+
+### SCR-SKETCH-02 Constraints list { #scr-sketch-02 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-02](#uc-sketch-02) · **Status:** draft
+
+**Purpose.** The list in the right panel that says, in sentences, which rules hold the sketch together. It is where a rule is read, hidden or removed.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: the sketch has no rules → "No rules yet · Draw a shape and obvious rules are added for you"
+- state no rules for the selection: → "Nothing holds this yet" and the button Show valid constraints, which opens DLG-SKETCH-02
+- state conflict: a row clashes → the row is red with a warning triangle and opens DLG-SKETCH-03 on click
+- state derived: an automatic or corner rule → the row names its source, such as "Corners A (top) equal · R = r_corner", and its bin asks in the Corners panel instead
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Panel title | "Constraints" with the number of rules | in the right panel while a sketch is open |
+| Group heading | the selected item in plain words, such as "Top edge" | with nothing selected, groups follow the sketch's shapes |
+| Rule row | a sentence such as "Top edge is horizontal" or "Corners A are equal" with the rule's glyph | hover highlights the geometry it ties together; click selects the rule |
+| Eye button | per row | hides or shows the rule's glyph; the rule stays in force |
+| Bin button | per row | removes the rule; the freed geometry turns blue |
+| Reference row | a measured value in grey brackets, such as "Rear height (4.96)" | listed last in its group |
+
+**Entry and exit.**
+
+- selecting geometry in the canvas filters the list; clicking a row selects in the canvas
+- Delete removes the selected rule; undo brings it back
+
+### SCR-SKETCH-03 Corners panel { #scr-sketch-03 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-05](#uc-sketch-05) · **Status:** draft
+
+**Purpose.** The right panel for a selected closed shape. It groups the corners, and gives each group a type and a value.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state rectangle or other closed shape with four corners: → all five chips
+- state other shapes: not four corners → only All the same and Each its own
+- state too large: the value does not fit its side → the field, the corners and the side are red with "Largest that fits: 52.5" as a button
+- state no corners: a circle, ellipse or slot is selected → the panel is not shown
+- state open shape: the outline is not closed → "Close this outline to set its corners"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Corner map | a small copy of the shape with one button per corner, showing its group letter and colour | click selects the corner and opens Own value; drag a button onto another group's letter to join that group |
+| Grouping chips | All the same · Top / bottom · Left / right · Diagonals · Each its own | one click regroups every corner; the chip that matches the present grouping is highlighted |
+| Group row | letter and colour (A blue, B green), then the corner names in the group | one row per group |
+| Corner type | Round, Chamfer, Sharp | per group; Sharp hides the value field |
+| Value field | a number, a parameter or a formula (SCR-PARAM-02) | updates every corner of the group |
+| Corner badges in the canvas | the same letters as the map | same clicks and drags as the map |
+| Make equal | shown with two or more corners selected | joins them into the first one's group |
+
+**Entry and exit.**
+
+- entry: select a closed sketch shape
+- Alt-click a corner: it gets a group of its own at its present value
+- Shift-click two corners, then Make equal
+- clicking "Largest that fits" puts that value in the field
+
+### SCR-SKETCH-04 Dimension tool and labels { #scr-sketch-04 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-06](#uc-sketch-06), [UC-PARAM-02](param.md#uc-param-02) · **Status:** draft
+
+**Purpose.** Both styles use the same lines, arrows and places. Only the words change, so switching never moves anything.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state driving: a typed number → ink text
+- state parameter or formula: → purple "height = 105", or purple "= width / 2" with its value
+- state reference: → grey value in brackets, "(42.5)"; not editable
+- state conflict: → red with a warning triangle and DLG-SKETCH-03
+- state invalid pick: the two items have no dimension → the hint bar says what to click instead
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Ghost dimension | follows the mouse after the first click | shows the kind it would place and its present value |
+| Four angle labels | the four candidate angles between two lines | the one under the mouse is bold; a click places it |
+| Value field | opens on the placed label (SCR-PARAM-02) | accepts a number, a name or a formula |
+| Dimension label | Guided: a pill such as "r_corner = R12"; Standard: plain text "R12" | double-click edits; drag moves the label along its dimension line |
+| = A tag | on the other members of an equal group, Guided only | hovering it highlights the group's dimension and all its tags, and the other way round |
+| Dimensions switch | Guided · Standard, at the bottom left of the viewport | changes every label at once; saved for this member |
+| Context menu on a label | Flip to 75°, Flip to 255°, Switch R / Ø, Make parameter, Use one parameter, Make reference or Make driving, Remove | only the entries that apply |
+
+**Entry and exit.**
+
+- entry: D or Dimension; click one or two items, move the mouse to choose the kind, click to place, type the value
+- while placing: A after one line measures the angle to the horizontal; L after an arc measures its length; a right-click switches R and Ø
+- a distance to a slot goes to its centre line; clicking an edge of the slot measures to that edge
+- first use: Guided when guided mode is on, Standard when it is off
+
+### SCR-SKETCH-05 Text panel { #scr-sketch-05 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-07](#uc-sketch-07) · **Status:** draft
+
+**Purpose.** The panel of the Text tool, also used to edit words that were placed earlier.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: no words → OK is disabled; the canvas shows a blinking insertion mark
+- state missing letter: the font lacks a character → "ß isn't in this font; shown in the built-in font"
+- state font not installed: an existing text whose font is missing → the outlines stay as saved, with "This computer doesn't have Futura. Pick another font to change the words."
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Words field | "Type your text" | one line; the canvas shows the outlines as they are typed |
+| Font | the built-in fonts, then the fonts installed on this computer, each shown in itself | remembers the last choice |
+| Height field | the height of a capital letter (SCR-PARAM-02) | accepts a parameter |
+| Align | Left · Centre · Right | which part of the line sits on the anchor point |
+| OK and Cancel | fixed labels, at the bottom of the panel | OK places the text; Cancel leaves the sketch as it was |
+
+**Entry and exit.**
+
+- entry: Text, then click in the canvas; or double-click existing text
+- Enter is OK, Esc is Cancel
+
+### SCR-SKETCH-06 Sketches panel { #scr-sketch-06 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-08](#uc-sketch-08), [UC-SKETCH-09](#uc-sketch-09) · **Status:** draft
+
+**Purpose.** A picture list of every sketch in the project, and the starting point for using one again.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: no sketches → "No sketches yet · Click a face and press S to draw one"
+- state no match: filters hide everything → "No sketch matches" and the button Clear filters
+- state would loop: a link would point back to its own part's later steps → the card is grey for Linked, with the hover text "This would make a loop: Sketch 4 is built from Plate"
+- state linked elsewhere: deleting a sketch that others link to → "3 parts link to this sketch", with Unlink all and delete, and Cancel
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Sketches tab | beside the Model tree tab | shows every sketch in the project |
+| Filter row | part, tag, and Used / Not used | filters combine |
+| Sketch card | a thumbnail, the name, the part and "Used 3 times" | hover enlarges the thumbnail; drag onto a face or the canvas to use it |
+| Choices with a sketch open | Add to this sketch, Show as reference | on the selected card |
+| Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | on the selected card; then pick a face and an anchor |
+| Placement handles | drag, a Rotate 90° button, a Mirror button, OK | on the sketch being placed |
+
+**Entry and exit.**
+
+- entry: the Sketches tab, or the search box
+- double-click a card to edit the sketch
+- during placement R rotates by 90°, M mirrors, Enter accepts and Esc cancels
+
+### SCR-SKETCH-07 Linked sketch chip and banner { #scr-sketch-07 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-09](#uc-sketch-09) · **Status:** draft
+
+**Purpose.** The signs that tell a linked sketch from an ordinary one, and the warning before its source is changed.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state in step: → the instance draws in the part's normal sketch style with a small chain icon and no handles
+- state source broken: the source cannot be solved → the instance keeps its last shape; the chip turns red with the reason
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Chain chip | "Linked · Hole pattern in Plate" | on the instance, in the tree and in the history; a click goes to the source |
+| Unlink | on the chip's menu and the instance's right-click menu | turns the instance into a normal copy |
+| Source banner | "Changes affect 3 parts" with the part names on hover | above the canvas while a linked-to sketch is being edited |
+
+**Entry and exit.**
+
+- double-clicking an instance opens the source, not the instance
+
+### SCR-SKETCH-08 Interface sketch panel { #scr-sketch-08 }
+
+**Kind:** — · **Use cases:** [UC-SKETCH-09](#uc-sketch-09) · **Status:** draft
+
+**Purpose.** One panel for both sides of a join: which part gains the shape, which one loses it, and how much room is left between them.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state no shape: nothing closed is drawn → OK is disabled; "Draw the shape of the join"
+- state does not fit: the cut would break through the part → red ghost with the one-line reason
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Interface sketch command | on a selected joint's right-click menu | opens sketch mode on the plane where the parts meet |
+| Adds it | the part that gets the shape added | a dropdown of the joint's two parts |
+| Cuts it | the other part | follows E2; a swap arrow between them exchanges the two |
+| Fit | Clearance, Running, Slip or Press, with the number shown, or a typed clearance per side | a magnified section shows the gap |
+| Depth | how far the shape stands out of one part and into the other (SCR-PARAM-02) | one value for both |
+
+**Entry and exit.**
+
+- entry: select a joint ▸ Interface sketch
+- the panel stays open beside the sketch; Finish sketch applies both sides together
+
+## UX requirements
+
+### UXR-SKETCH-001 Sketch states never rely on colour { #uxr-sketch-001 }
+
+Sketch colours tell a member what can move and what is wrong. Printed pages and colour-blind members need the same information from shapes and marks.
+
+| | Statement |
+|---|---|
+| C1 | Every colour state in a sketch MUST carry a second cue: free has open handles, defined has solid handles, conflict has a warning triangle, projected has dashes and a link mark, and a reference overlay has dashes and a REF label. |
+| C2 | Violet MUST be used in sketches only for reference overlays; parameter values are purple text, never a line. |
+| C3 | Sketch lines MUST keep a contrast of at least 3:1 against the canvas, and labels at least 4.5:1, in the light, dark and high-contrast themes. |
+| V1 | A greyscale capture of a sketch holding all five states lets a reader name each one. |
+
+### UXR-SKETCH-002 Keys inside sketch mode { #uxr-sketch-002 }
+
+The reference guide and the UX design give some letters different meanings. Inside a sketch the reference guide wins; outside it the UX design's keyboard map applies.
+
+| | Statement |
+|---|---|
+| C1 | In sketch mode a plain letter MUST start a drawing tool and Shift with a letter MUST apply a constraint. |
+| C2 | Sketch keys MUST take precedence over the workspace keys they share, such as C (Circle, not Chamfer), O (Offset, not orthographic) and R (Rectangle, not Revolve), only while a sketch is open. |
+| C3 | Letter keys MUST do nothing to the sketch while a value field is being typed in. |
+| C4 | Every tool and constraint MUST show its key in its tooltip and in the command search. |
+| V1 | With a sketch open, C starts Circle; with a value field focused, C types a letter; after Finish sketch, C starts Chamfer. |
+
+### UXR-SKETCH-003 Nothing in a sketch changes silently { #uxr-sketch-003 }
+
+The 4 seconds are assumed; the sources say only "a brief note".
+
+| | Statement |
+|---|---|
+| C1 | A rule added, dropped or refused by HackCAD MUST be shown: a glyph when added, a note in the hint bar when dropped, a card when it clashes. |
+| C2 | A note in the hint bar MUST stay for at least 4 seconds or until the next action, whichever is later. |
+| C3 | A sketch MUST NOT change while a question about it is open. |
+| V1 | Adding a redundant horizontal rule shows the note "Already horizontal, so this rule wasn't added" and leaves the rule count unchanged. |
+
+### UXR-SKETCH-004 Plain names for sketch items and rules { #uxr-sketch-004 }
+
+The words are the feature here: SRC-18 says members give up because they cannot see which rules exist.
+
+| | Statement |
+|---|---|
+| C1 | Text about a sketch MUST name items as a person sees them ("Top edge", "Left circle", "Corners A"), never by an internal number. |
+| C2 | Constraint names MUST be those of the reference guide: Coincident, Horizontal, Vertical, Parallel, Perpendicular, Tangent, Equal, Symmetric, Midpoint, Concentric, Collinear, On curve, Lock, Construction. |
+| C3 | Text MUST say "rule" or "size" to a member, and MUST NOT say "over-constrained", "degrees of freedom" or "solver". |
+| V1 | A search of the sketch strings finds none of the three banned terms, and every rule row is a sentence. |
+
+### UXR-SKETCH-005 Linked values light up together { #uxr-sketch-005 }
+
+The 100 ms are assumed.
+
+| | Statement |
+|---|---|
+| C1 | Hovering an = A tag, its group's dimension, its map button or its list row MUST highlight the dimension and every tag of that group. |
+| C2 | The highlight MUST appear within 100 ms and end when the pointer leaves. |
+| V1 | Hovering any = A tag on a rectangle with r_side = R8 lights the R8 dimension and all three tags. |

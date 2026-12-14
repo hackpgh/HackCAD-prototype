@@ -1,0 +1,516 @@
+# Guided mode, hints, tutorial, problem reports
+
+## Use cases
+
+### UC-HELP-01 Make a part with guidance { #uc-help-01 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-02](shell.md#scr-shell-02), [SCR-HELP-01](#scr-help-01), [SCR-HELP-02](#scr-help-02) | [FL-HELP-01](#fl-help-01) |
+
+**Serves.** [F-TYPE-4](../definition/features/type.md#f-type-4-guided-mode), [F-APP-4](../definition/features/app.md#f-app-4-hints-error-coach-and-built-in-tutorial) · **Satisfies.** F-TYPE-4.AC1, F-TYPE-4.AC2, F-APP-4.AC1
+
+**Goal.** Use an unfamiliar tool correctly the first time.
+
+**Preconditions.**
+
+1. Guided mode is on.
+
+**Trigger.** The member opens an empty project or starts a tool.
+
+**Main success scenario.**
+
+1. SCR-HELP-01 says "Click a plane or a face to start"; the member clicks the top plane and presses S.
+2. The member draws a shape; the hint moves on to the next action.
+3. The member starts a tool with several steps; SCR-HELP-02 lists them and ticks each one as it is done.
+4. After three uses of a tool its hint is shorter; after six it no longer shows.
+
+**Alternatives and exceptions.**
+
+- **3a** the member does the steps in another order → the card marks the first one not yet done
+- **4a** the member wants the hints back → Help ▸ Reset hints
+
+**Postconditions and record.** The part is made, and the member's progress with each tool is stored in their profile.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-HELP-02 Build a first part in the tutorial { #uc-help-02 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-01](shell.md#scr-shell-01), [SCR-HELP-04](#scr-help-04) | [FL-HELP-02](#fl-help-02) |
+
+**Serves.** [F-APP-4](../definition/features/app.md#f-app-4-hints-error-coach-and-built-in-tutorial) · **Satisfies.** F-APP-4.AC4, F-APP-4.AC5
+
+**Goal.** Build a real part in about 10 minutes without any experience.
+
+**Preconditions.**
+
+1. HackCAD is open on the start screen.
+
+**Trigger.** The member clicks the "10-minute tutorial" card.
+
+**Main success scenario.**
+
+1. On SCR-SHELL-01 the member selects "3D print" and clicks the card "Phone stand".
+2. SCR-HELP-04 shows the first step and rings the control to use.
+3. The member does the step; it ticks and the next one appears.
+4. After the last step the member clicks "Export it" or "Start your own".
+
+**Alternatives and exceptions.**
+
+- **3a** the member does not understand → "Show me" plays the step
+- **3b** the member does something else → the panel offers to undo to the last step
+- **3c** the member leaves → the project is kept and the start screen offers to continue
+
+**Postconditions and record.** A finished part that the member made, saved as an ordinary project.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-HELP-03 Repair a failed step { #uc-help-03 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-02](shell.md#scr-shell-02), [SCR-HELP-03](#scr-help-03) | [FL-HELP-03](#fl-help-03) |
+
+**Serves.** [F-APP-4](../definition/features/app.md#f-app-4-hints-error-coach-and-built-in-tutorial) · **Satisfies.** F-APP-4.AC2, F-APP-4.AC3
+
+**Goal.** Understand why a step failed and get the model building again.
+
+**Preconditions.**
+
+1. The project has a fillet that depends on an earlier sketch.
+
+**Trigger.** A change makes the fillet impossible.
+
+**Main success scenario.**
+
+1. The feature turns red in SCR-SHELL-02, later ones turn grey, and the last good model stays in view.
+2. SCR-HELP-03 says "Fillet too large for this edge", gives the measured cause and offers "Try 1.5 mm" and "Edit fillet".
+3. The member clicks "Try 1.5 mm"; the model rebuilds and the card closes.
+
+**Alternatives and exceptions.**
+
+- **2a** the edge no longer exists → the coach asks for it again and highlights the closest match
+- **3a** the member wants to continue first → "Suppress" skips the feature for now
+- **3b** the member closes the card → the feature stays red and other work can go on
+
+**Postconditions and record.** The model builds to the end of its history, or the failed step is knowingly skipped.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-HELP-04 Report a problem as a tester { #uc-help-04 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-HELP-01](#dlg-help-01), [DLG-HELP-02](#dlg-help-02) | [FL-HELP-04](#fl-help-04) |
+
+**Serves.** [F-APP-3](../definition/features/app.md#f-app-3-problem-reports-from-inside-the-app) · **Satisfies.** F-APP-3.AC1, F-APP-3.AC2, F-APP-3.AC3
+
+**Goal.** Tell the developers what went wrong in under a minute.
+
+**Preconditions.**
+
+1. The tester has a GitHub token for the repository.
+
+**Trigger.** Something does not work as expected.
+
+**Main success scenario.**
+
+1. Once only, the tester opens DLG-HELP-02, pastes the token and clicks "Save token".
+2. The tester chooses Help ▸ Report a problem, types a title and notes in DLG-HELP-01, and reads the preview.
+3. The tester clicks "Send report" and sees the number of the new issue.
+
+**Alternatives and exceptions.**
+
+- **1a** GitHub rejects the token → nothing is stored and the page says so
+- **3a** there is no network → the text is kept for "Try again", or copied with "Copy report"
+- **3b** the token has expired → "Change token" opens the settings and the text is kept
+
+**Postconditions and record.** An issue labelled `tester-report` exists in the repository under the tester's own name.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+## Flows
+
+### FL-HELP-01 When a hint shows { #fl-help-01 }
+
+Use case [UC-HELP-01](#uc-help-01) · screens [SCR-SHELL-02](shell.md#scr-shell-02), [SCR-HELP-01](#scr-help-01), [SCR-HELP-02](#scr-help-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["A tool starts"])
+  N2{"Is there an error or a question?"}
+  N3(["Always show it"]):::done
+  N4{"Is guided mode on?"}
+  N5{"Successful uses of this tool?"}
+  N6(["No hint"]):::done
+  N7(["Full sentence with shortcut"]):::done
+  N8(["Short form"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no" --> N4
+  N4 -- "yes" --> N5
+  N4 -- "no" --> N6
+  N5 -- "0 to 2" --> N7
+  N5 -- "3 to 5" --> N8
+  N5 -- "6 or more" --> N6
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** A successful use is a commit that was not undone straight away. Each tool counts for itself.
+
+### FL-HELP-02 Tutorial step { #fl-help-02 }
+
+Use case [UC-HELP-02](#uc-help-02) · screens [SCR-SHELL-01](shell.md#scr-shell-01), [SCR-HELP-04](#scr-help-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Step appears and its control is ringed"])
+  N2{"What does the member do?"}
+  N3["Tick the step"]
+  N4["Offer to undo to the last step"]
+  N5["Play the step without doing it"]
+  N6["Do the step for the member"]
+  N7{"Last step?"}
+  N8(["Part finished; offer export or a new project"]):::done
+  N9(["Project kept; start screen offers to continue"]):::done
+  N1 --> N2
+  N2 -- "the step" --> N3
+  N2 -- "something else" --> N4
+  N2 -- "Show me" --> N5
+  N2 -- "Skip step" --> N6
+  N2 -- "leave" --> N9
+  N3 --> N7
+  N4 --> N2
+  N5 --> N2
+  N6 --> N7
+  N7 -- "yes" --> N8
+  N7 -- "no" --> N1
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** A step counts as done when the model has the result the step asks for, however the member got there.
+
+### FL-HELP-03 From failure to fix { #fl-help-03 }
+
+Use case [UC-HELP-03](#uc-help-03) · screens [SCR-SHELL-02](shell.md#scr-shell-02), [SCR-HELP-03](#scr-help-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["A feature fails to build"])
+  N2{"Was a reference lost?"}
+  N3["Ask for the edge or face again; highlight the closest"]
+  N4{"Is there a value that works?"}
+  N5["Offer it as a button"]
+  N6["Offer another tool or Edit"]
+  N7{"Member's choice?"}
+  N8(["Feature builds; later steps rebuild"]):::done
+  N9(["Feature skipped, kept in the history"]):::done
+  N10(["Feature stays red; other work continues"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no" --> N4
+  N3 --> N8
+  N4 -- "yes" --> N5
+  N4 -- "no" --> N6
+  N5 --> N7
+  N6 --> N7
+  N7 -- "a fix" --> N8
+  N7 -- "Suppress" --> N9
+  N7 -- "close the card" --> N10
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** The value offered is always one that has been tried and found to build.
+
+### FL-HELP-04 Sending a report { #fl-help-04 }
+
+Use case [UC-HELP-04](#uc-help-04) · screens [DLG-HELP-01](#dlg-help-01), [DLG-HELP-02](#dlg-help-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Help menu opens"])
+  N2{"Is a token stored?"}
+  N3(["No Report a problem item"]):::done
+  N4["Write title and notes; read the preview"]
+  N5{"Send?"}
+  N6["Create the issue"]
+  N7{"Did GitHub accept it?"}
+  N8(["Issue number shown"]):::done
+  N9["Change the token; text is kept"]
+  N10["Try again or copy the report"]
+  N11(["Nothing sent"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N4
+  N2 -- "no" --> N3
+  N4 --> N5
+  N5 -- "Send report" --> N6
+  N5 -- "Cancel" --> N11
+  N6 --> N7
+  N7 -- "yes" --> N8
+  N7 -- "token refused" --> N9
+  N7 -- "no network or busy" --> N10
+  N9 --> N5
+  N10 --> N5
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** At no point is the tester's text lost while HackCAD is open.
+
+## Screens
+
+### DLG-HELP-01 Report a problem { #dlg-help-01 }
+
+**Kind:** — · **Use cases:** [UC-HELP-04](#uc-help-04) · **Status:** draft
+
+**Purpose.** A short form with nothing hidden: the preview is the whole report. The system details cannot be edited in the form, so what the developer reads is reliable. A tester who does not want to share them can cancel.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state sending: → "Sending…"; the fields are locked and Cancel stops the sending
+- state sent: → "Thanks! Report #‹n› was created" with "Open it" and "Close"
+- state no network: → "Can't reach GitHub. Your text is safe" with "Try again" and "Copy report"
+- state token refused: → "GitHub didn't accept your token. It may have expired" with "Change token" (DLG-HELP-02) and "Copy report"
+- state repository not found: → "Can't find ‹repository›, or your token can't see it" with "Open settings"
+- state too many requests: → "GitHub asks us to wait until ‹time›" with "Copy report"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| "Title" field | typed by the tester | one line; a counter shows from 200 of 256 characters |
+| "What happened?" field | typed by the tester | several lines; placeholder "What did you do, what did you expect, what happened instead?" |
+| "This will be posted" preview | the report | the complete text: title, notes, version and build, system, graphics card and driver, workspace, label and repository |
+| "Send report" button | — | enabled once the title has text |
+| "Cancel" button | — | — |
+
+**Entry and exit.**
+
+- entry: Help ▸ Report a problem, which is in the menu only when a token is set
+- E3 updates as the tester types
+- Esc closes; text not yet sent is kept until it is sent or HackCAD closes
+
+### DLG-HELP-02 Tester reports settings { #dlg-help-02 }
+
+**Kind:** — · **Use cases:** [UC-HELP-04](#uc-help-04) · **Status:** draft
+
+**Purpose.** Reports are for testers, so the setting is out of the way of other members. The app never writes the token to a file, even when the computer has no credential store.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state saved: → a green check mark, "Ready. Help ▸ Report a problem is now in the menu"
+- state token rejected: → "GitHub didn't accept this token"; nothing is stored
+- state offline: → "Can't check the token now. Save it anyway?" with "Save" and "Cancel"
+- state no credential store: → "This computer has no safe place for the token, so reports are off"
+- state bad repository name: → "Use the form owner/name"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Line "For testers: send problem reports straight to the developers. You need a GitHub token for the repository with Issues: read and write" | — | with a "How to make a token" link |
+| "Repository" field | the configuration | `hackpgh/HackCAD-prototype` at first; owner/name |
+| "Token" field | typed or pasted | shown as dots; empty when one is stored, with "A token is saved on this computer" |
+| "Save token" button | — | tests the token, then stores it |
+| "Remove token" button | the credential store | only when one is stored |
+
+**Entry and exit.**
+
+- entry: Settings ▸ Tester reports
+- "Remove token" acts at once and hides the menu item
+
+### SCR-HELP-01 Hint bar { #scr-help-01 }
+
+**Kind:** — · **Use cases:** [UC-HELP-01](#uc-help-01) · **Status:** draft
+
+**Purpose.** One sentence on what to do next. It also carries small choices that belong to the active tool, so no dialog is needed. Questions and failures are information, not instruction, so they stay after the hints have faded.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state no tool, nothing selected: → the first action for this workspace, such as "Click a plane or a face to start"
+- state learned: the tool was used three times → a short form, such as "Click an edge"
+- state known: the tool was used six times, or guided mode is off → no hint; E2 and E3 still show
+- state slow preview: → "Large model: the preview updates when you let go"
+- state illustrated hint: the tool has an animation or a note, such as an eccentric spacer → a small picture plays beside the sentence
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Hint sentence with its shortcut, such as "Click a face to sketch on it · S" | the active tool, its state and the selection | one sentence; bottom of the viewport, above the timeline |
+| Choice buttons inside the bar | the active tool | such as "Select the matching one too?" or "Show all · Dimensions only · None" in a sketch |
+| Coach line | the last failure | a warning triangle and the first sentence of SCR-HELP-03 with "Show" |
+| "Why" link | the recommendation being shown | opens the one-line reason |
+
+**Entry and exit.**
+
+- entry: always present in SCR-SHELL-02
+- the sentence changes as soon as the step it asks for is done
+- F1 opens the help topic of the active tool
+
+### SCR-HELP-02 Step card { #scr-help-02 }
+
+**Kind:** — · **Use cases:** [UC-HELP-01](#uc-help-01) · **Status:** draft
+
+**Purpose.** For tools with more than one step, such as joinery, splitting for the bed and CAM operations. The card observes the member's work; it never blocks them.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state guided mode on, tool with several steps: → E1
+- state learned: the tool has five or more steps and was used six times → E2 only
+- state short tool: fewer than five steps and used six times → no card
+- state guided mode off: → no card; E3 still shows
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Numbered steps of the active tool | the tool's step list | top of the properties panel; done steps have a check mark, the current one is bold |
+| Progress line, such as "Step 3 of 6 · Pick the shelf" | the same list | a click opens the full card |
+| Why line under a recommended value | the recommendation | such as "1/8 in bit: the smallest inside corner is 1/16 in" |
+
+**Entry and exit.**
+
+- entry: starting a tool with a step list while guided mode is on
+- a step ticks when its result exists, not when a button is pressed; undoing it removes the tick
+- steps may be done in any order the tool allows; the card marks the first one not done
+
+### SCR-HELP-03 Error coach { #scr-help-03 }
+
+**Kind:** — · **Use cases:** [UC-HELP-03](#uc-help-03) · **Status:** draft
+
+**Purpose.** Every failure is explained in the same order: what, why, and two ways on. It never takes over the window, because the member may want to carry on and fix it later. It never fades with guided mode.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state no working value found: → E3 is replaced by the closest helpful action, such as "Use a chamfer"
+- state lost reference: an edge or face no longer exists → "Pick the edge again"; the closest match is highlighted
+- state several failures: → the first failed feature is shown with "2 more after it"; later ones are often solved by fixing it
+- state fixed: → the card closes and the timeline returns to normal
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| What failed, such as "Fillet too large for this edge" | the failed feature | warning triangle and the feature's name |
+| Why, with the measured cause, such as "The edge is 3 mm long and the radius is 2 mm" | the failure's details | one sentence, no codes |
+| First fix button, such as "Try 1.5 mm" | a value checked to work | applies it at once |
+| Second fix button, such as "Edit fillet" | — | opens the feature's fields |
+| "Suppress" link | — | skips the feature and keeps it in the history |
+| "Details" link | the technical message | for a problem report; closed at first |
+
+**Entry and exit.**
+
+- entry: a feature fails, or a click on a red feature in the timeline or tree
+- pointing at E3 previews its result
+- closing the card leaves the feature red and the rest of the model usable
+
+### SCR-HELP-04 Interactive tutorial { #scr-help-04 }
+
+**Kind:** — · **Use cases:** [UC-HELP-02](#uc-help-02) · **Status:** draft
+
+**Purpose.** A real project built in the real window, one step at a time. It uses the member's own clicks, so what is learned carries over directly. Ctrl/Cmd+J for jumping to the ringed control is assumed.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state step done: → a check mark, and the next step appears by itself
+- state off the path: the member did something else → "That's fine. To carry on: ‹step›" with "Undo to the last step"
+- state finished: → "You made a phone stand" with "Export it", "Start your own" and "Try another"
+- state returning: the tutorial was left part-way → SCR-SHELL-01 shows "Continue · 4 of 10"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Panel with the tutorial's name, progress ("4 of 10") and time left | the tutorial file | docked at the right, above the properties |
+| Step text: what to do and one line on why | the tutorial file | the step's control is ringed in the window |
+| "Show me" button | — | plays the step as a short animation over the window without doing it |
+| "Back" and "Skip step" buttons | — | "Skip step" does the step for the member |
+| "Leave tutorial" button | — | — |
+
+**Entry and exit.**
+
+- entry: the tutorial card on SCR-SHELL-01, or Help ▸ Tutorials
+- leaving asks nothing; the project so far is kept as an ordinary project
+- every tool works as usual during a tutorial; nothing is locked
+
+## UX requirements
+
+### UXR-HELP-001 What fades and what stays { #uxr-help-001 }
+
+Instruction fades; information does not. "Learned" means six successful uses, the same count that stops the hints (assumed: the sources do not define it for step cards).
+
+| | Statement |
+|---|---|
+| C1 | A tool's hints MUST shorten after three successful uses and stop after six, counted per tool and per member. |
+| C2 | Help ▸ "Reset hints" MUST bring every hint back. |
+| C3 | Step cards of tools with five or more steps MUST stay, reduced to a progress line once learned. |
+| C4 | Error coach messages and Why lines MUST NOT fade. |
+| C5 | Turning guided mode off MUST hide hints and step cards only; no tool, value or check disappears. |
+| V1 | Using one tool six times removes its hint, leaves another tool's hint and leaves the error coach. |
+
+### UXR-HELP-002 How messages are worded { #uxr-help-002 }
+
+For example: "Fillet too large for this edge. The edge is 3 mm long. Try 1.5 mm · Edit fillet". The word list in C5 is assumed; it makes the tone testable.
+
+| | Statement |
+|---|---|
+| C1 | A message MUST say what happened, then why, then what can be done, in words a newcomer knows. |
+| C2 | An error message MUST include the measured values that caused it when there are any. |
+| C3 | A failure MUST offer at least one action that moves the member on. |
+| C4 | Technical text and codes MUST be behind "Details". |
+| C5 | A message MUST NOT blame the member or use the words "invalid", "illegal" or "fatal". |
+| V1 | A review of the message catalogue finds no message without an action and none of the listed words. |

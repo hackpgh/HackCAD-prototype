@@ -1,0 +1,445 @@
+# Export dialog
+
+## Use cases
+
+### UC-EXPORT-01 Export bodies to STL { #uc-export-01 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-EXPORT-01](#dlg-export-01) | [FL-EXPORT-01](#fl-export-01) |
+
+**Serves.** [F-XCH-1](../definition/features/xch.md#f-xch-1-stl-export) · **Satisfies.** F-XCH-1.AC1, F-XCH-1.AC2, F-XCH-1.AC4, F-XCH-1.AC5
+
+**Goal.** Get files that the slicer opens at the right size without repairs.
+
+**Preconditions.**
+
+1. The project has a finished body.
+
+**Trigger.** The member selects the bodies to print, or none for all of them, and presses Ctrl/Cmd+E.
+
+**Main success scenario.**
+
+1. In DLG-EXPORT-01 the member chooses "STL"; "One file per body" is on.
+2. The member chooses "Normal" and reads the triangle count and file size.
+3. The member clicks "Export"; the files are saved beside the project.
+
+**Alternatives and exceptions.**
+
+- **1a** a body is larger than the bed → "Split for printing" opens the split tool
+- **3a** a body is not closed → it is named and not exported; the others are
+- **3b** files with those names exist → replace them or keep both
+
+**Postconditions and record.** One closed mesh per body, named after the project and the body.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-EXPORT-02 Export a face or sketch for the laser or CNC { #uc-export-02 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-EXPORT-01](#dlg-export-01), [DLG-EXPORT-02](#dlg-export-02) | [FL-EXPORT-02](#fl-export-02) |
+
+**Serves.** [F-XCH-4](../definition/features/xch.md#f-xch-4-dxf-svg-and-pdf-export) · **Satisfies.** F-XCH-4.AC1, F-XCH-4.AC3, F-XCH-4.AC4
+
+**Goal.** Get a true-size file with closed outlines and with cuts and engraving kept apart.
+
+**Preconditions.**
+
+1. The project has a flat panel or a sketch.
+
+**Trigger.** The member selects the panel's face and presses Ctrl/Cmd+E.
+
+**Main success scenario.**
+
+1. The member chooses "DXF" in DLG-EXPORT-01; DLG-EXPORT-02 opens with the profile "HackPGH laser".
+2. The member checks that the outline is "Cut" and the labels are "Engrave".
+3. The member reads "6 closed · 0 open" and, if needed, sets the kerf.
+4. The member clicks "Export".
+
+**Alternatives and exceptions.**
+
+- **3a** a loop is open → the gap is shown; "Join" closes it
+- **3b** a slot is narrower than the kerf → it is marked and the member changes the kerf or the slot
+
+**Postconditions and record.** One file at true size, with each operation on its own layer or in its own colour.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-EXPORT-03 Send a multicolour print to the slicer { #uc-export-03 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-EXPORT-01](#dlg-export-01) | [FL-EXPORT-01](#fl-export-01) |
+
+**Serves.** [F-XCH-2](../definition/features/xch.md#f-xch-2-3mf-with-colours-and-plates) · **Satisfies.** F-XCH-2.AC1, F-XCH-2.AC2, F-XCH-2.AC3, F-XCH-2.AC4
+
+**Goal.** Slice without setting colours or plates again.
+
+**Preconditions.**
+
+1. Bodies have filament slots and lie on plates.
+
+**Trigger.** The member clicks "Export 3MF" in the Print workspace.
+
+**Main success scenario.**
+
+1. DLG-EXPORT-01 opens with "3MF" chosen and "Open with" set to the printer's slicer.
+2. The member clicks "Save and open".
+3. The slicer opens with the same plates, colours and slots.
+
+**Alternatives and exceptions.**
+
+- **2a** the slicer is not found → the file is saved, and the member chooses the program or opens it by hand
+- **2b** a body has no slot → it uses slot 1 and the sheet says so
+
+**Postconditions and record.** One .3mf file beside the project, open in the slicer.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-EXPORT-04 Print a plan at true scale { #uc-export-04 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-EXPORT-01](#dlg-export-01), [DLG-EXPORT-03](#dlg-export-03) | [FL-EXPORT-01](#fl-export-01) |
+
+**Serves.** [F-XCH-4](../definition/features/xch.md#f-xch-4-dxf-svg-and-pdf-export) · **Satisfies.** F-XCH-4.AC2, F-XCH-4.AC5
+
+**Goal.** Get a PDF that can be measured with a ruler.
+
+**Preconditions.**
+
+1. The project has a drawing sheet.
+
+**Trigger.** The member clicks "Export PDF" in the Drawing workspace.
+
+**Main success scenario.**
+
+1. DLG-EXPORT-03 shows each page and its scale.
+2. The member chooses the sheets and clicks "Export PDF".
+
+**Alternatives and exceptions.**
+
+- **1a** a dimension lost its edge after a change → "Show me" opens it for review
+
+**Postconditions and record.** A vector PDF with one page per sheet, at the scale named in the title block.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-EXPORT-05 Bring in a part or a mesh { #uc-export-05 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-EXPORT-04](#dlg-export-04) | [FL-EXPORT-03](#fl-export-03) |
+
+**Serves.** [F-XCH-3](../definition/features/xch.md#f-xch-3-step-importexport-mesh-references) · **Satisfies.** F-XCH-3.AC1, F-XCH-3.AC2, F-XCH-3.AC3, F-XCH-3.AC4, F-XCH-3.AC5
+
+**Goal.** Keep using earlier work from Fusion or Blender.
+
+**Preconditions.**
+
+1. A project is open and the member has the file.
+
+**Trigger.** The member drops the file on the viewport or chooses File ▸ Import.
+
+**Main success scenario.**
+
+1. DLG-EXPORT-04 shows the size the file will have.
+2. For a STEP file the member chooses "Part" or "Reference"; a mesh is always a reference.
+3. The member clicks "Import"; the part appears at true size.
+
+**Alternatives and exceptions.**
+
+- **1a** the size looks wrong for a mesh → the member changes the file's units
+- **1b** the file cannot be read → the reason is shown and nothing is added
+
+**Postconditions and record.** The part or reference is in the project, and the import can be undone.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+## Flows
+
+### FL-EXPORT-01 Export and checks { #fl-export-01 }
+
+Use case [UC-EXPORT-01](#uc-export-01), [UC-EXPORT-03](#uc-export-03), [UC-EXPORT-04](#uc-export-04) · screens [DLG-EXPORT-01](#dlg-export-01), [DLG-EXPORT-03](#dlg-export-03)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Ctrl/Cmd+E"])
+  N2["Choose format and options"]
+  N3{"What kind of output?"}
+  N4{"Does every body fit the bed?"}
+  N5{"Split it?"}
+  N6{"Is every mesh closed?"}
+  N7["Name the open bodies and leave them out"]
+  N8{"Can the files be written?"}
+  N9(["Files saved; opened in the slicer if chosen"]):::done
+  N10["Check pages and scale"]
+  N11(["Split tool opens"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "STL or 3MF" --> N4
+  N3 -- "PDF" --> N10
+  N3 -- "STEP" --> N8
+  N4 -- "yes or no printer" --> N6
+  N4 -- "no" --> N5
+  N5 -- "yes" --> N11
+  N5 -- "export anyway" --> N6
+  N6 -- "yes" --> N8
+  N6 -- "no" --> N7
+  N7 --> N8
+  N8 -- "yes" --> N9
+  N8 -- "no" --> N2
+  N10 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** Checks run before anything is written, and no partial file is ever left behind.
+
+### FL-EXPORT-02 Cutting file check { #fl-export-02 }
+
+Use case [UC-EXPORT-02](#uc-export-02) · screens [DLG-EXPORT-01](#dlg-export-01), [DLG-EXPORT-02](#dlg-export-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Flat face or sketch chosen"])
+  N2{"Are all loops closed?"}
+  N3{"How big is the gap?"}
+  N4["Join closes it without asking"]
+  N5{"Close it with a line?"}
+  N6{"Does the kerf fit everywhere?"}
+  N7["Member ticks that open lines are exported as they are"]
+  N8["Mark the contour that is too narrow"]
+  N9(["File written at true size"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N6
+  N2 -- "no" --> N3
+  N3 -- "under 0.01 mm" --> N4
+  N3 -- "0.01 mm or more" --> N5
+  N4 --> N6
+  N5 -- "close it" --> N6
+  N5 -- "leave it" --> N7
+  N6 -- "yes" --> N9
+  N6 -- "no" --> N8
+  N7 --> N6
+  N8 --> N6
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** Gaps of 0.001 mm or less are rounding noise and are joined without a mention.
+
+### FL-EXPORT-03 Import a file { #fl-export-03 }
+
+Use case [UC-EXPORT-05](#uc-export-05) · screens [DLG-EXPORT-04](#dlg-export-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["File chosen or dropped"])
+  N2{"Can it be read?"}
+  N3(["Reason shown; project unchanged"]):::done
+  N4{"STEP or mesh?"}
+  N5{"Part or reference?"}
+  N6{"Does the file state its units?"}
+  N7["Member confirms units from the size shown"]
+  N8(["Editable body with one Import step"]):::done
+  N9(["Grey, locked reference"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N4
+  N2 -- "no" --> N3
+  N4 -- "STEP" --> N5
+  N4 -- "mesh" --> N6
+  N5 -- "part" --> N8
+  N5 -- "reference" --> N9
+  N6 -- "yes" --> N9
+  N6 -- "no" --> N7
+  N7 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** 3MF states its units; STL and OBJ do not.
+
+## Screens
+
+### DLG-EXPORT-01 Export sheet { #dlg-export-01 }
+
+**Kind:** — · **Use cases:** [UC-EXPORT-01](#uc-export-01), [UC-EXPORT-02](#uc-export-02), [UC-EXPORT-03](#uc-export-03), [UC-EXPORT-04](#uc-export-04) · **Status:** draft
+
+**Purpose.**
+
+One sheet for every export, opened the same way from every workspace. It offers only what makes sense for the selection and shows the result before writing it. Problems that would ruin a print are shown here rather than in the slicer.
+
+The batch, by-process and bill-of-materials dialogs belong to the parameter, fabrication and assembly designs.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state nothing to export: no visible body that can be made → "There's nothing to export yet. Reference parts are left out"
+- state too large: a body exceeds the printer's bed → amber "Lid is 262 mm long; the Prusa MK4 bed is 250 mm" with "Split for printing"
+- state not closed: a body's mesh is open → red "Front isn't a closed solid" with "Show me"; that body is not exported
+- state working: → a progress bar per file with "Cancel"
+- state file exists: → "Replace 3 files?" with "Replace", "Keep both" and "Cancel"
+- state slicer missing: → "Bambu Studio wasn't found" with "Choose the program…"; the file is saved either way
+- state cannot write: → "Can't save to ‹folder›: ‹reason›" with "Choose another folder"; no partial file is left
+- state done: → "3 files saved" with "Show in folder"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| "What to export" line, such as "3 bodies · Front, Back, Lid" | the selection | with nothing selected, "Every visible body"; a "Change" link lists bodies with check boxes |
+| "Format" choice: "STL", "3MF", "STEP", "DXF", "SVG", "PDF" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03 |
+| "Quality" choice "Draft", "Normal", "Fine" | — | STL and 3MF; the tolerance is shown beside it |
+| "One file per body" check box | — | STL; on at first; off merges everything into one file |
+| "Units" choice "Millimetres" / "Inches" | — | STL only; millimetres at first |
+| Preview with visible facets, triangle count and file size | the meshes | updates with E1, E3 and E4 |
+| "Save to" folder and file names | the project's folder and body names | names can be edited |
+| "Open with" choice "Bambu Studio", "PrusaSlicer" or "Don't open" | slicers found on this computer | the printer profile's slicer at first |
+| "Export" and "Save and open" buttons | — | "Save and open" when E8 names a slicer |
+
+**Entry and exit.**
+
+- entry: Ctrl/Cmd+E, File ▸ Export, or "Export" on any toolbar
+- the arrow beside "Export" lists other outputs, such as "Batch…", "By process…" and "Bill of materials…"; each opens its own dialog
+- the last format, quality and folder are remembered for the project
+- "Show me" closes the sheet and frames the open edges in red with a warning triangle
+- "Save and open" starts the slicer with all the written files
+
+### DLG-EXPORT-02 Cutting file options { #dlg-export-02 }
+
+**Kind:** — · **Use cases:** [UC-EXPORT-02](#uc-export-02) · **Status:** draft
+
+**Purpose.**
+
+Where a flat face or sketch becomes a file for the laser or CNC. The check happens before the file is written, because an open outline is usually discovered at the machine.
+
+"Leave out" and the tick in S4 are assumed. The sources say open loops are flagged, not what happens if the member continues.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state open loop: → the gap is drawn in red with its size; E7 turns red; "Join" appears
+- state small gaps: under 0.01 mm → "Join" closes them without asking
+- state larger gap: 0.01 mm or more → "Close a 0.4 mm gap with a straight line?" with "Close it" and "Leave it"
+- state export with open loops: → "1 open line will be exported as it is" must be ticked first
+- state kerf too wide: the offset makes a contour vanish → "The 2 mm slot is narrower than the cut" and the contour is marked
+- state not flat: the chosen face is curved → "Pick a flat face or a sketch"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| "Format" choice "DXF" / "SVG" | — | keeps the other options when changed |
+| "DXF version" choice "2000" / "R12" | — | DXF only; 2000 at first |
+| "Profile" choice, such as "HackPGH laser" or "Plain" | the export profiles | sets layers, colours and line widths |
+| Preview of the outline at scale | the selected face or sketch | cut, score and engrave lines in their colours and line styles; the kerf offset dashed |
+| Operation list: each contour with "Cut", "Score", "Engrave" or "Leave out" | the contours | a click on a contour in the preview selects its row |
+| "Kerf" field | the profile | the cut's width; 0 means no offset |
+| Contour check, such as "6 closed · 0 open" | the outline | green check mark when all are closed |
+| "Export" and "Open with…" buttons | — | — |
+
+**Entry and exit.**
+
+- entry: DXF or SVG in DLG-EXPORT-01, or right-click a flat face or sketch ▸ Export for cutting
+- zoom and pan work in the preview; double-click fits it
+
+### DLG-EXPORT-03 PDF options { #dlg-export-03 }
+
+**Kind:** — · **Use cases:** [UC-EXPORT-04](#uc-export-04) · **Status:** draft
+
+**Purpose.** The PDF is a faithful copy of the sheets at true scale. The only thing that can spoil it is the print dialog's "fit to page", so the advice is always visible.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state no sheets: → "There's no drawing yet" with "New drawing"
+- state dimension to review: a dimension lost its edge → amber "1 dimension needs a look" with "Show me"; exporting is still possible
+- state cannot write: the PDF is open in another program → "Close ‹file› in the other program, or save under another name"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| "Sheets" choice "This sheet" / "All sheets" | the drawing | all at first; one PDF with a page per sheet |
+| Page preview with the scale, such as "1:4 on Letter" | the sheets | arrows move through pages |
+| Line "Print at Actual size to keep the scale" | — | always shown |
+| "Export PDF" button | — | — |
+
+**Entry and exit.**
+
+- entry: PDF in DLG-EXPORT-01, or "Export PDF" in the Drawing workspace
+
+### DLG-EXPORT-04 Import { #dlg-export-04 }
+
+**Kind:** — · **Use cases:** [UC-EXPORT-05](#uc-export-05) · **Status:** draft
+
+**Purpose.** The size in the first line catches the most common import mistake, wrong units, before the part is in the project. DXF and SVG import is part of sketching and decoration and has its own design.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state reading: → a progress bar with "Cancel"
+- state unreadable: → "Can't read ‹file›: ‹reason›"; nothing is added
+- state partly read: some faces could not be read → "2 of 140 faces couldn't be read" with "Import anyway" and "Cancel"
+- state suspicious size: smaller than 1 mm or larger than 10 m → amber "That's very small. Are the units right?"
+- state imported: → a Part joins the tree as one "Import" step; a Reference is grey, see-through and has a lock icon
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| File name and kind, such as "bracket.step · 1 part" | the file | with the size it will have, such as "80 × 40 × 12 mm" |
+| "Bring in as": "Part" or "Reference" | the kind of file | STEP can be either; meshes are always "Reference", with the reason beside it |
+| "The file's units" choice | the file | only for a mesh with no units; "Millimetres" at first; E1's size updates |
+| Preview | the file | beside a 100 mm scale bar |
+| "Import" and "Cancel" buttons | — | — |
+
+**Entry and exit.**
+
+- entry: File ▸ Import, or dropping a .step, .stp, .stl, .obj or .3mf file on the viewport
+- Import can be undone in one step
+
+## UX requirements
+
+

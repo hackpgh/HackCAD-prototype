@@ -1,0 +1,227 @@
+---
+title: "Requirements: Component library"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: REQ.LIB
+---
+
+# Requirements: Component library
+
+### R-LIB-001 — Store library parts as data only
+
+**Requirement.** A library part is a normal parametric part in a file, with five additions: which settings a user may change, a table of named sizes (M3 × 8), named connectors for snapping, the footprint it cuts into its neighbour, and information such as shelf, tags, owner, licence and the source of its dimensions. The file contains data only. Nothing in it is ever run, links are not followed, and anything HackCAD does not know makes it refuse the file with the reason. Files over 20 MB, 2,000 steps or 10,000 sizes are refused too (assumed limits). A part without a source says "Source not stated". A project keeps a copy of each library part it uses, with its version, so it opens without the library. In CI every size of every built-in part is built, and a part without a source fails the build.
+
+**Rationale.** One mechanism for built-in parts, gears and members' own parts keeps the library simple (SRC-15#p48, SRC-15#p50). Files from a shared folder must be safe to open (SRC-15#p58).
+
+**Verification.** The shipped parts and faulty files.
+
+---
+
+### R-LIB-002 — Find parts in the Library rail
+
+**Requires:** R-LIB-001
+
+**Requirement.** The Library rail shows first the shelves that suit the project type and the tool sets that are on; all others are one click away. Search always covers every shelf: name, sizes, tags and standard, whatever the case, spaces or hyphens ("nema17" finds "NEMA 17"). Every typed word must match. Parts with that exact name come first, then those that begin with it, and parts from the visible shelves before others. Results appear as fast as one types (within 50 ms for 5,000 parts; assumed). Each has a picture, its name and its shelf. The details list sizes and settings, name the source of the dimensions and remind the member to check the maker's datasheet. An empty result offers importing a STEP file or a reference box. The built-in library needs no network.
+
+**Rationale.** A shelf that hides parts of other project types must never mean that a motor cannot be found (SRC-16#p14, SRC-15#p51).
+
+**Verification.** Searches in all project types and a timed test.
+
+---
+
+### R-LIB-003 — Ship a starter set for 3D printing
+
+**Requires:** R-LIB-001
+
+**Requirement.** The first built-in set serves 3D printing: cap screws with socket, button and flat heads from M2 to M8 and #4 to 1/4 in, nuts, lock nuts and washers to match, standoffs, heat-set inserts, a 6 × 2 mm magnet and a 608 bearing. Each has connectors for its axis and its seating face, and knows the hole it needs: a screw its clearance hole and head seat, a nut its pocket, an insert its bore. Later stages add their own shelves.
+
+**Rationale.** These parts occur in nearly every printed project and in the first tutorials (SRC-15#p50, SRC-25#p12). Magnet and bearing are needed there and are therefore part of the set.
+
+**Verification.** A table of nominal values from the standards, kept beside the tests.
+
+---
+
+### R-LIB-004 — Insert a part as Reference, Part or Footprint
+
+**Requires:** R-LIB-001
+
+**Requirement.** A library part comes into the project in one of three ways:
+
+| Mode | For | Parts list | Exports |
+|---|---|---|---|
+| Reference | designing around it | no | no |
+| Part | a part of the project | yes | yes, unless it is bought |
+| Footprint | a real part that also cuts its holes into what it sits on | yes | only the holes in the host |
+
+The member picks a size, types settings (a length can be `rail_len`), and chooses the mode; the suggestion comes from the part, otherwise it is Footprint for parts that have one. One line explains the mode. It can be changed later; the cut and the entries in the lists follow. Locked settings cannot be changed. Each insertion is one undo step.
+
+**Rationale.** The three modes and their effect on lists and exports are fixed by SRC-15#p51. Members often wondered why a part was missing from the parts list, so the choice is explained where it is made.
+
+**Verification.** Lists and exports for the three modes.
+
+---
+
+### R-LIB-005 — Snap a dragged part into place and propose how it joins
+
+**Requires:** R-LIB-004
+
+**Requirement.** A dragged part looks for partners: its named connectors are compared with holes, axes, flat faces and the connectors of other parts near the pointer (24 px; assumed). Matching several holes at once counts more than one, equal size and spacing more than mere closeness. The part jumps to the best match, and both sides light up in one colour. After the drop, a chip proposes the joint: "Fixed: flange on this face, shaft in this hole". Enter accepts, Tab shows the next option, Esc leaves the part where it is, not joined, and a second Esc removes it. An accepted part follows its host when that changes. Everything also works with typed coordinates and the keyboard. At this stage the joint always fastens; moving joints come with F-ASM-2.
+
+**Rationale.** Members should be able to drop a motor near its place and be done (SRC-15#p37, SRC-16#p15).
+
+**Verification.** Scripted drags.
+
+---
+
+### R-LIB-006 — Cut a part's footprint into its host
+
+**Requires:** R-LIB-005, R-FEAT-016
+
+**Requirement.** When a part inserted as Footprint is joined, its holes, pockets or slots are cut into the body it sits on. They form one step in that body's history, named after the part. Holes that are already there in the right size are not cut again. If the part is moved, changed to another size or deleted, the cut follows. The gaps come from the fits named in the footprint and the member's printer or machine. Only the touched body is cut unless others are ticked. Cuts that miss the material are reported ("Two holes miss the part") and the part stays.
+
+T-track is part of the library from this stage: its footprint is a slot as wide and deep as the track. Dimensions go to the centre line of the slot, which is how woodworkers measure it.
+
+**Rationale.** One action replaces drawing a bore and four holes, and moving a motor no longer means moving five things (SRC-15#p25, SRC-20#p7, SRC-23#p10).
+
+**Verification.** Cuts for a motor, a T-track and a magnet.
+
+---
+
+### R-LIB-007 — Keep built-in, space and own libraries side by side
+
+**Requires:** R-LIB-001, R-LIB-002
+
+**Requirement.** Parts come from three places: the built-in library, which nobody can change; the space's library, a folder on the shared network drive; and the member's own. Chips show and filter the origin. The network folder is read in the background; if it does not answer within 5 seconds (assumed), HackCAD goes on without it, shows the last known list as offline, and offers Retry. Projects keep working, because they hold copies of the parts they use. If a part on the shelf gets a new version, projects do not change by themselves; the member is offered the update. One faulty file does not hide the others. Files are written so that nobody can read a half-finished one.
+
+**Rationale.** The space needs no server and no accounts, only a folder (SRC-15#p51). Network drives fail, and a class must not stop because of it.
+
+**Verification.** A folder that disappears, answers slowly, and is written by two computers.
+
+---
+
+### R-LIB-008 — Approve parts for the space library
+
+**Requires:** R-LIB-007
+
+**Requirement.** A part sent to the space library first waits in a folder for requests. Only its owner and the admin see it. The admin opens it, tries its settings, compares it with the earlier version, and approves it or returns it with a reason. Approved parts appear on the shelf for everyone. A part that does not build on the admin's computer cannot be approved. Who is an admin is decided by the network drive: whoever may write to the folder of approved parts. A space can switch approval off; parts then appear at once. A replaced version is kept.
+
+**Rationale.** The sources differ here: the tutorial shows the part on the shelf at once (SRC-25#p17), the UX design has the admin approve it (SRC-16#p15). Approval protects a shelf that everyone relies on, and the switch serves small spaces. Using folder permissions avoids accounts and passwords in HackCAD (assumed).
+
+**Verification.** Two accounts with different folder rights.
+
+---
+
+### R-LIB-009 — Publish a part with open and locked settings
+
+**Requires:** R-LIB-007, R-LIB-004
+
+**Requirement.** The dialog lists the parameters of the part. Ticked ones can be changed by others, with limits if wanted; the rest are locked. Named sizes are built in the background, and publishing waits until all of them work. Points to snap to, the cut into a neighbour, the source of the dimensions and a picture can be added. The published file holds the part and what it depends on, nothing else from the project. It carries owner, date and version; publishing again gives the next version. A name used by another owner on that shelf is refused. A member who inserts the part can change the open settings within their limits and nothing else. If the space library cannot be written, the part can go to My library.
+
+**Rationale.** The bin stays compatible with every baseplate only if its grid cannot be changed (SRC-25#p17, SRC-15#p29). Building all sizes first keeps broken parts off the shelf.
+
+**Verification.** The tutorial's bin with two members.
+
+---
+
+### R-LIB-010 — Show the owner, take suggestions, and ship the Gridfinity sizes
+
+**Requires:** R-LIB-008, R-LIB-009
+
+**Requirement.** Every shared part names its owner. Others can send a suggestion: a text and, if they like, a changed copy. It is kept beside the part, which itself does not change. The owner sees the number of open suggestions, takes one over as the start of a new version, or closes it with a reply.
+
+HackCAD also has ready-made parameter sets. The first, Gridfinity, contains grid = 42 mm, unit_h = 7 mm, r_cell = 4 mm and base_h = 5 mm. Adding it never overwrites a parameter that already exists.
+
+**Rationale.** Shared parts get better only if a remark reaches the right person without breaking the part for others (SRC-18#p40, UF-72). The Gridfinity numbers are always the same, and typing them invites errors (SRC-15#p29).
+
+**Verification.** Two members and the parameter set.
+
+---
+
+### R-LIB-011 — Publish a project as a sample and start from it
+
+**Requires:** R-LIB-008
+
+**Requirement.** A saved project can be published as a sample with a title, a description and a picture. Motion study, print plates and pin map go along if ticked. Linked files are copied in; the undo list and folder names of the member are not. Samples for the space go through the same approval as parts. The start screen shows the samples with a filter by project type. "Start from this" opens a new project without a file name; saving asks for a place, and the sample never changes. Without the network the built-in samples remain.
+
+**Rationale.** A whole project teaches more than a single part, as the flying toaster shows (SRC-24#p25). File paths may contain a member's name and do not belong in a shared file.
+
+**Verification.** A round trip through the gallery.
+
+---
+
+### R-LIB-012 — Insert the space's machines with their travel
+
+**Requires:** R-LIB-004
+
+**Requirement.** The machines in the space's profile can be inserted as references, for example to build a stand for one. Such a body shows the outside of the machine, its feet, and a dashed see-through box for the space in which its moving parts travel. HackCAD names the parts of the project that reach into that box. A machine can only be a reference, so it never gets into parts lists or exports. The Shapeoko 3 XL is the first one, with its source named; its measures are taken from the maker's documents when it is made.
+
+**Rationale.** A stand that fits the machine at rest can still be hit by the gantry at the end of its travel (SRC-23#p5).
+
+**Verification.** A stand around the machine.
+
+---
+
+### R-LIB-013 — Show the cut while dragging and the mode in the tree
+
+**Requires:** R-LIB-006
+
+**Requirement.** While a part is dragged as a Footprint, the material it would remove is shown as a red see-through ghost that follows the pointer. Nothing is cut until the member accepts. In the tree each inserted part has a chip that says Footprint, Part or Reference. A click on it changes the mode, and each entry says whether the part is in the parts list and in exports.
+
+**Rationale.** Without these, members found holes they did not expect and missed parts they did (UF-06 in SRC-18#p40; SRC-23#p4).
+
+**Verification.** A drag script and the tree.
+
+---
+
+### R-LIB-014 — Fill the Motion and Profiles shelves
+
+**Requires:** R-LIB-006
+
+**Requirement.** This stage adds what moving machines are made of. Profiles: 2020 and 2040 V-slot and the 40 × 80 mm C-beam, in any length from 10 to 3,000 mm (assumed limits). Motion: MGN9 and MGN12 rails, TR8 lead screws and nuts, 8 mm rods and bearings, NEMA 14, 17 and 23 motors, GT2 pulleys, idlers and belt, V-wheel kits with eccentric spacers, and small ball bearings. Parts that are cut to length are tagged cut and come on the cut list; the others are tagged bought. Every part can be snapped at its axes, ends, slots and holes.
+
+**Rationale.** The slider and the CNC machine tutorials are built from these parts (SRC-27#p4, SRC-27#p11, SRC-22#p5). The sources disagree on rails: the slider tags the rail cut, the CNC tutorial says bought. Both are bought as bars and need a saw, so they are tagged cut here; the member can change the tag. Tooth counts beyond the usual 16 and 20 are assumed.
+
+**Verification.** A table of mounting dimensions with its sources.
+
+---
+
+### R-LIB-015 — Repeat an inserted part together with its holes
+
+**Requires:** R-LIB-006, R-FEAT-018
+
+**Requirement.** Repeating or mirroring an inserted part repeats its holes: four wheels give four bolt holes, eight magnets eight pockets. Each copy cuts the body it touches. Changing the count or the spacing changes parts and holes together, and a copy that is switched off has no hole. Every copy counts in the parts list.
+
+**Rationale.** Otherwise the member would have to repeat the part and then its holes, and keep both equal (SRC-27#p11, SRC-25#p12).
+
+**Verification.** The carriage and the bin.
+
+---
+
+### R-LIB-016 — Router bases by model, or measured by the member
+
+**Requires:** R-LIB-002, R-FEAT-016
+
+**Requirement.** The Router bases shelf lists bases and insert plates by maker and model, with their size, holes, screws, opening and source. The pattern can be used directly in the Hole tool, centred on the bit opening. If a model is missing, "Measure from my plate" asks for round or rectangular, the size, the thickness and the holes, and a picture to scale shows which measure comes next. Callipers cannot reach the centres of holes, so the distance from outer edge to outer edge of two opposite holes can be typed, and HackCAD subtracts the hole's diameter. A hole outside the plate turns red. The result is kept in My library as a normal part, marked as measured by the member.
+
+**Rationale.** Router bases differ from model to model, and wrong holes ruin a finished table top (SRC-20#p11, SRC-15#p25).
+
+**Verification.** A listed and a measured plate side by side.
+
+---
+
+### R-LIB-017 — Electronics modules with real holes and ports
+
+**Requires:** R-LIB-006
+
+**Requirement.** The Electronics shelf gets the modules used in the tutorials: ESP32 DevKit, TMC2209 and A4988 stepper drivers, an LM2596 buck converter, a one-channel relay and an L298N motor driver. Each has its true outline, height, mounting holes and ports, and zones that must stay free, for example around an antenna. The details name the exact board version that was measured and warn that boards with the same name differ between makers. Boards with holes bring standoffs as their footprint; those without, such as many driver modules, a holder for their edges. Mounting plates and the typed-in reference board are F-ELEC-9.
+
+**Rationale.** Cheap modules have no standard, and the 1 or 2 mm between two makers decide whether a case closes (SRC-27#p19). The models behind "buck converter" and "motor driver" (LM2596, L298N) are assumed as the most common ones.
+
+**Verification.** A table of measured boards, and one check with real boards.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

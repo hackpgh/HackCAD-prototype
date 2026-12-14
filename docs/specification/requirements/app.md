@@ -1,0 +1,525 @@
+---
+title: "Requirements: App and documents"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: REQ.APP
+---
+
+# Requirements: App and documents
+
+### R-APP-001 — Every change is a versioned command
+
+**Requirement.** A document changes only through commands. Each committed command is written as JSON with a schema number (starting at 1), a type, its arguments and an ID, and is added to the document's command log. Running the written form again gives the same document. A command with an unknown type, a newer schema number or unsuitable arguments is refused with an error that names the field, and nothing changes. After each command the document announces which entities were added, changed or removed. Previews, selections and camera moves are not commands and leave no log entry.
+
+**Rationale.** Undo, redo, autosave and crash recovery all reuse this one log (SRC-15#p45). If any change bypassed it, all four would be wrong at once.
+
+**Verification.** GoogleTest rebuilds documents from their logs and compares them, and feeds in faulty commands.
+
+---
+
+### R-APP-002 — Undo and redo without a limit
+
+**Requires:** R-APP-001
+
+**Requirement.** Every committed change since the project was opened can be undone, in reverse order, without a limit, and redone. Undo restores the earlier document exactly; redo restores the later one. A new change after an undo clears the redo list. Changes that belong together, such as one drag, undo as one step. Saving, autosaving and changing workspace do not affect the lists. Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes everywhere, and the Edit menu names the step, as in "Undo Fillet 2".
+
+The undo list is not stored in the project file, so it starts empty when a saved project is opened (assumed; the sources do not say). After a crash it comes back, because the log is replayed (R-APP-008).
+
+**Rationale.** Members experiment only when going back is certain (AP-1, SRC-16#p1).
+
+**Verification.** GoogleTest runs 500 random changes back and forth. Qt Test checks the shortcuts and menu.
+
+---
+
+### R-APP-003 — C interface, version 0
+
+**Requires:** R-APP-001
+
+**Requirement.** The shell reaches the core only through plain C functions whose names begin with `hc_`. They create, open, save and close a document, execute a command, poll events and fetch a body's mesh. Commands and events are UTF-8 JSON that follow one published schema, and the interface reports the schema version. Every call that can fail returns a status, with the reason available separately. C++ exceptions never cross the interface. Null pointers, closed documents and text that is not JSON give an error instead of a crash. A mesh comes with positions, normals, triangles tagged with the face they belong to, and edge lines tagged with their edge.
+
+The function list is version 0 and grows with each stage. The exact function names other than the `hc_` prefix are for the architecture element A-API-1 to fix.
+
+**Rationale.** The same core later serves iPad and web shells (SRC-17#p7). Face and edge IDs on the mesh are what let the shell highlight and select without touching geometry.
+
+**Verification.** A contract test in C, and a schema check of every command and event.
+
+---
+
+### R-APP-004 — The .hackcad file
+
+**Requires:** R-APP-001
+
+**Requirement.** A project is one zip file ending in `.hackcad`. It contains `manifest.json` (format version, app version, units, thumbnail reference), `document.json` (parameters, parts, features, sketches, assemblies, drawings), a `library/` folder with a copy of every library template used, and optionally a thumbnail and a shape cache. The project opens from these alone, so neither the library nor a network is needed. The cache is only a shortcut: if it is missing, damaged or old, shapes are rebuilt. A file that is not a zip, or lacks a readable manifest or document, is refused with a message naming the file and the missing part, and is left untouched. Files are shared between members, so entries that try to write outside the archive are rejected, and reading stops at 1 GB of unpacked JSON (limit assumed).
+
+**Rationale.** The file stores intent; shapes are a disposable cache (SRC-15#p46). Library copies keep old projects stable when the library changes.
+
+**Verification.** GoogleTest round trips and damaged files.
+
+---
+
+### R-APP-005 — Saving is stable, complete and safe
+
+**Requires:** R-APP-004
+
+**Requirement.** The same document always produces byte-identical JSON: fixed key order, one entry per feature, UTF-8, and line feeds. Numbers are written so that they read back as exactly the same value, always with a decimal point, whatever the system language. Fields and archive entries that this version does not know are kept and written back in place. Saving writes a temporary file beside the project and swaps it in only when complete. If saving fails because the disk is full, the file is locked or permission is missing, the existing file stays as it was and the reason is reported.
+
+**Rationale.** Projects live well in version control only if a small change makes a small difference (SRC-15#p48). Keeping unknown data protects files shared between members on different versions.
+
+**Verification.** GoogleTest compares bytes, injects unknown fields and simulates failures.
+
+---
+
+### R-APP-006 — Old and newer files open
+
+**Requires:** R-APP-005
+
+**Requirement.** Each change of the file format comes with one small, tested function that turns version N into version N + 1. An older file is upgraded in memory by running these in order. Before the first save in the new format, the original is kept beside the project as, for example, `bracket.v3.hackcad`; an existing copy is never overwritten. A file from a newer HackCAD is reported as such, with the version that wrote it, and opens only after the member agrees. What this version does not understand is kept (R-APP-005), and the file keeps its higher format number when saved.
+
+Keeping a copy and asking for confirmation are assumed; the sources require migrations and the preservation of unknown fields.
+
+**Rationale.** Members' files outlive app versions, and lab computers are not all updated on the same day.
+
+**Verification.** GoogleTest with a stored sample file for every released format.
+
+---
+
+### R-APP-007 — Autosave
+
+**Requires:** R-APP-005
+
+**Requirement.** While a project has unsaved changes, a recovery copy is written every 60 seconds. It goes to the member's local application data folder, never to the project file. Writing happens in the background and holds up a change for at most 5 ms (assumed limit). The copy is deleted after a successful save or a normal close. The status bar shows the time of the last copy, or an amber warning with the reason if it could not be written.
+
+That autosave uses a separate copy, rather than overwriting the project, is assumed. It lets a member try something and close without saving.
+
+**Rationale.** Autosave must protect work without making decisions for the member or interrupting a drag (AP-1).
+
+**Verification.** GoogleTest with a controllable clock; Qt Test for the status bar.
+
+---
+
+### R-APP-008 — Crash recovery by replay
+
+**Requires:** R-APP-002, R-APP-007
+
+**Requirement.** Every finished change, undo and redo is added to a journal before the app reports it as done. After a crash the project is rebuilt from the last recovery copy (or the saved file) plus the journal, including the undo list. A half-written last entry is ignored. If an entry cannot be replayed, recovery stops just before it and says how many changes were left out. At the first start after a crash, the app asks before anything else: "Restore", "Open last saved version" or "Decide later". Choosing the saved version opens it exactly as saved and deletes the recovery data; deciding later keeps it. A project that is simply open in another HackCAD window is not treated as crashed.
+
+**Rationale.** Autosave alone can lose up to a minute. The journal closes that gap (SRC-15#p57).
+
+**Verification.** A GoogleTest harness that kills a child process, and a Qt Test of the dialog.
+
+---
+
+### R-APP-009 — Project units and how values are shown
+
+**Requires:** R-APP-001
+
+**Requirement.** Each project shows lengths in millimetres, inch fractions or decimal inches. This is only a way of showing them: changing it never changes a stored length. Fractions are rounded to the nearest 1/32 and reduced (`1 3/8`). Decimal inches have 3 places. Millimetres have at most 2 places, or 3 in machining projects, without trailing zeros (the 2 is assumed). When the shown text is not exact, the value is marked as rounded, and the rounded text is never saved. Resting the pointer on a length shows it in the other system. The unit can be changed from the status bar and undone.
+
+**Rationale.** Woodworkers read fractions, printers read millimetres, and a project often mixes both (AP-3). Rounding on screen must never creep into the part.
+
+**Verification.** GoogleTest on formatting; Qt Test on the status bar and hover.
+
+---
+
+### R-APP-010 — Type a length in any unit
+
+**Requires:** R-APP-009
+
+**Requirement.** Any length field accepts a value in any unit: `25mm`, `2.5 cm`, `0.75"`, `1 3/8in`, `1'`. Letter case and the space before the unit do not matter. Without a unit, the project's unit applies. `3/8`, `1 3/8` and `1-3/8` are fractions and mixed numbers. With spaces around the minus sign, `1 - 3/8` is a subtraction and belongs to expressions (F-PRM-1). That distinction is assumed, because the sources show `1-3/8` as a size and also allow formulas. A decimal comma is accepted, but text using both signs is refused. Conversion is exact (1 in = 25.4 mm) and the result is not rounded. Unreadable text is refused with a reason that quotes the problem, and the old value stays.
+
+This requirement covers single values. Formulas and parameter names belong to the parameter engine.
+
+**Rationale.** Datasheets are in millimetres and lumber is in inches. Members should type what they read.
+
+**Verification.** GoogleTest with a table of inputs.
+
+---
+
+### R-APP-011 — Save, close and the status bar
+
+**Requires:** R-APP-005, R-APP-009
+
+**Requirement.** The status bar always shows whether the project is saved and which units and precision it uses. It sums up the selection, such as "1 face · 1,600 mm²". It also has room for one message from the active workspace and shows how long the last rebuild took, for 5 seconds (assumed). Ctrl/Cmd+S saves; a new project asks for a place once and suggests its name. Closing with unsaved changes asks "Save changes to ‹name›?" with Save, Don't save and Cancel. Cancel, or a failed save, keeps the project open. A read-only or locked file offers "Save as…".
+
+Undoing back to the saved state counts as saved, so the app does not ask needlessly.
+
+**Rationale.** Members should never wonder whether their work is safe.
+
+**Verification.** Qt Test on the real window.
+
+---
+
+### R-APP-012 — Build a problem report
+
+**Requirement.** A report is built by a function with no side effects from a title, the tester's notes, the app's version and build, the operating system, the graphics card and driver, and the active workspace. The notes come first, unchanged, then a "System" section with one line per detail. A detail that cannot be found is written as "unknown". An empty title is refused, and titles stop at 256 characters, which is GitHub's limit. The report never contains the project's name, a file path, the member's name or the token. Text such as `@sam` is altered so that it notifies nobody on GitHub (assumed, as a courtesy and a safeguard).
+
+**Rationale.** A pure function is easy to test, and it lets the preview show exactly what will be posted.
+
+**Verification.** GoogleTest with fixed input and expected text.
+
+---
+
+### R-APP-013 — Send the report to GitHub
+
+**Requires:** R-APP-012
+
+**Requirement.** Reports go through one interface, so that a relay server can later replace GitHub without changing the form. The GitHub sink creates one issue labelled `tester-report` in the configured repository, `hackpgh/HackCAD-prototype` by default, and returns its number and address. If the label does not exist it is created; if that fails, the issue is still created. Only HTTPS with certificate checks is used, and a send is given up after 15 seconds (assumed). Failures are told apart: no connection, token refused, repository not found, wait until a given time, or server error. A failed send is never repeated automatically, because that could create two issues. Sending does not block the app and can be cancelled.
+
+**Rationale.** Per-tester tokens are a temporary solution (SRC-17#p8); the interface keeps the change small.
+
+**Verification.** GoogleTest or Qt Test against a fake HTTP server on the local machine. The test build accepts its certificate; nothing is ever sent to GitHub from a test.
+
+---
+
+### R-APP-014 — Tester token and the report form
+
+**Requires:** R-APP-013
+
+**Requirement.** The tester's token is kept only in the system's credential store: Keychain, Credential Manager or the Secret Service. It never appears in a settings file, log, journal, report or message. If the computer has no credential store, the token is not stored and reports stay off. Help ▸ "Report a problem" is in the menu only while a token is stored, and appears or disappears without a restart. A new token is checked against the repository first and stored only if it works. If GitHub cannot be reached, it is stored unchecked only when the tester confirms. The form shows the complete report, the repository and the label, updated with each keystroke. The title and notes survive a failed send, a cancel and closing the form. The repository is entered as `owner/name`.
+
+**Rationale.** Lab computers are shared, so a token in a file would be open to everyone (SRC-17#p8).
+
+**Verification.** Qt Test with a fake credential store and server, and one manual check per system.
+
+---
+
+### R-APP-015 — Recent projects and starter templates
+
+**Requires:** R-TYPE-003
+
+**Requirement.** The start screen and File ▸ Open recent list the member's last 10 projects (number assumed), newest first, with thumbnail, name, folder and date. A missing file is marked "File not found" and can be located or removed. The start screen never waits for a slow or disconnected network drive. The list belongs to the member, and each file appears once. Starter templates (box, enclosure and bracket, plus those of the project type, such as a bookshelf) open as new, unsaved projects, so the template itself never changes. A `.hackcad` file can be opened by dropping it on the start screen or by double-clicking it.
+
+The gallery of published sample projects beside these belongs to F-LIB-3.
+
+**Rationale.** Most sessions continue earlier work, and a template is a friendlier start than an empty window (SRC-15#p38).
+
+**Verification.** Qt Test on the start screen.
+
+---
+
+### R-APP-016 — Hint bar and first actions
+
+**Requires:** R-TYPE-004
+
+**Requirement.** The hint bar always shows one sentence on what to do next, with the shortcut: "Click a face to sketch on it · S". It depends on the active tool, how far the member has got and what is selected, and it moves on within 0.1 seconds of the action being done. Every tool state and every workspace has a hint. A tool started without a selection asks for it here rather than opening an empty dialog. Empty panels say what they are for and what to do first, such as "No parts yet · Drag stock from the library". Every recommended value has a one-line reason under it. A tool may place up to three choices in the bar, such as "Select the matching one too?" (three is assumed).
+
+Shortening and hiding hints as a member learns is R-TYPE-014.
+
+**Rationale.** New members leave when they do not know the next step (AP-2).
+
+**Verification.** A completeness test over the tool register, and Qt Test of the bar.
+
+---
+
+### R-APP-017 — Error coach
+
+**Requires:** R-APP-016
+
+**Requirement.** When a feature cannot be built, the error coach says what failed, why, with the measured sizes, and offers two ways on. For example: "Fillet too large for this edge. The edge is 3 mm long and the radius is 2 mm. Try 1.5 mm · Edit fillet". If a size is the problem, the first button carries the largest value that works. That value is found by actually trying it and is rounded down to a tidy 0.5 mm or 1/32 in (rounding assumed). If none is found within 1 second, another helpful action is offered, such as a chamfer. The coach never blocks the window, and the rest of the model stays usable. A fix is one step that can be undone. When several features fail, the first is explained and the later ones are counted. Unknown failures get a general explanation with Edit and Suppress, and the technical text is under Details.
+
+**Rationale.** A refused operation without a reason is why members gave up on other programs (SRC-15#p38). A suggested value that fails too would be worse than none.
+
+**Verification.** GoogleTest on real failing models; Qt Test of the card.
+
+---
+
+### R-APP-018 — Installers for each system
+
+**Requirement.** Every release from the beta on has signed packages: an installer for Windows 10/11 (x64 and arm64), also listed in winget; one universal, signed and notarised app for macOS 13 or later; and an AppImage, a Flatpak and a .deb for Linux (x64 and arm64). On Windows a member can install it for themselves without administrator rights, or an administrator for everyone (assumed). The packages contain everything, so no network is needed. They make `.hackcad` files open with a double-click. LGPL libraries are separate files that can be replaced, and Help ▸ About shows their licences and where to get the source. Updating or removing the app keeps projects, settings and recovery data. Checksums are published for every file.
+
+Releases 0.1 to 0.3 are unsigned test builds and are not covered here.
+
+**Rationale.** A security warning at the first start drives new members away, and lab administrators will not bypass one.
+
+**Verification.** CI inspects the packages; a person installs them on clean machines.
+
+---
+
+### R-APP-019 — Library and update packages are verified
+
+**Requirement.** A library or update package is installed only if its signature is valid for a key built into the app or added by the space's admin. An unsigned or changed package, or one with an unknown key, is refused with the reason, and what is installed stays as it was. Templates may hold data only. A package that contains a script, an executable or a link that leads outside it is refused. Installation is all or nothing. An older package than the installed one needs the admin's confirmation (assumed, to prevent an accidental downgrade).
+
+This applies to packages. Templates that members publish to the space library are files on a shared drive and belong to F-LIB-3.
+
+**Rationale.** Packages pass through shared drives and USB sticks in a makerspace, so their origin must be checked by the app itself (SRC-15#p58).
+
+**Verification.** GoogleTest with test keys.
+
+---
+
+### R-APP-020 — Works offline and sends nothing unasked
+
+**Requirement.** HackCAD works fully without a network and without an account. Only two things use the network, and only when the member asks: sending a problem report, and checking for updates. The update check is off until turned on, and sends only the app version and the kind of system. HackCAD collects no usage data. Links, such as a datasheet, open in the system's browser when clicked. No other part of the app opens a connection.
+
+The sources allow telemetry if a member opts in. None is planned, so none is built. The update check is assumed from "update packages are signed".
+
+**Rationale.** Lab computers may be offline, and the project promises no account and no tracking (SRC-15#p1, SRC-15#p57).
+
+**Verification.** A symbol check on the libraries, and tutorial scripts run in a sandbox without a network.
+
+---
+
+### R-APP-021 — Tutorial engine
+
+**Requires:** R-APP-016
+
+**Requirement.** A tutorial is a data file. Each step has its text, a reason, the control to point at, and a condition on the model that decides when it is done. A step is ticked when the condition holds, no matter which way the member got there, and unticked if an undo makes it false. The control is ringed in the real window, and a hidden panel or tab is opened first. No tool is locked. If the member has done something that prevents the step, the app offers to undo to the last finished step. "Skip step" does the step for them. A tutorial that is left can be continued at the same step. A faulty tutorial file is refused with the number of the faulty step.
+
+**Rationale.** Checking the model, not the clicks, means the member has really done it (AC4) and can explore on the way.
+
+**Verification.** GoogleTest on the engine; Qt Test that plays a tutorial.
+
+---
+
+### R-APP-022 — A 10-minute tutorial for each project type
+
+**Requires:** R-APP-021
+
+**Requirement.** Four tutorials ship with the app: a phone stand (3D print), a shelf (woodworking), an ESP32 case (electronics) and a drilled bracket (machining). Each has at most 12 steps (assumed, so that it fits in 10 minutes). Each includes a sketch, a push-pull and a change to an existing value, because these are the core of every later project. Each ends with the output that craft needs: a print file for the stand and the case, a printed plan for the shelf, and a PDF drawing for the bracket. All parts they use are included, so they run offline. A first-time member should finish one within 10 minutes.
+
+**Rationale.** The success target is that 80 % of new members finish their first own part within 15 minutes after this tutorial (SRC-15#p3).
+
+**Verification.** CI plays them; a moderated session at HackPGH measures the time.
+
+---
+
+### R-APP-023 — Hints for eccentric spacers and belt tension
+
+**Requires:** R-APP-016
+
+**Requirement.** Two hints explain things that cannot be seen in a model. With V-wheels, a short animation shows an eccentric spacer being turned until the wheel touches the rail. With an idler's tension slot, a note says how to tension the belt and links to the twang test: pluck the belt and listen. If the system asks for reduced motion, two still pictures replace the animation. Both are included in the app and work offline. They follow the same fading rules as other hints.
+
+Both are Could items (UF-21, UF-22) and the first to be cut if time is short.
+
+**Rationale.** The camera slider review found that members did not know why one side of the wheels has odd spacers, or how tight a belt should be.
+
+**Verification.** Qt Test with the slider's parts.
+
+---
+
+### R-APP-024 — Speed on the hardware floor
+
+**Requires:** R-VIEW-001
+
+**Requirement.** The hardware floor is a typical five-year-old lab PC: 8 GB of memory and integrated graphics with Direct3D 12, Metal or Vulkan. On it, an empty project appears within 3 seconds of starting, and a model of 500,000 triangles turns at 60 frames per second in a full-HD window. Larger models use coarser meshes for distant parts and stay at 30 frames per second or more at 2 million triangles. Full detail returns within half a second after the view stops. The flying toaster project stays below 1.5 GB of memory.
+
+The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 seconds, the 60 frames and the need for coarser meshes beyond 500,000 triangles.
+
+**Rationale.** The lab computers decide whether members use the app at all.
+
+**Verification.** A benchmark that runs in CI for trends, and by hand on the reference lab PC for the limits.
+
+---
+
+### R-APP-025 — Everything from the keyboard, announced to screen readers
+
+**Requires:** R-TYPE-004, R-VIEW-003
+
+**Requirement.** Every command can be used from the keyboard through a shortcut, a menu or command search. The focus moves from toolbar to tree, viewport, properties and timeline, and a ring shows where it is. In the viewport the arrow keys step through the faces and edges of a body, and Enter selects. Single-letter shortcuts never act while the member is typing. Every panel, control and field has a name for screen readers, with the unit for values. The app announces what has been stepped to ("Top face of Extrude 1") and what a tool did ("Extrude 2 added, 12 mm"). The key map is the one in the design, and the build fails if two commands share a key in the same context.
+
+**Rationale.** Full keyboard use is a requirement for some members and a speed gain for all (SRC-15#p58).
+
+**Verification.** Qt Test that uses only key events and reads the accessibility tree, and a manual pass with real screen readers.
+
+---
+
+### R-APP-026 — Scale, themes, contrast and motion
+
+**Requires:** R-TYPE-004
+
+**Requirement.** The interface scales from 100 to 200 % in steps of 25 % (steps assumed), in addition to the system's scaling and without a restart. At 200 % in the smallest window, 1280 × 800, everything can still be reached and no text is cut off. The themes are light, dark, high contrast and "System", and the 3D view follows them. Text has a contrast of at least 4.5:1 and outlines in the view at least 3:1. Every colour state also has a shape, line style or icon: dashes for previews, a triangle for errors, open dots for free sketch lines. If the system asks for reduced motion, the camera jumps rather than turns, and playback goes in steps. Buttons are at least 24 × 24 px.
+
+**Rationale.** Colour-blind members and people with low vision must be able to read the same screen (SRC-16#p8).
+
+**Verification.** Automated layout and contrast checks, and app-to-app screenshots per theme.
+
+---
+
+### R-APP-027 — All wording can be translated
+
+**Requires:** R-TYPE-004
+
+**Requirement.** Every text a member sees comes from a translation catalogue whose source is English. The core sends message IDs with values, such as "fillet too large" with the radius and edge length, and the shell forms the sentence. Texts without a translation show in English. Community translations are files that can be added without building the app again. Plurals and word order are handled. The language never changes project data: parameter names, stored feature names and numbers in files stay as they are.
+
+**Rationale.** English ships first, and translations come from the community (SRC-15#p58). That works only if no sentence is fixed in the code.
+
+**Verification.** A generated test language, and a scan of the source.
+
+---
+
+### R-APP-901 — One build description with pinned libraries
+
+**Requirement.** One set of CMake files builds HackCAD on macOS, Linux and Windows. Libraries come from a vcpkg manifest with one pinned baseline. Three presets exist from the start: `mac-arm64`, `linux-x64` and `win-x64`; each uses the Ninja generator and a vcpkg triplet that builds shared libraries (`arm64-osx-dynamic`, `x64-linux-dynamic`, `x64-windows`). The build makes a core library, `hackcad_core`, that knows nothing of Qt, and the app `HackCAD` that links it. Anything that needs Qt sits behind the option `HACKCAD_BUILD_SHELL` (on by default), so the core can be built on its own. The project template's plain commands keep working: if `VCPKG_ROOT` is set, the build uses vcpkg by itself; if not, it uses the libraries installed on the machine; and if one is missing, it stops and says which, and which preset to use instead.
+
+**Rationale.** Every machine then builds the same library versions, and the split between core and shell is enforced by the build rather than by habit (SRC-17#p7). The dynamic triplets matter because vcpkg links statically by default on macOS and Linux, which would break the LGPL rule in ADR-5. The generator, option and triplet names are assumed; the sources only fix the presets, the manifest and the split.
+
+**Verification.** CI configures and builds each preset from a clean checkout, builds the core without Qt, and checks that the core library has no Qt symbol in it. A run with a library missing shows the message.
+
+---
+
+### R-APP-902 — Core tests run with GoogleTest
+
+**Requires:** R-APP-901
+
+**Requirement.** Tests of the core are written with GoogleTest and need neither Qt nor a display. The one test from the project template, which checks that the core's title is "HackCAD", moves from Qt Test to GoogleTest. Tests of the app itself use Qt Test. All of them run with `ctest --test-dir build`, and labels tell them apart: `core` and `shell` here, `build` for checks of the build itself, and later `acceptance` for tutorial steps. Checks done by hand and benchmarks are not part of that command.
+
+**Rationale.** The same core tests must also run on iPadOS and WebAssembly, where Qt is absent (SRC-17#p8). One command for everything is what developers, CI and the issue queue already use.
+
+**Verification.** The tests are listed and run by label, a deliberately wrong expectation makes the command fail, and the core test program starts on a machine without a display.
+
+---
+
+### R-APP-903 — Libraries are evaluated, recorded and licence-checked
+
+**Requires:** R-APP-901
+
+**Requirement.** No library enters the build without a written evaluation. A file in the code repository, `docs/dependencies.md`, has one entry per library: what it is for and how hard that is to write ourselves, how stable and well kept it is, what it pulls in, how much of it we use, its licence, and the pinned version. The first entries are Qt 6, Open CASCADE, Eigen and GoogleTest. A check compares the file with the vcpkg manifest and fails when a library is missing or its licence is not allowed. Allowed licences are MIT, BSD, Boost, Apache-2.0, zlib and MPL-2.0; LGPL is allowed when the library is shared. GPL is never allowed.
+
+**Rationale.** One developer must be able to update, audit and rebuild everything (SRC-17#p2), and one GPL library would close the App Store to the later iPad apps (SRC-17#p9). The file name and the exact list of licences are assumed from the licences the sources accept.
+
+**Verification.** The check passes on the repository, and fails on copies of it with an unrecorded library, a GPL library, and an LGPL library built statically.
+
+---
+
+### R-APP-904 — Every push builds and tests on three systems
+
+**Requires:** R-APP-901, R-APP-902
+
+**Requirement.** A GitHub Actions workflow builds HackCAD and runs its tests on macOS, Linux and Windows for every push to any branch and for every pull request. Each system uses its preset. Compiler warnings from Clang count as errors in our own code but not in libraries. Built libraries are cached by manifest and system, so a run that changes no library does not rebuild them. One system failing does not stop the others. Test results and logs can be downloaded from the run.
+
+**Rationale.** Development happens on macOS and Linux while most makerspace machines run Windows, so Windows problems must be found by CI, not in the shop (SRC-17#p7-8). Building on each system avoids cross-compiling. Hosted runners are free for a public repository.
+
+**Verification.** The workflow file is checked, and trial pushes show the three jobs, a failing test on one system, a warning that stops the build, and a cache hit.
+
+---
+
+### R-APP-905 — Memory checks, coverage and comment reports
+
+**Requires:** R-APP-904
+
+**Requirement.** One more CI job, on Linux, runs the core tests with the address and undefined-behaviour sanitizers; any finding fails the job. CI also writes two reports: line coverage of the core, shown next to the target of 85%, and the list of files, classes and functions that have no Doxygen comment. The reports are for reading. A low number does not fail a build.
+
+**Rationale.** The core is C++, and memory errors are its main language risk (SRC-17#p4, SRC-17#p10). The V1 plan made 85% coverage and comments part of the definition of done (SRC-29#p1); the confirmed plan keeps them as reports and leaves turning them into gates to the developer (plan section 5).
+
+**Verification.** A trial branch with a read past the end of an array fails the sanitizer job. A trial branch with uncovered, uncommented code stays green and both reports show it.
+
+---
+
+### R-APP-906 — Tutorial steps run as scripts in the real window
+
+**Requires:** R-APP-902
+
+**Requirement.** Each tutorial step becomes one Qt Test script. It finds controls by their object name, clicks, drags and types as a person would, waits until the model has finished rebuilding, and then checks the result by asking the core. Steps of one tutorial build on each other: the script for step 5 first replays steps 1 to 4, or opens the project those steps saved. Scripts are named after tutorial and step, such as `acceptance.S7.01`, and can be run one by one or all together.
+
+The first scripts cover step 1 of three tutorials: the bins (S7: a 3D print project `bit-bins` with no tool sets), the camera slider (S2: `cam-slider`, 3D print, with Motion and Electronics) and the flying toaster (S8: `flying-toaster`, 3D print, with Motion and Electronics, millimetres).
+
+**Rationale.** The nine tutorials are the acceptance tests of the whole plan (SRC-29#p1). Acting through the window and checking through the core finds both kinds of fault: a button that does nothing, and a model that is wrong. The test names and the 30-second limit are assumed.
+
+**Verification.** The three scripts pass on all three systems. Broken versions of the app make them fail with a message that names the step and the control.
+
+---
+
+### R-APP-907 — Window pictures are compared with accepted baselines
+
+**Requires:** R-APP-906
+
+**Requirement.** After each scripted step the harness saves a picture of the window, with the 3D view included. The window is always 1440 × 900 at a scale of 1, in the light theme, with animations and the text cursor off. If the step has an accepted baseline for that operating system, the two are compared: a pixel counts as different when any colour channel differs by more than 8 of 255, and the step fails when more than 0.1% of pixels differ. The run then keeps the new picture, the baseline and a picture of the differences.
+
+If there is no baseline yet, the step does not fail for that reason; it is listed as "not accepted" and its picture is kept. A person accepts a picture with one command, `python3 tools/baselines.py accept S7.01 --os linux --from <folder>`, which copies it into the repository, where the change is seen in review. Nothing accepts pictures automatically, and the tutorial pictures are never used.
+
+**Rationale.** The app's own earlier look is the only fair thing to compare with; the tutorial pictures are drawings (plan section 0). Baselines are kept per system because fonts and graphics drivers differ. Accepting from a downloaded CI folder lets a Mac user accept the Windows picture. A plain Qt window grab misses a 3D view drawn on its own surface, so the view is read back from the renderer and placed in the picture. Size, tolerance, file names and the command are assumed.
+
+**Verification.** Small changes inside the tolerance pass and larger ones fail, with all three pictures kept. Missing baselines are listed. Only the accept command changes a baseline.
+
+---
+
+### R-APP-908 — The core also builds for iPadOS and WebAssembly
+
+**Requires:** R-APP-904
+
+**Requirement.** CI builds the core, without the Qt app, for two targets that HackCAD will need after 1.0. For Apple devices it packs `HackCADCore.xcframework` with macOS, iPadOS and simulator versions, and runs the core tests in an iPad simulator. For the web it builds with Emscripten and runs the core tests under Node. Both are smoke builds: they show at once when a change would shut these targets out. They are not part of a stage's exit, so a failure is shown as a warning and does not turn the push red.
+
+**Rationale.** Small iPad apps and a web version will use the same core (SRC-17#p2). Building them on every change is cheap insurance that they "never rot" (SRC-17#p11). On iPadOS the libraries are linked statically, which the review accepts because HackCAD's source is public (SRC-17#p6). The review's open point, the size of Open CASCADE as WebAssembly, is measured here.
+
+**Verification.** CI produces both builds and runs the tests on both; a small Swift program calls the C interface from the framework.
+
+---
+
+### R-APP-909 — Speed is measured on every change
+
+**Requires:** R-APP-904
+
+**Requirement.** A benchmark program measures three things people feel: solving a sketch of 200 entities (budget 16 ms), previewing a typical extrude edit (100 ms), and rebuilding a part with 50 features (1 s). CI runs it on every push, for the new version and for the version it is compared with, one after the other on the same machine. The build fails when any result is over its budget or more than 10% slower than before. The results are kept and shown as a table.
+
+**Rationale.** These budgets are what makes dragging feel live (SRC-15#p57), and small losses add up unless someone counts them. Hosted CI machines differ from run to run, so comparing two versions on the same machine is fairer than comparing with a stored number. To calm the noise, each value is the median of 20 runs, and a slowdown must show twice. Those two rules are assumed; the budgets and the 10% come from the sources. The budgets on the slowest supported computer are checked separately before 1.0.
+
+**Verification.** The comparison is tested with made-up results, and a trial branch with an added delay fails.
+
+---
+
+### R-APP-910 — Early releases are unsigned builds with an install note
+
+**Requires:** R-APP-904
+
+**Requirement.** Pushing a tag such as `v0.1.0` makes CI build, test and package HackCAD for macOS, Linux and Windows, and attach the three packages to a GitHub pre-release. A package is a folder in an archive that runs without installing anything else: it holds the app, its libraries as separate files, the built-in library and profiles, all licence texts, and `INSTALL.txt`. The note says how to start the app on that system although it is not signed: on macOS through System Settings ▸ Privacy & Security ▸ Open Anyway, on Windows through More info ▸ Run anyway, and on Linux by unpacking and running it. The same workflow serves 0.2 and 0.3. Signed installers come with 1.0.
+
+**Rationale.** Testers at HackPGH should get a release after stage S5 without waiting for certificates (plan section 0). "Unsigned" means without a developer identity; Apple Silicon refuses to run code with no signature at all, so the macOS build carries a local, ad-hoc one. The licence texts and separate libraries meet the LGPL duties in ADR-5.
+
+**Verification.** A trial tag produces the pre-release, the packages start on clean machines, and a tester follows each note by hand.
+
+---
+
+### R-APP-911 — Fast start on the slowest supported computer
+
+**Requires:** R-APP-909
+
+**Requirement.** On the hardware floor, a PC with 8 GB of memory and an integrated graphics chip such as a typical five-year-old lab machine, HackCAD shows an empty document that answers to the mouse in under 3 seconds. The time runs from starting the program to the first drawn frame of the empty Model workspace, and it is the median of five starts after the computer has been restarted and has settled. The app can measure itself: `HackCAD --measure-startup` opens an empty document, prints the time of each phase and closes. The three speed budgets that CI watches must also hold on this machine.
+
+**Rationale.** Shop PCs are shared and often old; a slow start is the first thing a new member sees (SRC-15#p57). CI machines are faster than the floor, so this must be measured on a real one. The measuring option, the median of five and the wait after restart are assumed.
+
+**Verification.** A tester runs the measurements on the shop's floor machine and keeps the output with the release. An automatic test checks that the option works and reports every phase.
+
+---
+
+### R-APP-912 — Smooth view with large models
+
+**Requires:** R-APP-909
+
+**Requirement.** Turning, moving and zooming a model of 500,000 triangles runs at 60 frames per second on the hardware floor. For larger models the renderer swaps parts that look small on screen for lighter versions, so that it never draws more than 500,000 triangles while the view is moving. When the view stops, the full detail comes back within half a second. A light version keeps the outline: no edge moves by more than one pixel on screen.
+
+**Rationale.** A view that stutters makes every tool feel broken, and large assemblies are a Must (SRC-15#p57, SRC-15#p62). The sources give the frame rate, the 500,000 triangles and lighter meshes beyond that. The half second, the one-pixel limit and the way of measuring are assumed.
+
+**Verification.** A scripted camera move measures frame times on the floor machine. Automatic tests count drawn triangles and check that detail returns.
+
+---
+
+### R-APP-913 — All nine tutorials pass from start to end
+
+**Requires:** R-APP-906, R-APP-907
+
+**Requirement.** Before 1.0, every step of all nine tutorials has a script, and each tutorial runs in one go from the start screen to its last step on macOS, Linux and Windows. That is 175 numbered steps: S1 mill stand 18, S2 camera slider 23, S3 router table 23, S4 cast frame 18, S5 coffee table 18, S6 handheld 23, S7 bins 16, S8 flying toaster 24, S9 night light 12; and the extra KiCad step 2b of S6. Earlier stages used simple stand-in shapes where a library part did not exist yet; the full runs use the real library parts. Things a script cannot do, such as printing, milling and soldering, are checked by the files the app makes.
+
+Where the finished app differs from a tutorial on purpose, the script follows the app, and the difference is recorded in the requirement or design item it belongs to.
+
+**Rationale.** "All nine tutorials end to end on three systems" is the gate for release 1.0 (SRC-29#p4). Single steps passing from saved results is not enough, because faults build up along a long project.
+
+**Verification.** A list compares the scripts with the steps, and the full runs pass on the three systems without a retry.
+
+---
+
+### R-APP-914 — Finished tutorial projects ship in the gallery
+
+**Requires:** R-APP-913
+
+**Requirement.** The nine finished tutorial projects ship with the app as samples on the start screen. They are made by the full tutorial runs, not by hand, so they always match the app's version. Opening a sample gives the member a copy to play with; the original stays as it was. Each sample shows its name, project type and a picture, and works without a network.
+
+**Rationale.** The slider tutorial asks for this: a finished sample lets members skip to changing the travel and see what happens (SRC-27#p27). Producing them from the tests also proves that each release can open and rebuild real projects.
+
+**Verification.** Each sample is opened, rebuilt and changed in an automatic test.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

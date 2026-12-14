@@ -1,0 +1,59 @@
+---
+title: "Requirements: Fabrication process"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: REQ.FAB
+---
+
+# Requirements: Fabrication process
+
+### R-FAB-001 — A process on every body
+
+**Requirement.** Every body is made in exactly one way: print, cut, laser, CNC, cast, bought or ref (reference only). New bodies start with the usual one for the project type: cut for woodworking, print for 3D print and electronics, CNC for machining. A library part is bought unless its entry says otherwise; a part inserted as a reference is ref. Pieces of a split body and copies in a pattern keep the process. The member clicks the chip beside a body to change it, for several bodies at once if they are selected, and can undo it in one step. The chip shows an icon and a word, and a colour: print blue, cut amber, laser red, CNC orange, cast slate, bought pink, ref grey.
+
+**Rationale.** One project mixes shops (SRC-15#p46), so the process belongs to the part and not to the project. Names and colours are from SRC-18#p29. The starting process for electronics projects is assumed, because their own bodies are mostly printed cases.
+
+**Verification.** GoogleTest for the rules, Qt Test for the chip.
+
+---
+
+### R-FAB-002 — Reference bodies stay out of everything that is made
+
+**Requires:** R-FAB-001
+
+**Requirement.** A body marked ref is something to design around, such as the mill on its stand. It takes part in overlap checks and measurements, and in nothing else: not in files for the printer or the laser, not in the cut list, the order, the layout or the plans, and not in the bill of materials. Bought parts are not exported either, but they are in the bill of materials. Print plates take only print bodies, and cut lists only cut ones. If a member picks one body by hand and exports just that, they get it, whatever its process.
+
+**Rationale.** TU-2 (SRC-15#p21). Exporting a hand-picked body is assumed: a clear request should not be refused.
+
+**Verification.** GoogleTest on a project with one body of each process.
+
+---
+
+### R-FAB-003 — Export by process
+
+**Requires:** R-FAB-002
+
+**Requirement.** Export by process shows one row per way of making things, with the number of parts and the files it will write. Export all then makes a folder with the project's name, and inside it one folder per process: the cut list (CSV) and the plans (PDF) for cut parts, one DXF per sheet material for the laser, one 3MF for the printer, the pattern's 3MF for castings, a STEP file per CNC part, and the wiring list for electronics. If one group cannot be written, it says why and the others are written. An existing folder is replaced only after asking, and files HackCAD did not make are left alone.
+
+**Rationale.** The example is the mill stand (SRC-23#p17): Cut, Laser, Print and Electronics in a folder `mill-stand`. The files for cast and CNC groups are not in that example and are assumed; G-code comes from the CAM workspace. Each format is written by its own exporter, so a group is listed as "nothing to write yet" until its exporter exists.
+
+**Verification.** GoogleTest on the folder; Qt Test on the list. Exporters that are not built yet (cut list, plans, wiring list) are replaced by stand-ins that write a marked file.
+
+---
+
+### R-FAB-004 — Filter the model tree by process
+
+**Requires:** R-FAB-001
+
+**Requirement.** Above the model tree, a filter lists All and the processes that occur in the project. Choosing one, such as print, leaves only those parts and the groups they are in, with a line that says so and a way back. The filter is only for looking: it hides nothing in the 3D view and changes nothing in the project. It stays on until cleared or the project is closed.
+
+**Rationale.** UF-66, a Could, for projects with many parts (SRC-15#p29). It arrives with the bill of materials by process.
+
+**Verification.** Qt Test.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

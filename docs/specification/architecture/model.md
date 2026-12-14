@@ -1,0 +1,718 @@
+---
+title: "Data model"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: ARCH.2
+---
+
+# Data model
+
+What a HackCAD document holds.
+
+```mermaid
+erDiagram
+  Componentinstance {
+    string id PK
+    SourceRef source
+    string size
+    enum mode
+    Transform transform
+    bool grounded
+    list_PartConstraint_ placement
+    bool hidden
+  }
+  Joint {
+    string id PK
+    enum type
+    ConnectorRef frameA
+    ConnectorRef frameB
+    Transform offset
+    map limits
+    map value
+  }
+  Body {
+    string id PK
+    string name
+    string colour
+    int filamentSlot
+    map faceColours
+    string appearance
+    bool visible
+  }
+  Machineprofile {
+    string id PK
+    string name
+    Size travel
+    map maxFeed
+    map spindle
+    enum toolChange
+    bool bitsetter
+    bool probe
+    string post
+    enum source
+    enum spindleControl
+    bool tapping
+    map axes
+    enum zRemeasure
+    enum units
+    map origin
+  }
+  Jobsetupandoperation {
+    string id PK
+    string name
+    Size stockSize
+    list_Setup_ setups
+    enum setup_side
+    Point setup_zero
+    list_Point_ setup_pins
+    list_Operation_ setup_operations
+    enum operation_type
+    list_PersistentRef_ operation_geometry
+    map operation_settings
+    map heightField
+  }
+  Cuttingtool {
+    string id PK
+    string shopName
+    enum type
+    decimal diameter
+    map geometry
+    enum direction
+    list_Preset_ presets
+    bool owned
+    int number
+  }
+  Document {
+    string id PK
+    int formatVersion
+    string appVersion
+    string name
+    enum projectType
+    list_enum_ toolSets
+    enum units
+    map properties
+    string printerProfile
+    list_LinkedFile_ linkedFiles
+  }
+  Drawingsheet {
+    string id PK
+    enum size
+    enum projection
+    string template
+    list_View_ views
+    list_Annotation_ annotations
+  }
+  Electronicpartandnet {
+    string id PK
+    string value
+    list_Pin_ pins
+    map ratings
+    list_Net_ rails
+    bool offBoard
+    list_Wire_ wires
+    Placement schematic
+  }
+  Boardandbreadboardlayout {
+    string id PK
+    enum kind
+    OutlineRef outline
+    int layers
+    list_Placement_ placements
+    list_Trace_ traces
+    list_BoardWire_ wires
+    list_HolePair_ bridges
+    list_Hole_ cuts
+    map rules
+    string file
+  }
+  Feature {
+    string id PK
+    string type
+    string name
+    list_PersistentRef_ inputs
+    map params
+    bool suppressed
+    string condition
+    MachiningIntent machining
+  }
+  Librarycomponent {
+    string id PK
+    string version
+    string category
+    enum origin
+    list_string_ exposed
+    list_Row_ sizes
+    list_Connector_ connectors
+    list_Feature_ footprint
+    map metadata
+    map electrical
+  }
+  Motionlinkandstudy {
+    string id PK
+    enum kind
+    enum linkType
+    string ratio
+    map drive
+    string study_range
+    list_string_ study_plots
+    list_string_ study_envelopes
+  }
+  Part {
+    string id PK
+    string name
+    enum process
+    enum grain
+    int historyMarker
+    int quantity
+  }
+  Parameter {
+    string name PK
+    string expression
+    enum kind
+    enum scope
+    string note
+  }
+  Parametersetandvariant {
+    string id PK
+    enum kind
+    string name
+    list_string_ columns
+    list_Row_ rows
+    string activeRow
+    string namePattern
+  }
+  Printerprofileandplate {
+    string id PK
+    string name
+    Size buildVolume
+    int slots
+    decimal nozzle
+    map clearances
+    decimal overhangLimit
+    enum slicer
+    list_Plate_ plates
+  }
+  Sketch {
+    string id PK
+    Attachment attachment
+    list_SketchEntity_ entities
+    list_Constraint_ constraints
+    enum use_mode
+    Placement use_placement
+    list_SketchUse_ overlays
+  }
+  Stockmaterial {
+    string id PK
+    string material
+    enum form
+    string nominal
+    Size actual
+    enum grain
+    string grade
+    decimal unitCost
+    enum source
+  }
+  Componentinstance ||--|o Componentinstance : "parent"
+  Joint ||--|| Componentinstance : "instanceA"
+  Joint ||--|| Componentinstance : "instanceB"
+  Joint ||--|o Sketch : "interfaceSketch"
+  Jobsetupandoperation ||--|| Machineprofile : "machine"
+  Jobsetupandoperation ||--|o Stockmaterial : "stock"
+  Jobsetupandoperation ||--o{ Cuttingtool : "tools"
+  Jobsetupandoperation ||--o{ Part : "part"
+  Jobsetupandoperation ||--|o Boardandbreadboardlayout : "board"
+  Document ||--o{ Parameter : "parameters"
+  Document ||--o{ Parametersetandvariant : "parameterSets"
+  Document ||--o{ Part : "parts"
+  Document ||--o{ Componentinstance : "instances"
+  Document ||--o{ Joint : "joints"
+  Document ||--o{ Motionlinkandstudy : "motion"
+  Document ||--o{ Drawingsheet : "drawings"
+  Document ||--o{ Jobsetupandoperation : "jobs"
+  Document ||--o{ Librarycomponent : "librarySnapshots"
+  Document ||--o{ Electronicpartandnet : "netlist"
+  Document ||--o{ Boardandbreadboardlayout : "boards"
+  Drawingsheet ||--o{ Part : "parts"
+  Drawingsheet ||--o{ Componentinstance : "instances"
+  Electronicpartandnet ||--|| Librarycomponent : "part"
+  Boardandbreadboardlayout ||--o{ Electronicpartandnet : "parts"
+  Boardandbreadboardlayout ||--|o Part : "body"
+  Boardandbreadboardlayout ||--|o Boardandbreadboardlayout : "promotedFrom"
+  Feature ||--o{ Sketch : "sketches"
+  Librarycomponent ||--|| Part : "part"
+  Motionlinkandstudy ||--|| Joint : "driver"
+  Motionlinkandstudy ||--o{ Joint : "driven"
+  Part ||--o{ Feature : "features"
+  Part ||--o{ Body : "bodies"
+  Part ||--o{ Parameter : "parameters"
+  Part ||--|o Stockmaterial : "stock"
+  Parametersetandvariant ||--|{ Parameter : "parameters"
+  Printerprofileandplate ||--o{ Body : "bodies"
+  Sketch ||--|o Sketch : "source"
+  Sketch ||--|o Joint : "ownerJoint"
+```
+
+#### M-DOC-1 — Document
+
+One project, stored as one `.hackcad` file. It holds intent only: parameters, parts with their feature lists, assemblies, drawings, jobs and electronics. Shapes are rebuilt from it and are not part of it (SRC-15#p46). The project type is a starting point and can be changed later without changing the model.
+
+**Level.** entity · **Realizes.** F-APP-1, F-TYPE-1, F-TYPE-3
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — stable for the life of the project |
+| F2 | formatVersion: int — version of the file format; older files are migrated on open |
+| F3 | appVersion: string — HackCAD version that last saved the file |
+| F4 | name: string — shown on the start screen and in title blocks |
+| F5 | projectType: enum — woodworking, print3d, electronics or machining |
+| F6 | toolSets: list<enum> · optional — extra groups turned on: motion, electronics, cnc, print3d, casting |
+| F7 | units: enum — mm or in, the default for typing and display |
+| F8 | properties: map · optional — author, material note, revision and other title-block fields |
+| F9 | printerProfile: string · optional — the printer whose values fill the printer scope |
+| F10 | linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or step), content hash and mapped IDs of each linked file |
+| R1 | parameters: → M-PRM-1 (0..*) — project-scope named values |
+| R2 | parameterSets: → M-PRM-2 (0..*) — copied sets and variant tables |
+| R3 | parts: → M-PART-1 (0..*) — every part made in the project |
+| R4 | instances: → M-ASM-1 (0..*) — placed parts and sub-assemblies |
+| R5 | joints: → M-ASM-2 (0..*) — how instances are held together |
+| R6 | motion: → M-MOT-1 (0..*) — links, drives and studies |
+| R7 | drawings: → M-DRW-1 (0..*) — sheets |
+| R8 | jobs: → M-CAM-2 (0..*) — machining jobs |
+| R9 | librarySnapshots: → M-LIB-1 (0..*) — copies of the templates used, so the file opens offline |
+| R10 | netlist: → M-ELEC-1 (0..*) — the electronic parts and nets of the one project netlist |
+| R11 | boards: → M-ELEC-2 (0..*) — boards, breadboards and other layouts of that netlist |
+| I1 | Changing the project type MUST NOT change parts, features or parameters |
+| I2 | IDs MUST be unique in the document and MUST NOT be reused |
+| I3 | Fields unknown to the running version MUST be kept and saved back |
+
+---
+
+#### M-PART-1 — Part
+
+Something that gets made or bought: a plate, a drawer front, a printed bracket. It is an ordered list of features that produces one or more bodies. Its fabrication process, not the project type, decides which tools, checks and exporters fit it, which is how one project can mix wood, laser-cut and printed parts (SRC-15#p46).
+
+**Level.** entity · **Realizes.** F-FAB-1, F-FEAT-6, F-WOOD-2
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example part-3 |
+| F2 | name: string — shown in the tree, cut list and BOM |
+| F3 | process: enum — print, cut, laser, cnc, cast, bought or ref |
+| F4 | grain: enum · optional — along length, along width or none, for parts cut from wood |
+| F5 | historyMarker: int · optional — how many features are active when the history is rolled back |
+| F6 | quantity: int — copies to make, when not given by instances |
+| R1 | features: → M-FEAT-1 (0..*) — in timeline order |
+| R2 | bodies: → M-BODY-1 (0..*) — the solids the features produce |
+| R3 | parameters: → M-PRM-1 (0..*) — part-scope values |
+| R4 | stock: → M-STOCK-1 (0..1) — what it is cut from |
+| I1 | A part with process ref MUST NOT appear in the BOM, cut list or exports |
+| I2 | Feature order MUST respect references: a feature can only use results of earlier features |
+
+---
+
+#### M-BODY-1 — Body
+
+One solid piece of a part. The document stores only what the user decided about it (name, colour, filament slot, material); its shape is computed. Colour and slot go into 3MF files and material into the BOM (SRC-15#p46).
+
+**Level.** entity · **Realizes.** F-PRT-2, F-VIEW-6, F-FEAT-6
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — given by the feature that first made the body |
+| F2 | name: string — for example Back shell |
+| F3 | colour: string · optional — sRGB hex value |
+| F4 | filamentSlot: int · optional — slot on the printer, starting at 1 |
+| F5 | faceColours: map · optional — persistent face name to colour and slot |
+| F6 | appearance: string · optional — display material such as walnut, brushed aluminium or translucent white |
+| F7 | visible: bool — shown in the viewport |
+| I1 | The shape of a body MUST NOT be stored in document.json |
+| I2 | A filament slot MUST be between 1 and the number of slots of the chosen printer, or be reported |
+
+---
+
+#### M-FEAT-1 — Feature
+
+One step in the history: a sketch, an extrude, a fillet, a joint cut. It stores its type, what it refers to and its settings. The ordered list of features is the timeline the user sees (SRC-15#p46). Modules add their own types, so the settings are checked against the schema of the type.
+
+**Level.** entity · **Realizes.** F-HIST-1, F-HIST-2, F-HIST-4, F-FEAT-1, F-PRM-4
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — type and number, such as extrude-7; used in persistent names |
+| F2 | type: string — a registered feature type |
+| F3 | name: string — label in the history, editable |
+| F4 | inputs: list<PersistentRef> — faces, edges, regions or bodies it uses; each is a generator path plus a tag |
+| F5 | params: map — each setting as a number, choice or expression |
+| F6 | suppressed: bool — switched off by the user |
+| F7 | condition: string · optional — name of a yes/no parameter; the feature runs only when it is yes |
+| F8 | machining: MachiningIntent · optional — operation, tool, depth and side; also the marked-as-machined flag |
+| R1 | sketches: → M-SKT-1 (0..*) — profiles it consumes |
+| I1 | A suppressed feature, or one whose condition is no, MUST pass its input through unchanged |
+| I2 | An input MUST be stored as a persistent reference, never as an index into a shape |
+| I3 | A failed feature MUST keep its settings and inputs so it can be repaired |
+
+---
+
+#### M-SKT-1 — Sketch
+
+Flat geometry on a plane or face, held by constraints and dimensions. It is a feature type of its own (SRC-15#p47). A constraint carries its type, what it refers to, an optional value and whether it drives or only measures; its plain-words label is generated and not stored.
+
+A sketch can be used again elsewhere in three ways: as a Copy, which is independent; Linked, which follows its source and cannot be edited there; or as a Reference overlay, which can be snapped to but is never exported. An interface sketch belongs to a joint and shapes both parts (SRC-15#p46, SRC-15#p48).
+
+**Level.** entity · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-7, F-SKT-10, F-SKT-11
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example sketch-2 |
+| F2 | attachment: Attachment — persistent face name or plane, plus the orientation rule and origin |
+| F3 | entities: list<SketchEntity> — points, lines, arcs, circles, ellipses, splines and text, each with an ID |
+| F4 | constraints: list<Constraint> — type, entity references, value or expression, driving or reference, and corner group |
+| F5 | use.mode: enum · optional — copy, linked or reference, when it comes from another sketch |
+| F6 | use.placement: Placement · optional — face, anchor, rotation and mirror of that use |
+| F7 | overlays: list<SketchUse> · optional — other sketches shown as violet reference lines |
+| R1 | source: → M-SKT-1 (0..1) — the sketch a linked or reference use follows |
+| R2 | ownerJoint: → M-ASM-2 (0..1) — set on an interface sketch |
+| I1 | When the attached face moves the sketch MUST follow it; when the face is gone the sketch MUST be flagged, not deleted |
+| I2 | Reference geometry and overlays MUST NOT form regions or be exported |
+| I3 | Links between sketches MUST NOT form a cycle |
+| I4 | A corner group MUST be stored as equal constraints plus one radius dimension |
+
+---
+
+#### M-PRM-1 — Parameter
+
+A named value such as `wall = 2 mm` that can be used in any number field. Its formula is kept exactly as typed; the result is computed. The scope says where the name is known and who may change it (SRC-15#p39).
+
+**Level.** entity · **Realizes.** F-PRM-1, F-PRM-2
+
+| | Statement |
+|---|---|
+| F1 | name: string · key — letters, digits and _, starting with a letter; unique in its scope |
+| F2 | expression: string — for example travel + 100 or 3 in + 5 mm |
+| F3 | kind: enum — length, angle, count or yesno |
+| F4 | scope: enum — project or part; printer, material and template values are looked up, not stored here |
+| F5 | note: string · optional — what the value is for |
+| I1 | Names MUST be unique within one scope; a part value hides a project value of the same name |
+| I2 | The expressions of a document MUST NOT form a cycle |
+| I3 | A parameter that is in use MUST NOT be deleted without a replacement |
+
+---
+
+#### M-PRM-2 — Parameter set and variant
+
+A group of parameter values handled together. As a set it can be copied between projects, such as a Gridfinity set with `grid = 42`. As a variant table it lists several versions of one design, one row each, for switching and batch export (SRC-15#p17, SRC-15#p29).
+
+**Level.** entity · **Realizes.** F-PRM-2, F-PRM-3
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example variants-1 |
+| F2 | kind: enum — set or variants |
+| F3 | name: string — for example Bin sizes |
+| F4 | columns: list<string> — parameter names the table controls |
+| F5 | rows: list<Row> — a name and one expression per column |
+| F6 | activeRow: string · optional — the variant shown in the model |
+| F7 | namePattern: string · optional — export file name with parameter names in braces |
+| R1 | parameters: → M-PRM-1 (1..*) — the parameters it sets |
+| I1 | Every row MUST have a value for every column |
+| I2 | Row names MUST be unique in a table |
+
+---
+
+#### M-LIB-1 — Library component
+
+A reusable part with adjustable settings: a screw, a stepper motor, an ESP32 board, a drawer slide, or a template published by a member. It is a HackCAD part with exposed parameters, a size table, connectors for snapping and a footprint for what it cuts into its host (SRC-15#p47, SRC-15#p50-51).
+
+**Level.** entity · **Realizes.** F-LIB-1, F-LIB-2, F-LIB-3
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — stable across library versions |
+| F2 | version: string — changes when dimensions change |
+| F3 | category: string — shelf, such as Fasteners or Boards |
+| F4 | origin: enum — builtin, space or user |
+| F5 | exposed: list<string> — parameters a user may set; the rest are locked |
+| F6 | sizes: list<Row> · optional — named sizes such as M3 × 8 |
+| F7 | connectors: list<Connector> — named frames: shaft axis, mounting holes, bottom face, ports |
+| F8 | footprint: list<Feature> · optional — holes, pockets and bosses made in the host |
+| F9 | metadata: map — dimension source, tags, BOM name, supplier part, owner and licence |
+| F10 | electrical: map · optional — pins with their roles, and ratings |
+| R1 | part: → M-PART-1 (1) — the parametric part itself |
+| I1 | A template MUST hold data only |
+| I2 | Metadata MUST name where the dimensions come from |
+
+---
+
+#### M-ASM-1 — Component instance
+
+One placed copy of something: a part, a library item, a board, a linked file or a sub-assembly. It stores where it sits and how it was inserted, never the geometry (SRC-15#p45, SRC-15#p47). Flat positioning rules such as "centre on the case window" are kept here too, with the direction they act in: the case drives the part, or the part drives the case (SRC-15#p48).
+
+**Level.** entity · **Realizes.** F-ASM-1, F-ASM-4, F-LIB-2
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example inst-12 |
+| F2 | source: SourceRef — part, library snapshot, board, linked file or sub-assembly, by ID |
+| F3 | size: string · optional — row of the library size table |
+| F4 | mode: enum — reference, part or footprint |
+| F5 | transform: Transform — position and rotation in its parent |
+| F6 | grounded: bool — fixed in space, the starting point of the assembly |
+| F7 | placement: list<PartConstraint> · optional — centre on, concentric, distance, align, equal spacing, symmetric, angle or lock, with value and drive direction |
+| F8 | hidden: bool — not drawn |
+| R1 | parent: → M-ASM-1 (0..1) — the sub-assembly it belongs to |
+| I1 | A sub-assembly MUST NOT contain itself, directly or through others |
+| I2 | An instance in reference mode MUST be left out of the BOM and exports |
+| I3 | The transform MUST agree with the solved joints and placement rules |
+
+---
+
+#### M-ASM-2 — Joint
+
+Says how two instances are connected and how they can still move. It joins a named frame on one instance to a named frame on the other (SRC-15#p17). Limits accept parameters, so a slider can run from 0 to `travel`.
+
+**Level.** entity · **Realizes.** F-ASM-2, F-SKT-11
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example joint-4 |
+| F2 | type: enum — fastened, revolute, slider, cylindrical, planar or ball |
+| F3 | frameA: ConnectorRef — connector, face or edge on the first instance |
+| F4 | frameB: ConnectorRef — the matching place on the second instance |
+| F5 | offset: Transform · optional — gap, flip or turn between the frames |
+| F6 | limits: map · optional — lowest and highest value per free movement, as expressions |
+| F7 | value: map — current position of each free movement |
+| R1 | instanceA: → M-ASM-1 (1) — the part that stays |
+| R2 | instanceB: → M-ASM-1 (1) — the part that moves |
+| R3 | interfaceSketch: → M-SKT-1 (0..1) — a shared shape one part adds and the other cuts, with a clearance per side |
+| I1 | The two frames MUST be on different instances |
+| I2 | The value of a movement MUST stay within its limits |
+
+---
+
+#### M-MOT-1 — Motion link and study
+
+Motion added on top of joints. A link makes one joint follow another by a ratio, as gears and belts do; a drive turns a joint; a study says which joint to run, over what range and what to plot (SRC-15#p17, SRC-15#p22). Plots and collisions are results and are not saved.
+
+**Level.** entity · **Realizes.** F-MOT-1, F-MOT-2, F-MOT-3
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example link-2 or study-1 |
+| F2 | kind: enum — link, drive or study |
+| F3 | linkType: enum · optional — gear, belt, leadscrew, rack or linkage |
+| F4 | ratio: string · optional — driven movement per unit of driver movement, as an expression |
+| F5 | drive: map · optional — motor, speed and steps per turn |
+| F6 | study.range: string · optional — one cycle, full travel of each joint, or from and to values |
+| F7 | study.plots: list<string> · optional — joint values to record |
+| F8 | study.envelopes: list<string> · optional — reference instances, such as a camera, that count as obstacles |
+| R1 | driver: → M-ASM-2 (1) — the joint that leads |
+| R2 | driven: → M-ASM-2 (0..*) — the joints that follow |
+| I1 | Links MUST NOT form a loop with disagreeing ratios |
+| I2 | A ratio MUST NOT be zero |
+
+---
+
+#### M-DRW-1 — Drawing sheet
+
+One sheet of paper: its size, the views placed on it, and the notes and dimensions added to them. Views point at the model and are redrawn when it changes; nothing here is a copy of geometry (SRC-15#p47).
+
+**Level.** entity · **Realizes.** F-DRW-1, F-DRW-2, F-DRW-3, F-DRW-4
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example sheet-1 |
+| F2 | size: enum — A4, A3, Letter or Tabloid |
+| F3 | projection: enum — first or third angle |
+| F4 | template: string — title block and border, from the type profile |
+| F5 | views: list<View> — source, direction or section line, scale, position and hidden-line setting |
+| F6 | annotations: list<Annotation> — dimensions, hole table, datum labels, tolerance symbols and notes, each tied to model references |
+| R1 | parts: → M-PART-1 (0..*) — what the views show |
+| R2 | instances: → M-ASM-1 (0..*) — assemblies the views show |
+| I1 | A dimension MUST measure the model, and its value MUST NOT be typed over |
+| I2 | An annotation whose reference is lost MUST stay on the sheet, marked |
+
+---
+
+#### M-STOCK-1 — Stock material
+
+Material as you buy it: a 2×4, a sheet of 3/4 in plywood, a flat bar, a copper-clad blank. It records both the name size and the real size (a 2×4 is 1.5 × 3.5 in; 3/4 in plywood is 23/32 in), because parts are cut from the real one (SRC-15#p6, SRC-15#p47). Members can correct sizes to match their supplier.
+
+**Level.** entity · **Realizes.** F-WOOD-1, F-WOOD-2, F-MACH-1, F-CAM-1
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example ply-3-4 |
+| F2 | material: string — for example birch plywood, A36 steel or FR4 copper-clad |
+| F3 | form: enum — board, sheet, bar, plate, round, square, tube, angle or blank |
+| F4 | nominal: string — name size, such as 2×4 |
+| F5 | actual: Size — real thickness, width and length |
+| F6 | grain: enum · optional — direction of the grain in the piece |
+| F7 | grade: string · optional — lumber grade, which sets the waste factor |
+| F8 | unitCost: decimal · optional — cost per piece, board foot or length |
+| F9 | source: enum — builtin, space or edited in this project |
+| I1 | Every actual size MUST be greater than zero |
+| I2 | Parts MUST be sized from actual, never from nominal |
+
+---
+
+#### M-PRT-1 — Printer profile and plate
+
+A printer the member uses, and the plates arranged for it. The profile part is shared data that fills the `printer.*` values; the plates belong to the project (SRC-15#p19, SRC-15#p50).
+
+**Level.** entity · **Realizes.** F-PRT-1, F-PRT-3, F-XCH-2
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example prusa-mk4 |
+| F2 | name: string — for example Bambu P1S + AMS |
+| F3 | buildVolume: Size — width, depth and height in mm |
+| F4 | slots: int — filaments that can be loaded at once |
+| F5 | nozzle: decimal — diameter in mm |
+| F6 | clearances: map — slip, running and press values used by fits, editable per printer |
+| F7 | overhangLimit: decimal — steepest angle printed without support |
+| F8 | slicer: enum — prusaslicer or bambustudio, which sets how 3MF slots are written |
+| F9 | plates: list<Plate> · optional — in the project: bodies with quantity, orientation and position |
+| R1 | bodies: → M-BODY-1 (0..*) — what is placed on the plates |
+| I1 | A body on a plate MUST fit inside the build volume |
+| I2 | Clearance values MUST be changed in the profile, not in a document |
+
+---
+
+#### M-CAM-1 — Machine profile
+
+A CNC machine in the space: how far it travels, how fast, how it changes tools and which G-code it reads (SRC-15#p55-57). Travel can be unknown, as for the Genmitsu today; then the machine can be chosen for planning but not posted to. The Genmitsu changes tools inside a job and re-measures Z with a bitsetter (SRC-31).
+
+**Level.** entity · **Realizes.** F-CAM-1, F-CAM-5, F-CAM-6
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example shapeoko-3-xl |
+| F2 | name: string — shown in job setup |
+| F3 | travel: Size · optional — X, Y and Z in mm; empty until measured |
+| F4 | maxFeed: map — highest feed per axis |
+| F5 | spindle: map — lowest and highest speed in rpm |
+| F6 | toolChange: enum — midjob, pause or filepertool |
+| F7 | bitsetter: bool — the controller re-measures Z after a tool change |
+| F8 | probe: bool — can probe the stock surface for height mapping |
+| F9 | post: string — dialect template, generic RS-274 by default |
+| F10 | source: enum — builtin, space or user |
+| F11 | spindleControl: enum — gcode or hand: who starts and stops the spindle |
+| F12 | tapping: bool — can run a tapping cycle |
+| F13 | axes: map — direction and scale correction per axis, from the air-cut test |
+| F14 | zRemeasure: enum — bitsetter, probe or hand: how Z is found again after a bit change |
+| F15 | units: enum — output units, mm or in |
+| F16 | origin: map — per value: measured, published or not set |
+| I1 | A machine whose profile is not Ready (R-CAM-004) MUST NOT be posted to |
+| I2 | With bitsetter set, posted files MUST NOT contain a tool length or Z offset |
+
+---
+
+#### M-CAM-2 — Job, setup and operation
+
+The plan for cutting something. A job picks a machine and stock; each setup is one way the stock is held (side, zero, pins); each operation is one tool doing one thing (SRC-15#p57). Toolpaths are computed and not stored. The geometry can be model features, the layers of a board, or a height field made from a depth map.
+
+**Level.** entity · **Realizes.** F-CAM-1, F-CAM-2, F-CAM-7, F-CAM-8
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example job-1 |
+| F2 | name: string — used in file names |
+| F3 | stockSize: Size — from a stock item, or the part plus a margin |
+| F4 | setups: list<Setup> — in order |
+| F5 | setup.side: enum — top or bottom, with the flip axis |
+| F6 | setup.zero: Point — the work zero on the stock |
+| F7 | setup.pins: list<Point> · optional — registration pins on the flip axis |
+| F8 | setup.operations: list<Operation> — in cutting order |
+| F9 | operation.type: enum — pocket, profile, drill, countersink, engrave, vcarve, facing, reliefrough, relieffinish or isolation |
+| F10 | operation.geometry: list<PersistentRef> — faces, edges, features, board layers or a height field |
+| F11 | operation.settings: map — depths, stepover, tabs, side, and any feed or speed the user changed |
+| F12 | heightField: map · optional — image, size, maximum depth, base thickness, polarity and smoothing |
+| R1 | machine: → M-CAM-1 (1) — where it runs |
+| R2 | stock: → M-STOCK-1 (0..1) — what is cut |
+| R3 | tools: → M-CAM-3 (0..*) — tools used by the operations |
+| R4 | part: → M-PART-1 (0..*) — what is made |
+| R5 | board: → M-ELEC-2 (0..1) — set for a board milling job; the job follows its edits |
+| I1 | An operation MUST belong to exactly one setup and use exactly one tool |
+| I2 | Both setups of a flipped job MUST use the same pin positions, mirrored over the flip axis |
+| I3 | An outline operation that frees the part MUST be the last cut of its setup |
+
+---
+
+#### M-CAM-3 — Cutting tool
+
+A cutter in the tool library. It has the name members use for it, its shape, and tested feeds per material, so the app can recommend it and simulate it (SRC-15#p55-56). Bits the space owns are preferred.
+
+**Level.** entity · **Realizes.** F-CAM-3
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example flat-1-4-2f |
+| F2 | shopName: string — the label on the drawer |
+| F3 | type: enum — flat, ball, bullnose, vbit, taperedball, drill, countersink, surfacing or compression |
+| F4 | diameter: decimal — in mm, also kept as typed in inches |
+| F5 | geometry: map — cutting length, total length, flutes, tip angle, tip width or corner radius, as the type needs |
+| F6 | direction: enum · optional — upcut, downcut or compression |
+| F7 | presets: list<Preset> — chip load, feed, plunge, speed and depth per material |
+| F8 | owned: bool — the space has this bit |
+| F9 | number: int · optional — tool number used in G-code |
+| I1 | Diameter and cutting length MUST be greater than zero |
+| I2 | Tool numbers MUST be unique within one job |
+
+---
+
+#### M-ELEC-1 — Electronic part and net
+
+An electronic part and the nets its pins are on. All the nets together are the project's one netlist, shared by every board, breadboard and schematic (SRC-15#p47). Parts are placed on layouts, but connections exist only here.
+
+**Level.** entity · **Realizes.** F-ELEC-3, F-ELEC-6, F-ELEC-7
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — reference designator, such as R1 or U1 |
+| F2 | value: string · optional — for example 220 Ω |
+| F3 | pins: list<Pin> — number, name, role and net name of each pin |
+| F4 | ratings: map · optional — voltage, current and polarity limits |
+| F5 | rails: list<Net> — named nets such as 5V and GND, with a colour |
+| F6 | offBoard: bool — wired to the board instead of mounted on it |
+| F7 | wires: list<Wire> · optional — for off-board parts: from, to, length and gauge |
+| F8 | schematic: Placement · optional — where its symbol sits in the schematic view |
+| R1 | part: → M-LIB-1 (1) — the library part with its footprint and pins |
+| I1 | A pin MUST be on at most one net |
+| I2 | Reference designators MUST be unique in the project |
+| I3 | Changing a connection in any view MUST change it here |
+
+---
+
+#### M-ELEC-2 — Board and breadboard layout
+
+One physical layout of the circuit: a milled board, perfboard, stripboard, bus-pattern board or breadboard, or a reference board linked from KiCad or typed from measurements. Several can exist for the same netlist (SRC-15#p47). It holds where parts sit and how copper, wires, bridges and cuts run. It becomes a part with component bodies, so it can be placed in an assembly and enclosed.
+
+**Level.** entity · **Realizes.** F-ELEC-1, F-ELEC-2, F-ELEC-3, F-ELEC-4, F-ELEC-9
+
+| | Statement |
+|---|---|
+| F1 | id: string · key — for example board-1 |
+| F2 | kind: enum — milled, perfboard, stripboard, buspattern, breadboard, linked or measured |
+| F3 | outline: OutlineRef — sketch, standard size or linked outline |
+| F4 | layers: int — 1 or 2 copper layers |
+| F5 | placements: list<Placement> — part, position, rotation, side and locked flag |
+| F6 | traces: list<Trace> · optional — net, layer, width, points and locked flag; also vias and pads |
+| F7 | wires: list<BoardWire> · optional — hole to hole, flat or flexible, also jumpers |
+| F8 | bridges: list<HolePair> · optional — solder bridges on perfboard |
+| F9 | cuts: list<Hole> · optional — strip cuts on stripboard |
+| F10 | rules: map — width and clearance, taken from the milling bit and depth |
+| F11 | file: string · optional — linked file entry, for a KiCad board |
+| R1 | parts: → M-ELEC-1 (0..*) — what is placed on it |
+| R2 | body: → M-PART-1 (0..1) — its 3D form with component bodies |
+| R3 | promotedFrom: → M-ELEC-2 (0..1) — the breadboard it was promoted from |
+| I1 | A layout MUST NOT store connections of its own beyond its copper, wires and bridges |
+| I2 | Copper or wire that joins two nets MUST be reported as an extra connection |
+| I3 | A linked board MUST NOT be edited |
+| I4 | On a breadboard, perfboard or stripboard every pin MUST sit on the 0.1 in grid |
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

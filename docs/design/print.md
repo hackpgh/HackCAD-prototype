@@ -1,0 +1,226 @@
+# Print tab
+
+## Use cases
+
+### UC-PRINT-01 Colour, lay out and check a multicolour print { #uc-print-01 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| — | — | — | [SCR-PRINT-01](#scr-print-01), [SCR-PRINT-02](#scr-print-02) | [FL-PRINT-01](#fl-print-01) |
+
+**Serves.** [F-PRT-2](../definition/features/prt.md#f-prt-2-colour-and-filament-slot-per-body-and-face), [F-PRT-3](../definition/features/prt.md#f-prt-3-print-prep-orient-supports-plate-packing) · **Satisfies.** F-PRT-2.AC1, F-PRT-2.AC2, F-PRT-2.AC3, F-PRT-2.AC4, F-PRT-2.AC5, F-PRT-3.AC1, F-PRT-3.AC2, F-PRT-3.AC3, F-PRT-3.AC4, F-PRT-3.AC5
+
+**Goal.** Turn finished bodies into plates with the right colours and as little support as possible (SRC-15#p9 UC-12).
+
+**Preconditions.**
+
+1. The printer is chosen and the bodies fit it.
+
+**Trigger.** The member opens the Print tab.
+
+**Main success scenario.**
+
+1. On SCR-PRINT-01 the member sets the material and colour of each slot in the Filaments list.
+2. The member drags a filament onto each body, and onto the raised text to give that face its own colour.
+3. The member selects a body and clicks Orient; SCR-PRINT-02 shows the candidates side by side; the member uses one.
+4. The member clicks Supports and reads where overhangs are.
+5. The member clicks Pack ▸ Auto and checks the plates.
+6. The member clicks Export 3MF.
+
+**Alternatives and exceptions.**
+
+- **2a** the printer has one slot → bodies are grouped by colour on separate plates and the member is told
+- **4a** an overhang is red → the member orients the body again, or keeps it and lets the slicer add supports
+- **5a** a body does not fit any plate → it stays off the plates, marked "too big", with Split for printing
+- **5b** the project has variants → Pack variants uses the quantities of the variant table
+
+**Postconditions and record.** Plates with colours, orientations and quantities are stored in the project and go to the slicer in one file.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-PRINT-02 Choose a printer and keep the part on its bed { #uc-print-02 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| — | — | — | [DLG-PRINT-01](#dlg-print-01), [SCR-PRINT-01](#scr-print-01) | — |
+
+**Serves.** [F-PRT-1](../definition/features/prt.md#f-prt-1-printer-profiles-clearances-bed-check) · **Satisfies.** F-PRT-1.AC1, F-PRT-1.AC2, F-PRT-1.AC3, F-PRT-1.AC4, F-PRT-1.AC5
+
+**Goal.** Have the real printer's limits and gaps apply while designing.
+
+**Preconditions.**
+
+1. A project is open.
+
+**Trigger.** The member starts a 3D print project, or clicks the printer chip.
+
+**Main success scenario.**
+
+1. In DLG-PRINT-01 the member picks the Prusa MK4 and clicks Use this printer.
+2. The member goes on modelling; the status bar line of SCR-PRINT-01 (E6) is shown in the Model tab too.
+3. The member makes the plate one cell larger; the line changes as the plate grows.
+
+**Alternatives and exceptions.**
+
+- **1a** the gaps of this printer were measured with a test print → the member clicks Edit clearances and saves them to their printers
+- **3a** the body becomes too big → the line turns red with the excess and offers Split for printing
+
+**Postconditions and record.** The project records the printer; fits and checks use it.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+## Flows
+
+### FL-PRINT-01 From bodies to plates { #fl-print-01 }
+
+Use case [UC-PRINT-01](#uc-print-01) · screens [SCR-PRINT-01](#scr-print-01), [SCR-PRINT-02](#scr-print-02)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Open the Print tab"])
+  N2{"Does every body fit the bed?"}
+  N3["Split for printing, or turn the body"]
+  N4["Give bodies and faces a filament"]
+  N5["Compare orientations"]
+  N6{"Red overhangs left?"}
+  N7["Pack"]
+  N8{"Did the model change?"}
+  N9(["Export 3MF"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N4
+  N2 -- "no" --> N3
+  N3 --> N2
+  N4 --> N5
+  N5 --> N6
+  N6 -- "try another side" --> N5
+  N6 -- "none, or accept supports" --> N7
+  N7 --> N8
+  N8 -- "yes, pack again" --> N7
+  N8 -- "no" --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** Bodies loop back to orientation until the member accepts the supports that remain.
+
+## Screens
+
+### DLG-PRINT-01 Printer picker and printer profile { #dlg-print-01 }
+
+**Kind:** — · **Use cases:** [UC-PRINT-02](#uc-print-02) · **Status:** draft
+
+**Purpose.** Where a member says which printer they will use, and where the numbers behind fits live. Clearances are edited here and nowhere else, because they describe the machine and not the project.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state no printer yet: the project has none → the list opens with nothing selected and the line "Pick the printer you will use. You can change it later."
+- state read-only: a shipped or space profile → values are plain text; E4 explains "Saved as your own copy"
+- state error: a value is empty, not a number or outside 0–2 mm → the field turns red with "Enter a gap between 0 and 2 mm" and Save is disabled
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Printer list | shipped and space profiles | one card per printer with picture, name, bed size ("250 × 210 × 220 mm") and slots ("1 slot", "4 slots"); single choice |
+| Profile details | the selected profile | build volume, nozzle, slots, and where each number comes from |
+| Clearances table | the selected profile | rows "Tight · press fits", "Normal · sliding fits", "Loose · print-in-place hinges" and "Clearance · drop-in parts", each with its value, its name (printer.press …) and "from Test fit, 3 Dec" when measured |
+| Edit clearances | — | button; turns the values into fields; "Save to my printers" keeps them |
+| Use this printer | — | default button |
+
+**Entry and exit.**
+
+- entry: click the printer chip on the Print tab, "Printer" in search, or the bed-check message in the status bar
+- double-click a card, or select it and press Enter → uses it and closes
+- Esc or Cancel → closes with the project's printer unchanged
+
+### SCR-PRINT-01 Print tab { #scr-print-01 }
+
+**Kind:** — · **Use cases:** [UC-PRINT-01](#uc-print-01), [UC-PRINT-02](#uc-print-02) · **Status:** draft
+
+**Purpose.** The place where bodies become plates. It appears in 3D print projects, or once any body is marked for printing. The slicer is the next stop, so this tab only decides what the slicer cannot know: colour, orientation, quantity and grouping.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: no body has the print process → "Nothing to print yet · Mark a body as print in the model tree" with a button that goes to Model
+- state too big: a body exceeds the build volume → red outline on the body; the panel offers "Split for printing" and "Orient"
+- state overhangs shown: after Supports → faces over 45° are red and hatched; the panel says "Supports needed: 2 areas" or "Supports: none needed"
+- state out of date: the model changed after packing → plates are dimmed with "The model changed · Pack again"
+- state one slot: the printer has one slot and bodies use several colours → amber "This printer prints one colour at a time. Bodies are grouped by colour on separate plates."
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Printer chip | the project's printer | name and bed size; click opens DLG-PRINT-01 |
+| Filaments list | one row per slot of the printer | slot number, material, colour swatch, "about 34 g"; the material and colour are chosen in the row |
+| Bodies list | bodies with the print process | name, swatch, quantity, and "fits" or "too big" |
+| Toolbar | — | "Orient", "Supports", "Pack" with the choices "Auto" and "Pack variants", "Export 3MF" |
+| Plate view | the packed plates | the bed to scale with its bodies in print colours; one thumbnail per plate with its material, "Plate 1 · PETG" |
+| Bed check line | the last check | in the status bar: "fits the Prusa MK4 (250 × 210)" in green with a check mark, or "Baseplate is 44 mm too wide" in red with a warning triangle |
+
+**Entry and exit.**
+
+- entry: the Print tab, or Ctrl/Cmd and its number
+- drag a filament from E2 onto a body or face → colours it; the target is outlined while dragging
+- right-click a body in E3 or in the view → its menu shows the slots as swatches with their names
+- "Pack" ▸ "Auto" → orients bodies that have no chosen orientation, then fills plates; Undo restores the previous plates
+- drag a body on a plate → moves it; it cannot be dropped overlapping another or outside the bed
+
+### SCR-PRINT-02 Compare orientations { #scr-print-02 }
+
+**Kind:** — · **Use cases:** [UC-PRINT-01](#uc-print-01) · **Status:** draft
+
+**Purpose.** Teaches what orientation does by showing two or more choices beside each other (UF-62). The recommended one is marked, never forced.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state comparing: candidates are being computed → cards appear one by one; the panel stays usable
+- state only one way: the body has a single stable orientation → one card and "This is the only flat side"
+- state no flat face: → cards use the most stable resting positions and say "No flat side · expect supports"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Candidate cards | two to six orientations of the selected body | each shows the body standing on the bed, "Finish: smooth / fair / rough", "Supports: none" or an area, and the height |
+| Why line | the recommended candidate | one sentence, such as "Largest flat face down, no supports" |
+| Recommended badge | the best candidate | on one card |
+| Use this | the selected card | commits |
+| Pick a face | — | the member clicks any flat face to lay it on the bed; it is added as a card |
+
+**Entry and exit.**
+
+- entry: select a body on the Print tab and click "Orient"
+- hover a card → the main view turns the body to that orientation as a ghost
+- Enter uses the selected card; Esc keeps the orientation the body had
+
+## UX requirements
+
+### UXR-PRINT-001 Gaps are shown with a number and a plain word { #uxr-print-001 }
+
+Plain words let a beginner choose; visible numbers let them learn (the "plain-word presets, numbers visible" pattern).
+
+| | Statement |
+|---|---|
+| C1 | Every clearance, finish and support result MUST show a plain word and its number together, such as "Normal · 0.2 mm". |
+| C2 | A check that fails MUST say by how much and offer the tool that fixes it. |
+| V1 | A walk through the three items finds no number without a word, no word without a number, and no red state without an action. |

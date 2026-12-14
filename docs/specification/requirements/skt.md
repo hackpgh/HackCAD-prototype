@@ -1,0 +1,955 @@
+---
+title: "Requirements: Sketching"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: REQ.SKT
+---
+
+# Requirements: Sketching
+
+### R-SKT-001 — Sketch entities and geometric rules are solved
+
+**Requirement.** The sketch solver works on points, lines, arcs, circles and ellipses. Each has an ID that never changes, so that rules, regions and later features can refer to it. It solves thirteen kinds of geometric rule: coincident, horizontal, vertical, parallel, perpendicular, tangent, equal, symmetric, midpoint, concentric, collinear, on curve and lock. It also solves sizes: length, horizontal, vertical and shortest distance, radius, diameter and angle. The tools for placing sizes come later (R-SKT-028).
+
+A solution meets every rule to within 1e-6 mm or 1e-6 rad. If none is found in 100 iterations, the solver says so and the geometry stays as it was. A rule given the wrong kind of items, such as Concentric on two lines, is rejected before solving. The same input always gives the same result. The tolerance and the iteration limit are assumed values; the sources give none.
+
+**Rationale.** Everything else in the sketcher (colours, arrows, the conflict card) is only as good as the solver beneath it. Leaving geometry untouched on failure is what lets the app say "nothing changes until you choose".
+
+**Verification.** After solving, each rule is measured on the returned geometry and lies within tolerance; a failed or rejected solve returns the input geometry.
+
+- TC-1 (GoogleTest): Each constraint type holds after solving.
+- TC-2 (GoogleTest): IDs survive solving and a round trip.
+- TC-3 (GoogleTest): An impossible set leaves geometry alone.
+- TC-4 (GoogleTest): Same input, same output.
+- TC-5 (GoogleTest): Wrong item types are rejected.
+- TC-6 (GoogleTest): Sizes are solved.
+
+---
+
+### R-SKT-002 — The solver reports what is still free
+
+**Requires:** R-SKT-001
+
+**Requirement.** After each solve the solver reports how much can still move: for the whole sketch as a number, and for each item whether it is free and in which directions. A free point counts 2, a line 4, a circle 3, an arc 5 and an ellipse 5. Each rule takes some away. A sketch is `free`, `defined` (nothing can move) or in `conflict`.
+
+Geometry projected from other parts follows its source, so it is never counted as free. Turning a line into a construction line changes nothing about its freedom.
+
+**Rationale.** The colours, the arrows and the sentence in the status bar all come from this one report, so they cannot contradict each other. Members see words, not this number.
+
+**Verification.** The reported count matches the count worked out by hand for each fixture.
+
+- TC-1 (GoogleTest): Counts for single entities.
+- TC-2 (GoogleTest): A rectangle loses freedom step by step.
+- TC-3 (GoogleTest): Directions of motion.
+- TC-4 (GoogleTest): Projected and construction geometry.
+
+---
+
+### R-SKT-003 — Dragging moves geometry only where its rules allow
+
+**Requires:** R-SKT-001, R-SKT-002
+
+**Requirement.** When a point is dragged, the geometry follows as far as its rules allow and no further. A fully defined shape does not move. Dragging never breaks a rule, never turns an arc inside out and never produces a broken shape, as long as each step of the mouse is at most 5 mm (an assumed limit). A whole drag, from press to release, is one undo step.
+
+**Rationale.** SRC-18 promises that "dragging never breaks rules: geometry slides only where its rules allow". The randomised test is the one SRC-15 asks for ("randomised drags stay stable").
+
+**Verification.** Ten thousand random drags over the fixture sketches end with all rules met, finite coordinates and unchanged orientations.
+
+- TC-1 (GoogleTest): A point on a line slides along it.
+- TC-2 (GoogleTest): A defined rectangle stays.
+- TC-3 (GoogleTest): Randomised drags stay stable.
+- TC-4 (GoogleTest): One drag is one undo.
+
+---
+
+### R-SKT-004 — A 200-entity sketch solves within one frame
+
+**Requires:** R-SKT-003
+
+**Requirement.** Dragging in a sketch with 200 entities takes less than 16 ms per step, so it keeps up with a 60 fps screen. This holds on the slowest supported computer: 8 GB of memory, integrated graphics, about five years old. It is measured as the 95th percentile of the steps (the percentile is assumed; the source says "under 16 ms"). A benchmark runs in CI, and a change that makes it more than 10% slower fails the build.
+
+**Rationale.** SRC-15's performance table sets the 16 ms, and SRC-29 sets the 10% rule. A sketch that lags behind the mouse feels broken to a newcomer.
+
+**Verification.** The benchmark prints its median and 95th percentile and compares them with the budget and the baseline.
+
+- TC-1 (GoogleTest): Solve time for 200 entities.
+- TC-2 (GoogleTest): A slower solver fails CI.
+- TC-M1 (manual): Dragging feels immediate on the floor hardware.
+
+---
+
+### R-SKT-005 — A sketch attaches to a plane or to any flat face
+
+**Requirement.** A sketch can be attached to the Top, Front or Right plane, to a datum plane, or to a flat face of any body in the project. That includes bodies of other parts and of library parts such as a rail or a motor. The sketch belongs to the part being worked on; the other part is not changed.
+
+On a face, the sketch's origin is the face's centroid and its normal points out of the body. The X axis runs along the face's longest straight edge, in the positive direction. A face with no straight edge, such as the end of a cylinder, uses the project's X axis, or its Y axis when X is square to the face. The direction and round-face rules are assumed; SRC-15 states only "normal, X along the longest straight edge".
+
+The attachment is stored as a reference to the face, not as a position.
+
+**Rationale.** A predictable origin and direction mean that the same face always gives the same sketch axes, so typed positions stay meaningful after a rebuild.
+
+**Verification.** For each fixture face, the reported origin, normal and X axis match the values worked out by hand.
+
+- TC-1 (GoogleTest): Origin and axes on a box face.
+- TC-2 (GoogleTest): A round face.
+- TC-3 (GoogleTest): A sketch on another part's face.
+- TC-4 (GoogleTest): The attachment is a reference.
+- TC-5 (GoogleTest): Datum and origin planes.
+
+---
+
+### R-SKT-006 — A sketch follows its face and survives losing it
+
+**Requires:** R-SKT-005
+
+**Requirement.** Whenever the model rebuilds, the sketch's plane is worked out again from its face, and the drawing moves with it. Inside the sketch nothing changes: every shape keeps its place relative to the sketch's origin.
+
+If the face no longer exists, the sketch is kept exactly as it was, in its last position, and marked as having lost its face. A banner says so and offers Pick a new face. Choosing one attaches the same drawing there, and one undo takes it back.
+
+**Rationale.** SRC-15 says that a sketch whose face disappears is "flagged, not deleted". Losing a drawing because of an earlier edit is exactly what makes members distrust a history.
+
+**Verification.** The face is moved, resized and removed in turn; the sketch moves, moves, and is kept and flagged.
+
+- TC-1 (GoogleTest): The plane follows.
+- TC-2 (GoogleTest): The face disappears.
+- TC-3 (Qt Test): Attach again.
+
+---
+
+### R-SKT-007 — Unsuitable faces lead to an offer, not a refusal
+
+**Requires:** R-SKT-005
+
+**Requirement.** When Sketch is used on a face that is hard to draw on, HackCAD offers alternatives beside the click instead of refusing:
+
+- **A narrow face.** Its shorter side is under 3 mm. On a body made in this project, a face also counts as narrow when its shorter side is under one eighth of its longer side.
+- **A face turned away.** It is seen at more than 80° from straight on.
+- **A curved face.**
+
+For the first two, the Top, Front and Right planes are offered, each moved to pass through the clicked point, with the plane that faces the member best at the top. Use this face anyway is offered as well. For a curved face, the offer is the plane that touches it at the clicked point, or a projected sketch: a flat sketch that remembers the curved face its shapes will be projected onto. Closing the offer makes no sketch.
+
+The limits of 3 mm, one eighth and 80° are assumed. The one-eighth rule leaves out inserted parts because SRC-27 step 9 sketches straight onto a long, thin rail.
+
+**Rationale.** SRC-23 step 7 needs the offer on a cabinet's front strip, and UF-05 generalises it. A member does not need to know what a datum plane is to get past it.
+
+**Verification.** The offer appears for each unsuitable fixture face and for none of the suitable ones.
+
+- TC-1 (GoogleTest): Which faces are narrow.
+- TC-2 (Qt Test): The cabinet strip.
+- TC-3 (Qt Test): Turned away.
+- TC-4 (GoogleTest): Tangent plane on a cylinder.
+- TC-5 (GoogleTest): A projected sketch remembers its face.
+
+---
+
+### R-SKT-008 — Draw lines, arcs, circles and rectangles
+
+**Requires:** R-SKT-001
+
+**Requirement.** Lines are drawn from click to click and joined at their ends; a double-click or Esc stops. Dragging from the end of a line gives an arc that continues it smoothly. An arc can be drawn from three points or from centre, start and end; a circle from its centre and a point on it. A rectangle is drawn from two corners, or from the centre while Ctrl is held. It is four joined lines that stay level and upright, and a centred one stays centred.
+
+While a shape is drawn, its sizes appear as fields. Typing replaces the mouse's value, and Tab moves to the next. A typed size becomes a dimension; a size set by the mouse stays free. A click that would give a shape of zero size makes nothing.
+
+Any item can be turned into a dashed construction helper, which guides other geometry but makes no region. Each finished shape is one undo step.
+
+**Rationale.** Typed sizes become dimensions because the member has said what the size must be. Sizes set by the mouse stay free, and are shown as free, so that the member decides which ones matter.
+
+**Verification.** Scripted clicks and typed values give entities with the exact coordinates and constraints expected.
+
+- TC-1 (Qt Test): A centred 42 × 42 rectangle.
+- TC-2 (Qt Test): A chain of lines with a tangent arc.
+- TC-3 (GoogleTest): Arc and circle.
+- TC-4 (GoogleTest): No size, no shape.
+- TC-5 (GoogleTest): Construction.
+- TC-6 (GoogleTest): Undo takes back a whole shape.
+
+---
+
+### R-SKT-009 — Draw slots, polygons and ellipses
+
+**Requires:** R-SKT-008
+
+**Requirement.** A slot is drawn by clicking its two centres and then setting its width. It is two straight sides and two round ends around a centre line, and its length (overall) and width are dimensioned automatically. A polygon is drawn from its centre to a corner, with 3 to 64 sides (6 to begin with; the range and the starting number are assumed). Its sides always stay equal. An ellipse is drawn from its centre by dragging out the long axis and then the short one, and each axis can be typed as its full length.
+
+A number of sides outside the range, or a slot shorter than it is wide, is refused with the reason beside the field.
+
+**Rationale.** SRC-24 uses slots for bread openings, given as 30 × 6, and an ellipse for a window, given as 50 × 30. Both are full sizes, so the typed values are full sizes too.
+
+**Verification.** Each tool's result is compared with its exact outline and its area.
+
+- TC-1 (GoogleTest): Two bread slots.
+- TC-2 (GoogleTest): A hexagon.
+- TC-3 (Qt Test): The toaster window.
+- TC-4 (Qt Test): Values out of range.
+
+---
+
+### R-SKT-010 — Obvious rules are added while drawing
+
+**Requires:** R-SKT-008
+
+**Requirement.** While a shape is drawn, HackCAD adds the rules the member most likely means:
+
+- A line within 3° of level or upright becomes horizontal or vertical.
+- A point within 8 pixels of another point joins it. Failing that, it takes the middle of a line, or lies on a curve.
+- An arc that continues a line becomes tangent to it.
+- A line that meets another within 3° of parallel or square takes that rule, if it is not already level or upright.
+
+Each rule's mark shows faintly during the drawing. Holding Alt turns all this off, except for the joins that hold the new shape together. A rule that is already implied, or that would clash, is never added. The 3° and the 8 pixels are assumed values; the sources say "drawn nearly flat".
+
+**Rationale.** Most rules in a good sketch are the obvious ones. Adding them automatically, and visibly, removes work without hiding anything.
+
+**Verification.** Lines at 2.9° and 3.1° are drawn, with and without Alt, and the rules that were added are compared.
+
+- TC-1 (Qt Test): Nearly level.
+- TC-2 (Qt Test): Alt draws as is.
+- TC-3 (GoogleTest): Order of preference.
+- TC-4 (GoogleTest): Tangent and square.
+- TC-5 (GoogleTest): Nothing redundant.
+
+---
+
+### R-SKT-011 — Closed outlines become regions
+
+**Requires:** R-SKT-008
+
+**Requirement.** Whenever lines and curves close up, the enclosed area shades to show that it can be pushed or pulled into a solid. The ends must meet exactly (within 1e-6 mm, an assumed tolerance), which joined ends always do. The smallest closed areas count: a line across a rectangle gives two. A shape inside another is a hole in the outer one and a region of its own. Construction lines never bound a region.
+
+A region's name comes from the items around it, so a solid made from it still finds it after sizes change. An outline that crosses itself gives no region. The crossing is circled, and the hint bar says "This outline crosses itself here".
+
+**Rationale.** Shading is the member's only sign that a shape is closed. Saying where an outline crosses itself replaces the usual guesswork about why the extrude will not work.
+
+**Verification.** The region count, areas and names of each fixture sketch match the expected values.
+
+- TC-1 (GoogleTest): Plate with a hole.
+- TC-2 (GoogleTest): Names are stable.
+- TC-3 (Qt Test): Shading follows the outline.
+- TC-4 (Qt Test): A bow tie.
+
+---
+
+### R-SKT-012 — Splines and rounded sketch corners
+
+**Requires:** R-SKT-008, R-SKT-011
+
+**Requirement.** A spline is a smooth curve through the points that are clicked; a double-click or Enter ends it. It passes exactly through each point, has no sudden change in curvature, and can be made tangent to a line at its end. Its points can be dimensioned like any others, and points can be added or removed.
+
+Fillet rounds one corner where two lines or arcs meet, with a typed radius that becomes a dimension. The original corner stays as a construction point, so a size measured to the corner keeps its meaning. If the radius is too big, the largest one that fits is shown and nothing is made.
+
+**Rationale.** The spline is for trim lines and other organic curves (SRC-24 step 9). Keeping the corner point stops a fillet from silently changing the width of a part.
+
+**Verification.** A spline is sampled for its points and curvature, and a filleted corner for tangency and radius.
+
+- TC-1 (GoogleTest): A spline goes through its points.
+- TC-2 (GoogleTest): Tangent at the end.
+- TC-3 (GoogleTest): Add and remove points.
+- TC-4 (GoogleTest): Fillet keeps the corner.
+- TC-5 (Qt Test): Too large.
+
+---
+
+### R-SKT-013 — Offset, trim and extend
+
+**Requires:** R-SKT-008, R-SKT-011
+
+**Requirement.** Offset makes a parallel copy of selected curves at a typed distance: positive goes outward, negative inward. The copy stays linked by one Offset dimension, so it keeps its distance when the original changes. This also works on an outline projected from another part, such as a case drawn 10 mm around a board. Inward, short segments disappear as they shrink to nothing. An offset that would leave nothing is refused with the largest distance that works.
+
+Trim removes the pieces of curves that the pointer passes over, each up to the nearest crossings, while T is held or the tool is on. With Shift it extends a curve to the next one instead. Rules that no longer make sense are removed, and the hint bar says how many.
+
+**Rationale.** Offsets build rims, walls and clearances in SRC-19 and SRC-22, and they are only useful if they stay linked. Saying how many rules a trim removed keeps the promise that nothing changes silently.
+
+**Verification.** Offsets are compared with exact parallel outlines, and trimmed sketches with the expected entities and rules.
+
+- TC-1 (GoogleTest): A 6 mm rim inside a plate.
+- TC-2 (GoogleTest): A case around a board.
+- TC-3 (GoogleTest): Too far inward.
+- TC-4 (Qt Test): Trim and extend.
+- TC-5 (Qt Test): Rules after a trim.
+
+---
+
+### R-SKT-014 — Mirrored and patterned shapes follow the original
+
+**Requires:** R-SKT-008
+
+**Requirement.** Mirror makes a matching copy of the selected items on the other side of a line. Symmetric rules hold the two together, so a change to either side changes both. A pattern repeats items in a row, in a grid, or around a centre. The count includes the original and can be 1 to 1000 (an assumed limit). A circular pattern spreads its copies evenly over the given angle, a full circle to start with.
+
+Copies follow the original and are not free on their own: when the original is fully defined, the whole sketch can be. The pattern shows its count as "× 4", and the count and spacing can be parameters. Break link makes one copy independent.
+
+**Rationale.** The router table's second T-track slot (SRC-20 step 6) is a mirror, and the sketch must turn black after it. That only works when copies add no freedom.
+
+**Verification.** The original is edited and the copies' coordinates are compared with the exact reflection or step.
+
+- TC-1 (GoogleTest): The second slot.
+- TC-2 (GoogleTest): A grid of holes.
+- TC-3 (GoogleTest): A bolt circle.
+- TC-4 (Qt Test): Count from a parameter.
+- TC-5 (GoogleTest): Break one link.
+
+---
+
+### R-SKT-015 — Enter and leave sketch mode
+
+**Requires:** R-SKT-005
+
+**Requirement.** Select a face or a plane and press S or click Sketch. The camera turns to look straight at it within 400 ms (an assumed time), with the sketch's X axis to the right. If the computer is set to reduce motion it jumps there at once. A grid in the project's units appears, and the sketch tools replace the model tools. With nothing selected, the hint bar asks for a face or a plane.
+
+Finish sketch stands at the right end of the toolbar, apart from the tools. Enter does the same when no tool or field is in use. Esc first stops the tool and then clears the selection; only when neither is active does it finish the sketch. The camera goes back to where it was. A sketch left with nothing in it is removed.
+
+Letter keys have their sketch meaning only while a sketch is open: C is Circle here and Chamfer outside.
+
+**Rationale.** Pressing Esc twice too often must not end a sketch by surprise, so it goes one step at a time, in the order of SRC-16's rules. Removing empty sketches keeps the history free of accidents.
+
+**Verification.** A scripted session enters, draws and leaves by each route, and the toolbar, camera and document state are read after each.
+
+- TC-1 (Qt Test): In and out.
+- TC-2 (Qt Test): The camera faces the plane.
+- TC-3 (Qt Test): Esc goes one step at a time.
+- TC-4 (Qt Test): Enter belongs to the field first.
+- TC-5 (Qt Test): Nothing drawn, nothing kept.
+- TC-6 (Qt Test): Shared keys.
+
+---
+
+### R-SKT-016 — The sketch shows free, defined and in conflict
+
+**Requires:** R-SKT-002, R-SKT-015
+
+**Requirement.** Lines that can still move are blue with open handles. Lines that cannot are black (white on a dark background) with solid handles. Items in a clash are red with a warning triangle. Geometry projected from other parts is drawn in dashed blue with a link mark, and construction lines in thin dashes. The picture changes as soon as the sketch is solved.
+
+Every state has a shape as well as a colour, and the colours keep a contrast of at least 3:1 in every theme, so the sketch also reads in greyscale or for someone who is colour-blind.
+
+**Rationale.** SRC-27 shows projected geometry in dashed blue, while plain blue means free; the dashes and the link mark keep the two apart. SRC-15 asks for colour-blind-safe colours.
+
+**Verification.** State item names are read after each edit, and a greyscale capture keeps the states apart.
+
+- TC-1 (Qt Test): Blue becomes black.
+- TC-2 (Qt Test): Taking a rule away.
+- TC-3 (Qt Test): Conflict and projected styles.
+- TC-4 (GoogleTest): Contrast in every theme.
+- TC-M1 (manual): Readable without colour.
+
+---
+
+### R-SKT-017 — Every rule is listed in plain words
+
+**Requires:** R-SKT-001, R-SKT-016
+
+**Requirement.** The right panel lists every rule of the sketch as a sentence, such as "Top edge is horizontal" or "Left edge and right edge are parallel". The edges of a rectangle are called top, bottom, left and right; other items are called by their kind and order, such as "Line 2" or "Circle 1", until the member gives them a name.
+
+Select something and the list shows only its rules. Hovering a row lights up what the rule ties together. The bin removes the rule, as Delete does, and one undo brings it back. The sentences come from templates, so they can be translated.
+
+**Rationale.** SRC-18 calls not knowing which rules exist the members' biggest problem with FreeCAD. A sentence with names in it answers that; an icon with an index number does not.
+
+**Verification.** The sentences of a sketch holding every constraint type are compared with the expected list.
+
+- TC-1 (GoogleTest): A sentence for each rule.
+- TC-2 (Qt Test): The list follows the selection.
+- TC-3 (Qt Test): Remove and undo.
+
+---
+
+### R-SKT-018 — Rule marks beside the geometry can be filtered and hidden
+
+**Requires:** R-SKT-017
+
+**Requirement.** Each rule has a small mark beside what it belongs to: ● coincident, — horizontal, | vertical, ∥ parallel, ⊥ perpendicular, ◠ tangent, = equal, ↔ symmetric, △ midpoint, ◎ concentric, ═ collinear, • on curve and 🔒 lock. Members of one equal set share a letter (=A). Hover a mark to see what it ties together, click it to select the rule, and press Delete to remove it.
+
+A busy sketch can be quietened in the hint bar. Show all shows everything, Show dimensions hides the marks, and Show none hides marks and sizes. The eye beside a rule in the list hides just that mark. Hiding never removes a rule, and the marks of a clash are always shown. A hidden mark is saved with the sketch; the choice of filter belongs to the member.
+
+**Rationale.** The marks answer "which rules exist" right where the question comes up. The filter exists because the same marks clutter a finished sketch.
+
+**Verification.** The visible glyph items are counted for each filter, and the sketch is solved with them hidden.
+
+- TC-1 (Qt Test): One mark per rule.
+- TC-2 (Qt Test): The three filters.
+- TC-3 (Qt Test): Hide one mark.
+- TC-4 (Qt Test): Work on the mark itself.
+- TC-5 (Qt Test): The filter belongs to the member.
+
+---
+
+### R-SKT-019 — Only the rules that fit the selection are offered
+
+**Requires:** R-SKT-001, R-SKT-010
+
+**Requirement.** Select some items and press Space: a short list shows only the rules that can apply, with the most likely first. "Most likely" means that the geometry is already closest to it, so two almost parallel lines offer Parallel at the top. Rules already in force are left out.
+
+Which selection suits which rule:
+
+| Rule | Select | Key |
+|---|---|---|
+| Coincident | 2 points, or a point and a line | Shift+C |
+| Horizontal, Vertical | a line, or 2 points | Shift+H, Shift+V |
+| Parallel, Perpendicular | 2 lines | Shift+P, Shift+L |
+| Collinear | 2 lines | none |
+| Tangent | a line and an arc or circle, or 2 arcs or circles | Shift+T |
+| Equal | 2 or more lines, or 2 or more arcs or circles | Shift+E |
+| Symmetric | 2 points or items, then a line | Shift+S |
+| Midpoint | a point and a line | Shift+M |
+| Concentric | 2 arcs or circles | Shift+O |
+| On curve | a point and a curve | none |
+| Lock | a point, or the whole sketch | Shift+K |
+| Construction | anything | Shift+X, or X |
+
+In the Constrain menu, rules that do not fit are grey and say what to select. Pressing a key with the wrong items changes nothing, and the hint bar says what is needed.
+
+**Rationale.** The table is SRC-18's. Recognising a rule in a short list is easier than remembering its name, and an ordered list makes the usual answer one key away.
+
+**Verification.** The offered list is compared with the table for each combination of up to three items.
+
+- TC-1 (GoogleTest): The table holds.
+- TC-2 (GoogleTest): Likeliest first, none repeated.
+- TC-3 (Qt Test): Space and Enter.
+- TC-4 (Qt Test): Keys.
+- TC-5 (Qt Test): The grey entries explain.
+
+---
+
+### R-SKT-020 — Arrows show how free geometry can move
+
+**Requires:** R-SKT-002, R-SKT-016
+
+**Requirement.** Select something blue and arrows show where it can still go. A rectangle with no position shows arrows in four directions. A rectangle that is held in place and has its width but no height shows one up-down arrow on its top edge. Something that can turn shows a curved arrow. A fully defined item shows none.
+
+The arrows change as rules are added. They keep the same size at any zoom, and they are signs, not handles: a click goes to the geometry below them.
+
+**Rationale.** The two rectangles are SRC-18's own examples. Seeing the direction tells the member what kind of size or rule is missing.
+
+**Verification.** The arrow items of the two rectangles in SRC-18 are read and compared.
+
+- TC-1 (Qt Test): A floating rectangle.
+- TC-2 (Qt Test): Only the height is free.
+- TC-3 (Qt Test): Nothing free.
+- TC-4 (Qt Test): Arrows are not in the way.
+- TC-5 (Qt Test): A line that can turn.
+
+---
+
+### R-SKT-021 — The status bar names what is missing
+
+**Requires:** R-SKT-002
+
+**Requirement.** While a sketch is open, the status bar says what is missing, in words: "2 things free: height, position". A position counts as one thing even though it has two directions; when only one is free, it says "horizontal position" or "vertical position". Sizes come before the position. With several shapes the item is named too, as in "Circle 2 diameter". At most three are named, followed by "and 4 more" (the limit of three is assumed).
+
+When nothing is free it reads "Fully defined", and in a clash "Two rules disagree". Clicking the text highlights the free items.
+
+A sketch that is partly free can be used for an extrude or any other feature, with no warning in the way.
+
+**Rationale.** "Width" and "position" are things a member can add. A count of degrees of freedom is not. A partly free sketch is normal while designing, so it must not block the next step.
+
+**Verification.** The sentence is compared for each step from a free to a defined rectangle.
+
+- TC-1 (GoogleTest): From free to defined.
+- TC-2 (GoogleTest): Several shapes.
+- TC-3 (Qt Test): Click to find them.
+- TC-4 (Qt Test): Extrude a free sketch.
+
+---
+
+### R-SKT-022 — Lock position in one step
+
+**Requires:** R-SKT-002
+
+**Requirement.** Right-click a sketch or a shape and choose Lock position. The shape stays exactly where it is and can no longer drift; if it could still turn, that is fixed too. It is pinned to the sketch's origin, or to a point projected from the model if one is selected with it. Sizes are not touched, so a width that was free is still free.
+
+This is one row in the rule list ("Position is locked to the origin") and one undo step. If the position is already settled, the command is grey and says "Already in place".
+
+**Rationale.** SRC-18: "Most sketches only need that, plus the sizes you care about." One command replaces two position dimensions that a beginner would not think of.
+
+**Verification.** A floating, sized rectangle is `defined` after one Lock position, and unchanged in place.
+
+- TC-1 (GoogleTest): Defined in one step.
+- TC-2 (GoogleTest): Sizes stay free.
+- TC-3 (GoogleTest): To a projected hole.
+- TC-4 (GoogleTest): A shape that can turn.
+- TC-5 (Qt Test): Already in place.
+
+---
+
+### R-SKT-023 — A clash is explained before anything changes
+
+**Requires:** R-SKT-001, R-SKT-017
+
+**Requirement.** When a new size or rule cannot hold together with the ones already there, HackCAD finds the smallest group that disagrees and says so in one sentence with both values: "Width is 50, but the two halves are 30 + 30 = 60". For rules without a chain of lengths it reads, for example, "Line 1 is horizontal, but Line 1 is perpendicular to Line 2 and Line 2 is horizontal".
+
+Nothing in the sketch has changed at this point. The items are marked red, a card opens beside them, and the new rule waits. The view can still be turned and zoomed. Esc is the same as keeping the old value, and saving the project leaves the waiting rule out.
+
+**Rationale.** SRC-15 states it plainly: "HackCAD never blocks silently" and "Nothing changes until one is chosen". The smallest group matters, because a list of every rule in the sketch explains nothing.
+
+**Verification.** The document's hash is the same before the clash and while the card is open.
+
+- TC-1 (GoogleTest): The two halves.
+- TC-2 (GoogleTest): A clash of directions.
+- TC-3 (Qt Test): The card opens and Esc keeps the old.
+- TC-4 (GoogleTest): Saving with the card open.
+
+---
+
+### R-SKT-024 — Three ways out of a clash
+
+**Requires:** R-SKT-023
+
+**Requirement.** The card offers up to three ways out, and each button says what it does:
+
+- **Keep new** adds the new value and removes one clashing rule, which is named: "Keep 50 · removes: right half is 30". The most recent rule is proposed, and another can be picked.
+- **Keep old** drops the new value, or puts the former one back.
+- **Make it a reference** keeps the number on show in grey brackets, such as (60), but enforces nothing. It is offered for sizes only.
+
+Hovering a button previews the result. The choice is one undo step, back to the sketch before the clash.
+
+**Rationale.** The three choices are SRC-15's. Naming the rule that will be removed matters most, because a rule that vanishes unseen is the very problem the card exists to solve.
+
+**Verification.** Each choice is applied to the same clash, and the constraints and geometry are compared.
+
+- TC-1 (GoogleTest): Keep new.
+- TC-2 (GoogleTest): Keep old.
+- TC-3 (GoogleTest): Make it a reference.
+- TC-4 (Qt Test): Preview and undo.
+- TC-5 (Qt Test): No reference for a rule without a number.
+
+---
+
+### R-SKT-025 — Rules that are already implied are dropped
+
+**Requires:** R-SKT-023
+
+**Requirement.** A rule that is already true because of the others, such as a second horizontal rule on a level line, is not added. A note in the hint bar says so for at least 4 seconds (an assumed time): "Already horizontal, so this rule wasn't added". There is nothing to undo, because nothing changed.
+
+A size that the others already fix is kept as a reference in grey brackets, because the member evidently wants to see it.
+
+**Rationale.** Redundant rules are harmless until a later edit, when they turn into baffling clashes. SRC-23 step 7 shows the case of the implied size: the rear height (4.96).
+
+**Verification.** The constraint count and the undo stack are unchanged after an implied rule.
+
+- TC-1 (Qt Test): Horizontal twice.
+- TC-2 (GoogleTest): Implied through others.
+- TC-3 (GoogleTest): An implied size.
+
+---
+
+### R-SKT-026 — Project edges and faces into a sketch, linked
+
+**Requires:** R-SKT-002, R-SKT-005
+
+**Requirement.** Project copies edges into the sketch from any body in the project: a single edge, or all the edges of a face. They arrive at their true position, seen square to the sketch. Lines stay lines and circles stay circles; a tilted circle becomes an ellipse.
+
+Each copied edge stays linked to its source. When the source part changes, the copy changes before the sketch is solved, and everything measured from it follows. Projected lines cannot be dragged and never count as free. They can close a region, so a projected hole becomes a hole. Projecting the same edge twice does nothing, and an edge that was built from this very sketch is refused with that reason.
+
+**Rationale.** SRC-27 sizes an end plate from a rail and a shelf from a motor this way: "the motor's own holes become the shelf's holes, so they line up by design."
+
+**Verification.** Projected coordinates equal the exact projection before and after the source changes.
+
+- TC-1 (GoogleTest): A motor's boss and holes.
+- TC-2 (GoogleTest): Follow a change.
+- TC-3 (GoogleTest): Fixed, and never free.
+- TC-4 (GoogleTest): A projected hole is a hole.
+- TC-5 (GoogleTest): Twice, and in a circle.
+- TC-6 (GoogleTest): A tilted circle.
+
+---
+
+### R-SKT-027 — Projected geometry outlives its source
+
+**Requires:** R-SKT-026
+
+**Requirement.** If the part or edge behind a projected line disappears, the line stays where it was. It is drawn in grey dashes with a broken-link mark, and the hint bar says "1 projected edge lost its source". Everything measured from it still holds.
+
+There are two repairs. Pick a new source links it to another edge, and keeps the rules on it when the new edge is of the same kind. Break link makes it an ordinary line, locked where it is.
+
+**Rationale.** Swapping a motor for another model must not tear a sketch apart. Keeping the last position gives the member something to repair.
+
+**Verification.** The source is deleted, and each of the two repairs leaves the sketch `defined`.
+
+- TC-1 (Qt Test): The motor is deleted.
+- TC-2 (GoogleTest): Pick a new source.
+- TC-3 (GoogleTest): Break the link.
+
+---
+
+### R-SKT-028 — One Dimension tool picks the kind from the clicks
+
+**Requires:** R-SKT-019, R-PRM-006
+
+**Requirement.** There is one Dimension tool (D). HackCAD works out the kind from what is clicked and where the mouse goes:
+
+| Click | Result |
+|---|---|
+| A line | its length; with the mouse above or below, the horizontal extent; left or right, the vertical extent |
+| 2 points | the direct, horizontal or vertical distance, by the same rule |
+| A point and a line, or 2 parallel lines | the shortest distance |
+| A circle | its diameter (Ø) |
+| An arc | its radius (R) |
+| 2 lines that are not parallel | the angle |
+| A line, then A | the angle to the horizontal |
+| An arc, then L | the length along the arc |
+
+For a slanted line, "above or below" means outside the line's bounding box; inside it, the true length is given. A right-click switches R and Ø. A ghost shows what would be placed and its present value. After the click the value can be typed; Enter alone keeps the present value. Offsets and patterns bring their own dimensions (R-SKT-013, R-SKT-014). Sizes must be more than 0. If the two items have no dimension in common, the hint bar says what to click instead.
+
+**Rationale.** The table follows SRC-18. One tool means that the member does not have to know the name of a dimension to place it.
+
+**Verification.** Each pick in the reference guide's table gives its dimension with the right value.
+
+- TC-1 (GoogleTest): Every row of the table.
+- TC-2 (Qt Test): Angle to the axis and arc length.
+- TC-3 (Qt Test): Ghost, switch and value.
+- TC-4 (Qt Test): Nothing in common.
+- TC-5 (GoogleTest): Sizes above zero.
+
+---
+
+### R-SKT-029 — All four angles are shown before one is placed
+
+**Requires:** R-SKT-028
+
+**Requirement.** Two lines that meet make four angles. For a 105° corner they are 105° inside, 255° outside, and 75° on either side. All four are shown before anything is placed, and the one under the mouse is bold. A click places that one. This also works for lines that would only meet if they were longer.
+
+The dimension stays with the angle that was chosen. To change it later, right-click it and choose Flip to 75° or Flip to 255°; the number changes and nothing moves. Angles are typed in degrees and may be formulas such as 90 + tilt. They must lie between 0° and 360°.
+
+**Rationale.** SRC-18: "Angles are where members most often get the 'wrong' angle (75° instead of 105°), so HackCAD shows all four choices before you commit."
+
+**Verification.** At a 105° corner the four labels, the placed value and the geometry after a flip are read.
+
+- TC-1 (Qt Test): Four candidates.
+- TC-2 (Qt Test): The choice is kept.
+- TC-3 (GoogleTest): Flip moves nothing.
+- TC-4 (GoogleTest): Lines that do not touch.
+
+---
+
+### R-SKT-030 — Distances to a slot go to its centre line
+
+**Requires:** R-SKT-009, R-SKT-028
+
+**Requirement.** A distance to a slot goes to its centre line, because that is the number a maker knows: where the middle of the track goes. The same holds for a rectangle that runs right across a face from edge to edge, as a T-track slot does. The centre line shows dashed while the distance is placed.
+
+While a slot is being drawn, the fields come in that order: first the width, then the distance from the nearest edge to the centre line. To measure to an edge of the slot instead, select that edge before starting the tool, or hold Ctrl while clicking on it.
+
+The sources say "unless you pick an edge". How an edge is told apart from the slot (selected first, or Ctrl within 4 pixels) is assumed.
+
+**Rationale.** UF-23 is a Must. In SRC-20's review, members had to work out half the slot's width by hand.
+
+**Verification.** The T-track slot of SRC-20 is dimensioned with two typed values, and its edges are where the arithmetic puts them.
+
+- TC-1 (Qt Test): The T-track slot.
+- TC-2 (Qt Test): A Slot shape.
+- TC-3 (GoogleTest): To the edge on purpose.
+- TC-4 (GoogleTest): An ordinary rectangle.
+
+---
+
+### R-SKT-031 — Driving and reference dimensions
+
+**Requires:** R-SKT-024, R-SKT-025, R-SKT-028
+
+**Requirement.** A dimension either drives the sketch or only measures it. A driving one is black and can be edited with a double-click. One from a parameter is purple and shows the name and the number, such as height = 105. One from a formula is purple with its result. A reference is grey and in brackets, such as (4.96); it follows the geometry and cannot be typed. A dimension in a clash is red with a warning triangle.
+
+The right-click menu turns one kind into the other. A reference made driving keeps its present number; if that cannot hold together with the other rules, the conflict card opens. While something is dragged, the values that change are shown live.
+
+**Rationale.** SRC-23 step 7 shows why references matter: the member sets the slope, and the rear height (4.96) is what follows from it.
+
+**Verification.** One sketch with all five states is read for its colours, its text and what each state enforces.
+
+- TC-1 (Qt Test): The control pod's side.
+- TC-2 (Qt Test): All five looks.
+- TC-3 (Qt Test): Editing in place.
+- TC-4 (GoogleTest): Change the kind.
+
+---
+
+### R-SKT-032 — Dimensions are laid out like a technical drawing
+
+**Requires:** R-SKT-028
+
+**Requirement.** Dimensions look as they do on a drawing, in thin slate lines that are quieter than the sketch.
+
+- **Widths, heights and lengths** stand outside the shape. Extension lines start just clear of it and run a little past the dimension line, which has an arrow at each end. Further dimensions step outwards, the shortest nearest to the shape.
+- **A radius** has a small centre mark, dashed lines to where the arc meets the straight edges, and a leader through the arc to a label outside.
+- **A diameter** has a leader through the centre to a label outside.
+- **An angle** is an arc with arrows, and its label stands in the angle.
+
+Text is always horizontal. No label covers the shape or another label. Equal corners or holes are dimensioned once. A label dragged elsewhere stays there.
+
+The exact distances are assumed, at 100% scale: 3 px clear, 6 px past, the first line 28 px out, the next ones 22 px apart, and arrows outside below 40 px. The 12 px text on a halo is from SRC-16.
+
+**Rationale.** The rules come from SRC-15's "Dimension display" and SRC-18's table. A sketch that reads like a drawing teaches members to read drawings.
+
+**Verification.** A layout of twenty dimensions is checked for overlaps, tier distances and the position of every extension line.
+
+- TC-1 (GoogleTest): Tiers and extension lines.
+- TC-2 (GoogleTest): Text direction.
+- TC-3 (GoogleTest): Radius, diameter and angle.
+- TC-4 (GoogleTest): No overlaps.
+- TC-5 (Qt Test): Quiet lines, and a moved label.
+
+---
+
+### R-SKT-033 — Guided and Standard dimension labels
+
+**Requires:** R-SKT-031, R-SKT-032
+
+**Requirement.** There are two ways to label the same dimensions. Guided, for new members, uses highlighted pills with the name and the number ("r_corner = R12"), puts the group letter at the arc's centre, and marks the other equal corners "= A". Standard is plain drafting text: "R12", or "2X R30" for two equal features; names appear on hover. Lines, arrows and positions are the same in both, so switching moves nothing.
+
+The Dimensions switch is at the bottom left of the viewport. The choice belongs to the member, not to the project. It starts as Guided when guided mode is on and as Standard when it is off. Hovering an = A tag, or the dimension itself, lights up the whole group. Drawings and exports always use Standard.
+
+**Rationale.** Beginners need to see where a number comes from; experienced members find the same information in the way. Because only the labels differ, two people can look at one sketch and mean the same thing.
+
+**Verification.** The same sketch is read in both styles, and its exported label set is compared with the Standard one.
+
+- TC-1 (Qt Test): One corner group in two styles.
+- TC-2 (Qt Test): Nothing moves.
+- TC-3 (Qt Test): Per member.
+- TC-4 (Qt Test): Hover.
+- TC-5 (GoogleTest): Exports are Standard.
+
+---
+
+### R-SKT-034 — Corner groups: one value for many corners
+
+**Requires:** R-SKT-012, R-SKT-017, R-PRM-006
+
+**Requirement.** The corners of a closed shape are held in groups. A group has a letter, a type and one value, and its corners always share them. The type is Round, Chamfer (the same distance off both sides) or Sharp, which is the same as 0. The value can be a number, a parameter or a formula.
+
+For a shape with four corners there are five ways to group: all the same, top and bottom, left and right, diagonals, or each on its own. Other shapes have the first and the last. A new group starts with the value of the group it came from, so nothing moves until a new value is typed. A corner that joins a group takes over its value. Letters stay with their groups.
+
+The shape's width and height do not change when its corners do. In the rule list a group is one line: "Corners A (top) equal · R = r_corner". Each change is one undo step.
+
+**Rationale.** SRC-18 notes that a group is only an equal rule plus one radius, "so the constraint list and solver need nothing new". Starting a new group at the old value lets the member explore groupings without damage.
+
+**Verification.** The handheld outline of SRC-18 is built step by step, and its radii, letters and overall size are read after each step.
+
+- TC-1 (GoogleTest): The handheld outline.
+- TC-2 (GoogleTest): The three types.
+- TC-3 (GoogleTest): Other shapes.
+- TC-4 (Qt Test): The rule list.
+- TC-5 (GoogleTest): Undo.
+
+---
+
+### R-SKT-035 — The Corners panel and the corner badges
+
+**Requires:** R-SKT-034, R-SKT-033
+
+**Requirement.** Selecting a closed shape opens the Corners panel. It shows a small map of the shape with one button per corner, carrying the letter and colour of its group: A is blue and B is green. The corners in the viewport carry the same letters, and everything below works on both.
+
+- Alt-click a corner, or click it and choose Own value, to break it out of its group.
+- Shift-click two or more corners and choose Make equal to join them to the first one's group.
+- Drag a corner onto another group's letter to move it there.
+
+Each group has one row with its type and value. Only one corner of a group shows the size; the others show that they are equal. An outline that is not closed shows "Close this outline to set its corners". Every button can be reached and read without a mouse or a view of the screen.
+
+**Rationale.** The map answers "which corner is that?" when the shape in the viewport is turned or large. The same actions on the badges let the member keep their eyes on the part.
+
+**Verification.** The steps of SRC-18's worked example are played on the map and again on the badges, with the same result.
+
+- TC-1 (Qt Test): SRC-18's steps on the map.
+- TC-2 (Qt Test): The same on the badges.
+- TC-3 (Qt Test): One size per group.
+- TC-4 (Qt Test): Open outlines and circles.
+- TC-5 (Qt Test): With the keyboard.
+
+---
+
+### R-SKT-036 — A corner that is too large names the largest that fits
+
+**Requires:** R-SKT-034
+
+**Requirement.** Two corners on one side cannot take up more than the side's length. When a value is too large, the corners and the side turn red and the card offers the largest value that fits, for example "Largest that fits: 52.5" for two equal corners on a 105 mm side. Clicking it fills it in. The former value stays in force until then.
+
+A round of radius r takes r / tan(θ/2) off each side of a corner with the inside angle θ, which is simply r at a square corner; a chamfer takes its distance. The largest value allows for this and for the values of the other groups, and is rounded down so that it always fits. If a later change makes the shape smaller than its corners allow, the change is kept and the corner group is marked instead.
+
+**Rationale.** The example of 60 mm corners on a 105 mm side is SRC-18's. A number that works is more useful than "invalid radius". Keeping the later change follows SRC-15: an edit is never blocked by what depends on it.
+
+**Verification.** For each fixture shape the proposed value is accepted, and a value one display step larger is refused.
+
+- TC-1 (Qt Test): 60 on a side of 105.
+- TC-2 (GoogleTest): Another group on the same side.
+- TC-3 (GoogleTest): Corners that are not square.
+- TC-4 (GoogleTest): The shape shrinks later.
+
+---
+
+### R-SKT-037 — Pick a part's named features to project
+
+**Requires:** R-SKT-026
+
+**Requirement.** Project ▸ From part lists the named features of a part, so that the right slot or hole can be chosen by name. For a library part the names come from the library, such as "Outer V-slot, left" or "Mounting holes". For a part made in the project, they are its holes, slots and patterns and anything the member has named.
+
+Hovering a name lights up the feature on the part, even behind other parts. Ticking it copies its edges into the sketch, linked as with Project; unticking takes them out again. A search field appears for more than 10 features (an assumed limit). A part without named features says so and suggests clicking its edges.
+
+**Rationale.** UF-42 came from SRC-22 step 4, where the rail's V-slots and the nut's holes sit deep inside an assembly and are hard to click.
+
+**Verification.** A rail, a beam and a nut are picked by name, and the projected positions are compared with the parts.
+
+- TC-1 (Qt Test): Rail, beam and nut.
+- TC-2 (GoogleTest): A part made here.
+- TC-3 (GoogleTest): Untick.
+- TC-4 (Qt Test): Hover, search and nothing to show.
+
+---
+
+### R-SKT-038 — The Sketches panel lists every sketch
+
+**Requirement.** The Sketches tab, beside the model tree, shows a card for every sketch in the project: its picture, its name, the part it is in and how often it is used. Solids built from it, linked copies and references all count as uses. Sketches can be tagged, and the list can be narrowed by part, by tag and by used or not used, also combined.
+
+Double-clicking a card opens the sketch. The picture is the sketch seen straight on, at the size of the history's step pictures (160 × 110 px), and is redrawn only when the sketch changes. An empty list says how to begin.
+
+**Rationale.** UF-87. Members recognise a shape faster than the name "Sketch 7", so the picture comes first. The use count warns that a change will have consequences.
+
+**Verification.** In a project of five sketches in two parts, the cards, the counts and each filter's result are read.
+
+- TC-1 (Qt Test): Five sketches in two parts.
+- TC-2 (Qt Test): Filters combine.
+- TC-3 (GoogleTest): Pictures only when needed.
+- TC-4 (Qt Test): Open, and an empty project.
+
+---
+
+### R-SKT-039 — Use a sketch again as an independent copy
+
+**Requires:** R-SKT-038, R-SKT-005
+
+**Requirement.** Choose Use here ▸ Copy on a sketch's card and place it like a library part: click a face, pick an anchor (its origin, a named point or a centre), and move it. It snaps to points, edges and centres. Rotate 90° (R) turns it anticlockwise, Mirror (M) flips it left to right, Enter accepts and Esc cancels. The placement can be changed later in the same way.
+
+The copy has its own lines, rules and sizes. Changing one does not affect the other, and a note records where it came from. Sizes that use a parameter still use it. Lines that were projected in the source become ordinary lines, locked in place, because the copy sits somewhere else.
+
+**Rationale.** SRC-28 gives the reason for placing by face and anchor: in other programs members struggle to move a copied sketch. How projected lines and parameters are treated is assumed; the sources do not say.
+
+**Verification.** A copied sketch is placed turned and mirrored; its coordinates are compared, and then each side is edited.
+
+- TC-1 (Qt Test): Turned and mirrored.
+- TC-2 (GoogleTest): Independent.
+- TC-3 (GoogleTest): Change the placement.
+- TC-4 (GoogleTest): Parameters and projected lines.
+- TC-5 (Qt Test): Cancel.
+
+---
+
+### R-SKT-040 — Add to this sketch, or show as reference: always asked
+
+**Requires:** R-SKT-038
+
+**Requirement.** When a sketch is brought into the one being edited, HackCAD always asks what is meant. This is so for the buttons on the card and for dragging the card onto the canvas.
+
+- **Add to this sketch** copies the lines, with their rules and sizes. They become ordinary lines to edit.
+- **Show as reference** shows them in violet dashes. They are there to line up with and never become part of the sketch.
+
+Hovering a choice previews it in place. Neither is marked as the usual one. Esc, or a click elsewhere, adds nothing.
+
+**Rationale.** UF-108 is a Must. A wrong guess in either direction is expensive: lines that turn up in the cut, or a copy that does not follow.
+
+**Verification.** Each route leads to the question, and the document is unchanged until it is answered.
+
+- TC-1 (Qt Test): Drop and choose.
+- TC-2 (Qt Test): Leave without choosing.
+- TC-3 (Qt Test): From the card.
+
+---
+
+### R-SKT-041 — Reference overlays line up but never join in
+
+**Requires:** R-SKT-040, R-SKT-026
+
+**Requirement.** A reference shows another sketch's lines in violet dashes labelled REF. No other line uses that violet. New geometry snaps to it and can be constrained and dimensioned to it. When the other sketch changes, the reference changes and what was constrained to it follows.
+
+A reference is never part of the sketch. It cannot be dragged by its points, closes no region and appears in no export. It comes in where the other sketch really lies, seen square to the open one, and can be moved, turned in 90° steps or mirrored.
+
+Copy into sketch turns it, or just the selected lines, into ordinary lines. It can also be hidden, which changes nothing else, or removed, in which case the lines that depended on it stay where they are and are free again. A reference that would depend on itself is refused with the reason.
+
+**Rationale.** SRC-16's example is a display that must sit under the case's screen window. The board must follow the case, yet the window must not be cut into the board.
+
+**Verification.** A board sketch is lined up with a case's opening; the case is changed, and the regions and the export are checked.
+
+- TC-1 (GoogleTest): Centre a display under the window.
+- TC-2 (GoogleTest): Never part of it.
+- TC-3 (GoogleTest): Copy into sketch.
+- TC-4 (GoogleTest): Hide, remove, move.
+- TC-5 (GoogleTest): No loops.
+
+---
+
+### R-SKT-042 — Text in a sketch becomes outlines
+
+**Requires:** R-SKT-011, R-SKT-022
+
+**Requirement.** With the Text tool, click in the sketch, type a line of words, pick a font and set a height. The letters become closed outlines that can be engraved, raised or cut like any other region; the middle of an O is a hole. The height is that of a capital letter, and it can be a parameter. A text has one anchor point and can be dimensioned, aligned and turned as one piece.
+
+The words stay editable. Double-click them, change STOP to HOLD, and whatever was made from them changes as well. The outlines are stored in the project, so it looks the same on a computer without that font; picking another font is then the way to change the words. At least one font comes with HackCAD and is the same everywhere. A character that the font lacks is drawn in the built-in font and pointed out.
+
+That the height is measured on a capital letter, and the handling of missing fonts, are assumed. Equation curves are not part of this.
+
+**Rationale.** SRC-23 labels a control panel with STOP, START, HOLD and HOME. If words were only outlines, every correction would mean starting again. Stored outlines keep shared projects the same on lab computers.
+
+**Verification.** The outlines of STOP are counted and measured, edited, and reopened on a computer without the font.
+
+- TC-1 (GoogleTest): STOP.
+- TC-2 (GoogleTest): Place it like a shape.
+- TC-3 (GoogleTest): Correct the words.
+- TC-4 (GoogleTest): A computer without the font.
+- TC-5 (Qt Test): The panel's limits.
+
+---
+
+### R-SKT-043 — Linked sketches follow their source
+
+**Requires:** R-SKT-039
+
+**Requirement.** Use here ▸ Linked places a sketch like a copy, but the lines stay those of the source. A chain chip names the source and leads to it. The instance itself cannot be edited, only moved, turned or mirrored.
+
+Double-clicking it opens the source, under a banner such as "Changes affect 3 parts", which counts the parts that hold a linked instance. After Finish sketch, all of them rebuild. Unlink turns an instance into an ordinary copy in the same place, so nothing changes at that moment and it can then go its own way. If the source is broken, the instances keep their last good shape and say so.
+
+**Rationale.** UF-89. Saying how many parts will change before the edit is what makes a link safe. SRC-28 made Linked the default for sketches from another part; the later documents let the member choose each time, and so does this.
+
+**Verification.** One hole pattern is linked into three parts, changed, and unlinked in one of them.
+
+- TC-1 (Qt Test): Three parts at once.
+- TC-2 (Qt Test): Look, do not touch.
+- TC-3 (GoogleTest): Unlink.
+- TC-4 (GoogleTest): A broken source.
+
+---
+
+### R-SKT-044 — Links cannot loop, and shared sketches are not deleted by accident
+
+**Requires:** R-SKT-043
+
+**Requirement.** A linked sketch may not depend on the place where it is used. Sketches that would make such a loop are grey for Linked in the Sketches panel, and hovering one says why: "This would make a loop: Sketch 4 is built from Plate". An independent copy is still possible. Moving a step in the history so that a link would loop is refused in the same way.
+
+Deleting a sketch that others link to asks first: "3 parts link to this sketch". Unlink all and delete turns each instance into an ordinary copy, so no part changes, and then removes the source. One undo brings everything back.
+
+**Rationale.** Guard rails from SRC-28. A loop has no right answer, so it is better greyed out beforehand than reported afterwards.
+
+**Verification.** Direct and indirect loops are tried and refused, and a shared sketch is deleted without changing the parts that used it.
+
+- TC-1 (Qt Test): Direct and through a chain.
+- TC-2 (GoogleTest): Reordering.
+- TC-3 (Qt Test): Delete a shared sketch.
+
+---
+
+### R-SKT-045 — One interface sketch shapes both sides of a join
+
+**Requires:** R-SKT-011
+
+**Requirement.** For a join between two parts (a dovetail, a peg and socket, a lid's lip), select the joint and choose Interface sketch. The sketch lies on the plane where the parts meet and belongs to the joint. Draw the shape once and say which part adds it; the other has it cut. The two can be swapped.
+
+The cut is larger than the shape by the fit clearance on every side, and deeper by the same amount (the extra depth is assumed). The fit is picked as Clearance, Running, Slip or Press, with the number from the printer or machine profile, or typed. Change the shape, the depth or the fit, and both parts follow. Each part's history shows the join as a step of its own.
+
+If one side cannot be built, for example because the cut would break through, the preview is red with the reason and nothing is applied.
+
+**Rationale.** UF-90 is a Must. The parts match because there is only one shape; two sketches with equal numbers would drift apart at the first change. Fits use the same profile values as every other fit.
+
+**Verification.** A dovetail is drawn once; both parts' volumes and the gap between them are measured, before and after a change.
+
+- TC-1 (GoogleTest): A dovetail with 0.2 mm.
+- TC-2 (GoogleTest): One change, two parts.
+- TC-3 (Qt Test): The named fits.
+- TC-4 (GoogleTest): In the history, and with the joint.
+- TC-5 (Qt Test): It does not fit.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

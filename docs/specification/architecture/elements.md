@@ -1,0 +1,891 @@
+---
+title: "Architecture elements"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: ARCH.1
+---
+
+# Architecture elements
+
+The components of the app and how they depend on each other. The shells are thin: every rule lives in the core, behind the C interface.
+
+```mermaid
+flowchart LR
+  A_API_1["C interface<br/><small>A-API-1 · component</small>"]
+  A_ASM_1["Assembly and joint solver<br/><small>A-ASM-1 · component</small>"]
+  A_BLD_1["Build, CI and packaging<br/><small>A-BLD-1 · component</small>"]
+  A_CAM_1["Toolpath engine<br/><small>A-CAM-1 · component</small>"]
+  A_CAM_2["Stock simulation<br/><small>A-CAM-2 · component</small>"]
+  A_CAM_3["G-code post<br/><small>A-CAM-3 · component</small>"]
+  A_DOC_1["Document store and command log<br/><small>A-DOC-1 · component</small>"]
+  A_DRW_1["Drawing engine<br/><small>A-DRW-1 · component</small>"]
+  A_ELEC_1["Netlist and board model<br/><small>A-ELEC-1 · component</small>"]
+  A_ELEC_2["Automatic layout and routing<br/><small>A-ELEC-2 · component</small>"]
+  A_EVAL_1["Feature evaluator and cache<br/><small>A-EVAL-1 · component</small>"]
+  A_FILE_1["Project file format<br/><small>A-FILE-1 · component</small>"]
+  A_HELP_1["Hints, error coach and tutorial engine<br/><small>A-HELP-1 · component</small>"]
+  A_KERN_1["Kernel adapter<br/><small>A-KERN-1 · component</small>"]
+  A_LIB_1["Component library<br/><small>A-LIB-1 · component</small>"]
+  A_MOT_1["Motion links and studies<br/><small>A-MOT-1 · component</small>"]
+  A_NAME_1["Persistent naming<br/><small>A-NAME-1 · component</small>"]
+  A_PRM_1["Parameter engine<br/><small>A-PRM-1 · component</small>"]
+  A_PROF_1["Type, printer and machine profiles<br/><small>A-PROF-1 · component</small>"]
+  A_PRT_1["Print preparation<br/><small>A-PRT-1 · component</small>"]
+  A_REND_1["Viewport renderer<br/><small>A-REND-1 · container</small>"]
+  A_RPT_1["Problem report sink<br/><small>A-RPT-1 · component</small>"]
+  A_SOLV_1["Sketch solver<br/><small>A-SOLV-1 · component</small>"]
+  A_TEST_1["Acceptance test harness<br/><small>A-TEST-1 · component</small>"]
+  A_UI_1["Qt desktop shell<br/><small>A-UI-1 · container</small>"]
+  A_WOOD_1["Cut list and sheet layout<br/><small>A-WOOD-1 · component</small>"]
+  A_XCH_1["Importers and exporters<br/><small>A-XCH-1 · component</small>"]
+  A_API_1 -->|"runs commands, undo and redo on the…"| A_DOC_1
+  A_API_1 -->|"starts rebuild and preview jobs and…"| A_EVAL_1
+  A_API_1 -->|"opens, saves and recovers projects"| A_FILE_1
+  A_API_1 -->|"parameter list, autocomplete and uses"| A_PRM_1
+  A_API_1 -->|"constraint, freedom and conflict views…"| A_SOLV_1
+  A_API_1 -->|"lists type, printer and machine profiles"| A_PROF_1
+  A_API_1 -->|"library search and insert"| A_LIB_1
+  A_API_1 -->|"runs imports and exports"| A_XCH_1
+  A_API_1 -->|"drawing sheets"| A_DRW_1
+  A_API_1 -->|"print preparation"| A_PRT_1
+  A_API_1 -->|"cut list, layout and plans"| A_WOOD_1
+  A_API_1 -->|"joints, interference and BOM"| A_ASM_1
+  A_API_1 -->|"links, drives and studies"| A_MOT_1
+  A_API_1 -->|"jobs and toolpaths"| A_CAM_1
+  A_API_1 -->|"simulation frames and warnings"| A_CAM_2
+  A_API_1 -->|"posting G-code"| A_CAM_3
+  A_API_1 -->|"netlist, boards and wiring"| A_ELEC_1
+  A_API_1 -->|"automatic layout and routing"| A_ELEC_2
+  A_API_1 -->|"hints, error coach and tutorial state"| A_HELP_1
+  A_API_1 -->|"builds and sends problem reports"| A_RPT_1
+  A_ASM_1 -->|"assembly commands and the reference…"| A_DOC_1
+  A_ASM_1 -->|"shapes of the parts"| A_EVAL_1
+  A_ASM_1 -->|"interference and distance"| A_KERN_1
+  A_ASM_1 -->|"flat placement of parts as rigid bodies"| A_SOLV_1
+  A_ASM_1 -->|"connectors and footprints of library…"| A_LIB_1
+  A_BLD_1 -->|"the app that is built and packaged"| A_UI_1
+  A_CAM_1 -->|"job, setup and operation commands"| A_DOC_1
+  A_CAM_1 -->|"the finished and as-cast shapes and…"| A_EVAL_1
+  A_CAM_1 -->|"face outlines, sections and surface…"| A_KERN_1
+  A_CAM_1 -->|"machine limits, tool library and presets"| A_PROF_1
+  A_CAM_1 -->|"copper, drill and outline layers, and…"| A_ELEC_1
+  A_CAM_1 -->|"copper layers imported from SVG or DXF"| A_XCH_1
+  A_CAM_2 -->|"toolpaths, stock and setups"| A_CAM_1
+  A_CAM_2 -->|"travel, feeds and tool geometry"| A_PROF_1
+  A_CAM_3 -->|"moves, tools and setups"| A_CAM_1
+  A_CAM_3 -->|"the simulation result that allows…"| A_CAM_2
+  A_CAM_3 -->|"travel, tool-change method and dialect…"| A_PROF_1
+  A_CAM_3 -->|"layout of the setup sheet"| A_DRW_1
+  A_DOC_1 -->|"appends each committed command to the…"| A_FILE_1
+  A_DOC_1 -->|"checks expressions, names and parameter…"| A_PRM_1
+  A_DRW_1 -->|"hidden lines and section cuts"| A_KERN_1
+  A_DRW_1 -->|"shapes, hole features and model…"| A_EVAL_1
+  A_DRW_1 -->|"sheet commands and document properties"| A_DOC_1
+  A_ELEC_1 -->|"electronics commands"| A_DOC_1
+  A_ELEC_1 -->|"registers board and enclosure feature…"| A_EVAL_1
+  A_ELEC_1 -->|"electronic parts, footprints and proto…"| A_LIB_1
+  A_ELEC_1 -->|"milling bit limits that set trace width…"| A_PROF_1
+  A_ELEC_1 -->|"part positioning constraints and case…"| A_ASM_1
+  A_ELEC_1 -->|"steps per mm, steps per degree and…"| A_MOT_1
+  A_ELEC_1 -->|"1:1 build sheet and schematic graphics"| A_DRW_1
+  A_ELEC_1 -->|"STEP import when a KiCad file cannot be…"| A_XCH_1
+  A_ELEC_2 -->|"netlist, boards, rules and design check"| A_ELEC_1
+  A_ELEC_2 -->|"which directions each part is free to…"| A_ASM_1
+  A_EVAL_1 -->|"reads the document snapshot and…"| A_DOC_1
+  A_EVAL_1 -->|"every shape operation and tessellation"| A_KERN_1
+  A_EVAL_1 -->|"names new faces and edges and resolves…"| A_NAME_1
+  A_EVAL_1 -->|"solved sketches as input to features"| A_SOLV_1
+  A_EVAL_1 -->|"parameter values and yes/no conditions"| A_PRM_1
+  A_EVAL_1 -->|"optional shape cache stored in the…"| A_FILE_1
+  A_HELP_1 -->|"the model state that conditions test"| A_DOC_1
+  A_HELP_1 -->|"feature failures and lost references"| A_EVAL_1
+  A_HELP_1 -->|"conflicts and free directions in a…"| A_SOLV_1
+  A_HELP_1 -->|"the tutorial and guided defaults of a…"| A_PROF_1
+  A_LIB_1 -->|"inserts through commands"| A_DOC_1
+  A_LIB_1 -->|"builds a template at a chosen size and…"| A_EVAL_1
+  A_LIB_1 -->|"reads template files and stores…"| A_FILE_1
+  A_LIB_1 -->|"shelves per project type and the space…"| A_PROF_1
+  A_MOT_1 -->|"joints, transforms and interference at…"| A_ASM_1
+  A_MOT_1 -->|"registers gear, pulley and cam feature…"| A_EVAL_1
+  A_MOT_1 -->|"commands for links, drives and studies"| A_DOC_1
+  A_MOT_1 -->|"motors, pulleys, belts and lift hardware"| A_LIB_1
+  A_NAME_1 -->|"operation history and geometric…"| A_KERN_1
+  A_PRM_1 -->|"read-only printer and machine values"| A_PROF_1
+  A_PROF_1 -->|"reads versioned JSON and keeps unknown…"| A_FILE_1
+  A_PRT_1 -->|"bounding boxes and tessellation"| A_KERN_1
+  A_PRT_1 -->|"the bodies to print"| A_EVAL_1
+  A_PRT_1 -->|"build volume, slots and limits of the…"| A_PROF_1
+  A_REND_1 -->|"meshes, edge polylines, overlays and…"| A_API_1
+  A_TEST_1 -->|"the window it drives"| A_UI_1
+  A_TEST_1 -->|"the state it checks"| A_API_1
+  A_TEST_1 -->|"viewport pixels for captures"| A_REND_1
+  A_TEST_1 -->|"test programs and CI"| A_BLD_1
+  A_UI_1 -->|"commands, events and queries"| A_API_1
+  A_UI_1 -->|"the viewport and off-screen pictures"| A_REND_1
+  A_WOOD_1 -->|"registers and evaluates woodworking…"| A_EVAL_1
+  A_WOOD_1 -->|"registers woodworking commands"| A_DOC_1
+  A_WOOD_1 -->|"lumber and sheet stock with actual sizes"| A_LIB_1
+  A_WOOD_1 -->|"saw kerf and grain defaults, and waste…"| A_PROF_1
+  A_WOOD_1 -->|"quantities, gaps and interference for…"| A_ASM_1
+  A_WOOD_1 -->|"plan pages and 1:1 templates"| A_DRW_1
+  A_XCH_1 -->|"tessellation, STEP and face outlines"| A_KERN_1
+  A_XCH_1 -->|"sheets as flat graphics"| A_DRW_1
+  A_XCH_1 -->|"plates, placement and filament slots…"| A_PRT_1
+```
+
+#### A-API-1 — C interface
+
+The only door into the core. Every shell (the Qt app now, the iPad slices and the web version after 1.0) calls the same C functions in the same process: commands go in, events and meshes come out, all described by one versioned schema (SRC-15#p42-43, SRC-17#p7). Shells never see a B-rep shape, so a shell can be replaced without touching geometry code.
+
+The functions are declared in one header, `hackcad/hc_api.h`, and start with `hc_`. Commands, events and queries are UTF-8 JSON validated against the schema files that live beside the header in the code repository; meshes are plain binary arrays, because they are large. Lengths cross the interface in millimetres and angles in degrees (assumed: the sources do not fix the interface units); a value the user typed also travels as its original expression, such as `3 in + 5 mm`.
+
+Commands that only change intent return at once. Geometry is computed on the core's worker threads and announced later by events, so a shell polls events from its own loop and never waits inside a call. The contract tests call these functions directly and check every command and event against the schema (SRC-15#p59).
+
+**Level.** component · **Realizes.** F-APP-1, F-APP-2
+
+| | Statement |
+|---|---|
+| P1 | provides: document lifecycle — `hc_create`, `hc_destroy`, `hc_new`, `hc_open`, `hc_save`, `hc_close` |
+| P2 | provides: `hc_execute` — runs one schema-valid command (JSON) and returns a status and the new document revision |
+| P3 | provides: `hc_poll_events` — returns the events queued since the last call, in order, each with its document revision |
+| P4 | provides: `hc_fetch_mesh` — triangles, normals, face names and edge polylines of one body at a given revision and quality |
+| P5 | provides: `hc_query` — read-only views as JSON: model tree, history, parameters, constraints, warnings, tables and toolpaths |
+| P6 | provides: `hc_export` and `hc_import` — run an exporter or importer and return bytes or a list of problems |
+| P7 | provides: the command, event and query schema, with its version number, as JSON Schema files in the code repository |
+| U1 | uses A-DOC-1 — runs commands, undo and redo on the open document |
+| U2 | uses A-EVAL-1 — starts rebuild and preview jobs and reads shapes and meshes |
+| U3 | uses A-FILE-1 — opens, saves and recovers projects |
+| U4 | uses A-PRM-1 — parameter list, autocomplete and uses |
+| U5 | uses A-SOLV-1 — constraint, freedom and conflict views while sketching |
+| U6 | uses A-PROF-1 — lists type, printer and machine profiles |
+| U7 | uses A-LIB-1 — library search and insert |
+| U8 | uses A-XCH-1 — runs imports and exports |
+| U9 | uses A-DRW-1 — drawing sheets |
+| U10 | uses A-PRT-1 — print preparation |
+| U11 | uses A-WOOD-1 — cut list, layout and plans |
+| U12 | uses A-ASM-1 — joints, interference and BOM |
+| U13 | uses A-MOT-1 — links, drives and studies |
+| U14 | uses A-CAM-1 — jobs and toolpaths |
+| U15 | uses A-CAM-2 — simulation frames and warnings |
+| U16 | uses A-CAM-3 — posting G-code |
+| U17 | uses A-ELEC-1 — netlist, boards and wiring |
+| U18 | uses A-ELEC-2 — automatic layout and routing |
+| U19 | uses A-HELP-1 — hints, error coach and tutorial state |
+| U20 | uses A-RPT-1 — builds and sends problem reports |
+| K1 | Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface |
+| K2 | A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message |
+| K3 | The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON |
+| K4 | Every command, event and query MUST validate against the published schema, and the schema version MUST change when a message changes shape |
+| K5 | `hc_execute` MUST NOT block on a geometry rebuild; the result is announced by an event |
+| K6 | All functions for one context MUST be called from one thread; the core does its own threading behind them |
+
+---
+
+#### A-DOC-1 — Document store and command log
+
+Holds the open document and is the only place that changes it. A document stores intent, not geometry: the feature graph plus parameters is the source of truth, and shapes are a disposable cache (SRC-15#p46). Every user action is a serialisable command, so undo, redo, autosave and crash replay all work from one log (SRC-15#p45).
+
+A command names its type and arguments, is checked, then applied as a whole or not at all. The log keeps each command with the change it made and the reverse of that change, so undo is exact and unlimited across sketch and model work. Commands that belong together (one drag, one dialog OK) form a single undo step.
+
+Readers get an immutable snapshot of the document at a revision. That is what lets the evaluator work on another thread while the user keeps editing. The modules (woodworking, electronics, CAM and so on) register their own commands here, which is how every tool stays available in every project type (SRC-15#p45).
+
+**Level.** component · **Realizes.** F-APP-1, F-APP-2, F-TYPE-1, F-HIST-1, F-FAB-1, F-SKT-10, F-SKT-11
+
+| | Statement |
+|---|---|
+| P1 | provides: `execute(command)` — checks and applies one command atomically; returns the new revision or the reason it was refused |
+| P2 | provides: `undo()` and `redo()` — step through the log, across sketch, model and settings changes |
+| P3 | provides: `snapshot(revision)` — an immutable view of the document for other components |
+| P4 | provides: command registry — modules register command types with a schema, a check and an apply function |
+| P5 | provides: change events — which parts, features and parameters a command touched |
+| P6 | provides: reference graph — which items use an item, and a refusal that names the loop when a link would create a cycle |
+| U1 | uses A-FILE-1 — appends each committed command to the journal; loads and saves the document |
+| U2 | uses A-PRM-1 — checks expressions, names and parameter cycles before a command is accepted |
+| K1 | Every change to the document MUST go through a registered command; no component edits the document directly |
+| K2 | Undo followed by redo MUST restore a document whose saved JSON is byte-identical |
+| K3 | The number of undo steps MUST NOT be limited while the document is open |
+| K4 | A refused command MUST leave the document and the log unchanged |
+| K5 | Item IDs MUST be unique within a document and MUST NOT be reused after a deletion |
+
+---
+
+#### A-EVAL-1 — Feature evaluator and cache
+
+Turns the feature list into shapes. Each feature type is a pure function `evaluate(inputs, params) -> {shape, naming}`; the evaluator walks the graph from the first changed feature and reuses any result whose input hash it has seen (SRC-15#p44). Because the functions are pure, each feature is tested on its own with golden volumes, areas and face counts (SRC-15#p58).
+
+There are two kinds of job. A preview job evaluates only the feature being edited against its cached parents and returns a coarse mesh, so a drag stays live. A commit triggers a full-quality rebuild. Both run on worker threads, and a newer job cancels an older one (SRC-15#p42, SRC-15#p45). A failure is caught on the feature that failed and reported there; the features before it keep their result (SRC-15#p57).
+
+The built-in feature types live here: sketch-based solids, fillets, holes, patterns, fits, decoration, print features and casting states. Other modules register more types through the same interface. The cached result of every step also feeds the History bar pictures and the "final result while sketching" view.
+
+**Level.** component · **Realizes.** F-HIST-1, F-HIST-2, F-HIST-3, F-HIST-4, F-HIST-5, F-FEAT-1, F-FEAT-2, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-6, F-FEAT-7, F-FEAT-8, F-FEAT-9, F-FEAT-11, F-FEAT-12, F-SKT-9, F-PRM-4, F-MACH-2, F-MACH-3, F-MACH-4, F-MACH-5
+
+| | Statement |
+|---|---|
+| P1 | provides: `rebuild(snapshot)` — full-quality shapes, names and per-feature status, as a cancellable job |
+| P2 | provides: `preview(snapshot, feature, params)` — a coarse mesh of one edited feature against cached parents |
+| P3 | provides: feature-type registry — type name, parameter schema, and the pure `evaluate` function |
+| P4 | provides: `result(feature, revision)` — the cached shape, mesh, input hash and status after any history step |
+| P5 | provides: feature report — ok, warning or failed, with a reason in plain words and the references that were lost or guessed |
+| U1 | uses A-DOC-1 — reads the document snapshot and registers feature commands |
+| U2 | uses A-KERN-1 — every shape operation and tessellation |
+| U3 | uses A-NAME-1 — names new faces and edges and resolves references |
+| U4 | uses A-SOLV-1 — solved sketches as input to features |
+| U5 | uses A-PRM-1 — parameter values and yes/no conditions |
+| U6 | uses A-FILE-1 — optional shape cache stored in the project file |
+| K1 | A feature function MUST NOT read or write anything except its inputs and parameters |
+| K2 | The cache key MUST be a hash of the feature type, its version, its inputs and its parameter values |
+| K3 | A newer job for the same document MUST cancel an older unfinished one, and a cancelled job MUST NOT publish results |
+| K4 | A kernel error MUST be caught per feature and reported on that feature; it MUST NOT end the rebuild job or the app |
+| K5 | Preview of a typical edit SHOULD finish in under 100 ms, and a full rebuild of a 50-feature part in under 1 s |
+
+---
+
+#### A-KERN-1 — Kernel adapter
+
+A thin layer around Open CASCADE (OCCT) 8, the only place in HackCAD that includes its headers. It offers the operations HackCAD needs in HackCAD's own terms: create, extrude, boolean, fillet, shell, draft, tessellate, hide lines, read and write STEP (SRC-17#p3).
+
+The layer exists for two reasons. If a better kernel matures, it can replace OCCT here without changing features or shells. And every operation returns, with its result, the history of which input faces and edges became which output faces and edges, which persistent naming needs.
+
+Kernel failures on fillets and booleans are a known high risk (SRC-15#p61), so each operation catches OCCT exceptions, checks that the result is valid, retries with a wider tolerance where that is safe, and otherwise returns a reason the user can act on, such as the largest fillet radius that still works.
+
+**Level.** component · **Realizes.** F-FEAT-1, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-7, F-FEAT-9, F-XCH-3, F-DRW-1
+
+| | Statement |
+|---|---|
+| P1 | provides: solids — make, extrude, revolve, sweep, loft, boolean, fillet, chamfer, shell, draft, split, thread |
+| P2 | provides: measure — volume, area, bounding box, centre of mass, distance, interference volume, face and edge counts |
+| P3 | provides: `tessellate(shape, chord, angle)` — triangles per face and polylines per edge |
+| P4 | provides: hidden-line projection of a shape on a plane, as visible and hidden 2D curves |
+| P5 | provides: STEP read and write (AP214 and AP242), and binary shape storage for the cache |
+| P6 | provides: operation history — for every operation, which input faces and edges were modified, generated or deleted |
+| K1 | OCCT headers and types MUST NOT appear outside this element |
+| K2 | Every operation MUST return a result or an error value; no kernel exception leaves the adapter |
+| K3 | A result that fails the kernel's validity check MUST be returned as an error, not as a shape |
+| K4 | OCCT MUST be linked dynamically on the desktop and built without its viewer modules |
+| K5 | Operations MUST be safe to call from several worker threads on separate shapes |
+
+---
+
+#### A-NAME-1 — Persistent naming
+
+Gives faces and edges names that survive a rebuild, so a fillet still finds its edge after an earlier dimension changes. A name is the path that made the face or edge: feature ID, sketch entity ID and role, such as `extrude-7/line-3/side` (SRC-15#p45).
+
+References in the document store these names. After a rebuild the resolver first looks for the same name. If it is gone or ambiguous, the resolver looks for the closest match by geometry and marks the reference as a guess, so the user is told; if nothing is close enough, the reference is reported lost and the repair screen lets the user pick again. This is the biggest technical risk in the project (SRC-15#p60-61), so it is tested on a growing set of saved models: every tutorial step is stored, an upstream value is changed, and all references must still resolve (SRC-29#p7).
+
+Names are built from the operation history the kernel adapter returns. OCCT's own naming framework is not used, because HackCAD's names must also work without a kernel-specific document.
+
+**Level.** component · **Realizes.** F-HIST-2, F-SKT-1, F-SKT-6
+
+| | Statement |
+|---|---|
+| P1 | provides: `name(operation history, feature)` — a generator-path name for every new or changed face and edge |
+| P2 | provides: `resolve(reference, shape)` — exact, guessed with a similarity score, or lost |
+| P3 | provides: named features of a part — slots, holes and faces listed by the name a user sees |
+| U1 | uses A-KERN-1 — operation history and geometric measures for the similarity fallback |
+| K1 | The same inputs and parameters MUST always give the same names, on every platform |
+| K2 | A reference resolved by similarity MUST be flagged as a guess; it MUST NOT be reported as exact |
+| K3 | A reference MUST NOT be silently dropped; an unresolved one is reported lost with the feature that needs it |
+| K4 | On the naming corpus at least 95% of parametric edits MUST rebuild with every reference resolved |
+
+---
+
+#### A-SOLV-1 — Sketch solver
+
+Solves sketches: given lines, arcs and circles plus constraints and dimensions, it finds positions that satisfy all of them, and says what is still free. It wraps PlaneGCS, the solver from FreeCAD (SRC-15#p43, SRC-17#p3), and adds what HackCAD needs to explain itself: each remaining freedom as a direction, and each clash as the smallest useful set of rules that disagree.
+
+The same solver places parts on boards and plates. There each part is a rigid body with two positions and an angle, and only the directions the solver reports as free may be moved by auto layout (SRC-15#p46).
+
+The component is stateless: a sketch and a drag target go in, positions and a report come out. Property tests throw random drags at it and check that constraints still hold and that the count of freedoms is right (SRC-15#p58). The repeatability limit of 1e-6 mm is assumed. PlaneGCS is LGPL, so it is built as its own shared library. Its upstream source also uses Boost.Graph headers; that extra dependency is to be evaluated when the solver is first added.
+
+**Level.** component · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-4, F-SKT-5, F-SKT-6, F-SKT-7, F-SKT-8, F-ASM-4
+
+| | Statement |
+|---|---|
+| P1 | provides: `solve(sketch, drag)` — new positions, or the reason there is no solution |
+| P2 | provides: degrees of freedom — the count, and each free direction with the geometry it moves |
+| P3 | provides: conflict report — the constraints that disagree, the redundant ones, and the fixes that would resolve it |
+| P4 | provides: valid constraints for a selection, and auto-constraint suggestions while drawing |
+| P5 | provides: rigid 2D placement — parts as bodies with constraints, and their free directions |
+| K1 | A solve of a sketch with 200 entities SHOULD finish in under 16 ms |
+| K2 | When no solution exists the solver MUST return the original positions unchanged |
+| K3 | The same sketch and drag MUST give the same result within 1e-6 mm |
+| K4 | PlaneGCS MUST be built as a separate shared library on the desktop, and its types MUST NOT leave this element |
+
+---
+
+#### A-PRM-1 — Parameter engine
+
+Evaluates named values and formulas. A formula can use other parameters and mix units, such as `travel + 100` or `3 in + 5 mm`; parameters are evaluated in dependency order and a cycle is refused with the loop named (SRC-15#p39, SRC-15#p46).
+
+Names are looked up in scopes. A name used in a part is found in that part first, then in the project. `printer.slip`, `stock.thickness` and `gear.teeth` name the printer, material and template scopes, which are read-only here and come from a profile, the stock a part was cut from, or a library part (SRC-15#p39, SRC-18#p5). Variant tables are sets of parameter values, so a variant is only another way to fill in the same parameters.
+
+The engine is a pure function from a parameter table to values, with no knowledge of features. The document store asks it to check an expression before a command is accepted; the evaluator asks it for values.
+
+**Level.** component · **Realizes.** F-PRM-1, F-PRM-2, F-PRM-3, F-PRM-4
+
+| | Statement |
+|---|---|
+| P1 | provides: `parse(expression)` — a checked formula with its units, or the position and reason of the error |
+| P2 | provides: `evaluate(parameters, scopes, variant)` — every value in millimetres, degrees, count or yes/no |
+| P3 | provides: dependency order, uses of a name, and the loop when a cycle is found |
+| P4 | provides: autocomplete list with current values |
+| U1 | uses A-PROF-1 — read-only printer and machine values |
+| K1 | A cycle MUST be refused with the names in the loop, and the previous values MUST stay in force |
+| K2 | Values in the printer, material and template scopes MUST NOT be changed by a document command that edits parameters |
+| K3 | A formula that adds a length to an angle, or divides by zero, MUST be refused with a reason |
+| K4 | Evaluation MUST NOT run any code other than the built-in arithmetic and functions |
+
+---
+
+#### A-FILE-1 — Project file format
+
+Reads and writes `.hackcad` files and the recovery journal. A `.hackcad` file is a zip with versioned JSON: `manifest.json` (format version, app version, units, thumbnail), `document.json` (parameters, parts, features, sketches, assemblies, drawings), `library/` (copies of the library templates used, so the project opens offline), an optional `cache/` of shapes, and `thumb.png` (SRC-15#p48).
+
+The JSON is written with a stable key order and one feature per array entry, so designs diff well in git. Fields this version does not know are kept and written back, so a newer file survives an older app. Every format change ships one pure function, `migrate_vN_to_vN+1`, and opening an old file runs the chain (SRC-15#p48).
+
+The journal is a separate file that receives each committed command as it happens. After a crash the app reopens the last saved or autosaved project and replays the journal; autosave runs every 60 seconds (SRC-15#p57). The same JSON reader serves profiles and library templates.
+
+The sources name no JSON or zip library. Assumed: a small JSON reader and writer in the core, since stable order and unknown fields need one anyway, and zlib (already pulled in by lib3mf) for the zip.
+
+**Level.** component · **Realizes.** F-APP-1, F-APP-2
+
+| | Statement |
+|---|---|
+| P1 | provides: `read(path)` and `write(path, document)` — a whole project, with problems listed by field |
+| P2 | provides: `migrate(json)` — the chain of version steps up to the current format |
+| P3 | provides: journal — append a command, list the commands since a save, and clear |
+| P4 | provides: shape cache — store and fetch a shape by its input hash |
+| P5 | provides: JSON reader and writer with stable key order and unknown fields kept |
+| K1 | Saving MUST write a temporary file and then replace the target, so a crash never leaves a half-written project |
+| K2 | Saving an unchanged document twice MUST give byte-identical JSON |
+| K3 | Unknown fields MUST be preserved on save at every level of the document |
+| K4 | A file with a newer major format version MUST NOT be overwritten; it opens read-only with a message |
+| K5 | Deleting the shape cache from a file MUST NOT change the model it opens as |
+| K6 | Reading a damaged or hostile file MUST end in an error message, never in a crash or a write outside the project |
+
+---
+
+#### A-PROF-1 — Type, printer and machine profiles
+
+Loads everything a space can configure as data. A type profile sets the start templates, toolbar layout, units, library shelves, drawing template and export presets of a project type; there are four: Woodworking, 3D print, Electronics and Machining (SRC-15#p4-6, SRC-15#p45). A printer profile holds build volume, colour slots and clearance values. A machine profile holds travel, maximum feed and spindle speed, the tool-change method, probe and bitsetter support, and the G-code post (SRC-15#p55). The tool library lists the bits the space owns.
+
+Profiles ship with the app. A space can override them from a shared folder, and a user from their own folder; the nearest one wins field by field. Version 1 ships the Prusa MK4, the Bambu P1S with AMS, the Shapeoko 3 XL, and the Genmitsu as a machine that cannot post until its travel has been entered. The Genmitsu profile changes tools inside a job, because the space's own controller re-measures Z with a bitsetter (SRC-31).
+
+Adding a project type or a machine is therefore a data file, not code.
+
+**Level.** component · **Realizes.** F-TYPE-1, F-TYPE-2, F-TYPE-3, F-PRT-1, F-CAM-3, F-CAM-6, F-MACH-2
+
+| | Statement |
+|---|---|
+| P1 | provides: type profiles — templates, toolbar groups, tool sets, units, shelves, drawing template and export presets |
+| P2 | provides: printer profiles — build volume, slots, nozzle and clearance values |
+| P3 | provides: machine profiles and tool library — travel, feeds, spindle, tool change, probe, post and the bits the space owns |
+| P4 | provides: layered lookup — built-in, then space folder, then user folder, with the source of each value |
+| P5 | provides: standard tables shipped as data — ISO 286 fits, thread sizes and material shrink values, each with its source |
+| U1 | uses A-FILE-1 — reads versioned JSON and keeps unknown fields |
+| K1 | A profile MUST hold data only; nothing in it is executed |
+| K2 | A missing or invalid override file MUST be reported and skipped, and the built-in profile used |
+| K3 | A machine profile without measured travel MUST be marked as not ready to post |
+| K4 | Built-in profiles MUST be read-only; a change is saved to the space or user folder |
+
+---
+
+#### A-LIB-1 — Component library
+
+Gives every project the same parts: fasteners, motors, bearings, boards, lumber, sheet goods and metal stock. A library item is itself a parametric HackCAD part with a size table, named connectors for snapping, a footprint (what it cuts into a host) and metadata such as its dimension source, so one mechanism serves built-in parts, gears and members' own templates (SRC-15#p48, SRC-15#p50-51).
+
+There are three shelves of origin: the built-in library, read-only and updated with releases; the space library on a shared drive, curated by an admin; and the user's own. Inserting a part copies a snapshot of the template into the project, so the project opens without a network.
+
+A part is inserted as a Reference (a ghost, left out of the bill of materials and exports), a Part (a real body) or a Footprint (a real part that also cuts the host). Connectors found under the pointer drive the snap and the proposed joint.
+
+**Level.** component · **Realizes.** F-LIB-1, F-LIB-2, F-LIB-3, F-WOOD-1, F-MACH-1, F-ELEC-9
+
+| | Statement |
+|---|---|
+| P1 | provides: search and shelves — items by name, tag, category and project type |
+| P2 | provides: `insert(template, size, mode, target)` — a command that adds a snapshot and an instance |
+| P3 | provides: connectors — named frames for snapping and joint suggestions |
+| P4 | provides: footprints — the cut a part makes in its host |
+| P5 | provides: publish — turn a part into a template with chosen parameters exposed and the rest locked |
+| P6 | provides: stock items — lumber, sheet, bar and tube with nominal and actual sizes |
+| U1 | uses A-DOC-1 — inserts through commands |
+| U2 | uses A-EVAL-1 — builds a template at a chosen size and applies footprints |
+| U3 | uses A-FILE-1 — reads template files and stores snapshots in the project |
+| U4 | uses A-PROF-1 — shelves per project type and the space library folder |
+| K1 | A template MUST hold data only; a file that contains anything executable is refused |
+| K2 | The project MUST open with all its library parts when the library folder cannot be reached |
+| K3 | The built-in library MUST be read-only |
+| K4 | Every built-in item MUST name the source of its dimensions |
+
+---
+
+#### A-XCH-1 — Importers and exporters
+
+Reads and writes every file format except HackCAD's own. Each exporter is a pure function `export(shapes or sheet, options) -> bytes`, so each format is tested without the user interface by parsing what it wrote (SRC-15#p51).
+
+It writes STL, 3MF with colours and plates (through lib3mf), STEP, DXF (R12 and 2000), SVG, PDF and CSV; it reads STEP, meshes (STL, OBJ, 3MF) as reference bodies, and SVG and DXF as sketch geometry. HackCAD has its own DXF, SVG and PDF writers so that arcs stay arcs, sizes are true, and layers and colours follow the operation. The 0.01 mm limit on scale is assumed.
+
+Two checks run before any 2D file is written, because they cause most real failures: segments are joined within 0.001 mm, and open loops are reported (SRC-15#p52).
+
+**Level.** component · **Realizes.** F-XCH-1, F-XCH-2, F-XCH-3, F-XCH-4, F-FEAT-11
+
+| | Statement |
+|---|---|
+| P1 | provides: mesh export — STL and 3MF from tessellated bodies with colours, slots and plates |
+| P2 | provides: solid exchange — STEP in and out |
+| P3 | provides: flat export — DXF, SVG and PDF from faces, sketches, sheets and layers |
+| P4 | provides: table export — CSV from named columns and rows |
+| P5 | provides: import — meshes as reference bodies; SVG and DXF as curves with their layers |
+| P6 | provides: pre-export check — open loops, unit and size problems |
+| U1 | uses A-KERN-1 — tessellation, STEP and face outlines |
+| U2 | uses A-DRW-1 — sheets as flat graphics |
+| U3 | uses A-PRT-1 — plates, placement and filament slots for 3MF |
+| K1 | An exporter MUST NOT change the document, read the clock or write to disk; it returns bytes |
+| K2 | The same input and options MUST give the same bytes |
+| K3 | Flat exports MUST be at true scale: DXF sets `$INSUNITS`, SVG sets width and height in mm, and a 100 mm line measures 100 mm within 0.01 mm |
+| K4 | Circles and arcs MUST be written to DXF and SVG as true arcs, not as line segments |
+| K5 | A contour that is open by more than 0.001 mm MUST be reported before the file is written |
+
+---
+
+#### A-DRW-1 — Drawing engine
+
+Turns a model into paper. It places projected, section and detail views of a part on a sheet, works out hidden lines through the kernel, lays out dimensions by drafting rules, and fills the title block, hole tables and thread callouts from the model (SRC-15#p11, SRC-15#p18).
+
+The result is a flat list of lines, arcs, text and fills in millimetres, which the viewport draws and the exporters write; the two can therefore never differ. The same dimension layout (extension lines, stacked tiers, equal features dimensioned once) is used for sketches in the viewport and for sheets (SRC-15#p41). Sheets and exports always use the Standard style, whatever the user has chosen on screen.
+
+Sheets hold no copies of geometry. When the model changes, views are recomputed; hidden-line results are cached per view (SRC-15#p52). The 0.01 mm limit on paper is assumed.
+
+**Level.** component · **Realizes.** F-DRW-1, F-DRW-2, F-DRW-3, F-DRW-4, F-MACH-3, F-WOOD-5, F-WOOD-7
+
+| | Statement |
+|---|---|
+| P1 | provides: `layout(sheet, snapshot)` — flat graphics for one sheet, with any dimension whose reference was lost |
+| P2 | provides: projected, section, detail and isometric views, in first or third angle |
+| P3 | provides: dimension layout rules, in Guided and Standard label styles |
+| P4 | provides: hole table, thread callouts, datum labels, tolerance block and title block from model data |
+| P5 | provides: 1:1 templates — true-size outlines tiled over pages with a check square |
+| U1 | uses A-KERN-1 — hidden lines and section cuts |
+| U2 | uses A-EVAL-1 — shapes, hole features and model dimensions |
+| U3 | uses A-DOC-1 — sheet commands and document properties |
+| K1 | Sheets and exports MUST always use the Standard dimension style |
+| K2 | A view MUST update after a model change; a dimension whose edge is gone MUST be marked, not deleted |
+| K3 | View geometry MUST be at the sheet's scale within 0.01 mm on paper |
+
+---
+
+#### A-PRT-1 — Print preparation
+
+Gets bodies ready for a printer. It checks each body against the printer's build volume, compares orientations by support need and surface finish, flags areas that need support, and packs copies on plates grouped by material (SRC-15#p19, SRC-15#p28).
+
+Slicing stays in the member's own slicer. HackCAD's job ends with a 3MF that opens there with the right colours in the right filament slots and the plates already arranged. Printer limits come from the printer profile; nothing here is fixed in code.
+
+**Level.** component · **Realizes.** F-PRT-1, F-PRT-2, F-PRT-3, F-XCH-2
+
+| | Statement |
+|---|---|
+| P1 | provides: bed check — which bodies do not fit, in which direction and by how much |
+| P2 | provides: orientation candidates — each with support area, height and a finish rating |
+| P3 | provides: support check — faces steeper than the printer's overhang limit |
+| P4 | provides: plate packing — quantity, spacing and grouping by material |
+| P5 | provides: slot map — colour and filament slot for every body and face |
+| U1 | uses A-KERN-1 — bounding boxes and tessellation |
+| U2 | uses A-EVAL-1 — the bodies to print |
+| U3 | uses A-PROF-1 — build volume, slots and limits of the printer |
+| K1 | A body larger than the build volume MUST be flagged and MUST NOT be placed on a plate |
+| K2 | Packed bodies MUST stay inside the build volume and MUST NOT overlap |
+| K3 | Packing the same bodies with the same settings MUST give the same plates |
+
+---
+
+#### A-WOOD-1 — Cut list and sheet layout
+
+The woodworking module. It registers the features a woodworker needs (cut from stock, dado, rabbet, mortise and tenon, dowel, pocket hole, box joint, cabinet, drawers, glue-up, turning profile, inlay) and derives what the shop needs from them: cut list, board feet, sheet count, sheet layout and lumber order (SRC-15#p6, SRC-15#p19).
+
+Each part remembers the stock it was cut from, its grain direction and its cuts, so the cut list is always computed from the model and never stored (SRC-15#p47). Joinery changes both parts of a joint in one step, and a lengthened part shows why in the cut list.
+
+Printed plans are built here from drawing sheets: an overview, one page per part with fractional dimensions, the cut list and optional 1:1 templates.
+
+**Level.** component · **Realizes.** F-WOOD-1, F-WOOD-2, F-WOOD-3, F-WOOD-4, F-WOOD-5, F-WOOD-6, F-WOOD-7, F-WOOD-8
+
+| | Statement |
+|---|---|
+| P1 | provides: woodworking feature types — cut from stock, joinery, cabinet, drawers, glue-up, turning and inlay |
+| P2 | provides: `cut_list(snapshot)` — part, quantity, stock, finished size, grain and notes such as added tenon length |
+| P3 | provides: sheet layout — parts placed on sheets with kerf and grain respected |
+| P4 | provides: lumber order — board feet by species and grade with a waste factor |
+| P5 | provides: plan set — the pages of a printed plan in order |
+| U1 | uses A-EVAL-1 — registers and evaluates woodworking features |
+| U2 | uses A-DOC-1 — registers woodworking commands |
+| U3 | uses A-LIB-1 — lumber and sheet stock with actual sizes |
+| U4 | uses A-PROF-1 — saw kerf and grain defaults, and waste factors |
+| U5 | uses A-ASM-1 — quantities, gaps and interference for the test fit |
+| U6 | uses A-DRW-1 — plan pages and 1:1 templates |
+| K1 | The cut list MUST be computed from the model on demand and MUST NOT be stored in the document |
+| K2 | Sizes MUST come from the stock's actual dimensions, not its nominal ones |
+| K3 | A layout MUST keep the saw kerf between parts and MUST NOT turn a part against its grain |
+
+---
+
+#### A-ASM-1 — Assembly and joint solver
+
+Puts parts together. An instance is only a reference to a part, library item, board or sub-assembly, plus a transform, so a 500-part assembly stays light (SRC-15#p45). Joints (fastened, revolute, slider, cylindrical, planar, ball) are solved by a small rigid-body solver that finds where every instance sits and how it can still move.
+
+Flat placement, such as a button that must line up with a case opening, is a different problem and goes to the sketch solver with each part as a rigid body (SRC-15#p46). The result of either is a transform and a state in plain words: Placed, Partly placed or Free.
+
+The component also answers questions about the whole: what overlaps, what order it explodes in, and what to buy, print and cut, grouped by fabrication process. The 16 ms target for a dragged joint is assumed from the sketch budget; the sources ask only that 500 parts stay interactive (SRC-15#p21).
+
+**Level.** component · **Realizes.** F-ASM-1, F-ASM-2, F-ASM-3, F-ASM-4, F-WOOD-8, F-SKT-11
+
+| | Statement |
+|---|---|
+| P1 | provides: instances and sub-assemblies — insert, move, group, and edit the source part in place |
+| P2 | provides: `solve(assembly, joint values)` — a transform for every instance, its free movements, or the joints that disagree |
+| P3 | provides: joint suggestions from matching connectors |
+| P4 | provides: part positioning constraints with Placed, Partly placed and Free states |
+| P5 | provides: interference check — pairs that overlap, with the volume, and pairs closer than a given gap |
+| P6 | provides: exploded order and bill of materials grouped by process |
+| U1 | uses A-DOC-1 — assembly commands and the reference graph |
+| U2 | uses A-EVAL-1 — shapes of the parts |
+| U3 | uses A-KERN-1 — interference and distance |
+| U4 | uses A-SOLV-1 — flat placement of parts as rigid bodies |
+| U5 | uses A-LIB-1 — connectors and footprints of library parts |
+| K1 | An instance MUST NOT copy the geometry of its source |
+| K2 | Reference bodies MUST be left out of the bill of materials and exports |
+| K3 | A joint that cannot be satisfied MUST be reported, and every instance MUST keep its last valid place |
+| K4 | An assembly of 500 instances MUST stay interactive: solving one dragged joint SHOULD take under 16 ms |
+
+---
+
+#### A-MOT-1 — Motion links and studies
+
+Makes assemblies move. A link ties two joints together by a ratio (gear, belt, lead screw, rack), a drive turns one joint, and a study runs the mechanism through a cycle while recording any joint value and checking for collisions (SRC-15#p17, SRC-15#p22).
+
+It also holds the calculations that go with a mechanism: belt length from pulley sizes and centres, gear centres from module and teeth, steps per millimetre and per degree from motor and microstepping, the type and swing of a four-bar linkage, and the lifted weight against a spring's range. These are plain functions with exact expected values in the tutorials, such as 80 steps/mm at 1/16 and a 1,370 mm belt loop for the camera slider.
+
+A study reads the assembly and never changes it. Results are recomputed after a parameter change, not saved. The limit on ratio error is assumed.
+
+**Level.** component · **Realizes.** F-MOT-1, F-MOT-2, F-MOT-3, F-MOT-4
+
+| | Statement |
+|---|---|
+| P1 | provides: links and drives — gear, belt, lead screw and rack ratios between joints, and a motor on a joint |
+| P2 | provides: `study(mechanism, range, steps)` — joint values per step, collisions and clearances, as a cancellable job |
+| P3 | provides: generators — gear pair, belt and pulley, rack, cam, bevel and worm, with their joints and link |
+| P4 | provides: linkage check — type, swing angle and suggested lengths, and bars made from the sketch |
+| P5 | provides: drive figures — belt length, steps per mm, steps per degree, and the spring or lift hardware match |
+| U1 | uses A-ASM-1 — joints, transforms and interference at each step |
+| U2 | uses A-EVAL-1 — registers gear, pulley and cam feature types |
+| U3 | uses A-DOC-1 — commands for links, drives and studies |
+| U4 | uses A-LIB-1 — motors, pulleys, belts and lift hardware |
+| K1 | A link MUST keep its ratio exactly: after any number of turns the driven joint is where the ratio says, within 1e-6 of a turn |
+| K2 | A study MUST NOT change the document |
+| K3 | A drive MUST stop at a joint's limits and report which limit was reached |
+
+---
+
+#### A-CAM-1 — Toolpath engine
+
+Works out how to cut a part. A job names a machine, its stock and one or more setups; a setup has a side, a zero and an ordered list of operations. Machining intent already on the model (a pocket, a hole, engraved text) becomes operations by itself (SRC-15#p53-54).
+
+Toolpaths for pockets, profiles and V-carving come from Clipper2 polygon offsets. Relief and 3D finishing use a drop-cutter over a height field, planned on OpenCAMLib after it has been evaluated (SRC-15#p43). Circuit boards go through the same engine: copper, drill and outline layers become isolation, drill and outline operations (SRC-15#p7).
+
+For every operation the component recommends a tool from the space's library with a one-line reason, and fills in feeds and speeds for the tool, material and machine. Every toolpath is a list of moves in the setup's coordinates; nothing about a particular controller is known here. The 0.01 mm gouge limit is assumed; the time budgets come from SRC-15#p56.
+
+**Level.** component · **Realizes.** F-CAM-1, F-CAM-2, F-CAM-3, F-CAM-7, F-CAM-8
+
+| | Statement |
+|---|---|
+| P1 | provides: `toolpath(job, setup, operation)` — moves with feed and spindle speed, as a cancellable job |
+| P2 | provides: operations from model features, and the explanation of each |
+| P3 | provides: tool recommendation with its reason, and feeds and speeds in Gentle, Normal and Fast |
+| P4 | provides: two-sided setups — flip axis, registration pins and pin alignment check |
+| P5 | provides: height fields — from images, models and meshes |
+| P6 | provides: board milling job — isolation per side, one drill operation per hole size, and outline with tabs last |
+| U1 | uses A-DOC-1 — job, setup and operation commands |
+| U2 | uses A-EVAL-1 — the finished and as-cast shapes and their machining intent |
+| U3 | uses A-KERN-1 — face outlines, sections and surface meshes |
+| U4 | uses A-PROF-1 — machine limits, tool library and presets |
+| U5 | uses A-ELEC-1 — copper, drill and outline layers, and the design check result |
+| U6 | uses A-XCH-1 — copper layers imported from SVG or DXF |
+| K1 | 2.5D operations MUST be recomputed in under 2 s after a model edit |
+| K2 | A 300 × 300 mm relief at 0.1 mm resolution SHOULD finish in under 60 s, in the background, and MUST be cancellable |
+| K3 | A toolpath MUST NOT cut into the finished part by more than 0.01 mm |
+| K4 | A space where the tool does not fit MUST be reported, not skipped silently |
+| K5 | A board with an unresolved design check error MUST NOT get a job that can be posted |
+
+---
+
+#### A-CAM-2 — Stock simulation
+
+Shows and checks a whole job before any G-code leaves the app. The stock is a height field; each move lowers it by the shape of the tool. Playing the job back shows material coming off at 60 frames per second on the space's PCs (SRC-15#p43, SRC-15#p56).
+
+The checks are what make posting safe: cutting into the model, material left behind, a rapid move through stock, a tool that is too short, a move outside the machine's travel. They are computed in the core from the moves and the height field, so the same job gives the same warnings on every computer and in CI, where there may be no graphics card. The graphics card is used only for playback (assumed split: the sources ask for a GPU height field and do not say where the checks run).
+
+The warnings are the gate: the G-code post refuses a job while any of them is an error.
+
+**Level.** component · **Realizes.** F-CAM-4, F-CAM-5, F-CAM-7
+
+| | Statement |
+|---|---|
+| P1 | provides: `simulate(job)` — warnings and errors per operation, remaining stock and run time |
+| P2 | provides: playback data — the stock height field and tool position at any moment, for the viewport |
+| P3 | provides: run-time estimate per operation and per setup |
+| P4 | provides: workholding check — clamp contact on the as-cast shape, with thin and rough faces |
+| U1 | uses A-CAM-1 — toolpaths, stock and setups |
+| U2 | uses A-PROF-1 — travel, feeds and tool geometry |
+| K1 | Gouges, rapid moves through stock and moves outside travel MUST be errors; uncut material MUST be a warning |
+| K2 | Warnings MUST be computed without a graphics card and MUST be the same on every platform |
+| K3 | A simulation result MUST be marked out of date as soon as the job, tool, machine or model it used changes |
+
+---
+
+#### A-CAM-3 — G-code post
+
+Writes the G-code. Toolpaths become generic RS-274, which all the space's machines accept, through a template per controller dialect (SRC-15#p34, SRC-15#p55). G-code can break a machine or hurt someone, so this component is built to refuse: it posts nothing while the simulation is missing, out of date or shows an error, and nothing for a machine whose travel is unknown (SRC-15#p56).
+
+Each file starts with a commented summary of tools, setups, stock and zero. A dry run raises Z so the machine cuts air; it is on by default for a member's first job on a machine.
+
+Tool changes follow the machine profile. A machine that changes tools inside a job gets one file per setup (per side, for a board) with the changes inside it; a machine that cannot gets one file per tool. The Genmitsu changes tools mid-job: its controller re-measures Z with a bitsetter after each change, so the post writes the change and never a Z offset of its own (SRC-31). The exact command that controller expects is still open and is a setting in its dialect template.
+
+**Level.** component · **Realizes.** F-CAM-5, F-CAM-6, F-CAM-8
+
+| | Statement |
+|---|---|
+| P1 | provides: `post(job, options)` — one or more G-code files with names, or the reasons posting is blocked |
+| P2 | provides: setup sheet — tools, stock, zero, flip direction and run time, as a printable page |
+| P3 | provides: air-cut test file for the machine setup wizard — a square, a circle and a Z move |
+| P4 | provides: dialect templates — header, units, arcs, tool change and end, as data files |
+| U1 | uses A-CAM-1 — moves, tools and setups |
+| U2 | uses A-CAM-2 — the simulation result that allows posting |
+| U3 | uses A-PROF-1 — travel, tool-change method and dialect of the machine |
+| U4 | uses A-DRW-1 — layout of the setup sheet |
+| K1 | A file MUST NOT be written while the simulation is missing, out of date or has an error |
+| K2 | Every move MUST lie inside the machine's travel, and a machine without measured travel MUST NOT be posted to |
+| K3 | Every file MUST begin with comments naming the tools, setup, stock and zero, and MUST set units and positioning mode before the first move |
+| K4 | Around a tool change the post MUST retract to safe height and stop the spindle, and MUST NOT write a tool length or Z offset for a machine that re-measures Z |
+| K5 | A dialect template MUST be data; it cannot switch off the checks in K1 and K2 |
+
+---
+
+#### A-ELEC-1 — Netlist and board model
+
+The electronics module. One project has one netlist: the list of which pins are connected. Boards, breadboards and the schematic are views that each hold only placement and copper or wires; a connection changed in one view is changed in the netlist, and the other views show the difference as an airwire still to make or an extra connection to remove (SRC-15#p45).
+
+A board can be drawn here (one or two layers), built on a breadboard, perfboard, stripboard or bus-pattern board, or linked from KiCad as a read-only reference that reloads when its file changes. A linked board is found by path and content hash, and its holes and connectors keep their names over a reload so that joints survive (SRC-15#p45). Either way the result is a part with component bodies, so enclosures work the same for all of them.
+
+The module also derives wiring lists, pin maps, build sheets and machine configuration files, and runs the design check: clearance, width, unconnected pins and safety rules such as an E-stop wired only to a pin.
+
+**Level.** component · **Realizes.** F-ELEC-1, F-ELEC-2, F-ELEC-3, F-ELEC-5, F-ELEC-6, F-ELEC-7, F-ELEC-8, F-ELEC-9, F-CAM-8
+
+| | Statement |
+|---|---|
+| P1 | provides: project netlist — nets, pins and part ratings, with a JSON export for other tools |
+| P2 | provides: boards and proto boards — placement, traces, vias, wires, bridges, strip cuts and jumpers, with connectivity of every hole |
+| P3 | provides: view differences — connections still to make and connections the netlist does not have |
+| P4 | provides: design check — clearance, width, shorts, unconnected pins, part safety rules, with a fix for each |
+| P5 | provides: KiCad link — outline, holes, component bodies and connectors, reloaded when the file changes |
+| P6 | provides: board to 3D and enclosure features — standoffs, port cutouts and lid, for drawn, linked and measured boards |
+| P7 | provides: wiring list, pin map, build sheet and machine configuration export |
+| P8 | provides: copper, drill and outline layers for milling |
+| U1 | uses A-DOC-1 — electronics commands |
+| U2 | uses A-EVAL-1 — registers board and enclosure feature types |
+| U3 | uses A-LIB-1 — electronic parts, footprints and proto board hole maps |
+| U4 | uses A-PROF-1 — milling bit limits that set trace width and clearance |
+| U5 | uses A-ASM-1 — part positioning constraints and case openings |
+| U6 | uses A-MOT-1 — steps per mm, steps per degree and travel limits for the machine configuration |
+| U7 | uses A-DRW-1 — 1:1 build sheet and schematic graphics |
+| U8 | uses A-XCH-1 — STEP import when a KiCad file cannot be read |
+| K1 | A project MUST have exactly one netlist, and every view MUST read and change connections only through it |
+| K2 | A view MUST NOT be rewired silently; a difference is shown as an airwire or an extra-connection marker |
+| K3 | A linked KiCad board MUST NOT be edited or written to; only a copy can be edited |
+| K4 | A KiCad reload MUST keep the identity of holes and connectors that still exist |
+| K5 | Boards MUST have one or two copper layers |
+
+---
+
+#### A-ELEC-2 — Automatic layout and routing
+
+Places parts and routes traces so that a member's tested breadboard becomes a board that can be milled. Placement starts from the breadboard arrangement, moves only parts and directions that are free, and leaves fixed parts alone (SRC-15#p32). Routing is a grid maze router for single-sided through-hole boards, small enough to run live while a part is dragged; when a trace has no path it adds a jumper rather than giving up (SRC-15#p45, SRC-28#p13).
+
+The same router helps with hand routing: route assist runs one net at a time and pushes neighbouring traces aside within the clearance. Hand-drawn and locked traces are never moved.
+
+The quality of automatic placement is a known risk, so a short spike on the tutorial boards comes first (SRC-15#p62). Double-sided boards are routed by hand in version 1. Freerouting could be run as a separate program through its file format, but it is GPL and no stage includes it.
+
+**Level.** component · **Realizes.** F-ELEC-2, F-ELEC-4
+
+| | Statement |
+|---|---|
+| P1 | provides: `place(board, seed, priority)` — positions for the free parts |
+| P2 | provides: `route(board, nets)` — traces and jumpers, and the connections it could not make with what is in the way |
+| P3 | provides: route assist — one net with push-and-shove, as a preview |
+| P4 | provides: live re-route — the nets of a moved part, while it is being dragged |
+| P5 | provides: result card — connections made out of total, jumpers, board size and design check |
+| U1 | uses A-ELEC-1 — netlist, boards, rules and design check |
+| U2 | uses A-ASM-1 — which directions each part is free to move in |
+| K1 | Placed and locked parts and locked traces MUST NOT be moved |
+| K2 | The same board, seed and settings MUST give the same result |
+| K3 | Every trace it makes MUST meet the board's width and clearance rules |
+| K4 | Layout MUST run on a worker thread and MUST be cancellable; a cancelled run leaves the board unchanged |
+| K5 | GPL routing code MUST NOT be linked into HackCAD |
+
+---
+
+#### A-REND-1 — Viewport renderer
+
+Draws the 3D view. It is one renderer written against the WebGPU interface and run through Dawn, which uses Direct3D 12 on Windows, Metal on macOS and Vulkan on Linux; the browser's own WebGPU will serve the web version (SRC-15#p44, SRC-17#p4). It takes a window handle from the shell and meshes from the C interface, so it belongs to neither and can be reused by every shell.
+
+It draws shaded faces and edge lines, ghost previews, sketch overlays, section cuts, see-through parts, materials, toolpaths and the stock during simulation. It answers what is under the pointer by face and edge name. It also draws off-screen: a fixed three-quarter view of each history step for the step pictures (SRC-15#p45), file thumbnails, and captures for tests.
+
+Large models are kept smooth by drawing repeated parts once with many transforms and by switching distant parts to lighter meshes.
+
+**Level.** container · **Realizes.** F-VIEW-1, F-VIEW-2, F-VIEW-3, F-VIEW-4, F-VIEW-6, F-HIST-3, F-HIST-5, F-FEAT-2, F-CAM-4
+
+| | Statement |
+|---|---|
+| P1 | provides: `attach(native window)` — draws into a window the shell owns, and follows its size and scale |
+| P2 | provides: scene — bodies, ghosts, sketches, dimensions, toolpaths and height fields, each with its display mode |
+| P3 | provides: camera — orbit, pan, zoom, standard views, perspective and orthographic, linked cameras |
+| P4 | provides: `pick(x, y)` — the face, edge, sketch item or part under the pointer, by name |
+| P5 | provides: `render_image(scene, camera, size)` — off-screen pictures for history steps, thumbnails and tests |
+| U1 | uses A-API-1 — meshes, edge polylines, overlays and simulation frames |
+| K1 | The renderer MUST only use the WebGPU interface; no direct Direct3D, Metal, Vulkan or OpenGL calls |
+| K2 | The view MUST run at 60 frames per second with 500,000 triangles on the hardware floor, using lighter meshes beyond that |
+| K3 | The renderer MUST NOT compute or change geometry |
+| K4 | If no suitable graphics device is found, the app MUST say so in plain words and keep the document safe; it MUST NOT crash |
+| K5 | A lost graphics device MUST be recreated without losing the document |
+
+---
+
+#### A-UI-1 — Qt desktop shell
+
+The desktop app people see: one window with the workspace tabs, toolbar, model tree, library rail, properties panel, history bar, hint bar and status bar, all standard Qt 6 widgets around the viewport (SRC-16#p3-5, SRC-17#p6). It decides how things look and which command a click sends. It decides nothing about geometry, parameters or files.
+
+The shell is thin on purpose. Every rule lives in the core, so that an iPad app or a different toolkit costs only user-interface work, and so that tests of the rules need no window (SRC-17#p7). What the shell shows comes from events and queries; which tools, shelves and units it offers comes from the type profile.
+
+Things that belong to the operating system also live here: file dialogs, the credential store, the network connection used to send a problem report, key bindings, and display scaling. All text the user reads goes through Qt's translation system, and every control has an object name, which the acceptance scripts use to find it.
+
+**Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
+
+| | Statement |
+|---|---|
+| P1 | provides: application window — start screen, workspaces, panels, dialogs and the 12 shell regions |
+| P2 | provides: tools as interaction — select, preview, commit; each turned into commands |
+| P3 | provides: platform services — credential store, HTTPS transport, file dialogs and shortcuts |
+| P4 | provides: stable object names for every control, for tests and screen readers |
+| U1 | uses A-API-1 — commands, events and queries |
+| U2 | uses A-REND-1 — the viewport and off-screen pictures |
+| K1 | The shell MUST reach the core only through the C interface; it MUST NOT include a core or kernel header |
+| K2 | The user-interface thread MUST NOT wait for a rebuild, a simulation, an export or the network |
+| K3 | The shell MUST work without a network and MUST NOT send anything without the user asking |
+| K4 | Every user-visible string MUST be translatable, and every control MUST have an object name and an accessible name |
+| K5 | Qt MUST be linked dynamically, using only modules available under the LGPL |
+
+---
+
+#### A-HELP-1 — Hints, error coach and tutorial engine
+
+Teaches the app from inside it. It works out the next sensible step in one sentence for the hint bar, turns a failed feature or a refused rule into an explanation with a fix, feeds the step cards of guided mode, and runs the built-in ten-minute tutorial for each project type (SRC-15#p18, SRC-16#p5-6).
+
+Hints and tutorials are data: text with a condition on the document and the active tool, such as "a closed region is selected and no feature is open". The component only evaluates those conditions, so wording can be changed and translated without touching code, and the same checks tell the tutorial when a step is done.
+
+It sits in the core because all its answers depend on model state; the shell only displays them.
+
+**Level.** component · **Realizes.** F-APP-4, F-TYPE-4
+
+| | Statement |
+|---|---|
+| P1 | provides: `hint(state)` — one sentence for the current tool and selection |
+| P2 | provides: `coach(problem)` — what went wrong, why, and one or more fixes that can be run as commands |
+| P3 | provides: guided step cards, and which tools a user no longer needs them for |
+| P4 | provides: tutorial runner — steps, completion checks and progress |
+| U1 | uses A-DOC-1 — the model state that conditions test |
+| U2 | uses A-EVAL-1 — feature failures and lost references |
+| U3 | uses A-SOLV-1 — conflicts and free directions in a sketch |
+| U4 | uses A-PROF-1 — the tutorial and guided defaults of a project type |
+| K1 | Hint, coach and tutorial text MUST be data with translatable strings, not code |
+| K2 | Every failure the core can report MUST have a coach message in plain words |
+| K3 | A suggested fix MUST NOT be applied until the user chooses it |
+
+---
+
+#### A-RPT-1 — Problem report sink
+
+Lets a tester report a problem from inside the app. A pure function builds the report from a title, the tester's notes and a system block (app version and build, OS, graphics card and driver, active workspace); the preview shows exactly the text that will be sent (SRC-17#p8, SRC-29#p8).
+
+Where the report goes is behind one interface. The first sink files a GitHub issue labelled `tester-report`, using the tester's own token; a relay on the space's NAS can replace it later without changing the form. The default repository is `hackpgh/HackCAD-prototype`, and the name is configuration.
+
+The core has no network code. The sink prepares an HTTPS request and reads the reply; the shell supplies the connection and the token, which stays in the operating system's credential store (assumed split; it avoids adding an HTTP library to the core).
+
+**Level.** component · **Realizes.** F-APP-3
+
+| | Statement |
+|---|---|
+| P1 | provides: `build_report(title, notes, system)` — the exact text that will be posted |
+| P2 | provides: feedback sink interface — `send(report)` with success, the issue link, or the reason it failed |
+| P3 | provides: GitHub sink — request and reply handling for creating an issue and its label |
+| K1 | The sink MUST NOT send anything that was not shown in the preview |
+| K2 | The token MUST NOT be written to a file, a log, a report or the document |
+| K3 | A failed send MUST keep the tester's text and give the reason |
+| K4 | Reports MUST be text only, with no attachments |
+
+---
+
+#### A-BLD-1 — Build, CI and packaging
+
+Builds, checks and packages HackCAD the same way on a laptop and in CI. CMake builds three things in order: the core library `hackcad_core`, which has no Qt; the renderer; and the Qt app. Libraries come from a vcpkg manifest with one pinned baseline, so every machine builds the same versions (SRC-17#p7).
+
+There is one CMake preset per target: `mac-arm64`, `linux-x64` and `win-x64` from the start, with the iPadOS and WebAssembly builds of the core as smoke builds. Nothing is cross-compiled except WebAssembly; CI runs on macOS, Linux and Windows machines on every push, because development happens on macOS and Linux and Windows problems must show up early (SRC-17#p7-8).
+
+The commands from the project template, `cmake -S . -B build && cmake --build build` and `ctest --test-dir build`, stay valid. Coverage and documentation comments are measured and reported but do not fail a build; that was decided in the plan. Releases 0.1 to 0.3 are unsigned CI builds, and signed installers come with 1.0.
+
+**Level.** component · **Realizes.** F-APP-5
+
+| | Statement |
+|---|---|
+| P1 | provides: CMake targets `hackcad_core`, `hackcad_render` and `HackCAD`, and their test programs |
+| P2 | provides: presets `mac-arm64`, `linux-x64` and `win-x64`, and the smoke presets `ios-arm64` and `wasm` |
+| P3 | provides: vcpkg manifest with a pinned baseline, and the record of why each library was accepted |
+| P4 | provides: CI workflow — build, tests, sanitizers, screenshots, benchmarks and reports |
+| P5 | provides: release packages with licence texts, per operating system |
+| U1 | uses A-UI-1 — the app that is built and packaged |
+| K1 | `hackcad_core` MUST build and pass its tests without Qt and without a display |
+| K2 | Every library MUST be pinned, and MUST be added only with a recorded evaluation |
+| K3 | LGPL libraries MUST be shipped as shared libraries on the desktop, and GPL code MUST NOT be linked |
+| K4 | The code MUST compile without warnings on Clang, with no compiler extensions, and use `std::filesystem` for paths |
+| K5 | `cmake -S . -B build && cmake --build build` and `ctest --test-dir build` MUST keep working |
+
+---
+
+#### A-TEST-1 — Acceptance test harness
+
+Proves that the app does what the tutorials say. Each tutorial step becomes a Qt Test script that clicks, drags and types in the real window, then asks the core whether the model is right (SRC-29#p1, SRC-29#p7). A stage is finished when its steps pass on macOS, Linux and Windows.
+
+After each step the script captures the window. The first capture a person accepts becomes the baseline for that step and operating system, and later captures are compared with it inside a small tolerance. The tutorial pictures are drawings made before the app existed, so they are never compared (plan section 0).
+
+Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas and counts with expected numbers, and exported files are read back and measured. Benchmarks watch the time budgets.
+
+**Level.** component · **Realizes.** F-APP-5
+
+| | Statement |
+|---|---|
+| P1 | provides: step scripts — one test per tutorial step, named after the tutorial and step |
+| P2 | provides: window driver — finds controls by object name, sends real mouse and key events, waits for a rebuild to finish |
+| P3 | provides: state checks — model, parameters and history read through the C interface |
+| P4 | provides: capture and compare — window pictures with the viewport included, baselines per operating system, and a difference picture |
+| P5 | provides: benchmark runner and comparison with the previous version |
+| U1 | uses A-UI-1 — the window it drives |
+| U2 | uses A-API-1 — the state it checks |
+| U3 | uses A-REND-1 — viewport pixels for captures |
+| U4 | uses A-BLD-1 — test programs and CI |
+| K1 | A script MUST act through the user interface and MUST NOT change the model through the C interface |
+| K2 | A baseline MUST only change through the accept command, and the change MUST be visible in review |
+| K3 | Tutorial images MUST NOT be used as baselines |
+| K4 | The C interface SHOULD be fuzzed with random commands and damaged files in CI |
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

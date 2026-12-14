@@ -1,0 +1,1194 @@
+# Board, breadboard, schematic
+
+## Use cases
+
+### UC-ELEC-01 Fit an enclosure around a board { #uc-elec-01 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-ELEC-03](#dlg-elec-03), [DLG-ELEC-04](#dlg-elec-04), [SCR-ELEC-02](#scr-elec-02) | — |
+
+**Serves.** [F-ELEC-5](../definition/features/elec.md#f-elec-5-enclosure-from-board-place-from-case) · **Satisfies.** F-ELEC-5.AC1, F-ELEC-5.AC2, F-ELEC-5.AC3, F-ELEC-5.AC4, F-ELEC-5.AC5, F-ELEC-5.AC6
+
+**Goal.** Print a case that fits the board, its ports and its buttons.
+
+**Preconditions.**
+
+1. The project has a board, a linked board, a reference board or a mounting plate.
+
+**Trigger.** The member clicks Enclosure, or right-clicks the board and chooses Enclosure from board.
+
+**Main success scenario.**
+
+1. The member picks the board; DLG-ELEC-03 shows a preview with standoffs under the mounting holes.
+2. The member checks wall, clearance, standoffs and lid, which are filled in from the printer profile.
+3. The member checks the list of openings, one for each port that meets a wall.
+4. The member clicks OK; the base and the lid appear with the print chip.
+5. For a board with buttons, the member chooses Cutout ▸ From board and picks the shell; DLG-ELEC-04 lists the controls.
+6. The member watches the section while setting the clearance, and clicks OK.
+
+**Alternatives and exceptions.**
+
+- **3a** a port is not wanted → the member unticks it and its opening disappears.
+- **3b** a port does not reach the wall → it is listed with its distance and left unticked; the member moves the part or adds a sketch on the wall.
+- **1a** the board has no mounting holes → corner supports are used, and the dialog says so.
+- **6a** the cap would sit below the case → the row is amber and suggests a taller cap or a thinner shell.
+
+**Postconditions and record.** The project has a base and a lid that follow the board. History shows one Enclosure feature and, for buttons, one Cutout feature.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-ELEC-02 Link a KiCad board or draw a simple one { #uc-elec-02 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-ELEC-01](#dlg-elec-01), [SCR-ELEC-02](#scr-elec-02), [SCR-ELEC-04](#scr-elec-04) | [FL-ELEC-01](#fl-elec-01) |
+
+**Serves.** [F-ELEC-1](../definition/features/elec.md#f-elec-1-kicad-board-link), [F-ELEC-2](../definition/features/elec.md#f-elec-2-in-app-12-layer-boards-and-route-assist) · **Satisfies.** F-ELEC-1.AC1, F-ELEC-1.AC2, F-ELEC-2.AC1, F-ELEC-2.AC2, F-ELEC-2.AC4, F-ELEC-2.AC5, F-ELEC-2.AC6, F-ELEC-2.AC9
+
+**Goal.** Have a board in the project, ready for a case and, if it is drawn here, for the mill.
+
+**Preconditions.**
+
+1. The project has the Electronics tools.
+
+**Trigger.** The member clicks Board in the Electronics toolbar.
+
+**Main success scenario.**
+
+1. The member chooses Draw a board here in DLG-ELEC-01 and clicks Continue.
+2. In SCR-ELEC-02 the member drags a rectangle and types 220, 88 and 22 for width, height and corner radius, and checks Layers.
+3. The member drags parts from the library, types exact centres where needed, and puts the controller on the bottom with F.
+4. The member selects a net and clicks Assist, or draws the trace by hand, until no airwires are left.
+5. The member clicks Design check; it reports 0 errors and 0 unrouted.
+6. The member clicks Board to 3D and checks the heights.
+7. The member clicks Mill this board; the CAM tab opens with the job.
+
+**Alternatives and exceptions.**
+
+- **1a** the board is made by a fab house → the member chooses Link a KiCad file and picks the file; the board appears with the violet chip Linked · KiCad, and steps S2 to S5 and S7 are skipped.
+- **1b** the file's KiCad version is not supported → the dialog explains it and suggests a STEP export.
+- **3a** the board has more than 50 connections → SCR-ELEC-02 suggests KiCad; the member can carry on.
+- **4a** Assist finds no path → nothing changes; the nets in the way are named and Make jumper is offered.
+- **7a** the design check has errors → the board stays open with the errors listed.
+- **7b** the bit cannot cut a gap → the gap is marked on the board, and a finer bit is offered.
+
+**Postconditions and record.** The project has a board that enclosures and assemblies can use. A drawn board also has a milling job tied to it.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-ELEC-03 Plan and test a circuit on a breadboard { #uc-elec-03 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-ELEC-01](#dlg-elec-01), [SCR-ELEC-01](#scr-elec-01) | [FL-ELEC-02](#fl-elec-02) |
+
+**Serves.** [F-ELEC-3](../definition/features/elec.md#f-elec-3-one-netlist-three-views-proto-boards) · **Satisfies.** F-ELEC-3.AC1, F-ELEC-3.AC2, F-ELEC-3.AC3, F-ELEC-3.AC4, F-ELEC-3.AC5, F-ELEC-3.AC8, F-ELEC-3.AC9, F-ELEC-3.AC13
+
+**Goal.** Plan the circuit so that it works when it is built exactly as drawn.
+
+**Preconditions.**
+
+1. An Electronics project is open.
+
+**Trigger.** The member clicks Board and chooses Proto board ▸ Half breadboard ▸ Add board.
+
+**Main success scenario.**
+
+1. The member drags an Arduino Nano across the centre channel; the 30 holes glow green.
+2. The member lays R1 across columns 18 to 22, types 220 Ω, and places the LED, the button, the sensor and R2.
+3. The member points at a hole to see what it is joined to.
+4. The member pastes the circuit's pin list, or starts wiring; the Wires panel lists what is still to make.
+5. The member presses W; the next connection's two strips light up, and the member clicks a free hole in each.
+6. The member repeats S5 until the status block reads "0 unmade".
+
+**Alternatives and exceptions.**
+
+- **2a** both leads of R1 are in one column → the ghost turns red with the reason and cannot be dropped.
+- **5a** the member wants to do another connection first → Tab skips to the next.
+- **5b** the wire would join two named nets → it is not added, and the hint bar says which nets.
+- T1 — the circuit is to be soldered → the member adds a Perfboard or Stripboard; the parts are in Parts to place, and bridges or cuts are made on the underside.
+- **6a** the member wants to simulate first → Export circuit saves the file for HackBench.
+
+**Postconditions and record.** The breadboard layout has every part and connection, and the netlist holds the circuit.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-ELEC-04 Promote a breadboard and finish the board { #uc-elec-04 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-ELEC-01](#scr-elec-01), [DLG-ELEC-02](#dlg-elec-02), [SCR-ELEC-02](#scr-elec-02), [SCR-ELEC-05](#scr-elec-05) | [FL-ELEC-03](#fl-elec-03) |
+
+**Serves.** [F-ELEC-4](../definition/features/elec.md#f-elec-4-promote-and-auto-layout), [F-ELEC-2](../definition/features/elec.md#f-elec-2-in-app-12-layer-boards-and-route-assist) · **Satisfies.** F-ELEC-4.AC1, F-ELEC-4.AC2, F-ELEC-4.AC3, F-ELEC-4.AC4, F-ELEC-4.AC5, F-ELEC-4.AC6, F-ELEC-4.AC7, F-ELEC-4.AC8, F-ELEC-4.AC9, F-ELEC-2.AC7, F-ELEC-2.AC8
+
+**Goal.** Turn a working breadboard into a board that can be milled.
+
+**Preconditions.**
+
+1. The project has a breadboard layout.
+
+**Trigger.** The member clicks Promote ▸ Milled board in SCR-ELEC-01.
+
+**Main success scenario.**
+
+1. In DLG-ELEC-02 the member picks the 70 × 50 mm blank, keeps Single-sided and Fewest jumpers, and clicks Promote.
+2. The board opens in SCR-ELEC-02 with the parts arranged as on the breadboard; auto layout runs.
+3. The member reads the result card: 9 of 10 routed, and 5V has to cross D2.
+4. The member drags S1; its traces follow, and a clash with A0 is hatched red with a fix chip beside it.
+5. The member clicks Move S1 back on the chip.
+6. The member selects the 5V airwire and presses J; a jumper with two pads completes the board.
+7. The design check passes.
+
+**Alternatives and exceptions.**
+
+- **1a** the parts do not fit the blank → the dialog gives the smallest size that fits.
+- **2a** auto layout is not available yet, or was stopped → the connections are airwires, and the member routes them with Assist.
+- **3a** the member does not like the result → Try again or Smaller board.
+- **5a** the member prefers another fix → more ▾ offers Re-route these two and Make a jumper.
+- **6a** the member later wants copper again → Make trace puts the trace back if there is a path.
+
+**Postconditions and record.** A milled board with all 10 connections and one jumper is in the project; the breadboard is unchanged.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-ELEC-05 Check the circuit in another view { #uc-elec-05 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-ELEC-01](#scr-elec-01), [SCR-ELEC-02](#scr-elec-02), [SCR-ELEC-03](#scr-elec-03) | — |
+
+**Serves.** [F-ELEC-3](../definition/features/elec.md#f-elec-3-one-netlist-three-views-proto-boards) · **Satisfies.** F-ELEC-3.AC6, F-ELEC-3.AC7, F-ELEC-3.AC10, F-ELEC-3.AC11, F-ELEC-3.AC12
+
+**Goal.** See the same circuit as a schematic, a breadboard or a board.
+
+**Preconditions.**
+
+1. The netlist has parts.
+
+**Trigger.** The member clicks another view in the switcher.
+
+**Main success scenario.**
+
+1. The member clicks Schematic; SCR-ELEC-03 shows the circuit with ANSI symbols.
+2. The member selects R1; it lights up here, on the breadboard and in the tree.
+3. The member drags a symbol to tidy the drawing.
+4. The member clicks Split to see the schematic beside the board.
+
+**Alternatives and exceptions.**
+
+- **1a** the project has no breadboard → Show as breadboard draws one from the netlist; it is kept and can be tidied.
+- **2a** a view lacks a connection or has one too many → a dashed line or an "Extra connection" marker shows it.
+- **3a** the member tries to change a connection → the hint bar says that the schematic is read-only.
+
+**Postconditions and record.** Nothing in the circuit has changed; symbol positions and the breadboard picture are kept in the project.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-ELEC-06 Wire modules and configure the machine { #uc-elec-06 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-ELEC-06](#scr-elec-06), [SCR-ELEC-07](#scr-elec-07), [SCR-ELEC-09](#scr-elec-09), [DLG-ELEC-05](#dlg-elec-05) | [FL-ELEC-04](#fl-elec-04) |
+
+**Serves.** [F-ELEC-6](../definition/features/elec.md#f-elec-6-wiring-list-pin-map-and-machine-config-export), [F-ELEC-7](../definition/features/elec.md#f-elec-7-electronics-part-checks-cables-and-helpers) · **Satisfies.** F-ELEC-6.AC1, F-ELEC-6.AC2, F-ELEC-6.AC3, F-ELEC-6.AC4, F-ELEC-6.AC5, F-ELEC-6.AC6, F-ELEC-6.AC7, F-ELEC-7.AC1, F-ELEC-7.AC2, F-ELEC-7.AC3, F-ELEC-7.AC4
+
+**Goal.** Know every wire of the machine, and give the firmware the same pins and numbers.
+
+**Preconditions.**
+
+1. The modules and motors are placed in the project.
+
+**Trigger.** The member clicks Wiring.
+
+**Main success scenario.**
+
+1. The member chooses Preset ▸ 2-axis stepper controller; motors, drivers and controller are wired.
+2. The member clicks the limit switch and then the controller pin it uses.
+3. HackCAD asks how the pan motor's cable travels; the member chooses Cable chain.
+4. The member checks the pins in SCR-ELEC-07 and changes one.
+5. The member clicks Design check and reads SCR-ELEC-09.
+6. The member clicks Export config, chooses FluidNC and saves the file.
+
+**Alternatives and exceptions.**
+
+- **1a** a part the preset needs is missing → the panel says which and offers to add it.
+- **2a** there are many connections → the member pastes a pin list; lines with problems are listed.
+- **4a** an analog part has no analog pin → an ADC is added and connected over I²C.
+- **5a** the E-stop only goes to a controller pin → an error tells the member to wire it through a relay.
+- **5b** a battery pocket is not confirmed → the checklist stays amber until its three points are ticked.
+- **6a** the project is Arduino code rather than a machine → Export as Arduino header in SCR-ELEC-07.
+
+**Postconditions and record.** The wiring list has a length for each wire and the BOM includes 10% spare; the exported file matches the model.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-ELEC-07 Mount modules and boards that are not in the library { #uc-elec-07 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [DLG-ELEC-06](#dlg-elec-06), [DLG-ELEC-07](#dlg-elec-07), [DLG-ELEC-08](#dlg-elec-08), [SCR-ELEC-09](#scr-elec-09) | — |
+
+**Serves.** [F-ELEC-9](../definition/features/elec.md#f-elec-9-modules-and-measured-boards-on-a-mounting-plate), [F-ELEC-7](../definition/features/elec.md#f-elec-7-electronics-part-checks-cables-and-helpers) · **Satisfies.** F-ELEC-9.AC1, F-ELEC-9.AC2, F-ELEC-9.AC3, F-ELEC-9.AC4, F-ELEC-9.AC5, F-ELEC-7.AC5, F-ELEC-7.AC6, F-ELEC-7.AC7
+
+**Goal.** Hold ready-made boards in place without measuring hole patterns by hand.
+
+**Preconditions.**
+
+1. A project with the Electronics tools.
+
+**Trigger.** The member drags modules from the Electronics shelf into the view.
+
+**Main success scenario.**
+
+1. The member clicks Mounting plate; DLG-ELEC-06 shows a plate with a standoff under every hole.
+2. The member checks that modules which were too close have moved apart to 2 mm.
+3. The member clicks OK; the plate appears with the print chip.
+
+**Alternatives and exceptions.**
+
+- T1 — there is one module and a body to hold it → the member drops it on the body's floor and chooses Part + standoffs; Design check reports the clearance.
+- T1 — the board is not in the library → the member chooses Reference board in DLG-ELEC-07 and types its size, holes and ports.
+- X2 — the member has no callipers → Board from photo traces a photo over a ruler; the member then types the true size.
+- T1 — the display is not in the library → Measure my display in DLG-ELEC-08 asks for seven readings.
+
+**Postconditions and record.** The boards are in the project with their real holes and ports, ready for a case.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-ELEC-08 Keep a case in step with KiCad { #uc-elec-08 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-ELEC-04](#scr-elec-04), [SCR-ELEC-02](#scr-elec-02) | — |
+
+**Serves.** [F-ELEC-1](../definition/features/elec.md#f-elec-1-kicad-board-link) · **Satisfies.** F-ELEC-1.AC3, F-ELEC-1.AC4, F-ELEC-1.AC6, F-ELEC-1.AC7
+
+**Goal.** Get a new board revision into the project without redoing the case.
+
+**Preconditions.**
+
+1. The project has a linked board.
+
+**Trigger.** The member saves the board in KiCad.
+
+**Main success scenario.**
+
+1. HackCAD reloads the board, and the banner in SCR-ELEC-04 says what changed.
+2. The member clicks Show changes and looks at the moved parts.
+3. The member checks the case, whose openings have moved with the connectors.
+
+**Alternatives and exceptions.**
+
+- **1a** the file was moved or deleted → the last version stays, and the banner offers Locate file.
+- **1b** the file is half written or damaged → the last good version stays, and the reload is tried again.
+- **3a** a connector was removed in KiCad → its opening turns red in History and is named in the banner.
+- **2a** the member wants to change the board here → Make a copy creates an editable board that no longer follows KiCad.
+
+**Postconditions and record.** The board and the case match the KiCad file.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-ELEC-09 Place a part from the case { #uc-elec-09 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-ELEC-02](#scr-elec-02) | — |
+
+**Serves.** [F-ELEC-5](../definition/features/elec.md#f-elec-5-enclosure-from-board-place-from-case) · **Satisfies.** F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9, F-ELEC-5.AC10
+
+**Goal.** Make a screen or button sit exactly at its opening.
+
+**Preconditions.**
+
+1. The project has a case with openings and a board with the part.
+
+**Trigger.** The member selects the display on the board.
+
+**Main success scenario.**
+
+1. The member clicks Place from case; the case's openings light up.
+2. The member clicks the screen window; the display is centred on it and its chip reads Case → Part.
+3. The member does the same for the D-pad and the buttons.
+
+**Alternatives and exceptions.**
+
+- **2a** the part's position should decide instead → the member clicks the arrow; the chip reads Part → Case and the opening follows the part.
+- X1 — the case already depends on that part in another way → the change is refused with the reason.
+- P1 — there is no case yet → the case outline ghost is shown around the board while the controls are placed.
+- P1 — the member wants a finished start → the Handheld sample from the gallery opens as a copy with all of this done.
+
+**Postconditions and record.** The parts are positioned from the case and stay there when auto layout runs.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+### UC-ELEC-10 Build the board at the bench { #uc-elec-10 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-ELEC-08](#scr-elec-08) | — |
+
+**Serves.** [F-ELEC-8](../definition/features/elec.md#f-elec-8-printable-build-sheet) · **Satisfies.** F-ELEC-8.AC1, F-ELEC-8.AC2, F-ELEC-8.AC3, F-ELEC-8.AC4, F-ELEC-8.AC5
+
+**Goal.** Solder every part in the right place without the computer.
+
+**Preconditions.**
+
+1. The project has a finished board or proto-board layout.
+
+**Trigger.** The member clicks Build sheet.
+
+**Main success scenario.**
+
+1. The member checks the top view and the mirrored underside in SCR-ELEC-08.
+2. The member checks that the listed jumper lengths are in stock.
+3. The member clicks Print at 1:1, and measures the 50 mm line on the paper.
+4. The member lays the board on the paper and solders in the printed order: J1, U1, R1, R2, D1, S1, LDR1.
+
+**Alternatives and exceptions.**
+
+- **1a** connections are still open → the sheet says how many.
+- **3a** the line is not 50 mm → the printer scaled the page; the member prints again at 100%.
+
+**Postconditions and record.** A soldered board.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
+## Flows
+
+### FL-ELEC-01 Get a board into the project { #fl-elec-01 }
+
+Use case [UC-ELEC-02](#uc-elec-02) · screens [DLG-ELEC-01](#dlg-elec-01), [SCR-ELEC-02](#scr-elec-02), [SCR-ELEC-04](#scr-elec-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Board"])
+  N2{"Who makes the board?"}
+  N3["Draw outline, place parts"]
+  N4["Route with Assist or by hand"]
+  N5[["Design check clean?"]]:::gate
+  N6["Board to 3D"]
+  N7["Mill this board"]
+  N8{"Can the file be read?"}
+  N9["Export STEP in KiCad and link it"]
+  N10["Linked read-only board"]
+  N11(["Board ready for a case"]):::done
+  N1 --> N2
+  N2 -- "I mill it here" --> N3
+  N2 -- "a fab house, from KiCad" --> N8
+  N3 --> N4
+  N4 --> N5
+  N5 -- "yes" --> N6
+  N5 -- "no" --> N4
+  N6 --> N7
+  N7 --> N11
+  N8 -- "yes" --> N10
+  N8 -- "no" --> N9
+  N9 --> N8
+  N10 --> N11
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** Both routes end with the same kind of board, so the enclosure steps do not depend on the route.
+
+### FL-ELEC-02 Wire the next connection { #fl-elec-02 }
+
+Use case [UC-ELEC-03](#uc-elec-03) · screens [DLG-ELEC-01](#dlg-elec-01), [SCR-ELEC-01](#scr-elec-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Wire (W)"])
+  N2{"Connections left?"}
+  N3["Light up the next two strips"]
+  N4{"What does the member do?"}
+  N5{"Would it join two named nets?"}
+  N6["Move to the following connection"]
+  N7["Refuse and name both nets"]
+  N8["Add the wire and tick its row"]
+  N9(["Status block shows the count"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "none" --> N9
+  N3 --> N4
+  N4 -- "clicks two holes" --> N5
+  N4 -- "Tab" --> N6
+  N4 -- "Esc" --> N9
+  N5 -- "yes" --> N7
+  N5 -- "no" --> N8
+  N6 --> N3
+  N7 --> N3
+  N8 --> N2
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** The wire tool stays on and leads from one connection to the next until nothing is left or the member stops.
+
+### FL-ELEC-03 From breadboard to a clean board { #fl-elec-03 }
+
+Use case [UC-ELEC-04](#uc-elec-04) · screens [SCR-ELEC-01](#scr-elec-01), [DLG-ELEC-02](#dlg-elec-02), [SCR-ELEC-02](#scr-elec-02), [SCR-ELEC-05](#scr-elec-05)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Promote"])
+  N2{"Do the parts fit the blank?"}
+  N3["Place parts, then route"]
+  N4{"All connections made?"}
+  N5{"What next?"}
+  N6["Add pads and wire"]
+  N7["Move parts, Assist"]
+  N8[["Overlaps and design check clear?"]]:::gate
+  N10["Use a fix on the chip"]
+  N9(["Mill this board"]):::done
+  N1 --> N2
+  N2 -- "yes" --> N3
+  N2 -- "no, pick another" --> N1
+  N3 --> N4
+  N4 -- "yes" --> N8
+  N4 -- "no" --> N5
+  N5 -- "Try again" --> N3
+  N5 -- "Make jumper" --> N6
+  N5 -- "Route by hand" --> N7
+  N6 --> N8
+  N7 --> N8
+  N8 -- "yes" --> N9
+  N8 -- "no" --> N10
+  N10 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** The same loop serves auto layout and hand routing. A board leaves it only when nothing overlaps and the design check passes.
+
+### FL-ELEC-04 Wire a moving or unsafe part { #fl-elec-04 }
+
+Use case [UC-ELEC-06](#uc-elec-06) · screens [SCR-ELEC-06](#scr-elec-06), [SCR-ELEC-07](#scr-elec-07), [SCR-ELEC-09](#scr-elec-09), [DLG-ELEC-05](#dlg-elec-05)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Wiring"])
+  N2["Preset, click or paste connections"]
+  N3{"Does one end move?"}
+  N4{"How does the cable travel?"}
+  N5["Size the chain from travel and bend"]
+  N6[["Design check clean?"]]:::gate
+  N7["Export pins or config"]
+  N8(["Bench and firmware agree"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N4
+  N3 -- "no" --> N6
+  N4 -- "cable chain" --> N5
+  N4 -- "free cable" --> N6
+  N5 --> N6
+  N6 -- "yes" --> N7
+  N6 -- "no" --> N2
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** The question about the cable is asked only when a joint can move one of its ends.
+
+## Screens
+
+### DLG-ELEC-01 Add board { #dlg-elec-01 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-02](#uc-elec-02), [UC-ELEC-03](#uc-elec-03) · **Status:** draft
+
+**Purpose.** This dialog offers every way to get a board into the project: draw it, link it from KiCad, plan it on a proto board, or describe a board that already exists.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state start: nothing picked → Continue is disabled and the hint bar reads "Pick how you want to make the board."
+- state size not valid: a size outside 1 to 100 holes → the field is outlined in red with "Use 1 to 100 holes."
+- state file not supported: the file is from another KiCad version → "This file was saved by KiCad 7. HackCAD reads KiCad 9 and 10. In KiCad, choose File ▸ Export ▸ STEP and link that file." with Choose another file (the numbers come from the file and the app)
+- state file not readable: the file is damaged or is not a board → "HackCAD couldn't read a board in this file." with the first problem found and Choose another file
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Route cards | fixed list: "Draw a board here", "Link a KiCad file", "Proto board", "Reference board" | pick one; each card has a picture and one line: "Mill it in the space", "Made by a fab house", "Plan and test on a breadboard or perfboard", "Type the size of a board you have" |
+| Continue | — | enabled once a card is picked; "Draw a board here" closes the dialog and opens the Board view on a millimetre grid with the outline tool active |
+| File picker | `.kicad_pcb`, `.step`, `.stp` | shown for "Link a KiCad file"; picking a file links it at once |
+| Proto board types | "Breadboard" (Full, Half, Mini), "Perfboard", "Stripboard", "Bus-pattern board" | each type shows a thumbnail of its holes and the line "5-hole rows, power rails", "Every pad is separate", "Copper strips", or "Rows and rails, soldered" |
+| Size fields | "Columns" and "Rows" in holes | shown for Perfboard, Stripboard and Bus-pattern board; defaults 24 × 18 |
+| Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page |
+| Add board | — | creates the proto board; the button is disabled until a type and a valid size are chosen |
+
+**Entry and exit.**
+
+- entry: Board in the Electronics toolbar, or "Board" in command search
+- exit: drawing opens SCR-ELEC-02; a linked file opens SCR-ELEC-02 with the panel of SCR-ELEC-04
+- exit: a proto board opens SCR-ELEC-01; Netlist (if the project has none yet) and "Breadboard layout" appear in the model tree
+- exit: a reference board opens DLG-ELEC-07
+- Esc or Cancel closes the dialog and changes nothing
+
+### DLG-ELEC-02 Promote { #dlg-elec-02 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-04](#uc-elec-04) · **Status:** draft
+
+**Purpose.** One dialog asks the few things HackCAD needs to turn a breadboard into a board. The defaults suit a small single-sided board milled in the space.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state does not fit: the parts cannot fit the blank → "These parts need at least 62 × 41 mm. Pick a larger blank." under E1
+- state unplaced parts: some netlist parts are not on the breadboard → "2 parts are not on the breadboard: C1, C2. They will be added beside the others."
+- state unmade connections: the breadboard is not finished → "3 connections are not wired yet. The board will include them."
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Board size | "Fit to parts" and the stock blanks (70 × 50 mm, 100 × 70 mm, and the space's own) | Fit to parts is the default |
+| Copper sides | "Single-sided", "Double-sided" | Single-sided is the default |
+| Machine and bit | the project's CNC and its isolation bits | below it, the resulting rules: "Traces 0.6 mm, gaps 0.4 mm" |
+| Parts side | "Bare side (solder on the copper side)", "Copper side" | the bare side is the default on a single-sided board |
+| Priority | "Fewest jumpers", "Smallest board" | Fewest jumpers is the default |
+| Rail names | one row per rail in use without a name | "5V", "3V3", "GND" or a typed name; shown only when a rail has no name |
+| Promote | — | creates the board and opens it; disabled while a field is not valid |
+| Perfboard size | columns × rows | replaces E1 to E5 when Perfboard was chosen; "Fit to parts" is the default |
+
+**Entry and exit.**
+
+- entry: Promote ▸ Milled board or Promote ▸ Perfboard in SCR-ELEC-01
+- exit: the new board opens in SCR-ELEC-02 (or SCR-ELEC-01 for a perfboard) with its chip (CNC) in the tree; when auto layout is available, its result card follows
+- Esc or Cancel closes the dialog and changes nothing
+
+### DLG-ELEC-03 Enclosure from board { #dlg-elec-03 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-01](#uc-elec-01) · **Status:** draft
+
+**Purpose.** This dialog wraps a printable case around a board or a plate of modules. The values come from the printer profile and can be changed.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state nothing picked: OK is disabled, and the hint bar reads "Click a board or a mounting plate."
+- state no holes: the board has no mounting holes → "This board has no mounting holes. It will rest on corner supports."
+- state wall too thin: less than the printer can print → "Your printer needs at least 0.8 mm." (the value is the profile's)
+- state port inside: a port does not reach a wall → its row reads "USB-C is 6 mm from the wall" and is unticked
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Board | the board, linked board, reference board or mounting plate picked | "Pick a board or a mounting plate" |
+| Wall | from the printer profile | 2 mm by default |
+| Clearance | between board edge and wall | 1 mm for a board, 0 mm for a mounting plate |
+| Standoffs | "Screw into plastic", "Heat-set insert", and the screw size | default from the printer profile; height 5 mm |
+| Lid | "Snap fit", "Screws" | the snap fit uses the printer's fit |
+| Fan | "None", "30 mm", "40 mm" on the lid | adds the grille and four screw holes |
+| Openings | one row per port that meets a wall | ticked by default; a row can be unticked; hovering highlights the opening |
+| Finger notch | per opening | offered on card sockets |
+| Vents | parts that get warm | ticked by default over motor drivers |
+| Preview | base and lid | the lid is lifted so the inside can be seen |
+
+**Entry and exit.**
+
+- entry: Enclosure in the toolbar, or right-click a board ▸ Enclosure from board
+- exit: OK adds "Enclosure base" and "Enclosure lid" with the print chip, and one Enclosure feature in History
+- a sketch on a wall adds an opening of the member's own
+
+### DLG-ELEC-04 Control openings { #dlg-elec-04 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-01](#uc-elec-01) · **Status:** draft
+
+**Purpose.** This dialog cuts an opening for every button and stick on a board. A live section shows how the switch, the cap and the opening stack up.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state no cap size: the control has no cap in the library → "Type the cap size." on its row
+- state cap below the surface: → amber "The cap is 0.3 mm below the case. Use a taller cap or a thinner shell."
+- state openings touch: less than 0.8 mm of wall between two openings → both rows are amber with the distance
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| From board | the controls under the picked shell | a list: D-pad, A, B, X, Y, Start, Select, stick |
+| Clearance | cap size + 0.4 mm | a value field; changes the preview live |
+| Chamfer | 0.6 mm | a value field |
+| Stack-up section | the control picked in E1 | switch, cap and opening in section, with their sizes and "Cap stands 1.2 mm above the case" |
+| Stick travel | the stick's opening | "Full travel" with a green tick, or the angle at which it touches |
+| Preview | all openings on the shell | dashed |
+
+**Entry and exit.**
+
+- entry: Cutout ▸ From board, then pick a shell
+- exit: OK adds one Cutout feature that follows the controls
+
+### DLG-ELEC-05 Export config { #dlg-elec-05 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-06](#uc-elec-06) · **Status:** draft
+
+**Purpose.** This dialog writes the machine's own numbers as settings for its firmware.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state missing value: → the row reads "No motor on the pan axis" and Save is disabled
+- state unknown name in the template: → "Line 12: {pan_speed} is not a value HackCAD knows." with the list of names
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Firmware | "FluidNC", "Marlin", "Custom script" | remembered for the project |
+| Axes | one row per driven joint | steps per mm or per degree, travel limits and pins, each with where it comes from ("belt 20T, 1/16 steps") |
+| Script template | a `.txt` or `.tmpl` file | shown for Custom script |
+| Preview | the file as it will be written | scrolls; values from the model are highlighted |
+| Save | — | `config.yaml`, `Configuration.h` or the template's name |
+
+**Entry and exit.**
+
+- entry: Export config in the Assembly tab or the Electronics tools
+- exit: the file is saved, and the hint bar shows its name with Show in folder
+
+### DLG-ELEC-06 Mounting plate { #dlg-elec-06 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-07](#uc-elec-07) · **Status:** draft
+
+**Purpose.** This dialog gathers ready-made modules on a printed plate with a standoff under every mounting hole. The same standoffs can be added to a body when one module is dropped onto it.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state no modules: → OK is disabled, and the hint bar reads "Drag modules from the Electronics shelf first."
+- state module without holes: → its row reads "No holes: corner supports"
+- state typed plate too small: → "The modules need at least 74 × 66 mm."
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Modules | the modules selected or on the surface | a list with their hole counts |
+| Plate | size and thickness | "Fit to modules" by default, 3 mm thick |
+| Standoffs | "Heat-set insert", "Screw into plastic", and height | "16 standoffs · M2.5 heat-set inserts" |
+| Spacing | smallest distance between modules | 2 mm |
+| Preview | plate, standoffs and modules | modules that were moved show a ghost at the old place |
+| Insert as | "Part", "Part + standoffs", "Reference" | shown instead of E1 to E4 when a single module is dropped on a body |
+
+**Entry and exit.**
+
+- entry: Mounting plate in the Electronics tools, or a module dropped on a face
+- exit: OK adds "Mounting plate" with the print chip; the standoffs follow when a module is moved
+
+### DLG-ELEC-07 Reference board { #dlg-elec-07 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-07](#uc-elec-07) · **Status:** draft
+
+**Purpose.** This dialog describes a board that is not in the library, either by typing its measurements or by tracing a phone photo taken over a ruler.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state hole off the board: → the hole is red with "This hole is outside the board."
+- state no scale yet: → trace tools are disabled with "Mark the ruler first."
+- state ruler and true size disagree by more than 3%: → "The photo may be tilted. Check the ruler line." ; the typed size is used
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Size | length, width, thickness | any unit; what was typed is kept ("100 mm" in an inch project) |
+| Mounting holes | number, spacing in both directions, diameter | four holes centred on the board by default; each can be moved |
+| Ports | one row per port | added by clicking a board edge; name, width, height and height above the board |
+| Tallest part | above and below the board | used for the case height |
+| Photo | `.jpg`, `.png`, `.heic` | a page of its own: "Take the photo from straight above, with a ruler beside the board." |
+| Ruler line | two points on the ruler and the length between them | sets the scale |
+| Trace tools | outline, hole, port | drawn over the photo; each stays editable |
+| True size | the board's measured length | corrects the scale: "You traced 98.6 mm. Type the real length." |
+
+**Entry and exit.**
+
+- entry: Insert part ▸ Reference board, or Add board ▸ Reference board
+- exit: OK adds the board with the mode chip Reference
+- exit: the photo is not kept in the project unless "Keep the photo" is ticked
+
+### DLG-ELEC-08 Measure my display { #dlg-elec-08 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-07](#uc-elec-07) · **Status:** draft
+
+**Purpose.** This guide asks for seven calliper readings, one at a time, and saves the display as a library part whose picture area is known.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state picture larger than the module: → "The picture can't be wider than the module (121 mm)."
+- state picture outside the module: → "These numbers put the picture 3 mm past the right edge."
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Picture | the display with the distance to measure marked | changes with each step |
+| Step fields | module width, module height, thickness, picture width, picture height, distance from the module's left edge to the picture, distance from its top edge to the picture | one field per step with a one-line hint on how to hold the callipers |
+| Offset | worked out from the steps | "The picture is 2.1 mm right of centre and 1.4 mm above it." |
+| Name | "My display" | saved in the member's own library |
+
+**Entry and exit.**
+
+- entry: Measure my display on the Boards shelf, or in the Cutout tool when the display has no picture data
+- Enter moves to the next measurement; Back returns
+- exit: Save adds the display to the library and places it
+
+### SCR-ELEC-01 Breadboard view { #scr-elec-01 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-03](#uc-elec-03), [UC-ELEC-04](#uc-elec-04), [UC-ELEC-05](#uc-elec-05) · **Status:** draft
+
+**Purpose.** The breadboard view is where a circuit is planned and tested. It draws the same holes and strips the member has on the bench, and it is also used for perfboard, stripboard and bus-pattern boards.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: no parts on the layout → "Drag a part from the Parts shelf onto the holes."
+- state no connections yet: the netlist has no connections → the Wires panel reads "No connections yet. Draw a wire, paste a pin list, or choose a pin map."
+- state complete: no connection left → the Wires panel reads "Every connection is made." with a green tick
+- state extra wire: a wire joins pins that the netlist does not → the wire has a red outline and the marker "Extra connection"
+- state two named nets: a wire would join 5V and GND → the wire is not added, and the hint bar reads "This wire would join 5V and GND. Nothing was added."
+- state rail without a name: a part uses a rail that has no net → the rail shows "+ (no net)"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side |
+| Proto board | the layout's type and size | holes drawn at their real 0.1 in pitch with column numbers and row letters; rails marked + and − |
+| Hole glow | the holes under the part being dragged | green ring and a tick for a good hole, red ring and a cross for a bad one |
+| Part ghost | the part being dragged | turns red with one line at the pointer when the drop is not allowed, for example "Both leads of R1 are in column 18, so it does nothing." |
+| Joined holes | the hole under the pointer | every hole joined to it lights up, and a tooltip reads "Column 19, rows f–j: LDR1 leg, R2 leg", with the net name if it has one |
+| Placement panel | the selected part | value (for example 220 Ω), span ("R1 · 4 holes"), the holes used, and for a new part "All 30 legs land in free holes" |
+| Parts to place | parts in the netlist that are not on this layout | pick a part, then click a hole; the list empties as parts land |
+| Wires panel | the netlist's connections | one row per connection still to make, ticked when made; the next one is marked; heading "Wires × 2 · 7 to go" |
+| Wire style | "Flat jumper" or "Flexible" | applies to the next wire; flat wires lie straight and show their length in inches |
+| Promote | "Milled board", "Perfboard" | opens DLG-ELEC-02 |
+| Next connection | the first connection still to make | while the Wire tool is on, its two strips turn blue with a dashed line between them |
+| Wire, Bridge, Cut strip tools | Electronics toolbar | Bridge is shown for perfboard and bus-pattern boards, Cut strip for stripboard |
+| Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts |
+| Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete |
+| Export circuit | — | in the view's menu; saves the circuit as a `.json` file for HackBench |
+
+**Entry and exit.**
+
+- entry: adding a proto board, double-clicking "Breadboard layout" in the tree, or Breadboard in the switcher
+- drag a part from the library or pick it in Parts to place; release or click to drop it; R turns it by 90°
+- drag a lead of a two-lead part to another hole within its reach to stretch it
+- W starts the Wire tool; click a hole, optional holes to bend at, then the last hole; the next connection then lights up; Tab skips to the following one; Esc stops
+- with Bridge, click between two pads to join them and again to part them; drag over a row of pads for a solder trail
+- with Cut strip, click a hole to cut the strip there and again to restore it
+- Delete on a wire removes the wire; its connection shows as a dashed line again, and the hint bar offers "Remove the connection too"
+- right-click a connection ▸ Remove connection takes it out of the netlist
+
+### SCR-ELEC-02 Board view { #scr-elec-02 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-01](#uc-elec-01), [UC-ELEC-02](#uc-elec-02), [UC-ELEC-04](#uc-elec-04), [UC-ELEC-05](#uc-elec-05), [UC-ELEC-08](#uc-elec-08), [UC-ELEC-09](#uc-elec-09) · **Status:** draft
+
+**Purpose.** The board view is where a one- or two-layer board is drawn, routed and checked. The same view shows boards linked from KiCad, with editing turned off.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state new board: no outline yet → millimetre grid and the hint "Drag a rectangle from the centre, or type the size."
+- state no bit chosen: the project has no machine and bit → the rules read "0.6 / 0.4 mm · not checked against a bit" with Choose bit
+- state all routed and no errors: → green tick and "0 errors · 0 unrouted"
+- state assist failed: no path for the net → nothing changes, and the hint bar names the nets in the way: "No room for SDA. 5V and GND are in the way." with Make jumper
+- state dragging a part: its traces stretch; after a pause they are re-routed and the old place of the part stays as a faint ghost
+- state overlap open: Mill this board is disabled, with "Clear 1 overlap first."
+- state linked board: the board comes from KiCad → every editing tool is disabled, and the panel of SCR-ELEC-04 is shown
+- state part without height: after Board to 3D → "2 parts have no height: C3, J2. Type a height."
+- state job out of date: the board changed after its milling job was made → Mill this board reads Update job, with "The milling job is older than the board."
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01 |
+| Outline fields | width, height and corner radius | typed while the outline is dragged; Tab moves to the next field |
+| Layers | 1 or 2 copper layers | "1 (single-sided)" or "2 (double-sided)" |
+| Layer switch | Top copper, Bottom copper, Silkscreen, Drill | shows or hides a layer; the active copper layer is drawn on top, and X swaps top and bottom |
+| Part panel | the selected part | X, Y, Rotation and Side (Top, Bottom); X and Y are measured from the board's centre |
+| Rules | width and clearance from the bit | "Width 0.6 mm", "Clearance 0.4 mm", with "From the 30° V-bit at 0.1 mm"; a smaller value is refused with the smallest allowed |
+| Route panel | the selected net | its connections, Assist, Lock trace, Via, and Width |
+| Design check result | the last check | "0 errors · 0 unrouted", or a list; clicking a row zooms to the place |
+| Airwires | connections not yet made | dashed blue lines |
+| Auto layout | "Whole board", "Selected parts" | runs the layout and opens SCR-ELEC-05 |
+| Overlap mark | traces of different nets that touch or come too close | red hatching over the overlap, with the fix chip of SCR-ELEC-05 beside it |
+| Case outline ghost | the case, or the template's case if there is none yet | violet dashed outline labelled REF around the board; not selectable for editing |
+| Drive chip | parts positioned from or driving the case | "Case → Part" or "Part → Case"; clicking the arrow swaps the direction |
+| Make jumper, Make trace | the selected trace, airwire, overlap or jumper | in the toolbar and the right-click menu; J is the shortcut for Make jumper |
+| Jumper panel | the selected jumper | length in inches ("0.3 in"), pad and drill size, and "Use 0 Ω resistor" |
+| Board to 3D | — | makes the board a solid with component bodies and lists parts without a known height |
+| Mill this board | — | opens the CAM tab with the job created; if the check finds errors it stays here and lists them |
+| Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit |
+| Connections row in the tree | connections made of the total | "Connections 9 / 10"; trace segments are listed only when the row is expanded |
+| KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now |
+
+**Entry and exit.**
+
+- entry: Board in the switcher, a board in the tree, promotion, or Add board
+- drag parts from the library; dashed guides appear when centres line up with another part; a connector within 3 mm of the outline snaps to it
+- F puts the selected part on the other side; R turns it by 90°
+- with Route, click a pad, click to bend, and finish on a pad; V drops a via on a two-layer board
+- Assist routes the selected net; clicking a bend afterwards lets the member move it
+- drag a trace segment to move it; right-click a net ▸ Delete and re-route, or Lock trace; Tidy routing re-routes every trace that is not locked
+- dragging a part never blocks; releasing it keeps the new place
+- J turns the selection into a jumper; right-click a jumper ▸ Make trace turns it back
+- with a part selected, Place from case, then click a screen window or button hole in the case
+- any sketch or face outline can be shown as a reference over the board with Show as reference
+
+### SCR-ELEC-03 Schematic view { #scr-elec-03 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-05](#uc-elec-05) · **Status:** draft
+
+**Purpose.** The schematic shows the circuit with standard symbols, for checking against a datasheet or showing to someone. It is drawn from the netlist and is read-only in version 1; symbols can be moved to tidy it.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: the netlist has no parts → "Nothing to draw yet. Add a part on a breadboard or board."
+- state part without a symbol: the library part has none → a box with its pin names
+- state selected: the part or net is highlighted here, in the other views and in the tree
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01 |
+| Symbols | one per part in the netlist | ANSI symbols by default, with designator and value; IEC when the project asks for it |
+| Nets | the netlist | lines with a dot where three or more connections meet; long runs are replaced by net labels; power is at the top and ground at the bottom |
+| Symbol style | "ANSI", "IEC" | in the view's menu; kept with the project |
+| Tidy layout | — | lays out every symbol again after "This moves symbols you placed." is confirmed |
+| Read-only note | — | "Read-only in this version. Change connections on the breadboard or board." |
+
+**Entry and exit.**
+
+- entry: Schematic in the switcher, or Netlist in the tree
+- drag a symbol to tidy the drawing; its lines follow; undo works
+- clicking a symbol or net selects it in every view; Split shows the schematic beside the board or breadboard
+- trying to draw, delete or reconnect a line shows E6 in the hint bar
+
+### SCR-ELEC-04 Linked board panel { #scr-elec-04 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-02](#uc-elec-02), [UC-ELEC-08](#uc-elec-08) · **Status:** draft
+
+**Purpose.** This panel and its banner belong to a board that is linked from KiCad. They show where the board comes from, what the last reload changed, and how to take an editable copy.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state up to date: no banner; the panel reads "Up to date · saved 14:32"
+- state missing: the file cannot be found → amber banner "Can't find pocket-arcade.kicad_pcb. Showing the version from 7 Dec." with Locate file
+- state cannot reload: the changed file does not read → amber banner "The KiCad file changed but can't be read. Still showing the last good version." with Try again
+- state broken references: something the case relied on is gone → the banner adds "1 opening lost its connector: USB-C." and the feature turns red in History
+- state too many layers: the file has more than two copper layers → Make a copy is disabled with "This board has 4 copper layers. HackCAD boards have one or two."
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Linked chip | "Linked · KiCad" | violet, on the panel and beside the board in the tree; hovering shows the file's path and its last change |
+| Reload banner | the changes found | above the viewport: "Controller board reloaded from KiCad: 2 parts moved, 1 hole added." with Show changes and Dismiss |
+| Show changes | added, removed and moved parts, holes and connectors | a list; clicking a row zooms to it |
+| Make a copy | — | asks "The copy can be edited here and will no longer follow KiCad." with Make a copy and Cancel |
+| Locate file | — | shown when the file is missing; picks the file's new place |
+| Parts list | designator, part and height from the file | read-only; a height that was estimated is marked "estimated" |
+
+**Entry and exit.**
+
+- entry: selecting a linked board
+- an editing tool used on the board shows "This board comes from KiCad. Change it there, or click Make a copy."
+- exit: Make a copy adds "Controller board (copy)" to the tree, selected; the linked board stays in the project
+
+### SCR-ELEC-05 Layout result card and fix chip { #scr-elec-05 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-04](#uc-elec-04) · **Status:** draft
+
+**Purpose.** The card under the board reports what auto layout did. It names any connection that is still open and what is in its way, and it offers the next step. The fix chip appears right beside an overlap while a part is being moved.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state running: the board stays visible and the card shows E9
+- state complete: all connections made → a green tick and "All 10 connections made"
+- state partly done: some connections open → an amber mark, E2 and E3
+- state stopped: Stop was pressed → "Stopped. The board is as it was."
+- state no smaller board: → "No smaller board found. 70 × 50 mm is the smallest with these parts."
+- state nothing can move: every part is placed → "All parts are placed, so only traces were laid out."
+- state overlap: a chip stands beside each red hatch; the card lists them all
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Result line | the layout | "Routed 9 of 10 connections · 0 jumpers · board 70 × 50 mm" |
+| Open connection | each one not made | "5V has to cross D2." ; hovering highlights the airwire and the trace in its way |
+| Make jumper, Add jumpers for the rest | jumpers the layout worked out | a ghost shows each jumper; clicking adds it |
+| Try again | — | lays the board out again from another starting arrangement |
+| Smaller board | — | looks for a smaller outline that still fits the parts |
+| Check line | the design check | "Design check passed", or the number of errors with Show |
+| Fix chip | the overlap beside it | the first fix, for example "Move S1 back"; "more ▾" lists "Re-route these two" and "Make a jumper" |
+| Overlap list | all open overlaps | in the card under the board: "S1's GND trace crosses A0" with the same three fixes |
+| Progress | while the layout runs | "Placing parts…", "Routing 6 of 10", with Stop |
+
+**Entry and exit.**
+
+- entry: after promotion, and after Auto layout ▸ Selected parts or Whole board
+- each action is one undo step; Ctrl+Z (⌘Z) brings back the board from before
+- exit: the card can be closed, and is opened again from the Connections row in the tree
+
+### SCR-ELEC-06 Wiring list { #scr-elec-06 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-06](#uc-elec-06) · **Status:** draft
+
+**Purpose.** The wiring list is the record of what connects to what between ready-made modules, with a length for every wire.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: → "Click a pin, then where it goes. Or choose a preset."
+- state preset incomplete: a part the preset needs is missing → "This preset needs 2 stepper drivers. The project has 1." with Add from library
+- state paste problems: → good lines are ticked, bad ones are listed with a reason: "Line 3: no part called ESP23. Did you mean ESP32?"
+- state end moves: → "The pan motor moves. How does its cable travel?" with the two choices of E6
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Connection rows | the netlist's connections between modules | from, to, net, length and "with spare" |
+| Preset | "2-axis stepper controller", "Emulator controls" | wires the parts it recognises in one step |
+| Paste pin list | the clipboard, or a text box | shows what will be added before it is added |
+| Wires in the model | — | thin lines in the net's colour; can be hidden |
+| Total | all rows | "7 connections · 2.9 m with spare" |
+| Cable path | the moving cable's row | "Free cable", "Cable chain"; asked for when one end moves |
+| Length field | the routed length | typing a value replaces it and marks it "typed" |
+
+**Entry and exit.**
+
+- entry: Wiring in the Electronics tools
+- click a pin on a module, then another pin; the row is added
+- a row can be deleted; hovering a row highlights its wire
+- exit: the rows appear in the BOM with 10% spare
+
+### SCR-ELEC-07 Pin map { #scr-elec-07 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-06](#uc-elec-06) · **Status:** draft
+
+**Purpose.** The pin map says which controller pin each part uses. Presets fill it for common set-ups, so nobody has to know GPIO, ADC or I²C to get started.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state no controller: → "Place a controller first, for example an ESP32 DevKit."
+- state pin used twice: → both rows are red with "GPIO 8 is already used by LED DIN."
+- state pin cannot do it: → "GPIO 34 is input only. The LED needs an output." and the pin is not assigned
+- state no free pin: → "No free analog pin. Add an ADC." with Add
+- state names clash: two names in code are equal → both are red, and export is disabled
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Pin table | the controller's pins | pin, what it can do ("digital", "analog", "I²C"), what it is wired to, and its name in code |
+| Preset | "2-axis stepper controller", "Emulator controls" | fills the table; every pin can still be changed |
+| Converter note | added analog parts | "An ADC was added for the stick and connected over I²C." with Undo |
+| To route | connections not yet made | "22 to route"; the same count as the status bar |
+| Export as Arduino header | — | saves `<project>_pins.h` |
+| Name in code | made from the part's name | can be edited; capital letters, digits and _ |
+
+**Entry and exit.**
+
+- entry: Pin map in the Electronics tools
+- pick a pin from a list of pins that fit, or click it on the board
+- exit: changes go to the netlist at once
+
+### SCR-ELEC-08 Build sheet { #scr-elec-08 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-10](#uc-elec-10) · **Status:** draft
+
+**Purpose.** The build sheet is the paper for the soldering bench. It shows the board at true size from both sides, with the lists and the order needed to build it.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state unfinished: connections are still open → amber line "2 connections are not made yet." on the screen and on the sheet
+- state does not fit the paper: → the view is split over pages with overlap marks, and the panel says how many pages
+- state no jumpers or cuts: → that list is left out
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Top view | the layout | at 1:1, with designators and wires |
+| Underside view | the top view mirrored left to right | labelled "Underside: what you see while soldering" |
+| Assembly order | the parts, low ones first | numbered, with value and holes |
+| Jumper list | each jumper or wire | name, length in inches and mm, colour |
+| Strip cuts | each cut | hole name; only on stripboard |
+| Drill sizes | holes grouped by diameter | "12 × 0.9 mm · parts and jumpers", "30 × 1.0 mm · headers" |
+| Bought parts | from the netlist | quantity, part and value |
+| Scale bar | 50 mm | "Measure this line: it must be 50 mm." |
+| Paper | "Letter", "A4" | default from the space's profile |
+| Print at 1:1 | — | prints without scaling; the system print dialog opens at 100% |
+| Save as PDF | — | the same pages as a file |
+
+**Entry and exit.**
+
+- entry: Build sheet in the Electronics toolbar or a board's right-click menu
+- exit: Back to the board; the sheet always shows the current layout
+
+### SCR-ELEC-09 Electronics design check { #scr-elec-09 }
+
+**Kind:** — · **Use cases:** [UC-ELEC-06](#uc-elec-06), [UC-ELEC-07](#uc-elec-07) · **Status:** draft
+
+**Purpose.** Design check looks at the project's electronics for things that are unsafe or will not fit. Every finding is one plain sentence that can be clicked.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state not run: → "Click Design check."
+- state all clear: → "No problems found."
+- state checklist open: a battery is not confirmed → amber "Battery: 2 of 3 points to confirm"
+- state out of date: the project changed since the check → "Out of date" with Run again
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Result list | the last check | errors (red), warnings (amber) and passes (green), each with one sentence |
+| E-stop row | each emergency stop | "The E-stop breaks the mill's power through the relay." or "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay." |
+| Battery checklist | each battery pocket | "Protected cell", "Fuse fitted", "No sharp edges near the pocket", each to be ticked |
+| Cable row | each cable | "Display cable bends to 8 mm. It needs at least 12 mm." |
+| Clearance row | parts inside a body | "3 mm clear around every part" and "USB port lines up with the side hole" |
+| Cable chain | the moving cable | length, links, bend radius and the travel it covers |
+
+**Entry and exit.**
+
+- entry: Design check in the Electronics tools
+- clicking a row selects the part and zooms to it
+- ticking a battery point records it in the project; changing the battery clears the ticks
+
+## UX requirements
+
+### UXR-ELEC-001 One selection in every view { #uxr-elec-001 }
+
+The three views show one circuit, so a selection belongs to the circuit and not to a view.
+
+| | Statement |
+|---|---|
+| C1 | Selecting a part, net or connection in one electronics view MUST highlight it in every other open view and in the model tree. |
+| C2 | A selection that a view does not contain MUST be shown as missing in that view's panel ("R1 is not on this board") rather than ignored. |
+| V1 | With the board and schematic side by side, a click on R1 in either shows it highlighted in both and in the tree. |
+
+### UXR-ELEC-002 Colours and marks on boards { #uxr-elec-002 }
+
+About one in twelve men cannot tell red from green reliably, and holes are small. Shape carries the meaning and colour supports it.
+
+| | Statement |
+|---|---|
+| C1 | Every state on a board MUST differ in shape as well as colour: a good hole has a tick, a bad hole a cross, an airwire is dashed, an overlap is hatched, a free part is a dashed outline with the tag "free". |
+| C2 | Blue MUST be used for airwires, free parts and the next connection, red only for what will not work, amber for warnings, and violet for references and linked boards. |
+| C3 | Wires on a supply net MUST be red, wires on ground black, and other nets take colours from a palette that contains neither. |
+| V1 | In a greyscale capture, good and bad holes, airwires, traces and overlaps can still be told apart. |
+
+### UXR-ELEC-003 Say what is wrong and what to do { #uxr-elec-003 }
+
+The tutorial review found that the red ghost before dropping and the card that explains a stuck connection worked best. All messages in this area follow that pattern.
+
+| | Statement |
+|---|---|
+| C1 | A refusal or warning MUST name the part or net and give the reason in one sentence, without error codes. |
+| C2 | Where a fix exists, at least one MUST be offered next to the message or next to the problem itself. |
+| C3 | A problem that can be known before a part is dropped or a file is written MUST be shown before that moment. |
+| V1 | Every message in the design of this area names a part, net, size or file, and those with a fix have a button for it. |
+
+### UXR-ELEC-004 The underside is always marked and mirrored { #uxr-elec-004 }
+
+Soldering the mirrored wrong pad is a common mistake. The label and the mirrored view match what the member sees with the board turned over.
+
+| | Statement |
+|---|---|
+| C1 | Any view of the copper or solder side from below MUST be mirrored left to right and labelled "Underside (flipped on X)". |
+| C2 | Text, designators and hole names in an underside view MUST stay readable, not mirrored. |
+| V1 | With the underside shown, column 1 is at the right and its label reads normally. |

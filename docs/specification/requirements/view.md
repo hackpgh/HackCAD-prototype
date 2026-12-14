@@ -1,0 +1,143 @@
+---
+title: "Requirements: Viewport and display"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: REQ.VIEW
+---
+
+# Requirements: Viewport and display
+
+### R-VIEW-001 — Draw the model in the window
+
+**Requires:** R-APP-003
+
+**Requirement.** The 3D view is drawn by one WebGPU renderer (Dawn) inside the Qt window, using Metal, Direct3D 12 or Vulkan depending on the system. It draws shaded triangles and edge lines from the meshes the core supplies and never touches exact geometry. A changed body appears within 0.1 seconds of the core reporting it. Window size and screen scale are followed, so everything stays sharp. If the graphics device is lost, for example after a driver update or sleep, it is created again and nothing is lost. If the computer has no suitable graphics device, a message says so, and the project can still be saved. The same scene can also be drawn into an image, which tests, step pictures and thumbnails use.
+
+**Rationale.** One renderer for every system and later shell (SRC-15#p44).
+
+**Verification.** Image checks on the three systems in CI.
+
+---
+
+### R-VIEW-002 — Move the camera
+
+**Requires:** R-VIEW-001
+
+**Requirement.** The middle mouse button orbits, with Shift it pans, and the wheel zooms towards the pointer. A setting offers Fusion style instead, where the middle button pans and Shift with it orbits. On a trackpad, two fingers orbit, Shift and two fingers pan, and a pinch zooms. The view turns around what is under the pointer and keeps "up" upright. The keys 1 to 7 go to front, top, right, isometric, back, bottom and left, and so does the view cube. O switches between perspective and orthographic without a jump in size. A jump is animated for at most 0.3 seconds. "Zoom to fit" frames the selection or the whole model.
+
+Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p35); the order of keys 5 to 7; the trackpad gestures; and the 0.3 seconds. Support for a 3D mouse is also an open question and is not included.
+
+**Rationale.** Members arrive from both SketchUp and Fusion, and navigation is the first thing that feels wrong.
+
+**Verification.** Qt Test with simulated input, reading the camera.
+
+---
+
+### R-VIEW-003 — Highlight and select
+
+**Requires:** R-VIEW-001
+
+**Requirement.** The face, edge or corner point under the pointer lights up in light blue. Close to an edge or point (within 6 px, assumed) that one wins over the face. A click selects exactly what was lit and shows it in blue with a thicker outline. Shift adds or removes; empty space or Esc clears. A double-click takes a chain of tangent edges or the whole body. Dragging a box from left to right takes what lies inside it; from right to left it also takes what it touches. There is one selection for the whole project, shared by the tree, the view, the timeline and all workspaces.
+
+**Rationale.** Every tool starts with a selection, so members must see what they are about to pick (SRC-16#p1).
+
+**Verification.** Qt Test with simulated pointer moves.
+
+---
+
+### R-VIEW-004 — Labelled bottom view
+
+**Requires:** R-VIEW-002
+
+**Requirement.** Looking from below shows the label "Bottom (flipped on X)". The part is turned over about its X axis: left stays left, and front and back change places. "FRONT" and "BACK" mark the matching edges. The outlines of features on the top show as faint ghosts and hidden pockets as dashed lines, so something underneath can be lined up with them. The ghosts are only for looking; a sketch lines up with them by projecting the wanted edge. All of it disappears when the view turns away.
+
+**Rationale.** Recessing the underside of the router table (SRC-20#p13, step 11) is where members mirrored their work by mistake (UF-25).
+
+**Verification.** Qt Test on the router table top.
+
+---
+
+### R-VIEW-005 — Status block
+
+**Requires:** R-VIEW-001, R-TYPE-009
+
+**Requirement.** A small pill in the lower-right corner of the view counts what is special about it, such as "2 REF · 2 free". Zero counts are left out, and with nothing to report there is no pill. A click or B opens it. It then lists each reference with its source and whether it is linked, with buttons to show or hide it, copy it into the open sketch or remove it; then the free parts; and whether parts in front are see-through. Hiding is not removing: a hidden reference still counts. The block closes when the pointer leaves it or another tool starts. When a project is opened, it starts in the state the member last chose. Other parts of the app can add their own line, such as unmade connections on a board.
+
+In stage S6 only references are reported. Free parts and see-through come with assemblies.
+
+**Rationale.** Overlays had no home, and members lost track of them (UF-112).
+
+**Verification.** Qt Test with test entries.
+
+---
+
+### R-VIEW-006 — Section view in the viewport
+
+**Requires:** R-VIEW-002
+
+**Requirement.** View ▸ Section slices the view along the front, top or right plane or a picked flat face. The plane can be moved by dragging or by typing an offset, and flipped. Everything on one side is hidden, and the cut faces are filled in the body's colour with diagonal hatching. The slice follows the drag smoothly and is accurate to 0.1 mm for parts up to 500 mm (assumed). Nothing changes in the model, its history or any export. Only what is still visible can be picked. A chip shows that a section is on until "Close section" is clicked.
+
+Section views on drawing sheets belong to F-DRW-2.
+
+**Rationale.** Walls, lips and gaps can be checked before printing. The fit preview uses the same slice (UF-16).
+
+**Verification.** Qt Test that measures the drawn section.
+
+---
+
+### R-VIEW-007 — Display modes
+
+**Requires:** R-VIEW-003
+
+**Requirement.** The model can be shown shaded, shaded with edges (the default, assumed), as a wireframe or as an x-ray. X-ray draws all faces at 30 % opacity (assumed) with every edge visible; wireframe draws only edges. In both, hidden items can be picked, and clicking again at the same place moves on to the next item behind. The current mode is always named. Each workspace keeps its own mode while the project is open. Modes never change the model, the selection or an export.
+
+**Rationale.** Assemblies hide their most important parts; the modes are a Must (VW-3).
+
+**Verification.** Image checks and picking tests.
+
+---
+
+### R-VIEW-008 — See-through parts in front of the selection
+
+**Requires:** R-VIEW-005, R-VIEW-007
+
+**Requirement.** When a part is selected or moving, every part that covers any of it on screen is drawn see-through: a fill of about 12 % in its own colour and dashed edges. The selection stays solid with its blue outline, and all other parts look normal. This follows the camera, the selection and the motion within 0.1 seconds, without flicker. It applies when modelling, assembling and testing motion, and ends when the selection is cleared. The status block says "Parts in front are see-through". A click where the selected part is visible through a faded one picks the selected part, so it can be dragged (assumed).
+
+**Rationale.** In the coffee table tutorial (SRC-26#p14, step 13) the mechanism moves behind the front apron (UF-80).
+
+**Verification.** Image checks on a small assembly.
+
+---
+
+### R-VIEW-009 — Appearance materials
+
+**Requires:** R-VIEW-007
+
+**Requirement.** With View ▸ Realistic on, bodies look like their material. The shipped appearances are walnut, maple, oak, cherry, pine, birch plywood and MDF; aluminium, steel and brass; translucent white PETG and translucent clear; and a glowing one with colour and brightness. Wood grain runs along the direction recorded for the part, at true scale, with end grain on the cut ends. Things behind a translucent body show through, dimmed and tinted, and a glowing part lights the translucent bodies beside it. Everything is included in the app and runs at 30 frames per second or more on a lab PC (assumed). An appearance is stored on the body, can be undone, and changes no shape and no export.
+
+Walnut, maple and translucent PETG come from the tutorials; the rest of the list is assumed.
+
+**Rationale.** Species and grain change how furniture looks more than any dimension (SRC-26#p16, step 15).
+
+**Verification.** Image checks, and a look by a person.
+
+---
+
+### R-VIEW-010 — Show print colours or materials
+
+**Requires:** R-VIEW-009
+
+**Requirement.** The View menu has "Show print colours" and "Show materials". Print colours draw each body and face opaque in its filament's colour, and bodies that are not printed in grey. Materials draw the appearances. The Print workspace starts with print colours and the others with materials (assumed). The choice is kept per workspace while the project is open and changes nothing that is stored.
+
+This is a Could item (UF-79).
+
+**Rationale.** In the toaster tutorial a translucent window hides nothing in real life, but on screen it is easy to overlook; its filament colour shows that it is there.
+
+**Verification.** Qt Test with image checks.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

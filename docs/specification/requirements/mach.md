@@ -1,0 +1,191 @@
+---
+title: "Requirements: Machining and casting"
+spec_version: 0.2.0
+status: draft
+updated: 2026-12-14
+page_id: REQ.MACH
+---
+
+# Requirements: Machining and casting
+
+### R-MACH-001 — Metal stock library
+
+**Requires:** R-WOOD-001, R-WOOD-002
+
+**Requirement.** Metal stock works like lumber. There are six shapes: flat bar, plate, round, square, tube (round or square) and angle. Each has at least five inch and five metric sizes, and comes in aluminium 6061-T6, steel 1018, stainless 304 or brass 360. Pick a size, give a length, and a solid with exactly that section appears; tubes are hollow. The part remembers the stock and the alloy for its drawing and for the CNC job. `stock.thickness` and `stock.width` work as they do for wood. A space can add its own sizes. A length of zero or an impossible tube wall is refused.
+
+**Rationale.** MC-1 asks for inch and metric sizes of these shapes (SRC-15#p20). The sources give no sizes or alloys: the lists are assumed and should be checked against what the space's supplier sells. Real angle has rounded inside corners; square ones are a simplification.
+
+**Verification.** GoogleTest on section areas.
+
+---
+
+### R-MACH-002 — Tolerances on dimensions
+
+**Requires:** R-DRW-004
+
+**Requirement.** A dimension can have no tolerance, a ± value, separate plus and minus values, two limits, or a fit code. HackCAD always shows the smallest and largest size that result. The model itself keeps the plain size. If that size changes later, the plus and minus values stay; limits typed as two sizes are kept as their distance from the plain size. An upper limit below the lower one is refused. On drawings a tolerance looks like 22 ±0.05, or 22 with +0.02 above −0.01, or 22.05 above 21.95. It comes along when a dimension is imported, and can also be put on a dimension made on the sheet.
+
+**Rationale.** Keeping the geometry at its plain size is usual: the machinist aims within the limits (SRC-22#p15). Keeping the deviations when the size changes is assumed.
+
+**Verification.** GoogleTest for limits and texts, Qt Test for the panel.
+
+---
+
+### R-MACH-003 — ISO 286 fits
+
+**Requires:** R-MACH-002
+
+**Requirement.** For a hole or a shaft up to 120 mm, the member picks a purpose or a code:
+
+| Purpose | Code | Use |
+|---|---|---|
+| Loose running | H11/c11 | dirty or rough machinery |
+| Free running | H9/d9 | turns fast, precision not needed |
+| Running | H8/f7 | turns and stays centred |
+| Sliding | H7/g6 | slides by hand, almost no play |
+| Locating | H7/h6 | fits together by hand, comes apart |
+| Locating, light tap | H7/k6 | needs a tap, comes apart |
+| Locating, tight | H7/n6 | needs a press, can come apart |
+| Press | H7/p6 | pressed, stays |
+| Heavy press | H7/s6 | pressed or shrunk on, permanent |
+
+The limits appear at once: a 22 mm bore with H7 may measure 22.000 to 22.021 mm. For a pair the smallest and largest gap is shown; for 22 mm H7/g6 that is 0.007 to 0.041 mm. Inch sizes are converted and shown with four decimals. Fits are offered only on round features, and only for sizes in the table.
+
+Check values in micrometres, from ISO 286-2 (upper / lower):
+
+| Size | H7 | g6 | h6 |
+|---|---|---|---|
+| 3–6 | +12 / 0 | −4 / −12 | 0 / −8 |
+| 6–10 | +15 / 0 | −5 / −14 | 0 / −9 |
+| 10–18 | +18 / 0 | −6 / −17 | 0 / −11 |
+| 18–30 | +21 / 0 | −7 / −20 | 0 / −13 |
+| 30–50 | +25 / 0 | −9 / −25 | 0 / −16 |
+
+**Rationale.** The first value, Ø22 H7 = 22.000 to 22.021, is in SRC-22#p15. The other check values are well known. The complete table must be typed in from ISO 286-2 and compared by a second person: values for codes not shown here are **to verify against the standard**, above all k6, n6, p6 and s6, which vary between size ranges. The choice of codes and the limit of 120 mm are assumed.
+
+**Verification.** GoogleTest on the check values; a manual check on the full table.
+
+---
+
+### R-MACH-004 — Threads and tap drills
+
+**Requires:** R-DRW-008, R-DRW-009
+
+**Requirement.** Pick Metric, UNC or UNF and a size, and the tap drill is filled in. Covered are M2 to M12 coarse, and #4 to 1/2 in in UNC and UNF. A blind hole is drilled three pitches deeper than its thread, so the tap has room: M5, 10 mm deep, gets a 4.2 mm hole 12.4 mm deep. The hole keeps its thread's name for the hole table, the callout and the CNC job. Changing the thread changes every hole of the group. Members can type their own drill size, between the thread's inner and outer diameter; it is marked as theirs, and a new thread it does not suit is refused. If the drill would come through the other side, or leave less than 1 mm, the panel says so and offers a through hole.
+
+Check values:
+
+| Thread | Pitch | Tap drill |
+|---|---|---|
+| M3 | 0.5 mm | 2.5 mm |
+| M4 | 0.7 mm | 3.3 mm |
+| M5 | 0.8 mm | 4.2 mm |
+| M6 | 1 mm | 5.0 mm |
+| M8 | 1.25 mm | 6.8 mm |
+| #10-24 UNC | 24 per inch | 0.1495 in (#25) |
+| 1/4-20 UNC | 20 per inch | 0.201 in (#7) |
+| 1/4-28 UNF | 28 per inch | 0.213 in (#3) |
+| 3/8-16 UNC | 16 per inch | 0.3125 in (5/16) |
+
+**Rationale.** Diameters and pitches come from ISO 261 and ISO 262 (metric) and ASME B1.1 (UNC and UNF). Tap drills come from the common charts for about 75 % thread; they are recommendations and not part of those standards. All other sizes are **to verify against the standard** and a maker's tap chart when the data file is written. The range of sizes, three pitches and 1 mm are assumed.
+
+**Verification.** GoogleTest on the check values; Qt Test for the panel.
+
+---
+
+### R-MACH-005 — Clearance holes, counterbores and countersinks
+
+**Requires:** R-MACH-004
+
+**Requirement.** Choose the screw, and the hole for it follows. A clearance hole comes as Close, Normal or Loose; Normal is the usual one. A counterbore for a socket head screw is as deep as the head is high. A countersink for a flat head is 90° for metric screws and 82° for inch ones, wide enough that the head is flush. Change the screw and all sizes change. Any of them can be typed over and is then marked as the member's own. A head recess that would leave less than 1 mm of material is refused.
+
+Check values for ISO 273 clearance holes:
+
+| Screw | Close | Normal | Loose |
+|---|---|---|---|
+| M3 | 3.2 | 3.4 | 3.6 |
+| M4 | 4.3 | 4.5 | 4.8 |
+| M5 | 5.3 | 5.5 | 5.8 |
+| M6 | 6.4 | 6.6 | 7 |
+| M8 | 8.4 | 9 | 10 |
+
+**Rationale.** SRC-20#p21 says that #10 flat heads are made for 82°. Head sizes come from ISO 4762 and ISO 10642 (metric) and ASME B18.3 (inch); counterbore diameters from DIN 974-1, for example 11 mm for M6. All head and counterbore sizes and the inch clearance holes are **to verify against the standard**. The 1 mm limit is assumed.
+
+**Verification.** GoogleTest on the check values and on geometry.
+
+---
+
+### R-MACH-006 — Mark faces as machined
+
+**Requirement.** Select faces and mark them as machined, with how smooth they must be: Ra 0.8, 1.6, 3.2 (the default) or 6.3 µm, or another value. All selected faces are marked in one step. Marked faces get a pale green tint and a small finish symbol, which can be turned off in the view menu. The mark changes no geometry and stays on its face when the part is edited; if a cut divides the face, both pieces keep it. A list shows the marked faces. The casting tools, the CNC job and the drawing read the marks.
+
+**Rationale.** Marking once drives three later steps (SRC-22#p22). The four finish values are the common ones for milling and turning; only 3.2 is in the source.
+
+**Verification.** GoogleTest for storage, Qt Test for the view.
+
+---
+
+### R-MACH-007 — Pattern linked to the finished part, in three states
+
+**Requires:** R-MACH-006, R-FAB-001
+
+**Requirement.** Make pattern takes the finished part, the metal, the kind of mould and a flat parting face, the plane where the mould opens. The pattern is worked out from the finished part, always in the same order: small holes are filled, machined faces get extra metal, walls get their draft, and everything is enlarged for shrinkage. The as-cast part is the same without the enlargement; it is what comes out of the sand, and it is used as stock for machining. Both are recomputed whenever the finished part changes, and the finished part is never touched. The pattern is marked print and the part cast. A switch, Finished · Pattern · As-cast, shows one state at a time, each with its own colour, name and hatching. Trying to edit the pattern or the as-cast part is refused with "Change the finished part; the pattern follows" and a button that goes there.
+
+**Rationale.** The three linked states are the main idea of the tutorial, and confusing them its main risk (SRC-22#p20). The order follows from the steps on SRC-22#p10–p12; the allowance is applied before draft so that the draft is the final shape of every wall.
+
+**Verification.** GoogleTest for bodies and refusals, Qt Test for the switch.
+
+---
+
+### R-MACH-008 — Shrink from a sourced list
+
+**Requires:** R-MACH-007
+
+**Requirement.** Metal shrinks as it cools, so the pattern is made larger. The amount comes from a list of metals, each with its source. Version 1 ships A356 aluminium with 1.3 %: a length of 200 mm becomes 202.6 mm on the pattern. The space can store the value it measured itself; that one is used first and is shown with its date. A metal without a sourced value asks for a number. From 0 to 5 % is accepted. The enlargement starts from the middle of the parting face, which therefore stays flat on its plane.
+
+**Rationale.** 1.3 % for A356 is from SRC-22#p12. Values vary by alloy and foundry (UF-40), so other metals are added only with a source. The 5 % limit is assumed.
+
+**Verification.** GoogleTest.
+
+---
+
+### R-MACH-009 — Mirror warning and casting title block
+
+**Requires:** R-MACH-007, R-DRW-010
+
+**Requirement.** Mirroring a cast part makes a different part, which needs a second pattern. HackCAD says so before it makes the copy and offers to turn a copy round instead. If the member keeps the mirror, the copy is marked "needs its own pattern". A part that is its own mirror image gives no warning, nor does a copy that is only moved or turned. Drawings of castings have their own template: the title block gives the alloy, such as A356-T6, and two general tolerances, machined ±0.1 mm and as-cast ±1 mm, which can be changed.
+
+**Rationale.** One pattern makes both side plates only because the second is turned and not mirrored (SRC-22#p16, UF-44). The tolerances are from SRC-22#p19 (UF-46).
+
+**Verification.** GoogleTest for the rule, Qt Test for the message.
+
+---
+
+### R-MACH-010 — Draft check and draft
+
+**Requires:** R-MACH-007
+
+**Requirement.** A pattern is pulled out of the sand, and walls that run straight along the pull tear the mould. Draft check colours every face of the pattern: green, at least 1° of taper, comes out cleanly; amber, between 0.1° and 1°, might drag; red, less than that or an undercut, will tear the sand. Each colour also has its own hatching, and hovering it shows the words with a short animation of a pattern lifting out. "Add draft to red faces" tapers them by 2°, or another angle from 0.5° to 10°, keeping each wall's size at its end nearest the parting plane. A face that cannot be tapered stays red with the reason. Only the pattern and the as-cast part change, never the finished part.
+
+**Rationale.** A taper of 1–3° releases cleanly, and 2° is the tutorial's value (SRC-22#p10). The limits between the colours and the accepted range are assumed.
+
+**Verification.** GoogleTest on faces of known angle, Qt Test for colours.
+
+---
+
+### R-MACH-011 — Machining allowance and core check
+
+**Requires:** R-MACH-007
+
+**Requirement.** Faces marked as machined get extra metal, 2 mm unless changed (0 to 10 mm), so there is something to cut. A bore gets smaller by twice that: Ø22 becomes Ø18. Holes along the pull direction under Ø12 are cast solid and drilled later, because small holes cast badly; the limit can be changed, and single holes kept. A hole that the allowance would close is filled too. Holes at an angle to the pull would need a separate sand core. The core check finds them; those under Ø20 are set to Drill after casting, larger ones to Sand core, and the member can change each. The reason is given in one line. Holes to drill later are put on a list for the machining job. A hole made with a core is solid on the pattern, open in the as-cast part, and listed as "needs a sand core".
+
+**Rationale.** The 2 mm, Ø12 and Ø20 are from SRC-22#p11 and p12 and UF-41. The two limits are for different holes: Ø12 for holes along the pull, Ø20 for holes across it. The 5° and the 10 mm limit are assumed. HackCAD does not model the core or its prints.
+
+**Verification.** GoogleTest on the side plate.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2.0 | 2026-12-14 | Page created |

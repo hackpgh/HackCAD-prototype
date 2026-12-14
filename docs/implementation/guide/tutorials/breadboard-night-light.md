@@ -194,6 +194,10 @@ Once the breadboard version works on the bench, promote it to a board. You keep 
 
 **Why:** Isolation routing cuts away copper around each trace instead of etching it. Drilling comes before the outline, so the board stays held down until the last cut.
 
+!!! note "Changed since this tutorial was written"
+    The Genmitsu will change tools in the middle of a job: its custom controller uses a bitsetter to
+    recalculate the Z offset. HackCAD will therefore write one file per side for it, not one file per tool.
+
 **What happens:** HackCAD writes one G-code file per tool change for the space's CNC. Mill, drill and cut the board, solder in the order from step 11, and plug in the Nano — it runs the same sketch you tested on the breadboard.
 
 ## What this tutorial tests
