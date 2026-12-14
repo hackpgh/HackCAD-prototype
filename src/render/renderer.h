@@ -1,0 +1,133 @@
+/**
+ * @file
+ * Draws a scene, into a window or into a picture, on the graphics device of the computer (A-REND-1).
+ *
+ * Only renderer.cpp knows WebGPU and Dawn. All functions are to be called from one thread.
+ */
+#pragma once
+
+#include "camera.h"
+#include "scene.h"
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace render {
+
+/** What draws on behalf of Dawn. */
+enum class System { metal, direct3d12, vulkan, other };
+
+/** The graphics device in use. */
+struct Device {
+    System system = System::other;
+    std::string name;      ///< As the driver gives it, such as "Apple M4".
+    bool software = false; ///< The processor draws, because the computer has no graphics device.
+};
+
+/** A part of the screen that belongs to the shell. */
+struct Window {
+    /** What the handles are. */
+    enum class Sort {
+        none,        ///< There is no window; only pictures are drawn.
+        metal_layer, ///< `handle` is a CAMetalLayer.
+        win32,       ///< `handle` is an HWND and `display` the HINSTANCE.
+        xlib,        ///< `handle` is an X window and `display` the Display.
+    };
+    Sort sort = Sort::none;
+    void *display = nullptr;
+    std::uintptr_t handle = 0;
+};
+
+/** A colour with parts from 0 to 1. */
+struct Colour {
+    float red = 0, green = 0, blue = 0, alpha = 1;
+};
+
+/** The colours of a view. */
+struct Style {
+    Colour background, face, edge;
+    Colour hover_face, hover_edge;       ///< What the pointer is on.
+    Colour selected_face, selected_edge; ///< What is selected.
+    Colour plane, plane_edge;            ///< The origin planes; the fill is transparent.
+};
+
+/** A picture: 8 bits each of red, green, blue and alpha per pixel, row by row from the top. */
+struct Image {
+    std::uint32_t width = 0, height = 0;
+    std::vector<std::uint8_t> pixels;
+};
+
+/** A picture over the model, with its upper left corner at a pixel. Its colours are already multiplied by its alpha. */
+struct Label {
+    Vec2 at;
+    std::shared_ptr<const Image> image; ///< Kept on the device for as long as the same one is drawn.
+};
+
+/** An area of one colour over the model. */
+struct Area {
+    Rectangle place;
+    Colour colour;
+};
+
+/** How a scene is shown. */
+struct View {
+    Camera camera;
+    Size size;        ///< In pixels of the screen.
+    double scale = 1; ///< Pixels per unit of the desktop: 2 makes lines twice as many pixels wide.
+    Style style;
+    std::optional<Item> hovered;
+    std::vector<Item> selected;
+    bool origin_planes = false;
+    std::vector<Area> areas;
+    std::vector<Label> labels; ///< Over the areas.
+};
+
+/** Why nothing can be drawn. */
+struct Problem {
+    std::string reason;  ///< For members.
+    std::string details; ///< For a problem report, as the graphics system gives it.
+};
+
+/** The box around the three origin planes, which are 100 mm wide. */
+inline constexpr Bounds ORIGIN_PLANES{{-50, -50, -50}, {50, 50, 50}};
+
+/** Draws scenes on one graphics device. When that is lost, the next drawing starts it again. */
+class Renderer {
+public:
+    /** A renderer that draws nothing until start(). `none_found` makes it fail as on a computer without a device. */
+    explicit Renderer(bool none_found = false);
+    ~Renderer();
+    Renderer(const Renderer &) = delete;
+    Renderer &operator=(const Renderer &) = delete;
+
+    /** Looks for a device that can draw into a window. False when there is none; then problem() says why. */
+    bool start(const Window &window);
+    /** Why the last function that gave false or nothing did so. */
+    const Problem &problem() const;
+    /** The device in use; null before start(). */
+    const Device *device() const;
+
+    /** Draws into the window. With `copy`, also gives what was drawn there. */
+    bool draw(const Scene &scene, const View &view, Image *copy = nullptr);
+    /** Draws into a picture instead. */
+    std::optional<Image> picture(const Scene &scene, const View &view);
+
+    /** Calls a function when the device is lost; it may come from any thread. */
+    void on_lost(std::function<void()> tell);
+    /** Loses the device, for tests. */
+    void lose_device();
+    /** How often a device was started. */
+    int starts() const;
+    /** The mistakes that WebGPU has reported, for tests: there should be none. */
+    std::vector<std::string> mistakes() const;
+
+private:
+    struct Inside;
+    std::unique_ptr<Inside> in_;
+};
+
+} // namespace render

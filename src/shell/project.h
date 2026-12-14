@@ -4,15 +4,18 @@
  */
 #pragma once
 
+#include "hackcad/hc_api.h"
+
 #include <QDateTime>
 #include <QObject>
+#include <QSet>
 #include <QString>
+#include <QStringList>
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
-
-struct hc_context;
 
 /** Holds the core's document, sends it commands and tells the windows what its events say. */
 class Project : public QObject {
@@ -50,6 +53,13 @@ public:
         QDateTime lastChange; ///< The last one that could.
     };
 
+    /** Gives a mesh back to the core. */
+    struct FreeMesh {
+        void operator()(const hc_mesh *mesh) const { hc_free_mesh(mesh); }
+    };
+    /** Triangles and edge lines of a body, until it is destroyed. */
+    using Mesh = std::unique_ptr<const hc_mesh, FreeMesh>;
+
     /** A new, empty project that keeps no recovery data. */
     explicit Project(QObject *parent = nullptr);
     /** A new, empty project. */
@@ -74,6 +84,11 @@ public:
     /** Deletes what was kept of one of them. */
     bool discard(const QString &id);
 
+    /** The features of the project, by ID. Those that make a body have it under the same ID. */
+    const QSet<QString> &features() const { return m_features; }
+    /** Computes the mesh of a body as it is now; null when the feature makes none, or not with its present settings. */
+    Mesh mesh(const QString &body);
+
     /** What undo would take back, if anything. */
     const std::optional<Step> &undoStep() const { return m_undo; }
     /** What redo would bring back, if anything. */
@@ -92,6 +107,10 @@ public slots:
     void tick();
 
 signals:
+    /** Another project was opened; comes before featuresChanged(). */
+    void opened();
+    /** Features came or changed, and others went; comes before changed(). */
+    void featuresChanged(const QStringList &changed, const QStringList &removed);
     /** The document, or what can be undone, is different. */
     void changed();
     /** saveState() is different. */
@@ -108,4 +127,5 @@ private:
     std::optional<Step> m_undo, m_redo;
     SaveState m_saveState;
     QString m_path, m_problem;
+    QSet<QString> m_features;
 };

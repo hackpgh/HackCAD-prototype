@@ -1,0 +1,131 @@
+/**
+ * @file
+ * What the view shows, and what is under a point of it. Works on the meshes of the C interface without any graphics device.
+ */
+#pragma once
+
+#include "camera.h"
+
+#include "hackcad/hc_api.h"
+
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace render {
+
+/** The sorts of things a member can point at. */
+enum class Kind { face, edge, vertex, body };
+
+/** One of them. Numbers are those of the mesh, from 1; a body has the number 0. */
+struct Item {
+    std::string body;
+    Kind kind = Kind::body;
+    std::uint32_t number = 0;
+    bool operator==(const Item &) const = default;
+};
+
+/** An item and the point of it that is under the pointer. */
+struct Hit {
+    Item item;
+    Vec3 point;
+};
+
+/** A rectangle in a view, in pixels. */
+struct Rectangle {
+    Vec2 from, to; ///< The upper left and the lower right corner.
+};
+
+/** Consecutive elements of a list. */
+struct Range {
+    std::uint32_t first = 0, count = 0;
+};
+
+/** The corners of the box around something. */
+struct Bounds {
+    Vec3 low, high;
+};
+
+/** The mesh of one body, in the order in which the renderer and the search need it. It never changes. */
+class Body {
+public:
+    /** A point of the triangles, as the graphics device reads it. */
+    struct Vertex {
+        float position[3], normal[3];
+    };
+    /** A straight piece of an edge, as the graphics device reads it. */
+    struct Segment {
+        float from[3], to[3];
+    };
+
+    /** Copies a mesh. */
+    explicit Body(const hc_mesh &mesh);
+    ~Body();
+    Body(const Body &) = delete;
+    Body &operator=(const Body &) = delete;
+
+    std::vector<Vertex> vertices;
+    std::vector<std::uint32_t> triangles; ///< Three indices each, sorted by face.
+    std::vector<Range> faces;             ///< By face number: its place in `triangles`, counted in indices.
+    std::vector<Segment> segments;        ///< Sorted by edge.
+    std::vector<Range> edges;             ///< By edge number: its place in `segments`. Empty for a seam, which nobody should see.
+    std::vector<Vec3> corners;            ///< The points where edges end; vertex n is corners[n - 1].
+    std::vector<std::vector<std::uint32_t>> face_edges; ///< By face number: the edges around it.
+    Bounds bounds;
+
+private:
+    friend class Scene;
+    struct Tree;
+    /** For every end of every edge: the corner it is at and the direction in which the edge leaves it. */
+    struct End {
+        std::uint32_t edge, corner;
+        Vec3 direction;
+    };
+    const Tree &tree() const;
+    std::vector<End> ends;
+    mutable std::unique_ptr<Tree> tree_; // made when something is first looked for in this body
+};
+
+/** The bodies in the view. */
+class Scene {
+public:
+    /** How near to a vertex or an edge the pointer has to be, in pixels. */
+    static constexpr double REACH = 6;
+
+    /** Adds a body, or replaces the one with the same ID. */
+    void set(const std::string &id, std::shared_ptr<const Body> body) { bodies_.insert_or_assign(id, std::move(body)); }
+    /** Takes a body away. */
+    void remove(const std::string &id) { bodies_.erase(id); }
+    /** Takes all bodies away. */
+    void clear() { bodies_.clear(); }
+    /** All bodies by ID. */
+    const std::map<std::string, std::shared_ptr<const Body>> &bodies() const { return bodies_; }
+    /** The body with an ID, or null. */
+    const Body *find(std::string_view id) const;
+    /** Whether there is such an item. */
+    bool has(const Item &item) const;
+
+    /** The box around all bodies; nothing when there are none. */
+    std::optional<Bounds> bounds() const;
+
+    /**
+     * What is under a pixel: a vertex, else an edge, at most `reach` pixels away, else the face. Only what the camera
+     * sees counts.
+     */
+    std::optional<Hit> pick(const Camera &camera, const Size &size, const Vec2 &at, double reach = REACH) const;
+    /** The point of a face under a pixel. */
+    std::optional<Vec3> surface(const Camera &camera, const Size &size, const Vec2 &at) const;
+    /** The bodies that are entirely in a rectangle or, with `crossed`, also those partly in it. */
+    std::vector<Item> inside(const Camera &camera, const Size &size, const Rectangle &area, bool crossed) const;
+    /** An edge and all that continue it without a corner, in the order of their numbers. */
+    std::vector<Item> chain(const Item &edge) const;
+
+private:
+    std::map<std::string, std::shared_ptr<const Body>> bodies_;
+};
+
+} // namespace render

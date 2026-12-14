@@ -13,6 +13,33 @@
     }
   ],
   "features": {
+    "renderer": {
+      "description": "Dawn, for the 3D view of the desktop app. Left out when HACKCAD_BUILD_SHELL is OFF",
+      "dependencies": [
+        {
+          "name": "dawn",
+          "default-features": false,
+          "features": [
+            {
+              "name": "d3d12",
+              "platform": "windows"
+            },
+            {
+              "name": "metal",
+              "platform": "osx"
+            },
+            {
+              "name": "vulkan",
+              "platform": "linux"
+            },
+            {
+              "name": "x11",
+              "platform": "linux"
+            }
+          ]
+        }
+      ]
+    },
     "shell": {
       "description": "The Qt desktop app. Left out when HACKCAD_BUILD_SHELL is OFF, or when an installed Qt is used",
       "dependencies": [

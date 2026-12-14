@@ -1,7 +1,5 @@
 #include "project.h"
 
-#include "hackcad/hc_api.h"
-
 #include <QDebug>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -74,6 +72,17 @@ std::optional<Project::Restored> Project::restore(const QString &id) {
 
 bool Project::discard(const QString &id) { return finish(hc_discard_recovery(m_context, id.toUtf8().constData())); }
 
+Project::Mesh Project::mesh(const QString &body) {
+    // Fine enough for a screen: 0.05 mm off a round face at most, and facets that meet at 12 degrees.
+    const hc_mesh *mesh = nullptr;
+    if (const auto status = hc_fetch_mesh(m_context, body.toUtf8().constData(), 0.05, 12, &mesh); status != HC_OK) {
+        if (status != HC_NOT_FOUND) // which is how the core says that a feature makes no body
+            qWarning() << "No shape for" << body << "-" << hc_last_error();
+        return nullptr;
+    }
+    return Mesh(mesh);
+}
+
 void Project::tick() {
     hc_tick(m_context);
     readSaveState();
@@ -96,7 +105,7 @@ bool Project::finish(int status) {
     return true;
 }
 
-/** Every event says what can be undone after it, so the last one counts. */
+/** Passes on which features are different. Every event says what can be undone after it, so there the last one counts. */
 void Project::readEvents() {
     const char *text = nullptr;
     if (hc_poll_events(m_context, &text) != HC_OK) {
@@ -106,6 +115,40 @@ void Project::readEvents() {
     const auto events = QJsonDocument::fromJson(text).array();
     if (events.isEmpty())
         return;
+    const auto before = m_features;
+    QSet<QString> different;
+    bool another = false;
+    for (const auto &value : events) {
+        const auto event = value.toObject();
+        if (event[QStringLiteral("cause")].toString() == QLatin1String("opened")) {
+            different += m_features; // another document, which may use the same IDs
+            m_features.clear();
+            another = true;
+        }
+        for (const auto *list : {"added", "changed", "removed"}) {
+            for (const auto &entry : event[QLatin1StringView(list)].toArray()) {
+                const auto entity = entry.toObject();
+                if (entity[QStringLiteral("kind")].toString() != QLatin1String("feature"))
+                    continue;
+                const auto id = entity[QStringLiteral("id")].toString();
+                different.insert(id);
+                if (QLatin1StringView(list) == QLatin1String("removed"))
+                    m_features.remove(id);
+                else
+                    m_features.insert(id);
+            }
+        }
+    }
+    const auto sorted = [](const QSet<QString> &ids) {
+        QStringList list(ids.begin(), ids.end());
+        list.sort();
+        return list;
+    };
+    if (another)
+        emit opened();
+    if (!different.isEmpty())
+        emit featuresChanged(sorted(different & m_features), sorted((different & before) - m_features));
+
     const auto last = events.last().toObject();
     const auto step = [&](const QString &member) -> std::optional<Step> {
         if (!last.contains(member))

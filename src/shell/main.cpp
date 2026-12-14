@@ -13,6 +13,7 @@
 #include <QStandardPaths>
 
 int main(int argc, char *argv[]) {
+    QApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings); // only the 3D view has a window of its own
     QApplication app(argc, argv);
     QApplication::setApplicationName(QString::fromUtf8(hc_app_name())); // also names the folder for its data
     followSystemTheme();

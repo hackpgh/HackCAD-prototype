@@ -1,0 +1,117 @@
+/**
+ * @file
+ * The programs that run on the graphics device, in WGSL.
+ */
+#pragma once
+
+namespace render {
+
+/** Faces, lines and what lies over the model. Sizes are in pixels, places in millimetres. */
+inline constexpr char SHADERS[] = R"(
+struct View {
+    matrix: mat4x4f,
+    size: vec4f,    // width, height
+    right: vec4f,   // the axes of the screen in the model
+    up: vec4f,
+    back: vec4f,
+    eye: vec4f,     // w: 1 in perspective, 0 when orthographic
+    pixel: vec4f,   // x: millimetres per pixel, in perspective for each millimetre of depth
+};
+struct Paint {
+    colour: vec4f,
+    shape: vec4f,   // x: width of a line, y: how far it stands out towards the eye, z: 1 for a lit surface
+};
+@group(0) @binding(0) var<uniform> view: View;
+@group(0) @binding(1) var<uniform> paint: Paint;
+
+fn to_eye(place: vec3f) -> vec3f {
+    return select(view.back.xyz, normalize(view.eye.xyz - place), view.eye.w > 0.5);
+}
+
+struct Surface {
+    @builtin(position) at: vec4f,
+    @location(0) normal: vec3f,
+    @location(1) place: vec3f,
+};
+
+@vertex fn surface_points(@location(0) place: vec3f, @location(1) normal: vec3f) -> Surface {
+    return Surface(view.matrix * vec4f(place, 1), normal, place);
+}
+
+// A lamp that moves with the camera, up and to the left of it, so that the faces of a box differ in every view.
+@fragment fn surface_colour(in: Surface) -> @location(0) vec4f {
+    var light = 1.0;
+    if (paint.shape.z > 0.5) {
+        var normal = normalize(in.normal);
+        if (dot(normal, to_eye(in.place)) < 0) { normal = -normal; }
+        let lamp = normalize(-0.35 * view.right.xyz + 0.55 * view.up.xyz + 0.75 * view.back.xyz);
+        light = 0.72 + 0.28 * max(dot(normal, lamp), 0.0);
+    }
+    return vec4f(paint.colour.rgb * light * paint.colour.a, paint.colour.a);
+}
+
+struct Line {
+    @builtin(position) at: vec4f,
+    @location(0) @interpolate(linear) along: vec2f, // pixels along and across, from the start
+    @location(1) @interpolate(flat) length: f32,
+};
+
+fn nearer(place: vec3f) -> vec4f {
+    let deep = select(1.0, dot(view.eye.xyz - place, view.back.xyz), view.eye.w > 0.5);
+    return view.matrix * vec4f(place + to_eye(place) * (paint.shape.y * view.pixel.x * max(deep, 0.0)), 1);
+}
+
+@vertex fn line_points(@builtin(vertex_index) index: u32, @location(0) start: vec3f, @location(1) end: vec3f) -> Line {
+    var a = nearer(start);
+    var b = nearer(end);
+    // Nothing in front of the near plane, where z = w; behind the eye the place on the screen would be wrong.
+    let over_a = a.z - a.w;
+    let over_b = b.z - b.w;
+    if (over_a > 0 && over_b <= 0) { a = mix(a, b, over_a / (over_a - over_b)); }
+    if (over_b > 0 && over_a <= 0) { b = mix(b, a, over_b / (over_b - over_a)); }
+    if (over_a > 0 && over_b > 0) { return Line(vec4f(0, 0, 2, 1), vec2f(0), 0); }
+
+    let half = 0.5 * view.size.xy;
+    let from_px = a.xy / a.w * half;
+    let to_px = b.xy / b.w * half;
+    let span = distance(from_px, to_px);
+    let along = select(vec2f(1, 0), (to_px - from_px) / max(span, 1e-6), span > 1e-3);
+    let across = vec2f(-along.y, along.x);
+    let reach = 0.5 * paint.shape.x + 1;
+    let corners = array(vec2f(0, -1), vec2f(1, -1), vec2f(0, 1), vec2f(0, 1), vec2f(1, -1), vec2f(1, 1));
+    let corner = corners[index];
+    let ahead = corner.x * 2 - 1;
+    let place = mix(from_px, to_px, corner.x) + (along * ahead + across * corner.y) * reach;
+    let end_point = select(a, b, corner.x > 0.5);
+    return Line(vec4f(place / half * end_point.w, end_point.z, end_point.w),
+                vec2f(corner.x * span + ahead * reach, corner.y * reach), span);
+}
+
+// The part of the pixel that is within half the width of the line.
+@fragment fn line_colour(in: Line) -> @location(0) vec4f {
+    let away = distance(in.along, vec2f(clamp(in.along.x, 0.0, in.length), 0));
+    let covered = clamp(0.5 * paint.shape.x - away + 0.5, 0.0, 1.0) * paint.colour.a;
+    if (covered <= 0) { discard; }
+    return vec4f(paint.colour.rgb * covered, covered);
+}
+
+@group(1) @binding(0) var image: texture_2d<f32>;
+struct Flat {
+    @builtin(position) at: vec4f,
+    @location(0) @interpolate(linear) texel: vec2f,
+    @location(1) @interpolate(flat) colour: vec4f,
+};
+
+@vertex fn flat_points(@builtin(vertex_index) index: u32, @location(0) place: vec4f, @location(1) colour: vec4f) -> Flat {
+    let corners = array(vec2f(0, 0), vec2f(0, 1), vec2f(1, 0), vec2f(1, 0), vec2f(0, 1), vec2f(1, 1));
+    let at = mix(place.xy, place.zw, corners[index]) / view.size.xy;
+    return Flat(vec4f(at.x * 2 - 1, 1 - at.y * 2, 1, 1), corners[index] * vec2f(textureDimensions(image)), colour);
+}
+
+@fragment fn flat_colour(in: Flat) -> @location(0) vec4f {
+    let last = vec2i(textureDimensions(image)) - 1;
+    return textureLoad(image, clamp(vec2i(floor(in.texel)), vec2i(0), last), 0) * in.colour;
+}
+)";
+
+} // namespace render

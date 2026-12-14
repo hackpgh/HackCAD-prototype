@@ -12,6 +12,11 @@ function(hackcad_add_shell_test target)
     target_link_libraries(${target} PRIVATE Qt6::Test)
     set_target_properties(${target} PROPERTIES AUTOMOC ON)
     add_test(NAME shell.${target} COMMAND ${target})
+    hackcad_set_shell_environment(shell.${target})
+endfunction()
+
+# The label and the environment of a test that opens windows; what follows the name is added to the environment.
+function(hackcad_set_shell_environment test)
     set(environment "QT_QPA_PLATFORM=offscreen")
     if(WIN32)
         # Without a display Qt does not look for Windows' fonts itself, and all text would be boxes.
@@ -23,7 +28,8 @@ function(hackcad_add_shell_test target)
         list(APPEND environment
             "QT_PLUGIN_PATH=${QT6_INSTALL_PREFIX}/$<$<CONFIG:Debug>:debug/>${QT6_INSTALL_PLUGINS}")
     endif()
-    set_tests_properties(shell.${target} PROPERTIES LABELS shell ENVIRONMENT "${environment}")
+    list(APPEND environment ${ARGN}) # the last one counts
+    set_tests_properties(${test} PROPERTIES LABELS shell ENVIRONMENT "${environment}")
 endfunction()
 
 # A Python check of the build itself, labelled `build`; what follows the script is its environment.

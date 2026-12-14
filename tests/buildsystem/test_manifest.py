@@ -9,7 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 TRIPLETS = {"mac-arm64": "arm64-osx-dynamic", "linux-x64": "x64-linux-dynamic", "win-x64": "x64-windows"}
-PACKAGES = {"OpenCASCADE": "opencascade", "Eigen3": "eigen3", "GTest": "gtest", "Qt6": "qtbase"}
+PACKAGES = {"OpenCASCADE": "opencascade", "Eigen3": "eigen3", "GTest": "gtest", "Qt6": "qtbase",
+            "Dawn": "dawn"}
 TOOLS = {"Python3"}  # programs the build runs, not libraries it links
 
 

@@ -1,5 +1,6 @@
 // The windows of the app against the clauses of their screens (R-APP-915). A screen is added in three places: screens/built.json,
 // clauses.json (tools/screen_clauses.py writes it) and openScreen() below.
+#include "graphics.h"
 #include "left_behind.h"
 #include "project.h"
 #include "restore_dialog.h"
@@ -7,6 +8,7 @@
 #include "start_window.h"
 #include "status_bar.h"
 #include "theme.h"
+#include "viewport.h"
 
 #include <QApplication>
 #include <QBoxLayout>
@@ -42,8 +44,13 @@ struct Opened {
 // Opens a screen in a state that built.json names, or in that of its mockup. Without a window when nobody has said how.
 Opened openScreen(const QString &screen, const QString &state) {
     Opened opened;
-    if (screen == u"SCR-SHELL-02" && state.isEmpty())
+    if ((screen == u"SCR-SHELL-02" || screen == u"SCR-SHELL-06") && state.isEmpty()) {
+        // Boards stand in for the mockups' models, which need sketches, joints and holes.
+        runCommand(*opened.project, "create_part", R"({"name":"Shelf"})");
+        runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":600,"depth":240,"distance":18})");
+        runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":18,"depth":240,"distance":300})");
         opened.window = std::make_unique<StartWindow>(*opened.project);
+    }
     if (screen == u"SCR-SHELL-04" && state.isEmpty()) {
         opened.folder = std::make_unique<QTemporaryDir>();
         auto now = std::make_shared<QDateTime>(QDate::currentDate(), QTime(14, 31));
@@ -116,9 +123,15 @@ void ScreensTest::everyScreenMatchesItsClauses() {
     for (const auto &screen : screens)
         ids << screen.id;
     static const QRegularExpression partName(u"^((?:SCR|DLG)-[A-Z]+-\\d+)\\.E\\d+[a-z]?$"_s);
+    const auto noGraphics = missingGraphics(); // then the view shows a message instead of its controls
+    QVERIFY2(noGraphics.isEmpty() || !graphicsRequired(), qPrintable(noGraphics));
     for (const auto &screen : screens) {
         for (const auto &state : screen.states()) {
             const auto name = state.isEmpty() ? screen.id : screen.id + u' ' + state;
+            if (!noGraphics.isEmpty() && (screen.id == u"SCR-SHELL-02" || screen.id == u"SCR-SHELL-06")) {
+                all.report << name + u" not checked, because it shows the model: "_s + noGraphics;
+                continue;
+            }
             const auto opened = openScreen(screen.id, state);
             if (!opened.window) {
                 all.failures << name + u": openScreen() in screens_test.cpp does not know how to open it"_s;

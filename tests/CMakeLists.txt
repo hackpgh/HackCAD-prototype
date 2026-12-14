@@ -18,6 +18,11 @@ target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(core_tests PRIVATE hackcad_core hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
 hackcad_add_core_tests(core_tests)
 
+# The camera and the search of the 3D view, which need neither Qt nor a graphics device.
+add_executable(scene_tests render/camera_test.cpp render/scene_test.cpp)
+target_link_libraries(scene_tests PRIVATE hackcad_scene hackcad_warnings)
+hackcad_add_core_tests(scene_tests)
+
 # --- shell: Qt Test
 if(HACKCAD_BUILD_SHELL)
     add_executable(start_window_test shell/start_window_test.cpp)
@@ -29,6 +34,26 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(recovery_test shell/recovery_test.cpp)
     target_link_libraries(recovery_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(recovery_test)
+    # The 3D view, drawn into pictures. Skipped, and not passed, on a computer without a graphics device; see tests/shell/graphics.h.
+    add_executable(viewport_test shell/graphics.h shell/viewport_test.cpp)
+    target_link_libraries(viewport_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_test)
+    add_test(NAME shell.viewport_test_at_200_percent COMMAND viewport_test followsTheSize linesAreAsSharpAsTheScreen drawsABox)
+    hackcad_set_shell_environment(shell.viewport_test_at_200_percent "QT_SCALE_FACTOR=2")
+    # The same in a real window. Not together with others, because it measures times and shares the display.
+    add_executable(viewport_window_test shell/graphics.h shell/viewport_window_test.cpp)
+    target_link_libraries(viewport_window_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_window_test)
+    if(APPLE)
+        set(platform cocoa)
+    elseif(WIN32)
+        set(platform windows)
+    else()
+        set(platform xcb)
+    endif()
+    hackcad_set_shell_environment(shell.viewport_window_test "QT_QPA_PLATFORM=${platform}")
+    set_tests_properties(shell.viewport_test shell.viewport_test_at_200_percent shell.viewport_window_test PROPERTIES
+        RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     add_executable(screens_test shell/screen_check.cpp shell/screen_check.h shell/screens_test.cpp)
     target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""
         "HACKCAD_PICTURES=\"${CMAKE_BINARY_DIR}/screens\"")

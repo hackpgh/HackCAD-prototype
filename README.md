@@ -36,7 +36,9 @@ HackCAD is a C++20 core (Open CASCADE, PlaneGCS) behind a C interface, with a Qt
 
 You need CMake 3.21 or newer, a C++20 compiler, Python 3.9 or newer, and the libraries.
 
-**With vcpkg (recommended).** Clone [vcpkg](https://github.com/microsoft/vcpkg), run its bootstrap script and set `VCPKG_ROOT` to its folder. The libraries are then built at the versions pinned in `vcpkg.json`. The first build of Open CASCADE takes a while; later ones come from vcpkg's cache. On macOS and Linux, vcpkg also needs `pkg-config` (`brew install pkgconf`).
+**With vcpkg (recommended).** Clone [vcpkg](https://github.com/microsoft/vcpkg), run its bootstrap script and set `VCPKG_ROOT` to its folder. The libraries are then built at the versions pinned in `vcpkg.json`. The first build of Open CASCADE takes a while; later ones come from vcpkg's cache. On macOS and Linux, vcpkg also needs `pkg-config` (`brew install pkgconf`). Dawn, which draws the 3D view, is always built by vcpkg: no system offers it as a package.
+
+**Linux.** The 3D view needs a Vulkan driver (on Ubuntu `mesa-vulkan-drivers`) and draws into X11 windows; under Wayland it works more slowly unless `QT_QPA_PLATFORM=xcb` is set. `tools/ci/linux_packages.sh` lists what Ubuntu needs for building.
 
 ```sh
 cmake --preset mac-arm64          # or linux-x64, win-x64; needs Ninja
@@ -44,7 +46,7 @@ cmake --build --preset mac-arm64
 ctest --preset mac-arm64
 ```
 
-**Plain commands.** These use vcpkg when `VCPKG_ROOT` is set, and otherwise the libraries installed on your computer. When one is missing, the first command stops and says which.
+**Plain commands.** These use vcpkg when `VCPKG_ROOT` is set, and otherwise the libraries installed on your computer (with your own build of Dawn, or with `-DHACKCAD_BUILD_SHELL=OFF`). When one is missing, the first command stops and says which.
 
 ```sh
 cmake -S . -B build && cmake --build build

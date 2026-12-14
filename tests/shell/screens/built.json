@@ -11,6 +11,8 @@
     "E5": {}
   },
   "SCR-SHELL-02": {
+    "E7": {},
+    "E8": {},
     "E12": {},
     "E13": {}
   },
@@ -19,6 +21,14 @@
       "except": {
         "Saved": "another state; recovery_test checks it",
         "Saving…": "another state; recovery_test checks it"
+      }
+    }
+  },
+  "SCR-SHELL-06": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "Orthographic": "after a click on it; viewport_test checks it"
       }
     }
   }

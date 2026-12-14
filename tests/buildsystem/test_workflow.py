@@ -1,4 +1,4 @@
-"""What can be read from the workflow without running it (R-APP-904 C1, C2, C4-C6; R-APP-905 C1, C4; R-APP-915 C5).
+"""What can be read from the workflow without running it (R-APP-904 C1, C2, C4-C6; R-APP-905 C1, C4; R-APP-915 C5; R-VIEW-001 TC-1).
 
 Python has no YAML reader of its own, so these look at the text.
 """
@@ -41,6 +41,15 @@ class Workflow(unittest.TestCase):
         for part in ("if: ${{ !cancelled() }}", "name: screens-${{ matrix.preset }}",
                      "path: build/${{ matrix.preset }}/screens\n", "if-no-files-found: error"):
             self.assertIn(part, step)
+
+    def test_the_3d_view_is_tested_without_a_graphics_device(self):
+        build = job(self.text, "build")
+        self.assertIn("HACKCAD_REQUIRE_GRAPHICS: ${{ matrix.preset != 'mac-arm64' && '1' || '0' }}", build)
+        self.assertIn("xvfb-run", build)
+        packages = (ROOT / "tools" / "ci" / "linux_packages.sh").read_text()
+        for package in ("libvulkan1", "mesa-vulkan-drivers", "xvfb", "xauth"):
+            self.assertIn(package, packages)
+        self.assertIn("-DHACKCAD_BUILD_SHELL=OFF", job(self.text, "sanitizers"))  # which leaves Dawn out
 
     def test_cache_key_names_preset_baseline_and_manifest(self):
         keys = re.findall(r"\bkey: (.*)", self.configure)

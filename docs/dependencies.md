@@ -85,6 +85,28 @@ hash in the workflow, because the owner of an action can move a tag to other cod
 - **Version:** 6.12.1
   from vcpkg. A Qt found on the computer is used instead when there is one (6.8 or newer).
 
+## dawn
+
+- **Purpose:** Draws the 3D view. Dawn implements WebGPU on top of Metal, Direct3D 12 and Vulkan, so that one renderer serves
+  all systems and, later, the web (ADR-4). Genuinely hard: the alternative is the same renderer written three times, or a
+  translation of shaders and resource handling that took Google's team years.
+- **Stability:** The WebGPU implementation of Chrome, developed in the open by Google since 2017, with commits on the day this was written. There are no
+  stable versions: a [release](https://github.com/google/dawn/releases) is cut on most days and named after its date, and the C++ interface may
+  still change between them. vcpkg pins one, and only `src/render/renderer.cpp` uses it. Main risk: Google leads it
+  ([contributors](https://github.com/google/dawn/graphs/contributors)) for the needs of Chrome. The C header follows the shared
+  [webgpu-headers](https://github.com/webgpu-native/webgpu-headers), which another implementation, wgpu, uses too, so Dawn could be replaced.
+- **Own dependencies:** Abseil (Apache-2.0). Built into it: SPIRV-Tools and SPIRV-Headers on Linux (Apache-2.0, MIT). On Linux also Vulkan-Headers and
+  Vulkan-Utility-Libraries (Apache-2.0, headers); on Windows Microsoft's shader compiler DXC, which vcpkg downloads ready-made:
+  `dxcompiler.dll` (University of Illinois/NCSA licence) and `dxil.dll`. The latter is under Microsoft's own terms, which ask for terms between us and
+  every user; no installer may contain it before that is settled (issue 138). From the system: Metal, Direct3D 12, or a Vulkan
+  driver with its loader `libvulkan.so.1`. Building it needs Python, and Jinja2 and MarkupSafe, which the port fetches.
+- **Share used:** One backend per system: Metal, Direct3D 12 or Vulkan with X11. Direct3D 11, OpenGL and Wayland are left out, as are
+  compute shaders and most of the interface. The library is 10 MB on macOS.
+- **Licence:** `BSD-3-Clause` ([LICENSE](https://github.com/google/dawn/blob/v20261203.214319/LICENSE)), with parts under Apache-2.0. Used by the desktop app only,
+  never by the core.
+- **Version:** 20261203.214319, the vcpkg port. Building both its debug and its release form takes about 25 minutes of processor time,
+  2 to 3 minutes on a fast Mac; after that it comes from vcpkg's cache.
+
 ## gtest
 
 - **Purpose:** GoogleTest runs the tests of the core on every system, later on iPadOS and WebAssembly too, where Qt is

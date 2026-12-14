@@ -39,7 +39,7 @@ class Configure(unittest.TestCase):
 
     def test_plain_command_uses_vcpkg_when_vcpkg_root_is_set(self):
         output = self.configure("-S", ".", VCPKG_ROOT=self.vcpkg())
-        self.assertIn("ASKED triplet=%s features=[tests;shell]" % TRIPLET, output)
+        self.assertIn("ASKED triplet=%s features=[tests;renderer;shell]" % TRIPLET, output)
 
     @unittest.skipUnless(PRESET, "no preset for this computer")
     def test_preset_uses_vcpkg_with_its_triplet(self):
@@ -54,19 +54,19 @@ class Configure(unittest.TestCase):
         config.parent.mkdir(parents=True)
         config.write_text("")
         qt = str(self.folder / "qt")
-        self.assertIn("features=[tests]",
+        self.assertIn("features=[tests;renderer]",
                       self.configure("-S", ".", VCPKG_ROOT=self.vcpkg(), CMAKE_PREFIX_PATH=qt))
-        self.assertIn("features=[tests;shell]",
+        self.assertIn("features=[tests;renderer;shell]",
                       self.configure("-S", ".", "-DHACKCAD_QT=vcpkg", "--fresh",
                                      VCPKG_ROOT=self.vcpkg(), CMAKE_PREFIX_PATH=qt))
 
-    def test_core_alone_asks_for_no_qt(self):
+    def test_core_alone_asks_for_no_qt_and_no_dawn(self):
         self.assertIn("features=[tests]",
                       self.configure("-S", ".", "-DHACKCAD_BUILD_SHELL=OFF", VCPKG_ROOT=self.vcpkg()))
 
     def test_a_folder_keeps_its_choice(self):
         self.configure("-S", ".", VCPKG_ROOT=self.vcpkg())
-        self.assertIn("ASKED triplet=%s features=[tests;shell]" % TRIPLET, self.configure("-S", "."))
+        self.assertIn("ASKED triplet=%s features=[tests;renderer;shell]" % TRIPLET, self.configure("-S", "."))
 
     def test_too_old_library_is_named_with_its_version(self):
         config = self.folder / "old" / "lib" / "cmake" / "OpenCASCADE" / "OpenCASCADEConfig.cmake"

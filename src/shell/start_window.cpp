@@ -3,9 +3,9 @@
 #include "hackcad/hc_api.h"
 #include "screen_part.h"
 #include "status_bar.h"
+#include "viewport.h"
 
 #include <QAction>
-#include <QLabel>
 #include <QMenuBar>
 
 StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent), m_project(project) {
@@ -13,11 +13,10 @@ StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent
     setObjectName(QStringLiteral("startWindow"));
     setWindowTitle(appName);
 
-    auto *name = new QLabel(appName, this);
-    name->setObjectName(QStringLiteral("appName"));
-    name->setAccessibleName(appName);
-    setCentralWidget(name);
-    resize(640, 400);
+    m_viewport = new Viewport(project, m_selection, this);
+    setCentralWidget(m_viewport);
+    m_viewport->setFocus();
+    resize(1280, 800);
     setStatusBar(new StatusBar(project, this));
 
     nameScreenPart(*menuBar(), QLatin1StringView("SCR-SHELL-02.E13"), tr("Menu bar"));
@@ -31,7 +30,9 @@ StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent
     addMenu(tr("&File"), "fileMenu");
     auto *edit = addMenu(tr("&Edit"), "editMenu");
     edit->menuAction()->setEnabled(true);
-    addMenu(tr("&View"), "viewMenu");
+    auto *view = addMenu(tr("&View"), "viewMenu");
+    view->menuAction()->setEnabled(true);
+    view->addActions(m_viewport->viewActions());
     addMenu(tr("&Insert"), "insertMenu");
     addMenu(tr("&Project"), "projectMenu");
     addMenu(tr("&Help"), "helpMenu");
@@ -41,7 +42,7 @@ StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent
     m_redo = edit->addAction(QString(), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Z), &project, &Project::redo);
     m_undo->setObjectName(QStringLiteral("editUndo"));
     m_redo->setObjectName(QStringLiteral("editRedo"));
-    for (auto *action : {m_undo, m_redo})
+    for (auto *action : QList<QAction *>{m_undo, m_redo} + m_viewport->viewActions())
         action->setMenuRole(QAction::NoRole); // or macOS may move it to another menu because of a word in its text
     connect(&project, &Project::changed, this, &StartWindow::showSteps);
     showSteps();

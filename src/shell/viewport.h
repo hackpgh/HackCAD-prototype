@@ -1,0 +1,157 @@
+/**
+ * @file
+ * The 3D view of the main window.
+ */
+#pragma once
+
+#include "project.h"
+#include "renderer.h"
+#include "scene.h"
+#include "selection.h"
+
+#include <QElapsedTimer>
+#include <QImage>
+#include <QVariantAnimation>
+#include <QWidget>
+
+#include <optional>
+
+class QAction;
+class QLabel;
+class QPushButton;
+class ViewCube;
+
+/** Which mouse buttons move the camera. */
+enum class Navigation {
+    SketchUp, ///< The middle button orbits, and pans with Shift.
+    Fusion,   ///< The other way round.
+};
+
+/**
+ * The viewport, SCR-SHELL-02.E7, with the view controls of SCR-SHELL-06. It shows the bodies of a project, moves the camera and
+ * turns clicks into a selection.
+ *
+ * With a display, the renderer draws straight into the widget's own window. Without one, as in most tests, and on
+ * Wayland, it draws a picture, which the widget then paints.
+ */
+class Viewport : public QWidget {
+    Q_OBJECT
+public:
+    /** For tests: what the view does without. */
+    enum class Without {
+        Nothing,
+        Graphics, ///< As on a computer without a graphics device.
+    };
+
+    /** Shows a project and its selection, which must both live longer. */
+    Viewport(Project &project, Selection &selection, QWidget *parent = nullptr, Without without = Without::Nothing);
+    ~Viewport() override;
+
+    /** The actions of the View menu: the standard views with the keys 1 to 7, the projection and "Zoom to fit". */
+    const QList<QAction *> &viewActions() const { return m_actions; }
+
+    /** Chooses which mouse buttons move the camera. */
+    void setNavigation(Navigation navigation) { m_navigation = navigation; }
+
+    /** Shows a body that is in no project, or takes it away when the mesh is null. */
+    void setBody(const QString &id, const hc_mesh *mesh);
+
+    /** Where the model is seen from, also while the view still turns. */
+    const render::Camera &camera() const { return m_camera; }
+    /** Sees the model from elsewhere, at once. */
+    void setCamera(const render::Camera &camera);
+    /** Whether the view is still turning. */
+    bool isMoving() const { return m_turn.state() == QAbstractAnimation::Running; }
+    /** What the pointer is on. */
+    const std::optional<render::Item> &hovered() const { return m_hovered; }
+    /** The bodies in the view. */
+    const render::Scene &scene() const { return m_scene; }
+    /** What draws the view. */
+    render::Renderer &renderer() { return m_renderer; }
+    /** The size of the view in pixels of the screen. */
+    render::Size pixelSize() const;
+    /** Whether the renderer draws straight into the window. */
+    bool drawsIntoWindow() const { return m_window.sort != render::Window::Sort::none; }
+
+    /** Draws the view and gives what came into the window, or into the picture. */
+    QImage capture();
+    /** Draws the same scene off-screen, at the size of the view. */
+    QImage offScreen();
+
+    QPaintEngine *paintEngine() const override;
+    QSize sizeHint() const override { return {904, 682}; }
+
+public slots:
+    /** Turns to a standard view. */
+    void turnTo(render::StandardView view);
+    /** Frames what is selected, or the whole model when nothing is. */
+    void zoomToFit();
+    /** Changes between perspective and orthographic. */
+    void setPerspective(bool on);
+
+signals:
+    /** A new picture is on the screen. */
+    void drawn();
+    /** hovered() is different. */
+    void hoverChanged();
+
+protected:
+    bool event(QEvent *event) override;
+    void paintEvent(QPaintEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
+    void changeEvent(QEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
+    void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void leaveEvent(QEvent *event) override;
+    void wheelEvent(QWheelEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
+
+private:
+    /** What a pressed button does. */
+    enum class Drag { None, Orbit, Pan, Click, Box };
+
+    void makeControls();
+    void startGraphics(bool withoutDevice);
+    void showProblem();
+    void takeFeatures(const QStringList &changed, const QStringList &removed);
+    void bodiesChanged(bool wasEmpty);
+    render::Size viewSize() const { return {double(width()), double(height())}; }
+    render::Vec3 modelCentre() const;
+    render::Vec3 pivotAt(const QPointF &at) const;
+    std::vector<render::Vec3> pointsToFit() const;
+    void fitAtOnce();
+    void turnTo(const render::Direction &direction);
+    void moveTo(const render::Camera &camera);
+    void cameraMoved();
+    void hoverAt(const std::optional<QPointF> &at);
+    std::optional<QPointF> onCube(const QPointF &at) const;
+    render::View view();
+    void addBox(render::View &view) const;
+    void announce(const QString &text);
+
+    Project &m_project;
+    Selection &m_selection;
+    render::Renderer m_renderer;
+    render::Window m_window;
+    render::Scene m_scene;
+
+    render::Camera m_camera, m_from, m_to;
+    QVariantAnimation m_turn;
+    bool m_untouched = true; // the member has not moved the camera, so it goes on framing the model
+    Navigation m_navigation = Navigation::SketchUp;
+
+    Drag m_drag = Drag::None;
+    QPointF m_pressed, m_last;
+    render::Vec3 m_pivot;
+    std::optional<render::Item> m_hovered;
+
+    QList<QAction *> m_actions;
+    QAction *m_perspective = nullptr;
+    QWidget *m_cubeFrame = nullptr, *m_message = nullptr;
+    QLabel *m_reason = nullptr;
+    ViewCube *m_cube = nullptr;
+    QPushButton *m_projection = nullptr;
+    std::shared_ptr<const render::Image> m_cubePicture; // for the renderer; empty when it has to be taken again
+};

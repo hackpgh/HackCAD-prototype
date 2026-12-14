@@ -32,14 +32,32 @@ set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "H
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen)
 
+# The part of the 3D view that needs no graphics device: the camera, and what is under the pointer. No Qt either.
+add_library(hackcad_scene STATIC src/render/camera.cpp src/render/scene.cpp)
+target_include_directories(hackcad_scene PUBLIC include src/render) # of the core, only the C interface
+target_link_libraries(hackcad_scene PRIVATE hackcad_warnings)
+
 if(HACKCAD_BUILD_SHELL)
+    # The renderer (A-REND-1), the only code that gets Dawn's headers.
+    add_library(hackcad_renderer STATIC src/render/renderer.cpp)
+    target_link_libraries(hackcad_renderer PUBLIC hackcad_scene PRIVATE hackcad_warnings dawn::webgpu_dawn)
+
     # The app without its main(), so that tests can open the same windows.
-    add_library(hackcad_shell STATIC src/shell/project.cpp src/shell/project.h src/shell/restore_dialog.cpp
-        src/shell/restore_dialog.h src/shell/screen_part.h src/shell/start_window.cpp src/shell/start_window.h
-        src/shell/status_bar.cpp src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h)
+    add_library(hackcad_shell STATIC src/shell/native_window.h src/shell/project.cpp src/shell/project.h
+        src/shell/restore_dialog.cpp src/shell/restore_dialog.h src/shell/screen_part.h src/shell/selection.cpp
+        src/shell/selection.h src/shell/start_window.cpp src/shell/start_window.h src/shell/status_bar.cpp
+        src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h src/shell/view_cube.cpp src/shell/view_cube.h
+        src/shell/viewport.cpp src/shell/viewport.h)
+    if(APPLE)
+        enable_language(OBJCXX)
+        target_sources(hackcad_shell PRIVATE src/shell/native_window.mm)
+        target_link_libraries(hackcad_shell PRIVATE "-framework AppKit" "-framework QuartzCore")
+    else()
+        target_sources(hackcad_shell PRIVATE src/shell/native_window.cpp)
+    endif()
     set_target_properties(hackcad_shell PROPERTIES AUTOMOC ON)
     target_include_directories(hackcad_shell PUBLIC src/shell) # not src/: the core is private
-    target_link_libraries(hackcad_shell PUBLIC Qt6::Widgets hackcad_core PRIVATE hackcad_warnings)
+    target_link_libraries(hackcad_shell PUBLIC Qt6::Widgets hackcad_core hackcad_renderer PRIVATE hackcad_warnings)
 
     qt_add_executable(HackCAD src/shell/main.cpp)
     target_link_libraries(HackCAD PRIVATE hackcad_shell hackcad_warnings)

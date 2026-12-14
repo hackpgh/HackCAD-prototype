@@ -23,6 +23,9 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       PRESET: ${{ matrix.preset }}
+      # The tests of the 3D view fail here without graphics, instead of being skipped. Linux and Windows draw with the
+      # processor; whether GitHub's Macs offer Metal is not up to us.
+      HACKCAD_REQUIRE_GRAPHICS: ${{ matrix.preset != 'mac-arm64' && '1' || '0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +37,16 @@ jobs:
       - name: Build
         run: cmake --build --preset "$PRESET"
       - name: Test
-        run: ctest --preset "$PRESET" --output-junit junit.xml --output-log "$PWD/build/$PRESET/ctest.log"
+        run: |
+          display=()
+          if [ "$RUNNER_OS" = Linux ]; then
+            display=(xvfb-run --auto-servernum --server-args "-screen 0 1920x1200x24")
+          fi
+          # ${...+...}: macOS has a bash that takes an empty list for a mistake
+          ${display[@]+"${display[@]}"} ctest --preset "$PRESET" --output-junit junit.xml --output-log "$PWD/build/$PRESET/ctest.log"
+      - name: Report what drew the 3D view, how fast, and what was skipped
+        if: ${{ !cancelled() }}
+        run: sed -nE 's/^(SKIP|QINFO) +. (Viewport.*)/- \1 \2/p' "build/$PRESET/Testing/Temporary/LastTest.log" | sort -u >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -43,6 +55,7 @@ jobs:
           path: |
             build/${{ matrix.preset }}/junit.xml
             build/${{ matrix.preset }}/ctest.log
+            build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
           retention-days: 14
       - name: Keep the pictures of the screens
         if: ${{ !cancelled() }}

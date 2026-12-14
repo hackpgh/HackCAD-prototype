@@ -1,0 +1,510 @@
+#include "scene.h"
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <limits>
+#include <numeric>
+#include <unordered_map>
+#include <unordered_set>
+
+namespace render {
+namespace {
+
+constexpr double ENDLESS = std::numeric_limits<double>::infinity();
+
+Vec3 vec(const float *p) { return {p[0], p[1], p[2]}; }
+
+/** The exact place of a point of a mesh. Points of an edge have the same numbers as those of the faces beside it. */
+struct Place {
+    std::uint32_t x, y, z;
+    explicit Place(const float *p)
+        : x(std::bit_cast<std::uint32_t>(p[0] + 0.0F)), y(std::bit_cast<std::uint32_t>(p[1] + 0.0F)),
+          z(std::bit_cast<std::uint32_t>(p[2] + 0.0F)) {} // + 0 makes -0 the same as 0
+    bool operator==(const Place &) const = default;
+};
+
+struct PlaceHash {
+    std::size_t operator()(const Place &p) const {
+        std::uint64_t h = p.x * 0x9E3779B97F4A7C15ULL;
+        h = (h ^ (h >> 32) ^ p.y) * 0xC2B2AE3D27D4EB4FULL;
+        h = (h ^ (h >> 29) ^ p.z) * 0x165667B19E3779F9ULL;
+        return static_cast<std::size_t>(h ^ (h >> 32));
+    }
+};
+
+/**
+ * The direction in which a line of points leaves its first one. For an arc, the first piece turns away from the true
+ * direction by the angle in which the next two points see each other.
+ */
+Vec3 leaving(const Vec3 &first, const Vec3 &second, const std::optional<Vec3> &third) {
+    const Vec3 piece = normalized(second - first);
+    if (!third)
+        return piece;
+    const Vec3 to_first = normalized(first - *third), to_second = normalized(second - *third);
+    const Vec3 side = normalized(piece - to_first * dot(piece, to_first)); // in the plane of the three, away from the chord
+    const double sine = length(cross(to_first, to_second)), cosine = dot(to_first, to_second);
+    const Vec3 across = normalized(side - piece * dot(side, piece));
+    return normalized(piece * cosine + across * sine);
+}
+
+double part(const Vec3 &v, int axis) { return axis == 0 ? v.x : axis == 1 ? v.y : v.z; }
+
+void widen(Bounds &bounds, const Vec3 &p) {
+    bounds.low = {std::min(bounds.low.x, p.x), std::min(bounds.low.y, p.y), std::min(bounds.low.z, p.z)};
+    bounds.high = {std::max(bounds.high.x, p.x), std::max(bounds.high.y, p.y), std::max(bounds.high.z, p.z)};
+}
+
+constexpr Bounds NOTHING{{ENDLESS, ENDLESS, ENDLESS}, {-ENDLESS, -ENDLESS, -ENDLESS}};
+
+/** Whether a triangle and a rectangle on the screen have a point in common. */
+bool overlap(const std::array<Vec2, 3> &triangle, const Rectangle &area) {
+    const auto [left, right] = std::minmax({triangle[0].x, triangle[1].x, triangle[2].x});
+    const auto [top, bottom] = std::minmax({triangle[0].y, triangle[1].y, triangle[2].y});
+    if (left > area.to.x || right < area.from.x || top > area.to.y || bottom < area.from.y)
+        return false;
+    const std::array<Vec2, 4> corners{area.from, {area.to.x, area.from.y}, area.to, {area.from.x, area.to.y}};
+    for (std::size_t i = 0; i < 3; ++i) {
+        // A side of the triangle with the whole rectangle on its outer side keeps the two apart.
+        const Vec2 a = triangle[i], side = triangle[(i + 1) % 3] - a, third = triangle[(i + 2) % 3] - a;
+        const double inner = side.x * third.y - side.y * third.x;
+        const auto outside = [&](const Vec2 &p) { return (side.x * (p.y - a.y) - side.y * (p.x - a.x)) * inner < 0; };
+        if (inner != 0 && std::all_of(corners.begin(), corners.end(), outside))
+            return false;
+    }
+    return true;
+}
+
+} // namespace
+
+/** Boxes in boxes around the triangles, so that a ray has to look at few of them. */
+struct Body::Tree {
+    /** A box; the triangles in it, or the two boxes it consists of. */
+    struct Node {
+        float low[3], high[3];
+        std::uint32_t first = 0, count = 0; ///< Without a count: the second box; the first one follows this node.
+    };
+    static constexpr std::uint32_t FEW = 6;
+
+    std::vector<Node> nodes;
+    std::vector<std::uint32_t> order; // of the triangles
+
+    explicit Tree(const Body &body) : order(body.triangles.size() / 3) {
+        std::iota(order.begin(), order.end(), 0U);
+        std::vector<Vec3> middles(order.size());
+        std::vector<Bounds> boxes(order.size(), NOTHING);
+        for (std::size_t t = 0; t < order.size(); ++t) {
+            for (std::size_t k = 0; k < 3; ++k)
+                widen(boxes[t], vec(body.vertices[body.triangles[t * 3 + k]].position));
+            middles[t] = (boxes[t].low + boxes[t].high) * 0.5;
+        }
+        nodes.reserve(order.size());
+        if (!order.empty())
+            build(0, static_cast<std::uint32_t>(order.size()), middles, boxes);
+    }
+
+    void build(std::uint32_t first, std::uint32_t count, const std::vector<Vec3> &middles, const std::vector<Bounds> &boxes) {
+        Bounds box = NOTHING, spread = NOTHING;
+        for (std::uint32_t i = first; i < first + count; ++i) {
+            widen(box, boxes[order[i]].low);
+            widen(box, boxes[order[i]].high);
+            widen(spread, middles[order[i]]);
+        }
+        const std::size_t here = nodes.size();
+        Node node{};
+        for (int axis = 0; axis < 3; ++axis) {
+            node.low[axis] = static_cast<float>(part(box.low, axis)); // exact: they were floats
+            node.high[axis] = static_cast<float>(part(box.high, axis));
+        }
+        node.first = first;
+        node.count = count;
+        nodes.push_back(node);
+        if (count <= FEW)
+            return;
+        const Vec3 sides = spread.high - spread.low;
+        const int axis = sides.x >= sides.y && sides.x >= sides.z ? 0 : sides.y >= sides.z ? 1 : 2;
+        const double cut = (part(spread.low, axis) + part(spread.high, axis)) / 2;
+        const auto begin = order.begin() + first, end = begin + count;
+        auto middle = std::partition(begin, end, [&](std::uint32_t t) { return part(middles[t], axis) < cut; });
+        // When nearly all are on one side, halves keep the tree flat.
+        if (std::min(middle - begin, end - middle) < static_cast<std::ptrdiff_t>(count / 16)) {
+            middle = begin + count / 2;
+            std::nth_element(begin, middle, end, [&](std::uint32_t a, std::uint32_t b) {
+                return part(middles[a], axis) < part(middles[b], axis);
+            });
+        }
+        const auto left = static_cast<std::uint32_t>(middle - begin);
+        nodes[here].count = 0;
+        build(first, left, middles, boxes);
+        nodes[here].first = static_cast<std::uint32_t>(nodes.size());
+        build(first + left, count - left, middles, boxes);
+    }
+};
+
+namespace {
+
+/** How far along a ray a box begins, or infinity when the ray misses it or reaches it after `limit`. */
+double enter(const float *low, const float *high, const Vec3 &from, const Vec3 &inverse, double limit) {
+    double begin = 0, end = limit;
+    for (int axis = 0; axis < 3; ++axis) {
+        const double a = (low[axis] - part(from, axis)) * part(inverse, axis);
+        const double b = (high[axis] - part(from, axis)) * part(inverse, axis);
+        begin = std::fmax(begin, std::fmin(a, b)); // fmin and fmax leave out the NaN of a ray along the side of a box
+        end = std::fmin(end, std::fmax(a, b));
+    }
+    return begin <= end ? begin : ENDLESS;
+}
+
+} // namespace
+
+Body::Body(const hc_mesh &mesh) : bounds(NOTHING) {
+    vertices.resize(mesh.point_count);
+    for (std::size_t i = 0; i < mesh.point_count; ++i) {
+        std::copy_n(mesh.positions + i * 3, 3, vertices[i].position);
+        std::copy_n(mesh.normals + i * 3, 3, vertices[i].normal);
+        widen(bounds, vec(vertices[i].position));
+    }
+
+    // Triangles by face, with a counting sort.
+    std::uint32_t last_face = 0, last_edge = 0;
+    for (std::size_t t = 0; t < mesh.triangle_count; ++t)
+        last_face = std::max(last_face, mesh.triangle_faces[t]);
+    for (std::size_t l = 0; l < mesh.line_count; ++l)
+        last_edge = std::max(last_edge, mesh.line_edges[l]);
+    faces.resize(last_face + std::size_t{1});
+    for (std::size_t t = 0; t < mesh.triangle_count; ++t)
+        faces[mesh.triangle_faces[t]].count += 3;
+    for (std::size_t f = 1; f < faces.size(); ++f)
+        faces[f].first = faces[f - 1].first + faces[f - 1].count;
+    triangles.resize(mesh.triangle_count * 3);
+    std::vector<std::uint32_t> filled(faces.size());
+    for (std::size_t t = 0; t < mesh.triangle_count; ++t) {
+        const std::uint32_t face = mesh.triangle_faces[t];
+        std::copy_n(mesh.triangles + t * 3, 3, triangles.begin() + faces[face].first + filled[face]);
+        filled[face] += 3;
+    }
+
+    // Which faces are beside an edge: a piece of the edge is a side of one of their triangles.
+    std::unordered_map<Place, std::uint32_t, PlaceHash> on_edges;
+    const std::size_t line_points = mesh.line_count ? mesh.line_starts[mesh.line_count] : 0;
+    on_edges.reserve(line_points);
+    for (std::size_t i = 0; i < line_points; ++i)
+        on_edges.emplace(Place(mesh.line_positions + i * 3), static_cast<std::uint32_t>(on_edges.size() + 1));
+    const auto place_of = [&](const float *point) {
+        const auto found = on_edges.find(Place(point));
+        return found == on_edges.end() ? 0U : found->second;
+    };
+    std::vector<std::uint32_t> places(vertices.size());
+    if (!on_edges.empty())
+        std::transform(vertices.begin(), vertices.end(), places.begin(), [&](const Vertex &v) { return place_of(v.position); });
+    const auto side = [](std::uint32_t a, std::uint32_t b) { return std::uint64_t{std::min(a, b)} << 32 | std::max(a, b); };
+    std::unordered_multimap<std::uint64_t, std::uint32_t> sides;
+    for (std::uint32_t face = 1; face < faces.size(); ++face) {
+        for (std::uint32_t i = faces[face].first; i < faces[face].first + faces[face].count; i += 3) {
+            for (std::uint32_t k = 0; k < 3; ++k) {
+                const std::uint32_t a = places[triangles[i + k]], b = places[triangles[i + (k + 1) % 3]];
+                if (a && b)
+                    sides.emplace(side(a, b), face);
+            }
+        }
+    }
+
+    face_edges.resize(faces.size());
+    edges.resize(last_edge + std::size_t{1});
+    std::vector<std::size_t> line_of(edges.size(), mesh.line_count);
+    for (std::size_t l = 0; l < mesh.line_count; ++l)
+        line_of[mesh.line_edges[l]] = l;
+    std::unordered_map<Place, std::uint32_t, PlaceHash> corner_of;
+    for (std::uint32_t edge = 1; edge < edges.size(); ++edge) {
+        edges[edge].first = static_cast<std::uint32_t>(segments.size());
+        if (line_of[edge] == mesh.line_count)
+            continue;
+        const std::size_t first = mesh.line_starts[line_of[edge]], end = mesh.line_starts[line_of[edge] + 1];
+        if (end < first + 2)
+            continue;
+        const auto at = [&](std::size_t i) { return mesh.line_positions + i * 3; };
+        std::vector<std::uint32_t> beside;
+        const auto [from, to] = sides.equal_range(side(place_of(at(first)), place_of(at(first + 1))));
+        for (auto it = from; it != to; ++it)
+            beside.push_back(it->second);
+        if (beside.size() == 2 && beside[0] == beside[1])
+            continue; // the seam where a round face closes on itself
+        for (const std::uint32_t face : beside)
+            face_edges[face].push_back(edge);
+
+        for (std::size_t i = first; i + 1 < end; ++i) {
+            Segment segment{};
+            std::copy_n(at(i), 3, segment.from);
+            std::copy_n(at(i + 1), 3, segment.to);
+            segments.push_back(segment);
+            widen(bounds, vec(segment.from));
+            widen(bounds, vec(segment.to));
+        }
+        edges[edge].count = static_cast<std::uint32_t>(segments.size()) - edges[edge].first;
+        if (Place(at(first)) == Place(at(end - 1)))
+            continue; // a closed edge has no ends
+        for (const auto &[start, step] : {std::pair{first, std::ptrdiff_t{1}}, {end - 1, std::ptrdiff_t{-1}}}) {
+            const auto point = [&](std::ptrdiff_t n) { return vec(at(static_cast<std::size_t>(static_cast<std::ptrdiff_t>(start) + n * step))); };
+            const auto [corner, is_new] = corner_of.emplace(Place(at(start)), static_cast<std::uint32_t>(corners.size()));
+            if (is_new)
+                corners.push_back(point(0));
+            ends.push_back({edge, corner->second, leaving(point(0), point(1), end - first > 2 ? std::optional(point(2)) : std::nullopt)});
+        }
+    }
+    for (auto &around : face_edges) {
+        std::sort(around.begin(), around.end());
+        around.erase(std::unique(around.begin(), around.end()), around.end());
+    }
+    if (vertices.empty() && segments.empty())
+        bounds = {};
+}
+
+Body::~Body() = default;
+
+const Body::Tree &Body::tree() const {
+    if (!tree_)
+        tree_ = std::make_unique<Tree>(*this);
+    return *tree_;
+}
+
+const Body *Scene::find(std::string_view id) const {
+    const auto found = bodies_.find(std::string(id));
+    return found == bodies_.end() ? nullptr : found->second.get();
+}
+
+bool Scene::has(const Item &item) const {
+    const Body *body = find(item.body);
+    if (!body)
+        return false;
+    switch (item.kind) {
+    case Kind::face:
+        return item.number < body->faces.size() && body->faces[item.number].count > 0;
+    case Kind::edge:
+        return item.number < body->edges.size() && body->edges[item.number].count > 0;
+    case Kind::vertex:
+        return item.number >= 1 && item.number <= body->corners.size();
+    case Kind::body:
+        return true;
+    }
+    return false;
+}
+
+std::optional<Bounds> Scene::bounds() const {
+    if (bodies_.empty())
+        return std::nullopt;
+    Bounds all = NOTHING;
+    for (const auto &[id, body] : bodies_) {
+        widen(all, body->bounds.low);
+        widen(all, body->bounds.high);
+    }
+    return all;
+}
+
+namespace {
+
+/** The nearest face along a ray. */
+struct Found {
+    const std::string *body = nullptr;
+    std::uint32_t face = 0;
+    double distance = ENDLESS;
+};
+
+/** How far along a ray a triangle is; infinity when the ray misses it. */
+double meet(const Ray &ray, const Vec3 &a, const Vec3 &b, const Vec3 &c) {
+    const Vec3 ab = b - a, ac = c - a, p = cross(ray.direction, ac);
+    const double determinant = dot(ab, p);
+    if (determinant == 0)
+        return ENDLESS;
+    const Vec3 from = ray.from - a, q = cross(from, ab);
+    const double u = dot(from, p) / determinant, v = dot(ray.direction, q) / determinant;
+    constexpr double EDGE = -1e-9; // so that a ray does not slip through between two triangles
+    if (u < EDGE || v < EDGE || u + v > 1 - EDGE)
+        return ENDLESS;
+    const double distance = dot(ac, q) / determinant;
+    return distance > 0 ? distance : ENDLESS;
+}
+
+} // namespace
+
+/** Looks for the nearest face along a ray that is nearer than `limit`. */
+static Found nearest(const std::map<std::string, std::shared_ptr<const Body>> &bodies, const Ray &ray, double limit,
+                     const auto &tree_of) {
+    Found found;
+    found.distance = limit;
+    const Vec3 inverse{1 / ray.direction.x, 1 / ray.direction.y, 1 / ray.direction.z};
+    std::vector<std::uint32_t> open;
+    for (const auto &[id, body] : bodies) {
+        const auto &tree = tree_of(*body);
+        if (tree.nodes.empty())
+            continue;
+        open.assign(1, 0);
+        while (!open.empty()) {
+            const std::uint32_t at = open.back();
+            open.pop_back();
+            const auto &node = tree.nodes[at];
+            if (enter(node.low, node.high, ray.from, inverse, found.distance) == ENDLESS)
+                continue;
+            if (node.count == 0) {
+                const std::uint32_t first = at + 1, second = node.first;
+                const auto &a = tree.nodes[first], &b = tree.nodes[second];
+                const bool second_nearer = enter(b.low, b.high, ray.from, inverse, found.distance) <
+                                           enter(a.low, a.high, ray.from, inverse, found.distance);
+                open.push_back(second_nearer ? first : second); // the nearer one comes first, from the end of the list
+                open.push_back(second_nearer ? second : first);
+                continue;
+            }
+            for (std::uint32_t i = node.first; i < node.first + node.count; ++i) {
+                const std::uint32_t triangle = tree.order[i] * 3;
+                const auto corner = [&](std::uint32_t k) { return vec(body->vertices[body->triangles[triangle + k]].position); };
+                const double distance = meet(ray, corner(0), corner(1), corner(2));
+                if (distance >= found.distance)
+                    continue;
+                const auto face = std::upper_bound(body->faces.begin(), body->faces.end(), triangle,
+                                                   [](std::uint32_t t, const Range &r) { return t < r.first + r.count; });
+                found = {&id, static_cast<std::uint32_t>(face - body->faces.begin()), distance};
+            }
+        }
+    }
+    return found;
+}
+
+std::optional<Vec3> Scene::surface(const Camera &camera, const Size &size, const Vec2 &at) const {
+    const Ray ray = camera.ray(at, size);
+    const Found found = nearest(bodies_, ray, ENDLESS, [](const Body &b) -> const auto & { return b.tree(); });
+    if (!found.body)
+        return std::nullopt;
+    return ray.from + ray.direction * found.distance;
+}
+
+std::optional<Hit> Scene::pick(const Camera &camera, const Size &size, const Vec2 &at, double reach) const {
+    struct Candidate {
+        double distance, depth;
+        const std::string *body;
+        std::uint32_t number;
+        Vec3 point;
+        bool operator<(const Candidate &other) const {
+            // Edges that end under the pointer are equally near but for rounding; then the nearer to the eye counts.
+            return std::abs(distance - other.distance) > 0.01 ? distance < other.distance : depth < other.depth;
+        }
+    };
+    const auto tree_of = [](const Body &b) -> const auto & { return b.tree(); };
+    // Whether nothing is in front of a point, but for what is within a pixel and a half of it.
+    const auto seen = [&](const Candidate &c) {
+        const Ray ray = camera.ray(camera.project(c.point, size).at, size);
+        const double distance = dot(c.point - ray.from, ray.direction) - 1.5 * camera.pixel(c.point, size);
+        return !nearest(bodies_, ray, distance, tree_of).body;
+    };
+    const auto first_seen = [&](std::vector<Candidate> &candidates) -> const Candidate * {
+        std::sort(candidates.begin(), candidates.end(), [](const Candidate &a, const Candidate &b) {
+            return std::pair(a.distance, a.depth) < std::pair(b.distance, b.depth);
+        });
+        const Candidate *best = nullptr;
+        for (const Candidate &c : candidates) {
+            if (best && c.distance > best->distance + 0.01)
+                break;
+            if ((!best || c < *best) && seen(c))
+                best = &c;
+        }
+        return best;
+    };
+
+    std::vector<Candidate> candidates;
+    for (const auto &[id, body] : bodies_) {
+        for (std::uint32_t i = 0; i < body->corners.size(); ++i) {
+            const Projected p = camera.project(body->corners[i], size);
+            if (camera.perspective && p.depth <= 0)
+                continue;
+            if (const double distance = length(p.at - at); distance <= reach)
+                candidates.push_back({distance, p.depth, &id, i + 1, body->corners[i]});
+        }
+    }
+    if (const Candidate *best = first_seen(candidates))
+        return Hit{{*best->body, Kind::vertex, best->number}, best->point};
+
+    candidates.clear();
+    for (const auto &[id, body] : bodies_) {
+        for (std::uint32_t edge = 1; edge < body->edges.size(); ++edge) {
+            Candidate nearest_piece{ENDLESS, 0, &id, edge, {}};
+            for (std::uint32_t i = body->edges[edge].first; i < body->edges[edge].first + body->edges[edge].count; ++i) {
+                Vec3 a = vec(body->segments[i].from), b = vec(body->segments[i].to);
+                Projected from = camera.project(a, size), to = camera.project(b, size);
+                if (camera.perspective) { // only the part in front of the eye
+                    const double closest = camera.height * 1e-6;
+                    if (from.depth < closest && to.depth < closest)
+                        continue;
+                    if (from.depth < closest || to.depth < closest) {
+                        const Vec3 cut = a + (b - a) * ((closest - from.depth) / (to.depth - from.depth));
+                        (from.depth < closest ? a : b) = cut;
+                        (from.depth < closest ? from : to) = camera.project(cut, size);
+                    }
+                }
+                const Vec2 along = to.at - from.at;
+                const double squared = dot(along, along);
+                const double s = squared > 0 ? std::clamp(dot(at - from.at, along) / squared, 0.0, 1.0) : 0;
+                const double distance = length(from.at + along * s - at);
+                if (distance > reach || distance >= nearest_piece.distance)
+                    continue;
+                // Halfway on the screen is not halfway in space when one end is farther away.
+                const double t = camera.perspective ? s * from.depth / (s * from.depth + (1 - s) * to.depth) : s;
+                nearest_piece = {distance, from.depth + (to.depth - from.depth) * t, &id, edge, a + (b - a) * t};
+            }
+            if (nearest_piece.distance <= reach)
+                candidates.push_back(nearest_piece);
+        }
+    }
+    if (const Candidate *best = first_seen(candidates))
+        return Hit{{*best->body, Kind::edge, best->number}, best->point};
+
+    const Ray ray = camera.ray(at, size);
+    const Found face = nearest(bodies_, ray, ENDLESS, tree_of);
+    if (!face.body)
+        return std::nullopt;
+    return Hit{{*face.body, Kind::face, face.face}, ray.from + ray.direction * face.distance};
+}
+
+std::vector<Item> Scene::inside(const Camera &camera, const Size &size, const Rectangle &area, bool crossed) const {
+    std::vector<Item> found;
+    for (const auto &[id, body] : bodies_) {
+        std::vector<std::optional<Vec2>> points; // nothing for those behind the eye
+        bool all = !body->vertices.empty();
+        for (const auto &vertex : body->vertices) {
+            const Projected p = camera.project(vec(vertex.position), size);
+            points.push_back(camera.perspective && p.depth <= 0 ? std::nullopt : std::optional(p.at));
+            all = all && points.back() && p.at.x >= area.from.x && p.at.x <= area.to.x && p.at.y >= area.from.y && p.at.y <= area.to.y;
+        }
+        bool any = all;
+        for (std::size_t i = 0; crossed && !any && i < body->triangles.size(); i += 3) {
+            const auto &a = points[body->triangles[i]], &b = points[body->triangles[i + 1]], &c = points[body->triangles[i + 2]];
+            any = a && b && c && overlap({*a, *b, *c}, area);
+        }
+        if (any)
+            found.push_back({id, Kind::body, 0});
+    }
+    return found;
+}
+
+std::vector<Item> Scene::chain(const Item &edge) const {
+    const Body *body = find(edge.body);
+    if (!body || edge.kind != Kind::edge || !has(edge))
+        return {};
+    std::vector<std::uint32_t> chain{edge.number};
+    for (std::size_t i = 0; i < chain.size(); ++i) {
+        for (const auto &end : body->ends) {
+            if (end.edge != chain[i])
+                continue;
+            for (const auto &other : body->ends) {
+                // Going on straight: the other edge leaves the corner the opposite way, within 2 degrees.
+                if (other.corner == end.corner && other.edge != end.edge && dot(other.direction, end.direction) < -0.99939 &&
+                    std::find(chain.begin(), chain.end(), other.edge) == chain.end())
+                    chain.push_back(other.edge);
+            }
+        }
+    }
+    std::sort(chain.begin(), chain.end());
+    std::vector<Item> items;
+    for (const std::uint32_t number : chain)
+        items.push_back({edge.body, Kind::edge, number});
+    return items;
+}
+
+} // namespace render
