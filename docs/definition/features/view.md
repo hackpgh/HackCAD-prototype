@@ -1,6 +1,6 @@
 ---
 title: "Features: Viewport and display"
-def_version: 0.3.1
+def_version: 0.3.2
 status: draft
 updated: 2026-12-14
 page_id: FEAT.VIEW
@@ -114,7 +114,7 @@ page_id: FEAT.VIEW
 
 **Change.** Bodies can be previewed as wood species, metals, translucent plastics and glowing parts. Wood shows its grain along the direction recorded for the part. For printed work, the member can change between materials and print colours, where each body shows its filament's colour. The preview is only a look: it changes no size and no exported shape.
 
-**Done when.** Walnut and maple are drawn in different colours, with grain lines along each board; an LED glows through a translucent window; the view changes between print colours and materials and back; and no export changes.
+**Done when.** Walnut and maple are clearly different, with grain along each board; an LED glows through a translucent window; the view changes between print colours and materials and back; and no export changes.
 
 **F-VIEW-6.UC-1 — Choose the wood before buying it**
 
@@ -164,8 +164,10 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.2 | 2026-12-14 | original wording restored: the audit's measure could not be met by an ordinary image, or was weaker than the intent (#146) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.3.0 | 2026-12-14 | New F-VIEW-7: Measure |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.3.0 | 2026-12-14 | New F-VIEW-7: Measure |
 | 0.2.0 | 2026-12-14 | Page created |

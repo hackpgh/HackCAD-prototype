@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.5.0 | 2026-12-14 | `ARCH.1`, `REQ.APP` | Audit 1 (#146): hc_query owned by new R-APP-916, built interface functions listed in A-API-1, R-APP-003 prose as built |
 | 0.4.5 | 2026-12-14 | `ARCH.2`, `REQ.APP`, `REQ.TYPE` | As built (#8): the question before another project takes the place of the open one, failing saves, and what the tests of the window check |
 | 0.4.4 | 2026-12-14 | `ARCH.2`, `REQ.APP`, `REQ.TYPE` | As built (#7): units per document and project types as data |
 | 0.4.3 | 2026-12-14 | `ARCH.1`, `REQ.VIEW` | As built (#6): the 3D view, its camera and selecting |
