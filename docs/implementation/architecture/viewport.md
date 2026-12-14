@@ -7,8 +7,9 @@ title: 3D view
 How the model gets onto the screen, how the camera moves and how something is selected. It realizes A-REND-1 and part of A-UI-1
 as far as they are built, and implements R-VIEW-001, R-VIEW-002 and R-VIEW-003.
 
-On 14 December 2026 every test passed on a Mac here. In the first run on GitHub, 49362065780, Linux drew everything but failed one test,
-a GitHub Mac failed one for its small screen, and Windows found no device. The corrections had not run there yet.
+On 14 December 2026 every test of the 3D view passed on GitHub's Mac, Windows and Linux computers (run 49374607812) and on a Mac here.
+GitHub's Windows and Linux computers have no graphics hardware and draw with the processor: 500,000 triangles take 144 ms a picture on
+Windows and about 300 ms on Linux. Windows and Linux with graphics hardware have not been tried yet.
 
 ## Who does what
 
