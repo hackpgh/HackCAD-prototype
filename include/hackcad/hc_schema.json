@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HackCAD messages",
+  "description": "The commands hc_execute() takes and the events hc_poll_events() gives. Lengths are in millimetres. The core checks every command against this file, which is built into it. Use ASCII only here. When a message changes shape, `version` changes.",
+  "oneOf": [{ "$ref": "#/$defs/command" }, { "$ref": "#/$defs/event" }],
+  "$defs": {
+    "version": { "const": 1 },
+
+    "command": {
+      "allOf": [{ "$ref": "#/$defs/envelope" }],
+      "oneOf": [
+        { "$ref": "#/$defs/command:add_extrude" },
+        { "$ref": "#/$defs/command:create_part" },
+        { "$ref": "#/$defs/command:delete_feature" },
+        { "$ref": "#/$defs/command:delete_part" },
+        { "$ref": "#/$defs/command:edit_extrude" },
+        { "$ref": "#/$defs/command:rename_feature" },
+        { "$ref": "#/$defs/command:rename_part" }
+      ]
+    },
+    "envelope": {
+      "description": "What all commands have in common.",
+      "type": "object",
+      "required": ["schema", "id", "type", "args"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/$defs/version" },
+        "id": { "description": "Chosen by the sender; used once in the log.", "type": "string", "minLength": 1 },
+        "type": { "type": "string" },
+        "args": { "type": "object" },
+        "group": {
+          "description": "Commands that follow each other with the same group, such as one drag, are undone in one step.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+
+    "command:create_part": {
+      "description": "Adds an empty part. Its ID is part-1, part-2 and so on.",
+      "properties": {
+        "type": { "const": "create_part" },
+        "args": {
+          "type": "object",
+          "required": ["name"],
+          "additionalProperties": false,
+          "properties": { "name": { "$ref": "#/$defs/name" } }
+        }
+      }
+    },
+    "command:rename_part": {
+      "properties": {
+        "type": { "const": "rename_part" },
+        "args": {
+          "type": "object",
+          "required": ["part", "name"],
+          "additionalProperties": false,
+          "properties": { "part": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+        }
+      }
+    },
+    "command:delete_part": {
+      "description": "Deletes a part with all its features.",
+      "properties": {
+        "type": { "const": "delete_part" },
+        "args": {
+          "type": "object",
+          "required": ["part"],
+          "additionalProperties": false,
+          "properties": { "part": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "command:add_extrude": {
+      "description": "Adds a block with a corner in the origin to a part. Its ID is extrude-1, extrude-2 and so on, and its body has the same ID. Width and depth stand in for a sketch until there are sketches.",
+      "properties": {
+        "type": { "const": "add_extrude" },
+        "args": {
+          "type": "object",
+          "required": ["part", "width", "depth", "distance"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "width": { "$ref": "#/$defs/length" },
+            "depth": { "$ref": "#/$defs/length" },
+            "distance": { "$ref": "#/$defs/length" }
+          }
+        }
+      }
+    },
+    "command:edit_extrude": {
+      "description": "Changes the settings that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_extrude" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "width": { "$ref": "#/$defs/length" },
+            "depth": { "$ref": "#/$defs/length" },
+            "distance": { "$ref": "#/$defs/length" }
+          }
+        }
+      }
+    },
+    "command:rename_feature": {
+      "properties": {
+        "type": { "const": "rename_feature" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "name"],
+          "additionalProperties": false,
+          "properties": { "feature": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+        }
+      }
+    },
+    "command:delete_feature": {
+      "properties": {
+        "type": { "const": "delete_feature" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": { "feature": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+
+    "events": {
+      "description": "What hc_poll_events() gives: the events since the last call, oldest first.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    },
+    "event": { "oneOf": [{ "$ref": "#/$defs/event:document_changed" }] },
+    "event:document_changed": {
+      "description": "The document is different from before. The first event of a document has the cause `opened` and lists all that is in it.",
+      "type": "object",
+      "required": ["schema", "type", "revision", "cause", "added", "changed", "removed"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/$defs/version" },
+        "type": { "const": "document_changed" },
+        "revision": { "description": "Grows with every change, also with undo.", "type": "integer", "minimum": 0 },
+        "cause": { "enum": ["opened", "command", "undo", "redo"] },
+        "added": { "$ref": "#/$defs/entities" },
+        "changed": { "$ref": "#/$defs/entities" },
+        "removed": { "$ref": "#/$defs/entities" },
+        "undo": { "description": "What undo would take back; missing when there is nothing.", "$ref": "#/$defs/step" },
+        "redo": { "description": "What redo would bring back; missing when there is nothing.", "$ref": "#/$defs/step" }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "id"],
+        "additionalProperties": false,
+        "properties": { "kind": { "enum": ["part", "feature"] }, "id": { "$ref": "#/$defs/id" } }
+      }
+    },
+    "step": {
+      "description": "One undo step: the type of its first command and the name of what that command worked on.",
+      "type": "object",
+      "required": ["command", "name"],
+      "additionalProperties": false,
+      "properties": { "command": { "type": "string" }, "name": { "$ref": "#/$defs/name" } }
+    },
+
+    "document": {
+      "description": "The text of a document, as hc_save() writes it until the .hackcad file takes its place.",
+      "type": "object",
+      "required": ["formatVersion", "lastNumbers", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "formatVersion": { "const": 0 },
+        "lastNumbers": {
+          "description": "The last number given out for each sort of ID, so that the ID of something deleted is not used again.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "part": { "$ref": "#/$defs/count" }, "extrude": { "$ref": "#/$defs/count" } }
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "features"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "features": { "type": "array", "items": { "$ref": "#/$defs/extrude" } }
+            }
+          }
+        }
+      }
+    },
+    "extrude": {
+      "type": "object",
+      "required": ["id", "type", "name", "params"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "extrude" },
+        "name": { "$ref": "#/$defs/name" },
+        "params": {
+          "type": "object",
+          "required": ["width", "depth", "distance"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "$ref": "#/$defs/length" },
+            "depth": { "$ref": "#/$defs/length" },
+            "distance": { "$ref": "#/$defs/length" }
+          }
+        }
+      }
+    },
+
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "length": { "description": "Millimetres.", "type": "number", "exclusiveMinimum": 0.001, "maximum": 1000000 },
+    "count": { "type": "integer", "minimum": 1, "maximum": 1000000000 }
+  }
+}

@@ -1,8 +1,11 @@
 include("${PROJECT_SOURCE_DIR}/cmake/HackCADTests.cmake")
 
 # --- core: GoogleTest, no Qt, no display
-add_executable(core_tests core/extrude_test.cpp core/hc_api_test.cpp core/hc_contract.c core/json_test.cpp
-    core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/title_test.cpp)
+add_executable(core_tests core/document_test.cpp core/extrude_test.cpp core/hc_api_test.cpp core/hc_contract.c
+    core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/model_test.cpp
+    core/schema_test.cpp core/title_test.cpp)
+target_compile_definitions(core_tests PRIVATE
+    "HACKCAD_SCHEMA_FILE=\"${PROJECT_SOURCE_DIR}/include/hackcad/hc_schema.json\"")
 target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(core_tests PRIVATE hackcad_core hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
 hackcad_add_core_tests(core_tests)
@@ -12,6 +15,9 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(start_window_test shell/start_window_test.cpp)
     target_link_libraries(start_window_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(start_window_test)
+    add_executable(edit_menu_test shell/edit_menu_test.cpp)
+    target_link_libraries(edit_menu_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(edit_menu_test)
 endif()
 
 # --- build: the build description itself

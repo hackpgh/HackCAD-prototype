@@ -1,5 +1,6 @@
 #include "core/json.h"
 
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <locale>
@@ -200,6 +201,88 @@ class Reader {
     std::size_t at_ = 0;
 };
 
+/** Whether the bytes are UTF-8: no stray or missing bytes, no longer form than needed, no halves of pairs. */
+bool is_utf8(std::string_view text) {
+    for (std::size_t i = 0; i < text.size();) {
+        const std::uint32_t first = static_cast<unsigned char>(text[i++]);
+        if (first < 0x80)
+            continue;
+        const int extra = first >= 0xC2 && first < 0xE0 ? 1 : first >= 0xE0 && first < 0xF0 ? 2 : first >= 0xF0 ? 3 : 0;
+        if (extra == 0 || first > 0xF4)
+            return false;
+        std::uint32_t code = first & (0x3Fu >> extra);
+        for (int n = 0; n < extra; ++n, ++i) {
+            const std::uint32_t next = i < text.size() ? static_cast<unsigned char>(text[i]) : 0;
+            if ((next & 0xC0) != 0x80)
+                return false;
+            code = code << 6 | (next & 0x3F);
+        }
+        if ((extra == 2 && code < 0x800) || (extra == 3 && code < 0x10000) || code > 0x10FFFF ||
+            (code >= 0xD800 && code < 0xE000))
+            return false;
+    }
+    return true;
+}
+
+/** Adds each kind of value to a text. */
+struct Writer {
+    std::string &out;
+
+    /** Null. */
+    void operator()(std::monostate) const { out += "null"; }
+    /** True or false. */
+    void operator()(bool value) const { out += value ? "true" : "false"; }
+
+    /** The shortest digits that read back as the same number; with an exponent only if it is very large or small. */
+    void operator()(double value) const {
+        char digits[64];
+        const double size = std::abs(value);
+        const bool plain = size == 0 || (size >= 1e-6 && size < 1e21);
+        const auto end = std::to_chars(digits, digits + sizeof digits, value,
+                                       plain ? std::chars_format::fixed : std::chars_format::scientific);
+        out.append(digits, end.ptr);
+    }
+
+    /** A text in quotes. */
+    void operator()(const std::string &value) const {
+        out += '"';
+        for (const char c : value) {
+            const auto code = static_cast<unsigned char>(c);
+            if (c == '"' || c == '\\')
+                (out += '\\') += c;
+            else if (code < 0x20)
+                ((out += "\\u00") += "0123456789abcdef"[code >> 4]) += "0123456789abcdef"[code & 15];
+            else
+                out += c;
+        }
+        out += '"';
+    }
+
+    /** An array. */
+    void operator()(const Array &items) const {
+        char before = '[';
+        for (const auto &item : items) {
+            out += before;
+            std::visit(*this, item.content);
+            before = ',';
+        }
+        out += items.empty() ? "[]" : "]";
+    }
+
+    /** An object. */
+    void operator()(const Object &members) const {
+        char before = '{';
+        for (const auto &[name, value] : members) {
+            out += before;
+            (*this)(name);
+            out += ':';
+            std::visit(*this, value.content);
+            before = ',';
+        }
+        out += members.empty() ? "{}" : "}";
+    }
+};
+
 } // namespace
 
 const Value *Value::member(std::string_view name) const {
@@ -208,6 +291,14 @@ const Value *Value::member(std::string_view name) const {
     return object && found != object->end() ? &found->second : nullptr;
 }
 
-std::optional<Value> parse(std::string_view text) { return Reader(text).document(); }
+std::optional<Value> parse(std::string_view text) {
+    return is_utf8(text) ? Reader(text).document() : std::nullopt;
+}
+
+std::string write(const Value &value) {
+    std::string result;
+    std::visit(Writer{result}, value.content);
+    return result;
+}
 
 } // namespace json

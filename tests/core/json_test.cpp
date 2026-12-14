@@ -1,6 +1,9 @@
 // JSON as commands are written in.
 #include "core/json.h"
 
+#include <cmath>
+#include <limits>
+#include <random>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -49,4 +52,40 @@ TEST(json, refuses_what_is_not_json) {
 TEST(json, refuses_to_nest_without_end) {
     EXPECT_TRUE(json::parse(std::string(60, '[') + std::string(60, ']')));
     EXPECT_FALSE(json::parse(std::string(100000, '[')));
+}
+
+TEST(json, refuses_bytes_that_are_not_utf8) {
+    for (const std::string text : {"\x80", "\xC3", "\xC0\xAF", "\xE2\x82", "\xE0\x80\xAF", "\xED\xA0\x80",
+                                   "\xF0\x80\x80\x80", "\xF4\x90\x80\x80", "\xF5\x80\x80\x80", "\xFF", "\xC3("})
+        EXPECT_FALSE(json::parse("\"" + text + "\"")) << json::write({text});
+    for (const std::string text : {"\x7F", "\xC2\x80", "\xDF\xBF", "\xE0\xA0\x80", "\xED\x9F\xBF", "\xEE\x80\x80",
+                                   "\xF0\x90\x80\x80", "\xF4\x8F\xBF\xBF"})
+        EXPECT_TRUE(json::parse("\"" + text + "\"")) << text;
+}
+
+TEST(json, writes_every_kind_of_value) {
+    const std::string text = R"({"a":[1,[],{}],"b":[true,false,null],"s":"\"\\/\u000a\u001fé"})";
+    const auto value = json::parse(text);
+    ASSERT_TRUE(value);
+    EXPECT_EQ(json::write(*value), text);
+    EXPECT_EQ(json::write(*json::parse("{ \"b\" : 1 , \"a\" : 2 }")), R"({"a":2,"b":1})");
+}
+
+TEST(json, writes_numbers_that_read_back_the_same) {
+    EXPECT_EQ(json::write({1e6}), "1000000");
+    EXPECT_EQ(json::write({0.1}), "0.1");
+    EXPECT_EQ(json::write({-2.5}), "-2.5");
+    EXPECT_EQ(json::write({0.0}), "0");
+    const auto same = [](double number) {
+        const auto read = json::parse(json::write({number}));
+        return read && read->as<double>() && *read->as<double>() == number;
+    };
+    using limits = std::numeric_limits<double>;
+    for (const double number : {1e-7, 1e21, 1e20, 1e-6, limits::max(), limits::min(), limits::epsilon(), 1.0 / 3})
+        EXPECT_TRUE(same(number) && same(-number)) << number;
+    std::mt19937_64 random(1);
+    for (int i = 0; i < 10000; ++i) {
+        const double number = std::ldexp(static_cast<double>(random() >> 11), static_cast<int>(random() % 120) - 110);
+        ASSERT_TRUE(same(number)) << json::write({number});
+    }
 }

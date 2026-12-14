@@ -1,0 +1,298 @@
+// The document store: commands, log, undo and events (R-APP-001, R-APP-002).
+#include "core/document.h"
+
+#include "core/files.h"
+
+#include <filesystem>
+#include <random>
+#include <set>
+
+#include <gtest/gtest.h>
+
+#include "commands.h"
+
+namespace {
+
+using core::Document;
+
+std::string text(const Document &document) { return core::write(*document.snapshot()); }
+
+// Runs a command that must succeed.
+void run(Document &document, const std::string &command) {
+    const auto result = document.execute(command);
+    if (const auto *refusal = std::get_if<core::Refusal>(&result))
+        FAIL() << command << ": " << refusal->reason;
+}
+
+// The reason why a command was refused; empty when it was not.
+std::string refusal(Document &document, const std::string &command) {
+    const auto result = document.execute(command);
+    const auto *refused = std::get_if<core::Refusal>(&result);
+    return refused ? refused->reason : "";
+}
+
+// The document of R-APP-001 TC-1.
+void build_base(Document &document) {
+    run(document, commands::part("Box"));
+    run(document, commands::extrude("part-1", 40, 20, 10));
+    run(document, commands::make("rename_part", R"({"part":"part-1","name":"Base"})"));
+    run(document, commands::distance("extrude-1", 12));
+}
+
+// The IDs in one list of an event.
+std::string ids(const json::Value &event, const char *list) {
+    std::string result;
+    for (const auto &entity : *event.member(list)->as<json::Array>())
+        result += *entity.member("kind")->as<std::string>() + " " + *entity.member("id")->as<std::string>() + ";";
+    return result;
+}
+
+std::string member(const json::Value &event, const char *name) { return *event.member(name)->as<std::string>(); }
+
+} // namespace
+
+// R-APP-001 TC-1
+TEST(document, a_log_replays_to_the_same_document) {
+    Document first, second;
+    build_base(first);
+    ASSERT_EQ(first.log().size(), 4u);
+    std::set<std::string> used;
+    for (const auto &entry : first.log()) {
+        const auto command = json::parse(entry);
+        ASSERT_TRUE(command) << entry;
+        EXPECT_EQ(*command->member("schema")->as<double>(), 1);
+        EXPECT_FALSE(member(*command, "type").empty());
+        EXPECT_TRUE(command->member("args")->as<json::Object>());
+        EXPECT_TRUE(used.insert(member(*command, "id")).second) << entry;
+        run(second, entry);
+    }
+    EXPECT_EQ(text(first), text(second));
+    EXPECT_EQ(first.log(), second.log());
+    EXPECT_EQ(text(first), R"({"formatVersion":0,"lastNumbers":{"extrude":1,"part":1},"parts":[{"features":[)"
+                           R"({"id":"extrude-1","name":"Extrude 1","params":{"depth":20,"distance":12,"width":40},)"
+                           R"("type":"extrude"}],"id":"part-1","name":"Base"}]})");
+}
+
+// R-APP-001 TC-2
+TEST(document, faulty_commands_change_nothing) {
+    Document document;
+    build_base(document);
+    document.clear_events();
+    const auto before = text(document);
+    const auto used = member(*json::parse(document.log().front()), "id");
+    const struct {
+        std::string command;
+        const char *named;
+    } cases[] = {
+        {commands::make("does_not_exist", "{}"), "`type`"},
+        {R"({"schema":999,"id":"new","type":"create_part","args":{"name":"Box"}})", "`schema`"},
+        {commands::make("add_extrude", R"({"part":"part-1","width":40,"depth":20,"distance":"abc"})"),
+         "`args.distance`"},
+        {commands::make("add_extrude", R"({"part":"part-1","width":40,"depth":20})"), "`args.distance`"},
+        {commands::make("add_extrude", R"({"part":"part-2","width":40,"depth":20,"distance":1})"), "`args.part`"},
+        {commands::make("edit_extrude", R"({"feature":"extrude-1"})"), "`args`"},
+        {commands::distance("extrude-2", 5), "`args.feature`"},
+        {commands::make("rename_part", R"({"part":"part-1","name":""})"), "`args.name`"},
+        {commands::make("delete_feature", R"({"feature":"part-1"})"), "`args.feature`"},
+        {R"({"schema":1,"id":")" + used + R"(","type":"create_part","args":{"name":"Box"}})", "`id`"},
+        {R"({"schema":1,"id":"new","type":"create_part","args":{"name":"Box"},"grup":"x"})", "`grup`"},
+        {"{", "JSON"},
+    };
+    for (const auto &c : cases) {
+        EXPECT_NE(refusal(document, c.command).find(c.named), std::string::npos)
+            << c.command << ": " << refusal(document, c.command);
+        EXPECT_TRUE(std::holds_alternative<core::Refusal>(document.preview(c.command)));
+        EXPECT_EQ(text(document), before);
+        EXPECT_EQ(document.log().size(), 4u);
+        EXPECT_EQ(document.revision(), 4u);
+        EXPECT_TRUE(document.events().empty());
+    }
+    EXPECT_TRUE(document.undo());
+}
+
+// R-APP-001 TC-3
+TEST(document, events_name_what_changed_and_previews_leave_no_trace) {
+    Document document;
+    run(document, commands::part("Box"));
+    run(document, commands::extrude("part-1", 40, 20, 10));
+    document.clear_events();
+    const auto log = document.log();
+    const auto before = text(document);
+    for (const int distance : {15, 16, 17}) {
+        const auto seen = document.preview(commands::distance("extrude-1", distance));
+        const auto *model = std::get_if<std::shared_ptr<const core::Model>>(&seen);
+        ASSERT_TRUE(model);
+        EXPECT_EQ(*(*model)->parts[0]->features[0]->params.at("distance").as<double>(), distance);
+    }
+    // The core knows no selection and no camera: there is no command that could log one.
+    EXPECT_NE(refusal(document, commands::make("select", R"({"part":"part-1"})")), "");
+    EXPECT_EQ(document.log(), log);
+    EXPECT_EQ(text(document), before);
+    EXPECT_TRUE(document.events().empty());
+
+    run(document, commands::distance("extrude-1", 17));
+    EXPECT_EQ(document.log().size(), log.size() + 1);
+    ASSERT_EQ(document.events().size(), 1u);
+    const auto &event = document.events()[0];
+    EXPECT_EQ(ids(event, "added"), "");
+    EXPECT_EQ(ids(event, "changed"), "feature extrude-1;");
+    EXPECT_EQ(ids(event, "removed"), "");
+    EXPECT_EQ(*event.member("revision")->as<double>(), 3);
+    EXPECT_EQ(member(event, "cause"), "command");
+    EXPECT_EQ(member(*event.member("undo"), "command"), "edit_extrude");
+    EXPECT_EQ(member(*event.member("undo"), "name"), "Extrude 1");
+    EXPECT_FALSE(event.member("redo"));
+}
+
+TEST(document, undo_and_redo_give_events_too) {
+    Document document;
+    build_base(document);
+    run(document, commands::make("delete_part", R"({"part":"part-1"})"));
+    document.undo();
+    document.redo();
+    document.undo();
+    document.undo();
+    const auto &events = document.events();
+    ASSERT_EQ(events.size(), 10u); // `opened`, 5 commands, 4 steps
+    EXPECT_EQ(member(events[0], "cause"), "opened");
+    EXPECT_EQ(ids(events[1], "added"), "part part-1;");
+    EXPECT_EQ(ids(events[2], "added"), "feature extrude-1;");
+    EXPECT_EQ(ids(events[2], "changed"), "");
+    EXPECT_EQ(ids(events[3], "changed"), "part part-1;");
+    EXPECT_EQ(ids(events[5], "removed"), "part part-1;feature extrude-1;");
+    EXPECT_EQ(member(events[6], "cause"), "undo");
+    EXPECT_EQ(ids(events[6], "added"), "part part-1;feature extrude-1;");
+    EXPECT_EQ(member(*events[6].member("redo"), "name"), "Base");
+    EXPECT_EQ(member(events[7], "cause"), "redo");
+    EXPECT_EQ(ids(events[7], "removed"), "part part-1;feature extrude-1;");
+    EXPECT_EQ(ids(events[9], "changed"), "feature extrude-1;");
+    EXPECT_EQ(member(*events[9].member("undo"), "command"), "rename_part");
+    EXPECT_EQ(member(*events[9].member("redo"), "command"), "edit_extrude");
+    EXPECT_EQ(*events[9].member("revision")->as<double>(), 9);
+}
+
+// R-APP-002 TC-1
+TEST(document, five_hundred_mixed_changes_there_and_back) {
+    std::mt19937 random(1);
+    const auto below = [&](std::size_t limit) { return random() % limit; };
+    Document document;
+    std::vector<std::string> texts{text(document)};
+    std::set<std::string> types;
+    while (texts.size() <= 500) {
+        const auto model = document.snapshot();
+        std::string command = commands::part("Part " + std::to_string(texts.size()));
+        if (!model->parts.empty()) {
+            const auto &part = *model->parts[below(model->parts.size())];
+            const std::string part_arg = R"({"part":")" + part.id + "\"";
+            const std::string name_arg = R"(,"name":"Name )" + std::to_string(below(1000)) + "\"}";
+            const auto choice = below(10);
+            if (choice == 0)
+                command = commands::make("delete_part", part_arg + "}");
+            else if (choice == 1)
+                command = commands::make("rename_part", part_arg + name_arg);
+            else if (choice < 5)
+                command = commands::extrude(part.id, 1 + 0.1 * static_cast<double>(below(1000)), 7, 3);
+            else if (choice < 9 && !part.features.empty()) {
+                const auto &id = part.features[below(part.features.size())]->id;
+                const std::string feature_arg = R"({"feature":")" + id + "\"";
+                command = choice == 5   ? commands::make("delete_feature", feature_arg + "}")
+                          : choice == 6 ? commands::make("rename_feature", feature_arg + name_arg)
+                                        : commands::distance(id, 1 + 0.001 * static_cast<double>(below(100000)));
+            }
+        }
+        types.insert(*json::parse(command)->member("type")->as<std::string>());
+        run(document, command);
+        texts.push_back(text(document));
+    }
+    EXPECT_EQ(types.size(), core::builtin_commands().size()) << "the random commands leave out a type";
+    EXPECT_EQ(document.log().size(), 500u);
+
+    for (std::size_t i = 500; i-- > 0;) {
+        ASSERT_TRUE(document.undo());
+        ASSERT_EQ(text(document), texts[i]) << "after undoing command " << i + 1;
+    }
+    const auto revision = document.revision();
+    EXPECT_FALSE(document.undo());
+    EXPECT_EQ(text(document), texts[0]);
+    EXPECT_EQ(document.revision(), revision);
+    for (std::size_t i = 1; i <= 500; ++i) {
+        ASSERT_TRUE(document.redo());
+        ASSERT_EQ(text(document), texts[i]) << "after redoing command " << i;
+    }
+    EXPECT_FALSE(document.redo());
+    EXPECT_EQ(text(document), texts[500]);
+
+    Document replayed; // R-APP-001 V1, with all command types
+    for (const auto &entry : document.log())
+        run(replayed, entry);
+    EXPECT_EQ(text(replayed), texts[500]);
+}
+
+// R-APP-002 TC-2
+TEST(document, redo_list_groups_and_saving) {
+    Document document;
+    run(document, commands::part("A"));
+    const auto after_a = text(document);
+    run(document, commands::extrude("part-1", 40, 20, 10));
+    const auto after_b = text(document);
+    for (int i = 1; i <= 30; ++i)
+        run(document, commands::distance("extrude-1", 10 + i, "drag"));
+    EXPECT_EQ(document.log().size(), 32u);
+
+    ASSERT_TRUE(document.undo());
+    EXPECT_EQ(text(document), after_b);
+
+    const auto path = std::filesystem::temp_directory_path() / "hackcad_document_test.json";
+    for (int i = 0; i < 2; ++i) // an autosave and a save
+        EXPECT_FALSE(core::save(*document.snapshot(), path.string()));
+    std::filesystem::remove(path);
+    ASSERT_TRUE(document.redo());
+    ASSERT_TRUE(document.undo());
+
+    ASSERT_TRUE(document.undo());
+    EXPECT_EQ(text(document), after_a);
+    run(document, commands::part("C"));
+    EXPECT_FALSE(document.redo());
+}
+
+TEST(document, a_group_ends_at_another_command_and_at_undo) {
+    Document document;
+    run(document, commands::part("A"));
+    run(document, commands::extrude("part-1", 1, 1, 1));
+    run(document, commands::distance("extrude-1", 2, "g"));
+    run(document, commands::distance("extrude-1", 3));
+    run(document, commands::distance("extrude-1", 4, "g"));
+    run(document, commands::distance("extrude-1", 5, "g"));
+    const auto distance = [&] {
+        return *document.snapshot()->parts[0]->features[0]->params.at("distance").as<double>();
+    };
+    document.undo();
+    EXPECT_EQ(distance(), 3);
+    document.undo();
+    EXPECT_EQ(distance(), 2);
+    run(document, commands::distance("extrude-1", 6, "g")); // not the same drag any more
+    document.undo();
+    EXPECT_EQ(distance(), 2);
+    document.undo();
+    EXPECT_EQ(distance(), 1);
+}
+
+// A-DOC-1 K5
+TEST(document, ids_are_not_used_again_after_a_deletion) {
+    Document document;
+    build_base(document);
+    run(document, commands::make("delete_part", R"({"part":"part-1"})"));
+    run(document, commands::part("Next"));
+    run(document, commands::extrude("part-2", 1, 1, 1));
+    EXPECT_EQ(document.snapshot()->parts[0]->features[0]->id, "extrude-2");
+}
+
+TEST(document, a_snapshot_stays_as_it_is) {
+    Document document;
+    build_base(document);
+    const auto before = document.snapshot();
+    const auto said = core::write(*before);
+    run(document, commands::distance("extrude-1", 99));
+    EXPECT_EQ(core::write(*before), said);
+    EXPECT_NE(text(document), said);
+}

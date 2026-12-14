@@ -4,17 +4,15 @@
  */
 #include "hackcad/hc_api.h"
 
-#include "core/document.h"
+#include "core/bodies.h"
+#include "core/context.h"
+#include "core/files.h"
+#include "core/schema.h"
 #include "core/title.h"
 
 #include <exception>
 #include <memory>
 #include <new>
-
-/** What is behind the handle a shell holds. */
-struct hc_context {
-    core::Document document;
-};
 
 namespace {
 
@@ -39,6 +37,24 @@ template <typename Function> hc_status run(Function function) noexcept {
     } catch (...) {
         return fail(HC_INTERNAL, "HackCAD stopped for an unknown reason.");
     }
+}
+
+/** The answer to a call for a document that was closed. */
+hc_status no_document() noexcept { return fail(HC_NO_DOCUMENT, "The document is closed."); }
+
+/** Undo or redo. */
+hc_status step(hc_context *context, uint64_t *revision, bool (core::Document::*function)(), const char *nothing) {
+    if (!context)
+        return fail(HC_BAD_ARGUMENT, "Undo and redo need a context.");
+    if (!context->document)
+        return no_document();
+    return run([&] {
+        if (!(*context->document.*function)())
+            return fail(HC_NOTHING_TO_DO, nothing);
+        if (revision)
+            *revision = context->document->revision();
+        return HC_OK;
+    });
 }
 
 /** A mesh with the arrays its pointers lead to. */
@@ -89,19 +105,94 @@ const char *hc_app_name(void) {
 
 const char *hc_last_error(void) { return last_error.c_str(); }
 
-hc_context *hc_create(void) { return new (std::nothrow) hc_context; }
+int hc_schema_version(void) { return schema::version(); }
+
+hc_context *hc_create(void) {
+    hc_context *context = nullptr;
+    run([&] {
+        context = new hc_context;
+        return HC_OK;
+    });
+    return context;
+}
 
 void hc_destroy(hc_context *context) { delete context; }
+
+hc_status hc_new(hc_context *context) {
+    if (!context)
+        return fail(HC_BAD_ARGUMENT, "hc_new needs a context.");
+    return run([&] {
+        context->document = core::Document();
+        return HC_OK;
+    });
+}
+
+hc_status hc_open(hc_context *context, const char *path) {
+    if (!context || !path)
+        return fail(HC_BAD_ARGUMENT, "hc_open needs a context and a path.");
+    return run([&] {
+        auto model = core::open(path);
+        if (const auto *refusal = std::get_if<core::Refusal>(&model))
+            return fail(HC_BAD_FILE, refusal->reason.c_str());
+        context->document = core::Document(std::get<core::Model>(std::move(model)));
+        return HC_OK;
+    });
+}
+
+hc_status hc_save(hc_context *context, const char *path) {
+    if (!context || !path)
+        return fail(HC_BAD_ARGUMENT, "hc_save needs a context and a path.");
+    if (!context->document)
+        return no_document();
+    return run([&] {
+        const auto refusal = core::save(*context->document->snapshot(), path);
+        return refusal ? fail(HC_BAD_FILE, refusal->reason.c_str()) : HC_OK;
+    });
+}
+
+hc_status hc_close(hc_context *context) {
+    if (!context)
+        return fail(HC_BAD_ARGUMENT, "hc_close needs a context.");
+    if (!context->document)
+        return no_document();
+    context->document.reset();
+    return HC_OK;
+}
 
 hc_status hc_execute(hc_context *context, const char *command, uint64_t *revision) {
     if (!context || !command)
         return fail(HC_BAD_ARGUMENT, "hc_execute needs a context and a command.");
+    if (!context->document)
+        return no_document();
     return run([&] {
-        const auto result = context->document.execute(command);
+        const auto result = context->document->execute(command);
         if (const auto *refusal = std::get_if<core::Refusal>(&result))
             return fail(HC_BAD_COMMAND, refusal->reason.c_str());
         if (revision)
             *revision = std::get<std::uint64_t>(result);
+        return HC_OK;
+    });
+}
+
+hc_status hc_undo(hc_context *context, uint64_t *revision) {
+    return step(context, revision, &core::Document::undo, "There is nothing to undo.");
+}
+
+hc_status hc_redo(hc_context *context, uint64_t *revision) {
+    return step(context, revision, &core::Document::redo, "There is nothing to redo.");
+}
+
+hc_status hc_poll_events(hc_context *context, const char **events) {
+    if (events)
+        *events = nullptr;
+    if (!context || !events)
+        return fail(HC_BAD_ARGUMENT, "hc_poll_events needs a context and a place for the events.");
+    if (!context->document)
+        return no_document();
+    return run([&] {
+        context->events = json::write({context->document->events()});
+        context->document->clear_events();
+        *events = context->events.c_str();
         return HC_OK;
     });
 }
@@ -111,8 +202,10 @@ hc_status hc_fetch_mesh(hc_context *context, const char *body, double chord, dou
         *mesh = nullptr;
     if (!context || !body || !mesh)
         return fail(HC_BAD_ARGUMENT, "hc_fetch_mesh needs a context, a body and a place for the mesh.");
+    if (!context->document)
+        return no_document();
     return run([&] {
-        const auto shape = context->document.shape(body);
+        const auto shape = core::shape(*context->document->snapshot(), body);
         if (!shape)
             return fail(HC_NOT_FOUND, (std::string("There is no body `") + body + "`.").c_str());
         if (!*shape)

@@ -17,6 +17,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(cmake/HackCADLibraries.cmake)
 include(cmake/HackCADWarnings.cmake)
 include(cmake/HackCADChecks.cmake)
+include(cmake/HackCADSchema.cmake)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
 add_library(hackcad_kernel OBJECT src/core/kernel/extrude.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp)
@@ -24,14 +25,16 @@ target_include_directories(hackcad_kernel PRIVATE src)
 target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh TKPrim TKTopAlgo)
 
 # The core: no Qt. Shells see include/ only.
-add_library(hackcad_core STATIC src/core/document.cpp src/core/features/extrude.cpp src/core/hc_api.cpp
-    src/core/json.cpp src/core/title.cpp)
-target_include_directories(hackcad_core PUBLIC include PRIVATE src)
+add_library(hackcad_core STATIC src/core/bodies.cpp src/core/commands.cpp src/core/document.cpp
+    src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
+    src/core/schema.cpp src/core/title.cpp)
+target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen)
 
 if(HACKCAD_BUILD_SHELL)
     # The app without its main(), so that tests can open the same windows.
-    add_library(hackcad_shell STATIC src/shell/start_window.cpp src/shell/start_window.h)
+    add_library(hackcad_shell STATIC src/shell/project.cpp src/shell/project.h src/shell/start_window.cpp
+        src/shell/start_window.h)
     set_target_properties(hackcad_shell PROPERTIES AUTOMOC ON)
     target_include_directories(hackcad_shell PUBLIC src/shell) # not src/: the core is private
     target_link_libraries(hackcad_shell PUBLIC Qt6::Widgets hackcad_core PRIVATE hackcad_warnings)

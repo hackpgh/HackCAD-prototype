@@ -8,7 +8,8 @@ class StartWindowTest : public QObject {
     Q_OBJECT
 private slots:
     void showsTheNameTheCoreGives() {
-        StartWindow window;
+        Project project;
+        StartWindow window(project);
         QCOMPARE(window.windowTitle(), QStringLiteral("HackCAD"));
         const auto *name = window.findChild<QLabel *>(QStringLiteral("appName"));
         QVERIFY(name != nullptr);

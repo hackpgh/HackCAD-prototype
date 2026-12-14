@@ -1,55 +1,137 @@
 #include "core/document.h"
 
-#include "core/features/extrude.h"
-#include "core/json.h"
+#include "core/schema.h"
 
+#include <algorithm>
 #include <utility>
 
-std::variant<std::uint64_t, core::Refusal> core::Document::execute(std::string_view command) {
-    const auto text = json::parse(command);
-    if (!text)
+namespace core {
+
+Document::Document(Model model, const Registry &commands)
+    : commands_(&commands), model_(std::make_shared<const Model>(std::move(model))) {
+    add_event("opened", {}, *model_, nullptr, nullptr);
+}
+
+/** Does all of a command but keeping the result. */
+std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view command) const {
+    const auto value = json::parse(command);
+    if (!value)
         return Refusal{"The command is not JSON."};
-    if (!text->as<json::Object>())
-        return Refusal{"The command must be a JSON object."};
+    if (auto problem = schema::check(*value, *schema::definition("envelope")))
+        return Refusal{*problem};
+    const auto &type = *value->member("type")->as<std::string>();
+    const auto found = commands_->find(type);
+    if (found == commands_->end())
+        return Refusal{"`type` names no command of this HackCAD: " + type};
+    if (auto problem = schema::check(*value, *found->second.rule))
+        return Refusal{*problem};
+    const auto &id = *value->member("id")->as<std::string>();
+    for (const auto &step : done_)
+        if (std::any_of(step.commands.begin(), step.commands.end(), [&](const Entry &e) { return e.id == id; }))
+            return Refusal{"`id` was used by an earlier command: " + id};
 
-    const auto *schema = text->member("schema");
-    if (!schema || !schema->as<double>() || *schema->as<double>() != 1)
-        return Refusal{"`schema` must be 1, the only version this HackCAD knows."};
-    const auto *id = text->member("id");
-    if (!id || !id->as<std::string>() || id->as<std::string>()->empty())
-        return Refusal{"`id` must be a text that is not empty."};
-    const auto *type = text->member("type");
-    if (!type || !type->as<std::string>() || *type->as<std::string>() != "add_extrude")
-        return Refusal{"`type` must be add_extrude, the only command so far."};
-    const auto *args = text->member("args");
-    if (!args || !args->as<json::Object>())
-        return Refusal{"`args` must be a JSON object."};
-
-    Block block;
-    for (const auto &[name, value] : *args->as<json::Object>())
-        if (name != "width" && name != "depth" && name != "distance")
-            return Refusal{"add_extrude has no setting `" + name + "`."};
-    for (const auto &[name, target] :
-         {std::pair{"width", &block.width}, {"depth", &block.depth}, {"distance", &block.distance}}) {
-        const auto *value = args->member(name);
-        const auto *number = value ? value->as<double>() : nullptr;
-        if (!number || *number <= 0.001 || *number > 1e6)
-            return Refusal{"`" + std::string(name) +
-                           "` must be a number of millimetres above 0.001 and at most 1000000."};
-        *target = *number;
-    }
-    blocks_.push_back(block);
-    return blocks_.size();
+    auto outcome = found->second.apply(*model_, *value->member("args"));
+    if (auto *refusal = std::get_if<Refusal>(&outcome))
+        return std::move(*refusal);
+    auto &applied = std::get<Applied>(outcome);
+    const auto *group = value->member("group");
+    return Prepared{{id, json::write(*value)},
+                    type,
+                    std::move(applied.name),
+                    group ? *group->as<std::string>() : "",
+                    std::make_shared<const Model>(std::move(applied.model))};
 }
 
-std::optional<kernel::Result<kernel::Shape>> core::Document::shape(std::string_view body) const {
-    for (std::size_t i = 0; i < blocks_.size(); ++i) {
-        if (body != "extrude-" + std::to_string(i + 1))
-            continue;
-        const auto &[width, depth, distance] = blocks_[i];
-        const kernel::Outline outline{kernel::Line{{0, 0}, {width, 0}}, kernel::Line{{width, 0}, {width, depth}},
-                                      kernel::Line{{width, depth}, {0, depth}}, kernel::Line{{0, depth}, {0, 0}}};
-        return features::evaluate({{outline, {}, {}}}, {distance});
+std::variant<std::uint64_t, Refusal> Document::execute(std::string_view command) {
+    auto outcome = prepare(command);
+    if (auto *refusal = std::get_if<Refusal>(&outcome))
+        return std::move(*refusal);
+    auto &next = std::get<Prepared>(outcome);
+
+    const bool joins = !group_.empty() && group_ == next.group;
+    Step step{{}, next.type, next.name, model_, next.model};
+    add_event("command", *model_, *next.model, joins ? &done_.back() : &step, nullptr);
+    try {
+        if (joins) {
+            done_.back().commands.push_back(std::move(next.entry));
+        } else {
+            step.commands.push_back(std::move(next.entry));
+            done_.push_back(std::move(step));
+        }
+    } catch (...) {
+        events_.pop_back();
+        throw;
     }
-    return std::nullopt;
+    // Nothing from here on can throw.
+    done_.back().after = next.model;
+    undone_.clear();
+    group_ = std::move(next.group);
+    model_ = std::move(next.model);
+    return ++revision_;
 }
+
+std::variant<std::shared_ptr<const Model>, Refusal> Document::preview(std::string_view command) const {
+    auto outcome = prepare(command);
+    if (auto *refusal = std::get_if<Refusal>(&outcome))
+        return std::move(*refusal);
+    return std::move(std::get<Prepared>(outcome).model);
+}
+
+bool Document::undo() { return move_step(done_, undone_, true); }
+
+bool Document::redo() { return move_step(undone_, done_, false); }
+
+/** Undo and redo: moves the last step from one list to the other. */
+bool Document::move_step(std::vector<Step> &from, std::vector<Step> &to, bool back) {
+    if (from.empty())
+        return false;
+    const auto &step = from.back();
+    const auto target = back ? step.before : step.after;
+    const auto *next = from.size() > 1 ? &from[from.size() - 2] : nullptr;
+    add_event(back ? "undo" : "redo", *model_, *target, back ? next : &step, back ? &step : next);
+    try {
+        to.push_back(std::move(from.back()));
+    } catch (...) {
+        events_.pop_back();
+        throw;
+    }
+    from.pop_back();
+    group_.clear();
+    model_ = target;
+    ++revision_;
+    return true;
+}
+
+std::vector<std::string> Document::log() const {
+    std::vector<std::string> result;
+    for (const auto &step : done_)
+        for (const auto &entry : step.commands)
+            result.push_back(entry.text);
+    return result;
+}
+
+/** Adds the event for the change to the next revision, or for the first one when the document is opened. */
+void Document::add_event(const char *cause, const Model &before, const Model &after, const Step *undo,
+                         const Step *redo) {
+    const auto list = [](const std::vector<Entity> &entities) {
+        json::Array result;
+        for (const auto &[kind, id] : entities)
+            result.push_back({json::Object{{"kind", {kind}}, {"id", {id}}}});
+        return json::Value{std::move(result)};
+    };
+    const auto changes = compare(before, after);
+    const bool opened = std::string_view(cause) == "opened";
+    json::Object event{{"schema", {static_cast<double>(schema::version())}},
+                       {"type", {std::string("document_changed")}},
+                       {"revision", {static_cast<double>(opened ? revision_ : revision_ + 1)}},
+                       {"cause", {std::string(cause)}},
+                       {"added", list(changes.added)},
+                       {"changed", list(changes.changed)},
+                       {"removed", list(changes.removed)}};
+    for (const auto &[name, step] : {std::pair{"undo", undo}, {"redo", redo}})
+        if (step)
+            event.emplace(name, json::Value{json::Object{{"command", {step->type}}, {"name", {step->name}}}});
+    events_.push_back({std::move(event)});
+}
+
+} // namespace core

@@ -1,6 +1,6 @@
 /**
  * @file
- * Reads JSON text (RFC 8259), the form commands have in the C interface.
+ * Reads and writes JSON text (RFC 8259), the form of commands, events and the document.
  */
 #pragma once
 
@@ -29,7 +29,13 @@ struct Value {
     const Value *member(std::string_view name) const;
 };
 
-/** Reads one JSON value; nothing for text that is not JSON, repeats a member name or nests more than 64 deep. */
+/** Reads one JSON value; nothing for text that is not JSON in UTF-8, repeats a member name or nests over 64 deep. */
 std::optional<Value> parse(std::string_view text);
+
+/**
+ * Writes a value without spaces, members in the order of their names, so that equal values give equal text. Reading a
+ * number back gives exactly the same number, whatever the language of the computer. Numbers must be finite.
+ */
+std::string write(const Value &value);
 
 } // namespace json
