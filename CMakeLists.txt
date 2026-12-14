@@ -1,17 +1,36 @@
 cmake_minimum_required(VERSION 3.21)
-project(HackCAD LANGUAGES CXX)
+
+# Both before project(): they choose the toolchain, and with it where the libraries come from.
+option(HACKCAD_BUILD_SHELL "Build the Qt desktop app; OFF builds the core and its tests without Qt" ON)
+option(BUILD_TESTING "Build the tests" ON)
+include(cmake/HackCADLibrarySource.cmake)
+
+project(HackCAD VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_AUTOMOC ON)
-find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_library(hackcad_core src/core/title.cpp)          # no Qt: tested on its own
-target_include_directories(hackcad_core PUBLIC src/core)
+include(cmake/HackCADLibraries.cmake)
+include(cmake/HackCADWarnings.cmake)
 
-qt_add_executable(HackCAD src/main.cpp)
-target_link_libraries(HackCAD PRIVATE Qt6::Widgets hackcad_core)
+# The core: no Qt. Shells see include/ only; the kernel's headers stay behind PRIVATE.
+add_library(hackcad_core STATIC src/core/hc_api.cpp src/core/title.cpp)
+target_include_directories(hackcad_core PUBLIC include PRIVATE src)
+target_link_libraries(hackcad_core PRIVATE hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
 
-enable_testing()
-qt_add_executable(core_tests tests/core_tests.cpp)
-target_link_libraries(core_tests PRIVATE Qt6::Test hackcad_core)
-add_test(NAME core_tests COMMAND core_tests)
+if(HACKCAD_BUILD_SHELL)
+    # The app without its main(), so that tests can open the same windows.
+    add_library(hackcad_shell STATIC src/shell/start_window.cpp src/shell/start_window.h)
+    set_target_properties(hackcad_shell PROPERTIES AUTOMOC ON)
+    target_include_directories(hackcad_shell PUBLIC src/shell) # not src/: the core is private
+    target_link_libraries(hackcad_shell PUBLIC Qt6::Widgets hackcad_core PRIVATE hackcad_warnings)
+
+    qt_add_executable(HackCAD src/shell/main.cpp)
+    target_link_libraries(HackCAD PRIVATE hackcad_shell hackcad_warnings)
+endif()
+
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

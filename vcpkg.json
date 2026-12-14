@@ -1,0 +1,57 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "hackcad",
+  "version-string": "0.1.0",
+  "description": "Approachable CAD/CAM for makers",
+  "license": "MIT",
+  "builtin-baseline": "d07e37a8b507a250a09696253b41e1a82df0240e",
+  "dependencies": [
+    "eigen3",
+    {
+      "name": "opencascade",
+      "default-features": false
+    }
+  ],
+  "features": {
+    "shell": {
+      "description": "The Qt desktop app. Left out when HACKCAD_BUILD_SHELL is OFF, or when an installed Qt is used",
+      "dependencies": [
+        {
+          "name": "qtbase",
+          "default-features": false,
+          "features": [
+            {
+              "name": "dbus",
+              "platform": "linux"
+            },
+            {
+              "name": "fontconfig",
+              "platform": "linux"
+            },
+            "freetype",
+            "gui",
+            "harfbuzz",
+            "png",
+            "testlib",
+            "thread",
+            "widgets",
+            {
+              "name": "xcb",
+              "platform": "linux"
+            },
+            {
+              "name": "xcb-xlib",
+              "platform": "linux"
+            }
+          ]
+        }
+      ]
+    },
+    "tests": {
+      "description": "The GoogleTest programs. Left out when BUILD_TESTING is OFF",
+      "dependencies": [
+        "gtest"
+      ]
+    }
+  }
+}

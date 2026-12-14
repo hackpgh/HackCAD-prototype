@@ -35,3 +35,7 @@ Thumbs.db
 
 # qt-app: build outputs and tool state
 build/
+
+# HackCAD: presets of one computer, and Python caches
+CMakeUserPresets.json
+__pycache__/

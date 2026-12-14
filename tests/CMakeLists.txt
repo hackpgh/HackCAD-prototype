@@ -1,0 +1,50 @@
+include("${PROJECT_SOURCE_DIR}/cmake/HackCADTests.cmake")
+
+# --- core: GoogleTest, no Qt, no display
+add_executable(core_tests core/hc_api_test.cpp core/libraries_test.cpp core/title_test.cpp)
+target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(core_tests PRIVATE hackcad_core hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
+hackcad_add_core_tests(core_tests)
+
+# --- shell: Qt Test
+if(HACKCAD_BUILD_SHELL)
+    add_executable(start_window_test shell/start_window_test.cpp)
+    target_link_libraries(start_window_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(start_window_test)
+endif()
+
+# --- build: the build description itself
+find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+
+# Sources that must not compile, or must, with exactly what shell code gets to see.
+foreach(probe IN ITEMS private_header kernel_header public_header)
+    add_library(probe_${probe} OBJECT EXCLUDE_FROM_ALL buildsystem/probes/${probe}.cpp)
+    target_link_libraries(probe_${probe} PRIVATE $<IF:$<BOOL:${HACKCAD_BUILD_SHELL}>,hackcad_shell,hackcad_core>)
+endforeach()
+
+set(tools "CMAKE=${CMAKE_COMMAND}" "CTEST=${CMAKE_CTEST_COMMAND}" "BUILD_DIR=${CMAKE_BINARY_DIR}" "CONFIG=$<CONFIG>")
+set(shell_files "")
+if(HACKCAD_BUILD_SHELL)
+    set(shell_files "SHELL_LIBRARY=$<TARGET_FILE:hackcad_shell>" "SHELL_TESTS=$<TARGET_FILE:start_window_test>")
+endif()
+
+hackcad_add_build_test(build.manifest buildsystem/test_manifest.py ${tools})
+hackcad_add_build_test(build.configure buildsystem/test_configure.py ${tools}
+    "HOST_PRESET=${HACKCAD_HOST_PRESET}" "HOST_TRIPLET=${HACKCAD_HOST_TRIPLET}")
+hackcad_add_build_test(build.no_qt_in_core buildsystem/test_no_qt.py "NM=${CMAKE_NM}"
+    "CORE_LIBRARY=$<TARGET_FILE:hackcad_core>" "CORE_TESTS=$<TARGET_FILE:core_tests>" ${shell_files})
+hackcad_add_build_test(build.shell_isolation buildsystem/test_shell_isolation.py ${tools})
+set_tests_properties(build.shell_isolation PROPERTIES RUN_SERIAL ON) # it builds in this same folder
+hackcad_add_build_test(build.labels buildsystem/test_labels.py ${tools})
+hackcad_add_build_test(build.failing_test_fails buildsystem/test_failing_test.py ${tools}
+    "GTEST_DIR=${GTest_DIR}" "CXX_COMPILER=${CMAKE_CXX_COMPILER}" "GENERATOR=${CMAKE_GENERATOR}")
+hackcad_add_build_test(build.dependency_check buildsystem/test_dependency_check.py)
+
+# The record of libraries, with what this build really links.
+set(built --built "opencascade=$<TARGET_PROPERTY:TKernel,TYPE>")
+if(HACKCAD_BUILD_SHELL)
+    list(APPEND built --built "qtbase=$<TARGET_PROPERTY:Qt6::Core,TYPE>")
+endif()
+add_test(NAME dependency_record
+    COMMAND Python3::Interpreter "${PROJECT_SOURCE_DIR}/tools/check_dependencies.py" ${built})
+set_tests_properties(dependency_record PROPERTIES LABELS build)

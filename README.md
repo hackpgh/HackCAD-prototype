@@ -34,10 +34,29 @@ The documentation covers the user guide, project architecture / tech spec, imple
 
 HackCAD is a C++20 core (Open CASCADE, PlaneGCS) behind a C interface, with a Qt 6 desktop shell. See the [platform feasibility review](designdocs/HackCAD%20Platform%20Feasibility%20Review.pdf) for the reasoning.
 
+You need CMake 3.21 or newer, a C++20 compiler, Python 3.9 or newer, and the libraries.
+
+**With vcpkg (recommended).** Clone [vcpkg](https://github.com/microsoft/vcpkg), run its bootstrap script and set `VCPKG_ROOT` to its folder. The libraries are then built at the versions pinned in `vcpkg.json`. The first build of Open CASCADE takes a while; later ones come from vcpkg's cache. On macOS and Linux, vcpkg also needs `pkg-config` (`brew install pkgconf`).
+
+```sh
+cmake --preset mac-arm64          # or linux-x64, win-x64; needs Ninja
+cmake --build --preset mac-arm64
+ctest --preset mac-arm64
+```
+
+**Plain commands.** These use vcpkg when `VCPKG_ROOT` is set, and otherwise the libraries installed on your computer. When one is missing, the first command stops and says which.
+
+```sh
+cmake -S . -B build && cmake --build build
+ctest --test-dir build
+```
+
+**Qt.** If Qt 6.8 or newer is installed, name its folder in `CMAKE_PREFIX_PATH` (for example `export CMAKE_PREFIX_PATH=$HOME/Qt/6.12.1/macos`) and it is used; otherwise vcpkg builds Qt too. `-DHACKCAD_BUILD_SHELL=OFF` builds the core and its tests without Qt.
+
+Why each library was chosen, and under which licence, is in [docs/dependencies.md](docs/dependencies.md).
+
 | | |
 |---|---|
-| Build | `cmake -S . -B build && cmake --build build` |
-| Test | `ctest --test-dir build` |
 | Documentation site source | `../HackCAD.docs` (the `docs` branch, checked out as a worktree) |
 | Specification | pinned in `.specitout/sdd.json` |
 

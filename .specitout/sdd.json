@@ -67,11 +67,11 @@
     "dependencies": [
       {
         "name": "qt6",
-        "evaluated": false
+        "evaluated": true
       },
       {
         "name": "opencascade",
-        "evaluated": false
+        "evaluated": true
       },
       {
         "name": "planegcs",
@@ -79,7 +79,7 @@
       },
       {
         "name": "eigen",
-        "evaluated": false
+        "evaluated": true
       },
       {
         "name": "clipper2",
@@ -95,7 +95,7 @@
       },
       {
         "name": "googletest",
-        "evaluated": false
+        "evaluated": true
       }
     ],
     "template": "qt-app",
