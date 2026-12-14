@@ -10,7 +10,7 @@ kind: Panel
 serves: [F-CAM-7]
 satisfies: [F-CAM-7.AC1, F-CAM-7.AC2, F-CAM-7.AC3]
 hash: 5384c6bc6365
-pins: [definition@0.3.0]
+pins: [definition@0.3.2, design@0.4.8]
 ---
 
 E1: Source | file or model | Choose image (PNG, JPEG or TIFF) or From a model, with the view direction

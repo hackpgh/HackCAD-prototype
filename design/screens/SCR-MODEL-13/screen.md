@@ -10,7 +10,7 @@ serves: [F-FEAT-1]
 satisfies: [F-FEAT-1.AC5, F-FEAT-1.AC6, F-FEAT-1.AC7]
 source: [SRC-18#p23, SRC-18#p33, SRC-24#p10, SRC-26#p7]
 hash: 76b1c0592078
-pins: [definition@0.3.0]
+pins: [definition@0.3.2, design@0.4.8]
 ---
 
 E1: Profile | picked region | Loft takes two or more, in order, and they can be reordered in a list.

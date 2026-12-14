@@ -13,7 +13,7 @@ satisfies: [F-CAM-7.AC1, F-CAM-7.AC2, F-CAM-7.AC3, F-CAM-7.AC4]
 screens: [SCR-CAM-01, DLG-CAM-05, SCR-CAM-02, SCR-CAM-03]
 source: [SRC-15#p10, SRC-16#p25]
 hash: b45db69bc867
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.3.2, design@0.4.8]
 ---
 
 G1: Carve a grayscale picture or a sculpted model (SRC-15's UC-17).

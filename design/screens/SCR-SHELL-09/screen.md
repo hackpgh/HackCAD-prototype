@@ -11,7 +11,7 @@ satisfies: [F-VIEW-6.AC1, F-VIEW-6.AC2, F-VIEW-6.AC4]
 over: SCR-SHELL-02
 source: [SRC-26#p16, SRC-24#p19, SRC-15#p21]
 hash: 08e610160f96
-pins: [definition@0.3.0]
+pins: [definition@0.3.2, design@0.4.8]
 ---
 
 E1: Swatch groups "Wood", "Metal", "Translucent", "Glowing" | the built-in appearances | such as "Walnut", "Maple", "PETG translucent"; a swatch and a name each
