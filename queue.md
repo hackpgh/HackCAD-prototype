@@ -1,0 +1,1293 @@
+---
+version: 1
+entries:
+  - seq: 1
+    issue: 1
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 2
+    issue: 2
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 3
+    issue: 3
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 4
+    issue: 4
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 5
+    issue: 5
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 6
+    issue: 6
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 7
+    issue: 7
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 8
+    issue: 8
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 9
+    issue: 9
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 10
+    issue: 10
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 11
+    issue: 11
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 12
+    issue: 12
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 13
+    issue: 13
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 14
+    issue: 14
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 15
+    issue: 15
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 16
+    issue: 16
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 17
+    issue: 17
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 18
+    issue: 18
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 19
+    issue: 19
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 20
+    issue: 20
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 21
+    issue: 21
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 22
+    issue: 22
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 23
+    issue: 23
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 24
+    issue: 24
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 25
+    issue: 25
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 26
+    issue: 26
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 27
+    issue: 27
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 28
+    issue: 28
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 29
+    issue: 29
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 30
+    issue: 30
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 31
+    issue: 31
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 32
+    issue: 32
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 33
+    issue: 33
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 34
+    issue: 34
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 35
+    issue: 35
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 36
+    issue: 36
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 37
+    issue: 37
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 38
+    issue: 38
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 39
+    issue: 39
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 40
+    issue: 40
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 41
+    issue: 41
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 42
+    issue: 42
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 43
+    issue: 43
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 44
+    issue: 44
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 45
+    issue: 45
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 46
+    issue: 46
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 47
+    issue: 47
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 48
+    issue: 48
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 49
+    issue: 49
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 50
+    issue: 50
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 51
+    issue: 51
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 52
+    issue: 52
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 53
+    issue: 53
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 54
+    issue: 54
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 55
+    issue: 55
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 56
+    issue: 56
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 57
+    issue: 57
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 58
+    issue: 58
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 59
+    issue: 59
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 60
+    issue: 60
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 61
+    issue: 61
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 62
+    issue: 62
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 63
+    issue: 63
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 64
+    issue: 64
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 65
+    issue: 65
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 66
+    issue: 66
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 67
+    issue: 67
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 68
+    issue: 68
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 69
+    issue: 69
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 70
+    issue: 70
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 71
+    issue: 71
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 72
+    issue: 72
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 73
+    issue: 73
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 74
+    issue: 74
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 75
+    issue: 75
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 76
+    issue: 76
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 77
+    issue: 77
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 78
+    issue: 78
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 79
+    issue: 79
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 80
+    issue: 80
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 81
+    issue: 81
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 82
+    issue: 82
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 83
+    issue: 83
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 84
+    issue: 84
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 85
+    issue: 85
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 86
+    issue: 86
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 87
+    issue: 87
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 88
+    issue: 88
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 89
+    issue: 89
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 90
+    issue: 90
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 91
+    issue: 91
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 92
+    issue: 92
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 93
+    issue: 93
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 94
+    issue: 94
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 95
+    issue: 95
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 96
+    issue: 96
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 97
+    issue: 97
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 98
+    issue: 98
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 99
+    issue: 99
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 100
+    issue: 100
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 101
+    issue: 101
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 102
+    issue: 102
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 103
+    issue: 103
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 104
+    issue: 104
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 105
+    issue: 105
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 106
+    issue: 106
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 107
+    issue: 107
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 108
+    issue: 108
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 109
+    issue: 109
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 110
+    issue: 110
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 111
+    issue: 111
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 112
+    issue: 112
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 113
+    issue: 113
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 114
+    issue: 114
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 115
+    issue: 115
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 116
+    issue: 116
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 117
+    issue: 117
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 118
+    issue: 118
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 119
+    issue: 119
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 120
+    issue: 120
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 121
+    issue: 121
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 122
+    issue: 122
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 123
+    issue: 123
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 124
+    issue: 124
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 125
+    issue: 125
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 126
+    issue: 126
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 127
+    issue: 127
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 128
+    issue: 128
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 129
+    issue: 129
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 130
+    issue: 130
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 131
+    issue: 131
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 132
+    issue: 132
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 133
+    issue: 133
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 134
+    issue: 134
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 135
+    issue: 135
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 136
+    issue: 136
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 137
+    issue: 137
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 138
+    issue: 138
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 139
+    issue: 139
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 140
+    issue: 140
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 141
+    issue: 141
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 142
+    issue: 142
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+  - seq: 143
+    issue: 143
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-14T06:16:37Z
+    queued-by: agent:claude
+    started:
+    finished:
+---
+
+Written only by the issue client. See R-ISSUE-015.
