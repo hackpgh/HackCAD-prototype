@@ -13,4 +13,5 @@ issue: 7
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.4.4 | 2026-12-14 | partial | #7 | Files in profiles/ of the space folder change built-in types and add new ones; faulty files are ignored and named in the settings; 2 s limit; the project keeps its type and the built-in one it is based on (file format 1). Passed on macOS, Windows and Linux. Not met in the app: the notice when a project opens as another type (TC-3), since nothing opens a project yet; the core reports it | [Units and project types](../narrative/architecture/units-and-types.md) |
 | 0.4.4 | 2026-12-14 | partial | #7 | Files in profiles/ of the space folder change built-in types and add new ones; faulty files are ignored and named in the settings; 2 s limit; the project keeps its type and the built-in one it is based on (file format 1). Passed on macOS; Linux and Windows not run yet. Not met in the app: the notice when a project opens as another type (TC-3), since nothing opens a project yet; the core reports it | [Units and project types](../narrative/architecture/units-and-types.md) |

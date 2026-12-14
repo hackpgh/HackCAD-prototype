@@ -13,4 +13,5 @@ issue: 7
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.4.4 | 2026-12-14 | implemented | #7 | Four project types and five tool sets as data files built into the core, with a catalogue of known tool groups and shelves; unknown IDs are left out and logged once. Passed on macOS, Windows and Linux. | [Units and project types](../narrative/architecture/units-and-types.md) |
 | 0.4.4 | 2026-12-14 | implemented | #7 | Four project types and five tool sets as data files built into the core, with a catalogue of known tool groups and shelves; unknown IDs are left out and logged once. Passed on macOS; Linux and Windows not run yet. | [Units and project types](../narrative/architecture/units-and-types.md) |

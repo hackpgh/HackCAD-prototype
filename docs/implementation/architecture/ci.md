@@ -58,7 +58,7 @@ skipped when the computer offers no Metal. The page of the run says what drew, h
 time on a fast computer.
 
 Run 49362065780 showed lavapipe at work on Linux and Metal on GitHub's Mac, whose screen has only 1024 × 768 pixels. Windows found no device
-then; the correction has not run yet.
+then. Since run 49374607812 it draws there too, with Microsoft's Basic Render Driver (WARP).
 
 On Windows, Qt gives a test's output to a debugger when there is no console. `QT_FORCE_STDERR_LOGGING=1`, set in
 `cmake/HackCADTests.cmake`, brings it into ctest's log.
