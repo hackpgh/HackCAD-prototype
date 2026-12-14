@@ -45,7 +45,19 @@ The branches `docs` and `issues` do not contain the workflow, so a push to them 
 | `tools/coverage_report.py`, `tools/comment_report.py` | The reports |
 
 The download `screens-<preset>` has a picture of every built screen and a report of what is not built yet; see
-[Screens and mockups](screens.md). It has not run on GitHub yet.
+[Screens and mockups](screens.md). 
+
+## The 3D view without a graphics device
+
+GitHub's computers have no graphics device, so the processor draws: on Windows with WARP, which is part of Direct3D 12, on Linux with
+lavapipe from `mesa-vulkan-drivers`. On Linux the tests run under `xvfb-run`, which gives them a display that nobody sees. Both jobs set
+`HACKCAD_REQUIRE_GRAPHICS=1`, so the tests of the [3D view](viewport.md) fail there instead of being skipped. On macOS they are
+skipped when the computer offers no Metal. The page of the run says what drew, how fast, and what was skipped.
+
+`sanitizers` and `reports` build without Dawn. The first run of each build job after Dawn came builds it, 25 minutes of processor
+time on a fast computer.
+
+This has not run on GitHub yet.
 
 ## Compilers
 

@@ -1,0 +1,115 @@
+---
+title: 3D view
+---
+
+# 3D view
+
+How the model gets onto the screen, how the camera moves and how something is selected. It realizes A-REND-1 and part of A-UI-1
+as far as they are built, and implements R-VIEW-001, R-VIEW-002 and R-VIEW-003.
+
+On 14 December 2026 every test passed on macOS. Linux and Windows had not run them yet.
+
+## Who does what
+
+```mermaid
+flowchart TD
+  core["hackcad_core"] -->|"events, hc_fetch_mesh"| project["Project<br/><small>featuresChanged()</small>"]
+  project --> viewport["Viewport<br/><small>SCR-SHELL-02.E7</small>"]
+  viewport --> scene["render::Scene<br/><small>bodies, search</small>"]
+  viewport --> camera["render::Camera"]
+  viewport <--> selection["Selection<br/><small>one per project</small>"]
+  viewport -->|"scene, view"| renderer["render::Renderer<br/><small>the only code that knows Dawn</small>"]
+  renderer -->|"window"| screen["Metal, Direct3D 12, Vulkan"]
+  renderer -->|"picture"| image["Image<br/><small>tests, Wayland</small>"]
+```
+
+| File | What it does |
+|---|---|
+| `src/render/camera.h` | `Camera`: where the model is seen from; orbit, pan, zoom, fit, the standard views |
+| `src/render/scene.h` | `Scene` and `Body`: copies of the meshes, `pick()`, `inside()` for boxes, `chain()` for tangent edges |
+| `src/render/renderer.h`, `shaders.h` | `Renderer`: draws a scene into a window or a picture |
+| `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
+| `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
+| `src/shell/selection.h` | `Selection`: what is selected; a tree or a timeline is to use the same one |
+| `src/shell/native_window.h` | The window handle of a widget, per system |
+
+Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the memory checks test it with the core's tests.
+`hackcad_renderer` has Dawn, privately, and no Qt. `hackcad_shell` has Qt.
+
+## Drawing
+
+- **Faces** have one colour and are shaded by the direction they face, so three sides of a box differ.
+- **Edges** are strips as wide as the line, in pixels of the screen. WebGPU's own lines are one pixel wide.
+- The picture is smoothed with four samples per pixel. The depth runs from 1 near to 0 far, which keeps far things exact.
+- Colours come from `viewColours()` in `theme.h`. Tests measure their contrast (UXR-SHELL-002.C3).
+- A project without bodies shows the three origin planes, 100 mm wide, in grey. They cannot be selected yet.
+
+### Window or picture
+
+With Qt's platforms `cocoa`, `windows` and `xcb` the renderer draws into the widget's own window. A widget with its own window lies over
+everything that Qt paints, therefore:
+
+- The view cube and the selection box are drawn by the renderer; the cube as a picture that Qt made.
+- The button "Perspective" and the message have windows of their own. Any other control over the view needs the same.
+- `main.cpp` sets `AA_DontCreateNativeWidgetSiblings`, without which every other widget of the window would get one too.
+
+On other platforms, which means Wayland and tests without a display, the renderer makes a picture and the widget paints it.
+
+### When the device is lost or missing
+
+The next picture starts a lost device again, and `on_lost()` asks for that picture at once. Nothing is fetched from the core again,
+because the scene keeps the meshes. Without any device the view shows SCR-SHELL-02.S8; the document does not depend on it.
+
+## Camera
+
+The camera has a centre, two angles and a height. The second angle stops at straight up and down, so upright edges stay upright.
+Orthographic and perspective show the plane through the centre at the same size.
+
+An orbit turns around what is under the pointer, or the centre of the model. `setNavigation()` chooses between SketchUp's and Fusion's
+buttons; no setting calls it yet. A jump takes 200 ms, and none when the system asks for less motion and Qt is 6.12 or newer.
+
+## Selecting
+
+`pick()` looks for a vertex within 6 units of the desktop, then for an edge, then for a face. Vertices and edges hidden by a face are skipped. An
+`Item` is the ID of a feature, a kind, and the number that the mesh gives the face, edge or vertex.
+
+A tree of boxes over the triangles makes the search short. It is built when a body is searched for the first time.
+
+## Measured
+
+On an Apple M5 Pro with macOS 27.2, a release build:
+
+| What | Asked for | Measured |
+|---|---|---|
+| A changed block drawn after the command | 100 ms | 1 to 12 ms |
+| Finding what is under the pointer, 200 points on a block | 50 ms | 0.01 ms at most |
+| The same on 500,000 triangles | 50 ms | 38 ms the first time, then under 0.001 ms |
+| A jump to a view | 300 ms | 210 ms |
+| A lost device, until the model is drawn again | 2 s | 10 ms |
+| 501,264 triangles in a window of 3840 × 2110 pixels | 60 pictures per second | 114, about as fast as the screen |
+
+This is not the hardware floor of R-APP-024; that computer has not been tried.
+
+## Tests
+
+| Program | What it needs |
+|---|---|
+| `scene_tests` (label `core`) | Nothing |
+| `viewport_test` | A graphics device, no display. It runs a second time at 200 % scale |
+| `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
+
+Without a device the last two are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
+[Automatic builds](ci.md). Bodies that no command can make yet come from `tests/render/meshes.h`.
+
+## Known limits
+
+- R-VIEW-001.C1: no drawing into a Wayland window; the picture is copied instead. `QT_QPA_PLATFORM=xcb` avoids that.
+- R-VIEW-001.C6: saving works without graphics, but there is no Save in the menu yet.
+- R-VIEW-002.C2: nothing in the app offers Fusion style yet; DLG-SHELL-03 is to call `setNavigation()`.
+- R-VIEW-002.C3: two fingers orbit only where Qt reports the gesture, which is macOS. Elsewhere they zoom like a wheel.
+- R-VIEW-003.C7: the viewport is the only place that shows the selection; there is no tree or timeline.
+- A-REND-1.K2: no lighter meshes for large models.
+- A-UI-1.K2: meshes are fetched on the thread of the user interface, because the core allows only one thread. A large body holds up the window.
+- The number of a face may belong to another face after a change of shape. Stable names come with the kernel's history of faces.
+- Two bodies with a common face flicker or show either one, because nothing joins them.
+- Not built: the bottom view's label and marker, display modes, and stepping through faces with the arrow keys (SCR-SHELL-06.E3 to E6 and A1).

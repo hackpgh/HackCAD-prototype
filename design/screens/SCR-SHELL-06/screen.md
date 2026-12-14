@@ -2,15 +2,15 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.4.0
-rev: 1
+version: 0.4.2
+rev: 2
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1 (E1 E2 E4 E5 S1 I2 I3 I4 I5), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
 satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16]
-hash: a8417dbb9d45
+hash: f5e83f7e1af5
 pins: [definition@0.3.0]
 refs: [DLG-SHELL-03]
 ---
@@ -30,5 +30,6 @@ I3: 1 front, 2 top, 3 right, 4 isometric, 5 back, 6 bottom, 7 left
 I4: O switches perspective and orthographic; in a sketch O is the Offset tool
 I5: hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; dragging left to right selects what is inside the box, and right to left also what it crosses
 I6: choosing a display mode or look keeps the camera and the selection
+I7: Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, or the whole model when nothing is selected; the menu also lists the seven views and "Perspective"
 A1: arrow keys step through the faces and edges of the hovered body, and each is announced, such as "Top face of Extrude 1"
 A2: the direction is announced after a standard view, such as "Top view"

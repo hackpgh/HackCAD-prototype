@@ -26,7 +26,7 @@ flowchart TD
 
 | File | What it does |
 |---|---|
-| `vcpkg.json` | The libraries and the one vcpkg commit (`builtin-baseline`) that fixes their versions. The feature `shell` holds Qt, `tests` holds GoogleTest. |
+| `vcpkg.json` | The libraries and the one vcpkg commit (`builtin-baseline`) that fixes their versions. The feature `shell` holds Qt, `renderer` holds Dawn, `tests` holds GoogleTest. |
 | `CMakePresets.json` | `mac-arm64`, `linux-x64` and `win-x64`: Ninja, shared libraries, build folder `build/<preset>`. `linux-x64` and `win-x64` choose Clang, for C++ and for the one C file, a test. Each shows only on its own system. |
 | `cmake/HackCADLibrarySource.cmake` | Runs before `project()`. Picks vcpkg or the installed libraries, the triplet, and where Qt comes from. |
 | `cmake/HackCADLibraries.cmake` | Finds the libraries and reports all missing ones in one message. |
@@ -39,7 +39,7 @@ flowchart TD
 
 | Option | Default | Meaning |
 |---|---|---|
-| `HACKCAD_BUILD_SHELL` | `ON` | `OFF` builds the core and its tests without looking for Qt. |
+| `HACKCAD_BUILD_SHELL` | `ON` | `OFF` builds the core and its tests without looking for Qt or Dawn. |
 | `HACKCAD_LIBRARIES` | `auto` | `vcpkg` or `system` to decide regardless of `VCPKG_ROOT`. The presets set `vcpkg`. |
 | `HACKCAD_QT` | `auto` | With vcpkg: `installed` uses the Qt on the computer, `vcpkg` builds the pinned one. |
 | `HACKCAD_WARNINGS_AS_ERRORS` | `ON` | `OFF` lets a compiler with new warnings finish. |
@@ -57,10 +57,12 @@ The source of the libraries and of Qt is chosen once per build folder. To change
 | Open CASCADE | 8.0.1 | 8.0 |
 | Eigen | 5.0.1 | 5.0 |
 | Qt | 6.12.1 | 6.8 |
+| Dawn | 20261203.214319 | Any; it reports no version |
 | GoogleTest | 1.18.0 | 1.15 |
 
 An installed Qt is not pinned: its version is whatever the computer has. On 14 December 2026 Homebrew's Open CASCADE
 was 7.9.3, too old, so on a Mac the plain commands need `VCPKG_ROOT`.
+No system offered Dawn as a package. Building it takes about 25 minutes of processor time, once; then it comes from vcpkg's cache.
 
 ## What keeps the core and the app apart
 
@@ -70,14 +72,16 @@ of the core ([Kernel adapter](kernel.md)). Eigen is `PRIVATE` to the core. Open 
 publishes `src/shell/`, not `src/`, for the same reason: with `src/` on the include path, `core/title.h` would
 compile in shell code.
 
+`hackcad_renderer` links Dawn `PRIVATE`, so only `src/render/renderer.cpp` sees it; see [3D view](viewport.md).
+
 ## Tests
 
 `ctest --test-dir build` runs everything; `-L <label>` picks a group.
 
 | Label | Tests | Registered with |
 |---|---|---|
-| `core` | One per GoogleTest case in `tests/core/`, for example `title.names_the_app` | `hackcad_add_core_tests(<program>)` |
-| `shell` | One per Qt Test program in `tests/shell/`, run without a display | `hackcad_add_shell_test(<program>)` |
+| `core` | One per GoogleTest case in `tests/core/`, for example `title.names_the_app`, and in `tests/render/` | `hackcad_add_core_tests(<program>)` |
+| `shell` | One per Qt Test program in `tests/shell/`, run without a display; `viewport_window_test` needs one | `hackcad_add_shell_test(<program>)` |
 | `build` | Python checks of the build itself, and `dependency_record` | `hackcad_add_build_test(<name> <script>)` |
 
 | Build check | What would make it fail |

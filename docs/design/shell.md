@@ -1404,7 +1404,7 @@ VStack(alignment: .leading, spacing: 8) {
 
 Everything that changes how the model is seen, without changing the model. The bottom view gets special care, because members otherwise mirror a recess by mistake.
 
-The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open; the order 5 back, 6 bottom, 7 left is assumed. Mouse navigation is an open UX question (SRC-16#p35). SketchUp-style is assumed as the default, with Fusion-style as a setting.
+The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open; the order 5 back, 6 bottom, 7 left is assumed. So is Shift+Z for "Zoom to fit": no source names a key for it. Mouse navigation is an open UX question (SRC-16#p35). SketchUp-style is assumed as the default, with Fusion-style as a setting.
 
 **Mockup.**
 
@@ -1499,6 +1499,7 @@ ZStack(alignment: .topLeading) {
 - O switches perspective and orthographic; in a sketch O is the Offset tool
 - hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; dragging left to right selects what is inside the box, and right to left also what it crosses
 - choosing a display mode or look keeps the camera and the selection
+- Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, or the whole model when nothing is selected; the menu also lists the seven views and "Perspective"
 
 ### SCR-SHELL-07 Section view panel { #scr-shell-07 }
 

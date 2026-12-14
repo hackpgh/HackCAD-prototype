@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.4.2
+spec_version: 0.4.3
 status: draft
 updated: 2026-12-14
 page_id: ARCH.1
@@ -752,11 +752,11 @@ Large models are kept smooth by drawing repeated parts once with many transforms
 
 | | Statement |
 |---|---|
-| P1 | provides: `attach(native window)` — draws into a window the shell owns, and follows its size and scale |
+| P1 | provides: `start(window)` and `draw(scene, view)` — draw into a window the shell owns, at the size and scale given with each view |
 | P2 | provides: scene — bodies, ghosts, sketches, dimensions, toolpaths and height fields, each with its display mode |
 | P3 | provides: camera — orbit, pan, zoom, standard views, perspective and orthographic, linked cameras |
-| P4 | provides: `pick(x, y)` — the face, edge, sketch item or part under the pointer, by name |
-| P5 | provides: `render_image(scene, camera, size)` — off-screen pictures for history steps, thumbnails and tests |
+| P4 | provides: `pick(camera, size, point)` of the scene — the face, edge, sketch item or part under the pointer, by name |
+| P5 | provides: `picture(scene, view)` — off-screen pictures for history steps, thumbnails and tests |
 | U1 | uses A-API-1 — meshes, edge polylines, overlays and simulation frames |
 | K1 | The renderer MUST only use the WebGPU interface; no direct Direct3D, Metal, Vulkan or OpenGL calls |
 | K2 | The view MUST run at 60 frames per second with 500,000 triangles on the hardware floor, using lighter meshes beyond that |
@@ -896,12 +896,14 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.3 | 2026-12-14 | as built (#6): the names of the functions for drawing, picking and pictures |
 | 0.4.2 | 2026-12-14 | as built (#5): functions for newer files, recovery data and the save state; as built (#5): a newer file is saved with its version kept, as R-APP-006 C5 says; no shape cache yet |
 | 0.3.4 | 2026-12-14 | as built (#3): undo, redo, the schema version, and one schema file built into the core; as built (#3): snapshot of the current document, preview, and groups as one step |
 | 0.3.3 | 2026-12-14 | as built (#4): hc_last_error and hc_free_mesh; as built (#4): the library contains Open CASCADE's viewer modules, HackCAD does not load them |
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.2 | 2026-12-14 | as built (#5): functions for newer files, recovery data and the save state; as built (#5): a newer file is saved with its version kept, as R-APP-006 C5 says; no shape cache yet |
 | 0.3.4 | 2026-12-14 | as built (#3): undo, redo, the schema version, and one schema file built into the core; as built (#3): snapshot of the current document, preview, and groups as one step |
 | 0.3.3 | 2026-12-14 | as built (#4): hc_last_error and hc_free_mesh; as built (#4): the library contains Open CASCADE's viewer modules, HackCAD does not load them |
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |

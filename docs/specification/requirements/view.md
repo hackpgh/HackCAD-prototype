@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.3.0
+spec_version: 0.4.3
 status: draft
 updated: 2026-12-14
 page_id: REQ.VIEW
@@ -14,6 +14,8 @@ page_id: REQ.VIEW
 
 **Requirement.** The 3D view is drawn by one WebGPU renderer (Dawn) inside the Qt window, using Metal, Direct3D 12 or Vulkan depending on the system. It draws shaded triangles and edge lines from the meshes the core supplies and never touches exact geometry. A changed body appears within 0.1 seconds of the core reporting it. Window size and screen scale are followed, so everything stays sharp. If the graphics device is lost, for example after a driver update or sleep, it is created again and nothing is lost. If the computer has no suitable graphics device, a message says so, and the project can still be saved. The same scene can also be drawn into an image, which tests, step pictures and thumbnails use.
 
+On Linux the renderer draws into X11 windows. Under Wayland, where drawing into Qt's window is not built yet, the view shows the off-screen image instead: the same picture, with the extra work of copying it.
+
 **Rationale.** One renderer for every system and later shell (SRC-15#p44).
 
 **Verification.** Image checks on the three systems in CI.
@@ -24,7 +26,7 @@ page_id: REQ.VIEW
 
 **Requires:** R-VIEW-001
 
-**Requirement.** The middle mouse button orbits, with Shift it pans, and the wheel zooms towards the pointer. A setting offers Fusion style instead, where the middle button pans and Shift with it orbits. On a trackpad, two fingers orbit, Shift and two fingers pan, and a pinch zooms. The view turns around what is under the pointer and keeps "up" upright. The keys 1 to 7 go to front, top, right, isometric, back, bottom and left, and so does the view cube. O switches between perspective and orthographic without a jump in size. A jump is animated for at most 0.3 seconds. "Zoom to fit" frames the selection or the whole model.
+**Requirement.** The middle mouse button orbits, with Shift it pans, and the wheel zooms towards the pointer. A setting offers Fusion style instead, where the middle button pans and Shift with it orbits. On a trackpad, two fingers orbit, Shift and two fingers pan, and a pinch zooms. The view turns around what is under the pointer and keeps "up" upright. The keys 1 to 7 go to front, top, right, isometric, back, bottom and left, and so does the view cube. O switches between perspective and orthographic without a jump in size. A jump is animated for at most 0.3 seconds. "Zoom to fit" frames the selection or the whole model. A model that the member has not looked at from elsewhere yet stays framed by itself, so a first body is always in view whatever its size.
 
 Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p35); the order of keys 5 to 7; the trackpad gestures; and the 0.3 seconds. Support for a 3D mouse is also an open question and is not included.
 
@@ -38,7 +40,7 @@ Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p
 
 **Requires:** R-VIEW-001
 
-**Requirement.** The face, edge or corner point under the pointer lights up in light blue. Close to an edge or point (within 6 px, assumed) that one wins over the face. A click selects exactly what was lit and shows it in blue with a thicker outline. Shift adds or removes; empty space or Esc clears. A double-click takes a chain of tangent edges or the whole body. Dragging a box from left to right takes what lies inside it; from right to left it also takes what it touches. There is one selection for the whole project, shared by the tree, the view, the timeline and all workspaces.
+**Requirement.** The face, edge or corner point under the pointer lights up in light blue. Close to an edge or point (within 6 px, assumed) that one wins over the face. A click selects exactly what was lit and shows it in blue with a thicker outline. Shift adds or removes; empty space or Esc clears. A double-click takes a chain of tangent edges or the whole body. Dragging a box from left to right takes the bodies that lie inside it; from right to left it also takes those it touches. A box never takes single faces or edges. There is one selection for the whole project, shared by the tree, the view, the timeline and all workspaces. What no longer exists is not selected any more.
 
 **Rationale.** Every tool starts with a selection, so members must see what they are about to pick (SRC-16#p1).
 
@@ -173,6 +175,8 @@ Values use the project's units and decimals and can be copied. If the model chan
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
 | 0.2.0 | 2026-12-14 | Page created |

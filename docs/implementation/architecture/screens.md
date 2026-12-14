@@ -86,9 +86,11 @@ A new palette reaches open windows only while the event loop runs. A test that c
 
 ## Known limits
 
-- **One element.** Only the menu bar, SCR-SHELL-02.E13, is built. Its menus File, View, Insert, Project and Help are there but greyed out, because
+- **Few elements.** `built.json` lists them. The menus File, Insert, Project and Help are there but greyed out, because
   they have no items yet. Whoever adds the first item enables the menu.
-- The word "HackCAD" in the middle of the window is in no clause; it goes when the regions come.
+- The screens with the 3D view are not checked on a computer without a graphics device; the report says so. Their picture shows two boards
+  instead of the mockup's model, which no command can make yet.
+- The mockup of SCR-SHELL-06 shows the bottom view, which is not built as drawn there.
 - The theme cannot be chosen in the app yet, and there is no high contrast (R-APP-026).
 - The change of theme is tested only on a computer with a display.
 - Pictures are for people. Comparing them with earlier ones comes with R-APP-907.
