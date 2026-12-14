@@ -43,3 +43,37 @@ nav:
   - Implementation:
       - Home: implementation/index.md
       - Architecture: implementation/architecture/index.md
+  - User Guide:
+      - Home: implementation/guide/index.md
+      - Tutorials:
+          - Woodworking:
+              - Router Table Top (S3): implementation/guide/tutorials/router-table-top.md
+              - Lift-Top Coffee Table: implementation/guide/tutorials/lift-top-coffee-table.md
+              - CNC Mill Stand and Control Panel: implementation/guide/tutorials/cnc-mill-stand.md
+          - 3D printing:
+              - Gridfinity-Style Storage Bins: implementation/guide/tutorials/gridfinity-bins.md
+              - Flying Toaster Desk Toy: implementation/guide/tutorials/flying-toaster.md
+              - Two-Axis Camera Slider: implementation/guide/tutorials/camera-slider.md
+          - Electronics:
+              - Breadboard Night Light to Milled Board (S9): implementation/guide/tutorials/breadboard-night-light.md
+              - Retro Handheld (S6): implementation/guide/tutorials/retro-handheld.md
+          - Metalwork:
+              - Cast-Frame CNC Side Plate: implementation/guide/tutorials/cast-frame-side-plate.md
+      - Reference:
+          - Overview: implementation/guide/reference/index.md
+          - Parameters: implementation/guide/reference/parameters.md
+          - Constraints and dimensions: implementation/guide/reference/constraints-and-dimensions.md
+          - Worked examples: implementation/guide/reference/worked-examples.md
+          - Sketch tools: implementation/guide/reference/sketch-tools.md
+          - History and reusing sketches: implementation/guide/reference/history-and-sketches.md
+          - Features and modifiers: implementation/guide/reference/features-and-modifiers.md
+          - Assembly, motion and output: implementation/guide/reference/assembly-and-output.md
+          - "Helpers: modelling and shop": implementation/guide/reference/helpers-modelling.md
+          - "Helpers: assembly and electronics": implementation/guide/reference/helpers-assembly-electronics.md
+          - "Helpers: printing and library": implementation/guide/reference/helpers-print-library.md
+  - Learn:
+      - Overview: implementation/learn/index.md
+      - Technology stack: implementation/learn/stack.md
+      - CAD concepts: implementation/learn/cad-concepts.md
+      - Toolchain: implementation/learn/toolchain.md
+      - Development process: implementation/learn/process.md

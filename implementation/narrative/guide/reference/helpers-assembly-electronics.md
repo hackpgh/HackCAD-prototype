@@ -1,0 +1,50 @@
+---
+title: "Helpers: assembly and electronics"
+---
+# Helpers and checks: assembly and electronics
+
+## Assembly and motion
+
+| Helper | Where | What it does |
+|---|---|---|
+| Make it move | A part in Model | Opens the joint tools in Assembly for that part (UF-17) |
+| Mount feature | Insert part with a mount | The mount appears in History, where you can edit or suppress it (UF-77) |
+| Snap to rail end | Motor insert | Snaps to a rail end with a Belt side choice and a draggable offset (UF-14) |
+| Drive this gear | Right-click a gear | Adds the motor, shaft bore and mounting slots (UF-15) |
+| Linkage check and Suggest | Linkage sketch | Names the linkage type as you type; Suggest proposes lengths for a target swing angle (UF-73) |
+| Mirror mechanism | Mirror, with a mechanism selected | Copies bodies, joints and drive together, with a shared input (UF-74) |
+| Test full travel | Motion | Runs each joint to both limits, then all together (UF-19) |
+| Plot scrubber | Under a motion plot | Moves the model to that moment (UF-75) |
+| Weight against spring range | Mechanism dialog | Shows the moving part's weight live in green, amber or red and suggests a model (UF-47) |
+| Button-press check | Interference | Checks with buttons pressed, not only at rest (UF-65) |
+| See-through parts | Model, Assembly, Motion | Parts in front of the selection turn faded with dashed edges so the selected part and its motion stay visible; clear the selection to restore shading |
+| Hints | Idler slots and eccentric spacers | A tension note with the twang test; an animation of the spacer closing the gap (UF-21, UF-22) |
+| Part constraints | Assembly, boards | Centre on, concentric, distance, align, equal spacing, symmetric, angle and lock for whole parts. Placed parts are solid, partly placed show arrows, free parts are dashed (UF-105) |
+| Place from case | Selected part | Click an opening in the housing to place the part on it. The chip shows Case → Part or Part → Case; click the arrow to swap (UF-107) |
+| Interface sketch | Joint | One shape for both sides of a join; added to one part, cut from the other with a Fit clearance (UF-90) |
+
+## Electronics
+
+| Helper | Where | What it does |
+|---|---|---|
+| Pin map presets | Pin map | 2-axis stepper controller, emulator controls; adds an ADC when an analog part is placed (UF-18) |
+| E-stop rule | E-stop part, Design check | The E-stop must break motor power directly or through a relay; wiring it only to a GPIO is flagged (UF-01) |
+| Board from photo | Board | Trace a photo taken over a ruler, then type the true size (UF-07) |
+| Case ghost | Placing controls on a board | Shows the case outline around the board as a reference overlay (UF-55, UF-108) |
+| Route assist | Route | One net at a time with push-and-shove, also used by live traces; complex boards point to KiCad (UF-56) |
+| Measure my display | Display parts | Active-area offset from the library, or measured with calliper prompts (UF-57) |
+| Cables | Electronics shelf | Reference parts with a bend radius; cable-path check in Assembly (UF-58) |
+| Stack-up section | Button clearances | A live section through one button while you set clearances (UF-60) |
+| Battery checklist | Battery pockets | Protected cell, fuse, no sharp edges nearby (UF-61) |
+| Finger notch | Port cutouts | Adds a notch to press a push-push card (UF-64) |
+| Paste pin list | Wiring list | Pastes connections; wires show in the model as thin lines (UF-76) |
+| Firmware choice | Export config | FluidNC, Marlin or a custom script (UF-20) |
+| Proto board | Add a board | Breadboard, perfboard, stripboard or bus-pattern board. Parts snap to holes; holes glow green or red; hovering a hole lights every hole joined to it (UF-92, UF-93) |
+| Wire (W) | Proto board | Click two holes. Flat jumper (snapped to 0.1 in) or flexible lead; colour follows the net (UF-94) |
+| Solder bridge, strip cut | Perfboard, stripboard | Click between two pads to bridge them; click a hole to cut the strip. Edited from the underside view (UF-94) |
+| Board · Breadboard · Schematic | Top-left of the viewport | Three views of the same connections. Show as breadboard draws a breadboard picture of any board (UF-96, UF-98, UF-99) |
+| Promote | Breadboard view | Turns a tested breadboard into a milled board or perfboard; trace width and clearance come from your milling bit (UF-100, UF-101) |
+| Auto layout | Board | Places free parts and routes single-sided traces, adding jumpers where traces must cross; moves only free parts (UF-102, UF-106) |
+| Live traces | Moving a part | Traces stretch and re-route when you pause; locked traces stay. Overlapping traces of different nets turn red and hatched (UF-103) |
+| Make jumper (J), jumper pad | Selected trace | Replaces the crossing part of a trace with a wire between two jumper pads; Make trace turns it back (UF-104) |
+| Build sheet | Proto and milled boards | 1:1 printout: top, mirrored underside, jumper and strip-cut lists, assembly order (UF-95) |
