@@ -103,10 +103,8 @@ compile in shell code.
 
 ## Known limits
 
-- The Windows preset has been read by CMake but never built. The Linux preset was built in an Ubuntu 26.04 container on an
-  ARM computer, with `arm64-linux-dynamic` in place of its x64 triplet. [Automatic builds](ci.md) will build both as they are.
-  On Windows an installed Qt must also be on `PATH` when the tests run.
-- Qt was built through vcpkg on Linux, not yet on macOS or Windows.
+- All three presets build on GitHub's computers, with Qt from vcpkg; see [Automatic builds](ci.md). On Windows an installed
+  Qt has not been tried; it must also be on `PATH` when the tests run.
 - Linux needs many Ubuntu packages before vcpkg can build Qt; `tools/ci/linux_packages.sh` lists them. Some libraries
   compile with one job per processor whatever `VCPKG_MAX_CONCURRENCY` says: 18 jobs ran out of 8 GB of memory.
 - `dependency_record` reads the licences of the libraries named in the manifest, not of those they pull in.

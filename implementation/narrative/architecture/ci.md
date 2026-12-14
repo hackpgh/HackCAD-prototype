@@ -6,10 +6,8 @@ title: Automatic builds
 
 What GitHub does with every push and pull request. It realizes A-BLD-1 and implements R-APP-904 and R-APP-905.
 
-!!! warning "Not yet green"
-    In the first run on GitHub, on 14 December 2026, `reports` passed and `linux-x64` stopped while building Qt's
-    libraries: the Ubuntu package `libltdl-dev` was missing. It has been added, but no run has confirmed it yet. The
-    failed job did store the libraries it had built, Open CASCADE among them.
+All five jobs passed for the first time on 14 December 2026, in run 49243158561.
+
 
 ## The jobs
 
@@ -67,6 +65,26 @@ build jobs store; the other two need fewer libraries and would leave a smaller c
 
 On Linux, x64 needs more libraries than ARM: vcpkg builds D-Bus with systemd support on x64 only, which adds libsystemd,
 libmount, libxcrypt, libcap and others. A trial on an ARM computer therefore does not show what they need from Ubuntu.
+
+| Build job | Nothing stored | Everything stored |
+|---|---|---|
+| `mac-arm64` | 1 h 41 min | under 2 min |
+| `win-x64` | 2 h 45 min | about 2 min |
+| `linux-x64` | not measured in one run; 40 min with Open CASCADE stored | just over 1 min |
+
+## What has been proven on GitHub
+
+| Test case | Result | Run |
+|---|---|---|
+| R-APP-904 TC-1, three jobs | Partly. All jobs green on `main`, but that push changed no core file. A push that did change one started the three jobs, and its macOS job was cancelled | 49243158561, 49262048324 |
+| R-APP-904 TC-2, one system fails | Proven: only `win-x64` failed, and its JUnit file names `trial.fails_on_windows_only` | 49262036880 |
+| R-APP-904 TC-3, warnings | Proven: `build.warnings` passed on all three systems | 49243158561 |
+| R-APP-904 TC-4, the cache | Partly. After a change to a test only, all three jobs restored the cache and built no library. A changed baseline has not been tried | 49262036880 |
+| R-APP-904 TC-5, pinned actions | Proven: the three tests passed on all three systems | 49243158561 |
+| R-APP-905 TC-1, memory errors | Proven: only `sanitizers` failed, with both messages | 49262042126 |
+| R-APP-905 TC-2, reports do not block | Partly. Coverage fell to 2.4%, `core::untested` was listed and no job failed, but the macOS job was cancelled, so the run is not green | 49262048324 |
+
+`build.comment_report` is skipped on macOS, where Doxygen is not installed; it runs on Linux and Windows.
 
 ## Doing the same on your computer
 

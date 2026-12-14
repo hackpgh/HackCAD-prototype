@@ -13,4 +13,5 @@ issue: 2
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.2.0 | 2026-12-14 | in-progress | #2 | TC-1 proven (run 49262042126). TC-2 as expected in run 49262048324, but its macOS job was cancelled, so the run is not green | [Automatic builds](../narrative/architecture/ci.md) |
 | 0.2.0 | 2026-12-14 | in-progress | #2 | Sanitizer and coverage options, coverage and comment reports; tried on macOS and in a Linux container, not yet on GitHub | [Automatic builds](../narrative/architecture/ci.md) |
