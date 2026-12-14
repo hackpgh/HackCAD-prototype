@@ -72,7 +72,7 @@ of the core ([Kernel adapter](kernel.md)). Eigen is `PRIVATE` to the core. Open 
 publishes `src/shell/`, not `src/`, for the same reason: with `src/` on the include path, `core/title.h` would
 compile in shell code.
 
-`hackcad_renderer` links Dawn `PRIVATE`, so only `src/render/renderer.cpp` sees it; see [3D view](viewport.md).
+`hackcad_renderer` links Dawn `PRIVATE`, so only `src/render/renderer.cpp`, `renderer_pen.cpp` and `renderer_inside.h` see it; see [3D view](viewport.md).
 
 ## Tests
 

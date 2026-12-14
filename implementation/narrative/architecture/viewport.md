@@ -30,6 +30,8 @@ flowchart TD
 | `src/render/camera.h` | `Camera`: where the model is seen from; orbit, pan, zoom, fit, the standard views |
 | `src/render/scene.h` | `Scene` and `Body`: copies of the meshes, `pick()`, `inside()` for boxes, `chain()` for tangent edges |
 | `src/render/renderer.h`, `shaders.h` | `Renderer`: draws a scene into a window or a picture |
+| `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
+| `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
