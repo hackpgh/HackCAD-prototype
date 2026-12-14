@@ -4,13 +4,17 @@
  */
 #pragma once
 
-#include "core/document.h"
+#include "core/session.h"
 
-#include <optional>
+#include <memory>
 #include <string>
 
-/** The document of a shell, and the texts it was given pointers to. */
+/** The project of a shell, and the texts it was given pointers to. */
 struct hc_context {
-    std::optional<core::Document> document{std::in_place}; ///< Nothing after hc_close().
-    std::string events;                                    ///< What hc_poll_events() gave last.
+    core::Recovery recovery;
+    std::unique_ptr<core::Session> session = std::make_unique<core::Session>(); ///< Null after hc_close().
+    std::string events;                                                         ///< What hc_poll_events() gave last.
+    std::string recoverable;                                                    ///< As hc_list_recoverable() gave it.
+    core::SaveState state;                                                      ///< As hc_get_save_state() gave it.
+    std::string path;                                                           ///< The same.
 };

@@ -25,16 +25,18 @@ target_include_directories(hackcad_kernel PRIVATE src)
 target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh TKPrim TKTopAlgo)
 
 # The core: no Qt. Shells see include/ only.
-add_library(hackcad_core STATIC src/core/bodies.cpp src/core/commands.cpp src/core/document.cpp
-    src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
-    src/core/schema.cpp src/core/title.cpp)
+add_library(hackcad_core STATIC src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
+    src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
+    src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/title.cpp src/core/zip.cpp)
+set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen)
 
 if(HACKCAD_BUILD_SHELL)
     # The app without its main(), so that tests can open the same windows.
-    add_library(hackcad_shell STATIC src/shell/project.cpp src/shell/project.h src/shell/screen_part.h
-        src/shell/start_window.cpp src/shell/start_window.h src/shell/theme.cpp src/shell/theme.h)
+    add_library(hackcad_shell STATIC src/shell/project.cpp src/shell/project.h src/shell/restore_dialog.cpp
+        src/shell/restore_dialog.h src/shell/screen_part.h src/shell/start_window.cpp src/shell/start_window.h
+        src/shell/status_bar.cpp src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h)
     set_target_properties(hackcad_shell PROPERTIES AUTOMOC ON)
     target_include_directories(hackcad_shell PUBLIC src/shell) # not src/: the core is private
     target_link_libraries(hackcad_shell PUBLIC Qt6::Widgets hackcad_core PRIVATE hackcad_warnings)

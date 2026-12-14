@@ -1,2 +1,6 @@
 # A shell script with Windows line ends does not run, and Git on Windows would give it those.
 *.sh text eol=lf
+
+# Project files are archives, and the tests compare these samples byte for byte.
+*.hackcad binary
+tests/core/samples/*.json text eol=lf

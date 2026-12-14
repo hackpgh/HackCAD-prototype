@@ -106,6 +106,10 @@ Outcome add_extrude(const Model &before, const json::Value &args) {
 
 /** Changes the settings that are given. */
 Outcome edit_extrude(const Model &before, const json::Value &args) {
+    for (const auto &part : before.parts)
+        for (const auto &feature : part->features)
+            if (feature->id == text(args, "feature") && feature->type != "extrude")
+                return Refusal{"`args.feature` is not an extrude: " + feature->id};
     return with_feature(before, args, [&](Applied &, auto &features, std::size_t i) {
         replace(features[i], [&](Feature &feature) { take_params(feature.params, args, "feature"); });
     });

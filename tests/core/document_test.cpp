@@ -3,13 +3,13 @@
 
 #include "core/files.h"
 
-#include <filesystem>
 #include <random>
 #include <set>
 
 #include <gtest/gtest.h>
 
 #include "commands.h"
+#include "temporary.h"
 
 namespace {
 
@@ -68,9 +68,10 @@ TEST(document, a_log_replays_to_the_same_document) {
     }
     EXPECT_EQ(text(first), text(second));
     EXPECT_EQ(first.log(), second.log());
-    EXPECT_EQ(text(first), R"({"formatVersion":0,"lastNumbers":{"extrude":1,"part":1},"parts":[{"features":[)"
-                           R"({"id":"extrude-1","name":"Extrude 1","params":{"depth":20,"distance":12,"width":40},)"
-                           R"("type":"extrude"}],"id":"part-1","name":"Base"}]})");
+    EXPECT_EQ(json::write(*json::parse(text(first))),
+              R"({"lastNumbers":{"extrude":1,"part":1},"parts":[{"features":[)"
+              R"({"id":"extrude-1","name":"Extrude 1","params":{"depth":20,"distance":12,"width":40},)"
+              R"("type":"extrude"}],"id":"part-1","name":"Base"}]})");
 }
 
 // R-APP-001 TC-2
@@ -242,10 +243,9 @@ TEST(document, redo_list_groups_and_saving) {
     ASSERT_TRUE(document.undo());
     EXPECT_EQ(text(document), after_b);
 
-    const auto path = std::filesystem::temp_directory_path() / "hackcad_document_test.json";
-    for (int i = 0; i < 2; ++i) // an autosave and a save
-        EXPECT_FALSE(core::save(*document.snapshot(), path.string()));
-    std::filesystem::remove(path);
+    Temporary folder;
+    for (const auto *name : {"autosave.hackcad", "saved.hackcad"})
+        EXPECT_FALSE(core::save(core::pack(*document.snapshot(), nullptr), folder.path(name)));
     ASSERT_TRUE(document.redo());
     ASSERT_TRUE(document.undo());
 

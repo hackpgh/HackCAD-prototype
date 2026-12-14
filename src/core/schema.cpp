@@ -51,8 +51,12 @@ Problem check_object(const json::Object &value, const std::string &keyword, cons
                     return problem;
     } else if (keyword == "additionalProperties") {
         for (const auto &[name, member] : value)
-            if (!rule.member("properties")->member(name))
-                return quoted(inside(field, name)) + " is not a known field.";
+            if (const auto *known = rule.member("properties"); !known || !known->member(name)) {
+                if (wanted.as<bool>())
+                    return quoted(inside(field, name)) + " is not a known field.";
+                if (auto problem = check(member, wanted, inside(field, name)))
+                    return problem;
+            }
     } else if (keyword == "minProperties" && static_cast<double>(value.size()) < *wanted.as<double>()) {
         return quoted(field) + " needs at least " + json::write(wanted) + " fields.";
     }

@@ -1,10 +1,18 @@
 include("${PROJECT_SOURCE_DIR}/cmake/HackCADTests.cmake")
 
 # --- core: GoogleTest, no Qt, no display
-add_executable(core_tests core/document_test.cpp core/extrude_test.cpp core/hc_api_test.cpp core/hc_contract.c
-    core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/model_test.cpp
-    core/schema_test.cpp core/title_test.cpp)
+# A program that core_tests kills, to see what a crash leaves behind.
+add_executable(crash_child core/crash_child.cpp)
+target_include_directories(crash_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
+
+add_executable(core_tests core/document_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
+    core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp
+    core/model_test.cpp core/process.cpp core/schema_test.cpp core/session_test.cpp core/title_test.cpp core/zip_test.cpp)
+add_dependencies(core_tests crash_child)
 target_compile_definitions(core_tests PRIVATE
+    "HACKCAD_CRASH_CHILD=\"$<TARGET_FILE:crash_child>\""
+    "HACKCAD_SAMPLES=\"${CMAKE_CURRENT_SOURCE_DIR}/core/samples\""
     "HACKCAD_SCHEMA_FILE=\"${PROJECT_SOURCE_DIR}/include/hackcad/hc_schema.json\"")
 target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(core_tests PRIVATE hackcad_core hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
@@ -18,6 +26,9 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(edit_menu_test shell/edit_menu_test.cpp)
     target_link_libraries(edit_menu_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(edit_menu_test)
+    add_executable(recovery_test shell/recovery_test.cpp)
+    target_link_libraries(recovery_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(recovery_test)
     add_executable(screens_test shell/screen_check.cpp shell/screen_check.h shell/screens_test.cpp)
     target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""
         "HACKCAD_PICTURES=\"${CMAKE_BINARY_DIR}/screens\"")

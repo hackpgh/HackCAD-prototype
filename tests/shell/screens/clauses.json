@@ -1,4 +1,15 @@
 {
+  "DLG-SHELL-02": {
+    "title": "Restore your work",
+    "clauses": {
+      "E1": "Text \"HackCAD closed unexpectedly. Your work on ‹name› was kept\" | the recovery data | one project at a time, the last one changed first; \"untitled\" when it has no name",
+      "E2": "Details \"Last change ‹time› · ‹n› changes since you last saved\" | the recovery data | —",
+      "E3": "\"Restore\" button | — | primary",
+      "E4": "\"Open last saved version\" button | — | —",
+      "E5": "\"Decide later\" link | — | keeps the recovery data"
+    },
+    "not_in_mockup": []
+  },
   "SCR-SHELL-02": {
     "title": "Main window",
     "clauses": {
@@ -15,6 +26,17 @@
       "E11": "History timeline | the features in order | below the hint bar; rollback bar; failed features red with a link to the error coach",
       "E12": "Status bar | project and selection | bottom edge; detailed in SCR-SHELL-04",
       "E13": "Menu bar \"File\", \"Edit\", \"View\", \"Insert\", \"Project\", \"Help\" | — | the system menu bar on macOS, the top of the window elsewhere; every menu item shows its shortcut"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-SHELL-04": {
+    "title": "Status bar",
+    "clauses": {
+      "E1": "Save state | the document | \"Saved\", \"Unsaved changes\" or \"Saving…\"",
+      "E2": "Units and precision, such as \"mm · 0.01\" or \"in · 1/32\" | the document | a click opens a menu: \"Millimetres\", \"Inches (fractions)\", \"Inches (decimals)\"",
+      "E3": "Selection summary | the selection | such as \"1 face · 1,600 mm²\", \"3 bodies\"; blank with no selection",
+      "E4": "Message area | the active workspace | what is still free in a sketch (\"2 things free: height, position\"), or the time of the last rebuild",
+      "E5": "Printer and bed check | the chosen printer profile | such as \"Prusa MK4 · fits\"; only in projects with a printer"
     },
     "not_in_mockup": []
   }

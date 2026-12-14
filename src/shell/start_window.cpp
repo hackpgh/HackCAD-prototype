@@ -2,6 +2,7 @@
 
 #include "hackcad/hc_api.h"
 #include "screen_part.h"
+#include "status_bar.h"
 
 #include <QAction>
 #include <QLabel>
@@ -17,6 +18,7 @@ StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent
     name->setAccessibleName(appName);
     setCentralWidget(name);
     resize(640, 400);
+    setStatusBar(new StatusBar(project, this));
 
     nameScreenPart(*menuBar(), QLatin1StringView("SCR-SHELL-02.E13"), tr("Menu bar"));
     // A menu is enabled by the code that puts the first item into it.

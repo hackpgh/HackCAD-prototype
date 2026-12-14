@@ -2,13 +2,13 @@
 
 #include <QAction>
 #include <QComboBox>
-#include <QDialog>
 #include <QFile>
 #include <QGroupBox>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMainWindow>
 #include <QMenu>
 #include <QPushButton>
 #include <QRegularExpression>
@@ -251,7 +251,7 @@ Findings checkScreen(const Screen &screen, const QWidget &window, const QString 
 }
 
 QImage takePicture(QWidget &window) {
-    if (window.isWindow() && !qobject_cast<QDialog *>(&window))
+    if (qobject_cast<QMainWindow *>(&window)) // not a dialog or a part of a window
         window.resize(1440, 900);
     else
         window.adjustSize();

@@ -5,6 +5,7 @@
 #pragma once
 
 #include "core/json.h"
+#include "core/refusal.h"
 
 #include <cstdint>
 #include <map>
@@ -16,17 +17,16 @@
 
 namespace core {
 
-/** Why something was refused, in plain words, with the name of the field. */
-struct Refusal {
-    std::string reason;
-};
-
-/** One step in the making of a part (M-FEAT-1). */
+/**
+ * One step in the making of a part (M-FEAT-1). The type may be one that only a newer HackCAD knows; such a feature is
+ * kept, but has no shape.
+ */
 struct Feature {
-    std::string id;      ///< Type and number, such as `extrude-1`.
-    std::string type;    ///< Such as `extrude`.
-    std::string name;    ///< What people see, such as `Extrude 1`.
-    json::Object params; ///< The settings. Lengths in mm.
+    std::string id;            ///< Type and number, such as `extrude-1`.
+    std::string type;          ///< Such as `extrude`.
+    std::string name;          ///< What people see, such as `Extrude 1`.
+    json::Object params;       ///< The settings, unknown ones included. Lengths in mm.
+    json::Object unknown = {}; ///< Fields that this HackCAD does not know, as they were read.
 };
 
 /** A thing that can be made (M-PART-1). */
@@ -34,6 +34,7 @@ struct Part {
     std::string id; ///< Such as `part-1`.
     std::string name;
     std::vector<std::shared_ptr<const Feature>> features; ///< In the order they were added.
+    json::Object unknown = {}; ///< As in Feature.
 };
 
 /**
@@ -43,6 +44,8 @@ struct Part {
 struct Model {
     std::map<std::string, std::uint64_t> last_numbers; ///< The last number given out for each sort of ID.
     std::vector<std::shared_ptr<const Part>> parts;    ///< In the order they were added.
+    std::string units = "mm"; ///< What sizes are shown in, `mm` or `in`. They are always kept in mm.
+    json::Object unknown = {}; ///< As in Feature.
 };
 
 /** A part or a feature, as events name them. */
@@ -65,10 +68,16 @@ struct Changes {
  */
 Changes compare(const Model &before, const Model &after);
 
-/** The model as JSON; equal models give equal text. */
+/** The model as JSON, without its units, which `manifest.json` has. */
+json::Value to_json(const Model &model);
+
+/** Reads what to_json() gave. Keeps the fields it does not know, and refuses known ones that it cannot use. */
+std::variant<Model, Refusal> from_json(const json::Value &document);
+
+/** The text of `document.json`; equal models give equal text. */
 std::string write(const Model &model);
 
-/** Reads what write() gave. Refuses any other text, also one with unknown fields, because it would lose them. */
+/** Reads that text. */
 std::variant<Model, Refusal> read(std::string_view text);
 
 } // namespace core

@@ -35,8 +35,9 @@ class Labels(unittest.TestCase):
 
     def test_title_test_is_googletest(self):
         self.assertEqual([n for n in self.tests if "title" in n], ["title.names_the_app"])
-        for path in (ROOT / "tests" / "core").rglob("*.*"):
-            self.assertNotIn("QtTest", path.read_text(), str(path))
+        for path in (ROOT / "tests" / "core").rglob("*"):
+            if path.suffix in (".cpp", ".h"):
+                self.assertNotIn("QtTest", path.read_text(encoding="utf-8"), str(path))
 
 
 if __name__ == "__main__":

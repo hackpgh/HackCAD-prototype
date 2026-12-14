@@ -1,5 +1,25 @@
 {
+  "DLG-SHELL-02": {
+    "E1": {
+      "except": {
+        "untitled": "only for a project without a file; recovery_test checks it"
+      }
+    },
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {}
+  },
   "SCR-SHELL-02": {
+    "E12": {},
     "E13": {}
+  },
+  "SCR-SHELL-04": {
+    "E1": {
+      "except": {
+        "Saved": "another state; recovery_test checks it",
+        "Saving…": "another state; recovery_test checks it"
+      }
+    }
   }
 }

@@ -38,4 +38,10 @@ std::optional<Value> parse(std::string_view text);
  */
 std::string write(const Value &value);
 
+/**
+ * The same with every member and every item on a line of its own, indented, and a line feed at the end, so that a small
+ * change of a file is a small difference.
+ */
+std::string write_lines(const Value &value);
+
 } // namespace json

@@ -5,18 +5,20 @@
 #include "core/schema.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
-#include <filesystem>
 #include <limits>
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <thread>
 
 #include <gtest/gtest.h>
 
 #include "commands.h"
 #include "hc_contract.h"
 #include "mesh_checks.h"
+#include "temporary.h"
 
 namespace {
 
@@ -48,12 +50,6 @@ hc_context *with_part() {
 }
 
 std::string block() { return commands::extrude("part-1", 80, 40, 10); }
-
-// A file in the folder for temporary files, as UTF-8.
-std::string temporary(const std::string &name) {
-    const auto path = (std::filesystem::temp_directory_path() / name).u8string();
-    return {path.begin(), path.end()};
-}
 
 // The events since the last call.
 json::Array poll(hc_context *context) {
@@ -106,7 +102,8 @@ TEST(hc_api, a_box_from_plain_c) {
 
 // R-APP-003 TC-1
 TEST(hc_api, the_life_of_a_document_from_plain_c) {
-    const auto path = temporary("hackcad_contract.json");
+    Temporary folder;
+    const auto path = folder.path("contract.hackcad");
     char events[4096] = "";
     const hc_mesh *mesh = nullptr;
     ASSERT_EQ(box_in_c(path.c_str(), events, sizeof events, &mesh), HC_OK) << hc_last_error();
@@ -127,7 +124,6 @@ TEST(hc_api, the_life_of_a_document_from_plain_c) {
     hc_context *context = hc_create();
     poll(context);
     ASSERT_EQ(hc_open(context, path.c_str()), HC_OK) << hc_last_error();
-    std::filesystem::remove(path);
     const auto opened = poll(context);
     ASSERT_EQ(opened.size(), 1u);
     EXPECT_EQ(*opened[0].member("cause")->as<std::string>(), "opened");
@@ -161,7 +157,8 @@ TEST(hc_api, undo_and_redo) {
 TEST(hc_api, a_closed_document_and_a_command_that_throws_give_errors) {
     hc_context *closed = hc_create(), *open = with_part();
     ASSERT_EQ(hc_close(closed), HC_OK);
-    const auto path = temporary("hackcad_closed.json");
+    Temporary folder;
+    const auto path = folder.path("closed.hackcad");
     const hc_mesh *mesh = nullptr;
     const char *events = "";
 
@@ -171,7 +168,8 @@ TEST(hc_api, a_closed_document_and_a_command_that_throws_give_errors) {
         &any, [](const core::Model &, const json::Value &) -> std::variant<core::Applied, core::Refusal> {
             throw std::runtime_error("The kernel gave up.");
         }};
-    open->document.emplace(*open->document->snapshot(), commands);
+    open->session = std::make_unique<core::Session>(core::Project{*open->session->document().snapshot(), {}}, "",
+                                                    core::Recovery(), commands);
 
     const hc_status statuses[][2] = {
         {hc_execute(nullptr, block().c_str(), nullptr), HC_BAD_ARGUMENT},
@@ -183,8 +181,8 @@ TEST(hc_api, a_closed_document_and_a_command_that_throws_give_errors) {
         {hc_redo(nullptr, nullptr), HC_BAD_ARGUMENT},
         {hc_save(closed, path.c_str()), HC_NO_DOCUMENT},
         {hc_save(open, nullptr), HC_BAD_ARGUMENT},
-        {hc_save(open, temporary("hackcad_no_such_folder/a").c_str()), HC_BAD_FILE},
-        {hc_open(open, temporary("hackcad_no_such_file").c_str()), HC_BAD_FILE},
+        {hc_save(open, folder.path("no_such_folder/a").c_str()), HC_BAD_FILE},
+        {hc_open(open, folder.path("no_such_file").c_str()), HC_BAD_FILE},
         {hc_open(nullptr, path.c_str()), HC_BAD_ARGUMENT},
         {hc_close(closed), HC_NO_DOCUMENT},
         {hc_close(nullptr), HC_BAD_ARGUMENT},
@@ -274,5 +272,113 @@ TEST(hc_api, misuse_gives_errors) {
     EXPECT_EQ(mesh, nullptr);
     hc_destroy(nullptr);
     hc_free_mesh(nullptr);
+    hc_destroy(context);
+}
+
+// Recovery through the interface (R-APP-007, R-APP-008), and files from a newer HackCAD (R-APP-006 C4)
+TEST(hc_api, a_project_that_was_left_behind) {
+    Temporary folder;
+    const auto path = folder.path("bracket.hackcad"), recovery = folder.path("recovery");
+    std::int64_t now = 1'800'000'000'000;
+    const auto clock = [](void *user) { return *static_cast<std::int64_t *>(user); };
+    const auto list = [&](hc_context *context) {
+        const char *text = nullptr;
+        EXPECT_EQ(hc_list_recoverable(context, &text), HC_OK) << hc_last_error();
+        const auto projects = json::parse(text ? text : "").value();
+        EXPECT_EQ(schema::check(projects, *schema::definition("recoverable")).value_or(""), "");
+        return *projects.as<json::Array>();
+    };
+    hc_context *context = hc_create();
+    EXPECT_TRUE(list(context).empty()) << "without a folder";
+    ASSERT_EQ(hc_use_recovery(context, recovery.c_str(), clock, &now), HC_OK);
+    hc_save_state state;
+    ASSERT_EQ(hc_get_save_state(context, &state), HC_OK);
+    EXPECT_FALSE(state.unsaved);
+    EXPECT_EQ(state.path, nullptr);
+    EXPECT_EQ(state.copy_time, 0);
+    ASSERT_EQ(hc_execute(context, commands::part("Box").c_str(), nullptr), HC_OK);
+    EXPECT_EQ(hc_use_recovery(context, recovery.c_str(), clock, &now), HC_BAD_ARGUMENT);
+    ASSERT_EQ(hc_save(context, path.c_str()), HC_OK) << hc_last_error();
+
+    // The lock is let go, but the data stays, as if the program had ended.
+    const auto left_behind = [&] {
+        EXPECT_EQ(hc_execute(context, commands::part("New").c_str(), nullptr), HC_OK);
+        EXPECT_EQ(hc_get_save_state(context, &state), HC_OK);
+        EXPECT_TRUE(state.unsaved);
+        EXPECT_EQ(state.path, path);
+        EXPECT_TRUE(list(context).empty());
+        const auto place = (*std::filesystem::directory_iterator(disk::native(recovery))).path();
+        const auto journal = bytes_of(disk::utf8(place / "journal.jsonl"));
+        EXPECT_EQ(hc_open(context, path.c_str()), HC_OK);
+        std::filesystem::create_directories(place);
+        put(disk::utf8(place / "lock"), "");
+        put(disk::utf8(place / "journal.jsonl"), journal);
+    };
+    left_behind();
+    auto projects = list(context);
+    ASSERT_EQ(projects.size(), 1u);
+    EXPECT_EQ(*projects[0].member("name")->as<std::string>(), "bracket");
+    EXPECT_EQ(*projects[0].member("path")->as<std::string>(), path);
+    EXPECT_EQ(*projects[0].member("lastChange")->as<double>(), static_cast<double>(now));
+    auto id = *projects[0].member("id")->as<std::string>();
+    hc_restored restored;
+    now += 60000;
+    ASSERT_EQ(hc_restore(context, id.c_str(), &restored), HC_OK) << hc_last_error();
+    EXPECT_EQ(restored.left_out, 0u);
+    EXPECT_EQ(restored.last_change, now - 60000);
+    EXPECT_EQ(hc_restore(context, id.c_str(), nullptr), HC_BAD_FILE) << "it is open";
+    const auto events = poll(context);
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_EQ(schema::check(events[0], *schema::definition("event")).value_or(""), "");
+    EXPECT_EQ(*events[0].member("undo")->member("name")->as<std::string>(), "New");
+    now += 60000;
+    EXPECT_EQ(hc_tick(context), HC_OK);
+    for (int i = 0; i < 200 && !state.copy_time; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        EXPECT_EQ(hc_tick(context), HC_OK);
+        EXPECT_EQ(hc_get_save_state(context, &state), HC_OK);
+    }
+    EXPECT_EQ(state.copy_time, now);
+    EXPECT_EQ(state.problem, nullptr);
+    ASSERT_EQ(hc_undo(context, nullptr), HC_OK);
+    ASSERT_EQ(hc_save(context, path.c_str()), HC_OK);
+
+    left_behind();
+    projects = list(context);
+    ASSERT_EQ(projects.size(), 1u);
+    id = *projects[0].member("id")->as<std::string>();
+    EXPECT_EQ(hc_discard_recovery(context, id.c_str()), HC_OK);
+    EXPECT_EQ(hc_discard_recovery(context, id.c_str()), HC_NOT_FOUND);
+    EXPECT_TRUE(list(context).empty());
+    hc_destroy(context);
+    EXPECT_TRUE(std::filesystem::is_empty(disk::native(recovery)));
+}
+
+TEST(hc_api, a_file_from_a_newer_hackcad) {
+    Temporary folder;
+    const auto path = folder.path("new.hackcad");
+    core::Extras extras;
+    extras.manifest = {{"formatVersion", {99.0}}, {"appVersion", {"9.9"}}};
+    extras.entries = {zip::pack("manifest.json", ""), zip::pack("document.json", "")};
+    put(path, core::pack({}, &extras));
+    hc_context *context = with_part();
+    EXPECT_EQ(hc_open(context, path.c_str()), HC_NEWER_FILE);
+    EXPECT_STREQ(hc_newer_app_version(), "9.9");
+    EXPECT_EQ(hc_execute(context, block().c_str(), nullptr), HC_OK) << "the open document stays";
+    EXPECT_EQ(hc_open_newer(context, path.c_str()), HC_OK) << hc_last_error();
+    EXPECT_EQ(hc_undo(context, nullptr), HC_NOTHING_TO_DO);
+    ASSERT_EQ(hc_close(context), HC_OK);
+    hc_save_state state;
+    const char *text = "";
+    EXPECT_EQ(hc_get_save_state(context, &state), HC_NO_DOCUMENT);
+    EXPECT_EQ(hc_tick(context), HC_OK);
+    for (const auto status : {hc_get_save_state(context, nullptr), hc_get_save_state(nullptr, &state), hc_tick(nullptr),
+                              hc_use_recovery(nullptr, "", nullptr, nullptr), hc_use_recovery(context, nullptr, nullptr, nullptr),
+                              hc_list_recoverable(nullptr, &text), hc_list_recoverable(context, nullptr),
+                              hc_restore(nullptr, "a", nullptr), hc_restore(context, nullptr, nullptr),
+                              hc_discard_recovery(nullptr, "a"), hc_discard_recovery(context, nullptr),
+                              hc_open_newer(context, nullptr)})
+        EXPECT_EQ(status, HC_BAD_ARGUMENT);
+    EXPECT_EQ(text, nullptr);
     hc_destroy(context);
 }

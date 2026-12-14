@@ -225,8 +225,11 @@ bool is_utf8(std::string_view text) {
 }
 
 /** Adds each kind of value to a text. */
-struct Writer {
-    std::string &out;
+class Writer {
+  public:
+    /** A writer for a value that is `depth` levels down. */
+    explicit Writer(std::string &text, bool on_lines, std::size_t level = 0)
+        : out(text), lines(on_lines), depth(level) {}
 
     /** Null. */
     void operator()(std::monostate) const { out += "null"; }
@@ -262,25 +265,51 @@ struct Writer {
     void operator()(const Array &items) const {
         char before = '[';
         for (const auto &item : items) {
-            out += before;
-            std::visit(*this, item.content);
+            start_item(before);
+            std::visit(inner(), item.content);
             before = ',';
         }
-        out += items.empty() ? "[]" : "]";
+        end(items.empty(), "[]", ']');
     }
 
     /** An object. */
     void operator()(const Object &members) const {
         char before = '{';
         for (const auto &[name, value] : members) {
-            out += before;
+            start_item(before);
             (*this)(name);
-            out += ':';
-            std::visit(*this, value.content);
+            out += lines ? ": " : ":";
+            std::visit(inner(), value.content);
             before = ',';
         }
-        out += members.empty() ? "{}" : "}";
+        end(members.empty(), "{}", '}');
     }
+
+  private:
+    /** The writer for what is inside. */
+    Writer inner() const { return Writer(out, lines, depth + 1); }
+
+    /** The bracket or comma before an item, and its line. */
+    void start_item(char before) const {
+        out += before;
+        if (lines)
+            out.append(1, '\n').append(2 * depth + 2, ' ');
+    }
+
+    /** The closing bracket. */
+    void end(bool empty, const char *nothing, char bracket) const {
+        if (empty) {
+            out += nothing;
+            return;
+        }
+        if (lines)
+            out.append(1, '\n').append(2 * depth, ' ');
+        out += bracket;
+    }
+
+    std::string &out;
+    bool lines;
+    std::size_t depth;
 };
 
 } // namespace
@@ -297,8 +326,14 @@ std::optional<Value> parse(std::string_view text) {
 
 std::string write(const Value &value) {
     std::string result;
-    std::visit(Writer{result}, value.content);
+    std::visit(Writer(result, false), value.content);
     return result;
+}
+
+std::string write_lines(const Value &value) {
+    std::string result;
+    std::visit(Writer(result, true), value.content);
+    return result += '\n';
 }
 
 } // namespace json

@@ -6,7 +6,6 @@
 
 #include "core/bodies.h"
 #include "core/context.h"
-#include "core/files.h"
 #include "core/schema.h"
 #include "core/title.h"
 
@@ -17,6 +16,7 @@
 namespace {
 
 thread_local std::string last_error;
+thread_local std::string newer_version; ///< For hc_newer_app_version().
 
 /** Keeps the reason for hc_last_error() and returns the status. */
 hc_status fail(hc_status status, const char *reason) noexcept {
@@ -43,16 +43,35 @@ template <typename Function> hc_status run(Function function) noexcept {
 hc_status no_document() noexcept { return fail(HC_NO_DOCUMENT, "The document is closed."); }
 
 /** Undo or redo. */
-hc_status step(hc_context *context, uint64_t *revision, bool (core::Document::*function)(), const char *nothing) {
+hc_status step(hc_context *context, uint64_t *revision, bool (core::Session::*function)(), const char *nothing) {
     if (!context)
         return fail(HC_BAD_ARGUMENT, "Undo and redo need a context.");
-    if (!context->document)
+    if (!context->session)
         return no_document();
     return run([&] {
-        if (!(*context->document.*function)())
+        if (!(*context->session.*function)())
             return fail(HC_NOTHING_TO_DO, nothing);
         if (revision)
-            *revision = context->document->revision();
+            *revision = context->session->document().revision();
+        return HC_OK;
+    });
+}
+
+/** Opens a file. */
+hc_status open(hc_context *context, const char *path, bool even_if_newer) {
+    if (!context || !path)
+        return fail(HC_BAD_ARGUMENT, "Opening needs a context and a path.");
+    return run([&] {
+        core::Opening how;
+        how.even_if_newer = even_if_newer;
+        auto opened = core::Session::open(path, how, context->recovery);
+        if (const auto *refusal = std::get_if<core::Refusal>(&opened))
+            return fail(HC_BAD_FILE, refusal->reason.c_str());
+        if (auto *newer = std::get_if<core::NewerFile>(&opened)) {
+            newer_version = std::move(newer->app_version);
+            return fail(HC_NEWER_FILE, newer->reason.c_str());
+        }
+        context->session = std::get<std::unique_ptr<core::Session>>(std::move(opened));
         return HC_OK;
     });
 }
@@ -122,30 +141,24 @@ hc_status hc_new(hc_context *context) {
     if (!context)
         return fail(HC_BAD_ARGUMENT, "hc_new needs a context.");
     return run([&] {
-        context->document = core::Document();
+        context->session = std::make_unique<core::Session>(core::Project(), "", context->recovery);
         return HC_OK;
     });
 }
 
-hc_status hc_open(hc_context *context, const char *path) {
-    if (!context || !path)
-        return fail(HC_BAD_ARGUMENT, "hc_open needs a context and a path.");
-    return run([&] {
-        auto model = core::open(path);
-        if (const auto *refusal = std::get_if<core::Refusal>(&model))
-            return fail(HC_BAD_FILE, refusal->reason.c_str());
-        context->document = core::Document(std::get<core::Model>(std::move(model)));
-        return HC_OK;
-    });
-}
+hc_status hc_open(hc_context *context, const char *path) { return open(context, path, false); }
+
+hc_status hc_open_newer(hc_context *context, const char *path) { return open(context, path, true); }
+
+const char *hc_newer_app_version(void) { return newer_version.c_str(); }
 
 hc_status hc_save(hc_context *context, const char *path) {
     if (!context || !path)
         return fail(HC_BAD_ARGUMENT, "hc_save needs a context and a path.");
-    if (!context->document)
+    if (!context->session)
         return no_document();
     return run([&] {
-        const auto refusal = core::save(*context->document->snapshot(), path);
+        const auto refusal = context->session->save(path);
         return refusal ? fail(HC_BAD_FILE, refusal->reason.c_str()) : HC_OK;
     });
 }
@@ -153,19 +166,21 @@ hc_status hc_save(hc_context *context, const char *path) {
 hc_status hc_close(hc_context *context) {
     if (!context)
         return fail(HC_BAD_ARGUMENT, "hc_close needs a context.");
-    if (!context->document)
+    if (!context->session)
         return no_document();
-    context->document.reset();
-    return HC_OK;
+    return run([&] {
+        context->session.reset();
+        return HC_OK;
+    });
 }
 
 hc_status hc_execute(hc_context *context, const char *command, uint64_t *revision) {
     if (!context || !command)
         return fail(HC_BAD_ARGUMENT, "hc_execute needs a context and a command.");
-    if (!context->document)
+    if (!context->session)
         return no_document();
     return run([&] {
-        const auto result = context->document->execute(command);
+        const auto result = context->session->execute(command);
         if (const auto *refusal = std::get_if<core::Refusal>(&result))
             return fail(HC_BAD_COMMAND, refusal->reason.c_str());
         if (revision)
@@ -175,11 +190,11 @@ hc_status hc_execute(hc_context *context, const char *command, uint64_t *revisio
 }
 
 hc_status hc_undo(hc_context *context, uint64_t *revision) {
-    return step(context, revision, &core::Document::undo, "There is nothing to undo.");
+    return step(context, revision, &core::Session::undo, "There is nothing to undo.");
 }
 
 hc_status hc_redo(hc_context *context, uint64_t *revision) {
-    return step(context, revision, &core::Document::redo, "There is nothing to redo.");
+    return step(context, revision, &core::Session::redo, "There is nothing to redo.");
 }
 
 hc_status hc_poll_events(hc_context *context, const char **events) {
@@ -187,12 +202,104 @@ hc_status hc_poll_events(hc_context *context, const char **events) {
         *events = nullptr;
     if (!context || !events)
         return fail(HC_BAD_ARGUMENT, "hc_poll_events needs a context and a place for the events.");
-    if (!context->document)
+    if (!context->session)
         return no_document();
     return run([&] {
-        context->events = json::write({context->document->events()});
-        context->document->clear_events();
+        context->events = json::write({context->session->document().events()});
+        context->session->clear_events();
         *events = context->events.c_str();
+        return HC_OK;
+    });
+}
+
+hc_status hc_use_recovery(hc_context *context, const char *folder, hc_clock clock, void *user) {
+    if (!context || !folder)
+        return fail(HC_BAD_ARGUMENT, "hc_use_recovery needs a context and a folder.");
+    return run([&] {
+        core::Recovery recovery;
+        recovery.folder = folder;
+        if (clock)
+            recovery.clock = [clock, user] { return clock(user); };
+        if (context->session && !context->session->use(recovery))
+            return fail(HC_BAD_ARGUMENT, "hc_use_recovery has to be called before the first change.");
+        context->recovery = std::move(recovery);
+        return HC_OK;
+    });
+}
+
+hc_status hc_tick(hc_context *context) {
+    if (!context)
+        return fail(HC_BAD_ARGUMENT, "hc_tick needs a context.");
+    return run([&] {
+        if (context->session)
+            context->session->tick();
+        return HC_OK;
+    });
+}
+
+hc_status hc_get_save_state(hc_context *context, hc_save_state *state) {
+    if (state)
+        *state = {};
+    if (!context || !state)
+        return fail(HC_BAD_ARGUMENT, "hc_get_save_state needs a context and a place for the state.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        context->state = context->session->state();
+        context->path = context->session->path();
+        state->unsaved = context->state.unsaved;
+        state->copy_time = context->state.copied.value_or(0);
+        state->problem = context->state.problem.empty() ? nullptr : context->state.problem.c_str();
+        state->path = context->path.empty() ? nullptr : context->path.c_str();
+        return HC_OK;
+    });
+}
+
+hc_status hc_list_recoverable(hc_context *context, const char **projects) {
+    if (projects)
+        *projects = nullptr;
+    if (!context || !projects)
+        return fail(HC_BAD_ARGUMENT, "hc_list_recoverable needs a context and a place for the projects.");
+    return run([&] {
+        json::Array list;
+        if (!context->recovery.folder.empty())
+            for (const auto &found : core::find_recoverable(context->recovery.folder))
+                list.push_back({json::Object{{"id", {found.id}},
+                                             {"name", {core::project_name(found.path)}},
+                                             {"path", {found.path}},
+                                             {"changes", {static_cast<double>(found.changes)}},
+                                             {"lastChange", {static_cast<double>(found.last_change)}}}});
+        context->recoverable = json::write({std::move(list)});
+        *projects = context->recoverable.c_str();
+        return HC_OK;
+    });
+}
+
+hc_status hc_restore(hc_context *context, const char *id, hc_restored *result) {
+    if (result)
+        *result = {};
+    if (!context || !id)
+        return fail(HC_BAD_ARGUMENT, "hc_restore needs a context and the ID of a project.");
+    return run([&] {
+        auto restored = core::Session::restore(id, context->recovery);
+        if (const auto *refusal = std::get_if<core::Refusal>(&restored))
+            return fail(HC_BAD_FILE, refusal->reason.c_str());
+        auto &project = std::get<core::Session::Restored>(restored);
+        if (result)
+            *result = {project.left_out, project.last_change};
+        context->session = std::move(project.session);
+        return HC_OK;
+    });
+}
+
+hc_status hc_discard_recovery(hc_context *context, const char *id) {
+    if (!context || !id)
+        return fail(HC_BAD_ARGUMENT, "hc_discard_recovery needs a context and the ID of a project.");
+    return run([&] {
+        const auto keeper = core::Keeper::adopt(context->recovery, id);
+        if (!keeper)
+            return fail(HC_NOT_FOUND, "The recovery data is gone, or the project is open in another HackCAD.");
+        keeper->clear();
         return HC_OK;
     });
 }
@@ -202,10 +309,10 @@ hc_status hc_fetch_mesh(hc_context *context, const char *body, double chord, dou
         *mesh = nullptr;
     if (!context || !body || !mesh)
         return fail(HC_BAD_ARGUMENT, "hc_fetch_mesh needs a context, a body and a place for the mesh.");
-    if (!context->document)
+    if (!context->session)
         return no_document();
     return run([&] {
-        const auto shape = core::shape(*context->document->snapshot(), body);
+        const auto shape = core::shape(*context->session->document().snapshot(), body);
         if (!shape)
             return fail(HC_NOT_FOUND, (std::string("There is no body `") + body + "`.").c_str());
         if (!*shape)

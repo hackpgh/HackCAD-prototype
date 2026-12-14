@@ -1,8 +1,11 @@
 // The windows of the app against the clauses of their screens (R-APP-915). A screen is added in three places: screens/built.json,
 // clauses.json (tools/screen_clauses.py writes it) and openScreen() below.
+#include "left_behind.h"
 #include "project.h"
+#include "restore_dialog.h"
 #include "screen_check.h"
 #include "start_window.h"
+#include "status_bar.h"
 #include "theme.h"
 
 #include <QApplication>
@@ -31,6 +34,7 @@ using Qt::StringLiterals::operator""_s;
 
 // A window and the project it shows.
 struct Opened {
+    std::unique_ptr<QTemporaryDir> folder; // for recovery data, when the screen shows some
     std::unique_ptr<Project> project = std::make_unique<Project>();
     std::unique_ptr<QWidget> window;
 };
@@ -40,6 +44,22 @@ Opened openScreen(const QString &screen, const QString &state) {
     Opened opened;
     if (screen == u"SCR-SHELL-02" && state.isEmpty())
         opened.window = std::make_unique<StartWindow>(*opened.project);
+    if (screen == u"SCR-SHELL-04" && state.isEmpty()) {
+        opened.folder = std::make_unique<QTemporaryDir>();
+        auto now = std::make_shared<QDateTime>(QDate::currentDate(), QTime(14, 31));
+        opened.project = std::make_unique<Project>(Project::Recovery{opened.folder->path(), [now] { return *now; }});
+        runCommand(*opened.project, "create_part", R"({"name":"Shelf"})");
+        *now = now->addSecs(60);
+        const auto copied = [&] {
+            opened.project->tick();
+            return opened.project->saveState().copied.isValid();
+        };
+        if (QTest::qWaitFor(copied))
+            opened.window = std::make_unique<StatusBar>(*opened.project);
+    }
+    if (screen == u"DLG-SHELL-02" && state.isEmpty())
+        opened.window = std::make_unique<RestoreDialog>(*opened.project,
+            Project::Recoverable{u"id"_s, u"bookshelf"_s, u"bookshelf.hackcad"_s, 7, QDateTime(QDate::currentDate(), QTime(14, 32))});
     return opened;
 }
 

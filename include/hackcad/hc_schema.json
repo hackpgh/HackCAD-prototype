@@ -169,51 +169,79 @@
       "properties": { "command": { "type": "string" }, "name": { "$ref": "#/$defs/name" } }
     },
 
-    "document": {
-      "description": "The text of a document, as hc_save() writes it until the .hackcad file takes its place.",
+    "manifest": {
+      "description": "manifest.json in a .hackcad file. Fields that are not listed are kept when the file is saved.",
       "type": "object",
-      "required": ["formatVersion", "lastNumbers", "parts"],
-      "additionalProperties": false,
+      "required": ["formatVersion", "appVersion", "units"],
       "properties": {
-        "formatVersion": { "const": 0 },
+        "formatVersion": { "description": "The version of the file format.", "type": "integer", "minimum": 0 },
+        "appVersion": { "description": "The HackCAD that the format version comes from.", "type": "string" },
+        "units": { "description": "What sizes are shown in. The file has them in millimetres.", "enum": ["mm", "in"] }
+      }
+    },
+    "document": {
+      "description": "document.json in a .hackcad file. Fields and types of features that are not listed are kept when the file is saved.",
+      "type": "object",
+      "required": ["lastNumbers", "parts"],
+      "properties": {
         "lastNumbers": {
           "description": "The last number given out for each sort of ID, so that the ID of something deleted is not used again.",
           "type": "object",
-          "additionalProperties": false,
-          "properties": { "part": { "$ref": "#/$defs/count" }, "extrude": { "$ref": "#/$defs/count" } }
+          "additionalProperties": { "$ref": "#/$defs/count" }
         },
         "parts": {
           "type": "array",
           "items": {
             "type": "object",
             "required": ["id", "name", "features"],
-            "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "name": { "$ref": "#/$defs/name" },
-              "features": { "type": "array", "items": { "$ref": "#/$defs/extrude" } }
+              "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } }
             }
           }
         }
       }
     },
-    "extrude": {
+    "feature": {
+      "description": "A feature of any type. Those that this HackCAD knows also have a rule called feature:<type>.",
       "type": "object",
       "required": ["id", "type", "name", "params"],
-      "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/id" },
-        "type": { "const": "extrude" },
+        "type": { "type": "string", "minLength": 1 },
         "name": { "$ref": "#/$defs/name" },
+        "params": { "type": "object" }
+      }
+    },
+    "feature:extrude": {
+      "properties": {
+        "type": { "const": "extrude" },
         "params": {
           "type": "object",
           "required": ["width", "depth", "distance"],
-          "additionalProperties": false,
           "properties": {
             "width": { "$ref": "#/$defs/length" },
             "depth": { "$ref": "#/$defs/length" },
             "distance": { "$ref": "#/$defs/length" }
           }
+        }
+      }
+    },
+
+    "recoverable": {
+      "description": "What hc_list_recoverable() gives: the projects that a HackCAD left behind when it stopped without closing them, the last one changed first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "path", "changes", "lastChange"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "description": "For hc_restore() and hc_discard_recovery().", "$ref": "#/$defs/id" },
+          "name": { "description": "The file's name without its ending; empty when the project was never saved.", "type": "string" },
+          "path": { "description": "The project file; empty when the project was never saved.", "type": "string" },
+          "changes": { "description": "Commands, undos and redos since the project was last saved or opened.", "type": "integer", "minimum": 0 },
+          "lastChange": { "description": "Milliseconds since the start of 1970, UTC.", "type": "integer", "minimum": 0 }
         }
       }
     },

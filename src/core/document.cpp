@@ -49,7 +49,8 @@ std::variant<std::uint64_t, Refusal> Document::execute(std::string_view command)
     auto &next = std::get<Prepared>(outcome);
 
     const bool joins = !group_.empty() && group_ == next.group;
-    Step step{{}, next.type, next.name, model_, next.model};
+    Step step{{}, next.type, next.name, model_, next.model, revision_ + 1};
+    const auto events = events_.size();
     add_event("command", *model_, *next.model, joins ? &done_.back() : &step, nullptr);
     try {
         if (joins) {
@@ -59,7 +60,7 @@ std::variant<std::uint64_t, Refusal> Document::execute(std::string_view command)
             done_.push_back(std::move(step));
         }
     } catch (...) {
-        events_.pop_back();
+        events_.resize(events);
         throw;
     }
     // Nothing from here on can throw.
@@ -88,18 +89,44 @@ bool Document::move_step(std::vector<Step> &from, std::vector<Step> &to, bool ba
     const auto &step = from.back();
     const auto target = back ? step.before : step.after;
     const auto *next = from.size() > 1 ? &from[from.size() - 2] : nullptr;
+    const auto events = events_.size();
     add_event(back ? "undo" : "redo", *model_, *target, back ? next : &step, back ? &step : next);
     try {
         to.push_back(std::move(from.back()));
     } catch (...) {
-        events_.pop_back();
+        events_.resize(events);
         throw;
     }
     from.pop_back();
     group_.clear();
     model_ = target;
-    ++revision_;
+    to.back().made = ++revision_;
     return true;
+}
+
+std::optional<Document::NextStep> Document::next_step(bool back) const {
+    const auto &list = back ? done_ : undone_;
+    if (list.empty())
+        return {};
+    const auto &step = list.back();
+    return NextStep{step.type, step.name, back ? step.before : step.after, step.made};
+}
+
+void Document::move_to(bool back, const NextStep &step) {
+    auto &from = back ? done_ : undone_;
+    if (from.empty())
+        from.push_back({{}, step.type, step.name, model_, model_, revision_});
+    (back ? from.back().before : from.back().after) = step.target;
+    move_step(from, back ? undone_ : done_, back);
+}
+
+void Document::silence() { silent_ = true; }
+
+void Document::reopen() {
+    silent_ = false;
+    events_.clear();
+    add_event("opened", {}, *model_, done_.empty() ? nullptr : &done_.back(),
+              undone_.empty() ? nullptr : &undone_.back());
 }
 
 std::vector<std::string> Document::log() const {
@@ -113,6 +140,8 @@ std::vector<std::string> Document::log() const {
 /** Adds the event for the change to the next revision, or for the first one when the document is opened. */
 void Document::add_event(const char *cause, const Model &before, const Model &after, const Step *undo,
                          const Step *redo) {
+    if (silent_)
+        return;
     const auto list = [](const std::vector<Entity> &entities) {
         json::Array result;
         for (const auto &[kind, id] : entities)

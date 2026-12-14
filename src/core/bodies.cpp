@@ -5,7 +5,7 @@
 std::optional<kernel::Result<kernel::Shape>> core::shape(const Model &model, std::string_view body) {
     for (const auto &part : model.parts)
         for (const auto &feature : part->features) {
-            if (feature->id != body)
+            if (feature->id != body || feature->type != "extrude")
                 continue;
             const auto setting = [&](const char *name) { return *feature->params.at(name).as<double>(); };
             const double width = setting("width"), depth = setting("depth");

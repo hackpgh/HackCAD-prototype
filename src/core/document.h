@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -36,6 +37,26 @@ class Document {
     /** Brings back the step that was undone last; false when there is nothing to redo. */
     bool redo();
 
+    /** What undo or redo would do next. */
+    struct NextStep {
+        std::string type, name;              ///< Of the step's first command.
+        std::shared_ptr<const Model> target; ///< What the document will be.
+        std::uint64_t made;                  ///< The revision that first had the step, or got it back by an undo or redo.
+    };
+    /** The step that undo (`back`) or redo would move; nothing when there is none. */
+    std::optional<NextStep> next_step(bool back) const;
+
+    /**
+     * Undo or redo after a crash, of a step that this document may not have, because it is older than the file the document
+     * was rebuilt from. The document becomes the target, and the step can be moved the other way again.
+     */
+    void move_to(bool back, const NextStep &step);
+
+    /** Stops keeping events, while a document is rebuilt. */
+    void silence();
+    /** Keeps events again, beginning with the one for a document that was just opened. */
+    void reopen();
+
     /** The content now. It stays as it is when the document changes. */
     std::shared_ptr<const Model> snapshot() const { return model_; }
 
@@ -60,6 +81,7 @@ class Document {
         std::vector<Entry> commands;
         std::string type, name; ///< Of its first command.
         std::shared_ptr<const Model> before, after;
+        std::uint64_t made; ///< As in NextStep.
     };
     /** A command that was checked and applied, but not kept yet. */
     struct Prepared {
@@ -78,6 +100,7 @@ class Document {
     std::vector<Step> done_, undone_; ///< Undo and redo take the last one.
     std::string group_;               ///< The group that the next command may join; empty for none.
     json::Array events_;
+    bool silent_ = false;
 };
 
 } // namespace core
