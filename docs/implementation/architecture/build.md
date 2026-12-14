@@ -27,10 +27,11 @@ flowchart TD
 | File | What it does |
 |---|---|
 | `vcpkg.json` | The libraries and the one vcpkg commit (`builtin-baseline`) that fixes their versions. The feature `shell` holds Qt, `tests` holds GoogleTest. |
-| `CMakePresets.json` | `mac-arm64`, `linux-x64` and `win-x64`: Ninja, shared libraries, build folder `build/<preset>`. Each shows only on its own system. |
+| `CMakePresets.json` | `mac-arm64`, `linux-x64` and `win-x64`: Ninja, shared libraries, build folder `build/<preset>`. `linux-x64` and `win-x64` choose Clang. Each shows only on its own system. |
 | `cmake/HackCADLibrarySource.cmake` | Runs before `project()`. Picks vcpkg or the installed libraries, the triplet, and where Qt comes from. |
 | `cmake/HackCADLibraries.cmake` | Finds the libraries and reports all missing ones in one message. |
 | `cmake/HackCADWarnings.cmake` | Warnings for our own code, as errors. |
+| `cmake/HackCADChecks.cmake` | Memory checks and coverage; see [Automatic builds](ci.md). |
 | `cmake/HackCADTests.cmake` | The functions that register tests with their label. |
 
 ## Options
@@ -41,6 +42,8 @@ flowchart TD
 | `HACKCAD_LIBRARIES` | `auto` | `vcpkg` or `system` to decide regardless of `VCPKG_ROOT`. The presets set `vcpkg`. |
 | `HACKCAD_QT` | `auto` | With vcpkg: `installed` uses the Qt on the computer, `vcpkg` builds the pinned one. |
 | `HACKCAD_WARNINGS_AS_ERRORS` | `ON` | `OFF` lets a compiler with new warnings finish. |
+| `HACKCAD_SANITIZE` | `OFF` | `ON` stops a program at memory errors and undefined behaviour. Clang on macOS or Linux only. |
+| `HACKCAD_COVERAGE` | `OFF` | `ON` records which lines run. Clang on macOS or Linux only. |
 | `BUILD_TESTING` | `ON` | `OFF` leaves out the tests and GoogleTest. |
 
 The source of the libraries and of Qt is chosen once per build folder. To change it, delete the folder or add
@@ -83,7 +86,12 @@ compile in shell code.
 | `build.shell_isolation` | Shell code that can include `core/title.h` or `TopoDS_Shape.hxx` |
 | `build.labels` | A test without exactly one label |
 | `build.failing_test_fails` | A failing GoogleTest case that does not fail the `ctest` command |
-| `build.dependency_check`, `dependency_record` | A library without a complete entry in `docs/dependencies.md`, a licence that is not allowed, a static LGPL library |
+| `build.warnings` | A warning in our code that does not stop the build, or one in a library header that does |
+| `build.sanitizers` | A read past an array or a signed overflow that `HACKCAD_SANITIZE` lets pass |
+| `build.coverage_report` | Untested code missing from the report, or a low percentage that fails it |
+| `build.comment_report` | An uncommented class or function missing from the report. Skipped without Doxygen |
+| `build.workflow` | A missing preset, trigger or cache key part in the workflow, or more than read access |
+| `build.dependency_check`, `dependency_record` | A library or GitHub action without a complete entry in `docs/dependencies.md`, a licence that is not allowed, a static LGPL library, an action not named by a commit hash |
 
 ## Adding a library
 
@@ -95,9 +103,12 @@ compile in shell code.
 
 ## Known limits
 
-- The Linux and Windows presets have been read by CMake but never built; automatic builds (R-APP-904) will do that.
+- The Windows preset has been read by CMake but never built. The Linux preset was built in an Ubuntu 26.04 container on an
+  ARM computer, with `arm64-linux-dynamic` in place of its x64 triplet. [Automatic builds](ci.md) will build both as they are.
   On Windows an installed Qt must also be on `PATH` when the tests run.
-- Building Qt itself through vcpkg has not been tried; only its list of packages was resolved, for macOS and Linux.
+- Qt was built through vcpkg on Linux, not yet on macOS or Windows.
+- Linux needs many Ubuntu packages before vcpkg can build Qt; `tools/ci/linux_packages.sh` lists them. Some libraries
+  compile with one job per processor whatever `VCPKG_MAX_CONCURRENCY` says: 18 jobs ran out of 8 GB of memory.
 - `dependency_record` reads the licences of the libraries named in the manifest, not of those they pull in.
 - vcpkg's macOS and Linux triplets with shared libraries are community triplets: Microsoft does not test them with
   every library.

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.3.2 | 2026-12-14 | `REQ.APP` | as built (#2): Clang in the presets, pinned actions, read-only workflow |
 | 0.3.1 | 2026-12-14 | `ARCH.1`, `REQ.APP` | Build system as built (#1) |
 | 0.3.0 | 2026-12-14 | `ARCH.1`, `ARCH.2`, `REQ.CAM`, `REQ.ELEC`, `REQ.VIEW` | Defer the Genmitsu; add the Measure tool (SRC-32) |
 | 0.2.0 | 2026-12-14 | `ARCH.1`, `ARCH.2`, `ARCH.3`, `REQ.APP`, `REQ.ASM`, `REQ.CAM`, `REQ.DRW`, `REQ.ELEC`, `REQ.FAB`, `REQ.FEAT`, `REQ.HIST`, `REQ.LIB`, `REQ.MACH`, `REQ.MOT`, `REQ.PRM`, `REQ.PRT`, `REQ.SKT`, `REQ.TYPE`, `REQ.VIEW`, `REQ.WOOD`, `REQ.XCH` | First definition, design and specification of HackCAD 1.0, from the confirmed ING-2 plan |

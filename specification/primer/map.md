@@ -85,7 +85,7 @@ R-APP-027 | requirements | active | 0.2.0 r0 | REQ.APP | All wording can be tran
 R-APP-901 | requirements | active | 0.3.1 r1 | REQ.APP | One build description with pinned libraries
 R-APP-902 | requirements | active | 0.2.0 r0 | REQ.APP | Core tests run with GoogleTest
 R-APP-903 | requirements | active | 0.3.1 r1 | REQ.APP | Libraries are evaluated, recorded and licence-checked
-R-APP-904 | requirements | active | 0.2.0 r0 | REQ.APP | Every push builds and tests on three systems
+R-APP-904 | requirements | active | 0.3.2 r1 | REQ.APP | Every push builds and tests on three systems
 R-APP-905 | requirements | active | 0.2.0 r0 | REQ.APP | Memory checks, coverage and comment reports
 R-APP-906 | requirements | active | 0.2.0 r0 | REQ.APP | Tutorial steps run as scripts in the real window
 R-APP-907 | requirements | active | 0.2.0 r0 | REQ.APP | Window pictures are compared with accepted baselines

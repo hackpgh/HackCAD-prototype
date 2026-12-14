@@ -53,6 +53,9 @@ Today the core's tests use GoogleTest and the window's test uses Qt Test; the ot
 
 ## Continuous integration
 
+[Automatic builds](../architecture/ci.md) describes what exists: builds and tests on three systems, memory checks, and
+reports of coverage and missing comments. The rest of this section is the plan.
+
 CI runs on all three operating systems for every change, because Windows hardware is only at the makerspace
 (Feasibility review, p8, p11). The repository is in the HackPGH GitHub organization, so Windows builds run on
 GitHub's hosted Windows runners, free for public repositories (p7). CI also packs the core into
