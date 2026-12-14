@@ -1,4 +1,4 @@
-**Requirement.** A wizard asks for what HackCAD must know about a machine and explains how to measure it. Nothing is filled in with a guess. The Genmitsu starts here, at its missing travel.
+**Requirement.** A wizard asks for what HackCAD must know about a machine and explains how to measure it. Nothing is filled in with a guess. An incomplete machine opens at its first missing value.
 
 - The app window must ask in this order for a starting template or a machine to copy, travel in X, Y and Z, units and maximum feeds, the spindle's range and who starts the spindle, the way bits are changed and Z is measured again, and probe support.
 - The app window must show empty fields for values that are not known, must not suggest a travel, and must not copy travel or an air-cut confirmation from another machine.
@@ -9,4 +9,4 @@
 
 **Rationale.** The source copies a known machine as a base (SRC-16#p27). Travel is left out of the copy, because a wrong travel is worse than none. The accepted ranges are assumed.
 
-**Verification.** Qt Test walks through the wizard; GoogleTest covers limits and saving. The Genmitsu's profile becomes Ready only after its travel, feeds, spindle and bit-change commands are supplied and the air-cut test is confirmed.
+**Verification.** Qt Test walks through the wizard; GoogleTest covers limits and saving. An incomplete profile becomes Ready only after its travel, feeds, spindle and bit-change commands are supplied and the air-cut test is confirmed.

@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.2.0
+spec_version: 0.3.0
 status: draft
 updated: 2026-12-14
 page_id: ARCH.1
@@ -370,7 +370,7 @@ The sources name no JSON or zip library. Assumed: a small JSON reader and writer
 
 Loads everything a space can configure as data. A type profile sets the start templates, toolbar layout, units, library shelves, drawing template and export presets of a project type; there are four: Woodworking, 3D print, Electronics and Machining (SRC-15#p4-6, SRC-15#p45). A printer profile holds build volume, colour slots and clearance values. A machine profile holds travel, maximum feed and spindle speed, the tool-change method, probe and bitsetter support, and the G-code post (SRC-15#p55). The tool library lists the bits the space owns.
 
-Profiles ship with the app. A space can override them from a shared folder, and a user from their own folder; the nearest one wins field by field. Version 1 ships the Prusa MK4, the Bambu P1S with AMS, the Shapeoko 3 XL, and the Genmitsu as a machine that cannot post until its travel has been entered. The Genmitsu profile changes tools inside a job, because the space's own controller re-measures Z with a bitsetter (SRC-31).
+Profiles ship with the app. A space can override them from a shared folder, and a user from their own folder; the nearest one wins field by field. Version 1 ships the Prusa MK4, the Bambu P1S with AMS and the Shapeoko 3 XL. The space adds its other machines with the setup wizard; the Genmitsu waits until its controller is written (SRC-32).
 
 Adding a project type or a machine is therefore a data file, not code.
 
@@ -647,7 +647,7 @@ Writes the G-code. Toolpaths become generic RS-274, which all the space's machin
 
 Each file starts with a commented summary of tools, setups, stock and zero. A dry run raises Z so the machine cuts air; it is on by default for a member's first job on a machine.
 
-Tool changes follow the machine profile. A machine that changes tools inside a job gets one file per setup (per side, for a board) with the changes inside it; a machine that cannot gets one file per tool. The Genmitsu changes tools mid-job: its controller re-measures Z with a bitsetter after each change, so the post writes the change and never a Z offset of its own (SRC-31). The exact command that controller expects is still open and is a setting in its dialect template.
+Tool changes follow the machine profile. A machine that changes tools inside a job gets one file per setup (per side, for a board) with the changes inside it; a machine that cannot gets one file per tool. The post never writes a Z offset of its own across a change. The commands for a change are data in the machine's dialect template.
 
 **Level.** component · **Realizes.** F-CAM-5, F-CAM-6, F-CAM-8
 
@@ -888,4 +888,6 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

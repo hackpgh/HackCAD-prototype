@@ -2,14 +2,15 @@
 id: A-CAM-3
 title: G-code post
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: ARCH.1
 slot: elements
 order: 19
 level: component
 realizes: [F-CAM-5, F-CAM-6, F-CAM-8]
-hash: e7d4d622e30f
+hash: ace2f194277a
+refs: [A-CAM-1, A-CAM-2, A-DRW-1, A-PROF-1]
 ---
 
 P1: provides: `post(job, options)` — one or more G-code files with names, or the reasons posting is blocked

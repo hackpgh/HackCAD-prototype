@@ -2,8 +2,8 @@
 id: R-CAM-036
 title: "Board sequence: drilling, flip and outline"
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: REQ.CAM
 slot: reqs
 order: 36
@@ -11,7 +11,8 @@ source: [F-CAM-8.AC1, F-CAM-8.AC2, F-CAM-8.C3, F-CAM-8.C4]
 constrained_by: [A-CAM-1]
 design: [SCR-CAM-05.E2]
 requires: [R-CAM-035, R-CAM-017, R-CAM-011]
-hash: 4809c9d8a961
+hash: 3e537760b8e3
+refs: [A-CAM-1]
 ---
 
 C1: A-CAM-1 MUST order a single-sided board as isolation, one drilling operation per hole size from the smallest up, and the outline with tabs.

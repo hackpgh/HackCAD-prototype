@@ -6,7 +6,7 @@ verifies: [C3, C4]
 
 **Runner.** GoogleTest (core)
 
-**Given** a clean job on "Genmitsu (HackPGH)" as shipped, and then with its travel, feeds and spindle range filled in.
+**Given** a clean job on a machine without travel, feeds, spindle range and bit-change commands, and then with its travel, feeds and spindle range filled in.
 
 **When** each is posted.
 

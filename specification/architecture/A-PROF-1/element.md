@@ -2,14 +2,15 @@
 id: A-PROF-1
 title: Type, printer and machine profiles
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: ARCH.1
 slot: elements
 order: 9
 level: component
 realizes: [F-TYPE-1, F-TYPE-2, F-TYPE-3, F-PRT-1, F-CAM-3, F-CAM-6, F-MACH-2]
-hash: 2e6acf031859
+hash: 8b5b0f9772cd
+refs: [A-FILE-1]
 ---
 
 P1: provides: type profiles — templates, toolbar groups, tool sets, units, shelves, drawing template and export presets

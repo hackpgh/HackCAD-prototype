@@ -2,8 +2,8 @@
 id: R-CAM-023
 title: Nothing unsafe can be posted
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: REQ.CAM
 slot: reqs
 order: 23
@@ -11,7 +11,8 @@ source: [F-CAM-5.AC2, F-CAM-5.AC4, F-CAM-5.C2, F-CAM-4.AC5]
 constrained_by: [A-CAM-3, A-CAM-2, A-PROF-1, A-API-1]
 design: [DLG-CAM-03.E5, DLG-CAM-03.S1, DLG-CAM-03.S2, DLG-CAM-03.S6, DLG-CAM-03.I1, UXR-CAM-001.C2, UXR-CAM-001.C3]
 requires: [R-CAM-020, R-CAM-022, R-CAM-017, R-CAM-004]
-hash: a5d88ec8218e
+hash: a9420f0b4fb2
+refs: [A-API-1, A-CAM-3, A-UI-1]
 ---
 
 C1: A-CAM-3 MUST refuse to post unless a complete simulation exists whose fingerprint equals the job's current inputs.

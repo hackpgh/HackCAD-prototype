@@ -2,14 +2,15 @@
 id: F-CAM-6
 title: Machine setup and air cut
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: FEAT.CAM
 slot: features
 order: 6
 source: [SRC-15#p10, SRC-15#p28, SRC-15#p56, SRC-15#p62, SRC-16#p27, SRC-19#p25, SRC-31]
 requires: [F-CAM-5]
-hash: 53a45c21c3ae
+hash: 64656a06034d
+refs: [UC-1, UC-2]
 ---
 
 G1: A machine nobody has documented can be measured, tested without risk and shared with the space.

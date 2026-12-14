@@ -2,15 +2,16 @@
 id: DLG-CAM-03
 title: Post G-code
 status: active
-version: 0.1.0
-rev: 0
+version: 0.2.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Dialog
 serves: [F-CAM-5]
 satisfies: [F-CAM-5.AC1, F-CAM-5.AC2, F-CAM-5.AC3, F-CAM-5.AC4, F-CAM-5.AC5]
-hash: c189cb4de821
+hash: b4ad5a7e542e
 pins: [definition@0.2.0]
+refs: [SCR-CAM-03]
 ---
 
 E1: Machine and method | profile | "Shapeoko 3 XL · one file per setup, with a pause for each bit"
@@ -22,7 +23,7 @@ E6: Folder | space setting | The space's CNC folder by default, with Change
 E7: Save files | - | Writes all the files, or none
 E8: The dry run went well | member | Check box shown after dry-run files were saved for this machine
 S1: state blocked: at least one reason → "This job cannot be posted yet" with E5; Save files is absent, not just greyed
-S2: state machine not ready: values are missing → "The Genmitsu's bit-change commands have not been set up" or "Travel Z is missing", with Finish setup
+S2: state machine not ready: values are missing → "This machine's bit-change commands have not been set up" or "Travel Z is missing", with Finish setup
 S3: state ready: no reasons → files listed and Save files available
 S4: state saved: files written → names and folder, with Open folder and Print setup sheet
 S5: state write error: the folder cannot be written → "Nothing was saved" with the cause and Change folder

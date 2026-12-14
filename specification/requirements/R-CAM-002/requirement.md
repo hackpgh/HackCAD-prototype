@@ -2,8 +2,8 @@
 id: R-CAM-002
 title: The blank and the machine's travel
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: REQ.CAM
 slot: reqs
 order: 2
@@ -11,7 +11,8 @@ source: [F-CAM-1.AC1, F-CAM-1.AC3]
 constrained_by: [A-CAM-1, A-PROF-1, A-LIB-1]
 design: [SCR-CAM-01.E6, DLG-CAM-01.E2, DLG-CAM-01.E3, DLG-CAM-01.S2, DLG-CAM-01.S3]
 requires: [R-CAM-001]
-hash: 48a98073600a
+hash: 41ab8adfa1f9
+refs: [A-CAM-1, A-REND-1, A-UI-1]
 ---
 
 C1: A-CAM-1 MUST offer three kinds of stock: the part's bounding box plus a margin in X and Y, an item from the stock library, and a chosen body.

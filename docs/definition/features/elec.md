@@ -1,6 +1,6 @@
 ---
 title: "Features: Electronics"
-def_version: 0.2.0
+def_version: 0.3.0
 status: draft
 updated: 2026-12-14
 page_id: FEAT.ELEC
@@ -47,7 +47,7 @@ Outcome: an editable board that no longer follows the KiCad file.
 
 **Change.** HackCAD offers a small board designer for one- and two-layer boards. Members draw the outline, place real parts and connect them by hand or one net at a time with Route assist. Trace width and clearance come from the bit that will cut the board. Where a single-sided board cannot route a connection, a jumper wire hops over.
 
-The finished board is a 3D part for the case and a milling job for the CNC. On the Genmitsu a job is one G-code file per board side, because its controller changes tools mid-job. Larger designs are pointed to KiCad.
+The finished board is a 3D part for the case and a milling job for the CNC. A job is one G-code file per board side on a machine that can change tools during a job, and one file per tool on one that cannot. Larger designs are pointed to KiCad.
 
 **F-ELEC-2.UC-1 — Draw and route a simple board**
 
@@ -75,7 +75,7 @@ Outcome: a jumper with two pads completes the connection and is counted as a par
 Actor: a member ready to mill the board.
 Precondition: a board with no design errors.
 Goal: a milling job that matches the board.
-Outcome: a job with one file per side on the Genmitsu, tied to the board's current state.
+Outcome: a job with one file per side where the machine can change tools during a job, tied to the board's current state.
 
 ### F-ELEC-3 — One netlist, three views; proto boards
 
@@ -303,4 +303,6 @@ Outcome: a reference board with outline, holes and ports.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

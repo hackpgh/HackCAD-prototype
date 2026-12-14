@@ -7,7 +7,7 @@ A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
-A-CAM-3 | architecture | active | 0.2.0 r0 | ARCH.1 | G-code post
+A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
 A-DOC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Document store and command log
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
@@ -20,7 +20,7 @@ A-LIB-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Parameter engine
-A-PROF-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Type, printer and machine profiles
+A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
@@ -39,7 +39,7 @@ ADR-7 | decisions | active | 0.2.0 r0 | ARCH.3 | App-to-app screenshot baselines
 M-ASM-1 | model | active | 0.2.0 r0 | ARCH.2 | Component instance
 M-ASM-2 | model | active | 0.2.0 r0 | ARCH.2 | Joint
 M-BODY-1 | model | active | 0.2.0 r0 | ARCH.2 | Body
-M-CAM-1 | model | active | 0.2.0 r0 | ARCH.2 | Machine profile
+M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | 0.2.0 r0 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
 M-DOC-1 | model | active | 0.2.0 r0 | ARCH.2 | Document
@@ -109,9 +109,9 @@ R-ASM-010 | requirements | active | 0.2.0 r0 | REQ.ASM | Bill of materials by pr
 R-ASM-011 | requirements | active | 0.2.0 r0 | REQ.ASM | Positioning constraints for parts
 R-ASM-012 | requirements | active | 0.2.0 r0 | REQ.ASM | Placed, partly placed and free
 R-CAM-001 | requirements | active | 0.2.0 r0 | REQ.CAM | Job, setup and operation records
-R-CAM-002 | requirements | active | 0.2.0 r0 | REQ.CAM | The blank and the machine's travel
+R-CAM-002 | requirements | active | 0.3.0 r1 | REQ.CAM | The blank and the machine's travel
 R-CAM-003 | requirements | active | 0.2.0 r0 | REQ.CAM | Work zero, marker and explanations
-R-CAM-004 | requirements | active | 0.2.0 r0 | REQ.CAM | Machine profiles that ship with HackCAD
+R-CAM-004 | requirements | active | 0.3.0 r2 | REQ.CAM | Machine profiles that ship with HackCAD
 R-CAM-005 | requirements | active | 0.2.0 r0 | REQ.CAM | Tool library and the space's bits
 R-CAM-006 | requirements | active | 0.2.0 r0 | REQ.CAM | Recommended bit with a reason
 R-CAM-007 | requirements | active | 0.2.0 r0 | REQ.CAM | Feeds and speeds presets within the machine's limits
@@ -130,22 +130,22 @@ R-CAM-019 | requirements | active | 0.2.0 r0 | REQ.CAM | Export a side with laye
 R-CAM-020 | requirements | active | 0.2.0 r0 | REQ.CAM | Simulation finds what could go wrong
 R-CAM-021 | requirements | active | 0.2.0 r0 | REQ.CAM | Simulation playback and run time
 R-CAM-022 | requirements | active | 0.2.0 r0 | REQ.CAM | Workholding and grip check
-R-CAM-023 | requirements | active | 0.2.0 r0 | REQ.CAM | Nothing unsafe can be posted
+R-CAM-023 | requirements | active | 0.3.0 r1 | REQ.CAM | Nothing unsafe can be posted
 R-CAM-024 | requirements | active | 0.2.0 r0 | REQ.CAM | Motion rules in every G-code file
 R-CAM-025 | requirements | active | 0.2.0 r0 | REQ.CAM | Dialect templates and the file's summary
-R-CAM-026 | requirements | active | 0.2.0 r0 | REQ.CAM | Bit changes follow the machine's profile
+R-CAM-026 | requirements | active | 0.3.0 r1 | REQ.CAM | Bit changes follow the machine's profile
 R-CAM-027 | requirements | active | 0.2.0 r0 | REQ.CAM | Dry run on by default for a first job
 R-CAM-028 | requirements | active | 0.2.0 r0 | REQ.CAM | One-page setup sheet
-R-CAM-029 | requirements | active | 0.2.0 r0 | REQ.CAM | Guided setup of an unknown machine
-R-CAM-030 | requirements | active | 0.2.0 r0 | REQ.CAM | Air-cut test and corrections
+R-CAM-029 | requirements | active | 0.3.0 r1 | REQ.CAM | Guided setup of an unknown machine
+R-CAM-030 | requirements | active | 0.3.0 r1 | REQ.CAM | Air-cut test and corrections
 R-CAM-031 | requirements | active | 0.2.0 r0 | REQ.CAM | Grayscale image to relief body
 R-CAM-032 | requirements | active | 0.2.0 r0 | REQ.CAM | Depth map from a model or mesh
 R-CAM-033 | requirements | active | 0.2.0 r0 | REQ.CAM | Relief roughing and finishing
 R-CAM-034 | requirements | active | 0.2.0 r0 | REQ.CAM | Lost detail and relief calculation time
 R-CAM-035 | requirements | active | 0.2.0 r0 | REQ.CAM | Isolation cuts around copper
-R-CAM-036 | requirements | active | 0.2.0 r0 | REQ.CAM | Board sequence: drilling, flip and outline
-R-CAM-037 | requirements | active | 0.2.0 r0 | REQ.CAM | Height map for shallow cuts
-R-CAM-038 | requirements | active | 0.2.0 r0 | REQ.CAM | Mill this board
+R-CAM-036 | requirements | active | 0.3.0 r1 | REQ.CAM | Board sequence: drilling, flip and outline
+R-CAM-037 | requirements | active | 0.3.0 r1 | REQ.CAM | Height map for shallow cuts
+R-CAM-038 | requirements | active | 0.3.0 r1 | REQ.CAM | Mill this board
 R-CAM-039 | requirements | active | 0.2.0 r0 | REQ.CAM | Touching nets block posting
 R-DRW-001 | requirements | active | 0.2.0 r0 | REQ.DRW | Sheets, projection and scale
 R-DRW-002 | requirements | active | 0.2.0 r0 | REQ.DRW | Projected views with hidden lines
@@ -173,7 +173,7 @@ R-ELEC-012 | requirements | active | 0.2.0 r0 | REQ.ELEC | Route assist
 R-ELEC-013 | requirements | active | 0.2.0 r0 | REQ.ELEC | Controller template and the KiCad suggestion
 R-ELEC-014 | requirements | active | 0.2.0 r0 | REQ.ELEC | Three views of one netlist
 R-ELEC-015 | requirements | active | 0.2.0 r0 | REQ.ELEC | First schematic from the netlist
-R-ELEC-016 | requirements | active | 0.2.0 r0 | REQ.ELEC | Mill this board
+R-ELEC-016 | requirements | active | 0.3.0 r1 | REQ.ELEC | Mill this board
 R-ELEC-017 | requirements | active | 0.2.0 r0 | REQ.ELEC | Promote a breadboard
 R-ELEC-018 | requirements | active | 0.2.0 r0 | REQ.ELEC | Jumpers
 R-ELEC-019 | requirements | active | 0.2.0 r0 | REQ.ELEC | Auto-placement spike: evidence before auto layout
@@ -198,7 +198,7 @@ R-ELEC-037 | requirements | active | 0.2.0 r0 | REQ.ELEC | Cables, cable path an
 R-ELEC-038 | requirements | active | 0.2.0 r0 | REQ.ELEC | Display picture area and Measure my display
 R-ELEC-039 | requirements | active | 0.2.0 r0 | REQ.ELEC | Board from a photo
 R-ELEC-040 | requirements | active | 0.2.0 r0 | REQ.ELEC | Automatic placement
-R-ELEC-041 | requirements | active | 0.2.0 r0 | REQ.ELEC | Automatic single-sided routing with jumpers
+R-ELEC-041 | requirements | active | 0.3.0 r1 | REQ.ELEC | Automatic single-sided routing with jumpers
 R-ELEC-042 | requirements | active | 0.2.0 r0 | REQ.ELEC | Layout result card and connection counts
 R-ELEC-043 | requirements | active | 0.2.0 r0 | REQ.ELEC | Traces follow a part as it moves
 R-ELEC-044 | requirements | active | 0.2.0 r0 | REQ.ELEC | Overlap marks and the fix chip
@@ -398,6 +398,8 @@ R-VIEW-007 | requirements | active | 0.2.0 r0 | REQ.VIEW | Display modes
 R-VIEW-008 | requirements | active | 0.2.0 r0 | REQ.VIEW | See-through parts in front of the selection
 R-VIEW-009 | requirements | active | 0.2.0 r0 | REQ.VIEW | Appearance materials
 R-VIEW-010 | requirements | active | 0.2.0 r0 | REQ.VIEW | Show print colours or materials
+R-VIEW-011 | requirements | active | 0.3.0 r0 | REQ.VIEW | Exact measurements between picked geometry
+R-VIEW-012 | requirements | active | 0.3.0 r0 | REQ.VIEW | Measure tool
 R-WOOD-001 | requirements | active | 0.2.0 r0 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | 0.2.0 r0 | REQ.WOOD | Use a stock in a project
 R-WOOD-003 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut a part from stock

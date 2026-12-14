@@ -2,14 +2,15 @@
 id: M-CAM-1
 title: Machine profile
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: ARCH.2
 slot: entities
 order: 15
 level: entity
 realizes: [F-CAM-1, F-CAM-5, F-CAM-6]
-hash: 18b2c8ecfd7e
+hash: 61633a86cb96
+refs: [R-CAM-004]
 ---
 
 F1: id: string · key — for example shapeoko-3-xl

@@ -364,6 +364,43 @@
 
 **UX requirements.** _To link._ · **Sources.** _To cite._
 
+### UC-SHELL-11 Measure something in the model { #uc-shell-11 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-SHELL-02](#scr-shell-02), [SCR-SHELL-10](#scr-shell-10) | — |
+
+**Serves.** [F-VIEW-7](../definition/features/view.md#f-view-7-measure) · **Satisfies.** F-VIEW-7.AC1, F-VIEW-7.AC3, F-VIEW-7.AC4
+
+**Goal.** Read a size from the model without changing it.
+
+**Preconditions.**
+
+1. A project with a visible body or sketch is open.
+
+**Trigger.** The member wants to know a size, an angle or a gap.
+
+**Main success scenario.**
+
+1. The member starts Measure from the toolbar, View ▸ Measure, command search or Shift+M; SCR-SHELL-10 opens.
+2. The member clicks a point, edge or face; its own size appears at once.
+3. The member clicks a second thing; the distance or angle between the two appears in the viewport and the panel.
+4. The member copies the value, or clicks something else to start the next measurement.
+5. The member presses Esc to finish.
+
+**Alternatives and exceptions.**
+
+- **2a** the wanted face is hidden → the member orbits or turns on a section or X-ray; the measurement stays on.
+- **3a** the two picks touch or overlap → the panel says "Touching" or "Overlapping", with distance 0.
+
+**Postconditions and record.** The member has read the value; the project is unchanged.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
 ## Flows
 
 ### FL-SHELL-01 Every tool: select, preview, commit { #fl-shell-01 }
@@ -806,7 +843,7 @@ The "3D print" and "Casting" tool sets come from the mill stand and cast-frame t
 
 ### SCR-SHELL-02 Main window { #scr-shell-02 }
 
-**Kind:** — · **Use cases:** [UC-SHELL-01](#uc-shell-01), [UC-SHELL-02](#uc-shell-02), [UC-SHELL-03](#uc-shell-03), [UC-SHELL-05](#uc-shell-05), [UC-SHELL-08](#uc-shell-08), [UC-SHELL-09](#uc-shell-09), [UC-SHELL-10](#uc-shell-10), [UC-HELP-01](help.md#uc-help-01), [UC-HELP-03](help.md#uc-help-03) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-SHELL-01](#uc-shell-01), [UC-SHELL-02](#uc-shell-02), [UC-SHELL-03](#uc-shell-03), [UC-SHELL-05](#uc-shell-05), [UC-SHELL-08](#uc-shell-08), [UC-SHELL-09](#uc-shell-09), [UC-SHELL-10](#uc-shell-10), [UC-SHELL-11](#uc-shell-11), [UC-HELP-01](help.md#uc-help-01), [UC-HELP-03](help.md#uc-help-03) · **Status:** draft
 
 **Purpose.**
 
@@ -1081,6 +1118,42 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 - entry: "Appearance" on the toolbar, or a body's right-click menu
 - a click on a swatch applies it at once; it can be undone
 
+### SCR-SHELL-10 Measure panel { #scr-shell-10 }
+
+**Kind:** — · **Use cases:** [UC-SHELL-11](#uc-shell-11) · **Status:** draft
+
+**Purpose.** A small panel that reads sizes from the model. Values look like reference dimensions, so they are not mistaken for numbers that drive the model. The exact strings, the Copy button and the Shift+M key are assumed; the reference guide gives the key as M, which is already Joint.
+
+**Mockup.** _To draw._
+
+**States.**
+
+- state empty: nothing picked → "Click a point, edge or face"
+- state one pick: → its own size, and "Click a second thing to measure between them"
+- state two picks: → the value between them
+- state touching: the distance is 0 → "Touching", or "Overlapping" when the bodies share space
+- state geometry gone: the model changed and a pick no longer exists → that pick is cleared and the panel says "The picked edge is gone"
+
+**Elements.**
+
+| Element | Content source | Behaviour |
+|---|---|---|
+| Pick list | the first and second pick, by name, such as "Edge of Base" | each has a clear button; the next click fills the first empty place |
+| Main value | distance, angle, length or diameter, in the project's units | large; names what it is, such as "Distance" or "Diameter" |
+| More values | along X, Y and Z; centre to centre; radius; the angle's other side | only those that apply to the picks |
+| "Copy" button beside each value | the value with its unit | puts it on the clipboard |
+| Measurement line in the viewport | the two nearest points, or the arc of the angle, with the value on a label | grey like a reference dimension; always drawn in front of the model |
+| "Clear" and "Done" buttons | — | Clear empties both picks; Done closes the tool |
+
+**Entry and exit.**
+
+- entry: Measure in the toolbar's Check group, View ▸ Measure, "Measure" in command search, or Shift+M
+- pointing at geometry highlights it; points are preferred to edges and edges to faces
+- a click after two picks starts a new measurement with that pick
+- clicking a picked thing again removes it
+- Esc clears the picks; a second Esc closes the tool
+- orbit, pan, zoom, section and display modes work while measuring
+
 ## UX requirements
 
 ### UXR-SHELL-001 One cycle for every tool { #uxr-shell-001 }
@@ -1111,12 +1184,12 @@ Colour-blind members and printed screenshots must read the same as the colour sc
 
 ### UXR-SHELL-003 Keyboard map { #uxr-shell-003 }
 
-The sources give some letters two meanings: M is Joint in the UX design and Measure in the reference guide, and Space, O, R and C differ inside a sketch. This map follows the UX design outside sketches and leaves the letters inside a sketch to the sketch design. Measure has no shortcut here.
+The sources give some letters two meanings: M is Joint in the UX design and Measure in the reference guide, and Space, O, R and C differ inside a sketch. This map follows the UX design outside sketches and leaves the letters inside a sketch to the sketch design. M stays with Joint, and Measure gets Shift+M (assumed), so that no key has two meanings outside a sketch.
 
 | | Statement |
 |---|---|
 | C1 | Single-letter keys MUST work whenever the viewport has the focus and MUST NOT act while a value field is being typed in. |
-| C2 | Outside a sketch the keys MUST be: S sketch, E extrude or push-pull, R revolve, F fillet, C chamfer, H hole, P pattern, I insert part, M joint, D dimension, V split view, B status block, G guided mode, O projection, 1 to 7 standard views, W wire and J make jumper (Electronics). |
+| C2 | Outside a sketch the keys MUST be: S sketch, E extrude or push-pull, R revolve, F fillet, C chamfer, H hole, P pattern, I insert part, M joint, D dimension, V split view, B status block, G guided mode, O projection, Shift+M measure, 1 to 7 standard views, W wire and J make jumper (Electronics). |
 | C3 | Space MUST repeat the last tool, except that in a sketch with a selection it lists the valid constraints, and in an exploded view it plays or reverses the explosion. |
 | C4 | The app-wide keys MUST be: Enter commit, Esc cancel then clear, Tab next value field, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z redo, Ctrl/Cmd+S save, Ctrl/Cmd+K command search, Ctrl/Cmd+E export, Ctrl/Cmd+1 to 5 workspaces, F1 help. |
 | C5 | In a sketch, the sketch tools' own letters MUST take precedence over C2. |

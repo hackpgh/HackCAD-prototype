@@ -2,8 +2,8 @@
 id: R-CAM-037
 title: Height map for shallow cuts
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: REQ.CAM
 slot: reqs
 order: 37
@@ -11,7 +11,8 @@ source: [F-CAM-6.AC5, F-CAM-6.C5]
 constrained_by: [A-CAM-1, A-CAM-3, A-PROF-1]
 design: [SCR-CAM-05.E6, DLG-CAM-06.E1, DLG-CAM-06.E2, DLG-CAM-06.E3, DLG-CAM-06.E4, DLG-CAM-06.E5, DLG-CAM-06.S1, DLG-CAM-06.S2, DLG-CAM-06.I2]
 requires: [R-CAM-035, R-CAM-025, R-CAM-029]
-hash: 0431e40e2dcb
+hash: 13a228d49e29
+refs: [A-CAM-1, A-CAM-3]
 ---
 
 C1: A-CAM-1 MUST offer a grid of 5 x 3 points by default, from 2 x 2 to 20 x 20, over the area to be isolated.

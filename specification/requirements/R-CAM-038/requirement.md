@@ -2,8 +2,8 @@
 id: R-CAM-038
 title: Mill this board
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: REQ.CAM
 slot: reqs
 order: 38
@@ -11,11 +11,12 @@ source: [F-CAM-8.C5, F-CAM-8.AC2, F-CAM-8.AC4]
 constrained_by: [A-CAM-1, A-ELEC-1, A-CAM-3]
 design: [SCR-CAM-05.I1, SCR-CAM-05.E1, SCR-CAM-05.S2, SCR-CAM-05.S3]
 requires: [R-CAM-036, R-CAM-026]
-hash: ec21a4434406
+hash: 044bb8d8f7fd
+refs: [A-CAM-1, A-CAM-3]
 ---
 
 C1: A-CAM-1 MUST make a complete job from a board with one action: the space's board-milling machine, copper-clad stock of the board's thickness with a margin of at least 12.35 mm if pins are needed, the zero, and the operations of the board sequence.
-C2: A-CAM-1 MUST choose the machine that the space library marks for circuit boards (the Genmitsu at HackPGH).
+C2: A-CAM-1 MUST choose the machine that the space library marks for circuit boards.
 C3: A-CAM-1 MUST ask when there is none or more than one.
 C4: A-CAM-1 MUST make the affected operations again when traces, holes, the outline or the board's rules change, keeping the member's changes to bits, feeds, passes and tabs.
 C5: A-CAM-1 MUST mark the simulation out of date after every change to the board's geometry.

@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.2.0
+spec_version: 0.3.0
 status: draft
 updated: 2026-12-14
 page_id: REQ.VIEW
@@ -136,8 +136,43 @@ This is a Could item (UF-79).
 
 **Verification.** Qt Test with image checks.
 
+---
+
+### R-VIEW-011 — Exact measurements between picked geometry
+
+**Requirement.** The core answers one question: what is the size of this, or the distance and angle between these two? It uses the exact shape, never the triangles on screen, so a hole's diameter is its true diameter.
+
+- **One pick** gives an edge's length, a round edge's or face's radius and diameter, a flat face's area, or a corner's position.
+- **Two picks** give the smallest distance, the two nearest points, and the difference along X, Y and Z.
+- **Two round things** also give the distance between their centres or axes.
+- **Two straight or flat things** that are not parallel also give their angle, from 0° to 90°, and its other side (45° and 135°). Parallel things give only a distance.
+- **Parts in an assembly** are measured where they stand.
+- **Touching** things give 0, and the answer says whether the bodies only touch or overlap.
+
+Values are exact to 0.0001 mm and 0.001° for bodies up to 2000 mm. A pick that no longer exists gives an error, not a number. Asking changes nothing in the project.
+
+**Rationale.** Members trust the number and cut to it. Measuring the display mesh would report a round hole as slightly too small. The angle between two faces has two valid readings, so both are returned. The accuracy, the parallel limit and the area of a face are assumed; the reference guide names only distance, angle and radius (SRC-18#p28).
+
+**Verification.** GoogleTest on solids whose sizes are known.
+
+---
+
+### R-VIEW-012 — Measure tool
+
+**Requires:** R-VIEW-011, R-VIEW-004
+
+**Requirement.** Measure starts from the toolbar, the View menu, command search or Shift+M, and also works while a sketch is open. The first click shows that thing's own size. The second shows the distance or angle between the two, with a grey line or arc and a label in the viewport. The next click starts over, so several sizes can be checked in a row. Esc clears, and a second Esc or "Done" closes the tool.
+
+Values use the project's units and decimals and can be copied. If the model changes, the value follows; if a picked edge no longer exists, the panel says so instead of showing an old number. Nothing is added to the history or the file, and an open sketch continues where it was.
+
+**Rationale.** The reference guide gives Measure the key M (SRC-18#p28), but M is Joint in the UX design (SRC-16#p34). Shift+M keeps both without giving a key two meanings. The grey matches reference dimensions, which are also values that drive nothing. The 100 ms limit, the key and the Copy button are assumed.
+
+**Verification.** Qt Test drives the picks and checks the label, the clipboard and the unsaved-change mark.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -394,7 +394,7 @@ flowchart TD
 **States.**
 
 - state blocked: at least one reason → "This job cannot be posted yet" with E5; Save files is absent, not just greyed
-- state machine not ready: values are missing → "The Genmitsu's bit-change commands have not been set up" or "Travel Z is missing", with Finish setup
+- state machine not ready: values are missing → "This machine's bit-change commands have not been set up" or "Travel Z is missing", with Finish setup
 - state ready: no reasons → files listed and Save files available
 - state saved: files written → names and folder, with Open folder and Print setup sheet
 - state write error: the folder cannot be written → "Nothing was saved" with the cause and Change folder

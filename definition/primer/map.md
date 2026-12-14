@@ -15,16 +15,16 @@ F-CAM-1 | requirements | active | 0.2.0 r0 | FEAT.CAM | Jobs, setups and two-sid
 F-CAM-2 | requirements | active | 0.2.0 r0 | FEAT.CAM | 2.5D operations
 F-CAM-3 | requirements | active | 0.2.0 r0 | FEAT.CAM | Tool library, feeds and speeds
 F-CAM-4 | requirements | active | 0.2.0 r0 | FEAT.CAM | Toolpath and stock simulation
-F-CAM-5 | requirements | active | 0.2.0 r0 | FEAT.CAM | Safe G-code posting
-F-CAM-6 | requirements | active | 0.2.0 r0 | FEAT.CAM | Machine setup and air cut
+F-CAM-5 | requirements | active | 0.3.0 r1 | FEAT.CAM | Safe G-code posting
+F-CAM-6 | requirements | active | 0.3.0 r1 | FEAT.CAM | Machine setup and air cut
 F-CAM-7 | requirements | active | 0.2.0 r0 | FEAT.CAM | Relief from depth maps
-F-CAM-8 | requirements | active | 0.2.0 r0 | FEAT.CAM | PCB isolation milling
+F-CAM-8 | requirements | active | 0.3.0 r1 | FEAT.CAM | PCB isolation milling
 F-DRW-1 | requirements | active | 0.2.0 r0 | FEAT.DRW | Drawing sheets and projected views
 F-DRW-2 | requirements | active | 0.2.0 r0 | FEAT.DRW | Section views and model dimensions on sheets
 F-DRW-3 | requirements | active | 0.2.0 r0 | FEAT.DRW | Hole tables and thread callouts
 F-DRW-4 | requirements | active | 0.2.0 r0 | FEAT.DRW | GD&T basics and general tolerance block
 F-ELEC-1 | requirements | active | 0.2.0 r0 | FEAT.ELEC | KiCad board link
-F-ELEC-2 | requirements | active | 0.2.0 r0 | FEAT.ELEC | In-app 1–2 layer boards and route assist
+F-ELEC-2 | requirements | active | 0.3.0 r1 | FEAT.ELEC | In-app 1–2 layer boards and route assist
 F-ELEC-3 | requirements | active | 0.2.0 r0 | FEAT.ELEC | One netlist, three views; proto boards
 F-ELEC-4 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Promote and auto layout
 F-ELEC-5 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Enclosure from board, place from case
@@ -90,6 +90,7 @@ F-VIEW-3 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Section view
 F-VIEW-4 | requirements | active | 0.2.0 r0 | FEAT.VIEW | See-through occluders
 F-VIEW-5 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Status block
 F-VIEW-6 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Appearance materials
+F-VIEW-7 | requirements | active | 0.3.0 r0 | FEAT.VIEW | Measure
 F-WOOD-1 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Stock library
 F-WOOD-2 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Cut parts from stock with grain
 F-WOOD-3 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Joinery

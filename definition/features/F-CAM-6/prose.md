@@ -1,4 +1,4 @@
-**Problem.** The space's Genmitsu and industrial CNC have no known travel or limits (SRC-15#p56, SRC-15#p62). Guessing them is dangerous. Copper-clad is never perfectly flat, so a shallow cut goes too deep in one corner and misses another (SRC-19#p25).
+**Problem.** Some machines, such as the space's older industrial CNC, have no known travel or limits (SRC-15#p56, SRC-15#p62). Guessing them is dangerous. Copper-clad is never perfectly flat, so a shallow cut goes too deep in one corner and misses another (SRC-19#p25).
 
 **Change.** A guided setup asks for measured values, writes a harmless test file, and turns what the member saw into corrections. Uneven blanks are measured on a grid before cutting.
 

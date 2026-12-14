@@ -2,8 +2,8 @@
 id: R-CAM-026
 title: Bit changes follow the machine's profile
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: REQ.CAM
 slot: reqs
 order: 26
@@ -11,7 +11,8 @@ source: [F-CAM-5.AC5, F-CAM-5.C5, F-CAM-5.C6, F-CAM-5.AC4]
 constrained_by: [A-CAM-3, A-PROF-1]
 design: [DLG-CAM-03.E1, DLG-CAM-03.E2, DLG-CAM-04.E5, DLG-CAM-04.E6, DLG-CAM-04.S4]
 requires: [R-CAM-024, R-CAM-025]
-hash: b77442a35e62
+hash: d39edfc2fe85
+refs: [A-CAM-3, A-PROF-1]
 ---
 
 C1: A-CAM-3 MUST write one file per setup, with the bit changes inside it, for a profile in the mode "one file per setup", and one file per bit in running order, numbered from 01, for a profile in the mode "one file per bit".

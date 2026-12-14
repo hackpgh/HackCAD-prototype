@@ -14,7 +14,7 @@
 **Done when.**
 
 - The night-light board gives four operations in this order: isolation, 0.9 mm drills, 1.0 mm drills, outline (SRC-21#p14, step 12) (UC-1).
-- The double-sided handheld board gives two setups with registration pins that simulate with 0 warnings and post one file per side on the Genmitsu once its profile is complete (SRC-19#p25, step 22; SRC-31) (UC-2).
+- The double-sided handheld board gives two setups with registration pins that simulate with 0 warnings and post one file per side on a machine whose profile is Ready and that can change tools during a job (SRC-19#p25, step 22) (UC-2).
 - A gap narrower than the bit's cut is marked on the board with both widths, and a finer bit is offered (UC-1).
 - Moving a trace after the job is made updates the isolation cut and requires a new simulation (UC-1).
 - The same board imported as SVG or DXF copper layers gives the same cuts (UC-3).

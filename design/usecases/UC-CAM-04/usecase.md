@@ -2,8 +2,8 @@
 id: UC-CAM-04
 title: Set up an unknown machine
 status: active
-version: 0.1.0
-rev: 0
+version: 0.2.0
+rev: 1
 maturity: draft
 area: CAM
 persona: [all]
@@ -13,8 +13,9 @@ satisfies: [F-CAM-6.AC1, F-CAM-6.AC2, F-CAM-6.AC3, F-CAM-6.AC4]
 screens: [DLG-CAM-04]
 flow: FL-CAM-02
 source: [SRC-15#p10, SRC-16#p27]
-hash: 6157348c130d
+hash: 9cda9c76c103
 pins: [definition@0.2.0]
+refs: [DLG-CAM-04, UC-19]
 ---
 
 G1: Make a trusted profile for a machine with unknown specifications (SRC-15's UC-19).

@@ -2,8 +2,8 @@
 id: R-ELEC-016
 title: Mill this board
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: REQ.ELEC
 slot: reqs
 order: 16
@@ -11,7 +11,8 @@ source: [F-ELEC-2.C8, F-ELEC-2.AC9, F-ELEC-2.AC10, F-ELEC-2.AC11, SRC-16#p26, SR
 requires: [R-ELEC-010]
 constrained_by: [A-ELEC-1, A-CAM-1, A-CAM-3, A-UI-1]
 design: [SCR-ELEC-02.E17, SCR-ELEC-02.E18, SCR-ELEC-02.S6, SCR-ELEC-02.S9]
-hash: 33c500ad685b
+hash: 81b4ab29d2d6
+refs: [A-CAM-1, A-CAM-3, A-ELEC-1, A-UI-1]
 ---
 
 C1: A-ELEC-1 MUST hand A-CAM-1 one snapshot of the board: per copper side the copper areas by net, the list of holes with position and diameter, the outline, the thickness, the rules, the bit and depth, and a revision hash of all of these.
@@ -23,4 +24,4 @@ C6: A-UI-1 MUST refuse to create the job while the design check has errors and l
 C7: A-ELEC-1 MUST draw each gap that A-CAM-1 reports as too narrow for the bit on the board, with the measured gap and the width needed, and remove the mark when a new snapshot no longer has it.
 C8: A-ELEC-1 MUST mark the job as out of date as soon as the board's revision hash differs from the job's, and A-CAM-3 refuses to post a job that is out of date.
 C9: A-UI-1 MUST offer Update job on a job that is out of date, which sends a new snapshot and keeps the job's own settings.
-V1: The night light gives one setup with 12 holes of 0.9 mm and 30 of 1.0 mm and, on the Genmitsu, one G-code file; moving a part afterwards marks the job as out of date.
+V1: The night light gives one setup with 12 holes of 0.9 mm and 30 of 1.0 mm and, on a machine that can change tools during a job, one G-code file; moving a part afterwards marks the job as out of date.

@@ -1,0 +1,1 @@
+A small panel that reads sizes from the model. Values look like reference dimensions, so they are not mistaken for numbers that drive the model. The exact strings, the Copy button and the Shift+M key are assumed; the reference guide gives the key as M, which is already Joint.

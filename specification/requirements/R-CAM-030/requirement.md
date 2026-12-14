@@ -2,8 +2,8 @@
 id: R-CAM-030
 title: Air-cut test and corrections
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: REQ.CAM
 slot: reqs
 order: 30
@@ -11,7 +11,8 @@ source: [F-CAM-6.AC1, F-CAM-6.AC2, F-CAM-6.AC3, F-CAM-6.C2, F-CAM-6.C3]
 constrained_by: [A-CAM-3, A-PROF-1]
 design: [DLG-CAM-04.E8, DLG-CAM-04.E9, DLG-CAM-04.S2, DLG-CAM-04.S3]
 requires: [R-CAM-029, R-CAM-024]
-hash: 569692b6e89e
+hash: 71e79033f995
+refs: [A-CAM-3, A-PROF-1]
 ---
 
 C1: A-CAM-3 MUST write a test with a 50 mm square, a 50 mm circle and a 10 mm Z movement, with every point at least 10 mm above zero, no spindle start, no bit change, and a feed of at most 500 mm/min or the machine's maximum if that is lower.

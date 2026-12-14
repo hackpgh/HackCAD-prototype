@@ -2,8 +2,8 @@
 id: R-ELEC-041
 title: Automatic single-sided routing with jumpers
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: REQ.ELEC
 slot: reqs
 order: 41
@@ -11,7 +11,8 @@ source: [F-ELEC-4.C4, F-ELEC-4.AC3, F-ELEC-4.AC11, SRC-15#p32, SRC-15#p45, SRC-2
 requires: [R-ELEC-018, R-ELEC-040]
 constrained_by: [A-ELEC-2]
 design: [SCR-ELEC-05.E3]
-hash: 66e91765a949
+hash: 80a9279dbd52
+refs: [A-ELEC-2, R-ELEC-018]
 ---
 
 C1: A-ELEC-2 MUST route all open connections of a single-sided board with a grid maze router at the board's rules, on the copper side only.

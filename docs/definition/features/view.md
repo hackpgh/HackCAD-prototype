@@ -1,6 +1,6 @@
 ---
 title: "Features: Viewport and display"
-def_version: 0.2.0
+def_version: 0.3.0
 status: draft
 updated: 2026-12-14
 page_id: FEAT.VIEW
@@ -132,8 +132,38 @@ page_id: FEAT.VIEW
 
 **Outcome:** Both looks have been seen without changing the model.
 
+### F-VIEW-7 — Measure
+
+**Requires:** F-VIEW-1
+
+**Problem.** Members constantly need to know how far apart two things are: will this screw reach, is this wall thick enough, does the drawer clear the rail. Without a measuring tool they must add a dimension to a sketch just to read a number, which changes the model.
+
+**Change.** Measure reads a distance, an angle or a radius from whatever the member clicks, in one part or between parts. One click on an edge gives its length, or the diameter and radius if it is round. A second click gives the distance or the angle between the two. For round things, the distance between centres is shown as well as the gap, because either may be the one wanted.
+
+The value is for reading only. Nothing joins the history, nothing needs saving, and exports are unaffected.
+
+**Done when.** The corners of a 40 x 20 x 10 mm box measure 45.83 mm apart, an 8 mm hole shows 8 mm diameter and 4 mm radius, two holes show the distance between their centres, the gap between two parts can be read, and the project is unchanged afterwards.
+
+**F-VIEW-7.UC-1 — Check a size**
+
+**Actor:** Member designing a part. **Precondition:** The project has at least one body or visible sketch.
+
+**Goal:** Know a distance, an angle or a hole size.
+
+**Outcome:** The member has read the value, and the project is unchanged.
+
+**F-VIEW-7.UC-2 — Check the clearance between parts**
+
+**Actor:** Member fitting parts together. **Precondition:** Two parts, or a part and a reference body, are visible.
+
+**Goal:** Know whether there is room between them.
+
+**Outcome:** The member knows the smallest gap and where it is.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.0 | 2026-12-14 | New F-VIEW-7: Measure |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

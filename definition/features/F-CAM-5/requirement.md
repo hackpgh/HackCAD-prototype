@@ -2,14 +2,15 @@
 id: F-CAM-5
 title: Safe G-code posting
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: FEAT.CAM
 slot: features
 order: 5
-source: [SRC-15#p34, SRC-15#p54, SRC-15#p56, SRC-15#p26, SRC-16#p25, SRC-16#p26, SRC-20#p24, SRC-20#p25, SRC-21#p14, SRC-29#p9, SRC-31]
+source: [SRC-15#p34, SRC-15#p54, SRC-15#p56, SRC-15#p26, SRC-16#p25, SRC-16#p26, SRC-20#p24, SRC-20#p25, SRC-21#p14, SRC-29#p9, SRC-31, SRC-32]
 requires: [F-CAM-4]
-hash: 33c735783204
+hash: c869e34e8705
+refs: [UC-1, UC-2, UC-3]
 ---
 
 G1: Nothing reaches a machine until it has been checked, and a first run cuts air.
@@ -27,4 +28,4 @@ AC4: A machine profile without its travel or its bit-change commands cannot be p
 AC5: On a machine that changes bits during a job, each side is one file; on a machine that cannot, each bit is one file, numbered in running order (UC-3).
 AC6: The printed setup sheet shows both setups, the step order, the bits with their drawers, the zero, the flip direction and a safety check on one page (SRC-20#p25, step 23) (UC-1).
 AC7: The first run of every new kind of job is made in air at the space with a member present before anything is cut (SRC-29#p9) (UC-1).
-N1: The Genmitsu runs the space's own controller software, with a bitsetter that measures the bit again after each change (SRC-31). The command it expects, and whether the G-code or the controller starts the measurement, are not yet known. Its profile cannot post until they are.
+N1: The Genmitsu is out of scope until the space has written its controller (SRC-32). Nothing here depends on it: it can be added later as a machine profile, without a change to HackCAD.

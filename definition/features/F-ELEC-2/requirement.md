@@ -2,14 +2,15 @@
 id: F-ELEC-2
 title: In-app 1–2 layer boards and route assist
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.0
+rev: 1
 page: FEAT.ELEC
 slot: features
 order: 2
 source: [SRC-15#p7, SRC-15#p20, SRC-15#p28, SRC-15#p32, SRC-15#p61, SRC-16#p22, SRC-18#p30, SRC-18#p38, SRC-19#p4, SRC-19#p6, SRC-19#p7, SRC-19#p8, SRC-19#p10, SRC-19#p11, SRC-19#p25, SRC-21#p12, SRC-21#p14, SRC-28#p13, SRC-28#p14, SRC-31]
 requires: [F-ELEC-3, F-LIB-1, F-LIB-2, F-CAM-3, F-CAM-8]
-hash: 6f67a27357d6
+hash: 06864cec7a50
+refs: [UC-1, UC-2, UC-3, UC-4]
 ---
 
 G1: A member wants to design a simple board and mill it at the space without learning a full electronics CAD tool.
@@ -30,9 +31,9 @@ AC5: A finished board reports 0 errors and 0 unrouted connections (UC-1) (SRC-19
 AC6: The 3D board shows each part at its library height and names any part whose height is not known (UC-2) (SRC-19#p11, step 8).
 AC7: Turning the night light's open 5V connection into a jumper adds two pads 0.3 in apart, makes all 10 connections and passes the design check (UC-3) (SRC-21#p12, step 10).
 AC8: Turning a jumper back into a trace removes its pads when a copper path exists, and otherwise keeps the jumper and says why (UC-3).
-AC9: The night light board goes to milling as isolation, 0.9 mm drills, 1.0 mm drills and outline, in that order, as one G-code file on the Genmitsu; a double-sided board gives one file per side (UC-4) (SRC-21#p14, step 12; SRC-19#p25, step 22; SRC-31).
+AC9: The night light board goes to milling as isolation, 0.9 mm drills, 1.0 mm drills and outline, in that order, as one G-code file on a machine that can change tools during a job; a double-sided board gives one file per side (UC-4) (SRC-21#p14, step 12; SRC-19#p25, step 22; SRC-31).
 AC10: After the board is edited, its milling job is either updated or marked as out of date; it never silently posts the old board (UC-4).
 AC11: A gap too narrow for the chosen bit is marked on the board before anything is posted (UC-4).
 AC12: The controller template opens with 0 unrouted connections, and a board with more than 50 connections suggests KiCad (UC-1) (SRC-19#p10, step 7).
-N1: SRC-21#p14 writes one G-code file per tool change. SRC-31 replaces that for the Genmitsu: its controller changes tools mid-job and its bitsetter restores Z, so a board job is one file per side.
+N1: SRC-21#p14 writes one G-code file per tool change. That stays the behaviour for a machine that cannot change tools during a job; on any other, a board job is one file per side (SRC-16#p26).
 N2: The 50-connection threshold is assumed; the source says only "many more nets" than the handheld's 22.

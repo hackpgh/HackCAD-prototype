@@ -22,4 +22,4 @@
 - The printed setup sheet shows both setups, the step order, the bits with their drawers, the zero, the flip direction and a safety check on one page (SRC-20#p25, step 23) (UC-1).
 - The first run of every new kind of job is made in air at the space with a member present before anything is cut (SRC-29#p9) (UC-1).
 
-**Note.** The Genmitsu runs the space's own controller software, with a bitsetter that measures the bit again after each change (SRC-31). The command it expects, and whether the G-code or the controller starts the measurement, are not yet known. Its profile cannot post until they are.
+**Note.** The Genmitsu is out of scope until the space has written its controller (SRC-32). Nothing here depends on it: it can be added later as a machine profile, without a change to HackCAD.

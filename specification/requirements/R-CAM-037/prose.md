@@ -8,6 +8,6 @@
 - The toolpath engine must not extrapolate beyond the grid; the job is refused when isolation lies outside it.
 - The G-code post must block posting while a height map is on and incomplete, and must discard the height map when the zero, the blank or the machine changes.
 
-**Rationale.** UF-63 asks for the fallback without a probe, and SRC-19#p25 uses a 5 x 3 grid on the Genmitsu, whose profile records a probe. Which probe command the space's own controller expects is as unknown as its bit-change command, so it too must come from the template; until then the manual steps are used. A map of another blank is worse than none. The limits are assumed.
+**Rationale.** UF-63 asks for the fallback without a probe, and SRC-19#p25 uses a 5 x 3 grid on a machine with a probe. Controllers differ in their probe command, so it must come from the template; without one, the manual steps are used. A map of another blank is worse than none. The limits are assumed.
 
 **Verification.** GoogleTest with a tilted plane and wrong results; a manual test on the machine. On a tilted test plane, the isolation's depth below the surface stays the same over the whole board.

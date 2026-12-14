@@ -179,6 +179,10 @@ Ten steps build the case around the board: an outline, a tapered body, rounded e
 
 **What happens:** a rounded outline 240 × 105 mm surrounds the board.
 
+!!! note "Check this size"
+    The board is 88 mm high, so 10 mm on both sides gives 108 mm, not the 105 mm shown here and in the
+    picture. HackCAD follows the offset.
+
 ### Step 10 · Extrude with a taper
 
 ![Step 10: Extrude with a taper](img/retro-handheld/step-10.jpg)

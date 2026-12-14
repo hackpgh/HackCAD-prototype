@@ -1,6 +1,6 @@
 ---
 title: "Features: CAM"
-def_version: 0.2.0
+def_version: 0.3.0
 status: draft
 updated: 2026-12-14
 page_id: FEAT.CAM
@@ -249,7 +249,7 @@ page_id: FEAT.CAM
 - The printed setup sheet shows both setups, the step order, the bits with their drawers, the zero, the flip direction and a safety check on one page (SRC-20#p25, step 23) (UC-1).
 - The first run of every new kind of job is made in air at the space with a member present before anything is cut (SRC-29#p9) (UC-1).
 
-**Note.** The Genmitsu runs the space's own controller software, with a bitsetter that measures the bit again after each change (SRC-31). The command it expects, and whether the G-code or the controller starts the measurement, are not yet known. Its profile cannot post until they are.
+**Note.** The Genmitsu is out of scope until the space has written its controller (SRC-32). Nothing here depends on it: it can be added later as a machine profile, without a change to HackCAD.
 
 **F-CAM-5.UC-1 — Post a first job and run it in air**
 
@@ -285,7 +285,7 @@ page_id: FEAT.CAM
 
 **Requires:** F-CAM-5
 
-**Problem.** The space's Genmitsu and industrial CNC have no known travel or limits (SRC-15#p56, SRC-15#p62). Guessing them is dangerous. Copper-clad is never perfectly flat, so a shallow cut goes too deep in one corner and misses another (SRC-19#p25).
+**Problem.** Some machines, such as the space's older industrial CNC, have no known travel or limits (SRC-15#p56, SRC-15#p62). Guessing them is dangerous. Copper-clad is never perfectly flat, so a shallow cut goes too deep in one corner and misses another (SRC-19#p25).
 
 **Change.** A guided setup asks for measured values, writes a harmless test file, and turns what the member saw into corrections. Uneven blanks are measured on a grid before cutting.
 
@@ -390,7 +390,7 @@ page_id: FEAT.CAM
 **Done when.**
 
 - The night-light board gives four operations in this order: isolation, 0.9 mm drills, 1.0 mm drills, outline (SRC-21#p14, step 12) (UC-1).
-- The double-sided handheld board gives two setups with registration pins that simulate with 0 warnings and post one file per side on the Genmitsu once its profile is complete (SRC-19#p25, step 22; SRC-31) (UC-2).
+- The double-sided handheld board gives two setups with registration pins that simulate with 0 warnings and post one file per side on a machine whose profile is Ready and that can change tools during a job (SRC-19#p25, step 22) (UC-2).
 - A gap narrower than the bit's cut is marked on the board with both widths, and a finer bit is offered (UC-1).
 - Moving a trace after the job is made updates the isolation cut and requires a new simulation (UC-1).
 - The same board imported as SVG or DXF copper layers gives the same cuts (UC-3).
@@ -429,4 +429,6 @@ page_id: FEAT.CAM
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

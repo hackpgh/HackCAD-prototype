@@ -5,7 +5,7 @@ id | kind | status | version r# | page | title
 DLG-ASM-01 | screens | active | 0.1.0 r0 | - | Joint
 DLG-CAM-01 | screens | active | 0.1.0 r0 | - | Job setup
 DLG-CAM-02 | screens | active | 0.1.0 r0 | - | Add setup
-DLG-CAM-03 | screens | active | 0.1.0 r0 | - | Post G-code
+DLG-CAM-03 | screens | active | 0.2.0 r1 | - | Post G-code
 DLG-CAM-04 | screens | active | 0.1.0 r0 | - | Machine setup
 DLG-CAM-05 | screens | active | 0.1.0 r0 | - | Relief
 DLG-CAM-06 | screens | active | 0.1.0 r0 | - | Height map
@@ -152,6 +152,7 @@ SCR-SHELL-06 | screens | active | 0.1.0 r0 | - | View controls
 SCR-SHELL-07 | screens | active | 0.1.0 r0 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.1.0 r0 | - | Status block
 SCR-SHELL-09 | screens | active | 0.1.0 r0 | - | Appearance panel
+SCR-SHELL-10 | screens | active | 0.2.0 r0 | - | Measure panel
 SCR-SKETCH-01 | screens | active | 0.1.0 r0 | - | Sketch mode
 SCR-SKETCH-02 | screens | active | 0.1.0 r0 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.1.0 r0 | - | Corners panel
@@ -176,7 +177,7 @@ UC-ASM-04 | usecases | active | 0.1.0 r0 | - | Print the bill of materials
 UC-CAM-01 | usecases | active | 0.1.0 r0 | - | Set up and simulate a two-sided job
 UC-CAM-02 | usecases | active | 0.1.0 r0 | - | Carve a relief
 UC-CAM-03 | usecases | active | 0.1.0 r0 | - | Mill a circuit board
-UC-CAM-04 | usecases | active | 0.1.0 r0 | - | Set up an unknown machine
+UC-CAM-04 | usecases | active | 0.2.0 r1 | - | Set up an unknown machine
 UC-CAM-05 | usecases | active | 0.1.0 r0 | - | Post a job and try it in air
 UC-CAM-06 | usecases | active | 0.1.0 r0 | - | Machine a casting held in a vise
 UC-DRAW-01 | usecases | active | 0.1.0 r0 | - | Draw a part and take it to the bench
@@ -242,6 +243,7 @@ UC-SHELL-07 | usecases | active | 0.1.0 r0 | - | Preview a finish
 UC-SHELL-08 | usecases | active | 0.1.0 r0 | - | Set HackCAD up for the way I work
 UC-SHELL-09 | usecases | active | 0.1.0 r0 | - | Undo an experiment
 UC-SHELL-10 | usecases | active | 0.1.0 r0 | - | Save a project and open it elsewhere
+UC-SHELL-11 | usecases | active | 0.2.0 r0 | - | Measure something in the model
 UC-SKETCH-01 | usecases | active | 0.1.0 r0 | - | Sketch on a face or plane and finish
 UC-SKETCH-02 | usecases | active | 0.1.0 r0 | - | Make a sketch fully defined
 UC-SKETCH-03 | usecases | active | 0.1.0 r0 | - | Settle a clash between two rules
@@ -280,7 +282,7 @@ UXR-PARAM-002 | requirements | active | 0.1.0 r0 | - | Values read in the projec
 UXR-PRINT-001 | requirements | active | 0.1.0 r0 | - | Gaps are shown with a number and a plain word
 UXR-SHELL-001 | requirements | active | 0.1.0 r0 | - | One cycle for every tool
 UXR-SHELL-002 | requirements | active | 0.1.0 r0 | - | Colour roles, never colour alone
-UXR-SHELL-003 | requirements | active | 0.1.0 r0 | - | Keyboard map
+UXR-SHELL-003 | requirements | active | 0.2.0 r1 | - | Keyboard map
 UXR-SHELL-004 | requirements | active | 0.1.0 r0 | - | Size, density and motion
 UXR-SHELL-005 | requirements | active | 0.1.0 r0 | - | Units and values in fields
 UXR-SHELL-006 | requirements | active | 0.1.0 r0 | - | Empty panels and recommendations explain themselves

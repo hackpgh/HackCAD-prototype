@@ -1,6 +1,6 @@
 ---
 title: "Requirements: CAM"
-spec_version: 0.2.0
+spec_version: 0.3.0
 status: draft
 updated: 2026-12-14
 page_id: REQ.CAM
@@ -67,19 +67,18 @@ page_id: REQ.CAM
 
 **Requires:** R-CAM-001
 
-**Requirement.** HackCAD ships two CNC profiles, the Shapeoko 3 XL and the space's Genmitsu. A profile is either Ready or Not ready. Readiness is always worked out from its contents, so nobody can simply tick it. The Shapeoko is Ready. The Genmitsu is Not ready: its travel has not been measured and the bit-change commands of the space's own controller are not known.
+**Requirement.** HackCAD ships one CNC profile, the Shapeoko 3 XL; other machines are added with the setup wizard (R-CAM-029). A profile is either Ready or Not ready. Readiness is always worked out from its contents, so nobody can simply tick it. The Shapeoko is Ready.
 
 - The profile store must hold, for each machine, its travel in X, Y and Z, the maximum feed in X/Y and in Z, the lowest and highest spindle speed, who starts the spindle (the G-code or the member by hand), the output units, the file mode, the way Z is measured again after a bit change, bitsetter, probe and tapping support, axis directions and scales, a dialect template, and where each value came from (measured, published or not set).
 - The profile store must report a profile as Ready only when all travels, feeds and spindle speeds are finite and greater than zero, the lowest spindle speed is not above the highest, the template is valid, and no air-cut confirmation is outstanding.
 - The profile store must report a profile whose file mode is one file per setup as Not ready while its template's bit-change block is empty.
 - The profile store must work out readiness from the stored values every time it is asked, and must ignore any readiness flag found in a file.
 - The profile store must ship "Shapeoko 3 XL" with travel 812 x 406 x 76 mm marked "published", one file per setup with a pause for each bit, Z touched off by hand at the pause, a spindle switched by hand, and no probe.
-- The profile store must ship "Genmitsu (HackPGH)" with one file per setup, bit changes during the job, bitsetter yes and probe yes, and with its travel, feeds, spindle range and bit-change block not set.
 - The profile store must list by name every value that keeps a profile from being Ready.
 
-**Rationale.** A guess here can drive a machine into its end stops. The developer decided that the Genmitsu must not post until its travel is entered, and that it changes bits during a job (SRC-31). The mill stand tutorial shows a library mill with 11.8 x 7.1 in of travel (SRC-23#p16); that figure is an example, has no Z, and is deliberately not filled in. **The Shapeoko's travel** is the smaller of two published listings, because no source document gives a measured value: 32 x 16 x 3 in (812.8 x 406.4 x 76.2 mm) at [SparkFun](https://www.sparkfun.com/shapeoko-xl-z-plus-no-router-69mm.html), against 33 x 16 x 3 in at [Easel](https://easel.com/partners/machines/carbide3d-shapeoko-3) (both checked 2026-12-14 through search results; no official Carbide 3D data sheet was found). **Assumed:** its hand-switched spindle and hand touch-off. All three must be confirmed on the space's machine before the stage S10 gate.
+**Rationale.** A guess here can drive a machine into its end stops. So a machine cannot be posted to until its travel and its bit-change commands are entered. The Genmitsu is left out until the space has written its controller (SRC-32). The mill stand tutorial shows a library mill with 11.8 x 7.1 in of travel (SRC-23#p16); that figure is an example, has no Z, and is deliberately not filled in. **The Shapeoko's travel** is the smaller of two published listings, because no source document gives a measured value: 32 x 16 x 3 in (812.8 x 406.4 x 76.2 mm) at [SparkFun](https://www.sparkfun.com/shapeoko-xl-z-plus-no-router-69mm.html), against 33 x 16 x 3 in at [Easel](https://easel.com/partners/machines/carbide3d-shapeoko-3) (both checked 2026-12-14 through search results; no official Carbide 3D data sheet was found). **Assumed:** its hand-switched spindle and hand touch-off. All three must be confirmed on the space's machine before the stage S10 gate.
 
-**Verification.** GoogleTest reads the shipped profiles and takes required values away one at a time. A manual check compares the Shapeoko's profile with the real machine. On a fresh installation the Shapeoko is Ready, and the Genmitsu is Not ready with its travel and its bit-change commands both named.
+**Verification.** GoogleTest reads the shipped profiles and takes required values away one at a time. A manual check compares the Shapeoko's profile with the real machine. On a fresh installation the Shapeoko is Ready, and a test profile without travel and bit-change commands is Not ready, with both named.
 
 ---
 
@@ -492,7 +491,7 @@ page_id: REQ.CAM
 
 **Requires:** R-CAM-024, R-CAM-025
 
-**Requirement.** A machine profile says whether a job is written as one file per setup, with the bit changes inside it, or as one file per bit for machines that cannot change during a job. What happens at a change comes from the machine's template. HackCAD itself makes sure that the bit is clear of the work, that the spindle is stopped, and that the length of the old bit is never used for the new one. **Open point:** the Genmitsu runs controller software written by the space, with a bitsetter that measures Z again after each change (SRC-31). Two facts are still unknown: the command that this controller expects for a bit change, and whether the G-code or the controller starts the bitsetter. They are not guessed. Until the space supplies that block, the Genmitsu's template has an empty bit-change block, its profile cannot be Ready, and nothing can be posted to it, not even a job with a single bit.
+**Requirement.** A machine profile says whether a job is written as one file per setup, with the bit changes inside it, or as one file per bit for machines that cannot change during a job. What happens at a change comes from the machine's template. HackCAD itself makes sure that the bit is clear of the work, that the spindle is stopped, and that the length of the old bit is never used for the new one. The commands are never guessed: a template with an empty bit-change block is invalid, its profile cannot be Ready, and nothing can be posted to it, not even a job with a single bit.
 
 - The G-code post must write one file per setup, with the bit changes inside it, for a profile in the mode "one file per setup", and one file per bit in running order, numbered from 01, for a profile in the mode "one file per bit".
 - The G-code post must write these steps before every bit change, in this order: a move in Z alone to the safe height, the spindle stopped, and a wait of at least 3 s.
@@ -506,7 +505,7 @@ page_id: REQ.CAM
 
 **Rationale.** A bit that is 10 mm longer than the last one is driven 10 mm into the work, or the table, if the old length is kept. That is why no length is carried over and why an incomplete template blocks posting instead of falling back on a common command such as M6, which another controller might ignore or interpret differently. The mode "one file per bit" replaces the per-tool files of SRC-21#p14 for machines that cannot change during a job. For the Shapeoko, the space's sender is **assumed** to allow Z to be touched off at a program stop; the manual test of the shipped profile confirms it.
 
-**Verification.** GoogleTest uses a made-up test template for machines with a bitsetter, because the real block is not known. It covers the order of the steps, empty and incomplete blocks and both file modes. The change on the Genmitsu is a manual test that can only run once its block is supplied. In every file with more than one bit, an independent reader finds each change made at the safe height, with the spindle stopped, and the spindle running again before the bit goes down.
+**Verification.** GoogleTest uses a made-up test template for machines with a bitsetter, because no shipped machine has one. It covers the order of the steps, empty and incomplete blocks and both file modes. One change is also tried by hand on the Shapeoko. In every file with more than one bit, an independent reader finds each change made at the safe height, with the spindle stopped, and the spindle running again before the bit goes down.
 
 ---
 
@@ -554,7 +553,7 @@ page_id: REQ.CAM
 
 **Requires:** R-CAM-004, R-CAM-026
 
-**Requirement.** A wizard asks for what HackCAD must know about a machine and explains how to measure it. Nothing is filled in with a guess. The Genmitsu starts here, at its missing travel.
+**Requirement.** A wizard asks for what HackCAD must know about a machine and explains how to measure it. Nothing is filled in with a guess. An incomplete machine opens at its first missing value.
 
 - The app window must ask in this order for a starting template or a machine to copy, travel in X, Y and Z, units and maximum feeds, the spindle's range and who starts the spindle, the way bits are changed and Z is measured again, and probe support.
 - The app window must show empty fields for values that are not known, must not suggest a travel, and must not copy travel or an air-cut confirmation from another machine.
@@ -565,7 +564,7 @@ page_id: REQ.CAM
 
 **Rationale.** The source copies a known machine as a base (SRC-16#p27). Travel is left out of the copy, because a wrong travel is worse than none. The accepted ranges are assumed.
 
-**Verification.** Qt Test walks through the wizard; GoogleTest covers limits and saving. The Genmitsu's profile becomes Ready only after its travel, feeds, spindle and bit-change commands are supplied and the air-cut test is confirmed.
+**Verification.** Qt Test walks through the wizard; GoogleTest covers limits and saving. An incomplete profile becomes Ready only after its travel, feeds, spindle and bit-change commands are supplied and the air-cut test is confirmed.
 
 ---
 
@@ -583,9 +582,9 @@ page_id: REQ.CAM
 - The profile store must record the air cut as confirmed only when every axis moved the right way, both sides measure 50 mm within 0.5 mm, and the circle was round, all in the same test and after the last correction.
 - The profile store must require a new test after any change to travel, units, axis directions, scales or the start block.
 
-**Rationale.** The test and its corrections come from UC-19 (SRC-15#p56, SRC-16#p27). Scaling away a large error would hide a mistake in the units, which is a factor of 25.4. The 5%, the 0.5 mm and the feed limit are assumed. The test may run before the bit-change commands are known, so that the Genmitsu's travel and directions can be proved early; it still cannot be posted to.
+**Rationale.** The test and its corrections come from UC-19 (SRC-15#p56, SRC-16#p27). Scaling away a large error would hide a mistake in the units, which is a factor of 25.4. The 5%, the 0.5 mm and the feed limit are assumed. The test may run before the bit-change commands are known, so that the travel and directions of a new machine can be proved early; it still cannot be posted to.
 
-**Verification.** GoogleTest checks the text with the separate interpreter and applies corrections. The manual test runs on the Genmitsu. A machine with X reversed passes on the second test, and its circle still runs in the right direction.
+**Verification.** GoogleTest checks the text with the separate interpreter and applies corrections. The manual test runs on the Shapeoko, set up as if it were unknown. A machine with X reversed passes on the second test, and its circle still runs in the right direction.
 
 ---
 
@@ -716,7 +715,7 @@ page_id: REQ.CAM
 - The toolpath engine must not extrapolate beyond the grid; the job is refused when isolation lies outside it.
 - The G-code post must block posting while a height map is on and incomplete, and must discard the height map when the zero, the blank or the machine changes.
 
-**Rationale.** UF-63 asks for the fallback without a probe, and SRC-19#p25 uses a 5 x 3 grid on the Genmitsu, whose profile records a probe. Which probe command the space's own controller expects is as unknown as its bit-change command, so it too must come from the template; until then the manual steps are used. A map of another blank is worse than none. The limits are assumed.
+**Rationale.** UF-63 asks for the fallback without a probe, and SRC-19#p25 uses a 5 x 3 grid on a machine with a probe. Controllers differ in their probe command, so it must come from the template; without one, the manual steps are used. A map of another blank is worse than none. The limits are assumed.
 
 **Verification.** GoogleTest with a tilted plane and wrong results; a manual test on the machine. On a tilted test plane, the isolation's depth below the surface stays the same over the whole board.
 
@@ -729,13 +728,13 @@ page_id: REQ.CAM
 **Requirement.** One action on a board designed in HackCAD makes the whole job and keeps it in step with the board.
 
 - The toolpath engine must make a complete job from a board with one action: the space's board-milling machine, copper-clad stock of the board's thickness with a margin of at least 12.35 mm if pins are needed, the zero, and the operations of the board sequence.
-- The toolpath engine must choose the machine that the space library marks for circuit boards (the Genmitsu at HackPGH), and must ask when there is none or more than one.
+- The toolpath engine must choose the machine that the space library marks for circuit boards, and must ask when there is none or more than one.
 - The toolpath engine must make the affected operations again when traces, holes, the outline or the board's rules change, keeping the member's changes to bits, feeds, passes and tabs.
 - The toolpath engine must mark the simulation out of date after every change to the board's geometry.
 - The toolpath engine must keep a job for viewing after its board was deleted, and must refuse to post such a job.
 - The G-code post must write the board's job as one file per side with the bit changes inside it for a profile in the mode "one file per setup", and must refuse a board's job while its machine profile is not Ready.
 
-**Rationale.** SRC-16#p26 and SRC-19#p25 describe the one action. SRC-31 replaces the file per bit of SRC-21#p14 for the Genmitsu. Until the Genmitsu's profile is complete, the job can be planned and simulated, but not posted.
+**Rationale.** SRC-16#p26 and SRC-19#p25 describe the one action. One file per side (SRC-16#p26) replaces the file per bit of SRC-21#p14 on machines that can change bits during a job. On a machine whose profile is incomplete, the job can be planned and simulated, but not posted. No machine is marked for boards until the space marks one, so HackCAD asks.
 
 **Verification.** GoogleTest with both boards and a test profile that is Ready; Qt Test for the link. The handheld's double-sided board goes from one click to two clean setups.
 
@@ -760,4 +759,6 @@ page_id: REQ.CAM
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32); TC-2 no longer cites the removed clause C7 (SRC-32) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

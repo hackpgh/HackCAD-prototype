@@ -221,7 +221,7 @@ Each step has a screenshot of the whole HackCAD window. Orange numbered callouts
 
 **Why:** Fit sizes a hole from the part that goes in it. The bearing is pressed into the gear and onto a printed post, so the gear turns on the bearing, not on plastic. Test fit prints a thin ring with the same bore, so you can check the press before printing the big gear.
 
-**What happens:** the gear's bore becomes ×21.95: the bearing's 22 mm less the press allowance. The post shrinks to suit the bearing's 8 mm bore the same way.
+**What happens:** the gear's bore becomes Ø21.95: the bearing's 22 mm less the press allowance. The post shrinks to suit the bearing's 8 mm bore the same way.
 
 ### Step 15 · Mount the pan motor with adjustment slots
 

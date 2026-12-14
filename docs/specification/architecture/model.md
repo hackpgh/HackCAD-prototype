@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.2.0
+spec_version: 0.3.0
 status: draft
 updated: 2026-12-14
 page_id: ARCH.2
@@ -581,7 +581,7 @@ A printer the member uses, and the plates arranged for it. The profile part is s
 
 #### M-CAM-1 — Machine profile
 
-A CNC machine in the space: how far it travels, how fast, how it changes tools and which G-code it reads (SRC-15#p55-57). Travel can be unknown, as for the Genmitsu today; then the machine can be chosen for planning but not posted to. The Genmitsu changes tools inside a job and re-measures Z with a bitsetter (SRC-31).
+A CNC machine in the space: how far it travels, how fast, how it changes tools and which G-code it reads (SRC-15#p55-57). Travel can be unknown; then the machine can be chosen for planning but not posted to. Some machines change tools inside a job and re-measure Z with a bitsetter.
 
 **Level.** entity · **Realizes.** F-CAM-1, F-CAM-5, F-CAM-6
 
@@ -715,4 +715,6 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

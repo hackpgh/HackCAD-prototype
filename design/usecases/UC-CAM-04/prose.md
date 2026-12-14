@@ -1,1 +1,1 @@
-The Genmitsu arrives in this flow at step 2, because its profile ships without travel, and stops at X5 until its bit-change commands are supplied.
+A machine whose commands are not known yet stops at X5 and can be finished later.

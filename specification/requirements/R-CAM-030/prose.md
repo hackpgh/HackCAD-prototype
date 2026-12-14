@@ -8,6 +8,6 @@
 - The profile store must record the air cut as confirmed only when every axis moved the right way, both sides measure 50 mm within 0.5 mm, and the circle was round, all in the same test and after the last correction.
 - The profile store must require a new test after any change to travel, units, axis directions, scales or the start block.
 
-**Rationale.** The test and its corrections come from UC-19 (SRC-15#p56, SRC-16#p27). Scaling away a large error would hide a mistake in the units, which is a factor of 25.4. The 5%, the 0.5 mm and the feed limit are assumed. The test may run before the bit-change commands are known, so that the Genmitsu's travel and directions can be proved early; it still cannot be posted to.
+**Rationale.** The test and its corrections come from UC-19 (SRC-15#p56, SRC-16#p27). Scaling away a large error would hide a mistake in the units, which is a factor of 25.4. The 5%, the 0.5 mm and the feed limit are assumed. The test may run before the bit-change commands are known, so that the travel and directions of a new machine can be proved early; it still cannot be posted to.
 
-**Verification.** GoogleTest checks the text with the separate interpreter and applies corrections. The manual test runs on the Genmitsu. A machine with X reversed passes on the second test, and its circle still runs in the right direction.
+**Verification.** GoogleTest checks the text with the separate interpreter and applies corrections. The manual test runs on the Shapeoko, set up as if it were unknown. A machine with X reversed passes on the second test, and its circle still runs in the right direction.
