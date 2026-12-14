@@ -2,15 +2,16 @@
 id: SCR-SHELL-01
 title: Start screen
 status: active
-version: 0.1.0
-rev: 0
+version: 0.3.1
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-TYPE-1, F-APP-1 (E2 E3 E6 E7 E8), F-TYPE-3 (E4), F-LIB-3 (E9), F-APP-4 (E10)]
 satisfies: [F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.AC5, F-APP-1.AC6]
 source: [SRC-15#p5, SRC-15#p38, SRC-16#p2, SRC-24#p2, SRC-25#p2, SRC-27#p2]
-hash: 11f0b76cd00a
-pins: [definition@0.2.0]
+hash: 69ead00012f3
+pins: [definition@0.3.0]
+refs: [SCR-HELP-04, SCR-SHELL-02]
 ---
 
 E1: Heading "What are you making?" with four cards: "Woodworking", "3D print", "Electronics", "Machining" | the type profiles | each card shows a picture and one line on what it sets; exactly one can be selected

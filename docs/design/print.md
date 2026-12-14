@@ -134,6 +134,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Printer list | shipped and space profiles | one card per printer with picture, name, bed size ("250 × 210 × 220 mm") and slots ("1 slot", "4 slots"); single choice |
@@ -141,6 +143,8 @@ flowchart TD
 | Clearances table | the selected profile | rows "Tight · press fits", "Normal · sliding fits", "Loose · print-in-place hinges" and "Clearance · drop-in parts", each with its value, its name (printer.press …) and "from Test fit, 3 Dec" when measured |
 | Edit clearances | — | button; turns the values into fields; "Save to my printers" keeps them |
 | Use this printer | — | default button |
+
+</div>
 
 **Entry and exit.**
 
@@ -166,6 +170,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Printer chip | the project's printer | name and bed size; click opens DLG-PRINT-01 |
@@ -174,6 +180,8 @@ flowchart TD
 | Toolbar | — | "Orient", "Supports", "Pack" with the choices "Auto" and "Pack variants", "Export 3MF" |
 | Plate view | the packed plates | the bed to scale with its bodies in print colours; one thumbnail per plate with its material, "Plate 1 · PETG" |
 | Bed check line | the last check | in the status bar: "fits the Prusa MK4 (250 × 210)" in green with a check mark, or "Baseplate is 44 mm too wide" in red with a warning triangle |
+
+</div>
 
 **Entry and exit.**
 
@@ -199,6 +207,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Candidate cards | two to six orientations of the selected body | each shows the body standing on the bed, "Finish: smooth / fair / rough", "Supports: none" or an area, and the height |
@@ -206,6 +216,8 @@ flowchart TD
 | Recommended badge | the best candidate | on one card |
 | Use this | the selected card | commits |
 | Pick a face | — | the member clicks any flat face to lay it on the bed; it is added as a card |
+
+</div>
 
 **Entry and exit.**
 

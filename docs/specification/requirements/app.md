@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.3.4
+spec_version: 0.4.0
 status: draft
 updated: 2026-12-14
 page_id: REQ.APP
@@ -526,14 +526,28 @@ Where the finished app differs from a tutorial on purpose, the script follows th
 
 **Verification.** Each sample is opened, rebuilt and changed in an automatic test.
 
+---
+
+### R-APP-915 — Screens match their mockups
+
+**Requires:** R-APP-026
+
+**Requirement.** The app is drawn in one style, Fusion, on Windows, macOS and Linux. Every screen is built to its mockup in the design, and each part of it carries the name of the clause that describes it, so a test can find it and a reviewer can compare it. Parts that later issues will build are listed, not failed.
+
+**Rationale.** Screens are built one issue at a time, each by a fresh reader of the documents. A drawing leaves less to interpret than words do, and stable names tie each control to its clause. The picture is for a person to put beside the mockup; pixel comparison is only between the app's own pictures (ADR-7). Keeping the list of built clauses in a test data file is assumed.
+
+**Verification.** The check passes on the screens built so far, and fails when wording changes or an element goes missing.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.0 | 2026-12-14 | New R-APP-915: Screens match their mockups |
 | 0.3.4 | 2026-12-14 | as built (#3): optional group, unknown fields and repeated ids refused, events for undo and redo; as built (#3): groups by field, names of steps in the Edit menu; workspaces and autosave not there to test yet; as built (#3): undo and redo, and an interim file until the .hackcad file |
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.4 | 2026-12-14 | as built (#3): optional group, unknown fields and repeated ids refused, events for undo and redo; as built (#3): groups by field, names of steps in the Edit menu; workspaces and autosave not there to test yet; as built (#3): undo and redo, and an interim file until the .hackcad file |
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |

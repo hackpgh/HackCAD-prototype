@@ -208,6 +208,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Type | - | Fixed, Slider, Revolute, Cylindrical, Planar and Ball, each with a small moving picture and one line, such as "Slider: moves along one line, like a drawer" |
@@ -216,6 +218,8 @@ flowchart TD
 | Limits | number fields | Lowest and highest, in length or degrees; =travel is accepted, as are values of the part such as slide.travel; No limit for revolute |
 | Same as first | several selected parts | Copies type and limits to the other selected parts |
 | Contradiction card | solver | "This slider and Fixed: Carriage to Rail contradict each other", with Remove this joint and Change Fixed |
+
+</div>
 
 **Entry and exit.**
 
@@ -238,6 +242,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Assembly toolbar | fixed | Insert, New sub-assembly, Joint, Position, Links, Motion, Explode, Interference, Print BOM |
@@ -248,6 +254,8 @@ flowchart TD
 | Process filter | chips | Row of chips above the tree; several can be on, and "Showing 12 of 31" appears beside them |
 | Make it move | selected part in Model | Button in the part's menu and properties; opens this workspace with the Joint panel and the part already picked |
 | Placement count | part constraints | In the status block: "6 placed · 2 free" |
+
+</div>
 
 **Entry and exit.**
 
@@ -273,6 +281,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Explode slider | joints | From Assembled to Exploded; parts leave along their joint directions, last-joined first |
@@ -282,6 +292,8 @@ flowchart TD
 | Intended fits | fits on features | Press fits and similar, listed apart |
 | Tightest gap | check result | "0.2 mm · Front shell to Back shell" |
 | Positions | joints | As shown, All open, or All closed |
+
+</div>
 
 **Entry and exit.**
 
@@ -303,6 +315,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Groups | process chips | Print, Cut, Laser, CNC, Cast and Buy; empty groups are left out |
@@ -310,6 +324,8 @@ flowchart TD
 | Cut list | stock parts | Beside the Cut group, with lengths in project units |
 | Cables and belts | electronics and motion | Lengths to buy, including the spare |
 | Print, PDF, CSV | - | Letter or A4 |
+
+</div>
 
 **Entry and exit.**
 
@@ -330,6 +346,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Constraint buttons | selection | Centre on, Concentric, Distance, Align, Equal spacing, Symmetric, Angle and Lock position; those that do not fit the selection are hidden, and Show all reveals them with what to select |
@@ -337,6 +355,8 @@ flowchart TD
 | Constraint list | part | In words: "Display is centred on Screen window", each with Edit, Turn off and Delete |
 | State | solver | "Placed", "Partly placed: can slide left and right" or "Free" |
 | Conflict card | solver | The same card as in sketches, naming the constraints involved |
+
+</div>
 
 **Entry and exit.**
 

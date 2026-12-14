@@ -1,0 +1,200 @@
+// Shared parts of every HackCAD mockup, so all screens draw the same window, chips and cards.
+import QtWidgets
+
+// A fabrication process chip: an icon and one word (UX Design p.9).
+struct ProcessChip: View {
+  var process: String
+  var body: some View {
+    let look = process == "wood" ? ("hammer", Color.green) : process == "CNC" ? ("gear", Color.orange) : process == "print" ? ("cube", Color.blue) : process == "laser" ? ("bolt", Color.red) : process == "metal" ? ("wrench", Color.gray) : process == "cast" ? ("flame", Color.brown) : ("cart", Color.pink)
+    HStack(spacing: 3) {
+      Image(systemName: look.0).font(.caption2)
+      Text(process).font(.caption)
+    }
+    .foregroundStyle(look.1)
+    .padding(.horizontal, 6)
+    .border(look.1)
+    .cornerRadius(8)
+    .frame(width: 82)
+  }
+}
+
+// The guided-mode step card: done steps ticked, the current one bold.
+struct StepCard: View {
+  var title: String
+  var done: [String] = []
+  var now: String
+  var next: [String] = []
+  var body: some View {
+    VStack(alignment: .leading, spacing: 5) {
+      Text(title).bold()
+      ForEach(done) { s in Text("✓ \(s)").foregroundStyle(.secondary) }
+      Text("▸ \(now)").bold()
+      ForEach(next) { s in Text("   \(s)").foregroundStyle(.secondary) }
+    }
+    .padding(8)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .border(.blue)
+    .cornerRadius(4)
+  }
+}
+
+// The model picture, at the size of the viewport of a 1440 x 900 window (drawing area 904 x 682).
+struct Viewport: View {
+  var picture: String
+  var numbered: Bool = false
+  var body: some View {
+    ZStack(alignment: .topTrailing) {
+      Image(picture).resizable().frame(width: 904, height: 682).id(numbered ? "E7" : "viewport")
+      HStack(spacing: 6) {
+        if numbered { Callout(8) }
+        Image("shared/cube.svg").frame(width: 64, height: 64).id(numbered ? "E8" : "cube")
+      }
+      .padding(10)
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+  }
+}
+
+// One entry of the history timeline.
+struct Step: View {
+  var label: String
+  var state: String = "ok"
+  var body: some View {
+    if state == "active" {
+      ToolButton(label, checked: true)
+    } else if state == "failed" {
+      ToolButton("⚠ \(label)").foregroundStyle(.red)
+    } else {
+      ToolButton(label)
+    }
+  }
+}
+
+// The window every workspace shares (SCR-SHELL-02). A screen fills the slots; the regions never move.
+struct AppWindow: View {
+  var tabs: [String] = ["Model", "Assembly", "Drawing", "CAM"]
+  var tab: String = "Model"
+  var type: String = "Woodworking"
+  var saved: String = "Saved 2 min ago"
+  var units: String = "Inches, 1/32"
+  var selected: String = "Nothing selected"
+  var hint: String = ""
+  var numbered: Bool = false
+  @ViewBuilder var tools: some View
+  @ViewBuilder var left: some View
+  @ViewBuilder var viewport: some View
+  @ViewBuilder var right: some View
+  @ViewBuilder var history: some View
+  var body: some View {
+    MainWindow {
+      MenuBar {
+        Menu("File"); Menu("Edit"); Menu("View"); Menu("Insert"); Menu("Project"); Menu("Help")
+        if numbered { Callout(13) }
+      }
+      .id(numbered ? "E13" : "menu")
+      ToolBar {
+        TabBar(items: tabs, selection: tab).id(numbered ? "E1" : "tabs")
+        if numbered { Callout(1) }
+        ToolButton("\(type) ▾").id(numbered ? "E2" : "type")
+        if numbered { Callout(2) }
+        Spacer()
+        LineEdit(placeholderText: "Search tools, parts, settings, help   Ctrl+K").frame(width: 330).id(numbered ? "E3" : "search")
+        if numbered { Callout(3) }
+        Spacer()
+      }
+      ToolBar {
+        HBoxLayout(spacing: 4) { tools }.id(numbered ? "E4" : "tools")
+        if numbered { Callout(4) }
+      }
+      HBoxLayout(spacing: 4) {
+        VBoxLayout(spacing: 4) { left }.frame(width: 250)
+        VBoxLayout(spacing: 0) {
+          viewport
+          HBoxLayout(spacing: 6) {
+            Label(hint)
+            if numbered { Callout(10) }
+          }
+          .padding(6).frame(maxWidth: .infinity, alignment: .leading).id(numbered ? "E10" : "hint")
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        VBoxLayout(spacing: 4) { right }.frame(width: 270)
+      }
+      .frame(maxHeight: .infinity)
+      ToolBar {
+        Label("History").bold()
+        HBoxLayout(spacing: 4) { history }
+        if numbered { Callout(11) }
+      }
+      .id(numbered ? "E11" : "history")
+      StatusBar {
+        Label(saved)
+        Spacer()
+        Label(units)
+        Spacer()
+        Label(selected)
+        if numbered { Callout(12) }
+      }
+      .id(numbered ? "E12" : "status")
+    }
+  }
+}
+
+// The rollback bar at the end of the history; everything to its right is rolled back.
+struct RollbackBar: View {
+  var body: some View {
+    HStack(spacing: 0) { Rectangle().fill(.blue).frame(width: 4, height: 22) }.padding(.horizontal, 8)
+  }
+}
+
+// A project type card on the start screen: picture, name, one line.
+struct TypeCard: View {
+  var picture: String
+  var name: String
+  var line: String
+  var selected: Bool = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Image(picture).resizable().frame(width: 312, height: 122)
+      HStack { Text(name).font(.headline); Spacer(); if selected { Text("✓ Selected").bold() } }
+      Text(line).foregroundStyle(.secondary)
+    }
+    .padding(10)
+    .frame(width: 334)
+    .background(.surface)
+    .border(selected ? .blue : .separator, width: selected ? 3 : 1)
+    .cornerRadius(4)
+  }
+}
+
+// A small picture with a name: a template, a sample, a library part.
+struct PictureCard: View {
+  var picture: String
+  var name: String
+  var note: String = ""
+  var width: Int = 120
+  var body: some View {
+    VStack(alignment: .leading, spacing: 3) {
+      Image(picture).resizable().frame(width: width - 14, height: 66)
+      Text(name).bold()
+      if note != "" { Text(note).font(.caption).foregroundStyle(.secondary) }
+    }
+    .padding(6).frame(width: width).background(.surface).border(.separator).cornerRadius(3)
+  }
+}
+
+// A recent project: thumbnail, name, folder, last opened.
+struct RecentRow: View {
+  var picture: String
+  var name: String
+  var folder: String
+  var opened: String
+  var body: some View {
+    HStack(spacing: 10) {
+      Image(picture).resizable().frame(width: 56, height: 36)
+      VStack(alignment: .leading, spacing: 1) { Text(name).bold(); Text(folder).font(.caption).foregroundStyle(.secondary) }
+      Spacer()
+      Text(opened).foregroundStyle(.secondary)
+    }
+    .padding(6).frame(maxWidth: .infinity)
+  }
+}

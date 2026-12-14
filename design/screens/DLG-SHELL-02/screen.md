@@ -2,16 +2,16 @@
 id: DLG-SHELL-02
 title: Restore your work
 status: active
-version: 0.1.0
-rev: 0
+version: 0.3.1
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-APP-2]
 satisfies: [F-APP-2.AC2, F-APP-2.AC3]
 over: SCR-SHELL-01
 source: [SRC-15#p18, SRC-15#p57]
-hash: b2d66bd7b53b
-pins: [definition@0.2.0]
+hash: 7e235081268d
+pins: [definition@0.3.0]
 ---
 
 E1: Text "HackCAD closed unexpectedly. Your work on ‹name› was kept" | the recovery data | one row per project that was open

@@ -474,6 +474,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Reason line | "This face is too narrow to sketch on", "This face points away from you" or "This face is curved" | one line at the top of the pop-over, beside the clicked point |
@@ -481,6 +483,8 @@ flowchart TD
 | Tangent plane here | shown for a curved face | starts the sketch on the plane that touches the face at the clicked point |
 | Projected sketch | shown for a curved face | starts a flat sketch whose shapes are projected onto the curved face by the feature that uses it |
 | Use this face anyway | shown for a flat face | starts the sketch on the face itself |
+
+</div>
 
 **Entry and exit.**
 
@@ -502,10 +506,14 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Constraint list | only those valid for the selection, most likely first | each row shows the glyph, the name, its key and a few words, such as "⊥ Perpendicular · Shift+L · Keeps them at 90°" |
 | Constrain ▾ menu | all constraints in the order of the reference guide | those that do not fit the selection are grey, and their hover text says what to select |
+
+</div>
 
 **Entry and exit.**
 
@@ -528,6 +536,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Title | "These rules disagree" with a warning triangle | fixed |
@@ -535,6 +545,8 @@ flowchart TD
 | Keep new button | "Keep 50 · removes: right half is 30" | names every rule it would remove |
 | Keep old button | "Keep 60" | discards the new rule |
 | Make it a reference button | "Show (60), don't enforce it" | shown when the new rule is a dimension |
+
+</div>
 
 **Entry and exit.**
 
@@ -557,12 +569,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Part name | the clicked part | a dropdown changes to another part |
 | Feature list | the part's named features, such as "Outer V-slot, left", "End holes", "Mounting holes (4)" | a tick projects the feature at once; unticking removes it |
 | Search field | "Find a feature" | filters by name; shown when the list has more than 10 rows |
 | Done button | fixed label | closes the menu and keeps what is ticked |
+
+</div>
 
 **Entry and exit.**
 
@@ -583,10 +599,14 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Add to this sketch | "Copy the lines here to edit" with a preview in the sketch's own line style | adds ordinary lines |
 | Show as reference | "Line up with it, never part of this sketch" with a preview in violet dashes | adds a reference overlay |
+
+</div>
 
 **Entry and exit.**
 
@@ -618,6 +638,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted |
@@ -631,6 +653,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 | Projected geometry | copied edges | dashed blue with a link mark; snaps and takes rules, cannot be dragged |
 | Region shading | closed regions | light fill; hovering one thickens its outline |
 | Hint bar | one sentence for the active tool | for example "Click the centre, then drag the long axis" |
+
+</div>
 
 **Entry and exit.**
 
@@ -660,6 +684,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Panel title | "Constraints" with the number of rules | in the right panel while a sketch is open |
@@ -668,6 +694,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 | Eye button | per row | hides or shows the rule's glyph; the rule stays in force |
 | Bin button | per row | removes the rule; the freed geometry turns blue |
 | Reference row | a measured value in grey brackets, such as "Rear height (4.96)" | listed last in its group |
+
+</div>
 
 **Entry and exit.**
 
@@ -692,6 +720,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Corner map | a small copy of the shape with one button per corner, showing its group letter and colour | click selects the corner and opens Own value; drag a button onto another group's letter to join that group |
@@ -701,6 +731,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 | Value field | a number, a parameter or a formula (SCR-PARAM-02) | updates every corner of the group |
 | Corner badges in the canvas | the same letters as the map | same clicks and drags as the map |
 | Make equal | shown with two or more corners selected | joins them into the first one's group |
+
+</div>
 
 **Entry and exit.**
 
@@ -727,6 +759,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Ghost dimension | follows the mouse after the first click | shows the kind it would place and its present value |
@@ -736,6 +770,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 | = A tag | on the other members of an equal group, Guided only | hovering it highlights the group's dimension and all its tags, and the other way round |
 | Dimensions switch | Guided · Standard, at the bottom left of the viewport | changes every label at once; saved for this member |
 | Context menu on a label | Flip to 75°, Flip to 255°, Switch R / Ø, Make parameter, Use one parameter, Make reference or Make driving, Remove | only the entries that apply |
+
+</div>
 
 **Entry and exit.**
 
@@ -760,6 +796,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Words field | "Type your text" | one line; the canvas shows the outlines as they are typed |
@@ -767,6 +805,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 | Height field | the height of a capital letter (SCR-PARAM-02) | accepts a parameter |
 | Align | Left · Centre · Right | which part of the line sits on the anchor point |
 | OK and Cancel | fixed labels, at the bottom of the panel | OK places the text; Cancel leaves the sketch as it was |
+
+</div>
 
 **Entry and exit.**
 
@@ -790,6 +830,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Sketches tab | beside the Model tree tab | shows every sketch in the project |
@@ -798,6 +840,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 | Choices with a sketch open | Add to this sketch, Show as reference | on the selected card |
 | Choices with no sketch open | Use here ▸ Copy, Use here ▸ Linked | on the selected card; then pick a face and an anchor |
 | Placement handles | drag, a Rotate 90° button, a Mirror button, OK | on the sketch being placed |
+
+</div>
 
 **Entry and exit.**
 
@@ -820,11 +864,15 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Chain chip | "Linked · Hole pattern in Plate" | on the instance, in the tree and in the history; a click goes to the source |
 | Unlink | on the chip's menu and the instance's right-click menu | turns the instance into a normal copy |
 | Source banner | "Changes affect 3 parts" with the part names on hover | above the canvas while a linked-to sketch is being edited |
+
+</div>
 
 **Entry and exit.**
 
@@ -845,6 +893,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Interface sketch command | on a selected joint's right-click menu | opens sketch mode on the plane where the parts meet |
@@ -852,6 +902,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 | Cuts it | the other part | follows E2; a swap arrow between them exchanges the two |
 | Fit | Clearance, Running, Slip or Press, with the number shown, or a typed clearance per side | a magnified section shows the gap |
 | Depth | how far the shape stands out of one part and into the other (SCR-PARAM-02) | one value for both |
+
+</div>
 
 **Entry and exit.**
 

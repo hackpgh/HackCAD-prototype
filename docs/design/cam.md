@@ -339,6 +339,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Machine | profiles, space library first | Drop-down with "Ready" or "Not ready: travel missing" beside each name; New machine at the end |
@@ -349,6 +351,8 @@ flowchart TD
 | Workholding | model | Spoilboard and clamps, Vise with soft jaws, or Tape; then "Click the face that sits in the jaws" |
 | Grip check | contact result | Green check "The jaws have enough contact", or an amber reason with I have checked the grip |
 | Create job | - | Creates the job and setup A; unavailable while the blank does not fit |
+
+</div>
 
 **Entry and exit.**
 
@@ -370,6 +374,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Flip | - | On X axis, On Y axis, or Same side up |
@@ -378,6 +384,8 @@ flowchart TD
 | Pin check | both setups | "Pin holes line up" with a check mark, or "Pin 1 lands 1.0 in from its hole" with Put pins on the axis |
 | Flip wording | axis | "Turn the blank over so that the front edge goes to the back", also printed on the setup sheet |
 | Add setup button | - | Creates the setup, adds the pin holes first in the first setup and the outline last in the last |
+
+</div>
 
 **Entry and exit.**
 
@@ -402,6 +410,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Machine and method | profile | "Shapeoko 3 XL · one file per setup, with a pause for each bit" |
@@ -412,6 +422,8 @@ flowchart TD
 | Folder | space setting | The space's CNC folder by default, with Change |
 | Save files | - | Writes all the files, or none |
 | The dry run went well | member | Check box shown after dry-run files were saved for this machine |
+
+</div>
 
 **Entry and exit.**
 
@@ -436,6 +448,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Start from | profiles | Generic G-code machine, or Copy a machine |
@@ -449,6 +463,8 @@ flowchart TD
 | What happened? | member | For each axis: Moved the right way, or Moved the wrong way; the measured width and depth; The circle was round |
 | Result | checks | Ready with a check mark, or Not ready with the list of what is missing |
 | Save to space library | - | Shares the profile with every member |
+
+</div>
 
 **Entry and exit.**
 
@@ -472,6 +488,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Source | file or model | Choose image (PNG, JPEG or TIFF) or From a model, with the view direction |
@@ -481,6 +499,8 @@ flowchart TD
 | Smoothing and edge fade | member | Sliders with values in mm |
 | Preview | height field | The relief on the stock, updated while values change |
 | Create relief | - | Adds the body and the two operations |
+
+</div>
 
 **Entry and exit.**
 
@@ -502,6 +522,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Grid | board size | Columns and rows, 5 × 3 by default, drawn on the board with numbers |
@@ -509,6 +531,8 @@ flowchart TD
 | Probe steps | generated file | Save probe file, run it, then Load results |
 | Manual steps | guide | "Move to point 4. Lower the bit until it just touches the copper. Type the Z you read." with Next point |
 | Map | measured values | Coloured map with the numbers shown, and the highest and lowest point |
+
+</div>
 
 **Entry and exit.**
 
@@ -533,6 +557,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet; tools that need a job are unavailable until one exists, with the reason on hover |
@@ -543,6 +569,8 @@ flowchart TD
 | Stock outline | job stock | Translucent blank around the part, with its size on hover |
 | Toolpaths | operations | Blue lines for cuts and dotted lines for moves above the stock; only the selected operation is drawn at full strength |
 | Export side | setup | In a setup's right-click menu: Export side as DXF or SVG, with a layer per depth |
+
+</div>
 
 **Entry and exit.**
 
@@ -567,6 +595,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Name and explanation | operation type | Such as "Bore: widens a hole to an exact size by circling inside it" |
@@ -577,6 +607,8 @@ flowchart TD
 | Missing bit card | recommendation | "No 82° countersink in the space library. A 90° V-bit leaves the screw head about 0.01 in proud." with Use 90° V-bit (marked Safe choice) and Add bit |
 | Tabs | contour only | On, number, width and height; tabs can be dragged along the outline |
 | Cannot reach | geometry and bit | Amber line and marks in the viewport where the bit does not fit, with Use a smaller bit |
+
+</div>
 
 **Entry and exit.**
 
@@ -602,6 +634,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Play, Pause, Step | simulation | Steps move by one tool move; speed 1×, 10×, 50× or Fit to 30 s |
@@ -610,6 +644,8 @@ flowchart TD
 | Findings list | simulation | Kind, operation, setup and size, such as "Gouge · 2 Pocket · Setup A · 1.0 mm too deep" |
 | Result line | simulation | "0 warnings. Ready to post." with a check mark, or "3 problems. Posting is blocked." with a red triangle |
 | Finished size | simulation and model | For fitted holes and finished faces, the size reached beside the size asked for |
+
+</div>
 
 **Entry and exit.**
 
@@ -632,6 +668,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Title | job | Project, machine, date, member, file names, and "DRY RUN" in large letters when the files are dry-run files |
@@ -641,6 +679,8 @@ flowchart TD
 | Bits | job tools | Number, shop name, drawer, spindle speed and how much must stick out of the collet |
 | Safety check | fixed text and profile | Eye and ear protection, clamps clear of the path, emergency stop within reach, someone else present for a first run, and spindle switched off by hand where the machine needs it |
 | Print | - | Letter or A4, one page |
+
+</div>
 
 **Entry and exit.**
 
@@ -662,6 +702,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Source | board or files | Board name with a link mark, or the imported copper, hole and outline layers |
@@ -670,6 +712,8 @@ flowchart TD
 | Narrow gaps | board and bit | "2 gaps are narrower than the bit's 0.15 mm cut", marked on the board, with Use a finer bit and Go to the board |
 | Touching nets | board | "SDA touches 5V", with Go to the board |
 | Height map | machine profile | Off or On, with the points measured so far |
+
+</div>
 
 **Entry and exit.**
 
@@ -690,12 +734,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Space bits | space tool library | Picture, shop name, drawer, type, diameter and flutes; filter by type and size |
 | All bits | built-in library | The same list for bits that the space does not own, marked "Not in the space" |
 | Bit editor | tool | Type, diameter, angle or corner radius, cutting length, reach, shank, flutes, chip load per material, shop name, drawer |
 | Job tools | job | The numbers T1, T2 and so on used by this job, with Renumber tools |
+
+</div>
 
 **Entry and exit.**
 

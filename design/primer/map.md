@@ -41,7 +41,7 @@ DLG-PARAM-03 | screens | active | 0.1.0 r0 | - | Paste a parameter set
 DLG-PARAM-04 | screens | active | 0.1.0 r0 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.1.0 r0 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.1.0 r0 | - | Project type and tool sets
-DLG-SHELL-02 | screens | active | 0.1.0 r0 | - | Restore your work
+DLG-SHELL-02 | screens | active | 0.3.1 r1 | - | Restore your work
 DLG-SHELL-03 | screens | active | 0.1.0 r0 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.1.0 r0 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.1.0 r0 | - | Constraints that fit the selection
@@ -143,8 +143,8 @@ SCR-PARAM-03 | screens | active | 0.1.0 r0 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.1.0 r0 | - | Condition row
 SCR-PRINT-01 | screens | active | 0.1.0 r0 | - | Print tab
 SCR-PRINT-02 | screens | active | 0.1.0 r0 | - | Compare orientations
-SCR-SHELL-01 | screens | active | 0.1.0 r0 | - | Start screen
-SCR-SHELL-02 | screens | active | 0.1.0 r0 | - | Main window
+SCR-SHELL-01 | screens | active | 0.3.1 r1 | - | Start screen
+SCR-SHELL-02 | screens | active | 0.3.1 r1 | - | Main window
 SCR-SHELL-03 | screens | active | 0.1.0 r0 | - | Command search
 SCR-SHELL-04 | screens | active | 0.1.0 r0 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.1.0 r0 | - | Toolbar: tool-set switcher and pictures
@@ -267,6 +267,7 @@ UXR-ELEC-001 | requirements | active | 0.1.0 r0 | - | One selection in every vie
 UXR-ELEC-002 | requirements | active | 0.1.0 r0 | - | Colours and marks on boards
 UXR-ELEC-003 | requirements | active | 0.1.0 r0 | - | Say what is wrong and what to do
 UXR-ELEC-004 | requirements | active | 0.1.0 r0 | - | The underside is always marked and mirrored
+UXR-GEN-001 | requirements | active | 0.3.0 r0 | - | Every screen matches its mockup
 UXR-HELP-001 | requirements | active | 0.1.0 r0 | - | What fades and what stays
 UXR-HELP-002 | requirements | active | 0.1.0 r0 | - | How messages are worded
 UXR-LIB-001 | requirements | active | 0.1.0 r0 | - | Sizes always name their source

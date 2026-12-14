@@ -1,0 +1,44 @@
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "bookshelf — HackCAD", id: "SCR-SHELL-02", device: .wide)
+
+AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dado depth, then press Enter", numbered: true) tools: {
+  ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock")
+  ToolButton("Joinery", checked: true)
+  ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
+} left: {
+  HBoxLayout { Callout(5); Label("Model tree") }
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Side panel L") { ProcessChip(process: "wood") }
+        TreeWidgetItem("Side panel R") { ProcessChip(process: "wood") }
+        TreeWidgetItem("Shelf × 3") { ProcessChip(process: "wood") }.selected()
+        TreeWidgetItem("Back panel") { ProcessChip(process: "CNC") }
+        TreeWidgetItem("Shelf pins × 12") { ProcessChip(process: "bought") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .id("E5").frame(maxHeight: .infinity)
+  HBoxLayout { Callout(6); Label("Library") }
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }.id("E6")
+} viewport: {
+  Viewport(picture: "SCR-SHELL-02/viewport.svg", numbered: true)
+} right: {
+  HBoxLayout { Callout(9); Label("Properties") }
+  VBoxLayout(spacing: 10) {
+    StepCard(title: "Dado joint", done: ["1 Pick the side panel", "2 Pick the shelf"], now: "3 Set the depth")
+    FormLayout {
+      FormRow("Depth:") { LineEdit("1/4 in").state(.focused) }
+      FormRow("Width:") { LineEdit("23/32 in") }
+      FormRow("Fit:") { ComboBox(items: ["Snug", "Loose"], currentText: "Snug") }
+    }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity).id("E9")
+} history: {
+  Step(label: "Stock: plywood"); Step(label: "Sides"); Step(label: "Shelves"); Step(label: "Dado 1 · preview", state: "active")
+  RollbackBar()
+}

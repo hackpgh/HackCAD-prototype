@@ -243,12 +243,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Question | "r_side is new. Value?" | directly under the value field |
 | Value field | pre-filled with the size the field had before | accepts a number, a unit or a formula |
 | Name field | shown for Make parameter: the suggested name, such as corner_radius from "Corner radius" | editable |
 | Create and Cancel | fixed labels | Create is the default; Cancel returns to the field |
+
+</div>
 
 **Entry and exit.**
 
@@ -269,6 +273,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Question | "wall is used in 10 places. What should replace it?" | names the parameter and the count |
@@ -276,6 +282,8 @@ flowchart TD
 | Another parameter | a list of parameters of the same kind | enabled when one is picked |
 | Places list | each use | collapsed; a click highlights the use |
 | Replace and delete, Cancel | fixed labels | the first deletes the parameter and puts the choice in its place |
+
+</div>
 
 **Entry and exit.**
 
@@ -297,6 +305,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Heading | "Add 2 parameters from Gridfinity" | the set's name and count |
@@ -304,6 +314,8 @@ flowchart TD
 | Choice on a clash | Keep mine · Use theirs · Add as a new name | shown on a name that already exists with another value; Keep mine is selected |
 | Group | the group the parameters go into | pre-filled with the set's name |
 | Add and Cancel | fixed labels | Add brings in the whole set at once |
+
+</div>
 
 **Entry and exit.**
 
@@ -327,6 +339,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Format | 3MF or STL | remembers the last choice |
@@ -336,6 +350,8 @@ flowchart TD
 | File list | the name each variant will get | updates while typing |
 | Folder | the last used folder | Browse opens the system dialog |
 | Export button | "Export 5 files" | counts the files |
+
+</div>
 
 **Entry and exit.**
 
@@ -359,6 +375,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | + Add button | fixed label | opens an empty row in the selected group with the name field focused |
@@ -371,6 +389,8 @@ flowchart TD
 | Variants tab | beside Values | opens SCR-PARAM-03 |
 | Done button | fixed label | closes the panel |
 | Uses list | on hover or on the count: "Width of Sketch 1, Extrude 2 distance" | a click goes to that use |
+
+</div>
 
 **Entry and exit.**
 
@@ -397,6 +417,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Text | a number, a number with a unit, or a formula; a leading = is optional when a formula is typed | the typed text is kept and shown again when the field is opened |
@@ -404,6 +426,8 @@ flowchart TD
 | Result | the worked-out value after a formula, such as "= 85 mm" | updates while typing |
 | Purple value | name = value for a single parameter; the formula with its value otherwise | shown when the field is not being edited; hover shows the parameter's other uses |
 | Other unit | the value in the other unit system | on hover |
+
+</div>
 
 **Entry and exit.**
 
@@ -427,6 +451,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Columns to vary | tick boxes over the project's parameters | ticking adds a column filled with the present values |
@@ -435,6 +461,8 @@ flowchart TD
 | Show all | toggle | shows every variant side by side in the viewport, named |
 | Status mark | green tick or red warning with a reason | per row |
 | Export ▸ Batch link | fixed label | opens DLG-PARAM-04 |
+
+</div>
 
 **Entry and exit.**
 
@@ -458,12 +486,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Condition row | "Only when" with a dropdown: Always, then each yes/no parameter as "magnets = yes" and "magnets = no" | the last row of every feature's panel |
 | New yes/no parameter | the last entry of the dropdown | opens DLG-PARAM-01 with Yes as the value |
 | Greyed history step | the feature's name and picture in grey | the hover text reads "Off: only when magnets = yes" |
 | Only when entry | on a feature's right-click menu | opens the panel with the row focused |
+
+</div>
 
 **Entry and exit.**
 

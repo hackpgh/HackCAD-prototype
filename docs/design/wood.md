@@ -277,6 +277,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Outside size | — | "Width", "Depth", "Height"; any field takes a formula |
@@ -286,6 +288,8 @@ flowchart TD
 | Drawers: Slides | Hardware shelf | "Side mount, 22 in, 1/2 in gap" |
 | Drawers: Boxes and Fronts | — | "1/2 in plywood, rabbet joints"; "Overlay 3/8 in" or "Inset" as pictures |
 | Section picture | the opening | drawn in section with each gap labelled, while a choice is hovered |
+
+</div>
 
 **Entry and exit.**
 
@@ -307,6 +311,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Scale | — | fixed at "1:1" |
@@ -314,6 +320,8 @@ flowchart TD
 | Station table | the profile | distance from the top and diameter of each station |
 | Page preview | — | pages with overlap marks and the check square |
 | Print and Save PDF | — | buttons |
+
+</div>
 
 **Entry and exit.**
 
@@ -335,6 +343,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Sheets | — | tick list: "Overall", "Exploded", one per part, "Joinery details", "Cut list", "Sheet layout"; ticked ones are made |
@@ -342,6 +352,8 @@ flowchart TD
 | 1:1 templates | curved parts | tick per part, "adds 2 pages" |
 | Preview | — | thumbnails in order |
 | Export PDF | — | default button |
+
+</div>
 
 **Entry and exit.**
 
@@ -365,6 +377,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Stock cards | shelves "Lumber" and "Sheet goods" | name, true size underneath ("Plywood, 3/4 in (birch)" over "actual 0.71 in · 48 × 96"), picture |
@@ -373,6 +387,8 @@ flowchart TD
 | Mill to | panel of rough lumber | "Thickness" with "3/4", or "Square" with a size or parameter |
 | Stock list | the project's stocks | rough and milled size, number of parts, "project stock" mark |
 | Edit sizes | panel | fields for actual thickness, width and length, with "Reset to library" |
+
+</div>
 
 **Entry and exit.**
 
@@ -396,6 +412,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Size fields | — | "Length" and "Width" beside the rectangle, or "Length" only on a board; Tab moves between them |
@@ -403,6 +421,8 @@ flowchart TD
 | Grain choice | — | "along the 20 in side" and "along the 14 in side"; the numbers follow the rectangle |
 | Name | — | "Part 1" until typed over |
 | Saw cut | saw profile | "1/8 in · from Table saw", with the line "The saw turns this much wood into dust at each cut" |
+
+</div>
 
 **Entry and exit.**
 
@@ -426,6 +446,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Joint type | — | picture list: "Dado", "Rabbet", "Mortise and tenon", "Dowel", "Pocket hole", "Box joint" |
@@ -433,6 +455,8 @@ flowchart TD
 | Sizes | defaults from the parts' thickness | the fields of the chosen type, such as "Tenon thickness 1/4", "Length 1", "Shoulders all round" |
 | Apply to all | similar pairs found | "Apply to all 4 aprons" |
 | Result line | after OK | "8 joints · 4 parts got longer", and the parts are highlighted |
+
+</div>
 
 **Entry and exit.**
 
@@ -458,6 +482,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Result line | last check | "All joints fit" with a green check mark, or "2 places to look at" |
@@ -465,6 +491,8 @@ flowchart TD
 | Build order | steps | numbered list of parts; drag to reorder |
 | Explode slider | — | from together to apart; "Play" steps through the order |
 | Print order | — | adds the exploded sheet to the plans |
+
+</div>
 
 **Entry and exit.**
 
@@ -487,11 +515,15 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Size and stock | — | "Length", "Width", the lumber stock |
 | Board width | — | "about 5 1/2 in"; the line under it says "4 boards, 5 1/2 in each" |
 | End-grain picture | the boards | board ends with rings curving up and down in turn, and the line "Alternating rings keep the top flatter" |
+
+</div>
 
 **Entry and exit.**
 
@@ -514,6 +546,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Centre line | the blank's axis | dash-dot line; the sketch stays on one side of it |
@@ -521,6 +555,8 @@ flowchart TD
 | Diameter dimensions | stations | "Ø1 1/2" to the outline, and the distance from the top |
 | Keep square above | — | a station, such as "5"; empty means round all over |
 | Revolve leg | — | button |
+
+</div>
 
 **Entry and exit.**
 
@@ -543,6 +579,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Pocket depth | — | "1/8 in" |
@@ -550,6 +588,8 @@ flowchart TD
 | Fit | — | "Tight (glue-in)", "Standard", "Loose" with the number per side beside it |
 | Minimum inside radius | the shape and the bits | "1/16 in"; hover shows the bit and the corner it makes |
 | Preview | — | pocket and insert, corners that changed marked |
+
+</div>
 
 **Entry and exit.**
 
@@ -572,6 +612,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Cut list | parts with the cut process | grouped by stock; "Part", "Qty", "Thickness", "Width", "Length", "Grain", "Notes" |
@@ -582,6 +624,8 @@ flowchart TD
 | Kerf and Grain | saw profile | "1/8 in"; "Keep grain direction" on; each with a one-line explanation on hover |
 | Optimise | — | recomputes the layout |
 | Save CSV, Print | — | buttons |
+
+</div>
 
 **Entry and exit.**
 
@@ -605,12 +649,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Chip | every body in the model tree | icon and word: "print" blue, "cut" amber, "laser" red, "CNC" orange, "cast" slate, "bought" pink, "ref" grey |
 | Chip menu | — | the seven processes, each with one line: "Reference only: checked, never made" |
 | Process filter | top of the model tree | "All" and the processes in use |
 | By process | export window | one row per process with its bodies and its files: "Cut · 12 parts · cut list, plans", "Laser · 1 part · DXF" |
+
+</div>
 
 **Entry and exit.**
 

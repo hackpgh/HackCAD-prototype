@@ -246,6 +246,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Ratio | member | First field, such as 3 : 1 |
@@ -257,6 +259,8 @@ flowchart TD
 | Offers | fit result | Buttons such as "2.48 : 1 (23 and 57 teeth)" and "Coarse teeth" |
 | Mesh preview | geometry | Both gears drawn meshing, with the contact enlarged |
 | Kind | - | Spur by default; Bevel, Worm and Cam open with their own fields |
+
+</div>
 
 **Entry and exit.**
 
@@ -279,6 +283,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Pulley, Idler, Clamp on | picks | Three picks in order, each named when it is made |
@@ -287,6 +293,8 @@ flowchart TD
 | Length | result | Loop 1,370 mm, and Buy 1,450 mm |
 | For the firmware | motor and microstepping | "80 steps per mm" with a microstepping list, 1/16 by default |
 | Idler move | closed loop | "Move the idler 2.0 mm away from the motor" with Move it |
+
+</div>
 
 **Entry and exit.**
 
@@ -308,12 +316,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Lengths | member | Crank, Coupler, Rocker and Ground, which accept parameters; ground comes from the two pivots |
 | Check row | calculation | Type, whether the crank turns fully, and the swing, updated at each key press |
 | Suggest | target swing | Angle field, then a proposed rocker length with a ghost and Use this |
 | Turn the crank | - | Handle that moves the sketch through its motion |
+
+</div>
 
 **Entry and exit.**
 
@@ -333,12 +345,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Thickness, Width, Pin diameter | member | 3, 6 and 2 mm |
 | Pin fit | printer profile | Running fit by default |
 | Stack in layers | - | On by default, with a side picture of the layers |
 | Names | linkage | Crank, Coupler and Rocker, editable |
+
+</div>
 
 **Entry and exit.**
 
@@ -358,11 +374,15 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | What is copied | selection | Bodies, joints and drive with their counts, such as "3 bodies, 4 joints, 1 motor" |
 | Mirror about | plane pick | Standard planes or a face |
 | Shared input | - | On by default: "Both sides turn with the same motor" |
+
+</div>
 
 **Entry and exit.**
 
@@ -385,12 +405,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Weight bar | moving part and spring range | The range drawn as a band with the weight as a marker, and the numbers "10.2 lb · range 14 to 22 lb" |
 | What it means | result | "The panel is lighter than the spring range, so it would rise a little on its own." |
 | Suggestion | library | "Use the light-duty mechanism (its range includes 10.2 lb)" as a button |
 | Mounting rules | library part | The maker's rules, such as "Set back 1 1/2 in from the front edge" |
+
+</div>
 
 **Entry and exit.**
 
@@ -414,6 +438,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Quick tests | joints | Test full travel, One turn of motor, and Press buttons |
@@ -424,6 +450,8 @@ flowchart TD
 | Results | checks | Collisions with parts and time, then tight clearances such as "Camera is 12 mm from Idler end plate at 500 mm" |
 | Custom | member | Values of each joint over time, for members who want them |
 | Run again | study | Appears when a parameter has changed since the run |
+
+</div>
 
 **Entry and exit.**
 
@@ -446,6 +474,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Links menu | - | Gear pair, Belt drive, Lead screw, and Rack and pinion |
@@ -456,6 +486,8 @@ flowchart TD
 | Check mesh | gear link | Runs one full turn and reports |
 | Drive this gear | gear's right-click menu | Motor list, with the slot length, ±1.5 mm by default |
 | Rail-end snap | motor near a rail | Belt side: Front or Back, and a dimension that can be dragged or typed |
+
+</div>
 
 **Entry and exit.**
 

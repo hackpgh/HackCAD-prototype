@@ -5,21 +5,25 @@ docs_dir: docs
 theme:
   name: material
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
     - navigation.top
     - content.code.copy
-    - toc.follow
+    - toc.integrate
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      toggle: { icon: material/weather-night, name: Dark mode }
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
+    - scheme: slate
       toggle: { icon: material/weather-sunny, name: Light mode }
+    - scheme: default
+      toggle: { icon: material/weather-night, name: Dark mode }
+
+extra_css:
+  - design/theme/hackpgh.css
 
 markdown_extensions:
   - admonition
   - attr_list
+  - md_in_html
   - tables
   - toc:
       permalink: true
@@ -29,6 +33,16 @@ markdown_extensions:
         - name: mermaid
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
+        - name: mockitdown
+          class: mockitdown
+          format: !!python/name:mockitdown.fence.format
+          validator: !!python/name:mockitdown.fence.validate
+  - mockitdown:
+      default_pack: qt
+      default_appearance: auto
+      import_paths: [design/mockups]
+      asset_paths: [design/mockups, design/screens]
+      strict: true
 
 nav:
   - Definition:

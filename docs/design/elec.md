@@ -570,6 +570,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Route cards | fixed list: "Draw a board here", "Link a KiCad file", "Proto board", "Reference board" | pick one; each card has a picture and one line: "Mill it in the space", "Made by a fab house", "Plan and test on a breadboard or perfboard", "Type the size of a board you have" |
@@ -579,6 +581,8 @@ flowchart TD
 | Size fields | "Columns" and "Rows" in holes | shown for Perfboard, Stripboard and Bus-pattern board; defaults 24 × 18 |
 | Reference board routes | "Type measurements", "Board from photo" | opens DLG-ELEC-07 on the matching page |
 | Add board | — | creates the proto board; the button is disabled until a type and a valid size are chosen |
+
+</div>
 
 **Entry and exit.**
 
@@ -604,6 +608,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Board size | "Fit to parts" and the stock blanks (70 × 50 mm, 100 × 70 mm, and the space's own) | Fit to parts is the default |
@@ -614,6 +620,8 @@ flowchart TD
 | Rail names | one row per rail in use without a name | "5V", "3V3", "GND" or a typed name; shown only when a rail has no name |
 | Promote | — | creates the board and opens it; disabled while a field is not valid |
 | Perfboard size | columns × rows | replaces E1 to E5 when Perfboard was chosen; "Fit to parts" is the default |
+
+</div>
 
 **Entry and exit.**
 
@@ -638,6 +646,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Board | the board, linked board, reference board or mounting plate picked | "Pick a board or a mounting plate" |
@@ -650,6 +660,8 @@ flowchart TD
 | Finger notch | per opening | offered on card sockets |
 | Vents | parts that get warm | ticked by default over motor drivers |
 | Preview | base and lid | the lid is lifted so the inside can be seen |
+
+</div>
 
 **Entry and exit.**
 
@@ -673,6 +685,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | From board | the controls under the picked shell | a list: D-pad, A, B, X, Y, Start, Select, stick |
@@ -681,6 +695,8 @@ flowchart TD
 | Stack-up section | the control picked in E1 | switch, cap and opening in section, with their sizes and "Cap stands 1.2 mm above the case" |
 | Stick travel | the stick's opening | "Full travel" with a green tick, or the angle at which it touches |
 | Preview | all openings on the shell | dashed |
+
+</div>
 
 **Entry and exit.**
 
@@ -702,6 +718,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Firmware | "FluidNC", "Marlin", "Custom script" | remembered for the project |
@@ -709,6 +727,8 @@ flowchart TD
 | Script template | a `.txt` or `.tmpl` file | shown for Custom script |
 | Preview | the file as it will be written | scrolls; values from the model are highlighted |
 | Save | — | `config.yaml`, `Configuration.h` or the template's name |
+
+</div>
 
 **Entry and exit.**
 
@@ -731,6 +751,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Modules | the modules selected or on the surface | a list with their hole counts |
@@ -739,6 +761,8 @@ flowchart TD
 | Spacing | smallest distance between modules | 2 mm |
 | Preview | plate, standoffs and modules | modules that were moved show a ghost at the old place |
 | Insert as | "Part", "Part + standoffs", "Reference" | shown instead of E1 to E4 when a single module is dropped on a body |
+
+</div>
 
 **Entry and exit.**
 
@@ -761,6 +785,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Size | length, width, thickness | any unit; what was typed is kept ("100 mm" in an inch project) |
@@ -771,6 +797,8 @@ flowchart TD
 | Ruler line | two points on the ruler and the length between them | sets the scale |
 | Trace tools | outline, hole, port | drawn over the photo; each stays editable |
 | True size | the board's measured length | corrects the scale: "You traced 98.6 mm. Type the real length." |
+
+</div>
 
 **Entry and exit.**
 
@@ -793,12 +821,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Picture | the display with the distance to measure marked | changes with each step |
 | Step fields | module width, module height, thickness, picture width, picture height, distance from the module's left edge to the picture, distance from its top edge to the picture | one field per step with a one-line hint on how to hold the callipers |
 | Offset | worked out from the steps | "The picture is 2.1 mm right of centre and 1.4 mm above it." |
 | Name | "My display" | saved in the member's own library |
+
+</div>
 
 **Entry and exit.**
 
@@ -825,6 +857,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side |
@@ -842,6 +876,8 @@ flowchart TD
 | Underside | a toggle beside the view switcher | shows the board turned over, labelled "Underside (flipped on X)", with top parts as ghosts |
 | Status block | unmade connections of this layout | lower right; reads "7 unmade", then "0 unmade" when the layout is complete |
 | Export circuit | — | in the view's menu; saves the circuit as a `.json` file for HackBench |
+
+</div>
 
 **Entry and exit.**
 
@@ -876,6 +912,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01 |
@@ -898,6 +936,8 @@ flowchart TD
 | Gap marks | gaps the bit cannot cut | amber outline with "0.28 mm gap, the bit needs 0.40 mm", and Choose a finer bit |
 | Connections row in the tree | connections made of the total | "Connections 9 / 10"; trace segments are listed only when the row is expanded |
 | KiCad suggestion | boards over 50 connections | "This board has 64 connections. KiCad is a better tool for it." with Link a KiCad file and Not now |
+
+</div>
 
 **Entry and exit.**
 
@@ -928,6 +968,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01 |
@@ -936,6 +978,8 @@ flowchart TD
 | Symbol style | "ANSI", "IEC" | in the view's menu; kept with the project |
 | Tidy layout | — | lays out every symbol again after "This moves symbols you placed." is confirmed |
 | Read-only note | — | "Read-only in this version. Change connections on the breadboard or board." |
+
+</div>
 
 **Entry and exit.**
 
@@ -962,6 +1006,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Linked chip | "Linked · KiCad" | violet, on the panel and beside the board in the tree; hovering shows the file's path and its last change |
@@ -970,6 +1016,8 @@ flowchart TD
 | Make a copy | — | asks "The copy can be edited here and will no longer follow KiCad." with Make a copy and Cancel |
 | Locate file | — | shown when the file is missing; picks the file's new place |
 | Parts list | designator, part and height from the file | read-only; a height that was estimated is marked "estimated" |
+
+</div>
 
 **Entry and exit.**
 
@@ -997,6 +1045,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Result line | the layout | "Routed 9 of 10 connections · 0 jumpers · board 70 × 50 mm" |
@@ -1008,6 +1058,8 @@ flowchart TD
 | Fix chip | the overlap beside it | the first fix, for example "Move S1 back"; "more ▾" lists "Re-route these two" and "Make a jumper" |
 | Overlap list | all open overlaps | in the card under the board: "S1's GND trace crosses A0" with the same three fixes |
 | Progress | while the layout runs | "Placing parts…", "Routing 6 of 10", with Stop |
+
+</div>
 
 **Entry and exit.**
 
@@ -1032,6 +1084,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Connection rows | the netlist's connections between modules | from, to, net, length and "with spare" |
@@ -1041,6 +1095,8 @@ flowchart TD
 | Total | all rows | "7 connections · 2.9 m with spare" |
 | Cable path | the moving cable's row | "Free cable", "Cable chain"; asked for when one end moves |
 | Length field | the routed length | typing a value replaces it and marks it "typed" |
+
+</div>
 
 **Entry and exit.**
 
@@ -1067,6 +1123,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Pin table | the controller's pins | pin, what it can do ("digital", "analog", "I²C"), what it is wired to, and its name in code |
@@ -1075,6 +1133,8 @@ flowchart TD
 | To route | connections not yet made | "22 to route"; the same count as the status bar |
 | Export as Arduino header | — | saves `<project>_pins.h` |
 | Name in code | made from the part's name | can be edited; capital letters, digits and _ |
+
+</div>
 
 **Entry and exit.**
 
@@ -1098,6 +1158,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Top view | the layout | at 1:1, with designators and wires |
@@ -1111,6 +1173,8 @@ flowchart TD
 | Paper | "Letter", "A4" | default from the space's profile |
 | Print at 1:1 | — | prints without scaling; the system print dialog opens at 100% |
 | Save as PDF | — | the same pages as a file |
+
+</div>
 
 **Entry and exit.**
 
@@ -1134,6 +1198,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Result list | the last check | errors (red), warnings (amber) and passes (green), each with one sentence |
@@ -1142,6 +1208,8 @@ flowchart TD
 | Cable row | each cable | "Display cable bends to 8 mm. It needs at least 12 mm." |
 | Clearance row | parts inside a body | "3 mm clear around every part" and "USB port lines up with the side hole" |
 | Cable chain | the moving cable | length, links, bend radius and the travel it covers |
+
+</div>
 
 **Entry and exit.**
 

@@ -645,6 +645,8 @@ When a step lost a face or edge, the card says in plain words which one and whic
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Title | the step and what is wrong | "Fillet 2 could not be built". |
@@ -656,6 +658,8 @@ When a step lost a face or edge, the card says in plain words which one and whic
 | Missing item list | one row per lost face or edge of the step | "Edge between Top face and Side 3 · was made by Extrude 1", with "Use this one" and "Pick another". |
 | Closest match | the best candidate, outlined in amber in the viewport with a dashed line from where the old one was | shown while its row is selected. |
 | Looks right / Pick another | for a step that was matched by likeness | confirm or replace the match. |
+
+</div>
 
 **Entry and exit.**
 
@@ -681,6 +685,8 @@ When a step lost a face or edge, the card says in plain words which one and whic
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide. |
@@ -689,6 +695,8 @@ When a step lost a face or edge, the card says in plain words which one and whic
 | Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds. |
 | Last good model banner | above the viewport while a step of the active part is not built | "Showing the last good model · Shell 1 needs attention", with Fix. |
 | Properties panel | the active tool or the selected step | fields, then OK and Cancel. |
+
+</div>
 
 **Entry and exit.**
 
@@ -721,6 +729,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Step item | one per step of the active part, left to right in build order | shows the tool icon, the name ("Fillet 2") and the key value ("r_top = 12"); a double-click on the name in the properties panel renames it. |
@@ -732,6 +742,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Show pictures / Hide pictures | follows the toolbar's picture setting | expanded cards or compact chips. |
 | Dependency marks | small link icon on steps that depend on the hovered one | shown only while hovering. |
 | Context menu | on a step | Edit, Rename, Suppress / Switch on, Roll back to here, Delete. |
+
+</div>
 
 **Entry and exit.**
 
@@ -759,12 +771,16 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Left pane | the part after the chosen step, with that step's change in orange | label "Step 4 of 7 · Shell 1"; read-only. |
 | Right pane | the part at the end of the history | label "Finished part". |
 | "Cameras linked" chip | between the panes | click to unlink; then it reads "Cameras separate". |
 | "Close split (V)" button | top right of the right pane | returns to the single view. |
+
+</div>
 
 **Entry and exit.**
 
@@ -793,6 +809,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Amber banner | above the viewport while a step before the end is edited | "Editing step 3 of 9 · Sketch 1". |
@@ -801,6 +819,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Used by strip | under the toolbar while such a sketch is open | chips of the steps built on the sketch, in build order: "Extrude 1 › Fillet 2 › Shell 1". |
 | Chip | one step | its name; a click opens the step's panel and the sketch stays open behind it. |
 | Old outline | dashed lines of the faces that changed since the sketch was opened | visible until the sketch is finished. |
+
+</div>
 
 **Entry and exit.**
 
@@ -828,6 +848,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Profile | picked regions or faces | "2 regions", with a cross to clear. |
@@ -840,6 +862,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Arrow and floating value | on the region in the viewport | drag, or type to replace the value. |
 | Ghost | dashed translucent blue shape of the result | follows every input. |
 | OK and Cancel | at the bottom of the panel, always in the same place | Enter and Esc. |
+
+</div>
 
 **Entry and exit.**
 
@@ -865,6 +889,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Group row | letter, colour, number of edges, value | "A · 8 edges · r_top = 12"; click to make it the active group. |
@@ -876,6 +902,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Type | Equal distance, Two distances, Distance + angle | Chamfer only; the second and third add a field. |
 | Flip side | button | Chamfer only; swaps which face gets the first value. |
 | Edge badges | group letter on each picked edge in the viewport | drag a badge to move its edge to another group. |
+
+</div>
 
 **Entry and exit.**
 
@@ -899,6 +927,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Wall | value | accepts =name. |
@@ -909,6 +939,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Draft faces | picked faces | Draft only. |
 | Angle | value, default 2° | Draft only. |
 | Pull direction | arrow on a picked face or plane | Draft only; click it to turn it round. |
+
+</div>
 
 **Entry and exit.**
 
@@ -932,6 +964,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Type | Simple, Counterbore, Countersink, Tapped, Heat-set insert, Slot | picture of the section beside each. |
@@ -942,6 +976,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Thread | Shown only, or Modelled | Tapped only; Shown only is the default. |
 | Slot | Length (±) and Direction | Slot only. |
 | Pattern from a part | a library part's hole pattern | places all holes of that pattern. |
+
+</div>
 
 **Entry and exit.**
 
@@ -964,6 +1000,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Part that goes in | picked part or body | its size is shown: "608 bearing · Ø22". |
@@ -973,6 +1011,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Test fit | button | makes a ring or peg with the same fit and opens it for printing. |
 | "Which one fitted?" | row of the test sizes after printing | saves the picked value to the printer. |
 | Source line | where the value comes from | "From Prusa MK4 · tested 3 May" or "Default, not tested on this printer". |
+
+</div>
 
 **Entry and exit.**
 
@@ -995,6 +1035,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Bodies | picked bodies | bodies that share a shell are offered together: "Outer + liner, both". |
@@ -1006,6 +1048,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Enclosure: Split at | height | Two-part enclosure only. |
 | Enclosure: Lip | Lip and groove with Clearance; which half carries the lip | Two-part enclosure only. |
 | Lip tool | Body with lip, Body with groove, Clearance | for two bodies that are already split. |
+
+</div>
 
 **Entry and exit.**
 
@@ -1031,6 +1075,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Items | picked steps or bodies | "Cell (body)". |
@@ -1045,6 +1091,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Combine | Body, Other bodies, Join / Cut / Intersect, Keep the other bodies | Combine only. |
 | Make this an idler end | menu item on a mirrored copy | asks for the slot length, default 10 mm. |
 | Mirror tooltip | on the tool | "Makes a matching copy on the other side". |
+
+</div>
 
 **Entry and exit.**
 
@@ -1067,6 +1115,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Profile | a sketch, or one of the recent profiles with a picture | "Sketch a new one" opens a sketch across the first edge. |
@@ -1075,6 +1125,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Fit | None, Clearance, Running, Slip, Press | for shapes that must match another. |
 | Upside down and Other side | two buttons | turn the profile over or to the other side of the edge. |
 | Inset | value, default 0 | moves the profile away from the edge. |
+
+</div>
 
 **Entry and exit.**
 
@@ -1098,6 +1150,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Profile | picked region | Loft takes two or more, in order, and they can be reordered in a list. |
@@ -1109,6 +1163,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Circle Ø | quick round profile without a sketch | Sweep only. |
 | Guide curves | optional | Loft only. |
 | Operation | New body, Join, Cut, Intersect | as for Extrude. |
+
+</div>
 
 **Entry and exit.**
 
@@ -1131,6 +1187,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Source | Text, a drawing file, a sketch, or a scale | a file can be dropped on a face. |
@@ -1142,6 +1200,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Fence scale | preset | two rules front to back, one at each end of the fence, zero at the clicked bit opening, readable from the front. |
 | Left-right rule | tick box, off by default | Fence scale only. |
 | File report | after a drop | "14 closed outlines · 2 open", with Show and "Close gaps under 0.01 mm". |
+
+</div>
 
 **Entry and exit.**
 
@@ -1165,6 +1225,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Snap fit | Body with hook, Body with catch, Number, Width, Overlap, Clearance | hooks are placed along the shared edge and can be dragged. |
@@ -1173,6 +1235,8 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Diffuser | Opening edge, Thickness, Inset, Material | makes a new translucent body. |
 | Why line | one sentence under each suggested value | "0.4 mm: print-in-place gap for this printer". |
 | Test fit | button beside Clearance | as in SCR-MODEL-09. |
+
+</div>
 
 **Entry and exit.**
 

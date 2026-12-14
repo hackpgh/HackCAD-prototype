@@ -323,6 +323,8 @@ The batch, by-process and bill-of-materials dialogs belong to the parameter, fab
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | "What to export" line, such as "3 bodies · Front, Back, Lid" | the selection | with nothing selected, "Every visible body"; a "Change" link lists bodies with check boxes |
@@ -334,6 +336,8 @@ The batch, by-process and bill-of-materials dialogs belong to the parameter, fab
 | "Save to" folder and file names | the project's folder and body names | names can be edited |
 | "Open with" choice "Bambu Studio", "PrusaSlicer" or "Don't open" | slicers found on this computer | the printer profile's slicer at first |
 | "Export" and "Save and open" buttons | — | "Save and open" when E8 names a slicer |
+
+</div>
 
 **Entry and exit.**
 
@@ -366,6 +370,8 @@ Where a flat face or sketch becomes a file for the laser or CNC. The check happe
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | "Format" choice "DXF" / "SVG" | — | keeps the other options when changed |
@@ -376,6 +382,8 @@ Where a flat face or sketch becomes a file for the laser or CNC. The check happe
 | "Kerf" field | the profile | the cut's width; 0 means no offset |
 | Contour check, such as "6 closed · 0 open" | the outline | green check mark when all are closed |
 | "Export" and "Open with…" buttons | — | — |
+
+</div>
 
 **Entry and exit.**
 
@@ -398,12 +406,16 @@ Where a flat face or sketch becomes a file for the laser or CNC. The check happe
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | "Sheets" choice "This sheet" / "All sheets" | the drawing | all at first; one PDF with a page per sheet |
 | Page preview with the scale, such as "1:4 on Letter" | the sheets | arrows move through pages |
 | Line "Print at Actual size to keep the scale" | — | always shown |
 | "Export PDF" button | — | — |
+
+</div>
 
 **Entry and exit.**
 
@@ -427,6 +439,8 @@ Where a flat face or sketch becomes a file for the laser or CNC. The check happe
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | File name and kind, such as "bracket.step · 1 part" | the file | with the size it will have, such as "80 × 40 × 12 mm" |
@@ -434,6 +448,8 @@ Where a flat face or sketch becomes a file for the laser or CNC. The check happe
 | "The file's units" choice | the file | only for a mesh with no units; "Millimetres" at first; E1's size updates |
 | Preview | the file | beside a 100 mm scale bar |
 | "Import" and "Cancel" buttons | — | — |
+
+</div>
 
 **Entry and exit.**
 

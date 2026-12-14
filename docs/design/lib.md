@@ -288,6 +288,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Name, shelf and tags | fields | the shelf list comes from the chosen library. |
@@ -299,6 +301,8 @@ flowchart TD
 | Dimension source | field | "Measured by me" or a link. |
 | Picture | taken from the current view | "Take again". |
 | Publish | button | "Send for approval" when the space asks for approval. |
+
+</div>
 
 **Entry and exit.**
 
@@ -319,6 +323,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Title and description | fields | filled from the project. |
@@ -326,6 +332,8 @@ flowchart TD
 | Include | Motion study, Print plates, Pin map | only what the project has; ticked by default. |
 | Picture | from the current view, or moving if the motion study is included | — |
 | Publish | button | — |
+
+</div>
 
 **Entry and exit.**
 
@@ -346,6 +354,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Shape | Round or Rectangular | picture with numbered places to measure. |
@@ -355,6 +365,8 @@ flowchart TD
 | Centre opening | diameter | optional. |
 | Name | field | "My router plate". |
 | Live picture | plate drawn to scale | the place to measure next is highlighted. |
+
+</div>
 
 **Entry and exit.**
 
@@ -377,6 +389,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Request list | parts waiting for approval (admin), suggestions on one's own parts (owner) | name, author, date. |
@@ -384,6 +398,8 @@ flowchart TD
 | What changed | for a new version | changed settings, sizes and values, old and new. |
 | Approve, Return with reason | for the admin | the reason is required when returning. |
 | Take over, Close with reply | for the owner of a suggestion | Take over opens the attached copy for editing. |
+
+</div>
 
 **Entry and exit.**
 
@@ -407,6 +423,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Search box | top of the rail | finds names, sizes, tags and standards on all shelves; results from the project type's shelves come first. |
@@ -417,6 +435,8 @@ flowchart TD
 | Owner line | on shared parts | "Shared by Ana", with Suggest change. |
 | Measure from my plate | button on the Router bases shelf | opens DLG-LIB-03. |
 | My library / Space / Built-in | filter chips | all on by default. |
+
+</div>
 
 **Entry and exit.**
 
@@ -443,6 +463,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Size | list from the part's size table | the most used size in the space is preselected. |
@@ -454,6 +476,8 @@ flowchart TD
 | Holes in | list of hosts | Footprint only; the touched body is ticked. |
 | Mode chip | on the part's row in the tree | Footprint, Part or Reference; click to change it. |
 | Travel envelope | switch on machine references | shows the space in which the machine moves. |
+
+</div>
 
 **Entry and exit.**
 
@@ -477,11 +501,15 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Sample cards | samples of the space and of HackCAD | picture (moving for a project with a motion study), title, owner, project type. |
 | Type filter | All, Woodworking, 3D print, Electronics, Machining | All by default. |
 | Sample details | after a click on a card | what is included, size, owner, and "Start from this". |
+
+</div>
 
 **Entry and exit.**
 

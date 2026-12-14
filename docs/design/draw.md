@@ -172,6 +172,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | What to draw | parts and assemblies of the project | list with thumbnails; the selection in Model is chosen already |
@@ -180,6 +182,8 @@ flowchart TD
 | Template | drawing templates of the project type | "Plain", "Shop drawing", "Woodworking plan", "Casting" |
 | Preview | the sheet as it will be made | views as grey boxes and the scale, "Scale 1:4" |
 | Create sheet | — | default button |
+
+</div>
 
 **Entry and exit.**
 
@@ -205,6 +209,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Sheet | the current sheet | white paper with border, views, dimensions and title block; never drawn in dark mode colours |
@@ -215,6 +221,8 @@ flowchart TD
 | Hole table | holes of the chosen view | columns "Hole", "X", "Y", "Size", "Depth"; can be dragged like a view |
 | Properties panel | the selected view, dimension or symbol | scale, hidden lines on or off, label, tolerance |
 | Tolerance panel | — | a picture button per characteristic with its name ("Flatness", "Position"), value, datums |
+
+</div>
 
 **Entry and exit.**
 

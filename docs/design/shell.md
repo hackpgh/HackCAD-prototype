@@ -726,12 +726,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | "Project type" cards | the type profiles | the current type is selected |
 | "Tool sets" switches | the project | one per set with a line on what it adds, such as "Motion: linkages, drives, motion studies" |
 | Line "Your model and units stay as they are" | — | always shown |
 | "Apply" and "Cancel" buttons | — | — |
+
+</div>
 
 **Entry and exit.**
 
@@ -744,7 +748,30 @@ flowchart TD
 
 **Purpose.** Shown once after a crash. Restore is the primary choice because losing work is the worse mistake. Deciding later loses nothing.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Restore your work", id: "DLG-SHELL-02", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(spacing: 14) {
+  HStack(alignment: .top, spacing: 14) {
+    Image("shared/part-shelf.svg").resizable().frame(width: 84, height: 54)
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Text("HackCAD closed unexpectedly. Your work on bookshelf was kept").bold().id("E1").ref("F-APP-2.AC2"); Callout(1) }
+      HStack(spacing: 8) { Text("Last change 14:32 · 7 changes since you last saved").foregroundStyle(.secondary).id("E2"); Callout(2) }
+    }
+  }
+  HStack(spacing: 8) {
+    Link("Decide later", destination: "#").id("E5"); Callout(5)
+    Spacer()
+    PushButton("Open last saved version").id("E4"); Callout(4)
+    PushButton("Restore", default: true).state(.focused).id("E3").ref("F-APP-2.AC3"); Callout(3)
+  }
+}
+.padding(16).frame(width: 580)
+```
 
 **States.**
 
@@ -754,6 +781,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Text "HackCAD closed unexpectedly. Your work on ‹name› was kept" | the recovery data | one row per project that was open |
@@ -761,6 +790,8 @@ flowchart TD
 | "Restore" button | — | primary |
 | "Open last saved version" button | — | — |
 | "Decide later" link | — | keeps the recovery data |
+
+</div>
 
 **Entry and exit.**
 
@@ -782,6 +813,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" | the member's settings | a change shows at once |
@@ -790,6 +823,8 @@ flowchart TD
 | Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live |
 | Page "Tester reports" | DLG-HELP-02 | — |
 | Page "Network": "Check for updates" switch | the member's settings | off at first; a line says "HackCAD sends nothing unless you ask it to" |
+
+</div>
 
 **Entry and exit.**
 
@@ -806,7 +841,86 @@ The first screen a member sees. It asks what they are making rather than which t
 
 The "3D print" and "Casting" tool sets come from the mill stand and cast-frame tutorials (SRC-23#p3, SRC-22#p3). The design document lists only Motion, Electronics and CNC toolpaths.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "HackCAD", id: "SCR-SHELL-01", device: .wide)
+
+MainWindow {
+  MenuBar { Menu("File"); Menu("Edit").disabled(); Menu("View"); Menu("Insert").disabled(); Menu("Project").disabled(); Menu("Help") }
+  VBoxLayout(alignment: .leading, spacing: 14) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 10) { Text("What are you making?").font(.title); Callout(1) }
+      HStack(spacing: 18) {
+        TypeCard(picture: "shared/type-wood.svg", name: "Woodworking", line: "Boards, joinery and cut lists, in inches")
+        TypeCard(picture: "shared/type-print.svg", name: "3D print", line: "Walls, fits and print checks, in mm", selected: true)
+        TypeCard(picture: "shared/type-elec.svg", name: "Electronics", line: "Boards, wiring and enclosures, in mm")
+        TypeCard(picture: "shared/type-metal.svg", name: "Machining", line: "Cut, drilled and cast parts, in inches")
+      }
+    }
+    .id("E1").ref("F-TYPE-1.AC1")
+    HStack(spacing: 12) {
+      Label("Project name"); LineEdit("phone stand").frame(width: 240).state(.focused).id("E2"); Callout(2)
+      Spacer()
+      HStack(spacing: 10) { Label("Units"); RadioButton("Millimetres", checked: true); RadioButton("Inches") }.id("E3"); Callout(3)
+      Spacer()
+      HStack(spacing: 6) { Label("Add tool sets"); PushButton("✓ Motion", checked: true); PushButton("+ Electronics"); PushButton("+ CNC toolpaths"); PushButton("+ Casting") }.id("E4"); Callout(4)
+      Spacer()
+      PushButton("Create", default: true).frame(width: 110).id("E5").ref("F-TYPE-1.AC2"); Callout(5)
+    }
+    Separator()
+    HStack(alignment: .top, spacing: 24) {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("Recent").font(.headline); Callout(6); Spacer(); PushButton("Open…").id("E7"); Callout(7) }
+        VStack(spacing: 0) {
+          RecentRow(picture: "shared/part-shelf.svg", name: "bookshelf", folder: "Documents/HackCAD", opened: "Today 14:05")
+          RecentRow(picture: "shared/part-bin.svg", name: "drawer bins", folder: "Documents/HackCAD", opened: "Yesterday")
+          RecentRow(picture: "shared/part-enclosure.svg", name: "night light case", folder: "Documents/HackCAD/lamps", opened: "12 Dec")
+          RecentRow(picture: "shared/part-bracket.svg", name: "camera bracket", folder: "Desktop", opened: "9 Dec")
+          RecentRow(picture: "shared/part-slider.svg", name: "camera slider", folder: "Documents/HackCAD", opened: "2 Dec")
+          RecentRow(picture: "shared/part-toaster.svg", name: "flying toaster", folder: "Documents/HackCAD/toys", opened: "28 Nov")
+          RecentRow(picture: "shared/part-box.svg", name: "battery box", folder: "Documents/HackCAD", opened: "21 Nov")
+          Spacer()
+        }
+        .frame(width: 560, height: 420).background(.surface).border(.separator).id("E6").ref("F-APP-1.AC6")
+      }
+      .frame(width: 560)
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("Templates").font(.headline); Callout(8) }
+        HStack(spacing: 10) {
+          PictureCard(picture: "shared/part-box.svg", name: "Box")
+          PictureCard(picture: "shared/part-enclosure.svg", name: "Enclosure")
+          PictureCard(picture: "shared/part-bracket.svg", name: "Bracket")
+          PictureCard(picture: "shared/part-bin.svg", name: "Storage bin")
+        }
+        .id("E8")
+        HStack(spacing: 8) { Text("Samples").font(.headline); Callout(9) }.padding(.top, 8)
+        HStack(spacing: 10) {
+          PictureCard(picture: "shared/part-toaster.svg", name: "Flying toaster", note: "3D print, motion", width: 150)
+          PictureCard(picture: "shared/part-slider.svg", name: "Camera slider", note: "3D print, motion", width: 150)
+          PictureCard(picture: "shared/part-bin.svg", name: "Gridfinity bins", note: "3D print", width: 150)
+        }
+        .id("E9")
+      }
+      .frame(width: 510)
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("New here?").font(.headline); Callout(10) }
+        VStack(alignment: .leading, spacing: 8) {
+          Image("shared/part-stand.svg").resizable().frame(width: 196, height: 126)
+          Text("10-minute tutorial").bold()
+          Text("Make a phone stand").foregroundStyle(.secondary)
+          PushButton("Start")
+        }
+        .padding(10).frame(width: 218).background(.surface).border(.separator).cornerRadius(4).id("E10")
+      }
+    }
+    Spacer()
+  }
+  .padding(24).frame(maxHeight: .infinity)
+}
+```
 
 **States.**
 
@@ -820,6 +934,8 @@ The "3D print" and "Casting" tool sets come from the mill stand and cast-frame t
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Heading "What are you making?" with four cards: "Woodworking", "3D print", "Electronics", "Machining" | the type profiles | each card shows a picture and one line on what it sets; exactly one can be selected |
@@ -832,6 +948,8 @@ The "3D print" and "Casting" tool sets come from the mill stand and cast-frame t
 | "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a project from the template with the name and units shown above |
 | "Samples" gallery | the space library | a card per published sample project; its content belongs to the library design |
 | "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Phone stand"; starts SCR-HELP-04 |
+
+</div>
 
 **Entry and exit.**
 
@@ -853,7 +971,54 @@ Regions stay in place in every workspace; only their contents change. The minimu
 
 F6 for moving between regions is an assumption; the sources fix only the focus order.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "bookshelf — HackCAD", id: "SCR-SHELL-02", device: .wide)
+
+AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dado depth, then press Enter", numbered: true) tools: {
+  ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock")
+  ToolButton("Joinery", checked: true)
+  ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
+} left: {
+  HBoxLayout { Callout(5); Label("Model tree") }
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Side panel L") { ProcessChip(process: "wood") }
+        TreeWidgetItem("Side panel R") { ProcessChip(process: "wood") }
+        TreeWidgetItem("Shelf × 3") { ProcessChip(process: "wood") }.selected()
+        TreeWidgetItem("Back panel") { ProcessChip(process: "CNC") }
+        TreeWidgetItem("Shelf pins × 12") { ProcessChip(process: "bought") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .id("E5").frame(maxHeight: .infinity)
+  HBoxLayout { Callout(6); Label("Library") }
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }.id("E6")
+} viewport: {
+  Viewport(picture: "SCR-SHELL-02/viewport.svg", numbered: true)
+} right: {
+  HBoxLayout { Callout(9); Label("Properties") }
+  VBoxLayout(spacing: 10) {
+    StepCard(title: "Dado joint", done: ["1 Pick the side panel", "2 Pick the shelf"], now: "3 Set the depth")
+    FormLayout {
+      FormRow("Depth:") { LineEdit("1/4 in").state(.focused) }
+      FormRow("Width:") { LineEdit("23/32 in") }
+      FormRow("Fit:") { ComboBox(items: ["Snug", "Loose"], currentText: "Snug") }
+    }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity).id("E9")
+} history: {
+  Step(label: "Stock: plywood"); Step(label: "Sides"); Step(label: "Shelves"); Step(label: "Dado 1 · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -867,6 +1032,8 @@ F6 for moving between regions is an assumption; the sources fix only the focus o
 - state graphics unavailable: no Direct3D 12, Metal or Vulkan device → the viewport shows "HackCAD can't use this computer's graphics" with the reason and "Copy details"; menus and Save still work
 
 **Elements.**
+
+<div class="hp-elements" markdown>
 
 | Element | Content source | Behaviour |
 |---|---|---|
@@ -883,6 +1050,8 @@ F6 for moving between regions is an assumption; the sources fix only the focus o
 | History timeline | the features in order | below the hint bar; rollback bar; failed features red with a link to the error coach |
 | Status bar | project and selection | bottom edge; detailed in SCR-SHELL-04 |
 | Menu bar "File", "Edit", "View", "Insert", "Project", "Help" | — | the system menu bar on macOS, the top of the window elsewhere; every menu item shows its shortcut |
+
+</div>
 
 **Entry and exit.**
 
@@ -910,11 +1079,15 @@ F6 for moving between regions is an assumption; the sources fix only the focus o
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Search field | typed by the member | has the focus; placeholder "Search tools, parts, settings, help" |
 | Results in the groups "Tools", "Library", "Settings", "Help" | every tool of every type, library items, settings, help topics | each tool shows its picture, name, few-word description and shortcut; tools of another type also show that type's name |
 | Reason line on a tool that cannot run now | the tool's selection rule | such as "Select an edge first" |
+
+</div>
 
 **Entry and exit.**
 
@@ -938,6 +1111,8 @@ F6 for moving between regions is an assumption; the sources fix only the focus o
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Save state | the document | "Saved", "Unsaved changes" or "Saving…" |
@@ -945,6 +1120,8 @@ F6 for moving between regions is an assumption; the sources fix only the focus o
 | Selection summary | the selection | such as "1 face · 1,600 mm²", "3 bodies"; blank with no selection |
 | Message area | the active workspace | what is still free in a sketch ("2 things free: height, position"), or the time of the last rebuild |
 | Printer and bed check | the chosen printer profile | such as "Prusa MK4 · fits"; only in projects with a printer |
+
+</div>
 
 **Entry and exit.**
 
@@ -972,6 +1149,8 @@ The same picture is used here, in command search, on hover cards and in right-cl
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Tool-set switcher, such as "Model · Motion · Electronics" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled |
@@ -980,6 +1159,8 @@ The same picture is used here, in command search, on hover cards and in right-cl
 | Compact button | the tool's icon and name | used when pictures are hidden |
 | "Show pictures" / "Hide pictures" toggle | the member's setting | at the right end of the toolbar, left of "Finish sketch" in a sketch |
 | Offer "You know these tools now. Hide the pictures to see more of your model?" with "Hide pictures" and "Keep them" | the member's tool use | a strip under the toolbar, not a dialog |
+
+</div>
 
 **Entry and exit.**
 
@@ -1009,6 +1190,8 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | turns with the model; a click on a face or corner turns the view to it |
@@ -1017,6 +1200,8 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 | View label "Bottom (flipped on X)" | the camera | top centre of the viewport, only in the bottom view |
 | Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, only in the bottom view |
 | View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked |
+
+</div>
 
 **Entry and exit.**
 
@@ -1043,6 +1228,8 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | "Plane" choices "Front", "Top", "Right", "Pick a face" | origin planes or a flat face | starts on the plane most square to the view |
@@ -1051,6 +1238,8 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 | "Flip" button | — | shows the other half |
 | "Done" and "Close section" buttons | — | Done keeps the slice and closes the panel; Close section restores the whole view |
 | "Section on" chip at the top of the viewport | the view state | shown while a slice is active and the panel is closed; a click reopens the panel |
+
+</div>
 
 **Entry and exit.**
 
@@ -1075,6 +1264,8 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Pill, such as "2 REF · 2 free" | counts from the view | dashed outline; lower-right corner of the viewport; parts with a count of zero are left out |
@@ -1082,6 +1273,8 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 | Row actions "Show/Hide" (eye), "Copy into sketch", "Remove" | — | "Copy into sketch" is enabled only while a sketch is open |
 | "Free parts" list | parts not fully placed | a click selects the part |
 | "See-through" line | the view | "Parts in front are see-through" while that is active |
+
+</div>
 
 **Entry and exit.**
 
@@ -1106,12 +1299,16 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Swatch groups "Wood", "Metal", "Translucent", "Glowing" | the built-in appearances | such as "Walnut", "Maple", "PETG translucent"; a swatch and a name each |
 | "Applies to" line | the selection | such as "Top and 4 aprons" |
 | Grain arrow on the selected board | the part's grain direction | drag an end to turn it; snaps to the board's edges |
 | "Brightness" and "Colour" fields | a glowing appearance | shown only for "Glowing" |
+
+</div>
 
 **Entry and exit.**
 
@@ -1136,6 +1333,8 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Pick list | the first and second pick, by name, such as "Edge of Base" | each has a clear button; the next click fills the first empty place |
@@ -1144,6 +1343,8 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 | "Copy" button beside each value | the value with its unit | puts it on the clipboard |
 | Measurement line in the viewport | the two nearest points, or the arc of the angle, with the value on a label | grey like a reference dimension; always drawn in front of the model |
 | "Clear" and "Done" buttons | — | Clear empties both picks; Done closes the tool |
+
+</div>
 
 **Entry and exit.**
 

@@ -1,0 +1,126 @@
+/* HackPGH look for the HackCAD documentation: black, goldenrod and navy on brushed steel, after the members site. */
+@import url("https://fonts.googleapis.com/css2?family=Ubuntu+Condensed&display=swap");
+
+:root {
+  --hp-gold: goldenrod;
+  --hp-navy: #00082C;
+  --hp-ink: #121923;
+  --hp-title: "Ubuntu Condensed", "Arial Narrow", Arial, sans-serif;
+}
+
+/* ---- colours: dark is the house style, light is for printing and bright rooms ---- */
+[data-md-color-scheme="slate"], [data-md-color-scheme="slate"][data-md-color-primary] {
+  --md-default-bg-color: var(--hp-navy);
+  --md-default-bg-color--light: #00082Cb3;
+  --md-default-fg-color: #f1f2f5;
+  --md-default-fg-color--light: #c3c8d6;
+  --md-default-fg-color--lighter: #8d95ad;
+  --md-default-fg-color--lightest: #daa52033;
+  --md-typeset-color: #f1f2f5;
+  --md-typeset-a-color: #eebc3f;
+  --md-typeset-table-color: #daa52055;
+  --md-typeset-table-color--light: #daa5200f;
+  --md-accent-fg-color: #ffd569;
+  --md-accent-fg-color--transparent: #daa52026;
+  --md-code-bg-color: #000;
+  --md-code-fg-color: #f3e3b8;
+  --md-footer-bg-color: #000;
+  --md-footer-bg-color--dark: #000;
+}
+[data-md-color-scheme="default"], [data-md-color-scheme="default"][data-md-color-primary] {
+  --md-default-bg-color: #fff;
+  --md-default-fg-color: var(--hp-ink);
+  --md-typeset-color: var(--hp-ink);
+  --md-typeset-a-color: #16307f;
+  --md-typeset-table-color: #b8860b66;
+  --md-accent-fg-color: #8a6200;
+  --md-accent-fg-color--transparent: #daa52026;
+  --md-code-bg-color: #f4f1e8;
+}
+[data-md-color-scheme], [data-md-color-scheme][data-md-color-primary] {
+  --md-primary-fg-color: var(--hp-navy);
+  --md-primary-bg-color: #fff;
+}
+
+/* ---- brushed steel behind everything (fractal noise stretched along the grain) ---- */
+body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0.9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"),
+    linear-gradient(190deg, #63666a 0%, #989a9c 35%, #727578 55%, #a0a1a2 75%, #63666a 100%);
+  background-blend-mode: overlay;
+  background-attachment: fixed;
+}
+
+/* ---- full page width: one panel, with a margin of steel around it ---- */
+.md-grid { max-width: none; }
+.md-main { background: transparent; }
+.md-main__inner {
+  margin: 1rem;
+  padding: 0 .4rem;
+  background: var(--md-default-bg-color);
+  border-bottom: 2px solid var(--hp-gold);
+  border-radius: 20px 0 10px 0;
+  box-shadow: 5px 5px 5px 7px #000000A0;
+}
+
+/* ---- header and the tab bar, as the members site's menu ---- */
+.md-header, .md-header[data-md-state] {
+  background: var(--hp-navy);
+  color: #fff;
+  backdrop-filter: none;
+}
+.md-header__title { flex-grow: 1; font-family: var(--hp-title); font-size: 1.2rem; color: var(--hp-gold); }
+.md-header__source { display: none; }
+.md-header__button, .md-header__button.md-logo { color: var(--hp-gold); }
+.md-header .md-header__title, .md-header .md-header__topic { color: var(--hp-gold); }
+.md-header .md-search__button { color: #f1f2f5; background: #ffffff1f; }
+.md-header .md-search__button::after { color: #f1f2f5; background: #000; }
+.md-tabs { background: var(--hp-navy); color: var(--hp-gold); border-bottom: 2px solid var(--hp-gold); }
+.md-tabs__link { color: var(--hp-gold); opacity: 1; margin-top: 0; padding: .55rem .8rem; display: block; font-weight: 500; }
+.md-tabs__item { height: auto; padding: 0; }
+.md-tabs__item--active .md-tabs__link { background: var(--hp-gold); color: midnightblue; font-weight: 800; border-radius: 10px 10px 0 0; }
+.md-tabs__link:is(:hover, :focus) { color: #fff; }
+.md-tabs__item--active .md-tabs__link:is(:hover, :focus) { color: #000; }
+
+/* ---- headings: gold title bars ---- */
+.md-typeset h1, .md-typeset h2, .md-typeset h3 { font-family: var(--hp-title); letter-spacing: 0; }
+.md-typeset h1 {
+  margin: 0 0 1.2rem;
+  padding: .45rem 1rem;
+  background: var(--hp-gold);
+  color: var(--hp-ink);
+  font-weight: 700;
+  border-radius: 20px 0 0 0;
+}
+.md-typeset h2 {
+  padding: .3rem .8rem;
+  background: #000;
+  color: var(--hp-gold);
+  border-bottom: 2px solid var(--hp-gold);
+  border-radius: 12px 0 0 0;
+}
+.md-typeset h3 { padding-bottom: .2rem; border-bottom: 1px solid var(--hp-gold); font-size: 1.15rem; }
+.md-typeset h1 .headerlink { color: var(--hp-ink); }
+
+/* ---- a screen's elements, numbered as in its mockup ---- */
+.hp-elements table { counter-reset: hp-element; width: 100%; }
+.hp-elements tbody tr { counter-increment: hp-element; }
+.hp-elements tbody td:first-child::before {
+  content: counter(hp-element);
+  display: inline-block;
+  min-width: 1.5em;
+  margin-right: .5em;
+  padding: .05em .35em;
+  border-radius: 1em;
+  background: #e8590c;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---- tables and small parts ---- */
+.md-typeset table:not([class]) { border: 1px solid var(--md-typeset-table-color); }
+.md-typeset table:not([class]) th { background: var(--hp-gold); color: var(--hp-ink); }
+.md-typeset .md-button { border-radius: 20px; background: var(--hp-gold); border-color: var(--hp-gold); color: #000; }
+.md-nav__link--active, .md-nav__item .md-nav__link--active { color: var(--md-typeset-a-color); font-weight: 700; }
+.md-footer { background: #000; color: #fff; border-top: 2px solid var(--hp-gold); }

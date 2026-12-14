@@ -319,6 +319,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | "Title" field | typed by the tester | one line; a counter shows from 200 of 256 characters |
@@ -326,6 +328,8 @@ flowchart TD
 | "This will be posted" preview | the report | the complete text: title, notes, version and build, system, graphics card and driver, workspace, label and repository |
 | "Send report" button | — | enabled once the title has text |
 | "Cancel" button | — | — |
+
+</div>
 
 **Entry and exit.**
 
@@ -351,6 +355,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Line "For testers: send problem reports straight to the developers. You need a GitHub token for the repository with Issues: read and write" | — | with a "How to make a token" link |
@@ -358,6 +364,8 @@ flowchart TD
 | "Token" field | typed or pasted | shown as dots; empty when one is stored, with "A token is saved on this computer" |
 | "Save token" button | — | tests the token, then stores it |
 | "Remove token" button | the credential store | only when one is stored |
+
+</div>
 
 **Entry and exit.**
 
@@ -382,12 +390,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Hint sentence with its shortcut, such as "Click a face to sketch on it · S" | the active tool, its state and the selection | one sentence; bottom of the viewport, above the timeline |
 | Choice buttons inside the bar | the active tool | such as "Select the matching one too?" or "Show all · Dimensions only · None" in a sketch |
 | Coach line | the last failure | a warning triangle and the first sentence of SCR-HELP-03 with "Show" |
 | "Why" link | the recommendation being shown | opens the one-line reason |
+
+</div>
 
 **Entry and exit.**
 
@@ -412,11 +424,15 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Numbered steps of the active tool | the tool's step list | top of the properties panel; done steps have a check mark, the current one is bold |
 | Progress line, such as "Step 3 of 6 · Pick the shelf" | the same list | a click opens the full card |
 | Why line under a recommended value | the recommendation | such as "1/8 in bit: the smallest inside corner is 1/16 in" |
+
+</div>
 
 **Entry and exit.**
 
@@ -441,6 +457,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | What failed, such as "Fillet too large for this edge" | the failed feature | warning triangle and the feature's name |
@@ -449,6 +467,8 @@ flowchart TD
 | Second fix button, such as "Edit fillet" | — | opens the feature's fields |
 | "Suppress" link | — | skips the feature and keeps it in the history |
 | "Details" link | the technical message | for a problem report; closed at first |
+
+</div>
 
 **Entry and exit.**
 
@@ -473,6 +493,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Panel with the tutorial's name, progress ("4 of 10") and time left | the tutorial file | docked at the right, above the properties |
@@ -480,6 +502,8 @@ flowchart TD
 | "Show me" button | — | plays the step as a short animation over the window without doing it |
 | "Back" and "Skip step" buttons | — | "Skip step" does the step for the member |
 | "Leave tutorial" button | — | — |
+
+</div>
 
 **Entry and exit.**
 

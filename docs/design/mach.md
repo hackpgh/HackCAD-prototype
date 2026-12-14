@@ -133,12 +133,16 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Shape buttons | — | "Flat bar", "Plate", "Round", "Square", "Tube", "Angle" with pictures |
 | Size list | the shape's sizes | inch and metric groups; the project's units first |
 | Alloy | — | "Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360" |
 | Length | — | a field that takes a formula |
+
+</div>
 
 **Entry and exit.**
 
@@ -161,6 +165,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Tolerance type | a selected dimension | "None", "±", "Plus and minus", "Limits", "Fit" |
@@ -169,6 +175,8 @@ flowchart TD
 | Code fields | — | "Hole H7", "Shaft g6" for those who know |
 | Result | — | "22.000 to 22.021", and for a pair "gap 0.007 to 0.041" |
 | Gap picture | a pair | hole and shaft in section, the gap magnified |
+
+</div>
 
 **Entry and exit.**
 
@@ -191,6 +199,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Type | — | "Clearance", "Tapped", "Counterbored", "Countersunk" as pictures in section |
@@ -199,6 +209,8 @@ flowchart TD
 | Depth | — | "Through" or a thread depth |
 | Result | — | "Tap drill 4.2 mm, 12.4 deep" or "Hole 5.5, head 10" |
 | Closeness | clearance holes | "Close", "Normal", "Loose" with the diameter |
+
+</div>
 
 **Entry and exit.**
 
@@ -219,11 +231,15 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | Finish | — | "Ra 0.8", "Ra 1.6", "Ra 3.2", "Ra 6.3" with "smooth as ground" to "visible tool marks" |
 | Faces list | marked faces | name and finish; hover highlights |
 | Tint and symbol | marked faces in the view | pale green with a small finish symbol |
+
+</div>
 
 **Entry and exit.**
 
@@ -248,6 +264,8 @@ flowchart TD
 
 **Elements.**
 
+<div class="hp-elements" markdown>
+
 | Element | Content source | Behaviour |
 |---|---|---|
 | State switch | the cast part | "Finished · Pattern · As-cast"; each has its own colour and word in the view |
@@ -257,6 +275,8 @@ flowchart TD
 | Machining allowance | marked faces | list with "Allowance 2 mm"; "Small holes: Cast solid, drill later (under Ø12)" |
 | Shrink | metal list | "A356: 1.3 %", its source, and "Use our measured value" |
 | Core check | holes across the pull | per hole "Drill after casting" or "Sand core", with "A core is extra work; a small hole is quicker to drill" |
+
+</div>
 
 **Entry and exit.**
 
