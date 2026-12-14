@@ -8,4 +8,4 @@ Qt Test, shell.
 
 **Given** a 3D print project with a box, and a test tool registered for edges only.
 **When** nothing, then the top face, then an edge is selected.
-**Then** the starting tools show first; the face shows Sketch, Push-pull, Fillet and Hole, not the test tool; the edge shows Fillet and the test tool, not Sketch; and command search gives the test tool the line "Select an edge first" while the face is selected.
+**Then** the starting tools show first; the face shows Sketch, Push-pull, Hole, and Fillet and chamfer in this order of the project type, not the test tool; the edge shows Fillet and chamfer and the test tool, not Sketch; and while the face is selected, the test tool is disabled and gives "Select an edge first" as the reason, in its tooltip and to every other place that lists tools.

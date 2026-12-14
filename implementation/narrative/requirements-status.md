@@ -4,32 +4,28 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (5)
+## Changes pending (4)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-004 | The .hackcad file | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-005 | Saving is stable, complete and safe | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
-| R-APP-006 | Old and newer files open | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-007 | Autosave | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-008 | Crash recovery by replay | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 
-## Partly implemented (6)
+## Partly implemented (4)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-002 | Undo and redo without a limit | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
-| R-TYPE-002 | Space profiles override built-in ones | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
-| R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #6 |
+| R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
+| R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.4.3 | 0.4.3 | 2026-12-14 | #7 |
-| R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #6 |
 
-## Not started (356)
+## Not started (351)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-011 | Save, close and the status bar | — | 0.2.0 |  |  |
 | R-APP-012 | Build a problem report | — | 0.2.0 |  |  |
 | R-APP-013 | Send the report to GitHub | — | 0.2.0 |  |  |
 | R-APP-014 | Tester token and the report form | — | 0.2.0 |  |  |
@@ -332,10 +328,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
-| R-TYPE-003 | Create a project on the start screen | — | 0.2.0 |  |  |
-| R-TYPE-004 | Main window with fixed regions | — | 0.2.0 |  |  |
-| R-TYPE-005 | Workspace tabs keep everything | — | 0.2.0 |  |  |
-| R-TYPE-006 | Toolbar: tool sets and selection | — | 0.2.0 |  |  |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | — | 0.2.0 |  |  |
 | R-TYPE-008 | Command search | — | 0.2.0 |  |  |
 | R-TYPE-009 | Guided mode belongs to the member | — | 0.2.0 |  |  |
@@ -386,13 +378,16 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (11)
+## Implemented (19)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-001 | Every change is a versioned command | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
+| R-APP-002 | Undo and redo without a limit | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-003 | C interface, version 0 | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
+| R-APP-006 | Old and newer files open | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-010 | Type a length in any unit | 0.2.0 | 0.2.0 | 2026-12-14 | #7 |
+| R-APP-011 | Save, close and the status bar | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-902 | Core tests run with GoogleTest | 0.2.0 | 0.2.0 | 2026-12-14 | #1 |
 | R-APP-903 | Libraries are evaluated, recorded and licence-checked | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
@@ -401,3 +396,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
+| R-TYPE-002 | Space profiles override built-in ones | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
+| R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
+| R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |

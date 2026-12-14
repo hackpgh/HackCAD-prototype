@@ -7,9 +7,6 @@ title: Project files and recovery
 How a project gets into a `.hackcad` file, and what is kept beside it so that a crash loses nothing. It realizes A-FILE-1 and
 the journal of A-DOC-1 as far as they are built, and implements R-APP-004 to R-APP-008.
 
-On 14 December 2026 every test case passed on macOS, the core tests also with the memory and thread checks. Linux and
-Windows had not run them yet.
-
 ## Who does what
 
 ```mermaid
@@ -34,12 +31,13 @@ flowchart TD
 | `src/core/disk.h` | Everything that differs between the systems: paths, replacing a file, locks, reasons for an error |
 | `src/shell/status_bar.h` | The save state at the bottom of the window (SCR-SHELL-04.E1) |
 | `src/shell/restore_dialog.h` | The question after a crash (DLG-SHELL-02) |
+| `src/shell/project_files.h` | Saving, opening and closing in the app, with the questions: [Window and projects](window.md) |
 
 ## The project file
 
 | Entry | What HackCAD does with it |
 |---|---|
-| `manifest.json` | Format version, app version, units, the [project type](units-and-types.md) and the built-in type it is based on, title, author, licence |
+| `manifest.json` | Format version, app version, units, the [project type](units-and-types.md) and the built-in type it is based on, the added tool sets (`toolSets`, only when there are any), title, author, licence |
 | `document.json` | Parts and features |
 | `library/` | An empty folder in a new file; what is in it is kept |
 | `cache/` | Dropped, since nothing reads or makes it yet |
@@ -78,7 +76,7 @@ It is `recovery` in the app's local data folder. Every open project gets a folde
 | File | Content |
 |---|---|
 | `lock` | Held while the project is open. The system lets go of it when the program ends, also in a crash, so a lock that is free marks a project that was left behind |
-| `journal.jsonl` | First line: which file, with size and checksum, or what the new project was like. Then one line per change |
+| `journal.jsonl` | First line: which file, with size and checksum, or what the new project was like and was named. Then one line per change |
 | `copy-<n>.hackcad` | The project after the first n changes |
 
 A line has a `time` and one of these: `command`; `undo` or `redo`, with the whole document in `to` when the step is older than
@@ -91,7 +89,7 @@ a power cut, the journal is also flushed to the disk before each copy.
 last save comes back. Otherwise it starts from the newest copy and replays the lines after it. If a line cannot be replayed, it
 stops there and says how many are left out. If there is neither the file nor a copy, it refuses and keeps the data.
 
-Saving starts a new journal. Closing a project in the normal way deletes its folder.
+Saving starts a new journal. Closing a project in the normal way deletes its folder; the app [asks first](window.md) when there is unsaved work.
 
 ## Measured
 
@@ -117,6 +115,5 @@ On Apple silicon, 14 December 2026, optimised core:
 
 - **Numbers** are 64-bit floating point. An unknown whole number above 2^53 loses digits.
 - **A project open in two HackCADs** is not noticed; the last one to save wins.
-- **No way to open or save in the app yet**, nor the question about a file from a newer HackCAD: these come with issue 8. So does
-  asking before unsaved work is closed; until then, closing the window deletes it.
+- **"Open last autosave"** (SCR-SHELL-01.S5) is not offered for a damaged file. After a crash the work is restored as before.
 - **Not there to test yet:** library parts, parameters, the shape cache and thumbnails.

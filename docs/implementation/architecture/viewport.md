@@ -32,7 +32,7 @@ flowchart TD
 | `src/render/renderer.h`, `shaders.h` | `Renderer`: draws a scene into a window or a picture |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
-| `src/shell/selection.h` | `Selection`: what is selected; a tree or a timeline is to use the same one |
+| `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
 | `src/shell/native_window.h` | The window handle of a widget, per system |
 
 Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the memory checks test it with the core's tests.
@@ -53,7 +53,7 @@ everything that Qt paints, therefore:
 
 - The view cube and the selection box are drawn by the renderer; the cube as a picture that Qt made.
 - The outline of the selection box lies on whole pixels. Between two it would have half its colour on both.
-- The button "Perspective" and the message have windows of their own. Any other control over the view needs the same.
+- The button "Perspective" and the message have windows of their own, and so has a side panel that [opens over the view](window.md). Any other control over the view needs the same.
 - `main.cpp` sets `AA_DontCreateNativeWidgetSiblings`, without which every other widget of the window would get one too.
 
 On other platforms, which means Wayland and tests without a display, the renderer makes a picture and the widget paints it.
@@ -79,6 +79,8 @@ Orthographic and perspective show the plane through the centre at the same size.
 
 An orbit turns around what is under the pointer, or the centre of the model. `setNavigation()` chooses between SketchUp's and Fusion's
 buttons, as page Navigation of the [settings](units-and-types.md) says. A jump takes 200 ms, and none when the system asks for less motion and Qt is 6.12 or newer.
+
+Each workspace has its own camera: `place()` and `setPlace()` keep and restore it.
 
 ## Selecting
 
@@ -116,9 +118,8 @@ Without a device the last two are reported as skipped, with the reason. Where `H
 ## Known limits
 
 - R-VIEW-001.C1: no drawing into a Wayland window; the picture is copied instead. `QT_QPA_PLATFORM=xcb` avoids that.
-- R-VIEW-001.C6: saving works without graphics, but there is no Save in the menu yet.
 - R-VIEW-002.C3: two fingers orbit only where Qt reports the gesture, which is macOS. Elsewhere they zoom like a wheel.
-- R-VIEW-003.C7: the viewport is the only place that shows the selection; there is no tree or timeline.
+- A drawing shows no selection yet, because there are no drawings.
 - A-REND-1.K2: no lighter meshes for large models.
 - A-UI-1.K2: meshes are fetched on the thread of the user interface, because the core allows only one thread. A large body holds up the window.
 - The number of a face may belong to another face after a change of shape. Stable names come with the kernel's history of faces.

@@ -7,8 +7,6 @@ title: Screens and mockups
 How the app gets its look, and how a test keeps each screen in step with its design. It realizes part of A-UI-1 and A-TEST-1
 and implements R-APP-915.
 
-On 14 December 2026 every test passed on macOS. Linux and Windows had not run them yet.
-
 ## From a clause to a check
 
 ```mermaid
@@ -86,8 +84,8 @@ A new palette reaches open windows only while the event loop runs. A test that c
 
 ## Known limits
 
-- **Few elements.** `built.json` lists them. The menus Insert, Project and Help are there but greyed out, because
-  they have no items yet. Whoever adds the first item enables the menu.
+- **Not every element.** `built.json` lists them. The [window](window.md) is there with all its regions, but many are
+  still empty. Help is greyed out, because it has no items yet. Whoever adds the first one enables the menu.
 - The screens with the 3D view are not checked on a computer without a graphics device; the report says so. Their picture shows two boards
   instead of the mockup's model, which no command can make yet.
 - The mockup of SCR-SHELL-06 shows the bottom view, which is not built as drawn there.

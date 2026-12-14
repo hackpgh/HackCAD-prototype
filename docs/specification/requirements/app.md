@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.4.4
+spec_version: 0.4.5
 status: draft
 updated: 2026-12-14
 page_id: REQ.APP
@@ -163,6 +163,8 @@ This requirement covers single values. Formulas and parameter names belong to th
 **Requires:** R-APP-005, R-APP-009
 
 **Requirement.** The status bar always shows whether the project is saved and which units and precision it uses. It sums up the selection, such as "1 face · 1,600 mm²". It also has room for one message from the active workspace and shows how long the last rebuild took, for 5 seconds (assumed). Ctrl/Cmd+S saves; a new project asks for a place once and suggests its name. Closing with unsaved changes asks "Save changes to ‹name›?" with Save, Don't save and Cancel. Cancel, or a failed save, keeps the project open. A read-only or locked file offers "Save as…".
+
+The same question comes before another project is created or opened. If that project cannot be opened, the old one stays open with its changes, even after "Don't save". A failed save says why and offers another place. When the app adds the ending `.hackcad` to a typed name and a file of that name is there already, it asks for the place again instead of replacing that file.
 
 Undoing back to the saved state counts as saved, so the app does not ask needlessly.
 
@@ -566,6 +568,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.5 | 2026-12-14 | as built (#8): a test of the question that the app asks; as built (#8): the shortcuts are also tested in another workspace; as built (#8): the question before another project takes the place of the open one, and what happens when saving fails |
 | 0.4.4 | 2026-12-14 | as built (#7): what counts as rounded, its mark, and the exact millimetres on hover |
 | 0.4.2 | 2026-12-14 | as built (#5): several projects one after the other, Discard for one that was never saved, and what happens without the file; as built (#5): a second original gets a number; the app version stays with a newer format version; as built (#5): another try 60 s after a failure; how the tests fail a folder and judge delays; as built (#5): access rights and links are kept; failures of the real disk have a test case; as built (#5): stored without compression, deflate is read; what is refused; parameters, shells, library parts and the cache are not there to test yet |
 | 0.4.1 | 2026-12-14 | as built (#145): the app follows the system's light or dark setting; exceptions, other states and unlisted controls are checked; the clauses are copied into the code |
@@ -573,6 +576,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.4 | 2026-12-14 | as built (#7): what counts as rounded, its mark, and the exact millimetres on hover |
 | 0.4.2 | 2026-12-14 | as built (#5): several projects one after the other, Discard for one that was never saved, and what happens without the file; as built (#5): a second original gets a number; the app version stays with a newer format version; as built (#5): another try 60 s after a failure; how the tests fail a folder and judge delays; as built (#5): access rights and links are kept; failures of the real disk have a test case; as built (#5): stored without compression, deflate is read; what is refused; parameters, shells, library parts and the cache are not there to test yet |
 | 0.4.1 | 2026-12-14 | as built (#145): the app follows the system's light or dark setting; exceptions, other states and unlisted controls are checked; the clauses are copied into the code |
 | 0.3.4 | 2026-12-14 | as built (#3): optional group, unknown fields and repeated ids refused, events for undo and redo; as built (#3): groups by field, names of steps in the Edit menu; workspaces and autosave not there to test yet; as built (#3): undo and redo, and an interim file until the .hackcad file |

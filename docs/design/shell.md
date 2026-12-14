@@ -1101,6 +1101,8 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
 - state unsaved changes on close: → "Save changes to ‹name›?" with "Save", "Don't save" and "Cancel"
 - state read-only file: the file cannot be written → the title shows "Read-only" and Save opens "Save as…"
 - state graphics unavailable: no Direct3D 12, Metal or Vulkan device → the viewport shows "HackCAD can't use this computer's graphics" with the reason and "Copy details"; menus and Save still work
+- state saving failed: the project could not be written → "Can't save: ‹reason›" and "Your changes are still here" with "Save as…" and "Cancel"
+- state unknown project type: this computer lacks the type that a space added → a notice says "‹name› opens as ‹type›" and that the project keeps its own type; it waits for nothing
 
 **Elements.**
 

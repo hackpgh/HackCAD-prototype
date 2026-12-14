@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.4.4
+spec_version: 0.4.5
 status: draft
 updated: 2026-12-14
 page_id: ARCH.2
@@ -265,7 +265,7 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F1 | id: string · key — stable for the life of the project |
 | F2 | formatVersion: int — version of the file format; older files are migrated on open |
 | F3 | appVersion: string — HackCAD version that last saved the file |
-| F4 | name: string — shown on the start screen and in title blocks |
+| F4 | name: string · optional — what a project without a file is called, kept with its recovery data; once it has a file, the file name without its ending is the name everywhere |
 | F5 | projectType: string — woodworking, print3d, electronics, machining, or the ID of a type a space added |
 | F6 | toolSets: list<enum> · optional — extra groups turned on: motion, electronics, cnc, print3d, casting |
 | F7 | units: enum — mm, in_fractions or in_decimals, the default for typing and display |
@@ -717,8 +717,10 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.5 | 2026-12-14 | as built (#8): a file's name is the name of its project |
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |

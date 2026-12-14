@@ -4,7 +4,7 @@ These pages describe the code as it is today. The plan for the finished app is i
 
 ## What exists today
 
-The build, a document that changes by commands, a first piece of geometry and a 3D view. The program opens a window with the [3D view](viewport.md), a menu bar in which File, Edit and View can be opened, and a status bar that says whether the project is saved and lets the [units](units-and-types.md) be changed. File has the settings so far. After a crash it offers to restore the work. It is drawn in Qt's Fusion style, light or dark as the system is. Behind the C interface, the core keeps parts with extruded blocks, undoes any number of changes, saves them in `.hackcad` files and gives meshes, which the view shows. No menu or button makes a part yet, so the app starts with the empty origin planes.
+The build, a document that changes by commands, a first piece of geometry, a 3D view and the window around it. The program begins with a start screen that asks what to make and lists the last projects. A project opens in the [window](window.md) with its workspaces, where the [3D view](viewport.md), the model tree, the timeline and the status bar work and the other regions wait for their tools. Projects can be saved, and nothing unsaved closes without a question. After a crash the app offers to restore the work. It is drawn in Qt's Fusion style, light or dark as the system is. Behind the C interface, the core keeps parts with extruded blocks, undoes any number of changes, saves them in `.hackcad` files and gives meshes, which the view shows. No menu or button makes a part yet, so a new project shows the empty origin planes.
 
 | Path on `main` | What it is |
 |---|---|
@@ -13,7 +13,7 @@ The build, a document that changes by commands, a first piece of geometry and a 
 | `data/` | The four [project types](units-and-types.md) and the tool sets, built into the core. |
 | `src/core/` | The library `hackcad_core`. It does not use Qt. [Document store and C interface](document.md), [Project files and recovery](files.md), [Units and project types](units-and-types.md) and [Kernel adapter](kernel.md) explain its files. |
 | `src/render/` | The libraries `hackcad_scene` and `hackcad_renderer`: what the [3D view](viewport.md) shows, and drawing it. |
-| `src/shell/` | The library `hackcad_shell` (`StartWindow`, the beginning of the main window, `Viewport`, `Selection`, `Project`, which talks to the core, `StatusBar`, `RestoreDialog`, `Settings` with its dialog, `ProjectTypes`, `LengthField`, and the [theme](screens.md)) and the app `HackCAD` (`main.cpp`), which only opens it. |
+| `src/shell/` | The library `hackcad_shell` with the [window and everything in it](window.md), the [3D view](viewport.md), the [settings and the length field](units-and-types.md), and the [theme](screens.md), and the app `HackCAD` (`main.cpp`), which only opens it. |
 | `tests/core/`, `tests/render/`, `tests/shell/`, `tests/buildsystem/` | Tests of the core (GoogleTest), of the windows (Qt Test) and of the build itself (Python). |
 | `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `vcpkg.json` | The build description and the list of libraries. |
 | `.github/`, `tools/ci/` | The [automatic builds](ci.md) of every push. |
@@ -31,7 +31,7 @@ flowchart LR
   adapter --> kernel["Open CASCADE"]
   core --> eigen["Eigen"]
   coretests["core_tests<br/><small>GoogleTest</small>"] --> core
-  shelltests["start_window_test, edit_menu_test,<br/>recovery_test, length_field_test,<br/>settings_test, screens_test,<br/>viewport_test, viewport_window_test<br/><small>Qt Test</small>"] --> shell
+  shelltests["start_window_test, edit_menu_test,<br/>recovery_test, length_field_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_test, viewport_window_test<br/><small>Qt Test</small>"] --> shell
 ```
 
 [Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered.
@@ -44,11 +44,12 @@ flowchart LR
 | The kernel adapter makes boxes, extrudes, joins, cuts, intersects, measures and meshes | Also revolve, fillet, shell, STEP and the history of faces (A-KERN-1) |
 | The document holds its type, its units, parts and extruded blocks, with log, undo and events | Also the graph of references and expressions (A-DOC-1) |
 | A `.hackcad` file holds the manifest and the document | Also library parts, drawings, a thumbnail and the shape cache (A-FILE-1) |
+| The window has its regions; tools, library, properties, hints and command search are shown without a function | All of them working (A-UI-1) |
 | Only the tests use Eigen | The sketch solver (A-SOLV-1) |
 | The 3D view shows bodies, shaded with edges | Also sketches, previews, toolpaths and display modes (A-REND-1) |
 | No sketching | The components listed in the specification |
 
-Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), the [3D view](viewport.md) and the [check of screens against their mockups](screens.md).
+Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), the [3D view](viewport.md), the [window](window.md) and the [check of screens against their mockups](screens.md).
 
 ## How these pages grow
 

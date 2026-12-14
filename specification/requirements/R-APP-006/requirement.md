@@ -2,8 +2,8 @@
 id: R-APP-006
 title: Old and newer files open
 status: active
-version: 0.4.2
-rev: 1
+version: 0.4.5
+rev: 2
 page: REQ.APP
 slot: reqs
 order: 6
@@ -11,7 +11,7 @@ source: [F-APP-1.AC3, F-APP-1.C5, SRC-15#p48]
 constrained_by: [A-FILE-1]
 design: [SCR-SHELL-01.S6, UC-SHELL-10.X2, UC-SHELL-10.X3]
 requires: [R-APP-005]
-hash: fb929f5f36de
+hash: 3595078d3292
 refs: [A-FILE-1]
 ---
 

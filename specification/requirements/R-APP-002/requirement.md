@@ -2,8 +2,8 @@
 id: R-APP-002
 title: Undo and redo without a limit
 status: active
-version: 0.3.4
-rev: 1
+version: 0.4.5
+rev: 2
 page: REQ.APP
 slot: reqs
 order: 2
@@ -11,7 +11,7 @@ source: [F-APP-2.AC1, F-APP-2.C1, F-APP-2.C2]
 constrained_by: [A-DOC-1, A-UI-1]
 design: [SCR-SHELL-02.I6, SCR-SHELL-02.I3, FL-SHELL-01]
 requires: [R-APP-001]
-hash: c9eafb701239
+hash: 28f6d75eb1b7
 refs: [A-DOC-1, A-UI-1]
 ---
 

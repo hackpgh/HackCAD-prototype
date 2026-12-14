@@ -2,8 +2,8 @@
 id: R-TYPE-006
 title: "Toolbar: tool sets and selection"
 status: active
-version: 0.2.0
-rev: 0
+version: 0.4.5
+rev: 1
 page: REQ.TYPE
 slot: reqs
 order: 6
@@ -11,7 +11,8 @@ source: [F-TYPE-3.AC2, F-TYPE-3.AC4, F-TYPE-3.C3, F-TYPE-3.C4, SRC-15#p23, SRC-1
 constrained_by: [A-UI-1, A-PROF-1]
 design: [SCR-SHELL-05.E1, SCR-SHELL-05.E2, SCR-SHELL-05.S1, SCR-SHELL-05.S4, SCR-SHELL-05.I2, SCR-SHELL-05.I3]
 requires: [R-TYPE-004, R-TYPE-001]
-hash: 0ce53488acd9
+hash: cb9d41cd01d9
+refs: [A-UI-1]
 ---
 
 C1: A-UI-1 MUST show, at the left of the Model toolbar, a switcher with "Model" and one segment per tool set that is on, and no switcher when none is on.

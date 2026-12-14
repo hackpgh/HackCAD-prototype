@@ -2,8 +2,8 @@
 id: R-TYPE-002
 title: Space profiles override built-in ones
 status: active
-version: 0.4.4
-rev: 1
+version: 0.4.5
+rev: 2
 page: REQ.TYPE
 slot: reqs
 order: 2
@@ -11,7 +11,7 @@ source: [F-TYPE-2.AC1, F-TYPE-2.AC2, F-TYPE-2.AC3, F-TYPE-2.C2, F-TYPE-2.C3, SRC
 constrained_by: [A-PROF-1]
 design: [DLG-SHELL-03.E4]
 requires: [R-TYPE-001]
-hash: b8845ec1d26f
+hash: 0be6c850ed91
 refs: [A-PROF-1]
 ---
 

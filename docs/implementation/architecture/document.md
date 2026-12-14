@@ -7,9 +7,6 @@ title: Document store and C interface
 How a change gets into a project, and back out of it. It realizes A-DOC-1 and A-API-1 as far as they are built, and
 implements R-APP-001, R-APP-002 and R-APP-003.
 
-On 14 December 2026 every test case passed on macOS, the core tests also with the memory checks. Linux and Windows had not
-run them yet.
-
 ## From a click to an event
 
 ```mermaid
@@ -38,6 +35,10 @@ flowchart TD
 | `src/core/session.h` | `Session`: the document with its file and its [recovery data](files.md) |
 | `src/core/context.h` | What is behind an `hc_context` |
 | `src/shell/project.h` | `Project`: the app's side of the interface |
+
+To show a project, the app reads `hc_get_outline()`: its name, its tool sets, and the parts with their features, as JSON. `hc_measure_face()` and
+`hc_measure_edge()` say how large a selected face or edge is, with the numbers that the mesh gives them, and `hc_show_area()` writes an area in the
+units of the project. `hc_new_project()` begins a project with a type, a name, units and tool sets.
 
 ## Models are replaced, never changed
 

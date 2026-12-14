@@ -8,8 +8,6 @@ How a project shows and reads lengths, what a project type is, where a space put
 kept. It realizes A-PROF-1 and part of A-DOC-1 and A-UI-1 as far as they are built, and implements R-APP-009, R-APP-010,
 R-TYPE-001, R-TYPE-002 and the setting of R-VIEW-002.C2.
 
-On 14 December 2026 every test case passed on macOS. Windows and Linux had not run them yet.
-
 ## Who does what
 
 ```mermaid
@@ -78,11 +76,13 @@ A space puts its files into `profiles` in its space folder:
   that away from the windows, so nothing freezes meanwhile.
 
 A project keeps the ID of its type and the built-in type that one is based on. `hc_get_project` gives both: when `used_type` differs
-from `type`, this computer does not know the type and opens the project as the built-in one. Saving keeps the original ID.
+from `type`, this computer does not know the type and opens the project as the built-in one. Saving keeps the original ID, and the app says so once when the
+project opens. The [start screen](window.md) chooses the type, the units and the tool sets of a new project, which are stored with it.
 
 ## Settings
 
-`settings.ini` is in the app's configuration folder; only `main.cpp` names it. A choice is written when it is made, and its signal
+`settings.ini` is in the app's configuration folder; only `main.cpp` names it. It also has what the [window](window.md) remembers: its
+place, the widths of its panels and the last ten projects. A choice is written when it is made, and its signal
 reaches the windows at once. File ▸ Settings… opens the dialog; on macOS it is in the app menu.
 
 A test makes `Settings` without a file name, or with one in a temporary folder.
@@ -100,7 +100,5 @@ A test makes `Settings` without a file name, or with one in a temporary folder.
 
 - **No screen of the app shows a length yet.** `LengthField` is finished and tested, and waits for the first panel with a dimension.
 - **No formulas** in a length field until expressions exist.
-- **No way to choose a type in the app yet**, and nothing says that a project was opened as another type. Both come with the start
-  screen (issue 8).
-- **Tool sets** are described, but a project does not store which ones were added.
+- **The type of an open project** cannot be changed yet, nor its tool sets (issue 9).
 - **The settings have two of six pages**, and "Member profile folder" is missing on page Files.

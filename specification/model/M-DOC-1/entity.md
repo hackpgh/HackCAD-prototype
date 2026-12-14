@@ -2,21 +2,21 @@
 id: M-DOC-1
 title: Document
 status: active
-version: 0.4.4
-rev: 1
+version: 0.4.5
+rev: 2
 page: ARCH.2
 slot: entities
 order: 1
 level: entity
 realizes: [F-APP-1, F-TYPE-1, F-TYPE-3]
-hash: 61416cdbfd5e
+hash: f9fa67c048ce
 refs: [M-ASM-1, M-ASM-2, M-CAM-2, M-DRW-1, M-ELEC-1, M-ELEC-2, M-LIB-1, M-MOT-1, M-PART-1, M-PRM-1, M-PRM-2]
 ---
 
 F1: id: string · key — stable for the life of the project
 F2: formatVersion: int — version of the file format; older files are migrated on open
 F3: appVersion: string — HackCAD version that last saved the file
-F4: name: string — shown on the start screen and in title blocks
+F4: name: string · optional — what a project without a file is called, kept with its recovery data; once it has a file, the file name without its ending is the name everywhere
 F5: projectType: string — woodworking, print3d, electronics, machining, or the ID of a type a space added
 F6: toolSets: list<enum> · optional — extra groups turned on: motion, electronics, cnc, print3d, casting
 F7: units: enum — mm, in_fractions or in_decimals, the default for typing and display
