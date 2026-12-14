@@ -1,0 +1,12 @@
+# A core with one tested and one untested, uncommented function (R-APP-905 TC-2).
+cmake_minimum_required(VERSION 3.21)
+project(Reports LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+enable_testing()
+find_package(GTest CONFIG REQUIRED)
+include("${HACKCAD_SOURCE_DIR}/cmake/HackCADChecks.cmake")
+include("${HACKCAD_SOURCE_DIR}/cmake/HackCADTests.cmake")
+add_library(hackcad_core STATIC src/tested.cpp src/untested.cpp)
+add_executable(core_tests reports_test.cpp)
+target_link_libraries(core_tests PRIVATE hackcad_core)
+hackcad_add_core_tests(core_tests)

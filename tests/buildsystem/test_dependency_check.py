@@ -21,10 +21,12 @@ ENTRY = """## {name}
 
 
 class DependencyCheck(unittest.TestCase):
-    def run_check(self, libraries, entries, triplet="arm64-osx-dynamic", extra=()):
+    def run_check(self, libraries, entries, triplet="arm64-osx-dynamic", extra=(), workflow=""):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "docs").mkdir()
+            (root / ".github" / "workflows").mkdir(parents=True)
+            (root / ".github" / "workflows" / "ci.yml").write_text(workflow)
             (root / "vcpkg.json").write_text(json.dumps({
                 "dependencies": libraries[:1],
                 "features": {"more": {"description": "x", "dependencies": [{"name": n} for n in libraries[1:]]}},
@@ -70,6 +72,15 @@ class DependencyCheck(unittest.TestCase):
         for triplet in ("arm64-osx-dynamic", "x64-linux-dynamic", "x64-windows"):
             code, output = self.run_check(["opencascade"], entry, triplet)
             self.assertEqual(code, 0, output)
+
+    def test_action_needs_an_entry_and_a_commit_hash(self):
+        entry = {"eigen3": "`MPL-2.0`", "some/action": "`MIT`"}
+        pinned = "      - uses: some/action@%s # v1\n      - uses: ./.github/actions/ours\n" % ("0a" * 20)
+        code, output = self.run_check(["eigen3"], entry, workflow=pinned)
+        self.assertEqual(code, 0, output)
+        self.assert_refused(self.run_check(["eigen3"], {"eigen3": "`MPL-2.0`"}, workflow=pinned), "some/action", "no entry")
+        self.assert_refused(self.run_check(["eigen3"], entry, workflow="      - uses: some/action@v1\n"),
+                            "some/action", "not a commit hash")
 
     def test_static_lgpl_in_this_build_is_refused(self):
         self.assert_refused(self.run_check(["opencascade"], {"opencascade": "`LGPL-2.1-only`"},

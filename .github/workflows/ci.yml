@@ -1,0 +1,97 @@
+# Builds and tests every push and pull request (R-APP-904), and checks memory use, coverage and comments of the
+# core (R-APP-905). The presets in CMakePresets.json say how; this file only runs them.
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: ${{ matrix.preset }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { preset: mac-arm64, runner: macos-26 }
+          - { preset: linux-x64, runner: ubuntu-26.04 }
+          - { preset: win-x64, runner: windows-2025 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      PRESET: ${{ matrix.preset }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/configure
+        with:
+          preset: ${{ matrix.preset }}
+          save-cache: true
+      - name: Build
+        run: cmake --build --preset "$PRESET"
+      - name: Test
+        run: ctest --preset "$PRESET" --output-junit junit.xml --output-log "$PWD/build/$PRESET/ctest.log"
+      - name: Keep the test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-${{ matrix.preset }}
+          path: |
+            build/${{ matrix.preset }}/junit.xml
+            build/${{ matrix.preset }}/ctest.log
+          retention-days: 14
+      - name: Keep the logs of libraries that did not build
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: library-logs-${{ matrix.preset }}
+          path: |
+            ${{ runner.temp }}/vcpkg/buildtrees/*/*.log
+            build/${{ matrix.preset }}/vcpkg-manifest-install.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  sanitizers:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/configure
+        with:
+          preset: linux-x64
+          options: -DHACKCAD_BUILD_SHELL=OFF -DHACKCAD_SANITIZE=ON
+      - name: Build
+        run: cmake --build --preset linux-x64
+      - name: Test the core
+        run: ctest --preset linux-x64 -L core
+
+  reports:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/configure
+        with:
+          preset: linux-x64
+          options: -DHACKCAD_BUILD_SHELL=OFF -DHACKCAD_COVERAGE=ON
+      - name: Build
+        run: cmake --build --preset linux-x64
+      # Both reports appear on the page of the run. A low number does not fail the job.
+      - name: Coverage
+        run: python3 tools/coverage_report.py build/linux-x64 | tee coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comments
+        run: python3 tools/comment_report.py | tee comments.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: |
+            coverage.md
+            comments.md
+          retention-days: 14

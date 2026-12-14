@@ -22,6 +22,15 @@ foreach(probe IN ITEMS private_header kernel_header public_header)
     target_link_libraries(probe_${probe} PRIVATE $<IF:$<BOOL:${HACKCAD_BUILD_SHELL}>,hackcad_shell,hackcad_core>)
 endforeach()
 
+# One warning in our own code, and one in a header that counts as a library's.
+add_library(noisy_library INTERFACE IMPORTED)
+set_target_properties(noisy_library PROPERTIES
+    INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/buildsystem/fixtures/noisy_library")
+foreach(probe IN ITEMS own_warning library_warning)
+    add_library(probe_${probe} OBJECT EXCLUDE_FROM_ALL buildsystem/probes/${probe}.cpp)
+    target_link_libraries(probe_${probe} PRIVATE hackcad_warnings noisy_library)
+endforeach()
+
 set(tools "CMAKE=${CMAKE_COMMAND}" "CTEST=${CMAKE_CTEST_COMMAND}" "BUILD_DIR=${CMAKE_BINARY_DIR}" "CONFIG=$<CONFIG>")
 set(shell_files "")
 if(HACKCAD_BUILD_SHELL)
@@ -36,8 +45,20 @@ hackcad_add_build_test(build.no_qt_in_core buildsystem/test_no_qt.py "NM=${CMAKE
 hackcad_add_build_test(build.shell_isolation buildsystem/test_shell_isolation.py ${tools})
 set_tests_properties(build.shell_isolation PROPERTIES RUN_SERIAL ON) # it builds in this same folder
 hackcad_add_build_test(build.labels buildsystem/test_labels.py ${tools})
-hackcad_add_build_test(build.failing_test_fails buildsystem/test_failing_test.py ${tools}
-    "GTEST_DIR=${GTest_DIR}" "CXX_COMPILER=${CMAKE_CXX_COMPILER}" "GENERATOR=${CMAKE_GENERATOR}")
+set(fixture "GTEST_DIR=${GTest_DIR}" "CXX_COMPILER=${CMAKE_CXX_COMPILER}" "GENERATOR=${CMAKE_GENERATOR}"
+    "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}")
+hackcad_add_build_test(build.failing_test_fails buildsystem/test_failing_test.py ${tools} ${fixture})
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND HACKCAD_WARNINGS_AS_ERRORS)
+    hackcad_add_build_test(build.warnings buildsystem/test_warnings.py ${tools})
+    set_tests_properties(build.warnings PROPERTIES RUN_SERIAL ON) # it builds in this same folder
+endif()
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC)
+    hackcad_add_build_test(build.sanitizers buildsystem/test_sanitizers.py ${tools} ${fixture})
+    hackcad_add_build_test(build.coverage_report buildsystem/test_coverage_report.py ${tools} ${fixture})
+endif()
+hackcad_add_build_test(build.comment_report buildsystem/test_comment_report.py)
+set_tests_properties(build.comment_report PROPERTIES SKIP_RETURN_CODE 77) # without Doxygen
+hackcad_add_build_test(build.workflow buildsystem/test_workflow.py)
 hackcad_add_build_test(build.dependency_check buildsystem/test_dependency_check.py)
 
 # The record of libraries, with what this build really links.

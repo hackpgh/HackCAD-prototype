@@ -16,8 +16,12 @@ def output_of(*command):
 def qt_symbols(library):
     dumpbin = sys.platform == "win32"
     listing = output_of("dumpbin", "/SYMBOLS", library) if dumpbin else output_of(os.environ.get("NM") or "nm", library)
-    # The symbol is the last word of a line; file names and headings are left out.
-    words = [line.split()[-1] for line in listing.splitlines() if len(line.split()) > 1]
+    # The symbol is the last word of a line; file names and headings are left out. dumpbin writes it after a
+    # bar and adds the readable form.
+    if dumpbin:
+        words = [line.split("|", 1)[1].split()[0] for line in listing.splitlines() if line.partition("|")[2].strip()]
+    else:
+        words = [line.split()[-1] for line in listing.splitlines() if len(line.split()) > 1]
     return sorted({w for w in words if SYMBOL.search(w)})
 
 

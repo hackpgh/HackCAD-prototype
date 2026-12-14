@@ -1,4 +1,7 @@
-/** @file The C interface, passed on to the core's C++ code. */
+/**
+ * @file
+ * The C interface, passed on to the core's C++ code.
+ */
 #include "hackcad/hc_api.h"
 
 #include "core/title.h"

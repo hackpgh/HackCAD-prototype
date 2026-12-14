@@ -12,11 +12,17 @@ function(hackcad_add_shell_test target)
     target_link_libraries(${target} PRIVATE Qt6::Test)
     set_target_properties(${target} PROPERTIES AUTOMOC ON)
     add_test(NAME shell.${target} COMMAND ${target})
-    set_tests_properties(shell.${target} PROPERTIES LABELS shell ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    set(environment "QT_QPA_PLATFORM=offscreen")
+    if(WIN32 AND HACKCAD_QT_FROM STREQUAL "vcpkg")
+        # vcpkg copies Qt's DLLs beside the program, and Qt then looks for its plugins there too.
+        list(APPEND environment
+            "QT_PLUGIN_PATH=${QT6_INSTALL_PREFIX}/$<$<CONFIG:Debug>:debug/>${QT6_INSTALL_PLUGINS}")
+    endif()
+    set_tests_properties(shell.${target} PROPERTIES LABELS shell ENVIRONMENT "${environment}")
 endfunction()
 
 # A Python check of the build itself, labelled `build`; what follows the script is its environment.
 function(hackcad_add_build_test name script)
     add_test(NAME ${name} COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/${script}")
-    set_tests_properties(${name} PROPERTIES LABELS build ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1;${ARGN}")
+    set_tests_properties(${name} PROPERTIES LABELS build ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1;PYTHONUTF8=1;${ARGN}")
 endfunction()

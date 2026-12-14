@@ -1,0 +1,75 @@
+name: Configure HackCAD
+description: Prepares the runner, restores the built libraries from the cache and configures a preset
+inputs:
+  preset:
+    description: A configure preset of CMakePresets.json
+    required: true
+  options:
+    description: More options for CMake
+    default: ""
+  save-cache:
+    description: Whether to keep newly built libraries. Only for jobs that need all of them.
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Packages (Linux)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: tools/ci/linux_packages.sh
+    - name: Packages (macOS)
+      if: runner.os == 'macOS'
+      shell: bash
+      run: brew install --quiet autoconf autoconf-archive automake libtool
+    - name: Visual Studio environment (Windows)
+      if: runner.os == 'Windows'
+      shell: bash
+      run: python tools/ci/msvc_environment.py
+
+    - name: vcpkg at the pinned commit
+      id: vcpkg
+      shell: bash
+      env:
+        TEMP_FOLDER: ${{ runner.temp }}
+      run: |
+        tools/ci/get_vcpkg.sh "$TEMP_FOLDER/vcpkg"
+        mkdir -p "$TEMP_FOLDER/libraries"
+        echo "baseline=$(git -C "$TEMP_FOLDER/vcpkg" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        echo "VCPKG_ROOT=$TEMP_FOLDER/vcpkg" >> "$GITHUB_ENV"
+        echo "VCPKG_DEFAULT_BINARY_CACHE=$TEMP_FOLDER/libraries" >> "$GITHUB_ENV"
+
+    # GitHub never changes a stored cache, so each run that built something stores a new one and the next run takes
+    # the newest. vcpkg decides per library whether the stored build still fits the compiler and the settings.
+    - name: Restore the built libraries
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/libraries
+        key: vcpkg-${{ inputs.preset }}-${{ steps.vcpkg.outputs.baseline }}-${{ hashFiles('vcpkg.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          vcpkg-${{ inputs.preset }}-${{ steps.vcpkg.outputs.baseline }}-${{ hashFiles('vcpkg.json') }}-
+          vcpkg-${{ inputs.preset }}-${{ steps.vcpkg.outputs.baseline }}-
+    - name: Configure
+      shell: bash
+      env:
+        PRESET: ${{ inputs.preset }}
+        OPTIONS: ${{ inputs.options }}
+      run: |
+        touch "$VCPKG_DEFAULT_BINARY_CACHE/.restored"
+        # $OPTIONS is several words on purpose. Build folders of finished libraries would fill the disk.
+        cmake --preset "$PRESET" -DVCPKG_INSTALL_OPTIONS=--clean-after-build $OPTIONS
+
+    - name: Look for newly built libraries
+      id: built
+      if: ${{ !cancelled() && inputs.save-cache == 'true' }}
+      shell: bash
+      run: |
+        cd "$VCPKG_DEFAULT_BINARY_CACHE"
+        if [ -f .restored ] && [ -n "$(find . -name '*.zip' -newer .restored)" ]; then
+          echo "any=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Store the built libraries
+      if: ${{ !cancelled() && steps.built.outputs.any == 'true' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/libraries
+        key: vcpkg-${{ inputs.preset }}-${{ steps.vcpkg.outputs.baseline }}-${{ hashFiles('vcpkg.json') }}-${{ github.run_id }}-${{ github.run_attempt }}

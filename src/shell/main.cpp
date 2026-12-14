@@ -1,4 +1,7 @@
-/** @file Starts the desktop app. */
+/**
+ * @file
+ * Starts the desktop app.
+ */
 #include "start_window.h"
 
 #include <QApplication>

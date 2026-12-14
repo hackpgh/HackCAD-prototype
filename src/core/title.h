@@ -1,4 +1,7 @@
-/** @file The app's name. */
+/**
+ * @file
+ * The app's name.
+ */
 #pragma once
 
 #include <string>

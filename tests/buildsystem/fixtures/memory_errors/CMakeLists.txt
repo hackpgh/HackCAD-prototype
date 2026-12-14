@@ -1,0 +1,10 @@
+# Tests that only fail with HACKCAD_SANITIZE (R-APP-905 TC-1).
+cmake_minimum_required(VERSION 3.21)
+project(MemoryErrors LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+enable_testing()
+find_package(GTest CONFIG REQUIRED)
+include("${HACKCAD_SOURCE_DIR}/cmake/HackCADChecks.cmake")
+include("${HACKCAD_SOURCE_DIR}/cmake/HackCADTests.cmake")
+add_executable(memory memory_test.cpp)
+hackcad_add_core_tests(memory)

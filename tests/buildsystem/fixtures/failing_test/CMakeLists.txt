@@ -2,6 +2,7 @@
 cmake_minimum_required(VERSION 3.21)
 project(FailingTest LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_MAP_IMPORTED_CONFIG_RELWITHDEBINFO "RelWithDebInfo;Release;") # as vcpkg's toolchain does
 enable_testing()
 find_package(GTest CONFIG REQUIRED)
 include("${HACKCAD_SOURCE_DIR}/cmake/HackCADTests.cmake")

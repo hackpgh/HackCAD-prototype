@@ -2,7 +2,8 @@
 """Compares docs/dependencies.md with vcpkg.json and refuses libraries HackCAD may not use (R-APP-903).
 
 Every library in the manifest needs an entry with all fields filled in, an allowed licence, and, when it is
-LGPL, a triplet that builds shared libraries in every desktop preset. Run by ctest as `dependency_record`.
+LGPL, a triplet that builds shared libraries in every desktop preset. Every GitHub action that the workflows use
+needs such an entry too, and a full commit hash: a tag can be moved. Run by ctest as `dependency_record`.
 """
 import argparse
 import json
@@ -21,6 +22,13 @@ def manifest_libraries(manifest):
     groups += [feature.get("dependencies", []) for feature in manifest.get("features", {}).values()]
     names = [d if isinstance(d, str) else d["name"] for group in groups for d in group]
     return list(dict.fromkeys(names))
+
+
+def workflow_actions(root):
+    """[(action, the version asked for)] of the workflows and our own actions; `./` is our own code."""
+    files = sorted(p for p in (root / ".github").rglob("*.y*ml"))
+    uses = [u for f in files for u in re.findall(r"^\s*(?:- )?uses: *([^\s#]+)", f.read_text(encoding="utf-8"), re.M)]
+    return list(dict.fromkeys(tuple(u.partition("@")[::2]) for u in uses if not u.startswith("./")))
 
 
 def record_entries(text):
@@ -92,10 +100,14 @@ def main():
     triplets = desktop_triplets(json.loads((options.root / "CMakePresets.json").read_text(encoding="utf-8")))
     built = dict(item.split("=", 1) for item in options.built)
 
+    checks = [(name, problems_of(name, entries.get(name), triplets, built)) for name in libraries]
+    for name, version in workflow_actions(options.root):
+        unpinned = [] if re.fullmatch("[0-9a-f]{40}", version) else ["%r is not a commit hash" % version]
+        checks.append((name, unpinned + problems_of(name, entries.get(name), triplets, built)))
+
     failed = False
-    for name in libraries:
+    for name, problems in checks:
         entry = entries.get(name)
-        problems = problems_of(name, entry, triplets, built)
         for problem in problems:
             print("FAIL  %s: %s" % (name, problem))
         if not problems:

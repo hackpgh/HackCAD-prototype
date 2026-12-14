@@ -16,6 +16,10 @@ repository, put the licence first, in backticks, as an SPDX identifier, and only
 The check reads the libraries named in the manifest, not what those pull in; that is written by hand under
 "Own dependencies". All facts were looked up on 14 December 2026.
 
+The GitHub actions that the automatic builds run are at the end, under their names. They run with read access to
+this public repository, and nothing of them is shipped. The check wants an entry for each of them as well, and a full commit
+hash in the workflow, because the owner of an action can move a tag to other code.
+
 ## opencascade
 
 - **Purpose:** The geometry kernel: exact solids (B-rep), booleans, fillets, shells, STEP files and meshes.
@@ -94,3 +98,57 @@ The check reads the libraries named in the manifest, not what those pull in; tha
 - **Licence:** `BSD-3-Clause` ([LICENSE](https://github.com/google/googletest/blob/v1.18.0/LICENSE)). Never shipped: only
   the test programs link it.
 - **Version:** 1.18.0
+
+## actions/checkout
+
+- **Purpose:** Puts the pushed commit on the build computer. `git` commands could do it, but would have to handle pull
+  requests and access themselves.
+- **Stability:** Written and maintained by GitHub, who also run the build computers
+  ([releases](https://github.com/actions/checkout/releases)); 7.0.1 came out on 20 July 2026.
+- **Own dependencies:** npm packages, compiled into the action's `dist/` folder, so the commit hash fixes them too.
+- **Share used:** One checkout without history. The access token is not kept (`persist-credentials: false`).
+- **Licence:** `MIT`. Never shipped.
+- **Version:** 7.0.1, commit `3d3c42e5aac5ba805825da76410c181273ba90b1`.
+
+## actions/cache/restore
+
+- **Purpose:** Fetches the built libraries of an earlier run. Building Open CASCADE and Qt takes far longer than building
+  HackCAD. GitHub documents no command that reaches its cache without an action.
+- **Stability:** Part of `actions/cache`, written and maintained by GitHub
+  ([releases](https://github.com/actions/cache/releases)); 6.1.0 came out on 26 June 2026.
+- **Own dependencies:** npm packages, compiled into the action's `dist/` folder, so the commit hash fixes them too.
+- **Share used:** Restoring one folder by key. vcpkg itself decides whether a stored library fits.
+- **Licence:** `MIT`. Never shipped.
+- **Version:** 6.1.0, commit `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`.
+
+## actions/cache/save
+
+- **Purpose:** Stores the built libraries for later runs. Separate from restoring, so that they are kept when a
+  later step fails.
+- **Stability:** Part of `actions/cache`, as above.
+- **Own dependencies:** As above.
+- **Share used:** Storing one folder under a key.
+- **Licence:** `MIT`. Never shipped.
+- **Version:** 6.1.0, commit `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`.
+
+## actions/upload-artifact
+
+- **Purpose:** Keeps test results and reports with the run, where they can be downloaded for 14 days.
+- **Stability:** Written and maintained by GitHub ([releases](https://github.com/actions/upload-artifact/releases));
+  7.0.2 came out on 7 October 2026.
+- **Own dependencies:** npm packages, compiled into the action's `dist/` folder, so the commit hash fixes them too.
+- **Share used:** Uploading a few files.
+- **Licence:** `MIT`. Never shipped.
+- **Version:** 7.0.2, commit `cf430e030ddbb5b0abf93d22962f4752f3646cd9`.
+
+## doxygen
+
+- **Purpose:** Reads the code for the report of missing comments (`tools/comment_report.py`). Recognising every C++
+  declaration and its comment ourselves would be unreliable.
+- **Stability:** In development since 1997 ([project](https://www.doxygen.nl)); its repository had commits the day before
+  this was written.
+- **Own dependencies:** Those of Ubuntu's package.
+- **Share used:** Its XML output only.
+- **Licence:** `GPL-2.0-only`. A separate program, like the compiler's tools: it is run on the build computer, never linked
+  with HackCAD and never shipped. It must stay that way.
+- **Version:** Not pinned: whatever Ubuntu 26.04 installs, 1.15.0 on 14 December 2026.

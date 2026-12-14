@@ -13,6 +13,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 include(cmake/HackCADLibraries.cmake)
 include(cmake/HackCADWarnings.cmake)
+include(cmake/HackCADChecks.cmake)
 
 # The core: no Qt. Shells see include/ only; the kernel's headers stay behind PRIVATE.
 add_library(hackcad_core STATIC src/core/hc_api.cpp src/core/title.cpp)

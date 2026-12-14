@@ -1,4 +1,7 @@
-/** @file The window the app opens with. */
+/**
+ * @file
+ * The window the app opens with.
+ */
 #pragma once
 
 #include <QMainWindow>
