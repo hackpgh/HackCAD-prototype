@@ -9,12 +9,10 @@
 #include <QLabel>
 #include <QLocale>
 #include <QMenu>
-#include <QPainter>
 #include <QStyleOptionToolButton>
 #include <QToolButton>
 #include <QUuid>
 
-#include <algorithm>
 #include <array>
 
 namespace {
@@ -45,39 +43,6 @@ void announce(QWidget *from, const QString &text) {
 
 } // namespace
 
-ShortLabel::ShortLabel(Room room, QWidget *parent) : QLabel(parent), m_room(room) {
-    setTextFormat(Qt::PlainText);
-    if (room == Takes)
-        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-}
-
-QSize ShortLabel::sizeHint() const { return m_room == Takes ? minimumSizeHint() : QLabel::sizeHint(); }
-
-QSize ShortLabel::minimumSizeHint() const {
-    return {std::min(fontMetrics().horizontalAdvance(QStringLiteral("…")) * 2, QLabel::sizeHint().width()), QLabel::sizeHint().height()};
-}
-
-QString ShortLabel::shownText() const { return fontMetrics().elidedText(text(), Qt::ElideRight, contentsRect().width()); }
-
-void ShortLabel::paintEvent(QPaintEvent *) {
-    QPainter painter(this);
-    painter.setPen(palette().color(foregroundRole()));
-    painter.drawText(contentsRect(), int(alignment()) | Qt::TextSingleLine, shownText());
-}
-
-void ShortLabel::resizeEvent(QResizeEvent *event) {
-    QLabel::resizeEvent(event);
-    showRest();
-}
-
-void ShortLabel::showText(const QString &text) {
-    setText(text);
-    showRest();
-}
-
-/** Gives the label a tooltip with the whole text, if it is cut. */
-void ShortLabel::showRest() { setToolTip(shownText() == text() ? QString() : text()); }
-
 StatusBar::StatusBar(Project &project, const Selection *selection, QWidget *parent)
     : QStatusBar(parent), m_project(project), m_save(new QWidget), m_warning(new QLabel(QStringLiteral("!"))),
       m_state(new QLabel), m_copy(new QLabel), m_units(new UnitsButton),
@@ -102,16 +67,17 @@ StatusBar::StatusBar(Project &project, const Selection *selection, QWidget *pare
     showSaveState();
     addUnits();
 
-    addLine();
+    m_selectedLine = addLine();
     nameScreenPart(*m_selected, QLatin1StringView("SCR-SHELL-04.E3"), tr("Selection"));
     addWidget(m_selected);
-    addLine();
+    m_messageLine = addLine();
     nameScreenPart(*m_message, QLatin1StringView("SCR-SHELL-04.E4"), tr("Message"));
     addWidget(m_message, 1);
     if (selection)
         connect(selection, &Selection::changed, this, &StatusBar::showSelection);
     connect(&project, &Project::changed, this, &StatusBar::showSelection); // another size, or other units
     showSelection();
+    m_messageLine->hide();
     connect(&project, &Project::rebuilt, this, &StatusBar::showRebuilt);
     connect(&project, &Project::opened, this, [this] {
         m_rebuilt.stop();
@@ -124,11 +90,12 @@ StatusBar::StatusBar(Project &project, const Selection *selection, QWidget *pare
 }
 
 /** Adds a line between two areas. */
-void StatusBar::addLine() {
+QFrame *StatusBar::addLine() {
     auto *line = new QFrame;
     line->setFrameShape(QFrame::VLine);
     line->setFrameShadow(QFrame::Sunken);
     addWidget(line);
+    return line;
 }
 
 void StatusBar::setMessage(const QString &message) {
@@ -149,7 +116,8 @@ void StatusBar::showMessage() {
     const auto text = m_rebuilt.isActive() ? m_rebuiltText : m_workspaceMessage;
     if (text == m_message->text())
         return;
-    m_message->showText(text);
+    m_message->showText(text); // stays there when it is empty: it takes the room that is left
+    m_messageLine->setVisible(!text.isEmpty());
     m_message->setAccessibleDescription(text);
     if (!text.isEmpty())
         announce(m_message, text);
@@ -196,6 +164,8 @@ void StatusBar::showSelection() {
                     + (m_project.units().id == QLatin1String("mm") ? tr("mm") : tr("in"));
     }
     m_selected->showText(text);
+    m_selected->setVisible(!text.isEmpty());
+    m_selectedLine->setVisible(!text.isEmpty());
     m_selected->setAccessibleDescription(text);
 }
 

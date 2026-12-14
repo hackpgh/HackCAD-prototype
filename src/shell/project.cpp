@@ -1,6 +1,7 @@
 #include "project.h"
 
 #include <QDebug>
+#include <QDir>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -92,7 +93,7 @@ QList<Project::Recoverable> Project::recoverable() {
     for (const auto &value : QJsonDocument::fromJson(text).array()) {
         const auto project = value.toObject();
         result << Recoverable{project[QStringLiteral("id")].toString(), project[QStringLiteral("name")].toString(),
-                              project[QStringLiteral("path")].toString(), project[QStringLiteral("changes")].toInt(),
+                              QDir::fromNativeSeparators(project[QStringLiteral("path")].toString()), project[QStringLiteral("changes")].toInt(),
                               QDateTime::fromMSecsSinceEpoch(project[QStringLiteral("lastChange")].toInteger())};
     }
     return result;
@@ -326,7 +327,7 @@ void Project::readSaveState() {
         qWarning() << "The core gave no save state:" << hc_last_error();
         return;
     }
-    if (const auto path = QString::fromUtf8(state.path); path != m_path) {
+    if (const auto path = QDir::fromNativeSeparators(QString::fromUtf8(state.path)); path != m_path) {
         m_path = path;
         emit nameChanged();
     }

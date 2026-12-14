@@ -2,6 +2,7 @@
 #include "model.h"
 #include "status_bar.h"
 
+#include <QFrame>
 #include <QLabel>
 #include <QTimer>
 #include <QtTest>
@@ -20,6 +21,7 @@ private slots:
     void measuresInTheUnitsOfTheProject();
     void theTimeOfARebuild();
     void longMessagesAreShortened();
+    void linesOnlyBetweenWhatIsThere();
 
 private:
     QString text(const QString &part) const { return m_bar->findChild<QLabel *>(u"SCR-SHELL-04."_s + part)->text(); }
@@ -115,6 +117,31 @@ void StatusBarTest::longMessagesAreShortened() {
     m_bar->resize(1600, 24);
     QApplication::processEvents();
     QCOMPARE(shown->toolTip(), QString());
+}
+
+void StatusBarTest::linesOnlyBetweenWhatIsThere() {
+    QVERIFY(m_project->create(u"print3d"_s));
+    QVERIFY(addBlock(*m_project, 1));
+    m_bar->findChild<QTimer *>(u"rebuiltTimer"_s)->setInterval(1);
+    emit m_project->rebuilt(1);
+    QTRY_COMPARE(text(u"E4"_s), QString());
+    m_bar->resize(1000, 24);
+    m_bar->show();
+    const auto lines = [&] {
+        int count = 0;
+        for (const auto *frame : m_bar->findChildren<QFrame *>())
+            count += frame->frameShape() == QFrame::VLine && frame->isVisible();
+        return count;
+    };
+    QCOMPARE(lines(), 1); // between the save state and the units
+    m_bar->setMessage(u"1 thing free: height"_s);
+    QCOMPARE(lines(), 2);
+    m_selection->set({faceOf(*m_project, "extrude-1", 1600)});
+    QCOMPARE(lines(), 3);
+    m_bar->setMessage({});
+    QCOMPARE(lines(), 2);
+    m_selection->clear();
+    QCOMPARE(lines(), 1);
 }
 
 QTEST_MAIN(StatusBarTest)

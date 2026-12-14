@@ -40,6 +40,7 @@ private slots:
     void init();
     void choicesAreKept();
     void theLastTenProjects();
+    void oneProjectIsThereOnce();
     void theWindowFollowsTheNavigation();
     void typesOfTheSpaceFolder();
     void aFolderThatCannotBeReached();
@@ -87,7 +88,9 @@ void SettingsTest::choicesAreKept() {
 // R-VIEW-002.C2
 void SettingsTest::theLastTenProjects() {
     const QDateTime noon(QDate(2026, 3, 1), QTime(12, 0));
-    const auto project = [](int i) { return u"/projects/Küche & Bad %1, \"new\".hackcad"_s.arg(i); };
+    const auto project = [](int i) { // with the drive, on Windows
+        return QFileInfo(u"/projects/Küche & Bad %1, \"new\".hackcad"_s.arg(i)).absoluteFilePath();
+    };
     {
         Settings settings(file());
         QVERIFY(settings.recent().isEmpty());
@@ -102,6 +105,29 @@ void SettingsTest::theLastTenProjects() {
     QCOMPARE(settings.recent().front(), (Settings::Recent{project(5), noon.addSecs(60)}));
     QCOMPARE(settings.recent()[1].path, project(12));
     QCOMPARE(settings.recent().back().path, project(3));
+}
+
+// However its path is written, it is one project.
+void SettingsTest::oneProjectIsThereOnce() {
+    QTemporaryDir folder;
+    QVERIFY(folder.isValid());
+    QVERIFY(QDir(folder.path()).mkdir(u"Boxes"_s));
+    const auto path = folder.filePath(u"Boxes/Küche.hackcad"_s), other = folder.filePath(u"boxes/KÜCHE.hackcad"_s);
+    for (const auto &name : {path, folder.filePath(u"Lid.hackcad"_s)}) {
+        QFile made(name);
+        QVERIFY(made.open(QIODevice::WriteOnly));
+    }
+    Settings settings;
+    settings.addRecent(path);
+    settings.addRecent(QDir::toNativeSeparators(path));
+    settings.addRecent(folder.filePath(u"Boxes/../Boxes//Küche.hackcad"_s));
+    QCOMPARE(settings.recent().size(), 1);
+    QCOMPARE(settings.recent().front().path, path);
+    settings.addRecent(folder.filePath(u"Lid.hackcad"_s));
+    const bool caseMatters = !QFileInfo::exists(other);
+    settings.addRecent(other);
+    QCOMPARE(settings.recent().size(), caseMatters ? 3 : 2);
+    QCOMPARE(settings.recent().front().path, other);
 }
 
 void SettingsTest::theWindowFollowsTheNavigation() {

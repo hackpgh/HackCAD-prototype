@@ -66,6 +66,7 @@ void ToolStrip::setTools(const QList<QAction *> &actions, QAction *active) {
                 m_buttons[i]->setDefaultAction(actions[i]);
         }
     }
+    updateGeometry();
     arrange();
 }
 
@@ -76,7 +77,10 @@ QSize ToolStrip::sizeHint() const {
     return {width, 26};
 }
 
-QSize ToolStrip::minimumSizeHint() const { return {m_more->sizeHint().width(), 26}; }
+QSize ToolStrip::minimumSizeHint() const {
+    const auto active = m_active ? m_actions.indexOf(m_active) : -1;
+    return {m_more->sizeHint().width() + (active < 0 ? 0 : m_buttons[active]->sizeHint().width() + GAP), 26};
+}
 
 void ToolStrip::resizeEvent(QResizeEvent *) { arrange(); }
 
@@ -117,8 +121,11 @@ void ToolStrip::arrange() {
     for (qsizetype i = 0; i < m_buttons.size(); ++i) {
         const bool shown = i < fit || (moved && i == active);
         if (shown) {
-            m_buttons[i]->setGeometry(x, 0, widthOf(i), height());
-            x += widthOf(i) + GAP;
+            // Only the active tool can be wider than the room it has, in a row below its smallest width: then its name gets "…".
+            const int wide = moved && i == active ? std::min(widthOf(i), std::max(0, width() - x - GAP - m_more->sizeHint().width()))
+                                                  : widthOf(i);
+            m_buttons[i]->setGeometry(x, 0, wide, height());
+            x += wide + GAP;
         } else if (i < count) {
             m_menu->addAction(m_actions[i]);
         }

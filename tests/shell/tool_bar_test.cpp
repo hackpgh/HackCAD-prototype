@@ -162,9 +162,37 @@ void ToolBarTest::theActiveToolStays() {
         QCOMPARE(app.more(), inOrder);
         QCOMPARE(app.find(u"moreTools"_s)->isVisible(), !app.more().isEmpty());
         for (const auto *button : app.strip()->findChildren<QToolButton *>())
-            QVERIFY(!button->isVisible() || button->geometry().right() <= app.strip()->width());
+            QVERIFY(!button->isVisible() || button->geometry().right() < app.strip()->width());
     }
     QVERIFY(!app.more().isEmpty());
+
+    // No font and no width puts a button beyond the end.
+    const auto usual = app.strip()->font();
+    for (const int larger : {0, 4, 12}) {
+        auto font = usual;
+        font.setPointSizeF(usual.pointSizeF() + larger);
+        app.strip()->setFont(font);
+        for (auto *button : app.strip()->findChildren<QToolButton *>())
+            button->setFont(font);
+        QApplication::processEvents();
+        const auto smallest = app.strip()->minimumSizeHint().width();
+        for (int width = smallest - 20; width < 1300; width += width < smallest + 100 ? 1 : 23) {
+            app.strip()->setFixedWidth(width);
+            QApplication::processEvents();
+            const auto place = u"%1 px, %2 pt larger"_s.arg(width).arg(larger);
+            QVERIFY2(active(), qPrintable(place));
+            QList<QRect> taken;
+            for (const auto *button : app.strip()->findChildren<QToolButton *>()) {
+                if (!button->isVisible())
+                    continue;
+                QVERIFY2(button->geometry().right() < width, qPrintable(place));
+                QVERIFY2(width < smallest || button->width() >= button->sizeHint().width(), qPrintable(place));
+                for (const auto &other : std::as_const(taken))
+                    QVERIFY2(!other.intersects(button->geometry()), qPrintable(place));
+                taken << button->geometry();
+            }
+        }
+    }
     QVERIFY(QTest::qWaitForWindowActive(&app.window));
     QTest::keyClick(&app.window, Qt::Key_Escape);
     QCOMPARE(ended, 1);

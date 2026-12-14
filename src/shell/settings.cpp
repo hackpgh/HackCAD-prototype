@@ -5,6 +5,8 @@
 #include <QFileInfo>
 
 #include <algorithm>
+#include <filesystem>
+#include <system_error>
 #include <utility>
 
 namespace {
@@ -13,6 +15,14 @@ constexpr QLatin1StringView NAVIGATION("navigation"), SPACE_FOLDER("spaceFolder"
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
     PANELS("panels");
 constexpr int RECENT_COUNT = 10;
+
+/** Whether two absolute paths are spellings of one file: where letter case makes no difference, the file system says so. */
+bool sameFile(const QString &a, const QString &b) {
+    std::error_code error;
+    return a == b
+           || (a.compare(b, Qt::CaseInsensitive) == 0
+               && std::filesystem::equivalent(QFileInfo(a).filesystemFilePath(), QFileInfo(b).filesystemFilePath(), error));
+}
 
 } // namespace
 
@@ -52,7 +62,7 @@ void Settings::setSpaceFolder(const QString &folder) {
 
 void Settings::addRecent(const QString &path, const QDateTime &when) {
     const auto absolute = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
-    m_recent.removeIf([&](const Recent &recent) { return recent.path == absolute; });
+    m_recent.removeIf([&](const Recent &recent) { return sameFile(recent.path, absolute); });
     m_recent.prepend({absolute, when});
     if (m_recent.size() > RECENT_COUNT)
         m_recent.resize(RECENT_COUNT);

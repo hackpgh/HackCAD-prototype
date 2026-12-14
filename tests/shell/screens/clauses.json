@@ -30,7 +30,7 @@
       "E3": "\"Units\" choice: \"Millimetres\" / \"Inches\" | the selected type's default | changes when the type changes, until the member sets it",
       "E4": "\"Add tool sets\" chips: \"+ Motion\", \"+ Electronics\", \"+ CNC toolpaths\", \"+ 3D print\", \"+ Casting\" | the type profiles | any number can be on; an active chip shows a check mark; a set the type already includes is not listed",
       "E5": "\"Create\" button | — | primary button; enabled once a card is selected",
-      "E6": "\"Recent\" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a click opens the project",
+      "E6": "\"Recent\" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a folder too long for its row loses its middle (\"…\"), and hovering the row shows the whole path; one file is listed once, however its path is written; a click opens the project",
       "E7": "\"Open…\" button | — | opens the system file dialog for `.hackcad` files",
       "E8": "\"Templates\" row: \"Box\", \"Enclosure\", \"Bracket\" and the selected type's own, such as \"Bookshelf\" | the selected type profile | a click creates a project from the template with the name and units shown above",
       "E9": "\"Samples\" gallery | the space library | a card per published sample project; its content belongs to the library design",

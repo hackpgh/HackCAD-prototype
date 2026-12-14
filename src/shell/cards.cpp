@@ -1,6 +1,7 @@
 #include "cards.h"
 
 #include "pictures.h"
+#include "short_label.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -10,21 +11,39 @@
 
 namespace {
 
-/** Draws the ground and the border of a card, with more of it when it is chosen, pointed at or has the focus. */
+/** Draws the ground of a card, its border, which only a chosen card has in colour, and within it the dots of the focus. */
 void drawCard(QWidget &card, bool chosen, bool framed) {
     QPainter painter(&card);
     painter.setRenderHint(QPainter::Antialiasing);
     const auto palette = card.palette();
     const bool pointed = card.isEnabled() && card.underMouse();
-    const double line = chosen ? 3 : card.hasFocus() ? 2 : framed ? 1 : 0;
-    painter.setPen(line == 0 ? QPen(Qt::NoPen) : QPen(chosen || card.hasFocus() ? palette.highlight() : palette.mid(), line));
+    const double line = chosen ? 3 : framed ? 1 : 0;
+    painter.setPen(line == 0 ? QPen(Qt::NoPen) : QPen(chosen ? palette.highlight() : palette.mid(), line));
     painter.setBrush(palette.color(pointed ? QPalette::AlternateBase : QPalette::Base));
     painter.drawRoundedRect(QRectF(card.rect()).adjusted(line / 2, line / 2, -line / 2, -line / 2), 4, 4);
-    if (chosen && card.hasFocus()) {
-        painter.setPen(QPen(palette.text(), 1, Qt::DotLine)); // the border is the same with and without the focus
+    if (card.hasFocus()) {
+        painter.setPen(QPen(palette.text(), 2, Qt::DotLine));
         painter.setBrush(Qt::NoBrush);
-        painter.drawRoundedRect(QRectF(card.rect()).adjusted(5.5, 5.5, -5.5, -5.5), 2, 2);
+        painter.drawRoundedRect(QRectF(card.rect()).adjusted(4.5, 4.5, -4.5, -4.5), 2, 2);
     }
+}
+
+/** Makes the text of a label grey. */
+void makeQuiet(QLabel &label, bool small) {
+    label.setForegroundRole(QPalette::PlaceholderText);
+    if (!small)
+        return;
+    auto font = label.font();
+    font.setPointSizeF(font.pointSizeF() - 1.5);
+    label.setFont(font);
+}
+
+/** Makes the text of a label bold. */
+void makeBold(QLabel &label, int larger) {
+    auto font = label.font();
+    font.setBold(true);
+    font.setPointSizeF(font.pointSizeF() + larger);
+    label.setFont(font);
 }
 
 } // namespace
@@ -32,22 +51,14 @@ void drawCard(QWidget &card, bool chosen, bool framed) {
 QLabel *quietLabel(const QString &text, bool small) {
     auto *label = new QLabel(text);
     label->setTextFormat(Qt::PlainText);
-    label->setForegroundRole(QPalette::PlaceholderText);
-    if (small) {
-        auto font = label->font();
-        font.setPointSizeF(font.pointSizeF() - 1.5);
-        label->setFont(font);
-    }
+    makeQuiet(*label, small);
     return label;
 }
 
 QLabel *boldLabel(const QString &text, int larger) {
     auto *label = new QLabel(text);
     label->setTextFormat(Qt::PlainText);
-    auto font = label->font();
-    font.setBold(true);
-    font.setPointSizeF(font.pointSizeF() + larger);
-    label->setFont(font);
+    makeBold(*label, larger);
     return label;
 }
 
@@ -65,9 +76,10 @@ TypeCard::TypeCard(const QString &picture, const QString &name, const QString &l
     head->addWidget(boldLabel(name, 1), 1);
     head->addWidget(m_selected);
     layout->addLayout(head);
-    auto *text = quietLabel(line);
-    text->setMinimumWidth(1); // rather cut than keeping the window from getting narrow
-    text->setToolTip(line);
+    auto *text = new ShortLabel(ShortLabel::Takes); // rather shortened than keeping the window from getting narrow
+    makeQuiet(*text, false);
+    text->showText(line);
+    setToolTip(line); // the mouse does not see what is on the card
     layout->addWidget(text);
     for (auto *child : findChildren<QWidget *>())
         child->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -138,10 +150,13 @@ CardButton *recentRow(const QString &picture, const QString &name, const QString
     layout->addWidget(thumbnail);
     auto *texts = new QVBoxLayout;
     texts->setSpacing(1);
-    for (auto *label : {boldLabel(name), quietLabel(folder, true)}) {
-        label->setMinimumWidth(1);
-        texts->addWidget(label);
-    }
+    auto *title = new ShortLabel(ShortLabel::Takes), *place = new ShortLabel(ShortLabel::Takes, Qt::ElideMiddle);
+    makeBold(*title, 0);
+    title->showText(name);
+    makeQuiet(*place, true);
+    place->showText(folder);
+    texts->addWidget(title);
+    texts->addWidget(place);
     layout->addLayout(texts, 1);
     layout->addWidget(quietLabel(opened));
     row->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);

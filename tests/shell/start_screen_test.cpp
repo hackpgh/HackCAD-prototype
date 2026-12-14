@@ -2,6 +2,7 @@
 #include "cards.h"
 #include "left_behind.h"
 #include "project_name.h"
+#include "short_label.h"
 #include "start_screen.h"
 #include "start_window.h"
 #include "workspace_frame.h"
@@ -13,6 +14,8 @@
 #include <QRadioButton>
 #include <QTemporaryDir>
 #include <QtTest>
+
+#include <algorithm>
 
 namespace {
 
@@ -52,6 +55,8 @@ private slots:
     void everythingWithTheKeyboard();
     void theLastProjects();
     void saysWhenItWas();
+    void aLongFolderIsShortened();
+    void theFocusIsNoChoice();
 };
 
 // TC-1
@@ -210,7 +215,48 @@ void StartScreenTest::saysWhenItWas() {
     QCOMPARE(whenItWas(now.addSecs(-10 * 3600), now), u"Yesterday"_s);
     QCOMPARE(whenItWas(QDateTime(QDate(2026, 2, 12), QTime(9, 0)), now), u"12 Feb"_s);
     QVERIFY(whenItWas(QDateTime(QDate(2025, 12, 12), QTime(9, 0)), now).contains(u"2025"_s));
-    QCOMPARE(folderName(u"/home/a/Documents/HackCAD"_s, u"/home/a"_s), u"Documents/HackCAD"_s);
+    QCOMPARE(folderName(u"/home/a/Documents/HackCAD"_s, u"/home/a"_s), QDir::toNativeSeparators(u"Documents/HackCAD"_s));
+    QCOMPARE(folderName(u"/srv/HackCAD"_s, u"/home/a"_s), QDir::toNativeSeparators(u"/srv/HackCAD"_s));
+}
+
+// A long folder keeps its beginning and its end.
+void StartScreenTest::aLongFolderIsShortened() {
+    const auto folder = u"/projects/%1/boxes"_s.arg(u"a very long name of a folder "_s.repeated(4).trimmed());
+    App app;
+    app.settings.addRecent(folder + u"/lid.hackcad"_s);
+    app.settings.addRecent(u"/p/box.hackcad"_s);
+    QApplication::processEvents();
+    const auto whole = QDir::toNativeSeparators(app.settings.recent().at(1).path);
+    const auto labels = app.find<QWidget>(u"SCR-SHELL-01.E6"_s)->findChildren<ShortLabel *>();
+    const ShortLabel *place = nullptr;
+    for (const auto *label : labels)
+        if (label->text().endsWith(u"boxes"_s))
+            place = label;
+    QVERIFY(place);
+    QVERIFY2(place->shownText().contains(u'…'), qPrintable(place->shownText()));
+    QVERIFY2(place->shownText().endsWith(u"boxes"_s), qPrintable(place->shownText()));
+    QVERIFY(place->fontMetrics().horizontalAdvance(place->shownText()) <= place->width());
+    QCOMPARE(place->parentWidget()->toolTip(), whole);
+    QVERIFY(std::any_of(labels.begin(), labels.end(), [](const auto *label) { return label->text() == u"box"_s && label->shownText() == u"box"_s; }));
+}
+
+// The border says what is chosen, also while the focus is on another card.
+void StartScreenTest::theFocusIsNoChoice() {
+    App app;
+    QVERIFY(QTest::qWaitForWindowActive(&app.window));
+    app.name()->setFocus();
+    auto *chosen = app.find(u"type-print3d"_s), *other = app.find(u"type-woodworking"_s);
+    chosen->setChecked(true);
+    const auto border = [](QWidget *card) { return card->grab().toImage().pixelColor(card->width() / 2, 1); };
+    const auto plain = other->grab().toImage();
+    const auto unchosen = border(other), highlight = border(chosen);
+    QVERIFY(unchosen != highlight);
+    other->setFocus(Qt::TabFocusReason);
+    QVERIFY(other->hasFocus());
+    QVERIFY(chosen->isChecked());
+    QCOMPARE(border(other), unchosen);
+    QCOMPARE(border(chosen), highlight);
+    QVERIFY(other->grab().toImage() != plain); // but it shows
 }
 
 QTEST_MAIN(StartScreenTest)

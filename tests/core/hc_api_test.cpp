@@ -7,6 +7,8 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <limits>
 #include <set>
 #include <stdexcept>
@@ -493,7 +495,15 @@ TEST(hc_api, a_new_project_with_a_name_and_tool_sets) {
                                 R"("type":"extrude"}],"id":"part-1","name":"Wing"}],"toolSets":["motion","electronics"]})";
     EXPECT_EQ(outline(context), changed);
     const auto left = folder.path("left");
-    std::filesystem::copy(folder.path("recovery"), left, std::filesystem::copy_options::recursive);
+    for (const auto &file : std::filesystem::recursive_directory_iterator(folder.path("recovery"))) {
+        const auto copy = disk::native(left) / std::filesystem::relative(file, folder.path("recovery"));
+        if (file.is_directory())
+            std::filesystem::create_directories(copy);
+        else if (file.path().filename() == "lock") // which Windows lets nobody read
+            std::ofstream(copy).close();
+        else
+            std::filesystem::copy(file, copy);
+    }
     hc_context *second = hc_create();
     ASSERT_EQ(hc_use_recovery(second, left.c_str(), nullptr, nullptr), HC_OK);
     const char *found = nullptr;
