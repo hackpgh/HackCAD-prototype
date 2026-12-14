@@ -1,0 +1,103 @@
+// Parts the Assembly and Motion mockups share.
+import QtWidgets
+import "hackcad/shell"
+
+// The window's title bar, for a sheet that shows the window together with other states of one panel.
+struct Titled: View {
+  var title: String
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(spacing: 0) {
+      HStack(spacing: 10) {
+        Image(systemName: "app").foregroundStyle(.blue)
+        Text("\(title) — HackCAD")
+        Spacer()
+        Text("—"); Text("▢").padding(.horizontal, 24); Text("✕")
+      }
+      .padding(.horizontal, 16).padding(.vertical, 8).frame(width: 1440)
+      content
+    }
+    .frame(width: 1440, height: 900).background(.background).border(.separator).cornerRadius(6)
+  }
+}
+
+// Another state of the same panel, below the window.
+struct OtherState: View {
+  var when: String
+  var width: Int = 290
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(when).foregroundStyle(.secondary)
+      VStack(alignment: .leading, spacing: 8) { content }
+        .padding(10).frame(width: width, alignment: .leading).background(.background).border(.separator).cornerRadius(4)
+    }
+  }
+}
+
+// One row of the Joints list: type picture, the two parts, limits.
+struct JointRow: View {
+  var mark: String
+  var name: String
+  var detail: String
+  var auto: Bool = false
+  var selected: Bool = false
+  var body: some View {
+    HStack(spacing: 6) {
+      Image("DLG-ASM-01/\(mark).svg").resizable().frame(width: 33, height: 24)
+      VStack(alignment: .leading, spacing: 0) {
+        Text(name)
+        Text(detail).font(.caption).foregroundStyle(.secondary)
+        if auto { Text("added automatically").font(.caption).italic().foregroundStyle(.secondary) }
+      }
+      Spacer()
+    }
+    .padding(4).frame(maxWidth: .infinity, alignment: .leading)
+    .border(selected ? .blue : .clear, width: selected ? 2 : 1)
+  }
+}
+
+// The Assembly toolbar, with the tool in use pressed.
+struct AssemblyTools: View {
+  var on: String = ""
+  var body: some View {
+    ForEach(["Insert", "New sub-assembly", "Joint", "Position", "Links ▾", "Motion", "Explode", "Interference", "Print BOM"]) { t in
+      ToolButton(t, checked: t == on)
+    }
+  }
+}
+
+// The Motion tools of the Model workspace, after the tool-set switcher.
+struct MotionTools: View {
+  var on: String = ""
+  var body: some View {
+    ForEach(["Model", "Motion", "Electronics"]) { t in PushButton(t, checked: t == "Motion") }
+    Separator()
+    ForEach(["Gear ▾", "Belt drive", "Make links", "Mirror mechanism"]) { t in ToolButton(t, checked: t == on) }
+  }
+}
+
+// OK and Cancel at the bottom of a panel.
+struct PanelEnd: View {
+  var ready: Bool = true
+  var body: some View {
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); if ready { PushButton("OK", default: true) } else { PushButton("OK").disabled() } }
+  }
+}
+
+// One joint type: radio button, small picture, name and one line.
+struct TypeRow: View {
+  var mark: String
+  var name: String
+  var line: String
+  var on: Bool = false
+  var body: some View {
+    HStack(spacing: 6) {
+      RadioButton("", checked: on)
+      Image("DLG-ASM-01/\(mark).svg").resizable().frame(width: 44, height: 32)
+      VStack(alignment: .leading, spacing: 0) { Text(name).bold(); Text(line).font(.caption).foregroundStyle(.secondary) }
+      Spacer()
+    }
+    .padding(4).frame(maxWidth: .infinity).border(on ? .blue : .clear, width: on ? 2 : 1).cornerRadius(3)
+  }
+}

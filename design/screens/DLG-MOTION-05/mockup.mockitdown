@@ -1,0 +1,48 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "flying toaster — HackCAD", id: "DLG-MOTION-05", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", type: "3D print", units: "mm · 0.01", selected: "Wing mechanism", hint: "Pick a plane or a face to mirror about, then press Enter") tools: {
+  MotionTools(on: "Mirror mechanism")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Body left") { ProcessChip(process: "print") }
+    TreeWidgetItem("Body right") { ProcessChip(process: "print") }
+    TreeWidgetItem("N20 motor") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Wing mechanism", expanded: true) {
+      TreeWidgetItem("Crank") { ProcessChip(process: "print") }
+      TreeWidgetItem("Coupler") { ProcessChip(process: "print") }
+      TreeWidgetItem("Rocker") { ProcessChip(process: "print") }
+    }
+    .selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Motion").selected(); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  Viewport(picture: "DLG-MOTION-05/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 14) {
+    Text("Mirror mechanism").bold()
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Label("What is copied"); Callout(1) }
+      VStack(alignment: .leading, spacing: 4) { Text("Wing mechanism"); Text("3 bodies, 4 joints, 1 motor").bold() }
+        .padding(8).frame(width: 256, alignment: .leading).background(.surface).border(.separator).cornerRadius(3).id("E1")
+    }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Label("Mirror about"); Callout(2) }
+      ComboBox(items: ["Right plane", "Front plane", "Top plane", "Pick a face"], currentText: "Right plane").frame(width: 256).id("E2")
+    }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { CheckBox("Shared input", checked: true).id("E3"); Callout(3) }
+      Text("Both sides turn with the same motor").foregroundStyle(.secondary)
+    }
+    Spacer()
+    PanelEnd()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Make links"); Step(label: "Joints"); Step(label: "Drive: N20 motor"); Step(label: "Wing"); Step(label: "Mirror mechanism · preview", state: "active"); RollbackBar()
+}

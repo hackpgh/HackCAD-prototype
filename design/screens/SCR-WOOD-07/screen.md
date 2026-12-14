@@ -2,15 +2,15 @@
 id: SCR-WOOD-07
 title: Inlay
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-6]
 satisfies: [F-WOOD-6.AC1, F-WOOD-6.AC2, F-WOOD-6.AC3]
 source: [SRC-15#p27, SRC-26#p15]
-hash: 3054ca52c997
-pins: [definition@0.2.0]
+hash: 20fa5fd21697
+pins: [definition@0.3.0]
 ---
 
 E1: Pocket depth | — | "1/8 in"

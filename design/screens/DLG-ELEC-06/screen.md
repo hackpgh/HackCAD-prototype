@@ -2,15 +2,15 @@
 id: DLG-ELEC-06
 title: Mounting plate
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-27#p19, SRC-24#p20, SRC-18#p30]
 serves: [F-ELEC-9]
 satisfies: [F-ELEC-9.AC1, F-ELEC-9.AC2, F-ELEC-9.AC3]
 maturity: draft
-hash: 10183a157c52
-pins: [definition@0.2.0]
+hash: 9b1ac5dfa929
+pins: [definition@0.3.0]
 ---
 
 E1: Modules | the modules selected or on the surface | a list with their hole counts

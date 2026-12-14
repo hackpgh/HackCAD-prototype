@@ -1,0 +1,39 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "battery box — HackCAD", id: "DLG-SKETCH-03", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(active: "Dimension"); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Sketch: box base").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-03/canvas.svg") {
+    Popup(width: 350, tint: .red) {
+      HStack(spacing: 6) { Text("⚠ These rules disagree").bold().foregroundStyle(.red).id("E1"); Callout(1) }
+      HStack(spacing: 6) { Text("Width is 50, but the two halves are 30 + 30 = 60").id("E2"); Callout(2) }
+      HStack(spacing: 6) { PushButton("Keep 50 · removes: right half is 30").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+      HStack(spacing: 6) { PushButton("Keep 60").frame(maxWidth: .infinity).id("E4"); Callout(4) }
+      HStack(spacing: 6) { PushButton("Show (60), don't enforce it").frame(maxWidth: .infinity).id("E5"); Callout(5) }
+    }
+    .position(x: 694, y: 256)
+  }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 4) {
+    Text("Top edge").bold()
+    Text("⚠ Width is 50").foregroundStyle(.red).padding(5).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.red).cornerRadius(3)
+    Text("⚠ Left half is 30").foregroundStyle(.red).padding(5).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.red).cornerRadius(3)
+    Text("⚠ Right half is 30").foregroundStyle(.red).padding(5).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.red).cornerRadius(3)
+    RuleRow(glyph: "—", rule: "Top edge is horizontal")
+  }
+} history: {
+  Step(label: "Sketch: box base", state: "active"); RollbackBar()
+} status: {
+  Label("Two rules disagree").foregroundStyle(.red)
+}

@@ -1,0 +1,59 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "Toolbar: tool-set switcher and pictures", id: "SCR-SHELL-05", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 8) {
+  Text("Hide pictures: pausing on a tool shows its picture").bold()
+  ToolBar {
+    HStack(spacing: 2) { PushButton("Model", checked: true); PushButton("Motion"); PushButton("Electronics") }.id("E1").ref("F-TYPE-3.AC2"); Callout(1)
+    Separator()
+    HStack(spacing: 4) {
+      ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude")
+      ToolButton("Fillet").state(.hover).id("E4").ref("F-TYPE-5.AC2"); Callout(4)
+      ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Mirror")
+      Separator()
+      ToolButton("Insert part"); ToolButton("Gear"); ToolButton("Test fit")
+    }
+    .id("E2").ref("F-TYPE-3.AC4"); Callout(2)
+    Spacer()
+    PushButton("Show pictures").id("E5"); Callout(5)
+  }
+  .frame(maxWidth: .infinity)
+  At(x: 520, y: 0) {
+    HStack(spacing: 10) {
+      HStack(alignment: .top, spacing: 12) {
+        Image("SCR-SHELL-05/tool-fillet.svg").resizable().frame(width: 112, height: 80)
+        VStack(alignment: .leading, spacing: 5) { Text("Fillet").font(.headline); Text("Round an edge").foregroundStyle(.secondary); Kbd("F") }
+        Spacer()
+      }
+      .padding(10).frame(width: 270).background(.surface).border(.separator).cornerRadius(4).shadow(radius: 4).id("E3").ref("F-TYPE-5.AC1")
+      Callout(3)
+    }
+  }
+  Separator()
+  Text("Show pictures: every tool shows what it does").bold()
+  ToolBar {
+    HStack(spacing: 2) { PushButton("Model", checked: true); PushButton("Motion"); PushButton("Electronics") }
+    Separator()
+    ToolCard(picture: "SCR-SHELL-05/tool-parameters.svg", name: "Parameters", line: "Named sizes")
+    ToolCard(picture: "SCR-SHELL-05/tool-sketch.svg", name: "Sketch", line: "Draw on a face")
+    ToolCard(picture: "SCR-SHELL-05/tool-extrude.svg", name: "Extrude", line: "Sketch to solid")
+    ToolCard(picture: "SCR-SHELL-05/tool-fillet.svg", name: "Fillet", line: "Round an edge", active: true)
+    ToolCard(picture: "SCR-SHELL-05/tool-hole.svg", name: "Hole", line: "Drill a hole")
+    ToolCard(picture: "SCR-SHELL-05/tool-pattern.svg", name: "Pattern", line: "Repeat copies")
+    ToolCard(picture: "SCR-SHELL-05/tool-mirror.svg", name: "Mirror", line: "Copy across a plane", width: 124)
+    Separator()
+    ToolCard(picture: "SCR-SHELL-05/tool-insert.svg", name: "Insert part", line: "From the library")
+    ToolCard(picture: "SCR-SHELL-05/tool-gear.svg", name: "Gear", line: "Gear pair")
+    ToolCard(picture: "SCR-SHELL-05/tool-testfit.svg", name: "Test fit", line: "Check it fits")
+    Spacer()
+    PushButton("Hide pictures")
+  }
+  .frame(maxWidth: .infinity)
+  HStack(spacing: 10) {
+    Text("You know these tools now. Hide the pictures to see more of your model?"); PushButton("Hide pictures"); PushButton("Keep them"); Callout(6); Spacer()
+  }
+  .padding(8).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E6").ref("F-TYPE-5.AC3")
+}
+.padding(12).frame(width: 1440)

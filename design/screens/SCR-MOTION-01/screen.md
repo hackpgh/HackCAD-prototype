@@ -2,15 +2,15 @@
 id: SCR-MOTION-01
 title: Motion panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MOTION
 kind: Panel
 serves: [F-MOT-2]
 satisfies: [F-MOT-2.AC1, F-MOT-2.AC2, F-MOT-2.AC3, F-MOT-2.AC4, F-MOT-2.AC5]
-hash: 476a6493fe84
-pins: [definition@0.2.0]
+hash: d128bbb7cb4e
+pins: [definition@0.3.0]
 ---
 
 E1: Quick tests | joints | Test full travel, One turn of motor, and Press buttons

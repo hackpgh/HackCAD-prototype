@@ -1,0 +1,60 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Shell and Draft", id: "SCR-MODEL-07", device: .fit, chrome: "none")
+
+WindowWithStates(title: "flying-toaster — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "1 face selected", hint: "Click the faces to leave open") tools: {
+    PrintTools(active: "Shell")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) { TreeWidgetItem("Body") { ProcessChip(process: "print", on: true) }.selected() }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-07/viewport.svg").id("E5")
+  } right: {
+    Label("Shell").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 10) {
+      FormLayout {
+        FormRow("Wall:") { LineEdit("=wall").state(.focused); Callout(1) }.id("E1")
+        FormRow("Faces to open:") { LineEdit("1 face", clearButtonEnabled: true); Callout(2) }.id("E2")
+        FormRow("Side:") { ComboBox(items: ["Inside", "Outside"], currentText: "Inside"); Callout(3) }.id("E3")
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        FormLayout {
+          FormRow("Layers:") { ComboBox(items: ["1", "2: outer + liner"], currentText: "2: outer + liner"); Callout(4) }
+          FormRow("Gap:") { LineEdit("=gap") }
+          FormRow("Liner:") { LineEdit("=liner") }
+          FormRow("Ribs:") { SpinBox(value: 4) }
+        }
+      }
+      .id("E4")
+      Divider()
+      Text("Wall 2 mm · Gap 1.5 mm · Liner 1.2 mm").foregroundStyle(.secondary)
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1"); Step(label: "Shell 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Draft", width: 660) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-07/draft.svg").resizable().frame(width: 340, height: 230).id("E8")
+      VStack(alignment: .leading, spacing: 10) {
+        Label("Draft").bold()
+        FormLayout {
+          FormRow("Faces:") { LineEdit("1 face", clearButtonEnabled: true) }.id("E6")
+          FormRow("Angle:") { LineEdit("2°").state(.focused); Callout(7) }.id("E7")
+          FormRow("Pull direction:") { LineEdit("Top face") }
+        }
+        Spacer()
+        OkCancel()
+      }
+      .frame(width: 280, height: 230)
+    }
+  }
+  StatePanel(caption: "Wall too thick: the ghost is red and the thinnest place is marked", width: 420) {
+    HStack(spacing: 6) { Text("⚠").foregroundStyle(.red); Text("Wall too thick here · Try 2.4 mm").foregroundStyle(.red) }
+  }
+}

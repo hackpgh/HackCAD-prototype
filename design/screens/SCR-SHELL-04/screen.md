@@ -2,16 +2,17 @@
 id: SCR-SHELL-04
 title: Status bar
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-TYPE-3, F-APP-1 (E2), F-APP-2 (E1 S1 S2)]
 satisfies: [F-APP-1.AC2, F-APP-2.AC4]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p10, SRC-16#p13, SRC-15#p39, SRC-25#p6, SRC-27#p3]
-hash: 3af5dd39c9b5
-pins: [definition@0.2.0]
+hash: d40f167e192f
+pins: [definition@0.3.0]
+refs: [SCR-SHELL-02]
 ---
 
 E1: Save state | the document | "Saved", "Unsaved changes" or "Saving…"

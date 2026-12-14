@@ -1,0 +1,70 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "bit-bins — HackCAD", id: "SCR-PARAM-03", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01 · printer: Prusa MK4", selected: "4 variants", hint: "Tick the parameters to vary") tools: {
+  PrintTools(active: "Parameters")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Bin") { ProcessChip(process: "print") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-PARAM-03/viewport.svg", cube: "shared/cube-iso.svg")
+    At(x: 12, y: 322) { FloatPanel(width: 880) {
+      HStack(spacing: 8) {
+        Text("Parameters").font(.headline)
+        TabBar(items: ["Values", "Variants"], selection: "Variants")
+      }
+      HStack(spacing: 10) {
+        Text("Columns to vary")
+        HStack(spacing: 10) {
+          CheckBox("grid"); CheckBox("unit_h"); CheckBox("units_x", checked: true); CheckBox("units_y", checked: true); CheckBox("units_h", checked: true)
+          CheckBox("wall"); CheckBox("dividers", checked: true); CheckBox("magnets", checked: true); CheckBox("plate_x"); CheckBox("plate_y")
+        }
+        .id("E1")
+        Callout(1)
+      }
+      VStack(alignment: .leading, spacing: 0) {
+        HStack(spacing: 8) {
+          Text("Name").bold().padding(.leading, 64).frame(width: 128, alignment: .leading)
+          ForEach(["units_x", "units_y", "units_h", "dividers"]) { c in Text(c).bold().frame(width: 64, alignment: .leading) }
+          Text("magnets").bold().frame(width: 70, alignment: .leading)
+          Text("Quantity").bold().frame(width: 64, alignment: .leading)
+          Text("Status").bold()
+        }
+        .padding(6)
+        Divider()
+        VariantRow(picture: "SCR-PARAM-03/screws.svg", name: "Screws", sizes: ["1", "1", "3", "0"], magnets: "Yes", quantity: "2") { Text("✓").bold().foregroundStyle(.green).id("E5"); Callout(5) }
+        HStack(spacing: 0) { VariantRow(picture: "SCR-PARAM-03/bits.svg", name: "Bits", sizes: ["2", "1", "3", "1"], magnets: "Yes", quantity: "2") { Text("✓").bold().foregroundStyle(.green); Callout(2) } }.background(.blue.opacity(0.18)).id("E2")
+        VariantRow(picture: "SCR-PARAM-03/drivers.svg", name: "Drivers", sizes: ["3", "1", "6", "0"], magnets: "Yes", quantity: "1") { Text("✓").bold().foregroundStyle(.green) }
+        VariantRow(picture: "SCR-PARAM-03/tools.svg", name: "Tools", sizes: ["3", "2", "6", "2"], magnets: "Yes", quantity: "1", bad: true) { Text("⚠ Divider 2 runs into a magnet hole").foregroundStyle(.red) }
+      }
+      .frame(width: 856).background(.surface).border(.separator)
+      HStack(spacing: 8) {
+        PushButton("+ Add variant").id("E3"); Callout(3)
+        PushButton("Show all", checked: true).id("E4"); Callout(4)
+        Spacer()
+        Link("Export ▸ Batch", destination: "#").id("E6"); Callout(6)
+        PushButton("Done", default: true)
+      }
+    } }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout { Text("Select something to see its settings").foregroundStyle(.secondary); Spacer() }.padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Shell 1"); Step(label: "Extrude 2"); Step(label: "Magnet holes")
+  RollbackBar()
+}

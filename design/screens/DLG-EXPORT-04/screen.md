@@ -2,16 +2,16 @@
 id: DLG-EXPORT-04
 title: Import
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: EXPORT
 serves: [F-XCH-3]
 satisfies: [F-XCH-3.AC2, F-XCH-3.AC4, F-XCH-3.AC5]
 over: SCR-SHELL-02
 source: [SRC-15#p18, SRC-15#p52, SRC-16#p9]
-hash: adf4224fb1cc
-pins: [definition@0.2.0]
+hash: 7053053800bb
+pins: [definition@0.3.0]
 ---
 
 E1: File name and kind, such as "bracket.step · 1 part" | the file | with the size it will have, such as "80 × 40 × 12 mm"

@@ -1,0 +1,106 @@
+// Parts repeated by the drawing, export, print and machining screens.
+import QtWidgets
+
+// A clear region over a picture, so that a thing drawn in it can carry an element id.
+struct Region: View {
+  var w: Int
+  var h: Int
+  var body: some View { Rectangle().fill(.clear).frame(width: w, height: h) }
+}
+
+// A small picture button with its name; the chosen one has a blue frame and a check mark.
+struct PictureButton: View {
+  var picture: String
+  var name: String
+  var w: Int = 60
+  var h: Int = 34
+  var width: Int = 80
+  var selected: Bool = false
+  var body: some View {
+    VStack(spacing: 3) {
+      Image(picture).resizable().frame(width: w, height: h)
+      if selected { Text("✓ \(name)").font(.caption).bold() } else { Text(name).font(.caption) }
+    }
+    .padding(4).frame(width: width).background(.surface)
+    .border(selected ? .blue : .separator, width: selected ? 2 : 1).cornerRadius(3)
+  }
+}
+
+// A choice among words drawn as one row of buttons.
+struct Choice: View {
+  var items: [String]
+  var now: String
+  var body: some View {
+    HStack(spacing: 3) {
+      ForEach(items) { i in
+        if i == now { PushButton(i, checked: true).bold() } else { PushButton(i) }
+      }
+    }
+  }
+}
+
+// A panel heading.
+struct Head: View {
+  var title: String
+  var body: some View { Text(title).bold() }
+}
+
+// Print colours: swatch, one filament slot, one printed body.
+struct Swatch: View {
+  var look: String
+  var body: some View { Image("SCR-PRINT-01/sw-\(look).svg").frame(width: 16, height: 14) }
+}
+struct Filament: View {
+  var slot: String
+  var material: String
+  var look: String
+  var name: String
+  var grams: String
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 6) { Text("Slot \(slot)").bold(); Spacer(); Text("about \(grams) g").foregroundStyle(.secondary) }.frame(width: 252)
+      HStack(spacing: 6) { ComboBox(items: ["PLA", "PETG"], currentText: material).frame(width: 90); Swatch(look: look); ComboBox(items: ["Silver", "White", "Black", "Natural"], currentText: name).frame(width: 134) }.frame(width: 252)
+    }
+    .padding(7).frame(width: 268)
+  }
+}
+struct Filaments: View {
+  var body: some View {
+    VStack(spacing: 2) {
+      Filament(slot: "1", material: "PLA", look: "silver", name: "Silver", grams: "142")
+      Separator()
+      Filament(slot: "2", material: "PLA", look: "white", name: "White", grams: "18")
+      Separator()
+      Filament(slot: "3", material: "PLA", look: "black", name: "Black", grams: "9")
+      Separator()
+      Filament(slot: "4", material: "PETG", look: "natural", name: "Natural", grams: "6")
+    }
+    .frame(width: 270).background(.surface).border(.separator)
+  }
+}
+struct BodyRow: View {
+  var name: String
+  var look: String
+  var slot: String
+  var count: String
+  var selected: Bool = false
+  var body: some View {
+    HStack(spacing: 6) { Swatch(look: look); Text(slot).foregroundStyle(.secondary); if selected { Text(name).bold() } else { Text(name) }; Spacer(); Text("× \(count)"); Text("✓ fits").foregroundStyle(.green) }
+      .padding(.horizontal, 7).padding(.vertical, 4).background(selected ? .blue.opacity(0.18) : .surface)
+  }
+}
+struct Bodies: View {
+  var first: Bool = false
+  var body: some View {
+    VStack(spacing: 0) {
+      BodyRow(name: "Body left", look: "silver", slot: "1", count: "1", selected: first)
+      BodyRow(name: "Body right", look: "silver", slot: "1", count: "1")
+      BodyRow(name: "Rocker + wing", look: "white", slot: "2", count: "2")
+      BodyRow(name: "Crank", look: "black", slot: "3", count: "1")
+      BodyRow(name: "Coupler", look: "black", slot: "3", count: "1")
+      BodyRow(name: "Window", look: "natural", slot: "4", count: "2")
+      Spacer()
+    }
+    .frame(maxHeight: .infinity).background(.surface).border(.separator)
+  }
+}

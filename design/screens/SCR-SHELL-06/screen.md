@@ -2,16 +2,17 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1 (E1 E2 E4 E5 S1 I2 I3 I4 I5), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
 satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16]
-hash: 4eca0d0cc0fc
-pins: [definition@0.2.0]
+hash: a8417dbb9d45
+pins: [definition@0.3.0]
+refs: [DLG-SHELL-03]
 ---
 
 E1: View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | turns with the model; a click on a face or corner turns the view to it

@@ -1,0 +1,66 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "camera slider — HackCAD", id: "DLG-MOTION-02", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "camera slider") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Belt 1,370 mm", hint: "Click the pulley, then the idler, then where the belt clamps") tools: {
+      AssemblyTools(on: "Links ▾")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Rail") { ProcessChip(process: "cut") }
+        TreeWidgetItem("End plate × 2") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+        TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
+        TreeWidgetItem("GT2 pulley 20T") { ProcessChip(process: "bought") }
+        TreeWidgetItem("GT2 idler") { ProcessChip(process: "bought") }
+      }
+      .frame(maxHeight: .infinity)
+      Label("Joints")
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "slider", name: "Carriage on Rail", detail: "Slider · 0 to 500 mm")
+        JointRow(mark: "fixed", name: "NEMA 17 to End plate", detail: "Fixed")
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    } viewport: {
+      Viewport(picture: "DLG-MOTION-02/viewport.svg")
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 12) {
+        HStack(spacing: 8) { Text("Belt drive").bold(); Callout(1) }
+        FormLayout {
+          FormRow("Pulley:") { LineEdit("GT2 pulley 20T") }
+          FormRow("Idler:") { LineEdit("GT2 idler") }
+          FormRow("Clamp on:") { LineEdit("Carriage") }
+        }
+        .id("E1")
+        HStack(spacing: 6) { Label("Belt"); ComboBox(items: ["Open belt with clamp", "Closed loop"], currentText: "Open belt with clamp").frame(width: 170).id("E2"); Callout(2) }
+        Separator()
+        HStack(spacing: 6) { Label("Ratio").frame(width: 50); Text("40 mm per motor turn").bold().id("E3"); Callout(3) }
+        HStack(spacing: 6) {
+          Label("Length").frame(width: 50)
+          VStack(alignment: .leading, spacing: 4) { Text("Loop 1,370 mm"); Text("Buy 1,450 mm").bold() }.id("E4")
+          Callout(4)
+        }
+        Separator()
+        HStack(spacing: 8) { Text("For the firmware").bold(); Callout(5) }
+        VStack(alignment: .leading, spacing: 6) {
+          Text("80 steps per mm").bold()
+          HStack(spacing: 6) { Label("Microstepping"); ComboBox(items: ["1/8", "1/16", "1/32"], currentText: "1/16").frame(width: 80) }
+        }
+        .id("E5")
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Carriage"); Step(label: "Wheels"); Step(label: "Slider: Carriage"); Step(label: "Belt drive · preview", state: "active"); RollbackBar()
+    }
+  }
+  OtherState(when: "With a closed loop", width: 460) {
+    HStack(spacing: 8) { Label("Belt").frame(width: 50); ComboBox(items: ["Open belt with clamp", "Closed loop"], currentText: "Closed loop").frame(width: 170) }
+    HStack(spacing: 8) { HStack(spacing: 8) { Text("Move the idler 2.0 mm away from the motor"); PushButton("Move it") }.id("E6"); Callout(6) }
+  }
+}
+.padding(4)

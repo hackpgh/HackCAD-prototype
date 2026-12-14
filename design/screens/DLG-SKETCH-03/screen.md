@@ -2,16 +2,16 @@
 id: DLG-SKETCH-03
 title: Conflict card
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-5]
 satisfies: [F-SKT-5.AC1, F-SKT-5.AC2]
 over: SCR-SKETCH-01
 source: [SRC-15#p40, SRC-18#p7]
 maturity: draft
-hash: 9027cb249d25
-pins: [definition@0.2.0]
+hash: d2ce7c3782d8
+pins: [definition@0.3.0]
 ---
 
 E1: Title | "These rules disagree" with a warning triangle | fixed

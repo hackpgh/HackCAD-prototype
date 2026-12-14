@@ -2,15 +2,15 @@
 id: SCR-LIB-03
 title: Sample gallery on the start screen
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: LIB
 maturity: draft
 serves: [F-LIB-3]
 satisfies: [F-LIB-3.AC4]
 source: [SRC-15#p18, SRC-15#p29, SRC-15#p38, SRC-24#p25]
-hash: 16659b92340b
-pins: [definition@0.2.0]
+hash: fb357d9bdc9f
+pins: [definition@0.3.0]
 ---
 
 E1: Sample cards | samples of the space and of HackCAD | picture (moving for a project with a motion study), title, owner, project type.

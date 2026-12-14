@@ -2,15 +2,15 @@
 id: SCR-MACH-02
 title: Tolerance and fit
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MACH
 serves: [F-MACH-2]
 satisfies: [F-MACH-2.AC1, F-MACH-2.AC2, F-MACH-2.AC3, F-MACH-2.AC4]
 source: [SRC-16#p24, SRC-22#p8]
-hash: c864cf1c2c16
-pins: [definition@0.2.0]
+hash: 849b1cded9bc
+pins: [definition@0.3.0]
 ---
 
 E1: Tolerance type | a selected dimension | "None", "±", "Plus and minus", "Limits", "Fit"

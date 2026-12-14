@@ -2,15 +2,15 @@
 id: SCR-ASM-03
 title: Bill of materials
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: ASM
 kind: Preview
 serves: [F-ASM-3]
 satisfies: [F-ASM-3.AC3, F-ASM-3.AC4]
-hash: 4319d7eaddbf
-pins: [definition@0.2.0]
+hash: fc4d15b652b6
+pins: [definition@0.3.0]
 ---
 
 E1: Groups | process chips | Print, Cut, Laser, CNC, Cast and Buy; empty groups are left out

@@ -2,15 +2,16 @@
 id: SCR-ELEC-03
 title: Schematic view
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-21#p8, SRC-28#p12, SRC-28#p15]
 serves: [F-ELEC-3]
 satisfies: [F-ELEC-3.AC6, F-ELEC-3.AC7, F-ELEC-3.AC11, F-ELEC-3.AC12]
 maturity: draft
-hash: 216a8774d6f3
-pins: [definition@0.2.0]
+hash: a8a1b520bfcb
+pins: [definition@0.3.0]
+refs: [SCR-ELEC-01]
 ---
 
 E1: View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01

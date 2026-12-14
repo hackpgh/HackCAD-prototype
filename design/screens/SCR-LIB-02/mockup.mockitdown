@@ -1,0 +1,64 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "cam-slider — HackCAD", id: "SCR-LIB-02", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01 · printer: Prusa MK4", selected: "NEMA 17 stepper", hint: "Enter accepts · Tab for next · Esc leaves the part where it is") tools: {
+  PrintTools(active: "Insert part")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Far end plate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+        TreeWidgetItem("2040 V-slot rail") { ProcessChip(process: "bought") }
+        TreeWidgetItem("NEMA 17 stepper") { PushButton("Footprint").id("E8"); Callout(8) }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  LineEdit("nema 17")
+  LibCard(picture: "SCR-LIB-02/motor.svg", name: "NEMA 17 stepper", size: "Body length 40 mm", selected: true)
+  LibCard(picture: "SCR-LIB-02/motor.svg", name: "NEMA 17 pancake", size: "42.3 mm square, short body")
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    VStack { Viewport(picture: "SCR-LIB-02/viewport.svg", cube: "shared/cube-iso.svg").id("E4") }.id("E5")
+    At(x: 446, y: 196) { Popup(width: 344, edge: .blue) {
+      HStack(spacing: 8) { Text("Fixed: flange on this face, shaft in this hole").bold(); Callout(6) }
+      HStack(spacing: 8) { Text("Enter · Tab for next").foregroundStyle(.secondary) }
+    }.id("E6") }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    Text("NEMA 17 stepper").bold()
+    HStack(spacing: 6) { HStack(spacing: 6) { Label("Size:").frame(width: 64); ComboBox(items: ["Body length 34 mm", "Body length 40 mm", "Body length 48 mm"], currentText: "Body length 40 mm").frame(width: 152) }.id("E1"); Callout(1) }
+    HStack(spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 6) { Label("Shaft length:").frame(width: 76); LineEdit("24 mm").frame(width: 140) }
+        HStack(spacing: 6) { Label("Width:").frame(width: 76); Image(systemName: "lock").font(.caption); Text("42.3 mm").foregroundStyle(.secondary) }
+      }
+      .id("E2")
+      Callout(2)
+    }
+    Separator()
+    HStack(spacing: 6) { Text("Insert as"); Callout(3) }
+    VStack(alignment: .leading, spacing: 6) {
+      SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 246)
+      Text("Footprint: cuts its holes into the part it sits on").font(.caption).foregroundStyle(.secondary)
+    }
+    .id("E3")
+    Separator()
+    HStack(spacing: 6) { Text("Holes in"); Callout(7) }
+    VStack(alignment: .leading, spacing: 6) { CheckBox("Far end plate", checked: true); CheckBox("Carriage"); CheckBox("2040 V-slot rail") }.id("E7")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Rail"); Step(label: "Carriage"); Step(label: "Far end plate"); Step(label: "NEMA 17 · preview", state: "active")
+  RollbackBar()
+}

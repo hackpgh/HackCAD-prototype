@@ -233,7 +233,44 @@ flowchart TD
 
 **Purpose.** The small question that turns an unknown name into a parameter without leaving the field.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "New parameter", id: "DLG-PARAM-01", device: .fit, chrome: "none")
+
+HBoxLayout(alignment: .top, spacing: 28) {
+  VStack(alignment: .leading, spacing: 10) {
+    Text("A new name typed in a value field").foregroundStyle(.secondary)
+    HStack(spacing: 8) { Label("Radius:").frame(width: 60); LineEdit("=r_side").frame(width: 230) }
+    HStack(spacing: 8) {
+      Label("").frame(width: 60)
+      Popup(width: 310, edge: .blue) {
+        HStack(spacing: 8) { Text("r_side is new. Value?").bold().id("E1"); Callout(1) }
+        HStack(spacing: 8) { Label("Value:").frame(width: 46); LineEdit("6 mm").state(.focused).frame(width: 150).id("E2"); Callout(2) }
+        HStack(spacing: 8) { Spacer(); HStack(spacing: 8) { PushButton("Cancel"); PushButton("Create", default: true) }.id("E4"); Callout(4) }
+      }
+    }
+  }
+  .frame(width: 400)
+  VStack(alignment: .leading, spacing: 10) {
+    Text("Make parameter, on a size that has a label").foregroundStyle(.secondary)
+    HStack(spacing: 8) { Label("Corner radius:").frame(width: 84); LineEdit("6 mm").frame(width: 206) }
+    HStack(spacing: 8) {
+      Label("").frame(width: 84)
+      Popup(width: 310, edge: .blue) {
+        HStack(spacing: 8) { Label("Name:").frame(width: 46); LineEdit("corner_radius").state(.focused).frame(width: 150).id("E3"); Callout(3) }
+        HStack(spacing: 8) { Label("Value:").frame(width: 46); LineEdit("6 mm").frame(width: 150) }
+        HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Create", default: true) }
+      }
+    }
+  }
+  .frame(width: 410)
+}
+.padding(16)
+```
 
 **States.**
 
@@ -264,7 +301,24 @@ flowchart TD
 
 **Purpose.** The question before a parameter in use is deleted. The first choice never changes the model.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Delete a parameter in use", id: "DLG-PARAM-02", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(alignment: .leading, spacing: 14) {
+  HStack(spacing: 8) { Text("wall is used in 10 places. What should replace it?").bold().id("E1"); Callout(1) }
+  VStack(alignment: .leading, spacing: 10) {
+    HStack(spacing: 8) { HStack(spacing: 8) { RadioButton("Its value now", checked: true).state(.focused); Text("2 mm, as a plain number").foregroundStyle(.secondary) }.id("E2"); Callout(2) }
+    HStack(spacing: 8) { HStack(spacing: 8) { RadioButton("Another parameter"); ComboBox(items: ["fit_slip   0.2 mm", "lid_h   12 mm"], currentText: "").frame(width: 180) }.id("E3"); Callout(3) }
+  }
+  HStack(spacing: 8) { Text("▸ Places (10)").id("E4"); Callout(4) }
+  HStack(spacing: 8) { Spacer(); HStack(spacing: 8) { PushButton("Cancel"); PushButton("Replace and delete", default: true) }.id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 480)
+```
 
 **States.**
 
@@ -296,7 +350,33 @@ flowchart TD
 
 **Purpose.** The preview of a pasted set, where clashes of names are settled before anything is added.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Paste a parameter set", id: "DLG-PARAM-03", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(alignment: .leading, spacing: 12) {
+  HStack(spacing: 8) { Text("Add 2 parameters from Gridfinity").bold().id("E1"); Callout(1) }
+  VStack(alignment: .leading, spacing: 8) {
+    HStack(spacing: 8) { Text("Name").bold().frame(width: 100, alignment: .leading); Text("Value").bold() }
+    Divider()
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) {
+        Text("grid").frame(width: 100, alignment: .leading); Text("42").frame(width: 50, alignment: .leading)
+        HStack(spacing: 10) { RadioButton("Keep mine", checked: true); RadioButton("Use theirs"); RadioButton("Add as a new name") }.id("E3"); Callout(3)
+      }
+      HStack(spacing: 8) { Text("height_unit").frame(width: 100, alignment: .leading); Text("7").frame(width: 50, alignment: .leading); Callout(2) }
+    }
+    .id("E2")
+  }
+  .padding(10).background(.surface).border(.separator)
+  HStack(spacing: 8) { Label("Group:"); LineEdit("Gridfinity").frame(width: 200).id("E4"); Callout(4) }
+  HStack(spacing: 8) { Spacer(); HStack(spacing: 8) { PushButton("Cancel"); PushButton("Add", default: true) }.id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 600)
+```
 
 **States.**
 
@@ -327,7 +407,35 @@ flowchart TD
 
 **Purpose.** Batch export belongs to variants, so its window is described here; single-part export is in the EXPORT area.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Batch export", id: "DLG-PARAM-04", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(alignment: .leading, spacing: 12) {
+  HStack(spacing: 8) { Label("Format:").frame(width: 60); HStack(spacing: 12) { RadioButton("3MF", checked: true); RadioButton("STL") }.id("E1"); Callout(1) }
+  HStack(spacing: 8) { Label("").frame(width: 60); HStack(spacing: 6) { PushButton("{units_x}"); PushButton("{units_y}"); PushButton("{units_h}"); PushButton("{dividers}"); PushButton("{magnets}") }.id("E2"); Callout(2) }
+  HStack(spacing: 8) { Label("Name:").frame(width: 60); LineEdit("bin-{units_x}x{units_y}x{units_h}").state(.focused).frame(width: 400).id("E3"); Callout(3) }
+  HStack(spacing: 8) { Label("").frame(width: 60); HStack(spacing: 8) { CheckBox("Include baseplate", checked: true); LineEdit("baseplate-{plate_x}x{plate_y}").frame(width: 260) }.id("E4"); Callout(4) }
+  HStack(alignment: .top, spacing: 8) {
+    Label("Files:").frame(width: 60)
+    ListWidget {
+      ListWidgetItem("bin-1x1x3.3mf")
+      ListWidgetItem("bin-2x1x3.3mf")
+      ListWidgetItem("bin-3x1x6.3mf")
+      ListWidgetItem("bin-3x2x6.3mf")
+      ListWidgetItem("baseplate-3x2.3mf")
+    }
+    .frame(width: 400).id("E5")
+    Callout(5)
+  }
+  HStack(spacing: 8) { Label("Folder:").frame(width: 60); HStack(spacing: 8) { LineEdit("Documents/HackCAD/prints").frame(width: 310); PushButton("Browse") }.id("E6"); Callout(6) }
+  HStack(spacing: 8) { Spacer(); PushButton("Export 5 files", default: true).id("E7"); Callout(7) }
+}
+.padding(16).frame(width: 600)
+```
 
 **States.**
 
@@ -364,7 +472,87 @@ flowchart TD
 
 **Purpose.** The table of every named value the project can use, with the ones it owns at the top.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "bit-bins — HackCAD", id: "SCR-PARAM-01", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01 · printer: Prusa MK4", hint: "Type a name and value · formulas can use other parameters") tools: {
+  PrintTools(active: "Parameters")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Bin") { ProcessChip(process: "print") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-PARAM-01/viewport.svg", cube: "shared/cube-iso.svg")
+    At(x: 12, y: 12) { FloatPanel(width: 676) {
+      HStack(spacing: 8) {
+        Text("Parameters").font(.headline)
+        TabBar(items: ["Values", "Variants"], selection: "Values").id("E8"); Callout(8)
+        Spacer()
+        LineEdit(placeholderText: "Find a parameter").frame(width: 170).id("E7"); Callout(7)
+        PushButton("+ Add").id("E1"); Callout(1)
+      }
+      VStack(alignment: .leading, spacing: 0) {
+        HStack(spacing: 8) {
+          Text("Name").bold().frame(width: 150, alignment: .leading)
+          Text("Value").bold().frame(width: 160, alignment: .leading)
+          Text("Result").bold().frame(width: 218, alignment: .leading)
+          Text("Uses").bold().frame(width: 40, alignment: .leading)
+        }
+        .padding(.vertical, 4)
+        Divider()
+        HStack(spacing: 8) { ScopeHead(name: "Project").id("E4"); Callout(4) }
+        HStack(spacing: 8) { Text("▾ System").padding(.leading, 16).id("E5"); Callout(5) }
+        ParamRow(name: "grid", value: "42", result: "42 mm", uses: "6")
+        ParamRow(name: "unit_h", value: "7", result: "7 mm", uses: "3")
+        ParamRow(name: "plate_x", value: "3", result: "3", uses: "2")
+        ParamRow(name: "plate_y", value: "2", result: "2", uses: "2")
+        Text("▾ Bin").padding(.leading, 16)
+        ParamRow(name: "units_x", value: "2", result: "2", uses: "4")
+        ParamRow(name: "units_y", value: "1", result: "1", uses: "4")
+        ParamRow(name: "units_h", value: "3", result: "3", uses: "2")
+        HStack(spacing: 8) { ParamRow(name: "wall", value: "1.2", result: "1.2 mm", uses: "10", editing: true).id("E2"); Callout(2) }
+        ParamRow(name: "dividers", value: "1", result: "1", uses: "1")
+        HStack(spacing: 8) { ParamRow(name: "magnets", value: "Yes", result: "Yes", uses: "1", yesno: true).id("E3"); Callout(3) }
+        ScopeHead(name: "Part: Bin")
+        ParamRow(name: "inner_w", value: "units_x * grid - 2 * wall", result: "81.6 mm", uses: "2")
+        ScopeHead(name: "Printer", locked: true)
+        ParamRow(name: "printer.slip", value: "0.2", result: "0.2 mm", uses: "1", locked: true) { Link("From Prusa MK4", destination: "#").id("E6"); Callout(6) }
+        ParamRow(name: "printer.press", value: "0.05", result: "0.05 mm", uses: "1", locked: true) { Link("From Prusa MK4", destination: "#") }
+        ScopeHead(name: "Material", open: false, locked: true)
+        ScopeHead(name: "Library parts", open: false)
+      }
+      HStack(spacing: 8) { Spacer(); Callout(9); PushButton("Done", default: true).id("E9") }
+    } }
+    At(x: 600, y: 380) { Popup(width: 190) {
+      HStack { Link("Width of Sketch 1", destination: "#"); Spacer(); Callout(10) }
+      Link("Extrude 2 distance", destination: "#")
+    }
+    .id("E10") }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout { Text("Select something to see its settings").foregroundStyle(.secondary); Spacer() }.padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Shell 1"); Step(label: "Extrude 2"); Step(label: "Magnet holes")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -404,7 +592,54 @@ flowchart TD
 
 **Purpose.** The one control for numbers, used in every panel, label and table of the app.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "Value field", id: "SCR-PARAM-02", device: .fit, chrome: "none")
+
+HBoxLayout(alignment: .top, spacing: 28) {
+  VStack(alignment: .leading, spacing: 10) {
+    Text("While a name is typed").foregroundStyle(.secondary)
+    Text("Fillet").bold()
+    HStack(spacing: 8) { Label("Radius:").frame(width: 60); LineEdit("=r_").state(.focused).frame(width: 190).id("E1"); Callout(1) }
+    HStack(alignment: .top, spacing: 8) {
+      Label("").frame(width: 60)
+      ListWidget {
+        ListWidgetItem("r_corner   12 mm").selected()
+        ListWidgetItem("r_grip   30 mm")
+        ListWidgetItem("r_bend   3 mm")
+      }
+      .frame(width: 190).id("E2")
+      Callout(2)
+    }
+  }
+  .frame(width: 300)
+  VStack(alignment: .leading, spacing: 10) {
+    Text("While a formula is typed").foregroundStyle(.secondary)
+    Text("Extrude").bold()
+    HStack(spacing: 8) { Label("Distance:").frame(width: 60); LineEdit("height - 20").state(.focused).frame(width: 190) }
+    HStack(spacing: 8) { Label("").frame(width: 60); Text("= 85 mm").bold().id("E3"); Callout(3) }
+  }
+  .frame(width: 300)
+  VStack(alignment: .leading, spacing: 10) {
+    Text("When the field is not being edited").foregroundStyle(.secondary)
+    Text("Fillet").bold()
+    HStack(spacing: 8) { Label("Radius:").frame(width: 60); PurpleField(text: "r_corner = 12 mm").id("E4"); Callout(4) }
+    HStack(alignment: .top, spacing: 8) {
+      Label("").frame(width: 60)
+      Popup(width: 190) {
+        HStack(spacing: 8) { Text("0.472 in").id("E5"); Callout(5) }
+        Text("r_corner: Sketch 1, Fillet 2")
+      }
+    }
+  }
+  .frame(width: 300)
+}
+.padding(16)
+```
 
 **States.**
 
@@ -440,7 +675,80 @@ flowchart TD
 
 **Purpose.** The table that turns one model into a family of sizes.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "bit-bins — HackCAD", id: "SCR-PARAM-03", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01 · printer: Prusa MK4", selected: "4 variants", hint: "Tick the parameters to vary") tools: {
+  PrintTools(active: "Parameters")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Bin") { ProcessChip(process: "print") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-PARAM-03/viewport.svg", cube: "shared/cube-iso.svg")
+    At(x: 12, y: 322) { FloatPanel(width: 880) {
+      HStack(spacing: 8) {
+        Text("Parameters").font(.headline)
+        TabBar(items: ["Values", "Variants"], selection: "Variants")
+      }
+      HStack(spacing: 10) {
+        Text("Columns to vary")
+        HStack(spacing: 10) {
+          CheckBox("grid"); CheckBox("unit_h"); CheckBox("units_x", checked: true); CheckBox("units_y", checked: true); CheckBox("units_h", checked: true)
+          CheckBox("wall"); CheckBox("dividers", checked: true); CheckBox("magnets", checked: true); CheckBox("plate_x"); CheckBox("plate_y")
+        }
+        .id("E1")
+        Callout(1)
+      }
+      VStack(alignment: .leading, spacing: 0) {
+        HStack(spacing: 8) {
+          Text("Name").bold().padding(.leading, 64).frame(width: 128, alignment: .leading)
+          ForEach(["units_x", "units_y", "units_h", "dividers"]) { c in Text(c).bold().frame(width: 64, alignment: .leading) }
+          Text("magnets").bold().frame(width: 70, alignment: .leading)
+          Text("Quantity").bold().frame(width: 64, alignment: .leading)
+          Text("Status").bold()
+        }
+        .padding(6)
+        Divider()
+        VariantRow(picture: "SCR-PARAM-03/screws.svg", name: "Screws", sizes: ["1", "1", "3", "0"], magnets: "Yes", quantity: "2") { Text("✓").bold().foregroundStyle(.green).id("E5"); Callout(5) }
+        HStack(spacing: 0) { VariantRow(picture: "SCR-PARAM-03/bits.svg", name: "Bits", sizes: ["2", "1", "3", "1"], magnets: "Yes", quantity: "2") { Text("✓").bold().foregroundStyle(.green); Callout(2) } }.background(.blue.opacity(0.18)).id("E2")
+        VariantRow(picture: "SCR-PARAM-03/drivers.svg", name: "Drivers", sizes: ["3", "1", "6", "0"], magnets: "Yes", quantity: "1") { Text("✓").bold().foregroundStyle(.green) }
+        VariantRow(picture: "SCR-PARAM-03/tools.svg", name: "Tools", sizes: ["3", "2", "6", "2"], magnets: "Yes", quantity: "1", bad: true) { Text("⚠ Divider 2 runs into a magnet hole").foregroundStyle(.red) }
+      }
+      .frame(width: 856).background(.surface).border(.separator)
+      HStack(spacing: 8) {
+        PushButton("+ Add variant").id("E3"); Callout(3)
+        PushButton("Show all", checked: true).id("E4"); Callout(4)
+        Spacer()
+        Link("Export ▸ Batch", destination: "#").id("E6"); Callout(6)
+        PushButton("Done", default: true)
+      }
+    } }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout { Text("Select something to see its settings").foregroundStyle(.secondary); Spacer() }.padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Shell 1"); Step(label: "Extrude 2"); Step(label: "Magnet holes")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -476,7 +784,77 @@ flowchart TD
 
 **Purpose.** The row that makes a feature optional, and how an optional feature looks while it is off.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "bit-bins — HackCAD", id: "SCR-PARAM-04", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01 · printer: Prusa MK4", selected: "Magnet holes", hint: "Every feature panel has a Condition row") tools: {
+  PrintTools()
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Bin", expanded: true) {
+          ProcessChip(process: "print")
+          TreeWidgetItem("Body + shell")
+          TreeWidgetItem("Dividers")
+          TreeWidgetItem("Magnet holes").selected()
+        }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Image("SCR-PARAM-04/viewport.svg").resizable().frame(width: 904, height: 682)
+    At(x: 160, y: 520) { Popup(width: 170) {
+      Text("Edit"); Text("Rename"); Text("Suppress")
+      HStack(spacing: 8) { Text("Only when").bold().id("E4"); Callout(4) }
+      Text("Roll back to here"); Text("Delete")
+    } }
+    At(x: 344, y: 640) { Popup(width: 220) { Text("Off: only when magnets = yes") } }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    Text("Magnet holes").bold()
+    FormLayout {
+      FormRow("Insert as:") { ComboBox(items: ["Footprint"], currentText: "Footprint") }
+      FormRow("Fit:") { ComboBox(items: ["Press"], currentText: "Press") }
+      FormRow("Pattern:") { ComboBox(items: ["4 per foot"], currentText: "4 per foot") }
+    }
+    Separator()
+    HStack(spacing: 8) { Text("Off at the moment").foregroundStyle(.secondary) }
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("Only when:"); ComboBox(items: ["Always", "magnets = yes", "magnets = no"], currentText: "magnets = yes").state(.focused).frame(width: 150) }.id("E1"); Callout(1) }
+      HStack(alignment: .bottom, spacing: 8) {
+        Text("").frame(width: 63)
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Always"); Text("✓ magnets = yes").bold(); Text("magnets = no"); Divider(); Text("New yes/no parameter").id("E2")
+        }
+        .padding(6).frame(width: 150, alignment: .leading).background(.surface).border(.gray).shadow(radius: 4)
+        Callout(2)
+      }
+    }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Shell 1"); Step(label: "Dividers")
+  HStack(spacing: 5) { Image("SCR-PARAM-04/magnets.svg").frame(width: 22, height: 18); Text("Magnet holes").foregroundStyle(.gray) }.padding(.horizontal, 6).id("E3"); Callout(3)
+  RollbackBar()
+}
+```
 
 **States.**
 

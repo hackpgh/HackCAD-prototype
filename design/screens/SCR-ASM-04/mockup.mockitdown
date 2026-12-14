@@ -1,0 +1,65 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "retro handheld — HackCAD", id: "SCR-ASM-04", device: .wide)
+
+struct ConstraintRow: View {
+  var line: String
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(line)
+      HStack(spacing: 4) { PushButton("Edit"); PushButton("Turn off"); PushButton("Delete") }
+    }
+    .padding(6).frame(width: 256, alignment: .leading).background(.surface).border(.separator).cornerRadius(3)
+  }
+}
+
+AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "Display", hint: "Type the distance, then press Enter") tools: {
+  AssemblyTools(on: "Position")
+} left: {
+  Label("Assembly tree")
+  TreeWidget {
+    TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("Display") { ProcessChip(process: "bought", on: true) }.selected()
+    TreeWidgetItem("D-pad") { ProcessChip(process: "print") }
+    TreeWidgetItem("Button cap × 4") { ProcessChip(process: "print") }
+    TreeWidgetItem("Pi Zero · free") { ProcessChip(process: "bought") }
+    TreeWidgetItem("LiPo · free") { ProcessChip(process: "bought") }
+  }
+  .frame(maxHeight: .infinity)
+} viewport: {
+  ZStack(alignment: .bottomTrailing) {
+    Viewport(picture: "SCR-ASM-04/viewport.svg")
+    HStack { Text("6 placed · 2 free").bold().padding(8).background(.surface).border(.separator).cornerRadius(4) }.padding(12)
+  }
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    HStack(spacing: 8) { Text("Position · Display").bold(); Callout(1) }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 5) { PushButton("Centre on"); PushButton("Distance", checked: true); PushButton("Align") }
+      HStack(spacing: 5) { PushButton("Symmetric"); PushButton("Angle"); PushButton("Lock position") }
+      Link("Show all", destination: "#")
+    }
+    .id("E1")
+    HStack(spacing: 8) { Label("Distance:"); LineEdit("10 mm").state(.focused).frame(width: 110).id("E2"); Callout(2) }
+    VStack(alignment: .leading, spacing: 7) {
+      HStack(spacing: 8) { Text("⚠ These rules disagree").bold().foregroundStyle(.red); Callout(5) }
+      Text("Distance to the case edge is 10, but Display is centred on Screen window, which puts it at 12")
+      PushButton("Keep 10 · removes: centred")
+      PushButton("Keep 12")
+      PushButton("Show (12), don't enforce it")
+    }
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.red, width: 2).cornerRadius(4).id("E5")
+    HStack(spacing: 8) { Text("Constraints").bold(); Callout(3) }
+    VStack(spacing: 6) {
+      ConstraintRow(line: "Display is centred on Screen window")
+    }
+    .id("E3")
+    HStack(spacing: 8) { Text("✓ Placed").bold().foregroundStyle(.green).id("E4"); Callout(4) }
+    Spacer()
+    PanelEnd(ready: false)
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Front shell"); Step(label: "Display"); Step(label: "D-pad"); Step(label: "Buttons"); Step(label: "Centre on: Display"); Step(label: "Distance · preview", state: "active"); RollbackBar()
+}

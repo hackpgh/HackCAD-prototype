@@ -1,0 +1,89 @@
+// Parts the woodworking screens share.
+import QtWidgets
+
+// A process chip in the seven colours of SCR-WOOD-09: an icon and one word.
+struct WoodChip: View {
+  var process: String
+  var on: Bool = false // on a selected row the chip is white
+  var body: some View {
+    let look = process == "print" ? ("cube", "#3578d8") : process == "cut" ? ("hammer", "#b47a00") : process == "laser" ? ("bolt", "#e0444a") : process == "CNC" ? ("gear", "#e0590c") : process == "cast" ? ("square.stack", "#6f839c") : process == "bought" ? ("cart", "#d0479a") : ("lock", "#868e96")
+    HStack(spacing: 3) {
+      Image(systemName: look.0).font(.caption2)
+      Text(process).font(.caption)
+    }
+    .foregroundStyle(on ? "#ffffff" : look.1)
+    .padding(.horizontal, 6)
+    .border(on ? "#ffffff" : look.1)
+    .cornerRadius(8)
+    .frame(width: 74)
+  }
+}
+
+// The Model toolbar of a woodworking project.
+struct WoodTools: View {
+  var active: String = ""
+  var body: some View {
+    HBoxLayout(spacing: 4) {
+      ForEach(["Sketch", "Push-pull", "Cut from stock", "Cabinet", "Panel from boards", "Joinery", "Test fit", "Hole", "Pattern", "Inlay", "Insert part", "Cut list", "Print plans"]) { t in
+        ToolButton(t, checked: t == active)
+      }
+    }
+  }
+}
+
+// A row of the shelves in the Library, as SCR-SHELL-02 draws it.
+struct LibraryShelves: View {
+  var body: some View {
+    VBoxLayout(spacing: 4) {
+      Label("Library")
+      ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }
+    }
+  }
+}
+
+// A stock card: picture, name, true size underneath.
+struct StockCard: View {
+  var picture: String
+  var name: String
+  var size: String
+  var selected: Bool = false
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(picture).resizable().frame(width: 54, height: 45)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(name).bold()
+        Text(size).font(.caption).foregroundStyle(.secondary)
+      }
+      Spacer()
+    }
+    .padding(6).frame(maxWidth: .infinity).background(.surface)
+    .border(selected ? .blue : .separator, width: selected ? 2 : 1).cornerRadius(3)
+  }
+}
+
+// A choice shown as a picture with its name.
+struct PictureChoice: View {
+  var picture: String
+  var name: String
+  var width: Int = 110
+  var height: Int = 64
+  var selected: Bool = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Image(picture).resizable().frame(width: width - 12, height: height)
+      Text(selected ? "✓ \(name)" : name).font(.caption).bold(selected)
+    }
+    .padding(5).frame(width: width).background(.surface)
+    .border(selected ? .blue : .separator, width: selected ? 2 : 1).cornerRadius(3)
+  }
+}
+
+// A panel floating over the model view.
+struct Floating: View {
+  var width: Int = 400
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) { content }
+      .padding(10).frame(width: width).background(.background).border(.separator).cornerRadius(4).shadow(radius: 6)
+  }
+}

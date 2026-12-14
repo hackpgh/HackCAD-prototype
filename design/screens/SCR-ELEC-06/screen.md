@@ -2,15 +2,15 @@
 id: SCR-ELEC-06
 title: Wiring list
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-19#p9, SRC-22#p18, SRC-23#p12, SRC-24#p21, SRC-27#p20, SRC-18#p38]
 serves: [F-ELEC-6, F-ELEC-7 (E6 S4)]
 satisfies: [F-ELEC-6.AC1, F-ELEC-6.AC2, F-ELEC-6.AC5]
 maturity: draft
-hash: 7961a2d02ba5
-pins: [definition@0.2.0]
+hash: 9a200d72dcb0
+pins: [definition@0.3.0]
 ---
 
 E1: Connection rows | the netlist's connections between modules | from, to, net, length and "with spare"

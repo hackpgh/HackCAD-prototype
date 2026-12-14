@@ -2,15 +2,15 @@
 id: SCR-MODEL-06
 title: Fillet and Chamfer
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-3]
 satisfies: [F-FEAT-3.AC1, F-FEAT-3.AC2, F-FEAT-3.AC3, F-FEAT-3.AC4, F-FEAT-3.AC5, F-FEAT-3.AC6]
 source: [SRC-18#p24, SRC-18#p33, SRC-22#p8, SRC-24#p6, SRC-25#p10]
-hash: 2369e2ce3002
-pins: [definition@0.2.0]
+hash: a1f8e015b3d4
+pins: [definition@0.3.0]
 ---
 
 E1: Group row | letter, colour, number of edges, value | "A · 8 edges · r_top = 12"; click to make it the active group.

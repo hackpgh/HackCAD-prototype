@@ -1,0 +1,57 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "mill-stand — HackCAD", id: "DLG-ELEC-03", device: .wide)
+
+AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood", selected: "Controller board selected", hint: "Openings and vents are suggested from the board's parts") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring"); ToolButton("Pin map"); ToolButton("Enclosure", checked: true); ToolButton("Design check")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Pod") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Controller board") { Chip2(text: "Reference", color: .gray, width: 82) }.selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  BoardPicture(picture: "DLG-ELEC-03/enclosure.svg", height: 682, face: "shared/cube-iso.svg").id("E10")
+} right: {
+  VBoxLayout(spacing: 7) {
+    Label("Enclosure from board").bold()
+    HBoxLayout(spacing: 6) { Label("Board:"); ComboBox(items: ["Controller board"], currentText: "Controller board").id("E1"); Callout(1) }
+    HBoxLayout(spacing: 6) { Label("Wall:"); LineEdit("2 mm").id("E2"); Callout(2) }
+    HBoxLayout(spacing: 6) { Label("Clearance:"); LineEdit("1 mm").id("E3"); Callout(3) }
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Standoffs").bold(); Callout(4) }
+    VBoxLayout(spacing: 6) {
+      ComboBox(items: ["Screw into plastic", "Heat-set insert"], currentText: "Heat-set insert")
+      HBoxLayout(spacing: 6) { Label("Screw:"); ComboBox(items: ["M2.5", "M3"], currentText: "M3"); Label("Height:"); LineEdit("5 mm").frame(width: 60) }
+    }
+    .id("E4")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Lid:"); ComboBox(items: ["Snap fit", "Screws"], currentText: "Snap fit").id("E5"); Callout(5) }
+    HBoxLayout(spacing: 6) { Label("Fan:"); ComboBox(items: ["None", "30 mm", "40 mm"], currentText: "40 mm").id("E6"); Callout(6) }
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Openings").bold(); Callout(7) }
+    VBoxLayout(spacing: 7) {
+      CheckBox("USB", checked: true)
+      CheckBox("Power", checked: true)
+      CheckBox("microSD", checked: true)
+    }
+    .id("E7")
+    HBoxLayout(spacing: 6) { Label("      "); CheckBox("Finger notch", checked: true).id("E8"); Callout(8); Spacer() }
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Vents").bold(); Callout(9) }
+    VBoxLayout(spacing: 6) { CheckBox("Motor drivers (3)", checked: true) }.id("E9")
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Labels"); Step(label: "Wiring"); Step(label: "Board (ref)"); Step(label: "Enclosure · preview", state: "active")
+  RollbackBar()
+}

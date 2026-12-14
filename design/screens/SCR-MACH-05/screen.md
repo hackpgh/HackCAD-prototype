@@ -2,15 +2,15 @@
 id: SCR-MACH-05
 title: Casting
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MACH
 serves: [F-MACH-5]
 satisfies: [F-MACH-5.AC1, F-MACH-5.AC2, F-MACH-5.AC3, F-MACH-5.AC4, F-MACH-5.AC5, F-MACH-5.AC6, F-MACH-5.AC7, F-MACH-5.AC8]
 source: [SRC-22#p9, SRC-22#p10, SRC-22#p11, SRC-22#p12, SRC-22#p16]
-hash: f20331860b94
-pins: [definition@0.2.0]
+hash: 4949debb1627
+pins: [definition@0.3.0]
 ---
 
 E1: State switch | the cast part | "Finished · Pattern · As-cast"; each has its own colour and word in the view

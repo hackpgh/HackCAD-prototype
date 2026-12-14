@@ -1,0 +1,46 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "camera slider — HackCAD", id: "SCR-SKETCH-07", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Plate") { ProcessChip(process: "CNC") }
+    TreeWidgetItem("Hole pattern").selected()
+    TreeWidgetItem("Motor mount") { ProcessChip(process: "print") }
+    HStack { LinkChip(); Spacer() }.padding(.leading, 20).padding(.vertical, 2)
+    TreeWidgetItem("Idler end") { ProcessChip(process: "print") }
+    HStack { LinkChip(); Spacer() }.padding(.leading, 20).padding(.vertical, 2)
+    TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+    HStack { LinkChip(); Spacer() }.padding(.leading, 20).padding(.vertical, 2)
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-07/canvas.svg") {
+    HStack(spacing: 8) {
+      HStack(spacing: 6) { Image(systemName: "link"); Text("Changes affect 3 parts").bold() }.foregroundStyle(.black).padding(.horizontal, 12).padding(.vertical, 6).background(.yellow).border(.orange).cornerRadius(3).id("E3")
+      Callout(3)
+    }
+    .position(x: 380, y: 34)
+    HStack(spacing: 6) { LinkChip().id("E1"); Callout(1) }.position(x: 660, y: 180)
+    HStack(spacing: 6) {
+      VStack(spacing: 0) { MenuRow(text: "Unlink", on: true) }.frame(width: 110).background(.surface).border(.separator).shadow(radius: 3).id("E2")
+      Callout(2)
+    }
+    .position(x: 634, y: 210)
+  }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 5) {
+    Text("Centre hole").bold(); RuleRow(glyph: "Ø", rule: "Diameter is 22"); RuleRow(glyph: "⌖", rule: "Locked to origin")
+    Text("Corner holes").bold(); RuleRow(glyph: "=", rule: "Corner holes are equal"); RuleRow(glyph: "↔", rule: "Spacing is 31"); RuleRow(glyph: "↕", rule: "Spacing is 31")
+  }
+} history: {
+  Step(label: "Plate"); Step(label: "Hole pattern", state: "active"); Step(label: "Holes"); LinkChip(); Step(label: "Motor mount"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}

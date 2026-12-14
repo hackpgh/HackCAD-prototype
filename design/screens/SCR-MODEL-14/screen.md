@@ -2,15 +2,15 @@
 id: SCR-MODEL-14
 title: Text, artwork and scales
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-11]
 satisfies: [F-FEAT-11.AC1, F-FEAT-11.AC2, F-FEAT-11.AC3, F-FEAT-11.AC4, F-FEAT-11.AC5]
 source: [SRC-15#p25, SRC-18#p25, SRC-20#p12, SRC-23#p12, SRC-24#p22, SRC-26#p15]
-hash: 3cc9fd397411
-pins: [definition@0.2.0]
+hash: 6d7344bc5e4d
+pins: [definition@0.3.0]
 ---
 
 E1: Source | Text, a drawing file, a sketch, or a scale | a file can be dropped on a face.

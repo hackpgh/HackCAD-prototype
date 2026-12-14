@@ -2,15 +2,15 @@
 id: SCR-WOOD-01
 title: Lumber and sheet shelves, and the Stock list
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-1]
 satisfies: [F-WOOD-1.AC1, F-WOOD-1.AC2, F-WOOD-1.AC3, F-WOOD-1.AC4, F-WOOD-1.AC5]
 source: [SRC-16#p20, SRC-20#p4, SRC-23#p5, SRC-26#p4]
-hash: e093ae949139
-pins: [definition@0.2.0]
+hash: 67daf9ff5d20
+pins: [definition@0.3.0]
 ---
 
 E1: Stock cards | shelves "Lumber" and "Sheet goods" | name, true size underneath ("Plywood, 3/4 in (birch)" over "actual 0.71 in · 48 × 96"), picture

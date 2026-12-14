@@ -1,0 +1,76 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "camera slider — HackCAD", id: "DLG-ASM-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "camera slider") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Carriage", hint: "Enter adds the joint. Escape removes the preview") tools: {
+      AssemblyTools(on: "Joint")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Rail") { ProcessChip(process: "cut") }
+        TreeWidgetItem("End plate × 2") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print", on: true) }.selected()
+        TreeWidgetItem("V-wheel kit × 4") { ProcessChip(process: "bought") }
+        TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
+      }
+      .frame(maxHeight: .infinity)
+      Label("Joints")
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "fixed", name: "End plate to Rail", detail: "Fixed", auto: true)
+        JointRow(mark: "fixed", name: "NEMA 17 to End plate", detail: "Fixed")
+        JointRow(mark: "revolute", name: "V-wheel kit to Carriage", detail: "Revolute · No limit")
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    } viewport: {
+      Viewport(picture: "DLG-ASM-01/viewport.svg", cube: "shared/cube-iso.svg")
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 9) {
+        HStack(spacing: 8) { Text("Joint").bold(); Spacer(); Text("Type"); Callout(1) }
+        VStack(spacing: 1) {
+          TypeRow(mark: "fixed", name: "Fixed", line: "holds the part still")
+          TypeRow(mark: "slider", name: "Slider", line: "moves along one line, like a drawer", on: true)
+          TypeRow(mark: "revolute", name: "Revolute", line: "turns around one axis, like a hinge")
+          TypeRow(mark: "cylindrical", name: "Cylindrical", line: "slides and turns on one axis")
+          TypeRow(mark: "planar", name: "Planar", line: "moves across a flat face")
+          TypeRow(mark: "ball", name: "Ball", line: "turns any way about a point")
+        }
+        .padding(3).background(.surface).border(.separator).id("E1")
+        HStack(spacing: 6) { Label("Moving part").frame(width: 74); LineEdit("Carriage").frame(maxWidth: .infinity).id("E2"); Callout(2) }
+        HStack(spacing: 6) { Label("Moves on").frame(width: 74); LineEdit("Rail · top edge").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+        HStack(spacing: 8) { Text("Limits"); Callout(4) }
+        VStack(spacing: 6) {
+          HStack(spacing: 6) { Label("Lowest").frame(width: 74); LineEdit("0 mm").frame(width: 100); Spacer() }
+          HStack(spacing: 6) { Label("Highest").frame(width: 74); LineEdit("=travel").state(.focused).frame(width: 100); Text("500 mm").foregroundStyle(.secondary); Spacer() }
+        }
+        .frame(width: 256)
+        .id("E4")
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Rail"); Step(label: "End plates"); Step(label: "Carriage"); Step(label: "V-wheels"); Step(label: "Slider · preview", state: "active"); RollbackBar()
+    }
+  }
+  HStack(alignment: .top, spacing: 16) {
+    OtherState(when: "Several parts selected: the second and third drawer", width: 380) {
+      HStack(spacing: 8) { Label("Moving part").frame(width: 74); LineEdit("Drawer 2, Drawer 3").frame(maxWidth: .infinity) }
+      HStack(spacing: 8) { Label("Highest").frame(width: 74); LineEdit("=slide.travel").frame(maxWidth: .infinity); Text("22 in").foregroundStyle(.secondary) }
+      HStack(spacing: 8) { PushButton("Same as first").id("E5"); Callout(5); Spacer() }
+    }
+    OtherState(when: "The joint contradicts another", width: 460) {
+     HStack(spacing: 8) {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("⚠").font(.title3).foregroundStyle(.red); Text("This slider and Fixed: Carriage to Rail contradict each other").bold() }
+        HStack(spacing: 8) { PushButton("Remove this joint"); PushButton("Change Fixed") }
+      }
+      .padding(8).border(.red, width: 2).cornerRadius(4).id("E6")
+      Callout(6)
+     }
+    }
+  }
+}
+.padding(4)

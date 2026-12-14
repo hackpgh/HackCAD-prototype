@@ -2,15 +2,15 @@
 id: DLG-MOTION-05
 title: Mirror mechanism
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MOTION
 kind: Panel
 serves: [F-MOT-3]
 satisfies: [F-MOT-3.AC5]
-hash: 353cfb6b14d4
-pins: [definition@0.2.0]
+hash: 92e7cf97d91b
+pins: [definition@0.3.0]
 ---
 
 E1: What is copied | selection | Bodies, joints and drive with their counts, such as "3 bodies, 4 joints, 1 motor"

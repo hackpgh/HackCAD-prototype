@@ -2,15 +2,16 @@
 id: SCR-SKETCH-02
 title: Constraints list
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-3]
 satisfies: [F-SKT-3.AC2, F-SKT-3.AC3, F-SKT-3.AC6]
 source: [SRC-15#p40, SRC-18#p7]
 maturity: draft
-hash: 94632557d734
-pins: [definition@0.2.0]
+hash: 1777d18b280c
+pins: [definition@0.3.0]
+refs: [DLG-SKETCH-02, DLG-SKETCH-03]
 ---
 
 E1: Panel title | "Constraints" with the number of rules | in the right panel while a sketch is open

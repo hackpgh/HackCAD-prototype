@@ -1,0 +1,46 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "flying toaster — HackCAD", id: "SCR-PRINT-01", device: .wide)
+
+struct Plate: View {
+  var picture: String
+  var name: String
+  var selected: Bool = false
+  var body: some View {
+    VStack(spacing: 3) { Image(picture).resizable().frame(width: 180, height: 92); if selected { Text(name).bold() } else { Text(name) } }
+      .padding(5).background(.surface).border(selected ? .blue : .separator, width: selected ? 3 : 1).cornerRadius(3)
+  }
+}
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Print", type: "3D print", units: "mm · 0.01",
+  selected: HStack(spacing: 8) { Text("✓ fits the Bambu P1S + AMS (256 × 256)").foregroundStyle(.green).id("E6"); Callout(6) },
+  hint: "Drag a filament onto a body or face") tools: {
+  HBoxLayout(spacing: 4) { ToolButton("Orient"); ToolButton("Supports"); ToolButton("Pack ▾"); ToolButton("Export 3MF") }.id("E4")
+  Callout(4)
+} left: {
+  HBoxLayout { Callout(3); Label("Bodies") }
+  Bodies().id("E3")
+} viewport: {
+  VStack(spacing: 8) {
+    ZStack(alignment: .topTrailing) {
+      Image("SCR-PRINT-01/viewport.svg").resizable().frame(width: 904, height: 540)
+      Image("shared/cube-iso.svg").resizable().frame(width: 64, height: 64).padding(10)
+    }
+    HStack(spacing: 12) {
+      Plate(picture: "SCR-PRINT-01/plate1.svg", name: "Plate 1 · PLA", selected: true)
+      Plate(picture: "SCR-PRINT-01/plate2.svg", name: "Plate 2 · PLA")
+      Plate(picture: "SCR-PRINT-01/plate3.svg", name: "Plate 3 · PETG")
+    }
+  }
+  .frame(width: 904, height: 682).id("E5")
+} right: {
+  HBoxLayout { Callout(1); Label("Printer") }
+  PushButton("Bambu P1S + AMS · 256 × 256 × 256 mm").frame(maxWidth: .infinity).id("E1")
+  HBoxLayout { Callout(2); Label("Filaments") }.padding(.top, 8)
+  Filaments().id("E2")
+  Spacer()
+} history: {
+  Step(label: "Split"); Step(label: "Windows"); Step(label: "Wings"); Step(label: "Text: TOAST")
+  RollbackBar()
+}

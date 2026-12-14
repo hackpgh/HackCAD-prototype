@@ -1,0 +1,51 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "camera bracket — HackCAD", id: "SCR-SKETCH-04", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(active: "Dimension"); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Sketch: bracket side").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-04/canvas.svg") {
+    Area(width: 190, height: 150).position(x: 325, y: 335).id("E1")
+    Area(width: 190, height: 130).position(x: 250, y: 415).id("E2")
+    Area(width: 100, height: 26).position(x: 660, y: 322).id("E4")
+    Area(width: 42, height: 26).position(x: 284, y: 142).id("E5")
+    HStack(spacing: 6) {
+      HStack(spacing: 6) { Text("Dimensions"); HStack(spacing: 0) { PushButton("Guided", checked: true); PushButton("Standard") } }.padding(4).background(.surface).border(.separator).cornerRadius(3).id("E6")
+      Callout(6)
+    }
+    .position(x: 150, y: 652)
+    OtherState(caption: "Next: after the click", width: 232) {
+      HStack(spacing: 6) { LineEdit("=bend_angle").state(.focused).id("E3"); Callout(3) }
+    }
+    .position(x: 772, y: 170)
+    OtherState(caption: "Right-click on the placed 105° label", width: 232) {
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
+          MenuRow(text: "Flip to 75°", on: true); MenuRow(text: "Flip to 255°"); Divider(); MenuRow(text: "Make parameter"); MenuRow(text: "Use one parameter"); Divider(); MenuRow(text: "Make reference"); MenuRow(text: "Remove")
+        }
+        .background(.surface).border(.separator).frame(width: 174).id("E7")
+        Callout(7)
+      }
+    }
+    .position(x: 772, y: 548)
+  }
+} hint: {
+  Label("Click two lines · move into the angle you want · type a value or =name")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 5) {
+    Text("Base").bold(); RuleRow(glyph: "—", rule: "Base is horizontal"); RuleRow(glyph: "↔", rule: "Base is 40"); RuleRow(glyph: "↕", rule: "Thickness is 4")
+    Text("Back leg").bold(); RuleRow(glyph: "↔", rule: "Back leg is 30"); RuleRow(glyph: "=", rule: "Corners A are equal")
+  }
+} history: {
+  Step(label: "Sketch: bracket side", state: "active"); RollbackBar()
+} status: {
+  Label("1 thing free: angle")
+}

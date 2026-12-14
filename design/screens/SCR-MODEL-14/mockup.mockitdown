@@ -1,0 +1,97 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Text, artwork and scales", id: "SCR-MODEL-14", device: .fit, chrome: "none")
+
+WindowWithStates(title: "router-table-top — HackCAD") window: {
+  AppWindow(type: "Woodworking", selected: "Top face", hint: "Pick the bit opening to set zero · rules run toward the fence") tools: {
+    ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole")
+    ToolButton("Engrave", checked: true)
+    ToolButton("Pattern"); ToolButton("Insert part")
+  } left: {
+    LeftPanel(shelves: ["Lumber", "Sheet goods", "Hardware"]) {
+      TreeWidgetItem("Table top", expanded: true) {
+        TreeWidgetItem("Top board") { ProcessChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Pocket: slots"); TreeWidgetItem("Hole: opening"); TreeWidgetItem("Holes: screws")
+      }
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-14/viewport.svg", cube: "shared/cube-top.svg")
+  } right: {
+    Label("Engrave").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 10) {
+      FormLayout {
+        FormRow("Source:") { ComboBox(items: ["Text", "Drawing file", "Sketch", "Scale"], currentText: "Scale"); Callout(1) }.id("E1")
+        FormRow("Preset:") { ComboBox(items: ["Fence scale"], currentText: "Fence scale"); Callout(7) }.id("E7")
+      }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Length:") { LineEdit("7 1/2 in") }
+          FormRow("Tick every:") { LineEdit("1/4 in") }
+          FormRow("Number every:") { LineEdit("1 in") }
+          FormRow("Zero point:") { LineEdit("Bit opening") }
+          FormRow("Direction:") { ComboBox(items: ["Front to back"], currentText: "Front to back") }
+        }
+        .id("E6")
+        Callout(6)
+      }
+      HBoxLayout(spacing: 6) { CheckBox("Left-right rule").id("E8"); Callout(8); Spacer() }
+      HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
+          Text("Result:")
+          SegmentedControl(items: ["Emboss (raise)", "Engrave (sink)"], selection: "Engrave (sink)")
+          FormLayout { FormRow("Depth:") { LineEdit("0.02 in").state(.focused) } }
+        }
+        .id("E4")
+        Callout(4)
+      }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Position:") { LineEdit("On the bit opening") }
+          FormRow("Angle:") { LineEdit("0°") }
+        }
+        .id("E5")
+        Callout(5)
+      }
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Stock: MDF"); Step(label: "Cut: Table top"); Step(label: "Sketch 1"); Step(label: "Pocket: slots"); Step(label: "Hole: opening"); Step(label: "Holes: screws"); Step(label: "Engrave 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Source Text, on the flying toaster", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-14/text.svg").resizable().frame(width: 330, height: 130)
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Text:") { LineEdit("TOAST").state(.focused) }
+          FormRow("Font:") { ComboBox(items: ["Inter Bold"], currentText: "Inter Bold") }
+          FormRow("Height:") { LineEdit("12 mm") }
+        }
+        .id("E2")
+        Callout(2)
+      }
+      .frame(width: 310)
+    }
+  }
+  StatePanel(caption: "Source a drawing file, after it is dropped on a face", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-14/art.svg").resizable().frame(width: 330, height: 130)
+      VStack(alignment: .leading, spacing: 10) {
+        FormLayout {
+          FormRow("Drawing file:") { LineEdit("wings.svg", clearButtonEnabled: true) }
+          FormRow("Width:") { LineEdit("60 mm"); Callout(3) }.id("E3")
+        }
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Text("14 closed outlines · 2 open"); PushButton("Show"); Callout(9) }
+          PushButton("Close gaps under 0.01 mm")
+        }
+        .id("E9")
+      }
+      .frame(width: 310)
+    }
+  }
+}

@@ -1,0 +1,69 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "retro-handheld — HackCAD", id: "SCR-CAM-05", device: .wide)
+
+AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Isolation · top selected", hint: "Blue lines are isolation passes around every trace and pad") tools: {
+  CamTools(); ToolButton("Import copper layers")
+} left: {
+  Label("Job").bold()
+  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 180 × 95 mm ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
+  HBoxLayout(spacing: 6) { Label("Sequence").bold(); Callout(2) }
+  VStack(alignment: .leading, spacing: 0) {
+    SetupRow(name: "Setup A · top")
+    OpRow(name: "1 Drill · pin holes", bit: "T4 · 1/4 in drill")
+    OpRow(name: "2 Isolation · top", bit: "T1 · 30° V-bit", state: "Problem", selected: true)
+    SetupRow(name: "Setup B · flip with pins")
+    OpRow(name: "3 Isolation · bottom", bit: "T1 · 30° V-bit")
+    OpRow(name: "4 Drill · 0.8 mm, 47 holes", bit: "T2 · 0.8 mm drill")
+    OpRow(name: "5 Drill · 3.2 mm, 4 holes", bit: "T3 · 1/16 in flat")
+    OpRow(name: "6 Contour · outline, tabs", bit: "T3 · 1/16 in flat")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator).id("E2").ref("F-CAM-8.AC2")
+} viewport: {
+  Viewport(picture: "SCR-CAM-05/board.svg", cube: "shared/cube-top.svg")
+} right: {
+  Label("Board milling")
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    HStack(spacing: 6) { Text("Source").bold(); Callout(1) }
+    HStack(spacing: 8) {
+      Image(systemName: "link")
+      Text("Main board").bold()
+      Text("linked").foregroundStyle(.secondary)
+      Spacer()
+    }
+    .padding(8).frame(maxWidth: .infinity).background(.surface).border(.separator).cornerRadius(3).id("E1").ref("F-CAM-8.AC1")
+    HStack(spacing: 6) { Text("Isolation").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 8) {
+      BitCard(picture: "SCR-CAM-06/bit-v30.svg", name: "30° V-bit, 0.1 mm tip", note: "drawer C2")
+      FormLayout {
+        FormRow("Depth:") { LineEdit("0.09 mm") }
+        FormRow("Passes:") { SpinBox(value: 3) }
+        FormRow("Overlap:") { LineEdit("50%") }
+      }
+      Text("3 passes · clears 0.31 mm")
+    }
+    .frame(maxWidth: .infinity).id("E3")
+    HStack(spacing: 6) { Text("Narrow gaps").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 8) {
+      AmberLine(text: "2 gaps are narrower than the bit's 0.15 mm cut")
+      HStack(spacing: 10) { Link("Gap 1", destination: "#"); Link("Gap 2", destination: "#") }
+      HStack(spacing: 6) { PushButton("Use a finer bit"); PushButton("Go to the board") }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E4").ref("F-CAM-8.AC3")
+    HStack(spacing: 6) { Text("Touching nets").bold(); Callout(5) }
+    VStack(alignment: .leading, spacing: 8) {
+      RedLine(text: "SDA touches 5V")
+      PushButton("Go to the board")
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E5")
+    HStack(spacing: 6) { Text("Height map").bold(); Callout(6) }
+    HStack(spacing: 12) { RadioButton("Off"); RadioButton("On", checked: true); Text("11 of 15 points") }.id("E6")
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Case"); Step(label: "Main board"); Step(label: "Route"); Step(label: "Battery door")
+  RollbackBar()
+}

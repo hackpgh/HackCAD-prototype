@@ -2,15 +2,15 @@
 id: SCR-MODEL-09
 title: Fit
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-8]
 satisfies: [F-FEAT-8.AC1, F-FEAT-8.AC2, F-FEAT-8.AC3, F-FEAT-8.AC4]
 source: [SRC-18#p26, SRC-18#p40, SRC-25#p7, SRC-27#p7, SRC-27#p15]
-hash: 5f41fdaf6002
-pins: [definition@0.2.0]
+hash: 852cd1d520ec
+pins: [definition@0.3.0]
 ---
 
 E1: Part that goes in | picked part or body | its size is shown: "608 bearing · Ø22".

@@ -2,16 +2,16 @@
 id: SCR-HELP-02
 title: Step card
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: HELP
 serves: [F-TYPE-4, F-APP-4 (E3)]
 satisfies: [F-TYPE-4.AC1, F-TYPE-4.AC2]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p10, SRC-16#p11]
-hash: 39f9a04614fb
-pins: [definition@0.2.0]
+hash: 8cc4c4326fc5
+pins: [definition@0.3.0]
 ---
 
 E1: Numbered steps of the active tool | the tool's step list | top of the properties panel; done steps have a check mark, the current one is bold

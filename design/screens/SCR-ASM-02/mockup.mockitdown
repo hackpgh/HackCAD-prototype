@@ -1,0 +1,63 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "retro handheld — HackCAD", id: "SCR-ASM-02", device: .wide)
+
+AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "1 overlap", hint: "Space switches between assembled and exploded") tools: {
+  AssemblyTools(on: "Explode")
+} left: {
+  Label("Assembly tree")
+  TreeWidget {
+    TreeWidgetItem("Back shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("LiPo") { ProcessChip(process: "bought", on: true) }.selected()
+    TreeWidgetItem("Controller board") { ProcessChip(process: "CNC", on: true) }.selected()
+    TreeWidgetItem("Display 5 in") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("D-pad cap") { ProcessChip(process: "print") }
+    TreeWidgetItem("Button cap × 4") { ProcessChip(process: "print") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Joints")
+  VStack(alignment: .leading, spacing: 2) {
+    JointRow(mark: "fixed", name: "Front shell to Back shell", detail: "Fixed")
+    JointRow(mark: "slider", name: "Button cap on Front shell", detail: "Slider · 0 to 0.6 mm")
+    JointRow(mark: "fixed", name: "Display to Front shell", detail: "Fixed", auto: true)
+  }
+  .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+} viewport: {
+  Viewport(picture: "SCR-ASM-02/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 9) {
+    HStack(spacing: 8) { Text("Explode").bold(); Callout(1) }
+    VStack(spacing: 2) {
+      Slider(value: 75, maximum: 100)
+      HStack { Text("Assembled").font(.caption); Spacer(); Text("Exploded").font(.caption) }
+    }
+    .frame(width: 250).id("E1")
+    HStack(spacing: 8) { Text("Build order"); Callout(2) }
+    ListWidget {
+      ListWidgetItem("1  Back shell"); ListWidgetItem("2  LiPo"); ListWidgetItem("3  Controller board"); ListWidgetItem("4  Display 5 in").selected(); ListWidgetItem("5  Front shell"); ListWidgetItem("6  D-pad cap"); ListWidgetItem("7  Button cap × 4")
+    }
+    .id("E2")
+    Separator()
+    Text("Interference").bold()
+    HStack(spacing: 6) { Label("Positions"); ComboBox(items: ["As shown", "All open", "All closed"], currentText: "As shown").frame(width: 130).id("E7"); Callout(7) }
+    HStack(spacing: 6) { CheckBox("Include reference parts", checked: true).id("E3"); Callout(3) }
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 8) { Text("⚠ Overlaps").bold().foregroundStyle(.red); Callout(4) }
+      HStack { Text("LiPo and Controller board"); Spacer(); Text("3.2 mm³").bold() }.padding(6).frame(width: 256).border(.red, width: 2).cornerRadius(3).id("E4")
+    }
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 8) { Text("Intended fits").bold(); Callout(5) }
+      HStack { Text("Display 5 in and Front shell"); Spacer(); Text("Press fit") }.padding(6).frame(width: 256).border(.separator).cornerRadius(3).id("E5")
+    }
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 8) { Text("Tightest gap").bold(); Callout(6) }
+      Text("0.2 mm · Front shell to Back shell").id("E6")
+    }
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Shells"); Step(label: "Controller board"); Step(label: "Display"); Step(label: "Caps"); Step(label: "Joints"); RollbackBar()
+}

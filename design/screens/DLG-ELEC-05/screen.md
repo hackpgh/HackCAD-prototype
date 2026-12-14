@@ -2,15 +2,15 @@
 id: DLG-ELEC-05
 title: Export config
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-27#p24, SRC-15#p24]
 serves: [F-ELEC-6]
 satisfies: [F-ELEC-6.AC7, F-ELEC-6.AC8]
 maturity: draft
-hash: 6a87ec82caf1
-pins: [definition@0.2.0]
+hash: c1e0991a0fcf
+pins: [definition@0.3.0]
 ---
 
 E1: Firmware | "FluidNC", "Marlin", "Custom script" | remembered for the project

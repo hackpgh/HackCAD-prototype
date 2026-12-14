@@ -308,7 +308,59 @@ One sheet for every export, opened the same way from every workspace. It offers 
 
 The batch, by-process and bill-of-materials dialogs belong to the parameter, fabrication and assembly designs.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "Export", id: "DLG-EXPORT-01", device: .fit, chrome: "windows", window: "dialog")
+
+VStack(alignment: .leading, spacing: 14) {
+  HStack(spacing: 8) {
+    HStack(spacing: 10) { Text("3 bodies · Front, Back, Lid").bold(); Link("Change", destination: "#") }.id("E1"); Callout(1)
+  }
+  HStack(alignment: .top, spacing: 20) {
+    FormLayout {
+      FormRow("Format:") { Choice(items: ["STL", "3MF", "STEP"], now: "STL").id("E2"); Callout(2) }
+      FormRow("Quality:") { HStack(spacing: 8) { Choice(items: ["Draft", "Normal", "Fine"], now: "Normal"); Text("0.1 mm").foregroundStyle(.secondary) }.id("E3"); Callout(3) }
+      FormRow("") { CheckBox("One file per body", checked: true).id("E4"); Callout(4) }
+      FormRow("Units:") { HStack(spacing: 12) { RadioButton("Millimetres", checked: true); RadioButton("Inches") }.id("E5"); Callout(5) }
+      FormRow("Save to:") {
+        VStack(alignment: .leading, spacing: 5) {
+          HStack(spacing: 5) { LineEdit("Documents/HackCAD/retro handheld").frame(width: 226); PushButton("…") }
+          LineEdit("Front.stl").frame(width: 226)
+          LineEdit("Back.stl").frame(width: 226)
+          LineEdit("Lid.stl").frame(width: 226)
+        }
+        .id("E7")
+        Callout(7)
+      }
+      FormRow("Open with:") { ComboBox(items: ["Bambu Studio", "PrusaSlicer", "Don't open"], currentText: "PrusaSlicer").frame(width: 160).id("E8"); Callout(8) }
+    }
+    .frame(width: 390)
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Preview").bold(); Callout(6) }
+      VStack(alignment: .leading, spacing: 6) {
+        Image("DLG-EXPORT-01/preview.svg").resizable().frame(width: 400, height: 169)
+        Text("4,812 triangles · 235 KB")
+      }
+      .id("E6")
+    }
+    .frame(width: 400)
+  }
+  HStack(spacing: 8) {
+    Spacer()
+    Callout(9)
+    HStack(spacing: 8) {
+      HStack(spacing: 0) { PushButton("Export"); PushButton("▾") }
+      PushButton("Save and open", default: true).state(.focused)
+    }
+    .id("E9")
+  }
+}
+.padding(16).frame(width: 844)
+```
 
 **States.**
 
@@ -357,7 +409,61 @@ Where a flat face or sketch becomes a file for the laser or CNC. The check happe
 
 "Leave out" and the tick in S4 are assumed. The sources say open loops are flagged, not what happens if the member continues.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "Cutting file options", id: "DLG-EXPORT-02", device: .fit, chrome: "windows", window: "dialog")
+
+struct Contour: View {
+  var line: String
+  var name: String
+  var now: String
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(line).frame(width: 30, height: 12)
+      Text(name)
+      Spacer()
+      ComboBox(items: ["Cut", "Score", "Engrave", "Leave out"], currentText: now).frame(width: 96)
+    }
+    .padding(.horizontal, 6).padding(.vertical, 3)
+  }
+}
+
+VStack(alignment: .leading, spacing: 14) {
+  HStack(alignment: .top, spacing: 20) {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Preview").bold(); Callout(4) }
+      Image("DLG-EXPORT-02/preview.svg").resizable().frame(width: 480, height: 308).id("E4")
+      HStack(spacing: 8) { Text("✓ 6 closed · 0 open").foregroundStyle(.green).bold().id("E7"); Callout(7) }
+    }
+    .frame(width: 480)
+    VStack(alignment: .leading, spacing: 10) {
+      FormLayout {
+        FormRow("Format:") { Choice(items: ["DXF", "SVG"], now: "DXF").id("E1"); Callout(1) }
+        FormRow("DXF version:") { Choice(items: ["2000", "R12"], now: "2000").id("E2"); Callout(2) }
+        FormRow("Profile:") { ComboBox(items: ["HackPGH laser", "Plain"], currentText: "HackPGH laser").frame(width: 150).id("E3"); Callout(3) }
+        FormRow("Kerf:") { LineEdit("0.15 mm").frame(width: 80).id("E6"); Image("DLG-EXPORT-02/kerf.svg").frame(width: 30, height: 12); Callout(6) }
+      }
+      HStack(spacing: 8) { Text("Contours").bold(); Callout(5) }
+      VStack(spacing: 0) {
+        Contour(line: "DLG-EXPORT-02/cut.svg", name: "Outline", now: "Cut")
+        Contour(line: "DLG-EXPORT-02/cut.svg", name: "Stop button hole", now: "Cut")
+        Contour(line: "DLG-EXPORT-02/cut.svg", name: "Display window", now: "Cut")
+        Contour(line: "DLG-EXPORT-02/cut.svg", name: "Speed knob hole", now: "Cut")
+        Contour(line: "DLG-EXPORT-02/score.svg", name: "Speed knob ring", now: "Score")
+        Contour(line: "DLG-EXPORT-02/engrave.svg", name: "Label frame", now: "Engrave")
+      }
+      .background(.surface).border(.separator).id("E5")
+    }
+    .frame(width: 300)
+  }
+  HStack(spacing: 8) { Spacer(); HStack(spacing: 8) { PushButton("Open with…"); PushButton("Export", default: true).state(.focused) }.id("E8"); Callout(8) }
+}
+.padding(16).frame(width: 832)
+```
 
 **States.**
 
@@ -396,7 +502,29 @@ Where a flat face or sketch becomes a file for the laser or CNC. The check happe
 
 **Purpose.** The PDF is a faithful copy of the sheets at true scale. The only thing that can spoil it is the print dialog's "fit to page", so the advice is always visible.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "PDF options", id: "DLG-EXPORT-03", device: .fit, chrome: "windows", window: "dialog")
+
+VStack(alignment: .leading, spacing: 12) {
+  HStack(spacing: 12) { Text("Sheets").bold(); HStack(spacing: 16) { RadioButton("This sheet"); RadioButton("All sheets", checked: true) }.id("E1"); Callout(1) }
+  VStack(spacing: 8) {
+    Image("DLG-EXPORT-03/page.svg").resizable().frame(width: 504, height: 396)
+    HStack(spacing: 10) { PushButton("◀"); Text("Page 1 of 4"); PushButton("▶"); Spacer(); Text("1:4 on Letter").bold(); Callout(2) }
+  }
+  .id("E2")
+  HStack(spacing: 8) {
+    Text("Print at Actual size to keep the scale").id("E3"); Callout(3)
+    Spacer()
+    PushButton("Export PDF", default: true).state(.focused).id("E4"); Callout(4)
+  }
+}
+.padding(16).frame(width: 536)
+```
 
 **States.**
 
@@ -427,7 +555,31 @@ Where a flat face or sketch becomes a file for the laser or CNC. The check happe
 
 **Purpose.** The size in the first line catches the most common import mistake, wrong units, before the part is in the project. DXF and SVG import is part of sketching and decoration and has its own design.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "Import", id: "DLG-EXPORT-04", device: .fit, chrome: "windows", window: "dialog")
+
+VStack(alignment: .leading, spacing: 14) {
+  HStack(spacing: 8) {
+    HStack(spacing: 14) { Text("bracket.stl · 1 mesh").bold(); Text("80 × 40 × 12 mm") }.id("E1"); Callout(1)
+  }
+  FormLayout {
+    FormRow("Bring in as:") {
+      HStack(spacing: 14) { RadioButton("Part").disabled(); RadioButton("Reference", checked: true); Text("A mesh has no exact faces to change").foregroundStyle(.secondary) }.id("E2")
+      Callout(2)
+    }
+    FormRow("The file's units:") { ComboBox(items: ["Millimetres", "Inches"], currentText: "Millimetres").frame(width: 150).id("E3"); Callout(3) }
+  }
+  HStack(spacing: 8) { Text("Preview").bold(); Callout(4) }
+  Image("DLG-EXPORT-04/preview.svg").resizable().frame(width: 516, height: 294).id("E4")
+  HStack(spacing: 8) { Spacer(); HStack(spacing: 8) { PushButton("Cancel"); PushButton("Import", default: true).state(.focused) }.id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 548)
+```
 
 **States.**
 

@@ -2,16 +2,17 @@
 id: SCR-SHELL-03
 title: Command search
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-TYPE-3, F-TYPE-1 (E2 I2), F-TYPE-5 (E2)]
 satisfies: [F-TYPE-3.AC5, F-TYPE-1.AC4]
 over: SCR-SHELL-02
 source: [SRC-16#p4, SRC-16#p35, SRC-18#p30, SRC-15#p33]
-hash: a8859cc7f87b
-pins: [definition@0.2.0]
+hash: 116f2b9661ea
+pins: [definition@0.3.0]
+refs: [SCR-SHELL-02]
 ---
 
 E1: Search field | typed by the member | has the focus; placeholder "Search tools, parts, settings, help"

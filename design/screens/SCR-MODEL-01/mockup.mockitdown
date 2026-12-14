@@ -1,0 +1,69 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "parts-tray — HackCAD", id: "SCR-MODEL-01", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Fillet 1", hint: "Click the edges to round") tools: {
+  HBoxLayout(spacing: 4) {
+    ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Revolve"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Shell"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+  }
+  .id("E3")
+  Callout(3)
+} left: {
+  HBoxLayout { Callout(1); Label("Model tree") }
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("⚠ Tray", expanded: true) {
+          TreeWidgetItem("Tray body") { ProcessChip(process: "print", on: true); Image(systemName: "eye") }.selected()
+          TreeWidgetItem("Sketch 1") { Image(systemName: "eye.slash") }
+          TreeWidgetItem("Sketch 2") { Image(systemName: "eye.slash") }
+        }
+        TreeWidgetItem("Lid", expanded: true) {
+          TreeWidgetItem("Lid body") { ProcessChip(process: "print"); Image(systemName: "eye") }
+          TreeWidgetItem("Sketch 3") { Image(systemName: "eye.slash") }
+        }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .id("E1").frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  ViewBanner(kind: "red") {
+    Text("⚠").foregroundStyle(.red)
+    Text("Showing the last good model · Shell 1 needs attention").bold()
+    PushButton("Fix")
+    Callout(5)
+    Spacer()
+  }
+  .id("E5")
+  ZStack(alignment: .topLeading) {
+    ModelView(picture: "SCR-MODEL-01/viewport.svg", cube: "shared/cube-iso.svg", height: 648).id("E4")
+    HStack(alignment: .top, spacing: 6) {
+      FloatCard(width: 130) {
+        Text("Rename"); Text("Hide"); Text("Make a copy"); Text("Combine…"); Text("Split…"); Divider(); Text("Delete")
+      }
+      .id("E2")
+      Callout(2)
+    }
+    .padding(.top, 66).padding(.leading, 8)
+  }
+} right: {
+  HBoxLayout { Callout(6); Label("Fillet 1").bold() }
+  VBoxLayout(spacing: 10) {
+    FormLayout {
+      FormRow("A · 1 edge:") { LineEdit("r_top = 8").state(.focused) }
+      FormRow("Corners:") { ComboBox(items: ["Standard", "Smooth blend"], currentText: "Standard") }
+    }
+    Toggle("Tangent chain", isOn: true)
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity).id("E6")
+} history: {
+  Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1", state: "active"); Step(label: "Shell 1", state: "failed")
+  Text("Hole 1").foregroundStyle(.secondary).padding(.horizontal, 6)
+  RollbackBar()
+}

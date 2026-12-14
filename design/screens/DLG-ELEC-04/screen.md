@@ -2,15 +2,15 @@
 id: DLG-ELEC-04
 title: Control openings
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-19#p17, SRC-19#p28, SRC-15#p28]
 serves: [F-ELEC-5]
 satisfies: [F-ELEC-5.AC5, F-ELEC-5.AC6]
 maturity: draft
-hash: b73fb2b89f08
-pins: [definition@0.2.0]
+hash: bbf3f382fe0b
+pins: [definition@0.3.0]
 ---
 
 E1: From board | the controls under the picked shell | a list: D-pad, A, B, X, Y, Start, Select, stick

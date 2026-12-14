@@ -2,15 +2,15 @@
 id: SCR-MODEL-03
 title: Split view
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-HIST-3]
 satisfies: [F-HIST-3.AC4]
 source: [SRC-16#p28, SRC-18#p20, SRC-28#p6]
-hash: b22eb8f0e56d
-pins: [definition@0.2.0]
+hash: 70ac1403a1ae
+pins: [definition@0.3.0]
 ---
 
 E1: Left pane | the part after the chosen step, with that step's change in orange | label "Step 4 of 7 · Shell 1"; read-only.

@@ -2,15 +2,15 @@
 id: SCR-ELEC-08
 title: Build sheet
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-21#p13, SRC-21#p16, SRC-28#p11]
 serves: [F-ELEC-8]
 satisfies: [F-ELEC-8.AC1, F-ELEC-8.AC2, F-ELEC-8.AC3, F-ELEC-8.AC4, F-ELEC-8.AC5]
 maturity: draft
-hash: 06e9320fe844
-pins: [definition@0.2.0]
+hash: d736a189e4d3
+pins: [definition@0.3.0]
 ---
 
 E1: Top view | the layout | at 1:1, with designators and wires

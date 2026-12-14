@@ -1,0 +1,101 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "mill stand — HackCAD", id: "SCR-WOOD-09", device: .wide)
+
+// One line of the chip menu.
+struct ProcessLine: View {
+  var process: String
+  var line: String
+  var now: Bool = false
+  var body: some View {
+    HStack(spacing: 8) { Text(now ? "✓" : "").frame(width: 12); WoodChip(process: process); Text(line); Spacer() }
+      .padding(4)
+  }
+}
+
+// One process of the export window.
+struct ExportRow: View {
+  var process: String
+  var title: String
+  var bodies: String
+  var body: some View {
+    HStack(spacing: 10) {
+      if process == "" { Spacer().frame(width: 74) } else { WoodChip(process: process) }
+      VStack(alignment: .leading, spacing: 1) { Text(title).bold(); Text(bodies).font(.caption).foregroundStyle(.secondary) }
+      Spacer()
+    }
+    .padding(8).frame(maxWidth: .infinity)
+  }
+}
+
+AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made") tools: {
+  WoodTools()
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      HStack(spacing: 6) { Label("Process"); ComboBox(items: ["All", "cut", "laser", "print", "bought", "ref"], currentText: "All").id("E3"); Callout(3) }
+      TreeWidget {
+        TreeWidgetItem("Mill") { WoodChip(process: "ref") }
+        TreeWidgetItem("Cabinet × 5") { WoodChip(process: "cut") }
+        TreeWidgetItem("Drawers × 3") { WoodChip(process: "cut") }
+        TreeWidgetItem("Pod × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Pod face") { WoodChip(process: "laser", on: true) }.selected()
+        TreeWidgetItem("Controls × 6") { WoodChip(process: "bought") }
+        TreeWidgetItem("Enclosure") { WoodChip(process: "print") }
+        TreeWidgetItem("Enclosure lid") { WoodChip(process: "print") }
+        TreeWidgetItem("Collet rack") { WoodChip(process: "print") }
+      }
+      .id("E1")
+      HStack { Spacer(); Callout(1) }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-WOOD-09/viewport.svg", cube: "shared/cube-iso.svg")
+    VStack { Floating(width: 400) {
+      HStack(spacing: 8) { Text("Process").bold(); Callout(2) }
+      VStack(alignment: .leading, spacing: 0) {
+        ProcessLine(process: "print", line: "3D printed")
+        ProcessLine(process: "cut", line: "Cut from stock in the wood shop")
+        ProcessLine(process: "laser", line: "Laser cut or engraved from sheet", now: true)
+        ProcessLine(process: "CNC", line: "Machined on a CNC")
+        ProcessLine(process: "cast", line: "Cast from a pattern, then machined")
+        ProcessLine(process: "bought", line: "A library part you buy")
+        ProcessLine(process: "ref", line: "Reference only: checked, never made")
+      }
+      .id("E2")
+    } }
+    .padding(.leading, 8).padding(.top, 84)
+    VStack { Floating(width: 470) {
+      HStack(spacing: 8) { Text("Export").font(.headline); Spacer(); Text("✕") }
+      HStack(spacing: 8) { Text("By process").bold(); Callout(4) }
+      VStack(spacing: 0) {
+        ExportRow(process: "cut", title: "Cut · 12 parts · cut list, plans", bodies: "Cabinet × 5, Drawers × 3, Pod × 4")
+        ExportRow(process: "laser", title: "Laser · 1 part · DXF", bodies: "Pod face")
+        ExportRow(process: "print", title: "Print · 3 parts · 3MF", bodies: "Enclosure, Enclosure lid, Collet rack")
+        ExportRow(process: "", title: "Electronics · wiring list", bodies: "Wires of the pod and the enclosure")
+      }
+      .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E4")
+      HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Export all", default: true) }
+    } }
+    .padding(.leading, 416).padding(.top, 362)
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Text("Pod face").font(.headline)
+    FormLayout {
+      FormRow("Process:") { WoodChip(process: "laser") }
+      FormRow("Stock:") { ComboBox(items: ["Acrylic, 1/8 in"], currentText: "Acrylic, 1/8 in") }
+    }
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Mill (ref)"); Step(label: "Stock"); Step(label: "Cabinet"); Step(label: "Drawers"); Step(label: "Pod"); Step(label: "Enclosure"); RollbackBar()
+}

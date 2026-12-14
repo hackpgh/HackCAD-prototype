@@ -2,15 +2,16 @@
 id: SCR-MODEL-04
 title: Editing banner and Used by strip
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-HIST-4, F-HIST-5 (E3 S3 S4 S5 I3)]
 satisfies: [F-HIST-4.AC1, F-HIST-4.AC2, F-HIST-4.AC3, F-HIST-5.AC1, F-HIST-5.AC3, F-HIST-5.AC4]
 source: [SRC-16#p7, SRC-16#p28, SRC-16#p29, SRC-28#p5, SRC-28#p7, SRC-28#p8]
-hash: 5b9d2d72f2ef
-pins: [definition@0.2.0]
+hash: 1d1bd7e0f103
+pins: [definition@0.3.0]
+refs: [DLG-MODEL-01, SCR-MODEL-02]
 ---
 
 E1: Amber banner | above the viewport while a step before the end is edited | "Editing step 3 of 9 · Sketch 1".

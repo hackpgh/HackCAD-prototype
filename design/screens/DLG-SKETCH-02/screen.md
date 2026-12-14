@@ -2,16 +2,16 @@
 id: DLG-SKETCH-02
 title: Constraints that fit the selection
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-3]
 satisfies: [F-SKT-3.AC4]
 over: SCR-SKETCH-01
 source: [SRC-15#p40, SRC-18#p8, SRC-18#p9]
 maturity: draft
-hash: 40ecb73ab97f
-pins: [definition@0.2.0]
+hash: 89b9c12c7c06
+pins: [definition@0.3.0]
 ---
 
 E1: Constraint list | only those valid for the selection, most likely first | each row shows the glyph, the name, its key and a few words, such as "⊥ Perpendicular · Shift+L · Keeps them at 90°"

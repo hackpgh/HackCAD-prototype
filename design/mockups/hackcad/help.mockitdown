@@ -1,0 +1,126 @@
+// Parts the shell and help mockups repeat.
+import QtWidgets
+
+// Places its content at a point of the stack that holds it.
+struct At: View {
+  var x: Int = 0
+  var y: Int = 0
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) { content }.padding(.leading, x).padding(.top, y)
+  }
+}
+
+// A tool on the picture toolbar: before-and-after picture, name, a few words.
+struct ToolCard: View {
+  var picture: String
+  var name: String
+  var line: String
+  var active: Bool = false
+  var width: Int = 102
+  var body: some View {
+    VStack(spacing: 2) {
+      Image(picture).resizable().frame(width: 56, height: 40)
+      Text(name).bold()
+      Text(line).font(.caption).foregroundStyle(.secondary)
+    }
+    .padding(4).frame(width: width).background(.surface).border(active ? .blue : .separator, width: active ? 2 : 1).cornerRadius(4)
+  }
+}
+
+// A row of the command search: picture, name, what it does, the project type it belongs to, shortcut.
+struct ResultRow: View {
+  var picture: String
+  var name: String
+  var line: String
+  var kind: String = ""
+  var key: String = ""
+  var body: some View {
+    HStack(spacing: 10) {
+      Image(picture).resizable().frame(width: 42, height: 30)
+      VStack(alignment: .leading, spacing: 1) { Text(name).bold(); Text(line).font(.caption).foregroundStyle(.secondary) }
+      Spacer()
+      if kind != "" { Text(kind).foregroundStyle(.secondary) }
+      if key != "" { Kbd(key) }
+    }
+    .padding(5).frame(maxWidth: .infinity)
+  }
+}
+
+// A value that can be copied.
+struct ValueRow: View {
+  var name: String
+  var value: String
+  var body: some View {
+    HStack(spacing: 6) { Text(name).foregroundStyle(.secondary); Spacer(); Text(value); PushButton("Copy") }.frame(maxWidth: .infinity)
+  }
+}
+
+// An appearance: a swatch and its name.
+struct Swatch: View {
+  var color: String
+  var name: String
+  var current: Bool = false
+  var width: Int = 82
+  var body: some View {
+    VStack(spacing: 3) {
+      Rectangle().fill(color).frame(width: width - 10, height: 30)
+      Text(current ? "✓ \(name)" : name).font(.caption)
+    }
+    .padding(3).frame(width: width).background(.surface).border(current ? .blue : .separator, width: current ? 2 : 1).cornerRadius(3)
+  }
+}
+
+// A menu entry with room for its check mark.
+struct MenuRow: View {
+  var name: String
+  var checked: Bool = false
+  var body: some View {
+    HStack(spacing: 6) { Text(checked ? "✓" : "").frame(width: 14); Text(name) }
+  }
+}
+
+// A small project type card for the dialog.
+struct SmallType: View {
+  var picture: String
+  var name: String
+  var selected: Bool = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Image(picture).resizable().frame(width: 158, height: 62)
+      HStack { Text(name).bold(); Spacer(); if selected { Text("✓").bold() } }
+    }
+    .padding(8).frame(width: 176).background(.surface).border(selected ? .blue : .separator, width: selected ? 3 : 1).cornerRadius(4)
+  }
+}
+
+// A tool set with its switch and what it adds.
+struct SetRow: View {
+  var name: String
+  var adds: String
+  var on: Bool = false
+  var locked: String = ""
+  var body: some View {
+    HStack(spacing: 10) {
+      if locked != "" { Toggle("", isOn: on).toggleStyle(.switch).disabled() } else { Toggle("", isOn: on).toggleStyle(.switch) }
+      Text(name).bold().frame(width: 110, alignment: .leading)
+      Text(adds)
+      Spacer()
+      if locked != "" { Image(systemName: "lock"); Text(locked).foregroundStyle(.secondary) }
+    }
+    .padding(6).frame(maxWidth: .infinity)
+  }
+}
+
+// An entry of the settings page list.
+struct PageRow: View {
+  var name: String
+  var current: Bool = false
+  var body: some View {
+    if current {
+      Text(name).bold().padding(6).frame(width: 130, alignment: .leading).border(.blue, width: 2)
+    } else {
+      Text(name).padding(6).frame(width: 130, alignment: .leading)
+    }
+  }
+}

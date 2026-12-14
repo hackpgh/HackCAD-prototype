@@ -1,0 +1,86 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "night-light — HackCAD", id: "SCR-ELEC-05", device: .fit, chrome: "none")
+
+WindowAndStates(title: "night-light — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01 · width 0.6 · clearance 0.4", selected: "S1 selected", hint: "Traces re-route when you pause · red hatching marks an overlap of different nets") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Route"); ToolButton("Make jumper"); ToolButton("Make trace"); ToolButton("Auto layout ▾"); ToolButton("Design check"); ToolButton("Build sheet"); ToolButton("Board to 3D"); ToolButton("Mill this board").disabled()
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Breadboard layout", hasChildren: true)
+    TreeWidgetItem("Milled board", expanded: true) {
+      ProcessChip(process: "CNC")
+      TreeWidgetItem("Parts × 6", expanded: true) {
+        TreeWidgetItem("U1 Nano"); TreeWidgetItem("R1 220 Ω"); TreeWidgetItem("D1 LED"); TreeWidgetItem("S1 button").selected(); TreeWidgetItem("LDR1"); TreeWidgetItem("R2 10 kΩ")
+      }
+      TreeWidgetItem("Connections 9 / 10", hasChildren: true)
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts"); ListWidgetItem("Proto") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    ViewStrip { ViewSwitcher(view: "Board"); Spacer() }
+    ZStack { BoardPicture(picture: "SCR-ELEC-05/layout.svg", height: 452) }.id("E7")
+    VStack(alignment: .leading, spacing: 8) {
+      HBoxLayout(spacing: 8) {
+        Text("⚠").foregroundStyle(.orange)
+        Label("Routed 9 of 10 connections · 0 jumpers · board 70 × 50 mm").bold().id("E1"); Callout(1)
+        Spacer()
+        PushButton("Try again").id("E4"); Callout(4)
+        PushButton("Smaller board").id("E5"); Callout(5)
+        ToolButton("✕")
+      }
+      HBoxLayout(spacing: 8) {
+        Text("- - -").foregroundStyle(.blue)
+        Label("5V has to cross D2.").id("E2"); Callout(2)
+        HBoxLayout(spacing: 6) { PushButton("Make jumper"); PushButton("Add jumpers for the rest") }.id("E3"); Callout(3)
+        Spacer()
+      }
+      Separator()
+      HBoxLayout(spacing: 8) {
+        Text("⚠").foregroundStyle(.red)
+        Label("S1's GND trace crosses A0"); PushButton("Move S1 back"); PushButton("Re-route these two"); PushButton("Make a jumper")
+        Callout(8)
+        Spacer()
+      }
+      .id("E8")
+      Separator()
+      HBoxLayout(spacing: 8) { Text("⚠").foregroundStyle(.red); Label("Design check: 1 error"); PushButton("Show"); Callout(6); Spacer() }.id("E6")
+    }
+    .padding(10).frame(width: 904).background(.background).border(.separator).cornerRadius(5)
+    Spacer()
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  Label("S1 · button").bold()
+  FormLayout {
+    FormRow("X:") { LineEdit("13.7 mm") }
+    FormRow("Y:") { LineEdit("−14 mm") }
+    FormRow("Rotation:") { LineEdit("0°") }
+    FormRow("Side:") { ComboBox(items: ["Top", "Bottom"], currentText: "Top") }
+  }
+  .padding(6)
+  Spacer()
+} history: {
+  Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires"); Step(label: "Promote"); Step(label: "Auto layout"); Step(label: "Move S1", state: "active")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "The card while the layout runs", width: 420) {
+    HBoxLayout(spacing: 10) {
+      VStack(alignment: .leading, spacing: 6) {
+        Label("✓ Placing parts…"); Label("Routing 6 of 10").bold(); ProgressBar(value: 60)
+      }
+      .frame(maxWidth: .infinity).id("E9")
+      Callout(9)
+      PushButton("Stop")
+    }
+  }
+}

@@ -2,15 +2,15 @@
 id: DLG-WOOD-03
 title: Plan set
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-7]
 satisfies: [F-WOOD-7.AC4, F-WOOD-7.AC5, F-WOOD-7.AC6]
 source: [SRC-15#p11, SRC-16#p20, SRC-26#p18]
-hash: 1777cf21f391
-pins: [definition@0.2.0]
+hash: 84e2007e28f7
+pins: [definition@0.3.0]
 ---
 
 E1: Sheets | — | tick list: "Overall", "Exploded", one per part, "Joinery details", "Cut list", "Sheet layout"; ticked ones are made

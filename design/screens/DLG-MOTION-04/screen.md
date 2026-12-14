@@ -2,15 +2,15 @@
 id: DLG-MOTION-04
 title: Make links
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MOTION
 kind: Panel
 serves: [F-MOT-3]
 satisfies: [F-MOT-3.AC4]
-hash: 449dafe23b4c
-pins: [definition@0.2.0]
+hash: 993b8422c3d2
+pins: [definition@0.3.0]
 ---
 
 E1: Thickness, Width, Pin diameter | member | 3, 6 and 2 mm

@@ -1,0 +1,64 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "camera slider — HackCAD", id: "DLG-MOTION-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "camera slider") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", type: "3D print", units: "mm · 0.01", selected: "Carriage · top face", hint: "Drag the pinion around the large gear to choose where the motor goes") tools: {
+      MotionTools(on: "Gear ▾")
+    } left: {
+      Label("Model tree")
+      TreeWidget {
+        TreeWidgetItem("Rail") { ProcessChip(process: "cut") }
+        TreeWidgetItem("Motor end plate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Idler end plate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print", on: true) }.selected()
+        TreeWidgetItem("V-wheel kit × 4") { ProcessChip(process: "bought") }
+        TreeWidgetItem("GT2 belt, open") { ProcessChip(process: "bought") }
+      }
+      .frame(maxHeight: .infinity)
+      Label("Library")
+      ListWidget { ListWidgetItem("Motion").selected(); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+    } viewport: {
+      ZStack { Viewport(picture: "DLG-MOTION-01/viewport.svg", cube: "shared/cube-iso.svg") }.id("E8")
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 12) {
+        HStack(spacing: 8) { Text("Gear pair").bold(); Callout(9) }
+        HStack(spacing: 4) { PushButton("Spur", checked: true); PushButton("Bevel"); PushButton("Worm"); PushButton("Cam") }.id("E9")
+        HStack(spacing: 6) { Label("Ratio").frame(width: 66); LineEdit("3 : 1").state(.focused).frame(width: 130).id("E1"); Callout(1) }
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 8) { Label("Tooth size"); Callout(2) }
+          VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 4) { PushButton("Fine"); PushButton("Medium", checked: true); PushButton("Coarse"); Text("module 1").foregroundStyle(.secondary) }
+            Text("At least 12 teeth on this printer").foregroundStyle(.secondary)
+          }
+          .id("E2")
+        }
+        HStack(spacing: 6) { Label("Teeth").frame(width: 66); HStack(spacing: 6) { LineEdit("20").frame(width: 52); Text("and"); LineEdit("60").frame(width: 52) }.id("E3"); Callout(3) }
+        HStack(spacing: 6) { Label("Place on").frame(width: 66); LineEdit("Carriage top face").frame(width: 130).id("E4"); Callout(4) }
+        HStack(spacing: 6) { Label("Distance").frame(width: 66); Text("40 mm between centres").bold().id("E5"); Callout(5) }
+        HStack(spacing: 8) { Text("▾ More").bold(); Callout(6) }
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Label("Module").frame(width: 96); LineEdit("1").frame(width: 60) }
+          HStack(spacing: 6) { Label("Pressure angle").frame(width: 96); LineEdit("20°").frame(width: 60) }
+          HStack(spacing: 6) { Label("Backlash").frame(width: 96); LineEdit("0.15 mm").frame(width: 60) }
+          Text("from your printer").foregroundStyle(.secondary)
+        }
+        .id("E6")
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Mirror"); Step(label: "Carriage"); Step(label: "Wheels"); Step(label: "Gear pair · preview", state: "active"); RollbackBar()
+    }
+  }
+  OtherState(when: "Two shafts picked, and no whole teeth fit between them at this ratio", width: 560) {
+    HStack(spacing: 8) { Label("Ratio").frame(width: 66); LineEdit("2.5 : 1").frame(width: 90); Spacer().frame(width: 20); Label("Place on"); LineEdit("Motor shaft, Pan shaft").frame(width: 170) }
+    HStack(spacing: 8) { Label("Distance").frame(width: 66); Image(systemName: "lock.fill"); Text("40 mm between centres").bold() }
+    HStack(spacing: 8) { HStack(spacing: 8) { PushButton("2.48 : 1 (23 and 57 teeth)"); PushButton("2.64 : 1 (22 and 58 teeth)") }.id("E7"); Callout(7) }
+    PanelEnd(ready: false)
+  }
+}
+.padding(4)

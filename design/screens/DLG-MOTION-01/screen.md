@@ -2,15 +2,15 @@
 id: DLG-MOTION-01
 title: Gear pair
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MOTION
 kind: Panel
 serves: [F-MOT-1, F-MOT-3 (E9)]
 satisfies: [F-MOT-1.AC1, F-MOT-1.AC4, F-MOT-3.AC6]
-hash: e72f2b1b83df
-pins: [definition@0.2.0]
+hash: 580171f8d0dd
+pins: [definition@0.3.0]
 ---
 
 E1: Ratio | member | First field, such as 3 : 1

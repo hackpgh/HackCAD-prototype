@@ -2,15 +2,15 @@
 id: SCR-MODEL-13
 title: Revolve, Sweep and Loft
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-1]
 satisfies: [F-FEAT-1.AC5, F-FEAT-1.AC6, F-FEAT-1.AC7]
 source: [SRC-18#p23, SRC-18#p33, SRC-24#p10, SRC-26#p7]
-hash: b461ea9ddeb1
-pins: [definition@0.2.0]
+hash: 76b1c0592078
+pins: [definition@0.3.0]
 ---
 
 E1: Profile | picked region | Loft takes two or more, in order, and they can be reordered in a list.

@@ -1,0 +1,77 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "bit-bins — HackCAD", id: "SCR-PARAM-01", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01 · printer: Prusa MK4", hint: "Type a name and value · formulas can use other parameters") tools: {
+  PrintTools(active: "Parameters")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Bin") { ProcessChip(process: "print") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-PARAM-01/viewport.svg", cube: "shared/cube-iso.svg")
+    At(x: 12, y: 12) { FloatPanel(width: 676) {
+      HStack(spacing: 8) {
+        Text("Parameters").font(.headline)
+        TabBar(items: ["Values", "Variants"], selection: "Values").id("E8"); Callout(8)
+        Spacer()
+        LineEdit(placeholderText: "Find a parameter").frame(width: 170).id("E7"); Callout(7)
+        PushButton("+ Add").id("E1"); Callout(1)
+      }
+      VStack(alignment: .leading, spacing: 0) {
+        HStack(spacing: 8) {
+          Text("Name").bold().frame(width: 150, alignment: .leading)
+          Text("Value").bold().frame(width: 160, alignment: .leading)
+          Text("Result").bold().frame(width: 218, alignment: .leading)
+          Text("Uses").bold().frame(width: 40, alignment: .leading)
+        }
+        .padding(.vertical, 4)
+        Divider()
+        HStack(spacing: 8) { ScopeHead(name: "Project").id("E4"); Callout(4) }
+        HStack(spacing: 8) { Text("▾ System").padding(.leading, 16).id("E5"); Callout(5) }
+        ParamRow(name: "grid", value: "42", result: "42 mm", uses: "6")
+        ParamRow(name: "unit_h", value: "7", result: "7 mm", uses: "3")
+        ParamRow(name: "plate_x", value: "3", result: "3", uses: "2")
+        ParamRow(name: "plate_y", value: "2", result: "2", uses: "2")
+        Text("▾ Bin").padding(.leading, 16)
+        ParamRow(name: "units_x", value: "2", result: "2", uses: "4")
+        ParamRow(name: "units_y", value: "1", result: "1", uses: "4")
+        ParamRow(name: "units_h", value: "3", result: "3", uses: "2")
+        HStack(spacing: 8) { ParamRow(name: "wall", value: "1.2", result: "1.2 mm", uses: "10", editing: true).id("E2"); Callout(2) }
+        ParamRow(name: "dividers", value: "1", result: "1", uses: "1")
+        HStack(spacing: 8) { ParamRow(name: "magnets", value: "Yes", result: "Yes", uses: "1", yesno: true).id("E3"); Callout(3) }
+        ScopeHead(name: "Part: Bin")
+        ParamRow(name: "inner_w", value: "units_x * grid - 2 * wall", result: "81.6 mm", uses: "2")
+        ScopeHead(name: "Printer", locked: true)
+        ParamRow(name: "printer.slip", value: "0.2", result: "0.2 mm", uses: "1", locked: true) { Link("From Prusa MK4", destination: "#").id("E6"); Callout(6) }
+        ParamRow(name: "printer.press", value: "0.05", result: "0.05 mm", uses: "1", locked: true) { Link("From Prusa MK4", destination: "#") }
+        ScopeHead(name: "Material", open: false, locked: true)
+        ScopeHead(name: "Library parts", open: false)
+      }
+      HStack(spacing: 8) { Spacer(); Callout(9); PushButton("Done", default: true).id("E9") }
+    } }
+    At(x: 600, y: 380) { Popup(width: 190) {
+      HStack { Link("Width of Sketch 1", destination: "#"); Spacer(); Callout(10) }
+      Link("Extrude 2 distance", destination: "#")
+    }
+    .id("E10") }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout { Text("Select something to see its settings").foregroundStyle(.secondary); Spacer() }.padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Shell 1"); Step(label: "Extrude 2"); Step(label: "Magnet holes")
+  RollbackBar()
+}

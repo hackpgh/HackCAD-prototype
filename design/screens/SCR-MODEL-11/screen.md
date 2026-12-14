@@ -2,15 +2,15 @@
 id: SCR-MODEL-11
 title: Pattern, Mirror and Combine
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-6]
 satisfies: [F-FEAT-6.AC1, F-FEAT-6.AC2, F-FEAT-6.AC3, F-FEAT-6.AC4, F-FEAT-6.AC6]
 source: [SRC-15#p26, SRC-18#p25, SRC-25#p6, SRC-25#p11, SRC-27#p9]
-hash: f83a03a6342a
-pins: [definition@0.2.0]
+hash: 5466e5856a88
+pins: [definition@0.3.0]
 ---
 
 E1: Items | picked steps or bodies | "Cell (body)".

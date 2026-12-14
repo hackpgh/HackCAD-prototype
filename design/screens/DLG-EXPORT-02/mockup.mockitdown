@@ -1,0 +1,51 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "Cutting file options", id: "DLG-EXPORT-02", device: .fit, chrome: "windows", window: "dialog")
+
+struct Contour: View {
+  var line: String
+  var name: String
+  var now: String
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(line).frame(width: 30, height: 12)
+      Text(name)
+      Spacer()
+      ComboBox(items: ["Cut", "Score", "Engrave", "Leave out"], currentText: now).frame(width: 96)
+    }
+    .padding(.horizontal, 6).padding(.vertical, 3)
+  }
+}
+
+VStack(alignment: .leading, spacing: 14) {
+  HStack(alignment: .top, spacing: 20) {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Preview").bold(); Callout(4) }
+      Image("DLG-EXPORT-02/preview.svg").resizable().frame(width: 480, height: 308).id("E4")
+      HStack(spacing: 8) { Text("✓ 6 closed · 0 open").foregroundStyle(.green).bold().id("E7"); Callout(7) }
+    }
+    .frame(width: 480)
+    VStack(alignment: .leading, spacing: 10) {
+      FormLayout {
+        FormRow("Format:") { Choice(items: ["DXF", "SVG"], now: "DXF").id("E1"); Callout(1) }
+        FormRow("DXF version:") { Choice(items: ["2000", "R12"], now: "2000").id("E2"); Callout(2) }
+        FormRow("Profile:") { ComboBox(items: ["HackPGH laser", "Plain"], currentText: "HackPGH laser").frame(width: 150).id("E3"); Callout(3) }
+        FormRow("Kerf:") { LineEdit("0.15 mm").frame(width: 80).id("E6"); Image("DLG-EXPORT-02/kerf.svg").frame(width: 30, height: 12); Callout(6) }
+      }
+      HStack(spacing: 8) { Text("Contours").bold(); Callout(5) }
+      VStack(spacing: 0) {
+        Contour(line: "DLG-EXPORT-02/cut.svg", name: "Outline", now: "Cut")
+        Contour(line: "DLG-EXPORT-02/cut.svg", name: "Stop button hole", now: "Cut")
+        Contour(line: "DLG-EXPORT-02/cut.svg", name: "Display window", now: "Cut")
+        Contour(line: "DLG-EXPORT-02/cut.svg", name: "Speed knob hole", now: "Cut")
+        Contour(line: "DLG-EXPORT-02/score.svg", name: "Speed knob ring", now: "Score")
+        Contour(line: "DLG-EXPORT-02/engrave.svg", name: "Label frame", now: "Engrave")
+      }
+      .background(.surface).border(.separator).id("E5")
+    }
+    .frame(width: 300)
+  }
+  HStack(spacing: 8) { Spacer(); HStack(spacing: 8) { PushButton("Open with…"); PushButton("Export", default: true).state(.focused) }.id("E8"); Callout(8) }
+}
+.padding(16).frame(width: 832)

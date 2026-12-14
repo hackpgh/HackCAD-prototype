@@ -1,0 +1,72 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-01", device: .wide)
+
+AppWindow(selected: "Walnut 4/4, rough", hint: "Double-click a card to use its stock, or drag it into the view") tools: {
+  WoodTools()
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Aprons × 4") { WoodChip(process: "cut") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  HBoxLayout(spacing: 8) { Label("Library"); Spacer(); Callout(1) }
+  VStack(alignment: .leading, spacing: 6) {
+    Text("▾ Lumber").bold()
+    StockCard(picture: "SCR-WOOD-01/walnut.svg", name: "Walnut 4/4, rough", size: "actual 1 1/16 in · 8 × 96", selected: true)
+    HStack(spacing: 6) { PushButton("Use this stock", default: true).id("E2"); Callout(2); Spacer() }
+    StockCard(picture: "SCR-WOOD-01/maple.svg", name: "Maple 12/4, rough", size: "actual 3 in · 6 × 96")
+    HStack { PushButton("Use this stock"); Spacer() }
+    Text("▾ Sheet goods").bold()
+    StockCard(picture: "SCR-WOOD-01/plywood.svg", name: "Plywood, 3/4 in (birch)", size: "actual 0.71 in · 48 × 96")
+    HStack { PushButton("Use this stock"); Spacer() }
+    Text("▸ Hardware").bold()
+  }
+  .padding(6).frame(maxWidth: .infinity).border(.separator).id("E1")
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-WOOD-01/viewport.svg", cube: "shared/cube-iso.svg")
+    VStack { Floating(width: 560) {
+      HStack(spacing: 8) { Text("Stock").font(.headline); Callout(5) }
+      TableWidget(columns: ["Name", "Rough", "Milled", "Parts", ""],
+                  rows: [["Walnut 4/4", "1 1/16 in", "3/4 in", "8", "✓ project stock"],
+                         ["Maple 12/4", "3 in", "2 1/4 in square", "4", ""]], selection: [0])
+    } }
+    .padding(.leading, 210).padding(.top, 16).id("E5")
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Text("Walnut 4/4, rough").font(.headline)
+    HStack(spacing: 8) { Text("Mill to").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { RadioButton("Thickness", checked: true).frame(width: 92); LineEdit("3/4").frame(maxWidth: .infinity).state(.focused) }
+      HStack(spacing: 8) { RadioButton("Square").frame(width: 92); LineEdit(placeholderText: "size or parameter").frame(maxWidth: .infinity) }
+    }
+    .id("E4")
+    Separator()
+    HStack(spacing: 8) { Text("Edit sizes").bold(); Callout(6) }
+    VStack(alignment: .leading, spacing: 6) {
+      FormLayout {
+        FormRow("Actual thickness:") { LineEdit("1 1/16 in") }
+        FormRow("Width:") { LineEdit("8 in") }
+        FormRow("Length:") { LineEdit("96 in") }
+      }
+      HStack { Spacer(); PushButton("Reset to library") }
+    }
+    .id("E6")
+    Separator()
+    HStack(spacing: 8) { PushButton("Set as project stock").id("E3"); Callout(3); Spacer() }
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Parameters"); Step(label: "Stock: walnut", state: "active"); RollbackBar()
+}

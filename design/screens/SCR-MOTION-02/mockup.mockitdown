@@ -1,0 +1,123 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "camera slider — HackCAD", id: "SCR-MOTION-02", device: .fit, chrome: "none")
+
+struct PopupRow: View {
+  var line: String
+  var on: Bool = false
+  var body: some View { HStack { Text(line); Spacer() }.padding(.horizontal, 10).padding(.vertical, 4).frame(maxWidth: .infinity).border(on ? .blue : .clear, width: on ? 2 : 1) }
+}
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "camera slider") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Gear pair", hint: "Drag the pinion to turn the table") tools: {
+      AssemblyTools(on: "Links ▾")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Rail") { ProcessChip(process: "cut") }
+        TreeWidgetItem("End plate × 2") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+        TreeWidgetItem("Pinion 20T") { ProcessChip(process: "print", on: true) }.selected()
+        TreeWidgetItem("Pan gear 60T") { ProcessChip(process: "print") }
+        TreeWidgetItem("Pan table") { ProcessChip(process: "print") }
+        TreeWidgetItem("Camera envelope · reference")
+      }
+      .frame(maxHeight: .infinity)
+      Label("Joints")
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "slider", name: "Carriage on Rail", detail: "Slider · 0 to 500 mm")
+        JointRow(mark: "revolute", name: "Pinion on Carriage", detail: "Revolute · No limit")
+        JointRow(mark: "revolute", name: "Pan table on Carriage", detail: "Revolute · −45° to 45°")
+        JointRow(mark: "cylindrical", name: "Belt drive", detail: "Link · 40 mm per turn")
+        JointRow(mark: "revolute", name: "Gear pair", detail: "Link · 3 : 1", selected: true)
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    } viewport: {
+      ZStack(alignment: .topLeading) {
+        Viewport(picture: "SCR-MOTION-02/viewport.svg", cube: "shared/cube-iso.svg")
+        HStack(alignment: .top, spacing: 6) {
+          VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Gear pair"); PopupRow(line: "Belt drive"); PopupRow(line: "Lead screw"); PopupRow(line: "Rack and pinion") }
+            .frame(width: 140).background(.surface).border(.separator).id("E1")
+          Callout(1)
+        }
+        .padding(.leading, 33)
+        HStack(alignment: .top, spacing: 6) {
+          VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Drive this gear  ▸", on: true) }.frame(width: 140).background(.surface).border(.separator)
+          VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 0) { PopupRow(line: "NEMA 17", on: true); PopupRow(line: "N20 motor") }.frame(width: 160)
+            HStack(spacing: 6) { Text("Slot length"); LineEdit("±1.5 mm").frame(width: 76) }
+          }
+          .padding(6).frame(width: 176).background(.surface).border(.separator)
+          Callout(7)
+        }
+        .id("E7").padding(.leading, 330).padding(.top, 430)
+      }
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 11) {
+        HStack(spacing: 8) { Text("Gear pair").bold(); Callout(2) }
+        VStack(alignment: .leading, spacing: 6) {
+          FormLayout {
+            FormRow("Driver:") { LineEdit("Pinion 20T").frame(width: 190) }
+            FormRow("Driven:") { LineEdit("Pan gear 60T").frame(width: 190) }
+            FormRow("Ratio:") { LineEdit("3 : 1").frame(width: 190) }
+          }
+          CheckBox("Reverse direction")
+        }
+        .id("E2")
+        HStack(spacing: 6) { PushButton("Check mesh").id("E6"); Callout(6) }
+        Text("✓ No tooth collisions in a full turn").foregroundStyle(.green)
+        Separator()
+        HStack(spacing: 8) { Text("For the firmware").bold(); Callout(3) }
+        VStack(alignment: .leading, spacing: 6) {
+          Text("26.67 steps per degree").bold()
+          HStack(spacing: 6) { Label("Microstepping"); ComboBox(items: ["1/8", "1/16", "1/32"], currentText: "1/16").frame(width: 80) }
+        }
+        .id("E3")
+        Separator()
+        HStack(spacing: 8) { Text("Drive").bold(); Callout(4) }
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 6) { Label("Motor").frame(width: 50); Text("NEMA 17") }
+          HStack(spacing: 6) { Label("Speed").frame(width: 50); LineEdit("60 rpm").frame(width: 90); Text("from the part").foregroundStyle(.secondary) }
+          HStack(spacing: 6) { Label("Turn").frame(width: 50); Dial(value: 45, maximum: 360, notchesVisible: true); LineEdit("45°").frame(width: 70) }
+        }
+        .id("E4")
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Carriage"); Step(label: "Belt drive"); Step(label: "Gear pair", state: "active"); Step(label: "Pan table"); RollbackBar()
+    }
+  }
+  HStack(alignment: .top, spacing: 16) {
+    OtherState(when: "A lead screw link with several screws (cast side plate project)", width: 640) {
+      HStack(alignment: .top, spacing: 14) {
+        Image("SCR-MOTION-02/screws.svg").frame(width: 330, height: 200)
+        VStack(alignment: .leading, spacing: 9) {
+          Text("Lead screw").bold()
+          Text("Screws: left and right"); Text("8 mm per turn")
+          HStack(spacing: 6) { CheckBox("Drive together", checked: true).id("E5"); Callout(5) }
+          Separator()
+          Text("For the firmware").bold(); Text("400 steps per mm")
+        }
+        .frame(maxWidth: .infinity)
+      }
+    }
+    OtherState(when: "A motor dragged near the end of a rail", width: 764) {
+      HStack(alignment: .top, spacing: 14) {
+        Image("SCR-MOTION-02/snap.svg").resizable().frame(width: 416, height: 200)
+        VStack(alignment: .leading, spacing: 9) {
+          HStack(spacing: 8) { Text("NEMA 17").bold(); Callout(8) }
+          HStack(spacing: 8) { Label("Belt side"); RadioButton("Front"); RadioButton("Back", checked: true) }
+          HStack(spacing: 8) { Label("From the rail end"); LineEdit("32 mm").frame(width: 84) }
+          HStack(spacing: 8) { Label("From the rail centre"); LineEdit("64 mm").frame(width: 84) }
+        }
+        .frame(maxWidth: .infinity)
+      }
+      .id("E8")
+    }
+  }
+}
+.padding(4)

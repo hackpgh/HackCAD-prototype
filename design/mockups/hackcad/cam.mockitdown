@@ -1,0 +1,150 @@
+// Parts the CAM screens repeat: the toolbar, the operation rows, state marks and captions.
+import QtWidgets
+
+// The CAM toolbar, in the order of SCR-CAM-01 E1.
+struct CamTools: View {
+  var on: String = ""
+  var body: some View {
+    ForEach(["Job setup", "Add setup", "Face", "Pocket", "Contour", "Drill", "Bore", "Engrave", "V-carve", "Relief", "Simulate", "Post G-code", "Setup sheet"]) { t in
+      ToolButton(t, checked: t == on)
+    }
+  }
+}
+
+// The mark of an operation's state: a sign and a word, never colour alone (SCR-CAM-01 E4).
+struct StateMark: View {
+  var state: String = "Ready"
+  var selected: Bool = false
+  var body: some View {
+    let look = state == "Ready" ? ("✓", Color.green) : state == "Calculating" ? ("◌", Color.secondary) : state == "Needs a bit" ? ("●", Color.orange) : state == "Problem" ? ("▲", Color.red) : ("◷", Color.secondary)
+    HStack(spacing: 4) { Text(look.0).bold(); Text(state).font(.caption) }
+      .foregroundStyle(selected ? .white : look.1)
+  }
+}
+
+// One operation of a setup: number and name, then bit and state.
+struct OpRow: View {
+  var name: String
+  var bit: String
+  var state: String = "Ready"
+  var selected: Bool = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) {
+      Text(name).foregroundStyle(selected ? .white : .primary)
+      HStack(spacing: 4) {
+        Text(bit).font(.caption).foregroundStyle(selected ? .white : .secondary)
+        Spacer()
+        StateMark(state: state, selected: selected)
+      }
+    }
+    .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 3)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .background(selected ? .blue : .surface)
+  }
+}
+
+struct SetupRow: View {
+  var name: String
+  var body: some View {
+    HStack(spacing: 4) { Text("▾ \(name)").bold(); Spacer() }.padding(.horizontal, 6).padding(.vertical, 4)
+  }
+}
+
+// A model picture lower than the full viewport, with the view cube.
+struct CamPicture: View {
+  var picture: String
+  var cube: String = "shared/cube.svg"
+  var height: Int = 682
+  var body: some View {
+    ZStack(alignment: .topTrailing) {
+      Image(picture).resizable().frame(width: 904, height: height)
+      HStack { Image(cube).frame(width: 64, height: 64) }.padding(10)
+    }
+  }
+}
+
+// The caption of a second state drawn beside the main one. Not part of the app.
+struct StateCaption: View {
+  var text: String
+  var body: some View {
+    Text(text).italic().foregroundStyle(.secondary)
+  }
+}
+
+// A bit in the space library: picture, shop name and drawer.
+struct BitCard: View {
+  var picture: String
+  var name: String
+  var note: String
+  var body: some View {
+    HStack(spacing: 10) {
+      Image(picture).resizable().frame(width: 34, height: 56)
+      VStack(alignment: .leading, spacing: 3) {
+        Text(name).bold()
+        Text(note).foregroundStyle(.secondary)
+      }
+      Spacer()
+    }
+    .padding(8).frame(maxWidth: .infinity).background(.surface).border(.separator).cornerRadius(3)
+  }
+}
+
+// Amber advice: an exclamation circle and words.
+struct AmberLine: View {
+  var text: String
+  var body: some View {
+    HStack(alignment: .top, spacing: 6) {
+      Image(systemName: "exclamationmark.circle").foregroundStyle(.orange)
+      Text(text).foregroundStyle(.orange).frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}
+
+// A positive check: a check mark and words.
+struct GreenLine: View {
+  var text: String
+  var body: some View {
+    HStack(alignment: .top, spacing: 6) {
+      Text("✓").bold()
+      Text(text).frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .foregroundStyle(.green)
+  }
+}
+
+// A problem that blocks: a red triangle and words.
+struct RedLine: View {
+  var text: String
+  var body: some View {
+    HStack(alignment: .top, spacing: 6) {
+      Text("▲").bold()
+      Text(text).bold().frame(maxWidth: .infinity, alignment: .leading)
+    }
+    .foregroundStyle(.red)
+  }
+}
+
+// The three presets and the numbers they give (SCR-CAM-02 E5).
+struct Feeds: View {
+  var preset: String = "Normal"
+  var feed: String
+  var plunge: String
+  var spindle: String = "18,000 rpm"
+  var chip: String
+  var capped: Bool = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 10) {
+        RadioButton("Gentle", checked: preset == "Gentle"); RadioButton("Normal", checked: preset == "Normal"); RadioButton("Fast", checked: preset == "Fast")
+      }
+      FormLayout {
+        FormRow("Spindle speed:") { LineEdit(spindle) }
+        FormRow("Feed:") { LineEdit(feed) }
+        FormRow("Plunge:") { LineEdit(plunge) }
+        FormRow("Chip load:") { LineEdit(chip) }
+      }
+      if capped { AmberLine(text: "Limited by the machine") }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}

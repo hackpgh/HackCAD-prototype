@@ -1,0 +1,51 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "Plan set", id: "DLG-WOOD-03", device: .fit, chrome: "windows", window: "dialog")
+
+// A page of the plan set, small.
+struct Thumb: View {
+  var picture: String
+  var name: String
+  var body: some View {
+    VStack(spacing: 3) { Image(picture).frame(width: 120, height: 92); Text(name).font(.caption) }.frame(width: 124)
+  }
+}
+
+// A sheet with its tick and its number of pages.
+struct SheetTick: View {
+  var name: String
+  var on: Bool = true
+  var pages: String = "1 page"
+  var body: some View {
+    HStack { CheckBox(name, checked: on); Spacer(); Text(pages).foregroundStyle(.secondary) }
+  }
+}
+
+VBoxLayout(spacing: 14) {
+  HStack(alignment: .top, spacing: 18) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Text("Sheets").bold(); Callout(1) }
+      VStack(alignment: .leading, spacing: 6) {
+        SheetTick(name: "Overall"); SheetTick(name: "Exploded"); SheetTick(name: "Leg"); SheetTick(name: "Long apron"); SheetTick(name: "Short apron")
+        SheetTick(name: "Joinery details"); SheetTick(name: "Cut list"); SheetTick(name: "Sheet layout", on: false)
+      }
+      .padding(8).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E1")
+      HStack(spacing: 8) { Text("1:1 templates").bold(); Callout(3) }
+      SheetTick(name: "Leg", pages: "adds 2 pages").padding(8).background(.surface).border(.separator).id("E3")
+      HStack(spacing: 8) { Text("Paper").bold().frame(width: 44); ComboBox(items: ["Letter", "Tabloid"], currentText: "Letter").frame(width: 110).id("E2"); Callout(2) }
+    }
+    .frame(width: 250)
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Text("Preview").bold(); Callout(4) }
+      VStack(alignment: .leading, spacing: 12) {
+        HStack(spacing: 12) { Thumb(picture: "DLG-WOOD-03/overall.svg", name: "1 Overall"); Thumb(picture: "DLG-WOOD-03/exploded.svg", name: "2 Exploded"); Thumb(picture: "DLG-WOOD-03/leg.svg", name: "3 Leg") }
+        HStack(spacing: 12) { Thumb(picture: "DLG-WOOD-03/apronl.svg", name: "4 Long apron"); Thumb(picture: "DLG-WOOD-03/aprons.svg", name: "5 Short apron"); Thumb(picture: "DLG-WOOD-03/joinery.svg", name: "6 Joinery details") }
+        HStack(spacing: 12) { Thumb(picture: "DLG-WOOD-03/cutlist.svg", name: "7 Cut list"); Thumb(picture: "DLG-WOOD-03/t1.svg", name: "8 Leg 1:1"); Thumb(picture: "DLG-WOOD-03/t2.svg", name: "9 Leg 1:1") }
+      }
+      .padding(12).background(.surface).border(.separator).id("E4")
+    }
+  }
+  HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Export PDF", default: true).id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 740)

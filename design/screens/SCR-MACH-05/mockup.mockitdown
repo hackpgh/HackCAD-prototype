@@ -1,0 +1,69 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-MACH-05", device: .wide)
+
+AppWindow(type: "Machining", units: "mm · 0.01", selected: "Side plate pattern", hint: "Hover a colour to see what it does to the sand") tools: {
+  ToolButton("Make pattern"); ToolButton("Draft check", checked: true); ToolButton("Machining allowance"); ToolButton("Shrink"); ToolButton("Core check")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Side plate") { ProcessChip(process: "cast") }; TreeWidgetItem("Side plate pattern") { ProcessChip(process: "print", on: true) }.selected() } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Metal stock"); ListWidgetItem("Hardware"); ListWidgetItem("Bearings") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-MACH-05/viewport.svg", cube: "shared/cube-iso.svg")
+    HStack(spacing: 8) { Choice(items: ["Finished", "Pattern", "As-cast"], now: "Pattern").id("E1"); Callout(1) }.padding(14)
+    Region(w: 272, h: 158).id("E4").padding(.leading, 618).padding(.top, 424)
+  }
+} right: {
+  StepCard(title: "Casting", done: ["1 Make pattern"], now: "2 Draft check", next: ["3 Machining allowance", "4 Shrink", "5 Core check"])
+  HStack(spacing: 8) { Callout(2); Head(title: "Make pattern") }
+  FormLayout {
+    FormRow("Metal:") { ComboBox(items: ["A356 aluminium"], currentText: "A356 aluminium") }
+    FormRow("Mould:") { ComboBox(items: ["Green sand"], currentText: "Green sand") }
+    FormRow("Parting face:") { LineEdit("Inner face") }
+  }
+  .id("E2")
+  Separator()
+  HStack(spacing: 8) { Callout(3); Head(title: "Draft check") }
+  VStack(alignment: .leading, spacing: 4) {
+    HStack(spacing: 7) { Image("SCR-MACH-05/green.svg").frame(width: 26, height: 16); Text("✓ Comes out cleanly") }
+    HStack(spacing: 7) { Image("SCR-MACH-05/amber.svg").frame(width: 26, height: 16); Text("Might drag") }
+    HStack(spacing: 7) { Image("SCR-MACH-05/red.svg").frame(width: 26, height: 16); Text("⚠ Will tear the sand") }
+    HStack(spacing: 6) { PushButton("Add draft to red faces", default: true); LineEdit("2°").frame(width: 46) }
+  }
+  .id("E3")
+  Separator()
+  HStack(spacing: 8) { Callout(5); Head(title: "Machining allowance") }
+  VStack(alignment: .leading, spacing: 4) {
+    Text("Inner face, 4 wheel bosses, Bearing bore").foregroundStyle(.secondary)
+    HStack(spacing: 6) { Text("Allowance"); LineEdit("2 mm").frame(width: 60); Spacer(); Text("Small holes:") }.frame(width: 262)
+    ComboBox(items: ["Cast solid, drill later (under Ø12)"], currentText: "Cast solid, drill later (under Ø12)").frame(width: 262)
+  }
+  .id("E5")
+  Separator()
+  HStack(spacing: 8) { Callout(6); Head(title: "Shrink") }
+  VStack(alignment: .leading, spacing: 4) {
+    ComboBox(items: ["A356: 1.3 %"], currentText: "A356: 1.3 %").frame(width: 262)
+    HStack(spacing: 6) { Text("Source: metal list").font(.caption).foregroundStyle(.secondary); Spacer(); PushButton("Use our measured value") }.frame(width: 262)
+  }
+  .id("E6")
+  Separator()
+  HStack(spacing: 8) { Callout(7); Head(title: "Core check") }
+  VStack(alignment: .leading, spacing: 4) {
+    Text("M5 hole, top edge")
+    HStack(spacing: 10) { RadioButton("Drill after casting", checked: true); RadioButton("Sand core") }
+    Text("A core is extra work; a small hole is quicker to drill").font(.caption).foregroundStyle(.secondary)
+  }
+  .id("E7")
+  Spacer()
+  HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+} history: {
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Machined"); Step(label: "Fit"); Step(label: "Pattern"); Step(label: "Draft · preview", state: "active")
+  RollbackBar()
+}

@@ -2,15 +2,15 @@
 id: SCR-PRINT-02
 title: Compare orientations
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: PRINT
 serves: [F-PRT-3]
 satisfies: [F-PRT-3.AC5]
 source: [SRC-15#p28, SRC-19#p23]
-hash: 22ae124f698c
-pins: [definition@0.2.0]
+hash: e6da945e37f2
+pins: [definition@0.3.0]
 ---
 
 E1: Candidate cards | two to six orientations of the selected body | each shows the body standing on the bed, "Finish: smooth / fair / rough", "Supports: none" or an area, and the height

@@ -267,7 +267,84 @@ flowchart TD
 
 **Purpose.** Three numbers in, five panels out, and a list that shows what was made (UF-02).
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "Cabinet and Drawers", id: "DLG-WOOD-01", device: .fit, chrome: "windows", window: "dialog")
+
+// A panel the cabinet made, with its two buttons.
+struct PanelRow: View {
+  var name: String
+  var hovered: Bool = false
+  var body: some View {
+    HStack(spacing: 6) { Text(name).bold(hovered); Spacer(); PushButton("Edit joint"); PushButton("Edit panel") }
+      .padding(5).frame(maxWidth: .infinity)
+  }
+}
+
+VBoxLayout(spacing: 14) {
+  HStack(alignment: .top, spacing: 20) {
+    VStack(alignment: .leading, spacing: 10) {
+      Text("Cabinet").font(.headline)
+      HStack(spacing: 8) { Text("Outside size").bold(); Callout(1) }
+      FormLayout {
+        FormRow("Width:") { LineEdit("mill_w + 2*clear"); Label("= 21 in") }
+        FormRow("Depth:") { LineEdit("mill_d + 2*clear + 6"); Label("= 26 in") }
+        FormRow("Height:") { LineEdit("top_h - 3"); Label("= 27 in") }
+      }
+      .id("E1")
+      HStack(spacing: 8) { Text("Joinery and Back").bold(); Callout(2) }
+      FormLayout {
+        FormRow("Joinery:") { ComboBox(items: ["Dado and rabbet"], currentText: "Dado and rabbet") }
+        FormRow("Back:") { ComboBox(items: ["1/4 in, in a groove"], currentText: "1/4 in, in a groove") }
+      }
+      .id("E2")
+      HStack(spacing: 8) { Text("Panels").bold(); Callout(3) }
+      VStack(spacing: 0) {
+        PanelRow(name: "Top"); PanelRow(name: "Bottom"); PanelRow(name: "Left side"); PanelRow(name: "Right side"); PanelRow(name: "Back")
+      }
+      .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E3")
+    }
+    .frame(width: 350)
+    VStack(alignment: .leading, spacing: 10) {
+      Text("Drawers").font(.headline)
+      HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: 12) {
+          HStack(spacing: 6) { Label("Count"); SpinBox(value: 3).frame(width: 60) }
+          Label("Heights")
+          PictureChoice(picture: "DLG-WOOD-01/even.svg", name: "Even", width: 108)
+          PictureChoice(picture: "DLG-WOOD-01/graduated.svg", name: "Graduated (smallest on top)", width: 196, selected: true)
+        }
+        .id("E4")
+        Callout(4)
+      }
+      HStack(spacing: 8) { Label("Slides").frame(width: 48); ComboBox(items: ["Side mount, 22 in, 1/2 in gap"], currentText: "Side mount, 22 in, 1/2 in gap").id("E5"); Callout(5) }
+      HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 8) { Label("Boxes").frame(width: 48); ComboBox(items: ["1/2 in plywood, rabbet joints"], currentText: "1/2 in plywood, rabbet joints").frame(width: 230) }
+          HStack(alignment: .top, spacing: 8) {
+            Label("Fronts").frame(width: 48)
+            PictureChoice(picture: "DLG-WOOD-01/overlay.svg", name: "Overlay 3/8 in", width: 118, selected: true).pointer(.arrow, alignment: .center)
+            PictureChoice(picture: "DLG-WOOD-01/inset.svg", name: "Inset", width: 108)
+          }
+        }
+        .id("E6")
+        Callout(6)
+      }
+      HStack(alignment: .top, spacing: 8) {
+        Image("DLG-WOOD-01/section.svg").frame(width: 460, height: 240).border(.separator).id("E7")
+        Callout(7)
+      }
+    }
+    .frame(width: 530)
+  }
+  HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+}
+.padding(16).frame(width: 940)
+```
 
 **States.**
 
@@ -303,7 +380,38 @@ flowchart TD
 
 **Purpose.** The reminder comes before the print window, the only place where scaling can go wrong.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "Turning template", id: "DLG-WOOD-02", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(spacing: 14) {
+  HStack(spacing: 10) {
+    Label("Scale"); Text("1:1").bold().id("E1"); Callout(1)
+    Spacer()
+    HStack(spacing: 8) { Label("Paper"); ComboBox(items: ["Letter, tiled", "Tabloid, tiled"], currentText: "Letter, tiled").frame(width: 150); Text("2 pages") }.id("E2"); Callout(2)
+    Spacer()
+  }
+  HStack(alignment: .top, spacing: 16) {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Page preview").bold(); Callout(4) }
+      Image("DLG-WOOD-02/preview.svg").frame(width: 640, height: 268).border(.separator).id("E4")
+    }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Stations").bold(); Callout(3) }
+      TableWidget(columns: ["Station", "From the top", "Diameter"],
+                  rows: [["Square ends", "5 in", "square"], ["Bead", "6 in", "Ø2"], ["Cove", "7 1/2 in", "Ø1 1/2"], ["Taper top", "8 1/2 in", "Ø1 7/8"], ["Ankle", "17 1/2 in", "Ø1 1/8"]])
+        .id("E3")
+    }
+    .frame(width: 270)
+  }
+  HBoxLayout(spacing: 8) { Spacer(); HStack(spacing: 8) { PushButton("Save PDF"); PushButton("Print", default: true) }.id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 960)
+```
 
 **States.**
 
@@ -334,7 +442,61 @@ flowchart TD
 
 **Purpose.** One click makes the paper for the shop; ticks take away what is not needed.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "Plan set", id: "DLG-WOOD-03", device: .fit, chrome: "windows", window: "dialog")
+
+// A page of the plan set, small.
+struct Thumb: View {
+  var picture: String
+  var name: String
+  var body: some View {
+    VStack(spacing: 3) { Image(picture).frame(width: 120, height: 92); Text(name).font(.caption) }.frame(width: 124)
+  }
+}
+
+// A sheet with its tick and its number of pages.
+struct SheetTick: View {
+  var name: String
+  var on: Bool = true
+  var pages: String = "1 page"
+  var body: some View {
+    HStack { CheckBox(name, checked: on); Spacer(); Text(pages).foregroundStyle(.secondary) }
+  }
+}
+
+VBoxLayout(spacing: 14) {
+  HStack(alignment: .top, spacing: 18) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Text("Sheets").bold(); Callout(1) }
+      VStack(alignment: .leading, spacing: 6) {
+        SheetTick(name: "Overall"); SheetTick(name: "Exploded"); SheetTick(name: "Leg"); SheetTick(name: "Long apron"); SheetTick(name: "Short apron")
+        SheetTick(name: "Joinery details"); SheetTick(name: "Cut list"); SheetTick(name: "Sheet layout", on: false)
+      }
+      .padding(8).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E1")
+      HStack(spacing: 8) { Text("1:1 templates").bold(); Callout(3) }
+      SheetTick(name: "Leg", pages: "adds 2 pages").padding(8).background(.surface).border(.separator).id("E3")
+      HStack(spacing: 8) { Text("Paper").bold().frame(width: 44); ComboBox(items: ["Letter", "Tabloid"], currentText: "Letter").frame(width: 110).id("E2"); Callout(2) }
+    }
+    .frame(width: 250)
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Text("Preview").bold(); Callout(4) }
+      VStack(alignment: .leading, spacing: 12) {
+        HStack(spacing: 12) { Thumb(picture: "DLG-WOOD-03/overall.svg", name: "1 Overall"); Thumb(picture: "DLG-WOOD-03/exploded.svg", name: "2 Exploded"); Thumb(picture: "DLG-WOOD-03/leg.svg", name: "3 Leg") }
+        HStack(spacing: 12) { Thumb(picture: "DLG-WOOD-03/apronl.svg", name: "4 Long apron"); Thumb(picture: "DLG-WOOD-03/aprons.svg", name: "5 Short apron"); Thumb(picture: "DLG-WOOD-03/joinery.svg", name: "6 Joinery details") }
+        HStack(spacing: 12) { Thumb(picture: "DLG-WOOD-03/cutlist.svg", name: "7 Cut list"); Thumb(picture: "DLG-WOOD-03/t1.svg", name: "8 Leg 1:1"); Thumb(picture: "DLG-WOOD-03/t2.svg", name: "9 Leg 1:1") }
+      }
+      .padding(12).background(.surface).border(.separator).id("E4")
+    }
+  }
+  HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Export PDF", default: true).id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 740)
+```
 
 **States.**
 
@@ -367,7 +529,82 @@ flowchart TD
 
 **Purpose.** Nominal names for finding, true sizes for modelling, always side by side.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-01", device: .wide)
+
+AppWindow(selected: "Walnut 4/4, rough", hint: "Double-click a card to use its stock, or drag it into the view") tools: {
+  WoodTools()
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Aprons × 4") { WoodChip(process: "cut") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  HBoxLayout(spacing: 8) { Label("Library"); Spacer(); Callout(1) }
+  VStack(alignment: .leading, spacing: 6) {
+    Text("▾ Lumber").bold()
+    StockCard(picture: "SCR-WOOD-01/walnut.svg", name: "Walnut 4/4, rough", size: "actual 1 1/16 in · 8 × 96", selected: true)
+    HStack(spacing: 6) { PushButton("Use this stock", default: true).id("E2"); Callout(2); Spacer() }
+    StockCard(picture: "SCR-WOOD-01/maple.svg", name: "Maple 12/4, rough", size: "actual 3 in · 6 × 96")
+    HStack { PushButton("Use this stock"); Spacer() }
+    Text("▾ Sheet goods").bold()
+    StockCard(picture: "SCR-WOOD-01/plywood.svg", name: "Plywood, 3/4 in (birch)", size: "actual 0.71 in · 48 × 96")
+    HStack { PushButton("Use this stock"); Spacer() }
+    Text("▸ Hardware").bold()
+  }
+  .padding(6).frame(maxWidth: .infinity).border(.separator).id("E1")
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-WOOD-01/viewport.svg", cube: "shared/cube-iso.svg")
+    VStack { Floating(width: 560) {
+      HStack(spacing: 8) { Text("Stock").font(.headline); Callout(5) }
+      TableWidget(columns: ["Name", "Rough", "Milled", "Parts", ""],
+                  rows: [["Walnut 4/4", "1 1/16 in", "3/4 in", "8", "✓ project stock"],
+                         ["Maple 12/4", "3 in", "2 1/4 in square", "4", ""]], selection: [0])
+    } }
+    .padding(.leading, 210).padding(.top, 16).id("E5")
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Text("Walnut 4/4, rough").font(.headline)
+    HStack(spacing: 8) { Text("Mill to").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { RadioButton("Thickness", checked: true).frame(width: 92); LineEdit("3/4").frame(maxWidth: .infinity).state(.focused) }
+      HStack(spacing: 8) { RadioButton("Square").frame(width: 92); LineEdit(placeholderText: "size or parameter").frame(maxWidth: .infinity) }
+    }
+    .id("E4")
+    Separator()
+    HStack(spacing: 8) { Text("Edit sizes").bold(); Callout(6) }
+    VStack(alignment: .leading, spacing: 6) {
+      FormLayout {
+        FormRow("Actual thickness:") { LineEdit("1 1/16 in") }
+        FormRow("Width:") { LineEdit("8 in") }
+        FormRow("Length:") { LineEdit("96 in") }
+      }
+      HStack { Spacer(); PushButton("Reset to library") }
+    }
+    .id("E6")
+    Separator()
+    HStack(spacing: 8) { PushButton("Set as project stock").id("E3"); Callout(3); Spacer() }
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Parameters"); Step(label: "Stock: walnut", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -402,7 +639,68 @@ flowchart TD
 
 **Purpose.** Cutting a part should feel like marking out a sheet: two sizes and which way the grain runs.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "router table top — HackCAD", id: "SCR-WOOD-02", device: .wide)
+
+AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on the sheet, then type the two sizes · Tab moves between them") tools: {
+  WoodTools(active: "Cut from stock")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Stock: Plywood, 3/4 in")
+        TreeWidgetItem("Part 1").selected()
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-WOOD-02/viewport.svg", cube: "shared/cube-top.svg").id("E2")
+    HStack(spacing: 8) {
+      VStack(spacing: 6) {
+        HStack(spacing: 6) { Label("Length").frame(width: 48); LineEdit("20 in").frame(width: 80).state(.focused) }
+        HStack(spacing: 6) { Label("Width").frame(width: 48); LineEdit("14 in").frame(width: 80) }
+      }
+      .padding(8).background(.background).border(.blue).cornerRadius(4).id("E1")
+      Callout(1)
+    }
+    .padding(.leading, 250).padding(.top, 186)
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 12) {
+    StepCard(title: "Cut from stock", done: ["1 Pick the stock"], now: "2 Draw the outline", next: ["3 Name the part"])
+    HStack(spacing: 8) { Text("Grain").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 6) {
+      RadioButton("along the 20 in side", checked: true)
+      RadioButton("along the 14 in side")
+    }
+    .id("E3")
+    HStack(spacing: 8) { Text("Name").bold(); LineEdit("Part 1").id("E4"); Callout(4) }
+    Separator()
+    HStack(spacing: 8) { Text("Saw cut").bold(); Callout(5) }
+    VStack(alignment: .leading, spacing: 4) {
+      Text("1/8 in · from Table saw")
+      Text("The saw turns this much wood into dust at each cut").foregroundStyle(.secondary)
+    }
+    .id("E5")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: plywood"); Step(label: "Cut: Part 1 · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -436,7 +734,61 @@ flowchart TD
 
 **Purpose.** One tool for six joints. Both parts change in the preview, because that is the thing to understand.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-03", device: .wide)
+
+AppWindow(selected: "2 parts selected", hint: "Exploded slightly so you can see the tenon") tools: {
+  WoodTools(active: "Joinery")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Long apron × 2") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Short apron × 2") { WoodChip(process: "cut") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  Viewport(picture: "SCR-WOOD-03/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 8) {
+    HStack(spacing: 8) { Text("Joint type").bold(); Callout(1) }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(alignment: .top, spacing: 6) { PictureChoice(picture: "SCR-WOOD-03/dado.svg", name: "Dado", width: 122, height: 60); PictureChoice(picture: "SCR-WOOD-03/rabbet.svg", name: "Rabbet", width: 122, height: 60) }
+      HStack(alignment: .top, spacing: 6) { PictureChoice(picture: "SCR-WOOD-03/mortise.svg", name: "Mortise and tenon", width: 122, height: 60, selected: true); PictureChoice(picture: "SCR-WOOD-03/dowel.svg", name: "Dowel", width: 122, height: 60) }
+      HStack(alignment: .top, spacing: 6) { PictureChoice(picture: "SCR-WOOD-03/pocket.svg", name: "Pocket hole", width: 122, height: 60); PictureChoice(picture: "SCR-WOOD-03/box.svg", name: "Box joint", width: 122, height: 60) }
+    }
+    .id("E1")
+    HStack(spacing: 8) { Text("Parts").bold(); Callout(2) }
+    HStack(spacing: 8) { Text("Leg gets the mortise · Apron goes in"); Spacer(); PushButton("Swap") }.id("E2")
+    HStack(spacing: 8) { Text("Sizes").bold(); Callout(3) }
+    FormLayout {
+      FormRow("Tenon thickness:") { LineEdit("1/4").state(.focused) }
+      FormRow("Length:") { LineEdit("1") }
+      FormRow("Shoulders:") { ComboBox(items: ["all round"], currentText: "all round") }
+    }
+    .id("E3")
+    HStack(spacing: 8) { CheckBox("Apply to all 4 aprons", checked: true).id("E4"); Callout(4) }
+    HStack(spacing: 8) { Text("✓ 8 joints · 4 parts got longer").foregroundStyle(.green).id("E5"); Callout(5) }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Leg blank"); Step(label: "Revolve leg"); Step(label: "Pattern"); Step(label: "Aprons"); Step(label: "Joinery · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -472,7 +824,76 @@ flowchart TD
 
 **Purpose.** Report on one side, rehearsal on the other: both answer "will it go together?"
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "bookshelf — HackCAD", id: "SCR-WOOD-04", device: .wide)
+
+AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build order · left and right arrows step") tools: {
+  WoodTools(active: "Test fit")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Left side") { WoodChip(process: "cut") }
+        TreeWidgetItem("Right side") { WoodChip(process: "cut") }
+        TreeWidgetItem("Top") { WoodChip(process: "cut") }
+        TreeWidgetItem("Shelf 1") { WoodChip(process: "cut") }
+        TreeWidgetItem("Shelf 2") { WoodChip(process: "cut") }
+        TreeWidgetItem("Bottom") { WoodChip(process: "cut") }
+        TreeWidgetItem("Back panel") { WoodChip(process: "cut") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  Viewport(picture: "SCR-WOOD-04/viewport.svg")
+} right: {
+  Label("Test fit")
+  VBoxLayout(spacing: 10) {
+    HStack(spacing: 8) { Text("⚠ 2 places to look at").font(.headline).foregroundStyle(.orange).id("E1"); Callout(1) }
+    HStack(spacing: 8) { Text("Places").bold(); Callout(2) }
+    VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text("Gap 1/16 in · Shelf 2 in Left side")
+        HStack(spacing: 6) { PushButton("Fix fit"); PushButton("Show"); Spacer() }
+      }
+      .padding(8).frame(maxWidth: .infinity).background(.surface).border(.orange).cornerRadius(3)
+      VStack(alignment: .leading, spacing: 5) {
+        Text("Overlap 1/32 in · Shelf 1 in Right side")
+        HStack(spacing: 6) { PushButton("Fix fit"); PushButton("Show"); Spacer() }
+      }
+      .padding(8).frame(maxWidth: .infinity).background(.surface).border(.red).cornerRadius(3)
+    }
+    .id("E2")
+    Separator()
+    HStack(spacing: 8) { Text("Build order").font(.headline); Callout(3) }
+    ListWidget {
+      ListWidgetItem("≡  1  Left side"); ListWidgetItem("≡  2  Bottom"); ListWidgetItem("≡  3  Shelf 2"); ListWidgetItem("≡  4  Shelf 1")
+      ListWidgetItem("≡  5  Top"); ListWidgetItem("≡  6  Right side"); ListWidgetItem("≡  7  Back panel")
+    }
+    .id("E3")
+    HStack(spacing: 8) { Text("Explode").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 4) {
+      Slider(value: 0, maximum: 100)
+      HStack { Text("together").font(.caption); Spacer(); Text("apart").font(.caption) }
+      PushButton("▶ Play")
+    }
+    .id("E4")
+    Spacer()
+    HStack(spacing: 8) { PushButton("Print order").id("E5"); Callout(5); Spacer() }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: plywood"); Step(label: "Sides"); Step(label: "Shelves"); Step(label: "Dado 1"); Step(label: "Dado 2"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -506,7 +927,64 @@ flowchart TD
 
 **Purpose.** Shows the one thing beginners do not know about wide tops, at the moment they make one.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-05", device: .wide)
+
+AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change their widths") tools: {
+  WoodTools(active: "Panel from boards")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Aprons × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Top (4 boards)") { WoodChip(process: "cut", on: true) }.selected()
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  Viewport(picture: "SCR-WOOD-05/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    HStack(spacing: 8) { Text("Panel from boards").font(.headline); Callout(1) }
+    FormLayout {
+      FormRow("Length:") { LineEdit("44 in").state(.focused) }
+      FormRow("Width:") { LineEdit("22 in") }
+      FormRow("Stock:") { ComboBox(items: ["Walnut 4/4 (3/4 in)"], currentText: "Walnut 4/4 (3/4 in)") }
+    }
+    .id("E1")
+    Separator()
+    HStack(spacing: 8) { Text("Board width").bold(); Callout(2) }
+    VStack(alignment: .leading, spacing: 4) {
+      LineEdit("about 5 1/2 in")
+      Text("4 boards, 5 1/2 in each").foregroundStyle(.secondary)
+    }
+    .id("E2")
+    Separator()
+    HStack(spacing: 8) { Text("Board ends").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 4) {
+      Image("SCR-WOOD-05/endgrain.svg").frame(width: 244, height: 72)
+      Text("Alternating rings keep the top flatter").foregroundStyle(.secondary)
+    }
+    .id("E3")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Aprons"); Step(label: "Joinery"); Step(label: "Top · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -536,7 +1014,55 @@ flowchart TD
 
 **Purpose.** A sketch with a lathe's habits: an axis, diameters and stations.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-06", device: .wide)
+
+AppWindow(selected: "Fully defined", hint: "D, then a point of the outline, sets a diameter and its station") tools: {
+  ForEach(["Line", "Rectangle", "Circle", "Arc", "Spline", "Project", "Offset", "Trim", "Mirror", "Construction"]) { t in ToolButton(t) }
+  Separator()
+  ToolButton("Dimension"); ToolButton("Constrain ▾")
+  Separator()
+  ToolButton("Turning profile", checked: true)
+  Spacer()
+  PushButton("✓ Finish sketch").border(.green)
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg", expanded: true) {
+          WoodChip(process: "cut")
+          TreeWidgetItem("Turning profile").selected()
+        }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  ZStack { ZStack { Viewport(picture: "SCR-WOOD-06/viewport.svg").id("E1") }.frame(maxWidth: .infinity, maxHeight: .infinity).id("E2") }.frame(maxWidth: .infinity, maxHeight: .infinity).id("E3")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 12) {
+    Text("Turning profile").font(.headline)
+    HStack(spacing: 8) { Text("Keep square above").bold(); Callout(4) }
+    LineEdit("5").state(.focused).id("E4")
+    Text("empty means round all over").foregroundStyle(.secondary)
+    Separator()
+    HStack(spacing: 8) { PushButton("Revolve leg", default: true).id("E5"); Callout(5); Spacer() }
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: maple"); Step(label: "Leg blank"); Step(label: "Sketch: turning profile", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -570,7 +1096,64 @@ flowchart TD
 
 **Purpose.** Plain words for the fit, and a picture for the radius (UF-52).
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-07", device: .wide)
+
+AppWindow(selected: "Compass rose, 6 in across", hint: "OK makes the pocket and the insert in one step") tools: {
+  WoodTools(active: "Inlay")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Aprons × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Top", expanded: true) {
+          WoodChip(process: "cut")
+          TreeWidgetItem("Sketch: compass rose").selected()
+        }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  VStack { Viewport(picture: "SCR-WOOD-07/viewport.svg", cube: "shared/cube-iso.svg") }.id("E5")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Text("Inlay").font(.headline)
+    HStack(spacing: 8) { Text("Pocket depth").frame(width: 92); LineEdit("1/8 in").state(.focused).id("E1"); Callout(1) }
+    HStack(spacing: 8) { Text("Insert stock").frame(width: 92); ComboBox(items: ["Maple 1/8 in"], currentText: "Maple 1/8 in").id("E2"); Callout(2) }
+    Separator()
+    HStack(spacing: 8) { Text("Fit").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack { RadioButton("Tight (glue-in)"); Spacer(); Text("0.002 in per side").foregroundStyle(.secondary) }
+      HStack { RadioButton("Standard", checked: true); Spacer(); Text("0.005 in per side").foregroundStyle(.secondary) }
+      HStack { RadioButton("Loose"); Spacer(); Text("0.010 in per side").foregroundStyle(.secondary) }
+    }
+    .id("E3")
+    Separator()
+    HStack(spacing: 8) { Text("Minimum inside radius").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 8) {
+      LineEdit("1/16 in").state(.hover)
+      Image("SCR-WOOD-07/bit.svg").frame(width: 226, height: 88).border(.separator).shadow(radius: 4)
+    }
+    .id("E4")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Joinery"); Step(label: "Top"); Step(label: "Sketch: compass rose"); Step(label: "Inlay · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -602,7 +1185,111 @@ flowchart TD
 
 **Purpose.** Three views of the same parts: what to cut, what to buy, where to cut it.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "bookshelf — HackCAD", id: "SCR-WOOD-08", device: .fit, chrome: "windows")
+
+VStack(alignment: .leading, spacing: 0) {
+  AppWindow(selected: "Rail × 2", hint: "Click a row to select its part in the view") tools: {
+    WoodTools(active: "Cut list")
+  } left: {
+    Label("Model tree")
+    TabWidget(selection: "Parts") {
+      Tab("Parts") {
+        TreeWidget {
+          TreeWidgetItem("Side panel L") { WoodChip(process: "cut") }
+          TreeWidgetItem("Side panel R") { WoodChip(process: "cut") }
+          TreeWidgetItem("Top") { WoodChip(process: "cut") }
+          TreeWidgetItem("Bottom") { WoodChip(process: "cut") }
+          TreeWidgetItem("Shelf × 4") { WoodChip(process: "cut") }
+          TreeWidgetItem("Back panel") { WoodChip(process: "cut") }
+          TreeWidgetItem("Stile × 2") { WoodChip(process: "cut") }
+          TreeWidgetItem("Rail × 2") { WoodChip(process: "cut", on: true) }.selected()
+        }
+      }
+      Tab("Sketches") { Label("") }
+    }
+    .frame(maxHeight: .infinity)
+    LibraryShelves()
+  } viewport: {
+    VStack(spacing: 0) {
+      Image("SCR-WOOD-08/model.svg").resizable().frame(width: 904, height: 384)
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) {
+          TabBar(items: ["Cut list", "Lumber order", "Sheet layout"], selection: "Cut list"); Callout(1)
+          Spacer()
+          Toggle("Rough sizes", isOn: false).id("E3"); Callout(3)
+          Spacer()
+          HStack(spacing: 6) { PushButton("Save CSV"); PushButton("Print") }.id("E8"); Callout(8)
+        }
+        Table {
+          TableRow { Text("Part").bold(); Text("Qty").bold(); Text("Thickness").bold(); Text("Width").bold(); Text("Length").bold(); Text("Grain").bold(); HStack(spacing: 6) { Text("Notes").bold(); Callout(2) } }
+          TableRow { Text("Plywood, 3/4 in (birch)").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
+          TableRow { Text("Side panel"); Text("2"); Text("23/32"); Text("11 1/4"); Text("60"); Text("along the 60 in side"); Text("") }
+          TableRow { Text("Top, bottom"); Text("2"); Text("23/32"); Text("11 1/4"); Text("35"); Text("along the 35 in side"); Text("") }
+          TableRow { Text("Shelf"); Text("4"); Text("23/32"); Text("11 1/4"); Text("35"); Text("along the 35 in side"); Text("") }
+          TableRow { Text("Plywood, 1/4 in").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
+          TableRow { Text("Back panel"); Text("1"); Text("7/32"); Text("35 1/2"); Text("59 1/2"); Text("along the 59 1/2 in side"); Text("") }
+          TableRow { Text("Maple 4/4").bold(); Text(""); Text(""); Text(""); Text(""); Text(""); Text("") }
+          TableRow { Text("Stile"); Text("2"); Text("3/4"); Text("1 1/2"); Text("60"); Text("along the 60 in side"); Text("") }
+          TableRow { Text("▸ Rail").bold(); Text("2").bold(); Text("3/4").bold(); Text("1 1/2").bold(); Text("35").bold(); Text("along the 35 in side").bold(); Text("+1 in tenon, 2 ends").bold().id("E2") }
+        }
+        .frame(maxWidth: .infinity).id("E1")
+      }
+      .padding(8).frame(width: 904, height: 298)
+    }
+  } right: {
+    Label("Properties")
+    VBoxLayout(spacing: 10) {
+      Text("Rail").font(.headline)
+      FormLayout {
+        FormRow("Stock:") { ComboBox(items: ["Maple 4/4"], currentText: "Maple 4/4") }
+        FormRow("Length:") { LineEdit("35 in") }
+        FormRow("Width:") { LineEdit("1 1/2 in") }
+      }
+      Spacer()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Stock: plywood"); Step(label: "Sides"); Step(label: "Shelves"); Step(label: "Dado 1"); Step(label: "Face frame"); Step(label: "Joinery"); RollbackBar()
+  }
+  .frame(width: 1440, height: 868)
+  Separator()
+  HStack(alignment: .top, spacing: 16) {
+    VStack(alignment: .leading, spacing: 10) {
+      Text("The same panel with its second tab").foregroundStyle(.secondary)
+      TabBar(items: ["Cut list", "Lumber order", "Sheet layout"], selection: "Lumber order")
+      HStack(spacing: 8) { Text("Lumber order").font(.headline); Callout(4) }
+      VStack(alignment: .leading, spacing: 10) {
+        HStack(spacing: 8) { Label("Waste"); ComboBox(items: ["FAS · 20 %", "#1 common · 30 %"], currentText: "FAS · 20 %").frame(width: 170) }
+        TableWidget(columns: ["Stock", "To buy", "Parts"],
+                    rows: [["Maple 4/4", "3.2 board feet", "4"], ["Plywood, 3/4 in (birch)", "1 sheet, 48 × 96", "8"], ["Plywood, 1/4 in", "1 sheet, 48 × 96", "1"]])
+      }
+      .id("E4")
+    }
+    .frame(width: 560)
+    VStack(alignment: .leading, spacing: 10) {
+      Text("The same panel with its third tab").foregroundStyle(.secondary)
+      HStack(spacing: 10) {
+        TabBar(items: ["Cut list", "Lumber order", "Sheet layout"], selection: "Sheet layout")
+        Spacer()
+        HStack(spacing: 8) { Label("Kerf"); LineEdit("1/8 in").frame(width: 70); CheckBox("Keep grain direction", checked: true) }.id("E6"); Callout(6)
+        Spacer()
+        PushButton("Optimise", default: true).id("E7"); Callout(7)
+      }
+      HStack(spacing: 8) { Text("Plywood, 3/4 in (birch) · sheet 1 of 1 · 81 % used").bold(); Callout(5) }
+      Image("SCR-WOOD-08/sheet.svg").resizable().frame(width: 696, height: 354).id("E5")
+    }
+    .frame(maxWidth: .infinity)
+  }
+  .padding(16)
+}
+.frame(width: 1440)
+```
 
 **States.**
 
@@ -639,7 +1326,111 @@ flowchart TD
 
 **Purpose.** Chips live in the model tree of every project type. They are designed here because the woodworking stage is where they first matter.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "mill stand — HackCAD", id: "SCR-WOOD-09", device: .wide)
+
+// One line of the chip menu.
+struct ProcessLine: View {
+  var process: String
+  var line: String
+  var now: Bool = false
+  var body: some View {
+    HStack(spacing: 8) { Text(now ? "✓" : "").frame(width: 12); WoodChip(process: process); Text(line); Spacer() }
+      .padding(4)
+  }
+}
+
+// One process of the export window.
+struct ExportRow: View {
+  var process: String
+  var title: String
+  var bodies: String
+  var body: some View {
+    HStack(spacing: 10) {
+      if process == "" { Spacer().frame(width: 74) } else { WoodChip(process: process) }
+      VStack(alignment: .leading, spacing: 1) { Text(title).bold(); Text(bodies).font(.caption).foregroundStyle(.secondary) }
+      Spacer()
+    }
+    .padding(8).frame(maxWidth: .infinity)
+  }
+}
+
+AppWindow(selected: "Pod face", hint: "Click a chip to change how a part is made") tools: {
+  WoodTools()
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      HStack(spacing: 6) { Label("Process"); ComboBox(items: ["All", "cut", "laser", "print", "bought", "ref"], currentText: "All").id("E3"); Callout(3) }
+      TreeWidget {
+        TreeWidgetItem("Mill") { WoodChip(process: "ref") }
+        TreeWidgetItem("Cabinet × 5") { WoodChip(process: "cut") }
+        TreeWidgetItem("Drawers × 3") { WoodChip(process: "cut") }
+        TreeWidgetItem("Pod × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Pod face") { WoodChip(process: "laser", on: true) }.selected()
+        TreeWidgetItem("Controls × 6") { WoodChip(process: "bought") }
+        TreeWidgetItem("Enclosure") { WoodChip(process: "print") }
+        TreeWidgetItem("Enclosure lid") { WoodChip(process: "print") }
+        TreeWidgetItem("Collet rack") { WoodChip(process: "print") }
+      }
+      .id("E1")
+      HStack { Spacer(); Callout(1) }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-WOOD-09/viewport.svg", cube: "shared/cube-iso.svg")
+    VStack { Floating(width: 400) {
+      HStack(spacing: 8) { Text("Process").bold(); Callout(2) }
+      VStack(alignment: .leading, spacing: 0) {
+        ProcessLine(process: "print", line: "3D printed")
+        ProcessLine(process: "cut", line: "Cut from stock in the wood shop")
+        ProcessLine(process: "laser", line: "Laser cut or engraved from sheet", now: true)
+        ProcessLine(process: "CNC", line: "Machined on a CNC")
+        ProcessLine(process: "cast", line: "Cast from a pattern, then machined")
+        ProcessLine(process: "bought", line: "A library part you buy")
+        ProcessLine(process: "ref", line: "Reference only: checked, never made")
+      }
+      .id("E2")
+    } }
+    .padding(.leading, 8).padding(.top, 84)
+    VStack { Floating(width: 470) {
+      HStack(spacing: 8) { Text("Export").font(.headline); Spacer(); Text("✕") }
+      HStack(spacing: 8) { Text("By process").bold(); Callout(4) }
+      VStack(spacing: 0) {
+        ExportRow(process: "cut", title: "Cut · 12 parts · cut list, plans", bodies: "Cabinet × 5, Drawers × 3, Pod × 4")
+        ExportRow(process: "laser", title: "Laser · 1 part · DXF", bodies: "Pod face")
+        ExportRow(process: "print", title: "Print · 3 parts · 3MF", bodies: "Enclosure, Enclosure lid, Collet rack")
+        ExportRow(process: "", title: "Electronics · wiring list", bodies: "Wires of the pod and the enclosure")
+      }
+      .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E4")
+      HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Export all", default: true) }
+    } }
+    .padding(.leading, 416).padding(.top, 362)
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Text("Pod face").font(.headline)
+    FormLayout {
+      FormRow("Process:") { WoodChip(process: "laser") }
+      FormRow("Stock:") { ComboBox(items: ["Acrylic, 1/8 in"], currentText: "Acrylic, 1/8 in") }
+    }
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Mill (ref)"); Step(label: "Stock"); Step(label: "Cabinet"); Step(label: "Drawers"); Step(label: "Pod"); Step(label: "Enclosure"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -656,7 +1447,7 @@ flowchart TD
 | Chip | every body in the model tree | icon and word: "print" blue, "cut" amber, "laser" red, "CNC" orange, "cast" slate, "bought" pink, "ref" grey |
 | Chip menu | — | the seven processes, each with one line: "Reference only: checked, never made" |
 | Process filter | top of the model tree | "All" and the processes in use |
-| By process | export window | one row per process with its bodies and its files: "Cut · 12 parts · cut list, plans", "Laser · 1 part · DXF" |
+| By process | export window | one row per process with its bodies and its files: "Cut · 12 parts · cut list, plans", "Laser · 1 part · DXF"; a project with a wiring list or a board also has "Electronics · wiring list" |
 
 </div>
 

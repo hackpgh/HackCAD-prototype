@@ -1,0 +1,51 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "Printer", id: "DLG-PRINT-01", device: .fit, chrome: "windows", window: "dialog")
+
+struct PrinterCard: View {
+  var picture: String
+  var name: String
+  var bed: String
+  var slots: String
+  var selected: Bool = false
+  var body: some View {
+    HStack(spacing: 12) {
+      Image(picture).resizable().frame(width: 84, height: 64)
+      VStack(alignment: .leading, spacing: 3) { Text(name).bold(); Text(bed); Text(slots).foregroundStyle(.secondary) }
+      Spacer()
+      if selected { Text("✓").bold() }
+    }
+    .padding(8).frame(maxWidth: .infinity).background(.surface)
+    .border(selected ? .blue : .separator, width: selected ? 3 : 1).cornerRadius(4)
+  }
+}
+
+VStack(alignment: .leading, spacing: 14) {
+  HStack(alignment: .top, spacing: 20) {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Printers").bold(); Callout(1) }
+      VStack(spacing: 8) {
+        PrinterCard(picture: "DLG-PRINT-01/bedslinger.svg", name: "Prusa MK4", bed: "250 × 210 × 220 mm", slots: "1 slot")
+        PrinterCard(picture: "DLG-PRINT-01/enclosed.svg", name: "Bambu P1S + AMS", bed: "256 × 256 × 256 mm", slots: "4 slots")
+        PrinterCard(picture: "DLG-PRINT-01/bedslinger.svg", name: "My Prusa MK4", bed: "250 × 210 × 220 mm", slots: "1 slot", selected: true)
+      }
+      .id("E1")
+    }
+    .frame(width: 310)
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("My Prusa MK4").bold(); Callout(2) }
+      TableWidget(columns: ["Setting", "Value", "From"], rows: [["Build volume", "250 × 210 × 220 mm", "Prusa MK4 profile"], ["Nozzle", "0.4 mm", "Prusa MK4 profile"], ["Slots", "1", "Prusa MK4 profile"]]).id("E2")
+      HStack(spacing: 8) { Text("Clearances").bold(); Callout(3) }.padding(.top, 8)
+      TableWidget(columns: ["Clearance", "Value", "Name", "From"], rows: [
+        ["Tight · press fits", "0.05 mm", "printer.press", "Prusa MK4 profile"],
+        ["Normal · sliding fits", "0.22 mm", "printer.slip", "from Test fit, 3 Dec"],
+        ["Loose · print-in-place hinges", "0.3 mm", "printer.run", "from Test fit, 3 Dec"],
+        ["Clearance · drop-in parts", "0.25 mm", "printer.clear", "Prusa MK4 profile"]]).id("E3")
+      HStack(spacing: 8) { PushButton("Edit clearances").id("E4"); Callout(4) }
+    }
+    .frame(width: 560)
+  }
+  HStack(spacing: 8) { Spacer(); PushButton("Use this printer", default: true).state(.focused).id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 924)

@@ -2,15 +2,15 @@
 id: SCR-ELEC-05
 title: Layout result card and fix chip
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-21#p10, SRC-21#p11, SRC-21#p12, SRC-21#p16, SRC-28#p13, SRC-28#p14]
 serves: [F-ELEC-4, F-ELEC-2 (E3)]
 satisfies: [F-ELEC-4.AC3, F-ELEC-4.AC5, F-ELEC-4.AC6, F-ELEC-4.AC8, F-ELEC-4.AC9]
 maturity: draft
-hash: a8cd842e1046
-pins: [definition@0.2.0]
+hash: 0f991d7380ba
+pins: [definition@0.3.0]
 ---
 
 E1: Result line | the layout | "Routed 9 of 10 connections · 0 jumpers · board 70 × 50 mm"

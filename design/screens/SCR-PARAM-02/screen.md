@@ -2,15 +2,16 @@
 id: SCR-PARAM-02
 title: Value field
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: PARAM
 serves: [F-PRM-1]
 satisfies: [F-PRM-1.AC3, F-PRM-1.AC4, F-PRM-1.AC5]
 source: [SRC-15#p39, SRC-16#p6, SRC-16#p10, SRC-18#p5, SRC-18#p11]
 maturity: draft
-hash: 087208834809
-pins: [definition@0.2.0]
+hash: 7e5b1995f868
+pins: [definition@0.3.0]
+refs: [DLG-PARAM-01]
 ---
 
 E1: Text | a number, a number with a unit, or a formula; a leading = is optional when a formula is typed | the typed text is kept and shown again when the field is opened

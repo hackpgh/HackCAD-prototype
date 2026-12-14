@@ -2,15 +2,15 @@
 id: DLG-CAM-05
 title: Relief
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Panel
 serves: [F-CAM-7]
 satisfies: [F-CAM-7.AC1, F-CAM-7.AC2, F-CAM-7.AC3]
-hash: 21f1d0f9ada0
-pins: [definition@0.2.0]
+hash: 5384c6bc6365
+pins: [definition@0.3.0]
 ---
 
 E1: Source | file or model | Choose image (PNG, JPEG or TIFF) or From a model, with the view direction

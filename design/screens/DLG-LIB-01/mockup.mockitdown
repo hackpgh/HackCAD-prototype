@@ -1,0 +1,87 @@
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Publish as template", id: "DLG-LIB-01", device: .fit, chrome: "windows", window: "dialog")
+
+struct Setting: View {
+  var name: String
+  var label: String
+  var low: String = ""
+  var high: String = ""
+  var body: some View {
+    HStack(spacing: 8) {
+      CheckBox(name, checked: true).frame(width: 90)
+      LineEdit(label).frame(width: 150)
+      LineEdit(low).frame(width: 64)
+      LineEdit(high).frame(width: 64)
+    }
+  }
+}
+struct LockedSetting: View {
+  var name: String
+  var body: some View { HStack(spacing: 8) { CheckBox(name).frame(width: 90); Image(systemName: "lock").font(.caption) } }
+}
+struct SizeRow: View {
+  var cells: [String]
+  var body: some View {
+    HStack(spacing: 8) {
+      ForEach(cells) { c in LineEdit(c).frame(width: 66) }
+      Text("✓").bold().foregroundStyle(.green)
+    }
+  }
+}
+
+VBoxLayout(alignment: .leading, spacing: 12) {
+  HStack(alignment: .top, spacing: 24) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Label("Library:").frame(width: 50); HStack(spacing: 12) { RadioButton("My library"); RadioButton("HackPGH shared library", checked: true) }.id("E2"); Callout(2) }
+      HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 8) { Label("Name:").frame(width: 50); LineEdit("Gridfinity bin").frame(width: 300) }
+          HStack(spacing: 8) { Label("Shelf:").frame(width: 50); ComboBox(items: ["Hardware", "Printer parts", "Storage"], currentText: "Storage").frame(width: 300) }
+          HStack(spacing: 8) { Label("Tags:").frame(width: 50); LineEdit("gridfinity, bin, drawer").frame(width: 300) }
+        }
+        .id("E1")
+        Callout(1)
+      }
+      Separator()
+      HStack(spacing: 8) { Text("Settings others can change").bold(); Callout(3) }
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 8) {
+          Text("Parameter").foregroundStyle(.secondary).frame(width: 90, alignment: .leading); Text("Label").foregroundStyle(.secondary).frame(width: 150, alignment: .leading)
+          Text("Smallest").foregroundStyle(.secondary).frame(width: 64, alignment: .leading); Text("Largest").foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
+        }
+        Setting(name: "units_x", label: "Cells wide", low: "1", high: "6")
+        Setting(name: "units_y", label: "Cells deep", low: "1", high: "4")
+        Setting(name: "units_h", label: "Height units", low: "2", high: "12")
+        Setting(name: "dividers", label: "Dividers", low: "0", high: "5")
+        HStack(spacing: 8) { CheckBox("magnets", checked: true).frame(width: 90); LineEdit("Magnets").frame(width: 150) }
+        LockedSetting(name: "grid"); LockedSetting(name: "unit_h"); LockedSetting(name: "wall")
+      }
+      .id("E3")
+    }
+    .frame(width: 440)
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(alignment: .bottom, spacing: 10) { HStack(alignment: .bottom, spacing: 10) { Image("DLG-LIB-01/bin.svg").resizable().frame(width: 280, height: 170).border(.separator); PushButton("Take again") }.id("E8"); Callout(8) }
+      HStack(spacing: 8) { Text("Snap points").bold(); Callout(5) }
+      VStack(alignment: .leading, spacing: 4) {
+        ListWidget { ListWidgetItem("foot centre"); ListWidgetItem("base corner").selected() }.frame(width: 280)
+        Text("Click a hole, axis or face to add one").font(.caption).foregroundStyle(.secondary)
+      }
+      .id("E5")
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("Cuts into its host:").frame(width: 110); ComboBox(items: ["None", "Magnet holes"], currentText: "None").frame(width: 162) }.id("E6"); Callout(6) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("Dimension source:").frame(width: 110); LineEdit("Measured by me").frame(width: 162) }.id("E7"); Callout(7) }
+    }
+    .frame(width: 420)
+  }
+  Separator()
+  HStack(spacing: 8) { Text("Sizes").bold(); Callout(4) }
+  VStack(alignment: .leading, spacing: 6) {
+    HStack(spacing: 8) { ForEach(["Name", "units_x", "units_y", "units_h", "dividers", "magnets"]) { c in Text(c).foregroundStyle(.secondary).frame(width: 66, alignment: .leading) } }
+    SizeRow(cells: ["Screws", "1", "1", "3", "0", "Yes"])
+    SizeRow(cells: ["Bits", "2", "1", "3", "1", "Yes"])
+    SizeRow(cells: ["Drivers", "3", "1", "6", "0", "Yes"])
+  }
+  .id("E4")
+  HStack(spacing: 8) { Spacer(); PushButton("Send for approval", default: true).id("E9"); Callout(9) }
+}
+.padding(16).frame(width: 920)

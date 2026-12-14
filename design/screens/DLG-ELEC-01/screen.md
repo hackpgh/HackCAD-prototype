@@ -2,15 +2,16 @@
 id: DLG-ELEC-01
 title: Add board
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-19#p4, SRC-19#p5, SRC-21#p3, SRC-28#p10, SRC-16#p22, SRC-18#p37]
 serves: [F-ELEC-1 (E1 E3 I2), F-ELEC-2 (E1 E2 I2), F-ELEC-3 (E1 E4 E5 I3), F-ELEC-9 (E1 E6 I4), F-ELEC-7 (E6 I4)]
 satisfies: [F-ELEC-1.AC1, F-ELEC-1.AC5, F-ELEC-3.AC1]
 maturity: draft
-hash: c2d73ce6313d
-pins: [definition@0.2.0]
+hash: 0d5cc71648df
+pins: [definition@0.3.0]
+refs: [DLG-ELEC-07, SCR-ELEC-01, SCR-ELEC-02, SCR-ELEC-04]
 ---
 
 E1: Route cards | fixed list: "Draw a board here", "Link a KiCad file", "Proto board", "Reference board" | pick one; each card has a picture and one line: "Mill it in the space", "Made by a fab house", "Plan and test on a breadboard or perfboard", "Type the size of a board you have"

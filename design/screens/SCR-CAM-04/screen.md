@@ -2,15 +2,16 @@
 id: SCR-CAM-04
 title: Setup sheet
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Printed page
 serves: [F-CAM-5, F-CAM-1 (E2 E4)]
 satisfies: [F-CAM-5.AC6, F-CAM-1.AC5]
-hash: 621fccc499ae
-pins: [definition@0.2.0]
+hash: e17630a378af
+pins: [definition@0.3.0]
+refs: [DLG-CAM-03]
 ---
 
 E1: Title | job | Project, machine, date, member, file names, and "DRY RUN" in large letters when the files are dry-run files

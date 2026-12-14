@@ -2,15 +2,15 @@
 id: SCR-MODEL-08
 title: Hole
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-5]
 satisfies: [F-FEAT-5.AC1, F-FEAT-5.AC2, F-FEAT-5.AC3, F-FEAT-5.AC4, F-FEAT-5.AC5, F-FEAT-5.AC6]
 source: [SRC-18#p25, SRC-20#p10, SRC-20#p11, SRC-22#p8, SRC-27#p16]
-hash: b58c19cd7b19
-pins: [definition@0.2.0]
+hash: 0fcc8e6e395a
+pins: [definition@0.3.0]
 ---
 
 E1: Type | Simple, Counterbore, Countersink, Tapped, Heat-set insert, Slot | picture of the section beside each.

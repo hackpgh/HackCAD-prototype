@@ -2,15 +2,15 @@
 id: SCR-MACH-03
 title: "Hole wizard: threads and screws"
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MACH
 serves: [F-MACH-3]
 satisfies: [F-MACH-3.AC1, F-MACH-3.AC2, F-MACH-3.AC3]
 source: [SRC-16#p24, SRC-20#p11]
-hash: f33b2357db94
-pins: [definition@0.2.0]
+hash: 18540b29013b
+pins: [definition@0.3.0]
 ---
 
 E1: Type | — | "Clearance", "Tapped", "Counterbored", "Countersunk" as pictures in section

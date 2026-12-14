@@ -2,15 +2,15 @@
 id: DLG-MOTION-02
 title: Belt drive
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MOTION
 kind: Panel
 serves: [F-MOT-1]
 satisfies: [F-MOT-1.AC3]
-hash: b1fc59fb202f
-pins: [definition@0.2.0]
+hash: 153426b76f81
+pins: [definition@0.3.0]
 ---
 
 E1: Pulley, Idler, Clamp on | picks | Three picks in order, each named when it is made

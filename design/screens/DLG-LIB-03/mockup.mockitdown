@@ -1,0 +1,28 @@
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Measure from my plate", id: "DLG-LIB-03", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(alignment: .leading, spacing: 14) {
+  HStack(alignment: .top, spacing: 24) {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 8) { Label("Shape:").frame(width: 120); HStack(spacing: 12) { RadioButton("Round", checked: true); RadioButton("Rectangular") }.id("E1"); Callout(1) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("1  Diameter:").frame(width: 120); LineEdit("6 in").frame(width: 130) }.id("E2"); Callout(2) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("2  Thickness:").frame(width: 120); LineEdit("1/4 in").frame(width: 130) }.id("E3"); Callout(3) }
+      HStack(spacing: 8) { Text("Holes").bold(); Callout(4) }
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Label("Number:").frame(width: 120); SpinBox(value: 4).frame(width: 130) }
+        HStack(spacing: 8) { Label("3  Hole size:").frame(width: 120); LineEdit("3/16 in").frame(width: 130) }
+        HStack(spacing: 8) { Label("4  Bolt circle:").frame(width: 120); LineEdit("5 1/2 in").state(.focused).frame(width: 130) }
+        HStack(spacing: 8) { Label("").frame(width: 120); CheckBox("Edge to edge") }
+        Text("Measure from edge to edge of opposite holes").font(.caption).foregroundStyle(.secondary)
+      }
+      .id("E4")
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("5  Centre opening:").frame(width: 120); LineEdit("1 1/4 in").frame(width: 130) }.id("E5"); Callout(5) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("Name:").frame(width: 120); LineEdit("My router plate").frame(width: 170) }.id("E6"); Callout(6) }
+    }
+    .frame(width: 340)
+    HStack(alignment: .top, spacing: 8) { Image("DLG-LIB-03/plate.svg").resizable().frame(width: 400, height: 336).border(.separator).id("E7"); Callout(7) }
+  }
+  HStack(spacing: 8) { Spacer(); PushButton("Save", default: true) }
+}
+.padding(16).frame(width: 830)

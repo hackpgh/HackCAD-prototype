@@ -2,15 +2,15 @@
 id: DLG-ELEC-08
 title: Measure my display
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-19#p16, SRC-15#p28, SRC-18#p38]
 serves: [F-ELEC-7]
 satisfies: [F-ELEC-7.AC5, F-ELEC-7.AC6]
 maturity: draft
-hash: d1eb7f308f9e
-pins: [definition@0.2.0]
+hash: 77353058a034
+pins: [definition@0.3.0]
 ---
 
 E1: Picture | the display with the distance to measure marked | changes with each step

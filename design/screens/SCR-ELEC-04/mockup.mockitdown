@@ -1,0 +1,72 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "pocket-arcade — HackCAD", id: "SCR-ELEC-04", device: .fit, chrome: "none")
+
+WindowAndStates(title: "pocket-arcade — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Controller board selected", hint: "This board comes from KiCad. Change it there, or click Make a copy.") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board")
+  ToolButton("Place part").disabled(); ToolButton("Pin map").disabled(); ToolButton("Route").disabled(); ToolButton("Make jumper").disabled(); ToolButton("Auto layout ▾").disabled()
+  ToolButton("Enclosure"); ToolButton("Design check"); ToolButton("Board to 3D")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Controller board") { Chip2(text: "Linked · KiCad", color: .purple, width: 94) }.selected()
+    TreeWidgetItem("Enclosure base") { ProcessChip(process: "print") }
+    TreeWidgetItem("Enclosure lid") { ProcessChip(process: "print") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Controls"); ListWidgetItem("Power") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    HBoxLayout(spacing: 10) {
+      Text("ⓘ")
+      Label("Controller board reloaded from KiCad: 2 parts moved, 1 hole added.").bold()
+      Callout(2)
+      Spacer()
+      PushButton("Show changes", checked: true); PushButton("Dismiss")
+    }
+    .padding(.horizontal, 10).frame(height: 44).border(.blue).id("E2")
+    ViewStrip { ViewSwitcher(view: "Board"); Spacer() }
+    BoardPicture(picture: "SCR-ELEC-04/linked.svg", height: 560)
+    Spacer()
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  VBoxLayout(spacing: 8) {
+    HBoxLayout { Label("Linked board").bold(); Spacer(); Chip2(text: "Linked · KiCad", color: .purple).id("E1"); Callout(1) }
+    Label("pocket-arcade.kicad_pcb")
+    HBoxLayout { PushButton("Make a copy").id("E4"); Callout(4); Spacer() }
+    Separator()
+    HBoxLayout { Label("Show changes").bold(); Callout(3) }
+    ListWidget {
+      ListWidgetItem("Moved · SW9 Start").selected(); ListWidgetItem("Moved · SW10 Select"); ListWidgetItem("Added · hole H5, 3.2 mm")
+    }
+    .id("E3")
+    Separator()
+    HBoxLayout { Label("Parts").bold(); Callout(6) }
+    TableView(columns: ["Part", "Height"], rows: [["U1 Pi Zero 2 W", "5.0 mm"], ["U2 ADC", "1.8 mm"], ["J1 USB-C", "3.2 mm"], ["J2 microSD", "1.9 mm"], ["SW1–4 D-pad", "4.3 mm"], ["SW5–8 A, B, X, Y", "4.3 mm"], ["SW9 Start", "4.3 mm"], ["SW10 Select", "4.3 mm"], ["SW11 Power", "4 mm estimated"], ["JS1 Thumbstick", "12 mm estimated"]], rowHeaders: false).id("E6")
+    Spacer()
+  }
+  .padding(.horizontal, 6)
+} history: {
+  Step(label: "Board (linked)"); Step(label: "Enclosure")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "The banner when the KiCad file cannot be found", width: 700) {
+    HBoxLayout(spacing: 10) {
+      Text("⚠").foregroundStyle(.orange)
+      Label("Can't find pocket-arcade.kicad_pcb. Showing the version from 7 Dec.").bold()
+      Spacer()
+      PushButton("Locate file").id("E5"); Callout(5)
+    }
+    .padding(8).border(.orange)
+  }
+  OtherState(when: "The panel with no change to report", width: 300) {
+    HBoxLayout { Text("✓ Up to date · saved 14:32").foregroundStyle(.green); Spacer() }
+  }
+}

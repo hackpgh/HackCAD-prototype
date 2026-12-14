@@ -2,16 +2,16 @@
 id: DLG-SKETCH-04
 title: Project from part
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-6]
 satisfies: [F-SKT-6.AC3]
 over: SCR-SKETCH-01
 source: [SRC-15#p26, SRC-18#p32, SRC-22#p6]
 maturity: draft
-hash: 8af6fff3d1d1
-pins: [definition@0.2.0]
+hash: 3f906cf4d104
+pins: [definition@0.3.0]
 ---
 
 E1: Part name | the clicked part | a dropdown changes to another part

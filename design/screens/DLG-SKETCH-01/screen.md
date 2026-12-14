@@ -2,16 +2,16 @@
 id: DLG-SKETCH-01
 title: Sketch on a plane through this
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-1]
 satisfies: [F-SKT-1.AC5, F-SKT-1.AC6]
 over: SCR-SKETCH-01
 source: [SRC-15#p10 UC-01, SRC-15#p23, SRC-18#p32, SRC-23#p8]
 maturity: draft
-hash: 5c85a6b969cd
-pins: [definition@0.2.0]
+hash: c6dd0877b156
+pins: [definition@0.3.0]
 ---
 
 E1: Reason line | "This face is too narrow to sketch on", "This face points away from you" or "This face is curved" | one line at the top of the pop-over, beside the clicked point

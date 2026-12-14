@@ -2,15 +2,15 @@
 id: SCR-SKETCH-07
 title: Linked sketch chip and banner
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-11]
 satisfies: [F-SKT-11.AC1, F-SKT-11.AC2]
 source: [SRC-15#p31, SRC-18#p21, SRC-28#p8, SRC-28#p9]
 maturity: draft
-hash: bc18c7ea6a1b
-pins: [definition@0.2.0]
+hash: c6ff0c53caae
+pins: [definition@0.3.0]
 ---
 
 E1: Chain chip | "Linked · Hole pattern in Plate" | on the instance, in the tree and in the history; a click goes to the source

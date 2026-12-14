@@ -1,0 +1,82 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "mill-stand — HackCAD", id: "SCR-ELEC-09", device: .fit, chrome: "none")
+
+WindowAndStates(title: "mill-stand — HackCAD") window: {
+AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood", selected: "Display cable selected", hint: "Click a finding to select the part and zoom to it") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring"); ToolButton("Pin map"); ToolButton("Enclosure"); ToolButton("Design check", checked: true)
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Pod", expanded: true) {
+      ProcessChip(process: "cut")
+      TreeWidgetItem("Pod face") { ProcessChip(process: "laser") }
+      TreeWidgetItem("Controls (6)") { ProcessChip(process: "bought") }
+      TreeWidgetItem("ESP32 DevKit") { ProcessChip(process: "bought") }
+      TreeWidgetItem("Relay module") { ProcessChip(process: "bought") }
+      TreeWidgetItem("Display cable") { ProcessChip(process: "bought", on: true) }.selected()
+    }
+    TreeWidgetItem("Wiring (6)")
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  BoardPicture(picture: "SCR-ELEC-09/pod.svg", height: 648, face: "shared/cube.svg").frame(height: 682)
+} right: {
+  VBoxLayout(spacing: 9) {
+    HBoxLayout { Label("Design check").bold(); Callout(1); Spacer() }
+    VBoxLayout(spacing: 9) {
+      HBoxLayout(spacing: 5) { Finding(level: "Error", line: "Display cable bends to 8 mm. It needs at least 12 mm.", selected: true).id("E4"); Callout(4) }
+      HBoxLayout(spacing: 5) { Finding(level: "OK", line: "The E-stop breaks the mill's power through the relay.").id("E2"); Callout(2) }
+      HBoxLayout(spacing: 5) {
+        VBoxLayout(spacing: 9) {
+          Finding(level: "OK", line: "3 mm clear around every part")
+          Finding(level: "OK", line: "USB port lines up with the side hole")
+        }
+        .id("E5")
+        Callout(5)
+      }
+    }
+    .id("E1")
+    Spacer()
+  }
+  .padding(6)
+} history: {
+  Step(label: "Controls"); Step(label: "Layout"); Step(label: "Labels"); Step(label: "Wiring")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "In a project with a battery (pocket-arcade)", width: 330) {
+    HBoxLayout(spacing: 8) {
+      VBoxLayout(spacing: 8) {
+        Finding(level: "Warning", line: "Battery: 2 of 3 points to confirm")
+        CheckBox("Protected cell", checked: true); CheckBox("Fuse fitted"); CheckBox("No sharp edges near the pocket")
+      }
+      .id("E3")
+      Callout(3)
+    }
+  }
+  OtherState(when: "In a project with a moving cable (camera-slider)", width: 330) {
+    HBoxLayout(spacing: 8) {
+      VBoxLayout(spacing: 6) {
+        Label("Cable chain").bold()
+        FormLayout {
+          FormRow("Length:") { Label("338 mm") }
+          FormRow("Links:") { Label("23") }
+          FormRow("Bend radius:") { Label("28 mm") }
+          FormRow("Travel covered:") { Label("500 mm") }
+        }
+      }
+      .id("E6")
+      Callout(6)
+    }
+  }
+  OtherState(when: "If the E-stop were wired to a pin only", width: 330) {
+    Finding(level: "Error", line: "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay.")
+  }
+}

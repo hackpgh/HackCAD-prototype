@@ -1,0 +1,86 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "flying toaster — HackCAD", id: "SCR-MOTION-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "flying toaster") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Rocker at −6°", hint: "Drag the scrubber to move the model to any moment") tools: {
+      AssemblyTools(on: "Motion")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Body left") { ProcessChip(process: "print") }
+        TreeWidgetItem("Body right") { ProcessChip(process: "print") }
+        TreeWidgetItem("N20 motor") { ProcessChip(process: "bought") }
+        TreeWidgetItem("Wing mechanism", expanded: true) {
+          TreeWidgetItem("Crank") { ProcessChip(process: "print") }
+          TreeWidgetItem("Coupler") { ProcessChip(process: "print") }
+          TreeWidgetItem("Rocker") { ProcessChip(process: "print") }
+        }
+      }
+      .frame(maxHeight: .infinity)
+      Label("Joints")
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "revolute", name: "Crank on N20 motor", detail: "Revolute · Drive 60 rpm")
+        JointRow(mark: "revolute", name: "Coupler on Crank", detail: "Revolute · No limit")
+        JointRow(mark: "revolute", name: "Rocker on Coupler", detail: "Revolute · No limit")
+        JointRow(mark: "revolute", name: "Rocker on Body right", detail: "Revolute · No limit", selected: true)
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    } viewport: {
+      ZStack(alignment: .bottom) {
+        Viewport(picture: "SCR-MOTION-01/viewport.svg", cube: "shared/cube-iso.svg")
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 8) {
+            Label("Plot"); ComboBox(items: ["Rocker angle", "Crank angle"], currentText: "Rocker angle").frame(width: 150); Callout(3)
+            Spacer()
+            Text("lowest −21° · highest 22°,"); Text("swings 43°").bold()
+          }
+          VStack(spacing: 0) { Image("SCR-MOTION-01/plot.svg").resizable().frame(width: 868, height: 231) }.id("E4")
+          HStack(spacing: 8) { Callout(4); Text("Scrubber").font(.caption).foregroundStyle(.secondary) }
+        }
+        .padding(8).frame(width: 888).background(.surface).border(.separator).cornerRadius(4).id("E3").padding(.bottom, 8)
+      }
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 11) {
+        HStack(spacing: 8) { Text("Motion").bold(); Spacer(); Text("Quick tests"); Callout(1) }
+        VStack(spacing: 5) {
+          PushButton("Test full travel").frame(maxWidth: .infinity)
+          PushButton("One turn of motor", checked: true).frame(maxWidth: .infinity)
+          PushButton("Press buttons").frame(maxWidth: .infinity)
+        }
+        .frame(width: 256).id("E1")
+        HStack(spacing: 6) {
+          HStack(spacing: 6) { PushButton("▶ Play", default: true); PushButton("Pause"); ComboBox(items: ["0.25×", "0.5×", "1×", "2×", "4×"], currentText: "1×").frame(width: 66) }.id("E2"); Callout(2)
+        }
+        Separator()
+        HStack(spacing: 6) {
+          VStack(alignment: .leading, spacing: 6) { CheckBox("Collision check", checked: true); CheckBox("Include reference parts", checked: true) }.id("E5"); Callout(5)
+        }
+        Separator()
+        HStack(spacing: 8) { Text("Results").bold(); Callout(6) }
+        VStack(alignment: .leading, spacing: 7) {
+          Text("✓ No collisions").bold().foregroundStyle(.green)
+          Text("Tight clearances").foregroundStyle(.secondary)
+          Text("Coupler is 0.8 mm from Body at 0.42 s")
+        }
+        .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.separator).cornerRadius(3).id("E6")
+        HStack(spacing: 8) { Text("Custom").bold(); Callout(7) }
+        TableWidget(columns: ["Time", "Crank", "Rocker"], rows: [["0 s", "0°", "18°"], ["0.5 s", "180°", "−17°"], ["1 s", "360°", "18°"]]).id("E7")
+        Spacer()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Make links"); Step(label: "Joints"); Step(label: "Drive: N20 motor"); Step(label: "Wing"); Step(label: "Motion study", state: "active"); RollbackBar()
+    }
+  }
+  OtherState(when: "Out of date: the parameter rocker_l was changed after the run", width: 664) {
+    HStack(spacing: 8) {
+      Label("Plot"); ComboBox(items: ["Rocker angle"], currentText: "Rocker angle").frame(width: 150); Spacer()
+      PushButton("Run again", default: true).id("E8"); Callout(8)
+    }
+    Image("SCR-MOTION-01/plot-old.svg").resizable().frame(width: 640, height: 170)
+  }
+}
+.padding(4)

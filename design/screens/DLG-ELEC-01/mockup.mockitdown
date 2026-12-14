@@ -1,0 +1,55 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "Add board", id: "DLG-ELEC-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 18) {
+  Framed(title: "Add board", width: 850) {
+    VBoxLayout(spacing: 12) {
+      HStack(spacing: 8) {
+        HStack(alignment: .top, spacing: 10) {
+          RouteCard(picture: "DLG-ELEC-01/draw.svg", name: "Draw a board here", line: "Mill it in the space")
+          RouteCard(picture: "DLG-ELEC-01/kicad.svg", name: "Link a KiCad file", line: "Made by a fab house")
+          RouteCard(picture: "DLG-ELEC-01/proto.svg", name: "Proto board", line: "Plan and test on a breadboard or perfboard", selected: true)
+          RouteCard(picture: "DLG-ELEC-01/reference.svg", name: "Reference board", line: "Type the size of a board you have")
+        }
+        .id("E1")
+        Callout(1)
+      }
+      Separator()
+      HStack(spacing: 8) { Label("Proto board").bold(); Callout(4) }
+      LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+        HStack(spacing: 6) {
+          TypeRow(picture: "DLG-ELEC-01/breadboard.svg", name: "Breadboard", line: "5-hole rows, power rails")
+        }
+        TypeRow(picture: "DLG-ELEC-01/perfboard.svg", name: "Perfboard", line: "Every pad is separate", selected: true)
+        TypeRow(picture: "DLG-ELEC-01/stripboard.svg", name: "Stripboard", line: "Copper strips")
+        TypeRow(picture: "DLG-ELEC-01/bus.svg", name: "Bus-pattern board", line: "Rows and rails, soldered")
+      }
+      .frame(width: 786).id("E4")
+      HBoxLayout(spacing: 8) {
+        HBoxLayout(spacing: 8) { Label("Columns:"); SpinBox(value: 24).frame(width: 70); Label("Rows:"); SpinBox(value: 18).frame(width: 70); Label("holes").foregroundStyle(.secondary) }.id("E5")
+        Callout(5)
+        Spacer()
+      }
+      HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Add board", default: true).id("E7"); Callout(7) }
+    }
+    .padding(16)
+  }
+  HStack(alignment: .top, spacing: 14) {
+    OtherState(when: "Draw a board here is picked", width: 236) {
+      HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Continue", default: true).id("E2"); Callout(2) }
+    }
+    OtherState(when: "Link a KiCad file is picked", width: 310) {
+      Label("Pick a .kicad_pcb, .step or .stp file").foregroundStyle(.secondary)
+      HBoxLayout(spacing: 6) { LineEdit("pocket-arcade.kicad_pcb"); PushButton("Browse…"); Callout(3) }.id("E3")
+    }
+    OtherState(when: "Breadboard is picked", width: 130) {
+      ComboBox(items: ["Full", "Half", "Mini"], currentText: "Half")
+    }
+  }
+  OtherState(when: "Reference board is picked", width: 340) {
+    HBoxLayout(spacing: 8) { HBoxLayout(spacing: 8) { PushButton("Type measurements"); PushButton("Board from photo") }.id("E6"); Callout(6); Spacer() }
+  }
+}
+.padding(6)

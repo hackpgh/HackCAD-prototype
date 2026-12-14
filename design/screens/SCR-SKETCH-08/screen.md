@@ -2,15 +2,16 @@
 id: SCR-SKETCH-08
 title: Interface sketch panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-11]
 satisfies: [F-SKT-11.AC5]
 source: [SRC-15#p31, SRC-18#p22, SRC-18#p37, SRC-28#p8]
 maturity: draft
-hash: d1fe860bcf11
-pins: [definition@0.2.0]
+hash: 0d62948327ff
+pins: [definition@0.3.0]
+refs: [SCR-PARAM-02]
 ---
 
 E1: Interface sketch command | on a selected joint's right-click menu | opens sketch mode on the plane where the parts meet

@@ -2,15 +2,16 @@
 id: SCR-SKETCH-05
 title: Text panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-9]
 satisfies: [F-SKT-9.AC1, F-SKT-9.AC2]
 source: [SRC-18#p18, SRC-23#p12]
 maturity: draft
-hash: c36cc26ca789
-pins: [definition@0.2.0]
+hash: 311da6d87332
+pins: [definition@0.3.0]
+refs: [SCR-PARAM-02]
 ---
 
 E1: Words field | "Type your text" | one line; the canvas shows the outlines as they are typed

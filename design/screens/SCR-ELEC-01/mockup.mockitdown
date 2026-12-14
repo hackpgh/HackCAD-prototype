@@ -1,0 +1,90 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "night-light — HackCAD", id: "SCR-ELEC-01", device: .fit, chrome: "none")
+
+WindowAndStates(title: "night-light — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Click a hole in each lit strip · Tab skips to the next connection · Esc stops") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board"); ToolButton("Place part")
+  ToolButton("Wire", checked: true).id("E12"); Callout(12)
+  ToolButton("Promote ▾").id("E10"); Callout(10)
+  ToolButton("Design check"); ToolButton("Build sheet")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Breadboard layout", expanded: true) {
+      TreeWidgetItem("Arduino Nano") { ProcessChip(process: "bought") }
+      TreeWidgetItem("R1 220 Ω") { ProcessChip(process: "bought", on: true) }.selected()
+      TreeWidgetItem("D1 LED") { ProcessChip(process: "bought") }
+      TreeWidgetItem("S1 button") { ProcessChip(process: "bought") }
+      TreeWidgetItem("LDR1") { ProcessChip(process: "bought") }
+      TreeWidgetItem("R2 10 kΩ") { ProcessChip(process: "bought") }
+      TreeWidgetItem("Wires × 2")
+    }
+  }
+  .frame(maxHeight: .infinity)
+  HBoxLayout { Callout(7); Label("Parts to place") }
+  ListWidget { ListWidgetItem("C1 100 nF"); ListWidgetItem("C2 10 µF") }.id("E7")
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts").selected(); ListWidgetItem("Proto") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    ViewStrip {
+      ViewSwitcher(view: "Breadboard").id("E1"); Callout(1)
+      PushButton("Underside").id("E13"); Callout(13)
+      Spacer()
+      Callout(15); ToolButton("Export circuit").border(.separator).id("E15")
+      ToolButton("☰", checked: true)
+    }
+    ZStack(alignment: .bottomTrailing) {
+      BoardPicture(picture: "SCR-ELEC-01/breadboard.svg", height: 648, cube: false).id("E2")
+      HStack(spacing: 6) { Callout(14); Chip2(text: "7 unmade").id("E14") }.padding(14)
+    }
+    .id("E5")
+  }
+  .frame(width: 904, height: 682).id("E11")
+} right: {
+  HBoxLayout { Callout(6); Label("Resistor R1").bold() }
+  FormLayout {
+    FormRow("Value:") { LineEdit("220 Ω") }
+    FormRow("Span:") { Label("R1 · 4 holes") }
+    FormRow("Holes:") { Label("b18 – b22") }
+  }
+  .padding(6).id("E6")
+  Separator()
+  HBoxLayout { Callout(8); Label("Wires × 2 · 7 to go").bold() }
+  VStack(spacing: 1) {
+    NetRow(color: .yellow, name: "D9 to R1", done: true)
+    NetRow(color: .black, name: "LED to GND", done: true)
+    NetRow(color: .green, name: "D2 to S1", next: true)
+    NetRow(color: .gray, name: "S1 to GND")
+    NetRow(color: .blue, name: "A0 to sensor")
+    NetRow(color: .red, name: "Sensor to 5V")
+    NetRow(color: .red, name: "5V to rail")
+    NetRow(color: .gray, name: "GND to rail")
+    NetRow(color: .gray, name: "GND rails")
+  }
+  .padding(6).id("E8")
+  Separator()
+  HBoxLayout { Callout(9); Label("Wire style").bold() }
+  VBoxLayout(spacing: 6) { RadioButton("Flat jumper", checked: true); RadioButton("Flexible") }.padding(6).id("E9")
+  Spacer()
+} history: {
+  Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires", state: "active")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "While R1 is dragged over the holes", width: 578) {
+    ZStack { Image("SCR-ELEC-01/drag.svg").resizable().frame(width: 556, height: 122).id("E3") }.id("E4")
+  }
+  OtherState(when: "Promote menu", width: 130) { Label("Milled board"); Label("Perfboard") }
+  OtherState(when: "Tools on a perfboard or bus-pattern board", width: 260) {
+    HBoxLayout { ToolButton("Wire"); ToolButton("Bridge"); Spacer() }
+  }
+  OtherState(when: "Tools on a stripboard", width: 200) {
+    HBoxLayout { ToolButton("Wire"); ToolButton("Cut strip"); Spacer() }
+  }
+}

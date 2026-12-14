@@ -1,0 +1,116 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "pocket-arcade — HackCAD", id: "SCR-ELEC-02", device: .wide)
+
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SCL selected", hint: "Clear 1 overlap first.") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Route")
+  HBoxLayout(spacing: 0) { ToolButton("Make jumper"); ToolButton("Make trace") }.id("E14"); Callout(14)
+  ToolButton("Auto layout ▾").id("E10"); Callout(10)
+  ToolButton("Place from case"); ToolButton("Design check"); ToolButton("Build sheet")
+  ToolButton("Board to 3D").id("E16"); Callout(16)
+  ToolButton("Mill this board").disabled().id("E17"); Callout(17)
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Controller board", expanded: true) {
+      ProcessChip(process: "CNC")
+      TreeWidgetItem("Controls (10)")
+      TreeWidgetItem("Thumbstick")
+      TreeWidgetItem("U2 ADC").selected()
+      TreeWidgetItem("Pi Zero 2 W") { ProcessChip(process: "bought") }
+      TreeWidgetItem("USB-C charger")
+      TreeWidgetItem("microSD socket")
+      TreeWidgetItem("Power switch")
+      TreeWidgetItem("J1 jumper")
+      TreeWidgetItem("Connections 63 / 64", hasChildren: true) { Callout(19) }.id("E19")
+    }
+    TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("Back shell") { ProcessChip(process: "print") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Controls"); ListWidgetItem("Power") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    ViewStrip {
+      ViewSwitcher(view: "Board").id("E1"); Callout(1)
+      Spacer()
+      HBoxLayout(spacing: 10) {
+        CheckBox("Top copper", checked: true); CheckBox("Bottom copper", checked: true); CheckBox("Silkscreen", checked: true); CheckBox("Drill", checked: true)
+      }
+      .id("E4")
+      Callout(4)
+    }
+    ZStack {
+      ZStack { ZStack { ZStack { BoardPicture(picture: "SCR-ELEC-02/board.svg", height: 592).id("E9") }.id("E11") }.id("E12") }.id("E13")
+    }
+    .id("E18")
+    HBoxLayout(spacing: 8) {
+      Text("ⓘ"); Label("This board has 64 connections. KiCad is a better tool for it.")
+      PushButton("Link a KiCad file"); PushButton("Not now"); Callout(20)
+      Spacer()
+    }
+    .padding(.horizontal, 8).frame(height: 56).id("E20")
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  VBoxLayout(spacing: 4) {
+    Label("Board").bold()
+    HBoxLayout(spacing: 4) {
+      VBoxLayout(spacing: 4) {
+        HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("220 mm"); Label("Height:"); LineEdit("88 mm") }
+        HBoxLayout(spacing: 4) { Label("Corner radius:").frame(width: 84); LineEdit("22 mm") }
+      }
+      .id("E2")
+      Callout(2)
+    }
+    HBoxLayout(spacing: 4) { Label("Layers:"); ComboBox(items: ["1 (single-sided)", "2 (double-sided)"], currentText: "2 (double-sided)").id("E3"); Callout(3) }
+    Separator()
+    HBoxLayout { Label("U2 ADC").bold(); Callout(5) }
+    GridLayout(columns: 2, spacing: 4) {
+      HBoxLayout(spacing: 4) { Label("X:"); LineEdit("−44 mm") }
+      HBoxLayout(spacing: 4) { Label("Y:"); LineEdit("22 mm") }
+      HBoxLayout(spacing: 4) { Label("Rotation:"); LineEdit("0°") }
+      HBoxLayout(spacing: 4) { Label("Side:"); ComboBox(items: ["Top", "Bottom"], currentText: "Top") }
+    }
+    .id("E5")
+    Separator()
+    HBoxLayout { Label("Rules").bold(); Callout(6) }
+    VBoxLayout(spacing: 3) {
+      Label("Width 0.6 mm  ·  Clearance 0.4 mm")
+      Text("From the 30° V-bit at 0.1 mm").foregroundStyle(.secondary)
+    }
+    .id("E6")
+    Separator()
+    HBoxLayout { Label("Route · SCL").bold(); Callout(7) }
+    VBoxLayout(spacing: 4) {
+      Label("U2 SCL to Pi GPIO 3")
+      HBoxLayout(spacing: 4) { PushButton("Assist"); PushButton("Lock trace"); PushButton("Via") }
+      HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("0.6 mm") }
+    }
+    .id("E7")
+    Separator()
+    HBoxLayout { Label("J1 jumper").bold(); Callout(15) }
+    VBoxLayout(spacing: 4) {
+      HBoxLayout(spacing: 4) { Label("Length:"); LineEdit("0.3 in"); Label("Pad:"); LineEdit("2.0 mm") }
+      HBoxLayout(spacing: 4) { Label("Drill:"); LineEdit("0.9 mm"); PushButton("Use 0 Ω resistor") }
+    }
+    .id("E15")
+    Separator()
+    HBoxLayout { Label("Design check").bold(); Callout(8) }
+    VBoxLayout(spacing: 4) {
+      Text("⚠ 1 error · 1 unrouted").foregroundStyle(.red).bold()
+      ListWidget { ListWidgetItem("SDA and 5V overlap"); ListWidgetItem("SCL is not routed") }
+    }
+    .id("E8")
+    Spacer()
+  }
+  .padding(.horizontal, 6)
+} history: {
+  Step(label: "Board outline"); Step(label: "Controls"); Step(label: "Pi and power"); Step(label: "Pin map"); Step(label: "Traces"); Step(label: "J1"); Step(label: "Move U2", state: "active")
+  RollbackBar()
+}

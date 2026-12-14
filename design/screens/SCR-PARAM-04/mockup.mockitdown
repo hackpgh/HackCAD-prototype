@@ -1,0 +1,67 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "bit-bins — HackCAD", id: "SCR-PARAM-04", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01 · printer: Prusa MK4", selected: "Magnet holes", hint: "Every feature panel has a Condition row") tools: {
+  PrintTools()
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Bin", expanded: true) {
+          ProcessChip(process: "print")
+          TreeWidgetItem("Body + shell")
+          TreeWidgetItem("Dividers")
+          TreeWidgetItem("Magnet holes").selected()
+        }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Image("SCR-PARAM-04/viewport.svg").resizable().frame(width: 904, height: 682)
+    At(x: 160, y: 520) { Popup(width: 170) {
+      Text("Edit"); Text("Rename"); Text("Suppress")
+      HStack(spacing: 8) { Text("Only when").bold().id("E4"); Callout(4) }
+      Text("Roll back to here"); Text("Delete")
+    } }
+    At(x: 344, y: 640) { Popup(width: 220) { Text("Off: only when magnets = yes") } }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    Text("Magnet holes").bold()
+    FormLayout {
+      FormRow("Insert as:") { ComboBox(items: ["Footprint"], currentText: "Footprint") }
+      FormRow("Fit:") { ComboBox(items: ["Press"], currentText: "Press") }
+      FormRow("Pattern:") { ComboBox(items: ["4 per foot"], currentText: "4 per foot") }
+    }
+    Separator()
+    HStack(spacing: 8) { Text("Off at the moment").foregroundStyle(.secondary) }
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("Only when:"); ComboBox(items: ["Always", "magnets = yes", "magnets = no"], currentText: "magnets = yes").state(.focused).frame(width: 150) }.id("E1"); Callout(1) }
+      HStack(alignment: .bottom, spacing: 8) {
+        Text("").frame(width: 63)
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Always"); Text("✓ magnets = yes").bold(); Text("magnets = no"); Divider(); Text("New yes/no parameter").id("E2")
+        }
+        .padding(6).frame(width: 150, alignment: .leading).background(.surface).border(.gray).shadow(radius: 4)
+        Callout(2)
+      }
+    }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Shell 1"); Step(label: "Dividers")
+  HStack(spacing: 5) { Image("SCR-PARAM-04/magnets.svg").frame(width: 22, height: 18); Text("Magnet holes").foregroundStyle(.gray) }.padding(.horizontal, 6).id("E3"); Callout(3)
+  RollbackBar()
+}

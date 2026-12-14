@@ -1,0 +1,55 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "DLG-SKETCH-05", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Sketches") {
+    Tab("Parts") { Label("") }
+    Tab("Sketches") {
+      VStack(alignment: .leading, spacing: 8) {
+        SketchCard(picture: "SCR-SKETCH-06/openings.svg", name: "Case openings", part: "Case", used: "Used 3 times", selected: true)
+        SketchCard(picture: "SCR-SKETCH-06/board.svg", name: "Board outline", part: "Main board", used: "Used 2 times")
+        SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times")
+        Spacer()
+      }
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-05/canvas.svg") {
+    Popup(width: 408) {
+      Text("How do you want to use this sketch?").bold()
+      HStack(alignment: .top, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Image("DLG-SKETCH-05/add.svg").resizable().frame(width: 140, height: 78); Callout(1) }
+          Text("Add to this sketch").bold(); Text("Copy the lines here to edit").font(.caption)
+        }
+        .padding(8).frame(width: 188, height: 156, alignment: .topLeading).border(.separator).cornerRadius(3).id("E1")
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Image("DLG-SKETCH-05/ref.svg").resizable().frame(width: 140, height: 78); Callout(2) }
+          Text("Show as reference").bold(); Text("Line up with it, never part of this sketch").font(.caption)
+        }
+        .padding(8).frame(width: 188, height: 156, alignment: .topLeading).border(.separator).cornerRadius(3).id("E2")
+      }
+    }
+    .position(x: 684, y: 510)
+  }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 4) {
+    Text("Board outline").bold(); RuleRow(glyph: "—", rule: "Top edge is horizontal"); RuleRow(glyph: "|", rule: "Right edge is vertical"); RuleRow(glyph: "↔", rule: "Width is 120"); RuleRow(glyph: "↕", rule: "Height is 65")
+  }
+} history: {
+  Step(label: "Case shell"); Step(label: "Sketch: board outline", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}

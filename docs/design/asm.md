@@ -198,7 +198,86 @@ flowchart TD
 
 **Purpose.** Says how one part may move against another, in everyday words.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "camera slider — HackCAD", id: "DLG-ASM-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "camera slider") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Carriage", hint: "Enter adds the joint. Escape removes the preview") tools: {
+      AssemblyTools(on: "Joint")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Rail") { ProcessChip(process: "cut") }
+        TreeWidgetItem("End plate × 2") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print", on: true) }.selected()
+        TreeWidgetItem("V-wheel kit × 4") { ProcessChip(process: "bought") }
+        TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
+      }
+      .frame(maxHeight: .infinity)
+      Label("Joints")
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "fixed", name: "End plate to Rail", detail: "Fixed", auto: true)
+        JointRow(mark: "fixed", name: "NEMA 17 to End plate", detail: "Fixed")
+        JointRow(mark: "revolute", name: "V-wheel kit to Carriage", detail: "Revolute · No limit")
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    } viewport: {
+      Viewport(picture: "DLG-ASM-01/viewport.svg", cube: "shared/cube-iso.svg")
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 9) {
+        HStack(spacing: 8) { Text("Joint").bold(); Spacer(); Text("Type"); Callout(1) }
+        VStack(spacing: 1) {
+          TypeRow(mark: "fixed", name: "Fixed", line: "holds the part still")
+          TypeRow(mark: "slider", name: "Slider", line: "moves along one line, like a drawer", on: true)
+          TypeRow(mark: "revolute", name: "Revolute", line: "turns around one axis, like a hinge")
+          TypeRow(mark: "cylindrical", name: "Cylindrical", line: "slides and turns on one axis")
+          TypeRow(mark: "planar", name: "Planar", line: "moves across a flat face")
+          TypeRow(mark: "ball", name: "Ball", line: "turns any way about a point")
+        }
+        .padding(3).background(.surface).border(.separator).id("E1")
+        HStack(spacing: 6) { Label("Moving part").frame(width: 74); LineEdit("Carriage").frame(maxWidth: .infinity).id("E2"); Callout(2) }
+        HStack(spacing: 6) { Label("Moves on").frame(width: 74); LineEdit("Rail · top edge").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+        HStack(spacing: 8) { Text("Limits"); Callout(4) }
+        VStack(spacing: 6) {
+          HStack(spacing: 6) { Label("Lowest").frame(width: 74); LineEdit("0 mm").frame(width: 100); Spacer() }
+          HStack(spacing: 6) { Label("Highest").frame(width: 74); LineEdit("=travel").state(.focused).frame(width: 100); Text("500 mm").foregroundStyle(.secondary); Spacer() }
+        }
+        .frame(width: 256)
+        .id("E4")
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Rail"); Step(label: "End plates"); Step(label: "Carriage"); Step(label: "V-wheels"); Step(label: "Slider · preview", state: "active"); RollbackBar()
+    }
+  }
+  HStack(alignment: .top, spacing: 16) {
+    OtherState(when: "Several parts selected: the second and third drawer", width: 380) {
+      HStack(spacing: 8) { Label("Moving part").frame(width: 74); LineEdit("Drawer 2, Drawer 3").frame(maxWidth: .infinity) }
+      HStack(spacing: 8) { Label("Highest").frame(width: 74); LineEdit("=slide.travel").frame(maxWidth: .infinity); Text("22 in").foregroundStyle(.secondary) }
+      HStack(spacing: 8) { PushButton("Same as first").id("E5"); Callout(5); Spacer() }
+    }
+    OtherState(when: "The joint contradicts another", width: 460) {
+     HStack(spacing: 8) {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("⚠").font(.title3).foregroundStyle(.red); Text("This slider and Fixed: Carriage to Rail contradict each other").bold() }
+        HStack(spacing: 8) { PushButton("Remove this joint"); PushButton("Change Fixed") }
+      }
+      .padding(8).border(.red, width: 2).cornerRadius(4).id("E6")
+      Callout(6)
+     }
+    }
+  }
+}
+.padding(4)
+```
 
 **States.**
 
@@ -232,7 +311,78 @@ flowchart TD
 
 **Purpose.** Where parts are put together, joined, moved and checked.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-ASM-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "cast side plate") {
+    AppWindow(tab: "Assembly", type: "Machining", units: "mm · 0.01", selected: "NEMA 17", hint: "Press Enter to join the motor here, or Tab for the next suggestion") tools: {
+      HStack(spacing: 4) { AssemblyTools(on: "Insert") }.id("E1"); Callout(1)
+    } left: {
+      HBoxLayout { Callout(6); Label("Show") ; Spacer(); Label("Showing 12 of 31").foregroundStyle(.secondary) }
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 4) { PushButton("bought", checked: true); PushButton("CNC", checked: true); PushButton("cut"); PushButton("cast") }
+      }
+      .id("E6")
+      HBoxLayout { Callout(2); Label("Assembly tree") }
+      TreeWidget {
+        TreeWidgetItem("Gantry · 24 parts", hasChildren: true)
+        TreeWidgetItem("Y rail × 2") { ProcessChip(process: "bought") }
+        TreeWidgetItem("Lead screw × 2") { ProcessChip(process: "bought") }
+        TreeWidgetItem("Motor bracket × 2") { ProcessChip(process: "CNC") }
+        TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
+      }
+      .id("E2").frame(maxHeight: .infinity)
+      HBoxLayout { Callout(3); Label("Joints") }
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "slider", name: "Gantry on Y rail", detail: "Slider · 0 to 300 mm")
+        JointRow(mark: "fixed", name: "Motor bracket to Y rail", detail: "Fixed", auto: true)
+        JointRow(mark: "fixed", name: "NEMA 17 to Motor bracket", detail: "Fixed")
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E3")
+    } viewport: {
+      ZStack(alignment: .bottomTrailing) {
+        ZStack { ZStack { Viewport(picture: "SCR-ASM-01/viewport.svg", cube: "shared/cube-iso.svg") }.id("E4") }.id("E5")
+        HStack(spacing: 6) {
+          Callout(8)
+          VStack(alignment: .leading, spacing: 3) {
+            Text("6 placed · 2 free").bold().id("E8")
+            Text("Simplified: Gantry").foregroundStyle(.secondary)
+          }
+          .padding(8).background(.surface).border(.separator).cornerRadius(4)
+        }
+        .padding(12)
+      }
+    } right: {
+      Label("Properties")
+      VBoxLayout(spacing: 10) {
+        HStack { Text("NEMA 17").bold(); Spacer(); ProcessChip(process: "bought") }
+        FormLayout {
+          FormRow("Insert as:") { ComboBox(items: ["Reference", "Part", "Footprint"], currentText: "Footprint") }
+        }
+        Text("Footprint: cuts its holes into the part it sits on").foregroundStyle(.secondary)
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Y rails"); Step(label: "Gantry"); Step(label: "Slider: Gantry"); Step(label: "NEMA 17 · preview", state: "active"); RollbackBar()
+    }
+  }
+  OtherState(when: "In the Model workspace, with a part selected", width: 420) {
+    HStack(spacing: 10) {
+      Text("Side plate").bold(); ProcessChip(process: "cast"); Spacer()
+      PushButton("Make it move").id("E7"); Callout(7)
+    }
+  }
+}
+.padding(4)
+```
 
 **States.**
 
@@ -270,7 +420,73 @@ flowchart TD
 
 **Purpose.** Answers two questions: in what order does it go together, and does anything hit?
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "retro handheld — HackCAD", id: "SCR-ASM-02", device: .wide)
+
+AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "1 overlap", hint: "Space switches between assembled and exploded") tools: {
+  AssemblyTools(on: "Explode")
+} left: {
+  Label("Assembly tree")
+  TreeWidget {
+    TreeWidgetItem("Back shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("LiPo") { ProcessChip(process: "bought", on: true) }.selected()
+    TreeWidgetItem("Controller board") { ProcessChip(process: "CNC", on: true) }.selected()
+    TreeWidgetItem("Display 5 in") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("D-pad cap") { ProcessChip(process: "print") }
+    TreeWidgetItem("Button cap × 4") { ProcessChip(process: "print") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Joints")
+  VStack(alignment: .leading, spacing: 2) {
+    JointRow(mark: "fixed", name: "Front shell to Back shell", detail: "Fixed")
+    JointRow(mark: "slider", name: "Button cap on Front shell", detail: "Slider · 0 to 0.6 mm")
+    JointRow(mark: "fixed", name: "Display to Front shell", detail: "Fixed", auto: true)
+  }
+  .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+} viewport: {
+  Viewport(picture: "SCR-ASM-02/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 9) {
+    HStack(spacing: 8) { Text("Explode").bold(); Callout(1) }
+    VStack(spacing: 2) {
+      Slider(value: 75, maximum: 100)
+      HStack { Text("Assembled").font(.caption); Spacer(); Text("Exploded").font(.caption) }
+    }
+    .frame(width: 250).id("E1")
+    HStack(spacing: 8) { Text("Build order"); Callout(2) }
+    ListWidget {
+      ListWidgetItem("1  Back shell"); ListWidgetItem("2  LiPo"); ListWidgetItem("3  Controller board"); ListWidgetItem("4  Display 5 in").selected(); ListWidgetItem("5  Front shell"); ListWidgetItem("6  D-pad cap"); ListWidgetItem("7  Button cap × 4")
+    }
+    .id("E2")
+    Separator()
+    Text("Interference").bold()
+    HStack(spacing: 6) { Label("Positions"); ComboBox(items: ["As shown", "All open", "All closed"], currentText: "As shown").frame(width: 130).id("E7"); Callout(7) }
+    HStack(spacing: 6) { CheckBox("Include reference parts", checked: true).id("E3"); Callout(3) }
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 8) { Text("⚠ Overlaps").bold().foregroundStyle(.red); Callout(4) }
+      HStack { Text("LiPo and Controller board"); Spacer(); Text("3.2 mm³").bold() }.padding(6).frame(width: 256).border(.red, width: 2).cornerRadius(3).id("E4")
+    }
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 8) { Text("Intended fits").bold(); Callout(5) }
+      HStack { Text("Display 5 in and Front shell"); Spacer(); Text("Press fit") }.padding(6).frame(width: 256).border(.separator).cornerRadius(3).id("E5")
+    }
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 8) { Text("Tightest gap").bold(); Callout(6) }
+      Text("0.2 mm · Front shell to Back shell").id("E6")
+    }
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Shells"); Step(label: "Controller board"); Step(label: "Display"); Step(label: "Caps"); Step(label: "Joints"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -306,7 +522,72 @@ flowchart TD
 
 **Purpose.** One page to take to the shop.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "Bill of materials", id: "SCR-ASM-03", device: .fit, chrome: "windows", window: "dialog")
+
+struct BomGroup: View {
+  var process: String
+  var name: String
+  var rows: [Any]
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 8) { Text(name).font(.headline); ProcessChip(process: process) }
+      TableWidget(columns: ["Qty", "Name", "Size", "Material", "Supplier part"], rows: rows).frame(maxWidth: .infinity)
+    }
+    .frame(maxWidth: .infinity)
+  }
+}
+
+VBoxLayout(spacing: 12) {
+  VStack(alignment: .leading, spacing: 14) {
+    HStack { Text("camera slider").font(.title2); Spacer(); Text("Bill of materials · Page 1 of 1").foregroundStyle(.secondary) }
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 4) {
+          HStack(spacing: 8) { Text("Print").font(.headline); ProcessChip(process: "print"); Callout(1); Spacer(); Text("Rows").foregroundStyle(.secondary); Callout(2) }
+          TableWidget(columns: ["Qty", "Name", "Size", "Material", "Supplier part"], rows: [
+            [2, "End plate", "124 × 78 × 8 mm", "PETG", ""], [1, "Carriage", "128 × 110 × 6 mm", "PETG", ""],
+            [1, "Pan gear 60T", "Ø62 × 8 mm", "PLA", ""], [1, "Pinion 20T", "Ø22 × 8 mm", "PLA", ""]]).frame(maxWidth: .infinity).id("E2")
+        }
+        .frame(maxWidth: .infinity)
+        HStack(alignment: .top, spacing: 16) {
+          VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) { Text("Cut").font(.headline); ProcessChip(process: "cut") }
+            TableWidget(columns: ["Qty", "Name", "Cut length", "Material"], rows: [[1, "Rail 2040", "600 mm", "Aluminium"]])
+          }
+          .frame(maxWidth: .infinity)
+          VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) { Text("Cut list").font(.headline); Callout(3) }
+            TableWidget(columns: ["Stock", "Length", "Pieces"], rows: [["2040 V-slot extrusion", "600 mm", 1]]).id("E3")
+          }
+          .frame(width: 330)
+        }
+        BomGroup(process: "bought", name: "Buy", rows: [
+          [2, "NEMA 17", "42 × 42 × 34 mm", "", "NEMA 17 stepper"], [4, "V-wheel kit", "M5 bolt", "", "V-wheel kit"],
+          [1, "GT2 pulley 20T", "5 mm bore", "", "GT2 pulley 20T"], [1, "Bearing", "8 × 22 × 7 mm", "", "608"], [2, "TMC2209 driver", "Stepstick carrier", "", "TMC2209"]])
+      }
+      .id("E1").frame(maxWidth: .infinity)
+    }
+    VStack(alignment: .leading, spacing: 4) {
+      HStack(spacing: 8) { Text("Cables and belts").font(.headline); Callout(4) }
+      TableWidget(columns: ["Qty", "Name", "Length to buy", "Spare included"], rows: [[1, "GT2 belt 6 mm, open", "1,450 mm", "5%"], [1, "Pan motor cable", "1,210 mm", "10%"]]).frame(maxWidth: .infinity).id("E4")
+    }
+    .frame(maxWidth: .infinity)
+  }
+  .padding(22).frame(width: 860).background(.surface).border(.separator)
+  HStack(spacing: 8) {
+    Label("Paper"); RadioButton("Letter", checked: true); RadioButton("A4")
+    Spacer()
+    HStack(spacing: 8) { PushButton("Print", default: true); PushButton("PDF"); PushButton("CSV") }.id("E5"); Callout(5)
+  }
+}
+.padding(14).frame(width: 890)
+```
 
 **States.**
 
@@ -337,7 +618,75 @@ flowchart TD
 
 **Purpose.** Positions whole parts with the words members know from sketches.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "retro handheld — HackCAD", id: "SCR-ASM-04", device: .wide)
+
+struct ConstraintRow: View {
+  var line: String
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(line)
+      HStack(spacing: 4) { PushButton("Edit"); PushButton("Turn off"); PushButton("Delete") }
+    }
+    .padding(6).frame(width: 256, alignment: .leading).background(.surface).border(.separator).cornerRadius(3)
+  }
+}
+
+AppWindow(tab: "Assembly", type: "Electronics", units: "mm · 0.01", selected: "Display", hint: "Type the distance, then press Enter") tools: {
+  AssemblyTools(on: "Position")
+} left: {
+  Label("Assembly tree")
+  TreeWidget {
+    TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("Display") { ProcessChip(process: "bought", on: true) }.selected()
+    TreeWidgetItem("D-pad") { ProcessChip(process: "print") }
+    TreeWidgetItem("Button cap × 4") { ProcessChip(process: "print") }
+    TreeWidgetItem("Pi Zero · free") { ProcessChip(process: "bought") }
+    TreeWidgetItem("LiPo · free") { ProcessChip(process: "bought") }
+  }
+  .frame(maxHeight: .infinity)
+} viewport: {
+  ZStack(alignment: .bottomTrailing) {
+    Viewport(picture: "SCR-ASM-04/viewport.svg")
+    HStack { Text("6 placed · 2 free").bold().padding(8).background(.surface).border(.separator).cornerRadius(4) }.padding(12)
+  }
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    HStack(spacing: 8) { Text("Position · Display").bold(); Callout(1) }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 5) { PushButton("Centre on"); PushButton("Distance", checked: true); PushButton("Align") }
+      HStack(spacing: 5) { PushButton("Symmetric"); PushButton("Angle"); PushButton("Lock position") }
+      Link("Show all", destination: "#")
+    }
+    .id("E1")
+    HStack(spacing: 8) { Label("Distance:"); LineEdit("10 mm").state(.focused).frame(width: 110).id("E2"); Callout(2) }
+    VStack(alignment: .leading, spacing: 7) {
+      HStack(spacing: 8) { Text("⚠ These rules disagree").bold().foregroundStyle(.red); Callout(5) }
+      Text("Distance to the case edge is 10, but Display is centred on Screen window, which puts it at 12")
+      PushButton("Keep 10 · removes: centred")
+      PushButton("Keep 12")
+      PushButton("Show (12), don't enforce it")
+    }
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.red, width: 2).cornerRadius(4).id("E5")
+    HStack(spacing: 8) { Text("Constraints").bold(); Callout(3) }
+    VStack(spacing: 6) {
+      ConstraintRow(line: "Display is centred on Screen window")
+    }
+    .id("E3")
+    HStack(spacing: 8) { Text("✓ Placed").bold().foregroundStyle(.green).id("E4"); Callout(4) }
+    Spacer()
+    PanelEnd(ready: false)
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Front shell"); Step(label: "Display"); Step(label: "D-pad"); Step(label: "Buttons"); Step(label: "Centre on: Display"); Step(label: "Distance · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 

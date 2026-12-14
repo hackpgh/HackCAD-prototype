@@ -2,15 +2,16 @@
 id: SCR-LIB-01
 title: Library rail
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: LIB
 maturity: draft
 serves: [F-LIB-1, F-LIB-3 (E6 E8 S4 S5)]
 satisfies: [F-LIB-1.AC1, F-LIB-1.AC4, F-LIB-1.AC7, F-LIB-3.AC1]
 source: [SRC-15#p18, SRC-15#p51, SRC-16#p5, SRC-16#p14, SRC-18#p34, SRC-18#p40]
-hash: 2338ba0fd8fb
-pins: [definition@0.2.0]
+hash: dcb991b79cab
+pins: [definition@0.3.0]
+refs: [DLG-LIB-03, SCR-LIB-02]
 ---
 
 E1: Search box | top of the rail | finds names, sizes, tags and standards on all shelves; results from the project type's shelves come first.

@@ -2,15 +2,15 @@
 id: SCR-ASM-04
 title: Position panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: ASM
 kind: Panel
 serves: [F-ASM-4]
 satisfies: [F-ASM-4.AC1, F-ASM-4.AC2, F-ASM-4.AC5]
-hash: 5cca7812591a
-pins: [definition@0.2.0]
+hash: a598682aeed5
+pins: [definition@0.3.0]
 ---
 
 E1: Constraint buttons | selection | Centre on, Concentric, Distance, Align, Equal spacing, Symmetric, Angle and Lock position; those that do not fit the selection are hidden, and Show all reveals them with what to select

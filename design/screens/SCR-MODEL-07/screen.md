@@ -2,15 +2,15 @@
 id: SCR-MODEL-07
 title: Shell and Draft
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-4]
 satisfies: [F-FEAT-4.AC1, F-FEAT-4.AC2, F-FEAT-4.AC4, F-FEAT-4.AC6]
 source: [SRC-18#p25, SRC-18#p33, SRC-22#p10, SRC-24#p7, SRC-25#p8]
-hash: 4a7cb017cf51
-pins: [definition@0.2.0]
+hash: 694a5e965ed6
+pins: [definition@0.3.0]
 ---
 
 E1: Wall | value | accepts =name.

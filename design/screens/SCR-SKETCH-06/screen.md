@@ -2,15 +2,15 @@
 id: SCR-SKETCH-06
 title: Sketches panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-10, F-SKT-11 (E5 S3 S4)]
 satisfies: [F-SKT-10.AC1, F-SKT-10.AC2, F-SKT-11.AC3, F-SKT-11.AC4]
 source: [SRC-15#p30, SRC-18#p21, SRC-28#p8, SRC-28#p9]
 maturity: draft
-hash: 2f4bc8d71392
-pins: [definition@0.2.0]
+hash: dd48c7ad59e7
+pins: [definition@0.3.0]
 ---
 
 E1: Sketches tab | beside the Model tree tab | shows every sketch in the project

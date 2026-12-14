@@ -717,7 +717,44 @@ flowchart TD
 
 **Purpose.** Changes the starting choices of a project later. The line in E3 answers the worry that a change of type could damage the model.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "Project type and tool sets", id: "DLG-SHELL-01", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(alignment: .leading, spacing: 12) {
+  HStack(spacing: 8) { Text("Project type").font(.headline); Callout(1) }
+  HStack(spacing: 10) {
+    SmallType(picture: "shared/type-wood.svg", name: "Woodworking")
+    SmallType(picture: "shared/type-print.svg", name: "3D print", selected: true)
+    SmallType(picture: "shared/type-elec.svg", name: "Electronics")
+    SmallType(picture: "shared/type-metal.svg", name: "Machining")
+  }
+  .id("E1").ref("F-TYPE-1.AC3")
+  HStack(spacing: 8) { Text("Tool sets").font(.headline); Callout(2) }
+  VStack(spacing: 0) {
+    SetRow(name: "3D print", adds: "printers, plates, print checks", on: true, locked: "Part of 3D print")
+    Separator()
+    SetRow(name: "Motion", adds: "linkages, drives, motion studies", on: true)
+    Separator()
+    SetRow(name: "Electronics", adds: "modules, wiring, enclosures", on: true)
+    Separator()
+    SetRow(name: "CNC toolpaths", adds: "the CAM tools, tool library, machine profiles")
+    Separator()
+    SetRow(name: "Casting", adds: "patterns, shrink, draft and core checks")
+  }
+  .frame(width: 734).background(.surface).border(.separator).id("E2").ref("F-TYPE-1.AC5")
+  HStack(spacing: 8) {
+    Text("Your model and units stay as they are").id("E3"); Callout(3)
+    Spacer()
+    Callout(4); HStack(spacing: 8) { PushButton("Cancel"); PushButton("Apply", default: true) }.id("E4")
+  }
+}
+.padding(16).frame(width: 766)
+```
 
 **States.**
 
@@ -804,7 +841,38 @@ VBoxLayout(spacing: 14) {
 
 **Purpose.** One place for choices that follow the member (appearance, navigation, learning) or the computer (folders, network). A command search result for a setting opens its page with the control focused.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "Settings", id: "DLG-SHELL-03", device: .fit, chrome: "windows", window: "dialog")
+
+HStack(alignment: .top, spacing: 16) {
+  VStack(alignment: .leading, spacing: 6) {
+    HStack(spacing: 6) { PageRow(name: "Appearance", current: true) }
+    HStack(spacing: 6) { PageRow(name: "Navigation").id("E2"); Callout(2) }
+    HStack(spacing: 6) { PageRow(name: "Learning").id("E3").ref("F-TYPE-4.AC3"); Callout(3) }
+    HStack(spacing: 6) { PageRow(name: "Files").id("E4"); Callout(4) }
+    HStack(spacing: 6) { PageRow(name: "Tester reports").id("E5"); Callout(5) }
+    HStack(spacing: 6) { PageRow(name: "Network").id("E6"); Callout(6) }
+    Spacer()
+  }
+  .padding(8).frame(width: 186, height: 250).background(.surface).border(.separator)
+  VStack(alignment: .leading, spacing: 14) {
+    HStack(spacing: 8) { Text("Appearance").font(.headline); Callout(1) }
+    FormLayout {
+      FormRow("Theme:") { HStack(spacing: 12) { RadioButton("System", checked: true); RadioButton("Light"); RadioButton("Dark"); RadioButton("High contrast") } }
+      FormRow("Interface scale:") { ComboBox(items: ["100 %", "125 %", "150 %", "175 %", "200 %"], currentText: "100 %").frame(width: 160) }
+      FormRow("Language:") { ComboBox(items: ["English"], currentText: "English").frame(width: 220) }
+    }
+    Spacer()
+  }
+  .frame(width: 440, height: 250).id("E1").ref("F-APP-5.AC5")
+}
+.padding(16).frame(width: 680)
+```
 
 **States.**
 
@@ -987,9 +1055,9 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
   TabWidget(selection: "Parts") {
     Tab("Parts") {
       TreeWidget {
-        TreeWidgetItem("Side panel L") { ProcessChip(process: "wood") }
-        TreeWidgetItem("Side panel R") { ProcessChip(process: "wood") }
-        TreeWidgetItem("Shelf × 3") { ProcessChip(process: "wood") }.selected()
+        TreeWidgetItem("Side panel L") { ProcessChip(process: "cut") }
+        TreeWidgetItem("Side panel R") { ProcessChip(process: "cut") }
+        TreeWidgetItem("Shelf × 3") { ProcessChip(process: "cut", on: true) }.selected()
         TreeWidgetItem("Back panel") { ProcessChip(process: "CNC") }
         TreeWidgetItem("Shelf pins × 12") { ProcessChip(process: "bought") }
       }
@@ -1004,7 +1072,7 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
 } right: {
   HBoxLayout { Callout(9); Label("Properties") }
   VBoxLayout(spacing: 10) {
-    StepCard(title: "Dado joint", done: ["1 Pick the side panel", "2 Pick the shelf"], now: "3 Set the depth")
+    StepCard(title: "Dado joint", done: ["1 Pick the joint", "2 Pick the side panel", "3 Pick the shelf"], now: "4 Set the depth")
     FormLayout {
       FormRow("Depth:") { LineEdit("1/4 in").state(.focused) }
       FormRow("Width:") { LineEdit("23/32 in") }
@@ -1069,7 +1137,72 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
 
 **Purpose.** The way to reach any tool from any project type. Members who know what they want, but not where it lives, type its name; the result also teaches the shortcut. Matching names from other programs is an assumption that helps members arriving from SketchUp or Fusion.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "bookshelf — HackCAD", id: "SCR-SHELL-03", device: .wide)
+
+ZStack(alignment: .topLeading) {
+  AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", hint: "Click a plane or a face to start") tools: {
+    ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
+  } left: {
+    Label("Model tree")
+    TabWidget(selection: "Parts") {
+      Tab("Parts") {
+        TreeWidget {
+          TreeWidgetItem("Side panel L") { ProcessChip(process: "cut") }
+          TreeWidgetItem("Side panel R") { ProcessChip(process: "cut") }
+          TreeWidgetItem("Shelf × 3") { ProcessChip(process: "cut") }
+          TreeWidgetItem("Back panel") { ProcessChip(process: "CNC") }
+          TreeWidgetItem("Shelf pins × 12") { ProcessChip(process: "bought") }
+        }
+      }
+      Tab("Sketches") { Label("") }
+    }
+    .frame(maxHeight: .infinity)
+    Label("Library")
+    ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }
+  } viewport: {
+    Viewport(picture: "SCR-SHELL-03/viewport.svg")
+  } right: {
+    Label("Properties")
+    Label("Select something to see its settings").padding(6)
+    Spacer()
+  } history: {
+    Step(label: "Stock: plywood"); Step(label: "Sides"); Step(label: "Shelves"); Step(label: "Dado 1"); RollbackBar()
+  }
+  .frame(height: 866)
+  At(x: 628, y: 24) {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { LineEdit("fi", placeholderText: "Search tools, parts, settings, help").state(.focused).frame(width: 468).id("E1").ref("F-TYPE-3.AC5"); Callout(1) }
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 8) { Text("Tools").font(.headline); Callout(2) }
+        VStack(alignment: .leading, spacing: 0) {
+          ResultRow(picture: "SCR-SHELL-05/tool-fillet.svg", name: "Fillet", line: "Round an edge", key: "F")
+          HStack(spacing: 8) { Text("Select an edge first").id("E3"); Callout(3) }.padding(.leading, 58).padding(.bottom, 5)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).border(.blue, width: 2).cornerRadius(3)
+        ResultRow(picture: "SCR-SHELL-05/tool-testfit.svg", name: "Test fit", line: "Check it fits", kind: "3D print")
+        ResultRow(picture: "SCR-SHELL-05/tool-fit.svg", name: "Fit (ISO 286)", line: "Set shaft and hole sizes", kind: "Machining")
+        Separator()
+        Text("Library").font(.headline)
+        HStack { Text("Finish nail, 2 in"); Spacer(); Text("Hardware").foregroundStyle(.secondary) }.padding(5)
+        Separator()
+        Text("Settings").font(.headline)
+        HStack { Text("Member profile folder"); Spacer(); Text("Files").foregroundStyle(.secondary) }.padding(5)
+        Separator()
+        Text("Help").font(.headline)
+        HStack { Text("Fillet: rounding an edge"); Spacer() }.padding(5)
+      }
+      .frame(width: 504).id("E2").ref("F-TYPE-1.AC4")
+    }
+    .padding(10).frame(width: 526).background(.surface).border(.separator).cornerRadius(4).shadow(radius: 8)
+  }
+}
+```
 
 **States.**
 
@@ -1101,7 +1234,37 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
 
 **Purpose.** One line that answers "is my work safe, what units am I in, what have I selected?". Other areas add their own message to E4: the sketcher names what is still free, and the print tools show the bed check in E5.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "Status bar", id: "SCR-SHELL-04", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 0) {
+  At(x: 372, y: 8) {
+    VStack(alignment: .leading, spacing: 8) {
+      MenuRow(name: "Millimetres", checked: true); MenuRow(name: "Inches (fractions)"); MenuRow(name: "Inches (decimals)")
+    }
+    .padding(10).frame(width: 190).background(.surface).border(.separator)
+  }
+  StatusBar {
+    HStack(spacing: 8) { Label("Unsaved changes · recovery copy 14:32").id("E1").ref("F-APP-2.AC4"); Callout(1) }.frame(width: 350, alignment: .leading)
+    Separator()
+    HStack(spacing: 8) { Label("mm · 0.01 ▾").id("E2").ref("F-APP-1.AC2"); Callout(2) }.frame(width: 200, alignment: .leading)
+    Separator()
+    HStack(spacing: 8) { Label("1 face · 1,600 mm²").id("E3"); Callout(3) }.frame(width: 230, alignment: .leading)
+    Separator()
+    HStack(spacing: 8) { Label("2 things free: height, position").id("E4"); Callout(4) }
+    Spacer()
+    Separator()
+    HStack(spacing: 8) { Label("Prusa MK4 · fits").id("E5"); Callout(5) }
+  }
+  .frame(maxWidth: .infinity)
+}
+.frame(width: 1330)
+```
 
 **States.**
 
@@ -1138,7 +1301,69 @@ The toolbar changes with the selection and the tool set, so it must always say w
 
 The same picture is used here, in command search, on hover cards and in right-click menus. The History timeline follows the same Show pictures setting.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "Toolbar: tool-set switcher and pictures", id: "SCR-SHELL-05", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 8) {
+  Text("Hide pictures: pausing on a tool shows its picture").bold()
+  ToolBar {
+    HStack(spacing: 2) { PushButton("Model", checked: true); PushButton("Motion"); PushButton("Electronics") }.id("E1").ref("F-TYPE-3.AC2"); Callout(1)
+    Separator()
+    HStack(spacing: 4) {
+      ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude")
+      ToolButton("Fillet").state(.hover).id("E4").ref("F-TYPE-5.AC2"); Callout(4)
+      ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Mirror")
+      Separator()
+      ToolButton("Insert part"); ToolButton("Gear"); ToolButton("Test fit")
+    }
+    .id("E2").ref("F-TYPE-3.AC4"); Callout(2)
+    Spacer()
+    PushButton("Show pictures").id("E5"); Callout(5)
+  }
+  .frame(maxWidth: .infinity)
+  At(x: 520, y: 0) {
+    HStack(spacing: 10) {
+      HStack(alignment: .top, spacing: 12) {
+        Image("SCR-SHELL-05/tool-fillet.svg").resizable().frame(width: 112, height: 80)
+        VStack(alignment: .leading, spacing: 5) { Text("Fillet").font(.headline); Text("Round an edge").foregroundStyle(.secondary); Kbd("F") }
+        Spacer()
+      }
+      .padding(10).frame(width: 270).background(.surface).border(.separator).cornerRadius(4).shadow(radius: 4).id("E3").ref("F-TYPE-5.AC1")
+      Callout(3)
+    }
+  }
+  Separator()
+  Text("Show pictures: every tool shows what it does").bold()
+  ToolBar {
+    HStack(spacing: 2) { PushButton("Model", checked: true); PushButton("Motion"); PushButton("Electronics") }
+    Separator()
+    ToolCard(picture: "SCR-SHELL-05/tool-parameters.svg", name: "Parameters", line: "Named sizes")
+    ToolCard(picture: "SCR-SHELL-05/tool-sketch.svg", name: "Sketch", line: "Draw on a face")
+    ToolCard(picture: "SCR-SHELL-05/tool-extrude.svg", name: "Extrude", line: "Sketch to solid")
+    ToolCard(picture: "SCR-SHELL-05/tool-fillet.svg", name: "Fillet", line: "Round an edge", active: true)
+    ToolCard(picture: "SCR-SHELL-05/tool-hole.svg", name: "Hole", line: "Drill a hole")
+    ToolCard(picture: "SCR-SHELL-05/tool-pattern.svg", name: "Pattern", line: "Repeat copies")
+    ToolCard(picture: "SCR-SHELL-05/tool-mirror.svg", name: "Mirror", line: "Copy across a plane", width: 124)
+    Separator()
+    ToolCard(picture: "SCR-SHELL-05/tool-insert.svg", name: "Insert part", line: "From the library")
+    ToolCard(picture: "SCR-SHELL-05/tool-gear.svg", name: "Gear", line: "Gear pair")
+    ToolCard(picture: "SCR-SHELL-05/tool-testfit.svg", name: "Test fit", line: "Check it fits")
+    Spacer()
+    PushButton("Hide pictures")
+  }
+  .frame(maxWidth: .infinity)
+  HStack(spacing: 10) {
+    Text("You know these tools now. Hide the pictures to see more of your model?"); PushButton("Hide pictures"); PushButton("Keep them"); Callout(6); Spacer()
+  }
+  .padding(8).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E6").ref("F-TYPE-5.AC3")
+}
+.padding(12).frame(width: 1440)
+```
 
 **States.**
 
@@ -1180,7 +1405,69 @@ Everything that changes how the model is seen, without changing the model. The b
 
 The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open; the order 5 back, 6 bottom, 7 left is assumed. Mouse navigation is an open UX question (SRC-16#p35). SketchUp-style is assumed as the default, with Fusion-style as a setting.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "router table top — HackCAD", id: "SCR-SHELL-06", device: .wide)
+
+ZStack(alignment: .topLeading) {
+  AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", hint: "Click a plane or a face to start") tools: {
+    ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
+  } left: {
+    Label("Model tree")
+    TabWidget(selection: "Parts") {
+      Tab("Parts") {
+        TreeWidget {
+          TreeWidgetItem("Table top", expanded: true) { ProcessChip(process: "cut")
+            TreeWidgetItem("Pocket: slots"); TreeWidgetItem("Hole: opening"); TreeWidgetItem("Holes: screws"); TreeWidgetItem("Engrave: fence scale"); TreeWidgetItem("Pocket: recess")
+          }
+        }
+      }
+      Tab("Sketches") { Label("") }
+    }
+    .frame(maxHeight: .infinity)
+    Label("Library")
+    ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }
+  } viewport: {
+    ZStack(alignment: .topLeading) {
+      Image("SCR-SHELL-06/viewport.svg").resizable().frame(width: 904, height: 682).id("E5").ref("F-VIEW-1.AC2")
+      At(x: 356, y: 14) {
+        HStack(spacing: 8) { Text("Bottom (flipped on X)").bold().padding(5).background(.surface).border(.blue).cornerRadius(3).id("E4").ref("F-VIEW-1.AC3"); Callout(4) }
+      }
+      At(x: 716, y: 12) {
+        VStack(alignment: .trailing, spacing: 8) {
+          HStack(spacing: 8) { Callout(1); Image("SCR-SHELL-06/cube.svg").resizable().frame(width: 78, height: 73).id("E1").ref("F-VIEW-1.AC1") }
+          HStack(spacing: 8) { Callout(2); PushButton("Orthographic").id("E2") }
+          HStack(spacing: 8) { Callout(3); PushButton("Shaded with edges ▾").id("E3").ref("F-VIEW-2.AC2") }
+        }
+        .frame(width: 176, alignment: .trailing)
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+  } right: {
+    Label("Properties")
+    Label("Select something to see its settings").padding(6)
+    Spacer()
+  } history: {
+    Step(label: "Stock: MDF"); Step(label: "Table top"); Step(label: "Slots"); Step(label: "Opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Recess"); RollbackBar()
+  }
+  .frame(height: 866)
+  At(x: 78, y: 24) {
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 9) {
+        MenuRow(name: "Realistic"); MenuRow(name: "Show print colours"); MenuRow(name: "Show materials", checked: true)
+      }
+      .frame(width: 150).id("E6").ref("F-VIEW-6.AC3")
+      Callout(6)
+    }
+    .padding(10).frame(width: 210).background(.surface).border(.separator).shadow(radius: 4)
+  }
+  .zIndex(20)
+}
+```
 
 **States.**
 
@@ -1218,7 +1505,50 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 **Purpose.** A slice through the view for checking walls, lips and clearances. It is a way of looking, not a feature: nothing joins the history and exports are unaffected. The hatching means colour is not the only cue for cut material. Arrow-key steps are assumed.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "Gridfinity bins — HackCAD", id: "SCR-SHELL-07", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", saved: "Saved", units: "mm · 0.01", hint: "Drag the arrow, or type an offset") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Shell"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Bin 2 × 1") { ProcessChip(process: "print") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Gridfinity") }
+} viewport: {
+  VStack { Viewport(picture: "SCR-SHELL-07/viewport.svg", cube: "shared/cube-iso.svg") }.id("E2").ref("F-VIEW-3.AC1")
+} right: {
+  Label("Section view").bold()
+  VBoxLayout(spacing: 12) {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Label("Plane"); Callout(1) }
+      GridLayout(columns: 2, spacing: 6) { PushButton("Front", checked: true); PushButton("Top"); PushButton("Right"); PushButton("Pick a face") }
+    }
+    .id("E1")
+    HStack(spacing: 8) { Label("Offset"); LineEdit("20.75 mm").state(.focused).id("E3").ref("F-VIEW-3.AC2"); Callout(3) }
+    HStack(spacing: 8) { PushButton("Flip").id("E4"); Callout(4); Spacer() }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); Callout(5); HStack(spacing: 8) { PushButton("Close section"); PushButton("Done", default: true) }.id("E5").ref("F-VIEW-3.AC3") }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch: profile"); Step(label: "Bin body"); Step(label: "Shell 1"); Step(label: "Divider"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -1253,7 +1583,83 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 **Purpose.** The one home for anything unusual about the view. It sits in the lower-right corner, where other overlays (the history preview, a tool's picture) stack above it, so the toolbar and the middle of the model stay free. Later areas add their own counts, such as unmade connections on a proto board.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "retro handheld — HackCAD", id: "SCR-SHELL-08", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "Electronics", saved: "Saved", units: "mm · 0.01", hint: "Click the first corner") tools: {
+  ToolButton("Line"); ToolButton("Rectangle", checked: true); ToolButton("Circle"); ToolButton("Arc"); ToolButton("Slot"); ToolButton("Polygon"); ToolButton("Ellipse"); ToolButton("Spline"); ToolButton("Text")
+  Separator()
+  ToolButton("Project"); ToolButton("Offset"); ToolButton("Trim"); ToolButton("Fillet"); ToolButton("Mirror"); ToolButton("Sketch pattern"); ToolButton("Construction")
+  Separator()
+  ToolButton("Dimension"); ToolButton("Constrain ▾")
+  Spacer()
+  PushButton("✓ Finish sketch").border(.green)
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Case, front shell") { ProcessChip(process: "print") }
+        TreeWidgetItem("Case, back shell") { ProcessChip(process: "print") }
+        TreeWidgetItem("Main board", expanded: true) { TreeWidgetItem("Board outline").selected() }
+        TreeWidgetItem("Display") { ProcessChip(process: "bought") }
+        TreeWidgetItem("Pi Zero") { ProcessChip(process: "bought") }
+        TreeWidgetItem("LiPo") { ProcessChip(process: "bought") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Modules"); ListWidgetItem("Connectors"); ListWidgetItem("Hardware") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-SHELL-08/viewport.svg")
+    At(x: 452, y: 424) {
+      VStack(alignment: .trailing, spacing: 8) {
+        VStack(alignment: .leading, spacing: 7) {
+          VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 8) { Text("References").bold(); Callout(2) }
+            HStack(spacing: 6) {
+              VStack(alignment: .leading, spacing: 1) { Text("Case openings"); Text("Case, front shell · linked").font(.caption).foregroundStyle(.secondary) }
+              Spacer()
+              HStack(spacing: 4) { PushButton("", systemImage: "eye"); PushButton("Copy into sketch"); PushButton("Remove") }.id("E3"); Callout(3)
+            }
+            HStack(spacing: 6) {
+              VStack(alignment: .leading, spacing: 1) { Text("Button grid"); Text("Case, front shell · linked").font(.caption).foregroundStyle(.secondary) }
+              Spacer()
+              HStack(spacing: 4) { PushButton("", systemImage: "eye"); PushButton("Copy into sketch"); PushButton("Remove") }.padding(.trailing, 30)
+            }
+          }
+          .id("E2").ref("F-VIEW-5.AC2")
+          Separator()
+          HStack(spacing: 8) { Text("Free parts").bold(); Link("Pi Zero", destination: "#"); Link("LiPo", destination: "#"); Callout(4) }.id("E4").ref("F-VIEW-5.AC3")
+          Separator()
+          HStack(spacing: 8) { Text("Parts in front are see-through").id("E5").ref("F-VIEW-4.AC1"); Callout(5) }
+        }
+        .padding(8).frame(width: 440).background(.surface).border(.separator).cornerRadius(4)
+        HStack(spacing: 8) { Callout(1); Image("SCR-SHELL-08/pill.svg").resizable().frame(width: 112, height: 28).id("E1").ref("F-VIEW-5.AC1") }
+      }
+    }
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity)
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    FormLayout { FormRow("Width:") { LineEdit("") }; FormRow("Height:") { LineEdit("") } }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Front shell"); Step(label: "Back shell"); Step(label: "Board outline", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -1289,7 +1695,55 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 **Purpose.** Where a member gives bodies a realistic look. The grain arrow is the same one the woodworking tools record on the part, so turning it here also changes the direction in the cut list.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "coffee table — HackCAD", id: "SCR-SHELL-09", device: .wide)
+
+AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "5 parts selected", hint: "Drag a board's grain arrow to turn the grain") tools: {
+  ToolButton("Appearance", checked: true); ToolButton("Cut list"); ToolButton("Lumber order"); ToolButton("Plans"); ToolButton("BOM")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg × 4") { ProcessChip(process: "cut") }
+        TreeWidgetItem("Apron × 4") { ProcessChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Top") { ProcessChip(process: "cut", on: true) }.selected()
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }
+} viewport: {
+  VStack { Viewport(picture: "SCR-SHELL-09/viewport.svg", cube: "shared/cube-iso.svg") }.id("E3").ref("F-VIEW-6.AC1")
+} right: {
+  Label("Appearance").bold()
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    HStack(spacing: 8) { Label("Applies to"); Text("Top and 4 aprons").bold().id("E2"); Callout(2) }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Wood").font(.headline); Callout(1) }
+      HStack(spacing: 4) { Swatch(color: "#75482a", name: "Walnut", current: true); Swatch(color: "#e0c48c", name: "Maple"); Swatch(color: "#c69a5e", name: "Oak") }
+      Text("Metal").font(.headline)
+      HStack(spacing: 4) { Swatch(color: "#c9ced3", name: "Aluminium"); Swatch(color: "#8b9299", name: "Steel"); Swatch(color: "#d1a93f", name: "Brass") }
+      Text("Translucent").font(.headline)
+      HStack(spacing: 4) { Swatch(color: "#dfeef5", name: "PETG translucent", width: 124) }
+      Text("Glowing").font(.headline)
+      HStack(spacing: 4) { Swatch(color: "#ffe9a8", name: "Warm white"); Swatch(color: "#ff6b5e", name: "Red") }
+    }
+    .id("E1")
+    Spacer()
+  }
+  .padding(4).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Top"); Step(label: "Aprons"); Step(label: "Legs"); Step(label: "Mortise and tenon"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -1321,7 +1775,66 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 **Purpose.** A small panel that reads sizes from the model. Values look like reference dimensions, so they are not mistaken for numbers that drive the model. The exact strings, the Copy button and the Shift+M key are assumed; the reference guide gives the key as M, which is already Joint.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "camera slider — HackCAD", id: "SCR-SHELL-10", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", saved: "Saved", units: "mm · 0.01", selected: "2 edges", hint: "Click a point, edge or face") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+  Separator()
+  ToolButton("Section"); ToolButton("Measure", checked: true)
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Base") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+        TreeWidgetItem("Rail") { ProcessChip(process: "bought") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Motion") }
+} viewport: {
+  VStack { Viewport(picture: "SCR-SHELL-10/viewport.svg", cube: "shared/cube-iso.svg") }.id("E5").ref("F-VIEW-7.AC3")
+} right: {
+  Label("Measure").bold()
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 8) { Text("Picks").foregroundStyle(.secondary); Callout(1) }
+      HStack { Text("1  Edge of Base"); Spacer(); ToolButton("✕") }.padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+      HStack { Text("2  Edge of Base"); Spacer(); ToolButton("✕") }.padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E1")
+    VStack(alignment: .leading, spacing: 2) {
+      HStack(spacing: 8) { Text("Distance").foregroundStyle(.secondary); Callout(2) }
+      HStack(spacing: 8) { Text("52.00 mm").font(.title); Spacer(); Callout(4); PushButton("Copy").id("E4").ref("F-VIEW-7.AC5") }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E2")
+    Separator()
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Text("More values").foregroundStyle(.secondary); Callout(3) }
+      ValueRow(name: "Centre to centre", value: "60.00 mm")
+      ValueRow(name: "Along X", value: "52.00 mm")
+      ValueRow(name: "Along Y", value: "0.00 mm")
+      ValueRow(name: "Along Z", value: "0.00 mm")
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E3").ref("F-VIEW-7.AC1")
+    Spacer()
+    HStack(spacing: 8) { Spacer(); Callout(6); HStack(spacing: 8) { PushButton("Clear"); PushButton("Done", default: true) }.id("E6") }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch: base"); Step(label: "Extrude 1"); Step(label: "Hole: bearing"); Step(label: "Holes: M8"); Step(label: "Holes: corners"); RollbackBar()
+}
+```
 
 **States.**
 

@@ -1,0 +1,37 @@
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Publish as sample project", id: "DLG-LIB-02", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(alignment: .leading, spacing: 14) {
+  HStack(alignment: .top, spacing: 24) {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 8) { Label("Gallery:").frame(width: 66); ComboBox(items: ["HackPGH gallery", "My samples"], currentText: "HackPGH gallery").frame(width: 260).id("E2"); Callout(2) }
+      HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 8) { Label("Title:").frame(width: 66); LineEdit("Flying toaster").frame(width: 260) }
+          HStack(alignment: .top, spacing: 8) { Label("Description:").frame(width: 66); PlainTextEdit(plainText: "A desk toy with flapping wings, driven by one small gear motor.", rows: 3).frame(width: 260) }
+        }
+        .id("E1")
+        Callout(1)
+      }
+      HStack(spacing: 8) { Text("Include").bold(); Callout(3) }
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { CheckBox("Motion study", checked: true).frame(width: 110); Text("the flapping wings and their drive").foregroundStyle(.secondary) }
+        HStack(spacing: 8) { CheckBox("Print plates", checked: true).frame(width: 110); Text("the parts laid out to print").foregroundStyle(.secondary) }
+        HStack(spacing: 8) { CheckBox("Pin map", checked: true).frame(width: 110); Text("which wire goes to which pin").foregroundStyle(.secondary) }
+      }
+      .id("E3")
+    }
+    .frame(width: 380)
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Picture").bold(); Callout(4) }
+      VStack(alignment: .leading, spacing: 8) {
+        Image("DLG-LIB-02/toaster.svg").resizable().frame(width: 300, height: 170).border(.separator)
+        HStack(spacing: 12) { RadioButton("From the current view"); RadioButton("Moving", checked: true) }
+      }
+      .id("E4")
+    }
+  }
+  HStack(spacing: 8) { Spacer(); PushButton("Publish", default: true).id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 740)

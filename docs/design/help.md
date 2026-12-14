@@ -306,7 +306,39 @@ flowchart TD
 
 **Purpose.** A short form with nothing hidden: the preview is the whole report. The system details cannot be edited in the form, so what the developer reads is reliable. A tester who does not want to share them can cancel.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Report a problem", id: "DLG-HELP-01", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(alignment: .leading, spacing: 10) {
+  HStack(spacing: 8) { Label("Title"); Callout(1) }
+  LineEdit("Fillet fails on the lip of the phone stand").state(.focused).id("E1")
+  HStack(spacing: 8) { Label("What happened?"); Callout(2) }
+  PlainTextEdit(plainText: "I picked the short edge at the front of the lip and typed 2 mm.\nI expected a round edge. The fillet turned red and the edge stayed sharp.", rows: 4).id("E2")
+  HStack(spacing: 8) { Label("This will be posted"); Callout(3) }
+  VStack(alignment: .leading, spacing: 5) {
+    Text("Fillet fails on the lip of the phone stand").bold()
+    Text("I picked the short edge at the front of the lip and typed 2 mm. I expected a round edge. The fillet turned red and the edge stayed sharp.")
+    Separator()
+    Text("Version and build: HackCAD 0.1.0, build 214")
+    Text("System: Windows 11, 64-bit")
+    Text("Graphics card and driver: integrated graphics, driver 31.0.101")
+    Text("Workspace: Model")
+    Text("Label: tester-report")
+    Text("Repository: hackpgh/HackCAD-prototype")
+  }
+  .padding(10).frame(maxWidth: .infinity, alignment: .leading).border(.separator).id("E3").ref("F-APP-3.AC1")
+  HStack(spacing: 8) {
+    Spacer()
+    PushButton("Cancel").id("E5"); Callout(5)
+    PushButton("Send report", default: true).id("E4").ref("F-APP-3.AC3"); Callout(4)
+  }
+}
+.padding(16).frame(width: 600)
+```
 
 **States.**
 
@@ -343,7 +375,44 @@ flowchart TD
 
 **Purpose.** Reports are for testers, so the setting is out of the way of other members. The app never writes the token to a file, even when the computer has no credential store.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "Settings", id: "DLG-HELP-02", device: .fit, chrome: "windows", window: "dialog")
+
+HStack(alignment: .top, spacing: 16) {
+  VStack(alignment: .leading, spacing: 6) {
+    PageRow(name: "Appearance"); PageRow(name: "Navigation"); PageRow(name: "Learning"); PageRow(name: "Files"); PageRow(name: "Tester reports", current: true); PageRow(name: "Network")
+    Spacer()
+  }
+  .padding(8).frame(width: 150, height: 270).background(.surface).border(.separator)
+  VStack(alignment: .leading, spacing: 12) {
+    Text("Tester reports").font(.headline)
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text("For testers: send problem reports straight to the developers. You need a GitHub token for the repository with Issues: read and write")
+        Link("How to make a token", destination: "#")
+      }
+      .id("E1")
+      Callout(1)
+    }
+    HStack(spacing: 8) { Label("Repository").frame(width: 72); LineEdit("hackpgh/HackCAD-prototype").frame(width: 300).id("E2"); Callout(2) }
+    HStack(spacing: 8) { Label("Token").frame(width: 72); LineEdit("", echoMode: .password).frame(width: 300).id("E3"); Callout(3) }
+    Text("A token is saved on this computer").foregroundStyle(.secondary).padding(.leading, 80)
+    HStack(spacing: 8) {
+      PushButton("Save token", default: true).id("E4").ref("F-APP-3.AC2"); Callout(4)
+      PushButton("Remove token").id("E5"); Callout(5)
+    }
+    Text("✓ Ready. Help ▸ Report a problem is now in the menu").foregroundStyle(.green)
+    Spacer()
+  }
+  .frame(width: 470, height: 270)
+}
+.padding(16).frame(width: 670)
+```
 
 **States.**
 
@@ -378,7 +447,57 @@ flowchart TD
 
 **Purpose.** One sentence on what to do next. It also carries small choices that belong to the active tool, so no dialog is needed. Questions and failures are information, not instruction, so they stay after the hints have faded.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "phone stand — HackCAD", id: "SCR-HELP-01", device: .wide)
+
+ZStack(alignment: .topLeading) {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", saved: "Unsaved changes", units: "mm · 0.01", selected: "1 edge") tools: {
+    ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet", checked: true); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+  } left: {
+    Label("Model tree")
+    TabWidget(selection: "Parts") {
+      Tab("Parts") { TreeWidget { TreeWidgetItem("Stand") { ProcessChip(process: "print", on: true) }.selected() } }
+      Tab("Sketches") { Label("") }
+    }
+    .frame(maxHeight: .infinity)
+    Label("Library")
+    ListWidget { ListWidgetItem("Hardware") }
+  } viewport: {
+    Viewport(picture: "SCR-HELP-01/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Fillet").bold()
+    VBoxLayout(spacing: 10) {
+      FormLayout { FormRow("Radius:") { LineEdit("2 mm").state(.focused) } }
+      Spacer()
+      HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1", state: "failed"); Step(label: "Fillet 2 · preview", state: "active"); RollbackBar()
+  }
+  .frame(height: 866)
+  At(x: 258, y: 736) {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) {
+        HStack(spacing: 8) { Text("⚠ Fillet too large for this edge").bold().foregroundStyle(.red); PushButton("Show") }.id("E3").ref("F-APP-4.AC1"); Callout(3)
+      }
+      Separator()
+      HStack(spacing: 8) {
+        Text("Click an edge to round it · F").id("E1").ref("F-APP-4.AC1"); Callout(1)
+        Link("Why", destination: "#").id("E4"); Callout(4)
+        Spacer()
+        PushButton("Select the matching one too?").id("E2"); Callout(2)
+      }
+    }
+    .padding(8).frame(width: 902).background(.surface).border(.separator)
+  }
+}
+```
 
 **States.**
 
@@ -395,7 +514,7 @@ flowchart TD
 | Element | Content source | Behaviour |
 |---|---|---|
 | Hint sentence with its shortcut, such as "Click a face to sketch on it · S" | the active tool, its state and the selection | one sentence; bottom of the viewport, above the timeline |
-| Choice buttons inside the bar | the active tool | such as "Select the matching one too?" or "Show all · Dimensions only · None" in a sketch |
+| Choice buttons inside the bar | the active tool | such as "Select the matching one too?" or "Show all · Show dimensions · Show none" in a sketch |
 | Coach line | the last failure | a warning triangle and the first sentence of SCR-HELP-03 with "Show" |
 | "Why" link | the recommendation being shown | opens the one-line reason |
 
@@ -413,7 +532,59 @@ flowchart TD
 
 **Purpose.** For tools with more than one step, such as joinery, splitting for the bed and CAM operations. The card observes the member's work; it never blocks them.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "bookshelf — HackCAD", id: "SCR-HELP-02", device: .wide)
+
+AppWindow(type: "Woodworking", saved: "Saved", units: "in · 1/32", selected: "1 part selected", hint: "Click the shelf") tools: {
+  ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery", checked: true); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Side panel L") { ProcessChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Side panel R") { ProcessChip(process: "cut") }
+        TreeWidgetItem("Shelf × 3") { ProcessChip(process: "cut") }
+        TreeWidgetItem("Back panel") { ProcessChip(process: "CNC") }
+        TreeWidgetItem("Shelf pins × 12") { ProcessChip(process: "bought") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware") }
+} viewport: {
+  Viewport(picture: "SCR-HELP-02/viewport.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    HStack(spacing: 8) { Text("Step 3 of 6 · Pick the shelf ▾").id("E2").ref("F-TYPE-4.AC2"); Callout(2); Spacer() }
+    HStack(alignment: .top, spacing: 8) {
+      StepCard(title: "Dado joint", done: ["1 Pick the joint", "2 Pick the side panel"], now: "3 Pick the shelf", next: ["4 Set the depth", "5 Set the fit", "6 Apply to all"]).id("E1").ref("F-TYPE-4.AC1")
+      Callout(1)
+    }
+    FormLayout {
+      FormRow("Depth:") { LineEdit("1/4 in") }
+    }
+    HStack(alignment: .top, spacing: 8) { Text("1/4 in deep: a third of the 3/4 in side panel").font(.caption).foregroundStyle(.secondary).id("E3"); Callout(3) }
+    FormLayout {
+      FormRow("Width:") { LineEdit("23/32 in") }
+      FormRow("Fit:") { ComboBox(items: ["Snug", "Loose"], currentText: "Snug") }
+    }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: plywood"); Step(label: "Sides"); Step(label: "Shelves"); Step(label: "Dado 1 · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -446,7 +617,53 @@ flowchart TD
 
 **Purpose.** Every failure is explained in the same order: what, why, and two ways on. It never takes over the window, because the member may want to carry on and fix it later. It never fades with guided mode.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "phone stand — HackCAD", id: "SCR-HELP-03", device: .wide)
+
+ZStack(alignment: .topLeading) {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", saved: "Unsaved changes", units: "mm · 0.01", hint: "Click a plane or a face to start") tools: {
+    ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+  } left: {
+    Label("Model tree")
+    TabWidget(selection: "Parts") {
+      Tab("Parts") {
+        TreeWidget {
+          TreeWidgetItem("⚠ Stand", expanded: true) { ProcessChip(process: "print")
+            TreeWidgetItem("Sketch 1"); TreeWidgetItem("Extrude 1"); TreeWidgetItem("⚠ Fillet 1").foregroundStyle(.red)
+          }
+        }
+      }
+      Tab("Sketches") { Label("") }
+    }
+    .frame(maxHeight: .infinity)
+    Label("Library")
+    ListWidget { ListWidgetItem("Hardware") }
+  } viewport: {
+    Viewport(picture: "SCR-HELP-03/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Properties")
+    Label("Select something to see its settings").padding(6)
+    Spacer()
+  } history: {
+    Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1", state: "failed"); RollbackBar()
+  }
+  .frame(height: 866)
+  At(x: 270, y: 600) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Text("⚠ Fillet too large for this edge").font(.headline).foregroundStyle(.red).id("E1").ref("F-APP-4.AC2"); Callout(1); Spacer(); Text("Fillet 1").foregroundStyle(.secondary); ToolButton("✕") }
+      HStack(spacing: 8) { Text("The edge is 3 mm long and the radius is 2 mm").id("E2"); Callout(2) }
+      HStack(spacing: 8) { PushButton("Try 1.5 mm", default: true).id("E3").ref("F-APP-4.AC3"); Callout(3); PushButton("Edit fillet").id("E4"); Callout(4) }
+      HStack(spacing: 8) { Link("Suppress", destination: "#").id("E5"); Callout(5); Link("Details", destination: "#").padding(.leading, 10).id("E6"); Callout(6) }
+    }
+    .padding(12).frame(width: 420).background(.surface).border(.red, width: 2).cornerRadius(4).shadow(radius: 6)
+  }
+}
+```
 
 **States.**
 
@@ -482,7 +699,65 @@ flowchart TD
 
 **Purpose.** A real project built in the real window, one step at a time. It uses the member's own clicks, so what is learned carries over directly. Ctrl/Cmd+J for jumping to the ringed control is assumed.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "phone stand — HackCAD", id: "SCR-HELP-04", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", saved: "Saved", units: "mm · 0.01", selected: "1 region", hint: "Drag the arrow or type a distance, then press Enter") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude", checked: true); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Stand") { ProcessChip(process: "print", on: true) }.selected() } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware") }
+} viewport: {
+  Viewport(picture: "SCR-HELP-04/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  VStack(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 8) { Text("Make a phone stand").font(.headline); Callout(1) }
+      HStack { Text("4 of 10"); Spacer(); Text("6 min left").foregroundStyle(.secondary) }
+      ProgressBar(value: 40, textVisible: false)
+    }
+    .frame(maxWidth: .infinity).id("E1").ref("F-APP-4.AC4")
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text("Type 60 in Distance, then press Enter").bold()
+        Text("Why: 60 mm is wide enough to hold a phone steady").foregroundStyle(.secondary)
+      }
+      .id("E2")
+      Spacer()
+      Callout(2)
+    }
+    HStack(spacing: 8) { PushButton("Show me").id("E3"); Callout(3) }
+    HStack(spacing: 8) { HStack(spacing: 8) { PushButton("Back"); PushButton("Skip step") }.id("E4"); Callout(4) }
+    HStack(spacing: 8) { PushButton("Leave tutorial").id("E5"); Callout(5) }
+  }
+  .padding(8).frame(maxWidth: .infinity).background(.surface).border(.blue).cornerRadius(4)
+  Label("Extrude").bold()
+  VBoxLayout(spacing: 10) {
+    FormLayout {
+      FormRow("Profile:") { LineEdit("1 region") }
+      FormRow("Distance:") { LineEdit("60 mm").state(.focused).highlight(color: .blue) }
+      FormRow("Direction:") { ComboBox(items: ["One side", "Symmetric", "Two distances"], currentText: "One side") }
+      FormRow("Operation:") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "New body") }
+    }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch 1"); Step(label: "Extrude 1 · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 

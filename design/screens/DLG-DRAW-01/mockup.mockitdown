@@ -1,0 +1,40 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "New sheet", id: "DLG-DRAW-01", device: .fit, chrome: "windows", window: "dialog")
+
+HStack(alignment: .top, spacing: 20) {
+  VStack(alignment: .leading, spacing: 8) {
+    HStack(spacing: 8) { Text("What to draw").bold(); Callout(1) }
+    ListWidget {
+      ListWidgetItem("bookshelf") { Image("DLG-DRAW-01/all.svg").frame(width: 48, height: 32) }
+      ListWidgetItem("Side panel L") { Image("DLG-DRAW-01/side.svg").frame(width: 48, height: 32) }
+      ListWidgetItem("✓ Shelf") { Image("DLG-DRAW-01/shelf.svg").frame(width: 48, height: 32) }.selected()
+      ListWidgetItem("Back panel") { Image("DLG-DRAW-01/back.svg").frame(width: 48, height: 32) }
+    }
+    .id("E1")
+    HStack(spacing: 8) { Text("Sheet").bold(); Callout(2) }
+    VStack(alignment: .leading, spacing: 8) {
+      ListWidget { ListWidgetItem("✓ Letter").selected(); ListWidgetItem("Tabloid"); ListWidgetItem("A4"); ListWidgetItem("A3") }
+      HStack(spacing: 18) { RadioButton("Landscape", checked: true); RadioButton("Portrait") }
+    }
+    .id("E2")
+    HStack(spacing: 8) { Text("Projection").bold(); Callout(3) }
+    HStack(spacing: 8) {
+      PictureButton(picture: "DLG-DRAW-01/third.svg", name: "Third angle (US)", w: 148, h: 72, width: 162, selected: true)
+      PictureButton(picture: "DLG-DRAW-01/first.svg", name: "First angle (Europe)", w: 148, h: 72, width: 162)
+    }
+    .id("E3")
+  }
+  .frame(width: 332)
+  VStack(alignment: .leading, spacing: 8) {
+    HStack(spacing: 8) { Text("Template").bold(); Callout(4) }
+    HStack(spacing: 18) { RadioButton("Plain"); RadioButton("Shop drawing"); RadioButton("Woodworking plan", checked: true); RadioButton("Casting") }.id("E4")
+    HStack(spacing: 8) { Text("Preview").bold(); Callout(5); Spacer(); Text("Scale 1:4") }.padding(.top, 8)
+    Image("DLG-DRAW-01/preview.svg").resizable().frame(width: 440, height: 346).id("E5")
+    Spacer()
+    HStack(spacing: 8) { Spacer(); PushButton("Create sheet", default: true).state(.focused).id("E6"); Callout(6) }
+  }
+  .frame(width: 440)
+}
+.padding(16).frame(width: 824)

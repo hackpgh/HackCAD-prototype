@@ -1,0 +1,59 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-MACH-02", device: .wide)
+
+struct FitRow: View {
+  var name: String
+  var use: String
+  var selected: Bool = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) { Text(selected ? "✓ \(name)" : name).bold(); Text(use).font(.caption) }
+      .padding(.horizontal, 7).padding(.vertical, 4).frame(width: 256, alignment: .leading).background(selected ? .blue.opacity(0.18) : .surface).border(selected ? .blue : .separator, width: selected ? 2 : 1)
+  }
+}
+
+AppWindow(type: "Machining", units: "mm · 0.01", selected: "Bore Ø22 selected", hint: "Choose how the shaft should fit, then press Enter") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet")
+  ToolButton("Hole"); ToolButton("Fit", checked: true); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Y rails × 2") { ProcessChip(process: "bought") }; TreeWidgetItem("X beam") { ProcessChip(process: "bought") }; TreeWidgetItem("Side plate") { ProcessChip(process: "cast", on: true) }.selected() } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Metal stock"); ListWidgetItem("Hardware"); ListWidgetItem("Bearings") }
+} viewport: {
+  Viewport(picture: "SCR-MACH-02/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 8) {
+    HStack(spacing: 8) { Head(title: "Tolerance"); Callout(1) }
+    VStack(alignment: .leading, spacing: 4) {
+      Choice(items: ["None", "±", "Plus and minus"], now: "Fit")
+      Choice(items: ["Limits", "Fit"], now: "Fit")
+    }
+    .id("E1")
+    HStack(spacing: 6) { HStack(spacing: 6) { Label("Plus"); LineEdit("0.021").frame(width: 62); Label("Minus"); LineEdit("0").frame(width: 62) }.id("E2"); Callout(2) }
+    HStack(spacing: 8) { Head(title: "Fit"); Callout(3) }
+    VStack(spacing: 0) {
+      FitRow(name: "Sliding · H7/g6", use: "Moves by hand, without play you can feel", selected: true)
+      FitRow(name: "Locating · H7/h6", use: "Goes together by hand, stays in line")
+      FitRow(name: "Press · H7/p6", use: "Pushed in with a press, stays put")
+    }
+    .id("E3")
+    HStack(spacing: 6) { HStack(spacing: 6) { Label("Hole"); LineEdit("H7").frame(width: 62); Label("Shaft"); LineEdit("g6").frame(width: 62) }.id("E4"); Callout(4) }
+    HStack(spacing: 8) { Head(title: "Result"); Callout(5) }
+    VStack(alignment: .leading, spacing: 3) { Text("22.000 to 22.021"); Text("gap 0.007 to 0.041") }.id("E5")
+    HStack(spacing: 8) { Head(title: "Gap"); Callout(6) }
+    Image("SCR-MACH-02/gap.svg").resizable().frame(width: 242, height: 130).id("E6")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Fillets"); Step(label: "Machined"); Step(label: "Fit · preview", state: "active")
+  RollbackBar()
+}

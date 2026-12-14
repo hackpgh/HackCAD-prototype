@@ -124,7 +124,61 @@ flowchart TD
 
 **Purpose.** Where a member says which printer they will use, and where the numbers behind fits live. Clearances are edited here and nowhere else, because they describe the machine and not the project.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "Printer", id: "DLG-PRINT-01", device: .fit, chrome: "windows", window: "dialog")
+
+struct PrinterCard: View {
+  var picture: String
+  var name: String
+  var bed: String
+  var slots: String
+  var selected: Bool = false
+  var body: some View {
+    HStack(spacing: 12) {
+      Image(picture).resizable().frame(width: 84, height: 64)
+      VStack(alignment: .leading, spacing: 3) { Text(name).bold(); Text(bed); Text(slots).foregroundStyle(.secondary) }
+      Spacer()
+      if selected { Text("✓").bold() }
+    }
+    .padding(8).frame(maxWidth: .infinity).background(.surface)
+    .border(selected ? .blue : .separator, width: selected ? 3 : 1).cornerRadius(4)
+  }
+}
+
+VStack(alignment: .leading, spacing: 14) {
+  HStack(alignment: .top, spacing: 20) {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Printers").bold(); Callout(1) }
+      VStack(spacing: 8) {
+        PrinterCard(picture: "DLG-PRINT-01/bedslinger.svg", name: "Prusa MK4", bed: "250 × 210 × 220 mm", slots: "1 slot")
+        PrinterCard(picture: "DLG-PRINT-01/enclosed.svg", name: "Bambu P1S + AMS", bed: "256 × 256 × 256 mm", slots: "4 slots")
+        PrinterCard(picture: "DLG-PRINT-01/bedslinger.svg", name: "My Prusa MK4", bed: "250 × 210 × 220 mm", slots: "1 slot", selected: true)
+      }
+      .id("E1")
+    }
+    .frame(width: 310)
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("My Prusa MK4").bold(); Callout(2) }
+      TableWidget(columns: ["Setting", "Value", "From"], rows: [["Build volume", "250 × 210 × 220 mm", "Prusa MK4 profile"], ["Nozzle", "0.4 mm", "Prusa MK4 profile"], ["Slots", "1", "Prusa MK4 profile"]]).id("E2")
+      HStack(spacing: 8) { Text("Clearances").bold(); Callout(3) }.padding(.top, 8)
+      TableWidget(columns: ["Clearance", "Value", "Name", "From"], rows: [
+        ["Tight · press fits", "0.05 mm", "printer.press", "Prusa MK4 profile"],
+        ["Normal · sliding fits", "0.22 mm", "printer.slip", "from Test fit, 3 Dec"],
+        ["Loose · print-in-place hinges", "0.3 mm", "printer.run", "from Test fit, 3 Dec"],
+        ["Clearance · drop-in parts", "0.25 mm", "printer.clear", "Prusa MK4 profile"]]).id("E3")
+      HStack(spacing: 8) { PushButton("Edit clearances").id("E4"); Callout(4) }
+    }
+    .frame(width: 560)
+  }
+  HStack(spacing: 8) { Spacer(); PushButton("Use this printer", default: true).state(.focused).id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 924)
+```
 
 **States.**
 
@@ -158,7 +212,56 @@ flowchart TD
 
 **Purpose.** The place where bodies become plates. It appears in 3D print projects, or once any body is marked for printing. The slicer is the next stop, so this tab only decides what the slicer cannot know: colour, orientation, quantity and grouping.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "flying toaster — HackCAD", id: "SCR-PRINT-01", device: .wide)
+
+struct Plate: View {
+  var picture: String
+  var name: String
+  var selected: Bool = false
+  var body: some View {
+    VStack(spacing: 3) { Image(picture).resizable().frame(width: 180, height: 92); if selected { Text(name).bold() } else { Text(name) } }
+      .padding(5).background(.surface).border(selected ? .blue : .separator, width: selected ? 3 : 1).cornerRadius(3)
+  }
+}
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Print", type: "3D print", units: "mm · 0.01",
+  selected: HStack(spacing: 8) { Text("✓ fits the Bambu P1S + AMS (256 × 256)").foregroundStyle(.green).id("E6"); Callout(6) },
+  hint: "Drag a filament onto a body or face") tools: {
+  HBoxLayout(spacing: 4) { ToolButton("Orient"); ToolButton("Supports"); ToolButton("Pack ▾"); ToolButton("Export 3MF") }.id("E4")
+  Callout(4)
+} left: {
+  HBoxLayout { Callout(3); Label("Bodies") }
+  Bodies().id("E3")
+} viewport: {
+  VStack(spacing: 8) {
+    ZStack(alignment: .topTrailing) {
+      Image("SCR-PRINT-01/viewport.svg").resizable().frame(width: 904, height: 540)
+      Image("shared/cube-iso.svg").resizable().frame(width: 64, height: 64).padding(10)
+    }
+    HStack(spacing: 12) {
+      Plate(picture: "SCR-PRINT-01/plate1.svg", name: "Plate 1 · PLA", selected: true)
+      Plate(picture: "SCR-PRINT-01/plate2.svg", name: "Plate 2 · PLA")
+      Plate(picture: "SCR-PRINT-01/plate3.svg", name: "Plate 3 · PETG")
+    }
+  }
+  .frame(width: 904, height: 682).id("E5")
+} right: {
+  HBoxLayout { Callout(1); Label("Printer") }
+  PushButton("Bambu P1S + AMS · 256 × 256 × 256 mm").frame(maxWidth: .infinity).id("E1")
+  HBoxLayout { Callout(2); Label("Filaments") }.padding(.top, 8)
+  Filaments().id("E2")
+  Spacer()
+} history: {
+  Step(label: "Split"); Step(label: "Windows"); Step(label: "Wings"); Step(label: "Text: TOAST")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -197,7 +300,69 @@ flowchart TD
 
 **Purpose.** Teaches what orientation does by showing two or more choices beside each other (UF-62). The recommended one is marked, never forced.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "flying toaster — HackCAD", id: "SCR-PRINT-02", device: .wide)
+
+struct Candidate: View {
+  var picture: String
+  var finish: String
+  var supports: String
+  var height: String
+  var width: Int = 280
+  var selected: Bool = false
+  @ViewBuilder var mark: (some View)?
+  var body: some View {
+    HStack(alignment: .top, spacing: 8) {
+      Image(picture).resizable().frame(width: 130, height: 84)
+      VStack(alignment: .leading, spacing: 4) { Text("Finish: \(finish)"); Text("Supports: \(supports)"); Text("Height: \(height)"); mark }
+      Spacer()
+    }
+    .padding(8).frame(width: width, height: 122).background(.surface).border(selected ? .blue : .separator, width: selected ? 3 : 1).cornerRadius(4)
+  }
+}
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Print", type: "3D print", units: "mm · 0.01", selected: "Body left selected", hint: "Press Enter to use the selected card") tools: {
+  ToolButton("Orient", checked: true); ToolButton("Supports"); ToolButton("Pack ▾"); ToolButton("Export 3MF")
+} left: {
+  Label("Bodies")
+  Bodies(first: true)
+} viewport: {
+  VStack(alignment: .leading, spacing: 8) {
+    ZStack(alignment: .topTrailing) {
+      Image("SCR-PRINT-02/viewport.svg").resizable().frame(width: 904, height: 436)
+      Image("shared/cube-iso.svg").resizable().frame(width: 64, height: 64).padding(10)
+    }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Compare orientations").bold(); Callout(1); Spacer(); PushButton("Pick a face").id("E5"); Callout(5) }
+      HStack(alignment: .top, spacing: 10) {
+        Candidate(picture: "SCR-PRINT-02/c0.svg", finish: "smooth", supports: "none", height: "58 mm", width: 308, selected: true) mark: {
+          HStack(spacing: 8) { Text("✓ Recommended").bold().foregroundStyle(.green).id("E3"); Callout(3) }
+        }
+        Candidate(picture: "SCR-PRINT-02/c1.svg", finish: "fair", supports: "154 cm²", height: "115 mm")
+        Candidate(picture: "SCR-PRINT-02/c2.svg", finish: "rough", supports: "143 cm²", height: "160 mm")
+      }
+      .id("E1")
+      HStack(spacing: 8) { Text("Largest flat face down, no supports").id("E2"); Callout(2); Spacer(); PushButton("Use this", default: true).state(.focused).id("E4"); Callout(4) }
+    }
+    .padding(8)
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  Label("Printer")
+  PushButton("Bambu P1S + AMS · 256 × 256 × 256 mm").frame(maxWidth: .infinity)
+  Label("Filaments").padding(.top, 8)
+  Filaments()
+  Spacer()
+} history: {
+  Step(label: "Split"); Step(label: "Windows"); Step(label: "Wings"); Step(label: "Text: TOAST")
+  RollbackBar()
+}
+```
 
 **States.**
 

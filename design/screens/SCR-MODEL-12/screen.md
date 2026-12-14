@@ -2,15 +2,15 @@
 id: SCR-MODEL-12
 title: Edge profile
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-9, F-FEAT-8 (E4)]
 satisfies: [F-FEAT-9.AC1, F-FEAT-9.AC2, F-FEAT-9.AC3]
 source: [SRC-18#p31, SRC-18#p32, SRC-25#p5, SRC-25#p7, SRC-25#p9]
-hash: 892dc742d079
-pins: [definition@0.2.0]
+hash: 031a50ce9f34
+pins: [definition@0.3.0]
 ---
 
 E1: Profile | a sketch, or one of the recent profiles with a picture | "Sketch a new one" opens a sketch across the first edge.

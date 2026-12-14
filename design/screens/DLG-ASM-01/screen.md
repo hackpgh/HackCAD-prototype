@@ -2,15 +2,15 @@
 id: DLG-ASM-01
 title: Joint
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: ASM
 kind: Panel
 serves: [F-ASM-2]
 satisfies: [F-ASM-2.AC1, F-ASM-2.AC3, F-ASM-2.AC4]
-hash: 80b3110af56d
-pins: [definition@0.2.0]
+hash: 495461820182
+pins: [definition@0.3.0]
 ---
 
 E1: Type | - | Fixed, Slider, Revolute, Cylindrical, Planar and Ball, each with a small moving picture and one line, such as "Slider: moves along one line, like a drawer"

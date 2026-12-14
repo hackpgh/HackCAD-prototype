@@ -2,15 +2,15 @@
 id: DLG-MOTION-03
 title: Linkage
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MOTION
 kind: Panel
 serves: [F-MOT-3]
 satisfies: [F-MOT-3.AC1, F-MOT-3.AC2, F-MOT-3.AC3]
-hash: 8546461a37bb
-pins: [definition@0.2.0]
+hash: d7501dd68a3b
+pins: [definition@0.3.0]
 ---
 
 E1: Lengths | member | Crank, Coupler, Rocker and Ground, which accept parameters; ground comes from the two pivots

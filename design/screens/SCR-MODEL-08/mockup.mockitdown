@@ -1,0 +1,88 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Hole", id: "SCR-MODEL-08", device: .fit, chrome: "none")
+
+WindowWithStates(title: "cam-slider — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Top face", hint: "Click a face, a sketch point or a round edge") tools: {
+    PrintTools(active: "Hole")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion"]) {
+      TreeWidgetItem("Rail · 2040 × rail_len") { ProcessChip(process: "cut") }
+      TreeWidgetItem("Motor end plate") { ProcessChip(process: "print") }
+      TreeWidgetItem("Idler end plate") { ProcessChip(process: "print") }
+      TreeWidgetItem("Carriage") { ProcessChip(process: "print", on: true) }.selected()
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-08/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Hole").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 7) {
+      HStack(alignment: .top, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
+          PictureChoice(picture: "SCR-MODEL-08/simple.svg", name: "Simple")
+          PictureChoice(picture: "SCR-MODEL-08/bore.svg", name: "Counterbore")
+          PictureChoice(picture: "SCR-MODEL-08/sink.svg", name: "Countersink")
+          PictureChoice(picture: "SCR-MODEL-08/tapped.svg", name: "Tapped")
+          PictureChoice(picture: "SCR-MODEL-08/insert.svg", name: "Heat-set insert")
+          PictureChoice(picture: "SCR-MODEL-08/slot.svg", name: "Slot", checked: true)
+        }
+        .id("E1")
+        Callout(1)
+      }
+      FormLayout {
+        FormRow("Screw:") { ComboBox(items: ["M3", "M4", "M5", "Custom"], currentText: "M3", editable: true); Callout(2) }.id("E2")
+      }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Diameter:") { LineEdit("3.4 mm").disabled() }
+          FormRow("Head:") { LineEdit("5.5 mm").disabled() }
+          FormRow("Depth of head:") { LineEdit("3 mm").disabled() }
+        }
+        .id("E3")
+        Callout(3)
+      }
+      FormLayout { FormRow("Depth:") { ComboBox(items: ["Through", "Value"], currentText: "Through"); Callout(4) }.id("E4") }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Position X:") { LineEdit("70 mm").state(.focused) }
+          FormRow("Position Y:") { LineEdit("40 mm") }
+        }
+        .id("E5")
+        Callout(5)
+      }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Length (±):") { LineEdit("1.5 mm") }
+          FormRow("Direction:") { LineEdit("Along X") }
+        }
+        .id("E7")
+        Callout(7)
+      }
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 6) { Text("Pattern from a part:"); Callout(8) }
+        LineEdit("NEMA 17 · 4 holes", clearButtonEnabled: true)
+      }
+      .id("E8")
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Sketch: carriage"); Step(label: "Extrude 2"); Step(label: "Holes: wheels"); Step(label: "Hole 2 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Type Tapped: the Thread field appears", width: 640) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-08/tapped-big.svg").resizable().frame(width: 300, height: 150)
+      FormLayout {
+        FormRow("Type:") { ComboBox(items: ["Tapped"], currentText: "Tapped") }
+        FormRow("Screw:") { ComboBox(items: ["M5"], currentText: "M5") }
+        FormRow("Depth:") { LineEdit("10 mm") }
+        FormRow("Thread:") { ComboBox(items: ["Shown only", "Modelled"], currentText: "Shown only"); Callout(6) }.id("E6")
+      }
+      .frame(width: 290)
+    }
+  }
+}

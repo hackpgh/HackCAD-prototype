@@ -1,0 +1,28 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "Turning template", id: "DLG-WOOD-02", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(spacing: 14) {
+  HStack(spacing: 10) {
+    Label("Scale"); Text("1:1").bold().id("E1"); Callout(1)
+    Spacer()
+    HStack(spacing: 8) { Label("Paper"); ComboBox(items: ["Letter, tiled", "Tabloid, tiled"], currentText: "Letter, tiled").frame(width: 150); Text("2 pages") }.id("E2"); Callout(2)
+    Spacer()
+  }
+  HStack(alignment: .top, spacing: 16) {
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Page preview").bold(); Callout(4) }
+      Image("DLG-WOOD-02/preview.svg").frame(width: 640, height: 268).border(.separator).id("E4")
+    }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Stations").bold(); Callout(3) }
+      TableWidget(columns: ["Station", "From the top", "Diameter"],
+                  rows: [["Square ends", "5 in", "square"], ["Bead", "6 in", "Ø2"], ["Cove", "7 1/2 in", "Ø1 1/2"], ["Taper top", "8 1/2 in", "Ø1 7/8"], ["Ankle", "17 1/2 in", "Ø1 1/8"]])
+        .id("E3")
+    }
+    .frame(width: 270)
+  }
+  HBoxLayout(spacing: 8) { Spacer(); HStack(spacing: 8) { PushButton("Save PDF"); PushButton("Print", default: true) }.id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 960)

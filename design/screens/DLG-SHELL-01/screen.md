@@ -2,16 +2,16 @@
 id: DLG-SHELL-01
 title: Project type and tool sets
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-TYPE-1]
 satisfies: [F-TYPE-1.AC3, F-TYPE-1.AC5]
 over: SCR-SHELL-02
 source: [SRC-15#p4, SRC-18#p29, SRC-16#p4, SRC-15#p21]
-hash: 7cdd0b892b18
-pins: [definition@0.2.0]
+hash: d634772d0309
+pins: [definition@0.3.0]
 ---
 
 E1: "Project type" cards | the type profiles | the current type is selected

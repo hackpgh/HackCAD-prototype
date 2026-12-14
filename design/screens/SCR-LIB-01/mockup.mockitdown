@@ -1,0 +1,60 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "router-table-top — HackCAD", id: "SCR-LIB-01", device: .wide)
+
+AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a face") tools: {
+  ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole"); ToolButton("Engrave"); ToolButton("Pattern")
+  ToolButton("Insert part", checked: true)
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Table top") { ProcessChip(process: "cut") } } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(height: 120)
+  Label("Library")
+  HStack(spacing: 4) { LineEdit("router base").state(.focused).frame(width: 212).id("E1"); Callout(1) }
+  HStack(spacing: 4) { HStack(spacing: 4) { PushButton("My library", checked: true); PushButton("Space", checked: true); PushButton("Built-in", checked: true) }.id("E8"); Callout(8) }
+  HStack(alignment: .top, spacing: 4) {
+    TreeWidget {
+      TreeWidgetItem("Lumber")
+      TreeWidgetItem("Sheet goods")
+      TreeWidgetItem("Hardware", expanded: true) { TreeWidgetItem("Router bases").selected() }
+      TreeWidgetItem("All shelves")
+    }
+    .frame(width: 212).id("E2")
+    Callout(2)
+  }
+  VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: 4) { LibCard(picture: "SCR-LIB-01/round.svg", name: "Round base, 4 holes", size: "6 in", selected: true, width: 212).id("E3"); Callout(3) }
+    LibCard(picture: "SCR-LIB-01/compact.svg", name: "Round base, 3 holes", size: "4 in", width: 212)
+    LibCard(picture: "SCR-LIB-01/insert.svg", name: "Insert plate", size: "11 3/4 × 9 1/4 in", width: 212)
+  }
+  HStack(spacing: 4) { PushButton("Measure from my plate").id("E7"); Callout(7) }
+  Spacer()
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-LIB-01/viewport.svg", cube: "shared/cube-iso.svg")
+    At(x: 8, y: 268) { Popup(width: 330, edge: .blue) {
+      VStack(alignment: .leading, spacing: 9) {
+        HStack(spacing: 8) { Text("Round base, 4 holes").font(.headline); Spacer(); Callout(4) }
+        Image("SCR-LIB-01/round.svg").resizable().frame(width: 180, height: 116)
+        HStack(spacing: 8) { Label("Size:").frame(width: 70); ComboBox(items: ["6 in", "6 1/2 in"], currentText: "6 in").frame(width: 130) }
+        HStack(spacing: 8) { Label("Bolt circle:").frame(width: 70); LineEdit("5 1/2 in").frame(width: 130) }
+        HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
+        HStack(spacing: 4) { Text("Dimensions from"); Link("maker's datasheet", destination: "#") }
+        HStack(spacing: 6) { Text("Check against the maker's datasheet before you cut.").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
+        Divider()
+        HStack(spacing: 8) { HStack(spacing: 8) { Text("Shared by Ana"); PushButton("Suggest change") }.id("E6"); Callout(6) }
+      }
+      .frame(width: 310).id("E4")
+    } }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout { Text("Select something to see its settings").foregroundStyle(.secondary); Spacer() }.padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: MDF"); Step(label: "Cut: Table top"); Step(label: "Pocket: slots"); Step(label: "Hole: opening")
+  RollbackBar()
+}

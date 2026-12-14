@@ -2,15 +2,15 @@
 id: SCR-MODEL-05
 title: Extrude and Push-pull
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-1, F-FEAT-2 (E8 E9 S2 S3 S4 I3 I4), F-FEAT-8 (E7)]
 satisfies: [F-FEAT-1.AC1, F-FEAT-1.AC2, F-FEAT-1.AC3, F-FEAT-1.AC4, F-FEAT-2.AC1, F-FEAT-2.AC2, F-FEAT-2.AC3, F-FEAT-2.AC4, F-FEAT-2.AC5]
 source: [SRC-15#p10, SRC-15#p36, SRC-16#p5, SRC-16#p6, SRC-16#p12, SRC-18#p23, SRC-18#p24, SRC-20#p9, SRC-27#p7, SRC-27#p10]
-hash: 8fab06a9a6a5
-pins: [definition@0.2.0]
+hash: dc594d3e7d77
+pins: [definition@0.3.0]
 ---
 
 E1: Profile | picked regions or faces | "2 regions", with a cross to clear.

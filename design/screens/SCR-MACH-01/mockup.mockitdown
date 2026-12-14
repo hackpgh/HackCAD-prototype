@@ -1,0 +1,54 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "camera bracket — HackCAD", id: "SCR-MACH-01", device: .wide)
+
+AppWindow(type: "Machining", selected: "Flat bar 1/4 × 2 in", units: "in · 1/32", hint: "Type the bar's length, then press Enter") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Fit"); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
+} left: {
+  Label("Model tree")
+  TreeWidget { TreeWidgetItem("Flat bar 1/4 × 2 in") { ProcessChip(process: "CNC", on: true) }.selected() }.frame(height: 60)
+  Label("Library")
+  VStack(alignment: .leading, spacing: 7) {
+    HStack(spacing: 8) { Text("Metal stock").bold(); Callout(1) }
+    LineEdit(placeholderText: "Search sizes").frame(width: 232)
+    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 5) {
+      PictureButton(picture: "SCR-MACH-01/flat.svg", name: "Flat bar", w: 62, h: 34, width: 74, selected: true)
+      PictureButton(picture: "SCR-MACH-01/plate.svg", name: "Plate", w: 62, h: 34, width: 74)
+      PictureButton(picture: "SCR-MACH-01/round.svg", name: "Round", w: 62, h: 34, width: 74)
+      PictureButton(picture: "SCR-MACH-01/square.svg", name: "Square", w: 62, h: 34, width: 74)
+      PictureButton(picture: "SCR-MACH-01/tube.svg", name: "Tube", w: 62, h: 34, width: 74)
+      PictureButton(picture: "SCR-MACH-01/angle.svg", name: "Angle", w: 62, h: 34, width: 74)
+    }
+    .frame(width: 232).id("E1")
+    HStack(spacing: 8) { Text("Size").bold(); Callout(2) }
+    ListWidget {
+      Text("Inch").bold().padding(.horizontal, 6)
+      ListWidgetItem("1/8 × 1 in"); ListWidgetItem("3/16 × 1 1/2 in"); ListWidgetItem("✓ 1/4 × 2 in").selected(); ListWidgetItem("3/8 × 3 in")
+      Text("Metric").bold().padding(.horizontal, 6)
+      ListWidgetItem("3 × 25 mm"); ListWidgetItem("6 × 50 mm"); ListWidgetItem("10 × 80 mm")
+    }
+    .frame(width: 232).id("E2")
+    HStack(spacing: 8) { Text("Alloy").bold(); Callout(3) }
+    ComboBox(items: ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"], currentText: "Aluminium 6061-T6").frame(width: 232).id("E3")
+    HStack(spacing: 8) { Text("Length").bold(); Callout(4) }
+    LineEdit("plate_l + 1/2 in").state(.focused).frame(width: 232).id("E4")
+    Spacer()
+    PushButton("Use this stock").frame(width: 232)
+  }
+  .padding(8).frame(width: 250, maxHeight: .infinity).border(.separator)
+} viewport: {
+  Viewport(picture: "SCR-MACH-01/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Head(title: "Flat bar 1/4 × 2 in")
+    Label("Aluminium 6061-T6")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: flat bar · preview", state: "active")
+  RollbackBar()
+}

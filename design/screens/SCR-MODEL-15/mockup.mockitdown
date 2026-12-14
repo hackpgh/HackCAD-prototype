@@ -1,0 +1,87 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Print features", id: "SCR-MODEL-15", device: .fit, chrome: "none")
+
+WindowWithStates(title: "flying-toaster — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "2 bodies selected", hint: "Body shown with the spring behind the front wall") tools: {
+    PrintTools(active: "Print features ▾")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) {
+      TreeWidgetItem("Outer") { ProcessChip(process: "print") }
+      TreeWidgetItem("Liner") { ProcessChip(process: "print", on: true) }.selected()
+      TreeWidgetItem("Lever") { ProcessChip(process: "print", on: true) }.selected()
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-15/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Spring").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 11) {
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Moving body:") { LineEdit("Lever", clearButtonEnabled: true) }
+          FormRow("Fixed body:") { LineEdit("Liner", clearButtonEnabled: true) }
+          FormRow("Type:") { ComboBox(items: ["Zigzag flexure"], currentText: "Zigzag flexure") }
+          FormRow("Turns:") { SpinBox(value: 4) }
+          FormRow("Travel:") { LineEdit("=lever_travel") }
+        }
+        .id("E3")
+        Callout(3)
+      }
+      FormLayout {
+        FormRow("Clearance:") { LineEdit("0.4 mm").state(.focused).frame(width: 64); PushButton("Test fit").id("E6"); Callout(6) }
+      }
+      HStack(spacing: 6) { Text("0.4 mm: print-in-place gap for this printer").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
+      Divider()
+      Text("Travel 30 mm · Clearance 0.4 mm").foregroundStyle(.secondary)
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Shell 1"); Step(label: "Lever slot"); Step(label: "Lever"); Step(label: "Spring 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Snap fit", width: 450) {
+    Image("SCR-MODEL-15/snap.svg").resizable().frame(width: 300, height: 120)
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Body with hook:") { LineEdit("Front shell") }
+        FormRow("Body with catch:") { LineEdit("Back shell") }
+        FormRow("Number:") { SpinBox(value: 2) }
+        FormRow("Width:") { LineEdit("8 mm") }
+        FormRow("Overlap:") { LineEdit("0.6 mm") }
+        FormRow("Clearance:") { LineEdit("0.2 mm"); PushButton("Test fit") }
+      }
+      .id("E1")
+      Callout(1)
+    }
+  }
+  StatePanel(caption: "Living hinge", width: 450) {
+    Image("SCR-MODEL-15/hinge.svg").resizable().frame(width: 300, height: 120)
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Body 1:") { LineEdit("Box") }
+        FormRow("Body 2:") { LineEdit("Lid") }
+        FormRow("Thickness:") { LineEdit("0.4 mm") }
+        FormRow("Gap:") { LineEdit("2 mm") }
+      }
+      .id("E2")
+      Callout(2)
+    }
+  }
+  StatePanel(caption: "Diffuser", width: 450) {
+    Image("SCR-MODEL-15/diffuser.svg").resizable().frame(width: 300, height: 120)
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Opening edge:") { LineEdit("Oval opening", clearButtonEnabled: true) }
+        FormRow("Thickness:") { LineEdit("=window_t") }
+        FormRow("Inset:") { LineEdit("0.2 mm") }
+        FormRow("Material:") { ComboBox(items: ["PETG translucent"], currentText: "PETG translucent") }
+      }
+      .id("E4")
+      Callout(4)
+    }
+  }
+}

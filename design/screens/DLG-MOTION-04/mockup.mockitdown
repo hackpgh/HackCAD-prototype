@@ -1,0 +1,47 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "flying toaster — HackCAD", id: "DLG-MOTION-04", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", type: "3D print", units: "mm · 0.01", selected: "Sketch: linkage", hint: "Check the sizes, then press Enter to make the three links") tools: {
+  MotionTools(on: "Make links")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Body left") { ProcessChip(process: "print") }
+    TreeWidgetItem("Body right") { ProcessChip(process: "print") }
+    TreeWidgetItem("N20 motor") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: linkage").selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Motion").selected(); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  Viewport(picture: "DLG-MOTION-04/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 12) {
+    HStack(spacing: 8) { Text("Make links").bold(); Callout(1) }
+    FormLayout {
+      FormRow("Thickness:") { LineEdit("3 mm").state(.focused) }
+      FormRow("Width:") { LineEdit("6 mm") }
+      FormRow("Pin diameter:") { LineEdit("2 mm") }
+    }
+    .id("E1")
+    HStack(spacing: 6) { Label("Pin fit"); ComboBox(items: ["Running fit", "Press fit"], currentText: "Running fit").frame(width: 150).id("E2"); Callout(2) }
+    Separator()
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 6) { CheckBox("Stack in layers", checked: true); Callout(3) }
+      Image("DLG-MOTION-04/layers.svg").resizable().frame(width: 250, height: 104)
+      Text("Layer 1 Crank, layer 2 Coupler, layer 3 Rocker").font(.caption).foregroundStyle(.secondary)
+    }
+    .id("E3")
+    Separator()
+    HStack(spacing: 8) { Text("Names").bold(); Callout(4) }
+    VStack(spacing: 6) { LineEdit("Crank").frame(width: 256); LineEdit("Coupler").frame(width: 256); LineEdit("Rocker").frame(width: 256) }.frame(width: 256).id("E4")
+    Spacer()
+    PanelEnd()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Split"); Step(label: "N20 motor"); Step(label: "Sketch: linkage"); Step(label: "Make links · preview", state: "active"); RollbackBar()
+}

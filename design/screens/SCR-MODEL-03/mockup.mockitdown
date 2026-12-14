@@ -1,0 +1,57 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "parts-tray — HackCAD", id: "SCR-MODEL-03", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Shell 1", hint: "") tools: {
+  ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Revolve"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Shell"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+} left: {
+  LeftPanel {
+    TreeWidgetItem("Tray", expanded: true) {
+      TreeWidgetItem("Tray body") { ProcessChip(process: "print"); Image(systemName: "eye") }
+      TreeWidgetItem("Sketch 1") { Image(systemName: "eye.slash") }
+    }
+  }
+} viewport: {
+  ZStack(alignment: .bottom) {
+    HStack(spacing: 4) {
+      VStack(spacing: 0) {
+        HBoxLayout(spacing: 8) { Text("Step 4 of 7 · Shell 1").bold(); Callout(1); Spacer() }.padding(.horizontal, 8).frame(width: 450, height: 34).background(.blue.opacity(0.14))
+        ModelView(picture: "SCR-MODEL-03/left.svg", cube: "shared/cube-iso.svg", width: 450, height: 516)
+      }
+      .id("E1")
+      VStack(spacing: 0) {
+        HBoxLayout(spacing: 8) { Text("Finished part").bold(); Callout(2); Spacer(); Callout(4); PushButton("Close split (V)").id("E4") }.padding(.horizontal, 8).frame(width: 450, height: 34).background(.surface)
+        ModelView(picture: "SCR-MODEL-03/right.svg", cube: "shared/cube-iso.svg", width: 450, height: 516)
+      }
+      .id("E2")
+    }
+    VStack(spacing: 4) {
+      Callout(3)
+      HStack(spacing: 5) { Image(systemName: "link").foregroundStyle(.blue); Text("Cameras linked").foregroundStyle(.blue) }
+        .padding(.horizontal, 12).padding(.vertical, 5).background(.surface).border(.blue).cornerRadius(13).id("E3")
+    }
+    .padding(.bottom, 12)
+  }
+} right: {
+  ToolPanel(title: "Shell 1") fields: {
+    FormLayout {
+      FormRow("Wall:") { LineEdit("wall = 2") }
+      FormRow("Faces to open:") { LineEdit("1 face") }
+      FormRow("Side:") { ComboBox(items: ["Inside", "Outside"], currentText: "Inside") }
+      FormRow("Layers:") { ComboBox(items: ["1", "2: outer + liner"], currentText: "1") }
+    }
+    .disabled()
+  } buttons: { Label("") }
+} history: {
+  StepPicture(name: "Sketch 1", value: "outline 60 × 40") picture: { Image("SCR-MODEL-03/sketch.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Extrude 1", value: "height = 30") picture: { Image("SCR-MODEL-03/extrude.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Fillet 1", value: "r_top = 8") picture: { Image("SCR-MODEL-03/fillet.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Shell 1", value: "wall = 2", state: "hover") picture: { Image("SCR-MODEL-03/shell.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Hole 1", value: "M3, side") picture: { Image("SCR-MODEL-03/hole.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Pattern 1", value: "3 holes, spacing 8") picture: { Image("SCR-MODEL-03/pattern.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Chamfer 1", value: "1 mm") picture: { Image("SCR-MODEL-03/chamfer.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  VStack(spacing: 0) { Text("▶").foregroundStyle(.blue); Rectangle().fill(.blue).frame(width: 4, height: 110) }.padding(.horizontal, 6)
+  Spacer()
+  ToolButton("Hide pictures", checked: true)
+}

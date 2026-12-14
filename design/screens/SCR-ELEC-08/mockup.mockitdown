@@ -1,0 +1,141 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "night-light — HackCAD", id: "SCR-ELEC-08", device: .fit, chrome: "none")
+
+struct SheetLine: View {
+  var a: String
+  var b: String
+  var c: String = ""
+  var body: some View {
+    HStack(spacing: 6) { Text(a).font(.caption).foregroundStyle(.black).frame(width: 46, alignment: .leading); Text(b).font(.caption).foregroundStyle(.black); Spacer(); Text(c).font(.caption).foregroundStyle(.black) }
+  }
+}
+struct SheetHead: View {
+  var text: String
+  var body: some View { Text(text).bold().foregroundStyle(.black) }
+}
+
+WindowAndStates(title: "night-light — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Build sheet", hint: "The sheet always shows the current layout") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Back to the board")
+  Separator()
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Route"); ToolButton("Make jumper"); ToolButton("Auto layout ▾"); ToolButton("Design check"); ToolButton("Build sheet", checked: true); ToolButton("Board to 3D")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Breadboard layout", hasChildren: true)
+    TreeWidgetItem("Milled board", expanded: true) {
+      ProcessChip(process: "CNC")
+      TreeWidgetItem("Parts × 6", hasChildren: true)
+      TreeWidgetItem("Connections 10 / 10", hasChildren: true)
+      TreeWidgetItem("J1 jumper")
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts"); ListWidgetItem("Proto") }
+} viewport: {
+  VStack(spacing: 0) {
+    Spacer()
+    VStack(alignment: .leading, spacing: 12) {
+      HStack { Text("Build sheet · night-light · 1:1 on Letter").bold().foregroundStyle(.black); Spacer() }
+      HStack(alignment: .top, spacing: 18) {
+        VStack(alignment: .leading, spacing: 4) {
+          HStack(spacing: 6) { Callout(1); SheetHead(text: "Top") }
+          Image("SCR-ELEC-08/top.svg").resizable().frame(width: 220, height: 158).id("E1")
+        }
+        VStack(alignment: .leading, spacing: 4) {
+          HStack(spacing: 6) { Callout(2); SheetHead(text: "Underside: what you see while soldering") }
+          Image("SCR-ELEC-08/underside.svg").resizable().frame(width: 220, height: 158).id("E2")
+        }
+        .frame(width: 290)
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Callout(8); Text("Measure this line: it must be 50 mm.").font(.caption).foregroundStyle(.black) }
+          VStack(spacing: 0) {
+            Rectangle().fill(.black).frame(width: 154, height: 4)
+            HStack { Text("0").font(.caption).foregroundStyle(.black); Spacer(); Text("50 mm").font(.caption).foregroundStyle(.black) }
+          }
+          .frame(width: 154).id("E8")
+        }
+        Spacer()
+      }
+      Divider()
+      HStack(alignment: .top, spacing: 26) {
+        VStack(alignment: .leading, spacing: 5) {
+          HStack(spacing: 6) { Callout(3); SheetHead(text: "Assembly order (low parts first)") }
+          VStack(alignment: .leading, spacing: 5) {
+            SheetLine(a: "1  J1", b: "5V jumper", c: "0.3 in, red")
+            SheetLine(a: "2  U1", b: "2 × 15 female headers", c: "for the Nano")
+            SheetLine(a: "3  R1", b: "220 Ω", c: "red-red-brown")
+            SheetLine(a: "4  R2", b: "10 kΩ", c: "brown-black-orange")
+            SheetLine(a: "5  D1", b: "LED 5 mm red", c: "long leg to R1")
+            SheetLine(a: "6  S1", b: "Tactile 6 mm")
+            SheetLine(a: "7  LDR1", b: "GL5528")
+          }
+          .id("E3")
+        }
+        .frame(width: 330)
+        VStack(alignment: .leading, spacing: 14) {
+          VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) { Callout(4); SheetHead(text: "Jumpers") }
+            VStack { SheetLine(a: "J1", b: "0.3 in · 7.6 mm", c: "red") }.id("E4")
+          }
+          VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) { Callout(6); SheetHead(text: "Drill sizes") }
+            VStack(alignment: .leading, spacing: 5) {
+              Text("12 × 0.9 mm · parts and jumpers").font(.caption).foregroundStyle(.black)
+              Text("30 × 1.0 mm · headers").font(.caption).foregroundStyle(.black)
+              Text("4 × 3.2 mm · mounting").font(.caption).foregroundStyle(.black)
+            }
+            .id("E6")
+          }
+        }
+        .frame(width: 210)
+        VStack(alignment: .leading, spacing: 5) {
+          HStack(spacing: 6) { Callout(7); SheetHead(text: "Bought parts") }
+          VStack(alignment: .leading, spacing: 5) {
+            SheetLine(a: "1", b: "Arduino Nano")
+            SheetLine(a: "2", b: "15-pin female header")
+            SheetLine(a: "1", b: "Resistor", c: "220 Ω")
+            SheetLine(a: "1", b: "Resistor", c: "10 kΩ")
+            SheetLine(a: "1", b: "LED 5 mm", c: "red")
+            SheetLine(a: "1", b: "Tactile switch", c: "6 mm")
+            SheetLine(a: "1", b: "Photoresistor", c: "GL5528")
+          }
+          .id("E7")
+        }
+        .frame(width: 200)
+      }
+      Spacer()
+    }
+    .padding(24).frame(width: 860, height: 660).background(.white).border(.separator)
+    Spacer()
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  VBoxLayout(spacing: 10) {
+    Label("Build sheet").bold()
+    HBoxLayout(spacing: 6) { Label("Paper:"); ComboBox(items: ["Letter", "A4"], currentText: "Letter").id("E9"); Callout(9) }
+    Label("1 page")
+    HBoxLayout(spacing: 6) { PushButton("Print at 1:1", default: true).id("E10"); Callout(10); Spacer() }
+    HBoxLayout(spacing: 6) { PushButton("Save as PDF").id("E11"); Callout(11); Spacer() }
+    Spacer()
+  }
+  .padding(6)
+} history: {
+  Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Promote"); Step(label: "Auto layout"); Step(label: "J1")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "One more list on the sheet of a stripboard", width: 330) {
+    HBoxLayout(alignment: .top, spacing: 8) {
+      Callout(5)
+      VStack(alignment: .leading, spacing: 4) { Text("Strip cuts").bold(); Text("c12 · d12 · e12 · f12") }.id("E5")
+      Spacer()
+    }
+  }
+}

@@ -2,15 +2,15 @@
 id: SCR-WOOD-08
 title: Cut list, Lumber order and Sheet layout
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-7, F-WOOD-2 (E1), F-WOOD-3 (E2)]
 satisfies: [F-WOOD-2.AC3, F-WOOD-3.AC3, F-WOOD-7.AC1, F-WOOD-7.AC2, F-WOOD-7.AC3, F-WOOD-7.AC6]
 source: [SRC-23#p18, SRC-26#p17, SRC-20#p17]
-hash: 26b8007d963e
-pins: [definition@0.2.0]
+hash: f40da058b841
+pins: [definition@0.3.0]
 ---
 
 E1: Cut list | parts with the cut process | grouped by stock; "Part", "Qty", "Thickness", "Width", "Length", "Grain", "Notes"

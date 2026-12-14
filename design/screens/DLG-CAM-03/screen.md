@@ -2,15 +2,15 @@
 id: DLG-CAM-03
 title: Post G-code
 status: active
-version: 0.2.0
-rev: 1
+version: 0.4.0
+rev: 2
 maturity: draft
 area: CAM
 kind: Dialog
 serves: [F-CAM-5]
 satisfies: [F-CAM-5.AC1, F-CAM-5.AC2, F-CAM-5.AC3, F-CAM-5.AC4, F-CAM-5.AC5]
-hash: b4ad5a7e542e
-pins: [definition@0.2.0]
+hash: ea904fa48128
+pins: [definition@0.3.0]
 refs: [SCR-CAM-03]
 ---
 

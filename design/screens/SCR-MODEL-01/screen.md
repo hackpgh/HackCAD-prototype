@@ -2,20 +2,21 @@
 id: SCR-MODEL-01
 title: Model workspace
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-HIST-2 (E5 S3 S4), F-FEAT-6 (E1 E2)]
 satisfies: [F-HIST-2.AC4, F-HIST-2.AC7]
 source: [SRC-15#p34, SRC-15#p35, SRC-16#p4, SRC-16#p5, SRC-16#p14]
-hash: 2b379295ca82
-pins: [definition@0.2.0]
+hash: 34c8b68bea51
+pins: [definition@0.3.0]
+refs: [DLG-MODEL-01]
 ---
 
 E1: Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide.
 E2: Body row menu | right-click a body | Rename, Hide, Make a copy, Combine…, Split…, Delete.
-E3: Toolbar | tools that fit the selection, in the order of the project type | with nothing selected it shows Sketch, Extrude, Revolve, Fillet, Hole, Shell, Pattern, Mirror, Insert.
+E3: Toolbar | tools that fit the selection, in the order of the project type | with nothing selected it shows Sketch, Extrude, Revolve, Fillet, Hole, Shell, Pattern, Mirror, Insert part.
 E4: Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds.
 E5: Last good model banner | above the viewport while a step of the active part is not built | "Showing the last good model · Shell 1 needs attention", with Fix.
 E6: Properties panel | the active tool or the selected step | fields, then OK and Cancel.

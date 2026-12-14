@@ -465,7 +465,61 @@ flowchart TD
 
 **Purpose.** The offer replaces a refusal. The member never has to learn what a datum plane is to get past a narrow strip.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "mill stand — HackCAD", id: "DLG-SKETCH-01", device: .wide)
+
+SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"], units: "in · 1/32") tools: {
+  HBoxLayout(spacing: 4) { ToolButton("Sketch", checked: true); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part") }
+} left: {
+  TreePanel(shelves: ["Lumber", "Sheet goods", "Hardware"]) {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut", on: true) }.selected()
+    TreeWidgetItem("Drawers × 3") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Mill tray") { ProcessChip(process: "cut") }
+  }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-01/canvas.svg", cube: "shared/cube-iso.svg") {
+    HStack(alignment: .top, spacing: 6) {
+      Popup(width: 270) {
+        HStack(spacing: 6) { Text("This face is too narrow to sketch on").bold().id("E1"); Callout(1) }
+        HStack(spacing: 6) {
+          VStack(spacing: 5) { PushButton("Front plane", default: true).state(.focused).frame(maxWidth: .infinity); PushButton("Top plane").frame(maxWidth: .infinity); PushButton("Right plane").frame(maxWidth: .infinity) }.frame(maxWidth: .infinity).id("E2")
+          Callout(2)
+        }
+        HStack(spacing: 6) { PushButton("Use this face anyway").frame(maxWidth: .infinity).id("E5"); Callout(5) }
+      }
+    }
+    .position(x: 366, y: 334)
+    OtherState(caption: "The same pop-over on a curved face", width: 430) {
+      HStack(alignment: .top, spacing: 8) {
+        Image("DLG-SKETCH-01/curved.svg").frame(width: 130, height: 150)
+        Popup(width: 270) {
+          Text("This face is curved").bold()
+          HStack(spacing: 6) { PushButton("Tangent plane here", default: true).state(.focused).frame(maxWidth: .infinity).id("E3"); Callout(3) }
+          HStack(spacing: 6) { PushButton("Projected sketch").frame(maxWidth: .infinity).id("E4"); Callout(4) }
+          PushButton("Front plane").frame(maxWidth: .infinity)
+          PushButton("Top plane").frame(maxWidth: .infinity)
+          PushButton("Right plane").frame(maxWidth: .infinity)
+        }
+      }
+    }
+    .position(x: 675, y: 552)
+  }
+} hint: {
+  Label("")
+} right: {
+  Label("Properties").bold()
+  Spacer()
+} history: {
+  Step(label: "Cabinet"); Step(label: "Drawers"); Step(label: "Mill tray"); RollbackBar()
+} status: {
+  Label("1 face selected")
+}
+```
 
 **States.**
 
@@ -497,7 +551,75 @@ flowchart TD
 
 **Purpose.** A short list at the pointer for members who know what they want but not what it is called.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "phone stand — HackCAD", id: "DLG-SKETCH-02", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Sketch: stand side").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-02/canvas.svg") {
+    HStack(alignment: .top, spacing: 6) {
+      VStack(spacing: 0) {
+        MenuRow(text: "⊥  Perpendicular · Shift+L · Keeps them at 90°", on: true)
+        MenuRow(text: "‖  Parallel · Shift+P · Keeps them pointing the same way")
+        MenuRow(text: "=  Equal · Shift+E · Same length")
+        MenuRow(text: "—  Horizontal · Shift+H · Makes it level")
+        MenuRow(text: "|  Vertical · Shift+V · Makes it upright")
+        MenuRow(text: "═  Collinear · On the same infinite line")
+        MenuRow(text: "┄  Construction · Shift+X · Turns it into a helper line")
+      }
+      .frame(width: 330).background(.surface).border(.separator).shadow(radius: 4).id("E1")
+      Callout(1)
+    }
+    .position(x: 448, y: 320)
+    OtherState(caption: "The Constrain ▾ menu of the toolbar, same selection", width: 220) {
+      HStack(alignment: .top, spacing: 6) {
+        VStack(spacing: 0) {
+          MenuRow(text: "Coincident", off: true)
+          MenuRow(text: "Horizontal")
+          MenuRow(text: "Vertical")
+          MenuRow(text: "Parallel")
+          MenuRow(text: "Perpendicular")
+          MenuRow(text: "Tangent", off: true)
+          MenuRow(text: "Equal")
+          MenuRow(text: "Symmetric", off: true)
+          MenuRow(text: "Midpoint", off: true)
+          MenuRow(text: "Concentric", off: true)
+          MenuRow(text: "Collinear")
+          MenuRow(text: "On curve", off: true)
+          MenuRow(text: "Lock", off: true)
+          MenuRow(text: "Construction")
+        }
+        .frame(width: 164).background(.surface).border(.separator).id("E2")
+        Callout(2)
+      }
+    }
+    .position(x: 772, y: 420)
+  }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 2) {
+    Text("Base").bold(); RuleRow(glyph: "—", rule: "Base is horizontal"); RuleRow(glyph: "↔", rule: "Base is 80")
+    Text("Back").bold(); Text("Nothing holds this yet").foregroundStyle(.secondary); PushButton("Show valid constraints")
+  }
+} history: {
+  Step(label: "Sketch: stand side", state: "active"); RollbackBar()
+} status: {
+  Label("2 things free: length, angle")
+}
+```
 
 **States.**
 
@@ -527,7 +649,49 @@ flowchart TD
 
 **Purpose.** The card is a small panel beside the red items, not a window in the middle of the screen. The member can still turn, zoom and read the sketch before choosing.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "battery box — HackCAD", id: "DLG-SKETCH-03", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(active: "Dimension"); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Sketch: box base").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-03/canvas.svg") {
+    Popup(width: 350, tint: .red) {
+      HStack(spacing: 6) { Text("⚠ These rules disagree").bold().foregroundStyle(.red).id("E1"); Callout(1) }
+      HStack(spacing: 6) { Text("Width is 50, but the two halves are 30 + 30 = 60").id("E2"); Callout(2) }
+      HStack(spacing: 6) { PushButton("Keep 50 · removes: right half is 30").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+      HStack(spacing: 6) { PushButton("Keep 60").frame(maxWidth: .infinity).id("E4"); Callout(4) }
+      HStack(spacing: 6) { PushButton("Show (60), don't enforce it").frame(maxWidth: .infinity).id("E5"); Callout(5) }
+    }
+    .position(x: 694, y: 256)
+  }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 4) {
+    Text("Top edge").bold()
+    Text("⚠ Width is 50").foregroundStyle(.red).padding(5).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.red).cornerRadius(3)
+    Text("⚠ Left half is 30").foregroundStyle(.red).padding(5).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.red).cornerRadius(3)
+    Text("⚠ Right half is 30").foregroundStyle(.red).padding(5).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.red).cornerRadius(3)
+    RuleRow(glyph: "—", rule: "Top edge is horizontal")
+  }
+} history: {
+  Step(label: "Sketch: box base", state: "active"); RollbackBar()
+} status: {
+  Label("Two rules disagree").foregroundStyle(.red)
+}
+```
 
 **States.**
 
@@ -560,7 +724,63 @@ flowchart TD
 
 **Purpose.** A list for choosing a part's slots and holes by name when they are hard to click.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "cast side plate — HackCAD", id: "DLG-SKETCH-04", device: .wide)
+
+SketchWindow(type: "Machining", tabs: ["Model", "Assembly", "Drawing", "CAM"]) tools: {
+  SketchTools(active: "Project"); Spacer(); FinishSketch()
+} left: {
+  TreePanel(shelves: ["Hardware", "Motion"]) {
+    TreeWidgetItem("Y rails, C-beam × 2") { ProcessChip(process: "bought") }
+    TreeWidgetItem("X beam, C-beam") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Lead screws × 2") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: plate").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-04/canvas.svg") {
+    Popup(width: 270) {
+      HStack(spacing: 6) { ComboBox(items: ["Y rail, C-beam"], currentText: "Y rail, C-beam").frame(maxWidth: .infinity).id("E1"); Callout(1) }
+      HStack(spacing: 6) { LineEdit(placeholderText: "Find a feature").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 5) {
+          CheckBox("Outer V-slot, left", checked: true)
+          CheckBox("Outer V-slot, right", checked: true)
+          CheckBox("Inner V-slot, left")
+          CheckBox("Inner V-slot, right")
+          CheckBox("Top V-slot")
+          CheckBox("Bottom V-slot")
+          CheckBox("End holes")
+          CheckBox("Mounting holes (4)", checked: true).padding(3).frame(maxWidth: .infinity, alignment: .leading).border(.blue).cornerRadius(2)
+          CheckBox("Centre bore")
+          CheckBox("Left end")
+          CheckBox("Right end")
+        }
+        .padding(6).frame(maxWidth: .infinity, alignment: .leading).border(.separator).id("E2")
+        Callout(2)
+      }
+      HStack(spacing: 6) { Spacer(); Callout(4); PushButton("Done", default: true).id("E4") }
+    }
+    .position(x: 748, y: 350)
+  }
+} hint: {
+  Label("Click edges of other parts to project them · dashed blue = projected")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 3) {
+    Text("Plate outline").bold(); RuleRow(glyph: "—", rule: "Top edge is horizontal"); RuleRow(glyph: "|", rule: "Right edge is vertical"); RuleRow(glyph: "↔", rule: "Width is 200")
+  }
+} history: {
+  Step(label: "Rails"); Step(label: "Beam"); Step(label: "Screws"); Step(label: "Sketch: plate", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}
+```
 
 **States.**
 
@@ -591,7 +811,65 @@ flowchart TD
 
 **Purpose.** Neither choice is the default, because a wrong guess silently changes the part.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "DLG-SKETCH-05", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Sketches") {
+    Tab("Parts") { Label("") }
+    Tab("Sketches") {
+      VStack(alignment: .leading, spacing: 8) {
+        SketchCard(picture: "SCR-SKETCH-06/openings.svg", name: "Case openings", part: "Case", used: "Used 3 times", selected: true)
+        SketchCard(picture: "SCR-SKETCH-06/board.svg", name: "Board outline", part: "Main board", used: "Used 2 times")
+        SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times")
+        Spacer()
+      }
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-05/canvas.svg") {
+    Popup(width: 408) {
+      Text("How do you want to use this sketch?").bold()
+      HStack(alignment: .top, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Image("DLG-SKETCH-05/add.svg").resizable().frame(width: 140, height: 78); Callout(1) }
+          Text("Add to this sketch").bold(); Text("Copy the lines here to edit").font(.caption)
+        }
+        .padding(8).frame(width: 188, height: 156, alignment: .topLeading).border(.separator).cornerRadius(3).id("E1")
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Image("DLG-SKETCH-05/ref.svg").resizable().frame(width: 140, height: 78); Callout(2) }
+          Text("Show as reference").bold(); Text("Line up with it, never part of this sketch").font(.caption)
+        }
+        .padding(8).frame(width: 188, height: 156, alignment: .topLeading).border(.separator).cornerRadius(3).id("E2")
+      }
+    }
+    .position(x: 684, y: 510)
+  }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 4) {
+    Text("Board outline").bold(); RuleRow(glyph: "—", rule: "Top edge is horizontal"); RuleRow(glyph: "|", rule: "Right edge is vertical"); RuleRow(glyph: "↔", rule: "Width is 120"); RuleRow(glyph: "↕", rule: "Height is 65")
+  }
+} history: {
+  Step(label: "Case shell"); Step(label: "Sketch: board outline", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}
+```
 
 **States.**
 
@@ -623,7 +901,55 @@ Sketch mode is a mode of the Model workspace, not a separate window. It keeps th
 
 SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc and Enter both finish a sketch, as the sources say, once no tool is active.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "SCR-SKETCH-01", device: .wide)
+
+SketchWindow() tools: {
+  HBoxLayout(spacing: 6) { SketchTools(active: "Ellipse").id("E1"); Callout(1) }
+  Spacer()
+  Callout(2); FinishSketch().id("E2")
+} left: {
+  TreePanel {
+    TreeWidgetItem("Case") { ProcessChip(process: "print") }
+    TreeWidgetItem("Main board") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: mount plate").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-01/canvas.svg") {
+    Area(width: 520, height: 350).position(x: 422, y: 338).id("E10")
+    Area(width: 190, height: 124).position(x: 305, y: 412).id("E9")
+    Area(width: 60, height: 26).position(x: 434, y: 186).id("E5")
+    Area(width: 200, height: 150).position(x: 545, y: 262).id("E7")
+    HStack(spacing: 6) {
+      LineEdit("20").frame(width: 64).state(.focused); LineEdit("10").frame(width: 64)
+    }
+    .position(x: 704, y: 470).id("E4")
+    Callout(4).position(x: 794, y: 470)
+  }
+  .id("E3")
+} hint: {
+  Label("Click the centre, then drag the long axis").id("E11"); Callout(11)
+  Spacer()
+  Callout(6); ShowToggle().id("E6")
+} right: {
+  Label("Constraints (1)").bold()
+  VStack(alignment: .leading, spacing: 5) {
+    Text("Slot").bold()
+    RuleRow(glyph: "—", rule: "Slot is horizontal")
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Case shell"); Step(label: "Sketch: mount plate", state: "active"); RollbackBar()
+} status: {
+  Callout(8); Label("2 things free: height, position").id("E8")
+}
+```
 
 **States.**
 
@@ -673,7 +999,62 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Purpose.** The list in the right panel that says, in sentences, which rules hold the sketch together. It is where a rule is read, hidden or removed.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "mill stand — HackCAD", id: "SCR-SKETCH-02", device: .wide)
+
+SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"], units: "in · 1/32") tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel(shelves: ["Lumber", "Sheet goods", "Hardware"]) {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Drawers × 3") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Mill") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: pod side").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-02/canvas.svg") { Label("") }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  HStack(spacing: 6) { Label("Constraints (10)").bold().id("E1"); Callout(1) }
+  VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: 6) { Text("Pod outline").bold().id("E2"); Callout(2) }
+    RuleRow(glyph: "—", rule: "Bottom edge is horizontal", selected: true).id("E3")
+    HStack(spacing: 6) { Callout(3); Spacer(); Callout(4); Callout(5) }
+    HStack(spacing: 5) {
+      Text("|").foregroundStyle(.blue).frame(width: 16); Text("Front edge is vertical").font(.caption); Spacer()
+      Image(systemName: "eye").foregroundStyle(.secondary).id("E4"); Image(systemName: "trash").foregroundStyle(.secondary).id("E5")
+    }
+    .padding(5).frame(maxWidth: .infinity).background(.surface).border(.separator).cornerRadius(3)
+    RuleRow(glyph: "|", rule: "Rear edge is vertical", hidden: true)
+    RuleRow(glyph: "↔", rule: "Depth is 6")
+    RuleRow(glyph: "↕", rule: "Front height is 1 1/2")
+    RuleRow(glyph: "∠", rule: "Sloping edge is at 30°")
+    RuleRow(glyph: "⌖", rule: "Locked to origin")
+    HStack(spacing: 6) {
+      HStack { Text("Rear height (4.96)").font(.caption).foregroundStyle(.secondary); Spacer() }.padding(5).background(.surface).border(.separator).cornerRadius(3).id("E6")
+      Callout(6)
+    }
+    Text("Cable hole").bold().padding(.top, 6)
+    RuleRow(glyph: "Ø", rule: "Diameter is 1/2")
+    RuleRow(glyph: "↔", rule: "Centre is 1 9/16 from the rear edge")
+    RuleRow(glyph: "↕", rule: "Centre is 1 5/8 above the bottom edge")
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Cabinet"); Step(label: "Drawers"); Step(label: "Sketch: pod side", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}
+```
 
 **States.**
 
@@ -708,7 +1089,65 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Purpose.** The right panel for a selected closed shape. It groups the corners, and gives each group a type and a value.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "SCR-SKETCH-03", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Case") { ProcessChip(process: "print") }
+    TreeWidgetItem("Main board") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: case outline").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-03/canvas.svg") {
+    Area(width: 480, height: 130).position(x: 478, y: 308).id("E6")
+  }
+} hint: {
+  Label("Click a corner to select it · Alt-click: own value · Shift-click two: make equal")
+  Spacer()
+  ShowToggle()
+} right: {
+  Label("Corners").bold()
+  VStack(alignment: .leading, spacing: 8) {
+    HStack(spacing: 4) { Image("SCR-SKETCH-03/map.svg").resizable().frame(width: 222, height: 96).id("E1"); Callout(1) }
+    HStack(spacing: 6) { PushButton("Make equal").id("E7"); Callout(7); Spacer() }
+    HStack(alignment: .top, spacing: 4) {
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 4) { PushButton("All the same"); PushButton("Top / bottom", checked: true) }
+        HStack(spacing: 4) { PushButton("Left / right"); PushButton("Diagonals") }
+        PushButton("Each its own")
+      }
+      .id("E2")
+      Callout(2)
+    }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 6) { HStack(spacing: 6) { Image("SCR-SKETCH-03/A.svg").frame(width: 22, height: 22); Text("Top left, Top right").font(.caption); Spacer() }.id("E3"); Callout(3) }
+      HStack(spacing: 4) { HStack(spacing: 0) { PushButton("Round", checked: true); PushButton("Chamfer"); PushButton("Sharp") }.id("E4"); Callout(4) }
+      HStack(spacing: 6) { ParamField(text: "r_corner = 12").id("E5"); Callout(5) }
+    }
+    .padding(6).frame(maxWidth: .infinity, alignment: .leading).border(.separator).cornerRadius(3)
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 6) { HStack(spacing: 6) { Image("SCR-SKETCH-03/B.svg").frame(width: 22, height: 22); Text("Bottom left, Bottom right").font(.caption); Spacer() } }
+      HStack(spacing: 4) { HStack(spacing: 0) { PushButton("Round", checked: true); PushButton("Chamfer"); PushButton("Sharp") } }
+      HStack(spacing: 6) { ParamField(text: "r_grip = 30") }
+    }
+    .padding(6).frame(maxWidth: .infinity, alignment: .leading).border(.separator).cornerRadius(3)
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch: case outline", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}
+```
 
 **States.**
 
@@ -747,7 +1186,61 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Purpose.** Both styles use the same lines, arrows and places. Only the words change, so switching never moves anything.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "camera bracket — HackCAD", id: "SCR-SKETCH-04", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(active: "Dimension"); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Sketch: bracket side").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-04/canvas.svg") {
+    Area(width: 190, height: 150).position(x: 325, y: 335).id("E1")
+    Area(width: 190, height: 130).position(x: 250, y: 415).id("E2")
+    Area(width: 100, height: 26).position(x: 660, y: 322).id("E4")
+    Area(width: 42, height: 26).position(x: 284, y: 142).id("E5")
+    HStack(spacing: 6) {
+      HStack(spacing: 6) { Text("Dimensions"); HStack(spacing: 0) { PushButton("Guided", checked: true); PushButton("Standard") } }.padding(4).background(.surface).border(.separator).cornerRadius(3).id("E6")
+      Callout(6)
+    }
+    .position(x: 150, y: 652)
+    OtherState(caption: "Next: after the click", width: 232) {
+      HStack(spacing: 6) { LineEdit("=bend_angle").state(.focused).id("E3"); Callout(3) }
+    }
+    .position(x: 772, y: 170)
+    OtherState(caption: "Right-click on the placed 105° label", width: 232) {
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
+          MenuRow(text: "Flip to 75°", on: true); MenuRow(text: "Flip to 255°"); Divider(); MenuRow(text: "Make parameter"); MenuRow(text: "Use one parameter"); Divider(); MenuRow(text: "Make reference"); MenuRow(text: "Remove")
+        }
+        .background(.surface).border(.separator).frame(width: 174).id("E7")
+        Callout(7)
+      }
+    }
+    .position(x: 772, y: 548)
+  }
+} hint: {
+  Label("Click two lines · move into the angle you want · type a value or =name")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 5) {
+    Text("Base").bold(); RuleRow(glyph: "—", rule: "Base is horizontal"); RuleRow(glyph: "↔", rule: "Base is 40"); RuleRow(glyph: "↕", rule: "Thickness is 4")
+    Text("Back leg").bold(); RuleRow(glyph: "↔", rule: "Back leg is 30"); RuleRow(glyph: "=", rule: "Corners A are equal")
+  }
+} history: {
+  Step(label: "Sketch: bracket side", state: "active"); RollbackBar()
+} status: {
+  Label("1 thing free: angle")
+}
+```
 
 **States.**
 
@@ -786,7 +1279,47 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Purpose.** The panel of the Text tool, also used to edit words that were placed earlier.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "SCR-SKETCH-05", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(active: "Text"); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Case") { ProcessChip(process: "print") }
+    TreeWidgetItem("Main board") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: label").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-05/canvas.svg") { Label("") }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  Label("Text").bold()
+  VStack(alignment: .leading, spacing: 10) {
+    FormLayout {
+      FormRow("Words:") { LineEdit("POCKET").state(.focused).id("E1"); Callout(1) }
+      FormRow("Font:") { ComboBox(items: ["Inter Bold"], currentText: "Inter Bold").bold().id("E2"); Callout(2) }
+      FormRow("Height:") { LineEdit("10 mm").id("E3"); Callout(3) }
+    }
+    HStack(spacing: 6) { Label("Align:"); HStack(spacing: 0) { PushButton("Left"); PushButton("Centre", checked: true); PushButton("Right") }.id("E4"); Callout(4) }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); Callout(5); HStack(spacing: 8) { PushButton("Cancel"); PushButton("OK", default: true) }.id("E5") }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Case shell"); Step(label: "Openings"); Step(label: "Sketch: label", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}
+```
 
 **States.**
 
@@ -819,7 +1352,70 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Purpose.** A picture list of every sketch in the project, and the starting point for using one again.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "SCR-SKETCH-06", device: .wide)
+
+SketchWindow() tools: {
+  ModelTools()
+} left: {
+  HStack(spacing: 6) { Label("Model tree"); Spacer(); Callout(1) }
+  TabWidget(selection: "Sketches") {
+    Tab("Parts") { Label("") }
+    Tab("Sketches") {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 4) {
+          VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 4) { ComboBox(items: ["Part"], currentText: "Part").frame(width: 76); ComboBox(items: ["Tag"], currentText: "Tag").frame(width: 76) }
+            HStack(spacing: 0) { PushButton("Used").frame(width: 78); PushButton("Not used").frame(width: 78) }
+          }
+          .id("E2")
+          Callout(2)
+        }
+        SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times", selected: true) {
+          HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Use here ▸ Copy").frame(width: 130); PushButton("Use here ▸ Linked", checked: true).frame(width: 130) }.id("E5"); Callout(5); Spacer() }
+        }
+        HStack(spacing: 4) { SketchCard(picture: "SCR-SKETCH-06/openings.svg", name: "Case openings", part: "Case", used: "Used 3 times").id("E3"); Callout(3) }
+        SketchCard(picture: "SCR-SKETCH-06/board.svg", name: "Board outline", part: "Main board", used: "Used 2 times")
+        SketchCard(picture: "SCR-SKETCH-06/holes.svg", name: "Speaker holes", part: "Case", used: "Not used")
+        Spacer()
+      }
+    }
+  }
+  .frame(maxHeight: .infinity).id("E1")
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-06/canvas.svg") {
+    HStack(spacing: 6) {
+      HStack(spacing: 4) { PushButton("Rotate 90°"); PushButton("Mirror"); PushButton("OK", default: true) }.padding(5).background(.surface).border(.separator).cornerRadius(3)
+      Callout(6)
+    }
+    .position(x: 690, y: 412)
+    Area(width: 240, height: 250).position(x: 690, y: 305).id("E6")
+    OtherState(caption: "The selected card with a sketch open", width: 250) {
+      SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times", selected: true) {
+        HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Add to this sketch").frame(width: 130); PushButton("Show as reference").frame(width: 130) }.id("E4"); Callout(4); Spacer() }
+      }
+    }
+    .position(x: 150, y: 586)
+  }
+} hint: {
+  Label("")
+} right: {
+  Label("Properties").bold()
+  Label("Select something to see its settings").foregroundStyle(.secondary)
+  Spacer()
+} history: {
+  Step(label: "Case shell"); Step(label: "Case openings"); Step(label: "Fillet 1"); RollbackBar()
+} status: {
+  Label("Nothing selected")
+}
+```
 
 **States.**
 
@@ -855,7 +1451,56 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Purpose.** The signs that tell a linked sketch from an ordinary one, and the warning before its source is changed.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "camera slider — HackCAD", id: "SCR-SKETCH-07", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Plate") { ProcessChip(process: "CNC") }
+    TreeWidgetItem("Hole pattern").selected()
+    TreeWidgetItem("Motor mount") { ProcessChip(process: "print") }
+    HStack { LinkChip(); Spacer() }.padding(.leading, 20).padding(.vertical, 2)
+    TreeWidgetItem("Idler end") { ProcessChip(process: "print") }
+    HStack { LinkChip(); Spacer() }.padding(.leading, 20).padding(.vertical, 2)
+    TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+    HStack { LinkChip(); Spacer() }.padding(.leading, 20).padding(.vertical, 2)
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-07/canvas.svg") {
+    HStack(spacing: 8) {
+      HStack(spacing: 6) { Image(systemName: "link"); Text("Changes affect 3 parts").bold() }.foregroundStyle(.black).padding(.horizontal, 12).padding(.vertical, 6).background(.yellow).border(.orange).cornerRadius(3).id("E3")
+      Callout(3)
+    }
+    .position(x: 380, y: 34)
+    HStack(spacing: 6) { LinkChip().id("E1"); Callout(1) }.position(x: 660, y: 180)
+    HStack(spacing: 6) {
+      VStack(spacing: 0) { MenuRow(text: "Unlink", on: true) }.frame(width: 110).background(.surface).border(.separator).shadow(radius: 3).id("E2")
+      Callout(2)
+    }
+    .position(x: 634, y: 210)
+  }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 5) {
+    Text("Centre hole").bold(); RuleRow(glyph: "Ø", rule: "Diameter is 22"); RuleRow(glyph: "⌖", rule: "Locked to origin")
+    Text("Corner holes").bold(); RuleRow(glyph: "=", rule: "Corner holes are equal"); RuleRow(glyph: "↔", rule: "Spacing is 31"); RuleRow(glyph: "↕", rule: "Spacing is 31")
+  }
+} history: {
+  Step(label: "Plate"); Step(label: "Hole pattern", state: "active"); Step(label: "Holes"); LinkChip(); Step(label: "Motor mount"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}
+```
 
 **States.**
 
@@ -884,7 +1529,63 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 **Purpose.** One panel for both sides of a join: which part gains the shape, which one loses it, and how much room is left between them.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "flying toaster — HackCAD", id: "SCR-SKETCH-08", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Front half") { ProcessChip(process: "print") }
+    TreeWidgetItem("Back half") { ProcessChip(process: "print") }
+    TreeWidgetItem("Wings × 2") { ProcessChip(process: "print") }
+    TreeWidgetItem("Sketch: body join").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-08/canvas.svg") {
+    OtherState(caption: "How it opens: right-click the selected joint", width: 270) {
+      HStack(spacing: 6) {
+        VStack(spacing: 0) { MenuRow(text: "Interface sketch", on: true) }.frame(width: 190).background(.surface).border(.separator).id("E1")
+        Callout(1)
+      }
+    }
+    .position(x: 156, y: 620)
+  }
+} hint: {
+  Label("Draw the shape of the join")
+  Spacer()
+  ShowToggle()
+} right: {
+  Label("Interface sketch").bold()
+  VStack(alignment: .leading, spacing: 10) {
+    HStack(spacing: 6) { Label("Adds it:").frame(width: 56); ComboBox(items: ["Front half", "Back half"], currentText: "Front half").frame(maxWidth: .infinity).id("E2"); Callout(2) }
+    HStack { Spacer(); PushButton("⇅"); Spacer() }
+    HStack(spacing: 6) { Label("Cuts it:").frame(width: 56); ComboBox(items: ["Front half", "Back half"], currentText: "Back half").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+    Divider()
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 6) { Label("Fit:").frame(width: 56); ComboBox(items: ["Clearance", "Running", "Slip", "Press"], currentText: "Slip · 0.25 mm").frame(maxWidth: .infinity) }
+        Image("SCR-SKETCH-08/gap.svg").resizable().frame(width: 222, height: 108)
+      }
+      .id("E4")
+      Callout(4)
+    }
+    HStack(spacing: 6) { Label("Depth:").frame(width: 56); LineEdit("4 mm").frame(maxWidth: .infinity).id("E5"); Callout(5) }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Body"); Step(label: "Split"); Step(label: "Sketch: body join", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}
+```
 
 **States.**
 

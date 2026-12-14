@@ -1,0 +1,66 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "bookshelf — HackCAD", id: "SCR-WOOD-04", device: .wide)
+
+AppWindow(selected: "Nothing selected", hint: "Space plays or pauses the build order · left and right arrows step") tools: {
+  WoodTools(active: "Test fit")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Left side") { WoodChip(process: "cut") }
+        TreeWidgetItem("Right side") { WoodChip(process: "cut") }
+        TreeWidgetItem("Top") { WoodChip(process: "cut") }
+        TreeWidgetItem("Shelf 1") { WoodChip(process: "cut") }
+        TreeWidgetItem("Shelf 2") { WoodChip(process: "cut") }
+        TreeWidgetItem("Bottom") { WoodChip(process: "cut") }
+        TreeWidgetItem("Back panel") { WoodChip(process: "cut") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  Viewport(picture: "SCR-WOOD-04/viewport.svg")
+} right: {
+  Label("Test fit")
+  VBoxLayout(spacing: 10) {
+    HStack(spacing: 8) { Text("⚠ 2 places to look at").font(.headline).foregroundStyle(.orange).id("E1"); Callout(1) }
+    HStack(spacing: 8) { Text("Places").bold(); Callout(2) }
+    VStack(alignment: .leading, spacing: 8) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text("Gap 1/16 in · Shelf 2 in Left side")
+        HStack(spacing: 6) { PushButton("Fix fit"); PushButton("Show"); Spacer() }
+      }
+      .padding(8).frame(maxWidth: .infinity).background(.surface).border(.orange).cornerRadius(3)
+      VStack(alignment: .leading, spacing: 5) {
+        Text("Overlap 1/32 in · Shelf 1 in Right side")
+        HStack(spacing: 6) { PushButton("Fix fit"); PushButton("Show"); Spacer() }
+      }
+      .padding(8).frame(maxWidth: .infinity).background(.surface).border(.red).cornerRadius(3)
+    }
+    .id("E2")
+    Separator()
+    HStack(spacing: 8) { Text("Build order").font(.headline); Callout(3) }
+    ListWidget {
+      ListWidgetItem("≡  1  Left side"); ListWidgetItem("≡  2  Bottom"); ListWidgetItem("≡  3  Shelf 2"); ListWidgetItem("≡  4  Shelf 1")
+      ListWidgetItem("≡  5  Top"); ListWidgetItem("≡  6  Right side"); ListWidgetItem("≡  7  Back panel")
+    }
+    .id("E3")
+    HStack(spacing: 8) { Text("Explode").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 4) {
+      Slider(value: 0, maximum: 100)
+      HStack { Text("together").font(.caption); Spacer(); Text("apart").font(.caption) }
+      PushButton("▶ Play")
+    }
+    .id("E4")
+    Spacer()
+    HStack(spacing: 8) { PushButton("Print order").id("E5"); Callout(5); Spacer() }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: plywood"); Step(label: "Sides"); Step(label: "Shelves"); Step(label: "Dado 1"); Step(label: "Dado 2"); RollbackBar()
+}

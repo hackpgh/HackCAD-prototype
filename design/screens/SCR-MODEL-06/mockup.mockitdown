@@ -1,0 +1,57 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Fillet and Chamfer", id: "SCR-MODEL-06", device: .fit, chrome: "none")
+
+WindowWithStates(title: "flying-toaster — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "12 edges selected", hint: "Click the edges to round") tools: {
+    PrintTools(active: "Fillet")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) { TreeWidgetItem("Body") { ProcessChip(process: "print", on: true) }.selected() }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-06/viewport.svg", cube: "shared/cube-iso.svg").id("E9")
+  } right: {
+    Label("Fillet").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 10) {
+      HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
+          HStack(spacing: 6) { Circle().fill(.blue).frame(width: 10, height: 10); Text("A · 8 edges ·").bold().frame(width: 78); LineEdit("r_top = 12").state(.focused).frame(width: 104) }
+          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "B", "Parameter"], currentText: "—").frame(width: 104) }
+        }
+        .padding(7).border(.blue, width: 2).cornerRadius(3).id("E1")
+        Callout(1)
+      }
+      HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
+          HStack(spacing: 6) { Circle().fill(.green).frame(width: 10, height: 10); Text("B · 4 edges ·").frame(width: 78); LineEdit("= A").disabled().frame(width: 104) }
+          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "A", "Parameter"], currentText: "A").frame(width: 104) }.id("E3")
+        }
+        .padding(7).border(.separator).cornerRadius(3)
+        Callout(3)
+      }
+      HBoxLayout(spacing: 6) { PushButton("Add group").id("E2"); Callout(2); Spacer() }
+      HBoxLayout(spacing: 6) { PushButton("Inside corners").id("E5"); Callout(5); Spacer() }
+      HBoxLayout(spacing: 6) { Toggle("Tangent chain", isOn: true).id("E4"); Callout(4); Spacer() }
+      FormLayout { FormRow("Corners:") { ComboBox(items: ["Standard", "Smooth blend"], currentText: "Smooth blend"); Callout(6) }.id("E6") }
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "The same panel for Chamfer, with the same edges and groups", width: 420) {
+    Label("Chamfer").bold()
+    FormLayout {
+      FormRow("Type:") { ComboBox(items: ["Equal distance", "Two distances", "Distance + angle"], currentText: "Distance + angle"); Callout(7) }.id("E7")
+      FormRow("A · 1 edge:") { LineEdit("11 mm"); LineEdit("45°") }
+    }
+    HBoxLayout(spacing: 6) { PushButton("Flip side").id("E8"); Callout(8); Spacer() }
+    OkCancel()
+  }
+  StatePanel(caption: "A value that does not fit: the edge is red", width: 420) {
+    HStack(spacing: 6) { Text("⚠").foregroundStyle(.red); Text("Too large for this edge · Try 1.5 mm").foregroundStyle(.red) }
+  }
+}

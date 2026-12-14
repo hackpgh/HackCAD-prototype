@@ -1,0 +1,198 @@
+// Parts the electronics screens repeat: the view switcher, the panel headings, chips, and the frame for another state of the same screen.
+import QtWidgets
+
+// The tool-set switcher at the left of the Model toolbar.
+struct ToolSets: View {
+  var selected: String = "Electronics"
+  var body: some View {
+    HBoxLayout(spacing: 0) {
+      ToolButton("Model", checked: selected == "Model")
+      ToolButton("Electronics", checked: selected == "Electronics")
+    }
+  }
+}
+
+// Board · Breadboard · Schematic, and Split, at the top left of the viewport. The current view is filled.
+struct ViewSwitcher: View {
+  var view: String = "Board"
+  var body: some View {
+    HBoxLayout(spacing: 0) {
+      ForEach(["Board", "Breadboard", "Schematic"]) { v in
+        if v == view { PushButton(v, default: true) } else { PushButton(v) }
+      }
+      Label("  ")
+      PushButton("Split")
+    }
+  }
+}
+
+// The row above the picture of a board view.
+struct ViewStrip: View {
+  @ViewBuilder var content: some View
+  var body: some View {
+    HBoxLayout(spacing: 6) { content }.padding(.horizontal, 4).frame(maxWidth: .infinity, height: 34)
+  }
+}
+
+// A picture of the given height in the viewport column; with the view cube when the view can be turned.
+struct BoardPicture: View {
+  var picture: String
+  var height: Int = 648
+  var cube: Bool = true
+  var face: String = "shared/cube-top.svg"
+  var body: some View {
+    ZStack(alignment: .topTrailing) {
+      Image(picture).resizable().frame(width: 904, height: height)
+      if cube { Image(face).frame(width: 64, height: 64).padding(10) }
+    }
+    .frame(width: 904, height: height)
+  }
+}
+
+// The title bar and frame of a window, for a figure that shows more than one window or state.
+struct Framed: View {
+  var title: String
+  var width: Int = 1440
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(spacing: 0) {
+      HStack(spacing: 10) {
+        Image(systemName: "square").foregroundStyle(.blue)
+        Text(title)
+        Spacer()
+        Text("—"); Text("□").padding(.horizontal, 22); Text("✕")
+      }
+      .padding(.horizontal, 14).frame(height: 32)
+      content
+    }
+    .frame(width: width).background(.background).border(.separator).cornerRadius(6)
+  }
+}
+
+// The full window, with room under it for parts of the same screen in another state.
+struct WindowAndStates: View {
+  var title: String
+  @ViewBuilder var window: some View
+  @ViewBuilder var states: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      VStack(spacing: 0) {
+        HStack(spacing: 10) {
+          Image(systemName: "square").foregroundStyle(.blue)
+          Text(title)
+          Spacer()
+          Text("—"); Text("□").padding(.horizontal, 22); Text("✕")
+        }
+        .padding(.horizontal, 14).frame(height: 32)
+        window
+      }
+      .frame(width: 1440, height: 900).background(.background).border(.separator).cornerRadius(6)
+      HStack(alignment: .top, spacing: 18) { states }
+    }
+    .padding(4).frame(width: 1450)
+  }
+}
+
+// One part of the screen in another state. The caption is a note for the reader, not part of the app.
+struct OtherState: View {
+  var when: String
+  var width: Int = 300
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(when).foregroundStyle(.secondary)
+      VBoxLayout(spacing: 8) { content }
+        .padding(10).frame(width: width).background(.background).border(.separator).cornerRadius(4)
+    }
+    .frame(width: width)
+  }
+}
+
+// OK and Cancel, always in the same place.
+struct OkCancel: View {
+  var body: some View {
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+}
+
+// A small outlined chip: an icon or sign and a word.
+struct Chip2: View {
+  var text: String
+  var color: Color = .blue
+  var width: Int = 0
+  var body: some View {
+    if width > 0 {
+      Text(text).font(.caption).foregroundStyle(color).padding(.horizontal, 5).background(.surface).border(color).cornerRadius(9).frame(width: width)
+    } else {
+      Text(text).font(.caption).foregroundStyle(color).padding(.horizontal, 7).padding(.vertical, 2).border(color).cornerRadius(9)
+    }
+  }
+}
+
+// One connection in a list: the net's colour, its ends, and its state.
+struct NetRow: View {
+  var color: Color
+  var name: String
+  var done: Bool = false
+  var next: Bool = false
+  var body: some View {
+    HStack(spacing: 8) {
+      Rectangle().fill(color).frame(width: 16, height: 6)
+      if next { Text(name).bold() } else { Text(name) }
+      Spacer()
+      if done { Text("✓").foregroundStyle(.green) }
+      if next { Text("Next · Tab").font(.caption).bold() }
+    }
+    .padding(.horizontal, 5).padding(.vertical, 2)
+    .border(next ? .blue : .clear, width: 2)
+  }
+}
+
+// A way to make a board: picture, name, one line. The picked one has a thick blue frame and a tick.
+struct RouteCard: View {
+  var picture: String
+  var name: String
+  var line: String
+  var selected: Bool = false
+  var width: Int = 190
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Image(picture).resizable().frame(width: 170, height: 84)
+      HStack { Text(name).bold(); Spacer(); if selected { Text("✓").bold().foregroundStyle(.blue) } }
+      Text(line).font(.caption).foregroundStyle(.secondary)
+    }
+    .padding(9).frame(width: width, height: 162, alignment: .topLeading)
+    .background(.surface).border(selected ? .blue : .separator, width: selected ? 3 : 1).cornerRadius(4)
+  }
+}
+
+// A proto board type: its holes, name, line.
+struct TypeRow: View {
+  var picture: String
+  var name: String
+  var line: String
+  var selected: Bool = false
+  var body: some View {
+    HStack(spacing: 10) {
+      Image(picture).resizable().frame(width: 130, height: 56)
+      VStack(alignment: .leading, spacing: 3) { HStack { Text(name).bold(); if selected { Text("✓").bold().foregroundStyle(.blue) } }; Text(line).font(.caption).foregroundStyle(.secondary) }
+      Spacer()
+    }
+    .padding(7).frame(width: 388).background(.surface).border(selected ? .blue : .separator, width: selected ? 3 : 1).cornerRadius(4)
+  }
+}
+
+// One finding of the design check: its level as a word and a sign, and one sentence.
+struct Finding: View {
+  var level: String
+  var line: String
+  var selected: Bool = false
+  var body: some View {
+    let look = level == "Error" ? ("⚠", Color.red) : level == "Warning" ? ("⚠", Color.orange) : ("✓", Color.green)
+    VStack(alignment: .leading, spacing: 2) {
+      Text("\(look.0) \(level)").bold().foregroundStyle(look.1)
+      Text(line)
+    }
+    .padding(6).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(selected ? .blue : .separator, width: selected ? 2 : 1)
+  }
+}

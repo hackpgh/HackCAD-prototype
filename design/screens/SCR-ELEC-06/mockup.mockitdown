@@ -1,0 +1,69 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "camera-slider — HackCAD", id: "SCR-ELEC-06", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "7 connections", hint: "Click a pin, then where it goes.") tools: {
+  HBoxLayout(spacing: 0) { ToolButton("Model"); ToolButton("Motion"); ToolButton("Electronics", checked: true) }
+  Separator()
+  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring", checked: true); ToolButton("Cable chain"); ToolButton("Enclosure"); ToolButton("Pin map"); ToolButton("Design check")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Rail") { ProcessChip(process: "CNC") }
+    TreeWidgetItem("End plates (2)") { ProcessChip(process: "print") }
+    TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+    TreeWidgetItem("Motors (2)") { ProcessChip(process: "bought") }
+    TreeWidgetItem("ESP32 DevKit") { ProcessChip(process: "bought") }
+    TreeWidgetItem("TMC2209 × 2") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Buck 12 V to 5 V") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Limit switch") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Cable chain") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Mounting plate") { ProcessChip(process: "print") }
+    TreeWidgetItem("Wiring (7)").selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Motion"); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  VBoxLayout(spacing: 6) {
+    BoardPicture(picture: "SCR-ELEC-06/slider.svg", height: 340).id("E4")
+    VBoxLayout(spacing: 6) {
+      HBoxLayout(spacing: 8) {
+        Callout(1); Label("Wiring").bold(); Spacer()
+        Label("7 connections · 2.9 m with spare").bold().id("E5"); Callout(5)
+      }
+      TableView(columns: ["From", "To", "Net", "Length", "With spare", "Cable path"], rows: [
+        ["Slide motor", "Driver 1 OUT", "SLIDE", "0.45 m", "0.50 m", "Free cable"],
+        ["Pan motor", "Driver 2 OUT", "PAN", "0.95 m · typed", "1.05 m", "Cable chain"],
+        ["Limit switch", "ESP32 GPIO 34", "HOME", "0.75 m", "0.83 m", "Free cable"],
+        ["12 V jack", "Buck IN", "12V", "0.12 m", "0.13 m", "Free cable"],
+        ["Buck OUT", "ESP32 5V", "5V", "0.10 m", "0.11 m", "Free cable"],
+        ["Driver 1 STEP", "ESP32 GPIO 26", "SLIDE_STEP", "0.13 m", "0.14 m", "Free cable"],
+        ["Driver 2 STEP", "ESP32 GPIO 27", "PAN_STEP", "0.13 m", "0.14 m", "Free cable"]
+      ], selection: [1]).id("E1")
+    }
+    .padding(.horizontal, 8)
+    Spacer()
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  VBoxLayout(spacing: 9) {
+    Label("Wiring").bold()
+    HBoxLayout(spacing: 6) { Label("Preset:"); ComboBox(items: ["2-axis stepper controller", "Emulator controls"], currentText: "2-axis stepper controller").id("E2"); Callout(2) }
+    HBoxLayout(spacing: 6) { PushButton("Paste pin list").id("E3"); Callout(3); Spacer() }
+    Separator()
+    Label("Pan motor to Driver 2").bold()
+    Text("The pan motor moves. How does its cable travel?")
+    HBoxLayout(spacing: 6) {
+      VBoxLayout(spacing: 7) { RadioButton("Free cable"); RadioButton("Cable chain", checked: true) }.id("E6")
+      Callout(6); Spacer()
+    }
+    HBoxLayout(spacing: 6) { Label("Length:"); LineEdit("0.95 m").frame(width: 110).id("E7"); Text("typed").italic().frame(width: 40); Callout(7); Spacer() }
+    Spacer()
+  }
+  .padding(6)
+} history: {
+  Step(label: "Modules"); Step(label: "Mounting plate"); Step(label: "Wiring", state: "active")
+  RollbackBar()
+}

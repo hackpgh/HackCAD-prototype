@@ -2,15 +2,16 @@
 id: SCR-PARAM-04
 title: Condition row
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: PARAM
 serves: [F-PRM-4]
 satisfies: [F-PRM-4.AC1, F-PRM-4.AC2]
 source: [SRC-15#p29, SRC-18#p31, SRC-18#p32, SRC-25#p12]
 maturity: draft
-hash: 443dd5b35b10
-pins: [definition@0.2.0]
+hash: 50c5d5dcfa5e
+pins: [definition@0.3.0]
+refs: [DLG-PARAM-01, DLG-PARAM-02]
 ---
 
 E1: Condition row | "Only when" with a dropdown: Always, then each yes/no parameter as "magnets = yes" and "magnets = no" | the last row of every feature's panel

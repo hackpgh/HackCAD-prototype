@@ -1,0 +1,107 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Pattern, Mirror and Combine", id: "SCR-MODEL-11", device: .fit, chrome: "none")
+
+WindowWithStates(title: "bit-bins — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Cell (body)", hint: "Counts accept parameters") tools: {
+    PrintTools(active: "Pattern")
+  } left: {
+    LeftPanel {
+      TreeWidgetItem("Baseplate", expanded: true) {
+        TreeWidgetItem("Cell") { ProcessChip(process: "print", on: true) }.selected()
+        TreeWidgetItem("Sketch: cell")
+        TreeWidgetItem("Sketch: edge profile")
+      }
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-11/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Pattern").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 11) {
+      FormLayout { FormRow("Items:") { LineEdit("Cell (body)", clearButtonEnabled: true); Callout(1) }.id("E1") }
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 6) { Text("Kind:"); Callout(2) }
+        SegmentedControl(items: ["Linear", "Circular", "Along path"], selection: "Linear")
+      }
+      .id("E2")
+      VStack(alignment: .leading, spacing: 9) {
+        HStack(spacing: 6) { Text("Direction 1").bold(); Callout(3) }
+        FormLayout {
+          FormRow("Count:") { LineEdit("=plate_x").state(.focused) }
+          FormRow("Spacing:") { LineEdit("=grid"); CheckBox("Fit evenly"); Callout(6) }.id("E6")
+        }
+        CheckBox("Direction 2", checked: true)
+        FormLayout {
+          FormRow("Count:") { LineEdit("=plate_y") }
+          FormRow("Spacing:") { LineEdit("=grid"); CheckBox("Fit evenly") }
+        }
+      }
+      .padding(7).border(.separator).cornerRadius(3).id("E3")
+      HBoxLayout(spacing: 6) { CheckBox("Merge into one body", checked: true).id("E7"); Callout(7); Spacer() }
+      Text("3 by 2, 6 copies").foregroundStyle(.secondary)
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Sketch: cell"); Step(label: "Sketch: profile"); Step(label: "Edge profile 1"); Step(label: "Pattern 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Kind Circular", width: 320) {
+    Image("SCR-MODEL-11/circular.svg").resizable().frame(width: 298, height: 110)
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Axis:") { LineEdit("Centre hole") }
+        FormRow("Count:") { SpinBox(value: 6) }
+        FormRow("Angle:") { LineEdit("360°") }
+      }
+      .id("E4")
+      Callout(4)
+    }
+  }
+  StatePanel(caption: "Kind Along path", width: 320) {
+    Image("SCR-MODEL-11/path.svg").resizable().frame(width: 298, height: 110)
+    HStack(spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        FormLayout {
+          FormRow("Path:") { LineEdit("Sketch 2 · spline") }
+          FormRow("Count:") { SpinBox(value: 6) }
+        }
+        RadioButton("Keep upright", checked: true); RadioButton("Follow the path")
+      }
+      .id("E5")
+      Callout(5)
+    }
+  }
+  StatePanel(caption: "Mirror, on the camera slider's end plate", width: 420) {
+    HStack(spacing: 6) {
+      ToolButton("Mirror", checked: true)
+      Text("Makes a matching copy on the other side").font(.caption).padding(5).background(.surface).border(.separator).id("E12")
+      Callout(12)
+    }
+    Image("SCR-MODEL-11/mirror.svg").resizable().frame(width: 398, height: 146)
+    FormLayout { FormRow("Mirror plane:") { LineEdit("Mid-plane of Rail"); Callout(8) }.id("E8") }
+    HBoxLayout(spacing: 6) { Toggle("Keep linked", isOn: true).id("E9"); Callout(9); Spacer() }
+    HStack(spacing: 6) {
+      HStack(spacing: 8) { Text("Make this an idler end").padding(6).background(.surface).border(.separator); Text("Slot length:"); LineEdit("10 mm").frame(width: 64) }.id("E11")
+      Callout(11)
+    }
+  }
+  StatePanel(caption: "Combine", width: 320) {
+    Image("SCR-MODEL-11/combine.svg").resizable().frame(width: 298, height: 110)
+    HStack(spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        FormLayout {
+          FormRow("Body:") { LineEdit("Base") }
+          FormRow("Other bodies:") { LineEdit("Post") }
+        }
+        SegmentedControl(items: ["Join", "Cut", "Intersect"], selection: "Join")
+        CheckBox("Keep the other bodies")
+      }
+      .id("E10")
+      Callout(10)
+    }
+  }
+}

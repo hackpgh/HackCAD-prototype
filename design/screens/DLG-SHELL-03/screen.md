@@ -2,16 +2,17 @@
 id: DLG-SHELL-03
 title: Settings
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-APP-5, F-TYPE-4 (E3), F-VIEW-1 (E2), F-APP-3 (E5)]
 satisfies: [F-APP-5.AC5, F-TYPE-4.AC3]
 over: SCR-SHELL-02
 source: [SRC-16#p3, SRC-16#p10, SRC-16#p11, SRC-16#p35, SRC-15#p58]
-hash: 94ad543bfb07
-pins: [definition@0.2.0]
+hash: 108ca8928e7b
+pins: [definition@0.3.0]
+refs: [DLG-HELP-02]
 ---
 
 E1: Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" | the member's settings | a change shows at once

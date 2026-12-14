@@ -1,0 +1,53 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "cast side plate — HackCAD", id: "DLG-SKETCH-04", device: .wide)
+
+SketchWindow(type: "Machining", tabs: ["Model", "Assembly", "Drawing", "CAM"]) tools: {
+  SketchTools(active: "Project"); Spacer(); FinishSketch()
+} left: {
+  TreePanel(shelves: ["Hardware", "Motion"]) {
+    TreeWidgetItem("Y rails, C-beam × 2") { ProcessChip(process: "bought") }
+    TreeWidgetItem("X beam, C-beam") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Lead screws × 2") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: plate").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-04/canvas.svg") {
+    Popup(width: 270) {
+      HStack(spacing: 6) { ComboBox(items: ["Y rail, C-beam"], currentText: "Y rail, C-beam").frame(maxWidth: .infinity).id("E1"); Callout(1) }
+      HStack(spacing: 6) { LineEdit(placeholderText: "Find a feature").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 5) {
+          CheckBox("Outer V-slot, left", checked: true)
+          CheckBox("Outer V-slot, right", checked: true)
+          CheckBox("Inner V-slot, left")
+          CheckBox("Inner V-slot, right")
+          CheckBox("Top V-slot")
+          CheckBox("Bottom V-slot")
+          CheckBox("End holes")
+          CheckBox("Mounting holes (4)", checked: true).padding(3).frame(maxWidth: .infinity, alignment: .leading).border(.blue).cornerRadius(2)
+          CheckBox("Centre bore")
+          CheckBox("Left end")
+          CheckBox("Right end")
+        }
+        .padding(6).frame(maxWidth: .infinity, alignment: .leading).border(.separator).id("E2")
+        Callout(2)
+      }
+      HStack(spacing: 6) { Spacer(); Callout(4); PushButton("Done", default: true).id("E4") }
+    }
+    .position(x: 748, y: 350)
+  }
+} hint: {
+  Label("Click edges of other parts to project them · dashed blue = projected")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 3) {
+    Text("Plate outline").bold(); RuleRow(glyph: "—", rule: "Top edge is horizontal"); RuleRow(glyph: "|", rule: "Right edge is vertical"); RuleRow(glyph: "↔", rule: "Width is 200")
+  }
+} history: {
+  Step(label: "Rails"); Step(label: "Beam"); Step(label: "Screws"); Step(label: "Sketch: plate", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}

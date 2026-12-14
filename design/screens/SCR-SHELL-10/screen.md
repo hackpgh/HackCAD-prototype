@@ -2,15 +2,15 @@
 id: SCR-SHELL-10
 title: Measure panel
 status: active
-version: 0.2.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SHELL
 maturity: draft
 serves: [F-VIEW-7]
 satisfies: [F-VIEW-7.AC1, F-VIEW-7.AC2, F-VIEW-7.AC3, F-VIEW-7.AC5]
 over: SCR-SHELL-02
 source: [SRC-18#p28, SRC-32]
-hash: c55c91056c39
+hash: fd5641f16459
 pins: [definition@0.3.0]
 ---
 

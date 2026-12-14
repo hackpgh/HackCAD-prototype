@@ -2,15 +2,16 @@
 id: SCR-ELEC-02
 title: Board view
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-19#p6, SRC-19#p7, SRC-19#p8, SRC-19#p10, SRC-19#p11, SRC-19#p25, SRC-21#p10, SRC-21#p12, SRC-28#p14, SRC-28#p19, SRC-16#p26]
 serves: [F-ELEC-2, F-ELEC-4 (E9 E10 E11 I7 S5 S6), F-ELEC-5 (E12 E13 I9)]
 satisfies: [F-ELEC-2.AC1, F-ELEC-2.AC2, F-ELEC-2.AC3, F-ELEC-2.AC4, F-ELEC-2.AC5, F-ELEC-2.AC6, F-ELEC-2.AC7, F-ELEC-2.AC8, F-ELEC-2.AC9, F-ELEC-2.AC10, F-ELEC-2.AC11, F-ELEC-2.AC12, F-ELEC-4.AC7, F-ELEC-4.AC9, F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9]
 maturity: draft
-hash: 7f4a29f4b342
-pins: [definition@0.2.0]
+hash: 926de351b013
+pins: [definition@0.3.0]
+refs: [SCR-ELEC-01, SCR-ELEC-04, SCR-ELEC-05]
 ---
 
 E1: View switcher | Board · Breadboard · Schematic | as in SCR-ELEC-01

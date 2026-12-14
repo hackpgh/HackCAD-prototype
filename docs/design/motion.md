@@ -237,7 +237,74 @@ flowchart TD
 
 **Purpose.** Starts from what members know, the ratio, and keeps engineering terms one click away.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "camera slider — HackCAD", id: "DLG-MOTION-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "camera slider") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", type: "3D print", units: "mm · 0.01", selected: "Carriage · top face", hint: "Drag the pinion around the large gear to choose where the motor goes") tools: {
+      MotionTools(on: "Gear ▾")
+    } left: {
+      Label("Model tree")
+      TreeWidget {
+        TreeWidgetItem("Rail") { ProcessChip(process: "cut") }
+        TreeWidgetItem("Motor end plate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Idler end plate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print", on: true) }.selected()
+        TreeWidgetItem("V-wheel kit × 4") { ProcessChip(process: "bought") }
+        TreeWidgetItem("GT2 belt, open") { ProcessChip(process: "bought") }
+      }
+      .frame(maxHeight: .infinity)
+      Label("Library")
+      ListWidget { ListWidgetItem("Motion").selected(); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+    } viewport: {
+      ZStack { Viewport(picture: "DLG-MOTION-01/viewport.svg", cube: "shared/cube-iso.svg") }.id("E8")
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 12) {
+        HStack(spacing: 8) { Text("Gear pair").bold(); Callout(9) }
+        HStack(spacing: 4) { PushButton("Spur", checked: true); PushButton("Bevel"); PushButton("Worm"); PushButton("Cam") }.id("E9")
+        HStack(spacing: 6) { Label("Ratio").frame(width: 66); LineEdit("3 : 1").state(.focused).frame(width: 130).id("E1"); Callout(1) }
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 8) { Label("Tooth size"); Callout(2) }
+          VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 4) { PushButton("Fine"); PushButton("Medium", checked: true); PushButton("Coarse"); Text("module 1").foregroundStyle(.secondary) }
+            Text("At least 12 teeth on this printer").foregroundStyle(.secondary)
+          }
+          .id("E2")
+        }
+        HStack(spacing: 6) { Label("Teeth").frame(width: 66); HStack(spacing: 6) { LineEdit("20").frame(width: 52); Text("and"); LineEdit("60").frame(width: 52) }.id("E3"); Callout(3) }
+        HStack(spacing: 6) { Label("Place on").frame(width: 66); LineEdit("Carriage top face").frame(width: 130).id("E4"); Callout(4) }
+        HStack(spacing: 6) { Label("Distance").frame(width: 66); Text("40 mm between centres").bold().id("E5"); Callout(5) }
+        HStack(spacing: 8) { Text("▾ More").bold(); Callout(6) }
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Label("Module").frame(width: 96); LineEdit("1").frame(width: 60) }
+          HStack(spacing: 6) { Label("Pressure angle").frame(width: 96); LineEdit("20°").frame(width: 60) }
+          HStack(spacing: 6) { Label("Backlash").frame(width: 96); LineEdit("0.15 mm").frame(width: 60) }
+          Text("from your printer").foregroundStyle(.secondary)
+        }
+        .id("E6")
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Mirror"); Step(label: "Carriage"); Step(label: "Wheels"); Step(label: "Gear pair · preview", state: "active"); RollbackBar()
+    }
+  }
+  OtherState(when: "Two shafts picked, and no whole teeth fit between them at this ratio", width: 560) {
+    HStack(spacing: 8) { Label("Ratio").frame(width: 66); LineEdit("2.5 : 1").frame(width: 90); Spacer().frame(width: 20); Label("Place on"); LineEdit("Motor shaft, Pan shaft").frame(width: 170) }
+    HStack(spacing: 8) { Label("Distance").frame(width: 66); Image(systemName: "lock.fill"); Text("40 mm between centres").bold() }
+    HStack(spacing: 8) { HStack(spacing: 8) { PushButton("2.48 : 1 (23 and 57 teeth)"); PushButton("2.64 : 1 (22 and 58 teeth)") }.id("E7"); Callout(7) }
+    PanelEnd(ready: false)
+  }
+}
+.padding(4)
+```
 
 **States.**
 
@@ -273,7 +340,76 @@ flowchart TD
 
 **Purpose.** Three clicks give a belt that fits, its length and the numbers for the firmware.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "camera slider — HackCAD", id: "DLG-MOTION-02", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "camera slider") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Belt 1,370 mm", hint: "Click the pulley, then the idler, then where the belt clamps") tools: {
+      AssemblyTools(on: "Links ▾")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Rail") { ProcessChip(process: "cut") }
+        TreeWidgetItem("End plate × 2") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+        TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
+        TreeWidgetItem("GT2 pulley 20T") { ProcessChip(process: "bought") }
+        TreeWidgetItem("GT2 idler") { ProcessChip(process: "bought") }
+      }
+      .frame(maxHeight: .infinity)
+      Label("Joints")
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "slider", name: "Carriage on Rail", detail: "Slider · 0 to 500 mm")
+        JointRow(mark: "fixed", name: "NEMA 17 to End plate", detail: "Fixed")
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    } viewport: {
+      Viewport(picture: "DLG-MOTION-02/viewport.svg")
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 12) {
+        HStack(spacing: 8) { Text("Belt drive").bold(); Callout(1) }
+        FormLayout {
+          FormRow("Pulley:") { LineEdit("GT2 pulley 20T") }
+          FormRow("Idler:") { LineEdit("GT2 idler") }
+          FormRow("Clamp on:") { LineEdit("Carriage") }
+        }
+        .id("E1")
+        HStack(spacing: 6) { Label("Belt"); ComboBox(items: ["Open belt with clamp", "Closed loop"], currentText: "Open belt with clamp").frame(width: 170).id("E2"); Callout(2) }
+        Separator()
+        HStack(spacing: 6) { Label("Ratio").frame(width: 50); Text("40 mm per motor turn").bold().id("E3"); Callout(3) }
+        HStack(spacing: 6) {
+          Label("Length").frame(width: 50)
+          VStack(alignment: .leading, spacing: 4) { Text("Loop 1,370 mm"); Text("Buy 1,450 mm").bold() }.id("E4")
+          Callout(4)
+        }
+        Separator()
+        HStack(spacing: 8) { Text("For the firmware").bold(); Callout(5) }
+        VStack(alignment: .leading, spacing: 6) {
+          Text("80 steps per mm").bold()
+          HStack(spacing: 6) { Label("Microstepping"); ComboBox(items: ["1/8", "1/16", "1/32"], currentText: "1/16").frame(width: 80) }
+        }
+        .id("E5")
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Carriage"); Step(label: "Wheels"); Step(label: "Slider: Carriage"); Step(label: "Belt drive · preview", state: "active"); RollbackBar()
+    }
+  }
+  OtherState(when: "With a closed loop", width: 460) {
+    HStack(spacing: 8) { Label("Belt").frame(width: 50); ComboBox(items: ["Open belt with clamp", "Closed loop"], currentText: "Closed loop").frame(width: 170) }
+    HStack(spacing: 8) { HStack(spacing: 8) { Text("Move the idler 2.0 mm away from the motor"); PushButton("Move it") }.id("E6"); Callout(6) }
+  }
+}
+.padding(4)
+```
 
 **States.**
 
@@ -306,7 +442,56 @@ flowchart TD
 
 **Purpose.** Names what the lengths will do before anything is built.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "flying toaster — HackCAD", id: "DLG-MOTION-03", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", type: "3D print", units: "mm · 0.01", selected: "Linkage", hint: "Type the lengths, or turn the crank to see the motion") tools: {
+  ToolButton("Line"); ToolButton("Rectangle"); ToolButton("Circle"); ToolButton("Slot"); ToolButton("Arc"); ToolButton("Spline"); ToolButton("Dimension"); ToolButton("Constrain"); Separator(); ToolButton("Linkage", checked: true); Separator(); PushButton("Finish sketch")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Body left") { ProcessChip(process: "print") }
+    TreeWidgetItem("Body right") { ProcessChip(process: "print") }
+    TreeWidgetItem("N20 motor") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: linkage").selected()
+  }
+  .frame(maxHeight: .infinity)
+} viewport: {
+  ZStack { Viewport(picture: "DLG-MOTION-03/viewport.svg") }.id("E4")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 12) {
+    HStack(spacing: 8) { Text("Linkage").bold(); Spacer(); Text("Lengths"); Callout(1) }
+    FormLayout {
+      FormRow("Crank:") { LineEdit("crank_r"); Text("6 mm").frame(width: 48) }
+      FormRow("Coupler:") { LineEdit("coupler_l"); Text("30 mm").frame(width: 48) }
+      FormRow("Rocker:") { LineEdit("rocker_l").state(.focused); Text("18 mm").frame(width: 48) }
+      FormRow("Ground:") { LineEdit("ground_l").disabled(); Text("28 mm").frame(width: 48) }
+    }
+    .id("E1")
+    Text("Ground comes from the two pivots").foregroundStyle(.secondary)
+    HStack(spacing: 8) { Text("Check").bold(); Callout(2) }
+    Text("✓ Crank-rocker · crank turns fully · rocker swings 43°").foregroundStyle(.green)
+      .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.green).cornerRadius(3).id("E2")
+    Separator()
+    HStack(spacing: 8) { Text("Suggest").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 6) { Label("Swing"); LineEdit("51°").frame(width: 70); PushButton("Suggest") }
+      HStack(spacing: 8) { Text("Rocker 15 mm").bold(); Spacer(); PushButton("Use this") }
+    }
+    .id("E3")
+    Spacer()
+    PanelEnd()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Body"); Step(label: "Shell"); Step(label: "Split"); Step(label: "N20 motor"); Step(label: "Sketch: linkage", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -337,7 +522,57 @@ flowchart TD
 
 **Purpose.** Turns the sketch into parts that pass over each other.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "flying toaster — HackCAD", id: "DLG-MOTION-04", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", type: "3D print", units: "mm · 0.01", selected: "Sketch: linkage", hint: "Check the sizes, then press Enter to make the three links") tools: {
+  MotionTools(on: "Make links")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Body left") { ProcessChip(process: "print") }
+    TreeWidgetItem("Body right") { ProcessChip(process: "print") }
+    TreeWidgetItem("N20 motor") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: linkage").selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Motion").selected(); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  Viewport(picture: "DLG-MOTION-04/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 12) {
+    HStack(spacing: 8) { Text("Make links").bold(); Callout(1) }
+    FormLayout {
+      FormRow("Thickness:") { LineEdit("3 mm").state(.focused) }
+      FormRow("Width:") { LineEdit("6 mm") }
+      FormRow("Pin diameter:") { LineEdit("2 mm") }
+    }
+    .id("E1")
+    HStack(spacing: 6) { Label("Pin fit"); ComboBox(items: ["Running fit", "Press fit"], currentText: "Running fit").frame(width: 150).id("E2"); Callout(2) }
+    Separator()
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 6) { CheckBox("Stack in layers", checked: true); Callout(3) }
+      Image("DLG-MOTION-04/layers.svg").resizable().frame(width: 250, height: 104)
+      Text("Layer 1 Crank, layer 2 Coupler, layer 3 Rocker").font(.caption).foregroundStyle(.secondary)
+    }
+    .id("E3")
+    Separator()
+    HStack(spacing: 8) { Text("Names").bold(); Callout(4) }
+    VStack(spacing: 6) { LineEdit("Crank").frame(width: 256); LineEdit("Coupler").frame(width: 256); LineEdit("Rocker").frame(width: 256) }.frame(width: 256).id("E4")
+    Spacer()
+    PanelEnd()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Split"); Step(label: "N20 motor"); Step(label: "Sketch: linkage"); Step(label: "Make links · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -366,7 +601,58 @@ flowchart TD
 
 **Purpose.** Copies a whole mechanism in one step, joints and drive included.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "flying toaster — HackCAD", id: "DLG-MOTION-05", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", type: "3D print", units: "mm · 0.01", selected: "Wing mechanism", hint: "Pick a plane or a face to mirror about, then press Enter") tools: {
+  MotionTools(on: "Mirror mechanism")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Body left") { ProcessChip(process: "print") }
+    TreeWidgetItem("Body right") { ProcessChip(process: "print") }
+    TreeWidgetItem("N20 motor") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Wing mechanism", expanded: true) {
+      TreeWidgetItem("Crank") { ProcessChip(process: "print") }
+      TreeWidgetItem("Coupler") { ProcessChip(process: "print") }
+      TreeWidgetItem("Rocker") { ProcessChip(process: "print") }
+    }
+    .selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Motion").selected(); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  Viewport(picture: "DLG-MOTION-05/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 14) {
+    Text("Mirror mechanism").bold()
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Label("What is copied"); Callout(1) }
+      VStack(alignment: .leading, spacing: 4) { Text("Wing mechanism"); Text("3 bodies, 4 joints, 1 motor").bold() }
+        .padding(8).frame(width: 256, alignment: .leading).background(.surface).border(.separator).cornerRadius(3).id("E1")
+    }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Label("Mirror about"); Callout(2) }
+      ComboBox(items: ["Right plane", "Front plane", "Top plane", "Pick a face"], currentText: "Right plane").frame(width: 256).id("E2")
+    }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { CheckBox("Shared input", checked: true).id("E3"); Callout(3) }
+      Text("Both sides turn with the same motor").foregroundStyle(.secondary)
+    }
+    Spacer()
+    PanelEnd()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Make links"); Step(label: "Joints"); Step(label: "Drive: N20 motor"); Step(label: "Wing"); Step(label: "Mirror mechanism · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -394,7 +680,61 @@ flowchart TD
 
 **Purpose.** Compares the part on the screen with the hardware to be bought.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "coffee table — HackCAD", id: "DLG-MOTION-06", device: .wide)
+
+AppWindow(type: "Woodworking", selected: "Lift mechanism (pair)", hint: "The top is see-through while you place hardware underneath") tools: {
+  ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part", checked: true)
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Leg × 4") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Apron × 4") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Lift panel") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Fixed panel") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Lift mechanism") { ProcessChip(process: "bought", on: true) }.selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware").selected() }
+} viewport: {
+  Viewport(picture: "DLG-MOTION-06/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 12) {
+    Text("Lift mechanism").bold()
+    Text("Lift-top mechanism, spring assist (pair)").foregroundStyle(.secondary)
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Weight of Lift panel"); Callout(1); Spacer() }
+      VStack(alignment: .leading, spacing: 6) {
+        Image("DLG-MOTION-06/weight.svg").resizable().frame(width: 234, height: 58)
+        Text("10.2 lb · range 14 to 22 lb").bold()
+      }
+      .id("E1")
+      HStack(alignment: .top, spacing: 6) {
+        Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
+        Text("The panel is lighter than the spring range, so it would rise a little on its own.").id("E2")
+        Callout(2)
+      }
+    }
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.orange, width: 2).cornerRadius(4)
+    HStack(spacing: 8) { Text("Suggestion").bold(); Callout(3) }
+    PushButton("Use the light-duty mechanism\n(its range includes 10.2 lb)", default: true).frame(width: 256, height: 42).id("E3")
+    Separator()
+    HStack(spacing: 8) { Text("Mounting rules").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 5) { Text("Set back 1 1/2 in from the front edge"); Text("Base plates on the inside of the side aprons") }.id("E4")
+    Spacer()
+    PanelEnd()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Legs"); Step(label: "Aprons"); Step(label: "Top"); Step(label: "Split"); Step(label: "Lift mechanism · preview", state: "active"); RollbackBar()
+}
+```
 
 **States.**
 
@@ -426,7 +766,96 @@ flowchart TD
 
 **Purpose.** One click for the usual tests, with the plot and the model always showing the same moment.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "flying toaster — HackCAD", id: "SCR-MOTION-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "flying toaster") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Rocker at −6°", hint: "Drag the scrubber to move the model to any moment") tools: {
+      AssemblyTools(on: "Motion")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Body left") { ProcessChip(process: "print") }
+        TreeWidgetItem("Body right") { ProcessChip(process: "print") }
+        TreeWidgetItem("N20 motor") { ProcessChip(process: "bought") }
+        TreeWidgetItem("Wing mechanism", expanded: true) {
+          TreeWidgetItem("Crank") { ProcessChip(process: "print") }
+          TreeWidgetItem("Coupler") { ProcessChip(process: "print") }
+          TreeWidgetItem("Rocker") { ProcessChip(process: "print") }
+        }
+      }
+      .frame(maxHeight: .infinity)
+      Label("Joints")
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "revolute", name: "Crank on N20 motor", detail: "Revolute · Drive 60 rpm")
+        JointRow(mark: "revolute", name: "Coupler on Crank", detail: "Revolute · No limit")
+        JointRow(mark: "revolute", name: "Rocker on Coupler", detail: "Revolute · No limit")
+        JointRow(mark: "revolute", name: "Rocker on Body right", detail: "Revolute · No limit", selected: true)
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    } viewport: {
+      ZStack(alignment: .bottom) {
+        Viewport(picture: "SCR-MOTION-01/viewport.svg", cube: "shared/cube-iso.svg")
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 8) {
+            Label("Plot"); ComboBox(items: ["Rocker angle", "Crank angle"], currentText: "Rocker angle").frame(width: 150); Callout(3)
+            Spacer()
+            Text("lowest −21° · highest 22°,"); Text("swings 43°").bold()
+          }
+          VStack(spacing: 0) { Image("SCR-MOTION-01/plot.svg").resizable().frame(width: 868, height: 231) }.id("E4")
+          HStack(spacing: 8) { Callout(4); Text("Scrubber").font(.caption).foregroundStyle(.secondary) }
+        }
+        .padding(8).frame(width: 888).background(.surface).border(.separator).cornerRadius(4).id("E3").padding(.bottom, 8)
+      }
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 11) {
+        HStack(spacing: 8) { Text("Motion").bold(); Spacer(); Text("Quick tests"); Callout(1) }
+        VStack(spacing: 5) {
+          PushButton("Test full travel").frame(maxWidth: .infinity)
+          PushButton("One turn of motor", checked: true).frame(maxWidth: .infinity)
+          PushButton("Press buttons").frame(maxWidth: .infinity)
+        }
+        .frame(width: 256).id("E1")
+        HStack(spacing: 6) {
+          HStack(spacing: 6) { PushButton("▶ Play", default: true); PushButton("Pause"); ComboBox(items: ["0.25×", "0.5×", "1×", "2×", "4×"], currentText: "1×").frame(width: 66) }.id("E2"); Callout(2)
+        }
+        Separator()
+        HStack(spacing: 6) {
+          VStack(alignment: .leading, spacing: 6) { CheckBox("Collision check", checked: true); CheckBox("Include reference parts", checked: true) }.id("E5"); Callout(5)
+        }
+        Separator()
+        HStack(spacing: 8) { Text("Results").bold(); Callout(6) }
+        VStack(alignment: .leading, spacing: 7) {
+          Text("✓ No collisions").bold().foregroundStyle(.green)
+          Text("Tight clearances").foregroundStyle(.secondary)
+          Text("Coupler is 0.8 mm from Body at 0.42 s")
+        }
+        .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.separator).cornerRadius(3).id("E6")
+        HStack(spacing: 8) { Text("Custom").bold(); Callout(7) }
+        TableWidget(columns: ["Time", "Crank", "Rocker"], rows: [["0 s", "0°", "18°"], ["0.5 s", "180°", "−17°"], ["1 s", "360°", "18°"]]).id("E7")
+        Spacer()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Make links"); Step(label: "Joints"); Step(label: "Drive: N20 motor"); Step(label: "Wing"); Step(label: "Motion study", state: "active"); RollbackBar()
+    }
+  }
+  OtherState(when: "Out of date: the parameter rocker_l was changed after the run", width: 664) {
+    HStack(spacing: 8) {
+      Label("Plot"); ComboBox(items: ["Rocker angle"], currentText: "Rocker angle").frame(width: 150); Spacer()
+      PushButton("Run again", default: true).id("E8"); Callout(8)
+    }
+    Image("SCR-MOTION-01/plot-old.svg").resizable().frame(width: 640, height: 170)
+  }
+}
+.padding(4)
+```
 
 **States.**
 
@@ -464,7 +893,133 @@ flowchart TD
 
 **Purpose.** Everything about how one movement drives another, and the numbers that the firmware needs.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "camera slider — HackCAD", id: "SCR-MOTION-02", device: .fit, chrome: "none")
+
+struct PopupRow: View {
+  var line: String
+  var on: Bool = false
+  var body: some View { HStack { Text(line); Spacer() }.padding(.horizontal, 10).padding(.vertical, 4).frame(maxWidth: .infinity).border(on ? .blue : .clear, width: on ? 2 : 1) }
+}
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "camera slider") {
+    AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Assembly", type: "3D print", units: "mm · 0.01", selected: "Gear pair", hint: "Drag the pinion to turn the table") tools: {
+      AssemblyTools(on: "Links ▾")
+    } left: {
+      Label("Assembly tree")
+      TreeWidget {
+        TreeWidgetItem("Rail") { ProcessChip(process: "cut") }
+        TreeWidgetItem("End plate × 2") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+        TreeWidgetItem("Pinion 20T") { ProcessChip(process: "print", on: true) }.selected()
+        TreeWidgetItem("Pan gear 60T") { ProcessChip(process: "print") }
+        TreeWidgetItem("Pan table") { ProcessChip(process: "print") }
+        TreeWidgetItem("Camera envelope · reference")
+      }
+      .frame(maxHeight: .infinity)
+      Label("Joints")
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "slider", name: "Carriage on Rail", detail: "Slider · 0 to 500 mm")
+        JointRow(mark: "revolute", name: "Pinion on Carriage", detail: "Revolute · No limit")
+        JointRow(mark: "revolute", name: "Pan table on Carriage", detail: "Revolute · −45° to 45°")
+        JointRow(mark: "cylindrical", name: "Belt drive", detail: "Link · 40 mm per turn")
+        JointRow(mark: "revolute", name: "Gear pair", detail: "Link · 3 : 1", selected: true)
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    } viewport: {
+      ZStack(alignment: .topLeading) {
+        Viewport(picture: "SCR-MOTION-02/viewport.svg", cube: "shared/cube-iso.svg")
+        HStack(alignment: .top, spacing: 6) {
+          VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Gear pair"); PopupRow(line: "Belt drive"); PopupRow(line: "Lead screw"); PopupRow(line: "Rack and pinion") }
+            .frame(width: 140).background(.surface).border(.separator).id("E1")
+          Callout(1)
+        }
+        .padding(.leading, 33)
+        HStack(alignment: .top, spacing: 6) {
+          VStack(alignment: .leading, spacing: 0) { PopupRow(line: "Drive this gear  ▸", on: true) }.frame(width: 140).background(.surface).border(.separator)
+          VStack(alignment: .leading, spacing: 6) {
+            VStack(spacing: 0) { PopupRow(line: "NEMA 17", on: true); PopupRow(line: "N20 motor") }.frame(width: 160)
+            HStack(spacing: 6) { Text("Slot length"); LineEdit("±1.5 mm").frame(width: 76) }
+          }
+          .padding(6).frame(width: 176).background(.surface).border(.separator)
+          Callout(7)
+        }
+        .id("E7").padding(.leading, 330).padding(.top, 430)
+      }
+    } right: {
+      VBoxLayout(alignment: .leading, spacing: 11) {
+        HStack(spacing: 8) { Text("Gear pair").bold(); Callout(2) }
+        VStack(alignment: .leading, spacing: 6) {
+          FormLayout {
+            FormRow("Driver:") { LineEdit("Pinion 20T").frame(width: 190) }
+            FormRow("Driven:") { LineEdit("Pan gear 60T").frame(width: 190) }
+            FormRow("Ratio:") { LineEdit("3 : 1").frame(width: 190) }
+          }
+          CheckBox("Reverse direction")
+        }
+        .id("E2")
+        HStack(spacing: 6) { PushButton("Check mesh").id("E6"); Callout(6) }
+        Text("✓ No tooth collisions in a full turn").foregroundStyle(.green)
+        Separator()
+        HStack(spacing: 8) { Text("For the firmware").bold(); Callout(3) }
+        VStack(alignment: .leading, spacing: 6) {
+          Text("26.67 steps per degree").bold()
+          HStack(spacing: 6) { Label("Microstepping"); ComboBox(items: ["1/8", "1/16", "1/32"], currentText: "1/16").frame(width: 80) }
+        }
+        .id("E3")
+        Separator()
+        HStack(spacing: 8) { Text("Drive").bold(); Callout(4) }
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 6) { Label("Motor").frame(width: 50); Text("NEMA 17") }
+          HStack(spacing: 6) { Label("Speed").frame(width: 50); LineEdit("60 rpm").frame(width: 90); Text("from the part").foregroundStyle(.secondary) }
+          HStack(spacing: 6) { Label("Turn").frame(width: 50); Dial(value: 45, maximum: 360, notchesVisible: true); LineEdit("45°").frame(width: 70) }
+        }
+        .id("E4")
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Carriage"); Step(label: "Belt drive"); Step(label: "Gear pair", state: "active"); Step(label: "Pan table"); RollbackBar()
+    }
+  }
+  HStack(alignment: .top, spacing: 16) {
+    OtherState(when: "A lead screw link with several screws (cast side plate project)", width: 640) {
+      HStack(alignment: .top, spacing: 14) {
+        Image("SCR-MOTION-02/screws.svg").frame(width: 330, height: 200)
+        VStack(alignment: .leading, spacing: 9) {
+          Text("Lead screw").bold()
+          Text("Screws: left and right"); Text("8 mm per turn")
+          HStack(spacing: 6) { CheckBox("Drive together", checked: true).id("E5"); Callout(5) }
+          Separator()
+          Text("For the firmware").bold(); Text("400 steps per mm")
+        }
+        .frame(maxWidth: .infinity)
+      }
+    }
+    OtherState(when: "A motor dragged near the end of a rail", width: 764) {
+      HStack(alignment: .top, spacing: 14) {
+        Image("SCR-MOTION-02/snap.svg").resizable().frame(width: 416, height: 200)
+        VStack(alignment: .leading, spacing: 9) {
+          HStack(spacing: 8) { Text("NEMA 17").bold(); Callout(8) }
+          HStack(spacing: 8) { Label("Belt side"); RadioButton("Front"); RadioButton("Back", checked: true) }
+          HStack(spacing: 8) { Label("From the rail end"); LineEdit("32 mm").frame(width: 84) }
+          HStack(spacing: 8) { Label("From the rail centre"); LineEdit("64 mm").frame(width: 84) }
+        }
+        .frame(maxWidth: .infinity)
+      }
+      .id("E8")
+    }
+  }
+}
+.padding(4)
+```
 
 **States.**
 

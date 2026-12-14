@@ -1,18 +1,20 @@
 // Shared parts of every HackCAD mockup, so all screens draw the same window, chips and cards.
 import QtWidgets
 
-// A fabrication process chip: an icon and one word (UX Design p.9).
+// A fabrication process chip: an icon and one word (SCR-WOOD-09.E1: print, cut, laser, CNC, cast, bought, ref).
 struct ProcessChip: View {
   var process: String
+  var on: Bool = false // on a selected row the chip is white
   var body: some View {
-    let look = process == "wood" ? ("hammer", Color.green) : process == "CNC" ? ("gear", Color.orange) : process == "print" ? ("cube", Color.blue) : process == "laser" ? ("bolt", Color.red) : process == "metal" ? ("wrench", Color.gray) : process == "cast" ? ("flame", Color.brown) : ("cart", Color.pink)
+    let name = process == "wood" ? "cut" : process == "metal" ? "CNC" : process
+    let look = name == "print" ? ("cube", "#3578d8") : name == "cut" ? ("hammer", "#b47a00") : name == "laser" ? ("bolt", "#e0444a") : name == "CNC" ? ("gear", "#e0590c") : name == "cast" ? ("square.stack", "#6f839c") : name == "bought" ? ("cart", "#d0479a") : ("lock", "#868e96")
     HStack(spacing: 3) {
       Image(systemName: look.0).font(.caption2)
-      Text(process).font(.caption)
+      Text(name).font(.caption)
     }
-    .foregroundStyle(look.1)
+    .foregroundStyle(on ? "#ffffff" : look.1)
     .padding(.horizontal, 6)
-    .border(look.1)
+    .border(on ? "#ffffff" : look.1)
     .cornerRadius(8)
     .frame(width: 82)
   }
@@ -41,13 +43,14 @@ struct StepCard: View {
 // The model picture, at the size of the viewport of a 1440 x 900 window (drawing area 904 x 682).
 struct Viewport: View {
   var picture: String
+  var cube: String = "shared/cube.svg"
   var numbered: Bool = false
   var body: some View {
     ZStack(alignment: .topTrailing) {
       Image(picture).resizable().frame(width: 904, height: 682).id(numbered ? "E7" : "viewport")
       HStack(spacing: 6) {
         if numbered { Callout(8) }
-        Image("shared/cube.svg").frame(width: 64, height: 64).id(numbered ? "E8" : "cube")
+        Image(cube).frame(width: 64, height: 64).id(numbered ? "E8" : "cube")
       }
       .padding(10)
     }
@@ -75,8 +78,8 @@ struct AppWindow: View {
   var tabs: [String] = ["Model", "Assembly", "Drawing", "CAM"]
   var tab: String = "Model"
   var type: String = "Woodworking"
-  var saved: String = "Saved 2 min ago"
-  var units: String = "Inches, 1/32"
+  var saved: String = "Saved"
+  var units: String = "in · 1/32"
   var selected: String = "Nothing selected"
   var hint: String = ""
   var numbered: Bool = false

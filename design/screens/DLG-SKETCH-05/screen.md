@@ -2,16 +2,16 @@
 id: DLG-SKETCH-05
 title: Add or reference chooser
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-10]
 satisfies: [F-SKT-10.AC3]
 over: SCR-SKETCH-01
 source: [SRC-15#p33, SRC-16#p7]
 maturity: draft
-hash: b9fc33e68d95
-pins: [definition@0.2.0]
+hash: a24817f45637
+pins: [definition@0.3.0]
 ---
 
 E1: Add to this sketch | "Copy the lines here to edit" with a preview in the sketch's own line style | adds ordinary lines

@@ -2,15 +2,16 @@
 id: DLG-ELEC-02
 title: Promote
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-21#p9, SRC-28#p12, SRC-16#p31]
 serves: [F-ELEC-4]
 satisfies: [F-ELEC-4.AC1, F-ELEC-4.AC2]
 maturity: draft
-hash: 8d434ce9d010
-pins: [definition@0.2.0]
+hash: f122f12af012
+pins: [definition@0.3.0]
+refs: [SCR-ELEC-01, SCR-ELEC-02]
 ---
 
 E1: Board size | "Fit to parts" and the stock blanks (70 × 50 mm, 100 × 70 mm, and the space's own) | Fit to parts is the default

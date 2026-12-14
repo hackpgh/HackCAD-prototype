@@ -2,15 +2,16 @@
 id: DLG-LIB-04
 title: Review a request or a suggestion
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: LIB
 maturity: draft
 serves: [F-LIB-3]
 satisfies: [F-LIB-3.AC3, F-LIB-3.AC6]
 source: [SRC-15#p51, SRC-16#p15, SRC-25#p17]
-hash: 6abbbab0fe9f
-pins: [definition@0.2.0]
+hash: c705a8baf716
+pins: [definition@0.3.0]
+refs: [SCR-LIB-01]
 ---
 
 E1: Request list | parts waiting for approval (admin), suggestions on one's own parts (owner) | name, author, date.

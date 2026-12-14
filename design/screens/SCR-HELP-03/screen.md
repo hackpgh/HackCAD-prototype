@@ -2,16 +2,16 @@
 id: SCR-HELP-03
 title: Error coach
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: HELP
 serves: [F-APP-4]
 satisfies: [F-APP-4.AC2, F-APP-4.AC3]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p6, SRC-16#p11, SRC-16#p14]
-hash: 1658d33044fd
-pins: [definition@0.2.0]
+hash: 379440080659
+pins: [definition@0.3.0]
 ---
 
 E1: What failed, such as "Fillet too large for this edge" | the failed feature | warning triangle and the feature's name

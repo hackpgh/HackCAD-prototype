@@ -1,0 +1,43 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "phone stand — HackCAD", id: "SCR-HELP-03", device: .wide)
+
+ZStack(alignment: .topLeading) {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", saved: "Unsaved changes", units: "mm · 0.01", hint: "Click a plane or a face to start") tools: {
+    ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+  } left: {
+    Label("Model tree")
+    TabWidget(selection: "Parts") {
+      Tab("Parts") {
+        TreeWidget {
+          TreeWidgetItem("⚠ Stand", expanded: true) { ProcessChip(process: "print")
+            TreeWidgetItem("Sketch 1"); TreeWidgetItem("Extrude 1"); TreeWidgetItem("⚠ Fillet 1").foregroundStyle(.red)
+          }
+        }
+      }
+      Tab("Sketches") { Label("") }
+    }
+    .frame(maxHeight: .infinity)
+    Label("Library")
+    ListWidget { ListWidgetItem("Hardware") }
+  } viewport: {
+    Viewport(picture: "SCR-HELP-03/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Properties")
+    Label("Select something to see its settings").padding(6)
+    Spacer()
+  } history: {
+    Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1", state: "failed"); RollbackBar()
+  }
+  .frame(height: 866)
+  At(x: 270, y: 600) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Text("⚠ Fillet too large for this edge").font(.headline).foregroundStyle(.red).id("E1").ref("F-APP-4.AC2"); Callout(1); Spacer(); Text("Fillet 1").foregroundStyle(.secondary); ToolButton("✕") }
+      HStack(spacing: 8) { Text("The edge is 3 mm long and the radius is 2 mm").id("E2"); Callout(2) }
+      HStack(spacing: 8) { PushButton("Try 1.5 mm", default: true).id("E3").ref("F-APP-4.AC3"); Callout(3); PushButton("Edit fillet").id("E4"); Callout(4) }
+      HStack(spacing: 8) { Link("Suppress", destination: "#").id("E5"); Callout(5); Link("Details", destination: "#").padding(.leading, 10).id("E6"); Callout(6) }
+    }
+    .padding(12).frame(width: 420).background(.surface).border(.red, width: 2).cornerRadius(4).shadow(radius: 6)
+  }
+}

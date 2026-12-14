@@ -2,15 +2,15 @@
 id: SCR-WOOD-04
 title: Test fit and build order
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-8]
 satisfies: [F-WOOD-8.AC1, F-WOOD-8.AC2, F-WOOD-8.AC3, F-WOOD-8.AC4]
 source: [SRC-15#p11, SRC-16#p20]
-hash: b678145f6968
-pins: [definition@0.2.0]
+hash: b677461b603b
+pins: [definition@0.3.0]
 ---
 
 E1: Result line | last check | "All joints fit" with a green check mark, or "2 places to look at"

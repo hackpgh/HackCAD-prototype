@@ -1,0 +1,45 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-06", device: .wide)
+
+AppWindow(selected: "Fully defined", hint: "D, then a point of the outline, sets a diameter and its station") tools: {
+  ForEach(["Line", "Rectangle", "Circle", "Arc", "Spline", "Project", "Offset", "Trim", "Mirror", "Construction"]) { t in ToolButton(t) }
+  Separator()
+  ToolButton("Dimension"); ToolButton("Constrain ▾")
+  Separator()
+  ToolButton("Turning profile", checked: true)
+  Spacer()
+  PushButton("✓ Finish sketch").border(.green)
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg", expanded: true) {
+          WoodChip(process: "cut")
+          TreeWidgetItem("Turning profile").selected()
+        }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  ZStack { ZStack { Viewport(picture: "SCR-WOOD-06/viewport.svg").id("E1") }.frame(maxWidth: .infinity, maxHeight: .infinity).id("E2") }.frame(maxWidth: .infinity, maxHeight: .infinity).id("E3")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 12) {
+    Text("Turning profile").font(.headline)
+    HStack(spacing: 8) { Text("Keep square above").bold(); Callout(4) }
+    LineEdit("5").state(.focused).id("E4")
+    Text("empty means round all over").foregroundStyle(.secondary)
+    Separator()
+    HStack(spacing: 8) { PushButton("Revolve leg", default: true).id("E5"); Callout(5); Spacer() }
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: maple"); Step(label: "Leg blank"); Step(label: "Sketch: turning profile", state: "active"); RollbackBar()
+}

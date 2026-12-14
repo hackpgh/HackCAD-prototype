@@ -2,15 +2,15 @@
 id: DLG-LIB-02
 title: Publish as sample project
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: LIB
 maturity: draft
 serves: [F-LIB-3]
 satisfies: [F-LIB-3.AC4]
 source: [SRC-18#p31, SRC-24#p25]
-hash: 1f40d2912751
-pins: [definition@0.2.0]
+hash: 2cb1cbb6884e
+pins: [definition@0.3.0]
 ---
 
 E1: Title and description | fields | filled from the project.

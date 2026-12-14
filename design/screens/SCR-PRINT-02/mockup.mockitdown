@@ -1,0 +1,59 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "flying toaster — HackCAD", id: "SCR-PRINT-02", device: .wide)
+
+struct Candidate: View {
+  var picture: String
+  var finish: String
+  var supports: String
+  var height: String
+  var width: Int = 280
+  var selected: Bool = false
+  @ViewBuilder var mark: (some View)?
+  var body: some View {
+    HStack(alignment: .top, spacing: 8) {
+      Image(picture).resizable().frame(width: 130, height: 84)
+      VStack(alignment: .leading, spacing: 4) { Text("Finish: \(finish)"); Text("Supports: \(supports)"); Text("Height: \(height)"); mark }
+      Spacer()
+    }
+    .padding(8).frame(width: width, height: 122).background(.surface).border(selected ? .blue : .separator, width: selected ? 3 : 1).cornerRadius(4)
+  }
+}
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Print", type: "3D print", units: "mm · 0.01", selected: "Body left selected", hint: "Press Enter to use the selected card") tools: {
+  ToolButton("Orient", checked: true); ToolButton("Supports"); ToolButton("Pack ▾"); ToolButton("Export 3MF")
+} left: {
+  Label("Bodies")
+  Bodies(first: true)
+} viewport: {
+  VStack(alignment: .leading, spacing: 8) {
+    ZStack(alignment: .topTrailing) {
+      Image("SCR-PRINT-02/viewport.svg").resizable().frame(width: 904, height: 436)
+      Image("shared/cube-iso.svg").resizable().frame(width: 64, height: 64).padding(10)
+    }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Compare orientations").bold(); Callout(1); Spacer(); PushButton("Pick a face").id("E5"); Callout(5) }
+      HStack(alignment: .top, spacing: 10) {
+        Candidate(picture: "SCR-PRINT-02/c0.svg", finish: "smooth", supports: "none", height: "58 mm", width: 308, selected: true) mark: {
+          HStack(spacing: 8) { Text("✓ Recommended").bold().foregroundStyle(.green).id("E3"); Callout(3) }
+        }
+        Candidate(picture: "SCR-PRINT-02/c1.svg", finish: "fair", supports: "154 cm²", height: "115 mm")
+        Candidate(picture: "SCR-PRINT-02/c2.svg", finish: "rough", supports: "143 cm²", height: "160 mm")
+      }
+      .id("E1")
+      HStack(spacing: 8) { Text("Largest flat face down, no supports").id("E2"); Callout(2); Spacer(); PushButton("Use this", default: true).state(.focused).id("E4"); Callout(4) }
+    }
+    .padding(8)
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  Label("Printer")
+  PushButton("Bambu P1S + AMS · 256 × 256 × 256 mm").frame(maxWidth: .infinity)
+  Label("Filaments").padding(.top, 8)
+  Filaments()
+  Spacer()
+} history: {
+  Step(label: "Split"); Step(label: "Windows"); Step(label: "Wings"); Step(label: "Text: TOAST")
+  RollbackBar()
+}

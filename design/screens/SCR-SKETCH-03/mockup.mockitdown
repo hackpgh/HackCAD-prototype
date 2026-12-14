@@ -1,0 +1,55 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "SCR-SKETCH-03", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Case") { ProcessChip(process: "print") }
+    TreeWidgetItem("Main board") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: case outline").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-03/canvas.svg") {
+    Area(width: 480, height: 130).position(x: 478, y: 308).id("E6")
+  }
+} hint: {
+  Label("Click a corner to select it · Alt-click: own value · Shift-click two: make equal")
+  Spacer()
+  ShowToggle()
+} right: {
+  Label("Corners").bold()
+  VStack(alignment: .leading, spacing: 8) {
+    HStack(spacing: 4) { Image("SCR-SKETCH-03/map.svg").resizable().frame(width: 222, height: 96).id("E1"); Callout(1) }
+    HStack(spacing: 6) { PushButton("Make equal").id("E7"); Callout(7); Spacer() }
+    HStack(alignment: .top, spacing: 4) {
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 4) { PushButton("All the same"); PushButton("Top / bottom", checked: true) }
+        HStack(spacing: 4) { PushButton("Left / right"); PushButton("Diagonals") }
+        PushButton("Each its own")
+      }
+      .id("E2")
+      Callout(2)
+    }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 6) { HStack(spacing: 6) { Image("SCR-SKETCH-03/A.svg").frame(width: 22, height: 22); Text("Top left, Top right").font(.caption); Spacer() }.id("E3"); Callout(3) }
+      HStack(spacing: 4) { HStack(spacing: 0) { PushButton("Round", checked: true); PushButton("Chamfer"); PushButton("Sharp") }.id("E4"); Callout(4) }
+      HStack(spacing: 6) { ParamField(text: "r_corner = 12").id("E5"); Callout(5) }
+    }
+    .padding(6).frame(maxWidth: .infinity, alignment: .leading).border(.separator).cornerRadius(3)
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 6) { HStack(spacing: 6) { Image("SCR-SKETCH-03/B.svg").frame(width: 22, height: 22); Text("Bottom left, Bottom right").font(.caption); Spacer() } }
+      HStack(spacing: 4) { HStack(spacing: 0) { PushButton("Round", checked: true); PushButton("Chamfer"); PushButton("Sharp") } }
+      HStack(spacing: 6) { ParamField(text: "r_grip = 30") }
+    }
+    .padding(6).frame(maxWidth: .infinity, alignment: .leading).border(.separator).cornerRadius(3)
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch: case outline", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}

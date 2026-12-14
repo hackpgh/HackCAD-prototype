@@ -1,0 +1,68 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-ASM-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 14) {
+  Titled(title: "cast side plate") {
+    AppWindow(tab: "Assembly", type: "Machining", units: "mm · 0.01", selected: "NEMA 17", hint: "Press Enter to join the motor here, or Tab for the next suggestion") tools: {
+      HStack(spacing: 4) { AssemblyTools(on: "Insert") }.id("E1"); Callout(1)
+    } left: {
+      HBoxLayout { Callout(6); Label("Show") ; Spacer(); Label("Showing 12 of 31").foregroundStyle(.secondary) }
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 4) { PushButton("bought", checked: true); PushButton("CNC", checked: true); PushButton("cut"); PushButton("cast") }
+      }
+      .id("E6")
+      HBoxLayout { Callout(2); Label("Assembly tree") }
+      TreeWidget {
+        TreeWidgetItem("Gantry · 24 parts", hasChildren: true)
+        TreeWidgetItem("Y rail × 2") { ProcessChip(process: "bought") }
+        TreeWidgetItem("Lead screw × 2") { ProcessChip(process: "bought") }
+        TreeWidgetItem("Motor bracket × 2") { ProcessChip(process: "CNC") }
+        TreeWidgetItem("NEMA 17") { ProcessChip(process: "bought") }
+      }
+      .id("E2").frame(maxHeight: .infinity)
+      HBoxLayout { Callout(3); Label("Joints") }
+      VStack(alignment: .leading, spacing: 2) {
+        JointRow(mark: "slider", name: "Gantry on Y rail", detail: "Slider · 0 to 300 mm")
+        JointRow(mark: "fixed", name: "Motor bracket to Y rail", detail: "Fixed", auto: true)
+        JointRow(mark: "fixed", name: "NEMA 17 to Motor bracket", detail: "Fixed")
+      }
+      .padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E3")
+    } viewport: {
+      ZStack(alignment: .bottomTrailing) {
+        ZStack { ZStack { Viewport(picture: "SCR-ASM-01/viewport.svg", cube: "shared/cube-iso.svg") }.id("E4") }.id("E5")
+        HStack(spacing: 6) {
+          Callout(8)
+          VStack(alignment: .leading, spacing: 3) {
+            Text("6 placed · 2 free").bold().id("E8")
+            Text("Simplified: Gantry").foregroundStyle(.secondary)
+          }
+          .padding(8).background(.surface).border(.separator).cornerRadius(4)
+        }
+        .padding(12)
+      }
+    } right: {
+      Label("Properties")
+      VBoxLayout(spacing: 10) {
+        HStack { Text("NEMA 17").bold(); Spacer(); ProcessChip(process: "bought") }
+        FormLayout {
+          FormRow("Insert as:") { ComboBox(items: ["Reference", "Part", "Footprint"], currentText: "Footprint") }
+        }
+        Text("Footprint: cuts its holes into the part it sits on").foregroundStyle(.secondary)
+        Spacer()
+        PanelEnd()
+      }
+      .padding(6).frame(maxHeight: .infinity)
+    } history: {
+      Step(label: "Y rails"); Step(label: "Gantry"); Step(label: "Slider: Gantry"); Step(label: "NEMA 17 · preview", state: "active"); RollbackBar()
+    }
+  }
+  OtherState(when: "In the Model workspace, with a part selected", width: 420) {
+    HStack(spacing: 10) {
+      Text("Side plate").bold(); ProcessChip(process: "cast"); Spacer()
+      PushButton("Make it move").id("E7"); Callout(7)
+    }
+  }
+}
+.padding(4)

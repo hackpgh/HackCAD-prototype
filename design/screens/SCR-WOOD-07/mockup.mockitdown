@@ -1,0 +1,54 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-07", device: .wide)
+
+AppWindow(selected: "Compass rose, 6 in across", hint: "OK makes the pocket and the insert in one step") tools: {
+  WoodTools(active: "Inlay")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Aprons × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Top", expanded: true) {
+          WoodChip(process: "cut")
+          TreeWidgetItem("Sketch: compass rose").selected()
+        }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  VStack { Viewport(picture: "SCR-WOOD-07/viewport.svg", cube: "shared/cube-iso.svg") }.id("E5")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Text("Inlay").font(.headline)
+    HStack(spacing: 8) { Text("Pocket depth").frame(width: 92); LineEdit("1/8 in").state(.focused).id("E1"); Callout(1) }
+    HStack(spacing: 8) { Text("Insert stock").frame(width: 92); ComboBox(items: ["Maple 1/8 in"], currentText: "Maple 1/8 in").id("E2"); Callout(2) }
+    Separator()
+    HStack(spacing: 8) { Text("Fit").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack { RadioButton("Tight (glue-in)"); Spacer(); Text("0.002 in per side").foregroundStyle(.secondary) }
+      HStack { RadioButton("Standard", checked: true); Spacer(); Text("0.005 in per side").foregroundStyle(.secondary) }
+      HStack { RadioButton("Loose"); Spacer(); Text("0.010 in per side").foregroundStyle(.secondary) }
+    }
+    .id("E3")
+    Separator()
+    HStack(spacing: 8) { Text("Minimum inside radius").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 8) {
+      LineEdit("1/16 in").state(.hover)
+      Image("SCR-WOOD-07/bit.svg").frame(width: 226, height: 88).border(.separator).shadow(radius: 4)
+    }
+    .id("E4")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Joinery"); Step(label: "Top"); Step(label: "Sketch: compass rose"); Step(label: "Inlay · preview", state: "active"); RollbackBar()
+}

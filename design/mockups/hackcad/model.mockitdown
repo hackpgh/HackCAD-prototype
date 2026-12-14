@@ -1,0 +1,167 @@
+// Parts the Model screens repeat: panel header, viewport of any height, step cards, and a strip for the panel's other tools or states.
+import QtWidgets
+import "hackcad/shell"
+
+// A viewport of a chosen height, for screens whose History bar shows pictures or that have a banner.
+struct ModelView: View {
+  var picture: String
+  var cube: String = "shared/cube.svg"
+  var width: Int = 904
+  var height: Int = 682
+  var body: some View {
+    ZStack(alignment: .topTrailing) {
+      Image(picture).resizable().frame(width: width, height: height)
+      Image(cube).frame(width: 64, height: 64).padding(10)
+    }
+    .frame(width: width, height: height)
+  }
+}
+
+// The full window with room under it for the same panel in its other tools or states.
+struct WindowWithStates: View {
+  var title: String
+  @ViewBuilder var window: some View
+  @ViewBuilder var states: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      VStack(spacing: 0) {
+        HStack(spacing: 10) {
+          Image(systemName: "square").foregroundStyle(.blue)
+          Text(title)
+          Spacer()
+          Text("—"); Text("□").padding(.horizontal, 22); Text("✕")
+        }
+        .padding(.horizontal, 14).frame(height: 32)
+        window
+      }
+      .frame(width: 1440, height: 900).background(.background).border(.separator).cornerRadius(6)
+      HStack(alignment: .top, spacing: 16) { states }
+    }
+    .padding(4).frame(width: 1450)
+  }
+}
+
+// One other state of the panel, with the caption that says which.
+struct StatePanel: View {
+  var caption: String
+  var width: Int = 300
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(caption).foregroundStyle(.secondary)
+      VBoxLayout(spacing: 8) { content }
+        .padding(10).frame(width: width).background(.background).border(.separator).cornerRadius(4)
+    }
+    .frame(width: width)
+  }
+}
+
+// OK and Cancel, always in the same place.
+struct OkCancel: View {
+  var body: some View {
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+}
+
+// The left side: model tree with its Sketches tab, and the library shelves of the project type.
+struct LeftPanel: View {
+  var shelves: [String] = ["Hardware", "Printer parts", "Storage"]
+  var number: Int = 0
+  @ViewBuilder var tree: some View
+  var body: some View {
+    HBoxLayout { if number > 0 { Callout(number) }; Label("Model tree") }
+    TabWidget(selection: "Parts") {
+      Tab("Parts") { TreeWidget { tree } }
+      Tab("Sketches") { Label("") }
+    }
+    .frame(maxHeight: .infinity)
+    Label("Library")
+    ListWidget { ForEach(shelves) { s in ListWidgetItem(s) } }
+  }
+}
+
+// The properties panel of a tool: its name, the fields, then OK and Cancel at the bottom.
+struct ToolPanel: View {
+  var title: String
+  @ViewBuilder var fields: some View
+  @ViewBuilder var buttons: some View
+  var body: some View {
+    Label(title).bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 10) {
+      fields
+      Spacer()
+      buttons
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  }
+}
+
+// One step of the History bar with its picture. state: ok, hover, failed, pending (not built), off (suppressed), edited.
+struct StepPicture: View {
+  var name: String
+  var value: String
+  var state: String = "ok"
+  var width: Int = 142
+  @ViewBuilder var picture: some View
+  @ViewBuilder var mark: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      picture
+      HStack(spacing: 4) {
+        if state == "off" { Text(name).strikethrough().foregroundStyle(.secondary) }
+        else if state == "failed" { Text("⚠ \(name)").bold().foregroundStyle(.red) }
+        else if state == "pending" { Text(name).foregroundStyle(.secondary) }
+        else { Text(name).bold() }
+        Spacer()
+        mark
+      }
+      .frame(height: 26)
+      Text(value).font(.caption).foregroundStyle(state == "failed" ? .red : .secondary)
+    }
+    .padding(5).frame(width: width).background(.surface)
+    .border(state == "failed" ? .red : state == "hover" ? .blue : state == "edited" ? .orange : state == "pending" ? .clear : .separator, width: state == "ok" || state == "off" ? 1 : 2)
+    .cornerRadius(4)
+  }
+}
+
+// A line above the viewport: red while a step is not built, amber while an earlier step is edited.
+struct ViewBanner: View {
+  var kind: String = "amber"
+  @ViewBuilder var content: some View
+  var body: some View {
+    HBoxLayout(spacing: 8) { content }
+      .padding(.horizontal, 8).frame(width: 904, height: 34)
+      .background(kind == "red" ? .red.opacity(0.14) : .orange.opacity(0.28))
+      .border(kind == "red" ? .red : .orange)
+  }
+}
+
+// A card that floats over the viewport.
+struct FloatCard: View {
+  var width: Int = 300
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) { content }
+      .padding(10).frame(width: width).background(.surface).border(.separator).cornerRadius(5)
+  }
+}
+
+// The Model tools of a 3D print project, with the active one pressed.
+struct PrintTools: View {
+  var active: String = ""
+  var body: some View {
+    ForEach(["Sketch", "Extrude", "Revolve", "Fillet", "Chamfer", "Hole", "Fit", "Shell", "Draft", "Split", "Lip", "Two-part enclosure", "Pattern", "Mirror", "Combine", "Edge profile", "Sweep", "Loft", "Text", "Print features ▾", "Insert part"]) { t in
+      ToolButton(t, checked: t == active)
+    }
+  }
+}
+
+// One choice of a list: a radio button with a small picture.
+struct PictureChoice: View {
+  var picture: String
+  var name: String
+  var checked: Bool = false
+  var body: some View {
+    HStack(spacing: 8) { Image(picture).resizable().frame(width: 36, height: 24); RadioButton(name, checked: checked); Spacer() }
+  }
+}

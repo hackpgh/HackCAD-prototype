@@ -2,15 +2,16 @@
 id: SCR-PARAM-03
 title: Variant table
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: PARAM
 serves: [F-PRM-3]
 satisfies: [F-PRM-3.AC1, F-PRM-3.AC2]
 source: [SRC-15#p29, SRC-18#p31, SRC-18#p40, SRC-25#p13, SRC-25#p14]
 maturity: draft
-hash: 1f7d87da0d1f
-pins: [definition@0.2.0]
+hash: 9287ebb457ac
+pins: [definition@0.3.0]
+refs: [DLG-PARAM-04]
 ---
 
 E1: Columns to vary | tick boxes over the project's parameters | ticking adds a column filled with the present values

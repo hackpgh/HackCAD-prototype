@@ -1,0 +1,51 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-03", device: .wide)
+
+AppWindow(selected: "2 parts selected", hint: "Exploded slightly so you can see the tenon") tools: {
+  WoodTools(active: "Joinery")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Long apron × 2") { WoodChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Short apron × 2") { WoodChip(process: "cut") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  Viewport(picture: "SCR-WOOD-03/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 8) {
+    HStack(spacing: 8) { Text("Joint type").bold(); Callout(1) }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(alignment: .top, spacing: 6) { PictureChoice(picture: "SCR-WOOD-03/dado.svg", name: "Dado", width: 122, height: 60); PictureChoice(picture: "SCR-WOOD-03/rabbet.svg", name: "Rabbet", width: 122, height: 60) }
+      HStack(alignment: .top, spacing: 6) { PictureChoice(picture: "SCR-WOOD-03/mortise.svg", name: "Mortise and tenon", width: 122, height: 60, selected: true); PictureChoice(picture: "SCR-WOOD-03/dowel.svg", name: "Dowel", width: 122, height: 60) }
+      HStack(alignment: .top, spacing: 6) { PictureChoice(picture: "SCR-WOOD-03/pocket.svg", name: "Pocket hole", width: 122, height: 60); PictureChoice(picture: "SCR-WOOD-03/box.svg", name: "Box joint", width: 122, height: 60) }
+    }
+    .id("E1")
+    HStack(spacing: 8) { Text("Parts").bold(); Callout(2) }
+    HStack(spacing: 8) { Text("Leg gets the mortise · Apron goes in"); Spacer(); PushButton("Swap") }.id("E2")
+    HStack(spacing: 8) { Text("Sizes").bold(); Callout(3) }
+    FormLayout {
+      FormRow("Tenon thickness:") { LineEdit("1/4").state(.focused) }
+      FormRow("Length:") { LineEdit("1") }
+      FormRow("Shoulders:") { ComboBox(items: ["all round"], currentText: "all round") }
+    }
+    .id("E3")
+    HStack(spacing: 8) { CheckBox("Apply to all 4 aprons", checked: true).id("E4"); Callout(4) }
+    HStack(spacing: 8) { Text("✓ 8 joints · 4 parts got longer").foregroundStyle(.green).id("E5"); Callout(5) }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Leg blank"); Step(label: "Revolve leg"); Step(label: "Pattern"); Step(label: "Aprons"); Step(label: "Joinery · preview", state: "active"); RollbackBar()
+}

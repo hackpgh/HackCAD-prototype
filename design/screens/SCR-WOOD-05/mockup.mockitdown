@@ -1,0 +1,54 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "coffee table — HackCAD", id: "SCR-WOOD-05", device: .wide)
+
+AppWindow(selected: "4 boards", hint: "Drag a joint between two boards to change their widths") tools: {
+  WoodTools(active: "Panel from boards")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Leg × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Aprons × 4") { WoodChip(process: "cut") }
+        TreeWidgetItem("Top (4 boards)") { WoodChip(process: "cut", on: true) }.selected()
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  Viewport(picture: "SCR-WOOD-05/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    HStack(spacing: 8) { Text("Panel from boards").font(.headline); Callout(1) }
+    FormLayout {
+      FormRow("Length:") { LineEdit("44 in").state(.focused) }
+      FormRow("Width:") { LineEdit("22 in") }
+      FormRow("Stock:") { ComboBox(items: ["Walnut 4/4 (3/4 in)"], currentText: "Walnut 4/4 (3/4 in)") }
+    }
+    .id("E1")
+    Separator()
+    HStack(spacing: 8) { Text("Board width").bold(); Callout(2) }
+    VStack(alignment: .leading, spacing: 4) {
+      LineEdit("about 5 1/2 in")
+      Text("4 boards, 5 1/2 in each").foregroundStyle(.secondary)
+    }
+    .id("E2")
+    Separator()
+    HStack(spacing: 8) { Text("Board ends").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 4) {
+      Image("SCR-WOOD-05/endgrain.svg").frame(width: 244, height: 72)
+      Text("Alternating rings keep the top flatter").foregroundStyle(.secondary)
+    }
+    .id("E3")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Aprons"); Step(label: "Joinery"); Step(label: "Top · preview", state: "active"); RollbackBar()
+}

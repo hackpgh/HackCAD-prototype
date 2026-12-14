@@ -328,7 +328,86 @@ flowchart TD
 
 **Purpose.** Four choices describe the job. A machine that is not ready can still be used for planning, so a member can learn before the machine is measured.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "castframe — HackCAD", id: "DLG-CAM-01", device: .wide)
+
+AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face selected", hint: "Click the face that sits in the jaws") tools: {
+  CamTools(on: "Job setup")
+} left: {
+  Label("Job").bold()
+  VStack(alignment: .leading, spacing: 8) {
+    Text("No job yet. A job tells HackCAD which machine and blank you are using.").foregroundStyle(.secondary)
+    Spacer()
+  }
+  .padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).background(.surface).border(.separator)
+} viewport: {
+  ZStack(alignment: .bottomTrailing) {
+    Viewport(picture: "DLG-CAM-01/vise.svg", cube: "shared/cube-iso.svg")
+    HStack(spacing: 8) {
+      Callout(5)
+      Text("The point on your blank where you touch off the bit. The machine measures everything from here.")
+        .padding(8).frame(width: 290).background(.surface).border(.separator).id("E5").ref("F-CAM-1.AC2")
+    }
+    .padding(.trailing, 8).padding(.bottom, 96)
+  }
+} right: {
+  Label("Job setup")
+  VBoxLayout(alignment: .leading, spacing: 9) {
+    HStack(spacing: 6) { Text("Machine").bold(); Callout(1) }
+    ComboBox(items: ["Shapeoko 3 XL · Ready", "New machine"], currentText: "Shapeoko 3 XL · Ready").id("E1")
+    HStack(spacing: 6) { Text("Stock").bold(); Callout(2) }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { RadioButton("Part + margin"); LineEdit("5 mm").disabled().frame(width: 70) }
+      RadioButton("From the stock library")
+      RadioButton("As-cast body", checked: true)
+    }
+    .id("E2")
+    HStack(spacing: 6) {
+      VStack { GreenLine(text: "200 × 140 mm · travel 812 × 406 mm") }.frame(maxWidth: .infinity).id("E3").ref("F-CAM-1.AC3")
+      Callout(3)
+    }
+    HStack(spacing: 6) { Text("Workholding").bold(); Callout(6) }
+    VStack(alignment: .leading, spacing: 6) {
+      RadioButton("Spoilboard and clamps")
+      RadioButton("Vise with soft jaws", checked: true)
+      RadioButton("Tape")
+      Text("Click the face that sits in the jaws").foregroundStyle(.secondary)
+      Text("✓ 1 face").bold()
+    }
+    .id("E6")
+    HStack(spacing: 6) {
+      VStack { GreenLine(text: "The jaws have enough contact") }.frame(maxWidth: .infinity).id("E7").ref("F-CAM-4.AC4")
+      Callout(7)
+    }
+    HStack(spacing: 6) { Text("Zero").bold(); Callout(4) }
+    HStack(alignment: .center, spacing: 16) {
+      VStack(alignment: .leading, spacing: 8) { RadioButton("Top", checked: true); RadioButton("Bottom") }
+      VStack(spacing: 3) {
+        Text("back").font(.caption).foregroundStyle(.secondary)
+        VStack(spacing: 5) {
+          HStack(spacing: 12) { RadioButton(""); RadioButton(""); RadioButton("") }
+          HStack(spacing: 12) { RadioButton(""); RadioButton("", checked: true); RadioButton("") }
+          HStack(spacing: 12) { RadioButton(""); RadioButton(""); RadioButton("") }
+        }
+        .padding(8).background(.surface).border(.blue)
+        Text("front").font(.caption).foregroundStyle(.secondary)
+      }
+    }
+    .id("E4")
+    Spacer()
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Create job", default: true).id("E8"); Callout(8) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Outline"); Step(label: "Rim and rib"); Step(label: "Wheel holes"); Step(label: "Bearing bore"); Step(label: "Pattern"); Step(label: "As-cast body")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -365,7 +444,67 @@ flowchart TD
 
 **Purpose.** The flip is the step most often done wrong at the machine, so it is shown, checked and later printed.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "router-table-top — HackCAD", id: "DLG-CAM-02", device: .wide)
+
+AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "Pins sit in the margin outside the part · the flip axis runs through both") tools: {
+  CamTools(on: "Add setup")
+} left: {
+  Label("Job").bold()
+  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 21 × 15 in ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
+  VStack(alignment: .leading, spacing: 0) {
+    SetupRow(name: "Setup A · top")
+    OpRow(name: "1 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut")
+    OpRow(name: "2 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
+    OpRow(name: "3 Drill · screw holes", bit: "T3 · 1/8 in flat")
+    OpRow(name: "4 Countersink · screws", bit: "T5 · 90° V-bit")
+    OpRow(name: "5 Engrave · fence scale", bit: "T2 · 60° V-bit")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator)
+} viewport: {
+  ZStack(alignment: .bottomLeading) {
+    Viewport(picture: "DLG-CAM-02/flip.svg", cube: "shared/cube-iso.svg")
+    PushButton("Replay").padding(12)
+  }
+  .id("E2").ref("F-CAM-1.AC4")
+} right: {
+  Label("Add setup")
+  VBoxLayout(alignment: .leading, spacing: 12) {
+    HStack(spacing: 6) { Text("Flip").bold(); Callout(1) }
+    VStack(alignment: .leading, spacing: 6) {
+      RadioButton("On X axis", checked: true); RadioButton("On Y axis"); RadioButton("Same side up")
+    }
+    .id("E1")
+    HStack(alignment: .top, spacing: 6) {
+      Text("Turn the blank over so that the front edge goes to the back").frame(maxWidth: .infinity, alignment: .leading).id("E5").ref("F-CAM-1.AC5")
+      Callout(5)
+    }
+    HStack(spacing: 6) { Text("Registration pins").bold(); Callout(3) }
+    FormLayout {
+      FormRow("Pin diameter:") { LineEdit("1/4 in") }
+      FormRow("Pin 1:") { LineEdit("1/4 in from the left edge") }
+      FormRow("Pin 2:") { LineEdit("1/4 in from the right edge") }
+    }
+    .id("E3")
+    HStack(spacing: 6) {
+      VStack { GreenLine(text: "Pin holes line up") }.frame(maxWidth: .infinity).id("E4")
+      Callout(4)
+    }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Add setup", default: true).id("E6"); Callout(6) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: 3/4 in MDF"); Step(label: "Table top"); Step(label: "Pocket: slots"); Step(label: "Bit opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Pocket: recess")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -397,7 +536,95 @@ flowchart TD
 
 **Purpose.** The last step before a machine. The dialog shows either what will be written or every reason why nothing can be.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "Post G-code", id: "DLG-CAM-03", device: .fit, chrome: "windows", window: "dialog")
+
+struct FileRow: View {
+  var name: String
+  var setup: String
+  var bits: String
+  var time: String
+  var selected: Bool = false
+  var body: some View {
+    HStack(spacing: 8) {
+      Text(name).bold().frame(width: 170, alignment: .leading)
+      Text(setup).frame(width: 64, alignment: .leading)
+      Text(bits).frame(maxWidth: .infinity, alignment: .leading)
+      Text(time)
+    }
+    .foregroundStyle(selected ? .white : .primary).padding(7).frame(maxWidth: .infinity).background(selected ? .blue : .surface)
+  }
+}
+struct ReasonRow: View {
+  var text: String
+  var button: String
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      RedLine(text: text)
+      PushButton(button)
+    }
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
+HStack(alignment: .top, spacing: 20) {
+  VStack(alignment: .leading, spacing: 12) {
+    HStack(spacing: 8) { Text("Shapeoko 3 XL · one file per setup, with a pause for each bit").bold().id("E1"); Callout(1) }
+    HStack(spacing: 6) { Text("Files"); Callout(2) }
+    VStack(spacing: 0) {
+      FileRow(name: "router-table-top_A.nc", setup: "Setup A", bits: "T3, T1, T5, T2", time: "31 min", selected: true)
+      FileRow(name: "router-table-top_B.nc", setup: "Setup B", bits: "T1", time: "18 min")
+    }
+    .frame(maxWidth: .infinity).border(.separator).id("E2").ref("F-CAM-5.AC1")
+    HStack(spacing: 6) { Text("router-table-top_A.nc starts with"); Callout(3) }
+    VStack(alignment: .leading, spacing: 4) {
+      Text("( HackCAD · router-table-top · Setup A of 2 )").font(.system(size: 12, design: .monospaced))
+      Text("( Stock 21 x 15 x 0.75 in MDF )").font(.system(size: 12, design: .monospaced))
+      Text("( Zero top, front-left corner )").font(.system(size: 12, design: .monospaced))
+      Text("( Units inches )").font(.system(size: 12, design: .monospaced))
+      Text("( Tools T3 1/8 flat · T1 1/4 flat · T5 90 V-bit · T2 60 V-bit )").font(.system(size: 12, design: .monospaced))
+      Text("( Flip on X after this file, on two pins )").font(.system(size: 12, design: .monospaced))
+    }
+    .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.separator).id("E3")
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 4) {
+        Toggle("Dry run", isOn: true)
+        Text("Runs the whole job in air, spindle off, 10 mm or more above the blank.")
+        Text("On because this is your first job on this machine").foregroundStyle(.secondary)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).id("E4").ref("F-CAM-5.AC3")
+      Callout(4)
+    }
+    HStack(spacing: 8) { CheckBox("The dry run went well").id("E8"); Callout(8) }
+    HStack(spacing: 8) {
+      HStack(spacing: 8) { Text("Folder"); LineEdit("Space CNC folder").frame(maxWidth: .infinity); PushButton("Change") }.frame(maxWidth: .infinity).id("E6")
+      Callout(6)
+    }
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Save files", default: true).id("E7"); Callout(7) }
+  }
+  .frame(width: 520)
+  Divider()
+  VStack(alignment: .leading, spacing: 12) {
+    StateCaption(text: "When posting is blocked, this takes the place of the files:")
+    HStack(spacing: 8) { Text("This job cannot be posted yet").bold(); Callout(5) }
+    VStack(alignment: .leading, spacing: 0) {
+      ReasonRow(text: "Gouge · 2 Pocket · Setup A · 1.0 mm too deep", button: "Go to the move")
+      Divider()
+      ReasonRow(text: "Uncut material · 7 Pocket · Setup B · 0.5 mm left", button: "Go to the move")
+      Divider()
+      ReasonRow(text: "Travel Z is missing", button: "Finish setup")
+    }
+    .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E5").ref("F-CAM-5.AC2")
+  }
+  .frame(width: 330)
+}
+.padding(16)
+```
 
 **States.**
 
@@ -437,7 +664,166 @@ flowchart TD
 
 **Purpose.** Asks for measured values instead of guesses, and proves them with a test that cannot cut.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "Machine setup", id: "DLG-CAM-04", device: .fit)
+
+struct Page: View {
+  var step: String
+  var heading: String
+  var back: Bool = true
+  var next: String = "Next"
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack { Text("Machine setup"); Spacer(); Text(step).foregroundStyle(.secondary) }
+      Text(heading).font(.headline)
+      Divider()
+      content
+      Spacer()
+      if next != "" { HStack(spacing: 8) { Spacer(); if back { PushButton("Back") }; PushButton(next, default: true) } }
+    }
+    .padding(14).frame(width: 390, height: 430).border(.separator)
+  }
+}
+
+VStack(alignment: .leading, spacing: 16) {
+  HStack(alignment: .top, spacing: 16) {
+    Page(step: "step 1 of 6", heading: "Start from", back: false) {
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+          RadioButton("Generic G-code machine")
+          RadioButton("Copy a machine", checked: true)
+          ComboBox(items: ["Shapeoko 3 XL"], currentText: "Shapeoko 3 XL")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E1")
+        Callout(1)
+      }
+      HStack(spacing: 8) {
+        FormLayout { FormRow("Name:") { LineEdit("Shapeoko, back bench") } }.frame(maxWidth: .infinity).id("E12")
+        Callout(12)
+      }
+    }
+    Page(step: "step 2 of 6", heading: "Travel, units and feeds") {
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Move to one end, set the position to zero, move to the other end and type what you read")
+          FormLayout {
+            FormRow("Travel X:") { LineEdit("812 mm") }
+            FormRow("Travel Y:") { LineEdit("406 mm") }
+            FormRow("Travel Z:") { LineEdit("76 mm") }
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E2").ref("F-CAM-6.AC1")
+        Callout(2)
+      }
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 14) { RadioButton("Millimetres", checked: true); RadioButton("Inches") }
+          FormLayout {
+            FormRow("Maximum feed, X and Y:") { LineEdit("5000 mm/min") }
+            FormRow("Maximum feed, Z:") { LineEdit("2000 mm/min") }
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E3")
+        Callout(3)
+      }
+    }
+    Page(step: "step 3 of 6", heading: "Spindle") {
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+          FormLayout {
+            FormRow("Lowest speed:") { LineEdit("16,000 rpm") }
+            FormRow("Highest speed:") { LineEdit("27,000 rpm") }
+          }
+          Text("Who starts the spindle?").padding(.top, 6)
+          RadioButton("The G-code")
+          RadioButton("I switch it by hand", checked: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E4")
+        Callout(4)
+      }
+    }
+  }
+  HStack(alignment: .top, spacing: 16) {
+    Page(step: "step 4 of 6", heading: "Bit changes and probe") {
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Bit changes").bold()
+          RadioButton("During the job", checked: true)
+          RadioButton("One file per bit")
+          Text("Then Z is measured again with").padding(.top, 4)
+          RadioButton("Bitsetter")
+          RadioButton("I touch off by hand", checked: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E5")
+        Callout(5)
+      }
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Bit-change commands").bold()
+          Text("Lift clear of the work, stop the spindle, pause, touch off Z").foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E6")
+        Callout(6)
+      }
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 14) { Text("Probe").bold(); RadioButton("Yes"); RadioButton("No", checked: true) }
+          Text("A probe measures how flat a blank is").foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E7")
+        Callout(7)
+      }
+    }
+    Page(step: "step 5 of 6", heading: "Air-cut test") {
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(alignment: .center, spacing: 12) {
+            Image("DLG-CAM-04/aircut.svg").resizable().frame(width: 130, height: 76)
+            Text("A 50 mm square, a 50 mm circle and a 10 mm Z move. The spindle stays off and the bit stays 10 mm above zero.").frame(maxWidth: .infinity, alignment: .leading)
+          }
+          PushButton("Save test file")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E8")
+        Callout(8)
+      }
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          Text("What happened?").bold()
+          ForEach(["X", "Y", "Z"]) { a in
+            HStack(spacing: 8) { Text(a).bold().frame(width: 12); RadioButton("Moved the right way", checked: true); RadioButton("Moved the wrong way") }
+          }
+          HStack(spacing: 6) { Text("Measured width"); LineEdit("50 mm").frame(width: 64); Text("depth"); LineEdit("50 mm").frame(width: 64) }
+          CheckBox("The circle was round", checked: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E9").ref("F-CAM-6.AC2")
+        Callout(9)
+      }
+    }
+    Page(step: "step 6 of 6", heading: "Result", next: "") {
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+          Text("✓ Ready").font(.title3).bold().foregroundStyle(.green)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E10")
+        Callout(10)
+      }
+      HStack(spacing: 8) { Spacer(); PushButton("Back"); PushButton("Save to space library", default: true).id("E11").ref("F-CAM-6.AC4"); Callout(11) }
+      Divider()
+      StateCaption(text: "When a value is missing:")
+      Text("● Not ready").font(.title3).bold().foregroundStyle(.orange)
+      Text("Bit-change commands: Not set up")
+      Text("You can plan and simulate with this machine, but not post").foregroundStyle(.secondary)
+    }
+  }
+}
+.padding(20)
+```
 
 **States.**
 
@@ -463,6 +849,7 @@ flowchart TD
 | What happened? | member | For each axis: Moved the right way, or Moved the wrong way; the measured width and depth; The circle was round |
 | Result | checks | Ready with a check mark, or Not ready with the list of what is missing |
 | Save to space library | - | Shares the profile with every member |
+| Name | member | What members see in the machine list, such as "Shapeoko, back bench"; on the first step, filled with the name of the machine copied |
 
 </div>
 
@@ -477,7 +864,89 @@ flowchart TD
 
 **Purpose.** A few choices turn a picture into a body that can be cut.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "flying toaster — HackCAD", id: "DLG-CAM-05", device: .wide)
+
+struct SliderRow: View {
+  var name: String
+  var value: Int
+  var text: String
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(name)
+      HStack(spacing: 8) { Slider(value: value, maximum: 100).frame(width: 136); LineEdit(text).frame(width: 70) }
+    }
+  }
+}
+
+AppWindow(tab: "CAM", type: "3D print", units: "mm · 0.01", selected: "Top face of the stock selected") tools: {
+  CamTools(on: "Relief")
+} left: {
+  Label("Job").bold()
+  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 200 × 150 mm ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
+  VStack(alignment: .leading, spacing: 0) {
+    SetupRow(name: "Setup A · top")
+    OpRow(name: "1 Face · top", bit: "T1 · 1 in surfacing")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator)
+} viewport: {
+  ZStack { Viewport(picture: "DLG-CAM-05/relief.svg", cube: "shared/cube-iso.svg") }.id("E6")
+} right: {
+  Label("Relief")
+  VBoxLayout(alignment: .leading, spacing: 11) {
+    HStack(spacing: 6) { Text("Source").bold(); Callout(1) }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 10) {
+        Image("DLG-CAM-05/toaster-grey.svg").resizable().frame(width: 96, height: 66)
+        VStack(alignment: .leading, spacing: 4) { Text("toaster.png").bold(); Text("8-bit").foregroundStyle(.secondary) }
+      }
+      HStack(spacing: 6) { PushButton("Choose image", default: false); PushButton("From a model") }
+    }
+    .id("E1").ref("F-CAM-7.AC1")
+    AmberLine(text: "This picture has 256 levels, so steps of 0.04 mm may show. Smoothing hides them.")
+    HStack(alignment: .top, spacing: 6) {
+      FormLayout {
+        FormRow("Width:") { LineEdit("160 mm") }
+        FormRow("Height:") { LineEdit("110 mm") }
+      }
+      .frame(maxWidth: .infinity).id("E2")
+      Callout(2)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      FormLayout {
+        FormRow("Maximum depth:") { LineEdit("10 mm") }
+        FormRow("Base:") { LineEdit("9 mm") }
+      }
+      .frame(maxWidth: .infinity).id("E3")
+      Callout(3)
+    }
+    HStack(spacing: 6) {
+      HStack(spacing: 12) { Text("High is"); RadioButton("White", checked: true); RadioButton("Black") }.frame(maxWidth: .infinity, alignment: .leading).id("E4")
+      Callout(4)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        SliderRow(name: "Smoothing", value: 30, text: "0.5 mm")
+        SliderRow(name: "Edge fade", value: 40, text: "2 mm")
+      }
+      .frame(maxWidth: .infinity).id("E5")
+      Callout(5)
+    }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Create relief", default: true).id("E7"); Callout(7) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Body"); Step(label: "Wings"); Step(label: "Slots"); Step(label: "Plaque")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -513,7 +982,56 @@ flowchart TD
 
 **Purpose.** Measures the copper before a shallow cut, with or without a probe.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "Height map", id: "DLG-CAM-06", device: .fit, chrome: "windows", window: "dialog")
+
+VStack(alignment: .leading, spacing: 16) {
+  HStack(alignment: .top, spacing: 20) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Text("Map").bold(); Callout(5); Spacer(); AmberLine(text: "11 of 15 points").frame(width: 130) }
+      VStack(alignment: .leading, spacing: 8) {
+        Image("DLG-CAM-06/map.svg").resizable().frame(width: 560, height: 330)
+        HStack(spacing: 24) { Text("Highest: point 8, +0.17 mm"); Text("Lowest: point 1, −0.04 mm") }
+      }
+      .id("E5")
+    }
+    VStack(alignment: .leading, spacing: 14) {
+      HStack(spacing: 8) {
+        HStack(spacing: 8) { Text("Columns"); SpinBox(value: 5).frame(width: 56); Text("Rows"); SpinBox(value: 3).frame(width: 56) }.id("E1")
+        Callout(1)
+      }
+      HStack(spacing: 8) { HStack(spacing: 8) { Text("Method"); Text("Touch off by hand").bold() }.id("E2").ref("F-CAM-6.AC5"); Callout(2) }
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+          Text("Move to point 12. Lower the bit until it just touches the copper. Type the Z you read.")
+          HStack(spacing: 8) { Text("Point 12"); LineEdit("0.06 mm").state(.focused).frame(width: 90); PushButton("Next point", default: true) }
+        }
+        .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.blue).cornerRadius(3).id("E4")
+        Callout(4)
+      }
+      Divider()
+      StateCaption(text: "On a machine with a probe, the method is Probe and the steps are:")
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 8) { Text("1"); PushButton("Save probe file") }
+          HStack(spacing: 8) { Text("2"); Text("Run it") }
+          HStack(spacing: 8) { Text("3"); PushButton("Load results") }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E3")
+        Callout(3)
+      }
+    }
+    .frame(width: 320)
+  }
+  HStack(spacing: 8) { PushButton("Turn off height map"); Spacer() }
+}
+.padding(16)
+```
 
 **States.**
 
@@ -545,7 +1063,66 @@ flowchart TD
 
 **Purpose.** The place where a job is built. The setup list on the left is the story of the job from first cut to last.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "router-table-top — HackCAD", id: "SCR-CAM-01", device: .wide)
+
+AppWindow(tab: "CAM", type: "Woodworking", selected: "Pocket · T-track slots selected", hint: "Each operation came from a model feature · click one to review it") tools: {
+  HBoxLayout(spacing: 4) { CamTools() }.id("E1").ref("F-CAM-2.AC1")
+  Callout(1)
+} left: {
+  HBoxLayout(spacing: 6) { Label("Job").bold(); Callout(2) }
+  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 21 × 15 in ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4).id("E2").ref("F-CAM-1.AC1")
+  HBoxLayout(spacing: 6) { Label("Setups").bold(); Callout(3); Spacer(); Label("State"); Callout(4) }
+  VStack(alignment: .leading, spacing: 0) {
+    SetupRow(name: "Setup A · top")
+    OpRow(name: "1 Drill · pin holes", bit: "T3 · 1/8 in flat")
+    OpRow(name: "2 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut", selected: true)
+    OpRow(name: "3 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
+    OpRow(name: "4 Drill · screw holes", bit: "T3 · 1/8 in flat")
+    VStack(spacing: 0) { OpRow(name: "5 Countersink · screws", bit: "T4 · 82° countersink", state: "Needs a bit") }.id("E4")
+    OpRow(name: "6 Engrave · fence scale", bit: "T2 · 60° V-bit", state: "Calculating")
+    SetupRow(name: "Setup B · flip on X")
+    OpRow(name: "7 Pocket · recess", bit: "T1 · 1/4 in flat upcut")
+    OpRow(name: "8 Contour · outline, tabs", bit: "T1 · 1/4 in flat upcut")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator).id("E3").ref("F-CAM-1.AC4")
+} viewport: {
+  ZStack(alignment: .bottomLeading) {
+    ZStack { ZStack { ZStack { Viewport(picture: "SCR-CAM-01/viewport.svg", cube: "shared/cube-iso.svg") }.id("E5") }.id("E6") }.id("E7")
+    VStack(alignment: .leading, spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Export side as DXF")
+        Text("Export side as SVG")
+      }
+      .padding(8).frame(width: 136).background(.surface).border(.separator).id("E8").ref("F-CAM-1.AC6")
+      Callout(8)
+    }
+    .padding(.bottom, 242)
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Text("Pocket · T-track slots").bold()
+    FormLayout {
+      FormRow("Depth:") { LineEdit("3/8 in") }
+    }
+    BitCard(picture: "SCR-CAM-06/bit-flat.svg", name: "1/4 in flat upcut", note: "drawer B3")
+    HBoxLayout(spacing: 6) { PushButton("Use this tool", default: true); PushButton("Choose another") }
+    Feeds(feed: "60 in/min", plunge: "20 in/min", chip: "0.0017 in")
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: 3/4 in MDF"); Step(label: "Table top"); Step(label: "Pocket: slots"); Step(label: "Bit opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Pocket: recess")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -561,7 +1138,7 @@ flowchart TD
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet; tools that need a job are unavailable until one exists, with the reason on hover |
+| CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover |
 | Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits" |
 | Setup list | job's setups and operations | Setup A, Setup B; operations in running order with number, name, bit and state; drag to reorder where the order is safe |
 | Operation state mark | simulation and toolpath state | Ready (check mark), Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock) |
@@ -585,7 +1162,86 @@ flowchart TD
 
 **Purpose.** One operation at a time, with the recommended bit, its reason and its numbers together.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "Operation panel", id: "SCR-CAM-02", device: .fit)
+
+HStack(alignment: .top, spacing: 16) {
+  ZStack { Image("SCR-CAM-02/outline.svg").resizable().frame(width: 530, height: 790) }
+  VStack(alignment: .leading, spacing: 10) {
+    HStack(spacing: 6) { Text("Contour · outline, tabs").bold(); Callout(1); Spacer(); Text("6 min").foregroundStyle(.secondary) }
+    Text("Contour: cuts around a shape to free it from the blank").foregroundStyle(.secondary).id("E1")
+    HStack(alignment: .top, spacing: 6) {
+      FormLayout {
+        FormRow("Shape:") { LineEdit("Side panel L") }
+        FormRow("Side:") { ComboBox(items: ["Outside", "Inside"], currentText: "Outside") }
+        FormRow("Depth:") { HStack { Text("23/32 in").foregroundStyle(.purple); Spacer() }.padding(.horizontal, 5).frame(width: 195, height: 24).background(.surface).border(.purple).cornerRadius(2) }
+      }
+      .frame(maxWidth: .infinity).id("E2")
+      Callout(2)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 6) {
+        BitCard(picture: "SCR-CAM-06/bit-flat.svg", name: "1/4 in flat upcut", note: "drawer B3")
+        HStack(spacing: 6) { PushButton("Use this tool", default: true); PushButton("Choose another") }
+      }
+      .frame(maxWidth: .infinity).id("E3").ref("F-CAM-3.AC1")
+      Callout(3)
+    }
+    HStack(spacing: 6) { Text("Cuts 3/4 in plywood, and clears chips upwards").frame(maxWidth: .infinity, alignment: .leading).id("E4"); Callout(4) }
+    HStack(alignment: .top, spacing: 6) {
+      VStack { Feeds(feed: "60 in/min", plunge: "20 in/min", chip: "0.0017 in", capped: true) }.frame(maxWidth: .infinity).id("E5").ref("F-CAM-3.AC4")
+      Callout(5)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 6) {
+        CheckBox("Tabs", checked: true)
+        FormLayout {
+          FormRow("Number:") { SpinBox(value: 6) }
+          FormRow("Width:") { LineEdit("1/2 in") }
+          FormRow("Height:") { LineEdit("1/8 in") }
+        }
+      }
+      .frame(maxWidth: .infinity).id("E7")
+      Callout(7)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 6) {
+        AmberLine(text: "The bit does not fit in 1 corner")
+        PushButton("Use a smaller bit")
+      }
+      .frame(maxWidth: .infinity, alignment: .leading).id("E8").ref("F-CAM-2.AC6")
+      Callout(8)
+    }
+  }
+  .padding(8).frame(width: 290).border(.separator)
+  VStack(alignment: .leading, spacing: 10) {
+    StateCaption(text: "When no bit in the library suits:")
+    VStack(alignment: .leading, spacing: 10) {
+      Text("Countersink · screws").bold()
+      FormLayout {
+        FormRow("Depth:") { LineEdit("3/16 in") }
+        FormRow("") { Link("Reset to model", destination: "#") }
+      }
+      HStack(alignment: .top, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
+          AmberLine(text: "No 82° countersink in the space library. A 90° V-bit leaves the screw head about 0.01 in proud.")
+          HStack(spacing: 8) { PushButton("Use 90° V-bit", default: true); Text("Safe choice").bold().foregroundStyle(.green) }
+          PushButton("Add bit")
+        }
+        .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.orange).cornerRadius(3).id("E6").ref("F-CAM-3.AC3")
+        Callout(6)
+      }
+    }
+    .padding(8).frame(width: 290).border(.separator)
+  }
+}
+.padding(16)
+```
 
 **States.**
 
@@ -622,13 +1278,99 @@ flowchart TD
 
 **Purpose.** The preview for CAM. A member should be able to see the cut, the time and the problems on one screen.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "router-table-top — HackCAD", id: "SCR-CAM-03", device: .wide)
+
+AppWindow(tab: "CAM", type: "Woodworking", selected: "2 Pocket · T-track slots selected", hint: "Drag the scrubber to any move · Space plays and pauses") tools: {
+  CamTools(on: "Simulate")
+} left: {
+  Label("Job").bold()
+  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 21 × 15 in ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
+  VStack(alignment: .leading, spacing: 0) {
+    SetupRow(name: "Setup A · top")
+    OpRow(name: "1 Drill · pin holes", bit: "T3 · 1/8 in flat")
+    OpRow(name: "2 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut", selected: true)
+    OpRow(name: "3 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
+    OpRow(name: "4 Drill · screw holes", bit: "T3 · 1/8 in flat")
+    OpRow(name: "5 Countersink · screws", bit: "T5 · 90° V-bit")
+    OpRow(name: "6 Engrave · fence scale", bit: "T2 · 60° V-bit")
+    SetupRow(name: "Setup B · flip on X")
+    OpRow(name: "7 Pocket · recess", bit: "T1 · 1/4 in flat upcut")
+    OpRow(name: "8 Contour · outline, tabs", bit: "T1 · 1/4 in flat upcut")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator)
+} viewport: {
+  CamPicture(picture: "SCR-CAM-03/simulation.svg", cube: "shared/cube-iso.svg", height: 574)
+  HStack(alignment: .center, spacing: 8) {
+    VStack(spacing: 4) { Image("SCR-CAM-03/scrubber.svg").resizable().frame(width: 866, height: 60) }.id("E2").ref("F-CAM-4.AC1")
+    Callout(2)
+  }
+  .padding(.top, 4)
+  HStack(spacing: 8) {
+    HStack(spacing: 6) {
+      PushButton("Play"); PushButton("Pause", checked: true); PushButton("Step")
+      Text("Speed").padding(.leading, 14)
+      PushButton("1×"); PushButton("10×", checked: true); PushButton("50×"); PushButton("Fit to 30 s")
+    }
+    .id("E1")
+    Callout(1)
+    Spacer()
+    Text("Setup A · 2 Pocket · 8:45")
+  }
+  .padding(6)
+} right: {
+  Label("Simulation")
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    HStack(alignment: .top, spacing: 6) {
+      VStack { RedLine(text: "3 problems. Posting is blocked.") }.frame(maxWidth: .infinity).id("E5").ref("F-CAM-4.AC2")
+      Callout(5)
+    }
+    HStack(spacing: 6) { Text("Findings").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 2) { Text("▲ Gouge").bold(); Text("2 Pocket · Setup A · 1.0 mm too deep") }
+        .foregroundStyle(.white).padding(7).frame(maxWidth: .infinity, alignment: .leading).background(.blue)
+      VStack(alignment: .leading, spacing: 2) { HStack(spacing: 4) { Text("▲").foregroundStyle(.red); Text("Uncut material").bold() }; Text("7 Pocket · Setup B · 0.5 mm left") }
+        .padding(7)
+      Divider()
+      VStack(alignment: .leading, spacing: 2) { HStack(spacing: 4) { Text("▲").foregroundStyle(.red); Text("Rapid move through stock").bold() }; Text("8 Contour · Setup B · 2.0 mm deep") }
+        .padding(7)
+    }
+    .frame(maxWidth: .infinity).background(.surface).border(.separator).id("E4").ref("F-CAM-4.AC6")
+    HStack(spacing: 6) { Text("Run time").bold(); Callout(3); Spacer() }
+    VStack(alignment: .leading, spacing: 4) {
+      HStack { Text("Setup A"); Spacer(); Text("31 min") }
+      HStack { Text("Setup B"); Spacer(); Text("18 min") }
+      HStack { Text("Total").bold(); Spacer(); Text("31 min + 18 min").bold() }
+    }
+    .frame(maxWidth: .infinity).id("E3")
+    HStack(spacing: 6) { Text("Finished size").bold(); Callout(6) }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack { Text("").frame(maxWidth: .infinity, alignment: .leading); Text("Reached").frame(width: 70); Text("Asked").frame(width: 66) }.foregroundStyle(.secondary)
+      HStack { Text("Slot width").frame(maxWidth: .infinity, alignment: .leading); Text("0.750 in").frame(width: 70); Text("3/4 in").frame(width: 66) }
+      HStack { Text("Slot depth").frame(maxWidth: .infinity, alignment: .leading); Text("▲ 0.414 in").bold().foregroundStyle(.red).frame(width: 70); Text("3/8 in").frame(width: 66) }
+      HStack { Text("Pin holes").frame(maxWidth: .infinity, alignment: .leading); Text("0.250 in").frame(width: 70); Text("1/4 in").frame(width: 66) }
+    }
+    .padding(7).frame(maxWidth: .infinity).background(.surface).border(.separator).id("E6")
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: 3/4 in MDF"); Step(label: "Table top"); Step(label: "Pocket: slots"); Step(label: "Bit opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Pocket: recess")
+  RollbackBar()
+}
+```
 
 **States.**
 
 - state not run: no simulation for the current job → the stock uncut, with Simulate
 - state running: checks are being made → progress and Cancel; the result line stays empty until it is complete
-- state clean: no findings → E5 with a check mark and Post G-code available
+- state clean: no findings → E5 with a check mark; Post G-code opens DLG-CAM-03 with nothing blocked
 - state findings: one or more → E4 sorted by time, and posting blocked
 - state out of date: the job changed → the old picture is greyed with "Changed since this simulation"
 
@@ -659,7 +1401,94 @@ flowchart TD
 
 **Purpose.** Carries the whole procedure to the machine on one page.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "Setup sheet", id: "SCR-CAM-04", device: .fit)
+
+HStack(alignment: .top, spacing: 20) {
+  VStack(alignment: .leading, spacing: 20) {
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 4) {
+        HStack { Text("Setup sheet · router-table-top").font(.title2).bold(); Spacer(); Text("DRY RUN").font(.largeTitle).bold() }
+        Text("Shapeoko 3 XL · 14 Dec 2026 · Member: ____________________")
+        Text("Files: router-table-top_A.nc and router-table-top_B.nc")
+      }
+      .frame(maxWidth: .infinity).id("E1")
+      Callout(1)
+    }
+    Divider()
+    HStack(alignment: .top, spacing: 18) {
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 6) { Text("Zero: top, front-left corner").bold(); Callout(2) }
+        VStack(alignment: .leading, spacing: 4) {
+          Image("SCR-CAM-04/zero.svg").resizable().frame(width: 330, height: 240)
+          Text("Clear space needed from zero: X 21 in, Y 15 in, Z 2 in")
+        }
+        .id("E2").ref("F-CAM-5.AC6")
+      }
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 6) { Text("Steps").bold(); Callout(3) }
+        VStack(alignment: .leading, spacing: 9) {
+          Text("1  Fix the blank to the spoilboard, outside the part outline")
+          Text("2  Fit the first bit: T3, 1/8 in flat")
+          Text("3  Touch off at zero")
+          Text("4  Run file A. Change the bit at each pause")
+          Text("5  Flip the blank as shown below")
+          Text("6  Fit the bit T1 and touch off Z on the new top")
+          Text("7  Run file B")
+        }
+        .id("E3")
+      }
+    }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { Text("Step 5: flip").bold(); Callout(4) }
+      HStack(alignment: .center, spacing: 18) {
+        Image("SCR-CAM-04/flip.svg").resizable().frame(width: 400, height: 156)
+        Text("Turn the blank over so that the front edge goes to the back. Put it on the two pins.").font(.title3).bold().frame(width: 270)
+      }
+      .id("E4").ref("F-CAM-1.AC5")
+    }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { Text("Bits").bold(); Callout(5) }
+      VStack(alignment: .leading, spacing: 4) {
+        HStack { Text("Number").frame(width: 70, alignment: .leading); Text("Shop name").frame(width: 190, alignment: .leading); Text("Drawer").frame(width: 80, alignment: .leading); Text("Spindle speed").frame(width: 130, alignment: .leading); Text("Out of the collet").frame(width: 130, alignment: .leading) }.bold()
+        Divider()
+        ForEach([("T1", "1/4 in flat upcut", "B3", "18,000 rpm", "1 in"), ("T2", "60° V-bit", "A1", "18,000 rpm", "3/4 in"), ("T3", "1/8 in flat", "B1", "18,000 rpm", "7/8 in"), ("T5", "90° V-bit", "A2", "16,000 rpm", "3/4 in")]) { n, s, d, r, o in
+          HStack { Text(n).frame(width: 70, alignment: .leading); Text(s).frame(width: 190, alignment: .leading); Text(d).frame(width: 80, alignment: .leading); Text(r).frame(width: 130, alignment: .leading); Text(o).frame(width: 130, alignment: .leading) }
+        }
+      }
+      .id("E5")
+    }
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text("Safety check").bold()
+        HStack(alignment: .top, spacing: 24) {
+          VStack(alignment: .leading, spacing: 5) { Text("☐ Eye and ear protection on"); Text("☐ Clamps clear of the path"); Text("☐ Emergency stop within reach") }
+          VStack(alignment: .leading, spacing: 5) { Text("☐ Someone else present for a first run"); Text("☐ Spindle switched off by hand") }
+        }
+      }
+      .padding(10).frame(maxWidth: .infinity, alignment: .leading).border(.black, width: 2).id("E6")
+      Callout(6)
+    }
+  }
+  .padding(34).frame(width: 816, height: 1056, alignment: .top).foregroundStyle(.black).background(.white).border(.separator)
+  VStack(alignment: .leading, spacing: 10) {
+    HStack(spacing: 6) { Text("Setup sheet").bold(); Callout(7) }
+    VStack(alignment: .leading, spacing: 10) {
+      FormLayout { FormRow("Paper:") { ComboBox(items: ["Letter", "A4"], currentText: "Letter") } }
+      Text("One page").foregroundStyle(.secondary)
+      PushButton("Print", default: true)
+    }
+    .id("E7")
+  }
+  .frame(width: 190)
+}
+.padding(20)
+```
 
 **States.**
 
@@ -692,7 +1521,79 @@ flowchart TD
 
 **Purpose.** The whole board sequence, made in one action and still open to change.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "retro-handheld — HackCAD", id: "SCR-CAM-05", device: .wide)
+
+AppWindow(tab: "CAM", type: "Electronics", units: "mm · 0.01", selected: "2 Isolation · top selected", hint: "Blue lines are isolation passes around every trace and pad") tools: {
+  CamTools(); ToolButton("Import copper layers")
+} left: {
+  Label("Job").bold()
+  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 180 × 95 mm ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
+  HBoxLayout(spacing: 6) { Label("Sequence").bold(); Callout(2) }
+  VStack(alignment: .leading, spacing: 0) {
+    SetupRow(name: "Setup A · top")
+    OpRow(name: "1 Drill · pin holes", bit: "T4 · 1/4 in drill")
+    OpRow(name: "2 Isolation · top", bit: "T1 · 30° V-bit", state: "Problem", selected: true)
+    SetupRow(name: "Setup B · flip with pins")
+    OpRow(name: "3 Isolation · bottom", bit: "T1 · 30° V-bit")
+    OpRow(name: "4 Drill · 0.8 mm, 47 holes", bit: "T2 · 0.8 mm drill")
+    OpRow(name: "5 Drill · 3.2 mm, 4 holes", bit: "T3 · 1/16 in flat")
+    OpRow(name: "6 Contour · outline, tabs", bit: "T3 · 1/16 in flat")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator).id("E2").ref("F-CAM-8.AC2")
+} viewport: {
+  Viewport(picture: "SCR-CAM-05/board.svg", cube: "shared/cube-top.svg")
+} right: {
+  Label("Board milling")
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    HStack(spacing: 6) { Text("Source").bold(); Callout(1) }
+    HStack(spacing: 8) {
+      Image(systemName: "link")
+      Text("Main board").bold()
+      Text("linked").foregroundStyle(.secondary)
+      Spacer()
+    }
+    .padding(8).frame(maxWidth: .infinity).background(.surface).border(.separator).cornerRadius(3).id("E1").ref("F-CAM-8.AC1")
+    HStack(spacing: 6) { Text("Isolation").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 8) {
+      BitCard(picture: "SCR-CAM-06/bit-v30.svg", name: "30° V-bit, 0.1 mm tip", note: "drawer C2")
+      FormLayout {
+        FormRow("Depth:") { LineEdit("0.09 mm") }
+        FormRow("Passes:") { SpinBox(value: 3) }
+        FormRow("Overlap:") { LineEdit("50%") }
+      }
+      Text("3 passes · clears 0.31 mm")
+    }
+    .frame(maxWidth: .infinity).id("E3")
+    HStack(spacing: 6) { Text("Narrow gaps").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 8) {
+      AmberLine(text: "2 gaps are narrower than the bit's 0.15 mm cut")
+      HStack(spacing: 10) { Link("Gap 1", destination: "#"); Link("Gap 2", destination: "#") }
+      HStack(spacing: 6) { PushButton("Use a finer bit"); PushButton("Go to the board") }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E4").ref("F-CAM-8.AC3")
+    HStack(spacing: 6) { Text("Touching nets").bold(); Callout(5) }
+    VStack(alignment: .leading, spacing: 8) {
+      RedLine(text: "SDA touches 5V")
+      PushButton("Go to the board")
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E5")
+    HStack(spacing: 6) { Text("Height map").bold(); Callout(6) }
+    HStack(spacing: 12) { RadioButton("Off"); RadioButton("On", checked: true); Text("11 of 15 points") }.id("E6")
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Case"); Step(label: "Main board"); Step(label: "Route"); Step(label: "Battery door")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -725,7 +1626,110 @@ flowchart TD
 
 **Purpose.** Lists what is in the drawers, so that a member can match the screen to the bit in their hand.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "Tool library", id: "SCR-CAM-06", device: .fit, chrome: "windows", window: "dialog")
+
+struct LibRow: View {
+  var picture: String
+  var name: String
+  var place: String
+  var kind: String
+  var size: String
+  var flutes: String
+  var selected: Bool = false
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(picture).resizable().frame(width: 18, height: 30)
+      Text(name).bold().frame(width: 170, alignment: .leading)
+      Text(place).frame(width: 130, alignment: .leading)
+      Text(kind).frame(width: 110, alignment: .leading)
+      Text(size).frame(width: 80, alignment: .leading)
+      Text(flutes).frame(width: 46, alignment: .leading)
+    }
+    .foregroundStyle(selected ? .white : .primary)
+    .padding(.horizontal, 8).padding(.vertical, 4)
+    .background(selected ? .blue : .surface)
+  }
+}
+struct LibHead: View {
+  var place: String
+  var body: some View {
+    HStack(spacing: 8) {
+      Text("").frame(width: 18)
+      Text("Shop name").frame(width: 170, alignment: .leading)
+      Text(place).frame(width: 130, alignment: .leading)
+      Text("Type").frame(width: 110, alignment: .leading)
+      Text("Diameter ▴").frame(width: 80, alignment: .leading)
+      Text("Flutes").frame(width: 46, alignment: .leading)
+    }
+    .bold().padding(.horizontal, 8).padding(.vertical, 5).background(.background)
+  }
+}
+
+HStack(alignment: .top, spacing: 18) {
+  VStack(alignment: .leading, spacing: 10) {
+    HStack(spacing: 8) {
+      Text("Space bits").bold(); Callout(1)
+      Spacer()
+      Label("Type"); ComboBox(items: ["All types"], currentText: "All types").frame(width: 110)
+      Label("Size"); ComboBox(items: ["All sizes"], currentText: "All sizes").frame(width: 110)
+    }
+    VStack(alignment: .leading, spacing: 0) {
+      LibHead(place: "Drawer")
+      LibRow(picture: "SCR-CAM-06/bit-tapered.svg", name: "1/16 in tapered ball", place: "C1", kind: "Tapered ball", size: "1/16 in", flutes: "2")
+      LibRow(picture: "SCR-CAM-06/bit-small.svg", name: "1/8 in flat", place: "B1", kind: "Flat", size: "1/8 in", flutes: "2")
+      LibRow(picture: "SCR-CAM-06/bit-v30.svg", name: "30° V-bit, 0.1 mm tip", place: "C2", kind: "V-bit", size: "1/8 in", flutes: "1")
+      LibRow(picture: "SCR-CAM-06/bit-flat.svg", name: "1/4 in flat upcut", place: "B3", kind: "Flat, upcut", size: "1/4 in", flutes: "2", selected: true)
+      LibRow(picture: "SCR-CAM-06/bit-v60.svg", name: "60° V-bit", place: "A1", kind: "V-bit", size: "1/2 in", flutes: "2")
+      LibRow(picture: "SCR-CAM-06/bit-v90.svg", name: "90° V-bit", place: "A2", kind: "V-bit", size: "1/2 in", flutes: "2")
+      LibRow(picture: "SCR-CAM-06/bit-surf.svg", name: "1 in surfacing", place: "B5", kind: "Surfacing", size: "1 in", flutes: "2")
+    }
+    .border(.separator).id("E1").ref("F-CAM-3.AC1")
+    HStack(spacing: 8) { Text("All bits").bold(); Callout(2) }.padding(.top, 6)
+    VStack(alignment: .leading, spacing: 0) {
+      LibHead(place: "Drawer")
+      LibRow(picture: "SCR-CAM-06/bit-drill.svg", name: "3 mm drill", place: "Not in the space", kind: "Drill", size: "3 mm", flutes: "2")
+      LibRow(picture: "SCR-CAM-06/bit-ball.svg", name: "1/4 in ball", place: "Not in the space", kind: "Ball", size: "1/4 in", flutes: "2")
+      LibRow(picture: "SCR-CAM-06/bit-v90.svg", name: "82° countersink", place: "Not in the space", kind: "Countersink", size: "1/2 in", flutes: "4")
+    }
+    .border(.separator).id("E2")
+    HStack(spacing: 8) { Text("Job tools").bold(); Callout(4) }.padding(.top, 6)
+    HStack(spacing: 10) {
+      Text("T1 1/4 in flat upcut"); Text("·"); Text("T2 60° V-bit"); Text("·"); Text("T3 1/8 in flat"); Text("·"); Text("T5 90° V-bit")
+      Spacer()
+      PushButton("Renumber tools")
+    }
+    .padding(8).frame(width: 618).background(.surface).border(.separator).id("E4").ref("F-CAM-3.AC5")
+  }
+  .frame(width: 618)
+  VStack(alignment: .leading, spacing: 10) {
+    HStack(spacing: 8) { Text("1/4 in flat upcut").bold(); Callout(3) }
+    FormLayout {
+      FormRow("Type:") { ComboBox(items: ["Flat, upcut"], currentText: "Flat, upcut") }
+      FormRow("Diameter:") { LineEdit("1/4 in") }
+      FormRow("Corner radius:") { LineEdit("0 in") }
+      FormRow("Cutting length:") { LineEdit("3/4 in") }
+      FormRow("Reach:") { LineEdit("1 in") }
+      FormRow("Shank:") { LineEdit("1/4 in") }
+      FormRow("Flutes:") { SpinBox(value: 2) }
+      FormRow("Chip load, MDF:") { LineEdit("0.0017 in") }
+      FormRow("Chip load, plywood:") { LineEdit("0.0015 in") }
+      FormRow("Chip load, pine:") { LineEdit("0.0020 in") }
+      FormRow("Shop name:") { LineEdit("1/4 in flat upcut") }
+      FormRow("Drawer:") { LineEdit("B3") }
+    }
+    .id("E3")
+    PushButton("Add bit")
+  }
+  .frame(width: 290)
+}
+.padding(16)
+```
 
 **States.**
 

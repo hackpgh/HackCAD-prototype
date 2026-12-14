@@ -1,0 +1,52 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "mill stand — HackCAD", id: "SCR-SKETCH-02", device: .wide)
+
+SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"], units: "in · 1/32") tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel(shelves: ["Lumber", "Sheet goods", "Hardware"]) {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Drawers × 3") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Mill") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: pod side").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-02/canvas.svg") { Label("") }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  HStack(spacing: 6) { Label("Constraints (10)").bold().id("E1"); Callout(1) }
+  VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: 6) { Text("Pod outline").bold().id("E2"); Callout(2) }
+    RuleRow(glyph: "—", rule: "Bottom edge is horizontal", selected: true).id("E3")
+    HStack(spacing: 6) { Callout(3); Spacer(); Callout(4); Callout(5) }
+    HStack(spacing: 5) {
+      Text("|").foregroundStyle(.blue).frame(width: 16); Text("Front edge is vertical").font(.caption); Spacer()
+      Image(systemName: "eye").foregroundStyle(.secondary).id("E4"); Image(systemName: "trash").foregroundStyle(.secondary).id("E5")
+    }
+    .padding(5).frame(maxWidth: .infinity).background(.surface).border(.separator).cornerRadius(3)
+    RuleRow(glyph: "|", rule: "Rear edge is vertical", hidden: true)
+    RuleRow(glyph: "↔", rule: "Depth is 6")
+    RuleRow(glyph: "↕", rule: "Front height is 1 1/2")
+    RuleRow(glyph: "∠", rule: "Sloping edge is at 30°")
+    RuleRow(glyph: "⌖", rule: "Locked to origin")
+    HStack(spacing: 6) {
+      HStack { Text("Rear height (4.96)").font(.caption).foregroundStyle(.secondary); Spacer() }.padding(5).background(.surface).border(.separator).cornerRadius(3).id("E6")
+      Callout(6)
+    }
+    Text("Cable hole").bold().padding(.top, 6)
+    RuleRow(glyph: "Ø", rule: "Diameter is 1/2")
+    RuleRow(glyph: "↔", rule: "Centre is 1 9/16 from the rear edge")
+    RuleRow(glyph: "↕", rule: "Centre is 1 5/8 above the bottom edge")
+    Spacer()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Cabinet"); Step(label: "Drawers"); Step(label: "Sketch: pod side", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}

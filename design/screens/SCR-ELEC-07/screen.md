@@ -2,15 +2,15 @@
 id: SCR-ELEC-07
 title: Pin map
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-19#p9, SRC-24#p21, SRC-18#p37, SRC-15#p24]
 serves: [F-ELEC-6]
 satisfies: [F-ELEC-6.AC3, F-ELEC-6.AC4, F-ELEC-6.AC6]
 maturity: draft
-hash: d9b32532b784
-pins: [definition@0.2.0]
+hash: 973d799dfd6d
+pins: [definition@0.3.0]
 ---
 
 E1: Pin table | the controller's pins | pin, what it can do ("digital", "analog", "I²C"), what it is wired to, and its name in code

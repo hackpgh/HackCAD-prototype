@@ -1,0 +1,53 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "flying toaster — HackCAD", id: "SCR-SKETCH-08", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Front half") { ProcessChip(process: "print") }
+    TreeWidgetItem("Back half") { ProcessChip(process: "print") }
+    TreeWidgetItem("Wings × 2") { ProcessChip(process: "print") }
+    TreeWidgetItem("Sketch: body join").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-08/canvas.svg") {
+    OtherState(caption: "How it opens: right-click the selected joint", width: 270) {
+      HStack(spacing: 6) {
+        VStack(spacing: 0) { MenuRow(text: "Interface sketch", on: true) }.frame(width: 190).background(.surface).border(.separator).id("E1")
+        Callout(1)
+      }
+    }
+    .position(x: 156, y: 620)
+  }
+} hint: {
+  Label("Draw the shape of the join")
+  Spacer()
+  ShowToggle()
+} right: {
+  Label("Interface sketch").bold()
+  VStack(alignment: .leading, spacing: 10) {
+    HStack(spacing: 6) { Label("Adds it:").frame(width: 56); ComboBox(items: ["Front half", "Back half"], currentText: "Front half").frame(maxWidth: .infinity).id("E2"); Callout(2) }
+    HStack { Spacer(); PushButton("⇅"); Spacer() }
+    HStack(spacing: 6) { Label("Cuts it:").frame(width: 56); ComboBox(items: ["Front half", "Back half"], currentText: "Back half").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+    Divider()
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 6) { Label("Fit:").frame(width: 56); ComboBox(items: ["Clearance", "Running", "Slip", "Press"], currentText: "Slip · 0.25 mm").frame(maxWidth: .infinity) }
+        Image("SCR-SKETCH-08/gap.svg").resizable().frame(width: 222, height: 108)
+      }
+      .id("E4")
+      Callout(4)
+    }
+    HStack(spacing: 6) { Label("Depth:").frame(width: 56); LineEdit("4 mm").frame(maxWidth: .infinity).id("E5"); Callout(5) }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Body"); Step(label: "Split"); Step(label: "Sketch: body join", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}

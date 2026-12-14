@@ -2,15 +2,15 @@
 id: SCR-ASM-02
 title: Explode and interference
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: ASM
 kind: Panel
 serves: [F-ASM-3]
 satisfies: [F-ASM-3.AC1, F-ASM-3.AC2]
-hash: 9f2da7c778d1
-pins: [definition@0.2.0]
+hash: 0c0d2d2546e5
+pins: [definition@0.3.0]
 ---
 
 E1: Explode slider | joints | From Assembled to Exploded; parts leave along their joint directions, last-joined first

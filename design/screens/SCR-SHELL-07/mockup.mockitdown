@@ -1,0 +1,40 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "Gridfinity bins — HackCAD", id: "SCR-SHELL-07", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", saved: "Saved", units: "mm · 0.01", hint: "Drag the arrow, or type an offset") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Shell"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Bin 2 × 1") { ProcessChip(process: "print") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Gridfinity") }
+} viewport: {
+  VStack { Viewport(picture: "SCR-SHELL-07/viewport.svg", cube: "shared/cube-iso.svg") }.id("E2").ref("F-VIEW-3.AC1")
+} right: {
+  Label("Section view").bold()
+  VBoxLayout(spacing: 12) {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Label("Plane"); Callout(1) }
+      GridLayout(columns: 2, spacing: 6) { PushButton("Front", checked: true); PushButton("Top"); PushButton("Right"); PushButton("Pick a face") }
+    }
+    .id("E1")
+    HStack(spacing: 8) { Label("Offset"); LineEdit("20.75 mm").state(.focused).id("E3").ref("F-VIEW-3.AC2"); Callout(3) }
+    HStack(spacing: 8) { PushButton("Flip").id("E4"); Callout(4); Spacer() }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); Callout(5); HStack(spacing: 8) { PushButton("Close section"); PushButton("Done", default: true) }.id("E5").ref("F-VIEW-3.AC3") }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch: profile"); Step(label: "Bin body"); Step(label: "Shell 1"); Step(label: "Divider"); RollbackBar()
+}

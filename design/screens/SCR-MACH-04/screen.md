@@ -2,15 +2,15 @@
 id: SCR-MACH-04
 title: Mark as machined
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MACH
 serves: [F-MACH-4]
 satisfies: [F-MACH-4.AC1, F-MACH-4.AC2]
 source: [SRC-22#p8]
-hash: a912c7c92a60
-pins: [definition@0.2.0]
+hash: 09ddd7f01f57
+pins: [definition@0.3.0]
 ---
 
 E1: Finish | — | "Ra 0.8", "Ra 1.6", "Ra 3.2", "Ra 6.3" with "smooth as ground" to "visible tool marks"

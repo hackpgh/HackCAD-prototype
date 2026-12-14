@@ -2,15 +2,16 @@
 id: DLG-PARAM-04
 title: Batch export
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: PARAM
 serves: [F-PRM-3]
 satisfies: [F-PRM-3.AC3, F-PRM-3.AC4]
 source: [SRC-15#p29, SRC-18#p31, SRC-18#p40, SRC-25#p15]
 maturity: draft
-hash: a84113982903
-pins: [definition@0.2.0]
+hash: 5b142183f298
+pins: [definition@0.3.0]
+refs: [SCR-PARAM-03]
 ---
 
 E1: Format | 3MF or STL | remembers the last choice

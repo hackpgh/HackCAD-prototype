@@ -2,20 +2,21 @@
 id: SCR-HELP-01
 title: Hint bar
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: HELP
 serves: [F-APP-4, F-TYPE-4 (S2 S3)]
 satisfies: [F-APP-4.AC1, F-TYPE-4.AC2]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p6, SRC-16#p10, SRC-16#p11]
-hash: 2285b4cb70e7
-pins: [definition@0.2.0]
+hash: 7c81a3b4a6bd
+pins: [definition@0.3.0]
+refs: [SCR-HELP-03, SCR-SHELL-02]
 ---
 
 E1: Hint sentence with its shortcut, such as "Click a face to sketch on it · S" | the active tool, its state and the selection | one sentence; bottom of the viewport, above the timeline
-E2: Choice buttons inside the bar | the active tool | such as "Select the matching one too?" or "Show all · Dimensions only · None" in a sketch
+E2: Choice buttons inside the bar | the active tool | such as "Select the matching one too?" or "Show all · Show dimensions · Show none" in a sketch
 E3: Coach line | the last failure | a warning triangle and the first sentence of SCR-HELP-03 with "Show"
 E4: "Why" link | the recommendation being shown | opens the one-line reason
 S1: state no tool, nothing selected: → the first action for this workspace, such as "Click a plane or a face to start"

@@ -1,0 +1,58 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/wood"
+@Screen(title: "router table top — HackCAD", id: "SCR-WOOD-02", device: .wide)
+
+AppWindow(selected: "Sheet: Plywood, 3/4 in (birch)", hint: "Drag a rectangle on the sheet, then type the two sizes · Tab moves between them") tools: {
+  WoodTools(active: "Cut from stock")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Stock: Plywood, 3/4 in")
+        TreeWidgetItem("Part 1").selected()
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  LibraryShelves()
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-WOOD-02/viewport.svg", cube: "shared/cube-top.svg").id("E2")
+    HStack(spacing: 8) {
+      VStack(spacing: 6) {
+        HStack(spacing: 6) { Label("Length").frame(width: 48); LineEdit("20 in").frame(width: 80).state(.focused) }
+        HStack(spacing: 6) { Label("Width").frame(width: 48); LineEdit("14 in").frame(width: 80) }
+      }
+      .padding(8).background(.background).border(.blue).cornerRadius(4).id("E1")
+      Callout(1)
+    }
+    .padding(.leading, 250).padding(.top, 186)
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 12) {
+    StepCard(title: "Cut from stock", done: ["1 Pick the stock"], now: "2 Draw the outline", next: ["3 Name the part"])
+    HStack(spacing: 8) { Text("Grain").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 6) {
+      RadioButton("along the 20 in side", checked: true)
+      RadioButton("along the 14 in side")
+    }
+    .id("E3")
+    HStack(spacing: 8) { Text("Name").bold(); LineEdit("Part 1").id("E4"); Callout(4) }
+    Separator()
+    HStack(spacing: 8) { Text("Saw cut").bold(); Callout(5) }
+    VStack(alignment: .leading, spacing: 4) {
+      Text("1/8 in · from Table saw")
+      Text("The saw turns this much wood into dust at each cut").foregroundStyle(.secondary)
+    }
+    .id("E5")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: plywood"); Step(label: "Cut: Part 1 · preview", state: "active"); RollbackBar()
+}

@@ -2,15 +2,16 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-SKT-3 (E5 E6 S2 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6)]
 satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4]
 source: [SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7]
 maturity: draft
-hash: e6c96b1d0929
-pins: [definition@0.2.0]
+hash: e10a77942c37
+pins: [definition@0.3.0]
+refs: [DLG-SKETCH-03, SCR-SKETCH-03]
 ---
 
 E1: Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted

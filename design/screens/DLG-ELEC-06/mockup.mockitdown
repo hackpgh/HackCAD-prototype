@@ -1,0 +1,63 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "camera-slider — HackCAD", id: "DLG-ELEC-06", device: .fit, chrome: "none")
+
+WindowAndStates(title: "camera-slider — HackCAD") window: {
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "16 standoffs", hint: "Drag modules on the plate · they push apart to keep 2 mm clear") tools: {
+  HBoxLayout(spacing: 0) { ToolButton("Model"); ToolButton("Motion"); ToolButton("Electronics", checked: true) }
+  Separator()
+  ToolButton("Place module"); ToolButton("Mounting plate", checked: true); ToolButton("Wiring"); ToolButton("Cable chain"); ToolButton("Enclosure"); ToolButton("Pin map"); ToolButton("Design check")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("ESP32 DevKit") { ProcessChip(process: "bought") }
+    TreeWidgetItem("TMC2209 × 2") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Buck 12 V to 5 V") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Mounting plate") { ProcessChip(process: "print", on: true) }.selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library · Electronics")
+  ListWidget { ListWidgetItem("ESP32 DevKit"); ListWidgetItem("TMC2209 driver"); ListWidgetItem("DC barrel jack"); ListWidgetItem("Buck 12 V to 5 V") }
+} viewport: {
+  BoardPicture(picture: "DLG-ELEC-06/plate.svg", height: 648).frame(height: 682).id("E5")
+} right: {
+  VBoxLayout(spacing: 9) {
+    Label("Mounting plate").bold()
+    HBoxLayout(spacing: 6) { Label("Modules"); Callout(1) }
+    TableView(columns: ["Module", "Holes"], rows: [["ESP32 DevKit", "4"], ["TMC2209 driver", "4"], ["TMC2209 driver", "4"], ["Buck 12 V to 5 V", "4"]], selection: [2], rowHeaders: false).id("E1")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Plate"); Callout(2) }
+    VBoxLayout(spacing: 6) {
+      ComboBox(items: ["Fit to modules"], currentText: "Fit to modules")
+      HBoxLayout(spacing: 6) { Label("Thickness:"); LineEdit("3 mm") }
+    }
+    .id("E2")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Standoffs"); Callout(3) }
+    VBoxLayout(spacing: 6) {
+      ComboBox(items: ["Heat-set insert", "Screw into plastic"], currentText: "Heat-set insert")
+      HBoxLayout(spacing: 6) { Label("Height:"); LineEdit("6 mm") }
+      Text("16 standoffs · M2.5 heat-set inserts").foregroundStyle(.secondary)
+    }
+    .id("E3")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Spacing:"); LineEdit("2 mm").id("E4"); Callout(4) }
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Gear link"); Step(label: "Modules"); Step(label: "Mounting plate · preview", state: "active")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "The panel when one module is dropped on a body", width: 330) {
+    Label("Insert as").bold()
+    HBoxLayout(spacing: 8) {
+      VBoxLayout(spacing: 7) { RadioButton("Part"); RadioButton("Part + standoffs", checked: true); RadioButton("Reference") }.id("E6")
+      Callout(6); Spacer()
+    }
+    OkCancel()
+  }
+}

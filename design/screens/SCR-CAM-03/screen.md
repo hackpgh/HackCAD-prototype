@@ -2,15 +2,16 @@
 id: SCR-CAM-03
 title: Simulation
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Panel
 serves: [F-CAM-4]
 satisfies: [F-CAM-4.AC1, F-CAM-4.AC2, F-CAM-4.AC3, F-CAM-4.AC5, F-CAM-4.AC6]
-hash: 9324a9a5cf62
-pins: [definition@0.2.0]
+hash: 02c416ba30d1
+pins: [definition@0.3.0]
+refs: [DLG-CAM-03]
 ---
 
 E1: Play, Pause, Step | simulation | Steps move by one tool move; speed 1×, 10×, 50× or Fit to 30 s
@@ -21,7 +22,7 @@ E5: Result line | simulation | "0 warnings. Ready to post." with a check mark, o
 E6: Finished size | simulation and model | For fitted holes and finished faces, the size reached beside the size asked for
 S1: state not run: no simulation for the current job → the stock uncut, with Simulate
 S2: state running: checks are being made → progress and Cancel; the result line stays empty until it is complete
-S3: state clean: no findings → E5 with a check mark and Post G-code available
+S3: state clean: no findings → E5 with a check mark; Post G-code opens DLG-CAM-03 with nothing blocked
 S4: state findings: one or more → E4 sorted by time, and posting blocked
 S5: state out of date: the job changed → the old picture is greyed with "Changed since this simulation"
 I1: entry: Simulate in the toolbar

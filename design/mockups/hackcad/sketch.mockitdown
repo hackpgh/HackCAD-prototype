@@ -1,0 +1,226 @@
+// Parts of the sketch area: the main window in sketch mode, its toolbar, rule rows and pop-ups over the canvas.
+import QtWidgets
+import "hackcad/shell"
+
+// The window of SCR-SHELL-02, with views instead of strings in the toolbar, hint bar and status bar.
+struct SketchWindow: View {
+  var type: String = "3D print"
+  var tabs: [String] = ["Model", "Assembly", "Drawing", "CAM", "Print"]
+  var units: String = "mm · 0.01"
+  @ViewBuilder var tools: some View
+  @ViewBuilder var left: some View
+  @ViewBuilder var viewport: some View
+  @ViewBuilder var hint: some View
+  @ViewBuilder var right: some View
+  @ViewBuilder var history: some View
+  @ViewBuilder var status: some View
+  var body: some View {
+    MainWindow {
+      MenuBar { Menu("File"); Menu("Edit"); Menu("View"); Menu("Insert"); Menu("Project"); Menu("Help") }
+      ToolBar {
+        TabBar(items: tabs, selection: "Model")
+        ToolButton("\(type) ▾")
+        Spacer()
+        LineEdit(placeholderText: "Search tools, parts, settings, help   Ctrl+K").frame(width: 330)
+        Spacer()
+      }
+      ToolBar { tools }
+      HBoxLayout(spacing: 4) {
+        VBoxLayout(spacing: 4) { left }.frame(width: 250)
+        VBoxLayout(spacing: 0) {
+          viewport
+          HBoxLayout(spacing: 6) { hint }.padding(6).frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        VBoxLayout(spacing: 4) { right }.frame(width: 270)
+      }
+      .frame(maxHeight: .infinity)
+      ToolBar { Label("History").bold(); HBoxLayout(spacing: 4) { history }.padding(.leading, 4) }
+      StatusBar {
+        Label("Saved")
+        Spacer()
+        Label(units)
+        Spacer()
+        status
+      }
+    }
+  }
+}
+
+// The drawing tools, in their fixed order.
+struct SketchTools: View {
+  var active: String = ""
+  var body: some View {
+    HBoxLayout(spacing: 0) {
+      ForEach(["Line", "Rectangle", "Circle", "Arc", "Slot", "Polygon", "Ellipse", "Spline", "Text"]) { t in ToolButton(t, checked: t == active) }
+      Separator()
+      ForEach(["Project", "Offset", "Trim", "Fillet", "Mirror", "Sketch pattern", "Construction"]) { t in ToolButton(t, checked: t == active) }
+      Separator()
+      ForEach(["Dimension", "Constrain ▾"]) { t in ToolButton(t, checked: t == active) }
+    }
+  }
+}
+
+struct FinishSketch: View {
+  var body: some View {
+    PushButton("✓ Finish sketch").foregroundStyle(.green).border(.green, width: 2).cornerRadius(3)
+  }
+}
+
+// The left panel: the model tree with the Sketches tab beside it, and the library.
+struct TreePanel: View {
+  var shelves: [String] = ["Hardware", "Printer parts", "Storage"]
+  @ViewBuilder var content: some View
+  var body: some View {
+    Label("Model tree")
+    TabWidget(selection: "Parts") {
+      Tab("Parts") { TreeWidget { content } }
+      Tab("Sketches") { Label("") }
+    }
+    .frame(maxHeight: .infinity)
+    Label("Library")
+    ListWidget { ForEach(shelves) { n in ListWidgetItem(n) } }
+  }
+}
+
+// What the hint bar filters (SCR-SKETCH-01 E6).
+struct ShowToggle: View {
+  var body: some View {
+    HBoxLayout(spacing: 0) { PushButton("Show all", checked: true); PushButton("Show dimensions"); PushButton("Show none") }
+  }
+}
+
+// One rule in words: glyph, sentence, eye, bin.
+struct RuleRow: View {
+  var glyph: String
+  var rule: String
+  var selected: Bool = false
+  var hidden: Bool = false
+  var marks: Bool = true
+  var body: some View {
+    HStack(spacing: 5) {
+      Text(glyph).foregroundStyle(.blue).frame(width: 16)
+      Text(rule).font(.caption)
+      Spacer()
+      if marks {
+        Image(systemName: hidden ? "eye.slash" : "eye").foregroundStyle(.secondary)
+        Image(systemName: "trash").foregroundStyle(.secondary)
+      }
+    }
+    .padding(.horizontal, 5).padding(.vertical, 5)
+    .frame(maxWidth: .infinity)
+    .background(.surface)
+    .border(selected ? .blue : .separator, width: selected ? 2 : 1)
+    .cornerRadius(3)
+  }
+}
+
+// A pop-up that floats over the canvas.
+struct Popup: View {
+  var width: Int = 300
+  var tint: Color = .separator
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) { content }
+      .padding(10).frame(width: width).background(.surface).border(tint).cornerRadius(4).shadow(radius: 4)
+  }
+}
+
+// A second state of the same screen, drawn in a captioned box over an empty part of the canvas. Not part of the app.
+struct OtherState: View {
+  var caption: String
+  var width: Int = 300
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(caption).font(.caption).italic().foregroundStyle(.secondary)
+      content
+    }
+    .padding(10).frame(width: width).background(.background).border(.gray).cornerRadius(2)
+  }
+}
+
+// An invisible frame that gives a part of the viewport picture its element id.
+struct Area: View {
+  var width: Int
+  var height: Int
+  var body: some View { VStack { Text("") }.frame(width: width, height: height) }
+}
+
+// The viewport with pop-ups and id areas placed on it; positions are pixels of the picture.
+struct CanvasStage: View {
+  var picture: String
+  var cube: String = "shared/cube.svg"
+  @ViewBuilder var content: some View
+  var body: some View {
+    ZStack { ZStack { Viewport(picture: picture, cube: cube); content }.frame(width: 904, height: 682) }
+  }
+}
+
+// The Constraints panel, filled with rows.
+struct RulesPanel: View {
+  var count: Int
+  @ViewBuilder var content: some View
+  var body: some View {
+    Label("Constraints (\(count))").bold()
+    VStack(alignment: .leading, spacing: 5) { content; Spacer() }.padding(6).frame(maxHeight: .infinity)
+  }
+}
+
+// The Model toolbar of a 3D print project, when no sketch is open.
+struct ModelTools: View {
+  var active: String = ""
+  var body: some View {
+    HBoxLayout(spacing: 4) { ForEach(["Sketch", "Push-pull", "Fillet", "Chamfer", "Shell", "Hole", "Pattern", "Mirror", "Insert part"]) { t in ToolButton(t, checked: t == active) } }
+  }
+}
+
+// A sketch in the Sketches panel.
+struct SketchCard: View {
+  var picture: String
+  var name: String
+  var part: String
+  var used: String
+  var selected: Bool = false
+  @ViewBuilder var content: (some View)?
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) {
+        Image(picture).resizable().frame(width: 72, height: 46)
+        VStack(alignment: .leading, spacing: 1) { Text(name).bold(); Text(part).font(.caption).foregroundStyle(.secondary); Text(used).font(.caption).foregroundStyle(.secondary) }
+        Spacer()
+      }
+      content
+    }
+    .padding(6).frame(maxWidth: .infinity).background(.surface).border(selected ? .blue : .separator, width: selected ? 2 : 1).cornerRadius(3)
+  }
+}
+
+// The chain chip of a linked sketch.
+struct LinkChip: View {
+  var text: String = "Linked · Hole pattern in Plate"
+  var body: some View {
+    HStack(spacing: 4) { Image(systemName: "link").font(.caption); Text(text).font(.caption) }
+      .foregroundStyle(.blue).padding(.horizontal, 6).padding(.vertical, 1).background(.surface).border(.blue).cornerRadius(8)
+  }
+}
+
+// One row of a floating menu.
+struct MenuRow: View {
+  var text: String
+  var on: Bool = false
+  var off: Bool = false
+  var body: some View {
+    if on { Text(text).foregroundStyle(.white).padding(.horizontal, 8).padding(.vertical, 3).frame(maxWidth: .infinity, alignment: .leading).background(.blue) }
+    else if off { Text(text).foregroundStyle(.tertiary).padding(.horizontal, 8).padding(.vertical, 3).frame(maxWidth: .infinity, alignment: .leading) }
+    else { Text(text).padding(.horizontal, 8).padding(.vertical, 3).frame(maxWidth: .infinity, alignment: .leading) }
+  }
+}
+
+// A value field that is not being edited and holds a parameter: purple name = value (SCR-PARAM-02 E4).
+struct ParamField: View {
+  var text: String
+  var body: some View {
+    HStack { Text(text).foregroundStyle(.purple); Spacer() }.padding(.horizontal, 6).padding(.vertical, 4).frame(maxWidth: .infinity).background(.surface).border(.purple).cornerRadius(2)
+  }
+}

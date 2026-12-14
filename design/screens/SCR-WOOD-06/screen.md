@@ -2,15 +2,15 @@
 id: SCR-WOOD-06
 title: Turning profile
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-5]
 satisfies: [F-WOOD-5.AC1, F-WOOD-5.AC2]
 source: [SRC-26#p6, SRC-26#p7]
-hash: dd6de433ad5b
-pins: [definition@0.2.0]
+hash: 39c197a2a3b7
+pins: [definition@0.3.0]
 ---
 
 E1: Centre line | the blank's axis | dash-dot line; the sketch stays on one side of it

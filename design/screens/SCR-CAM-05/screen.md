@@ -2,15 +2,15 @@
 id: SCR-CAM-05
 title: Board milling
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Panel
 serves: [F-CAM-8]
 satisfies: [F-CAM-8.AC1, F-CAM-8.AC2, F-CAM-8.AC3, F-CAM-8.AC4, F-CAM-8.AC5]
-hash: 09e96f9b45b7
-pins: [definition@0.2.0]
+hash: 4884ec3eea45
+pins: [definition@0.3.0]
 ---
 
 E1: Source | board or files | Board name with a link mark, or the imported copper, hole and outline layers

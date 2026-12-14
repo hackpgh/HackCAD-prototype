@@ -2,16 +2,16 @@
 id: DLG-PARAM-02
 title: Delete a parameter in use
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: PARAM
 serves: [F-PRM-1]
 satisfies: [F-PRM-1.AC7]
 over: SCR-PARAM-01
 source: [SRC-15#p39, SRC-18#p6]
 maturity: draft
-hash: 6d20ab41fd0a
-pins: [definition@0.2.0]
+hash: 10121c0cda40
+pins: [definition@0.3.0]
 ---
 
 E1: Question | "wall is used in 10 places. What should replace it?" | names the parameter and the count

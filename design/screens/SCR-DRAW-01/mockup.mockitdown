@@ -1,0 +1,88 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-DRAW-01", device: .wide)
+
+struct SheetThumb: View {
+  var picture: String
+  var name: String
+  var selected: Bool = false
+  var body: some View {
+    VStack(spacing: 4) {
+      Image(picture).resizable().frame(width: 159, height: 99)
+      if selected { Text("✓ \(name)").bold() } else { Text(name) }
+    }
+    .padding(6).frame(width: 180).background(.surface).border(selected ? .blue : .separator, width: selected ? 2 : 1).cornerRadius(3)
+  }
+}
+struct Characteristic: View {
+  var picture: String
+  var name: String
+  var selected: Bool = false
+  var body: some View {
+    HStack(spacing: 2) { Image(picture).resizable().frame(width: 23, height: 16); if selected { Text(name).font(.caption).bold() } else { Text(name).font(.caption) }; Spacer() }
+      .padding(3).frame(width: 127).background(.surface).border(selected ? .blue : .separator, width: selected ? 2 : 1).cornerRadius(3)
+  }
+}
+
+AppWindow(tab: "Drawing", type: "Machining", units: "mm · 0.01", selected: "Ø22 H7 selected",
+  hint: HStack(spacing: 8) { HStack(spacing: 5) { Text("This part has hidden depths ·"); Link("Add a section", destination: "#") }.id("E5"); Callout(5) }) tools: {
+  HBoxLayout(spacing: 4) {
+    ToolButton("Add view"); ToolButton("Section"); ToolButton("Detail"); ToolButton("Dimension"); ToolButton("Import model dims"); ToolButton("Hole table"); ToolButton("Fit")
+    ToolButton("Tolerance", checked: true)
+    ToolButton("Finish symbol"); ToolButton("Note"); ToolButton("Cut list"); ToolButton("Export")
+  }
+  .id("E4")
+  Callout(4)
+} left: {
+  HBoxLayout { Callout(2); Label("Sheets") }
+  VStack(spacing: 10) {
+    SheetThumb(picture: "SCR-DRAW-01/sheet1.svg", name: "Side plate", selected: true)
+    SheetThumb(picture: "SCR-DRAW-01/sheet2.svg", name: "Gantry")
+    PushButton("New sheet").frame(width: 180)
+    Spacer()
+  }
+  .padding(10).frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator).id("E2")
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Image("SCR-DRAW-01/viewport.svg").resizable().frame(width: 904, height: 682)
+    Region(w: 864, h: 611).id("E1").padding(.leading, 20).padding(.top, 36)
+    Region(w: 392, h: 93).id("E3").padding(.leading, 480).padding(.top, 542)
+    Region(w: 326, h: 160).id("E6").padding(.leading, 520).padding(.top, 296)
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity)
+} right: {
+  HBoxLayout { Callout(7); Label("Properties") }
+  VBoxLayout(spacing: 8) {
+    Head(title: "Front view · Ø22 H7")
+    FormLayout {
+      FormRow("Scale:") { ComboBox(items: ["1:1", "1:2", "1:4"], currentText: "1:2") }
+      FormRow("Hidden lines:") { CheckBox("On", checked: true) }
+      FormRow("Label:") { LineEdit("Ø22 H7") }
+      FormRow("Tolerance:") { LineEdit("H7") }
+    }
+  }
+  .padding(6).id("E7")
+  Separator()
+  HBoxLayout { Callout(8); Label("Tolerance") }
+  VBoxLayout(spacing: 8) {
+    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 5) {
+      Characteristic(picture: "SCR-DRAW-01/flatness.svg", name: "Flatness")
+      Characteristic(picture: "SCR-DRAW-01/circularity.svg", name: "Circularity")
+      Characteristic(picture: "SCR-DRAW-01/perpendicularity.svg", name: "Perpendicularity")
+      Characteristic(picture: "SCR-DRAW-01/parallelism.svg", name: "Parallelism")
+      Characteristic(picture: "SCR-DRAW-01/position.svg", name: "Position", selected: true)
+      Characteristic(picture: "SCR-DRAW-01/runout.svg", name: "Runout")
+    }
+    FormLayout {
+      FormRow("Value:") { LineEdit("0.1 mm").state(.focused) }
+      FormRow("Datums:") { ComboBox(items: ["A", "B"], currentText: "A"); ComboBox(items: ["A", "B"], currentText: "B") }
+    }
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity).id("E8")
+} history: {
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Fillets"); Step(label: "Machined"); Step(label: "Fit")
+  RollbackBar()
+}

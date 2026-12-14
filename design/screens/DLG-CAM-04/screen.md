@@ -2,15 +2,15 @@
 id: DLG-CAM-04
 title: Machine setup
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Wizard
 serves: [F-CAM-6]
 satisfies: [F-CAM-6.AC1, F-CAM-6.AC2, F-CAM-6.AC3, F-CAM-6.AC4]
-hash: 90f9d3f7fd16
-pins: [definition@0.2.0]
+hash: 0615d2d9e04d
+pins: [definition@0.3.0]
 ---
 
 E1: Start from | profiles | Generic G-code machine, or Copy a machine
@@ -24,6 +24,7 @@ E8: Air-cut test | generated file | "A 50 mm square, a 50 mm circle and a 10 mm 
 E9: What happened? | member | For each axis: Moved the right way, or Moved the wrong way; the measured width and depth; The circle was round
 E10: Result | checks | Ready with a check mark, or Not ready with the list of what is missing
 E11: Save to space library | - | Shares the profile with every member
+E12: Name | member | What members see in the machine list, such as "Shapeoko, back bench"; on the first step, filled with the name of the machine copied
 S1: state incomplete: a required value is empty → Next unavailable; the field is marked with what to measure
 S2: state correction: an axis or scale was corrected → "X has been flipped. Run the test again before using this machine."
 S3: state units: the measured size is off by more than 5% → "The square is 1.97 mm instead of 50 mm. The units are probably wrong."

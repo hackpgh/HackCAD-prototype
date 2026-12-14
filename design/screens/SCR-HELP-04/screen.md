@@ -2,16 +2,17 @@
 id: SCR-HELP-04
 title: Interactive tutorial
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: HELP
 serves: [F-APP-4]
 satisfies: [F-APP-4.AC4]
 over: SCR-SHELL-02
 source: [SRC-16#p11, SRC-15#p2, SRC-15#p38]
-hash: d495d06b9b2b
-pins: [definition@0.2.0]
+hash: dc1240cda709
+pins: [definition@0.3.0]
+refs: [SCR-SHELL-01]
 ---
 
 E1: Panel with the tutorial's name, progress ("4 of 10") and time left | the tutorial file | docked at the right, above the properties

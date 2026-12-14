@@ -2,15 +2,15 @@
 id: SCR-ASM-01
 title: Assembly workspace
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: ASM
 kind: Workspace
 serves: [F-ASM-1, F-ASM-2 (E3 E5 E7 I3), F-ASM-3 (E6), F-ASM-4 (E8)]
 satisfies: [F-ASM-1.AC1, F-ASM-1.AC2, F-ASM-1.AC3, F-ASM-1.AC4, F-ASM-2.AC1, F-ASM-2.AC2, F-ASM-2.AC5, F-ASM-3.AC5, F-ASM-4.AC3, F-ASM-4.AC4]
-hash: 4ed2be35e954
-pins: [definition@0.2.0]
+hash: 75dff57e3aab
+pins: [definition@0.3.0]
 ---
 
 E1: Assembly toolbar | fixed | Insert, New sub-assembly, Joint, Position, Links, Motion, Explode, Interference, Print BOM

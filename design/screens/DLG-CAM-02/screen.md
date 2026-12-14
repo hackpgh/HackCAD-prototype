@@ -2,15 +2,15 @@
 id: DLG-CAM-02
 title: Add setup
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Panel
 serves: [F-CAM-1]
 satisfies: [F-CAM-1.AC4, F-CAM-1.AC5]
-hash: 7d2bc68901f0
-pins: [definition@0.2.0]
+hash: d9387ca8966b
+pins: [definition@0.3.0]
 ---
 
 E1: Flip | - | On X axis, On Y axis, or Same side up

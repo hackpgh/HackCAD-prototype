@@ -1,0 +1,57 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "router-table-top — HackCAD", id: "DLG-CAM-02", device: .wide)
+
+AppWindow(tab: "CAM", type: "Woodworking", selected: "Setup A", hint: "Pins sit in the margin outside the part · the flip axis runs through both") tools: {
+  CamTools(on: "Add setup")
+} left: {
+  Label("Job").bold()
+  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 21 × 15 in ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
+  VStack(alignment: .leading, spacing: 0) {
+    SetupRow(name: "Setup A · top")
+    OpRow(name: "1 Pocket · T-track slots", bit: "T1 · 1/4 in flat upcut")
+    OpRow(name: "2 Contour · bit opening", bit: "T1 · 1/4 in flat upcut")
+    OpRow(name: "3 Drill · screw holes", bit: "T3 · 1/8 in flat")
+    OpRow(name: "4 Countersink · screws", bit: "T5 · 90° V-bit")
+    OpRow(name: "5 Engrave · fence scale", bit: "T2 · 60° V-bit")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator)
+} viewport: {
+  ZStack(alignment: .bottomLeading) {
+    Viewport(picture: "DLG-CAM-02/flip.svg", cube: "shared/cube-iso.svg")
+    PushButton("Replay").padding(12)
+  }
+  .id("E2").ref("F-CAM-1.AC4")
+} right: {
+  Label("Add setup")
+  VBoxLayout(alignment: .leading, spacing: 12) {
+    HStack(spacing: 6) { Text("Flip").bold(); Callout(1) }
+    VStack(alignment: .leading, spacing: 6) {
+      RadioButton("On X axis", checked: true); RadioButton("On Y axis"); RadioButton("Same side up")
+    }
+    .id("E1")
+    HStack(alignment: .top, spacing: 6) {
+      Text("Turn the blank over so that the front edge goes to the back").frame(maxWidth: .infinity, alignment: .leading).id("E5").ref("F-CAM-1.AC5")
+      Callout(5)
+    }
+    HStack(spacing: 6) { Text("Registration pins").bold(); Callout(3) }
+    FormLayout {
+      FormRow("Pin diameter:") { LineEdit("1/4 in") }
+      FormRow("Pin 1:") { LineEdit("1/4 in from the left edge") }
+      FormRow("Pin 2:") { LineEdit("1/4 in from the right edge") }
+    }
+    .id("E3")
+    HStack(spacing: 6) {
+      VStack { GreenLine(text: "Pin holes line up") }.frame(maxWidth: .infinity).id("E4")
+      Callout(4)
+    }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Add setup", default: true).id("E6"); Callout(6) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: 3/4 in MDF"); Step(label: "Table top"); Step(label: "Pocket: slots"); Step(label: "Bit opening"); Step(label: "Screw holes"); Step(label: "Fence scale"); Step(label: "Pocket: recess")
+  RollbackBar()
+}

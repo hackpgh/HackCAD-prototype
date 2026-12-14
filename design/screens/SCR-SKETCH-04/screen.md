@@ -2,15 +2,16 @@
 id: SCR-SKETCH-04
 title: Dimension tool and labels
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-8]
 satisfies: [F-SKT-8.AC1, F-SKT-8.AC2, F-SKT-8.AC3, F-SKT-8.AC5, F-SKT-8.AC6, F-SKT-8.AC7]
 source: [SRC-15#p40, SRC-15#p41, SRC-16#p33, SRC-18#p9, SRC-18#p10, SRC-18#p11, SRC-18#p12, SRC-18#p13, SRC-18#p33]
 maturity: draft
-hash: a75907c1f08c
-pins: [definition@0.2.0]
+hash: 0b33ced694c9
+pins: [definition@0.3.0]
+refs: [DLG-SKETCH-03, SCR-PARAM-02]
 ---
 
 E1: Ghost dimension | follows the mouse after the first click | shows the kind it would place and its present value

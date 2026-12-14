@@ -2,15 +2,16 @@
 id: SCR-MODEL-15
 title: Print features
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-12]
 satisfies: [F-FEAT-12.AC1, F-FEAT-12.AC2, F-FEAT-12.AC3, F-FEAT-12.AC4]
 source: [SRC-18#p33, SRC-24#p9, SRC-24#p19]
-hash: cc96fecc0338
-pins: [definition@0.2.0]
+hash: e7fb541dddfa
+pins: [definition@0.3.0]
+refs: [SCR-MODEL-09]
 ---
 
 E1: Snap fit | Body with hook, Body with catch, Number, Width, Overlap, Clearance | hooks are placed along the shared edge and can be dragged.

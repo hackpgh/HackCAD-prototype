@@ -2,15 +2,16 @@
 id: SCR-PARAM-01
 title: Parameters panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: PARAM
 serves: [F-PRM-1, F-PRM-2 (E4 E6 S3 S4)]
 satisfies: [F-PRM-1.AC1, F-PRM-1.AC2, F-PRM-1.AC5, F-PRM-2.AC1, F-PRM-2.AC2, F-PRM-2.AC3]
 source: [SRC-15#p39, SRC-16#p13, SRC-18#p4, SRC-18#p5, SRC-23#p3, SRC-25#p3, SRC-27#p3]
 maturity: draft
-hash: 0360aa62d4ca
-pins: [definition@0.2.0]
+hash: 5e4746d81115
+pins: [definition@0.3.0]
+refs: [SCR-PARAM-02, SCR-PARAM-03]
 ---
 
 E1: + Add button | fixed label | opens an empty row in the selected group with the name field focused

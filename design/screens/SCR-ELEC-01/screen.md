@@ -2,15 +2,16 @@
 id: SCR-ELEC-01
 title: Breadboard view
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-21#p3, SRC-21#p4, SRC-21#p5, SRC-21#p6, SRC-21#p7, SRC-28#p10, SRC-28#p11, SRC-28#p12, SRC-16#p30]
 serves: [F-ELEC-3, F-ELEC-4 (E10)]
 satisfies: [F-ELEC-3.AC2, F-ELEC-3.AC3, F-ELEC-3.AC4, F-ELEC-3.AC5, F-ELEC-3.AC7, F-ELEC-3.AC9, F-ELEC-3.AC13]
 maturity: draft
-hash: f0f33e50b6cc
-pins: [definition@0.2.0]
+hash: 5c9950b6faf5
+pins: [definition@0.3.0]
+refs: [DLG-ELEC-02]
 ---
 
 E1: View switcher | Board · Breadboard · Schematic | top left of the viewport; the current view is filled; Split shows any two side by side

@@ -2,16 +2,17 @@
 id: DLG-EXPORT-02
 title: Cutting file options
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: EXPORT
 serves: [F-XCH-4]
 satisfies: [F-XCH-4.AC1, F-XCH-4.AC3, F-XCH-4.AC4]
 over: SCR-SHELL-02
 source: [SRC-16#p19, SRC-15#p52, SRC-15#p23, SRC-23#p17]
-hash: 09061803fa44
-pins: [definition@0.2.0]
+hash: 6a799acce9df
+pins: [definition@0.3.0]
+refs: [DLG-EXPORT-01]
 ---
 
 E1: "Format" choice "DXF" / "SVG" | — | keeps the other options when changed

@@ -1,0 +1,26 @@
+---
+id: SCR-PARAM-04
+title: Condition row
+status: active
+version: 0.1.0
+rev: 0
+area: PARAM
+serves: [F-PRM-4]
+satisfies: [F-PRM-4.AC1, F-PRM-4.AC2]
+source: [SRC-15#p29, SRC-18#p31, SRC-18#p32, SRC-25#p12]
+maturity: draft
+hash: 443dd5b35b10
+pins: [definition@0.2.0]
+---
+
+E1: Condition row | "Only when" with a dropdown: Always, then each yes/no parameter as "magnets = yes" and "magnets = no" | the last row of every feature's panel
+E2: New yes/no parameter | the last entry of the dropdown | opens DLG-PARAM-01 with Yes as the value
+E3: Greyed history step | the feature's name and picture in grey | the hover text reads "Off: only when magnets = yes"
+E4: Only when entry | on a feature's right-click menu | opens the panel with the row focused
+S1: state always: no condition → the row reads "Always"
+S2: state off now: the condition is not met → the panel shows "Off at the moment" beside the row and the fields stay editable
+S3: state parameter deleted: → DLG-PARAM-02 lists the condition as a use; replacing it by its value leaves the feature always on, or suppressed
+I1: changing the row previews the model at once
+A1: the greyed step is announced as "Magnet holes, off, only when magnets is yes"
+<!-- file: prose.md -->
+The row that makes a feature optional, and how an optional feature looks while it is off.

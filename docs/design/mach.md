@@ -124,7 +124,64 @@ flowchart TD
 
 **Purpose.** Works like the lumber shelf, so members learn it once.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "camera bracket — HackCAD", id: "SCR-MACH-01", device: .wide)
+
+AppWindow(type: "Machining", selected: "Flat bar 1/4 × 2 in", units: "in · 1/32", hint: "Type the bar's length, then press Enter") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Fit"); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
+} left: {
+  Label("Model tree")
+  TreeWidget { TreeWidgetItem("Flat bar 1/4 × 2 in") { ProcessChip(process: "CNC", on: true) }.selected() }.frame(height: 60)
+  Label("Library")
+  VStack(alignment: .leading, spacing: 7) {
+    HStack(spacing: 8) { Text("Metal stock").bold(); Callout(1) }
+    LineEdit(placeholderText: "Search sizes").frame(width: 232)
+    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 5) {
+      PictureButton(picture: "SCR-MACH-01/flat.svg", name: "Flat bar", w: 62, h: 34, width: 74, selected: true)
+      PictureButton(picture: "SCR-MACH-01/plate.svg", name: "Plate", w: 62, h: 34, width: 74)
+      PictureButton(picture: "SCR-MACH-01/round.svg", name: "Round", w: 62, h: 34, width: 74)
+      PictureButton(picture: "SCR-MACH-01/square.svg", name: "Square", w: 62, h: 34, width: 74)
+      PictureButton(picture: "SCR-MACH-01/tube.svg", name: "Tube", w: 62, h: 34, width: 74)
+      PictureButton(picture: "SCR-MACH-01/angle.svg", name: "Angle", w: 62, h: 34, width: 74)
+    }
+    .frame(width: 232).id("E1")
+    HStack(spacing: 8) { Text("Size").bold(); Callout(2) }
+    ListWidget {
+      Text("Inch").bold().padding(.horizontal, 6)
+      ListWidgetItem("1/8 × 1 in"); ListWidgetItem("3/16 × 1 1/2 in"); ListWidgetItem("✓ 1/4 × 2 in").selected(); ListWidgetItem("3/8 × 3 in")
+      Text("Metric").bold().padding(.horizontal, 6)
+      ListWidgetItem("3 × 25 mm"); ListWidgetItem("6 × 50 mm"); ListWidgetItem("10 × 80 mm")
+    }
+    .frame(width: 232).id("E2")
+    HStack(spacing: 8) { Text("Alloy").bold(); Callout(3) }
+    ComboBox(items: ["Aluminium 6061-T6", "Steel 1018", "Stainless 304", "Brass 360"], currentText: "Aluminium 6061-T6").frame(width: 232).id("E3")
+    HStack(spacing: 8) { Text("Length").bold(); Callout(4) }
+    LineEdit("plate_l + 1/2 in").state(.focused).frame(width: 232).id("E4")
+    Spacer()
+    PushButton("Use this stock").frame(width: 232)
+  }
+  .padding(8).frame(width: 250, maxHeight: .infinity).border(.separator)
+} viewport: {
+  Viewport(picture: "SCR-MACH-01/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Head(title: "Flat bar 1/4 × 2 in")
+    Label("Aluminium 6061-T6")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: flat bar · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -155,7 +212,69 @@ flowchart TD
 
 **Purpose.** Purpose first, code beside it, numbers always visible.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-MACH-02", device: .wide)
+
+struct FitRow: View {
+  var name: String
+  var use: String
+  var selected: Bool = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) { Text(selected ? "✓ \(name)" : name).bold(); Text(use).font(.caption) }
+      .padding(.horizontal, 7).padding(.vertical, 4).frame(width: 256, alignment: .leading).background(selected ? .blue.opacity(0.18) : .surface).border(selected ? .blue : .separator, width: selected ? 2 : 1)
+  }
+}
+
+AppWindow(type: "Machining", units: "mm · 0.01", selected: "Bore Ø22 selected", hint: "Choose how the shaft should fit, then press Enter") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet")
+  ToolButton("Hole"); ToolButton("Fit", checked: true); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Y rails × 2") { ProcessChip(process: "bought") }; TreeWidgetItem("X beam") { ProcessChip(process: "bought") }; TreeWidgetItem("Side plate") { ProcessChip(process: "cast", on: true) }.selected() } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Metal stock"); ListWidgetItem("Hardware"); ListWidgetItem("Bearings") }
+} viewport: {
+  Viewport(picture: "SCR-MACH-02/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 8) {
+    HStack(spacing: 8) { Head(title: "Tolerance"); Callout(1) }
+    VStack(alignment: .leading, spacing: 4) {
+      Choice(items: ["None", "±", "Plus and minus"], now: "Fit")
+      Choice(items: ["Limits", "Fit"], now: "Fit")
+    }
+    .id("E1")
+    HStack(spacing: 6) { HStack(spacing: 6) { Label("Plus"); LineEdit("0.021").frame(width: 62); Label("Minus"); LineEdit("0").frame(width: 62) }.id("E2"); Callout(2) }
+    HStack(spacing: 8) { Head(title: "Fit"); Callout(3) }
+    VStack(spacing: 0) {
+      FitRow(name: "Sliding · H7/g6", use: "Moves by hand, without play you can feel", selected: true)
+      FitRow(name: "Locating · H7/h6", use: "Goes together by hand, stays in line")
+      FitRow(name: "Press · H7/p6", use: "Pushed in with a press, stays put")
+    }
+    .id("E3")
+    HStack(spacing: 6) { HStack(spacing: 6) { Label("Hole"); LineEdit("H7").frame(width: 62); Label("Shaft"); LineEdit("g6").frame(width: 62) }.id("E4"); Callout(4) }
+    HStack(spacing: 8) { Head(title: "Result"); Callout(5) }
+    VStack(alignment: .leading, spacing: 3) { Text("22.000 to 22.021"); Text("gap 0.007 to 0.041") }.id("E5")
+    HStack(spacing: 8) { Head(title: "Gap"); Callout(6) }
+    Image("SCR-MACH-02/gap.svg").resizable().frame(width: 242, height: 130).id("E6")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Fillets"); Step(label: "Machined"); Step(label: "Fit · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -190,7 +309,57 @@ flowchart TD
 
 **Purpose.** Adds the wall charts to the hole tool; placing and patterning holes stay as they are for every project type.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-MACH-03", device: .wide)
+
+AppWindow(type: "Machining", units: "mm · 0.01", selected: "2 points picked", hint: "Click points on the face, one for each hole") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet")
+  ToolButton("Hole", checked: true); ToolButton("Fit"); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Y rails × 2") { ProcessChip(process: "bought") }; TreeWidgetItem("X beam") { ProcessChip(process: "bought") }; TreeWidgetItem("Side plate") { ProcessChip(process: "cast", on: true) }.selected() } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Metal stock"); ListWidgetItem("Hardware"); ListWidgetItem("Bearings") }
+} viewport: {
+  Viewport(picture: "SCR-MACH-03/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    HStack(spacing: 8) { Head(title: "Hole"); Callout(1) }
+    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+      PictureButton(picture: "SCR-MACH-03/clearance.svg", name: "Clearance", w: 110, h: 62, width: 124)
+      PictureButton(picture: "SCR-MACH-03/tapped.svg", name: "Tapped", w: 110, h: 62, width: 124)
+      PictureButton(picture: "SCR-MACH-03/counterbored.svg", name: "Counterbored", w: 110, h: 62, width: 124, selected: true)
+      PictureButton(picture: "SCR-MACH-03/countersunk.svg", name: "Countersunk", w: 110, h: 62, width: 124)
+    }
+    .id("E1")
+    FormLayout {
+      FormRow("Standard:") { ComboBox(items: ["Metric", "UNC", "UNF"], currentText: "Metric").frame(width: 130).id("E2"); Callout(2) }
+      FormRow("Size:") { ComboBox(items: ["M4 × 0.7", "M5 × 0.8", "M6 × 1"], currentText: "M5 × 0.8").frame(width: 130).id("E3"); Callout(3) }
+      FormRow("Depth:") { ComboBox(items: ["Through"], currentText: "Through", editable: true).frame(width: 130).id("E4"); Callout(4) }
+    }
+    HStack(spacing: 8) { Head(title: "Closeness"); Callout(6) }
+    VStack(alignment: .leading, spacing: 5) { RadioButton("Close  ·  Ø5.3"); RadioButton("Normal  ·  Ø5.5", checked: true); RadioButton("Loose  ·  Ø5.8") }.id("E6")
+    HStack(spacing: 8) { Head(title: "Result"); Callout(5) }
+    Text("Hole 5.5, head 10").id("E5")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Fillets"); Step(label: "Hole · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -223,7 +392,62 @@ flowchart TD
 
 **Purpose.** One mark that three later tools read.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-MACH-04", device: .wide)
+
+struct FaceRow: View {
+  var name: String
+  var body: some View { HStack { Text(name); Spacer(); Text("√ Ra 3.2").foregroundStyle(.green) }.padding(.horizontal, 7).padding(.vertical, 4) }
+}
+
+AppWindow(type: "Machining", units: "mm · 0.01", selected: "6 faces selected", hint: "Click a marked face again to remove its mark") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet")
+  ToolButton("Hole"); ToolButton("Fit"); ToolButton("Mark as machined", checked: true); ToolButton("Insert part"); ToolButton("Pattern")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Y rails × 2") { ProcessChip(process: "bought") }; TreeWidgetItem("X beam") { ProcessChip(process: "bought") }; TreeWidgetItem("Side plate") { ProcessChip(process: "cast", on: true) }.selected() } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Metal stock"); ListWidgetItem("Hardware"); ListWidgetItem("Bearings") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-MACH-04/viewport.svg", cube: "shared/cube-iso.svg")
+    Region(w: 620, h: 600).id("E3").padding(.leading, 160).padding(.top, 50)
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Head(title: "Mark as machined")
+    HStack(spacing: 8) { Head(title: "Finish"); Callout(1) }
+    VStack(alignment: .leading, spacing: 8) {
+      RadioButton("Ra 0.8  ·  smooth as ground")
+      RadioButton("Ra 1.6")
+      RadioButton("Ra 3.2", checked: true)
+      RadioButton("Ra 6.3  ·  visible tool marks")
+    }
+    .id("E1")
+    HStack(spacing: 8) { Head(title: "Faces"); Callout(2) }
+    VStack(spacing: 0) {
+      FaceRow(name: "Inner face"); FaceRow(name: "Wheel boss 1"); FaceRow(name: "Wheel boss 2"); FaceRow(name: "Wheel boss 3"); FaceRow(name: "Wheel boss 4"); FaceRow(name: "Bearing bore")
+    }
+    .background(.surface).border(.separator).id("E2")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Fillets"); Step(label: "Machined · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -253,7 +477,79 @@ flowchart TD
 
 **Purpose.** The main risk in casting is editing the wrong body (SRC-22#p20). The switch says which state is on screen, and two of the three cannot be edited.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-MACH-05", device: .wide)
+
+AppWindow(type: "Machining", units: "mm · 0.01", selected: "Side plate pattern", hint: "Hover a colour to see what it does to the sand") tools: {
+  ToolButton("Make pattern"); ToolButton("Draft check", checked: true); ToolButton("Machining allowance"); ToolButton("Shrink"); ToolButton("Core check")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Side plate") { ProcessChip(process: "cast") }; TreeWidgetItem("Side plate pattern") { ProcessChip(process: "print", on: true) }.selected() } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Metal stock"); ListWidgetItem("Hardware"); ListWidgetItem("Bearings") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-MACH-05/viewport.svg", cube: "shared/cube-iso.svg")
+    HStack(spacing: 8) { Choice(items: ["Finished", "Pattern", "As-cast"], now: "Pattern").id("E1"); Callout(1) }.padding(14)
+    Region(w: 272, h: 158).id("E4").padding(.leading, 618).padding(.top, 424)
+  }
+} right: {
+  StepCard(title: "Casting", done: ["1 Make pattern"], now: "2 Draft check", next: ["3 Machining allowance", "4 Shrink", "5 Core check"])
+  HStack(spacing: 8) { Callout(2); Head(title: "Make pattern") }
+  FormLayout {
+    FormRow("Metal:") { ComboBox(items: ["A356 aluminium"], currentText: "A356 aluminium") }
+    FormRow("Mould:") { ComboBox(items: ["Green sand"], currentText: "Green sand") }
+    FormRow("Parting face:") { LineEdit("Inner face") }
+  }
+  .id("E2")
+  Separator()
+  HStack(spacing: 8) { Callout(3); Head(title: "Draft check") }
+  VStack(alignment: .leading, spacing: 4) {
+    HStack(spacing: 7) { Image("SCR-MACH-05/green.svg").frame(width: 26, height: 16); Text("✓ Comes out cleanly") }
+    HStack(spacing: 7) { Image("SCR-MACH-05/amber.svg").frame(width: 26, height: 16); Text("Might drag") }
+    HStack(spacing: 7) { Image("SCR-MACH-05/red.svg").frame(width: 26, height: 16); Text("⚠ Will tear the sand") }
+    HStack(spacing: 6) { PushButton("Add draft to red faces", default: true); LineEdit("2°").frame(width: 46) }
+  }
+  .id("E3")
+  Separator()
+  HStack(spacing: 8) { Callout(5); Head(title: "Machining allowance") }
+  VStack(alignment: .leading, spacing: 4) {
+    Text("Inner face, 4 wheel bosses, Bearing bore").foregroundStyle(.secondary)
+    HStack(spacing: 6) { Text("Allowance"); LineEdit("2 mm").frame(width: 60); Spacer(); Text("Small holes:") }.frame(width: 262)
+    ComboBox(items: ["Cast solid, drill later (under Ø12)"], currentText: "Cast solid, drill later (under Ø12)").frame(width: 262)
+  }
+  .id("E5")
+  Separator()
+  HStack(spacing: 8) { Callout(6); Head(title: "Shrink") }
+  VStack(alignment: .leading, spacing: 4) {
+    ComboBox(items: ["A356: 1.3 %"], currentText: "A356: 1.3 %").frame(width: 262)
+    HStack(spacing: 6) { Text("Source: metal list").font(.caption).foregroundStyle(.secondary); Spacer(); PushButton("Use our measured value") }.frame(width: 262)
+  }
+  .id("E6")
+  Separator()
+  HStack(spacing: 8) { Callout(7); Head(title: "Core check") }
+  VStack(alignment: .leading, spacing: 4) {
+    Text("M5 hole, top edge")
+    HStack(spacing: 10) { RadioButton("Drill after casting", checked: true); RadioButton("Sand core") }
+    Text("A core is extra work; a small hole is quicker to drill").font(.caption).foregroundStyle(.secondary)
+  }
+  .id("E7")
+  Spacer()
+  HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+} history: {
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Machined"); Step(label: "Fit"); Step(label: "Pattern"); Step(label: "Draft · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 

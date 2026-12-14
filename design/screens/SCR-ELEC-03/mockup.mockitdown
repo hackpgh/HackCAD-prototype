@@ -1,0 +1,56 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "night-light — HackCAD", id: "SCR-ELEC-03", device: .wide)
+
+AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Drag a symbol to tidy the drawing") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Wire"); ToolButton("Promote ▾"); ToolButton("Design check"); ToolButton("Build sheet")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Breadboard layout", expanded: true) {
+      TreeWidgetItem("Arduino Nano") { ProcessChip(process: "bought") }
+      TreeWidgetItem("R1 220 Ω") { ProcessChip(process: "bought", on: true) }.selected()
+      TreeWidgetItem("D1 LED") { ProcessChip(process: "bought") }
+      TreeWidgetItem("S1 button") { ProcessChip(process: "bought") }
+      TreeWidgetItem("LDR1") { ProcessChip(process: "bought") }
+      TreeWidgetItem("R2 10 kΩ") { ProcessChip(process: "bought") }
+      TreeWidgetItem("Wires × 9")
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts"); ListWidgetItem("Proto") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    ViewStrip {
+      ViewSwitcher(view: "Schematic").id("E1"); Callout(1)
+      Spacer()
+      Label("Symbol style:"); ComboBox(items: ["ANSI", "IEC"], currentText: "ANSI").frame(width: 80).id("E4"); Callout(4)
+      ToolButton("Tidy layout").border(.separator).id("E5"); Callout(5)
+      ToolButton("☰", checked: true)
+    }
+    ZStack { BoardPicture(picture: "SCR-ELEC-03/schematic.svg", height: 604, cube: false).id("E2") }.id("E3")
+    HBoxLayout(spacing: 8) {
+      Text("ⓘ"); Label("Read-only in this version. Change connections on the breadboard or board.").id("E6"); Callout(6)
+      Spacer()
+    }
+    .padding(.horizontal, 10).frame(height: 44)
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  Label("R1 · 220 Ω").bold()
+  FormLayout {
+    FormRow("Net A:") { Label("D9") }
+    FormRow("Net B:") { Label("LED anode") }
+    FormRow("Breadboard:") { Label("b18 – b22") }
+  }
+  .padding(6)
+  Spacer()
+} history: {
+  Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires")
+  RollbackBar()
+}

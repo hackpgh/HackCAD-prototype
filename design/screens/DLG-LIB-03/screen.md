@@ -2,15 +2,15 @@
 id: DLG-LIB-03
 title: Measure from my plate
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: LIB
 maturity: draft
 serves: [F-LIB-1]
 satisfies: [F-LIB-1.AC5]
 source: [SRC-15#p25, SRC-18#p34, SRC-20#p11]
-hash: 7c43420408ef
-pins: [definition@0.2.0]
+hash: eed376560de1
+pins: [definition@0.3.0]
 ---
 
 E1: Shape | Round or Rectangular | picture with numbered places to measure.

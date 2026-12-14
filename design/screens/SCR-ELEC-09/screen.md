@@ -2,15 +2,15 @@
 id: SCR-ELEC-09
 title: Electronics design check
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-23#p12, SRC-19#p21, SRC-24#p20, SRC-27#p20, SRC-15#p28]
 serves: [F-ELEC-7, F-ELEC-9 (E5)]
 satisfies: [F-ELEC-7.AC1, F-ELEC-7.AC2, F-ELEC-7.AC3, F-ELEC-7.AC4, F-ELEC-9.AC3]
 maturity: draft
-hash: fc1a481e22af
-pins: [definition@0.2.0]
+hash: 83aa3147cc76
+pins: [definition@0.3.0]
 ---
 
 E1: Result list | the last check | errors (red), warnings (amber) and passes (green), each with one sentence

@@ -2,15 +2,15 @@
 id: SCR-CAM-02
 title: Operation panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Panel
 serves: [F-CAM-2, F-CAM-3 (E3 E4 E5 E6 S2), F-CAM-7 (E8)]
 satisfies: [F-CAM-2.AC3, F-CAM-2.AC4, F-CAM-2.AC6, F-CAM-3.AC1, F-CAM-3.AC2, F-CAM-3.AC3, F-CAM-3.AC4, F-CAM-7.AC4]
-hash: 796a18dd94f1
-pins: [definition@0.2.0]
+hash: 3e98c55ac446
+pins: [definition@0.3.0]
 ---
 
 E1: Name and explanation | operation type | Such as "Bore: widens a hole to an exact size by circling inside it"

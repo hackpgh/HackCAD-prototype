@@ -1,0 +1,46 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "flying toaster — HackCAD", id: "DLG-MOTION-03", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], tab: "Model", type: "3D print", units: "mm · 0.01", selected: "Linkage", hint: "Type the lengths, or turn the crank to see the motion") tools: {
+  ToolButton("Line"); ToolButton("Rectangle"); ToolButton("Circle"); ToolButton("Slot"); ToolButton("Arc"); ToolButton("Spline"); ToolButton("Dimension"); ToolButton("Constrain"); Separator(); ToolButton("Linkage", checked: true); Separator(); PushButton("Finish sketch")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Body left") { ProcessChip(process: "print") }
+    TreeWidgetItem("Body right") { ProcessChip(process: "print") }
+    TreeWidgetItem("N20 motor") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: linkage").selected()
+  }
+  .frame(maxHeight: .infinity)
+} viewport: {
+  ZStack { Viewport(picture: "DLG-MOTION-03/viewport.svg") }.id("E4")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 12) {
+    HStack(spacing: 8) { Text("Linkage").bold(); Spacer(); Text("Lengths"); Callout(1) }
+    FormLayout {
+      FormRow("Crank:") { LineEdit("crank_r"); Text("6 mm").frame(width: 48) }
+      FormRow("Coupler:") { LineEdit("coupler_l"); Text("30 mm").frame(width: 48) }
+      FormRow("Rocker:") { LineEdit("rocker_l").state(.focused); Text("18 mm").frame(width: 48) }
+      FormRow("Ground:") { LineEdit("ground_l").disabled(); Text("28 mm").frame(width: 48) }
+    }
+    .id("E1")
+    Text("Ground comes from the two pivots").foregroundStyle(.secondary)
+    HStack(spacing: 8) { Text("Check").bold(); Callout(2) }
+    Text("✓ Crank-rocker · crank turns fully · rocker swings 43°").foregroundStyle(.green)
+      .padding(8).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.green).cornerRadius(3).id("E2")
+    Separator()
+    HStack(spacing: 8) { Text("Suggest").bold(); Callout(3) }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 6) { Label("Swing"); LineEdit("51°").frame(width: 70); PushButton("Suggest") }
+      HStack(spacing: 8) { Text("Rocker 15 mm").bold(); Spacer(); PushButton("Use this") }
+    }
+    .id("E3")
+    Spacer()
+    PanelEnd()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Body"); Step(label: "Shell"); Step(label: "Split"); Step(label: "N20 motor"); Step(label: "Sketch: linkage", state: "active"); RollbackBar()
+}

@@ -1,0 +1,47 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "parts-tray — HackCAD", id: "SCR-MODEL-04", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Fully defined", hint: "") tools: {
+  ToolButton("Line"); ToolButton("Rectangle"); ToolButton("Circle"); ToolButton("Arc"); ToolButton("Slot"); ToolButton("Polygon"); ToolButton("Ellipse"); ToolButton("Spline"); ToolButton("Text"); Separator()
+  ToolButton("Project"); ToolButton("Offset"); ToolButton("Trim"); ToolButton("Fillet"); ToolButton("Mirror"); ToolButton("Sketch pattern"); ToolButton("Construction"); Separator()
+  ToolButton("Dimension"); ToolButton("Constrain ▾")
+  Spacer()
+  PushButton("✓ Finish sketch").border(.green, width: 2)
+} left: {
+  LeftPanel {
+    TreeWidgetItem("Tray", expanded: true) {
+      TreeWidgetItem("Tray body") { ProcessChip(process: "print"); Image(systemName: "eye") }
+      TreeWidgetItem("Sketch 1") { Image(systemName: "eye") }.selected()
+      TreeWidgetItem("Sketch 2") { Image(systemName: "eye.slash") }
+    }
+  }
+} viewport: {
+  HBoxLayout(spacing: 8) {
+    HBoxLayout(spacing: 8) {
+      Label("Used by").bold()
+      PushButton("Extrude 1").id("E5"); Callout(5)
+      Text("›"); PushButton("Fillet 2"); Text("›"); PushButton("Shell 1")
+    }
+    .id("E4")
+    Callout(4)
+    Spacer()
+  }
+  .padding(.horizontal, 8).frame(width: 904, height: 36)
+  ViewBanner(kind: "amber") {
+    Text("Editing step 3 of 9 · Sketch 1").bold(); Callout(1)
+    Spacer()
+    SegmentedControl(items: ["Result", "At this step"], selection: "Result").frame(width: 190).id("E3"); Callout(3)
+    PushButton("Back to latest").id("E2"); Callout(2)
+  }
+  .id("E1")
+  ModelView(picture: "SCR-MODEL-04/viewport.svg", cube: "shared/cube-iso.svg", height: 610).id("E6")
+} right: {
+  ToolPanel(title: "Sketch 1") fields: { Text("Select something to see its settings").foregroundStyle(.secondary) } buttons: { Label("") }
+} history: {
+  Step(label: "Plane 1"); Step(label: "Plane 2")
+  ToolButton("Sketch 1").border(.orange, width: 2)
+  Step(label: "Extrude 1"); Step(label: "Fillet 1"); Step(label: "Fillet 2"); Step(label: "Shell 1"); Step(label: "Sketch 2"); Step(label: "Hole 1")
+  RollbackBar()
+}

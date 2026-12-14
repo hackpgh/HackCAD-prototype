@@ -2,15 +2,15 @@
 id: DLG-LIB-01
 title: Publish as template
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: LIB
 maturity: draft
 serves: [F-LIB-3]
 satisfies: [F-LIB-3.AC1, F-LIB-3.AC2, F-LIB-3.AC3]
 source: [SRC-16#p15, SRC-18#p31, SRC-25#p17]
-hash: 93e61f9e793c
-pins: [definition@0.2.0]
+hash: 2ebb7e3e6eae
+pins: [definition@0.3.0]
 ---
 
 E1: Name, shelf and tags | fields | the shelf list comes from the chosen library.

@@ -1,0 +1,52 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-MACH-04", device: .wide)
+
+struct FaceRow: View {
+  var name: String
+  var body: some View { HStack { Text(name); Spacer(); Text("√ Ra 3.2").foregroundStyle(.green) }.padding(.horizontal, 7).padding(.vertical, 4) }
+}
+
+AppWindow(type: "Machining", units: "mm · 0.01", selected: "6 faces selected", hint: "Click a marked face again to remove its mark") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet")
+  ToolButton("Hole"); ToolButton("Fit"); ToolButton("Mark as machined", checked: true); ToolButton("Insert part"); ToolButton("Pattern")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Y rails × 2") { ProcessChip(process: "bought") }; TreeWidgetItem("X beam") { ProcessChip(process: "bought") }; TreeWidgetItem("Side plate") { ProcessChip(process: "cast", on: true) }.selected() } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Metal stock"); ListWidgetItem("Hardware"); ListWidgetItem("Bearings") }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-MACH-04/viewport.svg", cube: "shared/cube-iso.svg")
+    Region(w: 620, h: 600).id("E3").padding(.leading, 160).padding(.top, 50)
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    Head(title: "Mark as machined")
+    HStack(spacing: 8) { Head(title: "Finish"); Callout(1) }
+    VStack(alignment: .leading, spacing: 8) {
+      RadioButton("Ra 0.8  ·  smooth as ground")
+      RadioButton("Ra 1.6")
+      RadioButton("Ra 3.2", checked: true)
+      RadioButton("Ra 6.3  ·  visible tool marks")
+    }
+    .id("E1")
+    HStack(spacing: 8) { Head(title: "Faces"); Callout(2) }
+    VStack(spacing: 0) {
+      FaceRow(name: "Inner face"); FaceRow(name: "Wheel boss 1"); FaceRow(name: "Wheel boss 2"); FaceRow(name: "Wheel boss 3"); FaceRow(name: "Wheel boss 4"); FaceRow(name: "Bearing bore")
+    }
+    .background(.surface).border(.separator).id("E2")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Fillets"); Step(label: "Machined · preview", state: "active")
+  RollbackBar()
+}

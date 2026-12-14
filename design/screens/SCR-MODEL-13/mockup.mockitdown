@@ -1,0 +1,83 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Revolve, Sweep and Loft", id: "SCR-MODEL-13", device: .fit, chrome: "none")
+
+WindowWithStates(title: "flying-toaster — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "1 spline selected", hint: "Sketch the path on the front face, then sweep") tools: {
+    PrintTools(active: "Sweep")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) {
+      TreeWidgetItem("Body", expanded: true) {
+        TreeWidgetItem("Outer") { ProcessChip(process: "print") }
+        TreeWidgetItem("Sketch: swoosh").selected()
+      }
+      TreeWidgetItem("Lever + spring") { ProcessChip(process: "print") }
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-13/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Sweep").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 11) {
+      FormLayout {
+        FormRow("Profile:") { LineEdit("Circle Ø2"); Callout(1) }.id("E1")
+        FormRow("Circle Ø:") { LineEdit("2 mm").state(.focused); Callout(7) }.id("E7")
+        FormRow("Path:") { LineEdit("Spline: swoosh", clearButtonEnabled: true); Callout(4) }.id("E4")
+      }
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 6) { Text("Profile along the path:"); Callout(5) }
+        RadioButton("Follow the path", checked: true); RadioButton("Keep upright")
+      }
+      .id("E5")
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 6) { Toggle("Follow face", isOn: true); Callout(6) }
+        LineEdit("Outer · 3 faces", clearButtonEnabled: true)
+      }
+      .id("E6")
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 6) { Text("Operation:"); Callout(9) }
+        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "Join")
+      }
+      .id("E9")
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Shell 1"); Step(label: "Spring 1"); Step(label: "Sketch: swoosh"); Step(label: "Sweep 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Revolve, on the coffee table's leg", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-13/revolve.svg").resizable().frame(width: 330, height: 230)
+      VStack(alignment: .leading, spacing: 10) {
+        Label("Revolve").bold()
+        FormLayout {
+          FormRow("Profile:") { LineEdit("1 region") }
+          FormRow("Axis:") { LineEdit("Centre line", clearButtonEnabled: true); Callout(2) }.id("E2")
+          FormRow("Angle:") { LineEdit("360°").state(.focused); Callout(3) }.id("E3")
+        }
+        Text("Operation:")
+        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "Intersect")
+        OkCancel()
+      }
+      .frame(width: 310)
+    }
+  }
+  StatePanel(caption: "Loft, from a circle to a square", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-13/loft.svg").resizable().frame(width: 330, height: 230)
+      VStack(alignment: .leading, spacing: 10) {
+        Label("Loft").bold()
+        Text("Profile:")
+        ListWidget { ListWidgetItem("1  Sketch 2 · circle").selected(); ListWidgetItem("2  Sketch 1 · square") }
+        FormLayout { FormRow("Guide curves:") { LineEdit("None"); Callout(8) }.id("E8") }
+        Text("Operation:")
+        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "New body")
+        OkCancel()
+      }
+      .frame(width: 310)
+    }
+  }
+}

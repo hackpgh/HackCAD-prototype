@@ -1,0 +1,48 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "cam-slider — HackCAD", id: "SCR-MODEL-05", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "1 region selected", hint: "Drag the arrow or type a distance; Enter commits") tools: {
+  PrintTools(active: "Extrude")
+} left: {
+  LeftPanel(shelves: ["Hardware", "Printer parts", "Motion"]) {
+    TreeWidgetItem("Rail · 2040 × rail_len") { ProcessChip(process: "cut") }
+    TreeWidgetItem("NEMA 17 motor") { ProcessChip(process: "bought") }
+    TreeWidgetItem("GT2 pulley 20T") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: end").selected()
+  }
+} viewport: {
+  Viewport(picture: "SCR-MODEL-05/viewport.svg", cube: "shared/cube-iso.svg").id("E9")
+} right: {
+  Label("Extrude").bold().padding(.horizontal, 6)
+  VBoxLayout(spacing: 9) {
+    FormLayout {
+      FormRow("Profile:") { LineEdit("1 region", clearButtonEnabled: true); Callout(1) }.id("E1")
+      FormRow("Distance:") { LineEdit("8 mm").state(.focused).id("E8"); PushButton("To face"); Callout(2) }.id("E2")
+      FormRow("Direction:") { ComboBox(items: ["One side", "Symmetric", "Two distances"], currentText: "One side"); Callout(3) }.id("E3")
+      FormRow("Start:") { ComboBox(items: ["On the sketch", "Offset"], currentText: "On the sketch"); Callout(4) }.id("E4")
+      FormRow("Taper:") { LineEdit("0°"); Callout(5) }.id("E5")
+    }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 8) { Text("Operation:"); Callout(6) }
+      SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "New body")
+    }
+    .id("E6")
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Socket").bold(); Callout(7) }
+      FormLayout {
+        FormRow("Part it holds:") { LineEdit("Rail · 2040") }
+        FormRow("Depth:") { LineEdit("10 mm") }
+        FormRow("Fit:") { ComboBox(items: ["Clearance", "Running", "Slip", "Press"], currentText: "Slip") }
+      }
+    }
+    .padding(8).border(.separator).cornerRadius(3).id("E7")
+    Spacer()
+    HBoxLayout(spacing: 8) { Callout(10); Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }.id("E10")
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Rail"); Step(label: "Motor + pulley"); Step(label: "Sketch: end"); Step(label: "Extrude 1 · preview", state: "active")
+  RollbackBar()
+}

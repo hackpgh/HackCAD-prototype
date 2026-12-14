@@ -2,16 +2,17 @@
 id: DLG-HELP-01
 title: Report a problem
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: HELP
 serves: [F-APP-3]
 satisfies: [F-APP-3.AC1, F-APP-3.AC3]
 over: SCR-SHELL-02
 source: [SRC-29#p8, SRC-17#p8]
-hash: 2a9a811da1c4
-pins: [definition@0.2.0]
+hash: 5e2c3de054de
+pins: [definition@0.3.0]
+refs: [DLG-HELP-02]
 ---
 
 E1: "Title" field | typed by the tester | one line; a counter shows from 200 of 256 characters

@@ -2,18 +2,19 @@
 id: SCR-CAM-01
 title: CAM workspace
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Workspace
 serves: [F-CAM-1, F-CAM-2 (E3 E4 I4)]
 satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC6, F-CAM-2.AC1, F-CAM-2.AC5]
-hash: 37d05f16e281
-pins: [definition@0.2.0]
+hash: cf80533eec7c
+pins: [definition@0.3.0]
+refs: [DLG-CAM-01, DLG-CAM-02, DLG-CAM-03, SCR-CAM-02, SCR-CAM-03]
 ---
 
-E1: CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet; tools that need a job are unavailable until one exists, with the reason on hover
+E1: CAM toolbar | fixed | Job setup, Add setup, Face, Pocket, Contour, Drill, Bore, Engrave, V-carve, Relief, Simulate, Post G-code, Setup sheet, and Import copper layers in an Electronics project; tools that need a job are unavailable until one exists, with the reason on hover
 E2: Job line | job | Machine name, blank size and a fit mark, such as "Shapeoko 3 XL · 21 × 15 in · fits"
 E3: Setup list | job's setups and operations | Setup A, Setup B; operations in running order with number, name, bit and state; drag to reorder where the order is safe
 E4: Operation state mark | simulation and toolpath state | Ready (check mark), Calculating (spinner), Needs a bit (amber circle), Problem (red triangle), Out of date (clock)

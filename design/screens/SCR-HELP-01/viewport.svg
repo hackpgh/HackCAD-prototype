@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 904 682" width="904" height="682" font-family="Helvetica,Arial,sans-serif" font-size="13"><rect width="904" height="682" fill="#f7f8fa"/>
+<polygon points="347.5,491.2 220.0,417.6 386.3,321.6 513.7,395.2" fill="#b5d5f7" stroke="#6b7278" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="447.2,548.8 369.6,504.0 535.9,408.0 613.5,452.8" fill="#b5d5f7" stroke="#6b7278" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="369.6,504.0 281.0,171.2 447.2,75.2 535.9,408.0" fill="#7fb0e4" stroke="#6b7278" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="455.6,576.0 455.6,518.4 621.8,422.4 621.8,480.0" fill="#7fb0e4" stroke="#6b7278" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="455.6,518.4 447.2,513.6 613.5,417.6 621.8,422.4" fill="#b5d5f7" stroke="#6b7278" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="281.0,171.2 261.6,169.6 427.8,73.6 447.2,75.2" fill="#b5d5f7" stroke="#6b7278" stroke-width="1.3" stroke-linejoin="round" />
+<polygon points="455.6,518.4 447.2,513.6 447.2,548.8 369.6,504.0 281.0,171.2 261.6,169.6 347.5,491.2 220.0,417.6 220.0,440.0 455.6,576.0" fill="#9cc3ee" stroke="#6b7278" stroke-width="1.3" stroke-linejoin="round" />
+<polyline points="281.0,171.2 447.2,75.2" fill="none" stroke="#1f6fd0" stroke-width="4" stroke-linejoin="round" />
+<polyline points="261.6,169.6 427.8,73.6" fill="none" stroke="#5c9be0" stroke-width="1.8" stroke-linejoin="round" />
+<rect x="228" y="62" width="52" height="22" rx="3" fill="#fff"/><text x="254" y="77.5" text-anchor="middle" fill="#222">2 mm</text>
+<path d="M364.1 123.2l-84 -46" stroke="#444"/>
+</svg>

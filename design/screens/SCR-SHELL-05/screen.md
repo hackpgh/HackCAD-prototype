@@ -2,16 +2,17 @@
 id: SCR-SHELL-05
 title: "Toolbar: tool-set switcher and pictures"
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-TYPE-3 (E1 E2 I2 I3), F-TYPE-5 (E3 E4 E5 E6 S2 S3 I4 I5)]
 satisfies: [F-TYPE-3.AC2, F-TYPE-3.AC4, F-TYPE-5.AC1, F-TYPE-5.AC2, F-TYPE-5.AC3]
 over: SCR-SHELL-02
 source: [SRC-16#p33, SRC-16#p8, SRC-28#p21, SRC-28#p22, SRC-15#p23, SRC-15#p33]
-hash: e1f992dd67f4
-pins: [definition@0.2.0]
+hash: bc2d32905a75
+pins: [definition@0.3.0]
+refs: [SCR-SHELL-02]
 ---
 
 E1: Tool-set switcher, such as "Model · Motion · Electronics" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled

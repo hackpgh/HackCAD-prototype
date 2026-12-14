@@ -2,16 +2,16 @@
 id: DLG-DRAW-01
 title: New sheet
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: DRAW
 serves: [F-DRW-1]
 satisfies: [F-DRW-1.AC1, F-DRW-1.AC2]
 over: [SCR-DRAW-01]
 source: [SRC-15#p11, SRC-16#p17, SRC-22#p19]
-hash: 2c886af4a075
-pins: [definition@0.2.0]
+hash: 4afeb5e7b702
+pins: [definition@0.3.0]
 ---
 
 E1: What to draw | parts and assemblies of the project | list with thumbnails; the selection in Model is chosen already

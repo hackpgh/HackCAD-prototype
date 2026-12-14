@@ -1,0 +1,65 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "phone stand — HackCAD", id: "DLG-SKETCH-02", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Sketch: stand side").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-02/canvas.svg") {
+    HStack(alignment: .top, spacing: 6) {
+      VStack(spacing: 0) {
+        MenuRow(text: "⊥  Perpendicular · Shift+L · Keeps them at 90°", on: true)
+        MenuRow(text: "‖  Parallel · Shift+P · Keeps them pointing the same way")
+        MenuRow(text: "=  Equal · Shift+E · Same length")
+        MenuRow(text: "—  Horizontal · Shift+H · Makes it level")
+        MenuRow(text: "|  Vertical · Shift+V · Makes it upright")
+        MenuRow(text: "═  Collinear · On the same infinite line")
+        MenuRow(text: "┄  Construction · Shift+X · Turns it into a helper line")
+      }
+      .frame(width: 330).background(.surface).border(.separator).shadow(radius: 4).id("E1")
+      Callout(1)
+    }
+    .position(x: 448, y: 320)
+    OtherState(caption: "The Constrain ▾ menu of the toolbar, same selection", width: 220) {
+      HStack(alignment: .top, spacing: 6) {
+        VStack(spacing: 0) {
+          MenuRow(text: "Coincident", off: true)
+          MenuRow(text: "Horizontal")
+          MenuRow(text: "Vertical")
+          MenuRow(text: "Parallel")
+          MenuRow(text: "Perpendicular")
+          MenuRow(text: "Tangent", off: true)
+          MenuRow(text: "Equal")
+          MenuRow(text: "Symmetric", off: true)
+          MenuRow(text: "Midpoint", off: true)
+          MenuRow(text: "Concentric", off: true)
+          MenuRow(text: "Collinear")
+          MenuRow(text: "On curve", off: true)
+          MenuRow(text: "Lock", off: true)
+          MenuRow(text: "Construction")
+        }
+        .frame(width: 164).background(.surface).border(.separator).id("E2")
+        Callout(2)
+      }
+    }
+    .position(x: 772, y: 420)
+  }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  RulesPanel(count: 2) {
+    Text("Base").bold(); RuleRow(glyph: "—", rule: "Base is horizontal"); RuleRow(glyph: "↔", rule: "Base is 80")
+    Text("Back").bold(); Text("Nothing holds this yet").foregroundStyle(.secondary); PushButton("Show valid constraints")
+  }
+} history: {
+  Step(label: "Sketch: stand side", state: "active"); RollbackBar()
+} status: {
+  Label("2 things free: length, angle")
+}

@@ -2,15 +2,15 @@
 id: DLG-WOOD-01
 title: Cabinet and Drawers
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-4]
 satisfies: [F-WOOD-4.AC1, F-WOOD-4.AC2, F-WOOD-4.AC3, F-WOOD-4.AC5]
 source: [SRC-23#p6, SRC-23#p7, SRC-15#p23]
-hash: 23b6de127713
-pins: [definition@0.2.0]
+hash: d24a61e2be41
+pins: [definition@0.3.0]
 ---
 
 E1: Outside size | — | "Width", "Depth", "Height"; any field takes a formula

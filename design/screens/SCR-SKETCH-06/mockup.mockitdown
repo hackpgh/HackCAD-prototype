@@ -1,0 +1,60 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "SCR-SKETCH-06", device: .wide)
+
+SketchWindow() tools: {
+  ModelTools()
+} left: {
+  HStack(spacing: 6) { Label("Model tree"); Spacer(); Callout(1) }
+  TabWidget(selection: "Sketches") {
+    Tab("Parts") { Label("") }
+    Tab("Sketches") {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 4) {
+          VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 4) { ComboBox(items: ["Part"], currentText: "Part").frame(width: 76); ComboBox(items: ["Tag"], currentText: "Tag").frame(width: 76) }
+            HStack(spacing: 0) { PushButton("Used").frame(width: 78); PushButton("Not used").frame(width: 78) }
+          }
+          .id("E2")
+          Callout(2)
+        }
+        SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times", selected: true) {
+          HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Use here ▸ Copy").frame(width: 130); PushButton("Use here ▸ Linked", checked: true).frame(width: 130) }.id("E5"); Callout(5); Spacer() }
+        }
+        HStack(spacing: 4) { SketchCard(picture: "SCR-SKETCH-06/openings.svg", name: "Case openings", part: "Case", used: "Used 3 times").id("E3"); Callout(3) }
+        SketchCard(picture: "SCR-SKETCH-06/board.svg", name: "Board outline", part: "Main board", used: "Used 2 times")
+        SketchCard(picture: "SCR-SKETCH-06/holes.svg", name: "Speaker holes", part: "Case", used: "Not used")
+        Spacer()
+      }
+    }
+  }
+  .frame(maxHeight: .infinity).id("E1")
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-06/canvas.svg") {
+    HStack(spacing: 6) {
+      HStack(spacing: 4) { PushButton("Rotate 90°"); PushButton("Mirror"); PushButton("OK", default: true) }.padding(5).background(.surface).border(.separator).cornerRadius(3)
+      Callout(6)
+    }
+    .position(x: 690, y: 412)
+    Area(width: 240, height: 250).position(x: 690, y: 305).id("E6")
+    OtherState(caption: "The selected card with a sketch open", width: 250) {
+      SketchCard(picture: "SCR-SKETCH-06/grid.svg", name: "Button grid 2×2", part: "Main board", used: "Used 2 times", selected: true) {
+        HStack(spacing: 4) { VStack(spacing: 4) { PushButton("Add to this sketch").frame(width: 130); PushButton("Show as reference").frame(width: 130) }.id("E4"); Callout(4); Spacer() }
+      }
+    }
+    .position(x: 150, y: 586)
+  }
+} hint: {
+  Label("")
+} right: {
+  Label("Properties").bold()
+  Label("Select something to see its settings").foregroundStyle(.secondary)
+  Spacer()
+} history: {
+  Step(label: "Case shell"); Step(label: "Case openings"); Step(label: "Fillet 1"); RollbackBar()
+} status: {
+  Label("Nothing selected")
+}

@@ -277,7 +277,97 @@ flowchart TD
 
 **Purpose.** The dialog asks what others may change; everything else is locked. All named sizes are built before anything is published.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Publish as template", id: "DLG-LIB-01", device: .fit, chrome: "windows", window: "dialog")
+
+struct Setting: View {
+  var name: String
+  var label: String
+  var low: String = ""
+  var high: String = ""
+  var body: some View {
+    HStack(spacing: 8) {
+      CheckBox(name, checked: true).frame(width: 90)
+      LineEdit(label).frame(width: 150)
+      LineEdit(low).frame(width: 64)
+      LineEdit(high).frame(width: 64)
+    }
+  }
+}
+struct LockedSetting: View {
+  var name: String
+  var body: some View { HStack(spacing: 8) { CheckBox(name).frame(width: 90); Image(systemName: "lock").font(.caption) } }
+}
+struct SizeRow: View {
+  var cells: [String]
+  var body: some View {
+    HStack(spacing: 8) {
+      ForEach(cells) { c in LineEdit(c).frame(width: 66) }
+      Text("✓").bold().foregroundStyle(.green)
+    }
+  }
+}
+
+VBoxLayout(alignment: .leading, spacing: 12) {
+  HStack(alignment: .top, spacing: 24) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Label("Library:").frame(width: 50); HStack(spacing: 12) { RadioButton("My library"); RadioButton("HackPGH shared library", checked: true) }.id("E2"); Callout(2) }
+      HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 8) { Label("Name:").frame(width: 50); LineEdit("Gridfinity bin").frame(width: 300) }
+          HStack(spacing: 8) { Label("Shelf:").frame(width: 50); ComboBox(items: ["Hardware", "Printer parts", "Storage"], currentText: "Storage").frame(width: 300) }
+          HStack(spacing: 8) { Label("Tags:").frame(width: 50); LineEdit("gridfinity, bin, drawer").frame(width: 300) }
+        }
+        .id("E1")
+        Callout(1)
+      }
+      Separator()
+      HStack(spacing: 8) { Text("Settings others can change").bold(); Callout(3) }
+      VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 8) {
+          Text("Parameter").foregroundStyle(.secondary).frame(width: 90, alignment: .leading); Text("Label").foregroundStyle(.secondary).frame(width: 150, alignment: .leading)
+          Text("Smallest").foregroundStyle(.secondary).frame(width: 64, alignment: .leading); Text("Largest").foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
+        }
+        Setting(name: "units_x", label: "Cells wide", low: "1", high: "6")
+        Setting(name: "units_y", label: "Cells deep", low: "1", high: "4")
+        Setting(name: "units_h", label: "Height units", low: "2", high: "12")
+        Setting(name: "dividers", label: "Dividers", low: "0", high: "5")
+        HStack(spacing: 8) { CheckBox("magnets", checked: true).frame(width: 90); LineEdit("Magnets").frame(width: 150) }
+        LockedSetting(name: "grid"); LockedSetting(name: "unit_h"); LockedSetting(name: "wall")
+      }
+      .id("E3")
+    }
+    .frame(width: 440)
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(alignment: .bottom, spacing: 10) { HStack(alignment: .bottom, spacing: 10) { Image("DLG-LIB-01/bin.svg").resizable().frame(width: 280, height: 170).border(.separator); PushButton("Take again") }.id("E8"); Callout(8) }
+      HStack(spacing: 8) { Text("Snap points").bold(); Callout(5) }
+      VStack(alignment: .leading, spacing: 4) {
+        ListWidget { ListWidgetItem("foot centre"); ListWidgetItem("base corner").selected() }.frame(width: 280)
+        Text("Click a hole, axis or face to add one").font(.caption).foregroundStyle(.secondary)
+      }
+      .id("E5")
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("Cuts into its host:").frame(width: 110); ComboBox(items: ["None", "Magnet holes"], currentText: "None").frame(width: 162) }.id("E6"); Callout(6) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("Dimension source:").frame(width: 110); LineEdit("Measured by me").frame(width: 162) }.id("E7"); Callout(7) }
+    }
+    .frame(width: 420)
+  }
+  Separator()
+  HStack(spacing: 8) { Text("Sizes").bold(); Callout(4) }
+  VStack(alignment: .leading, spacing: 6) {
+    HStack(spacing: 8) { ForEach(["Name", "units_x", "units_y", "units_h", "dividers", "magnets"]) { c in Text(c).foregroundStyle(.secondary).frame(width: 66, alignment: .leading) } }
+    SizeRow(cells: ["Screws", "1", "1", "3", "0", "Yes"])
+    SizeRow(cells: ["Bits", "2", "1", "3", "1", "Yes"])
+    SizeRow(cells: ["Drivers", "3", "1", "6", "0", "Yes"])
+  }
+  .id("E4")
+  HStack(spacing: 8) { Spacer(); PushButton("Send for approval", default: true).id("E9"); Callout(9) }
+}
+.padding(16).frame(width: 920)
+```
 
 **States.**
 
@@ -314,7 +404,47 @@ flowchart TD
 
 **Purpose.** Unlike a template, a sample takes the whole project, with its studies and pin map.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Publish as sample project", id: "DLG-LIB-02", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(alignment: .leading, spacing: 14) {
+  HStack(alignment: .top, spacing: 24) {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 8) { Label("Gallery:").frame(width: 66); ComboBox(items: ["HackPGH gallery", "My samples"], currentText: "HackPGH gallery").frame(width: 260).id("E2"); Callout(2) }
+      HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 8) { Label("Title:").frame(width: 66); LineEdit("Flying toaster").frame(width: 260) }
+          HStack(alignment: .top, spacing: 8) { Label("Description:").frame(width: 66); PlainTextEdit(plainText: "A desk toy with flapping wings, driven by one small gear motor.", rows: 3).frame(width: 260) }
+        }
+        .id("E1")
+        Callout(1)
+      }
+      HStack(spacing: 8) { Text("Include").bold(); Callout(3) }
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { CheckBox("Motion study", checked: true).frame(width: 110); Text("the flapping wings and their drive").foregroundStyle(.secondary) }
+        HStack(spacing: 8) { CheckBox("Print plates", checked: true).frame(width: 110); Text("the parts laid out to print").foregroundStyle(.secondary) }
+        HStack(spacing: 8) { CheckBox("Pin map", checked: true).frame(width: 110); Text("which wire goes to which pin").foregroundStyle(.secondary) }
+      }
+      .id("E3")
+    }
+    .frame(width: 380)
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Picture").bold(); Callout(4) }
+      VStack(alignment: .leading, spacing: 8) {
+        Image("DLG-LIB-02/toaster.svg").resizable().frame(width: 300, height: 170).border(.separator)
+        HStack(spacing: 12) { RadioButton("From the current view"); RadioButton("Moving", checked: true) }
+      }
+      .id("E4")
+    }
+  }
+  HStack(spacing: 8) { Spacer(); PushButton("Publish", default: true).id("E5"); Callout(5) }
+}
+.padding(16).frame(width: 740)
+```
 
 **States.**
 
@@ -345,7 +475,38 @@ flowchart TD
 
 **Purpose.** A short guided form: which shape, which sizes, where the holes are. The result goes to My library as a normal part.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+@Screen(title: "Measure from my plate", id: "DLG-LIB-03", device: .fit, chrome: "windows", window: "dialog")
+
+VBoxLayout(alignment: .leading, spacing: 14) {
+  HStack(alignment: .top, spacing: 24) {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 8) { Label("Shape:").frame(width: 120); HStack(spacing: 12) { RadioButton("Round", checked: true); RadioButton("Rectangular") }.id("E1"); Callout(1) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("1  Diameter:").frame(width: 120); LineEdit("6 in").frame(width: 130) }.id("E2"); Callout(2) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("2  Thickness:").frame(width: 120); LineEdit("1/4 in").frame(width: 130) }.id("E3"); Callout(3) }
+      HStack(spacing: 8) { Text("Holes").bold(); Callout(4) }
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Label("Number:").frame(width: 120); SpinBox(value: 4).frame(width: 130) }
+        HStack(spacing: 8) { Label("3  Hole size:").frame(width: 120); LineEdit("3/16 in").frame(width: 130) }
+        HStack(spacing: 8) { Label("4  Bolt circle:").frame(width: 120); LineEdit("5 1/2 in").state(.focused).frame(width: 130) }
+        HStack(spacing: 8) { Label("").frame(width: 120); CheckBox("Edge to edge") }
+        Text("Measure from edge to edge of opposite holes").font(.caption).foregroundStyle(.secondary)
+      }
+      .id("E4")
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("5  Centre opening:").frame(width: 120); LineEdit("1 1/4 in").frame(width: 130) }.id("E5"); Callout(5) }
+      HStack(spacing: 8) { HStack(spacing: 8) { Label("Name:").frame(width: 120); LineEdit("My router plate").frame(width: 170) }.id("E6"); Callout(6) }
+    }
+    .frame(width: 340)
+    HStack(alignment: .top, spacing: 8) { Image("DLG-LIB-03/plate.svg").resizable().frame(width: 400, height: 336).border(.separator).id("E7"); Callout(7) }
+  }
+  HStack(spacing: 8) { Spacer(); PushButton("Save", default: true) }
+}
+.padding(16).frame(width: 830)
+```
 
 **States.**
 
@@ -380,7 +541,87 @@ flowchart TD
 
 **Purpose.** The same dialog serves the admin of the space library and the owner of a part.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "Review a request or a suggestion", id: "DLG-LIB-04", device: .fit, chrome: "none")
+
+struct Entry: View {
+  var name: String
+  var from: String
+  var date: String
+  var on: Bool = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 1) { Text(name).bold(); Text("\(from) · \(date)").font(.caption).foregroundStyle(.secondary) }
+      .padding(7).frame(width: 220, alignment: .leading).border(on ? .blue : .separator, width: on ? 2 : 1)
+  }
+}
+struct Change: View {
+  var what: String
+  var old: String
+  var new: String
+  var body: some View { HStack(spacing: 8) { Text(what).frame(width: 110, alignment: .leading); Text(old).foregroundStyle(.secondary).frame(width: 70, alignment: .leading); Text(new).bold().frame(width: 90, alignment: .leading) } }
+}
+
+VStack(alignment: .leading, spacing: 14) {
+  Text("The admin of the space library: a part waiting for approval").foregroundStyle(.secondary)
+  DialogWindow(title: "Review a request or a suggestion", width: 860) {
+    HStack(alignment: .top, spacing: 18) {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("Waiting for approval").bold(); Callout(1) }
+        VStack(alignment: .leading, spacing: 0) {
+          Entry(name: "Gridfinity bin", from: "Ana", date: "12 Dec", on: true)
+          Entry(name: "Battery box", from: "Print corner", date: "11 Dec")
+          Entry(name: "Shelf pin jig", from: "Wood shop", date: "9 Dec")
+        }
+        .background(.surface).id("E1")
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("Gridfinity bin").bold(); Callout(2) }
+        HStack(alignment: .top, spacing: 14) {
+          Image("DLG-LIB-04/bin.svg").resizable().frame(width: 280, height: 170).border(.separator)
+          VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) { Label("Cells wide:").frame(width: 76); SpinBox(value: 2).frame(width: 80) }
+            HStack(spacing: 8) { Label("Cells deep:").frame(width: 76); SpinBox(value: 1).frame(width: 80) }
+            HStack(spacing: 8) { Label("Height units:").frame(width: 76); SpinBox(value: 3).frame(width: 80) }
+            HStack(spacing: 8) { Label("Dividers:").frame(width: 76); SpinBox(value: 1).frame(width: 80) }
+            HStack(spacing: 8) { Label("Magnets:").frame(width: 76); ComboBox(items: ["Yes", "No"], currentText: "Yes").frame(width: 80) }
+          }
+        }
+        .id("E2")
+        HStack(spacing: 8) { Text("What changed").bold(); Callout(3) }
+        VStack(alignment: .leading, spacing: 5) {
+          HStack(spacing: 8) { Text("").frame(width: 110); Text("Old").foregroundStyle(.secondary).frame(width: 70, alignment: .leading); Text("New").foregroundStyle(.secondary) }
+          Change(what: "Magnets", old: "locked", new: "can change")
+          Change(what: "wall", old: "1 mm", new: "1.2 mm")
+        }
+        .id("E3")
+      }
+    }
+    Divider()
+    HStack(spacing: 8) { HStack(spacing: 8) { Label("Reason:"); LineEdit("").frame(width: 360); PushButton("Return with reason").disabled(); PushButton("Approve", default: true) }.id("E4"); Callout(4) }
+  }
+  Text("The owner of a part: a suggestion").foregroundStyle(.secondary)
+  DialogWindow(title: "Review a request or a suggestion", width: 860) {
+    HStack(alignment: .top, spacing: 18) {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Suggestions").bold()
+        VStack(alignment: .leading, spacing: 0) { Entry(name: "Round base, 4 holes", from: "Wood shop", date: "13 Dec", on: true) }.background(.surface)
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        Text("Round base, 4 holes").bold()
+        Image("SCR-LIB-01/round.svg").resizable().frame(width: 124, height: 80).border(.separator)
+      }
+    }
+    Divider()
+    HStack(spacing: 8) { HStack(spacing: 8) { Label("Reply:"); LineEdit("").frame(width: 360); PushButton("Close with reply"); PushButton("Take over", default: true) }.id("E5"); Callout(5) }
+  }
+}
+.padding(6)
+```
 
 **States.**
 
@@ -411,7 +652,70 @@ flowchart TD
 
 **Purpose.** The rail on the left holds every ready-made part. What is shown first depends on the project type, and nothing is out of reach: the search always covers all shelves.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "router-table-top — HackCAD", id: "SCR-LIB-01", device: .wide)
+
+AppWindow(type: "Woodworking", hint: "Drag a part into the viewport or onto a face") tools: {
+  ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole"); ToolButton("Engrave"); ToolButton("Pattern")
+  ToolButton("Insert part", checked: true)
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Table top") { ProcessChip(process: "cut") } } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(height: 120)
+  Label("Library")
+  HStack(spacing: 4) { LineEdit("router base").state(.focused).frame(width: 212).id("E1"); Callout(1) }
+  HStack(spacing: 4) { HStack(spacing: 4) { PushButton("My library", checked: true); PushButton("Space", checked: true); PushButton("Built-in", checked: true) }.id("E8"); Callout(8) }
+  HStack(alignment: .top, spacing: 4) {
+    TreeWidget {
+      TreeWidgetItem("Lumber")
+      TreeWidgetItem("Sheet goods")
+      TreeWidgetItem("Hardware", expanded: true) { TreeWidgetItem("Router bases").selected() }
+      TreeWidgetItem("All shelves")
+    }
+    .frame(width: 212).id("E2")
+    Callout(2)
+  }
+  VStack(alignment: .leading, spacing: 5) {
+    HStack(spacing: 4) { LibCard(picture: "SCR-LIB-01/round.svg", name: "Round base, 4 holes", size: "6 in", selected: true, width: 212).id("E3"); Callout(3) }
+    LibCard(picture: "SCR-LIB-01/compact.svg", name: "Round base, 3 holes", size: "4 in", width: 212)
+    LibCard(picture: "SCR-LIB-01/insert.svg", name: "Insert plate", size: "11 3/4 × 9 1/4 in", width: 212)
+  }
+  HStack(spacing: 4) { PushButton("Measure from my plate").id("E7"); Callout(7) }
+  Spacer()
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-LIB-01/viewport.svg", cube: "shared/cube-iso.svg")
+    At(x: 8, y: 268) { Popup(width: 330, edge: .blue) {
+      VStack(alignment: .leading, spacing: 9) {
+        HStack(spacing: 8) { Text("Round base, 4 holes").font(.headline); Spacer(); Callout(4) }
+        Image("SCR-LIB-01/round.svg").resizable().frame(width: 180, height: 116)
+        HStack(spacing: 8) { Label("Size:").frame(width: 70); ComboBox(items: ["6 in", "6 1/2 in"], currentText: "6 in").frame(width: 130) }
+        HStack(spacing: 8) { Label("Bolt circle:").frame(width: 70); LineEdit("5 1/2 in").frame(width: 130) }
+        HStack(spacing: 8) { Label("Insert as:").frame(width: 70); SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 220) }
+        HStack(spacing: 4) { Text("Dimensions from"); Link("maker's datasheet", destination: "#") }
+        HStack(spacing: 6) { Text("Check against the maker's datasheet before you cut.").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
+        Divider()
+        HStack(spacing: 8) { HStack(spacing: 8) { Text("Shared by Ana"); PushButton("Suggest change") }.id("E6"); Callout(6) }
+      }
+      .frame(width: 310).id("E4")
+    } }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout { Text("Select something to see its settings").foregroundStyle(.secondary); Spacer() }.padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Stock: MDF"); Step(label: "Cut: Table top"); Step(label: "Pocket: slots"); Step(label: "Hole: opening")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -451,7 +755,74 @@ flowchart TD
 
 **Purpose.** The panel appears while a library part is being placed and again when an inserted part is selected. The mode chip keeps the choice visible in the tree.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "cam-slider — HackCAD", id: "SCR-LIB-02", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01 · printer: Prusa MK4", selected: "NEMA 17 stepper", hint: "Enter accepts · Tab for next · Esc leaves the part where it is") tools: {
+  PrintTools(active: "Insert part")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Far end plate") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+        TreeWidgetItem("2040 V-slot rail") { ProcessChip(process: "bought") }
+        TreeWidgetItem("NEMA 17 stepper") { PushButton("Footprint").id("E8"); Callout(8) }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  LineEdit("nema 17")
+  LibCard(picture: "SCR-LIB-02/motor.svg", name: "NEMA 17 stepper", size: "Body length 40 mm", selected: true)
+  LibCard(picture: "SCR-LIB-02/motor.svg", name: "NEMA 17 pancake", size: "42.3 mm square, short body")
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    VStack { Viewport(picture: "SCR-LIB-02/viewport.svg", cube: "shared/cube-iso.svg").id("E4") }.id("E5")
+    At(x: 446, y: 196) { Popup(width: 344, edge: .blue) {
+      HStack(spacing: 8) { Text("Fixed: flange on this face, shaft in this hole").bold(); Callout(6) }
+      HStack(spacing: 8) { Text("Enter · Tab for next").foregroundStyle(.secondary) }
+    }.id("E6") }
+  }
+} right: {
+  Label("Properties")
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    Text("NEMA 17 stepper").bold()
+    HStack(spacing: 6) { HStack(spacing: 6) { Label("Size:").frame(width: 64); ComboBox(items: ["Body length 34 mm", "Body length 40 mm", "Body length 48 mm"], currentText: "Body length 40 mm").frame(width: 152) }.id("E1"); Callout(1) }
+    HStack(spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 6) { Label("Shaft length:").frame(width: 76); LineEdit("24 mm").frame(width: 140) }
+        HStack(spacing: 6) { Label("Width:").frame(width: 76); Image(systemName: "lock").font(.caption); Text("42.3 mm").foregroundStyle(.secondary) }
+      }
+      .id("E2")
+      Callout(2)
+    }
+    Separator()
+    HStack(spacing: 6) { Text("Insert as"); Callout(3) }
+    VStack(alignment: .leading, spacing: 6) {
+      SegmentedControl(items: ["Reference", "Part", "Footprint"], selection: "Footprint").frame(width: 246)
+      Text("Footprint: cuts its holes into the part it sits on").font(.caption).foregroundStyle(.secondary)
+    }
+    .id("E3")
+    Separator()
+    HStack(spacing: 6) { Text("Holes in"); Callout(7) }
+    VStack(alignment: .leading, spacing: 6) { CheckBox("Far end plate", checked: true); CheckBox("Carriage"); CheckBox("2040 V-slot rail") }.id("E7")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Rail"); Step(label: "Carriage"); Step(label: "Far end plate"); Step(label: "NEMA 17 · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -492,7 +863,109 @@ flowchart TD
 
 **Purpose.** The gallery is one part of the start screen. It shows whole projects to learn from.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/param"
+@Screen(title: "HackCAD", id: "SCR-LIB-03", device: .wide)
+
+MainWindow {
+  MenuBar { Menu("File"); Menu("Edit").disabled(); Menu("View"); Menu("Insert").disabled(); Menu("Project").disabled(); Menu("Help") }
+  VBoxLayout(alignment: .leading, spacing: 14) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 10) { Text("What are you making?").font(.title) }
+      HStack(spacing: 18) {
+        TypeCard(picture: "shared/type-wood.svg", name: "Woodworking", line: "Boards, joinery and cut lists, in inches")
+        TypeCard(picture: "shared/type-print.svg", name: "3D print", line: "Walls, fits and print checks, in mm", selected: true)
+        TypeCard(picture: "shared/type-elec.svg", name: "Electronics", line: "Boards, wiring and enclosures, in mm")
+        TypeCard(picture: "shared/type-metal.svg", name: "Machining", line: "Cut, drilled and cast parts, in inches")
+      }
+    }
+    
+    HStack(spacing: 12) {
+      Label("Project name"); LineEdit("phone stand").frame(width: 240).state(.focused)
+      Spacer()
+      HStack(spacing: 10) { Label("Units"); RadioButton("Millimetres", checked: true); RadioButton("Inches") }
+      Spacer()
+      HStack(spacing: 6) { Label("Add tool sets"); PushButton("✓ Motion", checked: true); PushButton("+ Electronics"); PushButton("+ CNC toolpaths"); PushButton("+ Casting") }
+      Spacer()
+      PushButton("Create", default: true).frame(width: 110)
+    }
+    Separator()
+    HStack(alignment: .top, spacing: 24) {
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("Recent").font(.headline); Spacer(); PushButton("Open…") }
+        VStack(spacing: 0) {
+          RecentRow(picture: "shared/part-shelf.svg", name: "bookshelf", folder: "Documents/HackCAD", opened: "Today 14:05")
+          RecentRow(picture: "shared/part-bin.svg", name: "drawer bins", folder: "Documents/HackCAD", opened: "Yesterday")
+          RecentRow(picture: "shared/part-enclosure.svg", name: "night light case", folder: "Documents/HackCAD/lamps", opened: "12 Dec")
+          RecentRow(picture: "shared/part-bracket.svg", name: "camera bracket", folder: "Desktop", opened: "9 Dec")
+          RecentRow(picture: "shared/part-slider.svg", name: "camera slider", folder: "Documents/HackCAD", opened: "2 Dec")
+          RecentRow(picture: "shared/part-toaster.svg", name: "flying toaster", folder: "Documents/HackCAD/toys", opened: "28 Nov")
+          RecentRow(picture: "shared/part-box.svg", name: "battery box", folder: "Documents/HackCAD", opened: "21 Nov")
+          Spacer()
+        }
+        .frame(width: 560, height: 420).background(.surface).border(.separator)
+      }
+      .frame(width: 560)
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("Templates").font(.headline) }
+        HStack(spacing: 10) {
+          PictureCard(picture: "shared/part-box.svg", name: "Box")
+          PictureCard(picture: "shared/part-enclosure.svg", name: "Enclosure")
+          PictureCard(picture: "shared/part-bracket.svg", name: "Bracket")
+          PictureCard(picture: "shared/part-bin.svg", name: "Storage bin")
+        }
+        
+        HStack(spacing: 10) {
+          Text("Samples").font(.headline)
+          SegmentedControl(items: ["All", "Woodworking", "3D print", "Electronics", "Machining"], selection: "All").frame(width: 415).id("E2"); Callout(2)
+        }
+        .padding(.top, 4)
+        HStack(alignment: .top, spacing: 6) {
+          VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+              SampleCard(picture: "shared/part-toaster.svg", name: "Flying toaster", owner: "Ana", type: "3D print", moving: true, selected: true)
+              SampleCard(picture: "shared/part-slider.svg", name: "Camera slider", owner: "HackCAD", type: "3D print", moving: true)
+              SampleCard(picture: "shared/part-bin.svg", name: "Gridfinity bins", owner: "HackCAD", type: "3D print")
+            }
+            HStack(spacing: 10) {
+              SampleCard(picture: "SCR-LIB-03/table.svg", name: "Coffee table", owner: "HackCAD", type: "Woodworking", moving: true)
+              SampleCard(picture: "SCR-LIB-03/nightlight.svg", name: "Night light board", owner: "HackCAD", type: "Electronics")
+              SampleCard(picture: "SCR-LIB-03/sideplate.svg", name: "Cast side plate", owner: "HackCAD", type: "Machining")
+            }
+          }
+          .id("E1")
+          Callout(1)
+        }
+      }
+      .frame(width: 510)
+      VStack(alignment: .leading, spacing: 8) {
+        HStack(spacing: 8) { Text("New here?").font(.headline) }
+        VStack(alignment: .leading, spacing: 8) {
+          Image("shared/part-stand.svg").resizable().frame(width: 150, height: 96)
+          Text("10-minute tutorial").bold()
+          Text("Make a phone stand").foregroundStyle(.secondary)
+          PushButton("Start")
+        }
+        .padding(10).frame(width: 218).background(.surface).border(.separator).cornerRadius(4)
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 8) { Text("Flying toaster").bold(); Spacer(); Callout(3) }
+          Text("Motion study, print plates, pin map")
+          Text("120 × 80 × 95 mm").foregroundStyle(.secondary)
+          Text("Ana").foregroundStyle(.secondary)
+          PushButton("Start from this", default: true)
+        }
+        .padding(10).frame(width: 270).background(.surface).border(.blue).cornerRadius(4).id("E3")
+      }
+    }
+    Spacer()
+  }
+  .padding(24).frame(maxHeight: .infinity)
+}
+```
 
 **States.**
 

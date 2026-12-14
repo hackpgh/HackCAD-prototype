@@ -2,15 +2,16 @@
 id: SCR-PRINT-01
 title: Print tab
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: PRINT
 serves: [F-PRT-1 (E1 E6 S2), F-PRT-2 (E2 E3 I2 I3), F-PRT-3]
 satisfies: [F-PRT-1.AC3, F-PRT-2.AC1, F-PRT-2.AC2, F-PRT-2.AC4, F-PRT-3.AC1, F-PRT-3.AC2, F-PRT-3.AC3, F-PRT-3.AC4]
 source: [SRC-24#p22, SRC-24#p23, SRC-25#p16, SRC-27#p23, SRC-19#p23]
-hash: b6cecd9eb014
-pins: [definition@0.2.0]
+hash: f316ad801bdc
+pins: [definition@0.3.0]
+refs: [DLG-PRINT-01]
 ---
 
 E1: Printer chip | the project's printer | name and bed size; click opens DLG-PRINT-01

@@ -2,15 +2,16 @@
 id: DLG-CAM-06
 title: Height map
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Dialog
 serves: [F-CAM-6]
 satisfies: [F-CAM-6.AC5]
-hash: 4ece968cda1f
-pins: [definition@0.2.0]
+hash: 680e27c13b65
+pins: [definition@0.3.0]
+refs: [SCR-CAM-05]
 ---
 
 E1: Grid | board size | Columns and rows, 5 × 3 by default, drawn on the board with numbers

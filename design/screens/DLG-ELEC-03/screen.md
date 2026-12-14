@@ -2,15 +2,15 @@
 id: DLG-ELEC-03
 title: Enclosure from board
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-16#p23, SRC-19#p18, SRC-19#p19, SRC-23#p13, SRC-27#p21]
 serves: [F-ELEC-5]
 satisfies: [F-ELEC-5.AC1, F-ELEC-5.AC2, F-ELEC-5.AC3, F-ELEC-5.AC4]
 maturity: draft
-hash: 3d27d1441845
-pins: [definition@0.2.0]
+hash: af6fbed7f55c
+pins: [definition@0.3.0]
 ---
 
 E1: Board | the board, linked board, reference board or mounting plate picked | "Pick a board or a mounting plate"

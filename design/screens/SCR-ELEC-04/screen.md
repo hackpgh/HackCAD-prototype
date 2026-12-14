@@ -2,15 +2,15 @@
 id: SCR-ELEC-04
 title: Linked board panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-19#p5, SRC-16#p9, SRC-16#p22]
 serves: [F-ELEC-1]
 satisfies: [F-ELEC-1.AC2, F-ELEC-1.AC3, F-ELEC-1.AC6, F-ELEC-1.AC7]
 maturity: draft
-hash: ea696408f343
-pins: [definition@0.2.0]
+hash: b25918f96c05
+pins: [definition@0.3.0]
 ---
 
 E1: Linked chip | "Linked · KiCad" | violet, on the panel and beside the board in the tree; hovering shows the file's path and its last change

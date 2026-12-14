@@ -2,15 +2,16 @@
 id: SCR-CAM-06
 title: Tool library
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Panel
 serves: [F-CAM-3]
 satisfies: [F-CAM-3.AC1, F-CAM-3.AC5]
-hash: 154a2a0af24e
-pins: [definition@0.2.0]
+hash: 5c7f77266cf8
+pins: [definition@0.3.0]
+refs: [SCR-CAM-02]
 ---
 
 E1: Space bits | space tool library | Picture, shop name, drawer, type, diameter and flutes; filter by type and size

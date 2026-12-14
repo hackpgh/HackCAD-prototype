@@ -2,15 +2,15 @@
 id: SCR-MOTION-02
 title: Links and drive
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: MOTION
 kind: Panel
 serves: [F-MOT-1]
 satisfies: [F-MOT-1.AC2, F-MOT-1.AC5, F-MOT-1.AC6]
-hash: 914c032249c7
-pins: [definition@0.2.0]
+hash: 5eb08c08febc
+pins: [definition@0.3.0]
 ---
 
 E1: Links menu | - | Gear pair, Belt drive, Lead screw, and Rack and pinion

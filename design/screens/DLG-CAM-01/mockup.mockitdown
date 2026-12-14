@@ -1,0 +1,76 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "castframe — HackCAD", id: "DLG-CAM-01", device: .wide)
+
+AppWindow(tab: "CAM", type: "Machining", units: "mm · 0.01", selected: "1 face selected", hint: "Click the face that sits in the jaws") tools: {
+  CamTools(on: "Job setup")
+} left: {
+  Label("Job").bold()
+  VStack(alignment: .leading, spacing: 8) {
+    Text("No job yet. A job tells HackCAD which machine and blank you are using.").foregroundStyle(.secondary)
+    Spacer()
+  }
+  .padding(8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).background(.surface).border(.separator)
+} viewport: {
+  ZStack(alignment: .bottomTrailing) {
+    Viewport(picture: "DLG-CAM-01/vise.svg", cube: "shared/cube-iso.svg")
+    HStack(spacing: 8) {
+      Callout(5)
+      Text("The point on your blank where you touch off the bit. The machine measures everything from here.")
+        .padding(8).frame(width: 290).background(.surface).border(.separator).id("E5").ref("F-CAM-1.AC2")
+    }
+    .padding(.trailing, 8).padding(.bottom, 96)
+  }
+} right: {
+  Label("Job setup")
+  VBoxLayout(alignment: .leading, spacing: 9) {
+    HStack(spacing: 6) { Text("Machine").bold(); Callout(1) }
+    ComboBox(items: ["Shapeoko 3 XL · Ready", "New machine"], currentText: "Shapeoko 3 XL · Ready").id("E1")
+    HStack(spacing: 6) { Text("Stock").bold(); Callout(2) }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { RadioButton("Part + margin"); LineEdit("5 mm").disabled().frame(width: 70) }
+      RadioButton("From the stock library")
+      RadioButton("As-cast body", checked: true)
+    }
+    .id("E2")
+    HStack(spacing: 6) {
+      VStack { GreenLine(text: "200 × 140 mm · travel 812 × 406 mm") }.frame(maxWidth: .infinity).id("E3").ref("F-CAM-1.AC3")
+      Callout(3)
+    }
+    HStack(spacing: 6) { Text("Workholding").bold(); Callout(6) }
+    VStack(alignment: .leading, spacing: 6) {
+      RadioButton("Spoilboard and clamps")
+      RadioButton("Vise with soft jaws", checked: true)
+      RadioButton("Tape")
+      Text("Click the face that sits in the jaws").foregroundStyle(.secondary)
+      Text("✓ 1 face").bold()
+    }
+    .id("E6")
+    HStack(spacing: 6) {
+      VStack { GreenLine(text: "The jaws have enough contact") }.frame(maxWidth: .infinity).id("E7").ref("F-CAM-4.AC4")
+      Callout(7)
+    }
+    HStack(spacing: 6) { Text("Zero").bold(); Callout(4) }
+    HStack(alignment: .center, spacing: 16) {
+      VStack(alignment: .leading, spacing: 8) { RadioButton("Top", checked: true); RadioButton("Bottom") }
+      VStack(spacing: 3) {
+        Text("back").font(.caption).foregroundStyle(.secondary)
+        VStack(spacing: 5) {
+          HStack(spacing: 12) { RadioButton(""); RadioButton(""); RadioButton("") }
+          HStack(spacing: 12) { RadioButton(""); RadioButton("", checked: true); RadioButton("") }
+          HStack(spacing: 12) { RadioButton(""); RadioButton(""); RadioButton("") }
+        }
+        .padding(8).background(.surface).border(.blue)
+        Text("front").font(.caption).foregroundStyle(.secondary)
+      }
+    }
+    .id("E4")
+    Spacer()
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Create job", default: true).id("E8"); Callout(8) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Outline"); Step(label: "Rim and rib"); Step(label: "Wheel holes"); Step(label: "Bearing bore"); Step(label: "Pattern"); Step(label: "As-cast body")
+  RollbackBar()
+}

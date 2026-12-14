@@ -2,15 +2,15 @@
 id: SCR-WOOD-02
 title: Cut from stock
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-2]
 satisfies: [F-WOOD-2.AC1, F-WOOD-2.AC2, F-WOOD-2.AC4, F-WOOD-2.AC5]
 source: [SRC-16#p20, SRC-20#p5]
-hash: 46861602ff99
-pins: [definition@0.2.0]
+hash: 882f7f46864a
+pins: [definition@0.3.0]
 ---
 
 E1: Size fields | — | "Length" and "Width" beside the rectangle, or "Length" only on a board; Tab moves between them

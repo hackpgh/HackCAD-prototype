@@ -1,0 +1,47 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "cast side plate — HackCAD", id: "SCR-MACH-03", device: .wide)
+
+AppWindow(type: "Machining", units: "mm · 0.01", selected: "2 points picked", hint: "Click points on the face, one for each hole") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet")
+  ToolButton("Hole", checked: true); ToolButton("Fit"); ToolButton("Mark as machined"); ToolButton("Insert part"); ToolButton("Pattern")
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") { TreeWidget { TreeWidgetItem("Y rails × 2") { ProcessChip(process: "bought") }; TreeWidgetItem("X beam") { ProcessChip(process: "bought") }; TreeWidgetItem("Side plate") { ProcessChip(process: "cast", on: true) }.selected() } }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Metal stock"); ListWidgetItem("Hardware"); ListWidgetItem("Bearings") }
+} viewport: {
+  Viewport(picture: "SCR-MACH-03/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Properties")
+  VBoxLayout(spacing: 10) {
+    HStack(spacing: 8) { Head(title: "Hole"); Callout(1) }
+    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+      PictureButton(picture: "SCR-MACH-03/clearance.svg", name: "Clearance", w: 110, h: 62, width: 124)
+      PictureButton(picture: "SCR-MACH-03/tapped.svg", name: "Tapped", w: 110, h: 62, width: 124)
+      PictureButton(picture: "SCR-MACH-03/counterbored.svg", name: "Counterbored", w: 110, h: 62, width: 124, selected: true)
+      PictureButton(picture: "SCR-MACH-03/countersunk.svg", name: "Countersunk", w: 110, h: 62, width: 124)
+    }
+    .id("E1")
+    FormLayout {
+      FormRow("Standard:") { ComboBox(items: ["Metric", "UNC", "UNF"], currentText: "Metric").frame(width: 130).id("E2"); Callout(2) }
+      FormRow("Size:") { ComboBox(items: ["M4 × 0.7", "M5 × 0.8", "M6 × 1"], currentText: "M5 × 0.8").frame(width: 130).id("E3"); Callout(3) }
+      FormRow("Depth:") { ComboBox(items: ["Through"], currentText: "Through", editable: true).frame(width: 130).id("E4"); Callout(4) }
+    }
+    HStack(spacing: 8) { Head(title: "Closeness"); Callout(6) }
+    VStack(alignment: .leading, spacing: 5) { RadioButton("Close  ·  Ø5.3"); RadioButton("Normal  ·  Ø5.5", checked: true); RadioButton("Loose  ·  Ø5.8") }.id("E6")
+    HStack(spacing: 8) { Head(title: "Result"); Callout(5) }
+    Text("Hole 5.5, head 10").id("E5")
+    Spacer()
+    HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Plate"); Step(label: "Ribs"); Step(label: "Fillets"); Step(label: "Hole · preview", state: "active")
+  RollbackBar()
+}

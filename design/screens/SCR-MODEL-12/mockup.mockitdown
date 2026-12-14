@@ -1,0 +1,50 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "bit-bins — HackCAD", id: "SCR-MODEL-12", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "8 edges selected", hint: "") tools: {
+  PrintTools(active: "Edge profile")
+} left: {
+  LeftPanel {
+    TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+    TreeWidgetItem("Bin", expanded: true) {
+      TreeWidgetItem("Bin body") { ProcessChip(process: "print", on: true) }.selected()
+      TreeWidgetItem("Sketch: edge profile")
+    }
+  }
+} viewport: {
+  Viewport(picture: "SCR-MODEL-12/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Edge profile").bold().padding(.horizontal, 6)
+  VBoxLayout(spacing: 11) {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { Text("Profile:"); Callout(1) }
+      HStack(spacing: 6) {
+        VStack(spacing: 3) { Image("SCR-MODEL-12/lip.svg").resizable().frame(width: 72, height: 48).border(.blue, width: 2); Text("Edge sketch").font(.caption).bold() }
+        VStack(spacing: 3) { Image("SCR-MODEL-12/round.svg").resizable().frame(width: 72, height: 48).border(.separator); Text("Roundover").font(.caption) }
+        VStack(spacing: 3) { Image("SCR-MODEL-12/ogee.svg").resizable().frame(width: 72, height: 48).border(.separator); Text("Ogee").font(.caption) }
+      }
+      PushButton("Sketch a new one")
+    }
+    .id("E1")
+    FormLayout { FormRow("Edges:") { LineEdit("8 edges", clearButtonEnabled: true); Callout(2) }.id("E2") }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 6) { Text("Operation:"); Callout(3) }
+      SegmentedControl(items: ["Cut", "Join", "New body"], selection: "Join")
+    }
+    .id("E3")
+    FormLayout { FormRow("Fit:") { ComboBox(items: ["None", "Clearance", "Running", "Slip", "Press"], currentText: "None"); Callout(4) }.id("E4") }
+    HStack(spacing: 6) {
+      HStack(spacing: 6) { PushButton("Upside down", checked: true); PushButton("Other side") }.id("E5")
+      Callout(5)
+    }
+    FormLayout { FormRow("Inset:") { LineEdit("0 mm").state(.focused); Callout(6) }.id("E6") }
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Foot"); Step(label: "Pattern 2"); Step(label: "Extrude 1"); Step(label: "Shell 1"); Step(label: "Edge profile 2 · preview", state: "active")
+  RollbackBar()
+}

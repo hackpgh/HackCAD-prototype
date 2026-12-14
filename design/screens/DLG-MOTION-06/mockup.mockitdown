@@ -1,0 +1,51 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/motion"
+@Screen(title: "coffee table — HackCAD", id: "DLG-MOTION-06", device: .wide)
+
+AppWindow(type: "Woodworking", selected: "Lift mechanism (pair)", hint: "The top is see-through while you place hardware underneath") tools: {
+  ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part", checked: true)
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Leg × 4") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Apron × 4") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Lift panel") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Fixed panel") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Lift mechanism") { ProcessChip(process: "bought", on: true) }.selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Sheet goods"); ListWidgetItem("Hardware").selected() }
+} viewport: {
+  Viewport(picture: "DLG-MOTION-06/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  VBoxLayout(alignment: .leading, spacing: 12) {
+    Text("Lift mechanism").bold()
+    Text("Lift-top mechanism, spring assist (pair)").foregroundStyle(.secondary)
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Weight of Lift panel"); Callout(1); Spacer() }
+      VStack(alignment: .leading, spacing: 6) {
+        Image("DLG-MOTION-06/weight.svg").resizable().frame(width: 234, height: 58)
+        Text("10.2 lb · range 14 to 22 lb").bold()
+      }
+      .id("E1")
+      HStack(alignment: .top, spacing: 6) {
+        Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
+        Text("The panel is lighter than the spring range, so it would rise a little on its own.").id("E2")
+        Callout(2)
+      }
+    }
+    .padding(8).frame(maxWidth: .infinity, alignment: .leading).border(.orange, width: 2).cornerRadius(4)
+    HStack(spacing: 8) { Text("Suggestion").bold(); Callout(3) }
+    PushButton("Use the light-duty mechanism\n(its range includes 10.2 lb)", default: true).frame(width: 256, height: 42).id("E3")
+    Separator()
+    HStack(spacing: 8) { Text("Mounting rules").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 5) { Text("Set back 1 1/2 in from the front edge"); Text("Base plates on the inside of the side aprons") }.id("E4")
+    Spacer()
+    PanelEnd()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Legs"); Step(label: "Aprons"); Step(label: "Top"); Step(label: "Split"); Step(label: "Lift mechanism · preview", state: "active"); RollbackBar()
+}

@@ -1,0 +1,173 @@
+// Parts the parameter and library screens share.
+import QtWidgets
+import "hackcad/shell"
+
+// The starting tools of a 3D print project (Gridfinity tutorial, step 2).
+struct PrintTools: View {
+  var active: String = ""
+  var body: some View {
+    HBoxLayout(spacing: 4) {
+      ForEach(["Parameters", "Sketch", "Extrude", "Edge profile", "Shell", "Chamfer", "Pattern", "Hole", "Insert part", "Export"]) { t in
+        if t == active { ToolButton(t, checked: true) } else { ToolButton(t) }
+      }
+    }
+  }
+}
+
+// A panel floating over the viewport.
+struct FloatPanel: View {
+  var width: Int = 640
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) { content }
+      .padding(12).frame(width: width).background(.background).border(.gray).cornerRadius(5).shadow(radius: 6)
+  }
+}
+
+// A small box opened from a control: a list, a hover text, a question.
+struct Popup: View {
+  var width: Int = 220
+  var edge: Color = .gray
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 5) { content }
+      .padding(8).frame(width: width, alignment: .leading).background(.surface).border(edge).cornerRadius(3).shadow(radius: 4)
+  }
+}
+
+// A scope heading of the parameters table.
+struct ScopeHead: View {
+  var name: String
+  var open: Bool = true
+  var locked: Bool = false
+  var body: some View {
+    HStack(spacing: 6) {
+      Text(open ? "▾" : "▸")
+      if locked { Image(systemName: "lock").font(.caption) }
+      Text(name).bold()
+    }
+  }
+}
+
+// One parameter: name, value as typed, result in project units, where it lives (slot), number of uses.
+struct ParamRow: View {
+  var name: String
+  var value: String
+  var result: String
+  var uses: String
+  var locked: Bool = false
+  var editing: Bool = false
+  var yesno: Bool = false
+  @ViewBuilder var from: (some View)?
+  var body: some View {
+    HStack(spacing: 8) {
+      HStack(spacing: 5) { if locked { Image(systemName: "lock").font(.caption) }; Text(name).foregroundStyle(locked ? .secondary : .purple) }.padding(.leading, 34).frame(width: 150, alignment: .leading)
+      if editing { LineEdit(value).state(.focused).frame(width: 160) }
+      else if yesno { SegmentedControl(items: ["Yes", "No"], selection: value).frame(width: 160) }
+      else { Text(value).foregroundStyle(locked ? .secondary : .primary).frame(width: 160, alignment: .leading) }
+      Text(result).foregroundStyle(locked ? .secondary : .primary).frame(width: 70, alignment: .leading)
+      HStack(spacing: 6) { from }.frame(width: 140, alignment: .leading)
+      Text(uses).foregroundStyle(.secondary).frame(width: 30, alignment: .leading)
+    }
+    .frame(height: 23)
+  }
+}
+
+// One tree entry: name and process chip.
+struct Part: View {
+  var name: String
+  var process: String = "print"
+  var body: some View { TreeWidgetItem(name) { ProcessChip(process: process) } }
+}
+
+// Places its content in the viewport at x, y of the 904 x 682 drawing area.
+struct At: View {
+  var x: Int = 0
+  var y: Int = 0
+  @ViewBuilder var content: some View
+  var body: some View { VStack(alignment: .leading, spacing: 0) { content }.padding(.leading, x).padding(.top, y) }
+}
+
+// A value field that shows a parameter while it is not being edited: purple text.
+struct PurpleField: View {
+  var text: String
+  var width: Int = 190
+  var body: some View {
+    HStack(spacing: 0) { Text(text).foregroundStyle(.purple); Spacer() }
+      .padding(.horizontal, 5).frame(width: width, height: 24).background(.surface).border(.gray).cornerRadius(2)
+  }
+}
+
+// One row of the variant table; the status goes in the slot.
+struct VariantRow: View {
+  var picture: String
+  var name: String
+  var sizes: [String]
+  var magnets: String
+  var quantity: String
+  var bad: Bool = false
+  @ViewBuilder var status: some View
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(picture).resizable().frame(width: 53, height: 34)
+      Text(name).bold().foregroundStyle(bad ? .red : .primary).frame(width: 64, alignment: .leading)
+      ForEach(sizes) { v in LineEdit(v).frame(width: 64) }
+      ComboBox(items: ["Yes", "No"], currentText: magnets).frame(width: 70)
+      LineEdit(quantity).frame(width: 64)
+      HStack(spacing: 6) { status }
+      Spacer()
+    }
+    .padding(.horizontal, 6).frame(height: 38)
+  }
+}
+
+// A library part in the rail: picture, name, most used size.
+struct LibCard: View {
+  var picture: String
+  var name: String
+  var size: String
+  var selected: Bool = false
+  var width: Int = 238
+  var body: some View {
+    HStack(spacing: 8) {
+      Image(picture).resizable().frame(width: 50, height: 32)
+      VStack(alignment: .leading, spacing: 1) { Text(name).bold(); Text(size).font(.caption).foregroundStyle(.secondary) }
+      Spacer()
+    }
+    .padding(5).frame(width: width).background(.surface).border(selected ? .blue : .separator, width: selected ? 2 : 1).cornerRadius(3)
+  }
+}
+
+// A sample project in the gallery: picture, title, owner, project type; moving pictures carry a play mark.
+struct SampleCard: View {
+  var picture: String
+  var name: String
+  var owner: String
+  var type: String
+  var moving: Bool = false
+  var selected: Bool = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Image(picture).resizable().frame(width: 136, height: 70)
+      HStack(spacing: 4) { Text(name).bold(); Spacer(); if moving { Text("▶").font(.caption) } }
+      Text(owner).font(.caption).foregroundStyle(.secondary)
+      Text(type).font(.caption).foregroundStyle(.secondary)
+    }
+    .padding(6).frame(width: 150).background(.surface).border(selected ? .blue : .separator, width: selected ? 2 : 1).cornerRadius(3)
+  }
+}
+
+// A dialog window, for a figure that shows two states of one dialog.
+struct DialogWindow: View {
+  var title: String
+  var width: Int = 800
+  @ViewBuilder var content: some View
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(spacing: 20) { Text(title); Spacer(); Text("—"); Text("□"); Text("✕") }.padding(.horizontal, 12).padding(.vertical, 7)
+      Divider()
+      VStack(alignment: .leading, spacing: 10) { content }.padding(14)
+    }
+    .frame(width: width).background(.background).border(.gray).cornerRadius(6).shadow(radius: 5)
+  }
+}

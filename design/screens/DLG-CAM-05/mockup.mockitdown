@@ -1,0 +1,79 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "flying toaster — HackCAD", id: "DLG-CAM-05", device: .wide)
+
+struct SliderRow: View {
+  var name: String
+  var value: Int
+  var text: String
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(name)
+      HStack(spacing: 8) { Slider(value: value, maximum: 100).frame(width: 136); LineEdit(text).frame(width: 70) }
+    }
+  }
+}
+
+AppWindow(tab: "CAM", type: "3D print", units: "mm · 0.01", selected: "Top face of the stock selected") tools: {
+  CamTools(on: "Relief")
+} left: {
+  Label("Job").bold()
+  HBoxLayout(spacing: 4) { Text("Shapeoko 3 XL · 200 × 150 mm ·"); Text("✓ fits").foregroundStyle(.green).bold() }.padding(.horizontal, 6).padding(.bottom, 4)
+  VStack(alignment: .leading, spacing: 0) {
+    SetupRow(name: "Setup A · top")
+    OpRow(name: "1 Face · top", bit: "T1 · 1 in surfacing")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity, maxHeight: .infinity).background(.surface).border(.separator)
+} viewport: {
+  ZStack { Viewport(picture: "DLG-CAM-05/relief.svg", cube: "shared/cube-iso.svg") }.id("E6")
+} right: {
+  Label("Relief")
+  VBoxLayout(alignment: .leading, spacing: 11) {
+    HStack(spacing: 6) { Text("Source").bold(); Callout(1) }
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 10) {
+        Image("DLG-CAM-05/toaster-grey.svg").resizable().frame(width: 96, height: 66)
+        VStack(alignment: .leading, spacing: 4) { Text("toaster.png").bold(); Text("8-bit").foregroundStyle(.secondary) }
+      }
+      HStack(spacing: 6) { PushButton("Choose image", default: false); PushButton("From a model") }
+    }
+    .id("E1").ref("F-CAM-7.AC1")
+    AmberLine(text: "This picture has 256 levels, so steps of 0.04 mm may show. Smoothing hides them.")
+    HStack(alignment: .top, spacing: 6) {
+      FormLayout {
+        FormRow("Width:") { LineEdit("160 mm") }
+        FormRow("Height:") { LineEdit("110 mm") }
+      }
+      .frame(maxWidth: .infinity).id("E2")
+      Callout(2)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      FormLayout {
+        FormRow("Maximum depth:") { LineEdit("10 mm") }
+        FormRow("Base:") { LineEdit("9 mm") }
+      }
+      .frame(maxWidth: .infinity).id("E3")
+      Callout(3)
+    }
+    HStack(spacing: 6) {
+      HStack(spacing: 12) { Text("High is"); RadioButton("White", checked: true); RadioButton("Black") }.frame(maxWidth: .infinity, alignment: .leading).id("E4")
+      Callout(4)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        SliderRow(name: "Smoothing", value: 30, text: "0.5 mm")
+        SliderRow(name: "Edge fade", value: 40, text: "2 mm")
+      }
+      .frame(maxWidth: .infinity).id("E5")
+      Callout(5)
+    }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Create relief", default: true).id("E7"); Callout(7) }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Body"); Step(label: "Wings"); Step(label: "Slots"); Step(label: "Plaque")
+  RollbackBar()
+}

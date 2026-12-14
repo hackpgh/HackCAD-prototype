@@ -2,16 +2,16 @@
 id: DLG-HELP-02
 title: Tester reports settings
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: HELP
 serves: [F-APP-3]
 satisfies: [F-APP-3.AC2, F-APP-3.AC4]
 over: DLG-SHELL-03
 source: [SRC-17#p8, SRC-29#p8]
-hash: eb7a9cd4f10e
-pins: [definition@0.2.0]
+hash: 2bb7c849a3fc
+pins: [definition@0.3.0]
 ---
 
 E1: Line "For testers: send problem reports straight to the developers. You need a GitHub token for the repository with Issues: read and write" | — | with a "How to make a token" link

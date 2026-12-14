@@ -1,0 +1,78 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "mill-stand — HackCAD", id: "DLG-ELEC-07", device: .fit, chrome: "none")
+
+WindowAndStates(title: "mill-stand — HackCAD") window: {
+AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood", selected: "USB port selected", hint: "Click a board edge to add a port") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board", checked: true); ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring"); ToolButton("Pin map"); ToolButton("Enclosure"); ToolButton("Design check")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Pod") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Controller board") { Chip2(text: "Reference", color: .gray, width: 82) }.selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  BoardPicture(picture: "DLG-ELEC-07/board.svg", height: 648).frame(height: 682)
+} right: {
+  VBoxLayout(spacing: 8) {
+    Label("Reference board").bold()
+    SegmentedControl(items: ["Type measurements", "Board from photo"], selection: "Type measurements")
+    HBoxLayout(spacing: 6) { Label("Size").bold(); Callout(1) }
+    VBoxLayout(spacing: 5) {
+      HBoxLayout(spacing: 5) { Label("Length:"); LineEdit("100 mm"); Label("Width:"); LineEdit("70 mm") }
+      HBoxLayout(spacing: 5) { Label("Thickness:"); LineEdit("1.6 mm") }
+    }
+    .id("E1")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Mounting holes").bold(); Callout(2) }
+    VBoxLayout(spacing: 5) {
+      HBoxLayout(spacing: 5) { Label("Number:"); SpinBox(value: 4); Label("Diameter:"); LineEdit("3.2 mm") }
+      HBoxLayout(spacing: 5) { Label("Spacing:"); LineEdit("92 mm"); Label("×"); LineEdit("62 mm") }
+    }
+    .id("E2")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Ports").bold(); Callout(3) }
+    TableView(columns: ["Name", "Width", "Height", "Above"], rows: [["Power", "12 mm", "11 mm", "0 mm"], ["USB", "12 mm", "11 mm", "0 mm"]], selection: [1], rowHeaders: false).id("E3")
+    Text("Above = height above the board").font(.caption).foregroundStyle(.secondary)
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Tallest part").bold(); Callout(4) }
+    HBoxLayout(spacing: 5) { Label("Above:"); LineEdit("14 mm"); Label("Below:"); LineEdit("2 mm") }.id("E4")
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Labels"); Step(label: "Wiring"); Step(label: "Board (ref) · preview", state: "active")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "The page Board from photo", width: 860) {
+    HStack(alignment: .top, spacing: 16) {
+      Image("DLG-ELEC-07/photo.svg").resizable().frame(width: 470, height: 270).id("E6")
+      VBoxLayout(spacing: 9) {
+        HBoxLayout(spacing: 6) {
+          VBoxLayout(spacing: 6) {
+            Text("Take the photo from straight above, with a ruler beside the board.")
+            HBoxLayout(spacing: 6) { LineEdit("controller.jpg"); PushButton("Browse…") }
+          }
+          .id("E5")
+          Callout(5)
+        }
+        HBoxLayout(spacing: 6) { Label("Ruler line:"); LineEdit("100 mm") }
+        HBoxLayout(spacing: 6) { Label("Trace:"); HBoxLayout(spacing: 2) { PushButton("Outline", checked: true); PushButton("Hole"); PushButton("Port") }.id("E7"); Callout(7); Spacer() }
+        Separator()
+        Text("You traced 98.6 mm. Type the real length.")
+        HBoxLayout(spacing: 6) { Label("True size:"); LineEdit("100 mm").state(.focused).id("E8"); Callout(8) }
+        CheckBox("Keep the photo")
+      }
+      .frame(maxWidth: .infinity)
+    }
+  }
+}

@@ -2,16 +2,16 @@
 id: DLG-MODEL-01
 title: Error coach for a step
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-HIST-2]
 satisfies: [F-HIST-2.AC3, F-HIST-2.AC4, F-HIST-2.AC5, F-HIST-2.AC6]
 over: SCR-MODEL-02
 source: [SRC-16#p6, SRC-16#p11, SRC-16#p14, SRC-15#p61]
-hash: 788fa874591b
-pins: [definition@0.2.0]
+hash: 136a6bd4e842
+pins: [definition@0.3.0]
 ---
 
 E1: Title | the step and what is wrong | "Fillet 2 could not be built".

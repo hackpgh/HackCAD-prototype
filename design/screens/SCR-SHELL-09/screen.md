@@ -2,16 +2,16 @@
 id: SCR-SHELL-09
 title: Appearance panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-VIEW-6]
 satisfies: [F-VIEW-6.AC1, F-VIEW-6.AC2, F-VIEW-6.AC4]
 over: SCR-SHELL-02
 source: [SRC-26#p16, SRC-24#p19, SRC-15#p21]
-hash: 8dcda9dd4fec
-pins: [definition@0.2.0]
+hash: 08e610160f96
+pins: [definition@0.3.0]
 ---
 
 E1: Swatch groups "Wood", "Metal", "Translucent", "Glowing" | the built-in appearances | such as "Walnut", "Maple", "PETG translucent"; a swatch and a name each

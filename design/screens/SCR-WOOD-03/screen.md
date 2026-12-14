@@ -2,15 +2,15 @@
 id: SCR-WOOD-03
 title: Joinery
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-3, F-WOOD-8 (S3 I5)]
 satisfies: [F-WOOD-3.AC1, F-WOOD-3.AC2, F-WOOD-3.AC3, F-WOOD-3.AC5]
 source: [SRC-16#p20, SRC-26#p10]
-hash: 040bb3ac70a6
-pins: [definition@0.2.0]
+hash: 9d0f1939db94
+pins: [definition@0.3.0]
 ---
 
 E1: Joint type | — | picture list: "Dado", "Rabbet", "Mortise and tenon", "Dowel", "Pocket hole", "Box joint"

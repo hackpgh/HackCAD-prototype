@@ -2,15 +2,16 @@
 id: SCR-SKETCH-03
 title: Corners panel
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: SKETCH
 serves: [F-SKT-7]
 satisfies: [F-SKT-7.AC1, F-SKT-7.AC2, F-SKT-7.AC3, F-SKT-7.AC4, F-SKT-7.AC6]
 source: [SRC-15#p40, SRC-18#p14, SRC-18#p15, SRC-18#p16]
 maturity: draft
-hash: 1e3bd74e9009
-pins: [definition@0.2.0]
+hash: 3f3ad32bfac4
+pins: [definition@0.3.0]
+refs: [SCR-PARAM-02]
 ---
 
 E1: Corner map | a small copy of the shape with one button per corner, showing its group letter and colour | click selects the corner and opens Own value; drag a button onto another group's letter to join that group

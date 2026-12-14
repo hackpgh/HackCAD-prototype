@@ -1,0 +1,56 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/help"
+@Screen(title: "camera slider — HackCAD", id: "SCR-SHELL-10", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", saved: "Saved", units: "mm · 0.01", selected: "2 edges", hint: "Click a point, edge or face") tools: {
+  ToolButton("Parameters"); ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+  Separator()
+  ToolButton("Section"); ToolButton("Measure", checked: true)
+} left: {
+  Label("Model tree")
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("Base") { ProcessChip(process: "print") }
+        TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+        TreeWidgetItem("Rail") { ProcessChip(process: "bought") }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Motion") }
+} viewport: {
+  VStack { Viewport(picture: "SCR-SHELL-10/viewport.svg", cube: "shared/cube-iso.svg") }.id("E5").ref("F-VIEW-7.AC3")
+} right: {
+  Label("Measure").bold()
+  VBoxLayout(alignment: .leading, spacing: 10) {
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 8) { Text("Picks").foregroundStyle(.secondary); Callout(1) }
+      HStack { Text("1  Edge of Base"); Spacer(); ToolButton("✕") }.padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+      HStack { Text("2  Edge of Base"); Spacer(); ToolButton("✕") }.padding(4).frame(maxWidth: .infinity).background(.surface).border(.separator)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E1")
+    VStack(alignment: .leading, spacing: 2) {
+      HStack(spacing: 8) { Text("Distance").foregroundStyle(.secondary); Callout(2) }
+      HStack(spacing: 8) { Text("52.00 mm").font(.title); Spacer(); Callout(4); PushButton("Copy").id("E4").ref("F-VIEW-7.AC5") }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E2")
+    Separator()
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 8) { Text("More values").foregroundStyle(.secondary); Callout(3) }
+      ValueRow(name: "Centre to centre", value: "60.00 mm")
+      ValueRow(name: "Along X", value: "52.00 mm")
+      ValueRow(name: "Along Y", value: "0.00 mm")
+      ValueRow(name: "Along Z", value: "0.00 mm")
+    }
+    .frame(maxWidth: .infinity, alignment: .leading).id("E3").ref("F-VIEW-7.AC1")
+    Spacer()
+    HStack(spacing: 8) { Spacer(); Callout(6); HStack(spacing: 8) { PushButton("Clear"); PushButton("Done", default: true) }.id("E6") }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Sketch: base"); Step(label: "Extrude 1"); Step(label: "Hole: bearing"); Step(label: "Holes: M8"); Step(label: "Holes: corners"); RollbackBar()
+}

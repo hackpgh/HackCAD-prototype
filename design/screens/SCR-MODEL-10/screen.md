@@ -2,15 +2,15 @@
 id: SCR-MODEL-10
 title: Split, Lip and Two-part enclosure
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-FEAT-7, F-FEAT-4 (E6 E7 E8 S3), F-FEAT-12 (E9)]
 satisfies: [F-FEAT-7.AC1, F-FEAT-7.AC3, F-FEAT-7.AC5, F-FEAT-4.AC5, F-FEAT-12.AC5]
 source: [SRC-16#p21, SRC-18#p25, SRC-18#p33, SRC-19#p15, SRC-24#p12]
-hash: 008588a388ac
-pins: [definition@0.2.0]
+hash: 64c6b269e67e
+pins: [definition@0.3.0]
 ---
 
 E1: Bodies | picked bodies | bodies that share a shell are offered together: "Outer + liner, both".

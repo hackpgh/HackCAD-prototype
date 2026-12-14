@@ -1,0 +1,54 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "pocket-arcade — HackCAD", id: "DLG-ELEC-04", device: .wide)
+
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selected", hint: "Untick any control you do not want an opening for") tools: {
+  ToolSets(selected: "Model")
+  Separator()
+  ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Chamfer"); ToolButton("Shell"); ToolButton("Split"); ToolButton("Cutout", checked: true); ToolButton("Boss"); ToolButton("Insert part"); ToolButton("Test fit")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Controller board", hasChildren: true) { ProcessChip(process: "CNC") }
+    TreeWidgetItem("Front shell") { ProcessChip(process: "print", on: true) }.selected()
+    TreeWidgetItem("Back shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("Display 5 in") { ProcessChip(process: "bought") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Controls"); ListWidgetItem("Power") }
+} viewport: {
+  BoardPicture(picture: "DLG-ELEC-04/openings.svg", height: 682, face: "shared/cube-iso.svg").id("E6")
+} right: {
+  VBoxLayout(spacing: 7) {
+    Label("Control openings").bold()
+    HBoxLayout(spacing: 6) { Label("From board · Controller board"); Callout(1) }
+    GridLayout(columns: 2, spacing: 6) {
+      CheckBox("D-pad", checked: true); CheckBox("A", checked: true)
+      CheckBox("B", checked: true); CheckBox("X", checked: true)
+      CheckBox("Y", checked: true); CheckBox("Start", checked: true)
+      CheckBox("Select", checked: true); CheckBox("stick", checked: true)
+    }
+    .padding(7).border(.separator).id("E1")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Clearance: cap size +").frame(width: 130); LineEdit("0.4 mm").state(.focused).id("E2"); Callout(2) }
+    HBoxLayout(spacing: 6) { Label("Chamfer:").frame(width: 130); LineEdit("0.6 mm").id("E3"); Callout(3) }
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Stack-up · A").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 5) {
+      Image("DLG-ELEC-04/section.svg").resizable().frame(width: 246, height: 170)
+      Text("Switch 4.3 mm · cap 8.0 mm · opening 8.4 mm").font(.caption)
+      Text("Cap stands 1.2 mm above the case")
+    }
+    .id("E4")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Stick travel:"); Text("✓ Full travel").foregroundStyle(.green).id("E5"); Callout(5); Spacer() }
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Split: lip"); Step(label: "Display (ref)"); Step(label: "Cutout: window"); Step(label: "Cutout: controls · preview", state: "active")
+  RollbackBar()
+}

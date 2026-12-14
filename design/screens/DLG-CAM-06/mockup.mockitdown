@@ -1,0 +1,46 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/cam"
+@Screen(title: "Height map", id: "DLG-CAM-06", device: .fit, chrome: "windows", window: "dialog")
+
+VStack(alignment: .leading, spacing: 16) {
+  HStack(alignment: .top, spacing: 20) {
+    VStack(alignment: .leading, spacing: 10) {
+      HStack(spacing: 8) { Text("Map").bold(); Callout(5); Spacer(); AmberLine(text: "11 of 15 points").frame(width: 130) }
+      VStack(alignment: .leading, spacing: 8) {
+        Image("DLG-CAM-06/map.svg").resizable().frame(width: 560, height: 330)
+        HStack(spacing: 24) { Text("Highest: point 8, +0.17 mm"); Text("Lowest: point 1, −0.04 mm") }
+      }
+      .id("E5")
+    }
+    VStack(alignment: .leading, spacing: 14) {
+      HStack(spacing: 8) {
+        HStack(spacing: 8) { Text("Columns"); SpinBox(value: 5).frame(width: 56); Text("Rows"); SpinBox(value: 3).frame(width: 56) }.id("E1")
+        Callout(1)
+      }
+      HStack(spacing: 8) { HStack(spacing: 8) { Text("Method"); Text("Touch off by hand").bold() }.id("E2").ref("F-CAM-6.AC5"); Callout(2) }
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
+          Text("Move to point 12. Lower the bit until it just touches the copper. Type the Z you read.")
+          HStack(spacing: 8) { Text("Point 12"); LineEdit("0.06 mm").state(.focused).frame(width: 90); PushButton("Next point", default: true) }
+        }
+        .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(.surface).border(.blue).cornerRadius(3).id("E4")
+        Callout(4)
+      }
+      Divider()
+      StateCaption(text: "On a machine with a probe, the method is Probe and the steps are:")
+      HStack(alignment: .top, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 8) { Text("1"); PushButton("Save probe file") }
+          HStack(spacing: 8) { Text("2"); Text("Run it") }
+          HStack(spacing: 8) { Text("3"); PushButton("Load results") }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).id("E3")
+        Callout(3)
+      }
+    }
+    .frame(width: 320)
+  }
+  HStack(spacing: 8) { PushButton("Turn off height map"); Spacer() }
+}
+.padding(16)

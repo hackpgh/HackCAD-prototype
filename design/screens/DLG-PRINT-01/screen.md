@@ -2,15 +2,15 @@
 id: DLG-PRINT-01
 title: Printer picker and printer profile
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: PRINT
 serves: [F-PRT-1]
 satisfies: [F-PRT-1.AC1, F-PRT-1.AC2, F-PRT-1.AC4, F-PRT-1.AC5]
 source: [SRC-24#p22, SRC-27#p23, SRC-18#p5]
-hash: 94f7f4328b48
-pins: [definition@0.2.0]
+hash: ec7a0e7df44a
+pins: [definition@0.3.0]
 ---
 
 E1: Printer list | shipped and space profiles | one card per printer with picture, name, bed size ("250 × 210 × 220 mm") and slots ("1 slot", "4 slots"); single choice

@@ -2,15 +2,15 @@
 id: DLG-CAM-01
 title: Job setup
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: CAM
 kind: Panel
 serves: [F-CAM-1, F-CAM-4 (E6 E7)]
 satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC3, F-CAM-4.AC4]
-hash: e9dfda184d90
-pins: [definition@0.2.0]
+hash: d4997aad47ed
+pins: [definition@0.3.0]
 ---
 
 E1: Machine | profiles, space library first | Drop-down with "Ready" or "Not ready: travel missing" beside each name; New machine at the end

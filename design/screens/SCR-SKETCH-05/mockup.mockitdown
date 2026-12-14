@@ -1,0 +1,37 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "pocket arcade — HackCAD", id: "SCR-SKETCH-05", device: .wide)
+
+SketchWindow() tools: {
+  SketchTools(active: "Text"); Spacer(); FinishSketch()
+} left: {
+  TreePanel {
+    TreeWidgetItem("Case") { ProcessChip(process: "print") }
+    TreeWidgetItem("Main board") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: label").selected()
+  }
+} viewport: {
+  CanvasStage(picture: "SCR-SKETCH-05/canvas.svg") { Label("") }
+} hint: {
+  Label("")
+  Spacer()
+  ShowToggle()
+} right: {
+  Label("Text").bold()
+  VStack(alignment: .leading, spacing: 10) {
+    FormLayout {
+      FormRow("Words:") { LineEdit("POCKET").state(.focused).id("E1"); Callout(1) }
+      FormRow("Font:") { ComboBox(items: ["Inter Bold"], currentText: "Inter Bold").bold().id("E2"); Callout(2) }
+      FormRow("Height:") { LineEdit("10 mm").id("E3"); Callout(3) }
+    }
+    HStack(spacing: 6) { Label("Align:"); HStack(spacing: 0) { PushButton("Left"); PushButton("Centre", checked: true); PushButton("Right") }.id("E4"); Callout(4) }
+    Spacer()
+    HStack(spacing: 8) { Spacer(); Callout(5); HStack(spacing: 8) { PushButton("Cancel"); PushButton("OK", default: true) }.id("E5") }
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Case shell"); Step(label: "Openings"); Step(label: "Sketch: label", state: "active"); RollbackBar()
+} status: {
+  Label("Fully defined")
+}

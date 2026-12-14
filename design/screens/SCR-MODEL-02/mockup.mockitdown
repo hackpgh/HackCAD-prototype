@@ -1,0 +1,60 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "parts-tray — HackCAD", id: "SCR-MODEL-02", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", hint: "Click the step to roll back to it") tools: {
+  ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Revolve"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Shell"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+} left: {
+  LeftPanel {
+    TreeWidgetItem("⚠ Tray", expanded: true) {
+      TreeWidgetItem("Tray body") { ProcessChip(process: "print"); Image(systemName: "eye") }
+      TreeWidgetItem("Sketch 1") { Image(systemName: "eye.slash") }
+    }
+  }
+} viewport: {
+  ZStack(alignment: .bottomLeading) {
+    ZStack(alignment: .bottomTrailing) {
+      ModelView(picture: "SCR-MODEL-02/viewport.svg", cube: "shared/cube-iso.svg", height: 548)
+      VStack(alignment: .trailing, spacing: 8) {
+        HStack(alignment: .top, spacing: 6) {
+          Callout(6)
+          FloatCard(width: 222) {
+            Image("SCR-MODEL-02/preview.svg").resizable().frame(width: 200, height: 138)
+            Text("Step 4 of 7 · Shell 1").bold()
+            Text("wall 2 mm").foregroundStyle(.secondary)
+            PushButton("Split view (V)")
+            Text("Click the step to roll back to it").font(.caption).foregroundStyle(.secondary)
+          }
+          .id("E6")
+        }
+        Text("1 free").font(.caption).padding(.horizontal, 10).padding(.vertical, 3).background(.surface).border(.separator).cornerRadius(9)
+      }
+      .padding(10)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      FloatCard(width: 142) {
+        Text("Edit"); Text("Rename"); Text("Switch on"); Text("Only when"); Text("Roll back to here"); Divider(); Text("Delete")
+      }
+      .id("E9")
+      Callout(9)
+    }
+    .padding(.leading, 112).padding(.bottom, 4)
+  }
+} right: {
+  ToolPanel(title: "Properties") fields: { Text("Select something to see its settings").foregroundStyle(.secondary) } buttons: { Label("") }
+} history: {
+  StepPicture(name: "Sketch 1", value: "outline 60 × 40") picture: { Image("SCR-MODEL-02/sketch.svg").resizable().frame(width: 130, height: 86).id("E2") } mark: { Callout(2); Circle().fill(.blue).frame(width: 9, height: 9).id("E5"); Callout(5) }
+  StepPicture(name: "Extrude 1", value: "height = 30") picture: { Image("SCR-MODEL-02/extrude.svg").resizable().frame(width: 130, height: 86) } mark: { Callout(1) }.id("E1")
+  StepPicture(name: "Fillet 1", value: "r_top = 8", state: "off") picture: { Image("SCR-MODEL-02/fillet.svg").resizable().frame(width: 130, height: 86) } mark: { Callout(4) }.id("E4")
+  StepPicture(name: "Shell 1", value: "wall = 2", state: "hover") picture: { Image("SCR-MODEL-02/shell.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Hole 1", value: "M3, side") picture: { Image("SCR-MODEL-02/hole.svg").resizable().frame(width: 130, height: 86) } mark: { Image(systemName: "link").id("E8"); Callout(8) }
+  StepPicture(name: "Pattern 1", value: "spacing = 8", state: "failed") picture: { Image("SCR-MODEL-02/pattern.svg").resizable().frame(width: 130, height: 86) } mark: { Image(systemName: "link"); Link("Fix", destination: "#") }
+  ZStack {
+    StepPicture(name: "Chamfer 1", value: "1 mm", state: "pending") picture: { Image("SCR-MODEL-02/chamfer.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+    Image("SCR-MODEL-02/notbuilt.svg").resizable().frame(width: 142, height: 144)
+  }
+  VStack(spacing: 4) { Callout(3); VStack(spacing: 0) { Text("▶").foregroundStyle(.blue); Rectangle().fill(.blue).frame(width: 4, height: 96) }.id("E3") }.padding(.horizontal, 6)
+  Spacer()
+  VStack(spacing: 6) { ToolButton("Hide pictures", checked: true).id("E7"); Callout(7) }
+}

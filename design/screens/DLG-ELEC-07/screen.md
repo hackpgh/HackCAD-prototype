@@ -2,15 +2,15 @@
 id: DLG-ELEC-07
 title: Reference board
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: ELEC
 source: [SRC-23#p13, SRC-15#p23, SRC-18#p38]
 serves: [F-ELEC-9 (E1 E2 E3 E4 I2), F-ELEC-7 (E5 E6 E7 E8 S2 S3 I3)]
 satisfies: [F-ELEC-9.AC4, F-ELEC-9.AC5, F-ELEC-7.AC7]
 maturity: draft
-hash: fcc4e167a85c
-pins: [definition@0.2.0]
+hash: 25aa1752a3ce
+pins: [definition@0.3.0]
 ---
 
 E1: Size | length, width, thickness | any unit; what was typed is kept ("100 mm" in an inch project)

@@ -2,15 +2,15 @@
 id: DLG-WOOD-02
 title: Turning template
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: WOOD
 serves: [F-WOOD-5]
 satisfies: [F-WOOD-5.AC3, F-WOOD-5.AC4]
 source: [SRC-26#p8]
-hash: 7e358bc1d8be
-pins: [definition@0.2.0]
+hash: 1faa95f7cbf3
+pins: [definition@0.3.0]
 ---
 
 E1: Scale | — | fixed at "1:1"

@@ -559,7 +559,65 @@ flowchart TD
 
 **Purpose.** This dialog offers every way to get a board into the project: draw it, link it from KiCad, plan it on a proto board, or describe a board that already exists.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "Add board", id: "DLG-ELEC-01", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 18) {
+  Framed(title: "Add board", width: 850) {
+    VBoxLayout(spacing: 12) {
+      HStack(spacing: 8) {
+        HStack(alignment: .top, spacing: 10) {
+          RouteCard(picture: "DLG-ELEC-01/draw.svg", name: "Draw a board here", line: "Mill it in the space")
+          RouteCard(picture: "DLG-ELEC-01/kicad.svg", name: "Link a KiCad file", line: "Made by a fab house")
+          RouteCard(picture: "DLG-ELEC-01/proto.svg", name: "Proto board", line: "Plan and test on a breadboard or perfboard", selected: true)
+          RouteCard(picture: "DLG-ELEC-01/reference.svg", name: "Reference board", line: "Type the size of a board you have")
+        }
+        .id("E1")
+        Callout(1)
+      }
+      Separator()
+      HStack(spacing: 8) { Label("Proto board").bold(); Callout(4) }
+      LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+        HStack(spacing: 6) {
+          TypeRow(picture: "DLG-ELEC-01/breadboard.svg", name: "Breadboard", line: "5-hole rows, power rails")
+        }
+        TypeRow(picture: "DLG-ELEC-01/perfboard.svg", name: "Perfboard", line: "Every pad is separate", selected: true)
+        TypeRow(picture: "DLG-ELEC-01/stripboard.svg", name: "Stripboard", line: "Copper strips")
+        TypeRow(picture: "DLG-ELEC-01/bus.svg", name: "Bus-pattern board", line: "Rows and rails, soldered")
+      }
+      .frame(width: 786).id("E4")
+      HBoxLayout(spacing: 8) {
+        HBoxLayout(spacing: 8) { Label("Columns:"); SpinBox(value: 24).frame(width: 70); Label("Rows:"); SpinBox(value: 18).frame(width: 70); Label("holes").foregroundStyle(.secondary) }.id("E5")
+        Callout(5)
+        Spacer()
+      }
+      HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Add board", default: true).id("E7"); Callout(7) }
+    }
+    .padding(16)
+  }
+  HStack(alignment: .top, spacing: 14) {
+    OtherState(when: "Draw a board here is picked", width: 236) {
+      HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Continue", default: true).id("E2"); Callout(2) }
+    }
+    OtherState(when: "Link a KiCad file is picked", width: 310) {
+      Label("Pick a .kicad_pcb, .step or .stp file").foregroundStyle(.secondary)
+      HBoxLayout(spacing: 6) { LineEdit("pocket-arcade.kicad_pcb"); PushButton("Browse…"); Callout(3) }.id("E3")
+    }
+    OtherState(when: "Breadboard is picked", width: 130) {
+      ComboBox(items: ["Full", "Half", "Mini"], currentText: "Half")
+    }
+  }
+  OtherState(when: "Reference board is picked", width: 340) {
+    HBoxLayout(spacing: 8) { HBoxLayout(spacing: 8) { PushButton("Type measurements"); PushButton("Board from photo") }.id("E6"); Callout(6); Spacer() }
+  }
+}
+.padding(6)
+```
 
 **States.**
 
@@ -598,7 +656,57 @@ flowchart TD
 
 **Purpose.** One dialog asks the few things HackCAD needs to turn a breadboard into a board. The defaults suit a small single-sided board milled in the space.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "Promote", id: "DLG-ELEC-02", device: .fit, chrome: "none")
+
+VStack(alignment: .leading, spacing: 18) {
+  Framed(title: "Promote", width: 560) {
+    VBoxLayout(spacing: 12) {
+      FormLayout {
+        FormRow("Board size:") { ComboBox(items: ["Fit to parts", "70 × 50 mm", "100 × 70 mm"], currentText: "Fit to parts").state(.focused).id("E1"); Callout(1) }
+        FormRow("Copper sides:") { HBoxLayout(spacing: 12) { RadioButton("Single-sided", checked: true); RadioButton("Double-sided") }.id("E2"); Callout(2) }
+        FormRow("Machine and bit:") {
+          VBoxLayout(spacing: 5) {
+            ComboBox(items: ["Shapeoko 3 XL"], currentText: "Shapeoko 3 XL")
+            ComboBox(items: ["30° V-bit, 0.1 mm tip"], currentText: "30° V-bit, 0.1 mm tip")
+            Text("Traces 0.6 mm, gaps 0.4 mm").foregroundStyle(.secondary)
+          }
+          .id("E3")
+          Callout(3)
+        }
+        FormRow("Parts side:") { VBoxLayout(spacing: 6) { RadioButton("Bare side (solder on the copper side)", checked: true); RadioButton("Copper side") }.id("E4"); Callout(4) }
+        FormRow("Priority:") { HBoxLayout(spacing: 12) { RadioButton("Fewest jumpers", checked: true); RadioButton("Smallest board") }.id("E5"); Callout(5) }
+        FormRow("Rail names:") {
+          VBoxLayout(spacing: 5) {
+            HBoxLayout(spacing: 6) { Label("Rail + (bottom):").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "5V", editable: true) }
+            HBoxLayout(spacing: 6) { Label("Rail − (bottom):").frame(width: 100); ComboBox(items: ["5V", "3V3", "GND"], currentText: "GND", editable: true) }
+          }
+          .id("E6")
+          Callout(6)
+        }
+      }
+      VStack(alignment: .leading, spacing: 6) {
+        Text("ⓘ  2 parts are not on the breadboard: C1, C2. They will be added beside the others.")
+        Text("ⓘ  3 connections are not wired yet. The board will include them.")
+      }
+      .padding(9).frame(maxWidth: .infinity, alignment: .leading).border(.separator).cornerRadius(4)
+      HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Promote", default: true).id("E7"); Callout(7) }
+    }
+    .padding(16).frame(maxWidth: .infinity)
+  }
+  OtherState(when: "When Perfboard was chosen, this replaces Board size to Priority", width: 560) {
+    FormLayout {
+      FormRow("Perfboard size:") { HBoxLayout(spacing: 8) { ComboBox(items: ["Fit to parts", "Columns × rows"], currentText: "Fit to parts"); SpinBox(value: 24).disabled(); Label("×"); SpinBox(value: 18).disabled() }.id("E8"); Callout(8) }
+    }
+  }
+}
+.padding(6)
+```
 
 **States.**
 
@@ -635,7 +743,67 @@ flowchart TD
 
 **Purpose.** This dialog wraps a printable case around a board or a plate of modules. The values come from the printer profile and can be changed.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "mill-stand — HackCAD", id: "DLG-ELEC-03", device: .wide)
+
+AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood", selected: "Controller board selected", hint: "Openings and vents are suggested from the board's parts") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring"); ToolButton("Pin map"); ToolButton("Enclosure", checked: true); ToolButton("Design check")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Pod") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Controller board") { Chip2(text: "Reference", color: .gray, width: 82) }.selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  BoardPicture(picture: "DLG-ELEC-03/enclosure.svg", height: 682, face: "shared/cube-iso.svg").id("E10")
+} right: {
+  VBoxLayout(spacing: 7) {
+    Label("Enclosure from board").bold()
+    HBoxLayout(spacing: 6) { Label("Board:"); ComboBox(items: ["Controller board"], currentText: "Controller board").id("E1"); Callout(1) }
+    HBoxLayout(spacing: 6) { Label("Wall:"); LineEdit("2 mm").id("E2"); Callout(2) }
+    HBoxLayout(spacing: 6) { Label("Clearance:"); LineEdit("1 mm").id("E3"); Callout(3) }
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Standoffs").bold(); Callout(4) }
+    VBoxLayout(spacing: 6) {
+      ComboBox(items: ["Screw into plastic", "Heat-set insert"], currentText: "Heat-set insert")
+      HBoxLayout(spacing: 6) { Label("Screw:"); ComboBox(items: ["M2.5", "M3"], currentText: "M3"); Label("Height:"); LineEdit("5 mm").frame(width: 60) }
+    }
+    .id("E4")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Lid:"); ComboBox(items: ["Snap fit", "Screws"], currentText: "Snap fit").id("E5"); Callout(5) }
+    HBoxLayout(spacing: 6) { Label("Fan:"); ComboBox(items: ["None", "30 mm", "40 mm"], currentText: "40 mm").id("E6"); Callout(6) }
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Openings").bold(); Callout(7) }
+    VBoxLayout(spacing: 7) {
+      CheckBox("USB", checked: true)
+      CheckBox("Power", checked: true)
+      CheckBox("microSD", checked: true)
+    }
+    .id("E7")
+    HBoxLayout(spacing: 6) { Label("      "); CheckBox("Finger notch", checked: true).id("E8"); Callout(8); Spacer() }
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Vents").bold(); Callout(9) }
+    VBoxLayout(spacing: 6) { CheckBox("Motor drivers (3)", checked: true) }.id("E9")
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Labels"); Step(label: "Wiring"); Step(label: "Board (ref)"); Step(label: "Enclosure · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -675,7 +843,64 @@ flowchart TD
 
 **Purpose.** This dialog cuts an opening for every button and stick on a board. A live section shows how the switch, the cap and the opening stack up.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "pocket-arcade — HackCAD", id: "DLG-ELEC-04", device: .wide)
+
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Front shell selected", hint: "Untick any control you do not want an opening for") tools: {
+  ToolSets(selected: "Model")
+  Separator()
+  ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Chamfer"); ToolButton("Shell"); ToolButton("Split"); ToolButton("Cutout", checked: true); ToolButton("Boss"); ToolButton("Insert part"); ToolButton("Test fit")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Controller board", hasChildren: true) { ProcessChip(process: "CNC") }
+    TreeWidgetItem("Front shell") { ProcessChip(process: "print", on: true) }.selected()
+    TreeWidgetItem("Back shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("Display 5 in") { ProcessChip(process: "bought") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Controls"); ListWidgetItem("Power") }
+} viewport: {
+  BoardPicture(picture: "DLG-ELEC-04/openings.svg", height: 682, face: "shared/cube-iso.svg").id("E6")
+} right: {
+  VBoxLayout(spacing: 7) {
+    Label("Control openings").bold()
+    HBoxLayout(spacing: 6) { Label("From board · Controller board"); Callout(1) }
+    GridLayout(columns: 2, spacing: 6) {
+      CheckBox("D-pad", checked: true); CheckBox("A", checked: true)
+      CheckBox("B", checked: true); CheckBox("X", checked: true)
+      CheckBox("Y", checked: true); CheckBox("Start", checked: true)
+      CheckBox("Select", checked: true); CheckBox("stick", checked: true)
+    }
+    .padding(7).border(.separator).id("E1")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Clearance: cap size +").frame(width: 130); LineEdit("0.4 mm").state(.focused).id("E2"); Callout(2) }
+    HBoxLayout(spacing: 6) { Label("Chamfer:").frame(width: 130); LineEdit("0.6 mm").id("E3"); Callout(3) }
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Stack-up · A").bold(); Callout(4) }
+    VStack(alignment: .leading, spacing: 5) {
+      Image("DLG-ELEC-04/section.svg").resizable().frame(width: 246, height: 170)
+      Text("Switch 4.3 mm · cap 8.0 mm · opening 8.4 mm").font(.caption)
+      Text("Cap stands 1.2 mm above the case")
+    }
+    .id("E4")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Stick travel:"); Text("✓ Full travel").foregroundStyle(.green).id("E5"); Callout(5); Spacer() }
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Split: lip"); Step(label: "Display (ref)"); Step(label: "Cutout: window"); Step(label: "Cutout: controls · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -709,7 +934,70 @@ flowchart TD
 
 **Purpose.** This dialog writes the machine's own numbers as settings for its firmware.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "Export config", id: "DLG-ELEC-05", device: .fit, chrome: "none")
+
+struct CfgLine: View {
+  var key: String
+  var value: String = ""
+  var model: Bool = false
+  var body: some View {
+    HStack(spacing: 6) {
+      Text(key).font(.system(size: 11, design: .monospaced))
+      if value != "" {
+        if model { Text(value).font(.system(size: 11, design: .monospaced)).bold().foregroundStyle(.blue).underline() } else { Text(value).font(.system(size: 11, design: .monospaced)) }
+      }
+      Spacer()
+    }
+  }
+}
+
+VStack(alignment: .leading, spacing: 18) {
+  Framed(title: "Export config", width: 880) {
+    VBoxLayout(spacing: 12) {
+      HBoxLayout(spacing: 8) { Label("Firmware:"); HBoxLayout(spacing: 12) { RadioButton("FluidNC", checked: true); RadioButton("Marlin"); RadioButton("Custom script") }.id("E1"); Callout(1); Spacer() }
+      HBoxLayout(spacing: 8) { Label("Axes").bold(); Callout(2); Spacer() }
+      TableView(columns: ["Axis", "Steps", "From", "Travel limits", "From", "Pins", "From"], rows: [
+        ["Slide", "80 per mm", "belt 20T, 1/16 steps", "0 to 500 mm", "parameter travel", "26, 25", "pin map"],
+        ["Pan", "26.67 per °", "gear 3:1, 1/16 steps", "−45° to 45°", "joint limits", "27, 14", "pin map"]
+      ], rowHeaders: false).id("E2")
+      HBoxLayout(spacing: 8) { Label("Preview · config.yaml").bold(); Callout(4); Spacer(); Text("Highlighted").bold().foregroundStyle(.blue).underline(); Text("= from the model").foregroundStyle(.secondary) }
+      ScrollView {
+        VStack(alignment: .leading, spacing: 3) {
+          CfgLine(key: "name:", value: "camera-slider", model: true)
+          CfgLine(key: "axes:")
+          CfgLine(key: "  x:")
+          CfgLine(key: "    steps_per_mm:", value: "80.000", model: true)
+          CfgLine(key: "    max_travel_mm:", value: "500.000", model: true)
+          CfgLine(key: "    motor0:")
+          CfgLine(key: "      limit_neg_pin:", value: "gpio.34", model: true)
+          CfgLine(key: "      step_pin:", value: "gpio.26", model: true)
+          CfgLine(key: "      direction_pin:", value: "gpio.25", model: true)
+          CfgLine(key: "  a:")
+          CfgLine(key: "    steps_per_mm:", value: "26.667", model: true)
+          CfgLine(key: "    max_travel_mm:", value: "90.000", model: true)
+          CfgLine(key: "    motor0:")
+          CfgLine(key: "      step_pin:", value: "gpio.27", model: true)
+          CfgLine(key: "      direction_pin:", value: "gpio.14", model: true)
+        }
+        .padding(10)
+      }
+      .frame(height: 290).background(.surface).border(.separator).id("E4")
+      HBoxLayout(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Save", default: true).id("E5"); Callout(5) }
+    }
+    .padding(16).frame(maxWidth: .infinity)
+  }
+  OtherState(when: "When Custom script is picked", width: 520) {
+    HBoxLayout(spacing: 8) { Label("Script template:"); HBoxLayout(spacing: 6) { LineEdit("slider-moves.tmpl"); PushButton("Browse…") }.id("E3"); Callout(3) }
+  }
+}
+.padding(6)
+```
 
 **States.**
 
@@ -741,7 +1029,73 @@ flowchart TD
 
 **Purpose.** This dialog gathers ready-made modules on a printed plate with a standoff under every mounting hole. The same standoffs can be added to a body when one module is dropped onto it.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "camera-slider — HackCAD", id: "DLG-ELEC-06", device: .fit, chrome: "none")
+
+WindowAndStates(title: "camera-slider — HackCAD") window: {
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "16 standoffs", hint: "Drag modules on the plate · they push apart to keep 2 mm clear") tools: {
+  HBoxLayout(spacing: 0) { ToolButton("Model"); ToolButton("Motion"); ToolButton("Electronics", checked: true) }
+  Separator()
+  ToolButton("Place module"); ToolButton("Mounting plate", checked: true); ToolButton("Wiring"); ToolButton("Cable chain"); ToolButton("Enclosure"); ToolButton("Pin map"); ToolButton("Design check")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("ESP32 DevKit") { ProcessChip(process: "bought") }
+    TreeWidgetItem("TMC2209 × 2") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Buck 12 V to 5 V") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Mounting plate") { ProcessChip(process: "print", on: true) }.selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library · Electronics")
+  ListWidget { ListWidgetItem("ESP32 DevKit"); ListWidgetItem("TMC2209 driver"); ListWidgetItem("DC barrel jack"); ListWidgetItem("Buck 12 V to 5 V") }
+} viewport: {
+  BoardPicture(picture: "DLG-ELEC-06/plate.svg", height: 648).frame(height: 682).id("E5")
+} right: {
+  VBoxLayout(spacing: 9) {
+    Label("Mounting plate").bold()
+    HBoxLayout(spacing: 6) { Label("Modules"); Callout(1) }
+    TableView(columns: ["Module", "Holes"], rows: [["ESP32 DevKit", "4"], ["TMC2209 driver", "4"], ["TMC2209 driver", "4"], ["Buck 12 V to 5 V", "4"]], selection: [2], rowHeaders: false).id("E1")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Plate"); Callout(2) }
+    VBoxLayout(spacing: 6) {
+      ComboBox(items: ["Fit to modules"], currentText: "Fit to modules")
+      HBoxLayout(spacing: 6) { Label("Thickness:"); LineEdit("3 mm") }
+    }
+    .id("E2")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Standoffs"); Callout(3) }
+    VBoxLayout(spacing: 6) {
+      ComboBox(items: ["Heat-set insert", "Screw into plastic"], currentText: "Heat-set insert")
+      HBoxLayout(spacing: 6) { Label("Height:"); LineEdit("6 mm") }
+      Text("16 standoffs · M2.5 heat-set inserts").foregroundStyle(.secondary)
+    }
+    .id("E3")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Spacing:"); LineEdit("2 mm").id("E4"); Callout(4) }
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Gear link"); Step(label: "Modules"); Step(label: "Mounting plate · preview", state: "active")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "The panel when one module is dropped on a body", width: 330) {
+    Label("Insert as").bold()
+    HBoxLayout(spacing: 8) {
+      VBoxLayout(spacing: 7) { RadioButton("Part"); RadioButton("Part + standoffs", checked: true); RadioButton("Reference") }.id("E6")
+      Callout(6); Spacer()
+    }
+    OkCancel()
+  }
+}
+```
 
 **States.**
 
@@ -775,7 +1129,88 @@ flowchart TD
 
 **Purpose.** This dialog describes a board that is not in the library, either by typing its measurements or by tracing a phone photo taken over a ruler.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "mill-stand — HackCAD", id: "DLG-ELEC-07", device: .fit, chrome: "none")
+
+WindowAndStates(title: "mill-stand — HackCAD") window: {
+AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood", selected: "USB port selected", hint: "Click a board edge to add a port") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board", checked: true); ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring"); ToolButton("Pin map"); ToolButton("Enclosure"); ToolButton("Design check")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Pod") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Controller board") { Chip2(text: "Reference", color: .gray, width: 82) }.selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  BoardPicture(picture: "DLG-ELEC-07/board.svg", height: 648).frame(height: 682)
+} right: {
+  VBoxLayout(spacing: 8) {
+    Label("Reference board").bold()
+    SegmentedControl(items: ["Type measurements", "Board from photo"], selection: "Type measurements")
+    HBoxLayout(spacing: 6) { Label("Size").bold(); Callout(1) }
+    VBoxLayout(spacing: 5) {
+      HBoxLayout(spacing: 5) { Label("Length:"); LineEdit("100 mm"); Label("Width:"); LineEdit("70 mm") }
+      HBoxLayout(spacing: 5) { Label("Thickness:"); LineEdit("1.6 mm") }
+    }
+    .id("E1")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Mounting holes").bold(); Callout(2) }
+    VBoxLayout(spacing: 5) {
+      HBoxLayout(spacing: 5) { Label("Number:"); SpinBox(value: 4); Label("Diameter:"); LineEdit("3.2 mm") }
+      HBoxLayout(spacing: 5) { Label("Spacing:"); LineEdit("92 mm"); Label("×"); LineEdit("62 mm") }
+    }
+    .id("E2")
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Ports").bold(); Callout(3) }
+    TableView(columns: ["Name", "Width", "Height", "Above"], rows: [["Power", "12 mm", "11 mm", "0 mm"], ["USB", "12 mm", "11 mm", "0 mm"]], selection: [1], rowHeaders: false).id("E3")
+    Text("Above = height above the board").font(.caption).foregroundStyle(.secondary)
+    Separator()
+    HBoxLayout(spacing: 6) { Label("Tallest part").bold(); Callout(4) }
+    HBoxLayout(spacing: 5) { Label("Above:"); LineEdit("14 mm"); Label("Below:"); LineEdit("2 mm") }.id("E4")
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Labels"); Step(label: "Wiring"); Step(label: "Board (ref) · preview", state: "active")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "The page Board from photo", width: 860) {
+    HStack(alignment: .top, spacing: 16) {
+      Image("DLG-ELEC-07/photo.svg").resizable().frame(width: 470, height: 270).id("E6")
+      VBoxLayout(spacing: 9) {
+        HBoxLayout(spacing: 6) {
+          VBoxLayout(spacing: 6) {
+            Text("Take the photo from straight above, with a ruler beside the board.")
+            HBoxLayout(spacing: 6) { LineEdit("controller.jpg"); PushButton("Browse…") }
+          }
+          .id("E5")
+          Callout(5)
+        }
+        HBoxLayout(spacing: 6) { Label("Ruler line:"); LineEdit("100 mm") }
+        HBoxLayout(spacing: 6) { Label("Trace:"); HBoxLayout(spacing: 2) { PushButton("Outline", checked: true); PushButton("Hole"); PushButton("Port") }.id("E7"); Callout(7); Spacer() }
+        Separator()
+        Text("You traced 98.6 mm. Type the real length.")
+        HBoxLayout(spacing: 6) { Label("True size:"); LineEdit("100 mm").state(.focused).id("E8"); Callout(8) }
+        CheckBox("Keep the photo")
+      }
+      .frame(maxWidth: .infinity)
+    }
+  }
+}
+```
 
 **States.**
 
@@ -812,7 +1247,56 @@ flowchart TD
 
 **Purpose.** This guide asks for seven calliper readings, one at a time, and saves the display as a library part whose picture area is known.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "Measure my display", id: "DLG-ELEC-08", device: .fit, chrome: "windows", window: "dialog")
+
+struct Reading: View {
+  var label: String
+  var value: String
+  var body: some View {
+    HStack(spacing: 8) { Text("✓").foregroundStyle(.green); Text(label); Spacer(); Text(value).bold() }
+  }
+}
+
+VBoxLayout(spacing: 12) {
+  HStack(alignment: .top, spacing: 16) {
+    VStack(alignment: .leading, spacing: 8) {
+      Image("DLG-ELEC-08/display.svg").resizable().frame(width: 520, height: 300).id("E1")
+      HStack(spacing: 8) { Callout(1); Text("Measurement 7 of 7").foregroundStyle(.secondary); Spacer() }
+    }
+    .frame(width: 520)
+    HStack(alignment: .top, spacing: 8) {
+      VStack(alignment: .leading, spacing: 8) {
+        Reading(label: "Module width", value: "121 mm")
+        Reading(label: "Module height", value: "76 mm")
+        Reading(label: "Thickness", value: "6.5 mm")
+        Reading(label: "Picture width", value: "108 mm")
+        Reading(label: "Picture height", value: "64.8 mm")
+        Reading(label: "Module's left edge to the picture", value: "8.6 mm")
+        Divider()
+        Text("Module's top edge to the picture").bold()
+        LineEdit("4.2 mm").state(.focused)
+        Text("Rest the depth rod on the top edge and slide it to the picture.").font(.caption).foregroundStyle(.secondary)
+      }
+      .frame(width: 290).id("E2")
+      Callout(2)
+    }
+  }
+  HStack(spacing: 8) { Text("The picture is 2.1 mm right of centre and 1.4 mm above it.").bold().id("E3"); Callout(3); Spacer() }
+  Separator()
+  HBoxLayout(spacing: 8) {
+    Label("Name:"); LineEdit("My display").frame(width: 240).id("E4"); Callout(4)
+    Spacer()
+    PushButton("Cancel"); PushButton("Back"); PushButton("Save", default: true)
+  }
+}
+.padding(16).frame(width: 890)
+```
 
 **States.**
 
@@ -844,7 +1328,100 @@ flowchart TD
 
 **Purpose.** The breadboard view is where a circuit is planned and tested. It draws the same holes and strips the member has on the bench, and it is also used for perfboard, stripboard and bus-pattern boards.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "night-light — HackCAD", id: "SCR-ELEC-01", device: .fit, chrome: "none")
+
+WindowAndStates(title: "night-light — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Click a hole in each lit strip · Tab skips to the next connection · Esc stops") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board"); ToolButton("Place part")
+  ToolButton("Wire", checked: true).id("E12"); Callout(12)
+  ToolButton("Promote ▾").id("E10"); Callout(10)
+  ToolButton("Design check"); ToolButton("Build sheet")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Breadboard layout", expanded: true) {
+      TreeWidgetItem("Arduino Nano") { ProcessChip(process: "bought") }
+      TreeWidgetItem("R1 220 Ω") { ProcessChip(process: "bought", on: true) }.selected()
+      TreeWidgetItem("D1 LED") { ProcessChip(process: "bought") }
+      TreeWidgetItem("S1 button") { ProcessChip(process: "bought") }
+      TreeWidgetItem("LDR1") { ProcessChip(process: "bought") }
+      TreeWidgetItem("R2 10 kΩ") { ProcessChip(process: "bought") }
+      TreeWidgetItem("Wires × 2")
+    }
+  }
+  .frame(maxHeight: .infinity)
+  HBoxLayout { Callout(7); Label("Parts to place") }
+  ListWidget { ListWidgetItem("C1 100 nF"); ListWidgetItem("C2 10 µF") }.id("E7")
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts").selected(); ListWidgetItem("Proto") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    ViewStrip {
+      ViewSwitcher(view: "Breadboard").id("E1"); Callout(1)
+      PushButton("Underside").id("E13"); Callout(13)
+      Spacer()
+      Callout(15); ToolButton("Export circuit").border(.separator).id("E15")
+      ToolButton("☰", checked: true)
+    }
+    ZStack(alignment: .bottomTrailing) {
+      BoardPicture(picture: "SCR-ELEC-01/breadboard.svg", height: 648, cube: false).id("E2")
+      HStack(spacing: 6) { Callout(14); Chip2(text: "7 unmade").id("E14") }.padding(14)
+    }
+    .id("E5")
+  }
+  .frame(width: 904, height: 682).id("E11")
+} right: {
+  HBoxLayout { Callout(6); Label("Resistor R1").bold() }
+  FormLayout {
+    FormRow("Value:") { LineEdit("220 Ω") }
+    FormRow("Span:") { Label("R1 · 4 holes") }
+    FormRow("Holes:") { Label("b18 – b22") }
+  }
+  .padding(6).id("E6")
+  Separator()
+  HBoxLayout { Callout(8); Label("Wires × 2 · 7 to go").bold() }
+  VStack(spacing: 1) {
+    NetRow(color: .yellow, name: "D9 to R1", done: true)
+    NetRow(color: .black, name: "LED to GND", done: true)
+    NetRow(color: .green, name: "D2 to S1", next: true)
+    NetRow(color: .gray, name: "S1 to GND")
+    NetRow(color: .blue, name: "A0 to sensor")
+    NetRow(color: .red, name: "Sensor to 5V")
+    NetRow(color: .red, name: "5V to rail")
+    NetRow(color: .gray, name: "GND to rail")
+    NetRow(color: .gray, name: "GND rails")
+  }
+  .padding(6).id("E8")
+  Separator()
+  HBoxLayout { Callout(9); Label("Wire style").bold() }
+  VBoxLayout(spacing: 6) { RadioButton("Flat jumper", checked: true); RadioButton("Flexible") }.padding(6).id("E9")
+  Spacer()
+} history: {
+  Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires", state: "active")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "While R1 is dragged over the holes", width: 578) {
+    ZStack { Image("SCR-ELEC-01/drag.svg").resizable().frame(width: 556, height: 122).id("E3") }.id("E4")
+  }
+  OtherState(when: "Promote menu", width: 130) { Label("Milled board"); Label("Perfboard") }
+  OtherState(when: "Tools on a perfboard or bus-pattern board", width: 260) {
+    HBoxLayout { ToolButton("Wire"); ToolButton("Bridge"); Spacer() }
+  }
+  OtherState(when: "Tools on a stripboard", width: 200) {
+    HBoxLayout { ToolButton("Wire"); ToolButton("Cut strip"); Spacer() }
+  }
+}
+```
 
 **States.**
 
@@ -896,7 +1473,126 @@ flowchart TD
 
 **Purpose.** The board view is where a one- or two-layer board is drawn, routed and checked. The same view shows boards linked from KiCad, with editing turned off.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "pocket-arcade — HackCAD", id: "SCR-ELEC-02", device: .wide)
+
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "U2, J1 and net SCL selected", hint: "Clear 1 overlap first.") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Route")
+  HBoxLayout(spacing: 0) { ToolButton("Make jumper"); ToolButton("Make trace") }.id("E14"); Callout(14)
+  ToolButton("Auto layout ▾").id("E10"); Callout(10)
+  ToolButton("Place from case"); ToolButton("Design check"); ToolButton("Build sheet")
+  ToolButton("Board to 3D").id("E16"); Callout(16)
+  ToolButton("Mill this board").disabled().id("E17"); Callout(17)
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Controller board", expanded: true) {
+      ProcessChip(process: "CNC")
+      TreeWidgetItem("Controls (10)")
+      TreeWidgetItem("Thumbstick")
+      TreeWidgetItem("U2 ADC").selected()
+      TreeWidgetItem("Pi Zero 2 W") { ProcessChip(process: "bought") }
+      TreeWidgetItem("USB-C charger")
+      TreeWidgetItem("microSD socket")
+      TreeWidgetItem("Power switch")
+      TreeWidgetItem("J1 jumper")
+      TreeWidgetItem("Connections 63 / 64", hasChildren: true) { Callout(19) }.id("E19")
+    }
+    TreeWidgetItem("Front shell") { ProcessChip(process: "print") }
+    TreeWidgetItem("Back shell") { ProcessChip(process: "print") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Controls"); ListWidgetItem("Power") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    ViewStrip {
+      ViewSwitcher(view: "Board").id("E1"); Callout(1)
+      Spacer()
+      HBoxLayout(spacing: 10) {
+        CheckBox("Top copper", checked: true); CheckBox("Bottom copper", checked: true); CheckBox("Silkscreen", checked: true); CheckBox("Drill", checked: true)
+      }
+      .id("E4")
+      Callout(4)
+    }
+    ZStack {
+      ZStack { ZStack { ZStack { BoardPicture(picture: "SCR-ELEC-02/board.svg", height: 592).id("E9") }.id("E11") }.id("E12") }.id("E13")
+    }
+    .id("E18")
+    HBoxLayout(spacing: 8) {
+      Text("ⓘ"); Label("This board has 64 connections. KiCad is a better tool for it.")
+      PushButton("Link a KiCad file"); PushButton("Not now"); Callout(20)
+      Spacer()
+    }
+    .padding(.horizontal, 8).frame(height: 56).id("E20")
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  VBoxLayout(spacing: 4) {
+    Label("Board").bold()
+    HBoxLayout(spacing: 4) {
+      VBoxLayout(spacing: 4) {
+        HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("220 mm"); Label("Height:"); LineEdit("88 mm") }
+        HBoxLayout(spacing: 4) { Label("Corner radius:").frame(width: 84); LineEdit("22 mm") }
+      }
+      .id("E2")
+      Callout(2)
+    }
+    HBoxLayout(spacing: 4) { Label("Layers:"); ComboBox(items: ["1 (single-sided)", "2 (double-sided)"], currentText: "2 (double-sided)").id("E3"); Callout(3) }
+    Separator()
+    HBoxLayout { Label("U2 ADC").bold(); Callout(5) }
+    GridLayout(columns: 2, spacing: 4) {
+      HBoxLayout(spacing: 4) { Label("X:"); LineEdit("−44 mm") }
+      HBoxLayout(spacing: 4) { Label("Y:"); LineEdit("22 mm") }
+      HBoxLayout(spacing: 4) { Label("Rotation:"); LineEdit("0°") }
+      HBoxLayout(spacing: 4) { Label("Side:"); ComboBox(items: ["Top", "Bottom"], currentText: "Top") }
+    }
+    .id("E5")
+    Separator()
+    HBoxLayout { Label("Rules").bold(); Callout(6) }
+    VBoxLayout(spacing: 3) {
+      Label("Width 0.6 mm  ·  Clearance 0.4 mm")
+      Text("From the 30° V-bit at 0.1 mm").foregroundStyle(.secondary)
+    }
+    .id("E6")
+    Separator()
+    HBoxLayout { Label("Route · SCL").bold(); Callout(7) }
+    VBoxLayout(spacing: 4) {
+      Label("U2 SCL to Pi GPIO 3")
+      HBoxLayout(spacing: 4) { PushButton("Assist"); PushButton("Lock trace"); PushButton("Via") }
+      HBoxLayout(spacing: 4) { Label("Width:"); LineEdit("0.6 mm") }
+    }
+    .id("E7")
+    Separator()
+    HBoxLayout { Label("J1 jumper").bold(); Callout(15) }
+    VBoxLayout(spacing: 4) {
+      HBoxLayout(spacing: 4) { Label("Length:"); LineEdit("0.3 in"); Label("Pad:"); LineEdit("2.0 mm") }
+      HBoxLayout(spacing: 4) { Label("Drill:"); LineEdit("0.9 mm"); PushButton("Use 0 Ω resistor") }
+    }
+    .id("E15")
+    Separator()
+    HBoxLayout { Label("Design check").bold(); Callout(8) }
+    VBoxLayout(spacing: 4) {
+      Text("⚠ 1 error · 1 unrouted").foregroundStyle(.red).bold()
+      ListWidget { ListWidgetItem("SDA and 5V overlap"); ListWidgetItem("SCL is not routed") }
+    }
+    .id("E8")
+    Spacer()
+  }
+  .padding(.horizontal, 6)
+} history: {
+  Step(label: "Board outline"); Step(label: "Controls"); Step(label: "Pi and power"); Step(label: "Pin map"); Step(label: "Traces"); Step(label: "J1"); Step(label: "Move U2", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -958,7 +1654,66 @@ flowchart TD
 
 **Purpose.** The schematic shows the circuit with standard symbols, for checking against a datasheet or showing to someone. It is drawn from the netlist and is read-only in version 1; symbols can be moved to tidy it.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "night-light — HackCAD", id: "SCR-ELEC-03", device: .wide)
+
+AppWindow(type: "Electronics", units: "mm · 0.01 · 0.1 in hole grid", selected: "R1 selected", hint: "Drag a symbol to tidy the drawing") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Wire"); ToolButton("Promote ▾"); ToolButton("Design check"); ToolButton("Build sheet")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Breadboard layout", expanded: true) {
+      TreeWidgetItem("Arduino Nano") { ProcessChip(process: "bought") }
+      TreeWidgetItem("R1 220 Ω") { ProcessChip(process: "bought", on: true) }.selected()
+      TreeWidgetItem("D1 LED") { ProcessChip(process: "bought") }
+      TreeWidgetItem("S1 button") { ProcessChip(process: "bought") }
+      TreeWidgetItem("LDR1") { ProcessChip(process: "bought") }
+      TreeWidgetItem("R2 10 kΩ") { ProcessChip(process: "bought") }
+      TreeWidgetItem("Wires × 9")
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts"); ListWidgetItem("Proto") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    ViewStrip {
+      ViewSwitcher(view: "Schematic").id("E1"); Callout(1)
+      Spacer()
+      Label("Symbol style:"); ComboBox(items: ["ANSI", "IEC"], currentText: "ANSI").frame(width: 80).id("E4"); Callout(4)
+      ToolButton("Tidy layout").border(.separator).id("E5"); Callout(5)
+      ToolButton("☰", checked: true)
+    }
+    ZStack { BoardPicture(picture: "SCR-ELEC-03/schematic.svg", height: 604, cube: false).id("E2") }.id("E3")
+    HBoxLayout(spacing: 8) {
+      Text("ⓘ"); Label("Read-only in this version. Change connections on the breadboard or board.").id("E6"); Callout(6)
+      Spacer()
+    }
+    .padding(.horizontal, 10).frame(height: 44)
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  Label("R1 · 220 Ω").bold()
+  FormLayout {
+    FormRow("Net A:") { Label("D9") }
+    FormRow("Net B:") { Label("LED anode") }
+    FormRow("Breadboard:") { Label("b18 – b22") }
+  }
+  .padding(6)
+  Spacer()
+} history: {
+  Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -994,7 +1749,82 @@ flowchart TD
 
 **Purpose.** This panel and its banner belong to a board that is linked from KiCad. They show where the board comes from, what the last reload changed, and how to take an editable copy.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "pocket-arcade — HackCAD", id: "SCR-ELEC-04", device: .fit, chrome: "none")
+
+WindowAndStates(title: "pocket-arcade — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Controller board selected", hint: "This board comes from KiCad. Change it there, or click Make a copy.") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board")
+  ToolButton("Place part").disabled(); ToolButton("Pin map").disabled(); ToolButton("Route").disabled(); ToolButton("Make jumper").disabled(); ToolButton("Auto layout ▾").disabled()
+  ToolButton("Enclosure"); ToolButton("Design check"); ToolButton("Board to 3D")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Controller board") { Chip2(text: "Linked · KiCad", color: .purple, width: 94) }.selected()
+    TreeWidgetItem("Enclosure base") { ProcessChip(process: "print") }
+    TreeWidgetItem("Enclosure lid") { ProcessChip(process: "print") }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Controls"); ListWidgetItem("Power") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    HBoxLayout(spacing: 10) {
+      Text("ⓘ")
+      Label("Controller board reloaded from KiCad: 2 parts moved, 1 hole added.").bold()
+      Callout(2)
+      Spacer()
+      PushButton("Show changes", checked: true); PushButton("Dismiss")
+    }
+    .padding(.horizontal, 10).frame(height: 44).border(.blue).id("E2")
+    ViewStrip { ViewSwitcher(view: "Board"); Spacer() }
+    BoardPicture(picture: "SCR-ELEC-04/linked.svg", height: 560)
+    Spacer()
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  VBoxLayout(spacing: 8) {
+    HBoxLayout { Label("Linked board").bold(); Spacer(); Chip2(text: "Linked · KiCad", color: .purple).id("E1"); Callout(1) }
+    Label("pocket-arcade.kicad_pcb")
+    HBoxLayout { PushButton("Make a copy").id("E4"); Callout(4); Spacer() }
+    Separator()
+    HBoxLayout { Label("Show changes").bold(); Callout(3) }
+    ListWidget {
+      ListWidgetItem("Moved · SW9 Start").selected(); ListWidgetItem("Moved · SW10 Select"); ListWidgetItem("Added · hole H5, 3.2 mm")
+    }
+    .id("E3")
+    Separator()
+    HBoxLayout { Label("Parts").bold(); Callout(6) }
+    TableView(columns: ["Part", "Height"], rows: [["U1 Pi Zero 2 W", "5.0 mm"], ["U2 ADC", "1.8 mm"], ["J1 USB-C", "3.2 mm"], ["J2 microSD", "1.9 mm"], ["SW1–4 D-pad", "4.3 mm"], ["SW5–8 A, B, X, Y", "4.3 mm"], ["SW9 Start", "4.3 mm"], ["SW10 Select", "4.3 mm"], ["SW11 Power", "4 mm estimated"], ["JS1 Thumbstick", "12 mm estimated"]], rowHeaders: false).id("E6")
+    Spacer()
+  }
+  .padding(.horizontal, 6)
+} history: {
+  Step(label: "Board (linked)"); Step(label: "Enclosure")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "The banner when the KiCad file cannot be found", width: 700) {
+    HBoxLayout(spacing: 10) {
+      Text("⚠").foregroundStyle(.orange)
+      Label("Can't find pocket-arcade.kicad_pcb. Showing the version from 7 Dec.").bold()
+      Spacer()
+      PushButton("Locate file").id("E5"); Callout(5)
+    }
+    .padding(8).border(.orange)
+  }
+  OtherState(when: "The panel with no change to report", width: 300) {
+    HBoxLayout { Text("✓ Up to date · saved 14:32").foregroundStyle(.green); Spacer() }
+  }
+}
+```
 
 **States.**
 
@@ -1031,7 +1861,96 @@ flowchart TD
 
 **Purpose.** The card under the board reports what auto layout did. It names any connection that is still open and what is in its way, and it offers the next step. The fix chip appears right beside an overlap while a part is being moved.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "night-light — HackCAD", id: "SCR-ELEC-05", device: .fit, chrome: "none")
+
+WindowAndStates(title: "night-light — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01 · width 0.6 · clearance 0.4", selected: "S1 selected", hint: "Traces re-route when you pause · red hatching marks an overlap of different nets") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Route"); ToolButton("Make jumper"); ToolButton("Make trace"); ToolButton("Auto layout ▾"); ToolButton("Design check"); ToolButton("Build sheet"); ToolButton("Board to 3D"); ToolButton("Mill this board").disabled()
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Breadboard layout", hasChildren: true)
+    TreeWidgetItem("Milled board", expanded: true) {
+      ProcessChip(process: "CNC")
+      TreeWidgetItem("Parts × 6", expanded: true) {
+        TreeWidgetItem("U1 Nano"); TreeWidgetItem("R1 220 Ω"); TreeWidgetItem("D1 LED"); TreeWidgetItem("S1 button").selected(); TreeWidgetItem("LDR1"); TreeWidgetItem("R2 10 kΩ")
+      }
+      TreeWidgetItem("Connections 9 / 10", hasChildren: true)
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts"); ListWidgetItem("Proto") }
+} viewport: {
+  VBoxLayout(spacing: 0) {
+    ViewStrip { ViewSwitcher(view: "Board"); Spacer() }
+    ZStack { BoardPicture(picture: "SCR-ELEC-05/layout.svg", height: 452) }.id("E7")
+    VStack(alignment: .leading, spacing: 8) {
+      HBoxLayout(spacing: 8) {
+        Text("⚠").foregroundStyle(.orange)
+        Label("Routed 9 of 10 connections · 0 jumpers · board 70 × 50 mm").bold().id("E1"); Callout(1)
+        Spacer()
+        PushButton("Try again").id("E4"); Callout(4)
+        PushButton("Smaller board").id("E5"); Callout(5)
+        ToolButton("✕")
+      }
+      HBoxLayout(spacing: 8) {
+        Text("- - -").foregroundStyle(.blue)
+        Label("5V has to cross D2.").id("E2"); Callout(2)
+        HBoxLayout(spacing: 6) { PushButton("Make jumper"); PushButton("Add jumpers for the rest") }.id("E3"); Callout(3)
+        Spacer()
+      }
+      Separator()
+      HBoxLayout(spacing: 8) {
+        Text("⚠").foregroundStyle(.red)
+        Label("S1's GND trace crosses A0"); PushButton("Move S1 back"); PushButton("Re-route these two"); PushButton("Make a jumper")
+        Callout(8)
+        Spacer()
+      }
+      .id("E8")
+      Separator()
+      HBoxLayout(spacing: 8) { Text("⚠").foregroundStyle(.red); Label("Design check: 1 error"); PushButton("Show"); Callout(6); Spacer() }.id("E6")
+    }
+    .padding(10).frame(width: 904).background(.background).border(.separator).cornerRadius(5)
+    Spacer()
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  Label("S1 · button").bold()
+  FormLayout {
+    FormRow("X:") { LineEdit("13.7 mm") }
+    FormRow("Y:") { LineEdit("−14 mm") }
+    FormRow("Rotation:") { LineEdit("0°") }
+    FormRow("Side:") { ComboBox(items: ["Top", "Bottom"], currentText: "Top") }
+  }
+  .padding(6)
+  Spacer()
+} history: {
+  Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Wires"); Step(label: "Promote"); Step(label: "Auto layout"); Step(label: "Move S1", state: "active")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "The card while the layout runs", width: 420) {
+    HBoxLayout(spacing: 10) {
+      VStack(alignment: .leading, spacing: 6) {
+        Label("✓ Placing parts…"); Label("Routing 6 of 10").bold(); ProgressBar(value: 60)
+      }
+      .frame(maxWidth: .infinity).id("E9")
+      Callout(9)
+      PushButton("Stop")
+    }
+  }
+}
+```
 
 **States.**
 
@@ -1073,7 +1992,79 @@ flowchart TD
 
 **Purpose.** The wiring list is the record of what connects to what between ready-made modules, with a length for every wire.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "camera-slider — HackCAD", id: "SCR-ELEC-06", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "7 connections", hint: "Click a pin, then where it goes.") tools: {
+  HBoxLayout(spacing: 0) { ToolButton("Model"); ToolButton("Motion"); ToolButton("Electronics", checked: true) }
+  Separator()
+  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring", checked: true); ToolButton("Cable chain"); ToolButton("Enclosure"); ToolButton("Pin map"); ToolButton("Design check")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Rail") { ProcessChip(process: "CNC") }
+    TreeWidgetItem("End plates (2)") { ProcessChip(process: "print") }
+    TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+    TreeWidgetItem("Motors (2)") { ProcessChip(process: "bought") }
+    TreeWidgetItem("ESP32 DevKit") { ProcessChip(process: "bought") }
+    TreeWidgetItem("TMC2209 × 2") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Buck 12 V to 5 V") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Limit switch") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Cable chain") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Mounting plate") { ProcessChip(process: "print") }
+    TreeWidgetItem("Wiring (7)").selected()
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Motion"); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  VBoxLayout(spacing: 6) {
+    BoardPicture(picture: "SCR-ELEC-06/slider.svg", height: 340).id("E4")
+    VBoxLayout(spacing: 6) {
+      HBoxLayout(spacing: 8) {
+        Callout(1); Label("Wiring").bold(); Spacer()
+        Label("7 connections · 2.9 m with spare").bold().id("E5"); Callout(5)
+      }
+      TableView(columns: ["From", "To", "Net", "Length", "With spare", "Cable path"], rows: [
+        ["Slide motor", "Driver 1 OUT", "SLIDE", "0.45 m", "0.50 m", "Free cable"],
+        ["Pan motor", "Driver 2 OUT", "PAN", "0.95 m · typed", "1.05 m", "Cable chain"],
+        ["Limit switch", "ESP32 GPIO 34", "HOME", "0.75 m", "0.83 m", "Free cable"],
+        ["12 V jack", "Buck IN", "12V", "0.12 m", "0.13 m", "Free cable"],
+        ["Buck OUT", "ESP32 5V", "5V", "0.10 m", "0.11 m", "Free cable"],
+        ["Driver 1 STEP", "ESP32 GPIO 26", "SLIDE_STEP", "0.13 m", "0.14 m", "Free cable"],
+        ["Driver 2 STEP", "ESP32 GPIO 27", "PAN_STEP", "0.13 m", "0.14 m", "Free cable"]
+      ], selection: [1]).id("E1")
+    }
+    .padding(.horizontal, 8)
+    Spacer()
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  VBoxLayout(spacing: 9) {
+    Label("Wiring").bold()
+    HBoxLayout(spacing: 6) { Label("Preset:"); ComboBox(items: ["2-axis stepper controller", "Emulator controls"], currentText: "2-axis stepper controller").id("E2"); Callout(2) }
+    HBoxLayout(spacing: 6) { PushButton("Paste pin list").id("E3"); Callout(3); Spacer() }
+    Separator()
+    Label("Pan motor to Driver 2").bold()
+    Text("The pan motor moves. How does its cable travel?")
+    HBoxLayout(spacing: 6) {
+      VBoxLayout(spacing: 7) { RadioButton("Free cable"); RadioButton("Cable chain", checked: true) }.id("E6")
+      Callout(6); Spacer()
+    }
+    HBoxLayout(spacing: 6) { Label("Length:"); LineEdit("0.95 m").frame(width: 110).id("E7"); Text("typed").italic().frame(width: 40); Callout(7); Spacer() }
+    Spacer()
+  }
+  .padding(6)
+} history: {
+  Step(label: "Modules"); Step(label: "Mounting plate"); Step(label: "Wiring", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -1111,7 +2102,91 @@ flowchart TD
 
 **Purpose.** The pin map says which controller pin each part uses. Presets fill it for common set-ups, so nobody has to know GPIO, ADC or I²C to get started.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "pocket-arcade — HackCAD", id: "SCR-ELEC-07", device: .wide)
+
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "22 to route", hint: "Blue dashed lines are connections still to route") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Wiring"); ToolButton("Pin map", checked: true); ToolButton("Route"); ToolButton("Make jumper"); ToolButton("Auto layout ▾"); ToolButton("Design check"); ToolButton("Board to 3D")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Controller board", expanded: true) {
+      ProcessChip(process: "CNC")
+      TreeWidgetItem("Controls (10)").selected()
+      TreeWidgetItem("Thumbstick")
+      TreeWidgetItem("ADC") { ProcessChip(process: "bought") }
+      TreeWidgetItem("Pi Zero 2 W") { ProcessChip(process: "bought") }
+      TreeWidgetItem("USB-C charger")
+      TreeWidgetItem("microSD socket")
+      TreeWidgetItem("Power switch")
+      TreeWidgetItem("Connections 0 / 22", hasChildren: true)
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Controls"); ListWidgetItem("Power") }
+} viewport: {
+  VBoxLayout(spacing: 4) {
+    ViewStrip { ViewSwitcher(view: "Board"); Spacer() }
+    BoardPicture(picture: "SCR-ELEC-07/controls.svg", height: 330, cube: false)
+    HBoxLayout(alignment: .top, spacing: 8) {
+      VBoxLayout(spacing: 4) { Callout(1) }
+      TableView(columns: ["Pin", "What it can do", "Wired to", "Name in code"], rows: [
+        ["GPIO 5", "digital", "D-pad up", "DPAD_UP"],
+        ["GPIO 6", "digital", "D-pad down", "DPAD_DOWN"],
+        ["GPIO 13", "digital", "D-pad left", "DPAD_LEFT"],
+        ["GPIO 19", "digital", "D-pad right", "DPAD_RIGHT"],
+        ["GPIO 26", "digital", "A", "BTN_A"],
+        ["GPIO 21", "digital", "B", "BTN_B"],
+        ["GPIO 20", "digital", "X", "BTN_X"],
+        ["GPIO 16", "digital", "Y", "BTN_Y"],
+        ["GPIO 12", "digital", "Start", "BTN_START"],
+        ["GPIO 7", "digital", "Select", "BTN_SELECT"],
+        ["GPIO 2", "digital, I²C", "ADC SDA", "ADC_SDA"],
+        ["GPIO 3", "digital, I²C", "ADC SCL", "ADC_SCL"]
+      ], selection: [0], rowHeaders: false).frame(maxWidth: .infinity).id("E1")
+    }
+    .padding(.horizontal, 6)
+    Spacer()
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  VBoxLayout(spacing: 9) {
+    Label("Pin map · Pi Zero 2 W").bold()
+    HBoxLayout(spacing: 6) { Label("Preset:"); ComboBox(items: ["2-axis stepper controller", "Emulator controls"], currentText: "Emulator controls").id("E2"); Callout(2) }
+    HBoxLayout(spacing: 6) { Label("22 to route").bold().id("E4"); Callout(4); Spacer() }
+    Separator()
+    HBoxLayout(alignment: .top, spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("An ADC was added for the stick and connected over I²C.")
+        HStack { PushButton("Undo"); Spacer() }
+      }
+      .padding(8).frame(maxWidth: .infinity).border(.blue).cornerRadius(4).id("E3")
+      Callout(3)
+    }
+    Separator()
+    Label("GPIO 5").bold()
+    HBoxLayout(spacing: 6) { Label("Wired to:"); ComboBox(items: ["D-pad up"], currentText: "D-pad up") }
+    HBoxLayout(spacing: 6) { Label("Name in code:").frame(width: 84); LineEdit("DPAD_UP").id("E6"); Callout(6) }
+    Separator()
+    HBoxLayout(spacing: 6) { PushButton("Export as Arduino header").id("E5"); Callout(5); Spacer() }
+    Text("pocket-arcade_pins.h").foregroundStyle(.secondary)
+    Spacer()
+  }
+  .padding(6)
+} history: {
+  Step(label: "Board outline"); Step(label: "Controls"); Step(label: "Pi and power"); Step(label: "Pin map", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -1148,7 +2223,151 @@ flowchart TD
 
 **Purpose.** The build sheet is the paper for the soldering bench. It shows the board at true size from both sides, with the lists and the order needed to build it.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "night-light — HackCAD", id: "SCR-ELEC-08", device: .fit, chrome: "none")
+
+struct SheetLine: View {
+  var a: String
+  var b: String
+  var c: String = ""
+  var body: some View {
+    HStack(spacing: 6) { Text(a).font(.caption).foregroundStyle(.black).frame(width: 46, alignment: .leading); Text(b).font(.caption).foregroundStyle(.black); Spacer(); Text(c).font(.caption).foregroundStyle(.black) }
+  }
+}
+struct SheetHead: View {
+  var text: String
+  var body: some View { Text(text).bold().foregroundStyle(.black) }
+}
+
+WindowAndStates(title: "night-light — HackCAD") window: {
+AppWindow(type: "Electronics", units: "mm · 0.01", selected: "Build sheet", hint: "The sheet always shows the current layout") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Back to the board")
+  Separator()
+  ToolButton("Board"); ToolButton("Place part"); ToolButton("Route"); ToolButton("Make jumper"); ToolButton("Auto layout ▾"); ToolButton("Design check"); ToolButton("Build sheet", checked: true); ToolButton("Board to 3D")
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Netlist")
+    TreeWidgetItem("Breadboard layout", hasChildren: true)
+    TreeWidgetItem("Milled board", expanded: true) {
+      ProcessChip(process: "CNC")
+      TreeWidgetItem("Parts × 6", hasChildren: true)
+      TreeWidgetItem("Connections 10 / 10", hasChildren: true)
+      TreeWidgetItem("J1 jumper")
+    }
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Boards"); ListWidgetItem("Parts"); ListWidgetItem("Proto") }
+} viewport: {
+  VStack(spacing: 0) {
+    Spacer()
+    VStack(alignment: .leading, spacing: 12) {
+      HStack { Text("Build sheet · night-light · 1:1 on Letter").bold().foregroundStyle(.black); Spacer() }
+      HStack(alignment: .top, spacing: 18) {
+        VStack(alignment: .leading, spacing: 4) {
+          HStack(spacing: 6) { Callout(1); SheetHead(text: "Top") }
+          Image("SCR-ELEC-08/top.svg").resizable().frame(width: 220, height: 158).id("E1")
+        }
+        VStack(alignment: .leading, spacing: 4) {
+          HStack(spacing: 6) { Callout(2); SheetHead(text: "Underside: what you see while soldering") }
+          Image("SCR-ELEC-08/underside.svg").resizable().frame(width: 220, height: 158).id("E2")
+        }
+        .frame(width: 290)
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Callout(8); Text("Measure this line: it must be 50 mm.").font(.caption).foregroundStyle(.black) }
+          VStack(spacing: 0) {
+            Rectangle().fill(.black).frame(width: 154, height: 4)
+            HStack { Text("0").font(.caption).foregroundStyle(.black); Spacer(); Text("50 mm").font(.caption).foregroundStyle(.black) }
+          }
+          .frame(width: 154).id("E8")
+        }
+        Spacer()
+      }
+      Divider()
+      HStack(alignment: .top, spacing: 26) {
+        VStack(alignment: .leading, spacing: 5) {
+          HStack(spacing: 6) { Callout(3); SheetHead(text: "Assembly order (low parts first)") }
+          VStack(alignment: .leading, spacing: 5) {
+            SheetLine(a: "1  J1", b: "5V jumper", c: "0.3 in, red")
+            SheetLine(a: "2  U1", b: "2 × 15 female headers", c: "for the Nano")
+            SheetLine(a: "3  R1", b: "220 Ω", c: "red-red-brown")
+            SheetLine(a: "4  R2", b: "10 kΩ", c: "brown-black-orange")
+            SheetLine(a: "5  D1", b: "LED 5 mm red", c: "long leg to R1")
+            SheetLine(a: "6  S1", b: "Tactile 6 mm")
+            SheetLine(a: "7  LDR1", b: "GL5528")
+          }
+          .id("E3")
+        }
+        .frame(width: 330)
+        VStack(alignment: .leading, spacing: 14) {
+          VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) { Callout(4); SheetHead(text: "Jumpers") }
+            VStack { SheetLine(a: "J1", b: "0.3 in · 7.6 mm", c: "red") }.id("E4")
+          }
+          VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 6) { Callout(6); SheetHead(text: "Drill sizes") }
+            VStack(alignment: .leading, spacing: 5) {
+              Text("12 × 0.9 mm · parts and jumpers").font(.caption).foregroundStyle(.black)
+              Text("30 × 1.0 mm · headers").font(.caption).foregroundStyle(.black)
+              Text("4 × 3.2 mm · mounting").font(.caption).foregroundStyle(.black)
+            }
+            .id("E6")
+          }
+        }
+        .frame(width: 210)
+        VStack(alignment: .leading, spacing: 5) {
+          HStack(spacing: 6) { Callout(7); SheetHead(text: "Bought parts") }
+          VStack(alignment: .leading, spacing: 5) {
+            SheetLine(a: "1", b: "Arduino Nano")
+            SheetLine(a: "2", b: "15-pin female header")
+            SheetLine(a: "1", b: "Resistor", c: "220 Ω")
+            SheetLine(a: "1", b: "Resistor", c: "10 kΩ")
+            SheetLine(a: "1", b: "LED 5 mm", c: "red")
+            SheetLine(a: "1", b: "Tactile switch", c: "6 mm")
+            SheetLine(a: "1", b: "Photoresistor", c: "GL5528")
+          }
+          .id("E7")
+        }
+        .frame(width: 200)
+      }
+      Spacer()
+    }
+    .padding(24).frame(width: 860, height: 660).background(.white).border(.separator)
+    Spacer()
+  }
+  .frame(width: 904, height: 682)
+} right: {
+  VBoxLayout(spacing: 10) {
+    Label("Build sheet").bold()
+    HBoxLayout(spacing: 6) { Label("Paper:"); ComboBox(items: ["Letter", "A4"], currentText: "Letter").id("E9"); Callout(9) }
+    Label("1 page")
+    HBoxLayout(spacing: 6) { PushButton("Print at 1:1", default: true).id("E10"); Callout(10); Spacer() }
+    HBoxLayout(spacing: 6) { PushButton("Save as PDF").id("E11"); Callout(11); Spacer() }
+    Spacer()
+  }
+  .padding(6)
+} history: {
+  Step(label: "Netlist"); Step(label: "Breadboard"); Step(label: "Promote"); Step(label: "Auto layout"); Step(label: "J1")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "One more list on the sheet of a stripboard", width: 330) {
+    HBoxLayout(alignment: .top, spacing: 8) {
+      Callout(5)
+      VStack(alignment: .leading, spacing: 4) { Text("Strip cuts").bold(); Text("c12 · d12 · e12 · f12") }.id("E5")
+      Spacer()
+    }
+  }
+}
+```
 
 **States.**
 
@@ -1187,7 +2406,92 @@ flowchart TD
 
 **Purpose.** Design check looks at the project's electronics for things that are unsafe or will not fit. Every finding is one plain sentence that can be clicked.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/elec"
+@Screen(title: "mill-stand — HackCAD", id: "SCR-ELEC-09", device: .fit, chrome: "none")
+
+WindowAndStates(title: "mill-stand — HackCAD") window: {
+AppWindow(type: "Woodworking", units: "in · 1/32 · stock: 3/4 in birch plywood", selected: "Display cable selected", hint: "Click a finding to select the part and zoom to it") tools: {
+  ToolSets()
+  Separator()
+  ToolButton("Place module"); ToolButton("Mounting plate"); ToolButton("Wiring"); ToolButton("Pin map"); ToolButton("Enclosure"); ToolButton("Design check", checked: true)
+} left: {
+  Label("Model tree")
+  TreeWidget {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Pod", expanded: true) {
+      ProcessChip(process: "cut")
+      TreeWidgetItem("Pod face") { ProcessChip(process: "laser") }
+      TreeWidgetItem("Controls (6)") { ProcessChip(process: "bought") }
+      TreeWidgetItem("ESP32 DevKit") { ProcessChip(process: "bought") }
+      TreeWidgetItem("Relay module") { ProcessChip(process: "bought") }
+      TreeWidgetItem("Display cable") { ProcessChip(process: "bought", on: true) }.selected()
+    }
+    TreeWidgetItem("Wiring (6)")
+  }
+  .frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Lumber"); ListWidgetItem("Hardware"); ListWidgetItem("Electronics") }
+} viewport: {
+  BoardPicture(picture: "SCR-ELEC-09/pod.svg", height: 648, face: "shared/cube.svg").frame(height: 682)
+} right: {
+  VBoxLayout(spacing: 9) {
+    HBoxLayout { Label("Design check").bold(); Callout(1); Spacer() }
+    VBoxLayout(spacing: 9) {
+      HBoxLayout(spacing: 5) { Finding(level: "Error", line: "Display cable bends to 8 mm. It needs at least 12 mm.", selected: true).id("E4"); Callout(4) }
+      HBoxLayout(spacing: 5) { Finding(level: "OK", line: "The E-stop breaks the mill's power through the relay.").id("E2"); Callout(2) }
+      HBoxLayout(spacing: 5) {
+        VBoxLayout(spacing: 9) {
+          Finding(level: "OK", line: "3 mm clear around every part")
+          Finding(level: "OK", line: "USB port lines up with the side hole")
+        }
+        .id("E5")
+        Callout(5)
+      }
+    }
+    .id("E1")
+    Spacer()
+  }
+  .padding(6)
+} history: {
+  Step(label: "Controls"); Step(label: "Layout"); Step(label: "Labels"); Step(label: "Wiring")
+  RollbackBar()
+}
+} states: {
+  OtherState(when: "In a project with a battery (pocket-arcade)", width: 330) {
+    HBoxLayout(spacing: 8) {
+      VBoxLayout(spacing: 8) {
+        Finding(level: "Warning", line: "Battery: 2 of 3 points to confirm")
+        CheckBox("Protected cell", checked: true); CheckBox("Fuse fitted"); CheckBox("No sharp edges near the pocket")
+      }
+      .id("E3")
+      Callout(3)
+    }
+  }
+  OtherState(when: "In a project with a moving cable (camera-slider)", width: 330) {
+    HBoxLayout(spacing: 8) {
+      VBoxLayout(spacing: 6) {
+        Label("Cable chain").bold()
+        FormLayout {
+          FormRow("Length:") { Label("338 mm") }
+          FormRow("Links:") { Label("23") }
+          FormRow("Bend radius:") { Label("28 mm") }
+          FormRow("Travel covered:") { Label("500 mm") }
+        }
+      }
+      .id("E6")
+      Callout(6)
+    }
+  }
+  OtherState(when: "If the E-stop were wired to a pin only", width: 330) {
+    Finding(level: "Error", line: "The E-stop only tells the ESP32. It must cut motor power itself, or through a relay.")
+  }
+}
+```
 
 **States.**
 

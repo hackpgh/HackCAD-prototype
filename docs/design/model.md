@@ -632,7 +632,66 @@ The error coach explains one failed or doubtful step at a time. It always offers
 
 When a step lost a face or edge, the card says in plain words which one and which step made it, and points at the closest match. While the member picks, the viewport shows the part as it is just before the failed step, because only those faces and edges can be used. When HackCAD already used a likely match, the card asks the member to confirm it.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Error coach for a step", id: "DLG-MODEL-01", device: .fit, chrome: "none")
+
+WindowWithStates(title: "parts-tray — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Fillet 2", hint: "") tools: {
+    ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Revolve"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Shell"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert")
+  } left: {
+    LeftPanel {
+      TreeWidgetItem("⚠ Tray", expanded: true) {
+        TreeWidgetItem("Tray body") { ProcessChip(process: "print"); Image(systemName: "eye") }
+        TreeWidgetItem("Sketch 1") { Image(systemName: "eye.slash") }
+      }
+    }
+  } viewport: {
+    ViewBanner(kind: "red") {
+      Text("⚠").foregroundStyle(.red)
+      Text("Showing the last good model · Fillet 2 needs attention").bold()
+      PushButton("Fix")
+      Spacer()
+    }
+    ZStack(alignment: .bottomLeading) {
+      ModelView(picture: "DLG-MODEL-01/viewport.svg", cube: "shared/cube-iso.svg", height: 648).id("E8")
+      VStack { FloatCard(width: 480) {
+        HStack(spacing: 8) { Text("⚠ Fillet 2 could not be built").font(.headline).foregroundStyle(.red); Spacer() }
+        Text("The edge this step rounds is gone after Sketch 1 changed.")
+        VStack(alignment: .leading, spacing: 8) {
+          HStack(spacing: 8) { Text("Edge between Top face and Side 3 · was made by Extrude 1").bold(); Spacer() }
+          HStack(spacing: 8) { PushButton("Use this one", default: true); PushButton("Pick another"); Callout(7); Spacer() }
+        }
+        .padding(8).background(.orange.opacity(0.15)).border(.orange).cornerRadius(3).id("E7")
+        HStack(spacing: 8) { PushButton("Edit"); PushButton("Suppress"); Spacer(); Link("Undo last change", destination: "#") }
+      }
+      }.padding(.leading, 140).padding(.bottom, 8)
+    }
+  } right: {
+    ToolPanel(title: "Properties") fields: { Text("Select something to see its settings").foregroundStyle(.secondary) } buttons: { Label("") }
+  } history: {
+    Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1"); Step(label: "Fillet 2", state: "failed"); Link("Fix", destination: "#")
+    Text("Shell 1").foregroundStyle(.secondary).padding(.horizontal, 6); Text("Hole 1").foregroundStyle(.secondary).padding(.horizontal, 6)
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "The card when a value works", width: 470) {
+    HStack(spacing: 8) { Text("⚠ Fillet 2 could not be built").font(.headline).foregroundStyle(.red).id("E1"); Callout(1) }
+    HStack(spacing: 8) { Text("The radius 5 mm is larger than the 3 mm wall beside this edge.").id("E2"); Callout(2) }
+    HStack(spacing: 8) { PushButton("Try 1.5 mm", default: true).id("E3"); Callout(3); PushButton("Edit").id("E4"); Callout(4); PushButton("Suppress").id("E5"); Callout(5) }
+    HStack(spacing: 8) { Link("Undo last change", destination: "#").id("E6"); Callout(6) }
+  }
+  StatePanel(caption: "The card after a likely match", width: 470) {
+    HStack(spacing: 8) { Image(systemName: "exclamationmark.circle").foregroundStyle(.orange); Text("Check Fillet 2").font(.headline) }
+    Text("One edge was matched by likeness after Sketch 1 changed")
+    HStack(spacing: 8) { HStack(spacing: 8) { PushButton("Looks right", default: true); PushButton("Pick another") }.id("E9"); Callout(9) }
+  }
+}
+```
 
 **States.**
 
@@ -674,7 +733,79 @@ When a step lost a face or edge, the card says in plain words which one and whic
 
 **Purpose.** The Model workspace is the everyday view: tree on the left, viewport in the middle, properties on the right, history below. This item covers only what modelling adds to the common window frame.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "parts-tray — HackCAD", id: "SCR-MODEL-01", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Fillet 1", hint: "Click the edges to round") tools: {
+  HBoxLayout(spacing: 4) {
+    ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Revolve"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Shell"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+  }
+  .id("E3")
+  Callout(3)
+} left: {
+  HBoxLayout { Callout(1); Label("Model tree") }
+  TabWidget(selection: "Parts") {
+    Tab("Parts") {
+      TreeWidget {
+        TreeWidgetItem("⚠ Tray", expanded: true) {
+          TreeWidgetItem("Tray body") { ProcessChip(process: "print", on: true); Image(systemName: "eye") }.selected()
+          TreeWidgetItem("Sketch 1") { Image(systemName: "eye.slash") }
+          TreeWidgetItem("Sketch 2") { Image(systemName: "eye.slash") }
+        }
+        TreeWidgetItem("Lid", expanded: true) {
+          TreeWidgetItem("Lid body") { ProcessChip(process: "print"); Image(systemName: "eye") }
+          TreeWidgetItem("Sketch 3") { Image(systemName: "eye.slash") }
+        }
+      }
+    }
+    Tab("Sketches") { Label("") }
+  }
+  .id("E1").frame(maxHeight: .infinity)
+  Label("Library")
+  ListWidget { ListWidgetItem("Hardware"); ListWidgetItem("Printer parts"); ListWidgetItem("Storage") }
+} viewport: {
+  ViewBanner(kind: "red") {
+    Text("⚠").foregroundStyle(.red)
+    Text("Showing the last good model · Shell 1 needs attention").bold()
+    PushButton("Fix")
+    Callout(5)
+    Spacer()
+  }
+  .id("E5")
+  ZStack(alignment: .topLeading) {
+    ModelView(picture: "SCR-MODEL-01/viewport.svg", cube: "shared/cube-iso.svg", height: 648).id("E4")
+    HStack(alignment: .top, spacing: 6) {
+      FloatCard(width: 130) {
+        Text("Rename"); Text("Hide"); Text("Make a copy"); Text("Combine…"); Text("Split…"); Divider(); Text("Delete")
+      }
+      .id("E2")
+      Callout(2)
+    }
+    .padding(.top, 66).padding(.leading, 8)
+  }
+} right: {
+  HBoxLayout { Callout(6); Label("Fillet 1").bold() }
+  VBoxLayout(spacing: 10) {
+    FormLayout {
+      FormRow("A · 1 edge:") { LineEdit("r_top = 8").state(.focused) }
+      FormRow("Corners:") { ComboBox(items: ["Standard", "Smooth blend"], currentText: "Standard") }
+    }
+    Toggle("Tangent chain", isOn: true)
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity).id("E6")
+} history: {
+  Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1", state: "active"); Step(label: "Shell 1", state: "failed")
+  Text("Hole 1").foregroundStyle(.secondary).padding(.horizontal, 6)
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -691,7 +822,7 @@ When a step lost a face or edge, the card says in plain words which one and whic
 |---|---|---|
 | Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide. |
 | Body row menu | right-click a body | Rename, Hide, Make a copy, Combine…, Split…, Delete. |
-| Toolbar | tools that fit the selection, in the order of the project type | with nothing selected it shows Sketch, Extrude, Revolve, Fillet, Hole, Shell, Pattern, Mirror, Insert. |
+| Toolbar | tools that fit the selection, in the order of the project type | with nothing selected it shows Sketch, Extrude, Revolve, Fillet, Hole, Shell, Pattern, Mirror, Insert part. |
 | Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds. |
 | Last good model banner | above the viewport while a step of the active part is not built | "Showing the last good model · Shell 1 needs attention", with Fix. |
 | Properties panel | the active tool or the selected step | fields, then OK and Cancel. |
@@ -714,7 +845,70 @@ The History bar runs along the bottom of the window and lists every step that bu
 
 A single click rolls back and a double-click edits, as in Fusion. Hovering only looks.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "parts-tray — HackCAD", id: "SCR-MODEL-02", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", hint: "Click the step to roll back to it") tools: {
+  ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Revolve"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Shell"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+} left: {
+  LeftPanel {
+    TreeWidgetItem("⚠ Tray", expanded: true) {
+      TreeWidgetItem("Tray body") { ProcessChip(process: "print"); Image(systemName: "eye") }
+      TreeWidgetItem("Sketch 1") { Image(systemName: "eye.slash") }
+    }
+  }
+} viewport: {
+  ZStack(alignment: .bottomLeading) {
+    ZStack(alignment: .bottomTrailing) {
+      ModelView(picture: "SCR-MODEL-02/viewport.svg", cube: "shared/cube-iso.svg", height: 548)
+      VStack(alignment: .trailing, spacing: 8) {
+        HStack(alignment: .top, spacing: 6) {
+          Callout(6)
+          FloatCard(width: 222) {
+            Image("SCR-MODEL-02/preview.svg").resizable().frame(width: 200, height: 138)
+            Text("Step 4 of 7 · Shell 1").bold()
+            Text("wall 2 mm").foregroundStyle(.secondary)
+            PushButton("Split view (V)")
+            Text("Click the step to roll back to it").font(.caption).foregroundStyle(.secondary)
+          }
+          .id("E6")
+        }
+        Text("1 free").font(.caption).padding(.horizontal, 10).padding(.vertical, 3).background(.surface).border(.separator).cornerRadius(9)
+      }
+      .padding(10)
+    }
+    HStack(alignment: .top, spacing: 6) {
+      FloatCard(width: 142) {
+        Text("Edit"); Text("Rename"); Text("Switch on"); Text("Only when"); Text("Roll back to here"); Divider(); Text("Delete")
+      }
+      .id("E9")
+      Callout(9)
+    }
+    .padding(.leading, 112).padding(.bottom, 4)
+  }
+} right: {
+  ToolPanel(title: "Properties") fields: { Text("Select something to see its settings").foregroundStyle(.secondary) } buttons: { Label("") }
+} history: {
+  StepPicture(name: "Sketch 1", value: "outline 60 × 40") picture: { Image("SCR-MODEL-02/sketch.svg").resizable().frame(width: 130, height: 86).id("E2") } mark: { Callout(2); Circle().fill(.blue).frame(width: 9, height: 9).id("E5"); Callout(5) }
+  StepPicture(name: "Extrude 1", value: "height = 30") picture: { Image("SCR-MODEL-02/extrude.svg").resizable().frame(width: 130, height: 86) } mark: { Callout(1) }.id("E1")
+  StepPicture(name: "Fillet 1", value: "r_top = 8", state: "off") picture: { Image("SCR-MODEL-02/fillet.svg").resizable().frame(width: 130, height: 86) } mark: { Callout(4) }.id("E4")
+  StepPicture(name: "Shell 1", value: "wall = 2", state: "hover") picture: { Image("SCR-MODEL-02/shell.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Hole 1", value: "M3, side") picture: { Image("SCR-MODEL-02/hole.svg").resizable().frame(width: 130, height: 86) } mark: { Image(systemName: "link").id("E8"); Callout(8) }
+  StepPicture(name: "Pattern 1", value: "spacing = 8", state: "failed") picture: { Image("SCR-MODEL-02/pattern.svg").resizable().frame(width: 130, height: 86) } mark: { Image(systemName: "link"); Link("Fix", destination: "#") }
+  ZStack {
+    StepPicture(name: "Chamfer 1", value: "1 mm", state: "pending") picture: { Image("SCR-MODEL-02/chamfer.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+    Image("SCR-MODEL-02/notbuilt.svg").resizable().frame(width: 142, height: 144)
+  }
+  VStack(spacing: 4) { Callout(3); VStack(spacing: 0) { Text("▶").foregroundStyle(.blue); Rectangle().fill(.blue).frame(width: 4, height: 96) }.id("E3") }.padding(.horizontal, 6)
+  Spacer()
+  VStack(spacing: 6) { ToolButton("Hide pictures", checked: true).id("E7"); Callout(7) }
+}
+```
 
 **States.**
 
@@ -741,7 +935,7 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 | Hover preview | enlarged picture of the hovered step in the viewport's lower-right corner, above the status pill | has a "Split view (V)" button and the line "Click the step to roll back to it". |
 | Show pictures / Hide pictures | follows the toolbar's picture setting | expanded cards or compact chips. |
 | Dependency marks | small link icon on steps that depend on the hovered one | shown only while hovering. |
-| Context menu | on a step | Edit, Rename, Suppress / Switch on, Roll back to here, Delete. |
+| Context menu | on a step | Edit, Rename, Suppress / Switch on, Only when (SCR-PARAM-04), Roll back to here, Delete. |
 
 </div>
 
@@ -761,7 +955,67 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** Split view compares one step with the finished part. The left side can be looked at and measured but not changed: changing history always goes through the editing banner, so there is one way to do it.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "parts-tray — HackCAD", id: "SCR-MODEL-03", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Shell 1", hint: "") tools: {
+  ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Revolve"); ToolButton("Fillet"); ToolButton("Hole"); ToolButton("Shell"); ToolButton("Pattern"); ToolButton("Mirror"); ToolButton("Insert part")
+} left: {
+  LeftPanel {
+    TreeWidgetItem("Tray", expanded: true) {
+      TreeWidgetItem("Tray body") { ProcessChip(process: "print"); Image(systemName: "eye") }
+      TreeWidgetItem("Sketch 1") { Image(systemName: "eye.slash") }
+    }
+  }
+} viewport: {
+  ZStack(alignment: .bottom) {
+    HStack(spacing: 4) {
+      VStack(spacing: 0) {
+        HBoxLayout(spacing: 8) { Text("Step 4 of 7 · Shell 1").bold(); Callout(1); Spacer() }.padding(.horizontal, 8).frame(width: 450, height: 34).background(.blue.opacity(0.14))
+        ModelView(picture: "SCR-MODEL-03/left.svg", cube: "shared/cube-iso.svg", width: 450, height: 516)
+      }
+      .id("E1")
+      VStack(spacing: 0) {
+        HBoxLayout(spacing: 8) { Text("Finished part").bold(); Callout(2); Spacer(); Callout(4); PushButton("Close split (V)").id("E4") }.padding(.horizontal, 8).frame(width: 450, height: 34).background(.surface)
+        ModelView(picture: "SCR-MODEL-03/right.svg", cube: "shared/cube-iso.svg", width: 450, height: 516)
+      }
+      .id("E2")
+    }
+    VStack(spacing: 4) {
+      Callout(3)
+      HStack(spacing: 5) { Image(systemName: "link").foregroundStyle(.blue); Text("Cameras linked").foregroundStyle(.blue) }
+        .padding(.horizontal, 12).padding(.vertical, 5).background(.surface).border(.blue).cornerRadius(13).id("E3")
+    }
+    .padding(.bottom, 12)
+  }
+} right: {
+  ToolPanel(title: "Shell 1") fields: {
+    FormLayout {
+      FormRow("Wall:") { LineEdit("wall = 2") }
+      FormRow("Faces to open:") { LineEdit("1 face") }
+      FormRow("Side:") { ComboBox(items: ["Inside", "Outside"], currentText: "Inside") }
+      FormRow("Layers:") { ComboBox(items: ["1", "2: outer + liner"], currentText: "1") }
+    }
+    .disabled()
+  } buttons: { Label("") }
+} history: {
+  StepPicture(name: "Sketch 1", value: "outline 60 × 40") picture: { Image("SCR-MODEL-03/sketch.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Extrude 1", value: "height = 30") picture: { Image("SCR-MODEL-03/extrude.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Fillet 1", value: "r_top = 8") picture: { Image("SCR-MODEL-03/fillet.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Shell 1", value: "wall = 2", state: "hover") picture: { Image("SCR-MODEL-03/shell.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Hole 1", value: "M3, side") picture: { Image("SCR-MODEL-03/hole.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Pattern 1", value: "3 holes, spacing 8") picture: { Image("SCR-MODEL-03/pattern.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  StepPicture(name: "Chamfer 1", value: "1 mm") picture: { Image("SCR-MODEL-03/chamfer.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
+  VStack(spacing: 0) { Text("▶").foregroundStyle(.blue); Rectangle().fill(.blue).frame(width: 4, height: 110) }.padding(.horizontal, 6)
+  Spacer()
+  ToolButton("Hide pictures", checked: true)
+}
+```
 
 **States.**
 
@@ -796,7 +1050,57 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** The amber banner is the one sign that the member is in the past. The strip under the toolbar shows what is built on the open sketch, so that no one has to search the history for it.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "parts-tray — HackCAD", id: "SCR-MODEL-04", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Fully defined", hint: "") tools: {
+  ToolButton("Line"); ToolButton("Rectangle"); ToolButton("Circle"); ToolButton("Arc"); ToolButton("Slot"); ToolButton("Polygon"); ToolButton("Ellipse"); ToolButton("Spline"); ToolButton("Text"); Separator()
+  ToolButton("Project"); ToolButton("Offset"); ToolButton("Trim"); ToolButton("Fillet"); ToolButton("Mirror"); ToolButton("Sketch pattern"); ToolButton("Construction"); Separator()
+  ToolButton("Dimension"); ToolButton("Constrain ▾")
+  Spacer()
+  PushButton("✓ Finish sketch").border(.green, width: 2)
+} left: {
+  LeftPanel {
+    TreeWidgetItem("Tray", expanded: true) {
+      TreeWidgetItem("Tray body") { ProcessChip(process: "print"); Image(systemName: "eye") }
+      TreeWidgetItem("Sketch 1") { Image(systemName: "eye") }.selected()
+      TreeWidgetItem("Sketch 2") { Image(systemName: "eye.slash") }
+    }
+  }
+} viewport: {
+  HBoxLayout(spacing: 8) {
+    HBoxLayout(spacing: 8) {
+      Label("Used by").bold()
+      PushButton("Extrude 1").id("E5"); Callout(5)
+      Text("›"); PushButton("Fillet 2"); Text("›"); PushButton("Shell 1")
+    }
+    .id("E4")
+    Callout(4)
+    Spacer()
+  }
+  .padding(.horizontal, 8).frame(width: 904, height: 36)
+  ViewBanner(kind: "amber") {
+    Text("Editing step 3 of 9 · Sketch 1").bold(); Callout(1)
+    Spacer()
+    SegmentedControl(items: ["Result", "At this step"], selection: "Result").frame(width: 190).id("E3"); Callout(3)
+    PushButton("Back to latest").id("E2"); Callout(2)
+  }
+  .id("E1")
+  ModelView(picture: "SCR-MODEL-04/viewport.svg", cube: "shared/cube-iso.svg", height: 610).id("E6")
+} right: {
+  ToolPanel(title: "Sketch 1") fields: { Text("Select something to see its settings").foregroundStyle(.secondary) } buttons: { Label("") }
+} history: {
+  Step(label: "Plane 1"); Step(label: "Plane 2")
+  ToolButton("Sketch 1").border(.orange, width: 2)
+  Step(label: "Extrude 1"); Step(label: "Fillet 1"); Step(label: "Fillet 2"); Step(label: "Shell 1"); Step(label: "Sketch 2"); Step(label: "Hole 1")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -835,7 +1139,58 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** One panel serves Extrude and Push-pull. On a sketch region it makes a new solid; on a face of a body it moves that face. All tools of the Model tab share its frame: fields in the right panel, the main value floating in the viewport, OK and Cancel in the same place.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "cam-slider — HackCAD", id: "SCR-MODEL-05", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "1 region selected", hint: "Drag the arrow or type a distance; Enter commits") tools: {
+  PrintTools(active: "Extrude")
+} left: {
+  LeftPanel(shelves: ["Hardware", "Printer parts", "Motion"]) {
+    TreeWidgetItem("Rail · 2040 × rail_len") { ProcessChip(process: "cut") }
+    TreeWidgetItem("NEMA 17 motor") { ProcessChip(process: "bought") }
+    TreeWidgetItem("GT2 pulley 20T") { ProcessChip(process: "bought") }
+    TreeWidgetItem("Sketch: end").selected()
+  }
+} viewport: {
+  Viewport(picture: "SCR-MODEL-05/viewport.svg", cube: "shared/cube-iso.svg").id("E9")
+} right: {
+  Label("Extrude").bold().padding(.horizontal, 6)
+  VBoxLayout(spacing: 9) {
+    FormLayout {
+      FormRow("Profile:") { LineEdit("1 region", clearButtonEnabled: true); Callout(1) }.id("E1")
+      FormRow("Distance:") { LineEdit("8 mm").state(.focused).id("E8"); PushButton("To face"); Callout(2) }.id("E2")
+      FormRow("Direction:") { ComboBox(items: ["One side", "Symmetric", "Two distances"], currentText: "One side"); Callout(3) }.id("E3")
+      FormRow("Start:") { ComboBox(items: ["On the sketch", "Offset"], currentText: "On the sketch"); Callout(4) }.id("E4")
+      FormRow("Taper:") { LineEdit("0°"); Callout(5) }.id("E5")
+    }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 8) { Text("Operation:"); Callout(6) }
+      SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "New body")
+    }
+    .id("E6")
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Socket").bold(); Callout(7) }
+      FormLayout {
+        FormRow("Part it holds:") { LineEdit("Rail · 2040") }
+        FormRow("Depth:") { LineEdit("10 mm") }
+        FormRow("Fit:") { ComboBox(items: ["Clearance", "Running", "Slip", "Press"], currentText: "Slip") }
+      }
+    }
+    .padding(8).border(.separator).cornerRadius(3).id("E7")
+    Spacer()
+    HBoxLayout(spacing: 8) { Callout(10); Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }.id("E10")
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Rail"); Step(label: "Motor + pulley"); Step(label: "Sketch: end"); Step(label: "Extrude 1 · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -878,7 +1233,67 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** One panel for rounds and bevels. Edges are gathered in lettered groups, and each group has one value.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Fillet and Chamfer", id: "SCR-MODEL-06", device: .fit, chrome: "none")
+
+WindowWithStates(title: "flying-toaster — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "12 edges selected", hint: "Click the edges to round") tools: {
+    PrintTools(active: "Fillet")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) { TreeWidgetItem("Body") { ProcessChip(process: "print", on: true) }.selected() }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-06/viewport.svg", cube: "shared/cube-iso.svg").id("E9")
+  } right: {
+    Label("Fillet").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 10) {
+      HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
+          HStack(spacing: 6) { Circle().fill(.blue).frame(width: 10, height: 10); Text("A · 8 edges ·").bold().frame(width: 78); LineEdit("r_top = 12").state(.focused).frame(width: 104) }
+          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "B", "Parameter"], currentText: "—").frame(width: 104) }
+        }
+        .padding(7).border(.blue, width: 2).cornerRadius(3).id("E1")
+        Callout(1)
+      }
+      HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
+          HStack(spacing: 6) { Circle().fill(.green).frame(width: 10, height: 10); Text("B · 4 edges ·").frame(width: 78); LineEdit("= A").disabled().frame(width: 104) }
+          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "A", "Parameter"], currentText: "A").frame(width: 104) }.id("E3")
+        }
+        .padding(7).border(.separator).cornerRadius(3)
+        Callout(3)
+      }
+      HBoxLayout(spacing: 6) { PushButton("Add group").id("E2"); Callout(2); Spacer() }
+      HBoxLayout(spacing: 6) { PushButton("Inside corners").id("E5"); Callout(5); Spacer() }
+      HBoxLayout(spacing: 6) { Toggle("Tangent chain", isOn: true).id("E4"); Callout(4); Spacer() }
+      FormLayout { FormRow("Corners:") { ComboBox(items: ["Standard", "Smooth blend"], currentText: "Smooth blend"); Callout(6) }.id("E6") }
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "The same panel for Chamfer, with the same edges and groups", width: 420) {
+    Label("Chamfer").bold()
+    FormLayout {
+      FormRow("Type:") { ComboBox(items: ["Equal distance", "Two distances", "Distance + angle"], currentText: "Distance + angle"); Callout(7) }.id("E7")
+      FormRow("A · 1 edge:") { LineEdit("11 mm"); LineEdit("45°") }
+    }
+    HBoxLayout(spacing: 6) { PushButton("Flip side").id("E8"); Callout(8); Spacer() }
+    OkCancel()
+  }
+  StatePanel(caption: "A value that does not fit: the edge is red", width: 420) {
+    HStack(spacing: 6) { Text("⚠").foregroundStyle(.red); Text("Too large for this edge · Try 1.5 mm").foregroundStyle(.red) }
+  }
+}
+```
 
 **States.**
 
@@ -917,7 +1332,70 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** The section opens on its own because a hollow body looks solid from outside.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Shell and Draft", id: "SCR-MODEL-07", device: .fit, chrome: "none")
+
+WindowWithStates(title: "flying-toaster — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "1 face selected", hint: "Click the faces to leave open") tools: {
+    PrintTools(active: "Shell")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) { TreeWidgetItem("Body") { ProcessChip(process: "print", on: true) }.selected() }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-07/viewport.svg").id("E5")
+  } right: {
+    Label("Shell").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 10) {
+      FormLayout {
+        FormRow("Wall:") { LineEdit("=wall").state(.focused); Callout(1) }.id("E1")
+        FormRow("Faces to open:") { LineEdit("1 face", clearButtonEnabled: true); Callout(2) }.id("E2")
+        FormRow("Side:") { ComboBox(items: ["Inside", "Outside"], currentText: "Inside"); Callout(3) }.id("E3")
+      }
+      VStack(alignment: .leading, spacing: 8) {
+        FormLayout {
+          FormRow("Layers:") { ComboBox(items: ["1", "2: outer + liner"], currentText: "2: outer + liner"); Callout(4) }
+          FormRow("Gap:") { LineEdit("=gap") }
+          FormRow("Liner:") { LineEdit("=liner") }
+          FormRow("Ribs:") { SpinBox(value: 4) }
+        }
+      }
+      .id("E4")
+      Divider()
+      Text("Wall 2 mm · Gap 1.5 mm · Liner 1.2 mm").foregroundStyle(.secondary)
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Sketch 1"); Step(label: "Extrude 1"); Step(label: "Fillet 1"); Step(label: "Shell 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Draft", width: 660) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-07/draft.svg").resizable().frame(width: 340, height: 230).id("E8")
+      VStack(alignment: .leading, spacing: 10) {
+        Label("Draft").bold()
+        FormLayout {
+          FormRow("Faces:") { LineEdit("1 face", clearButtonEnabled: true) }.id("E6")
+          FormRow("Angle:") { LineEdit("2°").state(.focused); Callout(7) }.id("E7")
+          FormRow("Pull direction:") { LineEdit("Top face") }
+        }
+        Spacer()
+        OkCancel()
+      }
+      .frame(width: 280, height: 230)
+    }
+  }
+  StatePanel(caption: "Wall too thick: the ghost is red and the thinnest place is marked", width: 420) {
+    HStack(spacing: 6) { Text("⚠").foregroundStyle(.red); Text("Wall too thick here · Try 2.4 mm").foregroundStyle(.red) }
+  }
+}
+```
 
 **States.**
 
@@ -953,7 +1431,98 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** The member chooses what goes in the hole. The numbers are always visible, so the member can check them, and locked unless Custom is chosen.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Hole", id: "SCR-MODEL-08", device: .fit, chrome: "none")
+
+WindowWithStates(title: "cam-slider — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Top face", hint: "Click a face, a sketch point or a round edge") tools: {
+    PrintTools(active: "Hole")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion"]) {
+      TreeWidgetItem("Rail · 2040 × rail_len") { ProcessChip(process: "cut") }
+      TreeWidgetItem("Motor end plate") { ProcessChip(process: "print") }
+      TreeWidgetItem("Idler end plate") { ProcessChip(process: "print") }
+      TreeWidgetItem("Carriage") { ProcessChip(process: "print", on: true) }.selected()
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-08/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Hole").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 7) {
+      HStack(alignment: .top, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
+          PictureChoice(picture: "SCR-MODEL-08/simple.svg", name: "Simple")
+          PictureChoice(picture: "SCR-MODEL-08/bore.svg", name: "Counterbore")
+          PictureChoice(picture: "SCR-MODEL-08/sink.svg", name: "Countersink")
+          PictureChoice(picture: "SCR-MODEL-08/tapped.svg", name: "Tapped")
+          PictureChoice(picture: "SCR-MODEL-08/insert.svg", name: "Heat-set insert")
+          PictureChoice(picture: "SCR-MODEL-08/slot.svg", name: "Slot", checked: true)
+        }
+        .id("E1")
+        Callout(1)
+      }
+      FormLayout {
+        FormRow("Screw:") { ComboBox(items: ["M3", "M4", "M5", "Custom"], currentText: "M3", editable: true); Callout(2) }.id("E2")
+      }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Diameter:") { LineEdit("3.4 mm").disabled() }
+          FormRow("Head:") { LineEdit("5.5 mm").disabled() }
+          FormRow("Depth of head:") { LineEdit("3 mm").disabled() }
+        }
+        .id("E3")
+        Callout(3)
+      }
+      FormLayout { FormRow("Depth:") { ComboBox(items: ["Through", "Value"], currentText: "Through"); Callout(4) }.id("E4") }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Position X:") { LineEdit("70 mm").state(.focused) }
+          FormRow("Position Y:") { LineEdit("40 mm") }
+        }
+        .id("E5")
+        Callout(5)
+      }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Length (±):") { LineEdit("1.5 mm") }
+          FormRow("Direction:") { LineEdit("Along X") }
+        }
+        .id("E7")
+        Callout(7)
+      }
+      VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 6) { Text("Pattern from a part:"); Callout(8) }
+        LineEdit("NEMA 17 · 4 holes", clearButtonEnabled: true)
+      }
+      .id("E8")
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Sketch: carriage"); Step(label: "Extrude 2"); Step(label: "Holes: wheels"); Step(label: "Hole 2 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Type Tapped: the Thread field appears", width: 640) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-08/tapped-big.svg").resizable().frame(width: 300, height: 150)
+      FormLayout {
+        FormRow("Type:") { ComboBox(items: ["Tapped"], currentText: "Tapped") }
+        FormRow("Screw:") { ComboBox(items: ["M5"], currentText: "M5") }
+        FormRow("Depth:") { LineEdit("10 mm") }
+        FormRow("Thread:") { ComboBox(items: ["Shown only", "Modelled"], currentText: "Shown only"); Callout(6) }.id("E6")
+      }
+      .frame(width: 290)
+    }
+  }
+}
+```
 
 **States.**
 
@@ -990,7 +1559,74 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** Fits are chosen by feel. The number comes from the printer and stays visible.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "cam-slider — HackCAD", id: "SCR-MODEL-09", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Pan gear bore", hint: "Click the part that goes in") tools: {
+  PrintTools(active: "Fit")
+} left: {
+  LeftPanel(shelves: ["Hardware", "Printer parts", "Motion"]) {
+    TreeWidgetItem("Rail · 2040 × rail_len") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Carriage") { ProcessChip(process: "print") }
+    TreeWidgetItem("Pan gear 60T", expanded: true) {
+      TreeWidgetItem("608 bearing") { ProcessChip(process: "bought", on: true) }.selected()
+    }
+    TreeWidgetItem("Pinion 20T") { ProcessChip(process: "print") }
+  }
+} viewport: {
+  ZStack(alignment: .topLeading) {
+    Viewport(picture: "SCR-MODEL-09/viewport.svg", cube: "shared/cube-iso.svg")
+    VStack {
+      FloatCard(width: 272) {
+        HStack(spacing: 6) { Text("Gap section").bold(); Callout(4); Spacer(); Text("✕") }
+        Image("SCR-MODEL-09/gap.svg").resizable().frame(width: 250, height: 130)
+        Text("Gap −0.05 mm").foregroundStyle(.secondary)
+      }
+      .id("E4")
+    }
+    .padding(12)
+  }
+} right: {
+  Label("Fit").bold().padding(.horizontal, 6)
+  VBoxLayout(spacing: 10) {
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 6) { Text("Part that goes in:"); Callout(1) }
+      LineEdit("608 bearing · Ø22", clearButtonEnabled: true)
+    }
+    .id("E1")
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 6) { Text("Fit:"); Callout(2) }
+      VStack(alignment: .leading, spacing: 4) {
+        RadioButton("Clearance"); Text("Drops in, rattles a little · printer.clear = 0.4").font(.caption).foregroundStyle(.secondary)
+        RadioButton("Running"); Text("Turns freely without wobble · printer.run = 0.25").font(.caption).foregroundStyle(.secondary)
+        RadioButton("Slip"); Text("Slides in by hand · printer.slip = 0.2").font(.caption).foregroundStyle(.secondary)
+        RadioButton("Press", checked: true); Text("Needs a push or a vice · printer.press = −0.05").font(.caption).foregroundStyle(.secondary)
+      }
+    }
+    .id("E2")
+    FormLayout { FormRow("Result:") { Text("Ø21.95").bold(); Spacer(); Callout(3) }.id("E3") }
+    HStack(spacing: 6) { Text("From Prusa MK4 · tested 3 May").foregroundStyle(.secondary).id("E7"); Callout(7) }
+    Divider()
+    HBoxLayout(spacing: 6) { PushButton("Test fit").id("E5"); Callout(5); Spacer() }
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { Text("Which one fitted?").bold(); Callout(6) }
+      SegmentedControl(items: ["21.90", "21.95", "22.00", "22.05"], selection: "21.95")
+    }
+    .id("E6")
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Carriage"); Step(label: "Wheels"); Step(label: "Gear pair"); Step(label: "Post"); Step(label: "Fit 1 · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -1025,7 +1661,106 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** Split divides a body; the enclosure runs the whole sequence for a case. Both use the same fields for joining the halves.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Split, Lip and Two-part enclosure", id: "SCR-MODEL-10", device: .fit, chrome: "none")
+
+WindowWithStates(title: "flying-toaster — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "2 bodies selected", hint: "Shown pulled apart so you can see both layers and the pins") tools: {
+    PrintTools(active: "Split")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) {
+      TreeWidgetItem("Outer") { ProcessChip(process: "print", on: true) }.selected()
+      TreeWidgetItem("Liner") { ProcessChip(process: "print", on: true) }.selected()
+      TreeWidgetItem("Lever + spring") { ProcessChip(process: "print") }
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-10/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Split").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 11) {
+      FormLayout {
+        FormRow("Bodies:") { LineEdit("Outer + liner, both"); Callout(1) }.id("E1")
+      }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Split at:") { LineEdit("Right plane", clearButtonEnabled: true) }
+          FormRow("Offset:") { LineEdit("0 mm").state(.focused) }
+        }
+        .id("E2")
+        Callout(2)
+      }
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 6) { Text("Join with:"); Callout(3) }
+        CheckBox("None"); CheckBox("Alignment pins", checked: true); CheckBox("Dovetails"); CheckBox("Screw bosses", checked: true)
+      }
+      .id("E3")
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Pins:") { SpinBox(value: 3).frame(width: 60); LineEdit("Ø3 mm") }
+          FormRow("Bosses:") { SpinBox(value: 2).frame(width: 60); ComboBox(items: ["M2", "M3"], currentText: "M2") }
+        }
+        .id("E4")
+        Callout(4)
+      }
+      FormLayout { FormRow("Clearance:") { ComboBox(items: ["Slip · 0.2 mm"], currentText: "Slip · 0.2 mm"); Callout(5) }.id("E5") }
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Extrude 1"); Step(label: "Fillet 1"); Step(label: "Shell 1"); Step(label: "Sweep 1"); Step(label: "Split 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Two-part enclosure, on the retro handheld case", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-10/enclosure.svg").resizable().frame(width: 330, height: 230)
+      VStack(alignment: .leading, spacing: 10) {
+        Label("Two-part enclosure").bold()
+        FormLayout {
+          FormRow("Wall:") { LineEdit("2 mm"); Callout(6) }.id("E6")
+          FormRow("Split at:") { LineEdit("11 mm"); Callout(7) }.id("E7")
+        }
+        HStack(spacing: 6) {
+          FormLayout {
+            FormRow("Lip:") { ComboBox(items: ["Lip and groove"], currentText: "Lip and groove") }
+            FormRow("Clearance:") { LineEdit("0.2 mm") }
+            FormRow("Lip on:") { ComboBox(items: ["Back shell", "Front shell"], currentText: "Back shell") }
+          }
+          .id("E8")
+          Callout(8)
+        }
+        OkCancel()
+      }
+      .frame(width: 310)
+    }
+  }
+  StatePanel(caption: "Lip, for two bodies that are already split", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-10/lip.svg").resizable().frame(width: 330, height: 150)
+      VStack(alignment: .leading, spacing: 10) {
+        Label("Lip").bold()
+        HStack(spacing: 6) {
+          FormLayout {
+            FormRow("Body with lip:") { LineEdit("Back shell") }
+            FormRow("Body with groove:") { LineEdit("Front shell") }
+            FormRow("Clearance:") { LineEdit("0.2 mm") }
+          }
+          .id("E9")
+          Callout(9)
+        }
+        OkCancel()
+      }
+      .frame(width: 310)
+    }
+  }
+}
+```
 
 **States.**
 
@@ -1063,7 +1798,117 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** Copies are always equal to the original. Mirror says what it does in its tooltip, because members expected more from it than a mirror image.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Pattern, Mirror and Combine", id: "SCR-MODEL-11", device: .fit, chrome: "none")
+
+WindowWithStates(title: "bit-bins — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Cell (body)", hint: "Counts accept parameters") tools: {
+    PrintTools(active: "Pattern")
+  } left: {
+    LeftPanel {
+      TreeWidgetItem("Baseplate", expanded: true) {
+        TreeWidgetItem("Cell") { ProcessChip(process: "print", on: true) }.selected()
+        TreeWidgetItem("Sketch: cell")
+        TreeWidgetItem("Sketch: edge profile")
+      }
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-11/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Pattern").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 11) {
+      FormLayout { FormRow("Items:") { LineEdit("Cell (body)", clearButtonEnabled: true); Callout(1) }.id("E1") }
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 6) { Text("Kind:"); Callout(2) }
+        SegmentedControl(items: ["Linear", "Circular", "Along path"], selection: "Linear")
+      }
+      .id("E2")
+      VStack(alignment: .leading, spacing: 9) {
+        HStack(spacing: 6) { Text("Direction 1").bold(); Callout(3) }
+        FormLayout {
+          FormRow("Count:") { LineEdit("=plate_x").state(.focused) }
+          FormRow("Spacing:") { LineEdit("=grid"); CheckBox("Fit evenly"); Callout(6) }.id("E6")
+        }
+        CheckBox("Direction 2", checked: true)
+        FormLayout {
+          FormRow("Count:") { LineEdit("=plate_y") }
+          FormRow("Spacing:") { LineEdit("=grid"); CheckBox("Fit evenly") }
+        }
+      }
+      .padding(7).border(.separator).cornerRadius(3).id("E3")
+      HBoxLayout(spacing: 6) { CheckBox("Merge into one body", checked: true).id("E7"); Callout(7); Spacer() }
+      Text("3 by 2, 6 copies").foregroundStyle(.secondary)
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Sketch: cell"); Step(label: "Sketch: profile"); Step(label: "Edge profile 1"); Step(label: "Pattern 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Kind Circular", width: 320) {
+    Image("SCR-MODEL-11/circular.svg").resizable().frame(width: 298, height: 110)
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Axis:") { LineEdit("Centre hole") }
+        FormRow("Count:") { SpinBox(value: 6) }
+        FormRow("Angle:") { LineEdit("360°") }
+      }
+      .id("E4")
+      Callout(4)
+    }
+  }
+  StatePanel(caption: "Kind Along path", width: 320) {
+    Image("SCR-MODEL-11/path.svg").resizable().frame(width: 298, height: 110)
+    HStack(spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        FormLayout {
+          FormRow("Path:") { LineEdit("Sketch 2 · spline") }
+          FormRow("Count:") { SpinBox(value: 6) }
+        }
+        RadioButton("Keep upright", checked: true); RadioButton("Follow the path")
+      }
+      .id("E5")
+      Callout(5)
+    }
+  }
+  StatePanel(caption: "Mirror, on the camera slider's end plate", width: 420) {
+    HStack(spacing: 6) {
+      ToolButton("Mirror", checked: true)
+      Text("Makes a matching copy on the other side").font(.caption).padding(5).background(.surface).border(.separator).id("E12")
+      Callout(12)
+    }
+    Image("SCR-MODEL-11/mirror.svg").resizable().frame(width: 398, height: 146)
+    FormLayout { FormRow("Mirror plane:") { LineEdit("Mid-plane of Rail"); Callout(8) }.id("E8") }
+    HBoxLayout(spacing: 6) { Toggle("Keep linked", isOn: true).id("E9"); Callout(9); Spacer() }
+    HStack(spacing: 6) {
+      HStack(spacing: 8) { Text("Make this an idler end").padding(6).background(.surface).border(.separator); Text("Slot length:"); LineEdit("10 mm").frame(width: 64) }.id("E11")
+      Callout(11)
+    }
+  }
+  StatePanel(caption: "Combine", width: 320) {
+    Image("SCR-MODEL-11/combine.svg").resizable().frame(width: 298, height: 110)
+    HStack(spacing: 6) {
+      VStack(alignment: .leading, spacing: 8) {
+        FormLayout {
+          FormRow("Body:") { LineEdit("Base") }
+          FormRow("Other bodies:") { LineEdit("Post") }
+        }
+        SegmentedControl(items: ["Join", "Cut", "Intersect"], selection: "Join")
+        CheckBox("Keep the other bodies")
+      }
+      .id("E10")
+      Callout(10)
+    }
+  }
+}
+```
 
 **States.**
 
@@ -1105,7 +1950,60 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** Pick a profile, pick the edges. The path and the corners are worked out by the tool.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "bit-bins — HackCAD", id: "SCR-MODEL-12", device: .wide)
+
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "8 edges selected", hint: "") tools: {
+  PrintTools(active: "Edge profile")
+} left: {
+  LeftPanel {
+    TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
+    TreeWidgetItem("Bin", expanded: true) {
+      TreeWidgetItem("Bin body") { ProcessChip(process: "print", on: true) }.selected()
+      TreeWidgetItem("Sketch: edge profile")
+    }
+  }
+} viewport: {
+  Viewport(picture: "SCR-MODEL-12/viewport.svg", cube: "shared/cube-iso.svg")
+} right: {
+  Label("Edge profile").bold().padding(.horizontal, 6)
+  VBoxLayout(spacing: 11) {
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 6) { Text("Profile:"); Callout(1) }
+      HStack(spacing: 6) {
+        VStack(spacing: 3) { Image("SCR-MODEL-12/lip.svg").resizable().frame(width: 72, height: 48).border(.blue, width: 2); Text("Edge sketch").font(.caption).bold() }
+        VStack(spacing: 3) { Image("SCR-MODEL-12/round.svg").resizable().frame(width: 72, height: 48).border(.separator); Text("Roundover").font(.caption) }
+        VStack(spacing: 3) { Image("SCR-MODEL-12/ogee.svg").resizable().frame(width: 72, height: 48).border(.separator); Text("Ogee").font(.caption) }
+      }
+      PushButton("Sketch a new one")
+    }
+    .id("E1")
+    FormLayout { FormRow("Edges:") { LineEdit("8 edges", clearButtonEnabled: true); Callout(2) }.id("E2") }
+    VStack(alignment: .leading, spacing: 5) {
+      HStack(spacing: 6) { Text("Operation:"); Callout(3) }
+      SegmentedControl(items: ["Cut", "Join", "New body"], selection: "Join")
+    }
+    .id("E3")
+    FormLayout { FormRow("Fit:") { ComboBox(items: ["None", "Clearance", "Running", "Slip", "Press"], currentText: "None"); Callout(4) }.id("E4") }
+    HStack(spacing: 6) {
+      HStack(spacing: 6) { PushButton("Upside down", checked: true); PushButton("Other side") }.id("E5")
+      Callout(5)
+    }
+    FormLayout { FormRow("Inset:") { LineEdit("0 mm").state(.focused); Callout(6) }.id("E6") }
+    Spacer()
+    OkCancel()
+  }
+  .padding(6).frame(maxHeight: .infinity)
+} history: {
+  Step(label: "Foot"); Step(label: "Pattern 2"); Step(label: "Extrude 1"); Step(label: "Shell 1"); Step(label: "Edge profile 2 · preview", state: "active")
+  RollbackBar()
+}
+```
 
 **States.**
 
@@ -1139,7 +2037,93 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** Three tools with one layout: a profile, and what guides it.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Revolve, Sweep and Loft", id: "SCR-MODEL-13", device: .fit, chrome: "none")
+
+WindowWithStates(title: "flying-toaster — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "1 spline selected", hint: "Sketch the path on the front face, then sweep") tools: {
+    PrintTools(active: "Sweep")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) {
+      TreeWidgetItem("Body", expanded: true) {
+        TreeWidgetItem("Outer") { ProcessChip(process: "print") }
+        TreeWidgetItem("Sketch: swoosh").selected()
+      }
+      TreeWidgetItem("Lever + spring") { ProcessChip(process: "print") }
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-13/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Sweep").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 11) {
+      FormLayout {
+        FormRow("Profile:") { LineEdit("Circle Ø2"); Callout(1) }.id("E1")
+        FormRow("Circle Ø:") { LineEdit("2 mm").state(.focused); Callout(7) }.id("E7")
+        FormRow("Path:") { LineEdit("Spline: swoosh", clearButtonEnabled: true); Callout(4) }.id("E4")
+      }
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 6) { Text("Profile along the path:"); Callout(5) }
+        RadioButton("Follow the path", checked: true); RadioButton("Keep upright")
+      }
+      .id("E5")
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 6) { Toggle("Follow face", isOn: true); Callout(6) }
+        LineEdit("Outer · 3 faces", clearButtonEnabled: true)
+      }
+      .id("E6")
+      VStack(alignment: .leading, spacing: 5) {
+        HStack(spacing: 6) { Text("Operation:"); Callout(9) }
+        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "Join")
+      }
+      .id("E9")
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Shell 1"); Step(label: "Spring 1"); Step(label: "Sketch: swoosh"); Step(label: "Sweep 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Revolve, on the coffee table's leg", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-13/revolve.svg").resizable().frame(width: 330, height: 230)
+      VStack(alignment: .leading, spacing: 10) {
+        Label("Revolve").bold()
+        FormLayout {
+          FormRow("Profile:") { LineEdit("1 region") }
+          FormRow("Axis:") { LineEdit("Centre line", clearButtonEnabled: true); Callout(2) }.id("E2")
+          FormRow("Angle:") { LineEdit("360°").state(.focused); Callout(3) }.id("E3")
+        }
+        Text("Operation:")
+        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "Intersect")
+        OkCancel()
+      }
+      .frame(width: 310)
+    }
+  }
+  StatePanel(caption: "Loft, from a circle to a square", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-13/loft.svg").resizable().frame(width: 330, height: 230)
+      VStack(alignment: .leading, spacing: 10) {
+        Label("Loft").bold()
+        Text("Profile:")
+        ListWidget { ListWidgetItem("1  Sketch 2 · circle").selected(); ListWidgetItem("2  Sketch 1 · square") }
+        FormLayout { FormRow("Guide curves:") { LineEdit("None"); Callout(8) }.id("E8") }
+        Text("Operation:")
+        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "New body")
+        OkCancel()
+      }
+      .frame(width: 310)
+    }
+  }
+}
+```
 
 **States.**
 
@@ -1176,7 +2160,107 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** One tool puts lettering, drawings and rulers on a face. The fence scale is ready-made, because members set the direction wrong when they built it themselves.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Text, artwork and scales", id: "SCR-MODEL-14", device: .fit, chrome: "none")
+
+WindowWithStates(title: "router-table-top — HackCAD") window: {
+  AppWindow(type: "Woodworking", selected: "Top face", hint: "Pick the bit opening to set zero · rules run toward the fence") tools: {
+    ToolButton("Sketch"); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole")
+    ToolButton("Engrave", checked: true)
+    ToolButton("Pattern"); ToolButton("Insert part")
+  } left: {
+    LeftPanel(shelves: ["Lumber", "Sheet goods", "Hardware"]) {
+      TreeWidgetItem("Table top", expanded: true) {
+        TreeWidgetItem("Top board") { ProcessChip(process: "cut", on: true) }.selected()
+        TreeWidgetItem("Pocket: slots"); TreeWidgetItem("Hole: opening"); TreeWidgetItem("Holes: screws")
+      }
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-14/viewport.svg", cube: "shared/cube-top.svg")
+  } right: {
+    Label("Engrave").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 10) {
+      FormLayout {
+        FormRow("Source:") { ComboBox(items: ["Text", "Drawing file", "Sketch", "Scale"], currentText: "Scale"); Callout(1) }.id("E1")
+        FormRow("Preset:") { ComboBox(items: ["Fence scale"], currentText: "Fence scale"); Callout(7) }.id("E7")
+      }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Length:") { LineEdit("7 1/2 in") }
+          FormRow("Tick every:") { LineEdit("1/4 in") }
+          FormRow("Number every:") { LineEdit("1 in") }
+          FormRow("Zero point:") { LineEdit("Bit opening") }
+          FormRow("Direction:") { ComboBox(items: ["Front to back"], currentText: "Front to back") }
+        }
+        .id("E6")
+        Callout(6)
+      }
+      HBoxLayout(spacing: 6) { CheckBox("Left-right rule").id("E8"); Callout(8); Spacer() }
+      HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
+          Text("Result:")
+          SegmentedControl(items: ["Emboss (raise)", "Engrave (sink)"], selection: "Engrave (sink)")
+          FormLayout { FormRow("Depth:") { LineEdit("0.02 in").state(.focused) } }
+        }
+        .id("E4")
+        Callout(4)
+      }
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Position:") { LineEdit("On the bit opening") }
+          FormRow("Angle:") { LineEdit("0°") }
+        }
+        .id("E5")
+        Callout(5)
+      }
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Stock: MDF"); Step(label: "Cut: Table top"); Step(label: "Sketch 1"); Step(label: "Pocket: slots"); Step(label: "Hole: opening"); Step(label: "Holes: screws"); Step(label: "Engrave 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Source Text, on the flying toaster", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-14/text.svg").resizable().frame(width: 330, height: 130)
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Text:") { LineEdit("TOAST").state(.focused) }
+          FormRow("Font:") { ComboBox(items: ["Inter Bold"], currentText: "Inter Bold") }
+          FormRow("Height:") { LineEdit("12 mm") }
+        }
+        .id("E2")
+        Callout(2)
+      }
+      .frame(width: 310)
+    }
+  }
+  StatePanel(caption: "Source a drawing file, after it is dropped on a face", width: 690) {
+    HStack(alignment: .top, spacing: 14) {
+      Image("SCR-MODEL-14/art.svg").resizable().frame(width: 330, height: 130)
+      VStack(alignment: .leading, spacing: 10) {
+        FormLayout {
+          FormRow("Drawing file:") { LineEdit("wings.svg", clearButtonEnabled: true) }
+          FormRow("Width:") { LineEdit("60 mm"); Callout(3) }.id("E3")
+        }
+        VStack(alignment: .leading, spacing: 6) {
+          HStack(spacing: 6) { Text("14 closed outlines · 2 open"); PushButton("Show"); Callout(9) }
+          PushButton("Close gaps under 0.01 mm")
+        }
+        .id("E9")
+      }
+      .frame(width: 310)
+    }
+  }
+}
+```
 
 **States.**
 
@@ -1214,7 +2298,97 @@ A single click rolls back and a double-click edits, as in Fusion. Hovering only 
 
 **Purpose.** Four small mechanisms with one layout: what is joined, how it moves, and the gap.
 
-**Mockup.** _To draw._
+**Mockup.**
+
+```mockitdown
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/model"
+@Screen(title: "Print features", id: "SCR-MODEL-15", device: .fit, chrome: "none")
+
+WindowWithStates(title: "flying-toaster — HackCAD") window: {
+  AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "2 bodies selected", hint: "Body shown with the spring behind the front wall") tools: {
+    PrintTools(active: "Print features ▾")
+  } left: {
+    LeftPanel(shelves: ["Hardware", "Printer parts", "Motion", "Electronics"]) {
+      TreeWidgetItem("Outer") { ProcessChip(process: "print") }
+      TreeWidgetItem("Liner") { ProcessChip(process: "print", on: true) }.selected()
+      TreeWidgetItem("Lever") { ProcessChip(process: "print", on: true) }.selected()
+    }
+  } viewport: {
+    Viewport(picture: "SCR-MODEL-15/viewport.svg", cube: "shared/cube-iso.svg")
+  } right: {
+    Label("Spring").bold().padding(.horizontal, 6)
+    VBoxLayout(spacing: 11) {
+      HStack(spacing: 6) {
+        FormLayout {
+          FormRow("Moving body:") { LineEdit("Lever", clearButtonEnabled: true) }
+          FormRow("Fixed body:") { LineEdit("Liner", clearButtonEnabled: true) }
+          FormRow("Type:") { ComboBox(items: ["Zigzag flexure"], currentText: "Zigzag flexure") }
+          FormRow("Turns:") { SpinBox(value: 4) }
+          FormRow("Travel:") { LineEdit("=lever_travel") }
+        }
+        .id("E3")
+        Callout(3)
+      }
+      FormLayout {
+        FormRow("Clearance:") { LineEdit("0.4 mm").state(.focused).frame(width: 64); PushButton("Test fit").id("E6"); Callout(6) }
+      }
+      HStack(spacing: 6) { Text("0.4 mm: print-in-place gap for this printer").font(.caption).foregroundStyle(.secondary).id("E5"); Callout(5) }
+      Divider()
+      Text("Travel 30 mm · Clearance 0.4 mm").foregroundStyle(.secondary)
+      Spacer()
+      OkCancel()
+    }
+    .padding(6).frame(maxHeight: .infinity)
+  } history: {
+    Step(label: "Shell 1"); Step(label: "Lever slot"); Step(label: "Lever"); Step(label: "Spring 1 · preview", state: "active")
+    RollbackBar()
+  }
+} states: {
+  StatePanel(caption: "Snap fit", width: 450) {
+    Image("SCR-MODEL-15/snap.svg").resizable().frame(width: 300, height: 120)
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Body with hook:") { LineEdit("Front shell") }
+        FormRow("Body with catch:") { LineEdit("Back shell") }
+        FormRow("Number:") { SpinBox(value: 2) }
+        FormRow("Width:") { LineEdit("8 mm") }
+        FormRow("Overlap:") { LineEdit("0.6 mm") }
+        FormRow("Clearance:") { LineEdit("0.2 mm"); PushButton("Test fit") }
+      }
+      .id("E1")
+      Callout(1)
+    }
+  }
+  StatePanel(caption: "Living hinge", width: 450) {
+    Image("SCR-MODEL-15/hinge.svg").resizable().frame(width: 300, height: 120)
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Body 1:") { LineEdit("Box") }
+        FormRow("Body 2:") { LineEdit("Lid") }
+        FormRow("Thickness:") { LineEdit("0.4 mm") }
+        FormRow("Gap:") { LineEdit("2 mm") }
+      }
+      .id("E2")
+      Callout(2)
+    }
+  }
+  StatePanel(caption: "Diffuser", width: 450) {
+    Image("SCR-MODEL-15/diffuser.svg").resizable().frame(width: 300, height: 120)
+    HStack(spacing: 6) {
+      FormLayout {
+        FormRow("Opening edge:") { LineEdit("Oval opening", clearButtonEnabled: true) }
+        FormRow("Thickness:") { LineEdit("=window_t") }
+        FormRow("Inset:") { LineEdit("0.2 mm") }
+        FormRow("Material:") { ComboBox(items: ["PETG translucent"], currentText: "PETG translucent") }
+      }
+      .id("E4")
+      Callout(4)
+    }
+  }
+}
+```
 
 **States.**
 

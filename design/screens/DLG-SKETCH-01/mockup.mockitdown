@@ -1,0 +1,51 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/sketch"
+@Screen(title: "mill stand — HackCAD", id: "DLG-SKETCH-01", device: .wide)
+
+SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"], units: "in · 1/32") tools: {
+  HBoxLayout(spacing: 4) { ToolButton("Sketch", checked: true); ToolButton("Push-pull"); ToolButton("Cut from stock"); ToolButton("Joinery"); ToolButton("Hole"); ToolButton("Pattern"); ToolButton("Insert part") }
+} left: {
+  TreePanel(shelves: ["Lumber", "Sheet goods", "Hardware"]) {
+    TreeWidgetItem("Cabinet") { ProcessChip(process: "cut", on: true) }.selected()
+    TreeWidgetItem("Drawers × 3") { ProcessChip(process: "cut") }
+    TreeWidgetItem("Mill tray") { ProcessChip(process: "cut") }
+  }
+} viewport: {
+  CanvasStage(picture: "DLG-SKETCH-01/canvas.svg", cube: "shared/cube-iso.svg") {
+    HStack(alignment: .top, spacing: 6) {
+      Popup(width: 270) {
+        HStack(spacing: 6) { Text("This face is too narrow to sketch on").bold().id("E1"); Callout(1) }
+        HStack(spacing: 6) {
+          VStack(spacing: 5) { PushButton("Front plane", default: true).state(.focused).frame(maxWidth: .infinity); PushButton("Top plane").frame(maxWidth: .infinity); PushButton("Right plane").frame(maxWidth: .infinity) }.frame(maxWidth: .infinity).id("E2")
+          Callout(2)
+        }
+        HStack(spacing: 6) { PushButton("Use this face anyway").frame(maxWidth: .infinity).id("E5"); Callout(5) }
+      }
+    }
+    .position(x: 366, y: 334)
+    OtherState(caption: "The same pop-over on a curved face", width: 430) {
+      HStack(alignment: .top, spacing: 8) {
+        Image("DLG-SKETCH-01/curved.svg").frame(width: 130, height: 150)
+        Popup(width: 270) {
+          Text("This face is curved").bold()
+          HStack(spacing: 6) { PushButton("Tangent plane here", default: true).state(.focused).frame(maxWidth: .infinity).id("E3"); Callout(3) }
+          HStack(spacing: 6) { PushButton("Projected sketch").frame(maxWidth: .infinity).id("E4"); Callout(4) }
+          PushButton("Front plane").frame(maxWidth: .infinity)
+          PushButton("Top plane").frame(maxWidth: .infinity)
+          PushButton("Right plane").frame(maxWidth: .infinity)
+        }
+      }
+    }
+    .position(x: 675, y: 552)
+  }
+} hint: {
+  Label("")
+} right: {
+  Label("Properties").bold()
+  Spacer()
+} history: {
+  Step(label: "Cabinet"); Step(label: "Drawers"); Step(label: "Mill tray"); RollbackBar()
+} status: {
+  Label("1 face selected")
+}

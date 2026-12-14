@@ -2,15 +2,16 @@
 id: SCR-MODEL-02
 title: History bar
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: MODEL
 maturity: draft
 serves: [F-HIST-1, F-HIST-2 (S3 S4 S5 I7), F-HIST-3 (E2 E6 E7 S7 I2), F-HIST-4 (S6 I4)]
 satisfies: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC3, F-HIST-3.AC5, F-HIST-2.AC4]
 source: [SRC-16#p5, SRC-16#p14, SRC-16#p28, SRC-18#p20, SRC-18#p21, SRC-28#p5, SRC-28#p6]
-hash: 74a0c752f06e
-pins: [definition@0.2.0]
+hash: 07b86c05be61
+pins: [definition@0.3.0]
+refs: [DLG-MODEL-01, SCR-MODEL-03, SCR-MODEL-04, SCR-PARAM-04]
 ---
 
 E1: Step item | one per step of the active part, left to right in build order | shows the tool icon, the name ("Fillet 2") and the key value ("r_top = 12"); a double-click on the name in the properties panel renames it.
@@ -21,7 +22,7 @@ E5: Partly free dot | blue dot at the corner of a step whose sketch still has fr
 E6: Hover preview | enlarged picture of the hovered step in the viewport's lower-right corner, above the status pill | has a "Split view (V)" button and the line "Click the step to roll back to it".
 E7: Show pictures / Hide pictures | follows the toolbar's picture setting | expanded cards or compact chips.
 E8: Dependency marks | small link icon on steps that depend on the hovered one | shown only while hovering.
-E9: Context menu | on a step | Edit, Rename, Suppress / Switch on, Roll back to here, Delete.
+E9: Context menu | on a step | Edit, Rename, Suppress / Switch on, Only when (SCR-PARAM-04), Roll back to here, Delete.
 S1: empty: the part has no steps → "No steps yet · Click a plane and press S to sketch".
 S2: rolled back: the bar is not at the end → steps after the bar are faded and the hint bar says "New steps go here · Roll to end to see the finished part".
 S3: failed step: red border with a warning triangle and a cross on its picture; tooltip gives the one-line reason; a "Fix" link opens DLG-MODEL-01.

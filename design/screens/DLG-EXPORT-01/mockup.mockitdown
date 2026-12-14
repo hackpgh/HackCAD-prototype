@@ -1,0 +1,49 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "Export", id: "DLG-EXPORT-01", device: .fit, chrome: "windows", window: "dialog")
+
+VStack(alignment: .leading, spacing: 14) {
+  HStack(spacing: 8) {
+    HStack(spacing: 10) { Text("3 bodies · Front, Back, Lid").bold(); Link("Change", destination: "#") }.id("E1"); Callout(1)
+  }
+  HStack(alignment: .top, spacing: 20) {
+    FormLayout {
+      FormRow("Format:") { Choice(items: ["STL", "3MF", "STEP"], now: "STL").id("E2"); Callout(2) }
+      FormRow("Quality:") { HStack(spacing: 8) { Choice(items: ["Draft", "Normal", "Fine"], now: "Normal"); Text("0.1 mm").foregroundStyle(.secondary) }.id("E3"); Callout(3) }
+      FormRow("") { CheckBox("One file per body", checked: true).id("E4"); Callout(4) }
+      FormRow("Units:") { HStack(spacing: 12) { RadioButton("Millimetres", checked: true); RadioButton("Inches") }.id("E5"); Callout(5) }
+      FormRow("Save to:") {
+        VStack(alignment: .leading, spacing: 5) {
+          HStack(spacing: 5) { LineEdit("Documents/HackCAD/retro handheld").frame(width: 226); PushButton("…") }
+          LineEdit("Front.stl").frame(width: 226)
+          LineEdit("Back.stl").frame(width: 226)
+          LineEdit("Lid.stl").frame(width: 226)
+        }
+        .id("E7")
+        Callout(7)
+      }
+      FormRow("Open with:") { ComboBox(items: ["Bambu Studio", "PrusaSlicer", "Don't open"], currentText: "PrusaSlicer").frame(width: 160).id("E8"); Callout(8) }
+    }
+    .frame(width: 390)
+    VStack(alignment: .leading, spacing: 8) {
+      HStack(spacing: 8) { Text("Preview").bold(); Callout(6) }
+      VStack(alignment: .leading, spacing: 6) {
+        Image("DLG-EXPORT-01/preview.svg").resizable().frame(width: 400, height: 169)
+        Text("4,812 triangles · 235 KB")
+      }
+      .id("E6")
+    }
+    .frame(width: 400)
+  }
+  HStack(spacing: 8) {
+    Spacer()
+    Callout(9)
+    HStack(spacing: 8) {
+      HStack(spacing: 0) { PushButton("Export"); PushButton("▾") }
+      PushButton("Save and open", default: true).state(.focused)
+    }
+    .id("E9")
+  }
+}
+.padding(16).frame(width: 844)

@@ -2,16 +2,16 @@
 id: SCR-SHELL-08
 title: Status block
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-VIEW-5, F-VIEW-4 (E5)]
 satisfies: [F-VIEW-5.AC1, F-VIEW-5.AC2, F-VIEW-5.AC3, F-VIEW-4.AC1]
 over: SCR-SHELL-02
 source: [SRC-16#p7, SRC-28#p20, SRC-28#p21, SRC-15#p33]
-hash: ba5835505c57
-pins: [definition@0.2.0]
+hash: 17938095da48
+pins: [definition@0.3.0]
 ---
 
 E1: Pill, such as "2 REF · 2 free" | counts from the view | dashed outline; lower-right corner of the viewport; parts with a count of zero are left out

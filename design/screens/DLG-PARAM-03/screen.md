@@ -2,16 +2,16 @@
 id: DLG-PARAM-03
 title: Paste a parameter set
 status: active
-version: 0.1.0
-rev: 0
+version: 0.4.0
+rev: 1
 area: PARAM
 serves: [F-PRM-2]
 satisfies: [F-PRM-2.AC4]
 over: SCR-PARAM-01
 source: [SRC-15#p39, SRC-18#p6]
 maturity: draft
-hash: d89a0f5ca6de
-pins: [definition@0.2.0]
+hash: 61bc9ac078d1
+pins: [definition@0.3.0]
 ---
 
 E1: Heading | "Add 2 parameters from Gridfinity" | the set's name and count

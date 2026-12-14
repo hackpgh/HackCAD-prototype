@@ -1,0 +1,19 @@
+import QtWidgets
+import "hackcad/shell"
+import "hackcad/output"
+@Screen(title: "PDF options", id: "DLG-EXPORT-03", device: .fit, chrome: "windows", window: "dialog")
+
+VStack(alignment: .leading, spacing: 12) {
+  HStack(spacing: 12) { Text("Sheets").bold(); HStack(spacing: 16) { RadioButton("This sheet"); RadioButton("All sheets", checked: true) }.id("E1"); Callout(1) }
+  VStack(spacing: 8) {
+    Image("DLG-EXPORT-03/page.svg").resizable().frame(width: 504, height: 396)
+    HStack(spacing: 10) { PushButton("◀"); Text("Page 1 of 4"); PushButton("▶"); Spacer(); Text("1:4 on Letter").bold(); Callout(2) }
+  }
+  .id("E2")
+  HStack(spacing: 8) {
+    Text("Print at Actual size to keep the scale").id("E3"); Callout(3)
+    Spacer()
+    PushButton("Export PDF", default: true).state(.focused).id("E4"); Callout(4)
+  }
+}
+.padding(16).frame(width: 536)

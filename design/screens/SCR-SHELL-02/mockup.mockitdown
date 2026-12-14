@@ -11,9 +11,9 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
   TabWidget(selection: "Parts") {
     Tab("Parts") {
       TreeWidget {
-        TreeWidgetItem("Side panel L") { ProcessChip(process: "wood") }
-        TreeWidgetItem("Side panel R") { ProcessChip(process: "wood") }
-        TreeWidgetItem("Shelf × 3") { ProcessChip(process: "wood") }.selected()
+        TreeWidgetItem("Side panel L") { ProcessChip(process: "cut") }
+        TreeWidgetItem("Side panel R") { ProcessChip(process: "cut") }
+        TreeWidgetItem("Shelf × 3") { ProcessChip(process: "cut", on: true) }.selected()
         TreeWidgetItem("Back panel") { ProcessChip(process: "CNC") }
         TreeWidgetItem("Shelf pins × 12") { ProcessChip(process: "bought") }
       }
@@ -28,7 +28,7 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
 } right: {
   HBoxLayout { Callout(9); Label("Properties") }
   VBoxLayout(spacing: 10) {
-    StepCard(title: "Dado joint", done: ["1 Pick the side panel", "2 Pick the shelf"], now: "3 Set the depth")
+    StepCard(title: "Dado joint", done: ["1 Pick the joint", "2 Pick the side panel", "3 Pick the shelf"], now: "4 Set the depth")
     FormLayout {
       FormRow("Depth:") { LineEdit("1/4 in").state(.focused) }
       FormRow("Width:") { LineEdit("23/32 in") }
