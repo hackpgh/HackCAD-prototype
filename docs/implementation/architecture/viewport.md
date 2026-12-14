@@ -65,7 +65,11 @@ because the scene keeps the meshes. Without any device the view shows SCR-SHELL-
 ### Shaders on Windows
 
 Direct3D needs the shaders translated once more. Dawn's own choice for that is `dxcompiler.dll`, and it gives no device when the file is
-missing. The renderer switches that off (`use_dxc`), so Dawn uses the compiler that is part of Windows.
+missing. The renderer switches that off (`use_dxc`), so Dawn uses `d3dcompiler_47.dll`, the compiler that is part of Windows.
+
+Dawn does not find that file by itself: it looks beside its own library and the program, and then asks for the bare name in a way that
+Windows refuses with error 87. `start()` therefore gives Dawn the system folder, as Windows names it, as the first place to look
+(`additionalRuntimeSearchPaths`). Our shaders need no shader model above the 5.1 of this compiler.
 
 ## Camera
 
