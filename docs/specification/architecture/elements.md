@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.3.1
+spec_version: 0.3.3
 status: draft
 updated: 2026-12-14
 page_id: ARCH.1
@@ -154,6 +154,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P6 | provides: `hc_export` and `hc_import` — run an exporter or importer and return bytes or a list of problems |
 | P7 | provides: the command, event and query schema, with its version number, as JSON Schema files in the code repository |
 | P8 | provides: `hc_app_name` — the app's name, for window titles |
+| P9 | provides: `hc_last_error` — the reason of the last failed call in plain words, and `hc_free_mesh` — gives back a fetched mesh |
 | U1 | uses A-DOC-1 — runs commands, undo and redo on the open document |
 | U2 | uses A-EVAL-1 — starts rebuild and preview jobs and reads shapes and meshes |
 | U3 | uses A-FILE-1 — opens, saves and recovers projects |
@@ -263,7 +264,7 @@ Kernel failures on fillets and booleans are a known high risk (SRC-15#p61), so e
 | K1 | OCCT headers and types MUST NOT appear outside this element |
 | K2 | Every operation MUST return a result or an error value; no kernel exception leaves the adapter |
 | K3 | A result that fails the kernel's validity check MUST be returned as an error, not as a shape |
-| K4 | OCCT MUST be linked dynamically on the desktop and built without its viewer modules |
+| K4 | OCCT MUST be linked dynamically on the desktop, and HackCAD MUST NOT load its viewer modules |
 | K5 | Operations MUST be safe to call from several worker threads on separate shapes |
 
 ---
@@ -889,8 +890,10 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.3 | 2026-12-14 | as built (#4): hc_last_error and hc_free_mesh; as built (#4): the library contains Open CASCADE's viewer modules, HackCAD does not load them |
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -2,14 +2,14 @@
 id: A-KERN-1
 title: Kernel adapter
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.3
+rev: 1
 page: ARCH.1
 slot: elements
 order: 4
 level: component
 realizes: [F-FEAT-1, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-7, F-FEAT-9, F-XCH-3, F-DRW-1]
-hash: c62524c4d15a
+hash: 1278b3c9696d
 ---
 
 P1: provides: solids — make, extrude, revolve, sweep, loft, boolean, fillet, chamfer, shell, draft, split, thread
@@ -21,5 +21,5 @@ P6: provides: operation history — for every operation, which input faces and e
 K1: OCCT headers and types MUST NOT appear outside this element
 K2: Every operation MUST return a result or an error value; no kernel exception leaves the adapter
 K3: A result that fails the kernel's validity check MUST be returned as an error, not as a shape
-K4: OCCT MUST be linked dynamically on the desktop and built without its viewer modules
+K4: OCCT MUST be linked dynamically on the desktop, and HackCAD MUST NOT load its viewer modules
 K5: Operations MUST be safe to call from several worker threads on separate shapes

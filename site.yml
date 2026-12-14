@@ -86,6 +86,7 @@ nav:
       - Home: implementation/index.md
       - Architecture: implementation/architecture/index.md
       - Build and libraries: implementation/architecture/build.md
+      - Kernel adapter and C interface: implementation/architecture/kernel.md
       - Automatic builds: implementation/architecture/ci.md
       - Requirements status: implementation/requirements-status.md
   - User Guide:

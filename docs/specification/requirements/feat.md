@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.2.0
+spec_version: 0.3.3
 status: draft
 updated: 2026-12-14
 page_id: REQ.FEAT
@@ -10,7 +10,7 @@ page_id: REQ.FEAT
 
 ### R-FEAT-001 — Extrude a profile and make its mesh
 
-**Requirement.** The kernel adapter turns a flat closed outline, which may have holes, into a solid by moving it along a direction. An open outline, one that crosses itself, or a distance of 0.001 mm or less (assumed) gives an error instead of a shape. For the screen it makes a triangle mesh and edge lines that stay within a chosen distance and angle of the true surface, and it says for every triangle and line which face or edge it belongs to, so that hovering and clicking work. It also measures volume, area, bounding box and counts, which the tests rely on. No Open CASCADE type is visible outside the adapter.
+**Requirement.** The kernel adapter turns a flat closed outline, which may have holes, into a solid by moving it along a direction. An open outline, one that crosses itself, or a distance of 0.001 mm or less gives an error instead of a shape, and so does a hole in the wrong place or a size that makes no sense. For the screen it makes a triangle mesh and edge lines that stay within a chosen distance and angle of the true surface, and it says for every triangle and line which face or edge it belongs to, so that hovering and clicking work. On round faces that lean, or that another solid cuts, the mesh can now and then be coarser than was asked; the shading hides it, because every corner carries the direction of the true surface. It also measures volume, area, bounding box and counts, which the tests rely on. No Open CASCADE type is visible outside the adapter.
 
 **Rationale.** This is the first geometry in the project and proves the chain from core to screen (SRC-29#p2). Hiding the kernel behind the adapter allows it to be replaced later (SRC-17#p3).
 
@@ -441,4 +441,6 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

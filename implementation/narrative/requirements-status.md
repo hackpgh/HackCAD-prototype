@@ -4,7 +4,13 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Not started (374)
+## In progress (1)
+
+| Requirement | Title | Implemented | Specification | Date | Issue |
+|---|---|---|---|---|---|
+| R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
+
+## Not started (371)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -35,8 +41,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-025 | Everything from the keyboard, announced to screen readers | — | 0.2.0 |  |  |
 | R-APP-026 | Scale, themes, contrast and motion | — | 0.2.0 |  |  |
 | R-APP-027 | All wording can be translated | — | 0.2.0 |  |  |
-| R-APP-904 | Every push builds and tests on three systems | — | 0.2.0 |  |  |
-| R-APP-905 | Memory checks, coverage and comment reports | — | 0.2.0 |  |  |
 | R-APP-906 | Tutorial steps run as scripts in the real window | — | 0.2.0 |  |  |
 | R-APP-907 | Window pictures are compared with accepted baselines | — | 0.2.0 |  |  |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | — | 0.2.0 |  |  |
@@ -159,7 +163,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FAB-002 | Reference bodies stay out of everything that is made | — | 0.2.0 |  |  |
 | R-FAB-003 | Export by process | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
-| R-FEAT-001 | Extrude a profile and make its mesh | — | 0.2.0 |  |  |
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | — | 0.2.0 |  |  |
 | R-FEAT-003 | Push or pull a face and record it as a step | — | 0.2.0 |  |  |
 | R-FEAT-004 | Offer to take the matching regions too | — | 0.2.0 |  |  |
@@ -383,10 +386,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (3)
+## Implemented (5)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-902 | Core tests run with GoogleTest | 0.2.0 | 0.2.0 | 2026-12-14 | #1 |
 | R-APP-903 | Libraries are evaluated, recorded and licence-checked | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
+| R-APP-904 | Every push builds and tests on three systems | 0.3.2 | 0.3.2 | 2026-12-14 | #2 |
+| R-APP-905 | Memory checks, coverage and comment reports | 0.2.0 | 0.2.0 | 2026-12-14 | #2 |

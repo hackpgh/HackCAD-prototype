@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.3.1 r1 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.3.3 r2 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -15,7 +15,7 @@ A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and rout
 A-EVAL-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
-A-KERN-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Kernel adapter
+A-KERN-1 | architecture | active | 0.3.3 r1 | ARCH.1 | Kernel adapter
 A-LIB-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
 A-NAME-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Persistent naming
@@ -209,7 +209,7 @@ R-FAB-001 | requirements | active | 0.2.0 r0 | REQ.FAB | A process on every body
 R-FAB-002 | requirements | active | 0.2.0 r0 | REQ.FAB | Reference bodies stay out of everything that is made
 R-FAB-003 | requirements | active | 0.2.0 r0 | REQ.FAB | Export by process
 R-FAB-004 | requirements | active | 0.2.0 r0 | REQ.FAB | Filter the model tree by process
-R-FEAT-001 | requirements | active | 0.2.0 r0 | REQ.FEAT | Extrude a profile and make its mesh
+R-FEAT-001 | requirements | active | 0.3.3 r1 | REQ.FEAT | Extrude a profile and make its mesh
 R-FEAT-002 | requirements | active | 0.2.0 r0 | REQ.FEAT | Extrude regions with direction, start, taper and operation
 R-FEAT-003 | requirements | active | 0.2.0 r0 | REQ.FEAT | Push or pull a face and record it as a step
 R-FEAT-004 | requirements | active | 0.2.0 r0 | REQ.FEAT | Offer to take the matching regions too

@@ -27,7 +27,7 @@ flowchart TD
 | File | What it does |
 |---|---|
 | `vcpkg.json` | The libraries and the one vcpkg commit (`builtin-baseline`) that fixes their versions. The feature `shell` holds Qt, `tests` holds GoogleTest. |
-| `CMakePresets.json` | `mac-arm64`, `linux-x64` and `win-x64`: Ninja, shared libraries, build folder `build/<preset>`. `linux-x64` and `win-x64` choose Clang. Each shows only on its own system. |
+| `CMakePresets.json` | `mac-arm64`, `linux-x64` and `win-x64`: Ninja, shared libraries, build folder `build/<preset>`. `linux-x64` and `win-x64` choose Clang, for C++ and for the one C file, a test. Each shows only on its own system. |
 | `cmake/HackCADLibrarySource.cmake` | Runs before `project()`. Picks vcpkg or the installed libraries, the triplet, and where Qt comes from. |
 | `cmake/HackCADLibraries.cmake` | Finds the libraries and reports all missing ones in one message. |
 | `cmake/HackCADWarnings.cmake` | Warnings for our own code, as errors. |
@@ -63,8 +63,9 @@ was 7.9.3, too old, so on a Mac the plain commands need `VCPKG_ROOT`.
 
 ## What keeps the core and the app apart
 
-`hackcad_core` is a static library that publishes only the folder `include/`. Open CASCADE and Eigen are linked
-`PRIVATE`, so their headers do not reach the app either, and stay shared libraries of their own. `hackcad_shell`
+`hackcad_core` is a static library that publishes only the folder `include/`. Open CASCADE is linked `PRIVATE` to the
+object library `hackcad_kernel`, whose objects become part of the core, so its headers reach neither the app nor the rest
+of the core ([Kernel adapter](kernel.md)). Eigen is `PRIVATE` to the core. Open CASCADE stays a shared library. `hackcad_shell`
 publishes `src/shell/`, not `src/`, for the same reason: with `src/` on the include path, `core/title.h` would
 compile in shell code.
 
@@ -84,6 +85,7 @@ compile in shell code.
 | `build.configure` | The wrong source or triplet; a missing library that is not named. Uses a stand-in for vcpkg, so it downloads nothing |
 | `build.no_qt_in_core` | A Qt symbol in the core, or Qt loaded by its test program. It also checks that it does find Qt in the shell |
 | `build.shell_isolation` | Shell code that can include `core/title.h` or `TopoDS_Shape.hxx` |
+| `build.kernel_boundary` | Core code outside the kernel adapter that can include `TopoDS_Shape.hxx`; a viewer module of Open CASCADE that is loaded |
 | `build.labels` | A test without exactly one label |
 | `build.failing_test_fails` | A failing GoogleTest case that does not fail the `ctest` command |
 | `build.warnings` | A warning in our code that does not stop the build, or one in a library header that does |
