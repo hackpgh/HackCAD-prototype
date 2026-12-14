@@ -4,12 +4,6 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## In progress (1)
-
-| Requirement | Title | Implemented | Specification | Date | Issue |
-|---|---|---|---|---|---|
-| R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
-
 ## Partly implemented (1)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
@@ -389,7 +383,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (8)
+## Implemented (9)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -400,4 +394,5 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-903 | Libraries are evaluated, recorded and licence-checked | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-904 | Every push builds and tests on three systems | 0.3.2 | 0.3.2 | 2026-12-14 | #2 |
 | R-APP-905 | Memory checks, coverage and comment reports | 0.2.0 | 0.2.0 | 2026-12-14 | #2 |
+| R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
