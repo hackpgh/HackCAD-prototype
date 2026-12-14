@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.5.0
+spec_version: 0.6.0
 status: draft
 updated: 2026-12-14
 page_id: REQ.APP
@@ -570,7 +570,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 **Requires:** R-APP-003
 
-**Requirement.** Anything that has to look at the model without changing it asks the core with one function, `hc_query`, and gets JSON back. The first two views are `project` (name, type, units, tool sets) and `outline` (parts and their features), which carry what the shell already reads with `hc_get_project` and `hc_get_outline`. A read never makes a log entry, an event or a new revision. An unknown view or bad arguments give an error with a reason. The other views that A-API-1 lists (history, parameters, constraints, warnings, tables, toolpaths, measurements) arrive with the features that need them, and each takes its place beside the first two.
+**Requirement.** Anything that has to look at the model without changing it asks the core with one function, `hc_query`, and gets JSON back. The first two views are `project` (name, type, the type in use, units, precision, tool sets) and `outline` (parts and their features), which carry what the shell already reads with `hc_get_project` and `hc_get_outline`. A read never makes a log entry, an event or a new revision. An unknown view or bad arguments give an error with a reason. Each view's arguments and its answer have their own entries in the published schema (`query:<view>` and `view:<view>`), so a new view does not change the schema version. The other views that A-API-1 lists (history, parameters, constraints, warnings, tables, toolpaths, measurements) arrive with the features that need them, and each takes its place beside the first two.
 
 **Rationale.** The acceptance scripts of R-APP-906 check results through the core, as the interface of a future iPad or web shell would, and not by reading the shell's own objects. The query is one function for every read so that the schema, the checks and the error handling are written once. The view names and the status values are assumed; the existing read functions stay.
 
@@ -580,7 +580,8 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
-| 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose; New R-APP-916: Test programs read the model with one read-only query |
+| 0.6.0 | 2026-12-14 | as built (#149): the project view also gives the type in use and the precision; each view has query:/view: entries in the schema, so a new view keeps the schema version |
+| 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
 | 0.4.5 | 2026-12-14 | as built (#8): a test of the question that the app asks; as built (#8): the shortcuts are also tested in another workspace; as built (#8): the question before another project takes the place of the open one, and what happens when saving fails |
 | 0.4.4 | 2026-12-14 | as built (#7): what counts as rounded, its mark, and the exact millimetres on hover |
 | 0.4.2 | 2026-12-14 | as built (#5): several projects one after the other, Discard for one that was never saved, and what happens without the file; as built (#5): a second original gets a number; the app version stays with a newer format version; as built (#5): another try 60 s after a failure; how the tests fail a folder and judge delays; as built (#5): access rights and links are kept; failures of the real disk have a test case; as built (#5): stored without compression, deflate is read; what is refused; parameters, shells, library parts and the cache are not there to test yet |
@@ -589,6 +590,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
 | 0.4.5 | 2026-12-14 | as built (#8): a test of the question that the app asks; as built (#8): the shortcuts are also tested in another workspace; as built (#8): the question before another project takes the place of the open one, and what happens when saving fails |
 | 0.4.4 | 2026-12-14 | as built (#7): what counts as rounded, its mark, and the exact millimetres on hover |
 | 0.4.2 | 2026-12-14 | as built (#5): several projects one after the other, Discard for one that was never saved, and what happens without the file; as built (#5): a second original gets a number; the app version stays with a newer format version; as built (#5): another try 60 s after a failure; how the tests fail a folder and judge delays; as built (#5): access rights and links are kept; failures of the real disk have a test case; as built (#5): stored without compression, deflate is read; what is refused; parameters, shells, library parts and the cache are not there to test yet |

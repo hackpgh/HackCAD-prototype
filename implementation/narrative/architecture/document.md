@@ -25,10 +25,11 @@ flowchart TD
 | File | What it does |
 |---|---|
 | `include/hackcad/hc_api.h` | The C functions, the only header a shell may include |
-| `include/hackcad/hc_schema.json` | The published JSON Schema of every command and event |
+| `include/hackcad/hc_schema.json` | The published JSON Schema of every command, event and view |
 | `src/core/document.h` | `Document`: the log, undo, redo, events, preview |
 | `src/core/commands.h` | The command types and what each does |
 | `src/core/model.h` | What a document says: `Model`, `Part`, `Feature`; as text and back; the comparison of two models |
+| `src/core/queries.h` | The views of `hc_query`, and the facts of a project that `hc_get_project` also gives |
 | `src/core/schema.h` | Checks a JSON value against the schema |
 | `src/core/json.h` | Reads and writes JSON |
 | `src/core/bodies.h` | From a feature to its shape, for meshes |
@@ -39,6 +40,24 @@ flowchart TD
 To show a project, the app reads `hc_get_outline()`: its name, its tool sets, and the parts with their features, as JSON. `hc_measure_face()` and
 `hc_measure_edge()` say how large a selected face or edge is, with the numbers that the mesh gives them, and `hc_show_area()` writes an area in the
 units of the project. `hc_new_project()` begins a project with a type, a name, units and tool sets.
+
+## Reading the model: `hc_query`
+
+`hc_query(context, view, arguments, &result)` reads a view of the open document as JSON and changes nothing: no log entry,
+no event, no new revision (R-APP-916). The answer belongs to the context until the next `hc_query`.
+
+| View | Arguments | Answer |
+|---|---|---|
+| `project` | `{}` | `name`, `type`, `usedType` (the built-in type whose settings apply, which differs from `type` only when that is unknown here), `units`, `precision`, `toolSets` |
+| `outline` | `{}` | What `hc_get_outline()` gives: the name, the tool sets, the parts and their features |
+
+Both views are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
+cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON, or that the view does not accept, are
+`HC_BAD_ARGUMENT`; each says why through `hc_last_error()`. A closed document is `HC_NO_DOCUMENT`.
+
+**To add a view:** describe its arguments as `query:<view>` and its answer as `view:<view>` in `hc_schema.json`, and add it to
+`views()` in `queries.cpp`. `every_view_is_in_the_schema` in `tests/core/query_test.cpp` fails until both are there. A new view
+does not change the schema version; changing the shape of an existing one does.
 
 ## Models are replaced, never changed
 
@@ -111,8 +130,8 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **No reading back.** A shell learns the IDs of parts and features from events, but not their names or settings; that is
-  `hc_query`, not built.
+- **Two views.** `hc_query` reads only `project` and `outline`. History, parameters, constraints, warnings, tables, toolpaths and
+  measurements come with the features that own them (R-APP-916.C6).
 - **Few commands in the app.** Only the units and the project type send one. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.

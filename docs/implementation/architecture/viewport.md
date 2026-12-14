@@ -111,10 +111,10 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | Program | What it needs |
 |---|---|
 | `scene_tests` (label `core`) | Nothing |
-| `viewport_test` | A graphics device, no display. It runs a second time at 200 % scale |
+| `viewport_render_test`, `viewport_camera_test`, `viewport_pick_test` | A graphics device, no display. They share `tests/shell/viewport_fixture.h`; `viewport_render_test` runs a second time at 200 % scale as `shell.viewport_render_test_at_200_percent` |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
-Without a device the last two are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
+Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
 [Automatic builds](ci.md). Bodies that no command can make yet come from `tests/render/meshes.h`.
 
 ## Known limits

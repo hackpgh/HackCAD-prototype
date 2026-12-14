@@ -8,7 +8,7 @@ The build, a document that changes by commands, a first piece of geometry, a 3D 
 
 | Path on `main` | What it is |
 |---|---|
-| `include/hackcad/hc_api.h` | The C interface, the only header the app may include. It opens and saves a document, runs commands, undoes them, gives events and meshes, reads project types, and shows and reads lengths. |
+| `include/hackcad/hc_api.h` | The C interface, the only header the app may include. It opens and saves a document, runs commands, undoes them, gives events and meshes, reads project types, answers read-only queries (`hc_query`), and shows and reads lengths. |
 | `include/hackcad/hc_schema.json` | The schema of all commands and events, and of project types. |
 | `data/` | The four [project types](units-and-types.md) and the tool sets, built into the core. |
 | `src/core/` | The library `hackcad_core`. It does not use Qt. [Document store and C interface](document.md), [Project files and recovery](files.md), [Units and project types](units-and-types.md) and [Kernel adapter](kernel.md) explain its files. |
@@ -31,7 +31,7 @@ flowchart LR
   adapter --> kernel["Open CASCADE"]
   core --> eigen["Eigen"]
   coretests["core_tests<br/><small>GoogleTest</small>"] --> core
-  shelltests["start_window_test, edit_menu_test,<br/>recovery_test, length_field_test,<br/>member_profile_test, type_change_test,<br/>command_search_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_test, viewport_window_test<br/><small>Qt Test</small>"] --> shell
+  shelltests["start_window_test, edit_menu_test,<br/>recovery_test, length_field_test,<br/>member_profile_test, type_change_test,<br/>command_search_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_render_test,<br/>viewport_camera_test, viewport_pick_test,<br/>viewport_window_test<br/><small>Qt Test</small>"] --> shell
 ```
 
 [Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered.
@@ -40,7 +40,7 @@ flowchart LR
 
 | Today | Target in the specification |
 |---|---|
-| The C interface has eight commands, one event type, a published schema, meshes, project types and lengths | Also queries, import and export, and the commands of every module (A-API-1) |
+| The C interface has eight commands, one event type, a published schema, the `project` and `outline` views of `hc_query`, meshes, project types and lengths | Also the other views of `hc_query`, import and export, and the commands of every module (A-API-1) |
 | The kernel adapter makes boxes, extrudes, joins, cuts, intersects, measures and meshes | Also revolve, fillet, shell, STEP and the history of faces (A-KERN-1) |
 | The document holds its type, its units, parts and extruded blocks, with log, undo and events | Also the graph of references and expressions (A-DOC-1) |
 | A `.hackcad` file holds the manifest and the document | Also library parts, drawings, a thumbnail and the shape cache (A-FILE-1) |

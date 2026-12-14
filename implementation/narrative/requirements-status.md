@@ -4,14 +4,16 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (4)
+## Changes pending (6)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
+| R-APP-003 | C interface, version 0 | 0.3.4 | 0.5.0 | 2026-12-14 | #3 |
 | R-APP-004 | The .hackcad file | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-005 | Saving is stable, complete and safe | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-007 | Autosave | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-008 | Crash recovery by replay | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
+| R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
 
 ## Partly implemented (7)
 
@@ -45,7 +47,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-025 | Everything from the keyboard, announced to screen readers | — | 0.2.0 |  |  |
 | R-APP-026 | Scale, themes, contrast and motion | — | 0.2.0 |  |  |
 | R-APP-027 | All wording can be translated | — | 0.2.0 |  |  |
-| R-APP-906 | Tutorial steps run as scripts in the real window | — | 0.2.0 |  |  |
+| R-APP-906 | Tutorial steps run as scripts in the real window | — | 0.5.0 |  |  |
 | R-APP-907 | Window pictures are compared with accepted baselines | — | 0.2.0 |  |  |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | — | 0.2.0 |  |  |
 | R-APP-909 | Speed is measured on every change | — | 0.2.0 |  |  |
@@ -378,13 +380,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (19)
+## Implemented (18)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-001 | Every change is a versioned command | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
 | R-APP-002 | Undo and redo without a limit | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
-| R-APP-003 | C interface, version 0 | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
 | R-APP-006 | Old and newer files open | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-010 | Type a length in any unit | 0.2.0 | 0.2.0 | 2026-12-14 | #7 |
 | R-APP-011 | Save, close and the status bar | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
