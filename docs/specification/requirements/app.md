@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.4.0
+spec_version: 0.4.1
 status: draft
 updated: 2026-12-14
 page_id: REQ.APP
@@ -534,7 +534,13 @@ Where the finished app differs from a tutorial on purpose, the script follows th
 
 **Requirement.** The app is drawn in one style, Fusion, on Windows, macOS and Linux. Every screen is built to its mockup in the design, and each part of it carries the name of the clause that describes it, so a test can find it and a reviewer can compare it. Parts that later issues will build are listed, not failed.
 
-**Rationale.** Screens are built one issue at a time, each by a fresh reader of the documents. A drawing leaves less to interpret than words do, and stable names tie each control to its clause. The picture is for a person to put beside the mockup; pixel comparison is only between the app's own pictures (ADR-7). Keeping the list of built clauses in a test data file is assumed.
+**Rationale.** Screens are built one issue at a time, each by a fresh reader of the documents. A drawing leaves less to interpret than words do, and stable names tie each control to its clause. The picture is for a person to put beside the mockup; pixel comparison is only between the app's own pictures (ADR-7). 
+
+The list of built clauses is the data file `tests/shell/screens/built.json`. A build does not need the documents, so what the check reads of the design is copied into the code by `tools/screen_clauses.py`, and compared with the design on computers that have both. GitHub's do not, so there only the copy counts.
+
+A clause also quotes examples, such as "3D print ▾"; the list names those as exceptions, so that leaving something out is a decision someone wrote down. An element that the mockup leaves out on purpose has to be looked for in its own state; otherwise the check would either fail for no reason or pass without looking.
+
+Place, order, grouping and the kind of control are not checked by a program: a person compares the picture with the mockup.
 
 **Verification.** The check passes on the screens built so far, and fails when wording changes or an element goes missing.
 
@@ -542,7 +548,7 @@ Where the finished app differs from a tutorial on purpose, the script follows th
 
 | Version | Date | Change |
 |---|---|---|
-| 0.4.0 | 2026-12-14 | New R-APP-915: Screens match their mockups |
+| 0.4.1 | 2026-12-14 | as built (#145): the app follows the system's light or dark setting; exceptions, other states and unlisted controls are checked; the clauses are copied into the code |
 | 0.3.4 | 2026-12-14 | as built (#3): optional group, unknown fields and repeated ids refused, events for undo and redo; as built (#3): groups by field, names of steps in the Edit menu; workspaces and autosave not there to test yet; as built (#3): undo and redo, and an interim file until the .hackcad file |
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |

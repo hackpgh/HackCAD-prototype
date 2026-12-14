@@ -96,7 +96,7 @@ R-APP-911 | requirements | active | 0.2.0 r0 | REQ.APP | Fast start on the slowe
 R-APP-912 | requirements | active | 0.2.0 r0 | REQ.APP | Smooth view with large models
 R-APP-913 | requirements | active | 0.2.0 r0 | REQ.APP | All nine tutorials pass from start to end
 R-APP-914 | requirements | active | 0.2.0 r0 | REQ.APP | Finished tutorial projects ship in the gallery
-R-APP-915 | requirements | active | 0.4.0 r0 | REQ.APP | Screens match their mockups
+R-APP-915 | requirements | active | 0.4.1 r1 | REQ.APP | Screens match their mockups
 R-ASM-001 | requirements | active | 0.2.0 r0 | REQ.ASM | Instances of one source
 R-ASM-002 | requirements | active | 0.2.0 r0 | REQ.ASM | Sub-assemblies
 R-ASM-003 | requirements | active | 0.2.0 r0 | REQ.ASM | Large assemblies stay quick

@@ -21,7 +21,7 @@ flowchart TD
     linux["linux-x64"]
     win["win-x64"]
   end
-  build --> results["Test results, 14 days"]
+  build --> results["Test results and pictures<br/>of the screens, 14 days"]
   sanitizers --> red["Red at any memory error"]
   reports --> page["Coverage and missing comments<br/>on the page of the run"]
 ```
@@ -39,10 +39,13 @@ The branches `docs` and `issues` do not contain the workflow, so a push to them 
 | `.github/workflows/ci.yml` | The jobs |
 | `.github/actions/configure/action.yml` | What all jobs start with: packages, vcpkg, the cache, configuring |
 | `tools/ci/get_vcpkg.sh` | Fetches vcpkg at the commit named in `vcpkg.json` |
-| `tools/ci/linux_packages.sh` | Installs what vcpkg, the memory checks and the reports need on Ubuntu |
+| `tools/ci/linux_packages.sh` | Installs what vcpkg, the memory checks, the reports and the pictures need on Ubuntu |
 | `tools/ci/msvc_environment.py` | On Windows, finds Visual Studio and passes its settings to the next steps |
 | `cmake/HackCADChecks.cmake` | The options `HACKCAD_SANITIZE` and `HACKCAD_COVERAGE` |
 | `tools/coverage_report.py`, `tools/comment_report.py` | The reports |
+
+The download `screens-<preset>` has a picture of every built screen and a report of what is not built yet; see
+[Screens and mockups](screens.md). It has not run on GitHub yet.
 
 ## Compilers
 

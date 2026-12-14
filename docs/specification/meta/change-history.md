@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.4.1 | 2026-12-14 | `REQ.APP` | Screens match their mockups, as built (#145) |
 | 0.4.0 | 2026-12-14 | `REQ.APP` | Screens match their mockups; Fusion style on every system (R-APP-915) |
 | 0.3.4 | 2026-12-14 | `ARCH.1`, `REQ.APP` | as built (#3): document store, command log, undo and the C interface |
 | 0.3.3 | 2026-12-14 | `ARCH.1`, `REQ.FEAT` | as built (#4): kernel adapter, extrude and mesh |

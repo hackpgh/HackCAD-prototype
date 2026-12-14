@@ -4,17 +4,18 @@ These pages describe the code as it is today. The plan for the finished app is i
 
 ## What exists today
 
-The build, a document that changes by commands, a first piece of geometry and very little app. The program opens a window of 640 × 400 pixels that shows the word "HackCAD" and has an Edit menu with Undo and Redo. Behind the C interface, the core keeps parts with extruded blocks, undoes any number of changes and gives meshes; no window shows it yet.
+The build, a document that changes by commands, a first piece of geometry and very little app. The program opens a window of 640 × 400 pixels that shows the word "HackCAD" and has a menu bar in which only Edit, with Undo and Redo, can be opened. It is drawn in Qt's Fusion style, light or dark as the system is. Behind the C interface, the core keeps parts with extruded blocks, undoes any number of changes and gives meshes; no window shows it yet.
 
 | Path on `main` | What it is |
 |---|---|
 | `include/hackcad/hc_api.h` | The C interface, the only header the app may include. It opens and saves a document, runs commands, undoes them, and gives events and meshes. |
 | `include/hackcad/hc_schema.json` | The schema of all commands and events. |
 | `src/core/` | The library `hackcad_core`. It does not use Qt. [Document store and C interface](document.md) and [Kernel adapter](kernel.md) explain its files. |
-| `src/shell/` | The library `hackcad_shell` (`StartWindow`, a Qt Widgets window, and `Project`, which talks to the core) and the app `HackCAD` (`main.cpp`), which only opens it. |
+| `src/shell/` | The library `hackcad_shell` (`StartWindow`, the beginning of the main window, `Project`, which talks to the core, and the [theme](screens.md)) and the app `HackCAD` (`main.cpp`), which only opens it. |
 | `tests/core/`, `tests/shell/`, `tests/buildsystem/` | Tests of the core (GoogleTest), of the windows (Qt Test) and of the build itself (Python). |
 | `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `vcpkg.json` | The build description and the list of libraries. |
 | `.github/`, `tools/ci/` | The [automatic builds](ci.md) of every push. |
+| `tests/shell/screens/`, `tools/screen_clauses.py` | What of each screen is built, and the copy of its design that the tests compare it with: [Screens and mockups](screens.md). |
 | `docs/dependencies.md`, `tools/check_dependencies.py` | Why each library was accepted, and the check that keeps that record complete. |
 
 ```mermaid
@@ -25,7 +26,7 @@ flowchart LR
   adapter --> kernel["Open CASCADE"]
   core --> eigen["Eigen"]
   coretests["core_tests<br/><small>GoogleTest</small>"] --> core
-  shelltests["start_window_test, edit_menu_test<br/><small>Qt Test</small>"] --> shell
+  shelltests["start_window_test, edit_menu_test,<br/>screens_test<br/><small>Qt Test</small>"] --> shell
 ```
 
 [Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered.
@@ -41,7 +42,7 @@ flowchart LR
 | Only the tests use Eigen | The sketch solver (A-SOLV-1) |
 | No sketching or 3D view | The components listed in the specification |
 
-Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md) the [kernel adapter](kernel.md) and the [document store](document.md).
+Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md), the [kernel adapter](kernel.md), the [document store](document.md) and the [check of screens against their mockups](screens.md).
 
 ## How these pages grow
 

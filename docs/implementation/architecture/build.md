@@ -93,7 +93,8 @@ compile in shell code.
 | `build.sanitizers` | A read past an array or a signed overflow that `HACKCAD_SANITIZE` lets pass |
 | `build.coverage_report` | Untested code missing from the report, or a low percentage that fails it |
 | `build.comment_report` | An uncommented class or function missing from the report. Skipped without Doxygen |
-| `build.workflow` | A missing preset, trigger or cache key part in the workflow, or more than read access |
+| `build.screen_clauses`, `screen_clauses` | A fault in the copy of the design that the mockup check reads; a copy that differs from the design. The second is skipped without the docs worktree; see [Screens and mockups](screens.md) |
+| `build.workflow` | A missing preset, trigger, cache key part or download in the workflow, or more than read access |
 | `build.dependency_check`, `dependency_record` | A library or GitHub action without a complete entry in `docs/dependencies.md`, a licence that is not allowed, a static LGPL library, an action not named by a commit hash |
 
 ## Adding a library

@@ -118,6 +118,7 @@ nav:
       - Build and libraries: implementation/architecture/build.md
       - Document store and C interface: implementation/architecture/document.md
       - Kernel adapter: implementation/architecture/kernel.md
+      - Screens and mockups: implementation/architecture/screens.md
       - Automatic builds: implementation/architecture/ci.md
       - Requirements status: implementation/requirements-status.md
   - User Guide:

@@ -1,0 +1,94 @@
+---
+title: Screens and mockups
+---
+
+# Screens and mockups
+
+How the app gets its look, and how a test keeps each screen in step with its design. It realizes part of A-UI-1 and A-TEST-1
+and implements R-APP-915.
+
+On 14 December 2026 every test passed on macOS. Linux and Windows had not run them yet.
+
+## From a clause to a check
+
+```mermaid
+flowchart TD
+  design["screen.md and mockup<br/><small>docs branch</small>"] -->|tools/screen_clauses.py| copy["clauses.json<br/><small>copy of the E clauses</small>"]
+  list["built.json<br/><small>written by hand: what is built</small>"] --> check
+  copy --> check["checkScreen()"]
+  window["The window, opened by openScreen()"] -->|"object names such as SCR-SHELL-02.E13"| check
+  check --> fail["Fails, naming screen and clause"]
+  check --> report["report.txt<br/><small>built, not built yet, not checked</small>"]
+  window --> picture["SCR-SHELL-02.png"]
+```
+
+| File | What it does |
+|---|---|
+| `src/shell/theme.h` | `followSystemTheme()` for the app, `useTheme()` for one theme: the Fusion style and the light or dark palette |
+| `src/shell/screen_part.h` | `nameScreenPart()` gives a control its clause's name and the name that screen readers say |
+| `tests/shell/screens/built.json` | The clauses that are built, per screen |
+| `tests/shell/screens/clauses.json` | The copy of the design. Never edit it; the script writes it |
+| `tests/shell/screen_check.h` | `readScreens()`, `checkScreen()` and `takePicture()` |
+| `tests/shell/screens_test.cpp` | Opens every screen, checks it and takes its picture; also tests the check itself |
+| `tools/screen_clauses.py` | Copies the clauses, or with `--check` compares them |
+
+## Building a screen, or a part of one
+
+1. Read the screen's `screen.md` and look at its `mockup.mockitdown`, drawn on this site. Where they differ, the clause counts and the
+   mockup is corrected. Badges, captions, captioned panels and example content are not part of the app.
+2. Give the control or container of each E clause its name:
+   `nameScreenPart(*menuBar(), QLatin1StringView("SCR-SHELL-02.E13"), tr("Menu bar"))`. A control has one name. When the clauses of two
+   screens describe the same thing, put one in the other: the container for the main window, the content for the detailed screen.
+3. Add the clause to `built.json`, for a new screen also the screen, and run `python3 tools/screen_clauses.py`.
+4. For a new screen or state, say in `openScreen()` in `screens_test.cpp` how to open it, with content like the mockup's.
+5. Run `ctest`, then put the picture from `build/<preset>/screens/` beside the mockup. The check cannot see order, place, size or kind.
+
+## What built.json can say
+
+`{"SCR-SHELL-02": {"E13": {}, "E2": {"except": {"3D print ▾": "example"}}}}`
+
+| Option | Meaning |
+|---|---|
+| none | Every text in quotation marks in the clause has to be in the control |
+| `except` | Quoted texts that are not fixed wording, or not built yet, each with the reason. The report lists them |
+| `words` | Wording that the clause gives without quotation marks. It has to be in the clause |
+| `state` | The element exists only in this state, such as `"panel closed"`. It is looked for there and nowhere else |
+
+Rules that are easy to run into:
+
+- Wording has to be the whole text of a control, with the same capitals. A colon at the end and the `&` of a shortcut letter do not
+  count; `‹name›` stands for any text.
+- The words come from labels, buttons, group titles, placeholders, choices, tabs and menus. A list, a tree or a dock title needs a line in
+  `addWords()` first; until then its words count as missing.
+- A control that is hidden, exists twice, or has a clause's name without being listed fails.
+- An element missing from the mockup fails until `state` is given. Today that concerns SCR-SHELL-07.E6, SCR-SHELL-09.E4 and
+  SCR-LIB-02.E9. The script finds these by itself, also through the shared parts in `design/mockups/`.
+- A clause without quoted text is reported as "no fixed wording to check".
+- When a clause of a listed screen changes in the design, the test `screen_clauses` fails until the script is run again. It is skipped
+  where the docs worktree is missing, as on GitHub.
+
+## Pictures
+
+A window is taken at 1440 × 900 without its title bar, a dialog or panel at its natural size, in the light theme at scale 1. The test
+writes them to `screens/` in the build folder, with `report.txt`; GitHub offers them as `screens-<preset>` for 14 days. They show the menu
+bar in the window on macOS too, because there is no system menu bar without a display.
+
+Pictures need a font. On Linux `fonts-dejavu-core` is installed for this, on Windows `QT_QPA_FONTDIR` points to the system's fonts, and
+`picturesShowLetters` fails when all letters look the same.
+
+## Colours
+
+The palettes follow the colours of the mockups. The selection colour is darker, `#2a7cb0` instead of `#308cc6`, because
+white text on the latter has a contrast of only 3.7:1. Every pair of text and ground has at least 4.5:1, which a test measures; greyed-out
+text is not measured.
+
+A new palette reaches open windows only while the event loop runs. A test that changes the theme opens its window afterwards.
+
+## Known limits
+
+- **One element.** Only the menu bar, SCR-SHELL-02.E13, is built. Its menus File, View, Insert, Project and Help are there but greyed out, because
+  they have no items yet. Whoever adds the first item enables the menu.
+- The word "HackCAD" in the middle of the window is in no clause; it goes when the regions come.
+- The theme cannot be chosen in the app yet, and there is no high contrast (R-APP-026).
+- The change of theme is tested only on a computer with a display.
+- Pictures are for people. Comparing them with earlier ones comes with R-APP-907.
