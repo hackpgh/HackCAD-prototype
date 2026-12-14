@@ -7,7 +7,8 @@ title: 3D view
 How the model gets onto the screen, how the camera moves and how something is selected. It realizes A-REND-1 and part of A-UI-1
 as far as they are built, and implements R-VIEW-001, R-VIEW-002 and R-VIEW-003.
 
-On 14 December 2026 every test passed on macOS. Linux and Windows had not run them yet.
+On 14 December 2026 every test passed on a Mac here. In the first run on GitHub, 49362065780, Linux drew everything but failed one test,
+a GitHub Mac failed one for its small screen, and Windows found no device. The corrections had not run there yet.
 
 ## Who does what
 
@@ -50,6 +51,7 @@ With Qt's platforms `cocoa`, `windows` and `xcb` the renderer draws into the wid
 everything that Qt paints, therefore:
 
 - The view cube and the selection box are drawn by the renderer; the cube as a picture that Qt made.
+- The outline of the selection box lies on whole pixels. Between two it would have half its colour on both.
 - The button "Perspective" and the message have windows of their own. Any other control over the view needs the same.
 - `main.cpp` sets `AA_DontCreateNativeWidgetSiblings`, without which every other widget of the window would get one too.
 
@@ -59,6 +61,11 @@ On other platforms, which means Wayland and tests without a display, the rendere
 
 The next picture starts a lost device again, and `on_lost()` asks for that picture at once. Nothing is fetched from the core again,
 because the scene keeps the meshes. Without any device the view shows SCR-SHELL-02.S8; the document does not depend on it.
+
+### Shaders on Windows
+
+Direct3D needs the shaders translated once more. Dawn's own choice for that is `dxcompiler.dll`, and it gives no device when the file is
+missing. The renderer switches that off (`use_dxc`), so Dawn uses the compiler that is part of Windows.
 
 ## Camera
 
