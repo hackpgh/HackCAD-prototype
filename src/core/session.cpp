@@ -11,7 +11,16 @@ namespace {
 
 /** A model in the journal. */
 json::Value whole(const Model &model) {
-    return {json::Object{{"units", {model.units}}, {"document", to_json(model)}}};
+    return {json::Object{{"units", {std::string(name_of(model.units))}},
+                         {"projectType", {model.type}},
+                         {"basedOn", {model.based_on}},
+                         {"document", to_json(model)}}};
+}
+
+/** A text member; empty when it is missing. */
+std::string text(const json::Value &value, const char *name) {
+    const auto *member = value.member(name);
+    return member && member->as<std::string>() ? *member->as<std::string>() : "";
 }
 
 /** Reads what whole() gave. */
@@ -22,14 +31,14 @@ std::optional<Model> read_whole(const json::Value *value) {
     auto model = from_json(*document);
     if (!std::holds_alternative<Model>(model))
         return {};
-    std::get<Model>(model).units = *units->as<std::string>();
-    return std::get<Model>(std::move(model));
-}
-
-/** A text member; empty when it is missing. */
-std::string text(const json::Value &value, const char *name) {
-    const auto *member = value.member(name);
-    return member && member->as<std::string>() ? *member->as<std::string>() : "";
+    // A journal from before there were project types has `mm` and no type.
+    auto &result = std::get<Model>(model);
+    result.units = units_named(*units->as<std::string>()).value_or(Units::mm);
+    if (const auto type = text(*value, "projectType"), base = text(*value, "basedOn"); !type.empty() && !base.empty()) {
+        result.type = type;
+        result.based_on = base;
+    }
+    return std::move(result);
 }
 
 /** A number member; -1 when it is missing. */

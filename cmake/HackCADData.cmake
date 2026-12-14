@@ -1,0 +1,22 @@
+# Writes the bytes of the data files that are part of the core as lists of numbers, which C++ files include: the schema,
+# so that the core checks commands against exactly the one that is published, and the project types. Numbers, because
+# compilers limit the length of a text. Not C++ files of their own: llvm-cov cannot read a library with an object file
+# that has no functions.
+set(HACKCAD_GENERATED "${PROJECT_BINARY_DIR}/generated")
+
+# hackcad_embed(<name>.inc <file>...): the files one after another, each followed by a zero.
+function(hackcad_embed target)
+    set(numbers "")
+    foreach(file IN LISTS ARGN)
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file}")
+        file(READ "${file}" bytes HEX)
+        string(REGEX REPLACE "(..)" "0x\\1," bytes "${bytes}")
+        string(APPEND numbers "${bytes}0,\n")
+    endforeach()
+    file(CONFIGURE OUTPUT "${HACKCAD_GENERATED}/${target}" CONTENT "${numbers}")
+endfunction()
+
+hackcad_embed(hc_schema.inc "${PROJECT_SOURCE_DIR}/include/hackcad/hc_schema.json")
+hackcad_embed(profiles.inc "${PROJECT_SOURCE_DIR}/data/catalogue.json" "${PROJECT_SOURCE_DIR}/data/tool_sets.json"
+    "${PROJECT_SOURCE_DIR}/data/profiles/woodworking.json" "${PROJECT_SOURCE_DIR}/data/profiles/print3d.json"
+    "${PROJECT_SOURCE_DIR}/data/profiles/electronics.json" "${PROJECT_SOURCE_DIR}/data/profiles/machining.json")

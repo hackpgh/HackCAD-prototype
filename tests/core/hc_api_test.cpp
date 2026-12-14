@@ -354,6 +354,76 @@ TEST(hc_api, a_project_that_was_left_behind) {
     EXPECT_TRUE(std::filesystem::is_empty(disk::native(recovery)));
 }
 
+// Project types, and lengths in the units of a project (R-TYPE-002, R-APP-009, R-APP-010)
+TEST(hc_api, project_types_and_units) {
+    Temporary folder;
+    std::filesystem::create_directories(folder.folder() / "profiles");
+    put(folder.path("profiles/jewelry.json"), R"({"id":"jewelry","basedOn":"machining"})");
+    const auto path = folder.path("ring.hackcad");
+    hc_profiles *profiles = hc_load_profiles(disk::utf8(folder.folder()).c_str());
+    ASSERT_NE(profiles, nullptr);
+    const auto text = json::parse(hc_profiles_text(profiles)).value();
+    EXPECT_EQ(schema::check(text, *schema::definition("profiles")).value_or(""), "");
+    EXPECT_EQ(text.member("types")->as<json::Array>()->size(), 5u);
+
+    hc_context *context = hc_create();
+    EXPECT_EQ(hc_new_of_type(context, nullptr, "jewelry", nullptr), HC_NOT_FOUND);
+    EXPECT_NE(std::string(hc_last_error()).find("`jewelry`"), std::string::npos);
+    EXPECT_EQ(hc_new_of_type(context, profiles, "jewelry", "yd"), HC_BAD_ARGUMENT);
+    EXPECT_EQ(hc_new_of_type(context, nullptr, "woodworking", nullptr), HC_OK);
+    hc_project project;
+    ASSERT_EQ(hc_get_project(context, nullptr, &project), HC_OK);
+    EXPECT_STREQ(project.units, "in_fractions");
+    EXPECT_STREQ(project.precision, "1/32");
+    ASSERT_EQ(hc_new_of_type(context, profiles, "jewelry", "mm"), HC_OK) << hc_last_error();
+    ASSERT_EQ(hc_save(context, path.c_str()), HC_OK);
+    ASSERT_EQ(hc_open(context, path.c_str()), HC_OK);
+    ASSERT_EQ(hc_get_project(context, nullptr, &project), HC_OK);
+    EXPECT_STREQ(project.type, "jewelry");
+    EXPECT_STREQ(project.used_type, "machining");
+    EXPECT_STREQ(project.units, "mm");
+    EXPECT_STREQ(project.precision, "0.001") << "as in machining";
+    ASSERT_EQ(hc_get_project(context, profiles, &project), HC_OK);
+    EXPECT_STREQ(project.used_type, "jewelry");
+    hc_free_profiles(profiles);
+
+    hc_length shown;
+    ASSERT_EQ(hc_show_length(context, 25, &shown), HC_OK);
+    EXPECT_STREQ(shown.text, "25");
+    EXPECT_FALSE(shown.rounded);
+    ASSERT_EQ(hc_execute(context, commands::make("set_units", R"({"units":"in_fractions"})").c_str(), nullptr), HC_OK);
+    ASSERT_EQ(hc_show_length(context, 25, &shown), HC_OK);
+    EXPECT_STREQ(shown.text, "31/32");
+    EXPECT_STREQ(shown.other, "25 mm");
+    EXPECT_TRUE(shown.rounded);
+    double length = 10;
+    EXPECT_EQ(hc_read_length(context, "12 furlongs", &length), HC_BAD_LENGTH);
+    EXPECT_NE(std::string(hc_last_error()).find("furlongs"), std::string::npos);
+    EXPECT_EQ(hc_read_length(context, "1 - 3/8", &length), HC_FORMULA);
+    EXPECT_EQ(length, 10);
+    EXPECT_EQ(hc_read_length(context, "1 3/8", &length), HC_OK);
+    EXPECT_NEAR(length, 34.925, 1e-9);
+
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    for (const auto status : {hc_new_of_type(nullptr, nullptr, "print3d", nullptr), hc_new_of_type(context, nullptr, nullptr, nullptr),
+                              hc_get_project(nullptr, nullptr, &project), hc_get_project(context, nullptr, nullptr),
+                              hc_show_length(nullptr, 1, &shown), hc_show_length(context, 1, nullptr),
+                              hc_show_length(context, nan, &shown), hc_read_length(nullptr, "1", &length),
+                              hc_read_length(context, nullptr, &length), hc_read_length(context, "1", nullptr)})
+        EXPECT_EQ(status, HC_BAD_ARGUMENT);
+    ASSERT_EQ(hc_close(context), HC_OK);
+    EXPECT_EQ(hc_get_project(context, nullptr, &project), HC_NO_DOCUMENT);
+    EXPECT_EQ(hc_show_length(context, 1, &shown), HC_NO_DOCUMENT);
+    EXPECT_EQ(hc_read_length(context, "1", &length), HC_NO_DOCUMENT);
+    EXPECT_EQ(hc_new_of_type(context, nullptr, "print3d", nullptr), HC_OK) << "as hc_new()";
+    hc_destroy(context);
+    profiles = hc_load_profiles(nullptr);
+    EXPECT_NE(hc_profiles_text(profiles)[0], 0);
+    hc_free_profiles(profiles);
+    hc_free_profiles(nullptr);
+    EXPECT_STREQ(hc_profiles_text(nullptr), "");
+}
+
 TEST(hc_api, a_file_from_a_newer_hackcad) {
     Temporary folder;
     const auto path = folder.path("new.hackcad");

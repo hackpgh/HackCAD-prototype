@@ -39,7 +39,8 @@ double apart(const QPointF &a, const Vec2 &b) { return std::hypot(a.x() - b.x, a
 // A window with a block from the core in it.
 struct Opened {
     Project project;
-    StartWindow window{project};
+    Settings settings{};
+    StartWindow window{project, settings};
     Viewport &view = window.viewport();
 
     explicit Opened(const QByteArray &sizes = R"("width":40,"depth":20,"distance":10)", QSize size = {1280, 800}) {

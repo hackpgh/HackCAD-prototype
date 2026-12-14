@@ -333,6 +333,32 @@ TEST(session, a_crash_at_any_point_gives_the_same_project_and_undo_list) {
     }
 }
 
+// R-TYPE-002 C5, R-APP-009 C6: the type and the units are in the journal and the copies.
+TEST(session, the_type_and_units_survive_a_crash) {
+    core::Project made;
+    made.model.type = "jewelry";
+    made.model.based_on = "machining";
+    made.model.units = core::Units::inch_decimals;
+    for (const bool copied : {false, true}) {
+        Desk desk;
+        auto session = std::make_unique<Session>(made, "", desk.settings());
+        run(*session, commands::part("Ring"));
+        if (copied) {
+            desk.now += 61 * SECOND;
+            session->tick();
+        }
+        run(*session, commands::make("set_units", R"({"units":"in_fractions"})"));
+        crash(desk, std::move(session));
+        const auto restored = desk.restore();
+        const auto model = restored.session->document().snapshot();
+        EXPECT_EQ(model->type, "jewelry");
+        EXPECT_EQ(model->based_on, "machining");
+        EXPECT_EQ(model->units, core::Units::inch_fractions);
+        ASSERT_TRUE(restored.session->undo());
+        EXPECT_EQ(restored.session->document().snapshot()->units, core::Units::inch_decimals);
+    }
+}
+
 // Undo reaches changes from before the file or the copy that a project is rebuilt from.
 TEST(session, undo_across_a_save_survives_a_crash) {
     for (const bool file_changed : {false, true}) {

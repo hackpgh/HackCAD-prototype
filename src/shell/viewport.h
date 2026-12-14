@@ -8,6 +8,7 @@
 #include "renderer.h"
 #include "scene.h"
 #include "selection.h"
+#include "settings.h"
 
 #include <QElapsedTimer>
 #include <QImage>
@@ -20,12 +21,6 @@ class QAction;
 class QLabel;
 class QPushButton;
 class ViewCube;
-
-/** Which mouse buttons move the camera. */
-enum class Navigation {
-    SketchUp, ///< The middle button orbits, and pans with Shift.
-    Fusion,   ///< The other way round.
-};
 
 /**
  * The viewport, SCR-SHELL-02.E7, with the view controls of SCR-SHELL-06. It shows the bodies of a project, moves the camera and
@@ -52,6 +47,8 @@ public:
 
     /** Chooses which mouse buttons move the camera. */
     void setNavigation(Navigation navigation) { m_navigation = navigation; }
+    /** Which mouse buttons move the camera. */
+    Navigation navigation() const { return m_navigation; }
 
     /** Shows a body that is in no project, or takes it away when the mesh is null. */
     void setBody(const QString &id, const hc_mesh *mesh);

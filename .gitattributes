@@ -4,3 +4,7 @@
 # Project files are archives, and the tests compare these samples byte for byte.
 *.hackcad binary
 tests/core/samples/*.json text eol=lf
+
+# Built into the app byte for byte.
+data/**/*.json text eol=lf
+include/hackcad/*.json text eol=lf

@@ -71,7 +71,8 @@ void ViewportWindowTest::initTestCase() {
 void ViewportWindowTest::drawsIntoTheWindow() {
     Project project;
     addBlock(project);
-    StartWindow window(project);
+    Settings settings;
+    StartWindow window(project, settings);
     auto &view = window.viewport();
     QVERIFY(view.drawsIntoWindow());
     show(window, {1280, 800});
@@ -105,7 +106,8 @@ void ViewportWindowTest::drawsIntoTheWindow() {
 void ViewportWindowTest::followsTheWindow() {
     Project project;
     addBlock(project);
-    StartWindow window(project);
+    Settings settings;
+    StartWindow window(project, settings);
     auto &view = window.viewport();
     show(window, {1280, 800});
     QVERIFY(QTest::qWaitForWindowExposed(&window));
@@ -137,7 +139,8 @@ void ViewportWindowTest::followsTheWindow() {
 void ViewportWindowTest::startsAgain() {
     Project project;
     addBlock(project);
-    StartWindow window(project);
+    Settings settings;
+    StartWindow window(project, settings);
     auto &view = window.viewport();
     show(window, {1280, 800});
     QVERIFY(QTest::qWaitForWindowExposed(&window));
@@ -155,7 +158,8 @@ void ViewportWindowTest::startsAgain() {
 // The rate on this computer with many triangles (A-REND-1.K2), for the documents; a limit would only test the computer.
 void ViewportWindowTest::drawsFast() {
     Project project;
-    StartWindow window(project);
+    Settings settings;
+    StartWindow window(project, settings);
     auto &view = window.viewport();
     const auto ball = meshes::ball(50, 354);
     const auto mesh = ball.view();

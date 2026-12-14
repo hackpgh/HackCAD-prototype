@@ -8,7 +8,8 @@ class StartWindowTest : public QObject {
 private slots:
     void showsTheNameTheCoreGives() {
         Project project;
-        StartWindow window(project);
+        Settings settings;
+        StartWindow window(project, settings);
         QCOMPARE(window.windowTitle(), QStringLiteral("HackCAD"));
     }
 };

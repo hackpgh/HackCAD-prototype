@@ -38,6 +38,11 @@ bool Project::execute(const QByteArray &command) {
     return finish(hc_execute(m_context, command.constData(), nullptr));
 }
 
+bool Project::create(const QString &type, const hc_profiles *profiles, const QString &units) {
+    return finish(hc_new_of_type(m_context, profiles, type.toUtf8().constData(),
+                                 units.isEmpty() ? nullptr : units.toUtf8().constData()));
+}
+
 bool Project::open(const QString &path) { return finish(hc_open(m_context, path.toUtf8().constData())); }
 
 bool Project::save(const QString &path) {
@@ -71,6 +76,23 @@ std::optional<Project::Restored> Project::restore(const QString &id) {
 }
 
 bool Project::discard(const QString &id) { return finish(hc_discard_recovery(m_context, id.toUtf8().constData())); }
+
+Project::Length Project::show(double length) const {
+    hc_length shown;
+    if (hc_show_length(m_context, length, &shown) != HC_OK) {
+        qWarning() << "The core can't show a length:" << hc_last_error();
+        return {};
+    }
+    return {QString::fromUtf8(shown.text), QString::fromUtf8(shown.other), shown.rounded != 0};
+}
+
+std::optional<double> Project::readLength(const QString &text) {
+    double length = 0;
+    if (hc_read_length(m_context, text.toUtf8().constData(), &length) == HC_OK)
+        return length;
+    m_problem = QString::fromUtf8(hc_last_error());
+    return std::nullopt;
+}
 
 Project::Mesh Project::mesh(const QString &body) {
     // Fine enough for a screen: 0.05 mm off a round face at most, and facets that meet at 12 degrees.
@@ -158,7 +180,22 @@ void Project::readEvents() {
     };
     m_undo = step(QStringLiteral("undo"));
     m_redo = step(QStringLiteral("redo"));
+    readUnits();
     emit changed();
+}
+
+/** Asks the core for the units. */
+void Project::readUnits() {
+    hc_project project;
+    if (hc_get_project(m_context, nullptr, &project) != HC_OK) {
+        qWarning() << "The core gave no units:" << hc_last_error();
+        return;
+    }
+    const Units units{QString::fromUtf8(project.units), QString::fromUtf8(project.precision)};
+    if (units == m_units)
+        return;
+    m_units = units;
+    emit unitsChanged();
 }
 
 /** Asks the core whether the project is saved. */

@@ -15,7 +15,8 @@
         { "$ref": "#/$defs/command:delete_part" },
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:rename_feature" },
-        { "$ref": "#/$defs/command:rename_part" }
+        { "$ref": "#/$defs/command:rename_part" },
+        { "$ref": "#/$defs/command:set_units" }
       ]
     },
     "envelope": {
@@ -129,6 +130,19 @@
       }
     },
 
+    "command:set_units": {
+      "description": "Changes what lengths are shown in. No length changes.",
+      "properties": {
+        "type": { "const": "set_units" },
+        "args": {
+          "type": "object",
+          "required": ["units"],
+          "additionalProperties": false,
+          "properties": { "units": { "$ref": "#/$defs/units" } }
+        }
+      }
+    },
+
     "events": {
       "description": "What hc_poll_events() gives: the events since the last call, oldest first.",
       "type": "array",
@@ -158,7 +172,10 @@
         "type": "object",
         "required": ["kind", "id"],
         "additionalProperties": false,
-        "properties": { "kind": { "enum": ["part", "feature"] }, "id": { "$ref": "#/$defs/id" } }
+        "properties": {
+          "kind": { "description": "A setting has the ID `units` and is only ever changed.", "enum": ["part", "feature", "setting"] },
+          "id": { "$ref": "#/$defs/id" }
+        }
       }
     },
     "step": {
@@ -172,11 +189,13 @@
     "manifest": {
       "description": "manifest.json in a .hackcad file. Fields that are not listed are kept when the file is saved.",
       "type": "object",
-      "required": ["formatVersion", "appVersion", "units"],
+      "required": ["formatVersion", "appVersion", "units", "projectType", "basedOn"],
       "properties": {
         "formatVersion": { "description": "The version of the file format.", "type": "integer", "minimum": 0 },
         "appVersion": { "description": "The HackCAD that the format version comes from.", "type": "string" },
-        "units": { "description": "What sizes are shown in. The file has them in millimetres.", "enum": ["mm", "in"] }
+        "units": { "$ref": "#/$defs/units" },
+        "projectType": { "description": "The ID of the project type; one that a space added may be missing on another computer.", "$ref": "#/$defs/id" },
+        "basedOn": { "description": "The built-in type that one was made from, which is used in its place.", "$ref": "#/$defs/built_in" }
       }
     },
     "document": {
@@ -245,6 +264,116 @@
         }
       }
     },
+
+    "profile": {
+      "description": "A file with a project type: one of the app's, or one in `profiles` in the space folder. There only `id` is needed: a file with the ID of a built-in type replaces what it contains, and one with a new ID is a new type, which takes the rest from `basedOn`.",
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "description": "As the start screen shows it.", "$ref": "#/$defs/name" },
+        "summary": { "description": "The line below the name.", "type": "string" },
+        "basedOn": { "$ref": "#/$defs/built_in" },
+        "templates": { "description": "IDs of start templates, in order.", "$ref": "#/$defs/ids" },
+        "units": { "description": "What a new project shows lengths in.", "$ref": "#/$defs/units" },
+        "toolbar": { "description": "IDs of toolbar groups, in order.", "$ref": "#/$defs/ids" },
+        "shelves": { "description": "IDs of library shelves, in order.", "$ref": "#/$defs/ids" },
+        "toolSets": { "description": "IDs of the tool sets that are part of the type.", "$ref": "#/$defs/ids" },
+        "drawingTemplate": { "$ref": "#/$defs/id" },
+        "exports": { "description": "File formats, the preferred one first.", "$ref": "#/$defs/ids" }
+      }
+    },
+    "tool_sets": {
+      "description": "The app's file of the tool sets that can be added to a project type.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "toolbar", "shelves"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "$ref": "#/$defs/name" },
+          "toolbar": { "description": "Its toolbar groups.", "$ref": "#/$defs/ids" },
+          "shelves": { "$ref": "#/$defs/ids" }
+        }
+      }
+    },
+    "catalogue": {
+      "description": "The app's file of what profiles can name: the ID and the name of everything this version provides or has planned for its first release.",
+      "type": "object",
+      "required": ["toolbar", "shelves", "templates", "drawingTemplates", "exports"],
+      "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/name" } }
+    },
+    "profiles": {
+      "description": "What hc_profiles_text() gives.",
+      "type": "object",
+      "required": ["types", "toolSets", "reached", "problems", "notes"],
+      "additionalProperties": false,
+      "properties": {
+        "types": {
+          "description": "The project types, the built-in ones first.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "summary", "basedOn", "templates", "units", "toolbar", "shelves", "toolSets", "addable", "drawingTemplate", "exports"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "summary": { "type": "string" },
+              "basedOn": { "$ref": "#/$defs/built_in" },
+              "templates": { "$ref": "#/$defs/named" },
+              "units": { "$ref": "#/$defs/units" },
+              "toolbar": { "$ref": "#/$defs/named" },
+              "shelves": { "$ref": "#/$defs/named" },
+              "toolSets": { "$ref": "#/$defs/ids" },
+              "addable": { "description": "The tool sets that can be added.", "$ref": "#/$defs/ids" },
+              "drawingTemplate": { "$ref": "#/$defs/id" },
+              "exports": { "$ref": "#/$defs/named" }
+            }
+          }
+        },
+        "toolSets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "toolbar", "shelves"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "toolbar": { "$ref": "#/$defs/named" },
+              "shelves": { "$ref": "#/$defs/named" }
+            }
+          }
+        },
+        "reached": { "description": "False when the space folder is not there or did not answer in time.", "type": "boolean" },
+        "problems": {
+          "description": "The files that were ignored.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "reason"],
+            "additionalProperties": false,
+            "properties": { "file": { "$ref": "#/$defs/name" }, "reason": { "$ref": "#/$defs/name" } }
+          }
+        },
+        "notes": { "description": "Lines for the log.", "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "named": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "additionalProperties": false,
+        "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+      }
+    },
+    "ids": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+    "units": { "description": "What lengths are shown in. Files and messages always have them in millimetres.", "enum": ["mm", "in_fractions", "in_decimals"] },
+    "built_in": { "description": "A project type that every HackCAD has.", "enum": ["woodworking", "print3d", "electronics", "machining"] },
 
     "id": { "type": "string", "minLength": 1 },
     "name": { "type": "string", "minLength": 1 },

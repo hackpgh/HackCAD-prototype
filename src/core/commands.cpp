@@ -130,6 +130,13 @@ Outcome delete_feature(const Model &before, const json::Value &args) {
     });
 }
 
+/** Shows lengths in other units. No length changes. */
+Outcome set_units(const Model &before, const json::Value &args) {
+    Applied result{before, "Units"};
+    result.model.units = units_named(text(args, "units")).value();
+    return result;
+}
+
 } // namespace
 
 const Registry &builtin_commands() {
@@ -141,7 +148,8 @@ const Registry &builtin_commands() {
                                           {"add_extrude", &add_extrude},
                                           {"edit_extrude", &edit_extrude},
                                           {"rename_feature", &rename_feature},
-                                          {"delete_feature", &delete_feature}})
+                                          {"delete_feature", &delete_feature},
+                                          {"set_units", &set_units}})
             result.emplace(type, CommandType{schema::definition(std::string("command:") + type), apply});
         return result;
     }();

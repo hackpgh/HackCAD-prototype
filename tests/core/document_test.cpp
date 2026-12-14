@@ -15,7 +15,9 @@ namespace {
 
 using core::Document;
 
-std::string text(const Document &document) { return core::write(*document.snapshot()); }
+std::string text(const Document &document) {
+    return std::string(core::name_of(document.snapshot()->units)) + core::write(*document.snapshot());
+}
 
 // Runs a command that must succeed.
 void run(Document &document, const std::string &command) {
@@ -68,7 +70,7 @@ TEST(document, a_log_replays_to_the_same_document) {
     }
     EXPECT_EQ(text(first), text(second));
     EXPECT_EQ(first.log(), second.log());
-    EXPECT_EQ(json::write(*json::parse(text(first))),
+    EXPECT_EQ(json::write(*json::parse(core::write(*first.snapshot()))),
               R"({"lastNumbers":{"extrude":1,"part":1},"parts":[{"features":[)"
               R"({"id":"extrude-1","name":"Extrude 1","params":{"depth":20,"distance":12,"width":40},)"
               R"("type":"extrude"}],"id":"part-1","name":"Base"}]})");
@@ -186,8 +188,10 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
             const auto &part = *model->parts[below(model->parts.size())];
             const std::string part_arg = R"({"part":")" + part.id + "\"";
             const std::string name_arg = R"(,"name":"Name )" + std::to_string(below(1000)) + "\"}";
-            const auto choice = below(10);
-            if (choice == 0)
+            const auto choice = below(11);
+            if (choice == 10)
+                command = commands::make("set_units", below(2) ? R"({"units":"mm"})" : R"({"units":"in_fractions"})");
+            else if (choice == 0)
                 command = commands::make("delete_part", part_arg + "}");
             else if (choice == 1)
                 command = commands::make("rename_part", part_arg + name_arg);

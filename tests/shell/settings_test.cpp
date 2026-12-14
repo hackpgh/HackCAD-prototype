@@ -1,0 +1,189 @@
+// The settings (DLG-SHELL-03), the project types of the space folder (R-TYPE-002) and the camera (R-VIEW-002.C2).
+#include "settings_dialog.h"
+#include "start_window.h"
+#include "viewport.h"
+
+#include <QAction>
+#include <QDir>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QRadioButton>
+#include <QTemporaryDir>
+#include <QtTest>
+
+namespace {
+
+using Qt::StringLiterals::operator""_s;
+
+bool write(const QString &path, const QByteArray &content) {
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write(content) == content.size();
+}
+
+QStringList names(const ProjectTypes &types) {
+    QStringList result;
+    const auto json = QJsonDocument::fromJson(hc_profiles_text(types.profiles())).object();
+    for (const auto &type : json[u"types"_s].toArray())
+        result << type.toObject()[u"id"_s].toString();
+    return result;
+}
+
+} // namespace
+
+class SettingsTest : public QObject {
+    Q_OBJECT
+private slots:
+    void init();
+    void choicesAreKept();
+    void theWindowFollowsTheNavigation();
+    void typesOfTheSpaceFolder();
+    void aFolderThatCannotBeReached();
+    void faultyFilesAreNamed();
+    void theLastFolderCounts();
+    void theMenuOpensIt();
+
+private:
+    QString file() const { return m_folder->filePath(u"settings.ini"_s); }
+    // A space folder with one new type, in a folder whose name is not ASCII.
+    QString space(const QByteArray &jewelry = R"({"id":"jewelry","name":"Jewelry","basedOn":"print3d"})") const {
+        const auto folder = m_folder->filePath(u"Werkstatt Köln"_s);
+        return QDir().mkpath(folder + u"/profiles"_s) && write(folder + u"/profiles/jewelry.json"_s, jewelry) ? folder
+                                                                                                              : QString();
+    }
+    std::unique_ptr<QTemporaryDir> m_folder;
+};
+
+void SettingsTest::init() {
+    m_folder = std::make_unique<QTemporaryDir>();
+    QVERIFY(m_folder->isValid());
+}
+
+void SettingsTest::choicesAreKept() {
+    {
+        Settings settings(file());
+        QCOMPARE(settings.navigation(), Navigation::SketchUp);
+        QVERIFY(settings.spaceFolder().isEmpty());
+        ProjectTypes types(settings);
+        SettingsDialog dialog(settings, types);
+        dialog.findChild<QRadioButton *>(u"navigationFusion"_s)->click();
+        auto *folder = dialog.findChild<QLineEdit *>(u"spaceFolder"_s);
+        folder->setText(space());
+        QTest::keyClick(folder, Qt::Key_Return);
+    }
+    Settings again(file());
+    QCOMPARE(again.navigation(), Navigation::Fusion);
+    QCOMPARE(again.spaceFolder(), space());
+    ProjectTypes types(again);
+    SettingsDialog dialog(again, types);
+    QVERIFY(dialog.findChild<QRadioButton *>(u"navigationFusion"_s)->isChecked());
+    QCOMPARE(dialog.findChild<QLineEdit *>(u"spaceFolder"_s)->text(), QDir::toNativeSeparators(space()));
+}
+
+// R-VIEW-002.C2
+void SettingsTest::theWindowFollowsTheNavigation() {
+    Project project;
+    Settings settings;
+    settings.setNavigation(Navigation::Fusion);
+    StartWindow window(project, settings);
+    QCOMPARE(window.viewport().navigation(), Navigation::Fusion);
+    settings.setNavigation(Navigation::SketchUp);
+    QCOMPARE(window.viewport().navigation(), Navigation::SketchUp);
+}
+
+void SettingsTest::typesOfTheSpaceFolder() {
+    Settings settings;
+    ProjectTypes types(settings);
+    const QStringList builtIn{u"woodworking"_s, u"print3d"_s, u"electronics"_s, u"machining"_s};
+    QCOMPARE(names(types), builtIn);
+    QSignalSpy changes(&types, &ProjectTypes::changed);
+    settings.setSpaceFolder(space());
+    QVERIFY(changes.wait());
+    QCOMPARE(names(types), builtIn + QStringList{u"jewelry"_s});
+    QVERIFY(types.unreachable().isEmpty());
+    QVERIFY(types.faulty().isEmpty());
+
+    Project project;
+    QVERIFY(project.create(u"jewelry"_s, types.profiles()));
+    QCOMPARE(project.units().id, u"mm"_s);
+}
+
+// R-TYPE-002.C4
+void SettingsTest::aFolderThatCannotBeReached() {
+    QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"^Project types: The space folder .* can't be reached"_s));
+    Settings settings;
+    ProjectTypes types(settings);
+    SettingsDialog dialog(settings, types);
+    const auto *said = dialog.findChild<QLabel *>(u"spaceFolderUnreachable"_s);
+    QVERIFY(said->isHidden());
+    QSignalSpy changes(&types, &ProjectTypes::changed);
+    const auto missing = m_folder->filePath(u"gone"_s);
+    settings.setSpaceFolder(missing);
+    QVERIFY(QTest::qWaitFor([&] { return types.unreachable() == missing; }));
+    QCOMPARE(said->text(), u"Can't reach %1. Using the built-in project types"_s.arg(QDir::toNativeSeparators(missing)));
+    QVERIFY(!said->isHidden());
+    QCOMPARE(names(types).size(), 4);
+
+    settings.setSpaceFolder({});
+    QVERIFY(QTest::qWaitFor([&] { return types.unreachable().isEmpty(); }));
+    QVERIFY(said->isHidden());
+}
+
+// R-TYPE-002.C3
+void SettingsTest::faultyFilesAreNamed() {
+    const auto line = QRegularExpression(u"^Project types: jewelry.json is ignored: .*units"_s);
+    QTest::ignoreMessage(QtWarningMsg, line); // once, though it is read twice
+    Settings settings;
+    settings.setSpaceFolder(space(R"({"id":"jewelry","name":"Jewelry","basedOn":"print3d","units":"furlongs"})"));
+    ProjectTypes types(settings);
+    SettingsDialog dialog(settings, types);
+    QSignalSpy changes(&types, &ProjectTypes::changed);
+    QVERIFY(changes.wait());
+    QCOMPARE(names(types).size(), 4);
+    const auto *said = dialog.findChild<QLabel *>(u"spaceFolderFaulty"_s);
+    QVERIFY2(said->text().startsWith(u"jewelry.json"_s) && said->text().contains(u"units"_s), qPrintable(said->text()));
+    QVERIFY(!said->isHidden());
+
+    QTest::failOnWarning();
+    types.reload();
+    QVERIFY(changes.wait());
+    QCOMPARE(types.faulty().size(), 1);
+}
+
+void SettingsTest::theLastFolderCounts() {
+    Settings settings;
+    ProjectTypes types(settings);
+    QSignalSpy changes(&types, &ProjectTypes::changed);
+    settings.setSpaceFolder(m_folder->filePath(u"gone"_s));
+    settings.setSpaceFolder(space());
+    QVERIFY(changes.wait());
+    QTest::qWait(100);
+    QCOMPARE(changes.size(), 1);
+    QCOMPARE(names(types).size(), 5);
+}
+
+void SettingsTest::theMenuOpensIt() {
+    Project project;
+    Settings settings;
+    StartWindow window(project, settings);
+    window.show();
+    auto *action = window.findChild<QAction *>(u"fileSettings"_s);
+    QCOMPARE(action->shortcut(), QKeySequence(Qt::CTRL | Qt::Key_Comma));
+    QVERIFY(action->isEnabled());
+    QStringList pages;
+    QTimer::singleShot(0, &window, [&] {
+        auto *dialog = QApplication::activeModalWidget();
+        const auto *list = dialog->findChild<QListWidget *>(u"settingsPages"_s);
+        for (int row = 0; row < list->count(); ++row)
+            pages << list->item(row)->text();
+        dialog->close();
+    });
+    action->trigger();
+    QCOMPARE(pages, (QStringList{u"Navigation"_s, u"Files"_s}));
+}
+
+QTEST_MAIN(SettingsTest)
+#include "settings_test.moc"

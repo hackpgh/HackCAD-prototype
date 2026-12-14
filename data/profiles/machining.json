@@ -1,0 +1,12 @@
+{
+  "id": "machining",
+  "name": "Machining",
+  "summary": "Cut, drilled and cast parts, in inches",
+  "templates": ["bracket", "box", "enclosure"],
+  "units": "in_decimals",
+  "toolbar": ["hole_wizard", "thread", "pocket", "chamfer", "tolerance", "sketch", "extrude", "revolve", "pattern", "combine", "measure"],
+  "shelves": ["metal_stock", "profiles", "motion", "hardware"],
+  "toolSets": [],
+  "drawingTemplate": "machining_drawing",
+  "exports": ["pdf", "dxf", "step"]
+}

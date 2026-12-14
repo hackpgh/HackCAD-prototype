@@ -9,6 +9,7 @@
 #include "core/schema.h"
 #include "core/title.h"
 
+#include <cmath>
 #include <exception>
 #include <memory>
 #include <new>
@@ -55,6 +56,12 @@ hc_status step(hc_context *context, uint64_t *revision, bool (core::Session::*fu
             *revision = context->session->document().revision();
         return HC_OK;
     });
+}
+
+/** The profiles a shell passed, or the built-in ones. */
+const core::Profiles &types_in(const hc_profiles *profiles) {
+    static const auto built_in = core::make_profiles({});
+    return profiles ? profiles->profiles : built_in;
 }
 
 /** Opens a file. */
@@ -142,6 +149,90 @@ hc_status hc_new(hc_context *context) {
         return fail(HC_BAD_ARGUMENT, "hc_new needs a context.");
     return run([&] {
         context->session = std::make_unique<core::Session>(core::Project(), "", context->recovery);
+        return HC_OK;
+    });
+}
+
+hc_profiles *hc_load_profiles(const char *space_folder) {
+    hc_profiles *profiles = nullptr;
+    run([&] {
+        auto loaded = core::load_profiles(space_folder ? space_folder : "");
+        auto text = json::write(core::to_json(loaded));
+        profiles = new hc_profiles{std::move(loaded), std::move(text)};
+        return HC_OK;
+    });
+    return profiles;
+}
+
+const char *hc_profiles_text(const hc_profiles *profiles) { return profiles ? profiles->text.c_str() : ""; }
+
+void hc_free_profiles(hc_profiles *profiles) { delete profiles; }
+
+hc_status hc_new_of_type(hc_context *context, const hc_profiles *profiles, const char *type, const char *units) {
+    if (!context || !type)
+        return fail(HC_BAD_ARGUMENT, "hc_new_of_type needs a context and the ID of a type.");
+    return run([&] {
+        const auto *found = core::find_type(types_in(profiles), type);
+        if (!found)
+            return fail(HC_NOT_FOUND, (std::string("There is no project type `") + type + "`.").c_str());
+        core::Project project;
+        project.model = core::new_model(*found);
+        if (units) {
+            const auto chosen = core::units_named(units);
+            if (!chosen)
+                return fail(HC_BAD_ARGUMENT, (std::string("There are no units `") + units + "`.").c_str());
+            project.model.units = *chosen;
+        }
+        context->session = std::make_unique<core::Session>(std::move(project), "", context->recovery);
+        return HC_OK;
+    });
+}
+
+hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_project *project) {
+    if (project)
+        *project = {};
+    if (!context || !project)
+        return fail(HC_BAD_ARGUMENT, "hc_get_project needs a context and a place for the answer.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        const auto model = context->session->document().snapshot();
+        context->type = model->type;
+        context->used_type = core::type_of(types_in(profiles), *model).id;
+        context->units = core::name_of(model->units);
+        context->precision = core::precision(core::display_of(*model));
+        *project = {context->type.c_str(), context->used_type.c_str(), context->units.c_str(), context->precision.c_str()};
+        return HC_OK;
+    });
+}
+
+hc_status hc_show_length(hc_context *context, double length, hc_length *shown) {
+    if (shown)
+        *shown = {};
+    if (!context || !shown || !std::isfinite(length))
+        return fail(HC_BAD_ARGUMENT, "hc_show_length needs a context, a finite length and a place for the texts.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        const auto display = core::display_of(*context->session->document().snapshot());
+        auto result = core::show_length(length, display);
+        context->length = std::move(result.text);
+        context->other_length = core::show_in_other_units(length, display);
+        *shown = {context->length.c_str(), context->other_length.c_str(), result.rounded};
+        return HC_OK;
+    });
+}
+
+hc_status hc_read_length(hc_context *context, const char *text, double *length) {
+    if (!context || !text || !length)
+        return fail(HC_BAD_ARGUMENT, "hc_read_length needs a context, a text and a place for the length.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        const auto result = core::read_length(text, context->session->document().snapshot()->units);
+        if (const auto *problem = std::get_if<core::NotALength>(&result))
+            return fail(problem->expression ? HC_FORMULA : HC_BAD_LENGTH, problem->reason.c_str());
+        *length = std::get<double>(result);
         return HC_OK;
     });
 }

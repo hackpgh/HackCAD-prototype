@@ -1,0 +1,43 @@
+/**
+ * @file
+ * The field for a length.
+ */
+#pragma once
+
+#include "project.h"
+
+#include <QLineEdit>
+
+/**
+ * Shows a length in the units of the project, and in the other system when the pointer rests on it. Takes a length in any
+ * unit. A text that is no length stays in the field, which turns amber and says why, and the length stays as it was.
+ */
+class LengthField : public QLineEdit {
+    Q_OBJECT
+public:
+    /** A field for a project, which must live longer. */
+    explicit LengthField(Project &project, QWidget *parent = nullptr);
+
+    /** The length in millimetres. */
+    double length() const { return m_length; }
+    /** Shows another length. Does not emit lengthChanged(). */
+    void setLength(double length);
+    /** Why the text in the field is no length; empty when it is one. */
+    const QString &problem() const { return m_problem; }
+
+signals:
+    /** Somebody typed another length. */
+    void lengthChanged(double length);
+
+protected:
+    void keyPressEvent(QKeyEvent *event) override;
+
+private:
+    void read();
+    void showLength();
+    void showProblem(const QString &problem);
+
+    Project &m_project;
+    double m_length = 0;
+    QString m_shown, m_problem;
+};

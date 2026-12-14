@@ -22,6 +22,7 @@ const std::pair<std::string, std::string> EXAMPLES[] = {
     {"edit_extrude", R"({"feature":"extrude-1","distance":12})"},
     {"rename_feature", R"({"feature":"extrude-1","name":"Plate"})"},
     {"rename_part", R"({"part":"part-1","name":"Base"})"},
+    {"set_units", R"({"units":"in_decimals"})"},
     {"delete_feature", R"({"feature":"extrude-1"})"},
     {"delete_part", R"({"part":"part-1"})"},
 };
@@ -130,6 +131,7 @@ TEST(schema, checks_every_keyword) {
         {R"({"type":"string"})", R"("a")", "1"},
         {R"({"type":"number"})", "1.5", "true"},
         {R"({"type":"integer"})", "2", "1.5"},
+        {R"({"type":"boolean"})", "true", "1"},
         {R"({"const":1})", "1", "2"},
         {R"({"const":"a"})", R"("a")", "1"},
         {R"({"enum":["a",2]})", "2", R"("b")"},

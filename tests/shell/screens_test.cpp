@@ -5,6 +5,7 @@
 #include "project.h"
 #include "restore_dialog.h"
 #include "screen_check.h"
+#include "settings_dialog.h"
 #include "start_window.h"
 #include "status_bar.h"
 #include "theme.h"
@@ -15,6 +16,7 @@
 #include <QDir>
 #include <QFile>
 #include <QLabel>
+#include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
@@ -38,6 +40,8 @@ using Qt::StringLiterals::operator""_s;
 struct Opened {
     std::unique_ptr<QTemporaryDir> folder; // for recovery data, when the screen shows some
     std::unique_ptr<Project> project = std::make_unique<Project>();
+    std::unique_ptr<Settings> settings = std::make_unique<Settings>();
+    std::unique_ptr<ProjectTypes> types;
     std::unique_ptr<QWidget> window;
 };
 
@@ -49,7 +53,7 @@ Opened openScreen(const QString &screen, const QString &state) {
         runCommand(*opened.project, "create_part", R"({"name":"Shelf"})");
         runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":600,"depth":240,"distance":18})");
         runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":18,"depth":240,"distance":300})");
-        opened.window = std::make_unique<StartWindow>(*opened.project);
+        opened.window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
     }
     if (screen == u"SCR-SHELL-04" && state.isEmpty()) {
         opened.folder = std::make_unique<QTemporaryDir>();
@@ -63,6 +67,11 @@ Opened openScreen(const QString &screen, const QString &state) {
         };
         if (QTest::qWaitFor(copied))
             opened.window = std::make_unique<StatusBar>(*opened.project);
+    }
+    if (screen == u"DLG-SHELL-03" && (state.isEmpty() || state == u"page Files")) {
+        opened.types = std::make_unique<ProjectTypes>(*opened.settings);
+        opened.window = std::make_unique<SettingsDialog>(*opened.settings, *opened.types);
+        opened.window->findChild<QListWidget *>(u"settingsPages"_s)->setCurrentRow(state.isEmpty() ? 0 : 1);
     }
     if (screen == u"DLG-SHELL-02" && state.isEmpty())
         opened.window = std::make_unique<RestoreDialog>(*opened.project,
@@ -169,7 +178,8 @@ void ScreensTest::aMissingOrRewordedElementFails() {
     onlyMenu.built = {{u"E13"_s, screen->built[u"E13"]}}; // so that this stays true when E8 is built
 
     Project project;
-    StartWindow window(project);
+    Settings settings;
+    StartWindow window(project, settings);
     for (auto *part : window.findChildren<QWidget *>()) {
         if (part->objectName().startsWith(screen->id) && part->objectName() != u"SCR-SHELL-02.E13")
             part->setObjectName(QString());
@@ -198,14 +208,15 @@ void ScreensTest::aMissingOrRewordedElementFails() {
 void ScreensTest::fusionInLightAndDark() {
     QCOMPARE(QApplication::style()->name(), u"fusion"_s);
     Project project;
-    const auto light = takePicture(*std::make_unique<StartWindow>(project));
+    Settings settings;
+    const auto light = takePicture(*std::make_unique<StartWindow>(project, settings));
     QCOMPARE(light.size(), QSize(1440, 900));
     QCOMPARE(light.devicePixelRatio(), 1.0);
     QCOMPARE(light.pixelColor(720, 880), themePalette(Theme::Light).window().color());
 
     useTheme(Theme::Dark); // reaches windows that are already open only while the app's event loop runs
     QCOMPARE(QApplication::style()->name(), u"fusion"_s);
-    QCOMPARE(takePicture(*std::make_unique<StartWindow>(project)).pixelColor(720, 880), themePalette(Theme::Dark).window().color());
+    QCOMPARE(takePicture(*std::make_unique<StartWindow>(project, settings)).pixelColor(720, 880), themePalette(Theme::Dark).window().color());
 
     for (const auto theme : {Theme::Light, Theme::Dark}) {
         const auto palette = themePalette(theme);

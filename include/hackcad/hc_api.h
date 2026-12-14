@@ -28,11 +28,16 @@ typedef enum hc_status {
     HC_NO_DOCUMENT = 6,   /**< The document was closed. */
     HC_NOTHING_TO_DO = 7, /**< There is nothing to undo or redo. */
     HC_BAD_FILE = 8,      /**< The file cannot be read or written, or is not a project. */
-    HC_NEWER_FILE = 9     /**< The file was made by a newer HackCAD; hc_open_newer() opens it. */
+    HC_NEWER_FILE = 9,    /**< The file was made by a newer HackCAD; hc_open_newer() opens it. */
+    HC_BAD_LENGTH = 10,   /**< The text is not a length. */
+    HC_FORMULA = 11       /**< The text is a formula, which hc_read_length() does not compute. */
 } hc_status;
 
 /** The place of one open document and everything that belongs to it. It stays when the document is closed. */
 typedef struct hc_context hc_context;
+
+/** The project types and tool sets: the built-in ones and those of a space. Nothing in it changes. */
+typedef struct hc_profiles hc_profiles;
 
 /** Triangles and edge lines of one body. Nothing in it changes until hc_free_mesh(). */
 typedef struct hc_mesh {
@@ -65,6 +70,21 @@ typedef struct hc_restored {
     int64_t last_change; /**< When the last change was made that could, as from an hc_clock. */
 } hc_restored;
 
+/** The type of a project, and how it shows lengths. */
+typedef struct hc_project {
+    const char *type;      /**< The ID of its type, also when that type is not on this computer. */
+    const char *used_type; /**< The type to open it as: the same, or the built-in one it was made from. */
+    const char *units;     /**< `mm`, `in_fractions` or `in_decimals`. */
+    const char *precision; /**< The smallest step that is shown: `0.01`, `0.001` or `1/32`. */
+} hc_project;
+
+/** A length as people see it. */
+typedef struct hc_length {
+    const char *text;  /**< In the units of the project, without the unit, such as `1 3/8`. */
+    const char *other; /**< In the other system with its unit, such as `25 mm`, for when the pointer rests on it. */
+    int rounded;       /**< 1 when the length has more places than `text`. Never write `text` back then. */
+} hc_length;
+
 /** Gives milliseconds since the start of 1970, UTC. */
 typedef int64_t (*hc_clock)(void *user);
 
@@ -88,6 +108,51 @@ void hc_destroy(hc_context *context);
  * ask about unsaved changes, and it drops the events and the undo steps of the document before.
  */
 hc_status hc_new(hc_context *context);
+
+/**
+ * Reads the project types: the built-in ones, and then the files in the folder `profiles` of a space's shared folder,
+ * which can change them and add more. A faulty file is ignored and reported. Takes at most two seconds, after which the
+ * built-in types are used alone. Belongs to no context and can be called on any thread.
+ * @param space_folder null or empty when there is none
+ * @return null when there is no memory. Free it with hc_free_profiles()
+ */
+hc_profiles *hc_load_profiles(const char *space_folder);
+
+/** The project types and tool sets as JSON: `profiles` in the schema. The text lives as long as the profiles. */
+const char *hc_profiles_text(const hc_profiles *profiles);
+
+/** Frees profiles; null does nothing. */
+void hc_free_profiles(hc_profiles *profiles);
+
+/**
+ * hc_new() for a project of a type. The project remembers the type, and the built-in type that was made from.
+ * @param profiles null for the built-in types
+ * @param type the ID of the type; HC_NOT_FOUND when the profiles have none
+ * @param units `mm`, `in_fractions` or `in_decimals`; null for those of the type
+ */
+hc_status hc_new_of_type(hc_context *context, const hc_profiles *profiles, const char *type, const char *units);
+
+/**
+ * Says what type the project has and what it shows lengths in. The command `set_units` changes that.
+ * @param profiles where the type is looked for; null for the built-in types
+ * @param project receives the answer. Its texts belong to the context and last until the next call of this function
+ */
+hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_project *project);
+
+/**
+ * Writes a length for people.
+ * @param length in millimetres
+ * @param shown receives the texts. They belong to the context and last until the next call of this function
+ */
+hc_status hc_show_length(hc_context *context, double length, hc_length *shown);
+
+/**
+ * Reads a length that somebody typed, such as `2.5 cm`, `0,75"`, `1-3/8` or `1'`. A number without a unit is in the units
+ * of the project. For a text that is no length the status is HC_BAD_LENGTH, and for a formula HC_FORMULA; hc_last_error()
+ * quotes what cannot be read.
+ * @param length receives millimetres, and stays as it is when the call fails
+ */
+hc_status hc_read_length(hc_context *context, const char *text, double *length);
 
 /**
  * Opens a `.hackcad` file, in the place of the document that is open, if any. When it fails, that one stays.

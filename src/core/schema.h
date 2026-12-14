@@ -12,7 +12,7 @@
 
 namespace schema {
 
-/** The text of `hc_schema.json`; CMake builds it in (cmake/HackCADSchema.cmake). */
+/** The text of `hc_schema.json`; CMake builds it in (cmake/HackCADData.cmake). */
 extern const std::string_view TEXT;
 
 /** The schema, read once. */

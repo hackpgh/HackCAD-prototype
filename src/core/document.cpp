@@ -7,9 +7,20 @@
 
 namespace core {
 
+namespace {
+
+/** What the first event of a document compares it with, so that the event lists all parts, but no setting. */
+Model empty_like(const Model &model) {
+    Model result;
+    result.units = model.units;
+    return result;
+}
+
+} // namespace
+
 Document::Document(Model model, const Registry &commands)
     : commands_(&commands), model_(std::make_shared<const Model>(std::move(model))) {
-    add_event("opened", {}, *model_, nullptr, nullptr);
+    add_event("opened", empty_like(*model_), *model_, nullptr, nullptr);
 }
 
 /** Does all of a command but keeping the result. */
@@ -125,7 +136,7 @@ void Document::silence() { silent_ = true; }
 void Document::reopen() {
     silent_ = false;
     events_.clear();
-    add_event("opened", {}, *model_, done_.empty() ? nullptr : &done_.back(),
+    add_event("opened", empty_like(*model_), *model_, done_.empty() ? nullptr : &done_.back(),
               undone_.empty() ? nullptr : &undone_.back());
 }
 

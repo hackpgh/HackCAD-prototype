@@ -59,7 +59,8 @@ void RecoveryTest::init() {
 }
 
 QStringList RecoveryTest::start(Project &project, const std::function<void()> &answer) {
-    StartWindow window(project);
+    Settings settings;
+    StartWindow window(project, settings);
     window.show();
     QStringList said;
     QTimer::singleShot(0, &window, [&] {

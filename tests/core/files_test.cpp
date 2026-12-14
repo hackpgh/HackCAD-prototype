@@ -143,6 +143,8 @@ TEST(files, save_and_reopen) {
     EXPECT_EQ(*manifest.member("formatVersion")->as<double>(), core::current_format().version());
     EXPECT_EQ(*manifest.member("appVersion")->as<std::string>(), "0.1.0");
     EXPECT_EQ(*manifest.member("units")->as<std::string>(), "mm");
+    EXPECT_EQ(*manifest.member("projectType")->as<std::string>(), "print3d");
+    EXPECT_EQ(*manifest.member("basedOn")->as<std::string>(), "print3d");
     const auto saved = entry(path, "document.json");
     EXPECT_NE(saved.find("\"extrude-1\""), std::string::npos);
     EXPECT_NE(saved.find("\"extrude-2\""), std::string::npos);
@@ -209,6 +211,8 @@ TEST(files, damaged_and_hostile_files) {
         {"h.hackcad", {zip::pack("manifest.json", "{}")}, "`formatVersion`"},
         {"i.hackcad", {zip::pack("manifest.json", R"({"formatVersion":-1,"appVersion":"1","units":"mm"})")}, "`formatVersion`"},
         {"j.hackcad", {zip::pack("manifest.json", R"({"formatVersion":0,"appVersion":"1","units":"yd"})")}, "`units`"},
+        {"m.hackcad", {zip::pack("manifest.json", replaced(manifest, "\"basedOn\": \"print3d\"", "\"basedOn\": \"jewelry\""))}, "`basedOn`"},
+        {"n.hackcad", {zip::pack("manifest.json", replaced(manifest, "\"units\": \"mm\"", "\"units\": \"in\""))}, "`units`"},
         {"k.hackcad", {zip::pack("document.json", "[]")}, "document.json is damaged"},
         {"l.hackcad", {zip::pack("document.json", "{}")}, "`lastNumbers`"},
     };
@@ -451,6 +455,25 @@ TEST(files, every_released_format_still_opens) {
     EXPECT_EQ(text(*open_session(HACKCAD_SAMPLES "/rezipped.hackcad")), text(*open_session(HACKCAD_SAMPLES "/v0.hackcad")));
 }
 
+// The upgrade to version 1: the one unit for inches becomes fractions, and the projects get a type.
+TEST(files, projects_from_before_there_were_types) {
+    Temporary folder;
+    const auto path = folder.path("old.hackcad");
+    put(path, bytes_of(HACKCAD_SAMPLES "/v0.hackcad"));
+    auto session = open_session(path);
+    EXPECT_EQ(session->document().snapshot()->units, core::Units::mm);
+    EXPECT_EQ(session->document().snapshot()->type, "print3d");
+    edit(path, {zip::pack("manifest.json", R"({"appVersion":"0.1.0","formatVersion":0,"units":"in"})")});
+    session = open_session(path);
+    const auto model = session->document().snapshot();
+    EXPECT_EQ(model->units, core::Units::inch_fractions);
+    EXPECT_EQ(model->type, "woodworking");
+    EXPECT_EQ(model->based_on, "woodworking");
+    save(*session, path);
+    EXPECT_EQ(*json::parse(entry(path, "manifest.json"))->member("units")->as<std::string>(), "in_fractions");
+    EXPECT_TRUE(std::filesystem::exists(disk::native(folder.path("old.v0.hackcad"))));
+}
+
 namespace {
 
 // A format of the future, two versions later: parts were called items, and got a note.
@@ -475,7 +498,8 @@ TEST(files, upgrades_run_in_order) {
     Session first;
     run(first, commands::part("Box"));
     save(first, path);
-    edit(path, {zip::pack("document.json", replaced(entry(path, "document.json"), "\"parts\"", "\"items\""))});
+    edit(path, {zip::pack("document.json", replaced(entry(path, "document.json"), "\"parts\"", "\"items\"")),
+                zip::pack("manifest.json", R"({"formatVersion": 0, "appVersion": "0.1.0", "units": "mm", "projectType": "print3d", "basedOn": "print3d"})")});
     const auto before = bytes_of(path);
     const auto format = later_format();
     core::Opening how;
@@ -522,6 +546,8 @@ TEST(files, a_newer_file_asks_first_and_keeps_its_version) {
     edit(path, {zip::pack("manifest.json", json::write({json::Object{{"formatVersion", {newer}},
                                                                      {"appVersion", {"9.9"}},
                                                                      {"units", {"mm"}},
+                                                                     {"projectType", {"print3d"}},
+                                                                     {"basedOn", {"print3d"}},
                                                                      {"future", {true}}}}))});
     const auto refused = core::open(path);
     const auto *problem = std::get_if<core::NewerFile>(&refused);

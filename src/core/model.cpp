@@ -77,6 +77,8 @@ Changes compare(const Model &before, const Model &after) {
     for (const auto &item : items(before))
         if (old.contains(item.entity.id))
             result.removed.push_back(item.entity);
+    if (before.units != after.units)
+        result.changed.push_back({"setting", "units"});
     return result;
 }
 
@@ -129,6 +131,8 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
     }
     return model;
 }
+
+Display display_of(const Model &model) { return {model.units, model.based_on == "machining"}; }
 
 std::string write(const Model &model) { return json::write_lines(to_json(model)); }
 

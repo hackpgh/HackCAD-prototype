@@ -73,10 +73,25 @@ std::optional<Refusal> keep_original(const std::string &path, std::string_view b
     }
 }
 
+/**
+ * Version 1 has the project type, and tells inch fractions from decimal inches. There was no choice of either before: the
+ * projects are 3D prints, or woodworking when they are in inches.
+ */
+Contents add_type(Contents contents) {
+    const auto units = contents.manifest.find("units");
+    const auto *text = units == contents.manifest.end() ? nullptr : units->second.as<std::string>();
+    const bool inches = text && *text == "in";
+    if (inches)
+        units->second = {std::string(name_of(Units::inch_fractions))};
+    for (const auto *name : {"projectType", "basedOn"})
+        contents.manifest.insert_or_assign(name, json::Value{std::string(inches ? "woodworking" : "print3d")});
+    return contents;
+}
+
 } // namespace
 
 const Format &current_format() {
-    static const Format format; // version 0, the first
+    static const Format format{{&add_type}};
     return format;
 }
 
@@ -128,7 +143,10 @@ std::variant<Project, Refusal, NewerFile> open_bytes(std::string_view bytes, con
         return refuse(std::string(DOCUMENT) + " can't be used. " + refusal->reason);
 
     Project project{std::get<Model>(std::move(model)), {}};
-    project.model.units = *contents.manifest.at("units").as<std::string>();
+    const auto text = [&](const char *name) -> const std::string & { return *contents.manifest.at(name).as<std::string>(); };
+    project.model.units = units_named(text("units")).value();
+    project.model.type = text("projectType");
+    project.model.based_on = text("basedOn");
     // Shapes are computed from the document, so a cache may go at any time. This HackCAD neither reads nor makes one.
     std::erase_if(entries, [](const zip::Entry &entry) { return entry.name.starts_with("cache/"); });
     for (auto &entry : entries)
@@ -145,7 +163,9 @@ std::string pack(const Model &model, const Extras *extras, const Format &format)
         manifest.insert_or_assign("formatVersion", json::Value{static_cast<double>(format.version())});
         manifest.insert_or_assign("appVersion", json::Value{version()});
     }
-    manifest.insert_or_assign("units", json::Value{model.units});
+    manifest.insert_or_assign("units", json::Value{std::string(name_of(model.units))});
+    manifest.insert_or_assign("projectType", json::Value{model.type});
+    manifest.insert_or_assign("basedOn", json::Value{model.based_on});
     auto entries = extras ? extras->entries : std::vector<zip::Entry>{zip::pack(MANIFEST, ""), zip::pack(DOCUMENT, ""), zip::pack("library/", "")};
     for (auto &entry : entries) {
         if (entry.name == MANIFEST)

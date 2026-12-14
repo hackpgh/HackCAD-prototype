@@ -4,6 +4,7 @@
  */
 #include "project.h"
 #include "restore_dialog.h"
+#include "settings.h"
 #include "start_window.h"
 #include "theme.h"
 
@@ -19,7 +20,8 @@ int main(int argc, char *argv[]) {
     followSystemTheme();
     Project project(Project::Recovery{QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) +
                                       QStringLiteral("/recovery")});
-    StartWindow window(project);
+    Settings settings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + QStringLiteral("/settings.ini"));
+    StartWindow window(project, settings);
     window.show();
     offerRecovery(project, &window);
     return app.exec();

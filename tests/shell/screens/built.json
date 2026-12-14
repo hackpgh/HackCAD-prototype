@@ -10,6 +10,15 @@
     "E4": {},
     "E5": {}
   },
+  "DLG-SHELL-03": {
+    "E2": {},
+    "E4": {
+      "state": "page Files",
+      "except": {
+        "Member profile folder": "not built yet: member profiles come with their own issue"
+      }
+    }
+  },
   "SCR-SHELL-02": {
     "E7": {},
     "E8": {},
@@ -21,6 +30,11 @@
       "except": {
         "Saved": "another state; recovery_test checks it",
         "Saving…": "another state; recovery_test checks it"
+      }
+    },
+    "E2": {
+      "except": {
+        "in · 1/32": "another unit; length_field_test checks it"
       }
     }
   },

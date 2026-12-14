@@ -1,0 +1,65 @@
+#include "length_field.h"
+
+#include <QKeyEvent>
+
+LengthField::LengthField(Project &project, QWidget *parent) : QLineEdit(parent), m_project(project) {
+    connect(this, &QLineEdit::editingFinished, this, &LengthField::read);
+    connect(&project, &Project::unitsChanged, this, [this] {
+        // What somebody is typing stays as it is; afterwards it is read in the new units.
+        if (text() == m_shown)
+            showLength();
+    });
+    showLength();
+}
+
+void LengthField::setLength(double length) {
+    m_length = length;
+    showLength();
+}
+
+/** Esc brings the length back. */
+void LengthField::keyPressEvent(QKeyEvent *event) {
+    if (event->key() != Qt::Key_Escape || text() == m_shown) {
+        QLineEdit::keyPressEvent(event);
+        return;
+    }
+    showLength();
+}
+
+/** Takes what was typed. The text that the field wrote itself is never read, because it may be rounded. */
+void LengthField::read() {
+    if (text() == m_shown) {
+        showProblem({});
+        return;
+    }
+    const auto length = m_project.readLength(text());
+    if (!length) {
+        showProblem(m_project.problem());
+        return;
+    }
+    const bool different = *length != m_length;
+    setLength(*length);
+    if (different)
+        emit lengthChanged(m_length);
+}
+
+/** Writes the length into the field. */
+void LengthField::showLength() {
+    m_shown = m_project.show(m_length).text;
+    setText(m_shown);
+    showProblem({});
+}
+
+/** Says what is wrong with the text, or the length in the other system when nothing is. */
+void LengthField::showProblem(const QString &problem) {
+    m_problem = problem;
+    const auto hint = problem.isEmpty() ? m_project.show(m_length).other : problem;
+    setToolTip(hint.toHtmlEscaped()); // or a typed "<b>" would be a format
+    setAccessibleDescription(hint);
+    QPalette colours; // the window's, or black on amber in both themes
+    if (!problem.isEmpty()) {
+        colours.setColor(QPalette::Base, QColor(0xffc107));
+        colours.setColor(QPalette::Text, Qt::black);
+    }
+    setPalette(colours);
+}

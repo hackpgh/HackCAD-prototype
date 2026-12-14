@@ -1,0 +1,7 @@
+[
+  { "id": "motion", "name": "Motion", "toolbar": ["motion_parts", "joints", "links", "drive"], "shelves": ["motion", "hardware"] },
+  { "id": "electronics", "name": "Electronics", "toolbar": ["board", "place_part", "route", "enclosure", "design_check"], "shelves": ["boards", "controls", "power"] },
+  { "id": "cnc", "name": "CNC toolpaths", "toolbar": ["job_setup", "toolpaths", "simulate", "post"], "shelves": ["cutting_tools", "sheet_goods"] },
+  { "id": "print3d", "name": "3D print", "toolbar": ["split", "shell", "fits", "colour", "orient"], "shelves": ["printer_profiles", "hardware"] },
+  { "id": "casting", "name": "Casting", "toolbar": ["pattern_making", "casting_states"], "shelves": ["casting_materials"] }
+]

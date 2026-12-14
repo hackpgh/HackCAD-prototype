@@ -6,6 +6,7 @@
 
 #include "core/json.h"
 #include "core/refusal.h"
+#include "core/units.h"
 
 #include <cstdint>
 #include <map>
@@ -44,13 +45,15 @@ struct Part {
 struct Model {
     std::map<std::string, std::uint64_t> last_numbers; ///< The last number given out for each sort of ID.
     std::vector<std::shared_ptr<const Part>> parts;    ///< In the order they were added.
-    std::string units = "mm"; ///< What sizes are shown in, `mm` or `in`. They are always kept in mm.
+    Units units = Units::mm;            ///< What lengths are shown in. They are always kept in mm.
+    std::string type = "print3d";       ///< The project type (R-TYPE-002), also one that this computer does not have.
+    std::string based_on = "print3d";   ///< The built-in type that one was made from; the same for a built-in type.
     json::Object unknown = {}; ///< As in Feature.
 };
 
-/** A part or a feature, as events name them. */
+/** A part, a feature or the setting `units`, as events name them. */
 struct Entity {
-    std::string kind; ///< `part` or `feature`.
+    std::string kind; ///< `part`, `feature` or `setting`.
     std::string id;
 
     /** Same kind and same ID. */
@@ -68,11 +71,14 @@ struct Changes {
  */
 Changes compare(const Model &before, const Model &after);
 
-/** The model as JSON, without its units, which `manifest.json` has. */
+/** The model as JSON, without its units and type, which `manifest.json` has. */
 json::Value to_json(const Model &model);
 
 /** Reads what to_json() gave. Keeps the fields it does not know, and refuses known ones that it cannot use. */
 std::variant<Model, Refusal> from_json(const json::Value &document);
+
+/** How the model shows lengths. */
+Display display_of(const Model &model);
 
 /** The text of `document.json`; equal models give equal text. */
 std::string write(const Model &model);

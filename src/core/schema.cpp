@@ -9,7 +9,7 @@ namespace schema {
 namespace {
 
 constexpr char BYTES[] = {
-#include "hc_schema.inc" // made by CMake
+#include "hc_schema.inc" // made by CMake, with a zero at the end
 };
 
 using Problem = std::optional<std::string>;
@@ -26,7 +26,7 @@ std::string inside(const std::string &field, const std::string &member) {
 bool is_type(const json::Value &value, const std::string &type) {
     const auto *number = value.as<double>();
     return (type == "object" && value.as<json::Object>()) || (type == "array" && value.as<json::Array>()) ||
-           (type == "string" && value.as<std::string>()) || (type == "number" && number) ||
+           (type == "string" && value.as<std::string>()) || (type == "boolean" && value.as<bool>()) || (type == "number" && number) ||
            (type == "integer" && number && std::trunc(*number) == *number);
 }
 
@@ -139,7 +139,7 @@ Problem check_keyword(const json::Value &value, const std::string &keyword, cons
 
 } // namespace
 
-constinit const std::string_view TEXT{BYTES, sizeof BYTES};
+constinit const std::string_view TEXT{BYTES, sizeof BYTES - 1};
 
 const json::Value &published() {
     static const json::Value schema = json::parse(TEXT).value();

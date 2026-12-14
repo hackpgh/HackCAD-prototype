@@ -9,8 +9,10 @@
 #include <QStatusBar>
 
 class QLabel;
+class QMenu;
+class QToolButton;
 
-/** The status bar, SCR-SHELL-04. Only the save state is built. */
+/** The status bar, SCR-SHELL-04. The save state and the units are built. */
 class StatusBar : public QStatusBar {
     Q_OBJECT
 public:
@@ -19,9 +21,12 @@ public:
 
 private:
     void showSaveState();
+    void addUnits();
+    void showUnits();
 
     Project &m_project;
     QWidget *m_save;
     QLabel *m_warning, *m_state, *m_copy;
+    QToolButton *m_units;
     QString m_said;
 };

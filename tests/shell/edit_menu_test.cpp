@@ -28,7 +28,8 @@ const QByteArray EXTRUDE = R"({"part":"part-1","width":40,"depth":20,"distance":
 
 void EditMenuTest::shortcutsAndMenuText() {
     Project project;
-    StartWindow window(project);
+    Settings settings;
+    StartWindow window(project, settings);
     const auto *undo = window.findChild<QAction *>(QStringLiteral("editUndo"));
     const auto *redo = window.findChild<QAction *>(QStringLiteral("editRedo"));
     QVERIFY(undo && redo);
@@ -63,11 +64,15 @@ void EditMenuTest::shortcutsAndMenuText() {
     QCOMPARE(undo->text(), QStringLiteral("Undo Extrude 2"));
     QCOMPARE(redo->text(), QStringLiteral("Redo"));
     QVERIFY(!redo->isEnabled());
+
+    QVERIFY(run(project, "set_units", R"({"units":"in_fractions"})"));
+    QCOMPARE(undo->text(), QStringLiteral("Undo Change Units"));
 }
 
 void EditMenuTest::saysWhatKindOfStep() {
     Project project;
-    StartWindow window(project);
+    Settings settings;
+    StartWindow window(project, settings);
     const auto *undo = window.findChild<QAction *>(QStringLiteral("editUndo"));
     QVERIFY(run(project, "create_part", R"({"name":"Top & bottom"})"));
     QCOMPARE(undo->text(), QStringLiteral("Undo Create Top && bottom"));

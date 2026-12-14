@@ -17,7 +17,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(cmake/HackCADLibraries.cmake)
 include(cmake/HackCADWarnings.cmake)
 include(cmake/HackCADChecks.cmake)
-include(cmake/HackCADSchema.cmake)
+include(cmake/HackCADData.cmake)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
 add_library(hackcad_kernel OBJECT src/core/kernel/extrude.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp)
@@ -27,7 +27,8 @@ target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh
 # The core: no Qt. Shells see include/ only.
 add_library(hackcad_core STATIC src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
-    src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/title.cpp src/core/zip.cpp)
+    src/core/profiles.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/title.cpp src/core/units.cpp
+    src/core/zip.cpp)
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen)
@@ -43,9 +44,11 @@ if(HACKCAD_BUILD_SHELL)
     target_link_libraries(hackcad_renderer PUBLIC hackcad_scene PRIVATE hackcad_warnings dawn::webgpu_dawn)
 
     # The app without its main(), so that tests can open the same windows.
-    add_library(hackcad_shell STATIC src/shell/native_window.h src/shell/project.cpp src/shell/project.h
-        src/shell/restore_dialog.cpp src/shell/restore_dialog.h src/shell/screen_part.h src/shell/selection.cpp
-        src/shell/selection.h src/shell/start_window.cpp src/shell/start_window.h src/shell/status_bar.cpp
+    add_library(hackcad_shell STATIC src/shell/length_field.cpp src/shell/length_field.h
+        src/shell/native_window.h src/shell/project.cpp src/shell/project.h src/shell/project_types.cpp
+        src/shell/project_types.h src/shell/restore_dialog.cpp src/shell/restore_dialog.h src/shell/screen_part.h
+        src/shell/selection.cpp src/shell/selection.h src/shell/settings.cpp src/shell/settings.h
+        src/shell/settings_dialog.cpp src/shell/settings_dialog.h src/shell/start_window.cpp src/shell/start_window.h src/shell/status_bar.cpp
         src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h src/shell/view_cube.cpp src/shell/view_cube.h
         src/shell/viewport.cpp src/shell/viewport.h)
     if(APPLE)

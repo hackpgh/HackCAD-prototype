@@ -1,0 +1,109 @@
+/**
+ * @file
+ * Project types and tool sets (A-PROF-1): what a craft starts with, as data. Four types are built in, from
+ * `data/profiles`; a space can change them and add more with files in `profiles` in its shared folder. Files are only ever
+ * read, never run.
+ */
+#pragma once
+
+#include "core/json.h"
+#include "core/model.h"
+#include "core/refusal.h"
+#include "core/units.h"
+
+#include <chrono>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <variant>
+#include <vector>
+
+namespace core {
+
+/** Something a profile names, with the words that people see. */
+struct Named {
+    std::string id;
+    std::string name;
+
+    /** Same ID and same name. */
+    bool operator==(const Named &) const = default;
+};
+
+/** A project type. All lists are in the order in which the app shows them. */
+struct ProjectType {
+    std::string id;
+    std::string name;
+    std::string summary;  ///< The line below the name on the start screen.
+    std::string based_on; ///< The built-in type that this one is or was made from.
+    std::vector<Named> templates;
+    Units units = Units::mm; ///< What a new project starts with.
+    std::vector<Named> toolbar;
+    std::vector<Named> shelves;
+    std::vector<std::string> tool_sets; ///< IDs of those that are part of the type.
+    std::string drawing_template;
+    std::vector<Named> exports; ///< File formats, the preferred one first.
+};
+
+/** Tools of another craft that can be added to a project. */
+struct ToolSet {
+    std::string id;
+    std::string name;
+    std::vector<Named> toolbar;
+    std::vector<Named> shelves;
+};
+
+/** A file that was ignored, and why. */
+struct FaultyFile {
+    std::string file;   ///< Its name, without the folder.
+    std::string reason; ///< Sentences that name the key.
+};
+
+/** All project types and tool sets, and what was wrong with the files of the space. */
+struct Profiles {
+    std::vector<ProjectType> types; ///< The built-in ones first, then the space's in the order of their file names.
+    std::vector<ToolSet> tool_sets;
+    bool reached = true; ///< False when the space folder is not there or did not answer in time.
+    std::vector<FaultyFile> faulty;
+    std::vector<std::string> notes; ///< Lines for the log, such as names that this version does not know. Each once.
+};
+
+/** A file of the space folder: its text, or why it could not be read. */
+struct ProfileFile {
+    std::string name;
+    std::variant<std::string, Refusal> text;
+};
+
+/** Reads the files with profiles of a space folder, in the order of their names; nothing when the folder is not there. */
+using ReadProfiles = std::function<std::optional<std::vector<ProfileFile>>(const std::string &space_folder)>;
+
+/** The real ReadProfiles: the `.json` files in `profiles`, without hidden ones. No such folder is no files. */
+std::optional<std::vector<ProfileFile>> read_profile_files(const std::string &space_folder);
+
+/** The built-in types, changed and extended by the files. A faulty file is ignored as a whole. */
+Profiles make_profiles(const std::vector<ProfileFile> &files);
+
+/**
+ * The same from the files of a space folder. When the folder does not answer in time, the result has the built-in types,
+ * and the attempt is left to end by itself.
+ * @param space_folder in UTF-8; empty when the space has none
+ */
+Profiles load_profiles(const std::string &space_folder, const ReadProfiles &read = &read_profile_files,
+                       std::chrono::milliseconds patience = std::chrono::seconds(2));
+
+/** The type with an ID, or null. */
+const ProjectType *find_type(const Profiles &profiles, std::string_view id);
+
+/** The type to open a project as: its own, or the built-in one that was made from when its own is not there. */
+const ProjectType &type_of(const Profiles &profiles, const Model &model);
+
+/** A new, empty project of a type. */
+Model new_model(const ProjectType &type);
+
+/** The tool sets that can be added to a type: those that are not part of it. */
+std::vector<std::string> addable(const Profiles &profiles, const ProjectType &type);
+
+/** As `profiles` in the schema says. */
+json::Value to_json(const Profiles &profiles);
+
+} // namespace core

@@ -2,13 +2,15 @@
 
 #include "hackcad/hc_api.h"
 #include "screen_part.h"
+#include "settings_dialog.h"
 #include "status_bar.h"
 #include "viewport.h"
 
 #include <QAction>
 #include <QMenuBar>
 
-StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent), m_project(project) {
+StartWindow::StartWindow(Project &project, Settings &settings, QWidget *parent)
+    : QMainWindow(parent), m_project(project), m_settings(settings), m_types(settings) {
     const QString appName = QString::fromUtf8(hc_app_name());
     setObjectName(QStringLiteral("startWindow"));
     setWindowTitle(appName);
@@ -16,6 +18,9 @@ StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent
     m_viewport = new Viewport(project, m_selection, this);
     setCentralWidget(m_viewport);
     m_viewport->setFocus();
+    const auto navigate = [this] { m_viewport->setNavigation(m_settings.navigation()); };
+    connect(&settings, &Settings::navigationChanged, this, navigate);
+    navigate();
     resize(1280, 800);
     setStatusBar(new StatusBar(project, this));
 
@@ -27,7 +32,11 @@ StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent
         menu->menuAction()->setEnabled(false);
         return menu;
     };
-    addMenu(tr("&File"), "fileMenu");
+    auto *file = addMenu(tr("&File"), "fileMenu");
+    file->menuAction()->setEnabled(true);
+    auto *preferences = file->addAction(tr("&Settings…"), QKeySequence(Qt::CTRL | Qt::Key_Comma), this, &StartWindow::showSettings);
+    preferences->setObjectName(QStringLiteral("fileSettings"));
+    preferences->setMenuRole(QAction::PreferencesRole); // macOS puts it into the app's own menu
     auto *edit = addMenu(tr("&Edit"), "editMenu");
     edit->menuAction()->setEnabled(true);
     auto *view = addMenu(tr("&View"), "viewMenu");
@@ -48,6 +57,8 @@ StartWindow::StartWindow(Project &project, QWidget *parent) : QMainWindow(parent
     showSteps();
 }
 
+void StartWindow::showSettings() { SettingsDialog(m_settings, m_types, this).exec(); }
+
 /** Names the steps in the Edit menu. */
 void StartWindow::showSteps() {
     const auto name = [](const Project::Step &step) {
@@ -61,6 +72,8 @@ void StartWindow::showSteps() {
             return tr("Rename %1").arg(what);
         if (step.command.startsWith(QLatin1String("delete_")))
             return tr("Delete %1").arg(what);
+        if (step.command.startsWith(QLatin1String("set_")))
+            return tr("Change %1").arg(what);
         return what;
     };
     const auto &undo = m_project.undoStep(), &redo = m_project.redoStep();

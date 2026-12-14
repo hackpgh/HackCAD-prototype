@@ -10,6 +10,18 @@
     },
     "not_in_mockup": []
   },
+  "DLG-SHELL-03": {
+    "title": "Settings",
+    "clauses": {
+      "E1": "Page \"Appearance\": \"Theme\" (System, Light, Dark, High contrast), \"Interface scale\" (100 % to 200 % in steps of 25 %), \"Language\" | the member's settings | a change shows at once",
+      "E2": "Page \"Navigation\": \"SketchUp style\" / \"Fusion style\" | the member's settings | a picture shows the mouse buttons for each",
+      "E3": "Page \"Learning\": \"Guided mode\" switch, \"Show pictures on the toolbar\" switch, \"Reset hints\" button | the member's settings | —",
+      "E4": "Page \"Files\": \"Space folder\", \"Member profile folder\" with \"Choose…\" | the computer's settings | where shared profiles, libraries and member settings live",
+      "E5": "Page \"Tester reports\" | DLG-HELP-02 | —",
+      "E6": "Page \"Network\": \"Check for updates\" switch | the member's settings | off at first; a line says \"HackCAD sends nothing unless you ask it to\""
+    },
+    "not_in_mockup": []
+  },
   "SCR-SHELL-02": {
     "title": "Main window",
     "clauses": {

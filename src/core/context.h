@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "core/profiles.h"
 #include "core/session.h"
 
 #include <memory>
@@ -17,4 +18,12 @@ struct hc_context {
     std::string recoverable;                                                    ///< As hc_list_recoverable() gave it.
     core::SaveState state;                                                      ///< As hc_get_save_state() gave it.
     std::string path;                                                           ///< The same.
+    std::string type, used_type, units, precision;                              ///< As hc_get_project() gave them.
+    std::string length, other_length;                                           ///< As hc_show_length() gave them.
+};
+
+/** The project types of a shell. */
+struct hc_profiles {
+    core::Profiles profiles;
+    std::string text; ///< For hc_profiles_text().
 };

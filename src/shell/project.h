@@ -32,6 +32,20 @@ public:
         std::function<QDateTime()> clock{}; ///< For tests; the system's when empty.
     };
 
+    /** What the project shows lengths in. */
+    struct Units {
+        QString id;        ///< `mm`, `in_fractions` or `in_decimals`.
+        QString precision; ///< The smallest step that is shown, such as "0.01" or "1/32".
+        bool operator==(const Units &) const = default;
+    };
+
+    /** A length as people see it. */
+    struct Length {
+        QString text;         ///< In the units of the project, without the unit, such as "1 3/8".
+        QString other;        ///< In the other system with its unit, such as "25 mm".
+        bool rounded = false; ///< Whether the length has more places than `text`.
+    };
+
     /** Whether the project is saved, as the status bar shows it. */
     struct SaveState {
         bool unsaved = false, saving = false;
@@ -70,6 +84,13 @@ public:
     /** Runs one command, JSON as in hc_schema.json; false when it was refused. */
     bool execute(const QByteArray &command);
 
+    /**
+     * Puts a new, empty project of a type in the place of this one; false when there is no such type.
+     * @param type the ID of the type
+     * @param profiles the types to look in; null for the built-in ones
+     * @param units as in Units::id; empty for those of the type
+     */
+    bool create(const QString &type, const hc_profiles *profiles = nullptr, const QString &units = {});
     /** Opens a project file in the place of this project; false when that fails. */
     bool open(const QString &path);
     /** Saves the project to a file; false when that fails. */
@@ -88,6 +109,13 @@ public:
     const QSet<QString> &features() const { return m_features; }
     /** Computes the mesh of a body as it is now; null when the feature makes none, or not with its present settings. */
     Mesh mesh(const QString &body);
+
+    /** What the project shows lengths in. The command `set_units` changes it. */
+    const Units &units() const { return m_units; }
+    /** A length in millimetres, as text. */
+    Length show(double length) const;
+    /** Reads a length that somebody typed, in any unit, and gives millimetres; nothing when it is none, and problem() says why. */
+    std::optional<double> readLength(const QString &text);
 
     /** What undo would take back, if anything. */
     const std::optional<Step> &undoStep() const { return m_undo; }
@@ -113,12 +141,15 @@ signals:
     void featuresChanged(const QStringList &changed, const QStringList &removed);
     /** The document, or what can be undone, is different. */
     void changed();
+    /** units() is different; comes before changed(). */
+    void unitsChanged();
     /** saveState() is different. */
     void saveStateChanged();
 
 private:
     bool finish(int status);
     void readEvents();
+    void readUnits();
     void readSaveState();
     void setSaveState(const SaveState &state);
 
@@ -126,6 +157,7 @@ private:
     std::function<QDateTime()> m_clock;
     std::optional<Step> m_undo, m_redo;
     SaveState m_saveState;
+    Units m_units;
     QString m_path, m_problem;
     QSet<QString> m_features;
 };
