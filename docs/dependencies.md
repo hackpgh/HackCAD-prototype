@@ -92,7 +92,7 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   translation of shaders and resource handling that took Google's team years.
 - **Stability:** The WebGPU implementation of Chrome, developed in the open by Google since 2017, with commits on the day this was written. There are no
   stable versions: a [release](https://github.com/google/dawn/releases) is cut on most days and named after its date, and the C++ interface may
-  still change between them. vcpkg pins one, and only `src/render/renderer.cpp` uses it. Main risk: Google leads it
+  still change between them. vcpkg pins one, and only `src/render/renderer.cpp`, `renderer_pen.cpp` and `renderer_inside.h` use it. Main risk: Google leads it
   ([contributors](https://github.com/google/dawn/graphs/contributors)) for the needs of Chrome. The C header follows the shared
   [webgpu-headers](https://github.com/webgpu-native/webgpu-headers), which another implementation, wgpu, uses too, so Dawn could be replaced.
 - **Own dependencies:** Abseil (Apache-2.0). Built into it: SPIRV-Tools and SPIRV-Headers on Linux (Apache-2.0, MIT). On Linux also Vulkan-Headers and

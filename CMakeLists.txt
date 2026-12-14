@@ -40,7 +40,7 @@ target_link_libraries(hackcad_scene PRIVATE hackcad_warnings)
 
 if(HACKCAD_BUILD_SHELL)
     # The renderer (A-REND-1), the only code that gets Dawn's headers.
-    add_library(hackcad_renderer STATIC src/render/renderer.cpp)
+    add_library(hackcad_renderer STATIC src/render/renderer.cpp src/render/renderer_pen.cpp src/render/render_support.cpp)
     target_link_libraries(hackcad_renderer PUBLIC hackcad_scene PRIVATE hackcad_warnings dawn::webgpu_dawn)
 
     # The app without its main(), so that tests can open the same windows.

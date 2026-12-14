@@ -1,5 +1,6 @@
 #include "renderer.h"
 
+#include "renderer_inside.h"
 #include "shaders.h"
 
 #include <webgpu/webgpu_cpp.h>
@@ -34,43 +35,7 @@ constexpr std::uint64_t PATIENCE = 30'000'000'000; // nanoseconds; a slow softwa
 constexpr wgpu::TextureFormat DEPTH = wgpu::TextureFormat::Depth32Float;
 constexpr std::uint32_t SAMPLES = 4; // per pixel, for smooth edges
 
-/** The View of the shaders. */
-struct ViewData {
-    std::array<float, 16> matrix;
-    float size[4], right[4], up[4], back[4], eye[4], pixel[4];
-};
-
-/** The Paint of the shaders; a device wants each at a multiple of 256 bytes. */
-struct alignas(256) PaintData {
-    float colour[4], shape[4];
-};
-
-/** Which Paint is for what. */
-enum Paint : std::uint32_t {
-    FACE, HOVER_FACE, SELECTED_FACE, EDGE, HOVER_EDGE, SELECTED_EDGE, HOVER_DOT, SELECTED_DOT, PLANE, PLANE_EDGE, PAINTS
-};
-
-/** One rectangle over the model. */
-struct FlatData {
-    float place[4], colour[4];
-};
-
-/** What others tell the renderer, from any thread; Dawn may do so after the renderer is gone. */
-struct Mail {
-    std::atomic<bool> lost = false;
-    std::mutex guard;
-    std::function<void()> tell;
-    std::vector<std::string> mistakes;
-};
-
 std::string text(wgpu::StringView view) { return std::string(std::string_view(view)); }
-
-void put(float (&to)[4], const Vec3 &v, double w = 0) {
-    to[0] = static_cast<float>(v.x);
-    to[1] = static_cast<float>(v.y);
-    to[2] = static_cast<float>(v.z);
-    to[3] = static_cast<float>(w);
-}
 
 wgpu::BackendType wanted_backend() {
 #if defined(__APPLE__)
@@ -108,91 +73,6 @@ const char *wanted_name() {
 }
 
 } // namespace
-
-struct Renderer::Inside {
-    /** The buffers of one body on the device. */
-    struct Uploaded {
-        std::shared_ptr<const Body> body;
-        wgpu::Buffer vertices, triangles, segments;
-        bool used = true;
-    };
-    /** A picture over the model on the device. */
-    struct Pasted {
-        std::shared_ptr<const Image> image;
-        wgpu::BindGroup group;
-        bool used = true;
-    };
-    /** What is drawn into before it becomes the picture. */
-    struct Canvas {
-        std::uint32_t width = 0, height = 0;
-        wgpu::TextureView colour, depth;
-    };
-
-    bool none_found;
-    Window window;
-    Problem problem;
-    std::optional<Device> device_info;
-    std::shared_ptr<Mail> mail = std::make_shared<Mail>();
-    std::function<void()> tell;
-    int starts = 0;
-
-    wgpu::Instance instance;
-    wgpu::Device device;
-    wgpu::Queue queue;
-    wgpu::Surface surface;
-    wgpu::TextureFormat format = wgpu::TextureFormat::RGBA8Unorm;
-    bool can_copy = false; // from the window's surface
-    std::uint32_t surface_width = 0, surface_height = 0;
-    Canvas canvas;
-
-    wgpu::Buffer view_buffer, paint_buffer, extra_buffer, flat_buffer;
-    wgpu::BindGroup paints;
-    wgpu::BindGroupLayout image_layout;
-    wgpu::RenderPipeline surfaces, glass, lines, flats;
-    std::map<const Body *, Uploaded> bodies;
-    std::map<const Image *, Pasted> images;
-    std::shared_ptr<const Image> white = std::make_shared<Image>(Image{1, 1, {255, 255, 255, 255}});
-
-    bool fail(std::string reason, std::string details) {
-        problem = {std::move(reason), std::move(details)};
-        return false;
-    }
-
-    /** Lets go of the device and all that is on it. */
-    void stop() {
-        {
-            const std::lock_guard lock(mail->guard);
-            mail->tell = nullptr; // what goes now was not lost
-        }
-        if (surface && device)
-            surface.Unconfigure();
-        bodies.clear();
-        images.clear();
-        surfaces = glass = lines = flats = nullptr;
-        paints = nullptr;
-        image_layout = nullptr;
-        view_buffer = paint_buffer = extra_buffer = flat_buffer = nullptr;
-        canvas = {};
-        surface_width = surface_height = 0;
-        surface = nullptr;
-        queue = nullptr;
-        device = nullptr;
-        device_info.reset();
-    }
-
-    bool start();
-    void make_surface();
-    void make_pipelines();
-    wgpu::Buffer buffer(wgpu::BufferUsage usage, const void *data, std::size_t size);
-    void refill(wgpu::Buffer &buffer, wgpu::BufferUsage usage, const void *data, std::size_t size);
-    bool ready() { return device && !mail->lost; }
-    Uploaded &upload(const std::shared_ptr<const Body> &body);
-    const wgpu::BindGroup &paste(const std::shared_ptr<const Image> &image);
-    bool configure(const Size &size);
-    void draw(const wgpu::TextureView &target, std::uint32_t width, std::uint32_t height, const Scene &scene, const View &view);
-    std::optional<Image> read(const wgpu::Texture &texture, std::uint32_t width, std::uint32_t height);
-};
-
 bool Renderer::Inside::start() {
     stop();
     ++starts;
@@ -252,6 +132,45 @@ bool Renderer::Inside::start() {
     adapter.GetInfo(&info);
     const std::string name = text(info.device), driver = text(info.description);
 
+    wgpu::Device made = request_device(adapter, said);
+    if (!made)
+        return fail("The graphics device \"" + name + "\" could not be started.", driver + ": " + said);
+    device = std::move(made);
+    queue = device.GetQueue();
+
+    device_info = Device{info.backendType == wgpu::BackendType::Metal    ? System::metal
+                         : info.backendType == wgpu::BackendType::D3D12  ? System::direct3d12
+                         : info.backendType == wgpu::BackendType::Vulkan ? System::vulkan
+                                                                         : System::other,
+                         name, info.adapterType == wgpu::AdapterType::CPU};
+
+    if (!choose_format(adapter, name, driver))
+        return false;
+    make_pipelines();
+    return true;
+}
+
+/** Picks the 8-bit format that the window's surface and the device agree on; false, with the problem told, if there is none. */
+bool Renderer::Inside::choose_format(const wgpu::Adapter &adapter, const std::string &name, const std::string &driver) {
+    format = wgpu::TextureFormat::RGBA8Unorm;
+    can_copy = false;
+    if (surface) {
+        wgpu::SurfaceCapabilities can;
+        surface.GetCapabilities(adapter, &can);
+        const std::span formats(can.formats, can.formatCount);
+        for (const auto plain : {wgpu::TextureFormat::RGBA8Unorm, wgpu::TextureFormat::BGRA8Unorm}) {
+            if (std::find(formats.begin(), formats.end(), plain) != formats.end())
+                format = plain;
+        }
+        if (std::find(formats.begin(), formats.end(), format) == formats.end())
+            return fail("The graphics device \"" + name + "\" cannot draw into the window.", driver + ": no 8-bit format");
+        can_copy = (can.usages & wgpu::TextureUsage::CopySrc) != wgpu::TextureUsage::None;
+    }
+    return true;
+}
+
+/** Asks the adapter for a device, with the mail that tells of its loss and mistakes; empty if none comes, and then `said` why. */
+wgpu::Device Renderer::Inside::request_device(const wgpu::Adapter &adapter, std::string &said) {
     mail = std::make_shared<Mail>();
     mail->tell = tell;
     wgpu::DeviceDescriptor settings;
@@ -280,33 +199,7 @@ bool Renderer::Inside::start() {
                                                said = text(message);
                                            }),
                      PATIENCE);
-    if (!made)
-        return fail("The graphics device \"" + name + "\" could not be started.", driver + ": " + said);
-    device = std::move(made);
-    queue = device.GetQueue();
-
-    device_info = Device{info.backendType == wgpu::BackendType::Metal    ? System::metal
-                         : info.backendType == wgpu::BackendType::D3D12  ? System::direct3d12
-                         : info.backendType == wgpu::BackendType::Vulkan ? System::vulkan
-                                                                         : System::other,
-                         name, info.adapterType == wgpu::AdapterType::CPU};
-
-    format = wgpu::TextureFormat::RGBA8Unorm;
-    can_copy = false;
-    if (surface) {
-        wgpu::SurfaceCapabilities can;
-        surface.GetCapabilities(adapter, &can);
-        const std::span formats(can.formats, can.formatCount);
-        for (const auto plain : {wgpu::TextureFormat::RGBA8Unorm, wgpu::TextureFormat::BGRA8Unorm}) {
-            if (std::find(formats.begin(), formats.end(), plain) != formats.end())
-                format = plain;
-        }
-        if (std::find(formats.begin(), formats.end(), format) == formats.end())
-            return fail("The graphics device \"" + name + "\" cannot draw into the window.", driver + ": no 8-bit format");
-        can_copy = (can.usages & wgpu::TextureUsage::CopySrc) != wgpu::TextureUsage::None;
-    }
-    make_pipelines();
-    return true;
+    return made;
 }
 
 /** Makes the surface that stands for the window. */
@@ -422,6 +315,11 @@ void Renderer::Inside::make_pipelines() {
     lines = make("line_points", "line_colour", plain, true, two_points, sizeof(Body::Segment), false, 0);
     flats = make("flat_points", "flat_colour", with_image, true, two_fours, sizeof(FlatData), false, 0);
 
+    make_buffers(paint_layout);
+}
+
+/** Makes the buffers that the shaders read, and what binds them. */
+void Renderer::Inside::make_buffers(const wgpu::BindGroupLayout &paint_layout) {
     const auto room = [&](std::uint64_t size) {
         wgpu::BufferDescriptor settings;
         settings.usage = wgpu::BufferUsage::Uniform | wgpu::BufferUsage::CopyDst;
@@ -523,171 +421,40 @@ bool Renderer::Inside::configure(const Size &size) {
     return true;
 }
 
-namespace {
 
-/** The near and the far depth that take in all of some boxes. */
-std::pair<double, double> depths(const Camera &camera, const std::vector<Bounds> &boxes) {
-    double closest = std::numeric_limits<double>::infinity(), farthest = -closest;
-    for (const Bounds &box : boxes) {
-        for (int corner = 0; corner < 8; ++corner) {
-            const Vec3 p{corner & 1 ? box.high.x : box.low.x, corner & 2 ? box.high.y : box.low.y,
-                         corner & 4 ? box.high.z : box.low.z};
-            const double depth = camera.project(p, {}).depth;
-            closest = std::min(closest, depth);
-            farthest = std::max(farthest, depth);
-        }
-    }
-    if (!(closest <= farthest))
-        return {1, 2};
-    const double room = std::max({(farthest - closest) * 0.01, camera.height * 0.01, 1e-3});
-    closest -= room;
-    farthest += room;
-    if (camera.perspective) {
-        farthest = std::max(farthest, camera.height * 1e-3);
-        closest = std::max(closest, farthest * 1e-5); // in front of the eye
-    }
-    return {closest, farthest};
+/** Makes the textures that are drawn into the size of the picture. */
+void Renderer::Inside::resize_canvas(std::uint32_t width, std::uint32_t height) {
+    if (canvas.width == width && canvas.height == height)
+        return;
+    wgpu::TextureDescriptor settings;
+    settings.usage = wgpu::TextureUsage::RenderAttachment;
+    settings.size = {width, height};
+    settings.sampleCount = SAMPLES;
+    settings.format = format;
+    canvas.colour = device.CreateTexture(&settings).CreateView();
+    settings.format = DEPTH;
+    canvas.depth = device.CreateTexture(&settings).CreateView();
+    canvas.width = width;
+    canvas.height = height;
 }
 
-/** The three origin planes: front (XZ), right (YZ) and top (XY). */
-const Body &origin_planes() {
-    static const std::unique_ptr<const Body> planes = [] {
-        constexpr float R = 50;
-        static_assert(R == ORIGIN_PLANES.high.x);
-        std::vector<float> positions, normals, lines;
-        std::vector<std::uint32_t> triangles, faces, starts{0}, edges;
-        const auto add = [](std::vector<float> &to, const float (&p)[3]) { to.insert(to.end(), p, p + 3); };
-        for (int axis = 0; axis < 3; ++axis) {
-            float corners[4][3]{};
-            constexpr float SIDES[4][2] = {{-R, -R}, {R, -R}, {R, R}, {-R, R}};
-            float normal[3]{};
-            normal[axis] = 1;
-            for (int i = 0; i < 4; ++i) {
-                corners[i][(axis + 1) % 3] = SIDES[i][0];
-                corners[i][(axis + 2) % 3] = SIDES[i][1];
-            }
-            const auto first = static_cast<std::uint32_t>(positions.size() / 3);
-            for (int i = 0; i < 5; ++i) {
-                if (i < 4) {
-                    add(positions, corners[i]);
-                    add(normals, normal);
-                }
-                add(lines, corners[i % 4]);
-            }
-            for (const std::uint32_t i : {0, 1, 2, 0, 2, 3})
-                triangles.push_back(first + i);
-            faces.insert(faces.end(), 2, static_cast<std::uint32_t>(axis + 1));
-            starts.push_back(static_cast<std::uint32_t>(lines.size() / 3));
-            edges.push_back(static_cast<std::uint32_t>(axis + 1));
-        }
-        return std::make_unique<const Body>(hc_mesh{positions.size() / 3, positions.data(), normals.data(), faces.size(),
-                                                    triangles.data(), faces.data(), edges.size(), starts.data(), edges.data(),
-                                                    lines.data()});
-    }();
-    return *planes;
-}
-
-} // namespace
-
-void Renderer::Inside::draw(const wgpu::TextureView &target, std::uint32_t width, std::uint32_t height, const Scene &scene,
-                            const View &view) {
-    if (canvas.width != width || canvas.height != height) {
-        wgpu::TextureDescriptor settings;
-        settings.usage = wgpu::TextureUsage::RenderAttachment;
-        settings.size = {width, height};
-        settings.sampleCount = SAMPLES;
-        settings.format = format;
-        canvas.colour = device.CreateTexture(&settings).CreateView();
-        settings.format = DEPTH;
-        canvas.depth = device.CreateTexture(&settings).CreateView();
-        canvas.width = width;
-        canvas.height = height;
-    }
-
-    std::vector<Bounds> boxes;
-    for (const auto &[id, body] : scene.bodies())
-        boxes.push_back(body->bounds);
-    if (view.origin_planes)
-        boxes.push_back(ORIGIN_PLANES);
-    const auto [closest, farthest] = depths(view.camera, boxes);
-    const Camera &camera = view.camera;
-    ViewData data{};
-    data.matrix = camera.matrix(view.size, closest, farthest);
-    put(data.size, {view.size.width, view.size.height, 0});
-    put(data.right, camera.right());
-    put(data.up, camera.up());
-    put(data.back, camera.back());
-    put(data.eye, camera.perspective ? camera.eye() : Vec3{}, camera.perspective ? 1 : 0);
-    put(data.pixel, {(camera.perspective ? 2 * HALF_VIEW : camera.height) / view.size.height, 0, 0});
+/** Writes the view and the paints, which the shaders read. */
+void Renderer::Inside::write_tables(const Scene &scene, const View &view) {
+    const ViewData data = view_data(scene, view);
     queue.WriteBuffer(view_buffer, 0, &data, sizeof data);
-
-    std::array<PaintData, PAINTS> paint{};
-    const auto mix = [&](Paint which, const Colour &c, double line_width, double towards_eye, bool lit) {
-        paint[which] = {{c.red, c.green, c.blue, c.alpha},
-                        {static_cast<float>(line_width * view.scale), static_cast<float>(towards_eye * view.scale), lit ? 1.0F : 0.0F, 0}};
-    };
-    const Style &style = view.style;
-    mix(FACE, style.face, 0, 0, true);
-    mix(HOVER_FACE, style.hover_face, 0, 0, true);
-    mix(SELECTED_FACE, style.selected_face, 0, 0, true);
-    mix(EDGE, style.edge, 1.3, 1, false);
-    mix(HOVER_EDGE, style.hover_edge, 2, 1.5, false);
-    mix(SELECTED_EDGE, style.selected_edge, 3.5, 1.5, false);
-    mix(HOVER_DOT, style.hover_edge, 7, 3, false);
-    mix(SELECTED_DOT, style.selected_edge, 9, 3, false);
-    mix(PLANE, style.plane, 0, 0, false);
-    mix(PLANE_EDGE, style.plane_edge, 1.3, 0, false);
+    const std::array<PaintData, PAINTS> paint = paint_table(view);
     queue.WriteBuffer(paint_buffer, 0, paint.data(), sizeof paint);
+}
 
-    // The origin planes and the dots at marked corners, all from one buffer.
-    std::vector<Body::Segment> extra;
-    struct Marked {
-        const Item *item;
-        bool selected;
-    };
-    std::vector<Marked> marked;
-    for (const Item &item : view.selected)
-        marked.push_back({&item, true});
-    if (view.hovered && std::find(view.selected.begin(), view.selected.end(), *view.hovered) == view.selected.end())
-        marked.push_back({&*view.hovered, false});
-    std::erase_if(marked, [&](const Marked &m) { return !scene.has(*m.item); });
-    std::stable_sort(marked.begin(), marked.end(), [](const Marked &a, const Marked &b) { return a.selected < b.selected; });
-    std::uint32_t hovered_dots = 0, selected_dots = 0;
-    for (const auto &[item, selected] : marked) {
-        if (item->kind != Kind::vertex)
-            continue;
-        const Vec3 &p = scene.find(item->body)->corners[item->number - 1];
-        const float x = static_cast<float>(p.x), y = static_cast<float>(p.y), z = static_cast<float>(p.z);
-        extra.push_back({{x, y, z}, {x, y, z}});
-        ++(selected ? selected_dots : hovered_dots);
-    }
-    refill(extra_buffer, wgpu::BufferUsage::Vertex, extra.data(), extra.size() * sizeof(Body::Segment));
-
-    std::vector<FlatData> flat;
-    const auto add_flat = [&](const Rectangle &r, const Colour &c) {
-        flat.push_back({{static_cast<float>(r.from.x), static_cast<float>(r.from.y), static_cast<float>(r.to.x), static_cast<float>(r.to.y)},
-                        {c.red * c.alpha, c.green * c.alpha, c.blue * c.alpha, c.alpha}});
-    };
-    for (const Area &area : view.areas)
-        add_flat(area.place, area.colour);
-    for (const Label &label : view.labels) {
-        const Vec2 from{std::round(label.at.x), std::round(label.at.y)}; // on whole pixels, or letters would blur
-        add_flat({from, from + Vec2{static_cast<double>(label.image->width), static_cast<double>(label.image->height)}}, {1, 1, 1, 1});
-    }
-    refill(flat_buffer, wgpu::BufferUsage::Vertex, flat.data(), flat.size() * sizeof(FlatData));
-
-    for (auto &[key, mine] : bodies)
-        mine.used = false;
-    for (auto &[key, mine] : images)
-        mine.used = false;
-    static const std::shared_ptr<const Body> planes(&origin_planes(), [](const Body *) {});
-
+/** Records one render pass, into the canvas and from there into the target, and submits it. */
+void Renderer::Inside::record_pass(const wgpu::TextureView &target, const Scene &scene, const View &view,
+                                   const std::vector<Marked> &marked, const Dots &dots, std::size_t flats) {
     wgpu::RenderPassColorAttachment colour;
     colour.view = canvas.colour;
     colour.resolveTarget = target;
     colour.loadOp = wgpu::LoadOp::Clear;
     colour.storeOp = wgpu::StoreOp::Discard;
-    colour.clearValue = {style.background.red, style.background.green, style.background.blue, 1};
+    colour.clearValue = {view.style.background.red, view.style.background.green, view.style.background.blue, 1};
     wgpu::RenderPassDepthStencilAttachment depth;
     depth.view = canvas.depth;
     depth.depthLoadOp = wgpu::LoadOp::Clear;
@@ -700,89 +467,36 @@ void Renderer::Inside::draw(const wgpu::TextureView &target, std::uint32_t width
     const wgpu::CommandEncoder encoder = device.CreateCommandEncoder();
     const wgpu::RenderPassEncoder pass = encoder.BeginRenderPass(&settings);
 
-    const auto use = [&](Paint which) {
-        const auto offset = static_cast<std::uint32_t>(which * sizeof(PaintData));
-        pass.SetBindGroup(0, paints, 1, &offset);
-    };
-    const auto draw_triangles = [&](const Uploaded &mine, const Range &range) {
-        if (range.count == 0)
-            return;
-        pass.SetVertexBuffer(0, mine.vertices);
-        pass.SetIndexBuffer(mine.triangles, wgpu::IndexFormat::Uint32);
-        pass.DrawIndexed(range.count, 1, range.first);
-    };
-    const auto draw_lines = [&](const Uploaded &mine, const Range &range) {
-        if (range.count == 0)
-            return;
-        pass.SetVertexBuffer(0, mine.segments);
-        pass.Draw(6, range.count, 0, range.first);
-    };
-    const auto all_triangles = [](const Body &b) { return Range{0, static_cast<std::uint32_t>(b.triangles.size())}; };
-    const auto all_segments = [](const Body &b) { return Range{0, static_cast<std::uint32_t>(b.segments.size())}; };
-
-    pass.SetPipeline(surfaces);
-    use(FACE);
-    for (const auto &[id, body] : scene.bodies())
-        draw_triangles(upload(body), all_triangles(*body));
-    for (const auto &[item, selected] : marked) {
-        const auto &body = scene.bodies().at(item->body);
-        use(selected ? SELECTED_FACE : HOVER_FACE);
-        if (item->kind == Kind::face)
-            draw_triangles(upload(body), body->faces[item->number]);
-        else if (item->kind == Kind::body)
-            draw_triangles(upload(body), all_triangles(*body));
-    }
-
-    pass.SetPipeline(lines);
-    use(EDGE);
-    for (const auto &[id, body] : scene.bodies())
-        draw_lines(upload(body), all_segments(*body));
-    if (view.origin_planes) {
-        use(PLANE_EDGE);
-        draw_lines(upload(planes), all_segments(*planes));
-        pass.SetPipeline(glass);
-        use(PLANE);
-        draw_triangles(upload(planes), all_triangles(*planes));
-        pass.SetPipeline(lines);
-    }
-    for (const auto &[item, selected] : marked) {
-        const auto &body = scene.bodies().at(item->body);
-        use(selected ? SELECTED_EDGE : HOVER_EDGE);
-        if (item->kind == Kind::edge)
-            draw_lines(upload(body), body->edges[item->number]);
-        else if (item->kind == Kind::body)
-            draw_lines(upload(body), all_segments(*body));
-        else if (item->kind == Kind::face)
-            for (const std::uint32_t edge : body->face_edges[item->number])
-                draw_lines(upload(body), body->edges[edge]);
-    }
-    if (!extra.empty()) {
-        pass.SetVertexBuffer(0, extra_buffer);
-        use(HOVER_DOT);
-        pass.Draw(6, hovered_dots, 0, 0);
-        use(SELECTED_DOT);
-        pass.Draw(6, selected_dots, 0, hovered_dots);
-    }
-
-    if (!flat.empty()) {
-        pass.SetPipeline(flats);
-        use(FACE);
-        pass.SetVertexBuffer(0, flat_buffer);
-        pass.SetBindGroup(1, paste(white));
-        const auto areas = static_cast<std::uint32_t>(view.areas.size());
-        pass.Draw(6, areas);
-        for (std::uint32_t i = 0; i < view.labels.size(); ++i) {
-            pass.SetBindGroup(1, paste(view.labels[i].image));
-            pass.Draw(6, 1, 0, areas + i);
-        }
-    }
+    const Pen pen{*this, pass, scene, view, marked};
+    pen.faces();
+    pen.edges();
+    pen.dots(dots);
+    pen.flats(flats);
     pass.End();
     const wgpu::CommandBuffer commands = encoder.Finish();
     queue.Submit(1, &commands);
+}
 
+void Renderer::Inside::draw(const wgpu::TextureView &target, std::uint32_t width, std::uint32_t height, const Scene &scene,
+                            const View &view) {
+    resize_canvas(width, height);
+    write_tables(scene, view);
+    // The dots at marked corners, all from one buffer.
+    const std::vector<Marked> marked = marked_items(scene, view);
+    const Dots dots = corner_dots(scene, marked);
+    refill(extra_buffer, wgpu::BufferUsage::Vertex, dots.corners.data(), dots.corners.size() * sizeof(Body::Segment));
+    const std::vector<FlatData> flat = flat_shapes(view);
+    refill(flat_buffer, wgpu::BufferUsage::Vertex, flat.data(), flat.size() * sizeof(FlatData));
+
+    for (auto &[key, mine] : bodies)
+        mine.used = false;
+    for (auto &[key, mine] : images)
+        mine.used = false;
+    record_pass(target, scene, view, marked, dots, flat.size());
     std::erase_if(bodies, [](const auto &entry) { return !entry.second.used; });
     std::erase_if(images, [](const auto &entry) { return !entry.second.used; });
 }
+
 
 /** Fetches a texture from the device. */
 std::optional<Image> Renderer::Inside::read(const wgpu::Texture &texture, std::uint32_t width, std::uint32_t height) {
