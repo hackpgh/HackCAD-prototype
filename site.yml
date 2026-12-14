@@ -85,6 +85,8 @@ nav:
   - Implementation:
       - Home: implementation/index.md
       - Architecture: implementation/architecture/index.md
+      - Build and libraries: implementation/architecture/build.md
+      - Requirements status: implementation/requirements-status.md
   - User Guide:
       - Home: implementation/guide/index.md
       - Tutorials:

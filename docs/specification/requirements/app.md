@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.2.0
+spec_version: 0.3.1
 status: draft
 updated: 2026-12-14
 page_id: REQ.APP
@@ -350,9 +350,11 @@ The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 second
 
 ### R-APP-901 — One build description with pinned libraries
 
-**Requirement.** One set of CMake files builds HackCAD on macOS, Linux and Windows. Libraries come from a vcpkg manifest with one pinned baseline. Three presets exist from the start: `mac-arm64`, `linux-x64` and `win-x64`; each uses the Ninja generator and a vcpkg triplet that builds shared libraries (`arm64-osx-dynamic`, `x64-linux-dynamic`, `x64-windows`). The build makes a core library, `hackcad_core`, that knows nothing of Qt, and the app `HackCAD` that links it. Anything that needs Qt sits behind the option `HACKCAD_BUILD_SHELL` (on by default), so the core can be built on its own. The project template's plain commands keep working: if `VCPKG_ROOT` is set, the build uses vcpkg by itself; if not, it uses the libraries installed on the machine; and if one is missing, it stops and says which, and which preset to use instead.
+**Requirement.** One set of CMake files builds HackCAD on macOS, Linux and Windows. Libraries come from a vcpkg manifest with one pinned baseline. Three presets exist from the start: `mac-arm64`, `linux-x64` and `win-x64`; each uses the Ninja generator and a vcpkg triplet that builds shared libraries (`arm64-osx-dynamic`, `x64-linux-dynamic`, `x64-windows`). The build makes a core library, `hackcad_core`, that knows nothing of Qt, and the app `HackCAD` that links it. Anything that needs Qt sits behind the option `HACKCAD_BUILD_SHELL` (on by default), so the core can be built on its own. The project template's plain commands keep working: if `VCPKG_ROOT` is set, the build uses vcpkg by itself; if not, it uses the libraries installed on the machine; and if one is missing or too old, it stops and says which, and which preset to use instead.
 
-**Rationale.** Every machine then builds the same library versions, and the split between core and shell is enforced by the build rather than by habit (SRC-17#p7). The dynamic triplets matter because vcpkg links statically by default on macOS and Linux, which would break the LGPL rule in ADR-5. The generator, option and triplet names are assumed; the sources only fix the presets, the manifest and the split.
+Qt is the exception to the pinned versions: building it takes long and many developers have it already, so a Qt that CMake can find is used, and vcpkg builds the pinned one only when there is none. In the manifest, Qt is in the feature `shell` and GoogleTest in the feature `tests`. The choice is kept per build folder, so building again from a terminal without `VCPKG_ROOT` does not switch libraries halfway.
+
+**Rationale.** Every machine then builds the same library versions, and the split between core and shell is enforced by the build rather than by habit (SRC-17#p7). The dynamic triplets matter because vcpkg links statically by default on macOS and Linux, which would break the LGPL rule in ADR-5. The generator, option and triplet names are assumed; the sources only fix the presets, the manifest and the split. The oldest versions accepted are assumed too: the major version that is pinned, and for Qt the long-term version before it.
 
 **Verification.** CI configures and builds each preset from a clean checkout, builds the core without Qt, and checks that the core library has no Qt symbol in it. A run with a library missing shows the message.
 
@@ -374,7 +376,7 @@ The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 second
 
 **Requires:** R-APP-901
 
-**Requirement.** No library enters the build without a written evaluation. A file in the code repository, `docs/dependencies.md`, has one entry per library: what it is for and how hard that is to write ourselves, how stable and well kept it is, what it pulls in, how much of it we use, its licence, and the pinned version. The first entries are Qt 6, Open CASCADE, Eigen and GoogleTest. A check compares the file with the vcpkg manifest and fails when a library is missing or its licence is not allowed. Allowed licences are MIT, BSD, Boost, Apache-2.0, zlib and MPL-2.0; LGPL is allowed when the library is shared. GPL is never allowed.
+**Requirement.** No library enters the build without a written evaluation. A file in the code repository, `docs/dependencies.md`, has one entry per library: what it is for and how hard that is to write ourselves, how stable and well kept it is, what it pulls in, how much of it we use, its licence, and the pinned version. The first entries are Qt 6, Open CASCADE, Eigen and GoogleTest. A check compares the file with the vcpkg manifest and fails when a library is missing or its licence is not allowed. Allowed licences are MIT, BSD, Boost, Apache-2.0, zlib and MPL-2.0; LGPL is allowed when the library is shared. GPL is never allowed. The check reads the licence as the identifier in backticks at the start of the field. It covers the libraries named in the manifest; what those pull in is written by hand in the entry.
 
 **Rationale.** One developer must be able to update, audit and rebuild everything (SRC-17#p2), and one GPL library would close the App Store to the later iPad apps (SRC-17#p9). The file name and the exact list of licences are assumed from the licences the sources accept.
 
@@ -522,4 +524,6 @@ Where the finished app differs from a tutorial on purpose, the script follows th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

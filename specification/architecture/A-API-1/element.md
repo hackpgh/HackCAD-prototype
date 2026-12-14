@@ -2,14 +2,15 @@
 id: A-API-1
 title: C interface
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.1
+rev: 1
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: 0fffdfa7090f
+hash: 019c5b590357
+refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
 P1: provides: document lifecycle — `hc_create`, `hc_destroy`, `hc_new`, `hc_open`, `hc_save`, `hc_close`
@@ -19,6 +20,7 @@ P4: provides: `hc_fetch_mesh` — triangles, normals, face names and edge polyli
 P5: provides: `hc_query` — read-only views as JSON: model tree, history, parameters, constraints, warnings, tables and toolpaths
 P6: provides: `hc_export` and `hc_import` — run an exporter or importer and return bytes or a list of problems
 P7: provides: the command, event and query schema, with its version number, as JSON Schema files in the code repository
+P8: provides: `hc_app_name` — the app's name, for window titles
 U1: uses A-DOC-1 — runs commands, undo and redo on the open document
 U2: uses A-EVAL-1 — starts rebuild and preview jobs and reads shapes and meshes
 U3: uses A-FILE-1 — opens, saves and recovers projects

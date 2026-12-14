@@ -20,8 +20,8 @@ presets per target: `win-x64`, `win-arm64`, `mac-arm64`, `ios-arm64`, `linux-x64
 **vcpkg** is a C++ package manager. In *manifest mode* a `vcpkg.json` file in the repository lists the
 libraries, and a **pinned baseline** fixes which library versions are used, so every machine builds the
 same ones (Feasibility review, p7). The roughly eight core libraries are all pinned this way
-(p4). The current repository does not have a `vcpkg.json` yet; it gets one when the first non-Qt library is
-added.
+(p4). The repository's `vcpkg.json` lists Open CASCADE, Eigen, GoogleTest and Qt so far. Each has a written
+evaluation in `docs/dependencies.md` on `main`.
 
 ## Compilers per OS
 
@@ -49,7 +49,7 @@ the documents do not pin versions.
 - **Coverage gate:** 85% line coverage on the engine and services (Implementation plan, p1).
 - **Performance benchmarks** in CI; a regression over 10% fails the build.
 
-The current prototype uses Qt Test only, for one core test (see below).
+Today the core's tests use GoogleTest and the window's test uses Qt Test; the other kinds are still to come.
 
 ## Continuous integration
 
@@ -69,22 +69,14 @@ reference pages.
 
 ## Building the current repository
 
-The repository today is a starting skeleton, built with CMake 3.21 or newer and a C++20 compiler. Its only
-dependency is **Qt 6** (Widgets and Test modules), found with `find_package(Qt6 ...)`, so Qt 6 must be
-installed and visible to CMake.
+You need CMake 3.21 or newer, a C++20 compiler, Python 3.9 or newer (for the checks of the build) and either
+vcpkg or the libraries themselves.
 
 ```sh
 cmake -S . -B build && cmake --build build
 ctest --test-dir build
 ```
 
-What `CMakeLists.txt` defines:
-
-| Target | Sources | Notes |
-|---|---|---|
-| `hackcad_core` | `src/core/title.cpp` | Static library with no Qt, tested on its own |
-| `HackCAD` | `src/main.cpp` | The Qt Widgets application |
-| `core_tests` | `tests/core_tests.cpp` | Qt Test executable, registered with CTest |
-
-`CMAKE_AUTOMOC` is on so Qt's meta-object compiler runs automatically.
-Keeping Qt out of `hackcad_core` mirrors the plan: the core must not depend on any shell.
+With `VCPKG_ROOT` set, the first run builds the libraries, which can take a long time; after that vcpkg takes
+them from its cache. [Build and libraries](../architecture/build.md) has the presets, the options and what to do
+when a library is missing.

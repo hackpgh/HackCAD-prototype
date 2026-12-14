@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.2.0 r0 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.3.1 r1 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -82,9 +82,9 @@ R-APP-024 | requirements | active | 0.2.0 r0 | REQ.APP | Speed on the hardware f
 R-APP-025 | requirements | active | 0.2.0 r0 | REQ.APP | Everything from the keyboard, announced to screen readers
 R-APP-026 | requirements | active | 0.2.0 r0 | REQ.APP | Scale, themes, contrast and motion
 R-APP-027 | requirements | active | 0.2.0 r0 | REQ.APP | All wording can be translated
-R-APP-901 | requirements | active | 0.2.0 r0 | REQ.APP | One build description with pinned libraries
+R-APP-901 | requirements | active | 0.3.1 r1 | REQ.APP | One build description with pinned libraries
 R-APP-902 | requirements | active | 0.2.0 r0 | REQ.APP | Core tests run with GoogleTest
-R-APP-903 | requirements | active | 0.2.0 r0 | REQ.APP | Libraries are evaluated, recorded and licence-checked
+R-APP-903 | requirements | active | 0.3.1 r1 | REQ.APP | Libraries are evaluated, recorded and licence-checked
 R-APP-904 | requirements | active | 0.2.0 r0 | REQ.APP | Every push builds and tests on three systems
 R-APP-905 | requirements | active | 0.2.0 r0 | REQ.APP | Memory checks, coverage and comment reports
 R-APP-906 | requirements | active | 0.2.0 r0 | REQ.APP | Tutorial steps run as scripts in the real window

@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.3.0
+spec_version: 0.3.1
 status: draft
 updated: 2026-12-14
 page_id: ARCH.1
@@ -153,6 +153,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P5 | provides: `hc_query` — read-only views as JSON: model tree, history, parameters, constraints, warnings, tables and toolpaths |
 | P6 | provides: `hc_export` and `hc_import` — run an exporter or importer and return bytes or a list of problems |
 | P7 | provides: the command, event and query schema, with its version number, as JSON Schema files in the code repository |
+| P8 | provides: `hc_app_name` — the app's name, for window titles |
 | U1 | uses A-DOC-1 — runs commands, undo and redo on the open document |
 | U2 | uses A-EVAL-1 — starts rebuild and preview jobs and reads shapes and meshes |
 | U3 | uses A-FILE-1 — opens, saves and recovers projects |
@@ -888,6 +889,8 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
