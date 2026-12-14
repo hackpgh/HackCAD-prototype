@@ -12,6 +12,7 @@ constrained_by: [A-CAM-1, A-PROF-1]
 design: [SCR-CAM-02.E5]
 requires: [R-CAM-005, R-CAM-004]
 hash: e8765f5ef539
+pins: [specification@0.5.0]
 ---
 
 C1: A-CAM-1 MUST work out the feed as spindle speed x flutes x chip load, with the chip load from the tool's entry for the material, multiplied by 0.7 for Gentle, 1.0 for Normal and 1.25 for Fast.

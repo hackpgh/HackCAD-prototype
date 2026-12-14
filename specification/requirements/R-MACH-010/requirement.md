@@ -12,6 +12,7 @@ constrained_by: [A-EVAL-1, A-KERN-1, A-REND-1, A-UI-1]
 design: [SCR-MACH-05.E3, SCR-MACH-05.E4, SCR-MACH-05.A1]
 requires: [R-MACH-007]
 hash: 3b6b4295809e
+pins: [specification@0.5.0]
 ---
 
 C1: A-EVAL-1 MUST measure for every pattern face the smallest angle between the face and the pull direction, positive when the pattern releases.

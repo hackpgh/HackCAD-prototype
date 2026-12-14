@@ -11,6 +11,7 @@ requires: [R-HIST-001]
 source: [F-HIST-2.AC1, F-HIST-2.AC2]
 constrained_by: [A-NAME-1, A-EVAL-1, A-KERN-1, M-FEAT-1, M-SKT-1, A-FILE-1]
 hash: 7597cfadcd91
+pins: [specification@0.5.0]
 ---
 
 C1: A-NAME-1 MUST name every face by its generator path: the ID of the step that made it, the ID of the element it was made from, and its role, written like `extrude-7/line-3/side`.

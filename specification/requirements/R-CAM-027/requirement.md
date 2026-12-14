@@ -12,6 +12,7 @@ constrained_by: [A-CAM-3, A-PROF-1]
 design: [DLG-CAM-03.E4, DLG-CAM-03.E8, DLG-CAM-03.I2, DLG-CAM-03.A2, UXR-CAM-001.C1, UXR-CAM-001.V1, SCR-CAM-04.E1]
 requires: [R-CAM-024]
 hash: d47ae3aa8b7a
+pins: [specification@0.5.0]
 ---
 
 C1: A-CAM-3 MUST raise every Z coordinate of a dry run by one fixed amount: the deepest cut, plus the height of the highest workholding above the stock, plus 10 mm, so that the lowest point is at least 10 mm above both.

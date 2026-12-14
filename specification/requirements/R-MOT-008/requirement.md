@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-ASM-1, A-REND-1]
 design: [SCR-MOTION-01.E1, SCR-MOTION-01.E2, SCR-MOTION-01.E3, SCR-MOTION-01.E4, SCR-MOTION-01.E7, SCR-MOTION-01.E8, SCR-MOTION-01.S1, SCR-MOTION-01.S4, SCR-MOTION-01.S5, SCR-MOTION-01.A1, SCR-MOTION-01.A2, UXR-MOTION-002.C1, UXR-MOTION-002.C2]
 requires: [R-MOT-002]
 hash: fed3bf91f979
+pins: [specification@0.5.0]
 ---
 
 C1: A-MOT-1 MUST run One turn of motor as one full turn of the driven joint at its speed, solved at steps of at most 2 degrees and at most 0.1 s.

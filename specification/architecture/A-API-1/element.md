@@ -2,14 +2,14 @@
 id: A-API-1
 title: C interface
 status: active
-version: 0.4.2
-rev: 4
+version: 0.5.0
+rev: 5
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: cd87da9ac2e6
+hash: 1a04b90251ec
 refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
@@ -27,6 +27,9 @@ P11: provides: `hc_schema_version` — the version of the schema, which is also 
 P12: provides: `hc_open_newer` and `hc_newer_app_version` — open a file of a newer HackCAD after the member agreed, and name that version
 P13: provides: `hc_use_recovery`, `hc_tick` and `hc_get_save_state` — where recovery data goes, the beat that starts recovery copies, and what the status bar shows
 P14: provides: `hc_list_recoverable`, `hc_restore` and `hc_discard_recovery` — the projects that a crash left behind
+P15: provides: `hc_load_profiles`, `hc_profiles_text` and `hc_free_profiles` — read the project types and tool sets of the app and of a space's folder, give them as JSON and free them; they belong to no context
+P16: provides: `hc_new_of_type`, `hc_new_project`, `hc_get_project` and `hc_get_outline` — start a project of a type with a name and tool sets, and tell its type, units, tool sets, parts and features
+P17: provides: `hc_show_length`, `hc_read_length`, `hc_show_area`, `hc_measure_face` and `hc_measure_edge` — write and read lengths and areas in the units of the project, and measure a face or an edge of a body
 U1: uses A-DOC-1 — runs commands, undo and redo on the open document
 U2: uses A-EVAL-1 — starts rebuild and preview jobs and reads shapes and meshes
 U3: uses A-FILE-1 — opens, saves and recovers projects

@@ -12,6 +12,7 @@ constrained_by: [A-UI-1, A-REND-1, A-BLD-1]
 design: [SCR-SHELL-05.E3, SCR-SHELL-03.E2]
 requires: [R-TYPE-006]
 hash: b208ff6d8202
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST take a tool's picture, name and description from one entry in the tool register, and use it in the toolbar, hover cards, command search and menus.

@@ -12,6 +12,7 @@ constrained_by: [A-CAM-3, A-PROF-1]
 design: [DLG-CAM-03.E6, DLG-CAM-03.E7, DLG-CAM-03.S4, DLG-CAM-03.S5]
 requires: [R-CAM-023]
 hash: 79191250ccc1
+pins: [specification@0.5.0]
 ---
 
 C1: A-CAM-3 MUST write the units (G21 for mm, G20 for inches), absolute distance (G90), the XY plane (G17), feed per minute (G94) and the work offset before the first movement.

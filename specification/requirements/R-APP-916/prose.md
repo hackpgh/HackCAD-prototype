@@ -1,0 +1,5 @@
+**Requirement.** Anything that has to look at the model without changing it asks the core with one function, `hc_query`, and gets JSON back. The first two views are `project` (name, type, units, tool sets) and `outline` (parts and their features), which carry what the shell already reads with `hc_get_project` and `hc_get_outline`. A read never makes a log entry, an event or a new revision. An unknown view or bad arguments give an error with a reason. The other views that A-API-1 lists (history, parameters, constraints, warnings, tables, toolpaths, measurements) arrive with the features that need them, and each takes its place beside the first two.
+
+**Rationale.** The acceptance scripts of R-APP-906 check results through the core, as the interface of a future iPad or web shell would, and not by reading the shell's own objects. The query is one function for every read so that the schema, the checks and the error handling are written once. The view names and the status values are assumed; the existing read functions stay.
+
+**Verification.** A test reads both views before and after reading them again, and the revision and the log do not move.

@@ -12,6 +12,7 @@ constrained_by: [A-ASM-1, A-KERN-1]
 design: [SCR-ASM-02.E3, SCR-ASM-02.E4, SCR-ASM-02.E5, SCR-ASM-02.E6, SCR-ASM-02.E7, SCR-ASM-02.S2, SCR-ASM-02.S3, SCR-ASM-02.S4]
 requires: [R-ASM-005]
 hash: f4fb5b1f274c
+pins: [specification@0.5.0]
 ---
 
 C1: A-ASM-1 MUST report each pair of bodies whose shared volume is more than 0.001 mm3, with both names and the volume.

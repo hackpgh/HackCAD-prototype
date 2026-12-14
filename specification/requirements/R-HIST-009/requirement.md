@@ -12,6 +12,7 @@ source: [F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-1.AC7, F-HIST-2.AC7]
 constrained_by: [A-DOC-1, A-EVAL-1, A-UI-1, M-FEAT-1]
 design: [SCR-MODEL-02.E4, SCR-MODEL-02.E8, SCR-MODEL-02.E9, SCR-MODEL-02.I5]
 hash: b84d58bbf695
+pins: [specification@0.5.0]
 ---
 
 C1: A-EVAL-1 MUST report for each step the steps it depends on: those that made its sketch, plane, faces, edges, bodies or held parts.

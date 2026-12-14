@@ -11,6 +11,7 @@ source: [F-APP-5.AC3, F-APP-5.C3, F-VIEW-1.AC4, SRC-15#p57]
 constrained_by: [A-UI-1, A-REND-1]
 requires: [R-VIEW-001]
 hash: fd6ae2b1a382
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST show an empty project within 3 s of being started from a warm disk on the hardware floor.

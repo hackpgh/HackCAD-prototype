@@ -12,6 +12,7 @@ source: [F-FEAT-8.AC2, F-FEAT-8.AC4, F-FEAT-8.AC5, F-FEAT-8.C2]
 constrained_by: [A-PRM-1, A-PROF-1, A-EVAL-1, A-UI-1, M-FEAT-1, A-DOC-1]
 design: [SCR-MODEL-09.E1, SCR-MODEL-09.E2, SCR-MODEL-09.E3, SCR-MODEL-09.E7, SCR-MODEL-09.S1, SCR-MODEL-09.S2, SCR-MODEL-09.I1]
 hash: 6dee3fb87db2
+pins: [specification@0.5.0]
 ---
 
 C1: A-PRM-1 MUST size a hole, pocket or profile from the part that goes in, enlarged per side by printer.clear for Clearance, printer.run for Running and printer.slip for Slip.

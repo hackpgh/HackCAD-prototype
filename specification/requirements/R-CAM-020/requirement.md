@@ -12,6 +12,7 @@ constrained_by: [A-CAM-2, A-CAM-1]
 design: [SCR-CAM-03.E4, SCR-CAM-03.E5, SCR-CAM-03.S3, SCR-CAM-03.S4, SCR-CAM-03.I2, SCR-CAM-03.I3, SCR-CAM-03.E6]
 requires: [R-CAM-012, R-CAM-004]
 hash: 9f607c5a24c2
+pins: [specification@0.5.0]
 ---
 
 C1: A-CAM-2 MUST report a gouge where the tool cuts more than 0.1 mm into the finished part.

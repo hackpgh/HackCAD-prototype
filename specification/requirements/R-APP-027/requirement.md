@@ -12,6 +12,7 @@ constrained_by: [A-UI-1, A-API-1]
 design: [DLG-SHELL-03.E1, DLG-SHELL-03.S2]
 requires: [R-TYPE-004]
 hash: 17bec43df2af
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST take every text a member sees from a translation catalogue, with English as the source.

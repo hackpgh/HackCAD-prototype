@@ -12,6 +12,7 @@ constrained_by: [A-KERN-1, A-UI-1]
 requires: [R-SKT-008]
 design: [SCR-SKETCH-01.E10, SCR-SKETCH-01.S5]
 hash: 2c15485b3da3
+pins: [specification@0.5.0]
 ---
 
 C1: A-KERN-1 MUST find every smallest closed region bounded by the sketch's non-construction curves, whose ends meet within 1e-6 mm.

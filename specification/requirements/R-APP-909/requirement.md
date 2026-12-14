@@ -11,6 +11,7 @@ source: [A-EVAL-1.K5, A-SOLV-1.K1, SRC-15#p57, SRC-15#p59, SRC-29#p7]
 constrained_by: [A-TEST-1, A-BLD-1]
 requires: [R-APP-904]
 hash: 82ca49f660b9
+pins: [specification@0.5.0]
 ---
 
 C1: A-TEST-1 MUST provide `hackcad_bench` with the cases `sketch_solve_200`, `preview_extrude` and `rebuild_50`, each reporting the median of 20 runs as JSON

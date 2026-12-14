@@ -12,6 +12,7 @@ constrained_by: [A-CAM-3, A-CAM-1, A-ELEC-1]
 design: [SCR-CAM-05.E5]
 requires: [R-CAM-038, R-CAM-023]
 hash: 2e4880964309
+pins: [specification@0.5.0]
 ---
 
 C1: A-CAM-1 MUST ask A-ELEC-1 for the board's copper conflicts whenever a job made from a board is posted.

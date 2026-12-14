@@ -12,6 +12,7 @@ constrained_by: [A-WOOD-1, A-DOC-1, A-REND-1, A-UI-1]
 design: [SCR-WOOD-04.E3, SCR-WOOD-04.E4, SCR-WOOD-04.E5, SCR-WOOD-04.S3, SCR-WOOD-04.I3, SCR-WOOD-04.A1]
 requires: [R-WOOD-005]
 hash: 3b02b1fea756
+pins: [specification@0.5.0]
 ---
 
 C1: A-WOOD-1 MUST propose a build order that begins with the part that has the most joints and adds one part per step, each joined to a part already placed, in the order the joints were made.

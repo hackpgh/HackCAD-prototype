@@ -12,6 +12,7 @@ source: [F-FEAT-3.AC3, F-FEAT-3.AC6]
 constrained_by: [A-KERN-1, A-EVAL-1, A-UI-1]
 design: [SCR-MODEL-06.E6, SCR-MODEL-06.S2, SCR-MODEL-06.S3]
 hash: cc699eddf9fe
+pins: [specification@0.5.0]
 ---
 
 C1: A-KERN-1 MUST, with Smooth blend, fill each corner where three or more rounds meet with one face that joins every neighbouring round within 0.5° and 0.001 mm.

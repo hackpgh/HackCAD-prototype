@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-034]
 design: [SCR-SKETCH-03.S3, SCR-SKETCH-03.I4]
 hash: 04ecbdf6d464
+pins: [specification@0.5.0]
 ---
 
 C1: A-SOLV-1 MUST refuse a group value for which the two corners of any side together take up more than the side's length; a round of radius r at a corner of inside angle θ takes r / tan(θ/2), and a chamfer takes its distance.

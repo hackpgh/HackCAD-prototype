@@ -12,6 +12,7 @@ source: [F-HIST-5.AC1, F-HIST-5.AC2, F-HIST-5.AC3, F-HIST-5.AC5]
 constrained_by: [A-UI-1, A-EVAL-1, A-SOLV-1, A-REND-1]
 design: [SCR-MODEL-04.E3, SCR-MODEL-04.E6, SCR-MODEL-04.S3, SCR-MODEL-04.S5, SCR-MODEL-04.I3]
 hash: 50e9a02ba0c8
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST show the finished part when a sketch that feeds later steps is opened, and offer the switch Result / At this step, with Result as the default each time.

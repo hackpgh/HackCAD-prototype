@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-KERN-1, A-PROF-1]
 design: [DLG-MOTION-03.E3, DLG-MOTION-04.E1, DLG-MOTION-04.E2, DLG-MOTION-04.E3, DLG-MOTION-04.E4, DLG-MOTION-04.S1]
 requires: [R-MOT-011]
 hash: b346c06c74c8
+pins: [specification@0.5.0]
 ---
 
 C1: A-MOT-1 MUST propose, for a wanted swing from 5 to 120 degrees, a rocker length to 0.5 mm with the crank, coupler and ground kept, whose swing is within 1 degree of the wish and whose crank turns fully.

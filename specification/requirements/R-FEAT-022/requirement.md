@@ -12,6 +12,7 @@ source: [F-FEAT-4.AC5]
 constrained_by: [A-EVAL-1, A-DOC-1, A-UI-1, A-PRM-1, M-FEAT-1]
 design: [SCR-MODEL-10.E6, SCR-MODEL-10.E7, SCR-MODEL-10.E8, SCR-MODEL-10.S3, SCR-MODEL-10.I3]
 hash: 5d204e73c69a
+pins: [specification@0.5.0]
 ---
 
 C1: A-DOC-1 MUST add the steps Shell, Split and Lip, in this order, as one group and one undo step from one panel.

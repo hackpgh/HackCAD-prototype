@@ -2,15 +2,15 @@
 id: R-APP-003
 title: C interface, version 0
 status: active
-version: 0.3.4
-rev: 1
+version: 0.5.0
+rev: 2
 page: REQ.APP
 slot: reqs
 order: 3
 source: [F-APP-1.C2, F-APP-2.C5, SRC-15#p43, SRC-17#p7, SRC-29#p7]
 constrained_by: [A-API-1, A-DOC-1, ADR-2]
 requires: [R-APP-001]
-hash: eced69e5ed3e
+hash: f382c211c409
 refs: [A-API-1]
 ---
 

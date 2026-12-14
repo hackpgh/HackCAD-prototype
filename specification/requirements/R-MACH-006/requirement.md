@@ -11,6 +11,7 @@ source: [F-MACH-4.C1, F-MACH-4.C2, F-MACH-4.AC1, F-MACH-4.AC2, F-MACH-4.AC3]
 constrained_by: [A-DOC-1, A-NAME-1, A-REND-1, A-UI-1, M-BODY-1]
 design: [SCR-MACH-04.E1, SCR-MACH-04.E2, SCR-MACH-04.E3, SCR-MACH-04.S1, SCR-MACH-04.I1, SCR-MACH-04.I2, SCR-MACH-04.I3, SCR-MACH-04.A1]
 hash: 111b4251e05a
+pins: [specification@0.5.0]
 ---
 
 C1: A-DOC-1 MUST store on a face a machined mark with a finish Ra in µm: 0.8, 1.6, 3.2, 6.3 or a typed value above 0; 3.2 is the default.

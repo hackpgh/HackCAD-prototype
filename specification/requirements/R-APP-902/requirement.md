@@ -11,6 +11,7 @@ source: [ADR-2, SRC-15#p58, SRC-17#p4]
 constrained_by: [A-BLD-1, A-TEST-1]
 requires: [R-APP-901]
 hash: 6b0656b5210e
+pins: [specification@0.5.0]
 ---
 
 C1: A-TEST-1 MUST register every test of `hackcad_core` with ctest as a GoogleTest case with the label `core`

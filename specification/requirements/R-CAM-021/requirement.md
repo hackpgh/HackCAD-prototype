@@ -12,6 +12,7 @@ constrained_by: [A-CAM-2, A-REND-1]
 design: [SCR-CAM-03.E1, SCR-CAM-03.E2, SCR-CAM-03.E3, SCR-CAM-03.A1, SCR-CAM-03.A2, SCR-CAM-03.S1, SCR-CAM-03.S2]
 requires: [R-CAM-020]
 hash: 22ec2d163684
+pins: [specification@0.5.0]
 ---
 
 C1: A-REND-1 MUST play the stock removal of the router table job at 60 frames a second on the minimum hardware.

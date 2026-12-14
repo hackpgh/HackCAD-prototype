@@ -11,6 +11,7 @@ source: [ADR-2, SRC-17#p7, SRC-17#p8, SRC-17#p11, SRC-29#p7]
 constrained_by: [A-BLD-1, A-API-1]
 requires: [R-APP-904]
 hash: 09f4037efb69
+pins: [specification@0.5.0]
 ---
 
 C1: A-BLD-1 MUST provide the presets `ios-arm64` and `wasm`, which build `hackcad_core` and its tests with `HACKCAD_BUILD_SHELL=OFF`

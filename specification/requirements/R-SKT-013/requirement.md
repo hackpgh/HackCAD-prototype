@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-KERN-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-008, R-SKT-011]
 design: [SCR-SKETCH-01.E1, SCR-SKETCH-01.I3, SCR-SKETCH-01.I8]
 hash: 89a5131ad441
+pins: [specification@0.5.0]
 ---
 
 C1: A-SOLV-1 MUST create curves parallel to a selected chain at a typed distance, outward when the distance is positive and inward when it is negative.

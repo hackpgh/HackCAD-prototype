@@ -12,6 +12,7 @@ source: [F-FEAT-8.AC3, F-FEAT-8.AC4, F-FEAT-8.C4, F-FEAT-8.C5]
 constrained_by: [A-UI-1, A-REND-1, A-EVAL-1, A-PROF-1, A-PRM-1]
 design: [SCR-MODEL-09.E4, SCR-MODEL-09.E5, SCR-MODEL-09.E6, SCR-MODEL-09.S3, SCR-MODEL-09.I2, SCR-MODEL-09.A1]
 hash: 6b9bbd151908
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST open a section across the gap when a fit is chosen, scaled so that the gap is at least 20 px wide, with the gap and the scale as text.

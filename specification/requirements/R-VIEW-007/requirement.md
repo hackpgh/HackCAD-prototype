@@ -12,6 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 design: [SCR-SHELL-06.E3, SCR-SHELL-06.I6]
 requires: [R-VIEW-003]
 hash: af244a892889
+pins: [specification@0.5.0]
 ---
 
 C1: A-REND-1 MUST offer the modes shaded, shaded with edges, wireframe and x-ray, with shaded with edges as the default.

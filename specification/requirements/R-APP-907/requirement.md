@@ -11,6 +11,7 @@ source: [ADR-7.D1, A-TEST-1.K2, A-TEST-1.K3, SRC-29#p7]
 constrained_by: [A-TEST-1, A-REND-1]
 requires: [R-APP-906]
 hash: 20e8f43f6fe7
+pins: [specification@0.5.0]
 ---
 
 C1: A-TEST-1 MUST save a PNG of the whole window after each step, 1440 × 900 pixels at scale 1 with animations off, with the pixels of the 3D view taken from A-REND-1

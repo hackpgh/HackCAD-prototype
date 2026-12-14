@@ -12,6 +12,7 @@ constrained_by: [A-PROF-1, A-PRM-1, M-PRT-1]
 design: [DLG-PRINT-01.E3, DLG-PRINT-01.E4, DLG-PRINT-01.S2, DLG-PRINT-01.S3, UXR-PRINT-001]
 requires: [R-PRT-001]
 hash: 8f1ea600204b
+pins: [specification@0.5.0]
 ---
 
 C1: A-PROF-1 MUST give each shipped printer these clearances in mm: printer.slip = 0.2 per side, printer.clear = 0.25 per side, printer.run = 0.22 per side, printer.hinge = 0.4 per side, and printer.press = 0.05 of interference on the diameter.

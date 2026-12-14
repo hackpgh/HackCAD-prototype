@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-REND-1]
 requires: [R-SKT-028]
 design: [SCR-SKETCH-04.E4]
 hash: afcd8c64b0ce
+pins: [specification@0.5.0]
 ---
 
 C1: A-REND-1 MUST place linear dimensions outside the shape's outline, with extension lines that start 3 px clear of the geometry and end 6 px past the dimension line.

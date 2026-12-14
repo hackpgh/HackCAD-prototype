@@ -12,6 +12,7 @@ source: [F-FEAT-1.AC2]
 constrained_by: [A-KERN-1, A-UI-1, A-SOLV-1, A-DOC-1]
 design: [SCR-MODEL-05.S5]
 hash: 555eb9afdbab
+pins: [specification@0.5.0]
 ---
 
 C1: A-KERN-1 MUST find the regions of the same sketch that have the same shape as the picked one, also turned or mirrored, within 0.001 mm.

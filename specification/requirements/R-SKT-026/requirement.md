@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-EVAL-1, A-KERN-1, A-NAME-1, A-SOLV-1]
 requires: [R-SKT-002, R-SKT-005]
 design: [SCR-SKETCH-01.E9]
 hash: ed731de1cf59
+pins: [specification@0.5.0]
 ---
 
 C1: A-KERN-1 MUST project a picked edge, or every edge of a picked face, at right angles onto the sketch plane, from any body in the project.

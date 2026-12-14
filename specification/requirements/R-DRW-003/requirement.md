@@ -12,6 +12,7 @@ constrained_by: [A-DRW-1, A-DOC-1, M-DRW-1]
 design: [SCR-DRAW-01.E2, SCR-DRAW-01.E3, SCR-DRAW-01.S1, SCR-DRAW-01.S2, SCR-DRAW-01.S4]
 requires: [R-DRW-002]
 hash: c5836615e4aa
+pins: [specification@0.5.0]
 ---
 
 C1: A-DRW-1 MUST fill the title block with the part name, material, scale, units, general tolerance, the member's name, the date the sheet was last changed, and "Sheet n of m".

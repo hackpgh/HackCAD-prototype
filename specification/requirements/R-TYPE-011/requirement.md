@@ -12,6 +12,7 @@ constrained_by: [A-UI-1]
 design: [SCR-SHELL-05.E3, SCR-SHELL-05.E4, SCR-SHELL-05.E5, SCR-SHELL-05.E6, SCR-SHELL-05.I4, SCR-SHELL-05.I5, FL-SHELL-06]
 requires: [R-TYPE-006, R-TYPE-009]
 hash: e0442c89e941
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST show each tool as a card with picture, name and description while pictures are shown, on the Model, sketch and tool-set toolbars.

@@ -12,6 +12,7 @@ constrained_by: [A-PRT-1, A-PROF-1, A-UI-1, A-DOC-1]
 design: [SCR-PRINT-01.E2, SCR-PRINT-01.S5]
 requires: [R-PRT-004]
 hash: 748379eeb4b9
+pins: [specification@0.5.0]
 ---
 
 C1: A-DOC-1 MUST store, for each slot of the project's printer, a material from the filament list and a colour; the default is PLA in white.

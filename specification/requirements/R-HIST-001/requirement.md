@@ -10,6 +10,7 @@ order: 1
 source: [F-HIST-1.AC6, F-HIST-1.AC2, F-HIST-2.AC1]
 constrained_by: [A-EVAL-1, A-KERN-1, M-FEAT-1, M-PART-1, ADR-6]
 hash: be5d56df8df6
+pins: [specification@0.5.0]
 ---
 
 C1: A-EVAL-1 MUST evaluate the steps of a part in history order, each as a pure function of its input shapes, resolved references and evaluated parameter values, returning a shape and a naming map.

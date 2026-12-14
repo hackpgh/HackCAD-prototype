@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-UI-1]
 requires: [R-SKT-023]
 design: [DLG-SKETCH-03.E3, DLG-SKETCH-03.E4, DLG-SKETCH-03.E5, DLG-SKETCH-03.S2, DLG-SKETCH-03.I1, DLG-SKETCH-03.I3]
 hash: 931ba74f7223
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST offer Keep new, Keep old and, for a dimension, Make it a reference, each naming its result.

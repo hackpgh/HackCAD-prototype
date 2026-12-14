@@ -11,6 +11,7 @@ source: [ADR-2.C1, SRC-17#p4, SRC-17#p10, SRC-29#p1, SRC-15#p59]
 constrained_by: [A-BLD-1]
 requires: [R-APP-904]
 hash: d089a789bc24
+pins: [specification@0.5.0]
 ---
 
 C1: A-BLD-1 MUST run all tests labelled `core` with AddressSanitizer and UndefinedBehaviorSanitizer on Linux on every push, in a job that fails on any finding

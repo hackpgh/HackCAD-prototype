@@ -12,6 +12,7 @@ constrained_by: [A-XCH-1, A-KERN-1]
 design: [DLG-EXPORT-01.E2]
 requires: [R-XCH-006]
 hash: 8d7b3f5446c2
+pins: [specification@0.5.0]
 ---
 
 C1: A-XCH-1 MUST write parts and assemblies as STEP AP242 by default, or AP214 when chosen, in millimetres.

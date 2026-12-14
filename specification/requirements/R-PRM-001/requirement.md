@@ -10,6 +10,7 @@ order: 1
 source: [F-PRM-1.C1, F-PRM-1.C2, F-PRM-1.C7, F-PRM-1.AC1, F-PRM-1.AC2]
 constrained_by: [A-DOC-1, A-PRM-1]
 hash: 85db2fc23994
+pins: [specification@0.5.0]
 ---
 
 C1: A-PRM-1 MUST accept a name that starts with a letter A–Z or a–z and continues with letters, digits and _, up to 64 characters, and refuse any other with the reason.

@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-PROF-1]
 design: [DLG-MOTION-01.E1, DLG-MOTION-01.E2, DLG-MOTION-01.E3, DLG-MOTION-01.E4, DLG-MOTION-01.E5, DLG-MOTION-01.E6, DLG-MOTION-01.E7, DLG-MOTION-01.S1, DLG-MOTION-01.S2, DLG-MOTION-01.I2, UXR-MOTION-001.C2]
 requires: [R-MOT-001]
 hash: d31de822ef8b
+pins: [specification@0.5.0]
 ---
 
 C1: A-MOT-1 MUST use module 0.8 for Fine, 1.0 for Medium and 1.5 for Coarse, with a pressure angle of 20 degrees.

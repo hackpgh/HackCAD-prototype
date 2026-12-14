@@ -12,6 +12,7 @@ constrained_by: [A-CAM-2, A-CAM-1, A-KERN-1]
 design: [DLG-CAM-01.E6, DLG-CAM-01.E7]
 requires: [R-CAM-002, R-CAM-020]
 hash: 6e7c221f7d49
+pins: [specification@0.5.0]
 ---
 
 C1: A-CAM-1 MUST let the member choose spoilboard and clamps, a vise with soft jaws, or tape, and place clamps or pick the gripped face.

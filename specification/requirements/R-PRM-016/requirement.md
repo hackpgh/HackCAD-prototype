@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-UI-1, A-XCH-1]
 requires: [R-PRM-014]
 design: [DLG-PARAM-04]
 hash: b097cfc0d514
+pins: [specification@0.5.0]
 ---
 
 C1: A-XCH-1 MUST write one file per variant, in 3MF or STL, into the chosen folder.

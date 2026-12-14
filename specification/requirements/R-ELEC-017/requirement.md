@@ -12,6 +12,7 @@ requires: [R-ELEC-007, R-ELEC-009, R-ELEC-014]
 constrained_by: [A-ELEC-1, A-PROF-1, A-UI-1]
 design: [SCR-ELEC-01.E10, DLG-ELEC-02.E1, DLG-ELEC-02.E2, DLG-ELEC-02.E3, DLG-ELEC-02.E4, DLG-ELEC-02.E5, DLG-ELEC-02.E6, DLG-ELEC-02.E7, DLG-ELEC-02.E8, DLG-ELEC-02.S1, DLG-ELEC-02.S2, DLG-ELEC-02.S3, DLG-ELEC-02.I1, DLG-ELEC-02.I2, DLG-ELEC-02.I3]
 hash: eb9b51c8200d
+pins: [specification@0.5.0]
 ---
 
 C1: A-ELEC-1 MUST create from a breadboard a new milled-board or perfboard layout over the same netlist, leaving the breadboard unchanged, as one command.

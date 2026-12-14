@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-PRM-1, A-UI-1]
 requires: [R-PRM-003]
 design: [SCR-PARAM-01.E4, SCR-PARAM-01.S4]
 hash: fe90eef82cea
+pins: [specification@0.5.0]
 ---
 
 C1: A-PRM-1 MUST keep each parameter in one of the scopes project, part, printer, material or template.

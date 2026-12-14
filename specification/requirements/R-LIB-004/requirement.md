@@ -12,6 +12,7 @@ source: [F-LIB-2.AC5, F-LIB-2.C1, F-LIB-1.AC2]
 constrained_by: [A-LIB-1, A-DOC-1, A-UI-1, A-PRM-1, M-LIB-1]
 design: [SCR-LIB-02.E1, SCR-LIB-02.E2, SCR-LIB-02.E3, SCR-LIB-02.S4, SCR-LIB-02.I1, SCR-LIB-02.I3, UXR-LIB-002.C2]
 hash: cffe2ff1d499
+pins: [specification@0.5.0]
 ---
 
 C1: A-DOC-1 MUST insert a library part with its size, its settings (numbers or expressions) and one of the modes Reference, Part and Footprint, as one undo step.

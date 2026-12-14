@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.4.2 r4 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.5.0 r5 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -57,7 +57,7 @@ M-SKT-1 | model | active | 0.2.0 r0 | ARCH.2 | Sketch
 M-STOCK-1 | model | active | 0.2.0 r0 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
-R-APP-003 | requirements | active | 0.3.4 r1 | REQ.APP | C interface, version 0
+R-APP-003 | requirements | active | 0.5.0 r2 | REQ.APP | C interface, version 0
 R-APP-004 | requirements | active | 0.4.2 r1 | REQ.APP | The .hackcad file
 R-APP-005 | requirements | active | 0.4.2 r1 | REQ.APP | Saving is stable, complete and safe
 R-APP-006 | requirements | active | 0.4.5 r2 | REQ.APP | Old and newer files open
@@ -87,7 +87,7 @@ R-APP-902 | requirements | active | 0.2.0 r0 | REQ.APP | Core tests run with Goo
 R-APP-903 | requirements | active | 0.3.1 r1 | REQ.APP | Libraries are evaluated, recorded and licence-checked
 R-APP-904 | requirements | active | 0.3.2 r1 | REQ.APP | Every push builds and tests on three systems
 R-APP-905 | requirements | active | 0.2.0 r0 | REQ.APP | Memory checks, coverage and comment reports
-R-APP-906 | requirements | active | 0.2.0 r0 | REQ.APP | Tutorial steps run as scripts in the real window
+R-APP-906 | requirements | active | 0.5.0 r1 | REQ.APP | Tutorial steps run as scripts in the real window
 R-APP-907 | requirements | active | 0.2.0 r0 | REQ.APP | Window pictures are compared with accepted baselines
 R-APP-908 | requirements | active | 0.2.0 r0 | REQ.APP | The core also builds for iPadOS and WebAssembly
 R-APP-909 | requirements | active | 0.2.0 r0 | REQ.APP | Speed is measured on every change
@@ -97,6 +97,7 @@ R-APP-912 | requirements | active | 0.2.0 r0 | REQ.APP | Smooth view with large 
 R-APP-913 | requirements | active | 0.2.0 r0 | REQ.APP | All nine tutorials pass from start to end
 R-APP-914 | requirements | active | 0.2.0 r0 | REQ.APP | Finished tutorial projects ship in the gallery
 R-APP-915 | requirements | active | 0.4.1 r1 | REQ.APP | Screens match their mockups
+R-APP-916 | requirements | active | 0.5.0 r0 | REQ.APP | Test programs read the model with one read-only query
 R-ASM-001 | requirements | active | 0.2.0 r0 | REQ.ASM | Instances of one source
 R-ASM-002 | requirements | active | 0.2.0 r0 | REQ.ASM | Sub-assemblies
 R-ASM-003 | requirements | active | 0.2.0 r0 | REQ.ASM | Large assemblies stay quick

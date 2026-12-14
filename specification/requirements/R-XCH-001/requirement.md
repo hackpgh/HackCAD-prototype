@@ -11,6 +11,7 @@ source: [F-XCH-1.AC1, F-XCH-1.AC3, F-XCH-1.C1, F-XCH-1.C2, F-XCH-1.C3, SRC-15#p5
 constrained_by: [A-XCH-1, A-KERN-1]
 design: [DLG-EXPORT-01.E3, DLG-EXPORT-01.E4, DLG-EXPORT-01.E5]
 hash: 60cc3be0977e
+pins: [specification@0.5.0]
 ---
 
 C1: A-XCH-1 MUST export with a pure function from shapes and options to bytes, with the same bytes for the same input.

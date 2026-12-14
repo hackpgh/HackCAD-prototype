@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-023]
 design: [UXR-SKETCH-003.C1, UXR-SKETCH-003.C2, FL-SKETCH-02]
 hash: 37ab17b91504
+pins: [specification@0.5.0]
 ---
 
 C1: A-SOLV-1 MUST detect a new geometric constraint that the existing ones already imply.

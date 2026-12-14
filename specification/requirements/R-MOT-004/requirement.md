@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-KERN-1, A-ASM-1]
 design: [DLG-MOTION-01.E8, SCR-MOTION-02.E6, UXR-MOTION-001.C1, UXR-MOTION-001.V1]
 requires: [R-MOT-003]
 hash: f260336cc981
+pins: [specification@0.5.0]
 ---
 
 C1: A-MOT-1 MUST make involute spur gears with an outer diameter of module x (teeth + 2) and a root clearance of 0.25 x module, with flanks within 0.01 mm of the true curve.

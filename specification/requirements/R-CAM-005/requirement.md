@@ -12,6 +12,7 @@ constrained_by: [A-PROF-1, A-LIB-1, A-CAM-1]
 design: [SCR-CAM-06.E1, SCR-CAM-06.E2, SCR-CAM-06.E3, SCR-CAM-06.S1, SCR-CAM-06.S2]
 requires: [R-CAM-001]
 hash: 073e3a4dc297
+pins: [specification@0.5.0]
 ---
 
 C1: A-PROF-1 MUST hold for each tool: type (flat, ball, bull nose, V-bit, tapered ball, drill, countersink, surfacing, tap), flute style (upcut, downcut, compression, straight), diameter, tip angle or corner radius where the type has one, cutting length, reach below the holder, shank diameter, flutes, chip load per material, shop name and drawer.

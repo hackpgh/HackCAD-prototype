@@ -11,6 +11,7 @@ source: [F-SKT-1.C1, F-SKT-1.C2, F-SKT-1.AC1, F-SKT-1.AC3]
 constrained_by: [A-DOC-1, A-KERN-1, A-NAME-1]
 design: [SCR-SKETCH-01.I1]
 hash: dcc65cf95bc7
+pins: [specification@0.5.0]
 ---
 
 C1: A-DOC-1 MUST create a sketch attached to an origin plane, a datum plane, or a planar face of any body in the project, including bodies of inserted library parts.

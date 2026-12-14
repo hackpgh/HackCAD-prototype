@@ -12,6 +12,7 @@ constrained_by: [A-UI-1, A-REND-1]
 design: [UXR-SHELL-002, UXR-SHELL-004, DLG-SHELL-03.E1]
 requires: [R-TYPE-004]
 hash: 359816cfa23b
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST scale the interface from 100 % to 200 % in steps of 25 %, on top of the system's own scaling, at once and without a restart.

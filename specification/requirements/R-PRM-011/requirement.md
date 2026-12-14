@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-PRM-1, A-UI-1]
 requires: [R-PRM-009]
 design: [DLG-PARAM-03, SCR-PARAM-01.E5]
 hash: 2e272bf9683d
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST copy a group, or the selected parameters, with Copy set, and add them to another project with Paste set.

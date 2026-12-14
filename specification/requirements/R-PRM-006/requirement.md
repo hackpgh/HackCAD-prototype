@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-UI-1]
 requires: [R-PRM-002, R-PRM-003]
 design: [SCR-PARAM-02, DLG-PARAM-01, FL-PARAM-01, UXR-PARAM-001]
 hash: d00eefa7bd41
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST use one value field for every number in the application, which accepts numbers, units, formulas and parameter names, with or without a leading =.

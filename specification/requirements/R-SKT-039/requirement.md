@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-UI-1]
 requires: [R-SKT-038, R-SKT-005]
 design: [SCR-SKETCH-06.E5, SCR-SKETCH-06.E6, SCR-SKETCH-06.I3]
 hash: 3d04487e1330
+pins: [specification@0.5.0]
 ---
 
 C1: A-DOC-1 MUST create on Use here ▸ Copy a new sketch with the source's geometry, constraints and dimensions, attached to the picked face.

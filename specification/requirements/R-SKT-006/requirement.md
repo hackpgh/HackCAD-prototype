@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-EVAL-1, A-UI-1]
 requires: [R-SKT-005]
 design: [SCR-SKETCH-01.S7]
 hash: b6ed1cdda225
+pins: [specification@0.5.0]
 ---
 
 C1: A-EVAL-1 MUST recompute the sketch plane from its face on every rebuild, before the sketch's own features are built.

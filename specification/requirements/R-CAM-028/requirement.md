@@ -12,6 +12,7 @@ constrained_by: [A-DRW-1, A-CAM-3]
 design: [SCR-CAM-04.E1, SCR-CAM-04.E2, SCR-CAM-04.E3, SCR-CAM-04.E4, SCR-CAM-04.E5, SCR-CAM-04.E6, SCR-CAM-04.E7, SCR-CAM-04.S1, SCR-CAM-04.S2]
 requires: [R-CAM-026, R-CAM-027, R-CAM-018]
 hash: 65843ad3d512
+pins: [specification@0.5.0]
 ---
 
 C1: A-DRW-1 MUST make a sheet with the project, the machine, the file names, the blank, the zero marked on a picture of the blank, the numbered steps, the flip sentence, the bits with drawer, speed and stick-out, and the run times.

@@ -12,6 +12,7 @@ constrained_by: [A-UI-1]
 design: [SCR-SHELL-03]
 requires: [R-TYPE-006]
 hash: f909ac8243c8
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST open command search with Ctrl/Cmd+K and from the search field, from every workspace.

@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-KERN-1]
 design: [DLG-MOTION-01.E9]
 requires: [R-MOT-004]
 hash: 393f605be4dc
+pins: [specification@0.5.0]
 ---
 
 C1: A-MOT-1 MUST make a plate cam from its base radius, lift, and rise, dwell and fall angles, with a smooth rise and fall (cycloidal), and a follower on a slider.

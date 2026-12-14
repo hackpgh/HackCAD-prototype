@@ -11,6 +11,7 @@ source: [A-REND-1.K2, F-APP-5, SRC-15#p57]
 constrained_by: [A-REND-1]
 requires: [R-APP-909]
 hash: a0d299f86818
+pins: [specification@0.5.0]
 ---
 
 C1: A-REND-1 MUST draw a 500,000-triangle scene at 1920 × 1080 on the hardware floor with 95% of frames in 16.7 ms or less during a 10 s orbit

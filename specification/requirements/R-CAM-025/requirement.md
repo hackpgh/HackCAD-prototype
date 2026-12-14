@@ -12,6 +12,7 @@ constrained_by: [A-CAM-3, A-PROF-1]
 design: [DLG-CAM-03.E3]
 requires: [R-CAM-024]
 hash: 2d92ecd21ab6
+pins: [specification@0.5.0]
 ---
 
 C1: A-PROF-1 MUST read a template as data with these blocks: start, end, spindle start, spindle stop, bit change, probe, and the file's extension.

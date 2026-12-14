@@ -11,6 +11,7 @@ requires: [R-HIST-004]
 source: [F-HIST-2.AC1, F-HIST-2.AC2, F-HIST-2.AC3]
 constrained_by: [A-NAME-1, A-EVAL-1, A-FILE-1, M-FEAT-1]
 hash: 51f3a2a43434
+pins: [specification@0.5.0]
 ---
 
 C1: A-NAME-1 MUST store each reference as its kind (face, edge or corner), its name, the part it belongs to, and a fingerprint: geometry type, centre, direction, size, neighbour names and the diagonal of the body's bounding box.

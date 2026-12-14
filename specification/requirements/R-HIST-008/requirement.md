@@ -12,6 +12,7 @@ source: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC7]
 constrained_by: [A-UI-1, A-DOC-1, A-EVAL-1, M-PART-1, A-SOLV-1]
 design: [SCR-MODEL-02.E1, SCR-MODEL-02.E3, SCR-MODEL-02.E5, SCR-MODEL-02.S1, SCR-MODEL-02.S2, SCR-MODEL-02.S8, SCR-MODEL-02.I1, SCR-MODEL-02.I3, SCR-MODEL-02.A1]
 hash: d298ae5b8021
+pins: [specification@0.5.0]
 ---
 
 C1: A-UI-1 MUST list the steps of the active part from left to right in build order, each with its tool icon, name and key value.

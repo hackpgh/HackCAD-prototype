@@ -12,6 +12,7 @@ source: [F-FEAT-12.AC5, F-FEAT-12.C5]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1]
 design: [SCR-MODEL-10.E9]
 hash: d4d8349e742f
+pins: [specification@0.5.0]
 ---
 
 C1: A-EVAL-1 MUST add a lip to one picked body and a groove to another where their walls meet on a common plane, with the rules of R-FEAT-022.

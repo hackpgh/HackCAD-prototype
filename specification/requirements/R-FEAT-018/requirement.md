@@ -12,6 +12,7 @@ source: [F-FEAT-6.AC1, F-FEAT-6.AC2, F-FEAT-6.AC5]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, A-PRM-1, M-FEAT-1]
 design: [SCR-MODEL-11.E1, SCR-MODEL-11.E2, SCR-MODEL-11.E3, SCR-MODEL-11.E4, SCR-MODEL-11.E5, SCR-MODEL-11.E6, SCR-MODEL-11.E7, SCR-MODEL-11.S1, SCR-MODEL-11.S2, SCR-MODEL-11.S3, SCR-MODEL-11.S4, SCR-MODEL-11.I2]
 hash: 994b0263a7df
+pins: [specification@0.5.0]
 ---
 
 C1: A-EVAL-1 MUST repeat the picked steps or bodies linearly in one or two directions, around an axis, or along a path, where the count includes the original.

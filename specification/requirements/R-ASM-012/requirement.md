@@ -12,6 +12,7 @@ constrained_by: [A-ASM-1, A-REND-1]
 design: [SCR-ASM-04.E4, SCR-ASM-01.E8, SCR-ASM-04.A1, UXR-ASM-001.C1, UXR-ASM-001.C2]
 requires: [R-ASM-011]
 hash: 18377e2fc249
+pins: [specification@0.5.0]
 ---
 
 C1: A-ASM-1 MUST report each part as Placed with no free movement left, Free with all of them, and otherwise Partly placed with the list of directions that are free.

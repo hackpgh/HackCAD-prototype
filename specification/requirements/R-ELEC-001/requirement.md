@@ -11,6 +11,7 @@ source: [F-ELEC-3.C1, F-ELEC-3.AC1, F-ELEC-3.AC8, SRC-15#p45, SRC-15#p47]
 constrained_by: [A-ELEC-1, A-DOC-1, A-LIB-1]
 design: [SCR-ELEC-01.E8, SCR-ELEC-01.S2, SCR-ELEC-01.S5]
 hash: 75a3e3024d4e
+pins: [specification@0.5.0]
 ---
 
 C1: A-ELEC-1 MUST keep at most one netlist per project, created empty with the first board or layout and shared by every board, proto-board and schematic layout of that project.

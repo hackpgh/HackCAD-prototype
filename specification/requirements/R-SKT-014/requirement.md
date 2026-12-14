@@ -12,6 +12,7 @@ constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-008]
 design: [SCR-SKETCH-01.E1]
 hash: 5c490a43448e
+pins: [specification@0.5.0]
 ---
 
 C1: A-SOLV-1 MUST create a mirror image of the selected items across a picked line, tied to the originals by symmetric constraints.
