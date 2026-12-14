@@ -14,6 +14,8 @@
 
 #include <memory>
 
+class QJsonObject;
+
 /**
  * The built-in project types, changed and extended by the files of the space folder. That folder is read beside the
  * windows, because a shared drive may take seconds to answer; until then the types are those from before.
@@ -26,6 +28,26 @@ public:
         QString file, reason;
     };
 
+    /** Something of the catalogue: a tool, a shelf, a template or a tool set. */
+    struct Named {
+        QString id, name;
+        bool operator==(const Named &) const = default;
+    };
+
+    /** A project type, as the screens need it. */
+    struct Type {
+        QString id, name, summary, units;
+        QList<Named> tools, shelves, templates;
+        QStringList toolSets; ///< Those that it includes.
+        QStringList addable;  ///< Those that can be added to it.
+    };
+
+    /** Tools and shelves that a project can have in addition to those of its type. */
+    struct ToolSet {
+        QString id, name;
+        QList<Named> tools, shelves;
+    };
+
     /** The types with the space folder of the settings, which must live longer. Follows a change of the folder. */
     explicit ProjectTypes(const Settings &settings, QObject *parent = nullptr);
     /** Waits for a folder that is still being read, which takes two seconds at most. */
@@ -33,6 +55,17 @@ public:
 
     /** The types for the functions of the core. Valid until changed(). */
     const hc_profiles *profiles() const { return m_profiles.get(); }
+    /** The types in the order of the start screen: the four built-in ones first. */
+    const QList<Type> &types() const { return m_types; }
+    /** A type by its ID; null when there is none. */
+    const Type *type(const QString &id) const;
+    /** What a type is called; the ID when there is none. */
+    QString nameOf(const QString &id) const;
+    /** A tool set by its ID; null when there is none. */
+    const ToolSet *toolSet(const QString &id) const;
+    /** Whether the space folder is still being read, so that changed() follows. */
+    bool isReading() const { return m_read != m_reading; }
+
     /** The space folder when it could not be read, and the types are the built-in ones; otherwise empty. */
     const QString &unreachable() const { return m_unreachable; }
     /** The files of the space folder that were ignored. */
@@ -54,11 +87,14 @@ private:
     using Profiles = std::unique_ptr<hc_profiles, Free>;
 
     void take(const QString &folder, Profiles profiles);
+    void readTypes(const QJsonObject &json);
 
     const Settings &m_settings;
     Profiles m_profiles;
     QString m_unreachable;
     QList<Faulty> m_faulty;
     QSet<QString> m_logged;
-    int m_reading = 0;
+    QList<Type> m_types;
+    QList<ToolSet> m_toolSets;
+    int m_reading = 0, m_read = 0;
 };

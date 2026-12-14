@@ -44,6 +44,7 @@ struct Opened {
     Viewport &view = window.viewport();
 
     explicit Opened(const QByteArray &sizes = R"("width":40,"depth":20,"distance":10)", QSize size = {1280, 800}) {
+        project.create(QStringLiteral("print3d")); // otherwise the start screen shows
         if (!sizes.isEmpty()) {
             runCommand(project, "create_part", R"({"name":"Block"})");
             runCommand(project, "add_extrude", R"({"part":"part-1",)" + sizes + "}");
@@ -273,7 +274,7 @@ void ViewportTest::followsTheSize() {
     const auto disc = meshes::block(-20, -20, 0, 40, 40, 10, 20, 32); // rounded until it is a cylinder
     const auto mesh = disc.view();
     view.setBody(QStringLiteral("disc"), &mesh);
-    for (const QSize size : {QSize(1280, 800), QSize(1920, 1080), QSize(700, 900)}) {
+    for (const QSize size : {QSize(1280, 800), QSize(1920, 1080), QSize(800, 900)}) {
         opened.window.resize(size);
         QCoreApplication::processEvents();
         QCOMPARE(opened.window.size(), size);
@@ -656,7 +657,7 @@ void ViewportTest::addClearChainBody() {
     QVERIFY(opened.selected().empty());
 }
 
-// R-VIEW-003 TC-3. There is no tree yet; it will set the same selection.
+// R-VIEW-003 TC-3. The step with the tree is WorkspacesTest::theTreeSelects().
 void ViewportTest::dragBoxes() {
     Opened opened("");
     auto &view = opened.view;

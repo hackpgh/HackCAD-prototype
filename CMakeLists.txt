@@ -44,13 +44,16 @@ if(HACKCAD_BUILD_SHELL)
     target_link_libraries(hackcad_renderer PUBLIC hackcad_scene PRIVATE hackcad_warnings dawn::webgpu_dawn)
 
     # The app without its main(), so that tests can open the same windows.
-    add_library(hackcad_shell STATIC src/shell/length_field.cpp src/shell/length_field.h
-        src/shell/native_window.h src/shell/project.cpp src/shell/project.h src/shell/project_types.cpp
-        src/shell/project_types.h src/shell/restore_dialog.cpp src/shell/restore_dialog.h src/shell/screen_part.h
-        src/shell/selection.cpp src/shell/selection.h src/shell/settings.cpp src/shell/settings.h
-        src/shell/settings_dialog.cpp src/shell/settings_dialog.h src/shell/start_window.cpp src/shell/start_window.h src/shell/status_bar.cpp
-        src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h src/shell/view_cube.cpp src/shell/view_cube.h
-        src/shell/viewport.cpp src/shell/viewport.h)
+    add_library(hackcad_shell STATIC src/shell/cards.cpp src/shell/cards.h src/shell/length_field.cpp src/shell/length_field.h
+        src/shell/model_tree.cpp src/shell/model_tree.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
+        src/shell/project.cpp src/shell/project.h src/shell/project_files.cpp src/shell/project_files.h src/shell/project_name.cpp
+        src/shell/project_name.h src/shell/project_types.cpp src/shell/project_types.h src/shell/restore_dialog.cpp
+        src/shell/restore_dialog.h src/shell/screen_part.h src/shell/selection.cpp src/shell/selection.h src/shell/settings.cpp
+        src/shell/settings.h src/shell/settings_dialog.cpp src/shell/settings_dialog.h src/shell/side_panel.cpp
+        src/shell/side_panel.h src/shell/start_screen.cpp src/shell/start_screen.h src/shell/start_window.cpp
+        src/shell/start_window.h src/shell/status_bar.cpp src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h
+        src/shell/tool_bar.cpp src/shell/tool_bar.h src/shell/tool_register.cpp src/shell/tool_register.h src/shell/view_cube.cpp
+        src/shell/view_cube.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h)
     if(APPLE)
         enable_language(OBJCXX)
         target_sources(hackcad_shell PRIVATE src/shell/native_window.mm)

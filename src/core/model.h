@@ -48,6 +48,7 @@ struct Model {
     Units units = Units::mm;            ///< What lengths are shown in. They are always kept in mm.
     std::string type = "print3d";       ///< The project type (R-TYPE-002), also one that this computer does not have.
     std::string based_on = "print3d";   ///< The built-in type that one was made from; the same for a built-in type.
+    std::vector<std::string> tool_sets; ///< IDs of those that were added to the type, also ones not on this computer.
     json::Object unknown = {}; ///< As in Feature.
 };
 
@@ -71,7 +72,7 @@ struct Changes {
  */
 Changes compare(const Model &before, const Model &after);
 
-/** The model as JSON, without its units and type, which `manifest.json` has. */
+/** The model as JSON, without its units, type and tool sets, which `manifest.json` has. */
 json::Value to_json(const Model &model);
 
 /** Reads what to_json() gave. Keeps the fields it does not know, and refuses known ones that it cannot use. */
@@ -79,6 +80,9 @@ std::variant<Model, Refusal> from_json(const json::Value &document);
 
 /** How the model shows lengths. */
 Display display_of(const Model &model);
+
+/** What trees show of the model: `outline` in the schema, without the name of the project. */
+json::Object outline_of(const Model &model);
 
 /** The text of `document.json`; equal models give equal text. */
 std::string write(const Model &model);

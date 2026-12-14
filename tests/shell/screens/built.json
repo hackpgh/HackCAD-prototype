@@ -19,9 +19,56 @@
       }
     }
   },
+  "SCR-SHELL-01": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {
+      "except": {
+        "+ 3D print": "the chosen type has it already; start_screen_test checks it with another",
+        "+ Motion": "it is on, as in the mockup, and then shows a check mark"
+      }
+    },
+    "E5": {},
+    "E6": {},
+    "E7": {},
+    "E8": {
+      "except": {
+        "Bookshelf": "that of another type; start_screen_test checks it"
+      }
+    },
+    "E9": {},
+    "E10": {
+      "except": {
+        "Phone stand": "the project of the first tutorial, which its own issue decides"
+      }
+    }
+  },
   "SCR-SHELL-02": {
+    "E1": {
+      "except": {
+        "Print": "only in a 3D print project; workspaces_test checks it"
+      }
+    },
+    "E2": {
+      "except": {
+        "3D print ▾": "another type; workspaces_test checks it"
+      }
+    },
+    "E3": {},
+    "E4": {},
+    "E5": {},
+    "E6": {},
     "E7": {},
     "E8": {},
+    "E9": {
+      "except": {
+        "OK": "no tool has settings yet",
+        "Cancel": "no tool has settings yet"
+      }
+    },
+    "E10": {},
+    "E11": {},
     "E12": {},
     "E13": {}
   },
@@ -36,7 +83,26 @@
       "except": {
         "in · 1/32": "another unit; length_field_test checks it"
       }
-    }
+    },
+    "E3": {
+      "except": {
+        "3 bodies": "another selection; status_bar_test checks it"
+      }
+    },
+    "E4": {}
+  },
+  "SCR-SHELL-05": {
+    "E1": {
+      "words": [
+        "Model",
+        "Motion",
+        "Electronics"
+      ],
+      "except": {
+        "Model · Motion · Electronics": "one button for each"
+      }
+    },
+    "E2": {}
   },
   "SCR-SHELL-06": {
     "E1": {},

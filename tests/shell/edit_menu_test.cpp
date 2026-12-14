@@ -1,6 +1,7 @@
 // Undo and Redo in the Edit menu (R-APP-002 TC-3), checked without a display.
 #include "project.h"
 #include "start_window.h"
+#include "workspace_frame.h"
 
 #include <QAction>
 #include <QtTest>
@@ -64,6 +65,16 @@ void EditMenuTest::shortcutsAndMenuText() {
     QCOMPARE(undo->text(), QStringLiteral("Undo Extrude 2"));
     QCOMPARE(redo->text(), QStringLiteral("Redo"));
     QVERIFY(!redo->isEnabled());
+
+    window.frame().setWorkspace(WorkspaceFrame::Drawing); // the same steps in every workspace
+    QCOMPARE(undo->text(), QStringLiteral("Undo Extrude 2"));
+    press(Qt::ControlModifier);
+    QCOMPARE(undo->text(), QStringLiteral("Undo Extrude 1"));
+    QCOMPARE(window.frame().workspace(), WorkspaceFrame::Drawing);
+    window.frame().setWorkspace(WorkspaceFrame::Model);
+    QCOMPARE(redo->text(), QStringLiteral("Redo Extrude 2"));
+    press(Qt::ControlModifier | Qt::ShiftModifier);
+    QCOMPARE(undo->text(), QStringLiteral("Undo Extrude 2"));
 
     QVERIFY(run(project, "set_units", R"({"units":"in_fractions"})"));
     QCOMPARE(undo->text(), QStringLiteral("Undo Change Units"));

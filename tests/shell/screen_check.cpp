@@ -8,11 +8,13 @@
 #include <QJsonDocument>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QMainWindow>
 #include <QMenu>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSet>
+#include <QStatusBar>
 #include <QTabBar>
 #include <QToolButton>
 #include <QtTest>
@@ -71,10 +73,14 @@ void addWords(const QWidget &widget, QStringList &words) {
     if (const auto *group = qobject_cast<const QGroupBox *>(&widget))
         words << withoutMnemonic(group->title());
     if (const auto *field = qobject_cast<const QLineEdit *>(&widget))
-        words << field->placeholderText();
+        words << field->placeholderText().section(u"   "_s, 0, 0); // a shortcut may follow
     if (const auto *choice = qobject_cast<const QComboBox *>(&widget)) {
         for (int i = 0; i < choice->count(); ++i)
             words << choice->itemText(i);
+    }
+    if (const auto *list = qobject_cast<const QListWidget *>(&widget)) {
+        for (int i = 0; i < list->count(); ++i)
+            words << list->item(i)->text();
     }
     if (const auto *tabs = qobject_cast<const QTabBar *>(&widget)) {
         for (int i = 0; i < tabs->count(); ++i) {
@@ -250,9 +256,11 @@ Findings checkScreen(const Screen &screen, const QWidget &window, const QString 
     return findings;
 }
 
-QImage takePicture(QWidget &window) {
+QImage takePicture(QWidget &window, QSize size) {
     if (qobject_cast<QMainWindow *>(&window)) // not a dialog or a part of a window
-        window.resize(1440, 900);
+        window.resize(size);
+    else if (qobject_cast<QStatusBar *>(&window)) // as wide as the window it belongs to
+        window.resize(size.width(), window.sizeHint().height());
     else
         window.adjustSize();
     window.show();

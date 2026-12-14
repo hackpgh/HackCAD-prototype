@@ -341,6 +341,13 @@ void Viewport::setCamera(const Camera &camera) {
     cameraMoved();
 }
 
+void Viewport::setPlace(const Place &place) {
+    setCamera(place.camera);
+    m_untouched = place.untouched;
+    if (m_untouched)
+        fitAtOnce();
+}
+
 void Viewport::turnTo(StandardView view) {
     turnTo(render::direction(view));
     announce(tr("%1 view").arg(m_actions[int(view)]->text()));

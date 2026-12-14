@@ -77,6 +77,9 @@ class Session {
     /** The project file; empty when the project was never saved. */
     const std::string &path() const { return path_; }
 
+    /** What the project is called: as its file, or as it was named when it was made. Empty when it was not. */
+    std::string name() const;
+
     /** Changes where recovery data goes; false, and no change, when there have been changes already. */
     bool use(const Recovery &recovery);
 
@@ -90,6 +93,7 @@ class Session {
 
     Document document_;
     std::shared_ptr<const Extras> extras_;
+    std::string name_; ///< For as long as there is no file.
     std::string path_;
     std::optional<std::pair<std::size_t, std::uint32_t>> file_; ///< Size and checksum of the project file.
     std::shared_ptr<const Model> saved_; ///< What the file says; null when that is not known.

@@ -268,6 +268,15 @@ std::string show_in_other_units(double length, const Display &display) {
     return show_length(length, display).rounded ? about(millimetres, " mm") + " \xC2\xB7 " + inches : inches;
 }
 
+std::string show_area(double area, const Display &display) {
+    const bool metric = display.units == Units::mm;
+    auto text = signed_length(area, [&](double size) { return decimals(size, metric ? 1 : INCH * INCH, 2, true); }).text;
+    const auto point = std::min(text.find('.'), text.size());
+    for (auto place = static_cast<std::ptrdiff_t>(point) - 3; place > 0; place -= 3)
+        text.insert(static_cast<std::size_t>(place), 1, ',');
+    return text + (metric ? " mm\xC2\xB2" : " in\xC2\xB2");
+}
+
 std::string_view precision(const Display &display) {
     if (display.units == Units::inch_fractions)
         return "1/32";

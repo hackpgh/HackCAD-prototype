@@ -43,6 +43,7 @@ struct Recoverable {
     std::string path;            ///< The project file; empty when the project was never saved.
     std::size_t changes = 0;     ///< Lines in the journal after the first.
     std::int64_t last_change = 0; ///< As from a clock.
+    std::string name = {};        ///< As its file, or as it was named when it was made; empty when it was not.
 };
 
 /** The projects that were left behind, the last one changed first. Those open in a running HackCAD are not among them. */

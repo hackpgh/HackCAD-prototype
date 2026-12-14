@@ -1,29 +1,61 @@
 #include "start_window.h"
 
 #include "hackcad/hc_api.h"
+#include "project_name.h"
 #include "screen_part.h"
 #include "settings_dialog.h"
+#include "start_screen.h"
 #include "status_bar.h"
 #include "viewport.h"
+#include "workspace_frame.h"
 
 #include <QAction>
+#include <QCloseEvent>
+#include <QGuiApplication>
 #include <QMenuBar>
+#include <QMessageBox>
+#include <QScreen>
+#include <QStackedWidget>
+
+#include <algorithm>
+#include <utility>
 
 StartWindow::StartWindow(Project &project, Settings &settings, QWidget *parent)
-    : QMainWindow(parent), m_project(project), m_settings(settings), m_types(settings) {
-    const QString appName = QString::fromUtf8(hc_app_name());
+    : QMainWindow(parent), m_project(project), m_settings(settings), m_types(settings), m_tools(project, m_types, m_selection),
+      m_files(project, settings, m_types, *this), m_pages(new QStackedWidget(this)) {
     setObjectName(QStringLiteral("startWindow"));
-    setWindowTitle(appName);
-
-    m_viewport = new Viewport(project, m_selection, this);
-    setCentralWidget(m_viewport);
-    m_viewport->setFocus();
-    const auto navigate = [this] { m_viewport->setNavigation(m_settings.navigation()); };
+    setCentralWidget(m_pages);
+    m_start = new StartScreen(m_types, settings, m_pages);
+    m_pages->addWidget(m_start);
+    m_frame = new WorkspaceFrame(project, settings, m_types, m_selection, m_tools, m_pages);
+    m_pages->addWidget(m_frame);
+    m_status = new StatusBar(project, &m_selection, this);
+    setStatusBar(m_status);
+    const auto navigate = [this] { viewport().setNavigation(m_settings.navigation()); };
     connect(&settings, &Settings::navigationChanged, this, navigate);
     navigate();
-    resize(1280, 800);
-    setStatusBar(new StatusBar(project, this));
 
+    connect(m_start, &StartScreen::createWanted, this, [this](const Project::Start &start) { m_files.create(start); });
+    connect(m_start, &StartScreen::openWanted, &m_files, &ProjectFiles::chooseAndOpen);
+    connect(m_start, &StartScreen::recentWanted, this, [this](const QString &path) { m_files.open(path); });
+    connect(&m_files, &ProjectFiles::openingFailed, this, &StartWindow::showOpeningProblem);
+
+    makeMenus();
+    addActions(m_frame->keys());
+    connect(&project, &Project::opened, this, [this] {
+        showProject();
+        if (!m_project.isClosed()) // later, as the one who opened it has not finished
+            QMetaObject::invokeMethod(&m_files, &ProjectFiles::noticeType, Qt::QueuedConnection);
+    });
+    connect(&project, &Project::changed, this, &StartWindow::showProject);
+    connect(&project, &Project::nameChanged, this, &StartWindow::showTitle);
+    showProject();
+    restorePlace();
+}
+
+Viewport &StartWindow::viewport() { return m_frame->viewport(); }
+
+void StartWindow::makeMenus() {
     nameScreenPart(*menuBar(), QLatin1StringView("SCR-SHELL-02.E13"), tr("Menu bar"));
     // A menu is enabled by the code that puts the first item into it.
     const auto addMenu = [this](const QString &title, const char *objectName) {
@@ -33,31 +65,144 @@ StartWindow::StartWindow(Project &project, Settings &settings, QWidget *parent)
         return menu;
     };
     auto *file = addMenu(tr("&File"), "fileMenu");
-    file->menuAction()->setEnabled(true);
-    auto *preferences = file->addAction(tr("&Settings…"), QKeySequence(Qt::CTRL | Qt::Key_Comma), this, &StartWindow::showSettings);
-    preferences->setObjectName(QStringLiteral("fileSettings"));
-    preferences->setMenuRole(QAction::PreferencesRole); // macOS puts it into the app's own menu
     auto *edit = addMenu(tr("&Edit"), "editMenu");
-    edit->menuAction()->setEnabled(true);
     auto *view = addMenu(tr("&View"), "viewMenu");
-    view->menuAction()->setEnabled(true);
-    view->addActions(m_viewport->viewActions());
-    addMenu(tr("&Insert"), "insertMenu");
+    m_insert = addMenu(tr("&Insert"), "insertMenu");
     addMenu(tr("&Project"), "projectMenu");
     addMenu(tr("&Help"), "helpMenu");
+    for (auto *menu : {file, edit, view})
+        menu->menuAction()->setEnabled(true);
+
+    const auto add = [](QMenu *menu, const QString &text, const QKeySequence &keys, const char *name, auto *receiver, auto slot) {
+        auto *action = menu->addAction(text, keys, receiver, slot);
+        action->setObjectName(QLatin1StringView(name));
+        action->setMenuRole(QAction::NoRole); // or macOS may move it to another menu because of a word in its text
+        return action;
+    };
+    add(file, tr("&New…"), Qt::CTRL | Qt::Key_N, "fileNew", &m_files, &ProjectFiles::close); // the start screen asks what
+    add(file, tr("&Open…"), Qt::CTRL | Qt::Key_O, "fileOpen", &m_files, &ProjectFiles::chooseAndOpen);
+    file->addSeparator();
+    m_projectActions << add(file, tr("&Save"), Qt::CTRL | Qt::Key_S, "fileSave", &m_files, &ProjectFiles::save)
+                     << add(file, tr("Save &as…"), Qt::CTRL | Qt::SHIFT | Qt::Key_S, "fileSaveAs", &m_files, &ProjectFiles::saveAs)
+                     << add(file, tr("&Close project"), {}, "fileClose", &m_files, &ProjectFiles::close);
+    file->addSeparator();
+    add(file, tr("Se&ttings…"), Qt::CTRL | Qt::Key_Comma, "fileSettings", this, &StartWindow::showSettings)
+        ->setMenuRole(QAction::PreferencesRole); // macOS puts it into the app's own menu
 
     // Not QKeySequence::Redo, which is Ctrl+Y on Windows. Qt turns Ctrl into Cmd on macOS.
-    m_undo = edit->addAction(QString(), QKeySequence(Qt::CTRL | Qt::Key_Z), &project, &Project::undo);
-    m_redo = edit->addAction(QString(), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Z), &project, &Project::redo);
-    m_undo->setObjectName(QStringLiteral("editUndo"));
-    m_redo->setObjectName(QStringLiteral("editRedo"));
-    for (auto *action : QList<QAction *>{m_undo, m_redo} + m_viewport->viewActions())
-        action->setMenuRole(QAction::NoRole); // or macOS may move it to another menu because of a word in its text
-    connect(&project, &Project::changed, this, &StartWindow::showSteps);
+    m_undo = add(edit, QString(), Qt::CTRL | Qt::Key_Z, "editUndo", &m_project, &Project::undo);
+    m_redo = add(edit, QString(), Qt::CTRL | Qt::SHIFT | Qt::Key_Z, "editRedo", &m_project, &Project::redo);
+    connect(&m_project, &Project::changed, this, &StartWindow::showSteps);
     showSteps();
+
+    view->addActions(m_frame->workspaceActions());
+    view->addSeparator();
+    view->addActions(viewport().viewActions());
+    m_projectActions << m_frame->workspaceActions() << viewport().viewActions();
+    for (auto *action : viewport().viewActions())
+        action->setMenuRole(QAction::NoRole);
+
+    m_insert->setToolTipsVisible(true);
+    connect(m_frame, &WorkspaceFrame::toolSetChanged, this, &StartWindow::showTools);
+    connect(m_frame, &WorkspaceFrame::workspaceChanged, this, &StartWindow::showTools);
+    connect(&m_tools, &ToolRegister::changed, this, &StartWindow::showTools);
 }
 
 void StartWindow::showSettings() { SettingsDialog(m_settings, m_types, this).exec(); }
+
+/** Shows the start screen or the workspaces, whichever belongs to the project. */
+void StartWindow::showProject() {
+    const bool closed = m_project.isClosed();
+    QWidget *page = closed ? static_cast<QWidget *>(m_start) : m_frame;
+    for (auto *action : std::as_const(m_projectActions))
+        action->setEnabled(!closed);
+    m_status->setVisible(!closed);
+    if (std::exchange(m_shown, closed ? Page::Start : Page::Project) != m_shown) {
+        if (closed)
+            m_start->reset();
+        m_pages->setCurrentWidget(page);
+        if (!closed)
+            viewport().setFocus();
+    }
+    showTitle();
+    showTools();
+}
+
+/** Writes the name into the title bar, as "phone stand — HackCAD". */
+void StartWindow::showTitle() {
+    auto title = QString::fromUtf8(hc_app_name());
+    if (!m_project.isClosed()) {
+        title = tr("%1 — %2").arg(nameOr(m_project.name()), title);
+        if (m_project.isReadOnly())
+            title = tr("%1 · Read-only").arg(title);
+    }
+    setWindowTitle(title);
+}
+
+/** Puts the tools of the chosen set into the Insert menu, also those that cannot use the selection now. */
+void StartWindow::showTools() {
+    QList<QAction *> actions;
+    if (!m_project.isClosed() && m_frame->workspace() == WorkspaceFrame::Model)
+        for (const auto &tool : m_tools.tools(m_frame->toolSet()))
+            actions << m_tools.action(tool);
+    if (actions != m_insert->actions()) {
+        for (auto *action : m_insert->actions())
+            m_insert->removeAction(action); // clear() would delete those that belong to the menu, and these do not
+        m_insert->addActions(actions);
+    }
+    m_insert->menuAction()->setEnabled(!actions.isEmpty());
+}
+
+/** Says why a file was not opened: on the start screen, or over the project that stays open. */
+void StartWindow::showOpeningProblem(const QString &message) {
+    m_start->showProblem(message);
+    if (message.isEmpty() || m_project.isClosed())
+        return;
+    auto *box = new QMessageBox(QMessageBox::Warning, QString::fromUtf8(hc_app_name()), message, QMessageBox::Ok, this);
+    box->setObjectName(QStringLiteral("openProblem"));
+    box->setTextFormat(Qt::PlainText);
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->open(); // nothing waits for an answer
+}
+
+void StartWindow::closeEvent(QCloseEvent *event) {
+    if (!m_files.mayClose()) {
+        event->ignore();
+        return;
+    }
+    m_settings.setWindow(normalGeometry(), isMaximized());
+    event->accept();
+}
+
+/** Puts the window where it was, or gives it its first size. */
+void StartWindow::restorePlace() {
+    QList<QRect> screens;
+    for (const auto *screen : QGuiApplication::screens())
+        screens << screen->availableGeometry(); // the main one is the first
+    const QMargins frame(0, 28, 0, 0); // about a title bar; the system tells the real one when the window shows
+    if (m_settings.windowPlace().isValid()) {
+        setGeometry(visiblePlace(m_settings.windowPlace(), screens, frame));
+        if (m_settings.isMaximized())
+            setWindowState(Qt::WindowMaximized);
+    } else {
+        resize(screens.isEmpty() ? QSize(1440, 900)
+                                 : QSize(1440, 900).boundedTo(screens.first().marginsRemoved(frame).size()));
+    }
+}
+
+QRect visiblePlace(const QRect &place, const QList<QRect> &screens, const QMargins &frame) {
+    if (screens.isEmpty())
+        return place;
+    const auto area = [](const QRect &rect) { return rect.isEmpty() ? 0LL : qint64(rect.width()) * rect.height(); };
+    const auto best = std::max_element(screens.begin(), screens.end(), [&](const QRect &one, const QRect &other) {
+        return area(one & place) < area(other & place); // the first when it is on none of them
+    });
+    const auto free = best->marginsRemoved(frame);
+    QRect result(place.topLeft(), place.size().boundedTo(free.size()));
+    result.moveLeft(std::clamp(result.left(), free.left(), free.left() + free.width() - result.width()));
+    result.moveTop(std::clamp(result.top(), free.top(), free.top() + free.height() - result.height()));
+    return result;
+}
 
 /** Names the steps in the Edit menu. */
 void StartWindow::showSteps() {

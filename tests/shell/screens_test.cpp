@@ -5,6 +5,7 @@
 #include "project.h"
 #include "restore_dialog.h"
 #include "screen_check.h"
+#include "selection.h"
 #include "settings_dialog.h"
 #include "start_window.h"
 #include "status_bar.h"
@@ -16,6 +17,7 @@
 #include <QDir>
 #include <QFile>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
@@ -42,13 +44,34 @@ struct Opened {
     std::unique_ptr<Project> project = std::make_unique<Project>();
     std::unique_ptr<Settings> settings = std::make_unique<Settings>();
     std::unique_ptr<ProjectTypes> types;
+    std::unique_ptr<Selection> selection;
     std::unique_ptr<QWidget> window;
 };
 
 // Opens a screen in a state that built.json names, or in that of its mockup. Without a window when nobody has said how.
 Opened openScreen(const QString &screen, const QString &state) {
     Opened opened;
+    if (screen == u"SCR-SHELL-01" && state.isEmpty()) {
+        opened.folder = std::make_unique<QTemporaryDir>();
+        const auto now = QDateTime::currentDateTime();
+        const std::pair<QString, int> files[] = {{u"desk organizer"_s, 210}, {u"Glowforge tray"_s, 45}, {u"cam slider"_s, 12},
+                                                 {u"flying toaster"_s, 5}, {u"bit bins"_s, 3}, {u"bookshelf"_s, 1}, {u"phone stand"_s, 0}};
+        for (const auto &[name, days] : files) // the oldest first
+            opened.settings->addRecent(opened.folder->filePath(u"HackCAD/"_s + name + u".hackcad"_s), now.addDays(-days));
+        auto window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
+        window->findChild<QAbstractButton *>(u"type-print3d"_s)->click();
+        window->findChild<QAbstractButton *>(u"add-motion"_s)->click();
+        window->findChild<QLineEdit *>(u"projectName"_s)->setText(u"phone stand"_s);
+        opened.window = std::move(window);
+    }
+    if (screen == u"SCR-SHELL-05" && state.isEmpty()) {
+        opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {u"motion"_s, u"electronics"_s}});
+        runCommand(*opened.project, "create_part", R"({"name":"Body"})");
+        runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":80,"depth":50,"distance":40})");
+        opened.window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
+    }
     if ((screen == u"SCR-SHELL-02" || screen == u"SCR-SHELL-06") && state.isEmpty()) {
+        opened.project->create(Project::Start{u"woodworking"_s, u"bookshelf"_s, {}, {}});
         // Boards stand in for the mockups' models, which need sketches, joints and holes.
         runCommand(*opened.project, "create_part", R"({"name":"Shelf"})");
         runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":600,"depth":240,"distance":18})");
@@ -59,14 +82,22 @@ Opened openScreen(const QString &screen, const QString &state) {
         opened.folder = std::make_unique<QTemporaryDir>();
         auto now = std::make_shared<QDateTime>(QDate::currentDate(), QTime(14, 31));
         opened.project = std::make_unique<Project>(Project::Recovery{opened.folder->path(), [now] { return *now; }});
-        runCommand(*opened.project, "create_part", R"({"name":"Shelf"})");
+        runCommand(*opened.project, "create_part", R"({"name":"Cube"})");
+        runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":40,"depth":40,"distance":10})");
+        opened.selection = std::make_unique<Selection>();
         *now = now->addSecs(60);
         const auto copied = [&] {
             opened.project->tick();
             return opened.project->saveState().copied.isValid();
         };
-        if (QTest::qWaitFor(copied))
-            opened.window = std::make_unique<StatusBar>(*opened.project);
+        if (QTest::qWaitFor(copied)) {
+            auto bar = std::make_unique<StatusBar>(*opened.project, opened.selection.get());
+            bar->setMessage(u"2 things free: height, position"_s); // the sketcher will say it
+            for (std::uint32_t face = 1; face <= 6; ++face)
+                if (const auto size = opened.project->measureFace(u"extrude-1"_s, face); size && size->area > 1000)
+                    opened.selection->set({{"extrude-1", render::Kind::face, face}});
+            opened.window = std::move(bar);
+        }
     }
     if (screen == u"DLG-SHELL-03" && (state.isEmpty() || state == u"page Files")) {
         opened.types = std::make_unique<ProjectTypes>(*opened.settings);
@@ -137,7 +168,7 @@ void ScreensTest::everyScreenMatchesItsClauses() {
     for (const auto &screen : screens) {
         for (const auto &state : screen.states()) {
             const auto name = state.isEmpty() ? screen.id : screen.id + u' ' + state;
-            if (!noGraphics.isEmpty() && (screen.id == u"SCR-SHELL-02" || screen.id == u"SCR-SHELL-06")) {
+            if (!noGraphics.isEmpty() && QStringList{u"SCR-SHELL-02"_s, u"SCR-SHELL-05"_s, u"SCR-SHELL-06"_s}.contains(screen.id)) {
                 all.report << name + u" not checked, because it shows the model: "_s + noGraphics;
                 continue;
             }
@@ -149,6 +180,13 @@ void ScreensTest::everyScreenMatchesItsClauses() {
             const auto image = takePicture(*opened.window);
             if (image.isNull() || !image.save(pictures.filePath(name + u".png"_s)))
                 all.failures << name + u": no picture could be taken"_s;
+            useTheme(Theme::Dark); // only to be looked at
+            if (const auto dark = openScreen(screen.id, state); dark.window)
+                takePicture(*dark.window).save(pictures.filePath(name + u" dark.png"_s));
+            useTheme(Theme::Light);
+            if (const auto small = openScreen(screen.id, state); qobject_cast<StartWindow *>(small.window.get())) {
+                takePicture(*small.window, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
+            }
             const auto findings = checkScreen(screen, *opened.window, state);
             all.failures << findings.failures;
             all.report << findings.report;

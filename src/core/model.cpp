@@ -100,6 +100,20 @@ json::Value to_json(const Model &model) {
     return with(model.unknown, {{"lastNumbers", {std::move(last_numbers)}}, {"parts", {std::move(parts)}}});
 }
 
+json::Object outline_of(const Model &model) {
+    json::Array tool_sets, parts;
+    for (const auto &id : model.tool_sets)
+        tool_sets.push_back({id});
+    for (const auto &part : model.parts) {
+        json::Array features;
+        for (const auto &feature : part->features)
+            features.push_back(
+                {json::Object{{"id", {feature->id}}, {"type", {feature->type}}, {"name", {feature->name}}}});
+        parts.push_back({json::Object{{"id", {part->id}}, {"name", {part->name}}, {"features", {std::move(features)}}}});
+    }
+    return {{"toolSets", {std::move(tool_sets)}}, {"parts", {std::move(parts)}}};
+}
+
 std::variant<Model, Refusal> from_json(const json::Value &document) {
     if (auto problem = schema::check(document, *schema::definition("document")))
         return Refusal{*problem};

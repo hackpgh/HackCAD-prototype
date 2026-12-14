@@ -22,6 +22,22 @@
     },
     "not_in_mockup": []
   },
+  "SCR-SHELL-01": {
+    "title": "Start screen",
+    "clauses": {
+      "E1": "Heading \"What are you making?\" with four cards: \"Woodworking\", \"3D print\", \"Electronics\", \"Machining\" | the type profiles | each card shows a picture and one line on what it sets; exactly one can be selected",
+      "E2": "\"Project name\" field | typed by the member | placeholder \"untitled\"; used as the window title and the suggested file name",
+      "E3": "\"Units\" choice: \"Millimetres\" / \"Inches\" | the selected type's default | changes when the type changes, until the member sets it",
+      "E4": "\"Add tool sets\" chips: \"+ Motion\", \"+ Electronics\", \"+ CNC toolpaths\", \"+ 3D print\", \"+ Casting\" | the type profiles | any number can be on; an active chip shows a check mark; a set the type already includes is not listed",
+      "E5": "\"Create\" button | — | primary button; enabled once a card is selected",
+      "E6": "\"Recent\" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a click opens the project",
+      "E7": "\"Open…\" button | — | opens the system file dialog for `.hackcad` files",
+      "E8": "\"Templates\" row: \"Box\", \"Enclosure\", \"Bracket\" and the selected type's own, such as \"Bookshelf\" | the selected type profile | a click creates a project from the template with the name and units shown above",
+      "E9": "\"Samples\" gallery | the space library | a card per published sample project; its content belongs to the library design",
+      "E10": "\"10-minute tutorial\" card | the selected type's tutorial | names the project it builds, such as \"Phone stand\"; starts SCR-HELP-04"
+    },
+    "not_in_mockup": []
+  },
   "SCR-SHELL-02": {
     "title": "Main window",
     "clauses": {
@@ -49,6 +65,18 @@
       "E3": "Selection summary | the selection | such as \"1 face · 1,600 mm²\", \"3 bodies\"; blank with no selection",
       "E4": "Message area | the active workspace | what is still free in a sketch (\"2 things free: height, position\"), or the time of the last rebuild",
       "E5": "Printer and bed check | the chosen printer profile | such as \"Prusa MK4 · fits\"; only in projects with a printer"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-SHELL-05": {
+    "title": "\"Toolbar: tool-set switcher and pictures\"",
+    "clauses": {
+      "E1": "Tool-set switcher, such as \"Model · Motion · Electronics\" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled",
+      "E2": "Tools of the current set | the selection and the type profile | only those that apply; a separator between groups",
+      "E3": "Picture card | the tool's picture, name and description | before-and-after picture, name (\"Fillet\") and three to five words (\"Round an edge\"); the toolbar is about 76 px taller",
+      "E4": "Compact button | the tool's icon and name | used when pictures are hidden",
+      "E5": "\"Show pictures\" / \"Hide pictures\" toggle | the member's setting | at the right end of the toolbar, left of \"Finish sketch\" in a sketch",
+      "E6": "Offer \"You know these tools now. Hide the pictures to see more of your model?\" with \"Hide pictures\" and \"Keep them\" | the member's tool use | a strip under the toolbar, not a dialog"
     },
     "not_in_mockup": []
   },

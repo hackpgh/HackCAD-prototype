@@ -1,0 +1,372 @@
+#include "workspace_frame.h"
+
+#include "model_tree.h"
+#include "screen_part.h"
+#include "side_panel.h"
+#include "tool_bar.h"
+
+#include <QAction>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QKeySequence>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMenu>
+#include <QPainter>
+#include <QResizeEvent>
+#include <QSignalBlocker>
+#include <QStyleOptionFocusRect>
+#include <QToolButton>
+#include <QVBoxLayout>
+
+#include <algorithm>
+#include <iterator>
+
+namespace {
+
+constexpr int NARROW = 1440; ///< A window less wide has rails instead of side panels.
+
+/** A label whose text may be cut, so that it never makes the window wider. */
+QLabel *smallLabel(const char *name) {
+    auto *label = new QLabel;
+    label->setObjectName(QLatin1StringView(name));
+    label->setTextFormat(Qt::PlainText);
+    label->setWordWrap(true);
+    return label;
+}
+
+} // namespace
+
+QSize WorkspaceTabs::tabSizeHint(int index) const {
+    auto bold = font();
+    bold.setBold(true); // always, so that the tabs stay where they are when another one gets bold
+    return {QFontMetrics(bold).horizontalAdvance(tabText(index)) + 24, 30};
+}
+
+void WorkspaceTabs::paintEvent(QPaintEvent *) {
+    QPainter painter(this);
+    for (int i = 0; i < count(); ++i) {
+        const auto place = tabRect(i);
+        const bool current = i == currentIndex();
+        auto letters = font();
+        letters.setBold(current);
+        painter.setFont(letters);
+        painter.setPen(palette().color(QPalette::WindowText));
+        painter.drawText(place, Qt::AlignCenter, tabText(i));
+        if (current) {
+            painter.fillRect(QRect(place.left() + 6, place.bottom() - 2, place.width() - 12, 3), palette().highlight());
+            if (hasFocus()) {
+                QStyleOptionFocusRect focus;
+                focus.initFrom(this);
+                focus.rect = place.adjusted(3, 3, -3, -5);
+                style()->drawPrimitive(QStyle::PE_FrameFocusRect, &focus, &painter, this);
+            }
+        }
+    }
+}
+
+WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const ProjectTypes &types, Selection &selection, ToolRegister &tools,
+                               QWidget *parent)
+    : QWidget(parent), m_project(project), m_types(types), m_selection(selection), m_tools(tools) {
+    setObjectName(QStringLiteral("workspace"));
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(makeTop());
+    m_toolBar = new ToolBar(project, types, tools);
+    layout->addWidget(m_toolBar);
+
+    m_area = new PanelArea(settings, this);
+    layout->addWidget(m_area, 1);
+    auto *middle = new QVBoxLayout(m_area->centre());
+    middle->setContentsMargins(0, 0, 0, 0);
+    middle->setSpacing(0);
+    auto *tree = new ModelTree(project, selection);
+    m_area->addPart(PanelArea::Left, tr("Model tree"), QStringLiteral("tree"), tree, 3);
+    m_library = new QListWidget;
+    nameScreenPart(*m_library, QLatin1StringView("SCR-SHELL-02.E6"), tr("Library rail"));
+    m_area->addPart(PanelArea::Left, tr("Library"), QStringLiteral("library"), m_library, 1);
+    m_viewport = new Viewport(project, selection, m_area->centre()); // at its final place, as its window cannot move to another one
+    m_area->centre()->setFocusProxy(m_viewport);
+    middle->addWidget(m_viewport, 1);
+    auto *hint = new QWidget;
+    nameScreenPart(*hint, QLatin1StringView("SCR-SHELL-02.E10"), tr("Hint bar"));
+    auto *hintRow = new QHBoxLayout(hint);
+    hintRow->setContentsMargins(6, 6, 6, 6);
+    m_hint = new QLabel;
+    m_hint->setObjectName(QStringLiteral("hint"));
+    m_hint->setMinimumWidth(1);
+    hintRow->addWidget(m_hint);
+    middle->addWidget(hint);
+    m_area->addPart(PanelArea::Right, tr("Properties"), QStringLiteral("properties"), makeProperties(), 1);
+
+    m_timeline = new Timeline(project, selection);
+    layout->addWidget(m_timeline);
+
+    makeKeys();
+    connect(m_toolBar, &ToolBar::setChanged, this, [this] {
+        showLibrary();
+        emit toolSetChanged();
+    });
+    connect(&tools, &ToolRegister::activeChanged, this, &WorkspaceFrame::showSelection);
+    connect(m_area, &PanelArea::panelsChanged, this, &WorkspaceFrame::showSelection);
+    connect(&selection, &Selection::changed, this, &WorkspaceFrame::showSelection);
+    connect(&project, &Project::changed, this, &WorkspaceFrame::showProject);
+    connect(&project, &Project::opened, this, &WorkspaceFrame::start);
+    connect(&types, &ProjectTypes::changed, this, [this] {
+        m_typeMenu->clear(); // a type may have another name now
+        showProject();
+    });
+    showProject();
+    start();
+}
+
+const QString &WorkspaceFrame::toolSet() const { return m_toolBar->set(); }
+
+/** Makes the line with the tabs, the type and the command search. */
+QWidget *WorkspaceFrame::makeTop() {
+    auto *top = new QWidget;
+    auto *row = new QHBoxLayout(top);
+    row->setContentsMargins(6, 2, 6, 2);
+    row->setSpacing(8);
+    m_tabs = new WorkspaceTabs;
+    nameScreenPart(*m_tabs, QLatin1StringView("SCR-SHELL-02.E1"), tr("Workspace tabs"));
+    for (const auto workspace : {Model, Assembly, Drawing, Cam, Print}) {
+        m_tabs->addTab(workspaceName(workspace));
+        auto *action = new QAction(workspaceName(workspace), this);
+        action->setObjectName(QStringLiteral("workspace%1").arg(int(workspace) + 1));
+        action->setMenuRole(QAction::NoRole);
+        action->setCheckable(true);
+        action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key(int(Qt::Key_1) + int(workspace))));
+        connect(action, &QAction::triggered, this, [this, workspace] { setWorkspace(workspace); });
+        m_actions << action;
+        m_tabs->setTabToolTip(workspace, action->shortcut().toString(QKeySequence::NativeText));
+    }
+    m_tabs->setUsesScrollButtons(false);
+    m_tabs->setExpanding(false); // after the tabs, because this is what gives them their places
+    connect(m_tabs, &QTabBar::currentChanged, this, [this](int tab) { setWorkspace(Workspace(tab)); });
+    row->addWidget(m_tabs);
+
+    m_type = new QToolButton;
+    nameScreenPart(*m_type, QLatin1StringView("SCR-SHELL-02.E2"), tr("Project type"));
+    m_type->setAutoRaise(true);
+    m_type->setPopupMode(QToolButton::InstantPopup);
+    m_type->setStyleSheet(QStringLiteral("QToolButton::menu-indicator { image: none; }"));
+    m_type->setMinimumHeight(26);
+    m_type->setFocusPolicy(Qt::TabFocus);
+    m_typeMenu = new QMenu(m_type);
+    m_typeMenu->setToolTipsVisible(true);
+    m_type->setMenu(m_typeMenu);
+    row->addWidget(m_type);
+    row->addStretch(1);
+
+    auto *search = new QLineEdit;
+    nameScreenPart(*search, QLatin1StringView("SCR-SHELL-02.E3"), tr("Command search"));
+    search->setPlaceholderText(tr("Search tools, parts, settings, help   %1")
+                                   .arg(QKeySequence(Qt::CTRL | Qt::Key_K).toString(QKeySequence::NativeText)));
+    search->setFixedWidth(330);
+    search->setEnabled(false);
+    search->setToolTip(tr("Command search comes in a later version"));
+    row->addWidget(search);
+    row->addStretch(1);
+    return top;
+}
+
+QWidget *WorkspaceFrame::makeProperties() {
+    auto *properties = new QFrame;
+    nameScreenPart(*properties, QLatin1StringView("SCR-SHELL-02.E9"), tr("Properties panel"));
+    properties->setFrameShape(QFrame::StyledPanel);
+    properties->setFocusPolicy(Qt::TabFocus); // a region that F6 reaches, though it has no fields yet
+    auto *layout = new QVBoxLayout(properties);
+    layout->setContentsMargins(8, 8, 8, 8);
+    layout->setSpacing(6);
+    m_what = smallLabel("propertiesOf");
+    auto bold = m_what->font();
+    bold.setBold(true);
+    m_what->setFont(bold);
+    m_settings = smallLabel("propertiesText");
+    m_settings->setForegroundRole(QPalette::PlaceholderText);
+    layout->addWidget(m_what);
+    layout->addWidget(m_settings);
+    layout->addStretch();
+    return properties;
+}
+
+void WorkspaceFrame::makeKeys() {
+    const auto key = [this](const char *name, const QKeySequence &shortcut, auto &&triggered) {
+        auto *action = new QAction(this);
+        action->setObjectName(QLatin1StringView(name));
+        action->setShortcut(shortcut);
+        connect(action, &QAction::triggered, this, triggered);
+        m_keys << action;
+        return action;
+    };
+    key("nextRegion", Qt::Key_F6, [this] { moveFocus(1); });
+    key("previousRegion", Qt::SHIFT | Qt::Key_F6, [this] { moveFocus(-1); });
+    m_escape = key("endTool", Qt::Key_Escape, [this] {
+        if (m_area->isPanelOpen())
+            m_area->closePanels();
+        else
+            m_tools.endActive();
+    });
+}
+
+/** Puts the focus into the next region, or the one before. */
+void WorkspaceFrame::moveFocus(int by) {
+    const auto inside = [](const QWidget *region) {
+        const auto *focused = region->window()->focusWidget();
+        return focused && (focused == region || region->isAncestorOf(focused));
+    };
+    const auto sideHasFocus = [&](PanelArea::Side side) {
+        const auto *rail = m_area->findChild<QWidget *>(side == PanelArea::Left ? QStringLiteral("leftRail") : QStringLiteral("rightRail"));
+        return inside(m_area->panel(side)) || inside(rail);
+    };
+    const int count = 5;
+    const bool has[count] = {inside(m_toolBar), sideHasFocus(PanelArea::Left), inside(m_viewport), sideHasFocus(PanelArea::Right),
+                             inside(m_timeline)};
+    const int now = int(std::find(std::begin(has), std::end(has), true) - std::begin(has));
+    const auto into = [](QWidget *region) {
+        for (auto *widget : region->findChildren<QWidget *>())
+            if (widget->isVisibleTo(region) && widget->isEnabled() && (widget->focusPolicy() & Qt::TabFocus))
+                return widget->setFocus(Qt::TabFocusReason);
+        region->setFocus(Qt::TabFocusReason); // nothing in it can take the focus now
+    };
+    switch (now == count ? (by > 0 ? 0 : count - 1) : (now + by + count) % count) {
+    case 0: into(m_toolBar); break;
+    case 1: m_area->focusSide(PanelArea::Left); break;
+    case 2: m_viewport->setFocus(Qt::TabFocusReason); break;
+    case 3: m_area->focusSide(PanelArea::Right); break;
+    default: into(m_timeline); break;
+    }
+}
+
+QString WorkspaceFrame::workspaceName(Workspace workspace) const {
+    switch (workspace) {
+    case Model: return tr("Model");
+    case Assembly: return tr("Assembly");
+    case Drawing: return tr("Drawing");
+    case Cam: return tr("CAM");
+    case Print: return tr("Print");
+    }
+    return {};
+}
+
+/** Begins a project: in the Model workspace, and framed anew. */
+void WorkspaceFrame::start() {
+    m_places = {};
+    setWorkspace(Model);
+    m_places = {}; // the place in the workspace that was left belongs to the other project
+    Viewport::Place fresh;
+    fresh.camera.perspective = true;
+    m_viewport->setPlace(fresh);
+    m_area->closePanels();
+    showSelection();
+}
+
+void WorkspaceFrame::setWorkspace(Workspace workspace) {
+    if (!m_tabs->isTabVisible(workspace))
+        return;
+    if (workspace != m_workspace) {
+        m_tools.endActive();
+        m_places[m_workspace] = m_viewport->place();
+        m_workspace = workspace;
+        Viewport::Place fresh;
+        fresh.camera.perspective = true;
+        m_viewport->setPlace(m_places[workspace].value_or(fresh));
+    }
+    {
+        const QSignalBlocker quiet(m_tabs);
+        m_tabs->setCurrentIndex(workspace);
+    }
+    m_tabs->update();
+    for (qsizetype i = 0; i < m_actions.size(); ++i)
+        m_actions[i]->setChecked(i == workspace);
+    m_toolBar->setWorkspace(workspaceName(workspace), workspace == Model);
+    showSelection();
+    emit workspaceChanged();
+}
+
+/** Shows the type, the workspaces it has, and its library. */
+void WorkspaceFrame::showProject() {
+    showType();
+    const bool print = m_project.usedType(m_types.profiles()) == QLatin1String("print3d");
+    if (!print && m_workspace == Print)
+        setWorkspace(Model);
+    {
+        const QSignalBlocker quiet(m_tabs);
+        m_tabs->setTabVisible(Print, print);
+    }
+    m_actions[Print]->setVisible(print); // which also switches its shortcut off
+    showLibrary();
+    showSelection();
+}
+
+/** Shows what the project is, in a menu in which others can be chosen once there is a way to change it. */
+void WorkspaceFrame::showType() {
+    const auto used = m_project.usedType(m_types.profiles());
+    m_type->setText(tr("%1 ▾").arg(m_types.nameOf(used)));
+    m_type->setAccessibleDescription(m_types.nameOf(used));
+    if (m_typeMenu->isEmpty()) {
+        const auto add = [this](const QString &text, const QString &why) {
+            auto *action = m_typeMenu->addAction(text);
+            action->setToolTip(why);
+            action->setEnabled(false);
+            return action;
+        };
+        for (const auto &type : m_types.types()) {
+            auto *action = add(type.name, tr("Changing the type comes in a later version"));
+            action->setCheckable(true);
+            action->setData(type.id);
+        }
+        m_typeMenu->addSeparator();
+        add(tr("Show all tools"), tr("Showing all tools comes in a later version"));
+        add(tr("Tool sets…"), tr("Changing the tool sets comes in a later version"));
+    }
+    for (auto *action : m_typeMenu->actions())
+        if (action->isCheckable())
+            action->setChecked(action->data().toString() == used);
+}
+
+/** Lists the shelves of the type, or of the chosen tool set. */
+void WorkspaceFrame::showLibrary() {
+    QList<ProjectTypes::Named> shelves;
+    if (const auto *set = m_types.toolSet(m_toolBar->set()))
+        shelves = set->shelves;
+    else if (const auto *type = m_types.type(m_project.usedType(m_types.profiles())))
+        shelves = type->shelves;
+    m_library->clear();
+    for (const auto &shelf : shelves) {
+        auto *item = new QListWidgetItem(shelf.name, m_library);
+        item->setToolTip(tr("Nothing is on this shelf yet"));
+        item->setFlags(Qt::NoItemFlags);
+    }
+}
+
+/** Writes what the hint bar and the properties say about the active tool or the selection. */
+void WorkspaceFrame::showSelection() {
+    const auto &items = m_selection.items();
+    const auto *tool = m_tools.action(m_tools.active());
+    m_escape->setEnabled(tool || m_area->isPanelOpen()); // otherwise the viewport takes Esc
+    if (tool)
+        m_hint->setText(tr("%1 is on · Esc ends it").arg(tool->iconText()));
+    else if (m_project.features().isEmpty())
+        m_hint->clear();
+    else
+        m_hint->setText(items.empty() ? tr("Click a face, an edge or a corner to select it") : tr("Shift-click selects more · Esc selects nothing"));
+
+    QStringList names;
+    for (const auto &part : m_project.parts())
+        for (const auto &feature : part.features)
+            for (const auto &item : items)
+                if (feature.id == QString::fromStdString(item.body) && !names.contains(feature.name))
+                    names << feature.name;
+    m_what->setText(tool ? tool->iconText() : names.join(QStringLiteral(", ")));
+    m_what->setVisible(!m_what->text().isEmpty());
+    m_settings->setText(m_what->text().isEmpty() ? tr("Select something to see its settings") : tr("No settings to change here yet"));
+}
+
+void WorkspaceFrame::resizeEvent(QResizeEvent *event) {
+    QWidget::resizeEvent(event);
+    m_area->setNarrow(event->size().width() < NARROW);
+}

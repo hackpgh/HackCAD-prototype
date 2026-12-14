@@ -39,6 +39,7 @@ class SettingsTest : public QObject {
 private slots:
     void init();
     void choicesAreKept();
+    void theLastTenProjects();
     void theWindowFollowsTheNavigation();
     void typesOfTheSpaceFolder();
     void aFolderThatCannotBeReached();
@@ -84,6 +85,25 @@ void SettingsTest::choicesAreKept() {
 }
 
 // R-VIEW-002.C2
+void SettingsTest::theLastTenProjects() {
+    const QDateTime noon(QDate(2026, 3, 1), QTime(12, 0));
+    const auto project = [](int i) { return u"/projects/Küche & Bad %1, \"new\".hackcad"_s.arg(i); };
+    {
+        Settings settings(file());
+        QVERIFY(settings.recent().isEmpty());
+        QSignalSpy changed(&settings, &Settings::recentChanged);
+        for (int i = 1; i <= 12; ++i)
+            settings.addRecent(project(i), noon.addSecs(i));
+        settings.addRecent(project(5), noon.addSecs(60)); // opened again
+        QCOMPARE(changed.size(), 13);
+    }
+    Settings settings(file());
+    QCOMPARE(settings.recent().size(), 10);
+    QCOMPARE(settings.recent().front(), (Settings::Recent{project(5), noon.addSecs(60)}));
+    QCOMPARE(settings.recent()[1].path, project(12));
+    QCOMPARE(settings.recent().back().path, project(3));
+}
+
 void SettingsTest::theWindowFollowsTheNavigation() {
     Project project;
     Settings settings;

@@ -95,6 +95,22 @@ const Format &current_format() {
     return format;
 }
 
+json::Value write_tool_sets(const Model &model) {
+    json::Array result;
+    for (const auto &id : model.tool_sets)
+        result.push_back({id});
+    return {std::move(result)};
+}
+
+std::vector<std::string> read_tool_sets(const json::Value *value) {
+    std::vector<std::string> result;
+    if (const auto *list = value ? value->as<json::Array>() : nullptr)
+        for (const auto &id : *list)
+            if (const auto *text = id.as<std::string>(); text && std::find(result.begin(), result.end(), *text) == result.end())
+                result.push_back(*text);
+    return result;
+}
+
 std::variant<Project, Refusal, NewerFile> open(const std::string &path, const Opening &how) {
     const auto bytes = disk::read(path);
     if (const auto *refusal = std::get_if<Refusal>(&bytes))
@@ -147,6 +163,8 @@ std::variant<Project, Refusal, NewerFile> open_bytes(std::string_view bytes, con
     project.model.units = units_named(text("units")).value();
     project.model.type = text("projectType");
     project.model.based_on = text("basedOn");
+    const auto tool_sets = contents.manifest.find("toolSets");
+    project.model.tool_sets = read_tool_sets(tool_sets == contents.manifest.end() ? nullptr : &tool_sets->second);
     // Shapes are computed from the document, so a cache may go at any time. This HackCAD neither reads nor makes one.
     std::erase_if(entries, [](const zip::Entry &entry) { return entry.name.starts_with("cache/"); });
     for (auto &entry : entries)
@@ -166,6 +184,9 @@ std::string pack(const Model &model, const Extras *extras, const Format &format)
     manifest.insert_or_assign("units", json::Value{std::string(name_of(model.units))});
     manifest.insert_or_assign("projectType", json::Value{model.type});
     manifest.insert_or_assign("basedOn", json::Value{model.based_on});
+    manifest.erase("toolSets");
+    if (!model.tool_sets.empty())
+        manifest.insert_or_assign("toolSets", write_tool_sets(model));
     auto entries = extras ? extras->entries : std::vector<zip::Entry>{zip::pack(MANIFEST, ""), zip::pack(DOCUMENT, ""), zip::pack("library/", "")};
     for (auto &entry : entries) {
         if (entry.name == MANIFEST)

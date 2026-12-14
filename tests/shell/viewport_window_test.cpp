@@ -11,6 +11,8 @@
 
 #include <QApplication>
 #include <QPushButton>
+#include <QToolButton>
+#include <QWindow>
 #include <QtTest>
 
 #include <cstdio>
@@ -21,6 +23,7 @@ private slots:
     void initTestCase();
     void drawsIntoTheWindow();
     void followsTheWindow();
+    void panelsLieOverTheView();
     void startsAgain();
     void drawsFast();
 };
@@ -113,14 +116,15 @@ void ViewportWindowTest::followsTheWindow() {
     QVERIFY(QTest::qWaitForWindowExposed(&window));
     // No larger than the screen lets a window be, with some room for its frame: GitHub's Macs have 1024 x 768.
     const QSize room = window.screen()->availableSize() * 0.85;
-    for (const QSize wanted : {QSize(900, 700), QSize(640, 480), QSize(1280, 800)}) {
+    for (const QSize wanted : {QSize(900, 700), QSize(800, 480), QSize(1280, 800)}) {
         const QSize size = wanted.boundedTo(room);
         QVERIFY(size != window.size());
         QSignalSpy drawn(&view, &Viewport::drawn);
         window.resize(size);
         QTRY_VERIFY(drawn.count() > 0);
         QTRY_COMPARE(window.size(), size);
-        QCOMPARE(view.width(), size.width());
+        QCOMPARE(view.width(), view.parentWidget()->width());
+        QCOMPARE(window.width() - view.width(), 2 * 38); // between the rails of a window this narrow
         QCOMPARE(view.capture().size(), QSize(int(std::lround(view.width() * view.devicePixelRatio())),
                                               int(std::lround(view.height() * view.devicePixelRatio()))));
     }
@@ -133,6 +137,27 @@ void ViewportWindowTest::followsTheWindow() {
     qInfo() << "The new shape was in the window" << timer.elapsed() << "ms after the command";
     QVERIFY2(timer.elapsed() <= 100, qPrintable(QString::number(timer.elapsed())));
     QVERIFY(view.renderer().mistakes().empty());
+}
+
+// R-TYPE-004 TC-2 in a window: a panel over the view needs a window of its own, or the pictures would cover it.
+void ViewportWindowTest::panelsLieOverTheView() {
+    Project project;
+    addBlock(project);
+    Settings settings;
+    StartWindow window(project, settings);
+    show(window, {900, 600});
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    auto *panel = window.findChild<QWidget *>(QStringLiteral("leftPanel"));
+    QVERIFY(!panel->isVisible());
+    window.findChild<QToolButton *>(QStringLiteral("treeIcon"))->click();
+    QVERIFY(panel->isVisible());
+    QVERIFY(panel->internalWinId());
+    QVERIFY(panel->windowHandle()->isVisible());
+    const auto place = [](const QWidget &widget) { return QRect(widget.mapToGlobal(QPoint()), widget.size()); };
+    QVERIFY(place(*panel).intersects(place(window.viewport())));
+    QTest::mouseClick(window.findChild<QWidget *>(QStringLiteral("treeIcon")), Qt::LeftButton);
+    QVERIFY(!panel->isVisible());
+    QVERIFY(window.viewport().renderer().mistakes().empty());
 }
 
 // R-VIEW-001 TC-3 in a window
@@ -158,6 +183,7 @@ void ViewportWindowTest::startsAgain() {
 // The rate on this computer with many triangles (A-REND-1.K2), for the documents; a limit would only test the computer.
 void ViewportWindowTest::drawsFast() {
     Project project;
+    QVERIFY(project.create(QStringLiteral("print3d")));
     Settings settings;
     StartWindow window(project, settings);
     auto &view = window.viewport();

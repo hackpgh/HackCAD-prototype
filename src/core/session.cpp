@@ -14,6 +14,7 @@ json::Value whole(const Model &model) {
     return {json::Object{{"units", {std::string(name_of(model.units))}},
                          {"projectType", {model.type}},
                          {"basedOn", {model.based_on}},
+                         {"toolSets", write_tool_sets(model)},
                          {"document", to_json(model)}}};
 }
 
@@ -38,6 +39,7 @@ std::optional<Model> read_whole(const json::Value *value) {
         result.type = type;
         result.based_on = base;
     }
+    result.tool_sets = read_tool_sets(value->member("toolSets"));
     return std::move(result);
 }
 
@@ -50,7 +52,8 @@ double number(const json::Value &value, const char *name) {
 } // namespace
 
 Session::Session(Project project, std::string path, Recovery recovery, const Registry &commands)
-    : document_(std::move(project.model), commands), extras_(std::move(project.extras)), path_(std::move(path)),
+    : document_(std::move(project.model), commands), extras_(std::move(project.extras)),
+      name_(std::move(project.name)), path_(std::move(path)),
       saved_(document_.snapshot()), recovery_(std::move(recovery)) {}
 
 Session::~Session() {
@@ -113,7 +116,7 @@ void Session::note(json::Object line) {
 
 /** What a journal begins with: the file that its changes are to be made to, or the new project itself. */
 json::Value Session::first_line() const {
-    json::Object line{{"appVersion", {version()}}, {"path", {path_}}};
+    json::Object line{{"appVersion", {version()}}, {"path", {path_}}, {"name", {name_}}};
     if (file_)
         line.emplace("file", json::Value{json::Object{{"size", {static_cast<double>(file_->first)}},
                                                       {"crc32", {static_cast<double>(file_->second)}}}});
@@ -189,6 +192,8 @@ void Session::settle_copy() {
     copying_.reset();
 }
 
+std::string Session::name() const { return path_.empty() ? name_ : project_name(path_); }
+
 SaveState Session::state() const {
     const auto &journal = keeper_ ? keeper_->problem() : std::string();
     return {document_.snapshot() != saved_, copied_, journal.empty() ? copy_problem_ : journal};
@@ -261,7 +266,7 @@ std::variant<Session::Restored, Refusal> Session::restore(const std::string &id,
             }
         }
     } else if (auto model = read_whole(first.member("new"))) {
-        result.session = std::make_unique<Session>(Project{std::move(*model), {}}, path, recovery);
+        result.session = std::make_unique<Session>(Project{std::move(*model), {}, text(first, "name")}, path, recovery);
     }
     if (result.session)
         reached = result.session->replay_all(lines, 0);
@@ -271,7 +276,9 @@ std::variant<Session::Restored, Refusal> Session::restore(const std::string &id,
     if (copy && (!result.session || reached < std::max(lines.size(), copy->second))) {
         auto project = core::open(copy->first, how);
         if (std::holds_alternative<Project>(project)) {
-            auto session = std::make_unique<Session>(std::get<Project>(std::move(project)), path, recovery);
+            auto &found = std::get<Project>(project);
+            found.name = text(first, "name");
+            auto session = std::make_unique<Session>(std::move(found), path, recovery);
             session->saved_.reset();
             const auto further = session->replay_all(lines, copy->second);
             if (!result.session || further > reached) {

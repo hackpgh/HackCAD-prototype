@@ -57,6 +57,15 @@ public:
     const render::Camera &camera() const { return m_camera; }
     /** Sees the model from elsewhere, at once. */
     void setCamera(const render::Camera &camera);
+    /** Where a view was, to come back to it. */
+    struct Place {
+        render::Camera camera;
+        bool untouched = true; ///< Whether it still frames the model by itself.
+    };
+    /** Where the view is, or is turning to. */
+    Place place() const { return {isMoving() ? m_to : m_camera, m_untouched}; }
+    /** Goes there at once. */
+    void setPlace(const Place &place);
     /** Whether the view is still turning. */
     bool isMoving() const { return m_turn.state() == QAbstractAnimation::Running; }
     /** What the pointer is on. */

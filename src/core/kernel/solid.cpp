@@ -5,6 +5,7 @@
 #include "core/kernel/inside.h"
 
 #include <BOPAlgo_Operation.hxx>
+#include <BRepAdaptor_Surface.hxx>
 #include <BRepAlgoAPI_BooleanOperation.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepCheck_Analyzer.hxx>
@@ -16,6 +17,7 @@
 #include <NCollection_List.hxx>
 #include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
+#include <TopoDS.hxx>
 
 const char *kernel::name(Error error) {
     switch (error) {
@@ -104,5 +106,37 @@ kernel::Result<kernel::Measures> kernel::measure(const Shape &shape) {
         result.edges = parts(solid, TopAbs_EDGE).Extent();
         result.corners = parts(solid, TopAbs_VERTEX).Extent();
         return result;
+    });
+}
+
+namespace {
+
+/** The part of a shape with a number, counted from 1; a null shape when there is none. */
+TopoDS_Shape part(const kernel::Shape &shape, TopAbs_ShapeEnum kind, std::uint32_t number) {
+    const auto all = kernel::parts(shape.content().shape, kind);
+    return number >= 1 && number <= static_cast<std::uint32_t>(all.Extent()) ? all(static_cast<int>(number)) : TopoDS_Shape();
+}
+
+} // namespace
+
+kernel::Result<kernel::FaceMeasures> kernel::measure_face(const Shape &shape, std::uint32_t face) {
+    return guarded([&]() -> Result<FaceMeasures> {
+        const auto found = part(shape, TopAbs_FACE, face);
+        if (found.IsNull())
+            return Failure{Error::bad_input, "The shape has no face " + std::to_string(face) + "."};
+        GProp_GProps surface;
+        BRepGProp::SurfaceProperties(found, surface);
+        return FaceMeasures{surface.Mass(), BRepAdaptor_Surface(TopoDS::Face(found)).GetType() == GeomAbs_Plane};
+    });
+}
+
+kernel::Result<double> kernel::edge_length(const Shape &shape, std::uint32_t edge) {
+    return guarded([&]() -> Result<double> {
+        const auto found = part(shape, TopAbs_EDGE, edge);
+        if (found.IsNull())
+            return Failure{Error::bad_input, "The shape has no edge " + std::to_string(edge) + "."};
+        GProp_GProps line;
+        BRepGProp::LinearProperties(found, line);
+        return line.Mass();
     });
 }

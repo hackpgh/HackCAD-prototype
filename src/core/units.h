@@ -46,6 +46,9 @@ ShownLength show_length(double length, const Display &display);
  */
 std::string show_in_other_units(double length, const Display &display);
 
+/** Writes an area in square millimetres with its unit and commas, such as `1,600 mm²` or `2.48 in²`. */
+std::string show_area(double area, const Display &display);
+
 /** The smallest step that is shown: `0.01`, `0.001` or `1/32`. */
 std::string_view precision(const Display &display);
 

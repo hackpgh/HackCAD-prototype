@@ -87,6 +87,10 @@ std::vector<Recoverable> find_recoverable(const std::string &folder) {
         Recoverable found{disk::utf8(place.filename()), "", lines.size() - 1, 0};
         if (const auto *path = lines.front().value.member("path"); path && path->as<std::string>())
             found.path = *path->as<std::string>();
+        if (const auto *name = lines.front().value.member("name"); found.path.empty() && name && name->as<std::string>())
+            found.name = *name->as<std::string>();
+        else
+            found.name = project_name(found.path);
         for (const auto &line : lines)
             if (const auto *time = line.value.member("time"); time && time->as<double>())
                 found.last_change = static_cast<std::int64_t>(std::clamp(*time->as<double>(), 0.0, 1e15));

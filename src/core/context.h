@@ -19,6 +19,8 @@ struct hc_context {
     core::SaveState state;                                                      ///< As hc_get_save_state() gave it.
     std::string path;                                                           ///< The same.
     std::string type, used_type, units, precision;                              ///< As hc_get_project() gave them.
+    std::string outline;                                                        ///< As hc_get_outline() gave it.
+    std::string area;                                                           ///< As hc_show_area() gave it.
     std::string length, other_length;                                           ///< As hc_show_length() gave them.
 };
 

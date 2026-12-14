@@ -44,6 +44,7 @@ struct Extras {
 struct Project {
     Model model;
     std::shared_ptr<const Extras> extras; ///< Null for a project that was never saved.
+    std::string name = {}; ///< What a project without a file is called; empty when nobody named it.
 };
 
 /** The refusal of a file from a newer HackCAD, which can be opened when the member agrees. */
@@ -58,6 +59,11 @@ struct Opening {
     const Format *format = &current_format();
     std::size_t limit = std::size_t{1} << 30; ///< For both JSON texts together, unpacked.
 };
+
+/** The IDs as a file and the journal have them. */
+json::Value write_tool_sets(const Model &model);
+/** Reads them from `manifest.json` or the journal; none when the member is missing, as in an older file. */
+std::vector<std::string> read_tool_sets(const json::Value *value);
 
 /** Opens a project file. The reason of a refusal is a whole sentence with the name of the file. */
 std::variant<Project, Refusal, NewerFile> open(const std::string &path, const Opening &how = {});

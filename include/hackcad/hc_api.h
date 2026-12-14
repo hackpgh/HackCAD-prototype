@@ -78,6 +78,21 @@ typedef struct hc_project {
     const char *precision; /**< The smallest step that is shown: `0.01`, `0.001` or `1/32`. */
 } hc_project;
 
+/** What a new project starts with. */
+typedef struct hc_start {
+    const char *type;             /**< The ID of its type. */
+    const char *units;            /**< `mm`, `in_fractions` or `in_decimals`; null for those of the type. */
+    const char *name;             /**< What it is called until it has a file; may be null. */
+    const char *const *tool_sets; /**< The IDs of those to add to the type, in the order to show them. */
+    size_t tool_set_count;        /**< How many there are. */
+} hc_start;
+
+/** A face of a body. */
+typedef struct hc_face {
+    double area; /**< In square millimetres. */
+    int flat;    /**< 1 when it lies in a plane. */
+} hc_face;
+
 /** A length as people see it. */
 typedef struct hc_length {
     const char *text;  /**< In the units of the project, without the unit, such as `1 3/8`. */
@@ -131,6 +146,19 @@ void hc_free_profiles(hc_profiles *profiles);
  * @param units `mm`, `in_fractions` or `in_decimals`; null for those of the type
  */
 hc_status hc_new_of_type(hc_context *context, const hc_profiles *profiles, const char *type, const char *units);
+
+/**
+ * hc_new_of_type() with a name and tool sets. The name is kept with the recovery data, so that it comes back after a
+ * crash, and goes when the project gets a file, which then names it.
+ * @return HC_NOT_FOUND when the profiles have no such type or tool set
+ */
+hc_status hc_new_project(hc_context *context, const hc_profiles *profiles, const hc_start *start);
+
+/**
+ * Gives the name of the project, its tool sets, and its parts with their features, as JSON: `outline` in the schema.
+ * @param outline receives the text, or null when the call fails. It belongs to the context until the next call
+ */
+hc_status hc_get_outline(hc_context *context, const char **outline);
 
 /**
  * Says what type the project has and what it shows lengths in. The command `set_units` changes that.
@@ -245,6 +273,19 @@ hc_status hc_poll_events(hc_context *context, const char **events);
  * @param mesh receives the mesh, or null when the call fails. Free it with hc_free_mesh()
  */
 hc_status hc_fetch_mesh(hc_context *context, const char *body, double chord, double angle, const hc_mesh **mesh);
+
+/** Measures a face of a body as it is now; HC_NOT_FOUND when there is none. Faces are numbered as in hc_mesh. */
+hc_status hc_measure_face(hc_context *context, const char *body, uint32_t face, hc_face *measured);
+
+/** Gives the length of an edge in millimetres, numbered as in hc_mesh; HC_NOT_FOUND when there is none. */
+hc_status hc_measure_edge(hc_context *context, const char *body, uint32_t edge, double *length);
+
+/**
+ * Writes an area for people, with its unit, such as `1,600 mm²`.
+ * @param area in square millimetres
+ * @param text receives the text. It belongs to the context and lasts until the next call of this function
+ */
+hc_status hc_show_area(hc_context *context, double area, const char **text);
 
 /** Frees a mesh; null does nothing. */
 void hc_free_mesh(const hc_mesh *mesh);

@@ -174,6 +174,18 @@ Result<Shape> combine(Boolean operation, const Shape &first, const Shape &second
 /** Volume, surface, bounding box and counts. */
 Result<Measures> measure(const Shape &shape);
 
+/** Size and form of a face. */
+struct FaceMeasures {
+    double area = 0; ///< mm²
+    bool flat = false;
+};
+
+/** Measures one face, from 1 to Measures::faces, as a mesh counts them. */
+Result<FaceMeasures> measure_face(const Shape &shape, std::uint32_t face);
+
+/** The length in mm of one edge, from 1 to Measures::edges, as a mesh counts them. */
+Result<double> edge_length(const Shape &shape, std::uint32_t edge);
+
 /**
  * The mesh of a shape.
  * @param chord the furthest a triangle or line may be from the true surface or edge, at least 0.0001 mm

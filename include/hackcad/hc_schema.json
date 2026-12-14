@@ -195,7 +195,8 @@
         "appVersion": { "description": "The HackCAD that the format version comes from.", "type": "string" },
         "units": { "$ref": "#/$defs/units" },
         "projectType": { "description": "The ID of the project type; one that a space added may be missing on another computer.", "$ref": "#/$defs/id" },
-        "basedOn": { "description": "The built-in type that one was made from, which is used in its place.", "$ref": "#/$defs/built_in" }
+        "basedOn": { "description": "The built-in type that one was made from, which is used in its place.", "$ref": "#/$defs/built_in" },
+        "toolSets": { "description": "The tool sets that were added to the type, in the order to show them. Missing when there are none.", "$ref": "#/$defs/ids" }
       }
     },
     "document": {
@@ -248,6 +249,41 @@
       }
     },
 
+    "outline": {
+      "description": "What hc_get_outline() gives: the project as trees and the history show it.",
+      "type": "object",
+      "required": ["name", "toolSets", "parts"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "The file's name without its ending, or what a new project was named; empty when it was not.", "type": "string" },
+        "toolSets": { "description": "The tool sets that were added to the type.", "$ref": "#/$defs/ids" },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "features"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "features": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "type", "name"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "$ref": "#/$defs/id" },
+                    "type": { "type": "string", "minLength": 1 },
+                    "name": { "$ref": "#/$defs/name" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "recoverable": {
       "description": "What hc_list_recoverable() gives: the projects that a HackCAD left behind when it stopped without closing them, the last one changed first.",
       "type": "array",
@@ -257,7 +293,7 @@
         "additionalProperties": false,
         "properties": {
           "id": { "description": "For hc_restore() and hc_discard_recovery().", "$ref": "#/$defs/id" },
-          "name": { "description": "The file's name without its ending; empty when the project was never saved.", "type": "string" },
+          "name": { "description": "The file's name without its ending, or what a project that was never saved was named; empty when it was not.", "type": "string" },
           "path": { "description": "The project file; empty when the project was never saved.", "type": "string" },
           "changes": { "description": "Commands, undos and redos since the project was last saved or opened.", "type": "integer", "minimum": 0 },
           "lastChange": { "description": "Milliseconds since the start of 1970, UTC.", "type": "integer", "minimum": 0 }

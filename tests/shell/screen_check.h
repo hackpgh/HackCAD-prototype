@@ -40,4 +40,4 @@ QList<Screen> readScreens(const QString &folder, QStringList &failures);
 Findings checkScreen(const Screen &screen, const QWidget &window, const QString &state = {});
 
 /** Shows a window at the size of its mockup, 1440 x 900, or a dialog or panel at its natural size, and takes its picture. */
-QImage takePicture(QWidget &window);
+QImage takePicture(QWidget &window, QSize size = {1440, 900});

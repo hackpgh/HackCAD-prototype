@@ -7,6 +7,8 @@
 #include "hackcad/hc_api.h"
 
 #include <QDateTime>
+#include <QElapsedTimer>
+#include <QList>
 #include <QObject>
 #include <QSet>
 #include <QString>
@@ -16,6 +18,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 
 /** Holds the core's document, sends it commands and tells the windows what its events say. */
 class Project : public QObject {
@@ -67,6 +70,25 @@ public:
         QDateTime lastChange; ///< The last one that could.
     };
 
+    /** What a new project starts with. */
+    struct Start {
+        QString type;         ///< The ID of its type.
+        QString name;         ///< What to call it until it has a file.
+        QString units;        ///< As in Units::id; empty for those of the type.
+        QStringList toolSets; ///< The IDs of the tool sets to add to the type.
+    };
+
+    /** A step of a part. */
+    struct Feature {
+        QString id, type, name;
+    };
+
+    /** A part and its steps in their order. */
+    struct Part {
+        QString id, name;
+        QList<Feature> features;
+    };
+
     /** Gives a mesh back to the core. */
     struct FreeMesh {
         void operator()(const hc_mesh *mesh) const { hc_free_mesh(mesh); }
@@ -91,8 +113,18 @@ public:
      * @param units as in Units::id; empty for those of the type
      */
     bool create(const QString &type, const hc_profiles *profiles = nullptr, const QString &units = {});
-    /** Opens a project file in the place of this project; false when that fails. */
+    /** Puts a new, empty project in the place of this one; false when there is no such type or tool set. */
+    bool create(const Start &start, const hc_profiles *profiles = nullptr);
+    /** Opens a project file in the place of this project; false when that fails. Then this project stays as it was. */
     bool open(const QString &path);
+    /** The same for a file that a newer HackCAD made, which open() refuses. Ask the user before. */
+    bool openNewer(const QString &path);
+    /** The version of the newer HackCAD that made the file, when that is why open() refused it; otherwise empty. */
+    const QString &newerApp() const { return m_newerApp; }
+    /** Closes the project without saving, and deletes its recovery data. What is left is empty and has no type to show. */
+    void close();
+    /** Whether no project is open: at the start, until one is created, opened or changed, and after close(). */
+    bool isClosed() const { return m_closed; }
     /** Saves the project to a file; false when that fails. */
     bool save(const QString &path);
     /** Why the last function that gave false did so. */
@@ -125,6 +157,25 @@ public:
     const SaveState &saveState() const { return m_saveState; }
     /** The project file; empty when it was never saved. */
     const QString &path() const { return m_path; }
+    /** Whether the project file can be read but not written to, so that only another one can take the changes. */
+    bool isReadOnly() const;
+    /** The name of the file without its ending, or the name that a new project was given; may be empty. */
+    const QString &name() const { return m_name; }
+    /** The tool sets that were added to the type, by ID. */
+    const QStringList &toolSets() const { return m_toolSets; }
+    /** The parts with their steps. */
+    const QList<Part> &parts() const { return m_parts; }
+    /** The type that the project was made with, which may be missing on this computer. */
+    QString type() const { return typeIn(nullptr).first; }
+    /** The type it is shown as: the same, or the built-in one that it was made from when the profiles lack it. */
+    QString usedType(const hc_profiles *profiles) const { return typeIn(profiles).second; }
+
+    /** The size of a face in square millimetres, and whether it is flat; nothing when there is no such face. */
+    std::optional<hc_face> measureFace(const QString &body, std::uint32_t face) const;
+    /** The length of an edge in millimetres; nothing when there is no such edge. */
+    std::optional<double> measureEdge(const QString &body, std::uint32_t edge) const;
+    /** An area in square millimetres, as text with its unit. */
+    QString showArea(double area) const;
 
 public slots:
     /** Takes back the last step. */
@@ -145,11 +196,19 @@ signals:
     void unitsChanged();
     /** saveState() is different. */
     void saveStateChanged();
+    /** name() or path() is different. */
+    void nameChanged();
+    /** The shapes were computed again, which took this many milliseconds until they were shown. */
+    void rebuilt(qint64 milliseconds);
 
 private:
     bool finish(int status);
+    bool finishOpening(int status);
+    bool finishChange(int status, qint64 started);
     void readEvents();
+    void readOutline();
     void readUnits();
+    std::pair<QString, QString> typeIn(const hc_profiles *profiles) const;
     void readSaveState();
     void setSaveState(const SaveState &state);
 
@@ -158,6 +217,10 @@ private:
     std::optional<Step> m_undo, m_redo;
     SaveState m_saveState;
     Units m_units;
-    QString m_path, m_problem;
+    QString m_path, m_problem, m_newerApp, m_name;
+    QStringList m_toolSets;
+    QList<Part> m_parts;
     QSet<QString> m_features;
+    QElapsedTimer m_time;
+    bool m_closed = true, m_shapes = false;
 };

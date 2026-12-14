@@ -452,3 +452,115 @@ TEST(hc_api, a_file_from_a_newer_hackcad) {
     EXPECT_EQ(text, nullptr);
     hc_destroy(context);
 }
+
+// R-TYPE-003 TC-2: the name, units and tool sets that were chosen; they come back from a file and after a crash.
+TEST(hc_api, a_new_project_with_a_name_and_tool_sets) {
+    Temporary folder;
+    const auto outline = [](hc_context *context) {
+        const char *text = nullptr;
+        EXPECT_EQ(hc_get_outline(context, &text), HC_OK) << hc_last_error();
+        const auto result = json::parse(text ? text : "");
+        EXPECT_FALSE(schema::check(*result, *schema::definition("outline")));
+        return std::string(text);
+    };
+    const char *sets[] = {"motion", "electronics", "motion"};
+    hc_start start{"print3d", "in_decimals", "flying-toaster", sets, 3};
+    hc_context *context = hc_create();
+    ASSERT_EQ(hc_use_recovery(context, folder.path("recovery").c_str(), nullptr, nullptr), HC_OK);
+    ASSERT_EQ(hc_new_project(context, nullptr, &start), HC_OK) << hc_last_error();
+    const std::string empty = R"({"name":"flying-toaster","parts":[],"toolSets":["motion","electronics"]})";
+    EXPECT_EQ(outline(context), empty);
+    hc_project project;
+    ASSERT_EQ(hc_get_project(context, nullptr, &project), HC_OK);
+    EXPECT_STREQ(project.type, "print3d");
+    EXPECT_STREQ(project.units, "in_decimals");
+    hc_save_state state;
+    ASSERT_EQ(hc_get_save_state(context, &state), HC_OK);
+    EXPECT_FALSE(state.unsaved) << "there is nothing to lose yet";
+
+    const char *of_the_type[] = {"print3d"}, *unknown[] = {"looms"};
+    for (const auto *list : {of_the_type, unknown}) {
+        start.tool_sets = list;
+        start.tool_set_count = 1;
+        EXPECT_EQ(hc_new_project(context, nullptr, &start), HC_NOT_FOUND);
+    }
+    EXPECT_EQ(outline(context), empty) << "the open project stays";
+
+    // Another HackCAD finds what this one leaves behind.
+    ASSERT_EQ(hc_execute(context, commands::part("Wing").c_str(), nullptr), HC_OK);
+    ASSERT_EQ(hc_execute(context, block().c_str(), nullptr), HC_OK);
+    const std::string changed = R"({"name":"flying-toaster","parts":[{"features":[{"id":"extrude-1","name":"Extrude 1",)"
+                                R"("type":"extrude"}],"id":"part-1","name":"Wing"}],"toolSets":["motion","electronics"]})";
+    EXPECT_EQ(outline(context), changed);
+    const auto left = folder.path("left");
+    std::filesystem::copy(folder.path("recovery"), left, std::filesystem::copy_options::recursive);
+    hc_context *second = hc_create();
+    ASSERT_EQ(hc_use_recovery(second, left.c_str(), nullptr, nullptr), HC_OK);
+    const char *found = nullptr;
+    ASSERT_EQ(hc_list_recoverable(second, &found), HC_OK);
+    const auto list = json::parse(found);
+    const auto &first = list->as<json::Array>()->at(0);
+    EXPECT_EQ(*first.member("name")->as<std::string>(), "flying-toaster");
+    ASSERT_EQ(hc_restore(second, first.member("id")->as<std::string>()->c_str(), nullptr), HC_OK) << hc_last_error();
+    EXPECT_EQ(outline(second), changed);
+
+    // A file names the project.
+    ASSERT_EQ(hc_save(second, folder.path("toaster 2.hackcad").c_str()), HC_OK) << hc_last_error();
+    ASSERT_EQ(hc_open(context, folder.path("toaster 2.hackcad").c_str()), HC_OK) << hc_last_error();
+    auto saved = changed;
+    EXPECT_EQ(outline(context), saved.replace(saved.find("flying-toaster"), 14, "toaster 2"));
+
+    const char *text = "";
+    ASSERT_EQ(hc_close(context), HC_OK);
+    EXPECT_EQ(hc_get_outline(context, &text), HC_NO_DOCUMENT);
+    EXPECT_EQ(text, nullptr);
+    EXPECT_EQ(hc_get_outline(context, nullptr), HC_BAD_ARGUMENT);
+    EXPECT_EQ(hc_new_project(context, nullptr, nullptr), HC_BAD_ARGUMENT);
+    hc_destroy(context);
+    hc_destroy(second);
+}
+
+// R-APP-011.C2: what the status bar says about faces and edges.
+TEST(hc_api, measures_faces_and_edges) {
+    hc_context *context = with_part();
+    ASSERT_EQ(hc_execute(context, commands::extrude("part-1", 40, 40, 10).c_str(), nullptr), HC_OK);
+    double area = 0, length = 0;
+    for (uint32_t i = 1; i <= 6; ++i) {
+        hc_face face;
+        ASSERT_EQ(hc_measure_face(context, "extrude-1", i, &face), HC_OK) << hc_last_error();
+        EXPECT_TRUE(face.flat);
+        EXPECT_TRUE(std::abs(face.area - 1600) < 1e-6 || std::abs(face.area - 400) < 1e-6) << face.area;
+        area += face.area;
+    }
+    EXPECT_NEAR(area, 4800, 1e-6);
+    for (uint32_t i = 1; i <= 12; ++i) {
+        double edge = 0;
+        ASSERT_EQ(hc_measure_edge(context, "extrude-1", i, &edge), HC_OK) << hc_last_error();
+        length += edge;
+    }
+    EXPECT_NEAR(length, 8 * 40 + 4 * 10, 1e-6);
+
+    hc_face face;
+    for (const uint32_t none : {0u, 7u, 4000000000u})
+        EXPECT_EQ(hc_measure_face(context, "extrude-1", none, &face), HC_NOT_FOUND);
+    EXPECT_EQ(hc_measure_edge(context, "extrude-1", 13, &length), HC_NOT_FOUND);
+    EXPECT_EQ(hc_measure_edge(context, "extrude-9", 1, &length), HC_NOT_FOUND);
+    EXPECT_EQ(hc_measure_face(context, "extrude-1", 1, nullptr), HC_BAD_ARGUMENT);
+    EXPECT_EQ(hc_measure_edge(context, nullptr, 1, &length), HC_BAD_ARGUMENT);
+    EXPECT_EQ(hc_measure_edge(context, "extrude-1", 1, nullptr), HC_BAD_ARGUMENT);
+
+    const auto shown = [&](double square_millimetres) {
+        const char *text = nullptr;
+        EXPECT_EQ(hc_show_area(context, square_millimetres, &text), HC_OK);
+        return std::string(text);
+    };
+    EXPECT_EQ(shown(1600), "1,600 mm\xC2\xB2");
+    EXPECT_EQ(shown(999.996), "1,000 mm\xC2\xB2");
+    EXPECT_EQ(shown(1234567.891), "1,234,567.89 mm\xC2\xB2");
+    EXPECT_EQ(shown(0.5), "0.5 mm\xC2\xB2");
+    ASSERT_EQ(hc_execute(context, commands::make("set_units", R"({"units":"in_fractions"})").c_str(), nullptr), HC_OK);
+    EXPECT_EQ(shown(1600), "2.48 in\xC2\xB2");
+    const char *text = nullptr;
+    EXPECT_EQ(hc_show_area(context, std::numeric_limits<double>::infinity(), &text), HC_BAD_ARGUMENT);
+    hc_destroy(context);
+}

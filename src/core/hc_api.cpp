@@ -9,6 +9,7 @@
 #include "core/schema.h"
 #include "core/title.h"
 
+#include <algorithm>
 #include <cmath>
 #include <exception>
 #include <memory>
@@ -80,6 +81,27 @@ hc_status open(hc_context *context, const char *path, bool even_if_newer) {
         }
         context->session = std::get<std::unique_ptr<core::Session>>(std::move(opened));
         return HC_OK;
+    });
+}
+
+/** The answer to measuring what is not there, or cannot be measured. */
+hc_status fail_measuring(const kernel::Failure &problem) {
+    return fail(problem.error == kernel::Error::bad_input ? HC_NOT_FOUND : HC_NO_SHAPE, problem.reason.c_str());
+}
+
+/** Runs a function with the shape of a body as it is now. */
+template <typename Function> hc_status with_shape(hc_context *context, const char *body, Function function) {
+    if (!context || !body)
+        return fail(HC_BAD_ARGUMENT, "This needs a context and a body.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        const auto shape = core::shape(*context->session->document().snapshot(), body);
+        if (!shape)
+            return fail(HC_NOT_FOUND, (std::string("There is no body `") + body + "`.").c_str());
+        if (!*shape)
+            return fail(HC_NO_SHAPE, shape->failure().reason.c_str());
+        return function(**shape);
     });
 }
 
@@ -169,21 +191,53 @@ const char *hc_profiles_text(const hc_profiles *profiles) { return profiles ? pr
 void hc_free_profiles(hc_profiles *profiles) { delete profiles; }
 
 hc_status hc_new_of_type(hc_context *context, const hc_profiles *profiles, const char *type, const char *units) {
-    if (!context || !type)
-        return fail(HC_BAD_ARGUMENT, "hc_new_of_type needs a context and the ID of a type.");
+    const hc_start start{type, units, nullptr, nullptr, 0};
+    return hc_new_project(context, profiles, &start);
+}
+
+hc_status hc_new_project(hc_context *context, const hc_profiles *profiles, const hc_start *start) {
+    if (!context || !start || !start->type || (start->tool_set_count && !start->tool_sets))
+        return fail(HC_BAD_ARGUMENT, "A new project needs a context and the ID of a type.");
     return run([&] {
-        const auto *found = core::find_type(types_in(profiles), type);
+        const auto &all = types_in(profiles);
+        const auto *found = core::find_type(all, start->type);
         if (!found)
-            return fail(HC_NOT_FOUND, (std::string("There is no project type `") + type + "`.").c_str());
+            return fail(HC_NOT_FOUND, (std::string("There is no project type `") + start->type + "`.").c_str());
         core::Project project;
         project.model = core::new_model(*found);
-        if (units) {
-            const auto chosen = core::units_named(units);
+        project.name = start->name ? start->name : "";
+        if (start->units) {
+            const auto chosen = core::units_named(start->units);
             if (!chosen)
-                return fail(HC_BAD_ARGUMENT, (std::string("There are no units `") + units + "`.").c_str());
+                return fail(HC_BAD_ARGUMENT, (std::string("There are no units `") + start->units + "`.").c_str());
             project.model.units = *chosen;
         }
+        const auto can_add = core::addable(all, *found);
+        auto &added = project.model.tool_sets;
+        for (std::size_t i = 0; i < start->tool_set_count; ++i) {
+            const std::string id = start->tool_sets[i] ? start->tool_sets[i] : "";
+            if (std::find(can_add.begin(), can_add.end(), id) == can_add.end())
+                return fail(HC_NOT_FOUND, ("There is no tool set `" + id + "` to add to this type.").c_str());
+            if (std::find(added.begin(), added.end(), id) == added.end())
+                added.push_back(id);
+        }
         context->session = std::make_unique<core::Session>(std::move(project), "", context->recovery);
+        return HC_OK;
+    });
+}
+
+hc_status hc_get_outline(hc_context *context, const char **outline) {
+    if (outline)
+        *outline = nullptr;
+    if (!context || !outline)
+        return fail(HC_BAD_ARGUMENT, "hc_get_outline needs a context and a place for the answer.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        auto result = core::outline_of(*context->session->document().snapshot());
+        result.emplace("name", json::Value{context->session->name()});
+        context->outline = json::write({std::move(result)});
+        *outline = context->outline.c_str();
         return HC_OK;
     });
 }
@@ -356,7 +410,7 @@ hc_status hc_list_recoverable(hc_context *context, const char **projects) {
         if (!context->recovery.folder.empty())
             for (const auto &found : core::find_recoverable(context->recovery.folder))
                 list.push_back({json::Object{{"id", {found.id}},
-                                             {"name", {core::project_name(found.path)}},
+                                             {"name", {found.name}},
                                              {"path", {found.path}},
                                              {"changes", {static_cast<double>(found.changes)}},
                                              {"lastChange", {static_cast<double>(found.last_change)}}}});
@@ -398,21 +452,54 @@ hc_status hc_discard_recovery(hc_context *context, const char *id) {
 hc_status hc_fetch_mesh(hc_context *context, const char *body, double chord, double angle, const hc_mesh **mesh) {
     if (mesh)
         *mesh = nullptr;
-    if (!context || !body || !mesh)
+    if (!mesh)
         return fail(HC_BAD_ARGUMENT, "hc_fetch_mesh needs a context, a body and a place for the mesh.");
-    if (!context->session)
-        return no_document();
-    return run([&] {
-        const auto shape = core::shape(*context->session->document().snapshot(), body);
-        if (!shape)
-            return fail(HC_NOT_FOUND, (std::string("There is no body `") + body + "`.").c_str());
-        if (!*shape)
-            return fail(HC_NO_SHAPE, shape->failure().reason.c_str());
-        const auto made = kernel::tessellate(**shape, chord, angle);
+    return with_shape(context, body, [&](const kernel::Shape &shape) {
+        const auto made = kernel::tessellate(shape, chord, angle);
         if (!made)
             return fail(made.failure().error == kernel::Error::bad_input ? HC_BAD_ARGUMENT : HC_NO_SHAPE,
                         made.failure().reason.c_str());
         *mesh = new OwnedMesh(*made);
+        return HC_OK;
+    });
+}
+
+hc_status hc_measure_face(hc_context *context, const char *body, uint32_t face, hc_face *measured) {
+    if (measured)
+        *measured = {};
+    if (!measured)
+        return fail(HC_BAD_ARGUMENT, "hc_measure_face needs a place for the answer.");
+    return with_shape(context, body, [&](const kernel::Shape &shape) {
+        const auto result = kernel::measure_face(shape, face);
+        if (!result)
+            return fail_measuring(result.failure());
+        *measured = {result->area, result->flat};
+        return HC_OK;
+    });
+}
+
+hc_status hc_measure_edge(hc_context *context, const char *body, uint32_t edge, double *length) {
+    if (!length)
+        return fail(HC_BAD_ARGUMENT, "hc_measure_edge needs a place for the length.");
+    return with_shape(context, body, [&](const kernel::Shape &shape) {
+        const auto result = kernel::edge_length(shape, edge);
+        if (!result)
+            return fail_measuring(result.failure());
+        *length = *result;
+        return HC_OK;
+    });
+}
+
+hc_status hc_show_area(hc_context *context, double area, const char **text) {
+    if (text)
+        *text = nullptr;
+    if (!context || !text || !std::isfinite(area))
+        return fail(HC_BAD_ARGUMENT, "hc_show_area needs a context, a finite area and a place for the text.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        context->area = core::show_area(area, core::display_of(*context->session->document().snapshot()));
+        *text = context->area.c_str();
         return HC_OK;
     });
 }
