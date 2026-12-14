@@ -1,6 +1,6 @@
 /**
  * @file
- * The published schema of commands and events, `include/hackcad/hc_schema.json`, and the check against it.
+ * The published schema of commands, events and queries, `include/hackcad/hc_schema.json`, and the check against it.
  */
 #pragma once
 

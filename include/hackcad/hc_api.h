@@ -5,7 +5,7 @@
  * Every function starts with `hc_`, has C linkage and uses C types only. Texts are UTF-8 and end with a zero. Lengths
  * are in millimetres and angles in degrees. Call all functions for one context from one thread.
  *
- * Commands and events are JSON. The file `hc_schema.json` beside this one describes them all.
+ * Commands, events and the views of hc_query() are JSON. The file `hc_schema.json` beside this one describes them all.
  */
 #ifndef HACKCAD_HC_API_H
 #define HACKCAD_HC_API_H
@@ -167,6 +167,20 @@ hc_status hc_get_outline(hc_context *context, const char **outline);
  * @param project receives the answer. Its texts belong to the context and last until the next call of this function
  */
 hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_project *project);
+
+/**
+ * Reads a view of the open document. Nothing changes by it: no command is logged, no event is queued and the revision
+ * stays. There are two views, and neither takes arguments:
+ * - `project`: what hc_get_project() gives without profiles, with the name of the project and its tool sets.
+ * - `outline`: what hc_get_outline() gives.
+ *
+ * In the schema, `query:<view>` is what a view takes and `view:<view>` what it gives. A new view does not change the
+ * version of the schema; another shape of a view that was there before does.
+ * @param view HC_NOT_FOUND when there is no such view
+ * @param arguments a JSON object, `{}` when there are none; HC_BAD_ARGUMENT when the view does not accept them
+ * @param result receives the JSON, or null when the call fails. It belongs to the context until the next call
+ */
+hc_status hc_query(hc_context *context, const char *view, const char *arguments, const char **result);
 
 /**
  * Writes a length for people.

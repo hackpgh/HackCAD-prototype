@@ -99,7 +99,7 @@ void ViewportRenderTest::drawsChangesInTime() {
     QVERIFY(std::abs(now.top() - high) <= 2);
 }
 
-// R-VIEW-001 TC-2, second part. With the registration shell.viewport_test_at_200_percent also the third.
+// R-VIEW-001 TC-2, second part. With the registration shell.viewport_render_test_at_200_percent also the third.
 void ViewportRenderTest::followsTheSize() {
     Opened opened("");
     auto &view = opened.view;

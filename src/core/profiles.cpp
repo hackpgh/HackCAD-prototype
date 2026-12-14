@@ -254,6 +254,11 @@ Profiles make_profiles(const std::vector<ProfileFile> &files) {
     return result;
 }
 
+const Profiles &builtin_profiles() {
+    static const auto profiles = make_profiles({});
+    return profiles;
+}
+
 Profiles load_profiles(const std::string &space_folder, const ReadProfiles &read, std::chrono::milliseconds patience) {
     if (space_folder.empty())
         return make_profiles({});

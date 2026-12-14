@@ -61,8 +61,7 @@ hc_status step(hc_context *context, uint64_t *revision, bool (core::Session::*fu
 
 /** The profiles a shell passed, or the built-in ones. */
 const core::Profiles &types_in(const hc_profiles *profiles) {
-    static const auto built_in = core::make_profiles({});
-    return profiles ? profiles->profiles : built_in;
+    return profiles ? profiles->profiles : core::builtin_profiles();
 }
 
 /** Opens a file. */
@@ -234,9 +233,7 @@ hc_status hc_get_outline(hc_context *context, const char **outline) {
     if (!context->session)
         return no_document();
     return run([&] {
-        auto result = core::outline_of(*context->session->document().snapshot());
-        result.emplace("name", json::Value{context->session->name()});
-        context->outline = json::write({std::move(result)});
+        context->outline = json::write(core::outline_view(*context->session));
         *outline = context->outline.c_str();
         return HC_OK;
     });
@@ -250,12 +247,31 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
     if (!context->session)
         return no_document();
     return run([&] {
-        const auto model = context->session->document().snapshot();
-        context->type = model->type;
-        context->used_type = core::type_of(types_in(profiles), *model).id;
-        context->units = core::name_of(model->units);
-        context->precision = core::precision(core::display_of(*model));
-        *project = {context->type.c_str(), context->used_type.c_str(), context->units.c_str(), context->precision.c_str()};
+        const auto &facts = context->project =
+            core::facts_of(*context->session->document().snapshot(), types_in(profiles));
+        *project = {facts.type.c_str(), facts.used_type.c_str(), facts.units.c_str(), facts.precision.c_str()};
+        return HC_OK;
+    });
+}
+
+hc_status hc_query(hc_context *context, const char *view, const char *arguments, const char **result) {
+    if (result)
+        *result = nullptr;
+    if (!context || !view || !arguments || !result)
+        return fail(HC_BAD_ARGUMENT, "hc_query needs a context, a view, its arguments and a place for the answer.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        const auto found = core::views().find(view);
+        if (found == core::views().end())
+            return fail(HC_NOT_FOUND, (std::string("There is no view `") + view + "`.").c_str());
+        const auto args = json::parse(arguments);
+        if (!args)
+            return fail(HC_BAD_ARGUMENT, "The arguments are not JSON.");
+        if (const auto problem = schema::check(*args, *found->second.arguments, "args"))
+            return fail(HC_BAD_ARGUMENT, problem->c_str());
+        context->view = json::write(found->second.read(*context->session, *args));
+        *result = context->view.c_str();
         return HC_OK;
     });
 }

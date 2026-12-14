@@ -5,6 +5,7 @@
 #pragma once
 
 #include "core/profiles.h"
+#include "core/queries.h"
 #include "core/session.h"
 
 #include <memory>
@@ -18,8 +19,9 @@ struct hc_context {
     std::string recoverable;                                                    ///< As hc_list_recoverable() gave it.
     core::SaveState state;                                                      ///< As hc_get_save_state() gave it.
     std::string path;                                                           ///< The same.
-    std::string type, used_type, units, precision;                              ///< As hc_get_project() gave them.
+    core::ProjectFacts project;                                                 ///< As hc_get_project() gave it.
     std::string outline;                                                        ///< As hc_get_outline() gave it.
+    std::string view;                                                           ///< As hc_query() gave it.
     std::string area;                                                           ///< As hc_show_area() gave it.
     std::string length, other_length;                                           ///< As hc_show_length() gave them.
 };

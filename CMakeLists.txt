@@ -27,7 +27,7 @@ target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh
 # The core: no Qt. Shells see include/ only.
 add_library(hackcad_core STATIC src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
-    src/core/profiles.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/title.cpp src/core/units.cpp
+    src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/title.cpp src/core/units.cpp
     src/core/zip.cpp)
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")

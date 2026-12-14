@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "HackCAD messages",
-  "description": "The commands hc_execute() takes and the events hc_poll_events() gives. Lengths are in millimetres. The core checks every command against this file, which is built into it. Use ASCII only here. When a message changes shape, `version` changes.",
+  "description": "The commands hc_execute() takes, the events hc_poll_events() gives and the views hc_query() reads. Lengths are in millimetres. The core checks every command against this file, which is built into it. Use ASCII only here. When a message changes shape, `version` changes.",
   "oneOf": [{ "$ref": "#/$defs/command" }, { "$ref": "#/$defs/event" }],
   "$defs": {
     "version": { "const": 1 },
@@ -267,8 +267,27 @@
       }
     },
 
+    "query:project": { "description": "The arguments of the view `project` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:outline": { "description": "The arguments of the view `outline` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "no_arguments": { "type": "object", "additionalProperties": false },
+    "view:project": {
+      "description": "What hc_query() gives for `project`.",
+      "type": "object",
+      "required": ["name", "type", "usedType", "units", "precision", "toolSets"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "description": "The file's name without its ending, or what a new project was named; empty when it was not.", "type": "string" },
+        "type": { "description": "The ID of its type, also when that type is not on this computer.", "$ref": "#/$defs/id" },
+        "usedType": { "description": "The built-in type: the same, or the one it was made from.", "$ref": "#/$defs/built_in" },
+        "units": { "$ref": "#/$defs/units" },
+        "precision": { "description": "The smallest step that is shown, such as `0.01` or `1/32`.", "type": "string", "minLength": 1 },
+        "toolSets": { "description": "The tool sets that were added to the type, in the order to show them.", "$ref": "#/$defs/ids" }
+      }
+    },
+    "view:outline": { "description": "What hc_query() gives for `outline`.", "$ref": "#/$defs/outline" },
+
     "outline": {
-      "description": "What hc_get_outline() gives: the project as trees and the history show it.",
+      "description": "What hc_get_outline() and the view `outline` of hc_query() give: the project as trees and the history show it.",
       "type": "object",
       "required": ["name", "toolSets", "parts"],
       "additionalProperties": false,

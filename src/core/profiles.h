@@ -84,6 +84,9 @@ std::optional<std::vector<ProfileFile>> read_profile_files(const std::string &sp
 /** The built-in types, changed and extended by the files. A faulty file is ignored as a whole. */
 Profiles make_profiles(const std::vector<ProfileFile> &files);
 
+/** The built-in types alone, made once. */
+const Profiles &builtin_profiles();
+
 /**
  * The same from the files of a space folder. When the folder does not answer in time, the result has the built-in types,
  * and the attempt is left to end by itself.
