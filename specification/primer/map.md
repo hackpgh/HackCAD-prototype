@@ -2,13 +2,13 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.3.3 r2 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.3.4 r3 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
-A-DOC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Document store and command log
+A-DOC-1 | architecture | active | 0.3.4 r1 | ARCH.1 | Document store and command log
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
@@ -55,9 +55,9 @@ M-PRM-2 | model | active | 0.2.0 r0 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.2.0 r0 | ARCH.2 | Printer profile and plate
 M-SKT-1 | model | active | 0.2.0 r0 | ARCH.2 | Sketch
 M-STOCK-1 | model | active | 0.2.0 r0 | ARCH.2 | Stock material
-R-APP-001 | requirements | active | 0.2.0 r0 | REQ.APP | Every change is a versioned command
-R-APP-002 | requirements | active | 0.2.0 r0 | REQ.APP | Undo and redo without a limit
-R-APP-003 | requirements | active | 0.2.0 r0 | REQ.APP | C interface, version 0
+R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
+R-APP-002 | requirements | active | 0.3.4 r1 | REQ.APP | Undo and redo without a limit
+R-APP-003 | requirements | active | 0.3.4 r1 | REQ.APP | C interface, version 0
 R-APP-004 | requirements | active | 0.2.0 r0 | REQ.APP | The .hackcad file
 R-APP-005 | requirements | active | 0.2.0 r0 | REQ.APP | Saving is stable, complete and safe
 R-APP-006 | requirements | active | 0.2.0 r0 | REQ.APP | Old and newer files open

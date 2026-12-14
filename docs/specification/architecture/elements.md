@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.3.3
+spec_version: 0.3.4
 status: draft
 updated: 2026-12-14
 page_id: ARCH.1
@@ -138,7 +138,7 @@ flowchart LR
 
 The only door into the core. Every shell (the Qt app now, the iPad slices and the web version after 1.0) calls the same C functions in the same process: commands go in, events and meshes come out, all described by one versioned schema (SRC-15#p42-43, SRC-17#p7). Shells never see a B-rep shape, so a shell can be replaced without touching geometry code.
 
-The functions are declared in one header, `hackcad/hc_api.h`, and start with `hc_`. Commands, events and queries are UTF-8 JSON validated against the schema files that live beside the header in the code repository; meshes are plain binary arrays, because they are large. Lengths cross the interface in millimetres and angles in degrees (assumed: the sources do not fix the interface units); a value the user typed also travels as its original expression, such as `3 in + 5 mm`.
+The functions are declared in one header, `hackcad/hc_api.h`, and start with `hc_`. Commands, events and queries are UTF-8 JSON described by `hc_schema.json` beside the header in the code repository. That file is built into the core, which checks every command against it; meshes are plain binary arrays, because they are large. Lengths cross the interface in millimetres and angles in degrees (assumed: the sources do not fix the interface units); a value the user typed also travels as its original expression, such as `3 in + 5 mm`.
 
 Commands that only change intent return at once. Geometry is computed on the core's worker threads and announced later by events, so a shell polls events from its own loop and never waits inside a call. The contract tests call these functions directly and check every command and event against the schema (SRC-15#p59).
 
@@ -152,9 +152,11 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P4 | provides: `hc_fetch_mesh` — triangles, normals, face names and edge polylines of one body at a given revision and quality |
 | P5 | provides: `hc_query` — read-only views as JSON: model tree, history, parameters, constraints, warnings, tables and toolpaths |
 | P6 | provides: `hc_export` and `hc_import` — run an exporter or importer and return bytes or a list of problems |
-| P7 | provides: the command, event and query schema, with its version number, as JSON Schema files in the code repository |
+| P7 | provides: the schema of all commands and events, with its version number, as one JSON Schema file beside the header, `hc_schema.json`; queries join it with `hc_query` |
 | P8 | provides: `hc_app_name` — the app's name, for window titles |
 | P9 | provides: `hc_last_error` — the reason of the last failed call in plain words, and `hc_free_mesh` — gives back a fetched mesh |
+| P10 | provides: `hc_undo` and `hc_redo` — take back and bring back one step, or report that there is none |
+| P11 | provides: `hc_schema_version` — the version of the schema, which is also the `schema` field of every command and event |
 | U1 | uses A-DOC-1 — runs commands, undo and redo on the open document |
 | U2 | uses A-EVAL-1 — starts rebuild and preview jobs and reads shapes and meshes |
 | U3 | uses A-FILE-1 — opens, saves and recovers projects |
@@ -188,7 +190,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 
 Holds the open document and is the only place that changes it. A document stores intent, not geometry: the feature graph plus parameters is the source of truth, and shapes are a disposable cache (SRC-15#p46). Every user action is a serialisable command, so undo, redo, autosave and crash replay all work from one log (SRC-15#p45).
 
-A command names its type and arguments, is checked, then applied as a whole or not at all. The log keeps each command with the change it made and the reverse of that change, so undo is exact and unlimited across sketch and model work. Commands that belong together (one drag, one dialog OK) form a single undo step.
+A command names its type and arguments, is checked, then applied as a whole or not at all. The log keeps each step with the document before and after it. Both share every part and feature that did not change, so undo is exact and unlimited across sketch and model work without copying the document. Commands that belong together (one drag, one dialog OK) carry the same `group` and form a single undo step.
 
 Readers get an immutable snapshot of the document at a revision. That is what lets the evaluator work on another thread while the user keeps editing. The modules (woodworking, electronics, CAM and so on) register their own commands here, which is how every tool stays available in every project type (SRC-15#p45).
 
@@ -197,11 +199,12 @@ Readers get an immutable snapshot of the document at a revision. That is what le
 | | Statement |
 |---|---|
 | P1 | provides: `execute(command)` — checks and applies one command atomically; returns the new revision or the reason it was refused |
-| P2 | provides: `undo()` and `redo()` — step through the log, across sketch, model and settings changes |
-| P3 | provides: `snapshot(revision)` — an immutable view of the document for other components |
+| P2 | provides: `undo()` and `redo()` — step through the log, across sketch, model and settings changes; commands sent as one group are one step |
+| P3 | provides: `snapshot()` — an immutable view of the document as it is now, for other components and threads |
 | P4 | provides: command registry — modules register command types with a schema, a check and an apply function |
 | P5 | provides: change events — which parts, features and parameters a command touched |
 | P6 | provides: reference graph — which items use an item, and a refusal that names the loop when a link would create a cycle |
+| P7 | provides: `preview(command)` — what the document would be after a command, without a log entry or event |
 | U1 | uses A-FILE-1 — appends each committed command to the journal; loads and saves the document |
 | U2 | uses A-PRM-1 — checks expressions, names and parameter cycles before a command is accepted |
 | K1 | Every change to the document MUST go through a registered command; no component edits the document directly |
@@ -890,10 +893,12 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.4 | 2026-12-14 | as built (#3): undo, redo, the schema version, and one schema file built into the core; as built (#3): snapshot of the current document, preview, and groups as one step |
 | 0.3.3 | 2026-12-14 | as built (#4): hc_last_error and hc_free_mesh; as built (#4): the library contains Open CASCADE's viewer modules, HackCAD does not load them |
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.3 | 2026-12-14 | as built (#4): hc_last_error and hc_free_mesh; as built (#4): the library contains Open CASCADE's viewer modules, HackCAD does not load them |
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |

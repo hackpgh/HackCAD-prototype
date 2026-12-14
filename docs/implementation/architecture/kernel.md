@@ -1,11 +1,11 @@
 ---
-title: Kernel adapter and C interface
+title: Kernel adapter
 ---
 
-# Kernel adapter and C interface
+# Kernel adapter
 
-How a command from the app becomes a solid and then triangles. It realizes A-KERN-1 and the first part of A-API-1, and
-implements R-FEAT-001.
+How a command from the app becomes a solid and then triangles. It realizes A-KERN-1 and implements
+R-FEAT-001. How commands are checked and kept is on [Document store and C interface](document.md).
 
 Every test case passed on macOS, Linux and Windows on 14 December 2026, in run 49278025336; the core tests also passed the
 memory and leak checks on Linux.
@@ -15,8 +15,10 @@ memory and leak checks on Linux.
 ```mermaid
 flowchart TD
   shell["Shell, in C"] -->|"hc_execute(JSON)"| document["core::Document<br/><small>checks and keeps the settings</small>"]
-  shell -->|"hc_fetch_mesh(body, chord, angle)"| document
-  document -->|profile, distance| feature["features::evaluate<br/><small>pure function</small>"]
+  bodies["core::shape<br/><small>finds the feature of a body</small>"]
+  shell -->|"hc_fetch_mesh(body, chord, angle)"| bodies
+  document -->|snapshot| bodies
+  bodies -->|profile, distance| feature["features::evaluate<br/><small>pure function</small>"]
   feature --> extrude["kernel::extrude"]
   extrude -->|kernel::Shape| tessellate["kernel::tessellate"]
   tessellate -->|kernel::Mesh| packed["hc_mesh<br/><small>plain arrays</small>"]
@@ -34,8 +36,7 @@ for every fetch, because there is no cache yet (A-EVAL-1).
 | `kernel/tessellate.cpp` | Solid to triangles and edge lines |
 | `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types |
 | `features/extrude.h` | The extrude feature: inputs and settings in, solid or reason out |
-| `document.h` | A stand-in for the document store: a list of blocks, changed by one command |
-| `json.h` | A reader for JSON, written for the commands |
+| `bodies.h` | From a feature in the document to its shape |
 | `hc_api.cpp` | The C interface: keeps exceptions in, packs meshes |
 
 ## The boundary
@@ -80,12 +81,6 @@ tolerances of its inputs, so `combine()` forbids it with `SetNonDestructive`.
 - `hc_fetch_mesh` gives `float` numbers, the adapter `double`. At 1 m from the origin a `float` is exact to 0.00006 mm.
 - The mesh belongs to the caller, also after `hc_destroy`, until `hc_free_mesh`.
 
-## The C interface so far
-
-`hc_create`, `hc_destroy`, `hc_execute`, `hc_fetch_mesh`, `hc_free_mesh`, `hc_last_error` and `hc_app_name`. One command
-exists, `add_extrude`, with `width`, `depth` and `distance` in millimetres. It adds a block with a corner in the
-origin, and its body is `extrude-1`, `extrude-2` and so on. A refused command names the field and changes nothing.
-
 The header is also compiled as C11, by `tests/core/hc_contract.c`. That is why the project has C as a second language.
 
 ## Known limits
@@ -98,6 +93,5 @@ The header is also compiled as C11, by `tests/core/hc_contract.c`. That is why t
   cut each other, in 300 random pairs. The surface area uses the plain method and was not compared there.
 - **Speed.** An outline of 1,000 straight pieces takes 0.2 s to extrude, one of 4,000 takes 1.7 s (Apple silicon): the check
   for crossings compares every pair.
-- **Not there yet:** the history of faces through an operation (A-KERN-1 P6), a retry with a wider tolerance, revisions and
-  events in the C interface, published schemas (A-API-1 K4) and `hc_query`. `Document` has no log and no undo.
+- **Not there yet:** the history of faces through an operation (A-KERN-1 P6), and a retry with a wider tolerance.
 - The memory checks cover HackCAD's code, not the inside of Open CASCADE.

@@ -4,13 +4,14 @@ These pages describe the code as it is today. The plan for the finished app is i
 
 ## What exists today
 
-The build, a first piece of geometry and very little app. The program opens a window of 640 × 400 pixels that shows the word "HackCAD". Behind the C interface, the core can extrude a block and give its mesh; no window shows it yet.
+The build, a document that changes by commands, a first piece of geometry and very little app. The program opens a window of 640 × 400 pixels that shows the word "HackCAD" and has an Edit menu with Undo and Redo. Behind the C interface, the core keeps parts with extruded blocks, undoes any number of changes and gives meshes; no window shows it yet.
 
 | Path on `main` | What it is |
 |---|---|
-| `include/hackcad/hc_api.h` | The C interface, the only header the app may include. It makes a document, runs a command, gives a mesh and the app's name. |
-| `src/core/` | The library `hackcad_core`. It does not use Qt. [Kernel adapter and C interface](kernel.md) explains its files. |
-| `src/shell/` | The library `hackcad_shell` (`StartWindow`, a Qt Widgets window) and the app `HackCAD` (`main.cpp`), which only opens it. |
+| `include/hackcad/hc_api.h` | The C interface, the only header the app may include. It opens and saves a document, runs commands, undoes them, and gives events and meshes. |
+| `include/hackcad/hc_schema.json` | The schema of all commands and events. |
+| `src/core/` | The library `hackcad_core`. It does not use Qt. [Document store and C interface](document.md) and [Kernel adapter](kernel.md) explain its files. |
+| `src/shell/` | The library `hackcad_shell` (`StartWindow`, a Qt Widgets window, and `Project`, which talks to the core) and the app `HackCAD` (`main.cpp`), which only opens it. |
 | `tests/core/`, `tests/shell/`, `tests/buildsystem/` | Tests of the core (GoogleTest), of the windows (Qt Test) and of the build itself (Python). |
 | `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `vcpkg.json` | The build description and the list of libraries. |
 | `.github/`, `tools/ci/` | The [automatic builds](ci.md) of every push. |
@@ -24,7 +25,7 @@ flowchart LR
   adapter --> kernel["Open CASCADE"]
   core --> eigen["Eigen"]
   coretests["core_tests<br/><small>GoogleTest</small>"] --> core
-  shelltests["start_window_test<br/><small>Qt Test</small>"] --> shell
+  shelltests["start_window_test, edit_menu_test<br/><small>Qt Test</small>"] --> shell
 ```
 
 [Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered.
@@ -33,13 +34,14 @@ flowchart LR
 
 | Today | Target in the specification |
 |---|---|
-| The C interface has one command and gives meshes | All commands, events and queries, with published schemas (A-API-1) |
+| The C interface has seven commands, one event type, a published schema and meshes | Also queries, import and export, and the commands of every module (A-API-1) |
 | The kernel adapter makes boxes, extrudes, joins, cuts, intersects, measures and meshes | Also revolve, fillet, shell, STEP and the history of faces (A-KERN-1) |
-| The document is a list of blocks, without undo | The document store with its command log (A-DOC-1) |
+| The document holds parts and extruded blocks, with log, undo and events | Also the graph of references, expressions and the crash journal (A-DOC-1) |
+| A document is saved as plain JSON text | The `.hackcad` file (A-FILE-1) |
 | Only the tests use Eigen | The sketch solver (A-SOLV-1) |
 | No sketching or 3D view | The components listed in the specification |
 
-Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md) and the [kernel adapter](kernel.md).
+Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md) the [kernel adapter](kernel.md) and the [document store](document.md).
 
 ## How these pages grow
 

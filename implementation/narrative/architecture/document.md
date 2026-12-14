@@ -1,0 +1,122 @@
+---
+title: Document store and C interface
+---
+
+# Document store and C interface
+
+How a change gets into a project, and back out of it. It realizes A-DOC-1 and A-API-1 as far as they are built, and
+implements R-APP-001, R-APP-002 and R-APP-003.
+
+On 14 December 2026 every test case passed on macOS, the core tests also with the memory checks. Linux and Windows had not
+run them yet.
+
+## From a click to an event
+
+```mermaid
+flowchart TD
+  menu["StartWindow<br/><small>Edit menu</small>"] -->|undo, redo| project["Project<br/><small>Qt object, holds the context</small>"]
+  project -->|"hc_execute(JSON), hc_undo, hc_redo"| api["hc_api.cpp<br/><small>status codes, no exceptions</small>"]
+  api --> document["core::Document"]
+  document -->|"1. check"| schema["schema::check<br/><small>hc_schema.json</small>"]
+  document -->|"2. apply"| commands["core::Registry<br/><small>model in, new model out</small>"]
+  document -->|"3. compare and keep"| log["Log, undo list, events"]
+  log -->|hc_poll_events| project
+  project -->|changed| menu
+```
+
+| File | What it does |
+|---|---|
+| `include/hackcad/hc_api.h` | The C functions, the only header a shell may include |
+| `include/hackcad/hc_schema.json` | The published JSON Schema of every command and event |
+| `src/core/document.h` | `Document`: the log, undo, redo, events, preview |
+| `src/core/commands.h` | The command types and what each does |
+| `src/core/model.h` | What a document says: `Model`, `Part`, `Feature`; as text and back; the comparison of two models |
+| `src/core/schema.h` | Checks a JSON value against the schema |
+| `src/core/json.h` | Reads and writes JSON |
+| `src/core/bodies.h` | From a feature to its shape, for meshes |
+| `src/core/files.h` | Opens and saves the interim file |
+| `src/core/context.h` | What is behind an `hc_context` |
+| `src/shell/project.h` | `Project`: the app's side of the interface |
+
+## Models are replaced, never changed
+
+A `Model` holds pointers to parts, and a part to features, and none of them ever changes. A command makes a new model that
+shares everything it did not touch. So:
+
+- Undo puts the model from before back, which makes it exact. There are no reverse commands to write or to get wrong.
+- A step costs the memory of what it changed plus one pointer per part, and one per feature of a part it changed. There is
+  no limit on steps.
+- `snapshot()` is safe to hand to another thread.
+- Events come from comparing the two models, so no command can forget to mention something.
+
+## Commands
+
+A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a drag or a dialog, `group`:
+
+`{"schema":1,"id":"c2","type":"add_extrude","args":{"part":"part-1","width":40,"depth":20,"distance":10}}`
+
+| Type | Arguments | Undo text in the Edit menu |
+|---|---|---|
+| `create_part` | `name` | Undo Create Box |
+| `rename_part` | `part`, `name` | Undo Rename Base |
+| `delete_part` | `part` | Undo Delete Base |
+| `add_extrude` | `part`, `width`, `depth`, `distance` | Undo Extrude 1 |
+| `edit_extrude` | `feature` and at least one of `width`, `depth`, `distance` | Undo Edit Extrude 1 |
+| `rename_feature` | `feature`, `name` | Undo Rename Plate |
+| `delete_feature` | `feature` | Undo Delete Plate |
+
+- IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
+  document, so the ID of something deleted is not given out again. After an undo it is, because the document is then
+  exactly what it was.
+- `id` is the sender's choice. One that is already in the log is refused. After an undo it may be sent again.
+- Commands that follow each other with the same `group` are one undo step. Any other command, an undo or a redo ends it.
+- Width and depth stand in for a sketch until there are sketches (issue 13 and later).
+
+**To add a command:** describe it in `hc_schema.json` as `command:<type>` and name it in the list under `command`; write its
+function in `commands.cpp` and add it to `builtin_commands()`; add an example to `tests/core/schema_test.cpp`, and the type
+to the random test in `document_test.cpp`. Both tests fail until all of this is done.
+
+## The schema
+
+CMake turns `hc_schema.json` into bytes inside the core (`cmake/HackCADSchema.cmake`), so the file that is published is the
+one that checks. `schema::check` knows only the keywords the file uses, and throws at any other instead of ignoring it.
+A JSON Schema library would have been a new dependency for about 150 lines.
+
+The version is 1. The `add_extrude` of issue 4, without `part`, was never published and does not count as a version. Every
+command and event from now on that changes shape needs version 2 and a way to read version 1.
+
+The file also describes the text of a document, which the core checks when it opens one.
+
+## Events
+
+There is one type, `document_changed`:
+
+`{"schema":1,"type":"document_changed","revision":5,"cause":"undo","added":[],"changed":[{"kind":"feature","id":"extrude-1"}],"removed":[],"undo":{"command":"add_extrude","name":"Extrude 1"},"redo":{"command":"edit_extrude","name":"Extrude 1"}}`
+
+- `cause` is `opened`, `command`, `undo` or `redo`. The first event of a document is `opened` and lists all that is in it.
+- `undo` and `redo` say which step comes next, or are missing. The shell puts the words around the name, so they can be
+  translated.
+- `revision` grows with every change, also with undo, so a number never stands for two different contents.
+- The text that `hc_poll_events` gives belongs to the context and lasts until the next call.
+
+## Opening and saving
+
+`hc_save` writes the document's JSON to any path and `hc_open` reads it. This is a stand-in for the `.hackcad` file of
+issue 5, which keeps the functions and replaces `files.cpp`. Until then:
+
+- The file is written in place, not through a temporary one: a crash while saving can damage it.
+- A file with a field HackCAD does not know is refused, because it could not write the field back yet.
+- `formatVersion` is 0, and nothing promises that such a file opens later.
+
+## Known limits
+
+- **No reading back.** A shell learns the IDs of parts and features from events, but not their names or settings; that is
+  `hc_query`, not built.
+- **Edit menu only.** Nothing in the app sends a command yet, so Undo stays disabled there. The tests send them.
+- **Workspaces.** The shortcuts work in the one window there is. R-APP-002.C6 asks for every workspace; the tabs come with
+  issue 8, and the test has to be extended there.
+- **Refusals** are written to the program's log, not shown.
+- The check for a repeated `id` reads the whole log. With very long logs, commands get slower in proportion.
+- A command that changes nothing, such as a rename to the same name, is logged and is an undo step.
+- The order of parts and features cannot change, so events have no word for it.
+- Not there yet: the graph of references between features (A-DOC-1 P6), expressions (U2) and the journal (U1).

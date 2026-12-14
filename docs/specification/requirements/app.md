@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.3.2
+spec_version: 0.3.4
 status: draft
 updated: 2026-12-14
 page_id: REQ.APP
@@ -10,7 +10,7 @@ page_id: REQ.APP
 
 ### R-APP-001 — Every change is a versioned command
 
-**Requirement.** A document changes only through commands. Each committed command is written as JSON with a schema number (starting at 1), a type, its arguments and an ID, and is added to the document's command log. Running the written form again gives the same document. A command with an unknown type, a newer schema number or unsuitable arguments is refused with an error that names the field, and nothing changes. After each command the document announces which entities were added, changed or removed. Previews, selections and camera moves are not commands and leave no log entry.
+**Requirement.** A document changes only through commands. Each committed command is written as JSON with a schema number (starting at 1), a type, its arguments and an ID, and is added to the document's command log. Running the written form again gives the same document. A command with an unknown type, a newer schema number, unsuitable arguments, an unknown field or an ID that was used before is refused with an error that names the field, and nothing changes. After each command, undo and redo the document announces which entities were added, changed or removed. Previews, selections and camera moves are not commands and leave no log entry; the core knows neither selection nor camera. A part counts as changed when its own name changes, not when one of its features does.
 
 **Rationale.** Undo, redo, autosave and crash recovery all reuse this one log (SRC-15#p45). If any change bypassed it, all four would be wrong at once.
 
@@ -22,9 +22,11 @@ page_id: REQ.APP
 
 **Requires:** R-APP-001
 
-**Requirement.** Every committed change since the project was opened can be undone, in reverse order, without a limit, and redone. Undo restores the earlier document exactly; redo restores the later one. A new change after an undo clears the redo list. Changes that belong together, such as one drag, undo as one step. Saving, autosaving and changing workspace do not affect the lists. Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes everywhere, and the Edit menu names the step, as in "Undo Fillet 2".
+**Requirement.** Every committed change since the project was opened can be undone, in reverse order, without a limit, and redone. Undo restores the earlier document exactly; redo restores the later one. A new change after an undo clears the redo list. Changes that belong together, such as one drag, undo as one step. Saving, autosaving and changing workspace do not affect the lists. Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes everywhere, and the Edit menu names the step, as in "Undo Fillet 2", "Undo Edit Extrude 1" or "Undo Delete Base".
 
 The undo list is not stored in the project file, so it starts empty when a saved project is opened (assumed; the sources do not say). After a crash it comes back, because the log is replayed (R-APP-008).
+
+There are no workspaces yet, so the shortcuts are proven in the one window there is. The tabs come with R-TYPE-005, and C6 needs its test there as well. Autosave comes with R-APP-007.
 
 **Rationale.** Members experiment only when going back is certain (AP-1, SRC-16#p1).
 
@@ -36,7 +38,9 @@ The undo list is not stored in the project file, so it starts empty when a saved
 
 **Requires:** R-APP-001
 
-**Requirement.** The shell reaches the core only through plain C functions whose names begin with `hc_`. They create, open, save and close a document, execute a command, poll events and fetch a body's mesh. Commands and events are UTF-8 JSON that follow one published schema, and the interface reports the schema version. Every call that can fail returns a status, with the reason available separately. C++ exceptions never cross the interface. Null pointers, closed documents and text that is not JSON give an error instead of a crash. A mesh comes with positions, normals, triangles tagged with the face they belong to, and edge lines tagged with their edge.
+**Requirement.** The shell reaches the core only through plain C functions whose names begin with `hc_`. They create, open, save and close a document, execute a command, undo and redo, poll events and fetch a body's mesh. Commands and events are UTF-8 JSON that follow one published schema, and the interface reports the schema version. Every call that can fail returns a status, with the reason available separately. C++ exceptions never cross the interface. Null pointers, closed documents and text that is not JSON give an error instead of a crash. A mesh comes with positions, normals, triangles tagged with the face they belong to, and edge lines tagged with their edge.
+
+Until the `.hackcad` file exists (R-APP-004), `hc_save` writes the document's JSON text to the path it is given and `hc_open` reads it back; such files are not promised to open later. A message with a field the schema does not name is refused. A context stays after `hc_close`, and `hc_new` or `hc_open` gives it a document again; using it after `hc_destroy` is not detected.
 
 The function list is version 0 and grows with each stage. The exact function names other than the `hc_` prefix are for the architecture element A-API-1 to fix.
 
@@ -526,8 +530,10 @@ Where the finished app differs from a tutorial on purpose, the script follows th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.4 | 2026-12-14 | as built (#3): optional group, unknown fields and repeated ids refused, events for undo and redo; as built (#3): groups by field, names of steps in the Edit menu; workspaces and autosave not there to test yet; as built (#3): undo and redo, and an interim file until the .hackcad file |
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |

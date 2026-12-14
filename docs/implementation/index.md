@@ -5,7 +5,8 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 
 - [Architecture](architecture/index.md)
 - [Build and libraries](architecture/build.md)
-- [Kernel adapter and C interface](architecture/kernel.md)
+- [Document store and C interface](architecture/document.md)
+- [Kernel adapter](architecture/kernel.md)
 
 ## Build and run
 

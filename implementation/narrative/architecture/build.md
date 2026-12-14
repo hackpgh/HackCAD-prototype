@@ -32,6 +32,7 @@ flowchart TD
 | `cmake/HackCADLibraries.cmake` | Finds the libraries and reports all missing ones in one message. |
 | `cmake/HackCADWarnings.cmake` | Warnings for our own code, as errors. |
 | `cmake/HackCADChecks.cmake` | Memory checks and coverage; see [Automatic builds](ci.md). |
+| `cmake/HackCADSchema.cmake` | Builds `hc_schema.json` into the core; see [Document store](document.md). |
 | `cmake/HackCADTests.cmake` | The functions that register tests with their label. |
 
 ## Options

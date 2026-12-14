@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.3.4 | 2026-12-14 | `ARCH.1`, `REQ.APP` | as built (#3): document store, command log, undo and the C interface |
 | 0.3.3 | 2026-12-14 | `ARCH.1`, `REQ.FEAT` | as built (#4): kernel adapter, extrude and mesh |
 | 0.3.2 | 2026-12-14 | `REQ.APP` | as built (#2): Clang in the presets, pinned actions, read-only workflow |
 | 0.3.1 | 2026-12-14 | `ARCH.1`, `REQ.APP` | Build system as built (#1) |

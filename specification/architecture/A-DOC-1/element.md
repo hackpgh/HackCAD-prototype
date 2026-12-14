@@ -2,22 +2,24 @@
 id: A-DOC-1
 title: Document store and command log
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.4
+rev: 1
 page: ARCH.1
 slot: elements
 order: 2
 level: component
 realizes: [F-APP-1, F-APP-2, F-TYPE-1, F-HIST-1, F-FAB-1, F-SKT-10, F-SKT-11]
-hash: c072f1b972e2
+hash: 5470b797d6ae
+refs: [A-FILE-1, A-PRM-1]
 ---
 
 P1: provides: `execute(command)` — checks and applies one command atomically; returns the new revision or the reason it was refused
-P2: provides: `undo()` and `redo()` — step through the log, across sketch, model and settings changes
-P3: provides: `snapshot(revision)` — an immutable view of the document for other components
+P2: provides: `undo()` and `redo()` — step through the log, across sketch, model and settings changes; commands sent as one group are one step
+P3: provides: `snapshot()` — an immutable view of the document as it is now, for other components and threads
 P4: provides: command registry — modules register command types with a schema, a check and an apply function
 P5: provides: change events — which parts, features and parameters a command touched
 P6: provides: reference graph — which items use an item, and a refusal that names the loop when a link would create a cycle
+P7: provides: `preview(command)` — what the document would be after a command, without a log entry or event
 U1: uses A-FILE-1 — appends each committed command to the journal; loads and saves the document
 U2: uses A-PRM-1 — checks expressions, names and parameter cycles before a command is accepted
 K1: Every change to the document MUST go through a registered command; no component edits the document directly
