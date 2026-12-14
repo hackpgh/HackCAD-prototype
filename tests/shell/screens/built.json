@@ -135,7 +135,7 @@
     "E1": {},
     "E2": {
       "except": {
-        "Orthographic": "after a click on it; viewport_test checks it"
+        "Orthographic": "after a click on it; viewport_camera_test checks it"
       }
     }
   }

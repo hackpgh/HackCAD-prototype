@@ -67,11 +67,17 @@ if(HACKCAD_BUILD_SHELL)
     target_link_libraries(status_bar_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(status_bar_test)
     # The 3D view, drawn into pictures. Skipped, and not passed, on a computer without a graphics device; see tests/shell/graphics.h.
-    add_executable(viewport_test shell/graphics.h shell/viewport_test.cpp)
-    target_link_libraries(viewport_test PRIVATE hackcad_shell hackcad_warnings)
-    hackcad_add_shell_test(viewport_test)
-    add_test(NAME shell.viewport_test_at_200_percent COMMAND viewport_test followsTheSize linesAreAsSharpAsTheScreen drawsABox)
-    hackcad_set_shell_environment(shell.viewport_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_render_test shell/graphics.h shell/viewport_fixture.h shell/viewport_render_test.cpp)
+    target_link_libraries(viewport_render_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_render_test)
+    add_test(NAME shell.viewport_render_test_at_200_percent COMMAND viewport_render_test followsTheSize linesAreAsSharpAsTheScreen drawsABox)
+    hackcad_set_shell_environment(shell.viewport_render_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_camera_test shell/graphics.h shell/viewport_fixture.h shell/viewport_camera_test.cpp)
+    target_link_libraries(viewport_camera_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_camera_test)
+    add_executable(viewport_pick_test shell/graphics.h shell/viewport_fixture.h shell/viewport_pick_test.cpp)
+    target_link_libraries(viewport_pick_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_pick_test)
     # The same in a real window. Not together with others, because it measures times and shares the display.
     add_executable(viewport_window_test shell/graphics.h shell/viewport_window_test.cpp)
     target_link_libraries(viewport_window_test PRIVATE hackcad_shell hackcad_warnings)
@@ -84,7 +90,8 @@ if(HACKCAD_BUILD_SHELL)
         set(platform xcb)
     endif()
     hackcad_set_shell_environment(shell.viewport_window_test "QT_QPA_PLATFORM=${platform}")
-    set_tests_properties(shell.viewport_test shell.viewport_test_at_200_percent shell.viewport_window_test PROPERTIES
+    set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
+        shell.viewport_pick_test shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     add_executable(screens_test shell/screen_check.cpp shell/screen_check.h shell/screens_test.cpp)
     target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""
