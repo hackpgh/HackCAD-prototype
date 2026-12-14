@@ -6,10 +6,10 @@ title: Automatic builds
 
 What GitHub does with every push and pull request. It realizes A-BLD-1 and implements R-APP-904 and R-APP-905.
 
-!!! warning "Not yet seen running"
-    On 14 December 2026 the workflow itself had not run on GitHub yet. Its steps had been tried by hand: the build,
-    tests, memory checks and coverage on a Mac and in an Ubuntu 26.04 container (ARM), the comment report in the container.
-    Nothing had been built on Windows, and neither the cache nor the uploads had been tried.
+!!! warning "Not yet green"
+    In the first run on GitHub, on 14 December 2026, `reports` passed and `linux-x64` stopped while building Qt's
+    libraries: the Ubuntu package `libltdl-dev` was missing. It has been added, but no run has confirmed it yet. The
+    failed job did store the libraries it had built, Open CASCADE among them.
 
 ## The jobs
 
@@ -64,6 +64,9 @@ GitHub never changes a stored cache, hence the run number: a run that built some
 run takes the newest that matches its preset, baseline and manifest, then its preset and baseline. vcpkg decides for
 each library whether the stored build still fits. A run that built nothing stores nothing. Only the three
 build jobs store; the other two need fewer libraries and would leave a smaller cache as the newest.
+
+On Linux, x64 needs more libraries than ARM: vcpkg builds D-Bus with systemd support on x64 only, which adds libsystemd,
+libmount, libxcrypt, libcap and others. A trial on an ARM computer therefore does not show what they need from Ubuntu.
 
 ## Doing the same on your computer
 

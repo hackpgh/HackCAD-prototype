@@ -33,7 +33,7 @@ flowchart LR
 |---|---|
 | The C interface gives only the app's name | Commands, events, queries and meshes (A-API-1) |
 | The core links Open CASCADE and Eigen but only its tests use them | A kernel adapter that extrudes and tessellates (A-KERN-1) |
-| Automatic builds are written but have not run on GitHub yet | Every push is built and tested on macOS, Linux and Windows (R-APP-904) |
+| Automatic builds run, but not yet with success on every system | Every push is built and tested on macOS, Linux and Windows (R-APP-904) |
 | No document, sketching, solids or 3D view | The components listed in the specification |
 
 Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first; its first issue, the build system, is done.
