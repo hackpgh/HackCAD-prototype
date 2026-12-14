@@ -6,7 +6,7 @@ title: Automatic builds
 
 What GitHub does with every push and pull request. It realizes A-BLD-1 and implements R-APP-904 and R-APP-905.
 
-All five jobs passed for the first time on 14 December 2026, in run 49243158561.
+All five jobs passed for the first time on 14 December 2026, in run 49243158561. The last run for issues 1 to 9 and 145, 49416743667, passed on macOS, Windows and Linux.
 
 
 ## The jobs

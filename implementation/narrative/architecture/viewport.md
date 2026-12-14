@@ -9,7 +9,7 @@ as far as they are built, and implements R-VIEW-001, R-VIEW-002 and R-VIEW-003.
 
 On 14 December 2026 every test of the 3D view passed on GitHub's Mac, Windows and Linux computers (run 49374607812) and on a Mac here.
 GitHub's Windows and Linux computers have no graphics hardware and draw with the processor: 500,000 triangles take 144 ms a picture on
-Windows and about 300 ms on Linux. Windows and Linux with graphics hardware have not been tried yet.
+Windows and about 300 ms on Linux. Windows and Linux with graphics hardware have not been tried yet. The last run for issues 1 to 9 and 145, 49416743667, passed on all three.
 
 ## Who does what
 

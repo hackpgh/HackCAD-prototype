@@ -114,8 +114,8 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 - **No reading back.** A shell learns the IDs of parts and features from events, but not their names or settings; that is
   `hc_query`, not built.
 - **Few commands in the app.** Only the units and the project type send one. The tests send the others.
-- **Workspaces.** The shortcuts work in the one window there is. R-APP-002.C6 asks for every workspace; the tabs come with
-  issue 8, and the test has to be extended there.
+- **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
+  R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.
 - The check for a repeated `id` reads the whole log. With very long logs, commands get slower in proportion.
 - A command that changes nothing, such as a rename to the same name, is logged and is an undo step.
