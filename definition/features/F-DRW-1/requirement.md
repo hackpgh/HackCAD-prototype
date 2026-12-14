@@ -10,6 +10,7 @@ order: 1
 source: [SRC-15#p11, SRC-15#p18, SRC-15#p41, SRC-16#p17, SRC-20#p16, SRC-20#p17]
 requires: [F-FEAT-1, F-SKT-8]
 hash: c10224c733cb
+pins: [definition@0.3.1]
 ---
 
 G1: Members need a paper drawing they can take to the bench, and drawing the views by hand from a 3D model is slow and goes out of date.

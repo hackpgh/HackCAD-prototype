@@ -10,6 +10,7 @@ order: 2
 source: [SRC-15#p17, SRC-15#p39, SRC-18#p5, SRC-18#p6, SRC-27#p3]
 requires: [F-PRM-1, F-TYPE-2]
 hash: 8eb41faafaf1
+pins: [definition@0.3.1]
 ---
 
 G1: A value lives where it belongs, so the project, a part, the printer and the stock each keep their own numbers.

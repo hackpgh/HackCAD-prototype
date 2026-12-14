@@ -10,6 +10,7 @@ order: 1
 source: [SRC-15#p4, SRC-15#p5, SRC-15#p6, SRC-15#p19, SRC-18#p29, SRC-18#p30]
 requires: [F-TYPE-2]
 hash: e18ca5a61664
+pins: [definition@0.3.1]
 ---
 
 G1: The app starts out fitted to what the member is making, without ever locking a tool away.

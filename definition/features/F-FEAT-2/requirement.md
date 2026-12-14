@@ -10,6 +10,7 @@ order: 2
 requires: [F-FEAT-1]
 source: [SRC-15#p16, SRC-15#p35, SRC-15#p36, SRC-15#p45, SRC-15#p57, SRC-16#p5, SRC-16#p6, SRC-16#p12]
 hash: 739d6b4e2130
+pins: [definition@0.3.1]
 ---
 
 G1: A member sees the result of every tool before accepting it.

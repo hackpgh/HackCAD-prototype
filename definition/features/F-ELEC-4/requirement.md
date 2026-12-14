@@ -10,6 +10,7 @@ order: 4
 source: [SRC-15#p7, SRC-15#p8, SRC-15#p32, SRC-15#p33, SRC-15#p45, SRC-15#p62, SRC-16#p31, SRC-21#p9, SRC-21#p10, SRC-21#p11, SRC-21#p14, SRC-28#p12, SRC-28#p13, SRC-28#p14, SRC-28#p19, SRC-29#p4, SRC-29#p10]
 requires: [F-ELEC-2, F-ELEC-3, F-ASM-4, F-CAM-8]
 hash: fed327b9a6bf
+pins: [definition@0.3.1]
 ---
 
 G1: A member whose breadboard works wants a board they can mill, without starting the circuit again or learning to lay out traces.

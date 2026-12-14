@@ -12,7 +12,7 @@
 
 **Done when.**
 
-- A 16-bit image gives a smooth relief at the chosen width and depth, and swapping the high shade turns it inside out (UC-1).
+- A 16-bit image gives a relief with the chosen width and maximum depth, with no step between neighbouring pixels larger than one grey level of the image, and swapping the high shade turns it inside out (UC-1).
 - A Blender sculpt imported as a mesh can be carved without remodelling it (UC-2).
 - A 300 x 300 mm relief at 0.1 mm resolution calculates in under 60 s, in the background, and can be cancelled (SRC-15#p56) (UC-1).
 - Places the finishing bit cannot reach are marked on the preview, and a smaller bit is offered (UC-1).

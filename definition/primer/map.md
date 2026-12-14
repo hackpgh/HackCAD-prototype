@@ -17,7 +17,7 @@ F-CAM-3 | requirements | active | 0.2.0 r0 | FEAT.CAM | Tool library, feeds and 
 F-CAM-4 | requirements | active | 0.2.0 r0 | FEAT.CAM | Toolpath and stock simulation
 F-CAM-5 | requirements | active | 0.3.0 r1 | FEAT.CAM | Safe G-code posting
 F-CAM-6 | requirements | active | 0.3.0 r1 | FEAT.CAM | Machine setup and air cut
-F-CAM-7 | requirements | active | 0.2.0 r0 | FEAT.CAM | Relief from depth maps
+F-CAM-7 | requirements | active | 0.3.1 r2 | FEAT.CAM | Relief from depth maps
 F-CAM-8 | requirements | active | 0.3.0 r1 | FEAT.CAM | PCB isolation milling
 F-DRW-1 | requirements | active | 0.2.0 r0 | FEAT.DRW | Drawing sheets and projected views
 F-DRW-2 | requirements | active | 0.2.0 r0 | FEAT.DRW | Section views and model dimensions on sheets
@@ -33,7 +33,7 @@ F-ELEC-7 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Electronics part check
 F-ELEC-8 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Printable build sheet
 F-ELEC-9 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Modules and measured boards on a mounting plate
 F-FAB-1 | requirements | active | 0.2.0 r0 | FEAT.FAB | Fabrication process per part
-F-FEAT-1 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Push-pull, extrude, revolve, sweep, loft
+F-FEAT-1 | requirements | active | 0.3.1 r1 | FEAT.FEAT | Push-pull, extrude, revolve, sweep, loft
 F-FEAT-11 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Decoration: import, emboss, engrave, scales
 F-FEAT-12 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Print features: snap fit, living hinge, diffuser, lip
 F-FEAT-2 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Live ghost preview
@@ -80,7 +80,7 @@ F-SKT-7 | requirements | active | 0.2.0 r0 | FEAT.SKT | Corners panel
 F-SKT-8 | requirements | active | 0.2.0 r0 | FEAT.SKT | Dimensions and dimension styles
 F-SKT-9 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch text
 F-TYPE-1 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Project type at creation, switchable, Show all tools
-F-TYPE-2 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Type profiles as data files
+F-TYPE-2 | requirements | active | 0.3.1 r1 | FEAT.TYPE | Type profiles as data files
 F-TYPE-3 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Workspace tabs and tool sets
 F-TYPE-4 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Guided mode
 F-TYPE-5 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Picture toolbar
@@ -89,7 +89,7 @@ F-VIEW-2 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Display modes
 F-VIEW-3 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Section view
 F-VIEW-4 | requirements | active | 0.2.0 r0 | FEAT.VIEW | See-through occluders
 F-VIEW-5 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Status block
-F-VIEW-6 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Appearance materials
+F-VIEW-6 | requirements | active | 0.3.1 r2 | FEAT.VIEW | Appearance materials
 F-VIEW-7 | requirements | active | 0.3.0 r0 | FEAT.VIEW | Measure
 F-WOOD-1 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Stock library
 F-WOOD-2 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Cut parts from stock with grain

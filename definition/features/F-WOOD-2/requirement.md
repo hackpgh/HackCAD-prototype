@@ -10,6 +10,7 @@ order: 2
 source: [SRC-15#p6, SRC-15#p19, SRC-15#p23, SRC-15#p25, SRC-16#p20, SRC-20#p5]
 requires: [F-WOOD-1, F-FEAT-1]
 hash: 623de5412820
+pins: [definition@0.3.1]
 ---
 
 G1: A part drawn as a plain box forgets which sheet it came from and which way its grain runs, so the cut list must be made by hand.

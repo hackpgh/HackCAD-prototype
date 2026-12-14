@@ -10,6 +10,7 @@ order: 1
 requires: [F-TYPE-2, F-PRM-2]
 source: [SRC-15#p2, SRC-15#p17, SRC-15#p18, SRC-15#p21, SRC-15#p25, SRC-15#p48, SRC-15#p49, SRC-15#p50, SRC-15#p51, SRC-15#p57, SRC-16#p14, SRC-20#p11, SRC-22#p5, SRC-27#p4, SRC-27#p19]
 hash: 63a2e6a529c6
+pins: [definition@0.3.1]
 ---
 
 G1: Members use real screws, motors, rails and boards from a library instead of drawing them from datasheets in every project.

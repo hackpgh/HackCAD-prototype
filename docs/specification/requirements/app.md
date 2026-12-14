@@ -40,7 +40,7 @@ There are no workspaces yet, so the shortcuts are proven in the one window there
 
 **Requirement.** The shell reaches the core only through plain C functions whose names begin with `hc_`. They create, open, save and close a document, execute a command, undo and redo, poll events and fetch a body's mesh. Commands and events are UTF-8 JSON that follow one published schema, and the interface reports the schema version. Every call that can fail returns a status, with the reason available separately. C++ exceptions never cross the interface. Null pointers, closed documents and text that is not JSON give an error instead of a crash. A mesh comes with positions, normals, triangles tagged with the face they belong to, and edge lines tagged with their edge.
 
-Until the `.hackcad` file exists (R-APP-004), `hc_save` writes the document's JSON text to the path it is given and `hc_open` reads it back; such files are not promised to open later. A message with a field the schema does not name is refused. A context stays after `hc_close`, and `hc_new` or `hc_open` gives it a document again; using it after `hc_destroy` is not detected.
+`hc_save` writes the project as a `.hackcad` file (R-APP-004) and `hc_open` reads it, so a file opens in a later version. A message with a field the schema does not name is refused. A context stays after `hc_close`, and `hc_new` or `hc_open` gives it a document again; using it after `hc_destroy` is not detected.
 
 The function list is version 0 and grows with each stage. The exact function names other than the `hc_` prefix are for the architecture element A-API-1 to fix.
 
@@ -436,9 +436,9 @@ The cache key ends with the number of the run, because GitHub never changes a st
 
 ### R-APP-906 — Tutorial steps run as scripts in the real window
 
-**Requires:** R-APP-902
+**Requires:** R-APP-902, R-APP-916
 
-**Requirement.** Each tutorial step becomes one Qt Test script. It finds controls by their object name, clicks, drags and types as a person would, waits until the model has finished rebuilding, and then checks the result by asking the core. Steps of one tutorial build on each other: the script for step 5 first replays steps 1 to 4, or opens the project those steps saved. Scripts are named after tutorial and step, such as `acceptance.S7.01`, and can be run one by one or all together.
+**Requirement.** Each tutorial step becomes one Qt Test script. It finds controls by their object name, clicks, drags and types as a person would, waits until the model has finished rebuilding, and then checks the result by asking the core with `hc_query` (R-APP-916), which must exist before the scripts can read a result. Steps of one tutorial build on each other: the script for step 5 first replays steps 1 to 4, or opens the project those steps saved. Scripts are named after tutorial and step, such as `acceptance.S7.01`, and can be run one by one or all together.
 
 The first scripts cover step 1 of three tutorials: the bins (S7: a 3D print project `bit-bins` with no tool sets), the camera slider (S2: `cam-slider`, 3D print, with Motion and Electronics) and the flying toaster (S8: `flying-toaster`, 3D print, with Motion and Electronics, millimetres).
 

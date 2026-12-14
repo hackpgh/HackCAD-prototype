@@ -10,6 +10,7 @@ order: 1
 source: [SRC-15#p13, SRC-15#p20, SRC-15#p21, SRC-15#p29, SRC-15#p46, SRC-18#p29, SRC-23#p17, SRC-22#p20]
 requires: [F-LIB-2, F-FEAT-1]
 hash: fbf85cb46d7d
+pins: [definition@0.3.1]
 ---
 
 G1: Real projects mix plywood, laser-cut panels, prints and bought parts, and each shop needs only its own files.

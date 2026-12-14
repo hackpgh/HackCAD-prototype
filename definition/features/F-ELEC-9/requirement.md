@@ -10,6 +10,7 @@ order: 9
 source: [SRC-15#p18, SRC-15#p50, SRC-18#p30, SRC-22#p18, SRC-23#p13, SRC-24#p20, SRC-27#p19, SRC-29#p4]
 requires: [F-LIB-1, F-LIB-2, F-FEAT-1, F-FEAT-5, F-FAB-1]
 hash: f452e238372f
+pins: [definition@0.3.1]
 ---
 
 G1: A member using ready-made modules instead of a custom board wants them held in the right place without measuring their holes.

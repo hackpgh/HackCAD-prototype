@@ -2,13 +2,15 @@
 id: F-FEAT-1
 title: Push-pull, extrude, revolve, sweep, loft
 status: active
-version: 0.2.0
-rev: 0
+version: 0.3.1
+rev: 1
 page: FEAT.FEAT
 slot: features
 order: 1
 source: [SRC-15#p8, SRC-15#p10, SRC-15#p16, SRC-15#p25, SRC-15#p40, SRC-16#p12, SRC-18#p8, SRC-18#p23, SRC-18#p24, SRC-18#p33, SRC-19#p13, SRC-20#p9, SRC-24#p5, SRC-24#p10, SRC-26#p7, SRC-27#p10]
-hash: 3aa4eca99200
+requires: [F-SKT-1]
+hash: dd97beb17a72
+refs: [F-FEAT-2, F-SKT-1, F-SKT-2, UC-1, UC-2]
 ---
 
 G1: A member turns a flat shape into a solid, or pushes a face of a solid, in one direct action that stays editable.
