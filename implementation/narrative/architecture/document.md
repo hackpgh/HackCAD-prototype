@@ -65,6 +65,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `edit_extrude` | `feature` and at least one of `width`, `depth`, `distance` | Undo Edit Extrude 1 |
 | `rename_feature` | `feature`, `name` | Undo Rename Plate |
 | `delete_feature` | `feature` | Undo Delete Plate |
+| `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
 
 - IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
   document, so the ID of something deleted is not given out again. After an undo it is, because the document is then
@@ -79,7 +80,7 @@ to the random test in `document_test.cpp`. Both tests fail until all of this is 
 
 ## The schema
 
-CMake turns `hc_schema.json` into bytes inside the core (`cmake/HackCADSchema.cmake`), so the file that is published is the
+CMake turns `hc_schema.json` into bytes inside the core (`cmake/HackCADData.cmake`), so the file that is published is the
 one that checks. `schema::check` knows only the keywords the file uses, and throws at any other instead of ignoring it.
 A JSON Schema library would have been a new dependency for about 150 lines.
 
@@ -94,6 +95,7 @@ There is one type, `document_changed`:
 
 `{"schema":1,"type":"document_changed","revision":5,"cause":"undo","added":[],"changed":[{"kind":"feature","id":"extrude-1"}],"removed":[],"undo":{"command":"add_extrude","name":"Extrude 1"},"redo":{"command":"edit_extrude","name":"Extrude 1"}}`
 
+- `kind` is `part`, `feature` or `setting`. The only setting so far has the ID `units`.
 - `cause` is `opened`, `command`, `undo` or `redo`. The first event of a document is `opened` and lists all that is in it.
 - `undo` and `redo` say which step comes next, or are missing. The shell puts the words around the name, so they can be
   translated.
@@ -109,7 +111,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 - **No reading back.** A shell learns the IDs of parts and features from events, but not their names or settings; that is
   `hc_query`, not built.
-- **Edit menu only.** Nothing in the app sends a command yet, so Undo stays disabled there. The tests send them.
+- **Few commands in the app.** Only the units in the status bar send one. The tests send the others.
 - **Workspaces.** The shortcuts work in the one window there is. R-APP-002.C6 asks for every workspace; the tabs come with
   issue 8, and the test has to be extended there.
 - **Refusals** are written to the program's log, not shown.

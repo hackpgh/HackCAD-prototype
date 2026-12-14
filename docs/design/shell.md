@@ -879,6 +879,8 @@ HStack(alignment: .top, spacing: 16) {
 
 - state folder unreachable: → amber "Can't reach ‹folder›. Using this computer's copy until it's back"
 - state language incomplete: → "‹language› is ‹n› % translated; the rest shows in English"
+- state space folder unreachable, on page "Files": → amber "Can't reach ‹folder›. Using the built-in project types"
+- state faulty project type file, on page "Files": → amber "‹file› is not used. ‹reason›", one line for each file
 
 **Elements.**
 

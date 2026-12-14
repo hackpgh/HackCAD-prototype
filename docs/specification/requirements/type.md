@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.2.0
+spec_version: 0.4.4
 status: draft
 updated: 2026-12-14
 page_id: REQ.TYPE
@@ -12,7 +12,7 @@ page_id: REQ.TYPE
 
 **Requires:** R-APP-009
 
-**Requirement.** Four project types ship as data files: Woodworking, 3D print, Electronics and Machining. Each gives start templates, default units, the order of toolbar groups and library shelves, the tool sets it includes, a drawing template and default exports.
+**Requirement.** Four project types ship as data files: Woodworking, 3D print, Electronics and Machining. Each gives start templates, default units, the order of toolbar groups and library shelves, the tool sets it includes, a drawing template and default exports. It also has one line that describes it on the start screen.
 
 | | Woodworking | 3D print | Electronics | Machining |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Decimal inches for machining is assumed, because the design allows inches or mil
 
 **Requires:** R-TYPE-001
 
-**Requirement.** Profiles are read from the app and then from the folder `profiles/` in the space's shared folder. A space file with the same ID replaces only the keys it contains, so a file that reorders the shelves changes nothing else. A file with a new ID adds a project type. Every file is checked. A faulty one is ignored as a whole, and the app names the file, the key and the reason. If the shared folder does not answer within 2 seconds (assumed), the built-in types are used. A project remembers its type and the built-in type that one was based on, so it opens on a computer without the space's files. Profiles are data and cannot run code.
+**Requirement.** Profiles are read from the app and then from the folder `profiles/` in the space's shared folder. A space file with the same ID replaces only the keys it contains, so a file that reorders the shelves changes nothing else. A file with a new ID adds a project type. It names one of the built-in types as `basedOn` and takes from it every key it does not have, as the app ships that type and not as another space file changed it; without a name it is shown by its ID. Only files ending in `.json` are read, hidden ones are passed over, and a space folder without `profiles/` simply has none. Every file is checked; one over 1 MB, or a second one with an ID already taken, is faulty too. A faulty one is ignored as a whole, and the app names the file, the key and the reason. If the shared folder does not answer within 2 seconds (assumed), the built-in types are used. A project remembers its type and the built-in type that one was based on, so it opens on a computer without the space's files. Profiles are data and cannot run code.
 
 **Rationale.** A space can adapt HackCAD to its shop (PT-3), and a typing mistake on the shared drive must not stop every lab computer.
 
@@ -203,4 +203,6 @@ How the card shrinks with experience is R-TYPE-014.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

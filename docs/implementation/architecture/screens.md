@@ -86,7 +86,7 @@ A new palette reaches open windows only while the event loop runs. A test that c
 
 ## Known limits
 
-- **Few elements.** `built.json` lists them. The menus File, Insert, Project and Help are there but greyed out, because
+- **Few elements.** `built.json` lists them. The menus Insert, Project and Help are there but greyed out, because
   they have no items yet. Whoever adds the first item enables the menu.
 - The screens with the 3D view are not checked on a computer without a graphics device; the report says so. Their picture shows two boards
   instead of the mockup's model, which no command can make yet.

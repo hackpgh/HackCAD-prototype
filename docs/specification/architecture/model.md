@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.3.0
+spec_version: 0.4.4
 status: draft
 updated: 2026-12-14
 page_id: ARCH.2
@@ -88,12 +88,13 @@ erDiagram
     int formatVersion
     string appVersion
     string name
-    enum projectType
+    string projectType
     list_enum_ toolSets
     enum units
     map properties
     string printerProfile
     list_LinkedFile_ linkedFiles
+    string basedOn
   }
   Drawingsheet {
     string id PK
@@ -265,12 +266,13 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F2 | formatVersion: int — version of the file format; older files are migrated on open |
 | F3 | appVersion: string — HackCAD version that last saved the file |
 | F4 | name: string — shown on the start screen and in title blocks |
-| F5 | projectType: enum — woodworking, print3d, electronics or machining |
+| F5 | projectType: string — woodworking, print3d, electronics, machining, or the ID of a type a space added |
 | F6 | toolSets: list<enum> · optional — extra groups turned on: motion, electronics, cnc, print3d, casting |
-| F7 | units: enum — mm or in, the default for typing and display |
+| F7 | units: enum — mm, in_fractions or in_decimals, the default for typing and display |
 | F8 | properties: map · optional — author, material note, revision and other title-block fields |
 | F9 | printerProfile: string · optional — the printer whose values fill the printer scope |
 | F10 | linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or step), content hash and mapped IDs of each linked file |
+| F11 | basedOn: string — the built-in type that projectType is based on, used when this computer does not know projectType |
 | R1 | parameters: → M-PRM-1 (0..*) — project-scope named values |
 | R2 | parameterSets: → M-PRM-2 (0..*) — copied sets and variant tables |
 | R3 | parts: → M-PART-1 (0..*) — every part made in the project |
@@ -715,6 +717,8 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |

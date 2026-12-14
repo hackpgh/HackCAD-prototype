@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.4.2
+spec_version: 0.4.4
 status: draft
 updated: 2026-12-14
 page_id: REQ.APP
@@ -136,7 +136,7 @@ The journal is replayed from the saved file, or from the new project, because th
 
 **Requires:** R-APP-001
 
-**Requirement.** Each project shows lengths in millimetres, inch fractions or decimal inches. This is only a way of showing them: changing it never changes a stored length. Fractions are rounded to the nearest 1/32 and reduced (`1 3/8`). Decimal inches have 3 places. Millimetres have at most 2 places, or 3 in machining projects, without trailing zeros (the 2 is assumed). When the shown text is not exact, the value is marked as rounded, and the rounded text is never saved. Resting the pointer on a length shows it in the other system. The unit can be changed from the status bar and undone.
+**Requirement.** Each project shows lengths in millimetres, inch fractions or decimal inches. This is only a way of showing them: changing it never changes a stored length. Fractions are rounded to the nearest 1/32 and reduced (`1 3/8`). Decimal inches have 3 places. Millimetres have at most 2 places, or 3 in machining projects, without trailing zeros (the 2 is assumed). When the shown text is not exact, the value is marked as rounded, and the rounded text is never saved. A difference below a millionth of a micrometre does not count as rounding, because that is only how computers store numbers. Resting the pointer on a length shows it in the other system; when the millimetre text itself is rounded, the exact millimetres are shown there too. The mark for a rounded value is `≈`. The unit can be changed from the status bar and undone.
 
 **Rationale.** Woodworkers read fractions, printers read millimetres, and a project often mixes both (AP-3). Rounding on screen must never creep into the part.
 
@@ -566,12 +566,14 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.4 | 2026-12-14 | as built (#7): what counts as rounded, its mark, and the exact millimetres on hover |
 | 0.4.2 | 2026-12-14 | as built (#5): several projects one after the other, Discard for one that was never saved, and what happens without the file; as built (#5): a second original gets a number; the app version stays with a newer format version; as built (#5): another try 60 s after a failure; how the tests fail a folder and judge delays; as built (#5): access rights and links are kept; failures of the real disk have a test case; as built (#5): stored without compression, deflate is read; what is refused; parameters, shells, library parts and the cache are not there to test yet |
 | 0.4.1 | 2026-12-14 | as built (#145): the app follows the system's light or dark setting; exceptions, other states and unlisted controls are checked; the clauses are copied into the code |
 | 0.3.4 | 2026-12-14 | as built (#3): optional group, unknown fields and repeated ids refused, events for undo and redo; as built (#3): groups by field, names of steps in the Edit menu; workspaces and autosave not there to test yet; as built (#3): undo and redo, and an interim file until the .hackcad file |
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.2 | 2026-12-14 | as built (#5): several projects one after the other, Discard for one that was never saved, and what happens without the file; as built (#5): a second original gets a number; the app version stays with a newer format version; as built (#5): another try 60 s after a failure; how the tests fail a folder and judge delays; as built (#5): access rights and links are kept; failures of the real disk have a test case; as built (#5): stored without compression, deflate is read; what is refused; parameters, shells, library parts and the cache are not there to test yet |
 | 0.4.1 | 2026-12-14 | as built (#145): the app follows the system's light or dark setting; exceptions, other states and unlisted controls are checked; the clauses are copied into the code |
 | 0.3.4 | 2026-12-14 | as built (#3): optional group, unknown fields and repeated ids refused, events for undo and redo; as built (#3): groups by field, names of steps in the Edit menu; workspaces and autosave not there to test yet; as built (#3): undo and redo, and an interim file until the .hackcad file |
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |

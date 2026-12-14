@@ -42,7 +42,7 @@ M-BODY-1 | model | active | 0.2.0 r0 | ARCH.2 | Body
 M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | 0.2.0 r0 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
-M-DOC-1 | model | active | 0.2.0 r0 | ARCH.2 | Document
+M-DOC-1 | model | active | 0.4.4 r1 | ARCH.2 | Document
 M-DRW-1 | model | active | 0.2.0 r0 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.2.0 r0 | ARCH.2 | Electronic part and net
 M-ELEC-2 | model | active | 0.2.0 r0 | ARCH.2 | Board and breadboard layout
@@ -63,7 +63,7 @@ R-APP-005 | requirements | active | 0.4.2 r1 | REQ.APP | Saving is stable, compl
 R-APP-006 | requirements | active | 0.4.2 r1 | REQ.APP | Old and newer files open
 R-APP-007 | requirements | active | 0.4.2 r1 | REQ.APP | Autosave
 R-APP-008 | requirements | active | 0.4.2 r1 | REQ.APP | Crash recovery by replay
-R-APP-009 | requirements | active | 0.2.0 r0 | REQ.APP | Project units and how values are shown
+R-APP-009 | requirements | active | 0.4.4 r1 | REQ.APP | Project units and how values are shown
 R-APP-010 | requirements | active | 0.2.0 r0 | REQ.APP | Type a length in any unit
 R-APP-011 | requirements | active | 0.2.0 r0 | REQ.APP | Save, close and the status bar
 R-APP-012 | requirements | active | 0.2.0 r0 | REQ.APP | Build a problem report
@@ -375,8 +375,8 @@ R-SKT-042 | requirements | active | 0.2.0 r0 | REQ.SKT | Text in a sketch become
 R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow their source
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
 R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch shapes both sides of a join
-R-TYPE-001 | requirements | active | 0.2.0 r0 | REQ.TYPE | The four built-in project types
-R-TYPE-002 | requirements | active | 0.2.0 r0 | REQ.TYPE | Space profiles override built-in ones
+R-TYPE-001 | requirements | active | 0.4.4 r1 | REQ.TYPE | The four built-in project types
+R-TYPE-002 | requirements | active | 0.4.4 r1 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
 R-TYPE-004 | requirements | active | 0.2.0 r0 | REQ.TYPE | Main window with fixed regions
 R-TYPE-005 | requirements | active | 0.2.0 r0 | REQ.TYPE | Workspace tabs keep everything

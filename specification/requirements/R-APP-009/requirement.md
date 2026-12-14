@@ -2,8 +2,8 @@
 id: R-APP-009
 title: Project units and how values are shown
 status: active
-version: 0.2.0
-rev: 0
+version: 0.4.4
+rev: 1
 page: REQ.APP
 slot: reqs
 order: 9
@@ -11,7 +11,8 @@ source: [F-APP-1.AC2, F-APP-1.C3, SRC-16#p10, SRC-15#p5]
 constrained_by: [A-DOC-1, M-DOC-1, A-UI-1]
 design: [UXR-SHELL-005, SCR-SHELL-04.E2]
 requires: [R-APP-001]
-hash: d7c2342f001e
+hash: 83ff84fa580e
+refs: [A-DOC-1, A-UI-1]
 ---
 
 C1: A-DOC-1 MUST store one display unit per document (millimetres, inches as fractions, or inches as decimals) and MUST NOT change any stored length when it changes.

@@ -1,0 +1,16 @@
+---
+requirement: R-TYPE-001
+title: The four built-in project types
+status: implemented
+version: 0.4.4
+date: 2026-12-14
+issue: 7
+---
+
+# R-TYPE-001 — The four built-in project types
+
+<!-- written by `vio-docs ledger record`; never edit -->
+
+| Version | Date | Status | Issue | Change in the code | Pages |
+|---|---|---|---|---|---|
+| 0.4.4 | 2026-12-14 | implemented | #7 | Four project types and five tool sets as data files built into the core, with a catalogue of known tool groups and shelves; unknown IDs are left out and logged once. Passed on macOS; Linux and Windows not run yet. | [Units and project types](../narrative/architecture/units-and-types.md) |

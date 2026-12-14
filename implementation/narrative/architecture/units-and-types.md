@@ -1,0 +1,106 @@
+---
+title: Units and project types
+---
+
+# Units and project types
+
+How a project shows and reads lengths, what a project type is, where a space puts its own, and where the choices of a member are
+kept. It realizes A-PROF-1 and part of A-DOC-1 and A-UI-1 as far as they are built, and implements R-APP-009, R-APP-010,
+R-TYPE-001, R-TYPE-002 and the setting of R-VIEW-002.C2.
+
+On 14 December 2026 every test case passed on macOS. Windows and Linux had not run them yet.
+
+## Who does what
+
+```mermaid
+flowchart TD
+  data["data/profiles/*.json<br/><small>built into the core</small>"] --> profiles["core/profiles.cpp"]
+  space["‹space folder›/profiles/*.json"] -->|"2 s at most"| profiles
+  profiles -->|hc_load_profiles| types["ProjectTypes<br/><small>reads beside the windows</small>"]
+  settings["Settings<br/><small>settings.ini</small>"] -->|space folder| types
+  settings -->|navigation| viewport["Viewport"]
+  dialog["SettingsDialog<br/><small>DLG-SHELL-03</small>"] --> settings
+  types -->|"what is wrong"| dialog
+  types --> project["Project"]
+  units["core/units.cpp"] -->|"hc_show_length, hc_read_length"| project
+  project --> field["LengthField"]
+  project --> status["StatusBar<br/><small>units, SCR-SHELL-04.E2</small>"]
+  status -->|set_units| project
+```
+
+| File | What it does |
+|---|---|
+| `src/core/units.h` | From millimetres to text and back |
+| `src/core/profiles.h` | Project types and tool sets: the built-in ones, changed and extended by a space's files |
+| `data/` | `profiles/` with the four types, `tool_sets.json`, and `catalogue.json` with every tool group and shelf this version knows |
+| `cmake/HackCADData.cmake` | Builds these files and the schema into the core |
+| `src/shell/project_types.h` | `ProjectTypes`: reads the types on a thread and keeps what was wrong |
+| `src/shell/settings.h` | `Settings`: what a member or a computer chose |
+| `src/shell/settings_dialog.h` | `SettingsDialog`: the pages Navigation and Files so far |
+| `src/shell/length_field.h` | `LengthField`: the field for a length |
+
+## Lengths
+
+Every length is kept in millimetres as a 64-bit number. The units of a project only decide on its text, so changing them cannot
+change a length. `set_units` is a command like any other and can be undone.
+
+| Units | 25 mm shows as | Places |
+|---|---|---|
+| `in_fractions` | `31/32`, rounded | nearest 1/32, reduced |
+| `in_decimals` | `0.984`, rounded | always 3 |
+| `mm` | `25` | at most 2, machining 3 |
+
+A text is rounded when reading it back gives another length, by more than a millionth of a micrometre.
+
+`read_length()` takes `25`, `2.5 cm`, `0,75"`, `1-3/8`, `1 3/8 in` and `1'`, with a point or a comma. A number alone is in the units
+of the project. For anything else it quotes what it could not read. A formula such as `2*w` is told apart, with the status
+`HC_FORMULA`, so that the expressions of a later issue can take over there. Nothing here asks the system for its language.
+
+**LengthField** remembers the length and the text it showed. Only a text that somebody changed is read, so leaving the field never
+writes a rounded number back. A wrong text stays, the field turns amber and says why, and the length stays as it was. Escape brings
+the old text back.
+
+## Project types
+
+A type is data: name, line of description, start templates, units, tool groups, shelves, tool sets, drawing template and exports. The
+schema has it as `profile`.
+
+A space puts its files into `profiles` in its space folder:
+
+`{"id":"jewelry","name":"Jewelry","basedOn":"print3d","shelves":["hardware"]}`
+
+- A file with the ID of a built-in type replaces only the keys it has.
+- A file with a new ID adds a type. It needs `basedOn`, and takes what it leaves out from that type as the app ships it.
+- A faulty file is ignored as a whole, and page Files of the settings says which and why.
+- A tool group or shelf that is not in `catalogue.json` is left out and logged once. **Whoever builds a new tool group or shelf adds
+  its ID there.**
+- A shared drive may not answer. The core reads it on a thread, waits 2 seconds and goes on with the built-in types. `ProjectTypes` does
+  that away from the windows, so nothing freezes meanwhile.
+
+A project keeps the ID of its type and the built-in type that one is based on. `hc_get_project` gives both: when `used_type` differs
+from `type`, this computer does not know the type and opens the project as the built-in one. Saving keeps the original ID.
+
+## Settings
+
+`settings.ini` is in the app's configuration folder; only `main.cpp` names it. A choice is written when it is made, and its signal
+reaches the windows at once. File ▸ Settings… opens the dialog; on macOS it is in the app menu.
+
+A test makes `Settings` without a file name, or with one in a temporary folder.
+
+## Tests
+
+| Test | What it covers |
+|---|---|
+| `units_test.cpp` | Texts for lengths, reading them, switching back and forth |
+| `profiles_test.cpp` | The shipped types, a space's files, faulty ones, a folder that is gone or does not answer |
+| `length_field_test` | The field, the hover, and the units in the status bar |
+| `settings_test` | Settings in a file, the dialog, and the space folder |
+
+## Known limits
+
+- **No screen of the app shows a length yet.** `LengthField` is finished and tested, and waits for the first panel with a dimension.
+- **No formulas** in a length field until expressions exist.
+- **No way to choose a type in the app yet**, and nothing says that a project was opened as another type. Both come with the start
+  screen (issue 8).
+- **Tool sets** are described, but a project does not store which ones were added.
+- **The settings have two of six pages**, and "Member profile folder" is missing on page Files.

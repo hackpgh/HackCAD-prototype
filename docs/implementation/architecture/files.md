@@ -39,7 +39,7 @@ flowchart TD
 
 | Entry | What HackCAD does with it |
 |---|---|
-| `manifest.json` | Format version, app version, units, title, author, licence |
+| `manifest.json` | Format version, app version, units, the [project type](units-and-types.md) and the built-in type it is based on, title, author, licence |
 | `document.json` | Parts and features |
 | `library/` | An empty folder in a new file; what is in it is kept |
 | `cache/` | Dropped, since nothing reads or makes it yet |
@@ -60,6 +60,11 @@ the file is the old or the new one, never half of each.
 
 1. Add a step to `current_format().upgrades` in `files.cpp`. The number of steps is the format version, so this raises it.
 2. Put a file of the new version into `tests/core/samples/`, with the volumes it has to give. Never remove an old one.
+
+| Version | What changed |
+|---|---|
+| 0 | The first one. `units` is `mm` or `in` |
+| 1 | `units` is `mm`, `in_fractions` or `in_decimals`; `projectType` and `basedOn` are new. A project of version 0 in inches becomes woodworking in fractions, one in millimetres becomes 3D print |
 
 Opening runs the missing steps in order. Before such a file is saved for the first time, the original is copied to
 `‹name›.v<N>.hackcad`, or `‹name›.v<N>-2.hackcad` when another file has that name.

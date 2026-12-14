@@ -78,7 +78,7 @@ The camera has a centre, two angles and a height. The second angle stops at stra
 Orthographic and perspective show the plane through the centre at the same size.
 
 An orbit turns around what is under the pointer, or the centre of the model. `setNavigation()` chooses between SketchUp's and Fusion's
-buttons; no setting calls it yet. A jump takes 200 ms, and none when the system asks for less motion and Qt is 6.12 or newer.
+buttons, as page Navigation of the [settings](units-and-types.md) says. A jump takes 200 ms, and none when the system asks for less motion and Qt is 6.12 or newer.
 
 ## Selecting
 
@@ -117,7 +117,6 @@ Without a device the last two are reported as skipped, with the reason. Where `H
 
 - R-VIEW-001.C1: no drawing into a Wayland window; the picture is copied instead. `QT_QPA_PLATFORM=xcb` avoids that.
 - R-VIEW-001.C6: saving works without graphics, but there is no Save in the menu yet.
-- R-VIEW-002.C2: nothing in the app offers Fusion style yet; DLG-SHELL-03 is to call `setNavigation()`.
 - R-VIEW-002.C3: two fingers orbit only where Qt reports the gesture, which is macOS. Elsewhere they zoom like a wheel.
 - R-VIEW-003.C7: the viewport is the only place that shows the selection; there is no tree or timeline.
 - A-REND-1.K2: no lighter meshes for large models.

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.4.4 | 2026-12-14 | `ARCH.2`, `REQ.APP`, `REQ.TYPE` | As built (#7): units per document and project types as data |
 | 0.4.3 | 2026-12-14 | `ARCH.1`, `REQ.VIEW` | As built (#6): the 3D view, its camera and selecting |
 | 0.4.2 | 2026-12-14 | `ARCH.1`, `REQ.APP` | As built: project files, autosave and crash recovery (#5) |
 | 0.4.1 | 2026-12-14 | `REQ.APP` | Screens match their mockups, as built (#145) |

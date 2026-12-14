@@ -2,8 +2,8 @@
 id: R-TYPE-001
 title: The four built-in project types
 status: active
-version: 0.2.0
-rev: 0
+version: 0.4.4
+rev: 1
 page: REQ.TYPE
 slot: reqs
 order: 1
@@ -11,7 +11,8 @@ source: [F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.C2, F-TYPE-2.C1, SRC-15#p5, SRC-15
 constrained_by: [A-PROF-1]
 design: [SCR-SHELL-01.E1, SCR-SHELL-01.E3]
 requires: [R-APP-009]
-hash: e710c219f4a5
+hash: 7b1d5c6fc49b
+refs: [A-PROF-1]
 ---
 
 C1: A-PROF-1 MUST ship four type profiles with the IDs `woodworking`, `print3d`, `electronics` and `machining`, each as one data file.
