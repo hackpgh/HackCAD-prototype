@@ -13,7 +13,7 @@ satisfies: [F-ASM-3.AC3, F-ASM-3.AC4, F-ASM-3.AC5]
 screens: [SCR-ASM-03, SCR-ASM-01]
 source: [SRC-27#p24, SRC-19#p26, SRC-22#p20]
 hash: d62b9ef31412
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Leave with one page of what to print, cut and buy.

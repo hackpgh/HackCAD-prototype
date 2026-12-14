@@ -13,7 +13,7 @@ satisfies: [F-ELEC-3.AC6, F-ELEC-3.AC7, F-ELEC-3.AC10, F-ELEC-3.AC11, F-ELEC-3.A
 screens: [SCR-ELEC-01, SCR-ELEC-02, SCR-ELEC-03]
 maturity: draft
 hash: 178b4aec8cd3
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: See the same circuit as a schematic, a breadboard or a board.

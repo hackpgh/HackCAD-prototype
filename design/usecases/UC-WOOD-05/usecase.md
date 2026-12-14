@@ -12,7 +12,7 @@ satisfies: [F-WOOD-1.AC4, F-WOOD-2.AC3, F-WOOD-2.AC5, F-WOOD-7.AC1, F-WOOD-7.AC2
 screens: [SCR-WOOD-01, SCR-WOOD-08, DLG-WOOD-03]
 source: [SRC-15#p9, SRC-23#p18, SRC-26#p4, SRC-26#p17, SRC-26#p18]
 hash: 85af4a37addf
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Leave for the lumber yard and the shop with the right papers (SRC-15#p9 UC-11, second half).

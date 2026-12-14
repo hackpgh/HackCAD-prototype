@@ -13,7 +13,7 @@ screens: [SCR-WOOD-01, SCR-WOOD-02, SCR-WOOD-03, SCR-WOOD-04]
 flow: FL-WOOD-01
 source: [SRC-15#p9, SRC-15#p11, SRC-16#p20]
 hash: 92dfa7a941f4
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Build from real stock, with joints that fit (SRC-15#p9 UC-11, first half).

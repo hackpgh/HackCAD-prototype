@@ -14,7 +14,7 @@ screens: [SCR-SHELL-02, SCR-HELP-03]
 flow: FL-HELP-03
 source: [SRC-16#p13, SRC-16#p14, SRC-15#p9]
 hash: 8d001a5b9bb0
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Understand why a step failed and get the model building again.

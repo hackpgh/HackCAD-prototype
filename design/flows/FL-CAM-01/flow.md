@@ -9,7 +9,7 @@ area: CAM
 serves: [F-CAM-5]
 realizes: [UC-CAM-05]
 hash: 655a9899f9d5
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 N1: start "Post G-code clicked" [DLG-CAM-03] → N2

@@ -13,7 +13,7 @@ satisfies: [F-CAM-2.AC3, F-CAM-2.AC4, F-CAM-4.AC4]
 screens: [DLG-CAM-01, SCR-CAM-02, SCR-CAM-03]
 source: [SRC-22#p14, SRC-22#p15]
 hash: 9470e2f7bb97
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Finish a casting on its own shape, held in soft jaws.

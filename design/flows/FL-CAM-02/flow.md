@@ -9,7 +9,7 @@ area: CAM
 serves: [F-CAM-6]
 realizes: [UC-CAM-04]
 hash: 5d6a89dbab7c
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 N1: start "New machine or Finish setup" [DLG-CAM-04] → N2

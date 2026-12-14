@@ -11,7 +11,7 @@ satisfies: [F-CAM-1.AC2]
 applies_to: [DLG-CAM-01, SCR-CAM-02]
 source: [SRC-16#p32, SRC-15#p25, SRC-15#p27]
 hash: 314d380cdcc2
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 C1: Zero, Stock margin, every operation name, Passes, Overlap, Chip load and Bitsetter MUST have an explanation of one sentence, shown on hover and on keyboard focus.

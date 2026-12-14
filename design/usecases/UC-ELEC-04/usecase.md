@@ -14,7 +14,7 @@ screens: [SCR-ELEC-01, DLG-ELEC-02, SCR-ELEC-02, SCR-ELEC-05]
 flow: FL-ELEC-03
 maturity: draft
 hash: dbcae4ee373b
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Turn a working breadboard into a board that can be milled.

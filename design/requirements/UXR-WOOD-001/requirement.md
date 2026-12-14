@@ -11,7 +11,7 @@ satisfies: [F-WOOD-1.AC1, F-WOOD-7.AC5]
 applies_to: [SCR-WOOD-01, SCR-WOOD-02, SCR-WOOD-08, DLG-WOOD-01]
 source: [SRC-16#p10, SRC-16#p32]
 hash: ec47a473a3d9
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 C1: Lengths in woodworking projects MUST be shown as fractions to the nearest 1/32 in, with the exact decimal on hover.

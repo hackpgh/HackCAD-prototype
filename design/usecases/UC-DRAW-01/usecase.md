@@ -13,7 +13,7 @@ screens: [DLG-DRAW-01, SCR-DRAW-01]
 flow: FL-DRAW-01
 source: [SRC-15#p9, SRC-16#p17, SRC-20#p16, SRC-20#p17]
 hash: 4c20e4ed5e0f
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Get a true-scale, dimensioned sheet of a part (SRC-15#p9 UC-05).

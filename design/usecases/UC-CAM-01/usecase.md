@@ -13,7 +13,7 @@ satisfies: [F-CAM-1.AC1, F-CAM-1.AC2, F-CAM-1.AC4, F-CAM-1.AC6, F-CAM-2.AC1, F-C
 screens: [SCR-CAM-01, DLG-CAM-01, SCR-CAM-02, SCR-CAM-06, DLG-CAM-02, SCR-CAM-03]
 source: [SRC-15#p9, SRC-16#p24, SRC-16#p25, SRC-20#p18]
 hash: 82278bc6212a
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Turn a model with pockets, text and holes into a simulated two-sided job (SRC-15's UC-16).

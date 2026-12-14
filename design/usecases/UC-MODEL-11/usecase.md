@@ -13,7 +13,7 @@ satisfies: [F-FEAT-11.AC1, F-FEAT-11.AC2, F-FEAT-11.AC3, F-FEAT-11.AC4, F-FEAT-1
 screens: [SCR-MODEL-14]
 source: [SRC-20#p12, SRC-23#p12, SRC-24#p22, SRC-26#p15]
 hash: b565e4ee0df5
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Raised or sunk lettering, artwork or a ruler of exact size.

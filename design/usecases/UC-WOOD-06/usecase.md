@@ -12,7 +12,7 @@ satisfies: [F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4]
 screens: [SCR-WOOD-09]
 source: [SRC-23#p9, SRC-23#p17]
 hash: 2f0d904a6615
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Send each part to the machine that makes it.

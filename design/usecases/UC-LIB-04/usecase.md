@@ -13,7 +13,7 @@ satisfies: [F-LIB-3.AC6]
 screens: [SCR-LIB-01, DLG-LIB-04]
 source: [SRC-15#p29, SRC-18#p40, SRC-25#p17]
 hash: a013426f4900
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Tell the owner about a better size or a mistake.

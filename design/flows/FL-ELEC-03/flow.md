@@ -10,7 +10,7 @@ serves: [F-ELEC-4, F-ELEC-2]
 realizes: [UC-ELEC-04]
 maturity: draft
 hash: ad2ef5fa5c3b
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 N1: start "Promote" [DLG-ELEC-02] → N2

@@ -13,7 +13,7 @@ satisfies: [F-FEAT-12.AC1, F-FEAT-12.AC2, F-FEAT-12.AC3, F-FEAT-12.AC4]
 screens: [SCR-MODEL-15]
 source: [SRC-24#p9, SRC-24#p19]
 hash: 063a5f30078e
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: A printed mechanism or window with the right gaps.

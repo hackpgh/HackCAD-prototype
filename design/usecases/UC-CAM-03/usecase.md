@@ -13,7 +13,7 @@ satisfies: [F-CAM-8.AC1, F-CAM-8.AC2, F-CAM-8.AC3, F-CAM-8.AC4, F-CAM-8.AC5, F-C
 screens: [SCR-CAM-05, DLG-CAM-06, SCR-CAM-03, DLG-CAM-03]
 source: [SRC-15#p10, SRC-16#p26, SRC-19#p25, SRC-21#p14]
 hash: 28b239873e7b
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Go from a board to a checked board-milling job (SRC-15's UC-18).

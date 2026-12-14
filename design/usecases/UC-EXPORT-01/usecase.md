@@ -14,7 +14,7 @@ screens: [DLG-EXPORT-01]
 flow: FL-EXPORT-01
 source: [SRC-15#p9, SRC-16#p18]
 hash: fee623b14f21
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Get files that the slicer opens at the right size without repairs.

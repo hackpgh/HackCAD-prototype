@@ -12,7 +12,7 @@ satisfies: [F-DRW-1.AC4, F-DRW-1.AC5]
 screens: [SCR-DRAW-01]
 source: [SRC-16#p18]
 hash: 893edbdfbb62
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Keep a sheet true after a change.

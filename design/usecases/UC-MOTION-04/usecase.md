@@ -13,7 +13,7 @@ satisfies: [F-MOT-3.AC1, F-MOT-3.AC2, F-MOT-3.AC3, F-MOT-3.AC4, F-MOT-3.AC5, F-M
 screens: [DLG-MOTION-03, DLG-MOTION-04, DLG-MOTION-05, DLG-MOTION-01]
 source: [SRC-24#p14, SRC-24#p15, SRC-24#p17, SRC-15#p21]
 hash: ad0cbd159daa
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Find lengths that give the motion, make the bars, and copy the mechanism to the other side.

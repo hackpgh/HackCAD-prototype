@@ -12,7 +12,7 @@ satisfies: [F-DRW-2.AC3, F-DRW-3.AC1, F-DRW-3.AC2, F-DRW-3.AC3, F-DRW-4.AC1, F-D
 screens: [SCR-DRAW-01]
 source: [SRC-15#p9, SRC-16#p24, SRC-22#p19]
 hash: a1efbf919bac
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Make a drawing a machinist can work from (SRC-15#p9 UC-15).

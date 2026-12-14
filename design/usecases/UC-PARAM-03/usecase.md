@@ -13,7 +13,7 @@ screens: [SCR-PARAM-01, DLG-PARAM-03]
 source: [SRC-15#p39, SRC-18#p6]
 maturity: draft
 hash: b419d55f0427
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Reuse a system's sizes in a second project.

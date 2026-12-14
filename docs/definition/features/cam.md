@@ -1,6 +1,6 @@
 ---
 title: "Features: CAM"
-def_version: 0.3.0
+def_version: 0.3.1
 status: draft
 updated: 2026-12-14
 page_id: FEAT.CAM
@@ -343,7 +343,7 @@ page_id: FEAT.CAM
 
 **Done when.**
 
-- A 16-bit image gives a smooth relief at the chosen width and depth, and swapping the high shade turns it inside out (UC-1).
+- A 16-bit image gives a relief with the chosen width and maximum depth, with no step between neighbouring pixels larger than one grey level of the image, and swapping the high shade turns it inside out (UC-1).
 - A Blender sculpt imported as a mesh can be carved without remodelling it (UC-2).
 - A 300 x 300 mm relief at 0.1 mm resolution calculates in under 60 s, in the background, and can be cancelled (SRC-15#p56) (UC-1).
 - Places the finishing bit cannot reach are marked on the preview, and a smaller bit is offered (UC-1).
@@ -429,6 +429,8 @@ page_id: FEAT.CAM
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -13,7 +13,7 @@ satisfies: [F-ELEC-5.AC7, F-ELEC-5.AC8, F-ELEC-5.AC9, F-ELEC-5.AC10]
 screens: [SCR-ELEC-02]
 maturity: draft
 hash: 658840bb6121
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Make a screen or button sit exactly at its opening.

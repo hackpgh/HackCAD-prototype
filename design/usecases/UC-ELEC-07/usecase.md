@@ -13,7 +13,7 @@ satisfies: [F-ELEC-9.AC1, F-ELEC-9.AC2, F-ELEC-9.AC3, F-ELEC-9.AC4, F-ELEC-9.AC5
 screens: [DLG-ELEC-06, DLG-ELEC-07, DLG-ELEC-08, SCR-ELEC-09]
 maturity: draft
 hash: de7cd21506e3
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Hold ready-made boards in place without measuring hole patterns by hand.

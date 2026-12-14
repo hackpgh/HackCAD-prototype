@@ -1,6 +1,6 @@
 ---
 title: "Features: Modelling features"
-def_version: 0.2.0
+def_version: 0.3.1
 status: draft
 updated: 2026-12-14
 page_id: FEAT.FEAT
@@ -9,6 +9,8 @@ page_id: FEAT.FEAT
 # Features: Modelling features
 
 ### F-FEAT-1 — Push-pull, extrude, revolve, sweep, loft
+
+**Requires:** F-SKT-1
 
 **Problem.** Members want the directness of SketchUp and Shapr3D, where a face is simply pulled, together with exact sizes that can be changed later.
 
@@ -318,4 +320,6 @@ page_id: FEAT.FEAT
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

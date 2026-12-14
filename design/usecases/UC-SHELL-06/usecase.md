@@ -14,7 +14,7 @@ screens: [SCR-SHELL-05]
 flow: FL-SHELL-06
 source: [SRC-16#p33, SRC-28#p21, SRC-28#p22]
 hash: 92d2bf709edf
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Choose the right tool from its picture, and later take the space back.

@@ -13,7 +13,7 @@ screens: [SCR-SKETCH-05]
 source: [SRC-18#p18, SRC-23#p12, SRC-24#p22]
 maturity: draft
 hash: 1522cadfcdde
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Put readable labels on a face as outlines.

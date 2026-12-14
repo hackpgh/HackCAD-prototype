@@ -14,7 +14,7 @@ screens: [SCR-MODEL-05, SCR-MODEL-02]
 flow: FL-MODEL-01
 source: [SRC-15#p10 UC-01, SRC-16#p12, SRC-20#p9]
 hash: 872354eaa522
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Turn a flat region or a face into a solid, a pocket or a thicker part of an exact size.

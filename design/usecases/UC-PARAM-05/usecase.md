@@ -13,7 +13,7 @@ screens: [SCR-PARAM-04, SCR-PARAM-01]
 source: [SRC-18#p31, SRC-18#p32, SRC-25#p12]
 maturity: draft
 hash: 10dad047ebb5
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Make the magnet holes optional.

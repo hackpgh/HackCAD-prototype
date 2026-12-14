@@ -13,7 +13,7 @@ satisfies: [F-ELEC-8.AC1, F-ELEC-8.AC2, F-ELEC-8.AC3, F-ELEC-8.AC4, F-ELEC-8.AC5
 screens: [SCR-ELEC-08]
 maturity: draft
 hash: 7f06064cb496
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Solder every part in the right place without the computer.

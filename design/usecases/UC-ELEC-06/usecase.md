@@ -14,7 +14,7 @@ screens: [SCR-ELEC-06, SCR-ELEC-07, SCR-ELEC-09, DLG-ELEC-05]
 flow: FL-ELEC-04
 maturity: draft
 hash: fa8592ed1b3a
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Know every wire of the machine, and give the firmware the same pins and numbers.

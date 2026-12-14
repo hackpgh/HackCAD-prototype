@@ -13,7 +13,7 @@ satisfies: [F-ELEC-5.AC1, F-ELEC-5.AC2, F-ELEC-5.AC3, F-ELEC-5.AC4, F-ELEC-5.AC5
 screens: [DLG-ELEC-03, DLG-ELEC-04, SCR-ELEC-02]
 maturity: draft
 hash: 478441147e85
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Print a case that fits the board, its ports and its buttons.

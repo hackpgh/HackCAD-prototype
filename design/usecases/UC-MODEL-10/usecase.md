@@ -13,7 +13,7 @@ satisfies: [F-FEAT-9.AC1, F-FEAT-9.AC2, F-FEAT-9.AC3, F-FEAT-1.AC5, F-FEAT-1.AC6
 screens: [SCR-MODEL-12, SCR-MODEL-13]
 source: [SRC-25#p5, SRC-25#p7, SRC-25#p9, SRC-24#p10]
 hash: e7080b80fae4
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: The same shape along every picked edge, or along a path.

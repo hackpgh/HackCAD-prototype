@@ -13,7 +13,7 @@ screens: [SCR-PRINT-01, SCR-PRINT-02]
 flow: FL-PRINT-01
 source: [SRC-15#p9, SRC-16#p21, SRC-24#p22, SRC-24#p23]
 hash: 171699abc915
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Turn finished bodies into plates with the right colours and as little support as possible (SRC-15#p9 UC-12).

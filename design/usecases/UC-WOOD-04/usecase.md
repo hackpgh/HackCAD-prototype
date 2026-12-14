@@ -12,7 +12,7 @@ satisfies: [F-WOOD-6.AC1, F-WOOD-6.AC2, F-WOOD-6.AC3]
 screens: [SCR-WOOD-07]
 source: [SRC-26#p15]
 hash: 42d1352df181
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Set a shape of one wood into another.

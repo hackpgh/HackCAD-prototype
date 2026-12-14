@@ -13,7 +13,7 @@ satisfies: [F-MOT-4.AC1, F-MOT-4.AC2, F-MOT-4.AC3, F-MOT-4.AC4]
 screens: [DLG-MOTION-06]
 source: [SRC-26#p13, SRC-26#p14]
 hash: d30cff2b707c
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Choose lift hardware that suits the panel it carries.

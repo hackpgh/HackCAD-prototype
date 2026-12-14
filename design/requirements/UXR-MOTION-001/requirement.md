@@ -11,7 +11,7 @@ satisfies: [F-MOT-1.AC1]
 applies_to: [DLG-MOTION-01, DLG-MOTION-02, DLG-MOTION-05]
 source: [SRC-16#p31, SRC-27#p25]
 hash: fb03f1c5cccc
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 C1: A tool that makes something that moves MUST also make its joints, links and drive, in one step that can be undone.

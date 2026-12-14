@@ -14,7 +14,7 @@ screens: [DLG-EXPORT-04]
 flow: FL-EXPORT-03
 source: [SRC-15#p18, SRC-15#p2]
 hash: b40f40e3c93b
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Keep using earlier work from Fusion or Blender.

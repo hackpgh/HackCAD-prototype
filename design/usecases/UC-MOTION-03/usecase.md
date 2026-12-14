@@ -13,7 +13,7 @@ satisfies: [F-MOT-2.AC1, F-MOT-2.AC2, F-MOT-2.AC3, F-MOT-2.AC4, F-MOT-2.AC5]
 screens: [SCR-MOTION-01]
 source: [SRC-27#p22, SRC-24#p18, SRC-16#p17, SRC-15#p28]
 hash: 029cf45d3420
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: See the whole movement, find clashes, and tune it.

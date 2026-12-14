@@ -14,7 +14,7 @@ screens: [DLG-HELP-01, DLG-HELP-02]
 flow: FL-HELP-04
 source: [SRC-29#p8, SRC-17#p8]
 hash: fd956a8d7dad
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Tell the developers what went wrong in under a minute.

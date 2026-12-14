@@ -13,7 +13,7 @@ screens: [SCR-SKETCH-03]
 source: [SRC-18#p14, SRC-18#p15, SRC-18#p16]
 maturity: draft
 hash: 3c7a06f694a8
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Give a handheld case outline 12 mm top corners, 30 mm grip corners and one tighter corner.

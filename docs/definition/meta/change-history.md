@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.3.1 | 2026-12-14 | `FEAT.CAM`, `FEAT.FEAT`, `FEAT.TYPE`, `FEAT.VIEW` | definition audit 1 (#146) |
 | 0.3.0 | 2026-12-14 | `FEAT.CAM`, `FEAT.ELEC`, `FEAT.VIEW` | Defer the Genmitsu; add the Measure tool (SRC-32) |
 | 0.2.0 | 2026-12-14 | `FEAT.APP`, `FEAT.ASM`, `FEAT.CAM`, `FEAT.DRW`, `FEAT.ELEC`, `FEAT.FAB`, `FEAT.FEAT`, `FEAT.HIST`, `FEAT.LIB`, `FEAT.MACH`, `FEAT.MOT`, `FEAT.PRM`, `FEAT.PRT`, `FEAT.SKT`, `FEAT.TYPE`, `FEAT.VIEW`, `FEAT.WOOD`, `FEAT.XCH` | First definition, design and specification of HackCAD 1.0, from the confirmed ING-2 plan |
 | 0.1.0 | 2026-01-01 | `index.md`, `meta/change-history.md` | Initialized. |

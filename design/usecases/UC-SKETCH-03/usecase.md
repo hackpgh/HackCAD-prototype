@@ -14,7 +14,7 @@ flow: FL-SKETCH-02
 source: [SRC-15#p40, SRC-18#p7]
 maturity: draft
 hash: 88f73cc0b82c
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Understand which rules disagree and choose which one wins.

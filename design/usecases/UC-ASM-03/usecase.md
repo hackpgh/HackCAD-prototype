@@ -13,7 +13,7 @@ satisfies: [F-ASM-4.AC1, F-ASM-4.AC2, F-ASM-4.AC3, F-ASM-4.AC4, F-ASM-4.AC5]
 screens: [SCR-ASM-01, SCR-ASM-04]
 source: [SRC-28#p19, SRC-18#p37]
 hash: 1b0fb2a1a33a
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Line parts up with the case, and see what is still free.

@@ -31,7 +31,7 @@ flowchart LR
   adapter --> kernel["Open CASCADE"]
   core --> eigen["Eigen"]
   coretests["core_tests<br/><small>GoogleTest</small>"] --> core
-  shelltests["start_window_test, edit_menu_test,<br/>recovery_test, length_field_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_test, viewport_window_test<br/><small>Qt Test</small>"] --> shell
+  shelltests["start_window_test, edit_menu_test,<br/>recovery_test, length_field_test,<br/>member_profile_test, type_change_test,<br/>command_search_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_test, viewport_window_test<br/><small>Qt Test</small>"] --> shell
 ```
 
 [Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered.

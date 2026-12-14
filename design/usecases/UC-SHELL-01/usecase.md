@@ -15,7 +15,7 @@ screens: [SCR-SHELL-01, SCR-SHELL-02]
 flow: FL-SHELL-02
 source: [SRC-24#p2, SRC-25#p2, SRC-27#p2, SRC-23#p3]
 hash: e50c2ed08cb1
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Open an empty project with the right units, tools and shelves, or return to recent work.

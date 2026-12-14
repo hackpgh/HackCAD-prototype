@@ -1,6 +1,6 @@
 ---
 title: "Features: Project types and workspaces"
-def_version: 0.2.0
+def_version: 0.3.1
 status: draft
 updated: 2026-12-14
 page_id: FEAT.TYPE
@@ -136,4 +136,6 @@ There is no editing screen for profiles. Members see their effect when they crea
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

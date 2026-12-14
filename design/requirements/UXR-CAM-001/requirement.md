@@ -11,7 +11,7 @@ satisfies: [F-CAM-5.AC3]
 applies_to: [DLG-CAM-03, DLG-CAM-04, SCR-CAM-02]
 source: [SRC-16#p33]
 hash: 0ae373b21fbc
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 C1: Where a choice can hurt someone or damage a machine, the safe choice MUST be the default, and the other choice MUST say in its own words what will happen.

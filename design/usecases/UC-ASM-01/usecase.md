@@ -14,7 +14,7 @@ screens: [SCR-ASM-01, DLG-ASM-01]
 flow: FL-ASM-01
 source: [SRC-15#p10, SRC-16#p14, SRC-27#p12, SRC-24#p13]
 hash: 18e6f79ec34c
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Seat a library part, or make a part move, without entering coordinates (SRC-15's UC-03).

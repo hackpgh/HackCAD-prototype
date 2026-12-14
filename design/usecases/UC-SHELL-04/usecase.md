@@ -14,7 +14,7 @@ screens: [SCR-SHELL-06, SCR-SHELL-07]
 flow: FL-SHELL-04
 source: [SRC-20#p13, SRC-18#p28, SRC-16#p34]
 hash: d101da13fa73
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: See and select the right place, outside, underneath or inside.

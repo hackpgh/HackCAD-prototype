@@ -10,7 +10,7 @@ serves: [F-ELEC-2, F-ELEC-3, F-ELEC-4, F-ELEC-7]
 applies_to: [SCR-ELEC-01, SCR-ELEC-02, SCR-ELEC-05, SCR-ELEC-06, SCR-ELEC-07, SCR-ELEC-09]
 maturity: draft
 hash: c3b50bcbc841
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 C1: A refusal or warning MUST name the part or net and give the reason in one sentence, without error codes.

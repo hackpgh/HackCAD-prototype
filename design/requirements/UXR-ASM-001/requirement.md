@@ -11,7 +11,7 @@ satisfies: [F-ASM-4.AC3]
 applies_to: [SCR-ASM-01, SCR-ASM-04]
 source: [SRC-28#p19, SRC-16#p9]
 hash: 4af2b1ecb0ef
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 C1: Placed parts MUST be drawn solid; partly placed parts MUST show an arrow for each direction still free; free parts MUST have a dashed outline and a "free" tag.

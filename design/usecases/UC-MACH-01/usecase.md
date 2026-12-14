@@ -12,7 +12,7 @@ satisfies: [F-MACH-1.AC1, F-MACH-1.AC2, F-MACH-1.AC3, F-MACH-2.AC1, F-MACH-2.AC2
 screens: [SCR-MACH-01, SCR-MACH-02, SCR-MACH-03, SCR-MACH-04]
 source: [SRC-15#p9, SRC-16#p23, SRC-16#p24, SRC-22#p8]
 hash: c1f9a0f01050
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Give a plate everything the shop must know (SRC-15#p9 UC-15).

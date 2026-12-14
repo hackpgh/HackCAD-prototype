@@ -10,7 +10,7 @@ applies_to: [SCR-PARAM-01, SCR-PARAM-02]
 source: [SRC-16#p10, SRC-18#p5]
 maturity: draft
 hash: 642b7f21c39b
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 C1: Results MUST be shown in project units: fractions of an inch to 1/32, inches to three decimals, or millimetres, as the project type sets.

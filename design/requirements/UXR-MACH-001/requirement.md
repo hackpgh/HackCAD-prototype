@@ -11,7 +11,7 @@ satisfies: [F-MACH-2.AC3]
 applies_to: [SCR-MACH-02, SCR-MACH-03]
 source: [SRC-16#p32, SRC-15#p51]
 hash: 37216e3fdacb
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 C1: Every value taken from a standard or a chart MUST show on hover where it comes from, such as "ISO 286-2" or "ISO 273, normal".

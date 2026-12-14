@@ -11,7 +11,7 @@ satisfies: [F-ELEC-3.AC9, F-ELEC-8.AC2]
 applies_to: [SCR-ELEC-01, SCR-ELEC-02, SCR-ELEC-08]
 maturity: draft
 hash: bcd4885cf2d8
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 C1: Any view of the copper or solder side from below MUST be mirrored left to right and labelled "Underside (flipped on X)".

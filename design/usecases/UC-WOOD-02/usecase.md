@@ -12,7 +12,7 @@ satisfies: [F-WOOD-4.AC1, F-WOOD-4.AC2, F-WOOD-4.AC3, F-WOOD-4.AC4, F-WOOD-4.AC5
 screens: [DLG-WOOD-01, SCR-WOOD-05]
 source: [SRC-23#p6, SRC-23#p7, SRC-26#p11]
 hash: 8b60c17dc0b1
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Get all panels of a cabinet, its drawers or a glued top from a few sizes.

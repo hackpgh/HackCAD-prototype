@@ -13,7 +13,7 @@ screens: [SCR-PARAM-03, DLG-PARAM-04]
 source: [SRC-18#p31, SRC-25#p13, SRC-25#p14, SRC-25#p15]
 maturity: draft
 hash: cf59b1c20c48
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Define the sizes needed, check them and export them all.

@@ -12,7 +12,7 @@ satisfies: [F-WOOD-5.AC1, F-WOOD-5.AC2, F-WOOD-5.AC3, F-WOOD-5.AC4]
 screens: [SCR-WOOD-06, DLG-WOOD-02]
 source: [SRC-26#p6, SRC-26#p7, SRC-26#p8]
 hash: 43b526d70d50
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Draw a leg in diameters, and take it to the lathe at full size.

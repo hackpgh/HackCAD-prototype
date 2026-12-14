@@ -14,7 +14,7 @@ screens: [DLG-MOTION-01, SCR-MOTION-02]
 flow: FL-MOTION-01
 source: [SRC-15#p9, SRC-16#p16, SRC-27#p14, SRC-27#p16, SRC-27#p18]
 hash: 7f29580d22f0
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Get two gears that mesh, turn and can be driven (SRC-15's UC-09).

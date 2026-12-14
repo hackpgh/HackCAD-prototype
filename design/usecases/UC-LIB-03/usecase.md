@@ -13,7 +13,7 @@ satisfies: [F-LIB-3.AC4]
 screens: [DLG-LIB-02, SCR-LIB-03]
 source: [SRC-15#p18, SRC-24#p25]
 hash: 07f3037cfdf3
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Give others a whole project to start from, or start from one.

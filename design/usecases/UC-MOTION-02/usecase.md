@@ -13,7 +13,7 @@ satisfies: [F-MOT-1.AC3, F-MOT-1.AC6]
 screens: [DLG-MOTION-02, SCR-MOTION-02]
 source: [SRC-15#p9, SRC-16#p17, SRC-27#p5, SRC-27#p13, SRC-22#p17]
 hash: 0649960d5115
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Connect a motor to a sliding part with a belt, or a screw (SRC-15's UC-14).

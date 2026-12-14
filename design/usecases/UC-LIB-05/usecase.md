@@ -13,7 +13,7 @@ satisfies: [F-LIB-1.AC4, F-LIB-1.AC5]
 screens: [SCR-LIB-01, DLG-LIB-03]
 source: [SRC-18#p34, SRC-20#p11]
 hash: 96d9d0e3b1e9
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: The right holes for a router.

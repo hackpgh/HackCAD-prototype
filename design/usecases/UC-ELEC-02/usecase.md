@@ -14,7 +14,7 @@ screens: [DLG-ELEC-01, SCR-ELEC-02, SCR-ELEC-04]
 flow: FL-ELEC-01
 maturity: draft
 hash: 03279cb2c600
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Have a board in the project, ready for a case and, if it is drawn here, for the mill.

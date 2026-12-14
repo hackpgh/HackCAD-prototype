@@ -13,7 +13,7 @@ screens: [SCR-MACH-05]
 flow: FL-MACH-01
 source: [SRC-22#p9, SRC-22#p10, SRC-22#p11, SRC-22#p12, SRC-22#p16]
 hash: 97d467b19227
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Make a pattern that can be printed, pressed in sand and cast.

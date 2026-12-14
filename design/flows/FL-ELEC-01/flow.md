@@ -10,7 +10,7 @@ serves: [F-ELEC-1, F-ELEC-2]
 realizes: [UC-ELEC-02]
 maturity: draft
 hash: a75952b06c8f
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 N1: start "Board" [DLG-ELEC-01] → N2

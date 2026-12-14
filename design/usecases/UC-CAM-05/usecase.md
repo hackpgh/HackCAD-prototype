@@ -14,7 +14,7 @@ screens: [SCR-CAM-03, DLG-CAM-03, SCR-CAM-04]
 flow: FL-CAM-01
 source: [SRC-20#p24, SRC-20#p25, SRC-29#p9, SRC-31]
 hash: 14af86365b54
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Get files that are safe to take to the machine, and try them in air first.

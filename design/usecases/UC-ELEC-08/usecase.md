@@ -13,7 +13,7 @@ satisfies: [F-ELEC-1.AC3, F-ELEC-1.AC4, F-ELEC-1.AC6, F-ELEC-1.AC7]
 screens: [SCR-ELEC-04, SCR-ELEC-02]
 maturity: draft
 hash: decf5304b420
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Get a new board revision into the project without redoing the case.

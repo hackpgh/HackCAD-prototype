@@ -14,7 +14,7 @@ screens: [SCR-MODEL-02, SCR-MODEL-03, SCR-MODEL-04]
 flow: FL-MODEL-03
 source: [SRC-16#p28, SRC-18#p20, SRC-18#p21]
 hash: bd76089a6fe0
-pins: [definition@0.2.0]
+pins: [definition@0.3.0, design@0.4.8]
 ---
 
 G1: Find the step that made a wrong shape and change it.
