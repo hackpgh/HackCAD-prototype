@@ -109,12 +109,18 @@ void ViewportWindowTest::followsTheWindow() {
     auto &view = window.viewport();
     show(window, {1280, 800});
     QVERIFY(QTest::qWaitForWindowExposed(&window));
-    for (const QSize size : {QSize(900, 700), QSize(640, 480), QSize(1280, 800)}) {
+    // No larger than the screen lets a window be, with some room for its frame: GitHub's Macs have 1024 x 768.
+    const QSize room = window.screen()->availableSize() * 0.85;
+    for (const QSize wanted : {QSize(900, 700), QSize(640, 480), QSize(1280, 800)}) {
+        const QSize size = wanted.boundedTo(room);
+        QVERIFY(size != window.size());
         QSignalSpy drawn(&view, &Viewport::drawn);
         window.resize(size);
         QTRY_VERIFY(drawn.count() > 0);
         QTRY_COMPARE(window.size(), size);
-        QCOMPARE(view.capture().size(), QSize(int(view.pixelSize().width), int(view.pixelSize().height)));
+        QCOMPARE(view.width(), size.width());
+        QCOMPARE(view.capture().size(), QSize(int(std::lround(view.width() * view.devicePixelRatio())),
+                                              int(std::lround(view.height() * view.devicePixelRatio()))));
     }
     QTest::qWait(50);
     QSignalSpy drawn(&view, &Viewport::drawn);

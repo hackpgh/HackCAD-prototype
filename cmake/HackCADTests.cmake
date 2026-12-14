@@ -22,6 +22,8 @@ function(hackcad_set_shell_environment test)
         # Without a display Qt does not look for Windows' fonts itself, and all text would be boxes.
         file(TO_CMAKE_PATH "$ENV{SystemRoot}/Fonts" fonts)
         list(APPEND environment "QT_QPA_FONTDIR=${fonts}")
+        # Without a console Qt gives a test's output to a debugger, and ctest would show nothing, not even why it failed.
+        list(APPEND environment "QT_FORCE_STDERR_LOGGING=1")
     endif()
     if(WIN32 AND HACKCAD_QT_FROM STREQUAL "vcpkg")
         # vcpkg copies Qt's DLLs beside the program, and Qt then looks for its plugins there too.

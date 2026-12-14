@@ -189,6 +189,14 @@ bool Renderer::Inside::start() {
     options.powerPreference = wgpu::PowerPreference::HighPerformance;
     options.backendType = wanted_backend();
     options.compatibleSurface = surface;
+    // On Windows, Dawn translates shaders with dxcompiler.dll and dxil.dll and gives no device without them. The compiler that
+    // is part of Windows is enough for ours, so neither has to be shipped (docs/dependencies.md).
+    static constexpr const char *SHIPPED_COMPILER = "use_dxc";
+    wgpu::DawnTogglesDescriptor toggles;
+    toggles.disabledToggleCount = 1;
+    toggles.disabledToggles = &SHIPPED_COMPILER;
+    if (wanted_backend() == wgpu::BackendType::D3D12)
+        options.nextInChain = &toggles;
     for (const bool software : {false, true}) {
         if (adapter)
             break;

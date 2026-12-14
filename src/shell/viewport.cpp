@@ -584,21 +584,24 @@ void Viewport::resizeEvent(QResizeEvent *) {
 /** The rectangle of a drag: with a solid line from left to right, dashed when it also takes what it crosses. */
 void Viewport::addBox(render::View &view) const {
     const double scale = devicePixelRatio();
-    const Vec2 from = vec(m_pressed) * scale, to = vec(m_last) * scale;
+    // On whole pixels: a line between two rows would come out in half its colour on both.
+    const auto whole = [scale](const QPointF &at) { return Vec2{std::round(at.x() * scale), std::round(at.y() * scale)}; };
+    const Vec2 from = whole(m_pressed), to = whole(m_last);
+    const double line_width = std::max(1.0, std::round(scale));
     const double left = std::min(from.x, to.x), right = std::max(from.x, to.x), top = std::min(from.y, to.y),
                  bottom = std::max(from.y, to.y);
     auto line = view.style.selected_edge, fill = line;
     fill.alpha = 0.12F;
     view.areas.push_back({{{left, top}, {right, bottom}}, fill});
     const bool dashed = to.x < from.x;
-    const double dash = dashed ? 6 * scale : 1e9, step = dashed ? 10 * scale : 1e9;
+    const double dash = dashed ? std::round(6 * scale) : 1e9, step = dashed ? std::round(10 * scale) : 1e9;
     for (double x = left; x < right; x += step) {
         for (const double y : {top, bottom})
-            view.areas.push_back({{{x, y}, {std::min(x + dash, right), y + scale}}, line});
+            view.areas.push_back({{{x, y}, {std::min(x + dash, right), y + line_width}}, line});
     }
     for (double y = top; y < bottom; y += step) {
         for (const double x : {left, right})
-            view.areas.push_back({{{x, y}, {x + scale, std::min(y + dash, bottom)}}, line});
+            view.areas.push_back({{{x, y}, {x + line_width, std::min(y + dash, bottom)}}, line});
     }
 }
 

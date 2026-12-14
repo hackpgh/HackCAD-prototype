@@ -677,6 +677,19 @@ void ViewportTest::dragBoxes() {
     QVERIFY(hasColour(view.offScreen(), opened.seen({20, 0, 40}), colours.accent));
     QVERIFY(!hasColour(view.offScreen(), opened.seen({80, 0, 40}), colours.accent));
 
+    // The box's outline has its full colour wherever the pointer is, also between two pixels.
+    for (const double part : {0.0, 0.25, 0.5, 0.75}) {
+        const QPointF start(200 + part, 150 + part), end(500 + part, 400 + part);
+        opened.mouse(QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton);
+        opened.mouse(QEvent::MouseMove, end, Qt::NoButton, Qt::LeftButton);
+        const auto image = view.offScreen();
+        const double scale = view.devicePixelRatio();
+        for (const QPointF &middle : {QPointF(350, start.y()), QPointF(350, end.y()), QPointF(start.x(), 160), QPointF(end.x(), 160)})
+            QVERIFY2(hasColour(image, middle * scale, colours.accent), qPrintable(QString::number(part)));
+        QTest::keyClick(&view, Qt::Key_Escape);
+        opened.mouse(QEvent::MouseButtonRelease, end, Qt::LeftButton, Qt::NoButton);
+    }
+
     // The box itself, and Esc in the middle of it.
     opened.mouse(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
     opened.mouse(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);

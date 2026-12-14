@@ -98,7 +98,8 @@ hash in the workflow, because the owner of an action can move a tag to other cod
 - **Own dependencies:** Abseil (Apache-2.0). Built into it: SPIRV-Tools and SPIRV-Headers on Linux (Apache-2.0, MIT). On Linux also Vulkan-Headers and
   Vulkan-Utility-Libraries (Apache-2.0, headers); on Windows Microsoft's shader compiler DXC, which vcpkg downloads ready-made:
   `dxcompiler.dll` (University of Illinois/NCSA licence) and `dxil.dll`. The latter is under Microsoft's own terms, which ask for terms between us and
-  every user; no installer may contain it before that is settled (issue 138). From the system: Metal, Direct3D 12, or a Vulkan
+  every user. HackCAD uses neither: the renderer tells Dawn to use `d3dcompiler_47.dll`, which is part of Windows. No installer should
+  contain the two (issue 138). From the system: Metal, Direct3D 12, or a Vulkan
   driver with its loader `libvulkan.so.1`. Building it needs Python, and Jinja2 and MarkupSafe, which the port fetches.
 - **Share used:** One backend per system: Metal, Direct3D 12 or Vulkan with X11. Direct3D 11, OpenGL and Wayland are left out, as are
   compute shaders and most of the interface. The library is 10 MB on macOS.
