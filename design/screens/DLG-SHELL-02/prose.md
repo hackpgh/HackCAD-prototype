@@ -1,1 +1,1 @@
-Shown once after a crash. Restore is the primary choice because losing work is the worse mistake. Deciding later loses nothing.
+Shown once after a crash. Restore is the primary choice because losing work is the worse mistake. Deciding later loses nothing. One window holds one project, so after one is opened the others are asked about at the next start. The picture of the model in the mockup is missing in the app until projects have thumbnails.

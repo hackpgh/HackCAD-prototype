@@ -4,21 +4,17 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (1)
+## Partly implemented (2)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-002 | Undo and redo without a limit | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
+| R-APP-004 | The .hackcad file | 0.2.0 | 0.2.0 | 2026-12-14 | #5 |
 
-## Not started (368)
+## Not started (363)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-004 | The .hackcad file | — | 0.2.0 |  |  |
-| R-APP-005 | Saving is stable, complete and safe | — | 0.2.0 |  |  |
-| R-APP-006 | Old and newer files open | — | 0.2.0 |  |  |
-| R-APP-007 | Autosave | — | 0.2.0 |  |  |
-| R-APP-008 | Crash recovery by replay | — | 0.2.0 |  |  |
 | R-APP-009 | Project units and how values are shown | — | 0.2.0 |  |  |
 | R-APP-010 | Type a length in any unit | — | 0.2.0 |  |  |
 | R-APP-011 | Save, close and the status bar | — | 0.2.0 |  |  |
@@ -383,12 +379,16 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (9)
+## Implemented (13)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-001 | Every change is a versioned command | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
 | R-APP-003 | C interface, version 0 | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
+| R-APP-005 | Saving is stable, complete and safe | 0.2.0 | 0.2.0 | 2026-12-14 | #5 |
+| R-APP-006 | Old and newer files open | 0.2.0 | 0.2.0 | 2026-12-14 | #5 |
+| R-APP-007 | Autosave | 0.2.0 | 0.2.0 | 2026-12-14 | #5 |
+| R-APP-008 | Crash recovery by replay | 0.2.0 | 0.2.0 | 2026-12-14 | #5 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-902 | Core tests run with GoogleTest | 0.2.0 | 0.2.0 | 2026-12-14 | #1 |
 | R-APP-903 | Libraries are evaluated, recorded and licence-checked | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |

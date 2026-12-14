@@ -783,7 +783,7 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 **Kind:** — · **Use cases:** [UC-SHELL-02](#uc-shell-02) · **Status:** draft
 
-**Purpose.** Shown once after a crash. Restore is the primary choice because losing work is the worse mistake. Deciding later loses nothing.
+**Purpose.** Shown once after a crash. Restore is the primary choice because losing work is the worse mistake. Deciding later loses nothing. One window holds one project, so after one is opened the others are asked about at the next start. The picture of the model in the mockup is missing in the app until projects have thumbnails.
 
 **Mockup.**
 
@@ -814,7 +814,8 @@ VBoxLayout(spacing: 14) {
 
 - state never saved: the project has no file → E4 reads "Discard" and asks "Discard work on ‹name›? This can't be undone"
 - state partly recovered: a change could not be replayed → "Restored up to ‹time›. The last ‹n› changes couldn't be replayed"
-- state restoring: → a progress bar with the step count
+- state restoring: → nothing is shown: 10,000 changes take well under a second
+- state cannot restore: neither the saved file nor a recovery copy is there → "‹name› can't be restored. ‹reason›" with "Close"; the recovery data is kept
 
 **Elements.**
 
@@ -822,7 +823,7 @@ VBoxLayout(spacing: 14) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Text "HackCAD closed unexpectedly. Your work on ‹name› was kept" | the recovery data | one row per project that was open |
+| Text "HackCAD closed unexpectedly. Your work on ‹name› was kept" | the recovery data | one project at a time, the last one changed first; "untitled" when it has no name |
 | Details "Last change ‹time› · ‹n› changes since you last saved" | the recovery data | — |
 | "Restore" button | — | primary |
 | "Open last saved version" button | — | — |

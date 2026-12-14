@@ -2,14 +2,14 @@
 id: A-API-1
 title: C interface
 status: active
-version: 0.3.4
-rev: 3
+version: 0.4.2
+rev: 4
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: d84b919c3a0c
+hash: cd87da9ac2e6
 refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
@@ -24,6 +24,9 @@ P8: provides: `hc_app_name` — the app's name, for window titles
 P9: provides: `hc_last_error` — the reason of the last failed call in plain words, and `hc_free_mesh` — gives back a fetched mesh
 P10: provides: `hc_undo` and `hc_redo` — take back and bring back one step, or report that there is none
 P11: provides: `hc_schema_version` — the version of the schema, which is also the `schema` field of every command and event
+P12: provides: `hc_open_newer` and `hc_newer_app_version` — open a file of a newer HackCAD after the member agreed, and name that version
+P13: provides: `hc_use_recovery`, `hc_tick` and `hc_get_save_state` — where recovery data goes, the beat that starts recovery copies, and what the status bar shows
+P14: provides: `hc_list_recoverable`, `hc_restore` and `hc_discard_recovery` — the projects that a crash left behind
 U1: uses A-DOC-1 — runs commands, undo and redo on the open document
 U2: uses A-EVAL-1 — starts rebuild and preview jobs and reads shapes and meshes
 U3: uses A-FILE-1 — opens, saves and recovers projects

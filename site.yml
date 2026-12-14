@@ -101,6 +101,7 @@ nav:
       - Architecture: implementation/architecture/index.md
       - Build and libraries: implementation/architecture/build.md
       - Document store and C interface: implementation/architecture/document.md
+      - Project files and recovery: implementation/architecture/files.md
       - Kernel adapter: implementation/architecture/kernel.md
       - Screens and mockups: implementation/architecture/screens.md
       - Automatic builds: implementation/architecture/ci.md

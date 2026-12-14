@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.3.4 r3 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.4.2 r4 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -13,7 +13,7 @@ A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
 A-EVAL-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Feature evaluator and cache
-A-FILE-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Project file format
+A-FILE-1 | architecture | active | 0.4.2 r1 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.3.3 r1 | ARCH.1 | Kernel adapter
 A-LIB-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Component library
@@ -58,11 +58,11 @@ M-STOCK-1 | model | active | 0.2.0 r0 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.3.4 r1 | REQ.APP | Undo and redo without a limit
 R-APP-003 | requirements | active | 0.3.4 r1 | REQ.APP | C interface, version 0
-R-APP-004 | requirements | active | 0.2.0 r0 | REQ.APP | The .hackcad file
-R-APP-005 | requirements | active | 0.2.0 r0 | REQ.APP | Saving is stable, complete and safe
-R-APP-006 | requirements | active | 0.2.0 r0 | REQ.APP | Old and newer files open
-R-APP-007 | requirements | active | 0.2.0 r0 | REQ.APP | Autosave
-R-APP-008 | requirements | active | 0.2.0 r0 | REQ.APP | Crash recovery by replay
+R-APP-004 | requirements | active | 0.4.2 r1 | REQ.APP | The .hackcad file
+R-APP-005 | requirements | active | 0.4.2 r1 | REQ.APP | Saving is stable, complete and safe
+R-APP-006 | requirements | active | 0.4.2 r1 | REQ.APP | Old and newer files open
+R-APP-007 | requirements | active | 0.4.2 r1 | REQ.APP | Autosave
+R-APP-008 | requirements | active | 0.4.2 r1 | REQ.APP | Crash recovery by replay
 R-APP-009 | requirements | active | 0.2.0 r0 | REQ.APP | Project units and how values are shown
 R-APP-010 | requirements | active | 0.2.0 r0 | REQ.APP | Type a length in any unit
 R-APP-011 | requirements | active | 0.2.0 r0 | REQ.APP | Save, close and the status bar

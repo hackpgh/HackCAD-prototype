@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.4.1
+spec_version: 0.4.2
 status: draft
 updated: 2026-12-14
 page_id: REQ.APP
@@ -56,6 +56,10 @@ The function list is version 0 and grows with each stage. The exact function nam
 
 **Requirement.** A project is one zip file ending in `.hackcad`. It contains `manifest.json` (format version, app version, units, thumbnail reference), `document.json` (parameters, parts, features, sketches, assemblies, drawings), a `library/` folder with a copy of every library template used, and optionally a thumbnail and a shape cache. The project opens from these alone, so neither the library nor a network is needed. The cache is only a shortcut: if it is missing, damaged or old, shapes are rebuilt. A file that is not a zip, or lacks a readable manifest or document, is refused with a message naming the file and the missing part, and is left untouched. Files are shared between members, so entries that try to write outside the archive are rejected, and reading stops at 1 GB of unpacked JSON (limit assumed).
 
+Entries are stored without compression: autosave is quicker, and no library for zip files is needed. Other programs compress when they pack a project again, so reading deflate is built in.
+
+This HackCAD makes no thumbnail and no shape cache, and has no library parts, parameters or drawings yet. It keeps what it finds in `library/`, drops a cache when it saves, and leaves out of `document.json` what a project cannot have yet.
+
 **Rationale.** The file stores intent; shapes are a disposable cache (SRC-15#p46). Library copies keep old projects stable when the library changes.
 
 **Verification.** GoogleTest round trips and damaged files.
@@ -67,6 +71,10 @@ The function list is version 0 and grows with each stage. The exact function nam
 **Requires:** R-APP-004
 
 **Requirement.** The same document always produces byte-identical JSON: fixed key order, one entry per feature, UTF-8, and line feeds. Numbers are written so that they read back as exactly the same value, always with a decimal point, whatever the system language. Fields and archive entries that this version does not know are kept and written back in place. Saving writes a temporary file beside the project and swaps it in only when complete. If saving fails because the disk is full, the file is locked or permission is missing, the existing file stays as it was and the reason is reported.
+
+Known fields come in alphabetical order, and fields that are not known take their place among them. Numbers are read as 64-bit floating point, so an unknown whole number above 2^53 would lose digits.
+
+The operating system may let a file be replaced that is write-protected itself, so HackCAD first asks whether it may write to the file.
 
 **Rationale.** Projects live well in version control only if a small change makes a small difference (SRC-15#p48). Keeping unknown data protects files shared between members on different versions.
 
@@ -82,6 +90,10 @@ The function list is version 0 and grows with each stage. The exact function nam
 
 Keeping a copy and asking for confirmation are assumed; the sources require migrations and the preservation of unknown fields.
 
+The app version stays with the format version, so that the message at the next opening still names the HackCAD that the file needs.
+
+Version 0 is the first and the current one, so there are no migration functions yet; the order is tested with made-up later formats. The question to the member belongs to the start screen (SCR-SHELL-01.S6), which is not built. The C interface already answers `HC_NEWER_FILE`, and `hc_open_newer` opens the file.
+
 **Rationale.** Members' files outlive app versions, and lab computers are not all updated on the same day.
 
 **Verification.** GoogleTest with a stored sample file for every released format.
@@ -96,6 +108,8 @@ Keeping a copy and asking for confirmation are assumed; the sources require migr
 
 That autosave uses a separate copy, rather than overwriting the project, is assumed. It lets a member try something and close without saving.
 
+The app calls the core once a second, and the core decides whether a copy is due. A project that undo brought back to its saved state needs none. The journal of R-APP-008 is written to the same folder. The warning also appears when that cannot be written; the missing lines follow as soon as it is possible again.
+
 **Rationale.** Autosave must protect work without making decisions for the member or interrupting a drag (AP-1).
 
 **Verification.** GoogleTest with a controllable clock; Qt Test for the status bar.
@@ -107,6 +121,10 @@ That autosave uses a separate copy, rather than overwriting the project, is assu
 **Requires:** R-APP-002, R-APP-007
 
 **Requirement.** Every finished change, undo and redo is added to a journal before the app reports it as done. After a crash the project is rebuilt from the last recovery copy (or the saved file) plus the journal, including the undo list. A half-written last entry is ignored. If an entry cannot be replayed, recovery stops just before it and says how many changes were left out. At the first start after a crash, the app asks before anything else: "Restore", "Open last saved version" or "Decide later". Choosing the saved version opens it exactly as saved and deletes the recovery data; deciding later keeps it. A project that is simply open in another HackCAD window is not treated as crashed.
+
+The journal is replayed from the saved file, or from the new project, because that brings back every undo step since. When the file is missing or is not the same any more, or the journal is damaged, the newest recovery copy is the start; the undo list then begins at that copy. In the first minute after a change there is no copy yet, so if the file disappears in that time too, there is nothing to rebuild from.
+
+"Handed to the operating system" protects against a crash of HackCAD, not against a power cut: after one, the last changes may be missing, but those up to the last recovery copy are on the disk.
 
 **Rationale.** Autosave alone can lose up to a minute. The journal closes that gap (SRC-15#p57).
 
@@ -548,11 +566,13 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.2 | 2026-12-14 | as built (#5): several projects one after the other, Discard for one that was never saved, and what happens without the file; as built (#5): a second original gets a number; the app version stays with a newer format version; as built (#5): another try 60 s after a failure; how the tests fail a folder and judge delays; as built (#5): access rights and links are kept; failures of the real disk have a test case; as built (#5): stored without compression, deflate is read; what is refused; parameters, shells, library parts and the cache are not there to test yet |
 | 0.4.1 | 2026-12-14 | as built (#145): the app follows the system's light or dark setting; exceptions, other states and unlisted controls are checked; the clauses are copied into the code |
 | 0.3.4 | 2026-12-14 | as built (#3): optional group, unknown fields and repeated ids refused, events for undo and redo; as built (#3): groups by field, names of steps in the Edit menu; workspaces and autosave not there to test yet; as built (#3): undo and redo, and an interim file until the .hackcad file |
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.1 | 2026-12-14 | as built (#145): the app follows the system's light or dark setting; exceptions, other states and unlisted controls are checked; the clauses are copied into the code |
 | 0.3.4 | 2026-12-14 | as built (#3): optional group, unknown fields and repeated ids refused, events for undo and redo; as built (#3): groups by field, names of steps in the Edit menu; workspaces and autosave not there to test yet; as built (#3): undo and redo, and an interim file until the .hackcad file |
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |

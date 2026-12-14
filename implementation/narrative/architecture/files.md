@@ -1,0 +1,117 @@
+---
+title: Project files and recovery
+---
+
+# Project files and recovery
+
+How a project gets into a `.hackcad` file, and what is kept beside it so that a crash loses nothing. It realizes A-FILE-1 and
+the journal of A-DOC-1 as far as they are built, and implements R-APP-004 to R-APP-008.
+
+On 14 December 2026 every test case passed on macOS, the core tests also with the memory and thread checks. Linux and
+Windows had not run them yet.
+
+## Who does what
+
+```mermaid
+flowchart TD
+  api["hc_api.cpp"] --> session["core::Session<br/><small>one open project</small>"]
+  session -->|"1. run the command"| document["core::Document"]
+  session -->|"2. write one line"| keeper["core::Keeper<br/><small>the project's recovery folder</small>"]
+  session -->|"save, open"| files["files.cpp<br/><small>manifest, document, upgrades</small>"]
+  files --> zip["zip.cpp<br/><small>the archive</small>"]
+  files --> disk["disk.cpp<br/><small>replace in one step, locks</small>"]
+  keeper --> disk
+  timer["Project::tick, once a second"] -->|hc_tick| api
+  session -->|"60 s after a change, on a thread"| copy["copy-n.hackcad"]
+```
+
+| File | What it does |
+|---|---|
+| `src/core/session.h` | `Session`: the document, its file, the save state, recovery copies and restoring |
+| `src/core/files.h` | From a model to the bytes of a project file and back, with the upgrades of older formats |
+| `src/core/zip.h` | Reads and writes zip archives |
+| `src/core/recovery.h` | The recovery folder: journal, copies, and what a crash left behind |
+| `src/core/disk.h` | Everything that differs between the systems: paths, replacing a file, locks, reasons for an error |
+| `src/shell/status_bar.h` | The save state at the bottom of the window (SCR-SHELL-04.E1) |
+| `src/shell/restore_dialog.h` | The question after a crash (DLG-SHELL-02) |
+
+## The project file
+
+| Entry | What HackCAD does with it |
+|---|---|
+| `manifest.json` | Format version, app version, units, title, author, licence |
+| `document.json` | Parts and features |
+| `library/` | An empty folder in a new file; what is in it is kept |
+| `cache/` | Dropped, since nothing reads or makes it yet |
+| anything else, also `thumb.png` | Kept as it is in the archive |
+
+- **Equal projects give equal bytes.** JSON has one member per line in alphabetical order, with LF, and the archive has a fixed
+  time stamp.
+- **Entries are stored, not compressed.** Compressed ones are read, because other programs write them. That takes about 400
+  lines, so no zip library was added.
+- **What HackCAD does not know stays.** Unknown fields are kept in `Feature::unknown`, `Part::unknown`, `Model::unknown` and the
+  manifest, and unknown entries stay packed. A feature of an unknown type is kept but has no shape.
+- **Damaged files** give an error, never a crash. `zip_test` changes random bytes in 10,000 archives to check it.
+
+Saving writes a new file in the same folder, hands it to the disk and then puts it in the place of the old one. Whatever happens,
+the file is the old or the new one, never half of each.
+
+### To change the format
+
+1. Add a step to `current_format().upgrades` in `files.cpp`. The number of steps is the format version, so this raises it.
+2. Put a file of the new version into `tests/core/samples/`, with the volumes it has to give. Never remove an old one.
+
+Opening runs the missing steps in order. Before such a file is saved for the first time, the original is copied to
+`‹name›.v<N>.hackcad`, or `‹name›.v<N>-2.hackcad` when another file has that name.
+
+A file of a newer format gives `HC_NEWER_FILE`. When the member agrees, `hc_open_newer` opens it, and saving keeps its version.
+
+## The recovery folder
+
+It is `recovery` in the app's local data folder. Every open project gets a folder in it at its first change:
+
+| File | Content |
+|---|---|
+| `lock` | Held while the project is open. The system lets go of it when the program ends, also in a crash, so a lock that is free marks a project that was left behind |
+| `journal.jsonl` | First line: which file, with size and checksum, or what the new project was like. Then one line per change |
+| `copy-<n>.hackcad` | The project after the first n changes |
+
+A line has a `time` and one of these: `command`; `undo` or `redo`, with the whole document in `to` when the step is older than
+the file or the newest copy; `state`, the whole document, after the journal fell behind a copy.
+
+The journal is handed to the system before the caller hears that a command succeeded. That survives a crash of HackCAD. Against
+a power cut, the journal is also flushed to the disk before each copy.
+
+**Restoring** starts from the saved file if it is still the same, and replays the whole journal, so every undo step since the
+last save comes back. Otherwise it starts from the newest copy and replays the lines after it. If a line cannot be replayed, it
+stops there and says how many are left out. If there is neither the file nor a copy, it refuses and keeps the data.
+
+Saving starts a new journal. Closing a project in the normal way deletes its folder.
+
+## Measured
+
+On Apple silicon, 14 December 2026, optimised core:
+
+| What | Time |
+|---|---|
+| A change with its journal line, 500 features | 0.1 ms |
+| Restoring 10,000 changes of that project | 0.3 s |
+
+## For tests and debugging
+
+- `Project()` without a recovery folder keeps no recovery data. Only `main.cpp` names the real folder. A test must give a
+  temporary one.
+- The clock is a parameter, so a test makes a minute pass by changing a number.
+- `tests/shell/left_behind.h` leaves recovery data behind as a crash does. `tests/core/crash_child.cpp` is a program that is
+  really killed.
+- `session.killed_at_a_random_moment` runs 50 of them at once. It took between 10 and 140 s on the same computer, with the
+  processor mostly idle. Simple pauses in a shell script were stretched as well at that time; the cause is not known.
+- The journal is text: to see what happened before a crash, read it.
+
+## Known limits
+
+- **Numbers** are 64-bit floating point. An unknown whole number above 2^53 loses digits.
+- **A project open in two HackCADs** is not noticed; the last one to save wins.
+- **No way to open or save in the app yet**, nor the question about a file from a newer HackCAD: these come with issue 8. So does
+  asking before unsaved work is closed; until then, closing the window deletes it.
+- **Not there to test yet:** library parts, parameters, the shape cache and thumbnails.

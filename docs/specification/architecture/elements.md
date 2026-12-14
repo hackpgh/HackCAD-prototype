@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.3.4
+spec_version: 0.4.2
 status: draft
 updated: 2026-12-14
 page_id: ARCH.1
@@ -157,6 +157,9 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | P9 | provides: `hc_last_error` — the reason of the last failed call in plain words, and `hc_free_mesh` — gives back a fetched mesh |
 | P10 | provides: `hc_undo` and `hc_redo` — take back and bring back one step, or report that there is none |
 | P11 | provides: `hc_schema_version` — the version of the schema, which is also the `schema` field of every command and event |
+| P12 | provides: `hc_open_newer` and `hc_newer_app_version` — open a file of a newer HackCAD after the member agreed, and name that version |
+| P13 | provides: `hc_use_recovery`, `hc_tick` and `hc_get_save_state` — where recovery data goes, the beat that starts recovery copies, and what the status bar shows |
+| P14 | provides: `hc_list_recoverable`, `hc_restore` and `hc_discard_recovery` — the projects that a crash left behind |
 | U1 | uses A-DOC-1 — runs commands, undo and redo on the open document |
 | U2 | uses A-EVAL-1 — starts rebuild and preview jobs and reads shapes and meshes |
 | U3 | uses A-FILE-1 — opens, saves and recovers projects |
@@ -360,12 +363,12 @@ The sources name no JSON or zip library. Assumed: a small JSON reader and writer
 | P1 | provides: `read(path)` and `write(path, document)` — a whole project, with problems listed by field |
 | P2 | provides: `migrate(json)` — the chain of version steps up to the current format |
 | P3 | provides: journal — append a command, list the commands since a save, and clear |
-| P4 | provides: shape cache — store and fetch a shape by its input hash |
+| P4 | provides: shape cache — store and fetch a shape by its input hash; not built, it comes with A-EVAL-1 |
 | P5 | provides: JSON reader and writer with stable key order and unknown fields kept |
 | K1 | Saving MUST write a temporary file and then replace the target, so a crash never leaves a half-written project |
 | K2 | Saving an unchanged document twice MUST give byte-identical JSON |
 | K3 | Unknown fields MUST be preserved on save at every level of the document |
-| K4 | A file with a newer major format version MUST NOT be overwritten; it opens read-only with a message |
+| K4 | A file with a newer format version MUST open only after the member confirms, and MUST keep its format version and everything unknown when it is saved |
 | K5 | Deleting the shape cache from a file MUST NOT change the model it opens as |
 | K6 | Reading a damaged or hostile file MUST end in an error message, never in a crash or a write outside the project |
 
@@ -893,11 +896,13 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.2 | 2026-12-14 | as built (#5): functions for newer files, recovery data and the save state; as built (#5): a newer file is saved with its version kept, as R-APP-006 C5 says; no shape cache yet |
 | 0.3.4 | 2026-12-14 | as built (#3): undo, redo, the schema version, and one schema file built into the core; as built (#3): snapshot of the current document, preview, and groups as one step |
 | 0.3.3 | 2026-12-14 | as built (#4): hc_last_error and hc_free_mesh; as built (#4): the library contains Open CASCADE's viewer modules, HackCAD does not load them |
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.4 | 2026-12-14 | as built (#3): undo, redo, the schema version, and one schema file built into the core; as built (#3): snapshot of the current document, preview, and groups as one step |
 | 0.3.3 | 2026-12-14 | as built (#4): hc_last_error and hc_free_mesh; as built (#4): the library contains Open CASCADE's viewer modules, HackCAD does not load them |
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |

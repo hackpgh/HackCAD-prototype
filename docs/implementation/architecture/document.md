@@ -16,7 +16,8 @@ run them yet.
 flowchart TD
   menu["StartWindow<br/><small>Edit menu</small>"] -->|undo, redo| project["Project<br/><small>Qt object, holds the context</small>"]
   project -->|"hc_execute(JSON), hc_undo, hc_redo"| api["hc_api.cpp<br/><small>status codes, no exceptions</small>"]
-  api --> document["core::Document"]
+  api --> session["core::Session<br/><small>file and journal</small>"]
+  session --> document["core::Document"]
   document -->|"1. check"| schema["schema::check<br/><small>hc_schema.json</small>"]
   document -->|"2. apply"| commands["core::Registry<br/><small>model in, new model out</small>"]
   document -->|"3. compare and keep"| log["Log, undo list, events"]
@@ -34,7 +35,7 @@ flowchart TD
 | `src/core/schema.h` | Checks a JSON value against the schema |
 | `src/core/json.h` | Reads and writes JSON |
 | `src/core/bodies.h` | From a feature to its shape, for meshes |
-| `src/core/files.h` | Opens and saves the interim file |
+| `src/core/session.h` | `Session`: the document with its file and its [recovery data](files.md) |
 | `src/core/context.h` | What is behind an `hc_context` |
 | `src/shell/project.h` | `Project`: the app's side of the interface |
 
@@ -101,12 +102,8 @@ There is one type, `document_changed`:
 
 ## Opening and saving
 
-`hc_save` writes the document's JSON to any path and `hc_open` reads it. This is a stand-in for the `.hackcad` file of
-issue 5, which keeps the functions and replaces `files.cpp`. Until then:
-
-- The file is written in place, not through a temporary one: a crash while saving can damage it.
-- A file with a field HackCAD does not know is refused, because it could not write the field back yet.
-- `formatVersion` is 0, and nothing promises that such a file opens later.
+`hc_open`, `hc_save` and everything about crashes is on [Project files and recovery](files.md). Every command, undo and redo goes
+through `core::Session`, which runs it in the `Document` and then writes it to the journal.
 
 ## Known limits
 
@@ -119,4 +116,4 @@ issue 5, which keeps the functions and replaces `files.cpp`. Until then:
 - The check for a repeated `id` reads the whole log. With very long logs, commands get slower in proportion.
 - A command that changes nothing, such as a rename to the same name, is logged and is an undo step.
 - The order of parts and features cannot change, so events have no word for it.
-- Not there yet: the graph of references between features (A-DOC-1 P6), expressions (U2) and the journal (U1).
+- Not there yet: the graph of references between features (A-DOC-1 P6) and expressions (U2).

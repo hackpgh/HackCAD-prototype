@@ -2,6 +2,8 @@
 
 That autosave uses a separate copy, rather than overwriting the project, is assumed. It lets a member try something and close without saving.
 
+The app calls the core once a second, and the core decides whether a copy is due. A project that undo brought back to its saved state needs none. The journal of R-APP-008 is written to the same folder. The warning also appears when that cannot be written; the missing lines follow as soon as it is possible again.
+
 **Rationale.** Autosave must protect work without making decisions for the member or interrupting a drag (AP-1).
 
 **Verification.** GoogleTest with a controllable clock; Qt Test for the status bar.
