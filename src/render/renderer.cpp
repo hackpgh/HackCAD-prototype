@@ -4,6 +4,18 @@
 
 #include <webgpu/webgpu_cpp.h>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+
+#include <dawn/native/DawnNative.h>
+#endif
+
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -12,6 +24,7 @@
 #include <map>
 #include <mutex>
 #include <span>
+#include <string_view>
 #include <utility>
 
 namespace render {
@@ -68,6 +81,20 @@ wgpu::BackendType wanted_backend() {
     return wgpu::BackendType::Vulkan;
 #endif
 }
+
+#ifdef _WIN32
+/** The folder of Windows' own libraries, with a backslash at the end; empty when Windows does not say. */
+std::string system_folder() {
+    std::array<char, MAX_PATH + 1> place{};
+    const UINT length = GetSystemDirectoryA(place.data(), static_cast<UINT>(place.size()));
+    if (length == 0 || length >= place.size())
+        return {};
+    std::string folder(place.data(), length);
+    if (folder.back() != '\\')
+        folder += '\\';
+    return folder;
+}
+#endif
 
 const char *wanted_name() {
     switch (wanted_backend()) {
@@ -177,6 +204,16 @@ bool Renderer::Inside::start() {
         wgpu::InstanceDescriptor settings;
         settings.requiredFeatureCount = 1;
         settings.requiredFeatures = &WAITING;
+#ifdef _WIN32
+        // Dawn looks for d3dcompiler_47.dll beside itself and the program, then by its bare name in a way that Windows refuses
+        // (error 87). So it has to be told where Windows keeps it. Dawn copies the path before CreateInstance returns.
+        const std::string folder = system_folder();
+        std::array<std::string_view, 1> folders{folder};
+        dawn::native::DawnInstanceDescriptor places;
+        places.additionalRuntimeSearchPaths = folders;
+        if (!folder.empty())
+            settings.nextInChain = &places;
+#endif
         instance = wgpu::CreateInstance(&settings);
         if (!instance)
             return fail("The graphics system could not be started.", "wgpu::CreateInstance gave nothing.");
@@ -190,7 +227,7 @@ bool Renderer::Inside::start() {
     options.backendType = wanted_backend();
     options.compatibleSurface = surface;
     // On Windows, Dawn translates shaders with dxcompiler.dll and dxil.dll and gives no device without them. The compiler that
-    // is part of Windows is enough for ours, so neither has to be shipped (docs/dependencies.md).
+    // is part of Windows, d3dcompiler_47.dll, is enough for ours, so neither has to be shipped (docs/dependencies.md).
     static constexpr const char *SHIPPED_COMPILER = "use_dxc";
     wgpu::DawnTogglesDescriptor toggles;
     toggles.disabledToggleCount = 1;
