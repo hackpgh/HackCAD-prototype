@@ -34,8 +34,8 @@ hash in the workflow, because the owner of an action can move a tag to other cod
 - **Own dependencies:** The system's OpenGL, and only header registries from vcpkg (`opengl`, `egl-registry`,
   `opengl-registry`). The optional parts FreeType, FreeImage, RapidJSON, TBB and VTK are off. FreeType will be
   needed when text in sketches arrives.
-- **Share used:** The modelling toolkits (`TKernel`, `TKMath`, `TKBRep`, `TKPrim`, `TKTopAlgo` and what they load).
-  More follows with booleans, fillets, meshing and STEP. Its viewer and its Draw test shell are not used.
+- **Share used:** The modelling toolkits for solids (`TKPrim`, `TKTopAlgo`), booleans (`TKBO`, `TKBool`) and meshes
+  (`TKMesh`), and the eight that these load, such as `TKernel` and `TKMath`. More follows with fillets and STEP. Its viewer and its Draw test shell are not used.
 - **Licence:** `LGPL-2.1-only` with the
   [Open CASCADE exception 1.0](https://github.com/Open-Cascade-SAS/OCCT/blob/V8_0_1/OCCT_LGPL_EXCEPTION.txt),
   which lets code compiled from its headers be distributed on our terms if the documentation says that Open

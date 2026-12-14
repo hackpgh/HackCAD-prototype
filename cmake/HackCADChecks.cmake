@@ -1,4 +1,5 @@
-# Two ways to build the core for inspection (R-APP-905). They change HackCAD's own code, not the libraries.
+# Two ways to build the core for inspection (R-APP-905). They change HackCAD's own C++ code, not the libraries and
+# not the one C file, whose compiler may be another.
 option(HACKCAD_SANITIZE "Stop the program at memory errors and undefined behaviour" OFF)
 option(HACKCAD_COVERAGE "Record which lines run, for tools/coverage_report.py" OFF)
 
@@ -11,10 +12,11 @@ endif()
 
 if(HACKCAD_SANITIZE)
     # Without -fno-sanitize-recover, undefined behaviour is printed but the test still passes.
-    add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    set(flags -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:${flags}>")
     add_link_options(-fsanitize=address,undefined)
 endif()
 if(HACKCAD_COVERAGE)
-    add_compile_options(-fprofile-instr-generate -fcoverage-mapping)
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-fprofile-instr-generate;-fcoverage-mapping>")
     add_link_options(-fprofile-instr-generate)
 endif()

@@ -1,0 +1,184 @@
+/**
+ * @file
+ * The kernel adapter (A-KERN-1): solids, their measures and their meshes, in HackCAD's own types.
+ *
+ * Open CASCADE is behind this header and nowhere else: only the files of this folder may include it, and
+ * CMakeLists.txt gives its headers to nothing else. Every function returns a value or a Failure, never throws a
+ * kernel exception, and never changes the shapes it is given, so several threads may use one shape.
+ * Lengths are in millimetres and angles in degrees.
+ */
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace kernel {
+
+/** Why an operation gave no result. */
+enum class Error {
+    open_profile,       ///< An outline does not end where it starts, or has a gap.
+    self_crossing,      ///< An outline crosses or touches itself or another outline.
+    hole_outside,       ///< A hole lies outside the outline or inside another hole.
+    zero_distance,      ///< The solid would be 0.001 mm thick or less.
+    direction_in_plane, ///< The direction runs along the plane of the profile.
+    bad_input,          ///< A size, a position or a tolerance that cannot be used.
+    empty_result,       ///< Nothing is left of the shape.
+    kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
+};
+
+/** The name of an error, such as `open_profile`. */
+const char *name(Error error);
+
+/** An error and the reason in plain words. */
+struct Failure {
+    Error error;
+    std::string reason;
+};
+
+/** A value or the reason there is none. */
+template <typename T> class [[nodiscard]] Result {
+  public:
+    /** A result that worked. */
+    Result(T value) : content_(std::move(value)) {}
+    /** A result that did not. */
+    Result(Failure failure) : content_(std::move(failure)) {}
+
+    /** Whether there is a value. */
+    explicit operator bool() const { return std::holds_alternative<T>(content_); }
+    /** The value; only when there is one. */
+    const T &operator*() const { return std::get<T>(content_); }
+    /** A member of the value; only when there is one. */
+    const T *operator->() const { return &std::get<T>(content_); }
+    /** The failure; only when there is no value. */
+    const Failure &failure() const { return std::get<Failure>(content_); }
+
+  private:
+    std::variant<T, Failure> content_;
+};
+
+/** A point on the plane of a profile. */
+struct Point2 {
+    double x = 0, y = 0;
+};
+
+/** A point or a direction in space. */
+struct Vec3 {
+    double x = 0, y = 0, z = 0;
+};
+
+/** Where a profile lies: its origin, its x axis and the normal it is seen from. The default is the XY plane. */
+struct Plane {
+    Vec3 origin;
+    Vec3 x_axis{1, 0, 0};
+    Vec3 normal{0, 0, 1};
+};
+
+/** A straight piece of an outline. */
+struct Line {
+    Point2 from, to;
+};
+
+/** A circular piece of an outline, given by its ends and any point between them. */
+struct Arc {
+    Point2 from, through, to;
+};
+
+/** A full circle, an outline of its own. */
+struct Circle {
+    Point2 centre;
+    double radius = 0;
+};
+
+/** One piece of an outline. */
+using Curve = std::variant<Line, Arc, Circle>;
+
+/** Pieces in order, each starting where the one before ends; either way round. */
+using Outline = std::vector<Curve>;
+
+/** A flat closed outline with any number of holes. */
+struct Profile {
+    Outline outer;
+    std::vector<Outline> holes;
+    Plane plane;
+};
+
+/** A shape of the kernel. Copies are cheap and share it; it never changes. */
+class Shape {
+  public:
+    struct Content; ///< Known only inside the adapter.
+
+    /** Used by the adapter. */
+    explicit Shape(std::shared_ptr<const Content> content) : content_(std::move(content)) {}
+    /** Used by the adapter. */
+    const Content &content() const { return *content_; }
+
+  private:
+    std::shared_ptr<const Content> content_;
+};
+
+/** What two shapes become. */
+enum class Boolean {
+    join,      ///< Everything that is in either; faces in one surface are merged.
+    cut,       ///< The first without the second.
+    intersect, ///< What is in both.
+};
+
+/** Size and counts of a shape. */
+struct Measures {
+    double volume = 0;  ///< mm³
+    double surface = 0; ///< mm²
+    Vec3 low, high;     ///< Corners of the bounding box along the axes.
+    int faces = 0;
+    int edges = 0; ///< The line where a round face closes on itself counts as an edge.
+    int corners = 0;
+};
+
+/** One corner of a triangle, with the direction the surface faces there. */
+struct MeshPoint {
+    Vec3 position, normal;
+};
+
+/** A triangle: three indices into Mesh::points, counter-clockwise seen from outside, and its face. */
+struct Triangle {
+    std::array<std::uint32_t, 3> points;
+    std::uint32_t face; ///< From 1 to Measures::faces.
+};
+
+/** An edge as straight pieces. */
+struct Polyline {
+    std::vector<Vec3> points;
+    std::uint32_t edge; ///< From 1 to Measures::edges.
+};
+
+/** Triangles and edge lines of a shape. Faces do not share points, so that a sharp edge keeps two normals. */
+struct Mesh {
+    std::vector<MeshPoint> points;
+    std::vector<Triangle> triangles;
+    std::vector<Polyline> edges;
+};
+
+/** A box with one corner in the origin. */
+Result<Shape> box(double width, double depth, double height);
+
+/** Moves a profile by `distance` along `direction` (of any length) and returns the solid it passes through. */
+Result<Shape> extrude(const Profile &profile, const Vec3 &direction, double distance);
+
+/** Combines two shapes. The result may be several solids in one shape. */
+Result<Shape> combine(Boolean operation, const Shape &first, const Shape &second);
+
+/** Volume, surface, bounding box and counts. */
+Result<Measures> measure(const Shape &shape);
+
+/**
+ * The mesh of a shape.
+ * @param chord the furthest a triangle or line may be from the true surface or edge, at least 0.0001 mm
+ * @param angle the largest angle between neighbouring facets of a round face, from 1 to 90 degrees
+ */
+Result<Mesh> tessellate(const Shape &shape, double chord, double angle);
+
+} // namespace kernel

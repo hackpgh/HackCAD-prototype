@@ -5,7 +5,10 @@ option(HACKCAD_BUILD_SHELL "Build the Qt desktop app; OFF builds the core and it
 option(BUILD_TESTING "Build the tests" ON)
 include(cmake/HackCADLibrarySource.cmake)
 
-project(HackCAD VERSION 0.1.0 LANGUAGES CXX)
+project(HackCAD VERSION 0.1.0 LANGUAGES C CXX) # C only for the contract test of the C interface
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -15,10 +18,16 @@ include(cmake/HackCADLibraries.cmake)
 include(cmake/HackCADWarnings.cmake)
 include(cmake/HackCADChecks.cmake)
 
-# The core: no Qt. Shells see include/ only; the kernel's headers stay behind PRIVATE.
-add_library(hackcad_core STATIC src/core/hc_api.cpp src/core/title.cpp)
+# The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
+add_library(hackcad_kernel OBJECT src/core/kernel/extrude.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp)
+target_include_directories(hackcad_kernel PRIVATE src)
+target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh TKPrim TKTopAlgo)
+
+# The core: no Qt. Shells see include/ only.
+add_library(hackcad_core STATIC src/core/document.cpp src/core/features/extrude.cpp src/core/hc_api.cpp
+    src/core/json.cpp src/core/title.cpp)
 target_include_directories(hackcad_core PUBLIC include PRIVATE src)
-target_link_libraries(hackcad_core PRIVATE hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
+target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen)
 
 if(HACKCAD_BUILD_SHELL)
     # The app without its main(), so that tests can open the same windows.

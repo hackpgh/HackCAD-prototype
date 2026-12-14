@@ -1,0 +1,46 @@
+/**
+ * @file
+ * What the files of the kernel adapter share. It includes Open CASCADE: nothing outside this folder may include it.
+ */
+#pragma once
+
+#include "core/kernel/kernel.h"
+
+#include <NCollection_IndexedMap.hxx>
+#include <TopTools_ShapeMapHasher.hxx>
+#include <TopoDS_Shape.hxx>
+
+#include <exception>
+
+namespace kernel {
+
+/** What a Shape holds. */
+struct Shape::Content {
+    TopoDS_Shape shape;
+};
+
+/** The largest length and coordinate, in mm: one kilometre, where the kernel is still exact to 0.0000001 mm. */
+inline constexpr double LARGEST = 1e6;
+
+/** Whether a number can be a length or coordinate; false for infinity and for what is not a number. */
+inline bool usable(double number) { return number >= -LARGEST && number <= LARGEST; }
+
+/** Runs a function that returns a Result, and turns any exception into a Failure. */
+template <typename Function> auto guarded(Function function) -> decltype(function()) {
+    // Standard_Failure, the base of the kernel's exceptions, is a std::exception too.
+    try {
+        return function();
+    } catch (const std::exception &problem) {
+        return Failure{Error::kernel_failure, std::string("The geometry kernel stopped: ") + problem.what()};
+    } catch (...) {
+        return Failure{Error::kernel_failure, "The geometry kernel stopped for an unknown reason."};
+    }
+}
+
+/** The shape, if it is valid and all its solids are closed. */
+Result<Shape> checked(const TopoDS_Shape &shape);
+
+/** The different faces, edges or corners of a shape, counted from 1. The numbers of a mesh are from this list. */
+NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> parts(const TopoDS_Shape &shape, TopAbs_ShapeEnum kind);
+
+} // namespace kernel

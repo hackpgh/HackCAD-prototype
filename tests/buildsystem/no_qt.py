@@ -25,7 +25,11 @@ def qt_symbols(library):
     return sorted({w for w in words if SYMBOL.search(w)})
 
 
-def qt_libraries(program):
+def loaded_libraries(program):
+    """The lines that name the libraries a program loads."""
     command = {"darwin": ("otool", "-L"), "win32": ("dumpbin", "/DEPENDENTS")}.get(sys.platform, ("ldd",))
-    lines = output_of(*command, program).splitlines()
-    return [line.strip() for line in lines if not line.rstrip().endswith(":") and LIBRARY.search(line)]
+    return [line.strip() for line in output_of(*command, program).splitlines() if not line.rstrip().endswith(":")]
+
+
+def qt_libraries(program):
+    return [line for line in loaded_libraries(program) if LIBRARY.search(line)]

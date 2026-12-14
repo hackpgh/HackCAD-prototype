@@ -1,7 +1,8 @@
 include("${PROJECT_SOURCE_DIR}/cmake/HackCADTests.cmake")
 
 # --- core: GoogleTest, no Qt, no display
-add_executable(core_tests core/hc_api_test.cpp core/libraries_test.cpp core/title_test.cpp)
+add_executable(core_tests core/extrude_test.cpp core/hc_api_test.cpp core/hc_contract.c core/json_test.cpp
+    core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/title_test.cpp)
 target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(core_tests PRIVATE hackcad_core hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
 hackcad_add_core_tests(core_tests)
@@ -21,6 +22,10 @@ foreach(probe IN ITEMS private_header kernel_header public_header)
     add_library(probe_${probe} OBJECT EXCLUDE_FROM_ALL buildsystem/probes/${probe}.cpp)
     target_link_libraries(probe_${probe} PRIVATE $<IF:$<BOOL:${HACKCAD_BUILD_SHELL}>,hackcad_shell,hackcad_core>)
 endforeach()
+
+# The same for code of the core itself: only the kernel adapter gets the kernel's headers.
+add_library(probe_core_kernel_header OBJECT EXCLUDE_FROM_ALL buildsystem/probes/core_kernel_header.cpp)
+target_include_directories(probe_core_kernel_header PRIVATE $<TARGET_PROPERTY:hackcad_core,INCLUDE_DIRECTORIES>)
 
 # One warning in our own code, and one in a header that counts as a library's.
 add_library(noisy_library INTERFACE IMPORTED)
@@ -44,6 +49,9 @@ hackcad_add_build_test(build.no_qt_in_core buildsystem/test_no_qt.py "NM=${CMAKE
     "CORE_LIBRARY=$<TARGET_FILE:hackcad_core>" "CORE_TESTS=$<TARGET_FILE:core_tests>" ${shell_files})
 hackcad_add_build_test(build.shell_isolation buildsystem/test_shell_isolation.py ${tools})
 set_tests_properties(build.shell_isolation PROPERTIES RUN_SERIAL ON) # it builds in this same folder
+hackcad_add_build_test(build.kernel_boundary buildsystem/test_kernel_boundary.py ${tools}
+    "CORE_TESTS=$<TARGET_FILE:core_tests>")
+set_tests_properties(build.kernel_boundary PROPERTIES RUN_SERIAL ON) # it builds in this same folder
 hackcad_add_build_test(build.labels buildsystem/test_labels.py ${tools})
 set(fixture "GTEST_DIR=${GTest_DIR}" "CXX_COMPILER=${CMAKE_CXX_COMPILER}" "GENERATOR=${CMAKE_GENERATOR}"
     "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}")
