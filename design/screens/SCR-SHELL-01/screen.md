@@ -2,14 +2,14 @@
 id: SCR-SHELL-01
 title: Start screen
 status: active
-version: 0.3.1
-rev: 1
+version: 0.4.6
+rev: 2
 maturity: draft
 area: SHELL
 serves: [F-TYPE-1, F-APP-1 (E2 E3 E6 E7 E8), F-TYPE-3 (E4), F-LIB-3 (E9), F-APP-4 (E10)]
 satisfies: [F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.AC5, F-APP-1.AC6]
 source: [SRC-15#p5, SRC-15#p38, SRC-16#p2, SRC-24#p2, SRC-25#p2, SRC-27#p2]
-hash: 69ead00012f3
+hash: 28cc12b10f65
 pins: [definition@0.3.0]
 refs: [SCR-HELP-04, SCR-SHELL-02]
 ---
@@ -19,7 +19,7 @@ E2: "Project name" field | typed by the member | placeholder "untitled"; used as
 E3: "Units" choice: "Millimetres" / "Inches" | the selected type's default | changes when the type changes, until the member sets it
 E4: "Add tool sets" chips: "+ Motion", "+ Electronics", "+ CNC toolpaths", "+ 3D print", "+ Casting" | the type profiles | any number can be on; an active chip shows a check mark; a set the type already includes is not listed
 E5: "Create" button | — | primary button; enabled once a card is selected
-E6: "Recent" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a click opens the project
+E6: "Recent" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a folder too long for its row loses its middle ("…"), and hovering the row shows the whole path; one file is listed once, however its path is written; a click opens the project
 E7: "Open…" button | — | opens the system file dialog for `.hackcad` files
 E8: "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a project from the template with the name and units shown above
 E9: "Samples" gallery | the space library | a card per published sample project; its content belongs to the library design
@@ -38,3 +38,4 @@ I4: drop a `.hackcad` file on the window → opens it, as E7 does
 I5: double-click a type card → creates the project with the values shown
 A1: focus order is type cards, name, units, tool sets, Create, Recent, Open…, Templates, Samples, tutorial; the four cards are one radio group moved through with the arrow keys
 A2: each card is announced with its name, its one line and "selected" or "not selected"
+A3: only the selected card has the coloured border; the card with the keyboard focus, selected or not, has a dotted line inside its border

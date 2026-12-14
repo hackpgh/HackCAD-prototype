@@ -1014,7 +1014,7 @@ MainWindow {
 | "Units" choice: "Millimetres" / "Inches" | the selected type's default | changes when the type changes, until the member sets it |
 | "Add tool sets" chips: "+ Motion", "+ Electronics", "+ CNC toolpaths", "+ 3D print", "+ Casting" | the type profiles | any number can be on; an active chip shows a check mark; a set the type already includes is not listed |
 | "Create" button | — | primary button; enabled once a card is selected |
-| "Recent" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a click opens the project |
+| "Recent" list | the member's last ten projects | newest first; thumbnail, name, folder and last-opened date; a folder too long for its row loses its middle ("…"), and hovering the row shows the whole path; one file is listed once, however its path is written; a click opens the project |
 | "Open…" button | — | opens the system file dialog for `.hackcad` files |
 | "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a project from the template with the name and units shown above |
 | "Samples" gallery | the space library | a card per published sample project; its content belongs to the library design |
@@ -1276,6 +1276,7 @@ VStack(alignment: .leading, spacing: 0) {
 - state autosaved: an autosave has finished → E1 adds "recovery copy 14:32"
 - state autosave failed: the recovery copy cannot be written → E1 turns amber with an exclamation mark: "Can't autosave: ‹reason›"
 - state narrow window: → E4 shortens first, then E3; E1 and E2 always show
+- state nothing to say: E3 or E4 is empty → the line before it is hidden too
 
 **Elements.**
 

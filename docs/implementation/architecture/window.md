@@ -37,6 +37,7 @@ flowchart TD
 | `model_tree.h` | The model tree and the history timeline. Both show and change the selection |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
 | `status_bar.h` | Save state, units, what is selected, one message |
+| `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
 
 `Project::isClosed()` is true until something was created, opened or restored, and the start screen shows as long. There is always a document
 in the core; an empty one stands in when no project is open.
@@ -90,6 +91,8 @@ one that is there.
 Tools that no issue has built are shown as in the mockup, disabled, and their tooltip says that they come in a later version. The menus Insert and
 Project show the same actions. A built tool that cannot use the selection says what to select, as in "Select an edge first".
 
+The active tool keeps its place however narrow the toolbar is: the smallest width of `ToolStrip` has room for it and for "More ▾".
+
 To fill a region, put the content into it in `WorkspaceFrame`. Until then it shows its name or its empty text (R-TYPE-004.C6).
 
 ## Tests
@@ -106,7 +109,8 @@ To fill a region, put the content into it in `WorkspaceFrame`. Until then it sho
 files belong to the system, so a test replaces `askWhereToSave` and `askWhatToOpen`.
 
 Things that cost time here: a `QTabBar` gives tabs without text an empty place; a card has to leave its parent before `deleteLater()`, or it
-is still found for a moment; a `QScrollArea` takes the keyboard focus without showing it; a window with a project cannot be narrower than about 760 px.
+is still found for a moment; a `QScrollArea` takes the keyboard focus without showing it; a window with a project cannot be narrower than about 760 px;
+fonts differ in width between the systems, so a test of a layout tries a range of widths and larger fonts, not a few sizes that fit here.
 
 ## Known limits
 

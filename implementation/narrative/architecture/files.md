@@ -54,6 +54,9 @@ flowchart TD
 Saving writes a new file in the same folder, hands it to the disk and then puts it in the place of the old one. Whatever happens,
 the file is the old or the new one, never half of each.
 
+**Paths** have `/` inside the app on every system: `Project::path()` turns round what the core says. Only what people read goes through
+`QDir::toNativeSeparators`. Two spellings of one file, such as with other letter case on Windows, are one entry in the list of the last projects.
+
 ### To change the format
 
 1. Add a step to `current_format().upgrades` in `files.cpp`. The number of steps is the format version, so this raises it.
@@ -105,6 +108,7 @@ On Apple silicon, 14 December 2026, optimised core:
 - `Project()` without a recovery folder keeps no recovery data. Only `main.cpp` names the real folder. A test must give a
   temporary one.
 - The clock is a parameter, so a test makes a minute pass by changing a number.
+- A test that copies the data of an open project leaves out `lock`, which Windows lets nobody read, and makes an empty one.
 - `tests/shell/left_behind.h` leaves recovery data behind as a crash does. `tests/core/crash_child.cpp` is a program that is
   really killed.
 - `session.killed_at_a_random_moment` runs 50 of them at once. It took between 10 and 140 s on the same computer, with the
