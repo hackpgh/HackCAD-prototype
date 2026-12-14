@@ -52,7 +52,7 @@ struct Model {
     json::Object unknown = {}; ///< As in Feature.
 };
 
-/** A part, a feature or the setting `units`, as events name them. */
+/** A part, a feature or one of the settings `units`, `type` and `toolSets`, as events name them. */
 struct Entity {
     std::string kind; ///< `part`, `feature` or `setting`.
     std::string id;

@@ -79,6 +79,10 @@ Changes compare(const Model &before, const Model &after) {
             result.removed.push_back(item.entity);
     if (before.units != after.units)
         result.changed.push_back({"setting", "units"});
+    if (before.type != after.type || before.based_on != after.based_on)
+        result.changed.push_back({"setting", "type"});
+    if (before.tool_sets != after.tool_sets)
+        result.changed.push_back({"setting", "toolSets"});
     return result;
 }
 

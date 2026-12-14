@@ -1,16 +1,18 @@
 #include "workspace_frame.h"
 
+#include "command_search.h"
 #include "model_tree.h"
 #include "screen_part.h"
+#include "short_label.h"
 #include "side_panel.h"
 #include "tool_bar.h"
+#include "type_dialog.h"
 
 #include <QAction>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
-#include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
 #include <QPainter>
@@ -68,14 +70,16 @@ void WorkspaceTabs::paintEvent(QPaintEvent *) {
 
 WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const ProjectTypes &types, Selection &selection, ToolRegister &tools,
                                QWidget *parent)
-    : QWidget(parent), m_project(project), m_types(types), m_selection(selection), m_tools(tools) {
+    : QWidget(parent), m_project(project), m_choices(settings), m_types(types), m_selection(selection), m_tools(tools) {
     setObjectName(QStringLiteral("workspace"));
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(makeTop());
     m_toolBar = new ToolBar(project, types, tools);
+    m_toolBar->setAll(settings.showsAllTools());
     layout->addWidget(m_toolBar);
+    m_search = new CommandSearch(project, types, settings, tools, this);
 
     m_area = new PanelArea(settings, this);
     layout->addWidget(m_area, 1);
@@ -94,10 +98,9 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     nameScreenPart(*hint, QLatin1StringView("SCR-SHELL-02.E10"), tr("Hint bar"));
     auto *hintRow = new QHBoxLayout(hint);
     hintRow->setContentsMargins(6, 6, 6, 6);
-    m_hint = new QLabel;
+    m_hint = new ShortLabel(ShortLabel::Takes);
     m_hint->setObjectName(QStringLiteral("hint"));
-    m_hint->setMinimumWidth(1);
-    hintRow->addWidget(m_hint);
+    hintRow->addWidget(m_hint, 1);
     middle->addWidget(hint);
     m_area->addPart(PanelArea::Right, tr("Properties"), QStringLiteral("properties"), makeProperties(), 1);
 
@@ -112,8 +115,20 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     connect(&tools, &ToolRegister::activeChanged, this, &WorkspaceFrame::showSelection);
     connect(m_area, &PanelArea::panelsChanged, this, &WorkspaceFrame::showSelection);
     connect(&selection, &Selection::changed, this, &WorkspaceFrame::showSelection);
+    connect(&tools, &ToolRegister::changed, this, &WorkspaceFrame::showSelection);
     connect(&project, &Project::changed, this, &WorkspaceFrame::showProject);
     connect(&project, &Project::opened, this, &WorkspaceFrame::start);
+    connect(&settings, &Settings::guidedChanged, this, &WorkspaceFrame::showSelection);
+    connect(&settings, &Settings::allToolsChanged, this, [this] {
+        m_toolBar->setAll(m_choices.showsAllTools());
+        showType();
+    });
+    connect(m_search, &CommandSearch::settingWanted, this, &WorkspaceFrame::settingWanted);
+    connect(m_search, &CommandSearch::toolWanted, this, [this](const QString &tool) {
+        setWorkspace(Model); // where all tools are, so far
+        m_viewport->setFocus();
+        m_tools.start(tool);
+    });
     connect(&types, &ProjectTypes::changed, this, [this] {
         m_typeMenu->clear(); // a type may have another name now
         showProject();
@@ -161,14 +176,14 @@ QWidget *WorkspaceFrame::makeTop() {
     row->addWidget(m_type);
     row->addStretch(1);
 
-    auto *search = new QLineEdit;
-    nameScreenPart(*search, QLatin1StringView("SCR-SHELL-02.E3"), tr("Command search"));
-    search->setPlaceholderText(tr("Search tools, parts, settings, help   %1")
+    m_searchField = new SearchField;
+    nameScreenPart(*m_searchField, QLatin1StringView("SCR-SHELL-02.E3"), tr("Command search"));
+    m_searchField->setPlaceholderText(tr("Search tools, parts, settings, help   %1")
                                    .arg(QKeySequence(Qt::CTRL | Qt::Key_K).toString(QKeySequence::NativeText)));
-    search->setFixedWidth(330);
-    search->setEnabled(false);
-    search->setToolTip(tr("Command search comes in a later version"));
-    row->addWidget(search);
+    m_searchField->setMaximumWidth(330);
+    m_searchField->setMinimumWidth(120);
+    connect(m_searchField, &SearchField::searchWanted, this, &WorkspaceFrame::searchFor);
+    row->addWidget(m_searchField, 4);
     row->addStretch(1);
     return top;
 }
@@ -204,6 +219,7 @@ void WorkspaceFrame::makeKeys() {
     };
     key("nextRegion", Qt::Key_F6, [this] { moveFocus(1); });
     key("previousRegion", Qt::SHIFT | Qt::Key_F6, [this] { moveFocus(-1); });
+    key("commandSearch", Qt::CTRL | Qt::Key_K, [this] { searchFor(); });
     m_escape = key("endTool", Qt::Key_Escape, [this] {
         if (m_area->isPanelOpen())
             m_area->closePanels();
@@ -302,30 +318,43 @@ void WorkspaceFrame::showProject() {
     showSelection();
 }
 
-/** Shows what the project is, in a menu in which others can be chosen once there is a way to change it. */
+/** Shows what the project is, in a menu in which another type can be chosen. */
 void WorkspaceFrame::showType() {
     const auto used = m_project.usedType(m_types.profiles());
     m_type->setText(tr("%1 ▾").arg(m_types.nameOf(used)));
     m_type->setAccessibleDescription(m_types.nameOf(used));
     if (m_typeMenu->isEmpty()) {
-        const auto add = [this](const QString &text, const QString &why) {
-            auto *action = m_typeMenu->addAction(text);
-            action->setToolTip(why);
-            action->setEnabled(false);
-            return action;
-        };
         for (const auto &type : m_types.types()) {
-            auto *action = add(type.name, tr("Changing the type comes in a later version"));
+            auto *action = m_typeMenu->addAction(type.name);
             action->setCheckable(true);
             action->setData(type.id);
+            action->setToolTip(type.summary);
+            connect(action, &QAction::triggered, this, [this, id = type.id] {
+                changeType(m_project, m_types, id, m_project.toolSets());
+                showType(); // as the menu has marked what was clicked, also when nothing has changed
+            });
         }
         m_typeMenu->addSeparator();
-        add(tr("Show all tools"), tr("Showing all tools comes in a later version"));
-        add(tr("Tool sets…"), tr("Changing the tool sets comes in a later version"));
+        m_allTools = m_typeMenu->addAction(tr("Show all tools"));
+        m_allTools->setObjectName(QStringLiteral("showAllTools"));
+        m_allTools->setCheckable(true);
+        m_allTools->setToolTip(tr("The toolbar shows the tools of every project type, until you turn this off"));
+        connect(m_allTools, &QAction::triggered, &m_choices, &Settings::setShowsAllTools);
+        auto *sets = m_typeMenu->addAction(tr("Tool sets…"), this, &WorkspaceFrame::changeTypeAndSets);
+        sets->setObjectName(QStringLiteral("typeToolSets"));
+        sets->setToolTip(tr("Add the tools of another craft to this project"));
     }
     for (auto *action : m_typeMenu->actions())
-        if (action->isCheckable())
+        if (action->data().isValid())
             action->setChecked(action->data().toString() == used);
+    m_allTools->setChecked(m_choices.showsAllTools());
+}
+
+void WorkspaceFrame::changeTypeAndSets() { TypeDialog(m_project, m_types, this).exec(); }
+
+void WorkspaceFrame::searchFor(const QString &text) {
+    if (isVisible()) // the key also works on the start screen
+        m_search->openOver(*m_searchField, m_workspace == Model ? QString() : workspaceName(Model), text);
 }
 
 /** Lists the shelves of the type, or of the chosen tool set. */
@@ -348,12 +377,14 @@ void WorkspaceFrame::showSelection() {
     const auto &items = m_selection.items();
     const auto *tool = m_tools.action(m_tools.active());
     m_escape->setEnabled(tool || m_area->isPanelOpen()); // otherwise the viewport takes Esc
+    const auto needed = m_tools.needs(m_tools.active());
+    QString hint;
     if (tool)
-        m_hint->setText(tr("%1 is on · Esc ends it").arg(tool->iconText()));
-    else if (m_project.features().isEmpty())
-        m_hint->clear();
-    else
-        m_hint->setText(items.empty() ? tr("Click a face, an edge or a corner to select it") : tr("Shift-click selects more · Esc selects nothing"));
+        hint = needed.isEmpty() ? tr("%1 is on · Esc ends it").arg(tool->iconText())
+                                : tr("%1 · Esc ends %2").arg(needed, tool->iconText());
+    else if (!m_project.features().isEmpty())
+        hint = items.empty() ? tr("Click a face, an edge or a corner to select it") : tr("Shift-click selects more · Esc selects nothing");
+    m_hint->showText(m_choices.isGuided() ? hint : QString());
 
     QStringList names;
     for (const auto &part : m_project.parts())

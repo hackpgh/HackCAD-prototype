@@ -80,7 +80,7 @@ void addWords(const QWidget &widget, QStringList &words) {
     }
     if (const auto *list = qobject_cast<const QListWidget *>(&widget)) {
         for (int i = 0; i < list->count(); ++i)
-            words << list->item(i)->text();
+            words << list->item(i)->text() << list->item(i)->data(Qt::AccessibleTextRole).toString().split(u", "_s);
     }
     if (const auto *tabs = qobject_cast<const QTabBar *>(&widget)) {
         for (int i = 0; i < tabs->count(); ++i) {
@@ -152,7 +152,7 @@ QStringList Screen::states() const {
 }
 
 QList<Screen> readScreens(const QString &folder, QStringList &failures) {
-    static const QSet<QString> known{u"state"_s, u"words"_s, u"except"_s};
+    static const QSet<QString> known{u"state"_s, u"in"_s, u"words"_s, u"except"_s};
     const auto clauses = readObject(folder + u"/clauses.json"_s, failures);
     const auto built = readObject(folder + u"/built.json"_s, failures);
     QList<Screen> screens;
@@ -226,7 +226,9 @@ Findings checkScreen(const Screen &screen, const QWidget &window, const QString 
             continue;
         }
 
-        const auto parts = named.values(name);
+        // What each row of a list has is no control of its own.
+        const auto holder = options[u"in"].toString(label);
+        const auto parts = named.values(screen.id + u'.' + holder);
         if (parts.size() != 1 || !isShown(*parts.first(), window)) {
             findings.failures << u"%1 is listed as built, but %2: %3"_s.arg(name,
                 parts.isEmpty() ? u"no control has that object name"_s

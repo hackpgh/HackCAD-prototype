@@ -48,6 +48,12 @@ void makeBold(QLabel &label, int larger) {
 
 } // namespace
 
+QColor separatorColour(const QPalette &palette) {
+    const auto text = palette.color(QPalette::Active, QPalette::WindowText), below = palette.color(QPalette::Active, QPalette::Window);
+    const auto mixed = [](float letters, float paper) { return 0.25F * letters + 0.75F * paper; };
+    return QColor::fromRgbF(mixed(text.redF(), below.redF()), mixed(text.greenF(), below.greenF()), mixed(text.blueF(), below.blueF()));
+}
+
 QLabel *quietLabel(const QString &text, bool small) {
     auto *label = new QLabel(text);
     label->setTextFormat(Qt::PlainText);
@@ -62,25 +68,42 @@ QLabel *boldLabel(const QString &text, int larger) {
     return label;
 }
 
-TypeCard::TypeCard(const QString &picture, const QString &name, const QString &line, QWidget *parent)
-    : QRadioButton(parent), m_line(line), m_selected(boldLabel(tr("✓ Selected"))) {
+QString pictureOfType(const QString &basedOn) {
+    return basedOn == QLatin1String("woodworking")   ? QStringLiteral("type-wood")
+           : basedOn == QLatin1String("electronics") ? QStringLiteral("type-elec")
+           : basedOn == QLatin1String("machining")   ? QStringLiteral("type-metal")
+                                                     : QStringLiteral("type-print");
+}
+
+TypeCard::TypeCard(Size size, const QString &picture, const QString &name, const QString &line, QWidget *parent)
+    : QRadioButton(parent), m_line(line), m_selected(boldLabel(size == Large ? tr("✓ Selected") : QStringLiteral("✓"))) {
+    const bool large = size == Large;
     setAccessibleName(name);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
-    setMaximumWidth(334);
+    setMaximumWidth(large ? 334 : 176);
     setAttribute(Qt::WA_Hover);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(10, 10, 10, 10);
+    const int around = large ? 10 : 8;
+    layout->setContentsMargins(around, around, around, around);
     layout->setSpacing(4);
-    layout->addWidget(new Picture(picture, {312, 122}));
+    layout->addWidget(new Picture(picture, large ? QSize(312, 122) : QSize(158, 62)));
     auto *head = new QHBoxLayout;
-    head->addWidget(boldLabel(name, 1), 1);
-    head->addWidget(m_selected);
     layout->addLayout(head);
-    auto *text = new ShortLabel(ShortLabel::Takes); // rather shortened than keeping the window from getting narrow
-    makeQuiet(*text, false);
-    text->showText(line);
     setToolTip(line); // the mouse does not see what is on the card
-    layout->addWidget(text);
+    if (large) {
+        head->addWidget(boldLabel(name, 1), 1);
+        auto *text = new ShortLabel(ShortLabel::Takes); // rather shortened than keeping the window from getting narrow
+        makeQuiet(*text, false);
+        text->showText(line);
+        layout->addWidget(text);
+    } else {
+        auto *title = new ShortLabel(ShortLabel::Takes); // a space may give its types long names
+        makeBold(*title, 0);
+        title->showText(name);
+        head->addWidget(title, 1);
+        setToolTip(tr("%1: %2").arg(name, line));
+    }
+    head->addWidget(m_selected);
     for (auto *child : findChildren<QWidget *>())
         child->setAttribute(Qt::WA_TransparentForMouseEvents);
     connect(this, &QRadioButton::toggled, this, &TypeCard::showChoice);

@@ -566,3 +566,40 @@ TEST(files, a_newer_file_asks_first_and_keeps_its_version) {
     EXPECT_TRUE(*manifest.member("future")->as<bool>());
     EXPECT_EQ(folder.names().size(), 1u);
 }
+
+// R-TYPE-007 TC-1
+TEST(files, another_type_changes_only_the_type) {
+    Temporary folder;
+    const auto path = folder.path("shelf.hackcad"), changed = folder.path("changed.hackcad");
+    core::Project project;
+    project.model.type = project.model.based_on = "woodworking";
+    project.model.units = core::Units::inch_fractions;
+    Session session(project, "", {});
+    run(session, commands::part("Shelf"));
+    for (const double width : {914.4, 34.925, 18.25625})
+        run(session, commands::extrude("part-1", width, 298.45, 18.25625));
+    save(session, path);
+
+    run(session, commands::make("set_type", R"({"type":"print3d","basedOn":"print3d","toolSets":["motion","motion"]})"));
+    EXPECT_EQ(session.document().log().size(), 5u);
+    save(session, changed);
+    EXPECT_EQ(entry(changed, "document.json"), entry(path, "document.json"));
+    auto before = *json::parse(entry(path, "manifest.json"))->as<json::Object>();
+    const auto after = *json::parse(entry(changed, "manifest.json"))->as<json::Object>();
+    EXPECT_EQ(json::write(after.at("units")), "\"in_fractions\"") << "the units are the project's own";
+    EXPECT_EQ(json::write(after.at("toolSets")), R"(["motion"])");
+    for (const auto *member : {"projectType", "basedOn", "toolSets"})
+        before.insert_or_assign(member, after.at(member));
+    EXPECT_EQ(json::write({before}), json::write({after}));
+
+    EXPECT_EQ(session.document().next_step(true)->name, "Project type");
+    ASSERT_TRUE(session.undo());
+    save(session, changed);
+    EXPECT_EQ(bytes_of(changed), bytes_of(path));
+    ASSERT_TRUE(session.redo());
+    run(session, commands::make("set_type", R"({"type":"print3d","basedOn":"print3d","toolSets":[]})"));
+    EXPECT_EQ(session.document().next_step(true)->name, "Tool sets");
+    save(session, changed);
+    EXPECT_EQ(entry(changed, "manifest.json").find("toolSets"), std::string::npos);
+    EXPECT_EQ(open_session(changed)->document().snapshot()->type, "print3d");
+}

@@ -161,7 +161,8 @@ hc_status hc_new_project(hc_context *context, const hc_profiles *profiles, const
 hc_status hc_get_outline(hc_context *context, const char **outline);
 
 /**
- * Says what type the project has and what it shows lengths in. The command `set_units` changes that.
+ * Says what type the project has and what it shows lengths in. The commands `set_type` and
+ * `set_units` change that.
  * @param profiles where the type is looked for; null for the built-in types
  * @param project receives the answer. Its texts belong to the context and last until the next call of this function
  */

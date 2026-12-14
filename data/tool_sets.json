@@ -1,7 +1,12 @@
 [
-  { "id": "motion", "name": "Motion", "toolbar": ["motion_parts", "joints", "links", "drive"], "shelves": ["motion", "hardware"] },
-  { "id": "electronics", "name": "Electronics", "toolbar": ["board", "place_part", "route", "enclosure", "design_check"], "shelves": ["boards", "controls", "power"] },
-  { "id": "cnc", "name": "CNC toolpaths", "toolbar": ["job_setup", "toolpaths", "simulate", "post"], "shelves": ["cutting_tools", "sheet_goods"] },
-  { "id": "print3d", "name": "3D print", "toolbar": ["split", "shell", "fits", "colour", "orient"], "shelves": ["printer_profiles", "hardware"] },
-  { "id": "casting", "name": "Casting", "toolbar": ["pattern_making", "casting_states"], "shelves": ["casting_materials"] }
+  { "id": "motion", "name": "Motion", "summary": "linkages, drives, motion studies",
+    "toolbar": ["motion_parts", "joints", "links", "drive"], "shelves": ["motion", "hardware"] },
+  { "id": "electronics", "name": "Electronics", "summary": "modules, wiring, enclosures",
+    "toolbar": ["board", "place_part", "route", "enclosure", "design_check"], "shelves": ["boards", "controls", "power"] },
+  { "id": "cnc", "name": "CNC toolpaths", "summary": "the CAM tools, tool library, machine profiles",
+    "toolbar": ["job_setup", "toolpaths", "simulate", "post"], "shelves": ["cutting_tools", "sheet_goods"] },
+  { "id": "print3d", "name": "3D print", "summary": "printers, plates, print checks",
+    "toolbar": ["split", "shell", "fits", "colour", "orient"], "shelves": ["printer_profiles", "hardware"] },
+  { "id": "casting", "name": "Casting", "summary": "patterns, shrink, draft and core checks",
+    "toolbar": ["pattern_making", "casting_states"], "shelves": ["casting_materials"] }
 ]

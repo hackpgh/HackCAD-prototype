@@ -359,6 +359,23 @@ TEST(session, the_type_and_units_survive_a_crash) {
     }
 }
 
+// R-TYPE-007 C2: so is a change of the type, and undo still takes it back.
+TEST(session, a_change_of_the_type_survives_a_crash) {
+    Desk desk;
+    auto session = std::make_unique<Session>(core::Project{}, "", desk.settings());
+    run(*session, commands::part("Arm"));
+    run(*session, commands::make("set_type", R"({"type":"machining","basedOn":"machining","toolSets":["motion","cnc"]})"));
+    crash(desk, std::move(session));
+    const auto restored = desk.restore();
+    const auto model = restored.session->document().snapshot();
+    EXPECT_EQ(model->type, "machining");
+    EXPECT_EQ(model->based_on, "machining");
+    EXPECT_EQ(model->tool_sets, (std::vector<std::string>{"motion", "cnc"}));
+    ASSERT_TRUE(restored.session->undo());
+    EXPECT_EQ(restored.session->document().snapshot()->type, "print3d");
+    EXPECT_TRUE(restored.session->document().snapshot()->tool_sets.empty());
+}
+
 // Undo reaches changes from before the file or the copy that a project is rebuilt from.
 TEST(session, undo_across_a_save_survives_a_crash) {
     for (const bool file_changed : {false, true}) {

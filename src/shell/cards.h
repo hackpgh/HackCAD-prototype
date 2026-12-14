@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include <QColor>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QString>
@@ -14,8 +15,10 @@ class QLabel;
 class TypeCard : public QRadioButton {
     Q_OBJECT
 public:
+    /** A large card shows the line; on a small one, of which many fit in a row, only screen readers say it. */
+    enum Size { Large, Small };
     /** A card; `picture` is a name of drawPicture(). */
-    TypeCard(const QString &picture, const QString &name, const QString &line, QWidget *parent = nullptr);
+    TypeCard(Size size, const QString &picture, const QString &name, const QString &line, QWidget *parent = nullptr);
 
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
@@ -38,6 +41,12 @@ private:
     QString m_line;
     QLabel *m_selected;
 };
+
+/** The colour of a thin line between rows, which can be seen on light and on dark. */
+QColor separatorColour(const QPalette &palette);
+
+/** The picture of a built-in project type, which those made from it have as well. */
+QString pictureOfType(const QString &basedOn);
 
 /** A button that looks like a card: what is on it comes from whoever makes it, and it is as large as that needs. */
 class CardButton : public QPushButton {

@@ -130,7 +130,7 @@ Profiles only_built_in() {
         const auto sets = built_in(TOOL_SETS, "tool_sets");
         for (const auto &set : *sets.as<json::Array>())
             result.tool_sets.push_back(
-                {text(set, "id"), text(set, "name"),
+                {text(set, "id"), text(set, "name"), text(set, "summary"),
                  named(*set.member("toolbar"), "toolbar", "toolbar group", text(set, "id"), result),
                  named(*set.member("shelves"), "shelves", "shelf", text(set, "id"), result)});
         for (std::size_t i = 0; i < TYPES; ++i) {
@@ -326,6 +326,7 @@ json::Value to_json(const Profiles &profiles) {
     for (const auto &set : profiles.tool_sets)
         tool_sets.push_back({json::Object{{"id", {set.id}},
                                           {"name", {set.name}},
+                                          {"summary", {set.summary}},
                                           {"toolbar", with_names(set.toolbar)},
                                           {"shelves", with_names(set.shelves)}}});
     for (const auto &faulty : profiles.faulty)

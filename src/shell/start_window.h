@@ -49,6 +49,8 @@ public:
 public slots:
     /** Opens the settings, DLG-SHELL-03. */
     void showSettings();
+    /** Opens them at the page of a control, by its object name. */
+    void showSetting(const QString &control);
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -75,6 +77,7 @@ private:
     WorkspaceFrame *m_frame;
     StatusBar *m_status;
     QMenu *m_insert = nullptr;
+    QList<QAction *> m_toolKeys; ///< The tools of which the keys work now.
     QAction *m_undo = nullptr, *m_redo = nullptr;
     QList<QAction *> m_projectActions; ///< Those that need an open project.
 };

@@ -54,7 +54,7 @@ void ProjectTypes::readTypes(const QJsonObject &json) {
                         type[QStringLiteral("summary")].toString(), type[QStringLiteral("units")].toString(),
                         named(type[QStringLiteral("toolbar")]), named(type[QStringLiteral("shelves")]),
                         named(type[QStringLiteral("templates")]), type[QStringLiteral("toolSets")].toVariant().toStringList(),
-                        type[QStringLiteral("addable")].toVariant().toStringList()};
+                        type[QStringLiteral("addable")].toVariant().toStringList(), type[QStringLiteral("basedOn")].toString()};
     }
     // Those of the space come after the built-in ones, in the order of the core.
     static const QStringList order{QStringLiteral("woodworking"), QStringLiteral("print3d"), QStringLiteral("electronics"),
@@ -66,7 +66,7 @@ void ProjectTypes::readTypes(const QJsonObject &json) {
     for (const auto &value : json[QStringLiteral("toolSets")].toArray()) {
         const auto set = value.toObject();
         m_toolSets << ToolSet{set[QStringLiteral("id")].toString(), set[QStringLiteral("name")].toString(),
-                              named(set[QStringLiteral("toolbar")]), named(set[QStringLiteral("shelves")])};
+                              set[QStringLiteral("summary")].toString(), named(set[QStringLiteral("toolbar")]), named(set[QStringLiteral("shelves")])};
     }
 }
 

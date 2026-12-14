@@ -188,9 +188,12 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
             const auto &part = *model->parts[below(model->parts.size())];
             const std::string part_arg = R"({"part":")" + part.id + "\"";
             const std::string name_arg = R"(,"name":"Name )" + std::to_string(below(1000)) + "\"}";
-            const auto choice = below(11);
+            const auto choice = below(12);
             if (choice == 10)
                 command = commands::make("set_units", below(2) ? R"({"units":"mm"})" : R"({"units":"in_fractions"})");
+            else if (choice == 11)
+                command = commands::make("set_type", below(2) ? R"({"type":"woodworking","basedOn":"woodworking","toolSets":[]})"
+                                                              : R"({"type":"print3d","basedOn":"print3d","toolSets":["motion"]})");
             else if (choice == 0)
                 command = commands::make("delete_part", part_arg + "}");
             else if (choice == 1)

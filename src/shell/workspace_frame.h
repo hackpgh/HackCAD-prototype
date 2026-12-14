@@ -18,11 +18,14 @@
 #include <array>
 #include <optional>
 
+class CommandSearch;
 class PanelArea;
 class QLabel;
 class QListWidget;
 class QMenu;
 class QToolButton;
+class SearchField;
+class ShortLabel;
 class Timeline;
 class ToolBar;
 
@@ -60,14 +63,20 @@ public:
 
     /** The actions that go to the workspaces, with Ctrl+1 to Ctrl+5. That of a tab that is not shown is invisible and does nothing. */
     const QList<QAction *> &workspaceActions() const { return m_actions; }
-    /** The actions for F6, Shift+F6 and Esc, which are in no menu. */
+    /** The actions for F6, Shift+F6, Esc and the command search, which are in no menu. */
     const QList<QAction *> &keys() const { return m_keys; }
 
 public slots:
     /** Goes to a workspace, if the project has it. An active tool ends without a result. */
     void setWorkspace(Workspace workspace);
+    /** Opens the command search, SCR-SHELL-03. */
+    void searchFor(const QString &text = {});
+    /** Opens the project type and the tool sets, DLG-SHELL-01. */
+    void changeTypeAndSets();
 
 signals:
+    /** Somebody found a setting, by the object name of its control. */
+    void settingWanted(const QString &control);
     /** Another workspace is shown. */
     void workspaceChanged();
     /** Another tool set is chosen. */
@@ -89,6 +98,7 @@ private:
     QString workspaceName(Workspace workspace) const;
 
     Project &m_project;
+    Settings &m_choices;
     const ProjectTypes &m_types;
     Selection &m_selection;
     ToolRegister &m_tools;
@@ -98,11 +108,15 @@ private:
     WorkspaceTabs *m_tabs;
     QToolButton *m_type;
     QMenu *m_typeMenu;
+    QAction *m_allTools = nullptr;
     ToolBar *m_toolBar;
+    SearchField *m_searchField;
+    CommandSearch *m_search;
     PanelArea *m_area;
     QListWidget *m_library;
     Viewport *m_viewport;
-    QLabel *m_hint, *m_what, *m_settings;
+    ShortLabel *m_hint;
+    QLabel *m_what, *m_settings;
     Timeline *m_timeline;
     QList<QAction *> m_actions, m_keys;
     QAction *m_escape = nullptr;

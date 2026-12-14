@@ -11,10 +11,12 @@
 
 namespace {
 
-constexpr QLatin1StringView NAVIGATION("navigation"), SPACE_FOLDER("spaceFolder"), FUSION("fusion");
+constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
+    ALL_TOOLS("allTools"); // of the member
+constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
     PANELS("panels");
-constexpr int RECENT_COUNT = 10;
+constexpr int RECENT_COUNT = 10, RECENT_TOOL_COUNT = 5;
 
 /** Whether two absolute paths are spellings of one file: where letter case makes no difference, the file system says so. */
 bool sameFile(const QString &a, const QString &b) {
@@ -26,12 +28,26 @@ bool sameFile(const QString &a, const QString &b) {
 
 } // namespace
 
-Settings::Settings(const QString &file, QObject *parent) : QObject(parent) {
+Settings::Settings(const QString &file, ProfileStore::Clock clock)
+    : m_profile(file.isEmpty() ? QString() : QFileInfo(file).absolutePath(), std::move(clock)) {
+    connect(&m_profile, &ProfileStore::changed, this, [this](const QString &name) {
+        if (name == NAVIGATION)
+            emit navigationChanged();
+        else if (name == GUIDED)
+            emit guidedChanged();
+        else if (name == ALL_TOOLS)
+            emit allToolsChanged();
+    });
+    connect(&m_profile, &ProfileStore::reachChanged, this, &Settings::profileFolderChanged);
     if (file.isEmpty())
         return;
     m_file = std::make_unique<QSettings>(file, QSettings::IniFormat);
-    if (m_file->value(NAVIGATION).toString() == FUSION)
-        m_navigation = Navigation::Fusion;
+    if (m_file->contains(NAVIGATION)) { // the first versions had it here
+        m_profile.adopt(NAVIGATION, m_file->value(NAVIGATION).toString());
+        m_file->remove(NAVIGATION);
+    }
+    m_profile.setFolder(m_file->value(PROFILE_FOLDER).toString());
+    m_recentTools = m_file->value(RECENT_TOOLS).toStringList();
     m_spaceFolder = m_file->value(SPACE_FOLDER).toString();
     const auto paths = m_file->value(RECENT).toStringList(), times = m_file->value(RECENT_TIMES).toStringList();
     for (qsizetype i = 0; i < std::min(paths.size(), times.size()); ++i)
@@ -44,12 +60,43 @@ Settings::Settings(const QString &file, QObject *parent) : QObject(parent) {
     m_file->endGroup();
 }
 
-void Settings::setNavigation(Navigation navigation) {
-    if (navigation == m_navigation)
+void Settings::setProfileFolder(const QString &folder) {
+    if (folder == m_profile.folder())
         return;
-    m_navigation = navigation;
-    write(NAVIGATION, QString(navigation == Navigation::Fusion ? FUSION : QLatin1StringView("sketchup")));
-    emit navigationChanged();
+    m_profile.setFolder(folder);
+    write(PROFILE_FOLDER, folder);
+    emit profileFolderChanged();
+}
+
+bool Settings::isGuided() const { return m_profile.value(GUIDED, true).toBool(); }
+
+void Settings::setGuided(bool guided) {
+    if (guided != isGuided())
+        m_profile.set(GUIDED, guided);
+}
+
+bool Settings::showsAllTools() const { return m_profile.value(ALL_TOOLS, false).toBool(); }
+
+void Settings::setShowsAllTools(bool all) {
+    if (all != showsAllTools())
+        m_profile.set(ALL_TOOLS, all);
+}
+
+void Settings::addRecentTool(const QString &tool) {
+    m_recentTools.removeAll(tool);
+    m_recentTools.prepend(tool);
+    if (m_recentTools.size() > RECENT_TOOL_COUNT)
+        m_recentTools.resize(RECENT_TOOL_COUNT);
+    write(RECENT_TOOLS, m_recentTools);
+}
+
+Navigation Settings::navigation() const {
+    return m_profile.value(NAVIGATION, QString(SKETCHUP)).toString() == FUSION ? Navigation::Fusion : Navigation::SketchUp;
+}
+
+void Settings::setNavigation(Navigation navigation) {
+    if (navigation != this->navigation())
+        m_profile.set(NAVIGATION, QString(navigation == Navigation::Fusion ? FUSION : SKETCHUP));
 }
 
 void Settings::setSpaceFolder(const QString &folder) {

@@ -46,6 +46,9 @@ if(HACKCAD_BUILD_SHELL)
     # The app without its main(), so that tests can open the same windows.
     add_library(hackcad_shell STATIC src/shell/cards.cpp src/shell/cards.h src/shell/length_field.cpp src/shell/length_field.h
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
+        src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h
+        src/shell/type_dialog.cpp src/shell/type_dialog.h src/shell/search_index.cpp src/shell/search_index.h
+        src/shell/command_search.cpp src/shell/command_search.h
         src/shell/project.cpp src/shell/project.h src/shell/project_files.cpp src/shell/project_files.h src/shell/project_name.cpp
         src/shell/project_name.h src/shell/project_types.cpp src/shell/project_types.h src/shell/restore_dialog.cpp
         src/shell/restore_dialog.h src/shell/screen_part.h src/shell/selection.cpp src/shell/selection.h src/shell/settings.cpp

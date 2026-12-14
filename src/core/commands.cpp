@@ -137,6 +137,23 @@ Outcome set_units(const Model &before, const json::Value &args) {
     return result;
 }
 
+/** Gives the project another type or other tool sets. Parts and features stay as they are. */
+Outcome set_type(const Model &before, const json::Value &args) {
+    Applied result{before, "Project type"};
+    auto &model = result.model;
+    model.type = text(args, "type");
+    model.based_on = text(args, "basedOn");
+    model.tool_sets.clear();
+    for (const auto &value : *args.member("toolSets")->as<json::Array>()) {
+        const auto &id = *value.as<std::string>();
+        if (std::find(model.tool_sets.begin(), model.tool_sets.end(), id) == model.tool_sets.end())
+            model.tool_sets.push_back(id);
+    }
+    if (model.type == before.type && model.tool_sets != before.tool_sets)
+        result.name = "Tool sets";
+    return result;
+}
+
 } // namespace
 
 const Registry &builtin_commands() {
@@ -149,6 +166,7 @@ const Registry &builtin_commands() {
                                           {"edit_extrude", &edit_extrude},
                                           {"rename_feature", &rename_feature},
                                           {"delete_feature", &delete_feature},
+                                          {"set_type", &set_type},
                                           {"set_units", &set_units}})
             result.emplace(type, CommandType{schema::definition(std::string("command:") + type), apply});
         return result;

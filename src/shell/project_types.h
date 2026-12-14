@@ -40,11 +40,12 @@ public:
         QList<Named> tools, shelves, templates;
         QStringList toolSets; ///< Those that it includes.
         QStringList addable;  ///< Those that can be added to it.
+        QString basedOn;      ///< The built-in type that is used where this one is missing; the type itself for a built-in one.
     };
 
     /** Tools and shelves that a project can have in addition to those of its type. */
     struct ToolSet {
-        QString id, name;
+        QString id, name, summary;
         QList<Named> tools, shelves;
     };
 
@@ -61,6 +62,8 @@ public:
     const Type *type(const QString &id) const;
     /** What a type is called; the ID when there is none. */
     QString nameOf(const QString &id) const;
+    /** The tool sets in the order in which they are offered. */
+    const QList<ToolSet> &toolSets() const { return m_toolSets; }
     /** A tool set by its ID; null when there is none. */
     const ToolSet *toolSet(const QString &id) const;
     /** Whether the space folder is still being read, so that changed() follows. */

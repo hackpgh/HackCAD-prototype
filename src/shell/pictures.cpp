@@ -19,7 +19,8 @@ struct Shape {
     QRgb fill, line;
 };
 
-// The drawings of the design: design/mockups/shared/. Types are on a sheet of 280 x 110, all others on one of 112 x 72.
+// The drawings of the design: design/mockups/shared/, and for the tools design/screens/SCR-SHELL-05/. Types are on a sheet of
+// 280 x 110, tools on one of 56 x 40, all others on one of 112 x 72.
 constexpr Shape SHAPES[] = {
     {"part-bin", "M22 26h68l-6 34H28z", 0xd7e6f7, LINE},
     {"part-bin", "M18 20h76v8H18zM45 28l1 32M67 28l-1 32", NONE, LINE},
@@ -34,6 +35,56 @@ constexpr Shape SHAPES[] = {
     {"part-enclosure", "O74 38 6", 0xffffff, LINE},
     {"part-shelf", "M36 8h40v56H36zM36 26h40M36 44h40", 0xe5d8bf, LINE},
     {"part-stand", "M28 60h56M40 60l14-44 8 2-10 42M48 46h24v8H46", 0xd7e6f7, LINE},
+    {"tool-extrude", "M15 11 25.9 17.3 36.8 11 25.9 4.7z", 0xb5d5f7, LINE},
+    {"tool-extrude", "M15 25 25.9 31.3 25.9 17.3 15 11z", 0x9cc3ee, LINE},
+    {"tool-extrude", "M25.9 31.3 36.8 25 36.8 11 25.9 17.3z", 0x7fb0e4, LINE},
+    {"tool-extrude", "M15 25 25.9 31.3 36.8 25 25.9 18.7z", NONE, 0xe8590c},
+    {"tool-fillet", "M27.1 31 27.1 24 39.2 17 39.2 24z", 0x7fb0e4, LINE},
+    {"tool-fillet", "M21.1 13.5 15 10 27.1 3 33.2 6.5z", 0xb5d5f7, LINE},
+    {"tool-fillet", "M23.3 15.2 21.1 13.5 33.2 6.5 35.4 8.2z", 0xb5d5f7, LINE},
+    {"tool-fillet", "M27.1 24 26.6 21 38.8 14 39.2 17z", 0x7fb0e4, LINE},
+    {"tool-fillet", "M25.3 17.9 23.3 15.2 35.4 8.2 37.4 10.9z", 0xb5d5f7, LINE},
+    {"tool-fillet", "M26.6 21 25.3 17.9 37.4 10.9 38.8 14z", 0x7fb0e4, LINE},
+    {"tool-fillet", "M15 24 27.1 31 27.1 24 26.6 21 25.3 17.9 23.3 15.2 21.1 13.5 15 10z", 0x9cc3ee, LINE},
+    {"tool-fillet", "M27.1 24 26.6 21 38.8 14 39.2 17z", 0xf7b98b, 0xe8894a},
+    {"tool-fillet", "M26.6 21 25.3 17.9 37.4 10.9 38.8 14z", 0xf7b98b, 0xe8894a},
+    {"tool-fillet", "M25.3 17.9 23.3 15.2 35.4 8.2 37.4 10.9z", 0xf7b98b, 0xe8894a},
+    {"tool-fillet", "M23.3 15.2 21.1 13.5 33.2 6.5 35.4 8.2z", 0xf7b98b, 0xe8894a},
+    {"tool-fillet", "M21.1 13.5 27.1 17 27.1 24", NONE, LINE},
+    {"tool-fillet", "M27.1 17 39.2 10", NONE, LINE},
+    {"tool-fit", "M14 6h28v28H14z", 0xd9dde2, LINE},
+    {"tool-fit", "O28 20 10", 0xf1f3f5, LINE},
+    {"tool-fit", "O28 20 8", 0xf7b98b, 0xe8590c},
+    {"tool-gear", "M39 20.9 38.7 22.6 40.9 25.4 39.9 27.3 36.4 27.1 35.1 28.4 35.3 31.9 33.4 32.9 30.6 30.7 28.9 31 26.9 34 24.7 33.6 23.8 30.2 22.3 29.4 18.9 30.6 17.4 29.1 18.6 25.7 17.8 24.2 14.4 23.3 14 21.1 17 19.1 17.3 17.4 15.1 14.6 16.1 12.7 19.6 12.9 20.9 11.6 20.7 8.1 22.6 7.1 25.4 9.3 27.1 9 29.1 6 31.3 6.4 32.2 9.8 33.7 10.6 37.1 9.4 38.6 10.9 37.4 14.3 38.2 15.8 41.6 16.7 42 18.9z", 0x9cc3ee, LINE},
+    {"tool-gear", "O28 20 4.5", 0xf1f3f5, LINE},
+    {"tool-hole", "M12 15.6 25.3 23.3 38.7 15.6 25.3 7.9z", 0xb5d5f7, LINE},
+    {"tool-hole", "M12 24 25.3 31.7 25.3 23.3 12 15.6z", 0x9cc3ee, LINE},
+    {"tool-hole", "M25.3 31.7 38.7 24 38.7 15.6 25.3 23.3z", 0x7fb0e4, LINE},
+    {"tool-hole", "M28.7 17.6 29.4 17.1 29.9 16.5 30.1 15.9 30.1 15.3 29.9 14.7 29.4 14.1 28.7 13.6 27.9 13.3 26.9 13 25.9 12.8 24.8 12.8 23.8 13 22.8 13.3 21.9 13.6 21.3 14.1 20.8 14.7 20.6 15.3 20.6 15.9 20.8 16.5 21.3 17.1 21.9 17.6 22.8 17.9 23.8 18.2 24.8 18.4 25.9 18.4 26.9 18.2 27.9 17.9z", 0xf7b98b, 0xe8894a},
+    {"tool-insert", "M11 13 22.3 19.5 33.5 13 22.3 6.5z", 0xb5d5f7, LINE},
+    {"tool-insert", "M11 26 22.3 32.5 22.3 19.5 11 13z", 0x9cc3ee, LINE},
+    {"tool-insert", "M22.3 32.5 33.5 26 33.5 13 22.3 19.5z", 0x7fb0e4, LINE},
+    {"tool-insert", "O44 10 7", 0x2b8a3e, 0x2b8a3e},
+    {"tool-insert", "M44 6v8M40 10h8", NONE, 0xffffff},
+    {"tool-pattern", "M5 10 11.1 13.5 17.1 10 11.1 6.5z", 0xf7b98b, LINE},
+    {"tool-pattern", "M5 17 11.1 20.5 11.1 13.5 5 10z", 0xf0a068, LINE},
+    {"tool-pattern", "M11.1 20.5 17.1 17 17.1 10 11.1 13.5z", 0xe8894a, LINE},
+    {"tool-pattern", "M20 17 26.1 20.5 32.1 17 26.1 13.5z", 0xb5d5f7, LINE},
+    {"tool-pattern", "M20 24 26.1 27.5 26.1 20.5 20 17z", 0x9cc3ee, LINE},
+    {"tool-pattern", "M26.1 27.5 32.1 24 32.1 17 26.1 20.5z", 0x7fb0e4, LINE},
+    {"tool-pattern", "M35 24 41.1 27.5 47.1 24 41.1 20.5z", 0xb5d5f7, LINE},
+    {"tool-pattern", "M35 31 41.1 34.5 41.1 27.5 35 24z", 0x9cc3ee, LINE},
+    {"tool-pattern", "M41.1 34.5 47.1 31 47.1 24 41.1 27.5z", 0x7fb0e4, LINE},
+    {"tool-sketch", "M8 24 25.3 34 42.6 24 25.3 14z", 0xe3effc, LINE},
+    {"tool-sketch", "M17.7 23.4 26.4 28.4 32.9 24.6 24.2 19.6z", NONE, 0x1f6fd0},
+    {"tool-sketch", "M36 12l9-9 3 3-9 9-4 1z", 0xf0a068, LINE},
+    {"tool-testfit", "M5 13 14.5 18.5 24.1 13 14.5 7.5z", 0xb5d5f7, LINE},
+    {"tool-testfit", "M5 24 14.5 29.5 14.5 18.5 5 13z", 0x9cc3ee, LINE},
+    {"tool-testfit", "M14.5 29.5 24.1 24 24.1 13 14.5 18.5z", 0x7fb0e4, LINE},
+    {"tool-testfit", "M30 13 39.5 18.5 49.1 13 39.5 7.5z", 0xf7b98b, LINE},
+    {"tool-testfit", "M30 24 39.5 29.5 39.5 18.5 30 13z", 0xf0a068, LINE},
+    {"tool-testfit", "M39.5 29.5 49.1 24 49.1 13 39.5 18.5z", 0xe8894a, LINE},
+    {"tool-testfit", "M25 8l3 4 6-8", NONE, 0x2b8a3e},
     {"type-elec", "R72 20 136 72 5", 0xbfe3cb, LINE},
     {"type-elec", "R118 40 44 30 0", 0x5b6268, LINE},
     {"type-elec", "M118 46h-24v-12M118 56h-34M118 64h-20v14M162 46h24v-12M162 56h34M162 64h20v14", NONE, 0xc98a2b},
@@ -127,7 +178,8 @@ QPainterPath pathOf(const char *text) {
 } // namespace
 
 void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
-    const QSizeF sheet = name.startsWith(QLatin1String("type-")) ? QSizeF(280, 110) : QSizeF(112, 72);
+    const bool tool = name.startsWith(QLatin1String("tool-"));
+    const QSizeF sheet = tool ? QSizeF(56, 40) : name.startsWith(QLatin1String("type-")) ? QSizeF(280, 110) : QSizeF(112, 72);
     const double scale = std::min(into.width() / sheet.width(), into.height() / sheet.height());
     painter.save();
     painter.setRenderHint(QPainter::Antialiasing);
@@ -138,7 +190,7 @@ void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
     for (const auto &shape : SHAPES) {
         if (name != QLatin1StringView(shape.picture))
             continue;
-        painter.setPen(QPen(QColor(shape.line), 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.setPen(QPen(QColor(shape.line), tool ? 1.3 : 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         painter.setBrush(shape.fill == NONE ? QBrush(Qt::NoBrush) : QBrush(QColor(shape.fill)));
         painter.drawPath(pathOf(shape.path));
     }

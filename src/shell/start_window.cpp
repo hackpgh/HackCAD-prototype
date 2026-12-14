@@ -68,9 +68,9 @@ void StartWindow::makeMenus() {
     auto *edit = addMenu(tr("&Edit"), "editMenu");
     auto *view = addMenu(tr("&View"), "viewMenu");
     m_insert = addMenu(tr("&Insert"), "insertMenu");
-    addMenu(tr("&Project"), "projectMenu");
-    addMenu(tr("&Help"), "helpMenu");
-    for (auto *menu : {file, edit, view})
+    auto *projectMenu = addMenu(tr("&Project"), "projectMenu");
+    auto *help = addMenu(tr("&Help"), "helpMenu");
+    for (auto *menu : {file, edit, view, projectMenu, help})
         menu->menuAction()->setEnabled(true);
 
     const auto add = [](QMenu *menu, const QString &text, const QKeySequence &keys, const char *name, auto *receiver, auto slot) {
@@ -102,13 +102,35 @@ void StartWindow::makeMenus() {
     for (auto *action : viewport().viewActions())
         action->setMenuRole(QAction::NoRole);
 
+    m_projectActions << add(projectMenu, tr("Project &type…"), {}, "projectType", m_frame, &WorkspaceFrame::changeTypeAndSets)
+                     << add(projectMenu, tr("Tool &sets…"), {}, "projectToolSets", m_frame, &WorkspaceFrame::changeTypeAndSets);
+    auto *guided = help->addAction(tr("&Guided mode"));
+    guided->setObjectName(QStringLiteral("helpGuided"));
+    guided->setMenuRole(QAction::NoRole);
+    guided->setCheckable(true);
+    guided->setShortcut(Qt::Key_G);
+    guided->setChecked(m_settings.isGuided());
+    connect(guided, &QAction::toggled, &m_settings, &Settings::setGuided);
+    connect(&m_settings, &Settings::guidedChanged, guided, [this, guided] { guided->setChecked(m_settings.isGuided()); });
+
     m_insert->setToolTipsVisible(true);
+    connect(&m_tools, &ToolRegister::activeChanged, this, [this] {
+        if (!m_tools.active().isEmpty())
+            m_settings.addRecentTool(m_tools.active());
+    });
+    connect(m_frame, &WorkspaceFrame::settingWanted, this, &StartWindow::showSetting);
     connect(m_frame, &WorkspaceFrame::toolSetChanged, this, &StartWindow::showTools);
     connect(m_frame, &WorkspaceFrame::workspaceChanged, this, &StartWindow::showTools);
     connect(&m_tools, &ToolRegister::changed, this, &StartWindow::showTools);
 }
 
 void StartWindow::showSettings() { SettingsDialog(m_settings, m_types, this).exec(); }
+
+void StartWindow::showSetting(const QString &control) {
+    SettingsDialog dialog(m_settings, m_types, this);
+    dialog.showSetting(control);
+    dialog.exec();
+}
 
 /** Shows the start screen or the workspaces, whichever belongs to the project. */
 void StartWindow::showProject() {
@@ -139,12 +161,21 @@ void StartWindow::showTitle() {
     setWindowTitle(title);
 }
 
-/** Puts the tools of the chosen set into the Insert menu, also those that cannot use the selection now. */
+/** Puts the tools of the chosen set into the Insert menu, also those that cannot use the selection now. The keys of all work. */
 void StartWindow::showTools() {
-    QList<QAction *> actions;
-    if (!m_project.isClosed() && m_frame->workspace() == WorkspaceFrame::Model)
+    QList<QAction *> actions, all;
+    if (!m_project.isClosed() && m_frame->workspace() == WorkspaceFrame::Model) {
         for (const auto &tool : m_tools.tools(m_frame->toolSet()))
             actions << m_tools.action(tool);
+        for (const auto &craft : m_tools.groups())
+            for (const auto &tool : craft.tools)
+                all << m_tools.action(tool);
+    }
+    if (all != m_toolKeys) {
+        for (auto *action : std::exchange(m_toolKeys, all))
+            removeAction(action);
+        addActions(all);
+    }
     if (actions != m_insert->actions()) {
         for (auto *action : m_insert->actions())
             m_insert->removeAction(action); // clear() would delete those that belong to the menu, and these do not

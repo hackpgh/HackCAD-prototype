@@ -1,5 +1,7 @@
 #include "tool_register.h"
 
+#include "tool_words.h"
+
 #include <QAction>
 #include <QSignalBlocker>
 
@@ -8,21 +10,25 @@
 
 namespace {
 
-/** What the tools can work on. All others of the project types start without a selection, or with bodies. */
-ToolRegister::Uses usesOf(const QString &id) {
-    static const QHash<QString, ToolRegister::Uses> uses{
-        {QStringLiteral("sketch"), ToolRegister::Nothing | ToolRegister::FlatFace},
-        {QStringLiteral("extrude"), ToolRegister::Nothing | ToolRegister::FlatFace},
-        {QStringLiteral("hole"), ToolRegister::Nothing | ToolRegister::FlatFace},
-        {QStringLiteral("edges"), ToolRegister::Nothing | ToolRegister::Face | ToolRegister::Edge},
-    };
-    return uses.value(id, ToolRegister::Nothing | ToolRegister::Body);
+/** Asks for one of the things that a tool can use. */
+QString askFor(ToolRegister::Uses uses) {
+    if (uses & ToolRegister::Edge)
+        return uses & ToolRegister::Face ? ToolRegister::tr("Select a face or an edge first") : ToolRegister::tr("Select an edge first");
+    if (uses & ToolRegister::FlatFace)
+        return uses & ToolRegister::RoundFace ? ToolRegister::tr("Select a face first") : ToolRegister::tr("Select a flat face first");
+    if (uses & ToolRegister::RoundFace)
+        return ToolRegister::tr("Select a round face first");
+    if (uses & ToolRegister::Body)
+        return ToolRegister::tr("Select a body first");
+    if (uses & ToolRegister::Vertex)
+        return ToolRegister::tr("Select a corner first");
+    return ToolRegister::tr("Click beside the model first, so that nothing is selected");
 }
 
 } // namespace
 
 ToolRegister::ToolRegister(Project &project, const ProjectTypes &types, Selection &selection, QObject *parent)
-    : QObject(parent), m_project(project), m_types(types) {
+    : QObject(parent), m_project(project), m_types(types), m_selection(selection) {
     const auto read = [this, &selection] {
         Uses selected;
         for (const auto &item : selection.items()) {
@@ -54,22 +60,29 @@ void ToolRegister::readTypes() {
         for (const auto &[id, name] : tools) {
             auto &tool = m_tools[id];
             tool.name = name;
-            tool.uses = usesOf(id);
-            if (!tool.action) {
-                tool.action = new QAction(this);
-                tool.action->setObjectName(QStringLiteral("tool-") + id);
-                tool.action->setMenuRole(QAction::NoRole);
-                tool.action->setCheckable(true);
-                connect(tool.action, &QAction::toggled, this, [this, id = id](bool on) { toggle(id, on); });
-            }
+            if (tool.action)
+                continue;
+            const auto words = wordsOf(id);
+            tool.uses = words.uses;
+            tool.asks = words.asks;
+            tool.action = makeAction(id);
+            tool.action->setShortcut(words.key);
         }
     };
     for (const auto &type : m_types.types())
         take(type.tools);
-    for (const auto *id : {"motion", "electronics", "cnc", "print3d", "casting"})
-        if (const auto *set = m_types.toolSet(QString::fromLatin1(id)))
-            take(set->tools);
+    for (const auto &set : m_types.toolSets())
+        take(set.tools);
     readSelection();
+}
+
+QAction *ToolRegister::makeAction(const QString &id) {
+    auto *action = new QAction(this);
+    action->setObjectName(QStringLiteral("tool-") + id);
+    action->setMenuRole(QAction::NoRole);
+    action->setCheckable(true);
+    connect(action, &QAction::toggled, this, [this, id](bool on) { toggle(id, on); });
+    return action;
 }
 
 /** Shows for all tools whether they can use the selection. */
@@ -89,16 +102,13 @@ void ToolRegister::showTool(const QString &id) {
     tool.action->setText(name.replace(QLatin1Char('&'), QLatin1String("&&")));
     tool.action->setEnabled(tool.start && (canUse(tool) || id == m_active));
     tool.action->setToolTip(!tool.start      ? tr("%1 comes in a later version").arg(tool.action->iconText())
-                            : canUse(tool) ? tool.action->iconText()
+                            : canUse(tool) ? (needs(id).isEmpty() ? tool.action->iconText() : needs(id))
                                            : whyNot(id));
 }
 
 void ToolRegister::add(const QString &id, const QString &name, Uses uses) {
     auto &tool = m_tools[id];
-    tool = {name, uses, new QAction(this), {}, {}};
-    tool.action->setObjectName(QStringLiteral("tool-") + id);
-    tool.action->setCheckable(true);
-    connect(tool.action, &QAction::toggled, this, [this, id](bool on) { toggle(id, on); });
+    tool = {name, uses, uses & Nothing ? Uses() : uses, makeAction(id), {}, {}};
     m_added << id;
     showTool(id);
     emit changed();
@@ -146,18 +156,61 @@ QString ToolRegister::whyNot(const QString &id) const {
     const auto found = m_tools.constFind(id);
     if (found == m_tools.cend() || canUse(*found))
         return {};
-    const auto uses = found->uses;
-    if (uses & Edge)
-        return uses & Face ? tr("Select a face or an edge first") : tr("Select an edge first");
-    if (uses & FlatFace)
-        return uses & RoundFace ? tr("Select a face first") : tr("Select a flat face first");
-    if (uses & RoundFace)
-        return tr("Select a round face first");
-    if (uses & Body)
-        return tr("Select a body first");
-    if (uses & Vertex)
-        return tr("Select a corner first");
-    return tr("Click beside the model first, so that nothing is selected");
+    return askFor(found->uses);
+}
+
+QString ToolRegister::needs(const QString &id) const {
+    const auto found = m_tools.constFind(id);
+    if (found == m_tools.cend() || !found->asks || (m_selected & found->uses & ~Uses(Nothing)))
+        return {};
+    return askFor(found->asks);
+}
+
+bool ToolRegister::isBuilt(const QString &id) const {
+    const auto found = m_tools.constFind(id);
+    return found != m_tools.cend() && found->start;
+}
+
+void ToolRegister::start(const QString &id) {
+    if (!isBuilt(id))
+        return;
+    if (!whyNot(id).isEmpty())
+        m_selection.clear();
+    m_tools[id].action->setChecked(true); // nothing more when it is the active one already
+}
+
+QList<ToolRegister::Group> ToolRegister::groups() const {
+    QHash<QString, int> types; // how many built-in types have a tool
+    QSet<QString> ofSets;
+    for (const auto &type : m_types.types())
+        if (type.basedOn == type.id)
+            for (const auto &tool : type.tools)
+                ++types[tool.id];
+    for (const auto &set : m_types.toolSets())
+        for (const auto &tool : set.tools)
+            ofSets << tool.id;
+
+    Group common{tr("All crafts"), {}};
+    QList<Group> crafts;
+    QSet<QString> listed;
+    const auto take = [&](const QString &name, const QList<ProjectTypes::Named> &tools) {
+        Group craft{name, {}};
+        for (const auto &tool : tools) {
+            if (listed.contains(tool.id))
+                continue;
+            listed << tool.id;
+            (types[tool.id] > 1 && !ofSets.contains(tool.id) ? common : craft).tools << tool.id;
+        }
+        if (!craft.tools.isEmpty())
+            crafts << craft;
+    };
+    for (const auto &type : m_types.types())
+        take(type.name, type.tools);
+    for (const auto &set : m_types.toolSets())
+        take(set.name, set.tools);
+    common.tools << m_added;
+    crafts.prepend(common);
+    return crafts;
 }
 
 void ToolRegister::toggle(const QString &id, bool on) {

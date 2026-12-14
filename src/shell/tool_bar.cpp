@@ -12,10 +12,11 @@
 #include <QToolButton>
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 
-constexpr int GAP = 4;
+constexpr int GAP = 4, TITLE_GAP = 10;
 
 /** A button for a tool, at least 24 px high. */
 QToolButton *toolButton(QWidget *parent) {
@@ -50,11 +51,21 @@ ToolStrip::ToolStrip(QWidget *parent) : QWidget(parent), m_more(toolButton(this)
     m_more->setMenu(m_menu);
 }
 
-void ToolStrip::setTools(const QList<QAction *> &actions, QAction *active) {
+void ToolStrip::setTools(const QList<Section> &sections, QAction *active, const QList<QAction *> &marked) {
     m_active = active;
-    if (actions != m_actions) {
-        m_actions = actions;
-        while (m_buttons.size() < actions.size()) {
+    m_marked = marked;
+    if (sections != m_sections) {
+        m_sections = sections;
+        m_actions.clear();
+        qDeleteAll(std::exchange(m_titles, {}));
+        for (const auto &section : sections) {
+            m_actions += section.actions;
+            auto *title = new QLabel(section.title, this);
+            title->setTextFormat(Qt::PlainText);
+            title->setForegroundRole(QPalette::PlaceholderText);
+            m_titles << title;
+        }
+        while (m_buttons.size() < m_actions.size()) {
             m_buttons << toolButton(this);
             setTabOrder(m_buttons.size() > 1 ? m_buttons[m_buttons.size() - 2] : m_buttons.last(), m_buttons.last());
         }
@@ -62,24 +73,52 @@ void ToolStrip::setTools(const QList<QAction *> &actions, QAction *active) {
         for (qsizetype i = 0; i < m_buttons.size(); ++i) {
             for (auto *old : m_buttons[i]->actions())
                 m_buttons[i]->removeAction(old);
-            if (i < actions.size())
-                m_buttons[i]->setDefaultAction(actions[i]);
+            if (i < m_actions.size())
+                m_buttons[i]->setDefaultAction(m_actions[i]);
         }
     }
+    mark();
     updateGeometry();
     arrange();
+}
+
+/** Gives the names of the marked tools the grey of things that are less important. */
+void ToolStrip::mark() {
+    for (qsizetype i = 0; i < m_actions.size(); ++i) {
+        QPalette colours; // the window's
+        if (m_marked.contains(m_actions[i]))
+            colours.setColor(QPalette::ButtonText, colours.color(QPalette::PlaceholderText));
+        m_buttons[i]->setPalette(colours);
+    }
+}
+
+int ToolStrip::widthOf(qsizetype index) const { return m_buttons[index]->sizeHint().width(); }
+
+/** The title of the section that begins with a tool; null when none does, or it has no title. */
+QLabel *ToolStrip::titleBefore(qsizetype index) const {
+    qsizetype first = 0;
+    for (qsizetype i = 0; i < m_sections.size() && first <= index; first += m_sections[i++].actions.size())
+        if (first == index && !m_sections[i].actions.isEmpty())
+            return m_sections[i].title.isEmpty() ? nullptr : m_titles[i];
+    return nullptr;
+}
+
+/** The room that the title before a tool needs, with the gaps around it. */
+int ToolStrip::titleWidth(qsizetype index) const {
+    const auto *title = titleBefore(index);
+    return title ? title->sizeHint().width() + GAP + (index > 0 ? TITLE_GAP : 0) : 0;
 }
 
 QSize ToolStrip::sizeHint() const {
     int width = 0;
     for (qsizetype i = 0; i < m_actions.size(); ++i)
-        width += m_buttons[i]->sizeHint().width() + GAP;
+        width += titleWidth(i) + widthOf(i) + GAP;
     return {width, 26};
 }
 
 QSize ToolStrip::minimumSizeHint() const {
     const auto active = m_active ? m_actions.indexOf(m_active) : -1;
-    return {m_more->sizeHint().width() + (active < 0 ? 0 : m_buttons[active]->sizeHint().width() + GAP), 26};
+    return {m_more->sizeHint().width() + (active < 0 ? 0 : widthOf(active) + GAP), 26};
 }
 
 void ToolStrip::resizeEvent(QResizeEvent *) { arrange(); }
@@ -88,15 +127,16 @@ void ToolStrip::changeEvent(QEvent *event) {
     QWidget::changeEvent(event);
     if (event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange)
         arrange();
+    else if (event->type() == QEvent::PaletteChange)
+        mark();
 }
 
 /** Puts as many buttons as fit beside each other, and the others into the menu. */
 void ToolStrip::arrange() {
     const auto count = m_actions.size();
-    const auto widthOf = [this](qsizetype i) { return m_buttons[i]->sizeHint().width(); };
     qsizetype fit = 0;
     for (int right = 0; fit < count; ++fit) {
-        right += widthOf(fit);
+        right += titleWidth(fit) + widthOf(fit);
         const bool last = fit == count - 1;
         if (right + (last ? 0 : GAP + m_more->sizeHint().width()) > width())
             break;
@@ -109,27 +149,51 @@ void ToolStrip::arrange() {
         const auto used = [&] {
             int sum = widthOf(active) + GAP + m_more->sizeHint().width();
             for (qsizetype i = 0; i < fit; ++i)
-                sum += widthOf(i) + GAP;
+                sum += titleWidth(i) + widthOf(i) + GAP;
             return sum;
         };
         while (fit > 0 && used() > width())
             --fit;
     }
 
-    m_menu->clear();
     int x = 0;
+    for (auto *title : m_titles)
+        title->hide();
     for (qsizetype i = 0; i < m_buttons.size(); ++i) {
         const bool shown = i < fit || (moved && i == active);
         if (shown) {
+            if (auto *title = titleBefore(i); title && i < fit) {
+                x += i > 0 ? TITLE_GAP : 0;
+                title->setGeometry(x, 0, title->sizeHint().width(), height());
+                title->show();
+                x += title->width() + GAP;
+            }
             // Only the active tool can be wider than the room it has, in a row below its smallest width: then its name gets "…".
             const int wide = moved && i == active ? std::min(widthOf(i), std::max(0, width() - x - GAP - m_more->sizeHint().width()))
                                                   : widthOf(i);
             m_buttons[i]->setGeometry(x, 0, wide, height());
             x += wide + GAP;
-        } else if (i < count) {
-            m_menu->addAction(m_actions[i]);
         }
         m_buttons[i]->setVisible(shown);
+    }
+
+    m_menu->clear();
+    for (auto *menu : std::exchange(m_menus, {}))
+        menu->deleteLater(); // a click in it may be what led here
+    qsizetype i = 0;
+    for (const auto &section : std::as_const(m_sections)) {
+        auto *menu = section.title.isEmpty() ? m_menu : nullptr;
+        for (auto *action : section.actions) {
+            if (i >= fit && !(moved && i == active)) {
+                if (!menu) {
+                    menu = m_menu->addMenu(QString(section.title).replace(QLatin1Char('&'), QLatin1String("&&")));
+                    menu->setToolTipsVisible(true);
+                    m_menus << menu;
+                }
+                menu->addAction(action);
+            }
+            ++i;
+        }
     }
     m_more->setGeometry(x, 0, m_more->sizeHint().width(), height());
     m_more->setVisible(!m_menu->isEmpty());
@@ -169,6 +233,12 @@ void ToolBar::setWorkspace(const QString &name, bool hasTools) {
     showTools();
 }
 
+void ToolBar::setAll(bool all) {
+    m_all = all;
+    showSets();
+    showTools();
+}
+
 /** Shows a segment for "Model" and for each tool set that was added, or no switcher when there is none. */
 void ToolBar::showSets() {
     QStringList sets;
@@ -201,7 +271,7 @@ void ToolBar::showSets() {
             });
         }
     }
-    m_switcher->setVisible(m_hasTools && !sets.isEmpty());
+    m_switcher->setVisible(m_hasTools && !m_all && !sets.isEmpty());
 }
 
 void ToolBar::choose(const QString &set) {
@@ -217,8 +287,22 @@ void ToolBar::choose(const QString &set) {
 void ToolBar::showTools() {
     m_strip->setVisible(m_hasTools);
     m_none->setVisible(!m_hasTools);
-    QList<QAction *> actions;
-    for (const auto &id : m_tools.usableTools(m_set))
-        actions << m_tools.action(id);
-    m_strip->setTools(actions, m_tools.action(m_tools.active()));
+    QList<ToolStrip::Section> sections;
+    QList<QAction *> marked;
+    const auto add = [&](const QString &title, const QStringList &ids) {
+        QList<QAction *> actions;
+        for (const auto &id : ids) {
+            actions << m_tools.action(id);
+            if (m_all && id != m_tools.active() && !(m_tools.whyNot(id).isEmpty() && m_tools.needs(id).isEmpty()))
+                marked << actions.last();
+        }
+        sections << ToolStrip::Section{title, actions};
+    };
+    if (m_all) {
+        for (const auto &[craft, ids] : m_tools.groups())
+            add(craft, ids);
+    } else {
+        add({}, m_tools.usableTools(m_set));
+    }
+    m_strip->setTools(sections, m_tools.action(m_tools.active()), marked);
 }

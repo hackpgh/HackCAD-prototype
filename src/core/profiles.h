@@ -49,6 +49,7 @@ struct ProjectType {
 struct ToolSet {
     std::string id;
     std::string name;
+    std::string summary; ///< A few words on what it brings.
     std::vector<Named> toolbar;
     std::vector<Named> shelves;
 };

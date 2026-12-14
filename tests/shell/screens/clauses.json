@@ -1,4 +1,14 @@
 {
+  "DLG-SHELL-01": {
+    "title": "Project type and tool sets",
+    "clauses": {
+      "E1": "\"Project type\" cards | the type profiles | the current type is selected",
+      "E2": "\"Tool sets\" switches | the project | one per set with a line on what it adds, such as \"Motion: linkages, drives, motion studies\"",
+      "E3": "Line \"Your model and units stay as they are\" | — | always shown",
+      "E4": "\"Apply\" and \"Cancel\" buttons | — | —"
+    },
+    "not_in_mockup": []
+  },
   "DLG-SHELL-02": {
     "title": "Restore your work",
     "clauses": {
@@ -54,6 +64,15 @@
       "E11": "History timeline | the features in order | below the hint bar; rollback bar; failed features red with a link to the error coach",
       "E12": "Status bar | project and selection | bottom edge; detailed in SCR-SHELL-04",
       "E13": "Menu bar \"File\", \"Edit\", \"View\", \"Insert\", \"Project\", \"Help\" | — | the system menu bar on macOS, the top of the window elsewhere; every menu item shows its shortcut"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-SHELL-03": {
+    "title": "Command search",
+    "clauses": {
+      "E1": "Search field | typed by the member | has the focus; placeholder \"Search tools, parts, settings, help\"",
+      "E2": "Results in the groups \"Tools\", \"Library\", \"Settings\", \"Help\" | every tool of every type, library shelves and items, settings, help topics | each tool shows its picture, name, few-word description and shortcut; tools of another type also show that type's name, and tools of another workspace that workspace's",
+      "E3": "Reason line on a tool that cannot run now | the tool's selection rule | such as \"Select an edge first\""
     },
     "not_in_mockup": []
   },

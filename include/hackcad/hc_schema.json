@@ -16,6 +16,7 @@
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:rename_feature" },
         { "$ref": "#/$defs/command:rename_part" },
+        { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" }
       ]
     },
@@ -130,6 +131,23 @@
       }
     },
 
+    "command:set_type": {
+      "description": "Changes the project type and the tool sets that were added to it. No part and no feature changes. The type may be one that this computer does not have.",
+      "properties": {
+        "type": { "const": "set_type" },
+        "args": {
+          "type": "object",
+          "required": ["type", "basedOn", "toolSets"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "$ref": "#/$defs/id" },
+            "basedOn": { "$ref": "#/$defs/built_in" },
+            "toolSets": { "description": "All that are added to the type, in the order to show them. One that is named twice counts once.", "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+
     "command:set_units": {
       "description": "Changes what lengths are shown in. No length changes.",
       "properties": {
@@ -173,7 +191,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units` and is only ever changed.", "enum": ["part", "feature", "setting"] },
+          "kind": { "description": "A setting has the ID `units`, `type` or `toolSets` and is only ever changed.", "enum": ["part", "feature", "setting"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -325,11 +343,12 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "toolbar", "shelves"],
+        "required": ["id", "name", "summary", "toolbar", "shelves"],
         "additionalProperties": false,
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "name": { "$ref": "#/$defs/name" },
+          "summary": { "description": "A few words on what it brings.", "type": "string", "minLength": 1 },
           "toolbar": { "description": "Its toolbar groups.", "$ref": "#/$defs/ids" },
           "shelves": { "$ref": "#/$defs/ids" }
         }
@@ -374,11 +393,12 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "name", "toolbar", "shelves"],
+            "required": ["id", "name", "summary", "toolbar", "shelves"],
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "name": { "$ref": "#/$defs/name" },
+              "summary": { "type": "string", "minLength": 1 },
               "toolbar": { "$ref": "#/$defs/named" },
               "shelves": { "$ref": "#/$defs/named" }
             }

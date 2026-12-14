@@ -19,7 +19,7 @@
 class QAction;
 
 /**
- * The one place that knows the tools and which selections they can use. The toolbar, the menus and later the command search show the
+ * The one place that knows the tools and which selections they can use. The toolbar, the menus and the command search show the
  * same actions, so a tool is enabled, named and explained alike everywhere.
  *
  * Every tool of the project types is listed, also those that no issue has built yet: these are disabled and say so. The
@@ -40,6 +40,12 @@ public:
     };
     Q_DECLARE_FLAGS(Uses, Use)
 
+    /** Tools of one craft. */
+    struct Group {
+        QString name;
+        QStringList tools;
+    };
+
     /** The tools of these types, for the selection in a project. All must live longer. */
     ToolRegister(Project &project, const ProjectTypes &types, Selection &selection, QObject *parent = nullptr);
 
@@ -52,10 +58,20 @@ public:
     QStringList tools(const QString &set) const;
     /** Those of them that can use the selection, and the active one. */
     QStringList usableTools(const QString &set) const;
+    /** All tools of all types and tool sets, each once: those of several crafts first, then those of each craft. */
+    QList<Group> groups() const;
     /** The action that starts a tool, for any button or menu; null for an unknown one. */
     QAction *action(const QString &id) const;
+    /** What a tool is called, whatever is selected; empty for an unknown one. */
+    QString name(const QString &id) const { return m_tools.value(id).name; }
     /** Why a tool cannot use the selection, as "Select an edge first"; empty when it can. */
     QString whyNot(const QString &id) const;
+    /** What has to be selected before the tool can do anything, as "Select an edge first"; empty when it needs nothing more. */
+    QString needs(const QString &id) const;
+    /** Whether somebody has built the tool. */
+    bool isBuilt(const QString &id) const;
+    /** Starts a tool that is built. A selection that it cannot use is dropped. */
+    void start(const QString &id);
 
     /** The tool that is being used; empty when there is none. */
     const QString &active() const { return m_active; }
@@ -73,7 +89,7 @@ signals:
 private:
     struct Tool {
         QString name;
-        Uses uses;
+        Uses uses, asks; ///< As in ToolWords.
         QAction *action = nullptr;
         std::function<void()> start, end;
     };
@@ -81,11 +97,13 @@ private:
     void readTypes();
     void readSelection();
     void showTool(const QString &id);
+    QAction *makeAction(const QString &id);
     void toggle(const QString &id, bool on);
     bool canUse(const Tool &tool) const;
 
     Project &m_project;
     const ProjectTypes &m_types;
+    Selection &m_selection;
     QHash<QString, Tool> m_tools;
     QStringList m_added;
     Uses m_selected = Nothing; ///< Everything that is selected, or Nothing.

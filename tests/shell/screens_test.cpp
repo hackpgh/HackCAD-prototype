@@ -10,7 +10,9 @@
 #include "start_window.h"
 #include "status_bar.h"
 #include "theme.h"
+#include "type_dialog.h"
 #include "viewport.h"
+#include "workspace_frame.h"
 
 #include <QApplication>
 #include <QBoxLayout>
@@ -21,6 +23,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
+#include <QPainter>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QStyle>
@@ -30,6 +33,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <initializer_list>
 #include <memory>
 #include <utility>
@@ -46,6 +50,7 @@ struct Opened {
     std::unique_ptr<ProjectTypes> types;
     std::unique_ptr<Selection> selection;
     std::unique_ptr<QWidget> window;
+    std::function<QWidget *()> popup; // opens what stands over the window, once that is shown
 };
 
 // Opens a screen in a state that built.json names, or in that of its mockup. Without a window when nobody has said how.
@@ -99,15 +104,43 @@ Opened openScreen(const QString &screen, const QString &state) {
             opened.window = std::move(bar);
         }
     }
-    if (screen == u"DLG-SHELL-03" && (state.isEmpty() || state == u"page Files")) {
+    if (screen == u"DLG-SHELL-03" && QStringList{u""_s, u"page Learning"_s, u"page Files"_s}.contains(state)) {
         opened.types = std::make_unique<ProjectTypes>(*opened.settings);
         opened.window = std::make_unique<SettingsDialog>(*opened.settings, *opened.types);
-        opened.window->findChild<QListWidget *>(u"settingsPages"_s)->setCurrentRow(state.isEmpty() ? 0 : 1);
+        opened.window->findChild<QListWidget *>(u"settingsPages"_s)->setCurrentRow(state.isEmpty() ? 0 : state == u"page Learning" ? 1 : 2);
+    }
+    if (screen == u"DLG-SHELL-01" && state.isEmpty()) {
+        opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {u"motion"_s}});
+        opened.types = std::make_unique<ProjectTypes>(*opened.settings);
+        opened.window = std::make_unique<TypeDialog>(*opened.project, *opened.types);
+    }
+    if (screen == u"SCR-SHELL-03" && (state.isEmpty() || state == u"no match")) {
+        opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {}});
+        auto window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
+        window->tools().build(u"edges"_s, [] {}, [] {}); // a later issue will; the mockup has it
+        window->frame().setWorkspace(WorkspaceFrame::Drawing);
+        opened.popup = [&frame = window->frame(), state] {
+            frame.searchFor(state.isEmpty() ? u"fil"_s : u"qqq"_s);
+            return QApplication::activePopupWidget();
+        };
+        opened.window = std::move(window);
     }
     if (screen == u"DLG-SHELL-02" && state.isEmpty())
         opened.window = std::make_unique<RestoreDialog>(*opened.project,
             Project::Recoverable{u"id"_s, u"bookshelf"_s, u"bookshelf.hackcad"_s, 7, QDateTime(QDate::currentDate(), QTime(14, 32))});
     return opened;
+}
+
+// The window with what stands over it. A popup is a window of its own, which is not in the picture of the one below.
+QImage pictureOf(const Opened &opened, QSize size = {1440, 900}) {
+    auto picture = takePicture(*opened.window, size);
+    if (opened.popup) {
+        auto *popup = opened.popup();
+        if (!popup || !QTest::qWaitForWindowExposed(popup))
+            return {};
+        QPainter(&picture).drawPixmap(opened.window->mapFromGlobal(popup->pos()), popup->grab());
+    }
+    return picture;
 }
 
 // The contrast of two colours as WCAG defines it, from 1 to 21.
@@ -168,7 +201,7 @@ void ScreensTest::everyScreenMatchesItsClauses() {
     for (const auto &screen : screens) {
         for (const auto &state : screen.states()) {
             const auto name = state.isEmpty() ? screen.id : screen.id + u' ' + state;
-            if (!noGraphics.isEmpty() && QStringList{u"SCR-SHELL-02"_s, u"SCR-SHELL-05"_s, u"SCR-SHELL-06"_s}.contains(screen.id)) {
+            if (!noGraphics.isEmpty() && QStringList{u"SCR-SHELL-02"_s, u"SCR-SHELL-03"_s, u"SCR-SHELL-05"_s, u"SCR-SHELL-06"_s}.contains(screen.id)) {
                 all.report << name + u" not checked, because it shows the model: "_s + noGraphics;
                 continue;
             }
@@ -177,16 +210,9 @@ void ScreensTest::everyScreenMatchesItsClauses() {
                 all.failures << name + u": openScreen() in screens_test.cpp does not know how to open it"_s;
                 continue;
             }
-            const auto image = takePicture(*opened.window);
+            const auto image = pictureOf(opened);
             if (image.isNull() || !image.save(pictures.filePath(name + u".png"_s)))
                 all.failures << name + u": no picture could be taken"_s;
-            useTheme(Theme::Dark); // only to be looked at
-            if (const auto dark = openScreen(screen.id, state); dark.window)
-                takePicture(*dark.window).save(pictures.filePath(name + u" dark.png"_s));
-            useTheme(Theme::Light);
-            if (const auto small = openScreen(screen.id, state); qobject_cast<StartWindow *>(small.window.get())) {
-                takePicture(*small.window, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
-            }
             const auto findings = checkScreen(screen, *opened.window, state);
             all.failures << findings.failures;
             all.report << findings.report;
@@ -194,6 +220,13 @@ void ScreensTest::everyScreenMatchesItsClauses() {
                 const auto match = partName.match(part->objectName());
                 if (match.hasMatch() && !ids.contains(match.captured(1)))
                     all.failures << part->objectName() + u" has a control, but its screen is not in built.json"_s;
+            }
+            useTheme(Theme::Dark); // only to be looked at
+            if (const auto dark = openScreen(screen.id, state); dark.window)
+                pictureOf(dark).save(pictures.filePath(name + u" dark.png"_s));
+            useTheme(Theme::Light);
+            if (const auto small = openScreen(screen.id, state); qobject_cast<StartWindow *>(small.window.get())) {
+                pictureOf(small, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
             }
         }
     }

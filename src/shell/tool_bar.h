@@ -16,15 +16,25 @@ class QLabel;
 class QMenu;
 class QToolButton;
 
-/** Buttons in a row. Those that do not fit are in a menu "More ▾" at the end, in the same order. */
+/**
+ * Buttons in a row. Those that do not fit are in a menu "More ▾" at the end, in the same order. They may be in sections with
+ * titles; then the menu has a menu for each section.
+ */
 class ToolStrip : public QWidget {
     Q_OBJECT
 public:
+    /** Tools that belong together; without a title they just follow the others. */
+    struct Section {
+        QString title;
+        QList<QAction *> actions;
+        bool operator==(const Section &) const = default;
+    };
+
     /** An empty row. */
     explicit ToolStrip(QWidget *parent = nullptr);
 
-    /** Shows these actions; `active` stays visible, however narrow the row is. */
-    void setTools(const QList<QAction *> &actions, QAction *active);
+    /** Shows these actions; `active` stays visible, however narrow the row is. Those that are `marked` have grey names. */
+    void setTools(const QList<Section> &sections, QAction *active, const QList<QAction *> &marked = {});
 
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
@@ -35,8 +45,15 @@ protected:
 
 private:
     void arrange();
+    void mark();
+    int widthOf(qsizetype index) const;
+    int titleWidth(qsizetype index) const;
+    QLabel *titleBefore(qsizetype index) const;
 
-    QList<QAction *> m_actions;
+    QList<Section> m_sections;
+    QList<QAction *> m_actions, m_marked; ///< Of all sections.
+    QList<QLabel *> m_titles;             ///< One for each section.
+    QList<QMenu *> m_menus;
     QAction *m_active = nullptr;
     QList<QToolButton *> m_buttons;
     QToolButton *m_more;
@@ -52,6 +69,8 @@ public:
 
     /** Shows the tools, or for a workspace that has none yet its name. */
     void setWorkspace(const QString &name, bool hasTools);
+    /** Shows all tools of the app by craft, or those of the project. */
+    void setAll(bool all);
     /** The chosen tool set; empty for "Model". */
     const QString &set() const { return m_set; }
 
@@ -74,5 +93,5 @@ private:
     QButtonGroup *m_group;
     ToolStrip *m_strip;
     QLabel *m_none;
-    bool m_hasTools = true;
+    bool m_hasTools = true, m_all = false;
 };

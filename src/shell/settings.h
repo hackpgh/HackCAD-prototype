@@ -4,12 +4,15 @@
  */
 #pragma once
 
+#include "profile_store.h"
+
 #include <QDateTime>
 #include <QList>
 #include <QObject>
 #include <QRect>
 #include <QSettings>
 #include <QString>
+#include <QStringList>
 #include <QVariant>
 
 #include <memory>
@@ -20,7 +23,10 @@ enum class Navigation {
     Fusion,   ///< The other way round.
 };
 
-/** Keeps the choices of DLG-SHELL-03 in a file, and what the window remembers. Each is written when it is made, and applies at once. */
+/**
+ * Keeps the choices of DLG-SHELL-03, and what the app remembers. Each is written when it is made, and applies at once. Those that
+ * belong to the member are in the profile folder, if there is one; the others are for this computer.
+ */
 class Settings : public QObject {
     Q_OBJECT
 public:
@@ -31,11 +37,33 @@ public:
         bool operator==(const Recent &) const = default;
     };
 
-    /** Settings in a file, which need not exist yet; without a name they last as long as this object, as in tests. */
-    explicit Settings(const QString &file = {}, QObject *parent = nullptr);
+    /**
+     * Settings in a file, which need not exist yet, with those of the member beside it. Without a name they last as long as this
+     * object, as in tests, which can also bring their own clock.
+     */
+    explicit Settings(const QString &file = {}, ProfileStore::Clock clock = QDateTime::currentMSecsSinceEpoch);
+
+    /** The settings of the member, for all of which there are functions here as well. */
+    const ProfileStore &profile() const { return m_profile; }
+    /** Chooses the profile folder of the member; empty for none. */
+    void setProfileFolder(const QString &folder);
+
+    /** Whether the app explains each step. */
+    bool isGuided() const;
+    /** Switches the explanations on or off. */
+    void setGuided(bool guided);
+    /** Whether the toolbar has the tools of all types. */
+    bool showsAllTools() const;
+    /** Shows the tools of all types, or those of the project. */
+    void setShowsAllTools(bool all);
+
+    /** The tools that were used last, the newest first, five at most. */
+    const QStringList &recentTools() const { return m_recentTools; }
+    /** Puts a tool first in that list. */
+    void addRecentTool(const QString &tool);
 
     /** Which mouse buttons move the camera. */
-    Navigation navigation() const { return m_navigation; }
+    Navigation navigation() const;
     /** Chooses which mouse buttons move the camera. */
     void setNavigation(Navigation navigation);
 
@@ -62,6 +90,12 @@ public:
     void setPanelSize(const QString &panel, int size);
 
 signals:
+    /** isGuided() is different. */
+    void guidedChanged();
+    /** showsAllTools() is different. */
+    void allToolsChanged();
+    /** The profile folder is another one, or it can be reached now and could not before, or the other way round. */
+    void profileFolderChanged();
     /** navigation() is different. */
     void navigationChanged();
     /** spaceFolder() is different. */
@@ -73,7 +107,8 @@ private:
     void write(const QString &key, const QVariant &value);
 
     std::unique_ptr<QSettings> m_file;
-    Navigation m_navigation = Navigation::SketchUp;
+    ProfileStore m_profile;
+    QStringList m_recentTools;
     QString m_spaceFolder;
     QList<Recent> m_recent;
     QRect m_place;

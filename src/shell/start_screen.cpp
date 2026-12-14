@@ -43,13 +43,6 @@ QFrame *surface() {
     return frame;
 }
 
-QString pictureOfType(const QString &id) {
-    return id == QLatin1String("woodworking")   ? QStringLiteral("type-wood")
-           : id == QLatin1String("electronics") ? QStringLiteral("type-elec")
-           : id == QLatin1String("machining")   ? QStringLiteral("type-metal")
-                                                : QStringLiteral("type-print");
-}
-
 QString pictureOfTemplate(const QString &id) {
     return id == QLatin1String("enclosure")     ? QStringLiteral("part-enclosure")
            : id == QLatin1String("bracket")     ? QStringLiteral("part-bracket")
@@ -288,7 +281,7 @@ void StartScreen::showTypes() {
     if (!m_types.type(m_type))
         m_type.clear();
     for (const auto &type : m_types.types()) {
-        auto *card = new TypeCard(pictureOfType(type.id), type.name, type.summary);
+        auto *card = new TypeCard(TypeCard::Large, pictureOfType(type.basedOn), type.name, type.summary);
         card->setObjectName(QStringLiteral("type-") + type.id);
         card->setChecked(type.id == m_type);
         connect(card, &TypeCard::toggled, this, [this, id = type.id](bool on) {
@@ -332,8 +325,8 @@ void StartScreen::showToolSets() {
     if (const auto *type = m_types.type(m_type)) {
         offered = type->addable;
     } else {
-        for (const auto *id : {"motion", "electronics", "cnc", "print3d", "casting"}) // before there is a type, all of them
-            offered << QString::fromLatin1(id);
+        for (const auto &set : m_types.toolSets()) // before there is a type, all of them
+            offered << set.id;
     }
     m_toolSets.removeIf([&](const QString &id) { return !offered.contains(id); });
     QWidget *last = m_inches;

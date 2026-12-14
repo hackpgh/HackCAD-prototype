@@ -23,6 +23,7 @@ const std::pair<std::string, std::string> EXAMPLES[] = {
     {"rename_feature", R"({"feature":"extrude-1","name":"Plate"})"},
     {"rename_part", R"({"part":"part-1","name":"Base"})"},
     {"set_units", R"({"units":"in_decimals"})"},
+    {"set_type", R"({"type":"jewelry","basedOn":"machining","toolSets":["motion"]})"},
     {"delete_feature", R"({"feature":"extrude-1"})"},
     {"delete_part", R"({"part":"part-1"})"},
 };

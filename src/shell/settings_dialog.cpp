@@ -2,6 +2,7 @@
 
 #include "screen_part.h"
 
+#include <QCheckBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFormLayout>
@@ -58,6 +59,7 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
     m_list->setFixedWidth(186);
     connect(m_list, &QListWidget::currentRowChanged, m_pages, &QStackedWidget::setCurrentIndex);
     addPage(QLatin1StringView("DLG-SHELL-03.E2"), tr("Navigation"), *navigationPage());
+    addPage(QLatin1StringView("DLG-SHELL-03.E3"), tr("Learning"), *learningPage());
     addPage(QLatin1StringView("DLG-SHELL-03.E4"), tr("Files"), *filesPage());
     m_list->setCurrentRow(0);
 
@@ -73,8 +75,37 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
     layout->addWidget(scroll, 1);
 
     connect(&m_types, &ProjectTypes::changed, this, &SettingsDialog::showFolder);
+    connect(&m_settings, &Settings::profileFolderChanged, this, &SettingsDialog::showProfileFolder);
     showFolder();
+    showProfileFolder();
     m_types.reload(); // a file may have been corrected, or the drive is back
+}
+
+void SettingsDialog::showSetting(const QString &control) {
+    auto *found = findChild<QWidget *>(control);
+    for (int i = 0; found && i < m_pages->count(); ++i)
+        if (m_pages->widget(i)->isAncestorOf(found)) {
+            m_list->setCurrentRow(i);
+            found->setFocus(Qt::OtherFocusReason);
+        }
+}
+
+QList<SearchEntry> SettingsDialog::searchEntries() {
+    const auto entry = [](const char *control, const QString &name, const QString &page, const QString &otherNames) {
+        SearchEntry setting;
+        setting.kind = SearchEntry::Setting;
+        setting.id = QLatin1StringView(control);
+        setting.name = name;
+        setting.place = page;
+        setting.otherNames = otherNames.split(QStringLiteral(", "));
+        return setting;
+    };
+    //: The last texts are other names that people may search for, with commas between them
+    return {entry("navigationSketchUp", tr("SketchUp style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera")),
+            entry("navigationFusion", tr("Fusion style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera")),
+            entry("guidedMode", tr("Guided mode"), tr("Learning"), tr("hints, help, tutorial, beginner, step by step")),
+            entry("spaceFolder", tr("Space folder"), tr("Files"), tr("shared folder, network drive, makerspace")),
+            entry("profileFolder", tr("Member profile folder"), tr("Files"), tr("my settings, roaming, user folder"))};
 }
 
 /** Puts a page with its title into the dialog. */
@@ -128,68 +159,109 @@ QWidget *SettingsDialog::navigationPage() {
     return page;
 }
 
-/** Where the shared files are, and what is wrong with them. */
+/** How much the app explains. */
+QWidget *SettingsDialog::learningPage() {
+    auto *page = new QWidget;
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(4);
+    auto *guided = new QCheckBox(tr("Guided mode"));
+    guided->setObjectName(QStringLiteral("guidedMode"));
+    auto *line = new QLabel(tr("HackCAD says what to do next. The model is the same with and without it"));
+    line->setWordWrap(true);
+    line->setForegroundRole(QPalette::PlaceholderText);
+    guided->setAccessibleDescription(line->text());
+    layout->addWidget(guided);
+    layout->addWidget(line);
+    const auto show = [this, guided] { guided->setChecked(m_settings.isGuided()); };
+    connect(guided, &QCheckBox::toggled, &m_settings, &Settings::setGuided);
+    connect(&m_settings, &Settings::guidedChanged, guided, show);
+    show();
+    return page;
+}
+
+/** Adds a folder that can be typed or chosen, and below it a line about a problem. */
+SettingsDialog::FolderRow SettingsDialog::addFolder(QFormLayout &form, const QString &title, const char *name,
+                                                    QString (*folder)(const Settings &), void (Settings::*choose)(const QString &)) {
+    auto *row = new QWidget;
+    auto *fields = new QHBoxLayout(row);
+    fields->setContentsMargins(0, 0, 0, 0);
+    auto *field = new QLineEdit;
+    field->setObjectName(QLatin1StringView(name));
+    field->setPlaceholderText(tr("None"));
+    auto *button = new QPushButton(tr("Choose…"));
+    button->setObjectName(QStringLiteral("choose") + QString(QLatin1StringView(name)).replace(0, 1, QChar(name[0]).toUpper()));
+    button->setAccessibleDescription(title);
+    button->setAutoDefault(false); // Enter in the field takes the path and nothing else
+    fields->addWidget(field, 1);
+    fields->addWidget(button);
+    auto *label = new QLabel(title);
+    label->setBuddy(field);
+    form.addRow(label, row);
+
+    auto *problem = new QLabel;
+    problem->setObjectName(QLatin1StringView(name) + QStringLiteral("Unreachable"));
+    QPalette amber;
+    amber.setColor(QPalette::Window, QColor(0xffc107));
+    amber.setColor(QPalette::WindowText, Qt::black);
+    problem->setPalette(amber);
+    problem->setAutoFillBackground(true);
+    problem->setMargin(6);
+    problem->setTextFormat(Qt::PlainText); // a file name may look like HTML
+    problem->setWordWrap(true);
+    problem->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    form.addRow(problem);
+
+    connect(field, &QLineEdit::editingFinished, this, [this, field, choose] {
+        (m_settings.*choose)(QDir::fromNativeSeparators(field->text().trimmed()));
+    });
+    connect(button, &QPushButton::clicked, this, [this, title, folder, choose] {
+        const auto chosen = QFileDialog::getExistingDirectory(this, QString(title).remove(QLatin1Char('&')), folder(m_settings));
+        if (!chosen.isEmpty())
+            (m_settings.*choose)(chosen);
+    });
+    return {field, problem};
+}
+
+/** Where the shared files and those of the member are, and what is wrong with them. */
 QWidget *SettingsDialog::filesPage() {
     auto *page = new QWidget;
     auto *form = new QFormLayout(page);
     form->setContentsMargins(0, 0, 0, 0);
     form->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
     form->setRowWrapPolicy(QFormLayout::DontWrapRows);
-    auto *row = new QWidget;
-    auto *fields = new QHBoxLayout(row);
-    fields->setContentsMargins(0, 0, 0, 0);
-    m_folder = new QLineEdit;
-    m_folder->setObjectName(QStringLiteral("spaceFolder"));
-    m_folder->setPlaceholderText(tr("None"));
-    auto *choose = new QPushButton(tr("Choose…"));
-    choose->setObjectName(QStringLiteral("chooseSpaceFolder"));
-    choose->setAutoDefault(false); // Enter in the field takes the path and nothing else
-    fields->addWidget(m_folder, 1);
-    fields->addWidget(choose);
-    auto *label = new QLabel(tr("&Space folder"));
-    label->setBuddy(m_folder);
-    form->addRow(label, row);
-
-    m_unreachable = new QLabel;
-    m_unreachable->setObjectName(QStringLiteral("spaceFolderUnreachable"));
-    QPalette amber;
-    amber.setColor(QPalette::Window, QColor(0xffc107));
-    amber.setColor(QPalette::WindowText, Qt::black);
-    m_unreachable->setPalette(amber);
-    m_unreachable->setAutoFillBackground(true);
-    m_unreachable->setMargin(6);
+    m_space = addFolder(*form, tr("&Space folder"), "spaceFolder", [](const Settings &settings) { return settings.spaceFolder(); },
+                        &Settings::setSpaceFolder);
     m_faulty = new QLabel;
     m_faulty->setObjectName(QStringLiteral("spaceFolderFaulty"));
-    for (auto *text : {m_unreachable, m_faulty}) {
-        text->setTextFormat(Qt::PlainText); // a file name may look like HTML
-        text->setWordWrap(true);
-        text->setTextInteractionFlags(Qt::TextSelectableByMouse);
-        form->addRow(text);
-    }
-    connect(m_folder, &QLineEdit::editingFinished, this, [this] {
-        m_settings.setSpaceFolder(QDir::fromNativeSeparators(m_folder->text().trimmed()));
-    });
-    connect(choose, &QPushButton::clicked, this, &SettingsDialog::chooseFolder);
+    m_faulty->setTextFormat(Qt::PlainText);
+    m_faulty->setWordWrap(true);
+    m_faulty->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    form->addRow(m_faulty);
+    m_profile = addFolder(*form, tr("&Member profile folder"), "profileFolder",
+                          [](const Settings &settings) { return settings.profile().folder(); }, &Settings::setProfileFolder);
     connect(&m_settings, &Settings::spaceFolderChanged, this, &SettingsDialog::showFolder);
     return page;
 }
 
-/** Asks for the shared folder. */
-void SettingsDialog::chooseFolder() {
-    const auto folder = QFileDialog::getExistingDirectory(this, tr("Space folder"), m_settings.spaceFolder());
-    if (!folder.isEmpty())
-        m_settings.setSpaceFolder(folder);
-}
-
-/** Shows the folder and how reading it went. */
+/** Shows the folder of the space and how reading it went. */
 void SettingsDialog::showFolder() {
-    m_folder->setText(QDir::toNativeSeparators(m_settings.spaceFolder()));
+    m_space.field->setText(QDir::toNativeSeparators(m_settings.spaceFolder()));
     const auto &folder = m_types.unreachable();
-    m_unreachable->setText(tr("Can't reach %1. Using the built-in project types").arg(QDir::toNativeSeparators(folder)));
-    m_unreachable->setVisible(!folder.isEmpty());
+    m_space.problem->setText(tr("Can't reach %1. Using the built-in project types").arg(QDir::toNativeSeparators(folder)));
+    m_space.problem->setVisible(!folder.isEmpty());
     QStringList lines;
     for (const auto &[file, reason] : m_types.faulty())
         lines << tr("%1 is not used. %2").arg(file, reason);
     m_faulty->setText(lines.join(QLatin1Char('\n')));
     m_faulty->setVisible(!lines.isEmpty());
+}
+
+/** Shows the folder of the member, and whether it can be reached. */
+void SettingsDialog::showProfileFolder() {
+    const auto folder = QDir::toNativeSeparators(m_settings.profile().folder());
+    if (!m_profile.field->hasFocus() || !m_profile.field->isModified())
+        m_profile.field->setText(folder);
+    m_profile.problem->setText(tr("Can't reach %1. Using this computer's copy until it's back").arg(folder));
+    m_profile.problem->setVisible(m_settings.profile().isUnreachable());
 }

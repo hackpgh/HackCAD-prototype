@@ -1,4 +1,14 @@
 {
+  "DLG-SHELL-01": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "Motion: linkages, drives, motion studies": "the name and the line are beside each other, as in the mockup; type_change_test checks them"
+      }
+    },
+    "E3": {},
+    "E4": {}
+  },
   "DLG-SHELL-02": {
     "E1": {
       "except": {
@@ -12,11 +22,15 @@
   },
   "DLG-SHELL-03": {
     "E2": {},
-    "E4": {
-      "state": "page Files",
+    "E3": {
+      "state": "page Learning",
       "except": {
-        "Member profile folder": "not built yet: member profiles come with their own issue"
+        "Show pictures on the toolbar": "not built yet: the toolbar gets its pictures with their own issue",
+        "Reset hints": "not built yet: no hint can be dismissed so far"
       }
+    },
+    "E4": {
+      "state": "page Files"
     }
   },
   "SCR-SHELL-01": {
@@ -75,6 +89,15 @@
     "E11": {},
     "E12": {},
     "E13": {}
+  },
+  "SCR-SHELL-03": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "Help": "not built yet: there are no help topics"
+      }
+    },
+    "E3": { "in": "E2" }
   },
   "SCR-SHELL-04": {
     "E1": {
