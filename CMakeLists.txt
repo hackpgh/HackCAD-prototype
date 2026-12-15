@@ -70,7 +70,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/settings.h src/shell/settings_dialog.cpp src/shell/settings_dialog.h src/shell/side_panel.cpp
         src/shell/side_panel.h src/shell/start_screen.cpp src/shell/start_screen.h src/shell/start_window.cpp
         src/shell/start_window.h src/shell/short_label.cpp src/shell/short_label.h src/shell/status_bar.cpp src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h
-        src/shell/tool_bar.cpp src/shell/tool_bar.h src/shell/tool_register.cpp src/shell/tool_register.h src/shell/axis_widget.cpp
+        src/shell/tool_bar.cpp src/shell/tool_bar.h src/shell/tool_button.cpp src/shell/tool_button.h
+        src/shell/tool_register.cpp src/shell/tool_register.h src/shell/axis_widget.cpp
         src/shell/axis_widget.h src/shell/camera_turn.cpp src/shell/camera_turn.h src/shell/picture_button.cpp src/shell/picture_button.h
         src/shell/view_corner.cpp src/shell/view_corner.h src/shell/view_cube.cpp src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h)
     if(APPLE)

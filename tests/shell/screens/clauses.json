@@ -140,7 +140,7 @@
       "E4": "Compact button | the tool's icon and name | used when pictures are hidden",
       "E5": "\"Show pictures\" / \"Hide pictures\" toggle | the member's setting | at the right end of the toolbar, left of \"Finish sketch\" in a sketch",
       "E6": "Offer \"You know these tools now. Hide the pictures to see more of your model?\" with \"Hide pictures\" and \"Keep them\" | the member's tool use | a strip under the toolbar, not a dialog",
-      "E7": "Group header, such as \"▾ Electronics\" | a group of the toolbar while \"Show all tools\" is on (SCR-SHELL-02.I4) | before the group's first tool, where the grey group title was; \"▾ ‹group›\" while the group is open, \"▸ ‹group› · ‹n›\" with the number of its tools while it is shrunk; the same text size as the tool names"
+      "E7": "Group header, such as \"▾ Electronics\" | a group of the toolbar while \"Show all tools\" is on (SCR-SHELL-02.I4) | before the group's first tool, where the grey group title was; \"▾ ‹group›\" while the group is open, \"▸ ‹group› · ‹n›\" with the number of its tools while it is shrunk; the same text size as the tool names; the tooltip has the whole name, the number and what a click does"
     },
     "not_in_mockup": []
   },

@@ -72,7 +72,7 @@ struct App {
     QList<QAction *> tools() const {
         QList<QAction *> found;
         for (const auto *button : find<ToolStrip>(u"SCR-SHELL-05.E2"_s)->findChildren<QToolButton *>())
-            if (button->isVisible() && button->objectName() != u"moreTools"_s)
+            if (button->isVisible() && button->defaultAction()) // neither "More" nor the header of a group
                 found << button->defaultAction();
         for (auto *action : find<QToolButton>(u"moreTools"_s)->menu()->actions()) {
             if (action->menu())

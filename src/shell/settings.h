@@ -62,6 +62,10 @@ public:
     bool showsAllTools() const;
     /** Shows the tools of all types, or those of the project. */
     void setShowsAllTools(bool all);
+    /** The groups of those tools that show only their header, by name; some may be names that no group has. */
+    QStringList shrunkGroups() const;
+    /** Chooses the groups that show only their header. */
+    void setShrunkGroups(const QStringList &groups);
 
     /** The tools that were used last, the newest first, five at most. */
     const QStringList &recentTools() const { return m_recentTools; }
@@ -110,6 +114,8 @@ signals:
     void guidedChanged();
     /** showsAllTools() is different. */
     void allToolsChanged();
+    /** shrunkGroups() is different. */
+    void shrunkGroupsChanged();
     /** The profile folder is another one, or it can be reached now and could not before, or the other way round. */
     void profileFolderChanged();
     /** navigation() is different. */

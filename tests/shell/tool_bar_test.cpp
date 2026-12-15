@@ -38,7 +38,7 @@ struct App {
     QStringList shown() const {
         QList<QToolButton *> buttons;
         for (auto *button : strip()->findChildren<QToolButton *>())
-            if (button->isVisible() && button->objectName() != u"moreTools"_s)
+            if (button->isVisible() && button->defaultAction()) // neither "More" nor the header of a group
                 buttons << button;
         std::sort(buttons.begin(), buttons.end(), [](const auto *a, const auto *b) { return a->x() < b->x(); });
         QStringList names;

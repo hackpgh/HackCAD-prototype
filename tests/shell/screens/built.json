@@ -156,7 +156,14 @@
         "Model · Motion · Electronics": "one button for each"
       }
     },
-    "E2": {}
+    "E2": {},
+    "E7": {
+      "state": "all tools",
+      "in": "E2",
+      "except": {
+        "Show all tools": "the command in the menu of the project's type"
+      }
+    }
   },
   "SCR-SHELL-06": {
     "E1": {},

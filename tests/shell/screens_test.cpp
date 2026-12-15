@@ -145,7 +145,11 @@ Opened openScreen(const QString &screen, const QString &state) {
         window->findChild<QLineEdit *>(u"projectName"_s)->setText(u"phone stand"_s);
         opened.window = std::move(window);
     }
-    if (screen == u"SCR-SHELL-05" && state.isEmpty()) {
+    if (screen == u"SCR-SHELL-05" && (state.isEmpty() || state == u"all tools")) {
+        if (!state.isEmpty()) {
+            opened.settings->setShowsAllTools(true);
+            opened.settings->setShrunkGroups({u"Woodworking"_s, u"Motion"_s});
+        }
         opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {u"motion"_s, u"electronics"_s}});
         runCommand(*opened.project, "create_part", R"({"name":"Body"})");
         runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":80,"depth":50,"distance":40})");
@@ -349,6 +353,17 @@ void ScreensTest::everyScreenMatchesItsClauses() {
             useTheme(Theme::Light);
             if (const auto small = openScreen(screen.id, state); qobject_cast<StartWindow *>(small.window.get())) {
                 pictureOf(small, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
+            }
+            if (screen.id == u"SCR-SHELL-05" && !state.isEmpty()) { // the groups in other ways, to be looked at
+                const QStringList others{u"All crafts"_s, u"Woodworking"_s, u"3D print"_s, u"Machining"_s,
+                                         u"Motion"_s, u"CNC toolpaths"_s, u"Casting"_s};
+                const std::pair<QString, QStringList> ways[] = {{u" none shrunk"_s, {}}, {u" only Electronics"_s, others},
+                                                                {u" every one shrunk"_s, others + QStringList{u"Electronics"_s}}};
+                for (const auto &[what, shrunk] : ways) {
+                    const auto groups = openScreen(screen.id, state);
+                    groups.settings->setShrunkGroups(shrunk);
+                    pictureOf(groups, {1280, 720}).save(pictures.filePath(name + what + u".png"_s));
+                }
             }
             if (screen.id == u"SCR-SHELL-06") { // with a button on, which no clause of its own describes
                 for (const auto theme : {Theme::Light, Theme::Dark}) {

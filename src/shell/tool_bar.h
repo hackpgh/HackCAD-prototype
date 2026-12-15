@@ -14,21 +14,22 @@ class QButtonGroup;
 class QHBoxLayout;
 class QLabel;
 class QMenu;
-class QToolButton;
+class GroupHeader;
 class ToolButton;
 
 /**
  * Buttons in a row. Those that do not fit are in a menu "More ▾" at the end, in the same order. They may be in sections with
- * titles; then the menu has a menu for each section.
+ * titles; then each section has a header that shrinks and opens it, and the menu has a menu for each section. Headers are
+ * always in the row, with shorter texts when it is very narrow.
  */
 class ToolStrip : public QWidget {
     Q_OBJECT
 public:
-    /** Tools that belong together; without a title they just follow the others. */
+    /** Tools that belong together; without a title they just follow the others. One that is shrunk shows only its header. */
     struct Section {
         QString title;
         QList<QAction *> actions;
-        bool operator==(const Section &) const = default;
+        bool shrunk = false;
     };
 
     /** An empty row. */
@@ -42,23 +43,38 @@ public:
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
 
+signals:
+    /** Somebody wants to open or shrink a section; with `alone` it should be the only open one. */
+    void toggled(const QString &title, bool alone);
+
 protected:
+    void paintEvent(QPaintEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void changeEvent(QEvent *event) override;
 
 private:
+    /** A button of the row. */
+    struct Tool {
+        QAction *action;
+        ToolButton *button;
+        qsizetype section;
+    };
+
+    void makeButtons();
     void arrange();
+    void fillMenu(qsizetype fit);
     void colourMenus();
-    int widthOf(qsizetype index) const;
-    int titleWidth(qsizetype index) const;
-    QLabel *titleBefore(qsizetype index) const;
+    bool isOpen(const Tool &tool) const { return !m_sections[tool.section].shrunk; }
+    int widthOfTools(qsizetype fit) const;
+    int widthOfHeaders(int open, int shrunk) const;
 
     QList<Section> m_sections;
-    QList<QAction *> m_actions; ///< Of all sections.
-    QList<QLabel *> m_titles;   ///< One for each section.
+    QList<Tool> m_tools;            ///< Of all sections.
+    QList<GroupHeader *> m_headers; ///< One for each section; null for one without a title or tools.
+    QList<ToolButton *> m_buttons;  ///< Those of m_tools, and hidden ones from when there were more.
     QList<QMenu *> m_menus;
+    QList<int> m_lines; ///< Where a line separates two sections.
     QAction *m_active = nullptr;
-    QList<ToolButton *> m_buttons;
     ToolButton *m_more;
     QMenu *m_menu;
 };
@@ -74,12 +90,16 @@ public:
     void setWorkspace(const QString &name, bool hasTools);
     /** Shows all tools of the app by craft, or those of the project. */
     void setAll(bool all);
+    /** Shrinks these groups of "Show all tools" to their headers, and opens the others. Unknown names do nothing. */
+    void setShrunk(const QStringList &groups);
     /** The chosen tool set; empty for "Model". */
     const QString &set() const { return m_set; }
 
 signals:
     /** set() is different. */
     void setChanged();
+    /** The member wants these groups shrunk instead of those of setShrunk(). Names that no group has stay in the list. */
+    void shrunkWanted(const QStringList &groups);
 
 protected:
     void changeEvent(QEvent *event) override;
@@ -89,12 +109,13 @@ private:
     void showSets();
     void showTools();
     void choose(const QString &set);
+    void toggle(const QString &group, bool alone);
 
     Project &m_project;
     const ProjectTypes &m_types;
     ToolRegister &m_tools;
     QString m_set;
-    QStringList m_shownSets;
+    QStringList m_shownSets, m_shrunk;
     QWidget *m_switcher;
     QHBoxLayout *m_segments;
     QButtonGroup *m_group;

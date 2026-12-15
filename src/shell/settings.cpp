@@ -5,6 +5,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
+#include <QJsonArray>
 
 #include <algorithm>
 #include <filesystem>
@@ -14,7 +15,7 @@
 namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
-    ALL_TOOLS("allTools"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"); // of the member
+    ALL_TOOLS("allTools"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
     PANELS("panels");
@@ -40,6 +41,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit guidedChanged();
         else if (name == ALL_TOOLS)
             emit allToolsChanged();
+        else if (name == SHRUNK)
+            emit shrunkGroupsChanged();
         else if (name == CORNER)
             emit cornerWidgetChanged();
     });
@@ -87,6 +90,19 @@ bool Settings::showsAllTools() const { return m_profile.value(ALL_TOOLS, false).
 void Settings::setShowsAllTools(bool all) {
     if (all != showsAllTools())
         m_profile.set(ALL_TOOLS, all);
+}
+
+QStringList Settings::shrunkGroups() const {
+    QStringList groups;
+    for (const auto &group : m_profile.value(SHRUNK, QJsonArray()).toArray())
+        if (group.isString() && !groups.contains(group.toString()))
+            groups << group.toString();
+    return groups;
+}
+
+void Settings::setShrunkGroups(const QStringList &groups) {
+    if (groups != shrunkGroups())
+        m_profile.set(SHRUNK, QJsonArray::fromStringList(groups));
 }
 
 void Settings::addRecentTool(const QString &tool) {

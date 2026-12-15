@@ -1,6 +1,7 @@
 #include "tool_bar.h"
 
 #include "screen_part.h"
+#include "tool_button.h"
 
 #include <QAction>
 #include <QButtonGroup>
@@ -8,46 +9,15 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
+#include <QPainter>
 #include <QPushButton>
-#include <QStyleOptionToolButton>
-#include <QToolButton>
 
 #include <algorithm>
 #include <utility>
 
-/** A button for a tool. One that cannot be used has a readable name, in grey, and does not react to the pointer. */
-class ToolButton : public QToolButton {
-public:
-    explicit ToolButton(QWidget *parent) : QToolButton(parent) {
-        setAutoRaise(true);
-        setToolButtonStyle(Qt::ToolButtonTextOnly);
-        setFocusPolicy(Qt::TabFocus); // a click leaves the focus where the member works
-    }
-    /** Shows the tool as one that cannot be used now, also when the button is enabled. */
-    void setMarked(bool marked) {
-        if (std::exchange(m_marked, marked) != marked)
-            update();
-    }
-
-protected:
-    void initStyleOption(QStyleOptionToolButton *option) const override {
-        QToolButton::initStyleOption(option);
-        option->features &= ~QStyleOptionToolButton::ToolButtonFeatures(QStyleOptionToolButton::HasMenu); // "More ▾" has its own arrow
-        if (isEnabled() && !m_marked)
-            return;
-        option->palette.setColor(QPalette::ButtonText, option->palette.color(QPalette::Active, QPalette::PlaceholderText));
-        option->state &= ~QStyle::State_MouseOver;
-        if (!isDown() && !isChecked())
-            option->state &= ~QStyle::State_Raised;
-    }
-
-private:
-    bool m_marked = false;
-};
-
 namespace {
 
-constexpr int GAP = 4, TITLE_GAP = 10;
+constexpr int GAP = 4, SECTION_GAP = 11; ///< After each button, and added between sections, where a line is.
 constexpr int AROUND = 4; ///< Above and below the buttons of the toolbar.
 
 /** The height of a button with text in this font: room for the letters, and never too small to hit. */
@@ -76,34 +46,65 @@ ToolStrip::ToolStrip(QWidget *parent) : QWidget(parent), m_more(new ToolButton(t
 }
 
 void ToolStrip::setTools(const QList<Section> &sections, QAction *active, const QList<QAction *> &marked) {
+    // Only other tools need other buttons: a header that was just used stays, with the focus.
+    const bool same = std::equal(sections.begin(), sections.end(), m_sections.begin(), m_sections.end(),
+                                 [](const Section &a, const Section &b) { return a.title == b.title && a.actions == b.actions; });
     m_active = active;
-    if (sections != m_sections) {
-        m_sections = sections;
-        m_actions.clear();
-        qDeleteAll(std::exchange(m_titles, {}));
-        for (const auto &section : sections) {
-            m_actions += section.actions;
-            auto *title = new QLabel(section.title, this);
-            title->setTextFormat(Qt::PlainText);
-            title->setForegroundRole(QPalette::PlaceholderText);
-            m_titles << title;
-        }
-        while (m_buttons.size() < m_actions.size()) {
-            m_buttons << new ToolButton(this);
-            setTabOrder(m_buttons.size() > 1 ? m_buttons[m_buttons.size() - 2] : m_buttons.last(), m_buttons.last());
-        }
-        setTabOrder(m_buttons.isEmpty() ? m_more : m_buttons.last(), m_more);
-        for (qsizetype i = 0; i < m_buttons.size(); ++i) {
-            for (auto *old : m_buttons[i]->actions())
-                m_buttons[i]->removeAction(old);
-            if (i < m_actions.size())
-                m_buttons[i]->setDefaultAction(m_actions[i]);
-        }
-    }
-    for (qsizetype i = 0; i < m_actions.size(); ++i)
-        m_buttons[i]->setMarked(marked.contains(m_actions[i]));
+    m_sections = sections;
+    if (!same)
+        makeButtons();
+    for (qsizetype i = 0; i < m_headers.size(); ++i)
+        if (m_headers[i])
+            m_headers[i]->setShrunk(m_sections[i].shrunk);
+    for (const auto &tool : std::as_const(m_tools))
+        tool.button->setMarked(marked.contains(tool.action));
     updateGeometry();
     arrange();
+}
+
+/** Makes the buttons for the sections, in the order in which Tab and F6 go through them. */
+void ToolStrip::makeButtons() {
+    for (auto *header : std::exchange(m_headers, {})) {
+        if (!header)
+            continue;
+        header->hide();
+        header->setParent(nullptr);
+        header->deleteLater(); // a click on it may be what led here
+    }
+    m_tools.clear();
+    QList<QWidget *> order;
+    for (qsizetype i = 0; i < m_sections.size(); ++i) {
+        const auto &section = m_sections[i];
+        GroupHeader *header = nullptr;
+        if (!section.title.isEmpty() && !section.actions.isEmpty()) {
+            header = new GroupHeader(section.title, section.actions.size(), this);
+            if (order.isEmpty())
+                header->setObjectName(QStringLiteral("SCR-SHELL-05.E7")); // one stands for all
+            connect(header, &GroupHeader::toggled, this, [this, title = section.title](bool alone) { emit toggled(title, alone); });
+            order << header;
+        }
+        m_headers << header;
+        for (auto *action : section.actions) {
+            if (m_tools.size() == m_buttons.size())
+                m_buttons << new ToolButton(this);
+            m_tools << Tool{action, m_buttons[m_tools.size()], i};
+            order << m_tools.last().button;
+        }
+    }
+    for (qsizetype i = 0; i < m_buttons.size(); ++i) {
+        for (auto *old : m_buttons[i]->actions())
+            m_buttons[i]->removeAction(old);
+        if (i < m_tools.size())
+            m_buttons[i]->setDefaultAction(m_tools[i].action);
+        else
+            m_buttons[i]->hide();
+    }
+    order << m_more;
+    for (qsizetype i = 0; i < order.size(); ++i) {
+        order[i]->raise(); // F6 takes the first child
+        if (i > 0)
+            setTabOrder(order[i - 1], order[i]);
+    }
 }
 
 /** Gives the disabled tools in the menus the same readable grey as on the toolbar. */
@@ -116,33 +117,33 @@ void ToolStrip::colourMenus() {
         menu->setPalette(colours);
 }
 
-int ToolStrip::widthOf(qsizetype index) const { return m_buttons[index]->sizeHint().width(); }
-
-/** The title of the section that begins with a tool; null when none does, or it has no title. */
-QLabel *ToolStrip::titleBefore(qsizetype index) const {
-    qsizetype first = 0;
-    for (qsizetype i = 0; i < m_sections.size() && first <= index; first += m_sections[i++].actions.size())
-        if (first == index && !m_sections[i].actions.isEmpty())
-            return m_sections[i].title.isEmpty() ? nullptr : m_titles[i];
-    return nullptr;
+/** The width of the active tool and of the first `fit` tools of the open sections, with a gap after each. */
+int ToolStrip::widthOfTools(qsizetype fit) const {
+    int sum = 0;
+    for (const auto &tool : m_tools) {
+        const bool fits = isOpen(tool) && fit-- > 0;
+        if (fits || tool.action == m_active)
+            sum += tool.button->sizeHint().width() + GAP;
+    }
+    return sum;
 }
 
-/** The room that the title before a tool needs, with the gaps around it. */
-int ToolStrip::titleWidth(qsizetype index) const {
-    const auto *title = titleBefore(index);
-    return title ? title->sizeHint().width() + GAP + (index > 0 ? TITLE_GAP : 0) : 0;
+/** The width of the headers, with the gaps after them and between the sections, when none is wider than the limit of its kind. */
+int ToolStrip::widthOfHeaders(int open, int shrunk) const {
+    int sum = 0;
+    for (const auto *header : m_headers)
+        if (header)
+            sum += std::min(header->isShrunk() ? shrunk : open, header->fullWidth()) + GAP + (sum > 0 ? SECTION_GAP : 0);
+    return sum;
 }
 
-QSize ToolStrip::sizeHint() const {
-    int width = 0;
-    for (qsizetype i = 0; i < m_actions.size(); ++i)
-        width += titleWidth(i) + widthOf(i) + GAP;
-    return {width, rowHeight(fontMetrics())};
-}
+QSize ToolStrip::sizeHint() const { return {widthOfHeaders(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX) + widthOfTools(m_tools.size()), rowHeight(fontMetrics())}; }
 
 QSize ToolStrip::minimumSizeHint() const {
-    const auto active = m_active ? m_actions.indexOf(m_active) : -1;
-    return {m_more->sizeHint().width() + (active < 0 ? 0 : widthOf(active) + GAP), rowHeight(fontMetrics())};
+    int smallest = 0;
+    for (const auto *header : m_headers)
+        smallest = std::max(smallest, header ? header->smallestWidth() : 0);
+    return {widthOfHeaders(smallest, smallest) + widthOfTools(0) + m_more->sizeHint().width(), rowHeight(fontMetrics())};
 }
 
 void ToolStrip::resizeEvent(QResizeEvent *) { arrange(); }
@@ -157,73 +158,92 @@ void ToolStrip::changeEvent(QEvent *event) {
     }
 }
 
-/** Puts as many buttons as fit beside each other, and the others into the menu. */
+/** Draws the lines between the sections. */
+void ToolStrip::paintEvent(QPaintEvent *) {
+    QPainter painter(this);
+    for (const int x : std::as_const(m_lines))
+        painter.fillRect(x, 4, 1, height() - 8, palette().mid());
+}
+
+/** Puts the headers, the active tool and as many others as fit beside each other, and the rest into the menu. */
 void ToolStrip::arrange() {
-    const auto count = m_actions.size();
-    qsizetype fit = 0;
-    for (int right = 0; fit < count; ++fit) {
-        right += titleWidth(fit) + widthOf(fit);
-        const bool last = fit == count - 1;
-        if (right + (last ? 0 : GAP + m_more->sizeHint().width()) > width())
-            break;
-        right += GAP;
-    }
-    // Takes out the last ones until the active tool, wherever it is in the order, fits behind the others.
-    const auto active = m_active ? m_actions.indexOf(m_active) : -1;
-    const bool moved = active >= fit;
-    if (moved) {
-        const auto used = [&] {
-            int sum = widthOf(active) + GAP + m_more->sizeHint().width();
-            for (qsizetype i = 0; i < fit; ++i)
-                sum += titleWidth(i) + widthOf(i) + GAP;
-            return sum;
-        };
-        while (fit > 0 && used() > width())
+    const int headers = widthOfHeaders(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX), more = m_more->sizeHint().width();
+    int readable = 0;
+    for (const auto *header : std::as_const(m_headers))
+        readable = std::max(readable, header ? header->readableWidth() : 0);
+    // The names of shrunk groups get shorter, though not beyond recognition, before a tool of an open group has to go.
+    const int least = widthOfHeaders(QWIDGETSIZE_MAX, readable);
+    qsizetype fit = std::count_if(m_tools.begin(), m_tools.end(), [this](const Tool &tool) { return isOpen(tool); });
+    if (least + widthOfTools(fit) - GAP > width()) {
+        while (fit > 0 && least + widthOfTools(fit) + more > width())
             --fit;
+    }
+    fillMenu(fit);
+    const bool hasMore = !m_menu->isEmpty();
+    m_more->setVisible(hasMore);
+
+    // They get no shorter than they have to. In a very narrow row this goes for all headers, and below the smallest width
+    // of the row also for the active tool.
+    const int end = hasMore ? width() - more - GAP : width();
+    const int room = end + GAP - widthOfTools(fit);
+    const bool onlyShrunk = least <= room;
+    int limit = headers;
+    if (headers > room) {
+        limit = 0;
+        for (int tooWide = headers; tooWide - limit > 1;) {
+            const int middle = (limit + tooWide) / 2;
+            (widthOfHeaders(onlyShrunk ? headers : middle, middle) > room ? tooWide : limit) = middle;
+        }
     }
 
     int x = 0;
-    for (auto *title : m_titles)
-        title->hide();
-    for (qsizetype i = 0; i < m_buttons.size(); ++i) {
-        const bool shown = i < fit || (moved && i == active);
-        if (shown) {
-            if (auto *title = titleBefore(i); title && i < fit) {
-                x += i > 0 ? TITLE_GAP : 0;
-                title->setGeometry(x, 0, title->sizeHint().width(), height());
-                title->show();
-                x += title->width() + GAP;
+    m_lines.clear();
+    auto tool = m_tools.cbegin();
+    for (qsizetype i = 0; i < m_sections.size(); ++i) {
+        if (auto *header = m_headers[i]) {
+            if (x > 0) {
+                m_lines << x + (SECTION_GAP - GAP) / 2;
+                x += SECTION_GAP;
             }
-            // Only the active tool can be wider than the room it has, in a row below its smallest width: then its name gets "…".
-            const int wide = moved && i == active ? std::min(widthOf(i), std::max(0, width() - x - GAP - m_more->sizeHint().width()))
-                                                  : widthOf(i);
-            m_buttons[i]->setGeometry(x, 0, wide, height());
+            const int wide = std::min(onlyShrunk && !header->isShrunk() ? headers : limit, header->fullWidth());
+            header->fitInto(wide);
+            header->setGeometry(x, 0, wide, height());
+            header->show();
             x += wide + GAP;
         }
-        m_buttons[i]->setVisible(shown);
+        for (; tool != m_tools.cend() && tool->section == i; ++tool) {
+            const bool fits = isOpen(*tool) && fit-- > 0;
+            const bool shown = fits || tool->action == m_active;
+            if (shown) {
+                const int wide = std::min(tool->button->sizeHint().width(), std::max(0, end - x));
+                tool->button->setGeometry(x, 0, wide, height());
+                x += wide + GAP;
+            }
+            tool->button->setVisible(shown);
+        }
     }
+    m_more->setGeometry(x, 0, more, height());
+    update();
+}
 
+/** Puts the tools of open sections after the first `fit` into the menu, without the active one. */
+void ToolStrip::fillMenu(qsizetype fit) {
     m_menu->clear();
     for (auto *menu : std::exchange(m_menus, {}))
         menu->deleteLater(); // a click in it may be what led here
-    qsizetype i = 0;
-    for (const auto &section : std::as_const(m_sections)) {
-        auto *menu = section.title.isEmpty() ? m_menu : nullptr;
-        for (auto *action : section.actions) {
-            if (i >= fit && !(moved && i == active)) {
-                if (!menu) {
-                    menu = m_menu->addMenu(QString(section.title).replace(QLatin1Char('&'), QLatin1String("&&")));
-                    menu->setToolTipsVisible(true);
-                    m_menus << menu;
-                }
-                menu->addAction(action);
-            }
-            ++i;
+    qsizetype section = -1;
+    auto *menu = m_menu;
+    for (const auto &tool : std::as_const(m_tools)) {
+        if (!isOpen(tool) || fit-- > 0 || tool.action == m_active)
+            continue;
+        if (const auto &title = m_sections[tool.section].title; std::exchange(section, tool.section) != tool.section && !title.isEmpty()) {
+            menu = m_menu->addMenu(QString(title).replace(QLatin1Char('&'), QLatin1String("&&")));
+            menu->setToolTipsVisible(true);
+            m_menus << menu;
         }
+        menu->addAction(tool.action);
     }
     colourMenus();
-    m_more->setGeometry(x, 0, m_more->sizeHint().width(), height());
-    m_more->setVisible(!m_menu->isEmpty());
 }
 
 ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tools, QWidget *parent)
@@ -249,6 +269,7 @@ ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tool
         showTools();
     });
     connect(&project, &Project::opened, this, [this] { choose({}); });
+    connect(m_strip, &ToolStrip::toggled, this, &ToolBar::toggle);
     showSets();
     showTools();
 }
@@ -278,6 +299,30 @@ void ToolBar::setAll(bool all) {
     m_all = all;
     showSets();
     showTools();
+}
+
+void ToolBar::setShrunk(const QStringList &groups) {
+    m_shrunk = groups;
+    showTools();
+}
+
+/** Asks for a group to be open or shrunk, or to be the only open one; when it is that already, for all to be open. */
+void ToolBar::toggle(const QString &group, bool alone) {
+    auto wanted = m_shrunk;
+    if (!alone) {
+        if (wanted.removeAll(group) == 0)
+            wanted << group;
+        emit shrunkWanted(wanted);
+        return;
+    }
+    QStringList others;
+    for (const auto &[name, tools] : m_tools.groups())
+        if (name != group && !tools.isEmpty())
+            others << name;
+    const bool isAlone = !wanted.contains(group)
+                         && std::all_of(others.begin(), others.end(), [&](const QString &name) { return m_shrunk.contains(name); });
+    wanted.removeIf([&](const QString &name) { return name == group || others.contains(name); });
+    emit shrunkWanted(isAlone ? wanted : wanted + others);
 }
 
 /** Shows a segment for "Model" and for each tool set that was added, or no switcher when there is none. */
@@ -337,7 +382,7 @@ void ToolBar::showTools() {
             if (m_all && id != m_tools.active() && !(m_tools.whyNot(id).isEmpty() && m_tools.needs(id).isEmpty()))
                 marked << actions.last();
         }
-        sections << ToolStrip::Section{title, actions};
+        sections << ToolStrip::Section{title, actions, !title.isEmpty() && m_shrunk.contains(title)};
     };
     if (m_all) {
         for (const auto &[craft, ids] : m_tools.groups())

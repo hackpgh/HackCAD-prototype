@@ -77,6 +77,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     layout->setSpacing(0);
     layout->addWidget(makeTop());
     m_toolBar = new ToolBar(project, types, tools);
+    m_toolBar->setShrunk(settings.shrunkGroups());
     m_toolBar->setAll(settings.showsAllTools());
     layout->addWidget(m_toolBar);
     m_search = new CommandSearch(project, types, settings, tools, this);
@@ -128,6 +129,8 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
         m_toolBar->setAll(m_choices.showsAllTools());
         showType();
     });
+    connect(&settings, &Settings::shrunkGroupsChanged, this, [this] { m_toolBar->setShrunk(m_choices.shrunkGroups()); });
+    connect(m_toolBar, &ToolBar::shrunkWanted, &settings, &Settings::setShrunkGroups);
     connect(m_search, &CommandSearch::settingWanted, this, &WorkspaceFrame::settingWanted);
     connect(m_search, &CommandSearch::toolWanted, this, [this](const QString &tool) {
         setWorkspace(Model); // where all tools are, so far
