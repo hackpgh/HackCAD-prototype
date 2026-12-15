@@ -52,9 +52,19 @@ The libraries are cached as in the other jobs, under the preset's name (`vcpkg-i
 
 ## HackCADCore.xcframework
 
-`tools/ci/xcframework.sh pack` builds `hackcad_core` for three slices, merges each with the Open CASCADE toolkits
-into one static library (`libtool -static`), and packs them with `include/hackcad` and a module map
-(`tests/swift/module.modulemap`) into `build/HackCADCore.xcframework`:
+`tools/ci/xcframework.sh pack` builds `hackcad_core` for three slices, merges each with the static libraries the core
+links (the Open CASCADE toolkits) into one static library (`libtool -static`), and packs them with `include/hackcad`
+and a module map (`tests/swift/module.modulemap`) into `build/HackCADCore.xcframework`.
+
+The script names no library. At configure time `cmake/HackCADLibraryList.cmake` writes
+`<build folder>/hackcad_core_libraries.txt`: one line for each library that `hackcad_core` and the kernel adapter link,
+directly or through another library, as `merge <file>`, `separate <file>` or `shared <file>`. A new library is
+merged in with no change to the script. PlaneGCS (LGPL) is the one listed `separate`
+(`HACKCAD_SEPARATE_LIBRARIES`): it is not folded into the core's library but packed on its own, per slice, as
+`build/planegcs.xcframework` without headers, and the Swift program's link line adds it. These slices come from static
+triplets, so it is a static library here (the desktop builds make it a shared one); no run path is needed. The script
+stops with a message when a listed file is missing from the build, when the list is missing (configure first), or when
+a library is `shared`, which a slice cannot hold.
 
 | Slice | Build folder | Triplet |
 |---|---|---|
@@ -63,7 +73,8 @@ into one static library (`libtool -static`), and packs them with `include/hackca
 | `macos-arm64` | `build/mac-arm64-static` | `arm64-osx-release` |
 
 `tests/swift/smoke.swift` imports `HackCADCore`, calls `hc_create` and `hc_destroy`, and is compiled and run on the
-Mac and in the simulator. The device slice is only built; nothing is signed.
+Mac and in the simulator (built for the simulator's SDK version, so that is its minimum system). The device
+slice is only built; nothing is signed.
 
 Open CASCADE is LGPL and linked statically here, which the desktop builds never do. Nothing of these builds is
 shipped; the iPad and web apps must settle this before they are (see `docs/dependencies.md`).
