@@ -40,10 +40,11 @@ QJsonObject created57() {
 class GitHubSinkTest : public QObject {
     Q_OBJECT
 private slots:
+    void cleanupTestCase() { m_github.reset(); }
 
     // R-APP-013.TC-1
     void createsOneIssueWithTheLabel() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         FakeStore store;
         store.saved = u"ghp_TEST"_s;
@@ -90,7 +91,7 @@ private slots:
 
     // R-APP-013.TC-2
     void goesToTheConfiguredRepository() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         FakeStore store;
         store.saved = u"ghp_TEST"_s;
@@ -115,7 +116,7 @@ private slots:
     void failures() {
         QFETCH(int, status);
         QFETCH(int, expected);
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         FakeStore store;
         store.saved = u"ghp_TEST"_s;
@@ -128,7 +129,7 @@ private slots:
 
     // R-APP-013.TC-3: 429 with a reset time, on a simulated clock; and 403 when the rate limit is used up.
     void waitsUntilTheResetTime() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         FakeStore store;
         store.saved = u"ghp_TEST"_s;
@@ -154,7 +155,7 @@ private slots:
     // here 1 s, so that the test does not take 15 s.
     void givesUpOnASilentServer() {
         QCOMPARE(GitHubSink::Options().timeout, std::chrono::milliseconds(15000));
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         FakeStore store;
         store.saved = u"ghp_TEST"_s;
@@ -171,7 +172,7 @@ private slots:
 
     // R-APP-013.TC-3: a closed port, an untrusted certificate and an http:// address.
     void noConnectionAndNoPlainHttp() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         FakeStore store;
         store.saved = u"ghp_TEST"_s;
@@ -197,7 +198,7 @@ private slots:
 
     // R-APP-013.C6: the tester stops it.
     void stopsWhenCancelled() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         FakeStore store;
         store.saved = u"ghp_TEST"_s;
@@ -215,7 +216,7 @@ private slots:
 
     // R-APP-014.C4: the token is checked against the repository before it is kept.
     void checksAToken() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         FakeStore store;
         GitHubSink sink(store, server.options());
@@ -231,6 +232,50 @@ private slots:
         QCOMPARE(check(503), TokenCheck::Unreachable);
         QVERIFY(!store.saved); // checking stores nothing
     }
+
+    // The fake server itself (#151): where the tools are, a start that fails is a failure that says why, never a skip.
+    void aServerThatEndsSaysWhy() {
+        FakeGitHub::Start how;
+        how.extra = {u"--fail-for-test"_s, u"ended on purpose"_s};
+        FakeGitHub broken(how);
+        if (broken.verdict() == FakeGitHub::Verdict::Skip)
+            QSKIP(qPrintable(broken.problem()));
+        QCOMPARE(broken.verdict(), FakeGitHub::Verdict::Fail);
+        const auto problem = broken.problem();
+        qInfo().noquote() << "the message, as a failing test shows it:" << problem;
+        for (const auto &part : {u"did not say its port"_s, u"waited "_s, QStringLiteral(HACKCAD_PYTHON), u"not running"_s,
+                                 u"exit code 3"_s, u"ended on purpose"_s, u"python alone: finished"_s, u"listens on"_s})
+            QVERIFY2(problem.contains(part), qPrintable(part + u" is not in: "_s + problem));
+    }
+    void aServerThatHangsSaysWhere() {
+        FakeGitHub::Start how;
+        how.extra = {u"--hang-for-test"_s};
+        how.wait = std::chrono::milliseconds(4000);
+        how.report = std::chrono::milliseconds(1000);
+        QElapsedTimer clock;
+        clock.start();
+        FakeGitHub hung(how);
+        if (hung.verdict() == FakeGitHub::Verdict::Skip)
+            QSKIP(qPrintable(hung.problem()));
+        QCOMPARE(hung.verdict(), FakeGitHub::Verdict::Fail);
+        const auto problem = hung.problem();
+        qInfo().noquote() << "the message, as a failing test shows it:" << problem;
+        for (const auto &part : {u"still running when given up"_s, u"imported http.server and ssl"_s, u"Timeout"_s, u"in main"_s})
+            QVERIFY2(problem.contains(part), qPrintable(part + u" is not in: "_s + problem));
+#ifdef Q_OS_UNIX
+        QVERIFY2(problem.contains(u"--hang-for-test"_s), qPrintable(problem)); // the process table names it
+#endif
+        QVERIFY2(clock.elapsed() < 30000, qPrintable(QString::number(clock.elapsed())));
+    }
+
+private:
+    /** The fake GitHub of this class, started by the first test that needs it (fake_github.h). */
+    FakeGitHub &github() {
+        if (!m_github)
+            m_github = std::make_unique<FakeGitHub>();
+        return *m_github;
+    }
+    std::unique_ptr<FakeGitHub> m_github;
 };
 
 QTEST_MAIN(GitHubSinkTest)

@@ -99,13 +99,15 @@ if(HACKCAD_BUILD_SHELL)
         shell.viewport_pick_test shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
-    # Skipped where there is no openssl program; Git for Windows brings one.
+    # Skipped only where there is no openssl program (Git for Windows brings one); a server that does not start where
+    # the tools are fails them.
     find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
     find_program(HACKCAD_OPENSSL_PROGRAM openssl HINTS "$ENV{ProgramFiles}/Git/usr/bin")
     foreach(test github_sink_test tester_reports_test)
         add_executable(${test} shell/fake_github.h shell/fake_reports.h shell/${test}.cpp)
         target_compile_definitions(${test} PRIVATE "HACKCAD_PYTHON=\"${Python3_EXECUTABLE}\""
-            "HACKCAD_OPENSSL=\"${HACKCAD_OPENSSL_PROGRAM}\"" "HACKCAD_FAKE_GITHUB=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/fake_github.py\"")
+            "HACKCAD_OPENSSL=\"${HACKCAD_OPENSSL_PROGRAM}\"" "HACKCAD_HAVE_OPENSSL=$<BOOL:${HACKCAD_OPENSSL_PROGRAM}>"
+            "HACKCAD_FAKE_GITHUB=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/fake_github.py\"")
         target_link_libraries(${test} PRIVATE hackcad_shell hackcad_warnings)
         hackcad_add_shell_test(${test})
     endforeach()

@@ -82,11 +82,14 @@ private slots:
         QStandardPaths::setTestModeEnabled(true); // the data folders of tests, not the member's
         before = qInstallMessageHandler(keep);
     }
-    void cleanupTestCase() { qInstallMessageHandler(before); }
+    void cleanupTestCase() {
+        m_github.reset();
+        qInstallMessageHandler(before);
+    }
 
     // R-APP-014.TC-1
     void theTokenIsWrittenNowhere() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         const auto since = QDateTime::currentDateTime().addSecs(-2);
         const QByteArray canary = "CANARY";
@@ -166,7 +169,7 @@ private slots:
 
     // R-APP-014.TC-2
     void theMenuFollowsTheToken() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         Project project;
         Settings settings;
@@ -197,7 +200,7 @@ private slots:
         part<QPushButton>(page, "DLG-HELP-02.E5")->click();
         seen << offersReports(window);
 
-        server.stop();
+        server.setScenario({FakeGitHub::dropped()}); // GitHub out of reach
         save(u"ghp_OFFLINE"_s);
         QCOMPARE(reports.tokenState(), TesterReports::TokenState::Offline);
         QCOMPARE(part<QLabel>(page, "reportTokenState")->text(), u"Can't check the token now. Save it anyway?"_s);
@@ -214,7 +217,7 @@ private slots:
 
     // R-APP-014.TC-3
     void theTextStaysAfterAFailure() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         server.setScenario({FakeGitHub::route(u"*"_s, u"*"_s, 503, {{u"message"_s, u"Unavailable"_s}})});
         Project project;
@@ -261,7 +264,7 @@ private slots:
 
     // R-APP-013.TC-4
     void sendingDoesNotHoldTheWindow() {
-        FakeGitHub server;
+        auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
         server.setScenario({FakeGitHub::route(u"*"_s, u"*"_s, 201, {{u"number"_s, 9}}, {}, 5)});
         Project project;
@@ -314,6 +317,15 @@ private slots:
         QCOMPARE(sent.first().first().value<SendResult>().kind, SendResult::Cancelled);
         QVERIFY(!part<QLabel>(*form, "reportMessageText")->text().startsWith(u"Thanks"_s));
     }
+
+private:
+    /** The fake GitHub of this class, started by the first test that needs it (fake_github.h). */
+    FakeGitHub &github() {
+        if (!m_github)
+            m_github = std::make_unique<FakeGitHub>();
+        return *m_github;
+    }
+    std::unique_ptr<FakeGitHub> m_github;
 };
 
 QTEST_MAIN(TesterReportsTest)
