@@ -33,6 +33,7 @@ flowchart TD
 | `src/render/renderer.h`, `shaders.h` | `Renderer`: draws a scene into a window or a picture |
 | `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
 | `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |
+| `src/render/vec.h` | `Vec2` and `Vec3`: points and directions in millimetres or pixels |
 | `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
@@ -48,6 +49,14 @@ flowchart TD
 
 Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the memory checks test it with the core's tests.
 `hackcad_renderer` has Dawn, privately, and no Qt. `hackcad_shell` has Qt.
+
+## What A-REND-1 and A-UI-1 say, and what is built
+
+The functions of A-REND-1 are `Renderer::start(window)` and `draw(scene, view)` (P1), `Scene::pick(camera, size, point)` (P4) and `Renderer::picture(scene, view)` (P5).
+The scene (P2) holds bodies with the hovered and selected items, the origin planes and layers; ghosts, toolpaths, height fields and display modes are not
+built. The camera (P3) orbits, pans, zooms, turns like a trackball and tilts, has the standard views and both projections; linked cameras are not built.
+`picture()` serves the tests and a window without a display; history step pictures and thumbnails are not built. In the shell (A-UI-1 P5) the corner,
+its row of buttons, the keys and gestures and the selection by click and box are on this page.
 
 ## Drawing
 
@@ -169,7 +178,7 @@ but what a click does: `ViewCorner` connects the switch, `ViewModes` takes Pan a
   thin halo in the colour of the view, which keeps the contrast of 3:1 over any face or edge.
 - **The projection picture.** A floor grid with four lines each way (`drawFloorGrid()`, `drawFlatGrid()`): narrowing from 14 to 7 px wide in perspective,
   a flat 14 by 10 px grid in orthographic. At 16 px the lines are 1 px thin and lie on the middle of pixels, sideways ones included, so that four lines within
-  7 px stay apart; the slanting ones are softer. Its halo is 0.45 px (`GRID_HALO`) instead of 1.3 px, which would fill the gaps between lines.
+  7 px stay apart; the slanting ones are softer. Its halo is 0.7 px (`GRID_HALO`) instead of 1.3 px, which would fill the gaps between lines.
 - **Tooltips.** Qt places a tooltip by the height of the pointer, which differs between systems, and it covered the row. `showToolTip()` moves it to
   6 px under the row, or above it where the screen ends. Tab shows them too. They go when the row is hidden, a button is clicked or its words change. The projection's are two lines (a break after the first sentence), so that they fit the screen at 200 %.
 - **Keys in tooltips.** `setProjectionKey()` takes the key O away from the projection, and out of its tooltip, while a sketch is open, where it belongs to Offset.

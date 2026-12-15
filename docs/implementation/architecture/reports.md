@@ -27,6 +27,10 @@ flowchart TD
 - `src/shell/feedback_sink.h` is the one way out (R-APP-013 C1). `GitHubSink` is the only implementation in the
   app; the tests add a recording one.
 - `src/shell/credential_store.h` is the one way to the token. Each system has its own file; the tests use a fake.
+- `src/shell/report_details.h` gives the five details for `report::build`; `reportDetails()` asks the version, the system and the graphics
+  device, and nothing about the member, the computer or the project (R-APP-012 C1).
+- `src/shell/github_sink.cpp` is `GitHubSink`; `credential_store_mac.cpp`, `credential_store_windows.cpp` and `credential_store_linux.cpp` are the
+  stores of each system; `report_dialog.cpp` and `tester_reports_page.cpp` are the two windows.
 - `src/shell/tester_reports.cpp` holds the draft and whether a token is stored, and tells the window when the menu
   item comes or goes.
 

@@ -4,20 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (8)
-
-| Requirement | Title | Implemented | Specification | Date | Issue |
-|---|---|---|---|---|---|
-| R-APP-003 | C interface, version 0 | 0.3.4 | 0.5.0 | 2026-12-14 | #3 |
-| R-APP-004 | The .hackcad file | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
-| R-APP-005 | Saving is stable, complete and safe | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
-| R-APP-008 | Crash recovery by replay | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
-| R-APP-906 | Tutorial steps run as scripts in the real window | 0.5.0 | 0.6.1 | 2026-12-14 | #10 |
-| R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
-| R-SKT-002 | The solver reports what is still free | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
-| R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.8.10 | 2026-12-14 | #8 |
-
-## Partly implemented (18)
+## Partly implemented (20)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -30,6 +17,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-SKT-005 | A sketch attaches to a plane or to any flat face | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
+| R-SKT-012 | Splines and rounded sketch corners | 0.10.1 | 0.10.1 | 2026-12-15 | #168 |
 | R-SKT-013 | Offset, trim and extend | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
 | R-SKT-014 | Mirrored and patterned shapes follow the original | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -39,6 +27,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
+| R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #168 |
 
 ## Not started (320)
 
@@ -365,14 +354,18 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (38)
+## Implemented (44)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-001 | Every change is a versioned command | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
 | R-APP-002 | Undo and redo without a limit | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-APP-003 | C interface, version 0 | 0.5.0 | 0.5.0 | 2026-12-15 | #168 |
+| R-APP-004 | The .hackcad file | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
+| R-APP-005 | Saving is stable, complete and safe | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-006 | Old and newer files open | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-007 | Autosave | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
+| R-APP-008 | Crash recovery by replay | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-010 | Type a length in any unit | 0.2.0 | 0.2.0 | 2026-12-14 | #7 |
 | R-APP-011 | Save, close and the status bar | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-012 | Build a problem report | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
@@ -383,13 +376,16 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-903 | Libraries are evaluated, recorded and licence-checked | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-904 | Every push builds and tests on three systems | 0.3.2 | 0.3.2 | 2026-12-14 | #2 |
 | R-APP-905 | Memory checks, coverage and comment reports | 0.2.0 | 0.2.0 | 2026-12-14 | #2 |
+| R-APP-906 | Tutorial steps run as scripts in the real window | 0.6.1 | 0.6.1 | 2026-12-15 | #168 |
 | R-APP-907 | Window pictures are compared with accepted baselines | 0.6.1 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
+| R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-PRM-001 | Names, values and formulas | 0.8.1 | 0.8.1 | 2026-12-15 | #159 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-011 | Copy a set of parameters between projects | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
+| R-SKT-002 | The solver reports what is still free | 0.8.0 | 0.8.0 | 2026-12-15 | #168 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-006 | A sketch follows its face and survives losing it | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
 | R-SKT-007 | Unsuitable faces lead to an offer, not a refusal | 0.2.0 | 0.2.0 | 2026-12-15 | #14 |
@@ -397,13 +393,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-009 | Draw slots, polygons and ellipses | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-010 | Obvious rules are added while drawing | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-011 | Closed outlines become regions | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
-| R-SKT-012 | Splines and rounded sketch corners | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
+| R-TYPE-004 | Main window with fixed regions | 0.8.10 | 0.8.10 | 2026-12-15 | #168 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.8.9 | 0.8.9 | 2026-12-15 | #156 |
 | R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
-| R-VIEW-015 | Icon buttons under the corner widget | 0.9.2 | 0.9.2 | 2026-12-15 | #163 |

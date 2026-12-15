@@ -9,6 +9,10 @@ panels. It realizes part of A-UI-1 and implements R-APP-011, R-APP-026, R-TYPE-0
 
 ## Who does what
 
+`src/shell/` is the code of A-UI-1. The shell reaches the core only through `hc_api.h`; the windows, tools and panels below send commands and read events and views.
+Several helper objects watch the 3D view and share its mouse and keys: `SketchTools`, `SketchEdits`, `SketchPicks`, `CameraTurn`, `ViewModes` and `ViewCorner`. They are
+described with the part they serve, and a queued refactor changes how they are attached, not what they do.
+
 ```mermaid
 flowchart TD
   window["StartWindow<br/><small>menus, title, closing</small>"] --> start["StartScreen<br/><small>SCR-SHELL-01, no project open</small>"]
@@ -47,6 +51,9 @@ flowchart TD
 | `parameters_panel.h`, `paste_parameters_dialog.h`, `lock.h` | The [Parameters panel](parameters.md#the-panel), the dialog that adds a set, and the padlock of both |
 | `status_bar.h` | Save state, units, what is selected, one message |
 | `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
+| `sketch_command.h` | `newId()` and `commandText()`: the text of a command and the ID that groups a drag or a tool's commands into one undo step |
+| `sketch_note.h` | `SketchNote`: what the hint bar says for 4 s about something that just happened in a sketch (UXR-SKETCH-003 C2) |
+| `steady_scroll_area.h` | `SteadyScrollArea`, which dialogs use; see [Interface scale](#interface-scale) |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
 
 `Project::isClosed()` is true until something was created, opened or restored, and the start screen shows as long. There is always a document

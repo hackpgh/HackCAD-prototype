@@ -11,10 +11,11 @@ The build, a document that changes by commands, a first piece of geometry, a 3D 
 | `include/hackcad/hc_api.h` | The C interface, the only header the app may include. It opens and saves a document, runs commands, undoes them, gives events and meshes, reads project types, answers read-only queries (`hc_query`), and shows and reads lengths. |
 | `include/hackcad/hc_schema.json` | The schema of all commands and events, and of project types. |
 | `data/` | The four [project types](units-and-types.md) and the tool sets, built into the core. |
-| `src/core/` | The library `hackcad_core`. It does not use Qt. [Document store and C interface](document.md), [Project files and recovery](files.md), [Units and project types](units-and-types.md), [Kernel adapter](kernel.md), [Sketch solver](sketch-solver.md), [Drawing in a sketch](sketch-drawing.md), [Changing a sketch](sketch-editing.md) and [Sketches on planes and faces](sketches.md) explain its files. |
+| `src/core/` | The library `hackcad_core`. It does not use Qt. [Document store and C interface](document.md), [Project files and recovery](files.md), [Units and project types](units-and-types.md), [Kernel adapter](kernel.md), [Parameters and formulas](parameters.md), [Sketch solver](sketch-solver.md), [Drawing in a sketch](sketch-drawing.md), [Changing a sketch](sketch-editing.md) and [Sketches on planes and faces](sketches.md) explain its files. |
 | `src/render/` | The libraries `hackcad_scene` and `hackcad_renderer`: what the [3D view](viewport.md) shows, and drawing it. |
-| `src/shell/` | The library `hackcad_shell` with the [window and everything in it](window.md), the [3D view](viewport.md), the [settings and the length field](units-and-types.md), and the [theme](screens.md), and the app `HackCAD` (`main.cpp`), which only opens it. |
-| `tests/core/`, `tests/render/`, `tests/shell/`, `tests/buildsystem/` | Tests of the core (GoogleTest), of the windows (Qt Test) and of the build itself (Python). |
+| `src/shell/` | The library `hackcad_shell` with the [window and everything in it](window.md), the [3D view](viewport.md), the [settings and the length field](units-and-types.md), the [theme](screens.md), the [tester reports](reports.md), and the app `HackCAD` (`main.cpp`), which only opens it. |
+| `src/report/` | The library `hackcad_report`: builds the text of a tester report, without Qt ([Tester reports](reports.md)). |
+| `tests/core/`, `tests/render/`, `tests/report/`, `tests/shell/`, `tests/buildsystem/` | Tests of the core, the scene and the report (GoogleTest), of the windows (Qt Test) and of the build itself (Python). |
 | `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `vcpkg.json` | The build description and the list of libraries. |
 | `.github/`, `tools/ci/` | The [automatic builds](ci.md) of every push. |
 | `tests/shell/screens/`, `tools/screen_clauses.py` | What of each screen is built, and the copy of its design that the tests compare it with: [Screens and mockups](screens.md). |
@@ -32,7 +33,7 @@ flowchart LR
   adapter --> kernel["Open CASCADE"]
   core --> eigen["Eigen"]
   coretests["core_tests<br/><small>GoogleTest</small>"] --> core
-  shelltests["start_window_test, edit_menu_test,<br/>value_field_test, delete_parameter_test,<br/>recovery_test, length_field_test,<br/>member_profile_test, type_change_test,<br/>command_search_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_render_test,<br/>viewport_camera_test, viewport_pick_test,<br/>viewport_window_test, viewport_sketch_test,<br/>viewport_drawing_test,<br/>acceptance_test, acceptance_harness_test<br/><small>Qt Test</small>"] --> shell
+  shelltests["the Qt Test programs of tests/shell<br/><small>Qt Test, listed on each page</small>"] --> shell
 ```
 
 [Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered.
@@ -41,15 +42,15 @@ flowchart LR
 
 | Today | Target in the specification |
 |---|---|
-| The C interface has 19 commands, one event type, a published schema, the `project`, `outline`, `parameters`, `expression`, `sketch`, `sketch_shape`, `sketch_state` and `sketch_face` views of `hc_query`, meshes, project types and lengths | Also the other views of `hc_query`, import and export, and the commands of every module (A-API-1) |
+| The C interface has 24 commands, one event type, a published schema, eleven views of `hc_query` (`project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_face`, `sketch_shape`, `sketch_edit`, `sketch_state`), meshes, project types and lengths | Also the other views of `hc_query`, import and export, and the commands of every module (A-API-1) |
 | The kernel adapter makes boxes, extrudes, joins, cuts, intersects, measures and meshes | Also revolve, fillet, shell, STEP and the history of faces (A-KERN-1) |
 | The document holds its type, its units, parameters, parts, sketches and extruded blocks, with log, undo and events | Also the graph of references (A-DOC-1) |
 | A `.hackcad` file holds the manifest and the document | Also library parts, drawings, a thumbnail and the shape cache (A-FILE-1) |
-| The window has its regions and a command search; most tools, the library, the properties and the hints are shown without a function | All of them working (A-UI-1) |
-| The 3D view shows bodies, shaded with edges, and the sketch that is open | Also finished sketches, previews, toolpaths and display modes (A-REND-1) |
-| A sketch can be placed, opened, drawn and solved | The other tools, rules and dimensions (issues 16 to 24) |
+| The window has its regions, a command search, a parameters panel, settings with an interface scale and a form for tester reports; most tools, the library, the properties and the hints are shown without a function | All of them working (A-UI-1) |
+| The 3D view shows bodies, shaded with edges, the origin planes and the sketch that is open, with a view cube or an axis widget and a row of four icon buttons | Also finished sketches, ghosts, toolpaths, display modes, lighter meshes and linked cameras (A-REND-1) |
+| A sketch can be placed on a plane or a face, drawn, changed (fillet, offset, trim, extend, mirror, spline points), dragged and solved, with parameters in its sizes | Tools for rules and dimensions, patterns, text and projected geometry, which are shown and disabled; explaining conflicts with fixes and placing parts (A-SOLV-1) |
 
-Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md) with the [smoke builds for iPadOS and WebAssembly](smoke-builds.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), [parameters and formulas](parameters.md), [sketches on planes and faces](sketches.md), [drawing in them](sketch-drawing.md) and [changing what is drawn](sketch-editing.md), the [3D view](viewport.md), the [window](window.md) the [check of screens against their mockups](screens.md) and the [tutorial steps as tests](acceptance.md), of which step 1 of S2, S7 and S8 exists.
+Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far (the queued refactors, issues 169 to 174, change how some of these parts are joined, not what they do): the build system, the [automatic builds](ci.md) with the [smoke builds for iPadOS and WebAssembly](smoke-builds.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), [parameters and formulas](parameters.md), the [tester reports](reports.md), [sketches on planes and faces](sketches.md), [drawing in them](sketch-drawing.md) and [changing what is drawn](sketch-editing.md), the [3D view](viewport.md), the [window](window.md), the [check of screens against their mockups](screens.md) and the [tutorial steps as tests](acceptance.md), of which step 1 of S2, S7 and S8 exists.
 
 ## How these pages grow
 
