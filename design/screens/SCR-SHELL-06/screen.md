@@ -2,21 +2,21 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.7.0
-rev: 6
+version: 0.8.0
+rev: 7
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 E11 S1 S4 S5 S6 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 I14 A3 A4), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
 satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
-source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34, SRC-35]
-hash: d42642671732
+source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34, SRC-35, SRC-36]
+hash: 486481a6ad95
 pins: [definition@0.4.0]
 refs: [DLG-SHELL-03]
 ---
 
 E1: View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice
-E2: Projection button, a box drawn in perspective or with parallel edges, whichever is on now | the camera | fourth in E11; tooltip "Perspective view. Click for orthographic (O)" or "Orthographic view. Click for perspective (O)"
+E2: Projection button, a floor grid whose lines run together in the distance while the view is in perspective, or a flat, even grid while it is orthographic | the camera | fourth in E11; tooltip "Perspective: far things look smaller. Click for a flat view (O)" or "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)"
 E3: Display mode button, a box drawn in the current mode | the view | fifth and last in E11 once display modes exist; tooltip with the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked
 E4: View label "Bottom (flipped on X)" | the camera | top centre of the viewport, only in the bottom view
 E5: Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, only in the bottom view

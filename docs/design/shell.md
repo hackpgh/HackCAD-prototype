@@ -1452,6 +1452,8 @@ If macOS Accessibility zoom is set to use Control with scroll (it is off by defa
 
 **One row of icons (SRC-35).** The first build had buttons with words in three rows under the cube: "Show axes", "Pan" and "Orbit", "Perspective". The developer found them overly large and distracting, over the very thing a member looks at. Now four small pictures stand in one row directly under the widget, quiet until they are pointed at, and the words moved into the tooltips. A tooltip says what the button does and names the faster way, so it also teaches the gestures. 24 px is the smallest hit target the accessibility rules allow. The display mode button, which is not built yet, is to join the row as a fifth picture instead of a wide button with the mode's name; that is assumed, not asked.
 
+**The projection icon (SRC-36).** The first picture was a box, seen from the front for perspective and at an angle for orthographic. The developer doubted that members would see what it is for, and the box was easily taken for the view cube's picture on the switch. Of two drawn ideas, a floor grid and one box with two kinds of edges, the developer chose the grid, because the two boxes looked too similar. No picture explains this to a beginner, so the tooltip says in plain words what the member sees now and what a click brings.
+
 **Mockup.**
 
 ```mockitdown
@@ -1541,7 +1543,7 @@ ZStack(alignment: .topLeading) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice |
-| Projection button, a box drawn in perspective or with parallel edges, whichever is on now | the camera | fourth in E11; tooltip "Perspective view. Click for orthographic (O)" or "Orthographic view. Click for perspective (O)" |
+| Projection button, a floor grid whose lines run together in the distance while the view is in perspective, or a flat, even grid while it is orthographic | the camera | fourth in E11; tooltip "Perspective: far things look smaller. Click for a flat view (O)" or "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)" |
 | Display mode button, a box drawn in the current mode | the view | fifth and last in E11 once display modes exist; tooltip with the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked |
 | View label "Bottom (flipped on X)" | the camera | top centre of the viewport, only in the bottom view |
 | Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, only in the bottom view |
