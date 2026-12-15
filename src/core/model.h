@@ -5,6 +5,7 @@
 #pragma once
 
 #include "core/json.h"
+#include "core/params/expression.h"
 #include "core/refusal.h"
 #include "core/units.h"
 
@@ -28,6 +29,24 @@ struct Feature {
     std::string name;          ///< What people see, such as `Extrude 1`.
     json::Object params;       ///< The settings, unknown ones included. Lengths in mm.
     json::Object unknown = {}; ///< Fields that this HackCAD does not know, as they were read.
+    /**
+     * The settings that a formula gives, by name: `{"formula": "rail_len", "typed": "mm"}`. Their value in `params` is the
+     * last one that a body could have; the formula decides (R-PRM-003 C7).
+     */
+    json::Object formulas = {};
+};
+
+/** A value with a name, which formulas use (M-PARAM-1, R-PRM-001). */
+struct Parameter {
+    std::string id;      ///< Such as `parameter-1`.
+    std::string name;    ///< Such as `wall`; unique in its scope, also in other capitals.
+    std::string formula; ///< As it was typed, such as `travel + 100`.
+    params::Kind kind = params::Kind::number;
+    Units typed = Units::mm;        ///< What its plain numbers count in: millimetres, or inches for both inch units.
+    std::string scope = "document"; ///< Only the document so far.
+    std::string group;              ///< Such as `Bin`; empty for none.
+    params::Result value = params::Problem{"not worked out", 0}; ///< Worked out from the formula; not in files.
+    json::Object unknown = {};      ///< As in Feature.
 };
 
 /** A thing that can be made (M-PART-1). */
@@ -49,12 +68,13 @@ struct Model {
     std::string type = "print3d";       ///< The project type (R-TYPE-002), also one that this computer does not have.
     std::string based_on = "print3d";   ///< The built-in type that one was made from; the same for a built-in type.
     std::vector<std::string> tool_sets; ///< IDs of those that were added to the type, also ones not on this computer.
+    std::vector<std::shared_ptr<const Parameter>> parameters; ///< In their order (R-PRM-001 C9).
     json::Object unknown = {}; ///< As in Feature.
 };
 
-/** A part, a feature or one of the settings `units`, `type` and `toolSets`, as events name them. */
+/** A part, a feature, a parameter or one of the settings `units`, `type` and `toolSets`, as events name them. */
 struct Entity {
-    std::string kind; ///< `part`, `feature` or `setting`.
+    std::string kind; ///< `part`, `feature`, `parameter` or `setting`.
     std::string id;
 
     /** Same kind and same ID. */

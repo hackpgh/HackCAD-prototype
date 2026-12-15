@@ -1,4 +1,11 @@
 {
+  "DLG-PARAM-02": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {}
+  },
   "DLG-SHELL-01": {
     "E1": {},
     "E2": {
@@ -35,6 +42,17 @@
     "E5": {
       "state": "page Tester reports"
     }
+  },
+  "SCR-PARAM-02": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "wall 2 mm": "an example; the name and the value stand apart, as in the mockup; value_field_test checks them"
+      }
+    },
+    "E3": {},
+    "E4": {},
+    "E5": {}
   },
   "SCR-SHELL-01": {
     "E1": {},

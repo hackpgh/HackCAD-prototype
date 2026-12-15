@@ -1,5 +1,6 @@
 #include "core/queries.h"
 
+#include "core/params/views.h"
 #include "core/schema.h"
 
 #include <utility>
@@ -38,7 +39,8 @@ json::Value outline_view(const Session &session) {
 const std::map<std::string, View, std::less<>> &views() {
     static const std::map<std::string, View, std::less<>> all = [] {
         std::map<std::string, View, std::less<>> result;
-        for (const auto &[name, read] : {std::pair{"project", &read_project}, {"outline", &read_outline}})
+        for (const auto &[name, read] : {std::pair{"project", &read_project}, {"outline", &read_outline},
+                                        {"parameters", &params::read_parameters}, {"expression", &params::read_expression}})
             result.emplace(name, View{schema::definition(std::string("query:") + name), read});
         return result;
     }();

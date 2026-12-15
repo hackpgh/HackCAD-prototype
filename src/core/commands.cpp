@@ -1,5 +1,6 @@
 #include "core/commands.h"
 
+#include "core/params/commands.h"
 #include "core/schema.h"
 #include "core/sketch/solver.h"
 
@@ -92,17 +93,23 @@ void take_params(json::Object &params, const json::Value &args, std::string_view
             params[name] = value;
 }
 
+/** The length settings of an extrude, which may be formulas. */
+constexpr std::initializer_list<std::string_view> EXTRUDE_LENGTHS = {"width", "depth", "distance"};
+
 /** Adds a block to a part. */
 Outcome add_extrude(const Model &before, const json::Value &args) {
-    return with_part(before, args, [&](Applied &result, std::size_t i) {
+    std::optional<Refusal> refused;
+    auto outcome = with_part(before, args, [&](Applied &result, std::size_t i) {
         const auto number = next_number(result.model, "extrude");
         Feature feature{"extrude-" + number, "extrude", "Extrude " + number, {}};
         result.name = feature.name;
         take_params(feature.params, args, "part");
+        refused = params::take_formulas(result.model, feature, args, EXTRUDE_LENGTHS);
         replace(result.model.parts[i], [&](Part &part) {
             part.features.push_back(std::make_shared<const Feature>(std::move(feature)));
         });
     });
+    return refused ? Outcome{*refused} : outcome;
 }
 
 /** Changes the settings that are given. */
@@ -111,9 +118,14 @@ Outcome edit_extrude(const Model &before, const json::Value &args) {
         for (const auto &feature : part->features)
             if (feature->id == text(args, "feature") && feature->type != "extrude")
                 return Refusal{"`args.feature` is not an extrude: " + feature->id};
-    return with_feature(before, args, [&](Applied &, auto &features, std::size_t i) {
-        replace(features[i], [&](Feature &feature) { take_params(feature.params, args, "feature"); });
+    std::optional<Refusal> refused;
+    auto outcome = with_feature(before, args, [&](Applied &result, auto &features, std::size_t i) {
+        Feature feature = *features[i];
+        take_params(feature.params, args, "feature");
+        refused = params::take_formulas(result.model, feature, args, EXTRUDE_LENGTHS);
+        features[i] = std::make_shared<const Feature>(std::move(feature));
     });
+    return refused ? Outcome{*refused} : outcome;
 }
 
 /** Gives a feature another name. */
@@ -232,6 +244,8 @@ const Registry &builtin_commands() {
                                           {"delete_feature", &delete_feature},
                                           {"set_type", &set_type},
                                           {"set_units", &set_units}})
+            result.emplace(type, CommandType{schema::definition(std::string("command:") + type), apply});
+        for (const auto &[type, apply] : params::commands())
             result.emplace(type, CommandType{schema::definition(std::string("command:") + type), apply});
         return result;
     }();

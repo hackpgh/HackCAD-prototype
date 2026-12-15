@@ -184,7 +184,26 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
     while (texts.size() <= 500) {
         const auto model = document.snapshot();
         std::string command = commands::part("Part " + std::to_string(texts.size()));
-        if (!model->parts.empty()) {
+        if (below(6) == 0) {
+            const auto &all = model->parameters;
+            const auto name = "p" + std::to_string(texts.size());
+            const auto which = all.empty() ? "" : R"({"parameter":")" + all[below(all.size())]->id + "\"";
+            switch (all.empty() ? 0 : below(5)) {
+            case 0:
+                command = commands::make("add_parameter", R"({"name":")" + name + R"(","formula":")" +
+                                                              (all.empty() ? "" : all.front()->name + " + ") + "3 mm\"}");
+                break;
+            case 1:
+                command = commands::make("edit_parameter", which + R"(,"formula":")" + std::to_string(1 + below(50)) + " mm\"}");
+                break;
+            case 2: command = commands::make("rename_parameter", which + R"(,"name":")" + name + "\"}"); break;
+            case 3: command = commands::make("delete_parameter", which + R"(,"replacement":{"value":"now"}})"); break;
+            default:
+                if (!model->parts.empty())
+                    command = commands::make("add_extrude", R"({"part":")" + model->parts.front()->id + R"(","width":"2 * )" +
+                                                                all.back()->name + R"(","depth":7,"distance":3})");
+            }
+        } else if (!model->parts.empty()) {
             const auto &part = *model->parts[below(model->parts.size())];
             const std::string part_arg = R"({"part":")" + part.id + "\"";
             const std::string name_arg = R"(,"name":"Name )" + std::to_string(below(1000)) + "\"}";

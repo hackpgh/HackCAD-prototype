@@ -97,9 +97,12 @@ Problem check_keyword(const json::Value &value, const std::string &keyword, cons
         return value.as<double>() ? check_number(*value.as<double>(), keyword, wanted, field) : std::nullopt;
 
     if (keyword == "type") {
-        const auto &type = *wanted.as<std::string>();
-        if (!is_type(value, type))
+        if (const auto *types = wanted.as<json::Array>()) {
+            if (std::none_of(types->begin(), types->end(), [&](const auto &type) { return is_type(value, *type.template as<std::string>()); }))
+                return quoted(field) + " must be of one of the JSON types " + json::write(wanted) + ".";
+        } else if (const auto &type = *wanted.as<std::string>(); !is_type(value, type)) {
             return quoted(field) + " must be of the JSON type " + type + ".";
+        }
     } else if (keyword == "const") {
         if (!same(value, wanted))
             return quoted(field) + " must be " + json::write(wanted) + ".";

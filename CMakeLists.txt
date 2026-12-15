@@ -29,7 +29,9 @@ target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh
 add_library(hackcad_core STATIC src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
     src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/freedom.cpp
-    src/core/sketch/sketch.cpp src/core/sketch/solver.cpp src/core/sketch/steps.cpp src/core/title.cpp src/core/units.cpp src/core/zip.cpp)
+    src/core/sketch/sketch.cpp src/core/sketch/solver.cpp src/core/sketch/steps.cpp src/core/title.cpp src/core/units.cpp src/core/zip.cpp
+    src/core/params/commands.cpp src/core/params/expression.cpp src/core/params/parameters.cpp
+    src/core/params/views.cpp)
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen unofficial::planegcs::planegcs)
@@ -51,6 +53,8 @@ if(HACKCAD_BUILD_SHELL)
 
     # The app without its main(), so that tests can open the same windows.
     add_library(hackcad_shell STATIC src/shell/cards.cpp src/shell/cards.h src/shell/length_field.cpp src/shell/length_field.h
+        src/shell/value_field.cpp src/shell/value_field.h src/shell/parameters.cpp src/shell/parameters.h
+        src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h
         src/shell/type_dialog.cpp src/shell/type_dialog.h src/shell/search_index.cpp src/shell/search_index.h

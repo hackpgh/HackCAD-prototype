@@ -10,13 +10,17 @@
       "allOf": [{ "$ref": "#/$defs/envelope" }],
       "oneOf": [
         { "$ref": "#/$defs/command:add_extrude" },
+        { "$ref": "#/$defs/command:add_parameter" },
         { "$ref": "#/$defs/command:add_sketch" },
         { "$ref": "#/$defs/command:create_part" },
         { "$ref": "#/$defs/command:delete_feature" },
+        { "$ref": "#/$defs/command:delete_parameter" },
         { "$ref": "#/$defs/command:delete_part" },
         { "$ref": "#/$defs/command:drag_sketch" },
         { "$ref": "#/$defs/command:edit_extrude" },
+        { "$ref": "#/$defs/command:edit_parameter" },
         { "$ref": "#/$defs/command:rename_feature" },
+        { "$ref": "#/$defs/command:rename_parameter" },
         { "$ref": "#/$defs/command:rename_part" },
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" }
@@ -85,9 +89,9 @@
           "additionalProperties": false,
           "properties": {
             "part": { "$ref": "#/$defs/id" },
-            "width": { "$ref": "#/$defs/length" },
-            "depth": { "$ref": "#/$defs/length" },
-            "distance": { "$ref": "#/$defs/length" }
+            "width": { "$ref": "#/$defs/length_or_formula" },
+            "depth": { "$ref": "#/$defs/length_or_formula" },
+            "distance": { "$ref": "#/$defs/length_or_formula" }
           }
         }
       }
@@ -136,9 +140,9 @@
           "additionalProperties": false,
           "properties": {
             "feature": { "$ref": "#/$defs/id" },
-            "width": { "$ref": "#/$defs/length" },
-            "depth": { "$ref": "#/$defs/length" },
-            "distance": { "$ref": "#/$defs/length" }
+            "width": { "$ref": "#/$defs/length_or_formula" },
+            "depth": { "$ref": "#/$defs/length_or_formula" },
+            "distance": { "$ref": "#/$defs/length_or_formula" }
           }
         }
       }
@@ -162,6 +166,85 @@
           "required": ["feature"],
           "additionalProperties": false,
           "properties": { "feature": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+
+    "command:add_parameter": {
+      "description": "Adds a parameter (R-PRM-001). Its ID is parameter-1, parameter-2 and so on. It comes last in its group. Without a kind it has that of what its formula gives. Refused, with the reason, when the formula has no value or the name cannot be used.",
+      "properties": {
+        "type": { "const": "add_parameter" },
+        "args": {
+          "type": "object",
+          "required": ["name", "formula"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/$defs/name" },
+            "formula": { "$ref": "#/$defs/formula" },
+            "kind": { "$ref": "#/$defs/kind" },
+            "group": { "type": "string" }
+          }
+        }
+      }
+    },
+    "command:edit_parameter": {
+      "description": "Changes what is given of a parameter and keeps the rest. Plain numbers of a new formula count in the units that the project has then. Refused, with the reason, when the parameter would have no value; it then keeps the former one.",
+      "properties": {
+        "type": { "const": "edit_parameter" },
+        "args": {
+          "type": "object",
+          "required": ["parameter"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "parameter": { "$ref": "#/$defs/id" },
+            "formula": { "$ref": "#/$defs/formula" },
+            "kind": { "$ref": "#/$defs/kind" },
+            "group": { "type": "string" }
+          }
+        }
+      }
+    },
+    "command:rename_parameter": {
+      "description": "Gives a parameter another name, also in every formula that uses it (R-PRM-004).",
+      "properties": {
+        "type": { "const": "rename_parameter" },
+        "args": {
+          "type": "object",
+          "required": ["parameter", "name"],
+          "additionalProperties": false,
+          "properties": { "parameter": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+        }
+      }
+    },
+    "command:delete_parameter": {
+      "description": "Deletes a parameter. One that is used needs a replacement, which takes its place in every formula.",
+      "properties": {
+        "type": { "const": "delete_parameter" },
+        "args": {
+          "type": "object",
+          "required": ["parameter"],
+          "additionalProperties": false,
+          "properties": {
+            "parameter": { "$ref": "#/$defs/id" },
+            "replacement": {
+              "description": "Its value now, as a plain number with its unit, or another parameter of the same kind.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["value"],
+                  "additionalProperties": false,
+                  "properties": { "value": { "enum": ["now"] } }
+                },
+                {
+                  "type": "object",
+                  "required": ["parameter"],
+                  "additionalProperties": false,
+                  "properties": { "parameter": { "$ref": "#/$defs/id" } }
+                }
+              ]
+            }
+          }
         }
       }
     },
@@ -226,7 +309,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type` or `toolSets` and is only ever changed.", "enum": ["part", "feature", "setting"] },
+          "kind": { "description": "A setting has the ID `units`, `type` or `toolSets` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -273,7 +356,8 @@
               "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } }
             }
           }
-        }
+        },
+        "parameters": { "description": "In the order in which people see them. Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/parameter" } }
       }
     },
     "feature": {
@@ -284,7 +368,31 @@
         "id": { "$ref": "#/$defs/id" },
         "type": { "type": "string", "minLength": 1 },
         "name": { "$ref": "#/$defs/name" },
-        "params": { "type": "object" }
+        "params": { "type": "object" },
+        "formulas": {
+          "description": "The formulas of those `params` that have one, by name; `params` then has the last length that fitted. Missing when there are none.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/typed_formula" }
+        }
+      }
+    },
+    "typed_formula": {
+      "type": "object",
+      "required": ["formula", "typed"],
+      "properties": { "formula": { "$ref": "#/$defs/formula" }, "typed": { "$ref": "#/$defs/typed" } }
+    },
+    "parameter": {
+      "description": "A value with a name (A-PRM-1). What it is worth is not kept: it follows from the formula.",
+      "type": "object",
+      "required": ["id", "name", "formula", "kind", "typed", "scope"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "formula": { "$ref": "#/$defs/formula" },
+        "kind": { "$ref": "#/$defs/kind" },
+        "typed": { "$ref": "#/$defs/typed" },
+        "scope": { "description": "Where the name counts: `document`.", "type": "string", "minLength": 1 },
+        "group": { "description": "The heading it stands under. Missing when there is none.", "type": "string" }
       }
     },
     "feature:extrude": {
@@ -369,6 +477,18 @@
 
     "query:project": { "description": "The arguments of the view `project` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:outline": { "description": "The arguments of the view `outline` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:parameters": { "description": "The arguments of the view `parameters` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "query:expression": {
+      "description": "The arguments of the view `expression` of hc_query(): a formula that somebody is typing, its plain numbers in the units of the project.",
+      "type": "object",
+      "required": ["formula"],
+      "additionalProperties": false,
+      "properties": {
+        "formula": { "type": "string" },
+        "kind": { "description": "What the field takes; any when missing.", "$ref": "#/$defs/kind" },
+        "parameter": { "description": "The parameter that gets the formula, to find loops.", "$ref": "#/$defs/id" }
+      }
+    },
     "no_arguments": { "type": "object", "additionalProperties": false },
     "view:project": {
       "description": "What hc_query() gives for `project`.",
@@ -383,6 +503,74 @@
         "precision": { "description": "The smallest step that is shown, such as `0.01` or `1/32`.", "type": "string", "minLength": 1 },
         "toolSets": { "description": "The tool sets that were added to the type, in the order to show them.", "$ref": "#/$defs/ids" }
       }
+    },
+    "view:parameters": {
+      "description": "What hc_query() gives for `parameters`: all parameters in their order, with their values.",
+      "type": "object",
+      "required": ["parameters"],
+      "additionalProperties": false,
+      "properties": {
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "formula", "text", "kind", "scope", "group", "result", "uses"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "formula": { "description": "As it was typed.", "$ref": "#/$defs/formula" },
+              "text": { "description": "What a field shows: the formula, with the unit at plain numbers that were typed in other units than the project has now.", "type": "string", "minLength": 1 },
+              "kind": { "$ref": "#/$defs/kind" },
+              "scope": { "type": "string", "minLength": 1 },
+              "group": { "type": "string" },
+              "result": { "$ref": "#/$defs/result" },
+              "uses": {
+                "description": "Every place where it is used, parameters first.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["kind", "id", "name", "field"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": { "enum": ["parameter", "feature"] },
+                    "id": { "$ref": "#/$defs/id" },
+                    "name": { "$ref": "#/$defs/name" },
+                    "field": { "description": "Which value of a feature, such as `distance`; empty for a parameter.", "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "view:expression": { "description": "What hc_query() gives for `expression`.", "$ref": "#/$defs/result" },
+    "result": {
+      "description": "What a formula comes to.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "value", "shown", "rounded", "other"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "$ref": "#/$defs/kind" },
+            "value": { "description": "In mm or degrees, or 1 for yes and 0 for no.", "type": "number" },
+            "shown": { "description": "As people read it, with its unit, such as `3/4 in`.", "type": "string", "minLength": 1 },
+            "rounded": { "description": "Whether the value has more places than `shown`.", "type": "boolean" },
+            "other": { "description": "A length in the other system, such as `0.75 in`; empty for other kinds.", "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["reason", "position"],
+          "additionalProperties": false,
+          "properties": {
+            "reason": { "description": "A sentence for people.", "type": "string", "minLength": 1 },
+            "position": { "description": "Of the first character at fault, from 1; 0 when it is the whole formula.", "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
     },
     "view:outline": { "description": "What hc_query() gives for `outline`.", "$ref": "#/$defs/outline" },
 
@@ -553,6 +741,10 @@
     "id": { "type": "string", "minLength": 1 },
     "name": { "type": "string", "minLength": 1 },
     "length": { "description": "Millimetres.", "type": "number", "exclusiveMinimum": 0.001, "maximum": 1000000 },
+    "length_or_formula": { "description": "Millimetres, or a formula such as `wall * 2` that gives a length.", "type": ["number", "string"], "exclusiveMinimum": 0.001, "maximum": 1000000, "minLength": 1 },
+    "formula": { "description": "A number, a number with a unit, or a formula with names of parameters, as it was typed.", "type": "string", "minLength": 1 },
+    "kind": { "description": "What a value is.", "enum": ["length", "angle", "number", "yes_no"] },
+    "typed": { "description": "The unit that plain numbers of a formula count in: that of the project when it was typed.", "enum": ["mm", "in"] },
     "count": { "type": "integer", "minimum": 1, "maximum": 1000000000 }
   }
 }

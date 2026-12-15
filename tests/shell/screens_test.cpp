@@ -1,5 +1,6 @@
 // The windows of the app against the clauses of their screens (R-APP-915). A screen is added in three places: screens/built.json,
 // clauses.json (tools/screen_clauses.py writes it) and openScreen() below.
+#include "delete_parameter_dialog.h"
 #include "fake_reports.h"
 #include "graphics.h"
 #include "left_behind.h"
@@ -14,6 +15,7 @@
 #include "tester_reports.h"
 #include "theme.h"
 #include "type_dialog.h"
+#include "value_field.h"
 #include "viewport.h"
 #include "workspace_frame.h"
 
@@ -21,6 +23,8 @@
 #include <QBoxLayout>
 #include <QDir>
 #include <QFile>
+#include <QFrame>
+#include <QHelpEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -58,6 +62,72 @@ struct Opened {
     std::unique_ptr<QWidget> window;
     std::function<QWidget *()> popup; // opens what stands over the window, once that is shown
 };
+
+bool addParameter(Project &project, const QByteArray &name, const QByteArray &formula) {
+    return runCommand(project, "add_parameter", R"({"name":")" + name + R"(","formula":")" + formula + R"(","kind":"length"})");
+}
+
+// The value field as in its mockup: while a name is typed, while a formula is, and while nobody edits it.
+void openValueFields(Opened &opened) {
+    auto &project = *opened.project;
+    for (const auto &[name, value] : {std::pair{"r_corner", "12"}, {"r_grip", "30"}, {"r_bend", "3"}, {"height", "105"}})
+        addParameter(project, name, value);
+    runCommand(project, "create_part", R"({"name":"Body"})");
+    for (int i = 0; i < 2; ++i) // in the place of the mockup's fillets
+        runCommand(project, "add_extrude", R"({"part":"part-1","width":"r_corner","depth":40,"distance":20})");
+
+    opened.window = std::make_unique<QWidget>();
+    auto *columns = new QHBoxLayout(opened.window.get());
+    columns->setContentsMargins(16, 16, 16, 16);
+    columns->setSpacing(28);
+    QList<ValueField *> fields;
+    const QString texts[][3] = {{u"While a name is typed"_s, u"Fillet"_s, u"Radius:"_s}, {u"While a formula is typed"_s, u"Extrude"_s, u"Distance:"_s},
+                                {u"When the field is not being edited"_s, u"Fillet"_s, u"Radius:"_s}};
+    for (const auto &[when, feature, label] : texts) {
+        auto *column = new QVBoxLayout;
+        column->setSpacing(10);
+        auto *grey = new QLabel(when);
+        grey->setForegroundRole(QPalette::PlaceholderText);
+        auto *title = new QLabel(feature);
+        auto bold = title->font();
+        bold.setBold(true);
+        title->setFont(bold);
+        column->addWidget(grey);
+        column->addWidget(title);
+        auto *row = new QHBoxLayout;
+        row->setSpacing(8);
+        auto *beside = new QLabel(label);
+        beside->setFixedWidth(60);
+        fields << new ValueField(project);
+        fields.last()->setFixedWidth(190);
+        beside->setBuddy(fields.last()->line());
+        row->addWidget(beside, 0, Qt::AlignTop);
+        row->addWidget(fields.last(), 0, Qt::AlignTop);
+        row->addStretch();
+        column->addLayout(row);
+        column->addStretch();
+        columns->addLayout(column);
+    }
+    fields[2]->setOwner(u"extrude-2"_s);
+    fields[2]->setFormula(u"r_corner"_s);
+    opened.window->setMinimumHeight(190); // for what stands over it
+    opened.popup = [fields]() -> QWidget * {
+        const auto type = [](ValueField *field, const QString &text) {
+            QFocusEvent focus(QEvent::FocusIn); // only one can have it, and the mockup shows two
+            QApplication::sendEvent(field->line(), &focus);
+            QTest::keyClicks(field->line(), text);
+        };
+        type(fields[1], u"height - 20"_s);
+        type(fields[0], u"=r_"_s);
+        QHelpEvent hover(QEvent::ToolTip, {5, 5}, fields[2]->line()->mapToGlobal(QPoint(5, 5)));
+        QApplication::sendEvent(fields[2]->line(), &hover);
+        for (int i = 0; i < fields.size(); ++i) // the same parts of the other fields
+            for (auto *part : fields[i]->findChildren<QWidget *>(QRegularExpression(u"^SCR-PARAM-02"_s)))
+                if (!part->isVisible() || (i == 1 && part == fields[i]->line()))
+                    part->setObjectName(QString());
+        return fields[0]->findChild<QListWidget *>();
+    };
+}
 
 // Opens a screen in a state that built.json names, or in that of its mockup. Without a window when nobody has said how.
 Opened openScreen(const QString &screen, const QString &state) {
@@ -154,6 +224,22 @@ Opened openScreen(const QString &screen, const QString &state) {
         };
         opened.window = std::move(window);
     }
+    if (screen == u"SCR-PARAM-02" && state.isEmpty())
+        openValueFields(opened);
+    if (screen == u"DLG-PARAM-02" && (state.isEmpty() || state == u"places open" || state == u"no other")) {
+        addParameter(*opened.project, "wall", "2");
+        if (state != u"no other")
+            addParameter(*opened.project, "fit_slip", "0.2"), addParameter(*opened.project, "lid_h", "12");
+        runCommand(*opened.project, "create_part", R"({"name":"Body"})");
+        for (int i = 0; i < 5; ++i)
+            runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":"wall","depth":40,"distance":"wall"})");
+        opened.selection = std::make_unique<Selection>();
+        for (const auto &parameter : readParameters(*opened.project))
+            if (parameter.name == u"wall")
+                opened.window = std::make_unique<DeleteParameterDialog>(*opened.project, *opened.selection, parameter);
+        if (state == u"places open" && opened.window)
+            opened.window->findChild<QAbstractButton *>(u"DLG-PARAM-02.E4"_s)->click();
+    }
     if (screen == u"DLG-SHELL-02" && state.isEmpty())
         opened.window = std::make_unique<RestoreDialog>(*opened.project,
             Project::Recoverable{u"id"_s, u"bookshelf"_s, u"bookshelf.hackcad"_s, 7, QDateTime(QDate::currentDate(), QTime(14, 32))});
@@ -167,7 +253,12 @@ QImage pictureOf(const Opened &opened, QSize size = {1440, 900}) {
         auto *popup = opened.popup();
         if (!popup || !QTest::qWaitForWindowExposed(popup))
             return {};
-        QPainter(&picture).drawPixmap(opened.window->mapFromGlobal(popup->pos()), popup->grab());
+        picture = opened.window->grab().toImage(); // opening it may have changed what is below
+        QPainter painter(&picture);
+        painter.drawPixmap(opened.window->mapFromGlobal(popup->pos()), popup->grab());
+        for (auto *other : opened.window->findChildren<QWidget *>())
+            if (other != popup && other->isWindow() && other->isVisible())
+                painter.drawPixmap(opened.window->mapFromGlobal(other->pos()), other->grab());
     }
     return picture;
 }

@@ -21,6 +21,17 @@
     },
     "not_in_mockup": []
   },
+  "DLG-PARAM-02": {
+    "title": "Delete a parameter in use",
+    "clauses": {
+      "E1": "Question | \"wall is used in 10 places. What should replace it?\" | names the parameter and the count",
+      "E2": "Its value now | \"2 mm, as a plain number\" | the first choice and the default",
+      "E3": "Another parameter | a list of parameters of the same kind, without those that would make a circle | enabled when one is picked",
+      "E4": "Places list | each use | collapsed; a click highlights the use",
+      "E5": "Replace and delete, Cancel | fixed labels | the first deletes the parameter and puts the choice in its place"
+    },
+    "not_in_mockup": []
+  },
   "DLG-SHELL-01": {
     "title": "Project type and tool sets",
     "clauses": {
@@ -51,6 +62,17 @@
       "E4": "Page \"Files\": \"Space folder\", \"Member profile folder\" with \"Choose…\" | the computer's settings | where shared profiles, libraries and member settings live",
       "E5": "Page \"Tester reports\" | DLG-HELP-02 | —",
       "E6": "Page \"Network\": \"Check for updates\" switch | the member's settings | off at first; a line says \"HackCAD sends nothing unless you ask it to\""
+    },
+    "not_in_mockup": []
+  },
+  "SCR-PARAM-02": {
+    "title": "Value field",
+    "clauses": {
+      "E1": "Text | a number, a number with a unit, or a formula; a leading = is optional when a formula is typed | the typed text is kept and shown again when the field is opened",
+      "E2": "Suggestion list | matching parameters with their values, such as \"wall 2 mm\" | opens on = or the first letter; ↑ ↓ choose, Tab or Enter inserts",
+      "E3": "Result | the worked-out value after a formula, such as \"= 85 mm\" | updates while typing",
+      "E4": "Purple value | name = value for a single parameter; the formula with its value otherwise | shown when the field is not being edited; hover shows the parameter's other uses",
+      "E5": "Other unit | the value in the other unit system | on hover"
     },
     "not_in_mockup": []
   },
