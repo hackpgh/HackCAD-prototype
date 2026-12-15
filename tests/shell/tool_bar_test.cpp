@@ -1,15 +1,20 @@
-// The toolbar, SCR-SHELL-05: R-TYPE-006 TC-1 to TC-3.
+// The toolbar, SCR-SHELL-05: R-TYPE-006 TC-1 to TC-3, and its text, R-TYPE-016 TC-1 and TC-2.
 #include "model.h"
 #include "start_window.h"
+#include "theme.h"
 #include "tool_bar.h"
 #include "workspace_frame.h"
 
 #include <QAction>
+#include <QLabel>
 #include <QListWidget>
 #include <QMenu>
 #include <QPushButton>
 #include <QToolButton>
 #include <QtTest>
+
+#include <algorithm>
+#include <cmath>
 
 namespace {
 
@@ -55,17 +60,82 @@ struct App {
             names << list->item(i)->text();
         return names;
     }
+    // Turns "Show all tools" on, or off again.
+    void showAll() const { find<QAction>(u"showAllTools"_s)->trigger(); }
+    // Every text on the toolbar: tools, segments, titles of groups and "More".
+    QList<QWidget *> texts() const {
+        QList<QWidget *> found;
+        auto *bar = find(u"SCR-SHELL-02.E4"_s);
+        for (auto *button : bar->findChildren<QAbstractButton *>())
+            found << button;
+        for (auto *label : bar->findChildren<QLabel *>())
+            found << label;
+        return found;
+    }
+    QToolButton *button(const QAction *action) const {
+        for (auto *button : strip()->findChildren<QToolButton *>())
+            if (button->isVisible() && button->defaultAction() == action)
+                return button;
+        return nullptr;
+    }
+    // The place of a button as it is on the screen, with what is below it.
+    QImage picture(const QWidget *part) {
+        return window.grab(QRect(part->mapTo(&window, QPoint()), part->size())).toImage().convertToFormat(QImage::Format_RGB32);
+    }
 };
+
+// Another font for the whole app, until the end of a test.
+struct AppFont {
+    QFont usual = QApplication::font();
+    void set(double points) const {
+        auto font = usual;
+        font.setPointSizeF(points);
+        QApplication::setFont(font);
+        QApplication::processEvents();
+    }
+    AppFont() = default;
+    AppFont(const AppFont &) = delete;
+    AppFont &operator=(const AppFont &) = delete;
+    ~AppFont() { QApplication::setFont(usual); }
+};
+
+// The contrast of two colours as WCAG defines it, from 1 to 21.
+double contrast(const QColor &a, const QColor &b) {
+    const auto luminance = [](const QColor &colour) {
+        const auto linear = [](double part) { return part <= 0.04045 ? part / 12.92 : std::pow((part + 0.055) / 1.055, 2.4); };
+        return 0.2126 * linear(colour.redF()) + 0.7152 * linear(colour.greenF()) + 0.0722 * linear(colour.blueF());
+    };
+    const auto [dark, light] = std::minmax({luminance(a), luminance(b)});
+    return (light + 0.05) / (dark + 0.05);
+}
+
+// The colour of the letters in a picture: the one that stands out most from the ground in its corner.
+QColor letters(const QImage &picture) {
+    const auto ground = picture.pixelColor(0, 0);
+    auto found = ground;
+    for (int y = 0; y < picture.height(); ++y)
+        for (int x = 0; x < picture.width(); ++x)
+            if (const auto colour = picture.pixelColor(x, y); contrast(colour, ground) > contrast(found, ground))
+                found = colour;
+    return found;
+}
 
 } // namespace
 
 class ToolBarTest : public QObject {
     Q_OBJECT
 private slots:
+    void initTestCase() { useTheme(Theme::Light); } // as the app does
     void theSwitcher();
     void toolsFollowTheSelection();
     void theActiveToolStays();
     void unbuiltToolsSaySo();
+    void textIsAsLargeAsTheSystems();
+    void theBarGrowsWithItsFont();
+    void smallTextHasALimit();
+    void unusableToolsAreReadable_data();
+    void unusableToolsAreReadable();
+    void unusableToolsAreReadableUnderMore();
 };
 
 // TC-1
@@ -212,6 +282,163 @@ void ToolBarTest::unbuiltToolsSaySo() {
             QVERIFY(!action->isEnabled());
             QVERIFY2(action->toolTip().endsWith(u" comes in a later version"), qPrintable(action->toolTip()));
         }
+    }
+}
+
+// R-TYPE-016 TC-1
+void ToolBarTest::textIsAsLargeAsTheSystems() {
+    // macOS gives tool buttons a smaller font than other controls; here the test does it, on every system.
+    const AppFont font;
+    auto little = font.usual;
+    little.setPointSizeF(font.usual.pointSizeF() - 3);
+    QApplication::setFont(little, "QToolButton");
+    App app({u"motion"_s, u"electronics"_s});
+    for (const bool all : {false, true}) {
+        if (all)
+            app.showAll();
+        QApplication::processEvents();
+        const auto texts = app.texts();
+        QVERIFY(texts.size() > 8);
+        for (const auto *text : texts) {
+            QVERIFY2(text->font().pointSizeF() >= QApplication::font().pointSizeF(), qPrintable(text->objectName()));
+            QCOMPARE(text->font().pixelSize(), -1);
+        }
+    }
+    QVERIFY(app.find(u"moreTools"_s)->isVisible());
+}
+
+// R-TYPE-016 TC-1
+void ToolBarTest::theBarGrowsWithItsFont() {
+    const AppFont font;
+    App app({u"motion"_s, u"electronics"_s});
+    const auto *bar = app.find(u"SCR-SHELL-02.E4"_s);
+    const int usual = bar->height();
+    for (const bool all : {false, true}) {
+        if (all)
+            app.showAll();
+        for (const double points : {20.0, 13.0, 32.0, font.usual.pointSizeF()}) {
+            font.set(points);
+            for (const int width : {0, 1920, 1280, 960}) {
+                if (width > 0) // first only the font is different
+                    app.window.resize(width, 720);
+                QApplication::processEvents();
+                const auto place = u"%1 pt, %2 px wide, all tools %3"_s.arg(points).arg(width).arg(all);
+                QVERIFY2(bar->height() >= QFontMetrics(QApplication::font()).height() + 8, qPrintable(place));
+                int seen = 0;
+                for (const auto *text : app.texts()) {
+                    if (!text->isVisible())
+                        continue;
+                    ++seen;
+                    const auto what = place + u", " + text->objectName() + u' ' + text->property("text").toString();
+                    QVERIFY2(qFuzzyCompare(text->font().pointSizeF(), points), qPrintable(what));
+                    QVERIFY2(text->height() >= text->sizeHint().height(), qPrintable(what));
+                    QVERIFY2(text->width() >= text->sizeHint().width(), qPrintable(what));
+                    QVERIFY2(bar->rect().contains(QRect(text->mapTo(bar, QPoint()), text->size())), qPrintable(what));
+                }
+                QVERIFY2(seen > 0, qPrintable(place));
+                // Nothing is lost: what does not fit is under "More".
+                QVERIFY2(app.find(u"moreTools"_s)->isVisible() == !app.more().isEmpty(), qPrintable(place));
+            }
+        }
+        QCOMPARE(bar->height(), usual);
+    }
+    // Larger text does not make the window wider than a small laptop screen.
+    font.set(20);
+    for (int i = 0; i < 2; ++i) { // all tools, and those of the project with the tool sets
+        QVERIFY2(app.window.minimumSizeHint().width() <= 1280, qPrintable(QString::number(app.window.minimumSizeHint().width())));
+        app.showAll();
+        QApplication::processEvents();
+    }
+}
+
+// R-TYPE-016 C3, the size that a hover card will use: 1.5 pt smaller, down to the small text of the system.
+void ToolBarTest::smallTextHasALimit() {
+    QFont font = QApplication::font();
+    for (const auto &[size, smallest, expected] : {std::tuple{13.0, 11.0, 11.5}, {12.0, 11.0, 11.0}, {9.0, 8.0, 8.0}, {20.0, 8.0, 18.5}}) {
+        font.setPointSizeF(size);
+        QCOMPARE(smallFont(font, smallest).pointSizeF(), expected);
+    }
+}
+
+void ToolBarTest::unusableToolsAreReadable_data() {
+    QTest::addColumn<bool>("dark");
+    QTest::addColumn<bool>("all");
+    QTest::newRow("light, tools of the project") << false << false;
+    QTest::newRow("light, all tools") << false << true;
+    QTest::newRow("dark, tools of the project") << true << false;
+    QTest::newRow("dark, all tools") << true << true;
+}
+
+// R-TYPE-016 TC-2, measured in what is drawn. The letters are large so that the middle of a stroke has the colour itself.
+void ToolBarTest::unusableToolsAreReadable() {
+    QFETCH(const bool, dark);
+    QFETCH(const bool, all);
+    const auto back = qScopeGuard([] { useTheme(Theme::Light); });
+    const AppFont font;
+    useTheme(dark ? Theme::Light : Theme::Dark); // the colours also have to follow a change of the theme
+    App app;
+    auto &tools = app.window.tools();
+    tools.build(u"sketch"_s, [] {}, [] {});
+    tools.build(u"edges"_s, [] {}, [] {}); // works, but with nothing selected it asks for an edge
+    if (all)
+        app.showAll();
+    font.set(24);
+    app.window.resize(3000, 1000);
+    useTheme(dark ? Theme::Dark : Theme::Light);
+    QApplication::processEvents();
+    const auto palette = QApplication::palette();
+    const auto point = [](QWidget *button, bool at) { // as Qt does when the pointer comes and goes
+        button->setAttribute(Qt::WA_UnderMouse, at);
+        button->update();
+    };
+    int unusable = 0, usable = 0;
+    for (const auto &id : tools.tools({})) {
+        const auto *action = tools.action(id);
+        auto *button = app.button(action);
+        if (!button)
+            continue;
+        point(button, false);
+        const auto plain = app.picture(button);
+        const auto colour = letters(plain);
+        const double stands = contrast(colour, plain.pixelColor(0, 0));
+        point(button, true);
+        const auto pointed = app.picture(button);
+        point(button, false);
+        const bool works = action->isEnabled() && !(all && !tools.needs(id).isEmpty());
+        const auto what = u"%1: %2 on %3, %4:1"_s.arg(id, colour.name(), plain.pixelColor(0, 0).name()).arg(stands);
+        if (works) {
+            ++usable;
+            QCOMPARE(colour, palette.color(QPalette::Active, QPalette::ButtonText));
+            QVERIFY2(pointed != plain, qPrintable(what));
+            continue;
+        }
+        ++unusable;
+        QCOMPARE(plain.pixelColor(0, 0), palette.color(QPalette::Window));
+        QVERIFY2(stands >= 4.5, qPrintable(what));
+        QCOMPARE(colour, palette.color(QPalette::Active, QPalette::PlaceholderText));
+        QVERIFY2(pointed == plain, qPrintable(what));
+        QVERIFY2(button->toolTip().endsWith(u" comes in a later version") || button->toolTip().startsWith(u"Select "),
+                 qPrintable(button->toolTip()));
+    }
+    QVERIFY(usable > 0);
+    QVERIFY(unusable > 2);
+}
+
+// The same names under "More".
+void ToolBarTest::unusableToolsAreReadableUnderMore() {
+    App app;
+    app.window.resize(960, 600);
+    app.showAll();
+    for (const auto theme : {Theme::Dark, Theme::Light}) {
+        useTheme(theme);
+        QApplication::processEvents();
+        const auto *menu = app.find<QToolButton>(u"moreTools"_s)->menu();
+        auto menus = menu->findChildren<QMenu *>();
+        QVERIFY(!menus.isEmpty());
+        menus << const_cast<QMenu *>(menu);
+        for (const auto *part : std::as_const(menus))
+            for (const auto role : {QPalette::Text, QPalette::ButtonText, QPalette::WindowText})
+                QCOMPARE(part->palette().color(QPalette::Disabled, role), themePalette(theme).color(QPalette::PlaceholderText));
     }
 }
 

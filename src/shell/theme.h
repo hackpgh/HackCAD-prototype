@@ -5,6 +5,7 @@
 #pragma once
 
 #include <QColor>
+#include <QFont>
 #include <QPalette>
 
 /** The two sets of colours. */
@@ -12,6 +13,12 @@ enum class Theme { Light, Dark };
 
 /** The colours of a theme. They follow the mockups, with a selection colour dark enough to read white text on. */
 QPalette themePalette(Theme theme);
+
+/** The size in points of the smallest text of the system: 11 on macOS, 8 elsewhere (UXR-SHELL-004). */
+double smallestText();
+
+/** The font for what is less important, such as the description of a tool: 1.5 pt smaller, but not below `smallest`. */
+QFont smallFont(QFont font, double smallest = smallestText());
 
 /** The colours of the 3D view. Blue is what is selected, light blue what the pointer is on (UXR-SHELL-002). */
 struct ViewColours {

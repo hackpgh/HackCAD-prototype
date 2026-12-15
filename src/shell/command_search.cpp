@@ -4,6 +4,7 @@
 #include "pictures.h"
 #include "screen_part.h"
 #include "settings_dialog.h"
+#include "theme.h"
 #include "tool_words.h"
 
 #include <QAccessible>
@@ -29,11 +30,6 @@ constexpr QSize PICTURE(42, 30);
 enum Role { Id = Qt::UserRole, Kind, Line, Place, Key, Reason, PictureName };
 enum RowKind { HeadingRow = 100, BrowseRow }; ///< After those of SearchEntry.
 
-QFont smaller(QFont font) {
-    font.setPointSizeF(font.pointSizeF() - 1.5);
-    return font;
-}
-
 QFont bold(QFont font) {
     font.setBold(true);
     return font;
@@ -45,7 +41,7 @@ public:
     using QStyledItemDelegate::QStyledItemDelegate;
 
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override {
-        const QFontMetrics letters(option.font), small(smaller(option.font));
+        const QFontMetrics letters(option.font), small(smallFont(option.font));
         int height = letters.height();
         if (!index.data(Line).toString().isEmpty())
             height += small.height();
@@ -107,7 +103,7 @@ public:
             room.setRight(room.right() - width - GAP);
         }
         const auto line = index.data(Line).toString();
-        const auto small = smaller(option.font);
+        const auto small = smallFont(option.font);
         if (line.isEmpty()) {
             text(room, tool ? bold(option.font) : option.font, QPalette::Text, name);
         } else {

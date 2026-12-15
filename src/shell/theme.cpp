@@ -3,6 +3,8 @@
 #include <QApplication>
 #include <QStyleHints>
 
+#include <algorithm>
+
 QPalette themePalette(Theme theme) {
     struct Colours {
         QPalette::ColorRole role;
@@ -32,6 +34,20 @@ QPalette themePalette(Theme theme) {
     for (const auto &colours : DISABLED)
         palette.setColor(QPalette::Disabled, colours.role, pick(colours));
     return palette;
+}
+
+double smallestText() {
+#ifdef Q_OS_MACOS
+    // Not where Qt draws without the system's own fonts, as in the tests: its text is 9 pt there, as on the other systems.
+    if (QGuiApplication::platformName() == QLatin1String("cocoa"))
+        return 11;
+#endif
+    return 8;
+}
+
+QFont smallFont(QFont font, double smallest) {
+    font.setPointSizeF(std::max(font.pointSizeF() - 1.5, smallest));
+    return font;
 }
 
 ViewColours viewColours(const QPalette &palette) {

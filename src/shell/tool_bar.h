@@ -15,6 +15,7 @@ class QHBoxLayout;
 class QLabel;
 class QMenu;
 class QToolButton;
+class ToolButton;
 
 /**
  * Buttons in a row. Those that do not fit are in a menu "More ▾" at the end, in the same order. They may be in sections with
@@ -33,7 +34,9 @@ public:
     /** An empty row. */
     explicit ToolStrip(QWidget *parent = nullptr);
 
-    /** Shows these actions; `active` stays visible, however narrow the row is. Those that are `marked` have grey names. */
+    /**
+     * Shows these actions; `active` stays visible, however narrow the row is. Those that are `marked` look as those that
+     * are disabled: their names are in the grey of less important text, and nothing happens under the pointer. */
     void setTools(const QList<Section> &sections, QAction *active, const QList<QAction *> &marked = {});
 
     QSize sizeHint() const override;
@@ -45,18 +48,18 @@ protected:
 
 private:
     void arrange();
-    void mark();
+    void colourMenus();
     int widthOf(qsizetype index) const;
     int titleWidth(qsizetype index) const;
     QLabel *titleBefore(qsizetype index) const;
 
     QList<Section> m_sections;
-    QList<QAction *> m_actions, m_marked; ///< Of all sections.
-    QList<QLabel *> m_titles;             ///< One for each section.
+    QList<QAction *> m_actions; ///< Of all sections.
+    QList<QLabel *> m_titles;   ///< One for each section.
     QList<QMenu *> m_menus;
     QAction *m_active = nullptr;
-    QList<QToolButton *> m_buttons;
-    QToolButton *m_more;
+    QList<ToolButton *> m_buttons;
+    ToolButton *m_more;
     QMenu *m_menu;
 };
 
@@ -78,7 +81,11 @@ signals:
     /** set() is different. */
     void setChanged();
 
+protected:
+    void changeEvent(QEvent *event) override;
+
 private:
+    void useFont();
     void showSets();
     void showTools();
     void choose(const QString &set);

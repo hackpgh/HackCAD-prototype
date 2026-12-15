@@ -2,6 +2,7 @@
 
 #include "pictures.h"
 #include "short_label.h"
+#include "theme.h"
 
 #include <QHBoxLayout>
 #include <QLabel>
@@ -31,11 +32,8 @@ void drawCard(QWidget &card, bool chosen, bool framed) {
 /** Makes the text of a label grey. */
 void makeQuiet(QLabel &label, bool small) {
     label.setForegroundRole(QPalette::PlaceholderText);
-    if (!small)
-        return;
-    auto font = label.font();
-    font.setPointSizeF(font.pointSizeF() - 1.5);
-    label.setFont(font);
+    if (small)
+        label.setFont(smallFont(label.font()));
 }
 
 /** Makes the text of a label bold. */

@@ -9,24 +9,49 @@
 #include <QLabel>
 #include <QMenu>
 #include <QPushButton>
+#include <QStyleOptionToolButton>
 #include <QToolButton>
 
 #include <algorithm>
 #include <utility>
 
+/** A button for a tool. One that cannot be used has a readable name, in grey, and does not react to the pointer. */
+class ToolButton : public QToolButton {
+public:
+    explicit ToolButton(QWidget *parent) : QToolButton(parent) {
+        setAutoRaise(true);
+        setToolButtonStyle(Qt::ToolButtonTextOnly);
+        setFocusPolicy(Qt::TabFocus); // a click leaves the focus where the member works
+    }
+    /** Shows the tool as one that cannot be used now, also when the button is enabled. */
+    void setMarked(bool marked) {
+        if (std::exchange(m_marked, marked) != marked)
+            update();
+    }
+
+protected:
+    void initStyleOption(QStyleOptionToolButton *option) const override {
+        QToolButton::initStyleOption(option);
+        option->features &= ~QStyleOptionToolButton::ToolButtonFeatures(QStyleOptionToolButton::HasMenu); // "More ▾" has its own arrow
+        if (isEnabled() && !m_marked)
+            return;
+        option->palette.setColor(QPalette::ButtonText, option->palette.color(QPalette::Active, QPalette::PlaceholderText));
+        option->state &= ~QStyle::State_MouseOver;
+        if (!isDown() && !isChecked())
+            option->state &= ~QStyle::State_Raised;
+    }
+
+private:
+    bool m_marked = false;
+};
+
 namespace {
 
 constexpr int GAP = 4, TITLE_GAP = 10;
+constexpr int AROUND = 4; ///< Above and below the buttons of the toolbar.
 
-/** A button for a tool, at least 24 px high. */
-QToolButton *toolButton(QWidget *parent) {
-    auto *button = new QToolButton(parent);
-    button->setAutoRaise(true);
-    button->setToolButtonStyle(Qt::ToolButtonTextOnly);
-    button->setFocusPolicy(Qt::TabFocus); // a click leaves the focus where the member works
-    button->setMinimumHeight(26);
-    return button;
-}
+/** The height of a button with text in this font: room for the letters, and never too small to hit. */
+int rowHeight(const QFontMetrics &letters) { return std::max(26, letters.height() + 10); }
 
 /** Fills the segment that is chosen. */
 void fill(QPushButton &segment) {
@@ -40,20 +65,18 @@ void fill(QPushButton &segment) {
 
 } // namespace
 
-ToolStrip::ToolStrip(QWidget *parent) : QWidget(parent), m_more(toolButton(this)), m_menu(new QMenu(this)) {
+ToolStrip::ToolStrip(QWidget *parent) : QWidget(parent), m_more(new ToolButton(this)), m_menu(new QMenu(this)) {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     m_more->setObjectName(QStringLiteral("moreTools"));
     m_more->setText(tr("More ▾"));
     m_more->setAccessibleName(tr("More tools"));
     m_more->setPopupMode(QToolButton::InstantPopup);
-    m_more->setStyleSheet(QStringLiteral("QToolButton::menu-indicator { image: none; }"));
     m_menu->setToolTipsVisible(true);
     m_more->setMenu(m_menu);
 }
 
 void ToolStrip::setTools(const QList<Section> &sections, QAction *active, const QList<QAction *> &marked) {
     m_active = active;
-    m_marked = marked;
     if (sections != m_sections) {
         m_sections = sections;
         m_actions.clear();
@@ -66,7 +89,7 @@ void ToolStrip::setTools(const QList<Section> &sections, QAction *active, const 
             m_titles << title;
         }
         while (m_buttons.size() < m_actions.size()) {
-            m_buttons << toolButton(this);
+            m_buttons << new ToolButton(this);
             setTabOrder(m_buttons.size() > 1 ? m_buttons[m_buttons.size() - 2] : m_buttons.last(), m_buttons.last());
         }
         setTabOrder(m_buttons.isEmpty() ? m_more : m_buttons.last(), m_more);
@@ -77,19 +100,20 @@ void ToolStrip::setTools(const QList<Section> &sections, QAction *active, const 
                 m_buttons[i]->setDefaultAction(m_actions[i]);
         }
     }
-    mark();
+    for (qsizetype i = 0; i < m_actions.size(); ++i)
+        m_buttons[i]->setMarked(marked.contains(m_actions[i]));
     updateGeometry();
     arrange();
 }
 
-/** Gives the names of the marked tools the grey of things that are less important. */
-void ToolStrip::mark() {
-    for (qsizetype i = 0; i < m_actions.size(); ++i) {
-        QPalette colours; // the window's
-        if (m_marked.contains(m_actions[i]))
-            colours.setColor(QPalette::ButtonText, colours.color(QPalette::PlaceholderText));
-        m_buttons[i]->setPalette(colours);
-    }
+/** Gives the disabled tools in the menus the same readable grey as on the toolbar. */
+void ToolStrip::colourMenus() {
+    QPalette colours; // the app's
+    for (const auto role : {QPalette::Text, QPalette::ButtonText, QPalette::WindowText})
+        colours.setColor(QPalette::Disabled, role, colours.color(QPalette::Active, QPalette::PlaceholderText));
+    m_menu->setPalette(colours);
+    for (auto *menu : std::as_const(m_menus))
+        menu->setPalette(colours);
 }
 
 int ToolStrip::widthOf(qsizetype index) const { return m_buttons[index]->sizeHint().width(); }
@@ -113,22 +137,24 @@ QSize ToolStrip::sizeHint() const {
     int width = 0;
     for (qsizetype i = 0; i < m_actions.size(); ++i)
         width += titleWidth(i) + widthOf(i) + GAP;
-    return {width, 26};
+    return {width, rowHeight(fontMetrics())};
 }
 
 QSize ToolStrip::minimumSizeHint() const {
     const auto active = m_active ? m_actions.indexOf(m_active) : -1;
-    return {m_more->sizeHint().width() + (active < 0 ? 0 : widthOf(active) + GAP), 26};
+    return {m_more->sizeHint().width() + (active < 0 ? 0 : widthOf(active) + GAP), rowHeight(fontMetrics())};
 }
 
 void ToolStrip::resizeEvent(QResizeEvent *) { arrange(); }
 
 void ToolStrip::changeEvent(QEvent *event) {
     QWidget::changeEvent(event);
-    if (event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange)
+    if (event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange) {
+        updateGeometry();
         arrange();
-    else if (event->type() == QEvent::PaletteChange)
-        mark();
+    } else if (event->type() == QEvent::PaletteChange) {
+        colourMenus();
+    }
 }
 
 /** Puts as many buttons as fit beside each other, and the others into the menu. */
@@ -195,6 +221,7 @@ void ToolStrip::arrange() {
             ++i;
         }
     }
+    colourMenus();
     m_more->setGeometry(x, 0, m_more->sizeHint().width(), height());
     m_more->setVisible(!m_menu->isEmpty());
 }
@@ -208,7 +235,7 @@ ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tool
     m_none->setObjectName(QStringLiteral("noTools"));
     m_none->setForegroundRole(QPalette::PlaceholderText);
     auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(6, 4, 6, 4);
+    layout->setContentsMargins(6, AROUND, 6, AROUND);
     layout->setSpacing(8);
     m_segments = new QHBoxLayout(m_switcher);
     m_segments->setContentsMargins(0, 0, 0, 0);
@@ -216,7 +243,7 @@ ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tool
     layout->addWidget(m_switcher);
     layout->addWidget(m_strip, 1);
     layout->addWidget(m_none, 1);
-    setFixedHeight(34);
+    useFont();
     connect(&tools, &ToolRegister::changed, this, [this] { // also for another project, type or selection
         showSets();
         showTools();
@@ -224,6 +251,20 @@ ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tool
     connect(&project, &Project::opened, this, [this] { choose({}); });
     showSets();
     showTools();
+}
+
+void ToolBar::changeEvent(QEvent *event) {
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::FontChange)
+        useFont();
+}
+
+/** Gives the tools the size of the app's text, as macOS has a font of 10 pt for tool buttons, and the bar the height for it. */
+void ToolBar::useFont() {
+    auto font = m_strip->font();
+    font.setPointSizeF(this->font().pointSizeF());
+    m_strip->setFont(font);
+    setFixedHeight(rowHeight(fontMetrics()) + 2 * AROUND);
 }
 
 void ToolBar::setWorkspace(const QString &name, bool hasTools) {
