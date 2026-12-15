@@ -12,7 +12,7 @@
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
-#include <QPushButton>
+#include <QAbstractButton>
 #include <QStyle>
 #include <QStyleFactory>
 #include <QTemporaryDir>
@@ -412,8 +412,8 @@ void ViewportCameraTest::projection() {
     auto &view = opened.view;
     QVERIFY(QTest::qWaitForWindowActive(&opened.window));
     opened.look(StandardView::isometric, {35, 2, 8}, 70);
-    auto *button = view.findChild<QPushButton *>(QStringLiteral("SCR-SHELL-06.E2"));
-    QCOMPARE(button->text(), QStringLiteral("Perspective"));
+    auto *button = view.findChild<QAbstractButton *>(QStringLiteral("SCR-SHELL-06.E2"));
+    QCOMPARE(button->accessibleName(), QStringLiteral("Perspective"));
     // An edge through the centre of the model, around which the view turns when the pointer is beside it.
     const Vec3 middle{20, 10, 5}, along = view.camera().right() * 5;
     const auto length_on_screen = [&] {
@@ -425,7 +425,7 @@ void ViewportCameraTest::projection() {
     for (const bool perspective : {false, true}) {
         QTest::keyClick(&view, Qt::Key_O);
         QCOMPARE(view.camera().perspective, perspective);
-        QCOMPARE(button->text(), perspective ? QStringLiteral("Perspective") : QStringLiteral("Orthographic"));
+        QCOMPARE(button->accessibleName(), perspective ? QStringLiteral("Perspective") : QStringLiteral("Orthographic"));
         QVERIFY2(std::abs(length_on_screen() / before - 1) < 0.02, qPrintable(QString::number(length_on_screen() / before)));
         QVERIFY(degrees(view.camera().back(), back) < 1e-6);
     }

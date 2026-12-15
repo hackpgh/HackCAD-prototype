@@ -114,6 +114,11 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(viewport_buttons_test shell/graphics.h shell/viewport_fixture.h shell/viewport_buttons_test.cpp)
     target_link_libraries(viewport_buttons_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_buttons_test)
+    add_executable(viewport_row_test shell/graphics.h shell/viewport_fixture.h shell/viewport_row_test.cpp)
+    target_link_libraries(viewport_row_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_row_test)
+    add_test(NAME shell.viewport_row_test_at_200_percent COMMAND viewport_row_test framesOnlyWhenNeeded picturesOfWhatTheyStandFor seenOverTheModel)
+    hackcad_set_shell_environment(shell.viewport_row_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_sketch_test shell/graphics.h shell/model.h shell/viewport_fixture.h shell/viewport_sketch_test.cpp)
     target_link_libraries(viewport_sketch_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_sketch_test)
@@ -136,7 +141,8 @@ if(HACKCAD_BUILD_SHELL)
     endif()
     hackcad_set_shell_environment(shell.viewport_window_test "QT_QPA_PLATFORM=${platform}")
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
-        shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_sketch_test shell.viewport_drawing_test
+        shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
+        shell.viewport_sketch_test shell.viewport_drawing_test
         shell.viewport_axes_test shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.

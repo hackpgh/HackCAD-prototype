@@ -1,14 +1,13 @@
 /**
  * @file
- * The buttons "Pan" and "Orbit" of the 3D view.
+ * What the buttons "Pan" and "Orbit" of the 3D view do.
  */
 #pragma once
 
 #include <QCursor>
 #include <QObject>
 
-class QPushButton;
-class QWidget;
+class QAbstractButton;
 
 /** What a drag with the left button does in the 3D view. */
 enum class ViewMode {
@@ -18,14 +17,14 @@ enum class ViewMode {
 };
 
 /**
- * The buttons SCR-SHELL-06.E9 and E10, for a computer without a middle mouse button (R-VIEW-013). At most one is on; a click on
+ * What the buttons SCR-SHELL-06.E9 and E10 do, for a computer without a middle mouse button (R-VIEW-013). At most one is on; a click on
  * the one that is on turns it off.
  */
 class ViewModes : public QObject {
     Q_OBJECT
 public:
-    /** Makes the buttons in a view, which says where they stand. */
-    explicit ViewModes(QWidget &view);
+    /** Takes the two buttons, which must live as long. */
+    ViewModes(QAbstractButton &pan, QAbstractButton &orbit, QObject *parent);
 
     /** The mode of the button that is on. */
     ViewMode mode() const { return m_mode; }
@@ -35,9 +34,9 @@ public:
     bool isOn() const { return m_mode != ViewMode::Select; }
 
     /** The button "Pan". */
-    QPushButton &pan() const { return *m_pan; }
+    QAbstractButton &pan() const { return *m_pan; }
     /** The button "Orbit". */
-    QPushButton &orbit() const { return *m_orbit; }
+    QAbstractButton &orbit() const { return *m_orbit; }
 
     /** The turning arrows that the pointer is while the view orbits. */
     static QCursor orbitCursor();
@@ -47,8 +46,6 @@ signals:
     void changed();
 
 private:
-    QPushButton *makeButton(QWidget &view, ViewMode mode);
-
     ViewMode m_mode = ViewMode::Select;
-    QPushButton *m_pan, *m_orbit;
+    QAbstractButton *m_pan, *m_orbit;
 };

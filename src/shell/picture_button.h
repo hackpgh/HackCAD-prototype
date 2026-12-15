@@ -1,6 +1,6 @@
 /**
  * @file
- * A button over the 3D view with a picture beside its name.
+ * A button with a picture beside its name.
  */
 #pragma once
 
@@ -10,7 +10,7 @@
 
 class QPainter;
 
-/** A button whose picture is drawn in the colour of its letters and grows with them. While it is on it is filled. */
+/** A button whose picture is drawn in the colour of its letters and grows with them. */
 class PictureButton : public QPushButton {
     Q_OBJECT
 public:
@@ -19,9 +19,6 @@ public:
     static constexpr int SIDE = 20;
 
     PictureButton(const QString &text, Draw draw, QWidget *parent);
-
-    /** Another picture. */
-    void setPicture(Draw draw);
 
 protected:
     void initStyleOption(QStyleOptionButton *option) const override;

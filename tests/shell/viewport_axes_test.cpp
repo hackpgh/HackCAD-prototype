@@ -87,11 +87,11 @@ void ViewportAxesTest::cubeOrAxesByTheMember() {
     Axes on(false);
     QVERIFY(on.found());
     QVERIFY(on.cube->isVisible() && !on.axes->isVisible());
-    QCOMPARE(on.swap->text(), u"Show axes"_s);
+    QCOMPARE(on.swap->accessibleName(), u"Show axes"_s);
     const auto place = on.swap->geometry();
     QTest::mouseClick(on.swap, Qt::LeftButton);
     QVERIFY(!on.cube->isVisible() && on.axes->isVisible());
-    QCOMPARE(on.swap->text(), u"Show view cube"_s);
+    QCOMPARE(on.swap->accessibleName(), u"Show view cube"_s);
     QCOMPARE(on.swap->geometry().topRight(), place.topRight()); // it stays under the pointer
     QCOMPARE(on.settings.cornerWidget(), CornerWidget::Axes);
     QCOMPARE(on.settings.profile().value(u"cornerWidget"_s, QString()).toString(), u"axes"_s);

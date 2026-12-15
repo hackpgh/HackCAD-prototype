@@ -2,7 +2,6 @@
 
 #include "interface_scale.h"
 #include "native_window.h"
-#include "picture_button.h"
 #include "screen_part.h"
 #include "theme.h"
 
@@ -10,7 +9,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QClipboard>
-#include <QHBoxLayout>
+#include <QHelpEvent>
 #include <QLabel>
 #include <QMouseEvent>
 #include <QNativeGestureEvent>
@@ -21,7 +20,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <initializer_list>
 #include <utility>
 
 namespace {
@@ -38,7 +36,7 @@ constexpr double ZOOM_PER_STEP = 1.2; // of the mouse wheel
 constexpr double TURN_PER_STEP = 15;  // degrees
 constexpr double PAN_PER_STEP = 0.1;  // of the height of the view
 constexpr double STILL = 4;            // pixels that a hand may shake during a click on the axis widget
-constexpr int MARGIN = 12, UNDER = 8, BESIDE = 4; // around the controls, and between them
+constexpr int MARGIN = 12;             // around the corner
 
 Vec2 vec(const QPointF &p) { return {p.x(), p.y()}; }
 
@@ -92,7 +90,7 @@ void Viewport::setGuest(const QObject &owner, Guest guest) {
     m_guestLeaves = connect(&owner, &QObject::destroyed, this, [this] { m_guest = {}; });
 }
 
-/** Makes the corner, the buttons under it, the message for when nothing can be drawn, and the actions. */
+/** Makes the corner, the message for when nothing can be drawn, and the actions. */
 void Viewport::makeControls() {
     struct Entry {
         StandardView view;
@@ -134,15 +132,10 @@ void Viewport::makeControls() {
     connect(m_corner, &ViewCorner::changed, this, qOverload<>(&QWidget::update));
     connect(&m_corner->axes(), &AxisWidget::chosen, this, qOverload<StandardView>(&Viewport::turnTo));
 
-    m_modes = new ViewModes(*this); // between the corner and the projection in the tab order
+    const auto &row = m_corner->row();
+    m_modes = new ViewModes(row.pan(), row.orbit(), this);
     connect(m_modes, &ViewModes::changed, this, &Viewport::modeChanged);
-
-    m_projection = new QPushButton(tr("Perspective"), this);
-    nameScreenPart(*m_projection, QLatin1StringView("SCR-SHELL-06.E2"), tr("Projection"));
-    m_projection->setFocusPolicy(Qt::TabFocus); // a click leaves the keys with the viewport
-    m_projection->setAutoFillBackground(true);
-    m_projection->setCursor(Qt::ArrowCursor); // not that of the view
-    connect(m_projection, &QPushButton::clicked, this, [this] { setPerspective(!m_camera.perspective); });
+    connect(&row.projection(), &QAbstractButton::clicked, this, [this] { setPerspective(!m_camera.perspective); });
 
     m_message = new QWidget(this);
     m_message->setObjectName(QStringLiteral("graphicsMessage"));
@@ -181,9 +174,9 @@ void Viewport::startGraphics(bool withoutDevice) {
         QMetaObject::invokeMethod(this, qOverload<>(&QWidget::update), Qt::QueuedConnection);
     });
     if (hasNativeWindows() && !withoutDevice) {
-        // The corner belongs to the picture that the renderer draws, so its own window stays unseen; the buttons have real ones.
+        // The corner belongs to the picture that the renderer draws, so its own window stays unseen.
         m_corner->setAttribute(Qt::WA_DontShowOnScreen);
-        for (QWidget *widget : std::initializer_list<QWidget *>{this, m_corner, &m_corner->button(), &m_modes->pan(), &m_modes->orbit(), m_projection}) {
+        for (QWidget *widget : {static_cast<QWidget *>(this), static_cast<QWidget *>(m_corner)}) {
             widget->setAttribute(Qt::WA_DontCreateNativeAncestors);
             widget->setAttribute(Qt::WA_NativeWindow);
         }
@@ -207,8 +200,7 @@ void Viewport::showProblem() {
     }
     m_reason->setText(QString::fromStdString(problem.reason));
     m_modes->set(ViewMode::Select);
-    for (QWidget *control : std::initializer_list<QWidget *>{m_corner, &m_corner->button(), &m_modes->pan(), &m_modes->orbit(), m_projection})
-        control->hide();
+    m_corner->hide();
     m_message->setGeometry(rect());
     m_message->show();
     m_message->raise();
@@ -376,7 +368,7 @@ void Viewport::goTo(const Place &place) {
 void Viewport::cameraMoved() {
     m_corner->setCamera(m_camera);
     m_perspective->setChecked(m_camera.perspective);
-    m_projection->setText(m_camera.perspective ? tr("Perspective") : tr("Orthographic"));
+    m_corner->row().showProjection(m_camera.perspective);
     update();
 }
 
@@ -385,7 +377,7 @@ void Viewport::announce(const QString &text) {
     QAccessible::updateAccessibility(&event);
 }
 
-/** Whether a press at a place is for the view cube or the axis widget. */
+/** Whether a press at a place is for the view cube or the axis widget, or for the buttons under it. */
 bool Viewport::isOnCorner(const QPointF &at) const { return m_corner->isVisibleTo(this) && m_corner->contains(m_corner->mapFromParent(at)); }
 
 /** Highlights what is under a place, or nothing. */
@@ -426,6 +418,7 @@ void Viewport::showPointer() {
 
 /** Starts what the pointer does from the place where the button was pressed. */
 void Viewport::startDrag(Drag drag) {
+    m_corner->row().cancel(); // a button that another mouse button holds
     m_drag = drag;
     m_last = m_pressed;
     if (drag == Drag::Orbit || drag == Drag::Pan) {
@@ -435,11 +428,15 @@ void Viewport::startDrag(Drag drag) {
     hoverAt(std::nullopt);
 }
 
-/** Begins what a press on the view cube or the axis widget does; false when it is on neither. */
+/** Begins what a press on something in the corner does; false when there is nothing at that place. */
 bool Viewport::pressCorner(const QPointF &at) {
     if (!isOnCorner(at))
         return false;
     hoverAt(at);
+    if (m_corner->row().press(m_corner->row().mapFrom(this, at))) {
+        m_drag = Drag::Button;
+        return true;
+    }
     m_drag = m_corner->shown() == CornerWidget::Axes ? Drag::Ball : Drag::None;
     const auto direction = m_corner->directionAt(m_corner->mapFromParent(at));
     if (!direction)
@@ -503,6 +500,9 @@ void Viewport::mouseMoveEvent(QMouseEvent *event) {
         m_untouched = false;
         cameraMoved();
         break;
+    case Drag::Button:
+        m_corner->row().drag(m_corner->row().mapFrom(this, at));
+        break;
     case Drag::Click:
         break;
     case Drag::Ball:
@@ -531,6 +531,8 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
         else if (!shift)
             m_selection.clear();
     }
+    if (drag == Drag::Button)
+        m_corner->row().release(m_corner->row().mapFrom(this, at));
     if (drag == Drag::Ball) {
         if (const auto view = m_corner->axes().ballAt(m_corner->axes().mapFrom(this, m_pressed)))
             turnTo(*view);
@@ -625,8 +627,11 @@ bool Viewport::event(QEvent *event) {
             fitNativeWindow(m_window, *this);
         update();
     }
-    if (event->type() == QEvent::LayoutRequest) // a button needs other room, as with larger letters
-        placeControls();
+    if (event->type() == QEvent::ToolTip) {
+        const auto at = static_cast<QHelpEvent *>(event)->pos();
+        if (m_corner->isVisibleTo(this) && m_corner->row().showToolTipAt(m_corner->row().mapFrom(this, QPointF(at))))
+            return true;
+    }
     return QWidget::event(event);
 }
 
@@ -641,8 +646,9 @@ void Viewport::keyPressEvent(QKeyEvent *event) {
 }
 
 bool Viewport::cancelDrag() {
-    if (m_drag != Drag::Box && m_drag != Drag::Click && m_drag != Drag::Ball)
+    if (m_drag != Drag::Box && m_drag != Drag::Click && m_drag != Drag::Ball && m_drag != Drag::Button)
         return false;
+    m_corner->row().cancel();
     m_drag = Drag::None;
     update();
     return true;
@@ -655,36 +661,11 @@ void Viewport::changeEvent(QEvent *event) {
     QWidget::changeEvent(event);
 }
 
-/** Puts the controls under each other in the upper right corner, and keeps the view large enough for them. */
+/** Puts the corner in the upper right, and keeps the view large enough for it. */
 void Viewport::placeControls() {
-    const auto letters = m_projection->fontMetrics();
-    const int longest = std::max(letters.horizontalAdvance(tr("Orthographic")), letters.horizontalAdvance(tr("Perspective")));
-    m_projection->resize(std::max(longest + scaled(24), m_projection->sizeHint().width()), m_projection->sizeHint().height());
-    for (QPushButton *button : std::initializer_list<QPushButton *>{&m_corner->button(), &m_modes->pan(), &m_modes->orbit()})
-        button->resize(button->sizeHint());
-
-    QList<QList<QWidget *>> rows{{m_corner}, {&m_corner->button()}, {&m_modes->pan(), &m_modes->orbit()}, {m_projection}};
-    int all = 2 * scaled(MARGIN) - scaled(UNDER);
-    for (const auto &row : rows)
-        all += row.first()->height() + scaled(UNDER);
-    const bool low = interfaceScale() > 1 && all > height();
-    if (low) // large buttons in a low view: the last one goes beside those before it
-        rows[2].prepend(rows.takeLast().first());
-
-    int top = scaled(MARGIN), widest = 0;
-    for (const auto &row : std::as_const(rows)) {
-        int right = width() - scaled(MARGIN), height = 0;
-        for (auto i = row.size(); i-- > 0;) {
-            auto *control = row[i];
-            control->move(right - control->width(), top);
-            right -= control->width() + scaled(BESIDE);
-            height = std::max(height, control->height());
-        }
-        widest = std::max(widest, width() - scaled(MARGIN) - right - scaled(BESIDE));
-        top += height + scaled(UNDER);
-    }
-    const int least = top - scaled(UNDER) + scaled(MARGIN) - (interfaceScale() > 1 && !low ? m_projection->height() + scaled(UNDER) : 0);
-    setMinimumSize(std::max(scaled(200), widest + 2 * scaled(MARGIN)), std::max(scaled(150), least));
+    const int margin = scaled(MARGIN);
+    m_corner->move(width() - margin - m_corner->width(), margin);
+    setMinimumSize(scaled(QSize(200, 150)).expandedTo(m_corner->size() + QSize(2 * margin, 2 * margin)));
 }
 
 void Viewport::resizeEvent(QResizeEvent *) {

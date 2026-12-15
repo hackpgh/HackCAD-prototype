@@ -67,8 +67,12 @@ void addMenu(const QMenu *menu, QStringList &words) {
 
 // What one widget says itself. A control of a new sort needs a line here; until then its words count as missing.
 void addWords(const QWidget &widget, QStringList &words) {
-    if (const auto *button = qobject_cast<const QAbstractButton *>(&widget))
-        words << withoutMnemonic(button->text());
+    if (const auto *button = qobject_cast<const QAbstractButton *>(&widget)) {
+        if (button->text().isEmpty()) // a picture says its words in the tooltip
+            words << button->accessibleName() << button->toolTip();
+        else
+            words << withoutMnemonic(button->text());
+    }
     if (const auto *button = qobject_cast<const QPushButton *>(&widget))
         addMenu(button->menu(), words);
     if (const auto *button = qobject_cast<const QToolButton *>(&widget))

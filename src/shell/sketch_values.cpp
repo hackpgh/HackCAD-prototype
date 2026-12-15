@@ -2,6 +2,7 @@
 
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "view_corner.h"
 
 #include <QEvent>
 #include <QFormLayout>
@@ -275,7 +276,7 @@ void SketchValues::place() {
                           size);
         int covered = place.contains(pointer) ? area(QRect({}, room)) : 0;
         for (const auto *child : parentWidget()->findChildren<QWidget *>(Qt::FindDirectChildrenOnly))
-            if (child != this && child->isVisible() && !child->testAttribute(Qt::WA_TransparentForMouseEvents))
+            if (child != this && child->isVisible() && (!child->testAttribute(Qt::WA_TransparentForMouseEvents) || qobject_cast<const ViewCorner *>(child)))
                 covered += area(child->geometry() & place);
         if (!least || covered < *least) {
             least = covered;

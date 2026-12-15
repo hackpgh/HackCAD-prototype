@@ -175,7 +175,7 @@ void ViewportRenderTest::saysWhenThereAreNoGraphics() {
     QCOMPARE(copy->text(), QStringLiteral("Copy details"));
     copy->click();
     QVERIFY(QGuiApplication::clipboard()->text().startsWith(reason->text()));
-    QVERIFY(!view.findChild<QPushButton *>(QStringLiteral("SCR-SHELL-06.E2"))->isVisible());
+    QVERIFY(!view.findChild<QAbstractButton *>(QStringLiteral("SCR-SHELL-06.E2"))->isVisible());
 
     QVERIFY(runCommand(project, "add_extrude", R"({"part":"part-1","width":40,"depth":20,"distance":10})"));
     QTest::mouseMove(&view, {400, 300});

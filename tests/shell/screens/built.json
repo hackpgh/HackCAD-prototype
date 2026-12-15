@@ -215,7 +215,7 @@
     "E1": {},
     "E2": {
       "except": {
-        "Orthographic": "after a click on it; viewport_camera_test checks it"
+        "Orthographic view. Click for perspective (O)": "after a click on it; viewport_row_test checks it"
       }
     },
     "E7": {
@@ -223,11 +223,16 @@
     },
     "E8": {
       "except": {
-        "Show view cube": "while the axis widget shows; viewport_axes_test checks it"
+        "Show view cube: click a side to look at it": "while the axis widget shows; viewport_row_test checks it"
       }
     },
     "E9": {},
-    "E10": {}
+    "E10": {
+      "except": {
+        "Orbit: drag to turn the view (Option + scroll)": "with Alt on Windows and Linux; viewport_row_test checks both"
+      }
+    },
+    "E11": {}
   },
   "DLG-HELP-01": {
     "E1": {},

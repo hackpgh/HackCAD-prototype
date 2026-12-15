@@ -9,13 +9,14 @@
 
 #include "../render/meshes.h"
 
+#include <QAbstractButton>
 #include <QApplication>
-#include <QPushButton>
 #include <QToolButton>
 #include <QWindow>
 #include <QtTest>
 
 #include <cstdio>
+#include <optional>
 
 class ViewportWindowTest : public QObject {
     Q_OBJECT
@@ -97,24 +98,32 @@ void ViewportWindowTest::drawsIntoTheWindow() {
     QVERIFY2(different <= 0.005, qPrintable(QString::number(different)));
     QCOMPARE(QColor(in_window.pixel(5, 5)), viewColours(view.palette()).background);
     QVERIFY(QColor(in_window.pixel(in_window.rect().center())) != viewColours(view.palette()).background);
-    // The cube is in the picture, and each button has a window of its own over it.
+    // The corner is in the picture: the cube, and the buttons, whose own window is not seen.
     const auto *cube = view.findChild<QWidget *>(QStringLiteral("SCR-SHELL-02.E8"));
     const auto middle = QPointF(cube->geometry().center()) * view.devicePixelRatio();
     QVERIFY(QColor(in_window.pixel(middle.toPoint())) != viewColours(view.palette()).background);
-    for (const auto *name : {"SCR-SHELL-06.E2", "SCR-SHELL-06.E8", "SCR-SHELL-06.E9", "SCR-SHELL-06.E10"})
-        QVERIFY(view.findChild<QPushButton *>(QLatin1StringView(name))->internalWinId());
+    const auto cut = [&](const QImage &image, const QWidget *widget) {
+        const double scale = view.devicePixelRatio();
+        return image.copy(QRectF(QPointF(widget->mapTo(&view, QPoint())) * scale, QSizeF(widget->size()) * scale).toRect());
+    };
+    auto *swap = view.findChild<QAbstractButton *>(QStringLiteral("SCR-SHELL-06.E8"));
+    for (const auto *name : {"SCR-SHELL-06.E2", "SCR-SHELL-06.E8", "SCR-SHELL-06.E9", "SCR-SHELL-06.E10"}) {
+        auto *button = view.findChild<QAbstractButton *>(QLatin1StringView(name));
+        const auto usual = cut(view.capture(), button);
+        auto &row = view.corner().row();
+        row.hover(QRectF(button->geometry()).center());
+        QVERIFY2(difference(cut(view.capture(), button), usual) > 0, name);
+        row.hover(std::nullopt);
+        QCOMPARE(cut(view.capture(), button), usual);
+    }
     // The axis widget comes into the picture in its place, and the mark of a ball that has the focus too.
-    view.findChild<QPushButton *>(QStringLiteral("SCR-SHELL-06.E8"))->click();
+    swap->click();
     const auto axes = view.capture();
     QVERIFY(difference(axes, in_window) > 0);
     QVERIFY(difference(axes, view.offScreen()) <= 0.005);
-    const auto corner = [&](const QImage &image) {
-        const double scale = view.devicePixelRatio();
-        return image.copy(QRectF(QPointF(cube->pos()) * scale, QSizeF(cube->size()) * scale).toRect());
-    };
     view.findChild<QWidget *>(QStringLiteral("axisBall0"))->setFocus(Qt::TabFocusReason);
     if (window.isActiveWindow())
-        QTRY_VERIFY(difference(corner(view.capture()), corner(axes)) > 0);
+        QTRY_VERIFY(difference(cut(view.capture(), cube), cut(axes, cube)) > 0);
     QVERIFY(view.renderer().mistakes().empty());
 }
 

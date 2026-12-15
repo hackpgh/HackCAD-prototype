@@ -1,4 +1,4 @@
-// The buttons "Pan" and "Orbit" in the corner of the 3D view, without a display (R-VIEW-013).
+// The buttons "Pan" and "Orbit" in the corner of the 3D view, without a display (R-VIEW-013). Their look and place: viewport_row_test.
 #include "viewport_fixture.h"
 #include "theme.h"
 #include "view_cube.h"
@@ -54,17 +54,6 @@ bool isSame(const render::Camera &a, const render::Camera &b) {
     return length(a.centre - b.centre) < 1e-9 && a.azimuth == b.azimuth && a.elevation == b.elevation && a.height == b.height;
 }
 
-// The app's font, put back at the end.
-struct AppFont {
-    const QFont usual = QApplication::font();
-    void enlarge(double by) const {
-        auto font = usual;
-        font.setPointSizeF(font.pointSizeF() * by);
-        QApplication::setFont(font);
-    }
-    ~AppFont() { QApplication::setFont(usual); }
-};
-
 } // namespace
 
 class ViewportButtonsTest : public QObject {
@@ -82,8 +71,6 @@ private slots:
     void escEndsTheButtonFirst();
     void escDuringADrag();
     void namesKeysAndToolTips();
-    void fitsIntoASmallWindow();
-    void checkedIsSeenInBothThemes();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportButtonsTest)
@@ -93,11 +80,6 @@ void ViewportButtonsTest::panAndOrbitWithTheLeftButton() {
     Corner on;
     QVERIFY(on.found());
     QVERIFY(QTest::qWaitForWindowActive(&on.window));
-    const auto cube = on.placeOf(on.cube), pan = on.placeOf(on.pan), orbit = on.placeOf(on.orbit), projection = on.placeOf(on.projection);
-    QVERIFY(pan.top() > cube.bottom() && orbit.top() == pan.top() && orbit.left() > pan.right());
-    QVERIFY(projection.top() > pan.bottom() && projection.top() > orbit.bottom());
-    QVERIFY(std::abs(orbit.right() - cube.right()) <= 1 && std::abs(projection.right() - cube.right()) <= 1);
-
     QTest::mouseClick(on.pan, Qt::LeftButton);
     QVERIFY(on.pan->isChecked() && !on.orbit->isChecked());
     const Vec3 grabbed{80, 0, 70}; // on the front face, well inside its outline: rounding may put a press on the outline beside it
@@ -352,8 +334,8 @@ void ViewportButtonsTest::namesKeysAndToolTips() {
         auto *spoken = QAccessible::queryAccessibleInterface(button);
         QVERIFY(spoken);
         QCOMPARE(spoken->text(QAccessible::Name), button == on.pan ? u"Pan"_s : u"Orbit"_s);
-        QCOMPARE(button->text(), button == on.pan ? u"Pan"_s : u"Orbit"_s);
-        QVERIFY(button->toolTip().contains(u"left"_s));
+        QVERIFY(button->text().isEmpty()); // a picture without words (R-VIEW-015)
+        QVERIFY(button->toolTip().startsWith(button == on.pan ? u"Pan: drag"_s : u"Orbit: drag"_s));
         QVERIFY(spoken->state().checkable && !spoken->state().checked);
         button->click();
         QVERIFY(spoken->state().checked);
@@ -374,61 +356,6 @@ void ViewportButtonsTest::namesKeysAndToolTips() {
     on.view.setFocus();
     QTest::mouseClick(on.pan, Qt::LeftButton);
     QVERIFY(on.view.hasFocus()); // a click leaves the keys with the view
-}
-
-// The controls stand under each other with nothing cut off, in the smallest window and with larger letters.
-void ViewportButtonsTest::fitsIntoASmallWindow() {
-    const AppFont font;
-    Corner on;
-    QVERIFY(on.found());
-    for (const double larger : {1.0, 1.3, 1.6, 2.0, 1.0}) {
-        font.enlarge(larger);
-        on.swap->click(); // the axis widget and the view cube in turn
-        for (const QSize size : {QSize(1280, 800), QSize(800, 480), QSize(300, 200)}) {
-            on.window.resize(size); // not smaller than the window allows
-            QCoreApplication::sendPostedEvents();
-            QTest::qWait(1);
-            const auto about = u"letters %1, window %2 x %3, view %4 x %5"_s.arg(larger).arg(on.window.width()).arg(on.window.height())
-                                   .arg(on.view.width()).arg(on.view.height());
-            const auto corner = on.placeOf(on.window.findChild<QWidget *>(u"SCR-SHELL-02.E8"_s)), swap = on.placeOf(on.swap);
-            const int bottom = swap.bottom();
-            QVERIFY2(on.view.rect().contains(corner), qPrintable(about));
-            QVERIFY2(swap.top() > corner.bottom(), qPrintable(about));
-            const auto pan = on.placeOf(on.pan), orbit = on.placeOf(on.orbit), projection = on.placeOf(on.projection);
-            for (const auto *button : {on.swap, on.pan, on.orbit, on.projection}) {
-                const auto place = on.placeOf(button);
-                QVERIFY2(on.view.rect().contains(place), qPrintable(about));
-                QVERIFY2(button == on.swap || place.top() > bottom, qPrintable(about));
-                QVERIFY2(place.width() >= button->sizeHint().width() && place.height() >= button->sizeHint().height(), qPrintable(about));
-            }
-            QVERIFY2(pan.right() < orbit.left() && pan.top() == orbit.top(), qPrintable(about));
-            QVERIFY2(projection.top() > orbit.bottom(), qPrintable(about));
-        }
-    }
-}
-
-// A button that is on differs from one that is off, and from one with the focus.
-void ViewportButtonsTest::checkedIsSeenInBothThemes() {
-    for (const auto theme : {Theme::Light, Theme::Dark}) {
-        useTheme(theme);
-        Corner on;
-        QVERIFY(on.found());
-        QVERIFY(QTest::qWaitForWindowActive(&on.window));
-        const auto ground = [](QWidget *button) { return button->grab().toImage().pixelColor(5, button->height() / 2); };
-        const auto off = ground(on.pan);
-        on.pan->setFocus(Qt::TabFocusReason);
-        QVERIFY(difference(ground(on.pan).rgb(), off.rgb()) < 20);
-        on.pan->click();
-        on.view.setFocus();
-        const auto picture = on.pan->grab().toImage();
-        const auto checked = ground(on.pan);
-        QVERIFY2(contrast(checked, off) >= 1.8, qPrintable(u"theme %1: %2"_s.arg(int(theme)).arg(contrast(checked, off))));
-        double best = 0; // of the letters and the hand
-        for (int y = 5; y < picture.height() - 5; ++y)
-            for (int x = 5; x < picture.width() - 5; ++x)
-                best = std::max(best, contrast(picture.pixelColor(x, y), checked));
-        QVERIFY2(best >= 4.5, qPrintable(u"theme %1: %2"_s.arg(int(theme)).arg(best)));
-    }
 }
 
 QTEST_MAIN(ViewportButtonsTest)

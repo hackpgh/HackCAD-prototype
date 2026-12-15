@@ -16,12 +16,6 @@ PictureButton::PictureButton(const QString &text, Draw draw, QWidget *parent) : 
     whenScaled(*this, [this] { fitIcon(); });
 }
 
-void PictureButton::setPicture(Draw draw) {
-    m_draw = std::move(draw);
-    fitIcon();
-    update();
-}
-
 QIcon PictureButton::picture(const QPalette &palette, int side) const {
     QPixmap picture(side * 2, side * 2); // for a screen with twice the pixels
     picture.setDevicePixelRatio(2);
@@ -36,10 +30,6 @@ QIcon PictureButton::picture(const QPalette &palette, int side) const {
 
 void PictureButton::initStyleOption(QStyleOptionButton *option) const {
     QPushButton::initStyleOption(option);
-    if (isChecked()) {
-        option->palette.setColor(QPalette::Button, option->palette.color(QPalette::Highlight).darker(125)); // Fusion makes it lighter
-        option->palette.setColor(QPalette::ButtonText, option->palette.color(QPalette::HighlightedText));
-    }
     option->icon = picture(option->palette, iconSize().width());
 }
 

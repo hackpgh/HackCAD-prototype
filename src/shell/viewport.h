@@ -24,7 +24,6 @@
 
 class QAction;
 class QLabel;
-class QPushButton;
 
 /**
  * The viewport, SCR-SHELL-02.E7, with the view controls of SCR-SHELL-06. It shows the bodies of a project, moves the camera and
@@ -112,7 +111,7 @@ public:
 
     QPaintEngine *paintEngine() const override;
     QSize sizeHint() const override { return {904, 682}; }
-    /** Whether a place is on the view cube or the axis widget, which take its clicks. */
+    /** Whether a place is on the view cube, the axis widget or the buttons under it, which take its clicks. */
     bool isOnCorner(const QPointF &at) const;
 
 public slots:
@@ -143,8 +142,9 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
 
 private:
-    /** What a pressed button does. On the axis widget it is Ball until the pointer has moved far enough, then Roll. */
-    enum class Drag { None, Orbit, Pan, Click, Box, Ball, Roll };
+    /** What a pressed button does. On the axis widget it is Ball until the pointer has moved far enough, then
+     *  Roll; Button is for one in the row under it. */
+    enum class Drag { None, Orbit, Pan, Click, Box, Ball, Roll, Button };
 
     void makeControls();
     void placeControls();
@@ -198,5 +198,4 @@ private:
     QLabel *m_reason = nullptr;
     ViewCorner *m_corner = nullptr;
     ViewModes *m_modes = nullptr;
-    QPushButton *m_projection = nullptr;
 };

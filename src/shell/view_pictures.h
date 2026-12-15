@@ -1,0 +1,25 @@
+/**
+ * @file
+ * The pictures of the view buttons, drawn in the colour of their letters.
+ */
+#pragma once
+
+class QColor;
+class QPainter;
+class QPalette;
+
+/** The side of the square that all of them are drawn in. */
+inline constexpr int PICTURE_SIDE = 20;
+
+/** The view cube: a small cube seen from a corner. */
+void drawCube(QPainter &painter, const QPalette &palette);
+/** An open hand: four fingers, the thumb and the palm. */
+void drawHand(QPainter &painter, const QPalette &palette);
+/** Two arrows that turn around the middle. */
+void drawTurning(QPainter &painter, const QPalette &palette);
+/** The same in any colour, with lines of any width, as for a pointer that is seen on everything. */
+void drawTurning(QPainter &painter, const QColor &colour, double width);
+/** A box seen straight from the front in perspective: its back is far smaller. */
+void drawPerspectiveBox(QPainter &painter, const QPalette &palette);
+/** A box whose back is as large as its front, with parallel edges between them. */
+void drawParallelBox(QPainter &painter, const QPalette &palette);
