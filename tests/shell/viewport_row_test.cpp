@@ -31,8 +31,8 @@ const QString ORBIT_TIP = u"Orbit: drag to turn the view (Alt + scroll)"_s;
 const QString PAN_TIP = u"Pan: drag to move the view (Control + scroll)"_s;
 const QString AXES_TIP = u"Show axes: drag them to turn the model freely"_s;
 const QString CUBE_TIP = u"Show view cube: click a side to look at it"_s;
-const QString PERSPECTIVE_TIP = u"Perspective view. Click for orthographic (O)"_s;
-const QString ORTHOGRAPHIC_TIP = u"Orthographic view. Click for perspective (O)"_s;
+const QString PERSPECTIVE_TIP = u"Perspective: far things look smaller.\nClick for a flat view (O)"_s;
+const QString ORTHOGRAPHIC_TIP = u"Flat view (orthographic): parallel edges stay parallel.\nClick for perspective (O)"_s;
 
 // A window with a block of 100 mm in it and the buttons of the row in their order.
 struct Row : Opened {
@@ -437,6 +437,7 @@ void ViewportRowTest::toolTipsKeepOffTheRow() {
             const auto about = u"row %1 to %2, tooltip %3 to %4, screen to %5"_s.arg(row().top()).arg(row().bottom())
                                    .arg(shown->geometry().top()).arg(shown->geometry().bottom()).arg(screen.bottom());
             QVERIFY2(!shown->geometry().intersects(row()), qPrintable(about));
+            QVERIFY2(screen.contains(shown->frameGeometry()), qPrintable(about)); // also the long ones, whose lines are broken
             QToolTip::hideText();
             QTRY_VERIFY(!tipWindow());
         }
@@ -455,7 +456,7 @@ void ViewportRowTest::noKeyThatDoesSomethingElse() {
         camera.perspective = perspective;
         on.view.setCamera(camera);
         on.rest(on.middle(on.projection));
-        QCOMPARE(tip(), perspective ? u"Perspective view. Click for orthographic"_s : u"Orthographic view. Click for perspective"_s);
+        QCOMPARE(tip(), perspective ? u"Perspective: far things look smaller.\nClick for a flat view"_s : u"Flat view (orthographic): parallel edges stay parallel.\nClick for perspective"_s);
     }
     on.rest(on.middle(on.pan));
     QCOMPARE(tip(), PAN_TIP); // which goes on working

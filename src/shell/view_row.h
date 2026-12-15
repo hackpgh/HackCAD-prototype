@@ -26,8 +26,8 @@ public:
 
     ViewButton(QLatin1StringView clause, QWidget *parent);
 
-    /** What it shows, is called and says in its tooltip. */
-    void setLook(Draw draw, const QString &name, const QString &tip);
+    /** What it shows, is called and says in its tooltip, and how far in px the halo of the view's colour goes around its lines. */
+    void setLook(Draw draw, const QString &name, const QString &tip, double halo = 1.3);
     /** Whether the pointer is on it, which the view tells. */
     void setHovered(bool hovered);
 
@@ -48,6 +48,7 @@ private:
 
     Draw m_draw;
     bool m_hovered = false;
+    double m_halo = 1.3;
 };
 
 /**

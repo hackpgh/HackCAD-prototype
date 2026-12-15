@@ -215,7 +215,7 @@
     "E1": {},
     "E2": {
       "except": {
-        "Orthographic view. Click for perspective (O)": "after a click on it; viewport_row_test checks it"
+        "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)": "after a click on it; viewport_row_test checks it"
       }
     },
     "E7": {

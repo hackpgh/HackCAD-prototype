@@ -19,7 +19,7 @@ void drawHand(QPainter &painter, const QPalette &palette);
 void drawTurning(QPainter &painter, const QPalette &palette);
 /** The same in any colour, with lines of any width, as for a pointer that is seen on everything. */
 void drawTurning(QPainter &painter, const QColor &colour, double width);
-/** A box seen straight from the front in perspective: its back is far smaller. */
-void drawPerspectiveBox(QPainter &painter, const QPalette &palette);
-/** A box whose back is as large as its front, with parallel edges between them. */
-void drawParallelBox(QPainter &painter, const QPalette &palette);
+/** A floor grid seen from the front in perspective: its lines run together towards the back. */
+void drawFloorGrid(QPainter &painter, const QPalette &palette);
+/** The same grid seen from above, flat: all its lines parallel, in even squares. */
+void drawFlatGrid(QPainter &painter, const QPalette &palette);

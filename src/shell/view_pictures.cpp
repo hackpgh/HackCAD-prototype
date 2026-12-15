@@ -52,24 +52,34 @@ void drawTurning(QPainter &painter, const QColor &colour, double width) {
     }
 }
 
-// The edges of both boxes lie in the middle of pixels where a picture is 16 pixels wide, so that they are sharp on any display.
+// The projection button: a floor grid. All its lines lie on the middle of pixels where a picture is 16 pixels wide (a unit of the picture
+// is then 0.8 pixel), the sideways ones as far as slanting lines can, so that they stay apart on any display.
 
-void drawPerspectiveBox(QPainter &painter, const QPalette &palette) {
-    const QRectF front(QPointF(1.875, 1.875), QPointF(18.125, 18.125)), back(QPointF(6.875, 6.875), QPointF(13.125, 13.125));
-    painter.setPen(linePen(palette));
-    painter.drawRect(front);
-    painter.drawRect(back);
-    painter.drawLine(front.topLeft(), back.topLeft());
-    painter.drawLine(front.topRight(), back.topRight());
-    painter.drawLine(front.bottomLeft(), back.bottomLeft());
-    painter.drawLine(front.bottomRight(), back.bottomRight());
+namespace {
+
+/** The grid between the given sides, in pixels of a 16 pixel picture, drawn thin so that the lines do not run together at 16 px. */
+void drawGrid(QPainter &painter, const QPalette &palette, const QList<double> &back, const QList<double> &front, const QList<double> &rows,
+              double top, double bottom) {
+    constexpr double TO_UNITS = double(PICTURE_SIDE) / 16;
+    painter.save();
+    painter.scale(TO_UNITS, TO_UNITS);
+    painter.setPen(QPen(palette.color(QPalette::ButtonText), 1.0, Qt::SolidLine, Qt::FlatCap, Qt::MiterJoin));
+    for (qsizetype i = 0; i < back.size(); ++i)
+        painter.drawLine(QPointF(back[i], top), QPointF(front[i], bottom));
+    const double reach = (front.last() - front.first()) - (back.last() - back.first());
+    for (const double y : rows) {
+        const double by = (y - top) / (bottom - top), half = ((back.last() - back.first()) + reach * by) / 2, middle = (front.first() + front.last()) / 2;
+        painter.drawLine(QPointF(middle - half - 0.5, y), QPointF(middle + half + 0.5, y));
+    }
+    painter.restore();
 }
 
-void drawParallelBox(QPainter &painter, const QPalette &palette) {
-    const QPointF deep(5, -5);
-    const QRectF front(QPointF(1.875, 6.875), QPointF(13.125, 18.125));
-    painter.setPen(linePen(palette));
-    painter.drawRect(front);
-    painter.drawPolyline(QPolygonF{front.topLeft(), front.topLeft() + deep, front.topRight() + deep, front.bottomRight() + deep, front.bottomRight()});
-    painter.drawLine(front.topRight(), front.topRight() + deep);
+} // namespace
+
+void drawFloorGrid(QPainter &painter, const QPalette &palette) {
+    drawGrid(painter, palette, {4.5, 6.5, 9.5, 11.5}, {1.5, 5.5, 10.5, 14.5}, {3.5, 6.5, 9.5, 13.5}, 3.5, 13.5);
+}
+
+void drawFlatGrid(QPainter &painter, const QPalette &palette) {
+    drawGrid(painter, palette, {1.5, 5.5, 10.5, 14.5}, {1.5, 5.5, 10.5, 14.5}, {3.5, 6.5, 10.5, 13.5}, 3.5, 13.5);
 }

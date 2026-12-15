@@ -188,7 +188,7 @@
     "title": "View controls",
     "clauses": {
       "E1": "View cube with faces \"Front\", \"Back\", \"Left\", \"Right\", \"Top\", \"Bottom\" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice",
-      "E2": "Projection button, a box drawn in perspective or with parallel edges, whichever is on now | the camera | fourth in E11; tooltip \"Perspective view. Click for orthographic (O)\" or \"Orthographic view. Click for perspective (O)\"",
+      "E2": "Projection button, a floor grid whose lines run together in the distance while the view is in perspective, or a flat, even grid while it is orthographic | the camera | fourth in E11; tooltip \"Perspective: far things look smaller. Click for a flat view (O)\" or \"Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)\"",
       "E3": "Display mode button, a box drawn in the current mode | the view | fifth and last in E11 once display modes exist; tooltip with the current mode's name; its menu lists \"Shaded\", \"Shaded with edges\", \"Wireframe\", \"X-ray\", the current one checked",
       "E4": "View label \"Bottom (flipped on X)\" | the camera | top centre of the viewport, only in the bottom view",
       "E5": "Front/back marker | the model's front direction | \"FRONT\" and \"BACK\" at the matching edges of the part, only in the bottom view",

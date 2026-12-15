@@ -69,7 +69,7 @@ void addMenu(const QMenu *menu, QStringList &words) {
 void addWords(const QWidget &widget, QStringList &words) {
     if (const auto *button = qobject_cast<const QAbstractButton *>(&widget)) {
         if (button->text().isEmpty()) // a picture says its words in the tooltip
-            words << button->accessibleName() << button->toolTip();
+            words << button->accessibleName() << button->toolTip().simplified(); // a break in a long one is a space
         else
             words << withoutMnemonic(button->text());
     }

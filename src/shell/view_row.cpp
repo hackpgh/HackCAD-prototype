@@ -13,6 +13,7 @@
 #include <QScreen>
 #include <QToolTip>
 
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -20,7 +21,7 @@ namespace {
 constexpr int SIDE = 24, PICTURE = 16; // of a button, and of the picture in it, at 100 %
 constexpr int BETWEEN = 2;             // two buttons
 constexpr int AWAY = 6;                // a tooltip from the row
-constexpr double HALO = 1.3;           // how far it goes around the lines
+constexpr double GRID_HALO = 0.7;     // of the floor grid, whose lines are 2 to 4 px apart: the 1.3 px of the others would fill the gaps
 
 /** Takes away the tooltip of a button, if it is the one that shows. */
 void hideToolTip(const QWidget &button) {
@@ -40,9 +41,10 @@ ViewButton::ViewButton(QLatin1StringView clause, QWidget *parent) : QAbstractBut
     connect(this, &QAbstractButton::toggled, this, &ViewButton::refresh);
 }
 
-void ViewButton::setLook(Draw draw, const QString &name, const QString &tip) {
+void ViewButton::setLook(Draw draw, const QString &name, const QString &tip, double halo) {
     if (tip != toolTip())
         hideToolTip(*this);
+    m_halo = halo;
     m_draw = std::move(draw);
     setAccessibleName(name);
     setToolTip(tip);
@@ -120,7 +122,7 @@ void ViewButton::paintEvent(QPaintEvent *) {
     tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
     tint.fillRect(rect(), colours.background);
     tint.end();
-    const double away = scaled(HALO), slant = away * 0.7;
+    const double away = scaled(m_halo), slant = away * 0.7;
     for (const auto &by : {QPointF(away, 0), QPointF(-away, 0), QPointF(0, away), QPointF(0, -away), QPointF(slant, slant), QPointF(-slant, slant),
                            QPointF(slant, -slant), QPointF(-slant, -slant)})
         painter.drawImage(by, halo);
@@ -186,9 +188,9 @@ void ViewRow::setProjectionKey(bool works) {
 void ViewRow::describeProjection() {
     const auto key = m_projectionKey ? QStringLiteral(" (O)") : QString();
     if (m_perspective)
-        m_projection->setLook(&drawPerspectiveBox, tr("Perspective"), tr("Perspective view. Click for orthographic%1").arg(key));
+        m_projection->setLook(&drawFloorGrid, tr("Perspective"), tr("Perspective: far things look smaller.\nClick for a flat view%1").arg(key), GRID_HALO);
     else
-        m_projection->setLook(&drawParallelBox, tr("Orthographic"), tr("Orthographic view. Click for perspective%1").arg(key));
+        m_projection->setLook(&drawFlatGrid, tr("Orthographic"), tr("Flat view (orthographic): parallel edges stay parallel.\nClick for perspective%1").arg(key), GRID_HALO);
 }
 
 ViewButton *ViewRow::buttonAt(const QPointF &at) const {
@@ -253,9 +255,12 @@ void ViewRow::showToolTip(const ViewButton &button) {
         if (!tip->inherits("QTipLabel") || !tip->isVisible())
             continue;
         int y = start.y() + scaled(AWAY);
-        if (y + tip->height() > m_view.screen()->geometry().bottom())
-            y = toScreen({}).y() - scaled(AWAY) - tip->height();
-        tip->move(tip->x(), y);
+        const int high = tip->frameGeometry().height();
+        if (y + high > m_view.screen()->geometry().bottom())
+            y = toScreen({}).y() - scaled(AWAY) - high;
+        const auto screen = m_view.screen()->geometry();
+        const int x = std::max(screen.left(), std::min(tip->x(), screen.right() + 1 - tip->frameGeometry().width())); // the longer ones too
+        tip->move(x, y);
     }
 }
 
