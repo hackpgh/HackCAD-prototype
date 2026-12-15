@@ -81,7 +81,11 @@ Windows refuses with error 87. `start()` therefore gives Dawn the system folder,
 The camera has a centre, two angles and a height. The second angle stops at straight up and down, so upright edges stay upright.
 Orthographic and perspective show the plane through the centre at the same size.
 
-An orbit turns around what is under the pointer, or the centre of the model. `setNavigation()` chooses between SketchUp's and Fusion's
+An orbit turns around what is under the pointer, or the centre of the model, and a pan keeps the same point under the pointer. `pivotAt()` finds it: a
+face, else just beside the model the edge or corner that `pick()` would light, at its depth, else the centre. Without the second step, a press a
+fraction of a pixel beside an edge moved the model about a tenth less or more than the pointer, because the centre is farther away than the edge.
+
+`setNavigation()` chooses between SketchUp's and Fusion's
 buttons, as page Navigation of the [settings](units-and-types.md) says. A jump takes 200 ms, and none when the system asks for less motion and Qt is 6.12 or newer.
 
 Each workspace has its own camera: `place()` and `setPlace()` keep and restore it.

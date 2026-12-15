@@ -393,7 +393,7 @@ R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with succe
 R-TYPE-015 | requirements | active | 0.7.0 r0 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
-R-VIEW-002 | requirements | active | 0.8.2 r3 | REQ.VIEW | Move the camera
+R-VIEW-002 | requirements | active | 0.8.7 r4 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.4.3 r1 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.2.0 r0 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | 0.2.0 r0 | REQ.VIEW | Status block

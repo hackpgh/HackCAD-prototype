@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.8.7 | 2026-12-15 | `REQ.VIEW` | As built (#153): a pan or orbit that begins just beside the model takes hold of the edge or corner in reach |
 | 0.8.6 | 2026-12-15 | `REQ.APP`, `REQ.PRM`, `REQ.SKT`, `REQ.TYPE` | Timed tests fail on the fault and not on a busy computer: autosave with a large project, sending against a server that answers after the checks; no times judged in the iPadOS simulator (#161) |
 | 0.8.5 | 2026-12-15 | `REQ.VIEW` | As built (#153): Pan and Orbit say how to stop with guided mode off too, end when another project opens, and leave Option (Alt) with a left drag working |
 | 0.8.4 | 2026-12-15 | `REQ.PRM`, `REQ.SKT` | as built (#160): speed tests judge the best of several batches |
