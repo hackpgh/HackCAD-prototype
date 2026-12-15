@@ -11,7 +11,7 @@ The build, a document that changes by commands, a first piece of geometry, a 3D 
 | `include/hackcad/hc_api.h` | The C interface, the only header the app may include. It opens and saves a document, runs commands, undoes them, gives events and meshes, reads project types, answers read-only queries (`hc_query`), and shows and reads lengths. |
 | `include/hackcad/hc_schema.json` | The schema of all commands and events, and of project types. |
 | `data/` | The four [project types](units-and-types.md) and the tool sets, built into the core. |
-| `src/core/` | The library `hackcad_core`. It does not use Qt. [Document store and C interface](document.md), [Project files and recovery](files.md), [Units and project types](units-and-types.md) and [Kernel adapter](kernel.md) explain its files. |
+| `src/core/` | The library `hackcad_core`. It does not use Qt. [Document store and C interface](document.md), [Project files and recovery](files.md), [Units and project types](units-and-types.md), [Kernel adapter](kernel.md) and [Sketch solver](sketch-solver.md) explain its files. |
 | `src/render/` | The libraries `hackcad_scene` and `hackcad_renderer`: what the [3D view](viewport.md) shows, and drawing it. |
 | `src/shell/` | The library `hackcad_shell` with the [window and everything in it](window.md), the [3D view](viewport.md), the [settings and the length field](units-and-types.md), and the [theme](screens.md), and the app `HackCAD` (`main.cpp`), which only opens it. |
 | `tests/core/`, `tests/render/`, `tests/shell/`, `tests/buildsystem/` | Tests of the core (GoogleTest), of the windows (Qt Test) and of the build itself (Python). |

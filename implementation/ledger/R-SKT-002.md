@@ -1,0 +1,16 @@
+---
+requirement: R-SKT-002
+title: The solver reports what is still free
+status: implemented
+version: 0.2.0
+date: 2026-12-15
+issue: 13
+---
+
+# R-SKT-002 — The solver reports what is still free
+
+<!-- written by `vio-docs ledger record`; never edit -->
+
+| Version | Date | Status | Issue | Change in the code | Pages |
+|---|---|---|---|---|---|
+| 0.2.0 | 2026-12-15 | implemented | #13 | analyse() counts freedoms, gives each free entity's independent moves, rotations and changes of size, and names conflicting and redundant constraints | [Sketch solver](../narrative/architecture/sketch-solver.md) |

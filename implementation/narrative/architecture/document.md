@@ -87,6 +87,8 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `delete_feature` | `feature` | Undo Delete Plate |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
+| `add_sketch` | `part`, `entities`, `constraints`; solved before it is kept, refused when it cannot be ([Sketch solver](sketch-solver.md)) | Undo Sketch 1 |
+| `drag_sketch` | `feature`, `entity`, `at` (`start`, `end` or `center`; none for a point), `to` as x and y in mm; one step of a drag | Undo Sketch 1 |
 
 - IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
   document, so the ID of something deleted is not given out again. After an undo it is, because the document is then

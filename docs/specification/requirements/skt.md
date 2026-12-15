@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.2.0
+spec_version: 0.8.0
 status: draft
-updated: 2026-12-14
+updated: 2026-12-15
 page_id: REQ.SKT
 ---
 
@@ -952,4 +952,6 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

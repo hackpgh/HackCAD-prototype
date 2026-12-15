@@ -1,0 +1,16 @@
+---
+requirement: R-SKT-004
+title: A 200-entity sketch solves within one frame
+status: partial
+version: 0.2.0
+date: 2026-12-15
+issue: 13
+---
+
+# R-SKT-004 — A 200-entity sketch solves within one frame
+
+<!-- written by `vio-docs ledger record`; never edit -->
+
+| Version | Date | Status | Issue | Change in the code | Pages |
+|---|---|---|---|---|---|
+| 0.2.0 | 2026-12-15 | partial | #13 | The benchmark of 300 drag steps of 200 entities prints median and p95 and fails above 16 ms; tools/benchmarks.py fails a median over 10% above its baseline. Not met: no baseline is recorded and CI does not run the comparison (C2, S3-13); not measured on the hardware floor | [Sketch solver](../narrative/architecture/sketch-solver.md) |

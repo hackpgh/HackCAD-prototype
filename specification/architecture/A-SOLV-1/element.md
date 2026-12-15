@@ -2,14 +2,14 @@
 id: A-SOLV-1
 title: Sketch solver
 status: active
-version: 0.2.0
-rev: 0
+version: 0.8.0
+rev: 1
 page: ARCH.1
 slot: elements
 order: 6
 level: component
 realizes: [F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-4, F-SKT-5, F-SKT-6, F-SKT-7, F-SKT-8, F-ASM-4]
-hash: 8da6cec743db
+hash: c47ea691a3ce
 ---
 
 P1: provides: `solve(sketch, drag)` — new positions, or the reason there is no solution

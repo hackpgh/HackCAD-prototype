@@ -2,15 +2,16 @@
 id: R-SKT-004
 title: A 200-entity sketch solves within one frame
 status: active
-version: 0.2.0
-rev: 0
+version: 0.8.0
+rev: 1
 page: REQ.SKT
 slot: reqs
 order: 4
 source: [F-SKT-3.C3, F-SKT-2.C3]
 constrained_by: [A-BLD-1, A-SOLV-1]
 requires: [R-SKT-003]
-hash: 3aa9e6d1b64b
+hash: ebbe3a467ede
+refs: [A-BLD-1, A-SOLV-1]
 ---
 
 C1: A-SOLV-1 MUST complete a drag step of a 200-entity sketch in under 16 ms at the 95th percentile on the hardware floor.

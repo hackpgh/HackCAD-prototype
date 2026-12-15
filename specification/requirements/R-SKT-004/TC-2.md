@@ -4,7 +4,7 @@ title: A slower solver fails CI
 verifies: [C2]
 ---
 
-Framework: GoogleTest.
+Framework: Python unittest, as the build test `build.benchmarks`.
 
 **Given** a baseline file with a median of 8.0 ms.
 

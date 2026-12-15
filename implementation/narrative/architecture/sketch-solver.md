@@ -1,0 +1,100 @@
+---
+title: Sketch solver
+---
+
+# Sketch solver
+
+How a sketch is solved, what is still free in it, and how a point is dragged. It realizes A-SOLV-1 and implements
+R-SKT-001, R-SKT-002, R-SKT-003 and, in part, R-SKT-004. The commands that use it are on
+[Document store and C interface](document.md); where PlaneGCS comes from is on [Build and libraries](build.md).
+
+Nothing draws a sketch yet: the solver is reached through the commands `add_sketch` and `drag_sketch` and the tests.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `src/core/sketch/sketch.h`, `sketch.cpp` | A sketch as plain values: points, lines, circles, arcs and ellipses, constraints and dimensions, reference and construction geometry. Reads and writes the `params` of a `sketch` feature, and `problem()` refuses what cannot be solved before PlaneGCS sees it. |
+| `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. The only file that sees PlaneGCS types (A-SOLV-1 K4). |
+| `src/core/sketch/freedom.h`, `freedom.cpp` | Turns the free motions of an entity's numbers into directions: a move along a unit vector, a rotation about a point, or a change of size. |
+| `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra of a drag step: the least change that meets the rules, and a step towards the pointer along them. |
+| `ports/planegcs/` | The vcpkg port that builds PlaneGCS alone as a shared library. |
+
+## Solving and analysing
+
+```mermaid
+flowchart TD
+  sketch["sketch::Sketch"] --> problem{"problem()"}
+  problem -->|"something wrong"| rejected["rejected, with the reason"]
+  problem -->|fine| model["Model: PlaneGCS parameters,<br/>geometry and constraints"]
+  model --> solve["PlaneGCS DogLeg,<br/>least-norm LDLT"]
+  solve -->|"met within 1e-6"| solved["solved: the new positions"]
+  solve -->|"not met"| failed["failed: the old positions"]
+  model --> diagnose["PlaneGCS diagnose"]
+  diagnose --> analysis["Analysis: freedoms, directions,<br/>conflicting and redundant constraints"]
+```
+
+- `solve()` gives the same numbers for the same sketch, to the bit: PlaneGCS starts from the sketch's own positions, and
+  `sketch_solve` checks it.
+- PlaneGCS's `initSolution` drops constraints that conflict before it solves. `solve()` therefore checks every driving
+  constraint itself afterwards, and reports `failed` when one is not met.
+- `analyse()` measures at the current positions. Reference geometry is held fixed; construction geometry counts like any
+  other (R-SKT-002 C5). The free directions of an entity come from the null space of the constraint Jacobian,
+  restricted to that entity's numbers.
+
+## Dragging
+
+A `Drag` lives from press to release. Each `to(x, y)` is one step and tries three ways in turn:
+
+| Way | What it does | When it is used |
+|---|---|---|
+| Pinned | Holds the point exactly at the pointer and finds the least change of everything else that meets the rules: Gauss-Newton with a sparse Jacobian, solved by `SimplicialLDLT` of J Jᵀ | Where the pointer can be reached |
+| Nearest | Moves the point along the rules towards the pointer (one sparse KKT step), then back onto the rules with the same Newton step; halves the step when it does not come nearer | Where the pointer is out of reach, for example along a line that must stay horizontal |
+| PlaneGCS | PlaneGCS's SQP with a temporary drag rule | Where both fail |
+
+- Every way works from PlaneGCS's own constraint errors and gradients, so a rule means the same in a drag as in a solve.
+- A step that would turn an arc round, or that meets no rule, leaves the geometry where the last good step left it.
+- Locked numbers are written back exactly after each step, so a held line does not drift by rounding.
+- PlaneGCS with a temporary rule solves densely: on 200 entities a step took tens of milliseconds. The sparse ways take
+  under half a millisecond, which is why they come first.
+
+`drag_sketch` is one step. The shell sends a drag's steps with one `group`, so the whole drag is one undo step
+(R-SKT-003 C5).
+
+## PlaneGCS without FreeCAD
+
+The port downloads the eleven files of FreeCAD's `src/Mod/Sketcher/App/planegcs` and its licence at one commit
+(`bdfd04f`, tag 26.3), each checked by its SHA-512. `ports/planegcs/CMakeLists.txt` builds them as
+`unofficial::planegcs::planegcs`, shared on the desktop triplets so that the LGPL library can be replaced (A-BLD-1 K3).
+FreeCAD's console and configuration headers and the parts of Boost.Graph that PlaneGCS includes are replaced by small
+stand-ins of HackCAD's own in `ports/planegcs/standalone/`. One line of `Geo.h` is changed: it includes `<cmath>` instead
+of a Boost header whose constants it does not use. Eigen is its only other dependency.
+
+## Tests
+
+| Test | What it checks |
+|---|---|
+| `sketch_solve.*` (`tests/core/sketch_solve_test.cpp`) | Solving, refusals, the same numbers twice, reference geometry (R-SKT-001) |
+| `sketch_freedom.*` | Freedom counts and directions, conflicts and redundant constraints (R-SKT-002) |
+| `sketch_drag.*`, `fixture/sketch_drags.keep_the_rules_and_the_shapes/0` to `/19` | Drags keep the rules and the shapes; twenty random fixtures of 5 to 200 entities with 500 random drags each, 10,000 in all (R-SKT-003) |
+| `sketch_benchmark.a_drag_step_of_200_entities_fits_in_a_frame` | 300 drag steps of `sketch-200`; prints the median and 95th percentile and fails above 16 ms (R-SKT-004 C1). Skipped in builds with sanitizers or without optimisation |
+| `build.benchmarks` | `tools/benchmarks.py compare` fails a median more than 10% over its baseline and names the benchmark (R-SKT-004 C2) |
+
+The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own program, so nothing runs beside it; it writes
+`build/<preset>/benchmarks/sketch_drag_200.json`. On an Apple M-series Mac the median was 0.46 ms and the 95th percentile
+0.49 ms.
+
+## Debugging
+
+- A drag that falls back to PlaneGCS is slow; count the fallbacks with a breakpoint in `Drag::to` at the `soft` branch.
+- `Analysis::conflicting` names the constraints PlaneGCS found in conflict; `reason` holds what `problem()` refused.
+- The repeatability limit, 1e-6 mm and 1e-6 rad, is `Status::solved`'s definition; a test that compares positions
+  should use it, not exact equality, except for `solve()` twice on the same sketch.
+
+## Known limits
+
+- R-SKT-004 C2 is met only in part: `tools/benchmarks.py` compares a run with a baseline, but no baseline is recorded and
+  CI does not run the comparison yet. Issue S3-13 adds both.
+- The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
+- The iPadOS and WebAssembly smoke builds have not been tried with PlaneGCS; there it would be static.
+- No tool draws or edits a sketch in the app yet.

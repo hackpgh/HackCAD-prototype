@@ -17,19 +17,20 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
 | R-VIEW-002 | Move the camera | 0.4.3 | 0.7.0 | 2026-12-14 | #7 |
 
-## Partly implemented (7)
+## Partly implemented (8)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-14 | #12 |
+| R-SKT-004 | A 200-entity sketch solves within one frame | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 
-## Not started (346)
+## Not started (342)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -284,10 +285,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
 | R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
-| R-SKT-001 | Sketch entities and geometric rules are solved | — | 0.2.0 |  |  |
-| R-SKT-002 | The solver reports what is still free | — | 0.2.0 |  |  |
-| R-SKT-003 | Dragging moves geometry only where its rules allow | — | 0.2.0 |  |  |
-| R-SKT-004 | A 200-entity sketch solves within one frame | — | 0.2.0 |  |  |
 | R-SKT-005 | A sketch attaches to a plane or to any flat face | — | 0.2.0 |  |  |
 | R-SKT-006 | A sketch follows its face and survives losing it | — | 0.2.0 |  |  |
 | R-SKT-007 | Unsuitable faces lead to an offer, not a refusal | — | 0.2.0 |  |  |
@@ -380,7 +377,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (22)
+## Implemented (25)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -400,6 +397,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-907 | Window pictures are compared with accepted baselines | 0.6.1 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
+| R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
+| R-SKT-002 | The solver reports what is still free | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
+| R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |

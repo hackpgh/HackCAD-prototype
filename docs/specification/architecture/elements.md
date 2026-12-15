@@ -1,8 +1,8 @@
 ---
 title: "Architecture elements"
-spec_version: 0.5.0
+spec_version: 0.8.0
 status: draft
-updated: 2026-12-14
+updated: 2026-12-15
 page_id: ARCH.1
 ---
 
@@ -307,7 +307,9 @@ Solves sketches: given lines, arcs and circles plus constraints and dimensions, 
 
 The same solver places parts on boards and plates. There each part is a rigid body with two positions and an angle, and only the directions the solver reports as free may be moved by auto layout (SRC-15#p46).
 
-The component is stateless: a sketch and a drag target go in, positions and a report come out. Property tests throw random drags at it and check that constraints still hold and that the count of freedoms is right (SRC-15#p58). The repeatability limit of 1e-6 mm is assumed. PlaneGCS is LGPL, so it is built as its own shared library. Its upstream source also uses Boost.Graph headers; that extra dependency is to be evaluated when the solver is first added.
+The component is stateless: a sketch and a drag target go in, positions and a report come out. Property tests throw random drags at it and check that constraints still hold and that the count of freedoms is right (SRC-15#p58). The repeatability limit of 1e-6 mm is assumed. PlaneGCS is LGPL, so it is built as its own shared library from a pinned FreeCAD release. Its upstream source also uses Boost.Graph headers and FreeCAD's console and configuration headers; HackCAD supplies small stand-ins for these, so the only extra dependency is Eigen.
+
+Solving a whole sketch and finding what is free or in conflict are PlaneGCS's own. A drag step is not: PlaneGCS with a temporary drag rule solves densely and is too slow for a frame. A drag first meets the rules with the point pinned where the pointer is, using a sparse least-change Newton step over PlaneGCS's own rule errors and gradients; where the pointer is out of reach, it moves the point as near to the pointer as the rules allow, by steps along the rules followed by the same Newton step back onto them; only where both fail does it fall back to PlaneGCS with a temporary drag rule.
 
 **Level.** component · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-4, F-SKT-5, F-SKT-6, F-SKT-7, F-SKT-8, F-ASM-4
 
@@ -899,6 +901,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
 | 0.4.3 | 2026-12-14 | as built (#6): the names of the functions for drawing, picking and pictures |
 | 0.4.2 | 2026-12-14 | as built (#5): functions for newer files, recovery data and the save state; as built (#5): a newer file is saved with its version kept, as R-APP-006 C5 says; no shape cache yet |
@@ -907,6 +910,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
 | 0.4.3 | 2026-12-14 | as built (#6): the names of the functions for drawing, picking and pictures |
 | 0.4.2 | 2026-12-14 | as built (#5): functions for newer files, recovery data and the save state; as built (#5): a newer file is saved with its version kept, as R-APP-006 C5 says; no shape cache yet |
 | 0.3.4 | 2026-12-14 | as built (#3): undo, redo, the schema version, and one schema file built into the core; as built (#3): snapshot of the current document, preview, and groups as one step |

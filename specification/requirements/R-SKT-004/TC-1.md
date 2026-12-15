@@ -11,3 +11,5 @@ Framework: GoogleTest.
 **When** a point is dragged through 300 steps of 1 mm.
 
 **Then** the 95th percentile of the step time is under 16 ms on the CI reference runner.
+
+In a build with sanitizers or without optimisation the times are printed and the test is skipped, since such times say nothing about the budget.

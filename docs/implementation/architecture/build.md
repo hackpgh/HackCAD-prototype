@@ -26,7 +26,7 @@ flowchart TD
 
 | File | What it does |
 |---|---|
-| `vcpkg.json` | The libraries and the one vcpkg commit (`builtin-baseline`) that fixes their versions. The feature `shell` holds Qt, `renderer` holds Dawn, `tests` holds GoogleTest. |
+| `vcpkg.json` | The libraries and the one vcpkg commit (`builtin-baseline`) that fixes their versions. `ports/` holds overlay ports for libraries vcpkg does not have: PlaneGCS. The feature `shell` holds Qt, `renderer` holds Dawn, `tests` holds GoogleTest. |
 | `CMakePresets.json` | `mac-arm64`, `linux-x64` and `win-x64`: Ninja, shared libraries, build folder `build/<preset>`. `linux-x64` and `win-x64` choose Clang, for C++ and for the one C file, a test. Each shows only on its own system. |
 | `cmake/HackCADLibrarySource.cmake` | Runs before `project()`. Picks vcpkg or the installed libraries, the triplet, and where Qt comes from. |
 | `cmake/HackCADLibraries.cmake` | Finds the libraries and reports all missing ones in one message. |
@@ -56,6 +56,7 @@ The source of the libraries and of Qt is chosen once per build folder. To change
 |---|---|---|
 | Open CASCADE | 8.0.1 | 8.0 |
 | Eigen | 5.0.1 | 5.0 |
+| PlaneGCS | FreeCAD 26.3, commit `bdfd04f`, from the overlay port `ports/planegcs` | 26.3 |
 | Qt | 6.12.1 | 6.8 |
 | Dawn | 20261203.214319 | Any; it reports no version |
 | GoogleTest | 1.18.0 | 1.15 |
@@ -68,7 +69,7 @@ No system offered Dawn as a package. Building it takes about 25 minutes of proce
 
 `hackcad_core` is a static library that publishes only the folder `include/`. Open CASCADE is linked `PRIVATE` to the
 object library `hackcad_kernel`, whose objects become part of the core, so its headers reach neither the app nor the rest
-of the core ([Kernel adapter](kernel.md)). Eigen is `PRIVATE` to the core. Open CASCADE stays a shared library. `hackcad_shell`
+of the core ([Kernel adapter](kernel.md)). Eigen and PlaneGCS are `PRIVATE` to the core, and only `src/core/sketch/solver.cpp` includes PlaneGCS ([Sketch solver](sketch-solver.md)). Open CASCADE and PlaneGCS stay shared libraries, as their LGPL asks. `hackcad_shell`
 publishes `src/shell/`, not `src/`, for the same reason: with `src/` on the include path, `core/title.h` would
 compile in shell code.
 
@@ -99,6 +100,7 @@ compile in shell code.
 | `build.comment_report` | An uncommented class or function missing from the report. Skipped without Doxygen |
 | `build.screen_clauses`, `screen_clauses` | A fault in the copy of the design that the mockup check reads; a copy that differs from the design. The second is skipped without the docs worktree; see [Screens and mockups](screens.md) |
 | `build.workflow` | A missing preset, trigger, cache key part or download in the workflow, or more than read access |
+| `build.benchmarks` | `tools/benchmarks.py` letting a median more than 10% over its baseline pass, or failing without naming the benchmark; see [Sketch solver](sketch-solver.md) |
 | `build.dependency_check`, `dependency_record` | A library or GitHub action without a complete entry in `docs/dependencies.md`, a licence that is not allowed, a static LGPL library, an action not named by a commit hash |
 
 ## Adding a library
