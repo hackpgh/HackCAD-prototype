@@ -1,0 +1,8 @@
+{
+  "setup": {
+    "font": ".AppleSystemUIFont 12 px",
+    "graphics": "Apple Paravirtual device",
+    "os": "macos",
+    "qt": "6.12.1"
+  }
+}

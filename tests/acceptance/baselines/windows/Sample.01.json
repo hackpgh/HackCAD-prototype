@@ -1,0 +1,8 @@
+{
+  "setup": {
+    "font": "Arial 12 px",
+    "graphics": "Microsoft Basic Render Driver",
+    "os": "windows",
+    "qt": "6.12.1"
+  }
+}

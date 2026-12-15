@@ -1,0 +1,8 @@
+{
+  "setup": {
+    "font": "DejaVu Sans 12 px",
+    "graphics": "llvmpipe (LLVM 22.1.2, 256 bits) (processor)",
+    "os": "linux",
+    "qt": "6.12.1"
+  }
+}
