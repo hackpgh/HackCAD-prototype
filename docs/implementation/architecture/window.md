@@ -80,6 +80,8 @@ flowchart TD
 - Save asks for a place when the project has no file or the file is read-only.
 - The app adds `.hackcad` to a name. If such a file exists, it asks again, because the system's dialog asked about the other name.
 - While one question is open, another attempt to close does nothing.
+- `~StartWindow()` hides the window before anything in it goes. A window that is destroyed while it is active still loses the focus, and its tools, such as
+  Trim with T held, hear of that; without the hiding they would be gone already.
 - A file from a newer HackCAD and a project type that this computer lacks have their own messages (SCR-SHELL-01.S6, SCR-SHELL-02.S10).
 
 A project without a file keeps its name in the core and in the recovery data. Once it has a file, the file's name is the project's.

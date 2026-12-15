@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.8.12
+spec_version: 0.9.3
 status: draft
 updated: 2026-12-15
 page_id: REQ.SKT
@@ -260,9 +260,9 @@ A region's name comes from the items around it, so a solid made from it still fi
 
 **Requires:** R-SKT-008, R-SKT-011
 
-**Requirement.** A spline is a smooth curve through the points that are clicked; a double-click or Enter ends it. It passes exactly through each point, has no sudden change in curvature, and can be made tangent to a line at its end. Its points can be dimensioned like any others, and points can be added or removed.
+**Requirement.** A spline is a smooth curve through the points that are clicked; a double-click or Enter ends it. A click on the first point closes it. It passes exactly through each point, has no sudden change in curvature, and can be made tangent to a line at its end. Its points can be dimensioned like any others, and points can be added or removed. Where it joins a line or arc in almost the same direction, it becomes tangent by itself.
 
-Fillet rounds one corner where two lines or arcs meet, with a typed radius that becomes a dimension. The original corner stays as a construction point, so a size measured to the corner keeps its meaning. If the radius is too big, the largest one that fits is shown and nothing is made.
+Fillet rounds one corner where two lines or arcs meet, with a typed radius that becomes a dimension. The original corner stays as a construction point, so a size measured to the corner keeps its meaning: the length of a side becomes the distance to that point. If the radius is too big, the largest one that fits is shown and nothing is made.
 
 **Rationale.** The spline is for trim lines and other organic curves (SRC-24 step 9). Keeping the corner point stops a fillet from silently changing the width of a part.
 
@@ -273,6 +273,8 @@ Fillet rounds one corner where two lines or arcs meet, with a typed radius that 
 - TC-3 (GoogleTest): Add and remove points.
 - TC-4 (GoogleTest): Fillet keeps the corner.
 - TC-5 (Qt Test): Too large.
+- TC-6 (GoogleTest): A length goes to the corner.
+- TC-7 (Qt Test): A closed spline.
 
 ---
 
@@ -282,7 +284,9 @@ Fillet rounds one corner where two lines or arcs meet, with a typed radius that 
 
 **Requirement.** Offset makes a parallel copy of selected curves at a typed distance: positive goes outward, negative inward. The copy stays linked by one Offset dimension, so it keeps its distance when the original changes. This also works on an outline projected from another part, such as a case drawn 10 mm around a board. Inward, short segments disappear as they shrink to nothing. An offset that would leave nothing is refused with the largest distance that works.
 
-Trim removes the pieces of curves that the pointer passes over, each up to the nearest crossings, while T is held or the tool is on. With Shift it extends a curve to the next one instead. Rules that no longer make sense are removed, and the hint bar says how many.
+Trim removes the pieces of curves that the pointer passes over, each up to the nearest crossings, while T is held or the tool is on. With Shift it extends a curve to the next one instead. A line whose middle goes stays as two pieces, and a circle becomes an arc. Rules that no longer make sense are removed, and the hint bar says how many.
+
+The number of what was removed is never used again, because the names of regions are made of these numbers. The sketch keeps the highest number it has given out, as soon as that says more than the entities that are left. Files written before this open as they are.
 
 **Rationale.** Offsets build rims, walls and clearances in SRC-19 and SRC-22, and they are only useful if they stay linked. Saying how many rules a trim removed keeps the promise that nothing changes silently.
 
@@ -293,6 +297,9 @@ Trim removes the pieces of curves that the pointer passes over, each up to the n
 - TC-3 (GoogleTest): Too far inward.
 - TC-4 (Qt Test): Trim and extend.
 - TC-5 (Qt Test): Rules after a trim.
+- TC-6 (GoogleTest): What a trim leaves.
+- TC-7 (GoogleTest): IDs are not used again.
+- TC-8 (Qt Test): One drag, one step.
 
 ---
 
@@ -300,7 +307,7 @@ Trim removes the pieces of curves that the pointer passes over, each up to the n
 
 **Requires:** R-SKT-008
 
-**Requirement.** Mirror makes a matching copy of the selected items on the other side of a line. Symmetric rules hold the two together, so a change to either side changes both. A pattern repeats items in a row, in a grid, or around a centre. The count includes the original and can be 1 to 1000 (an assumed limit). A circular pattern spreads its copies evenly over the given angle, a full circle to start with.
+**Requirement.** Mirror makes a matching copy of the selected items on the other side of a line. Symmetric rules hold the two together, so a change to either side changes both. What ends on the line is used by both sides, so half an outline and its image close. A pattern repeats items in a row, in a grid, or around a centre. The count includes the original and can be 1 to 1000 (an assumed limit). A circular pattern spreads its copies evenly over the given angle, a full circle to start with.
 
 Copies follow the original and are not free on their own: when the original is fully defined, the whole sketch can be. The pattern shows its count as "× 4", and the count and spacing can be parameters. Break link makes one copy independent.
 
@@ -313,6 +320,7 @@ Copies follow the original and are not free on their own: when the original is f
 - TC-3 (GoogleTest): A bolt circle.
 - TC-4 (Qt Test): Count from a parameter.
 - TC-5 (GoogleTest): Break one link.
+- TC-6 (GoogleTest): Half an outline.
 
 ---
 
@@ -979,12 +987,14 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9.3 | 2026-12-15 | as built (#16): closing and adding tangents to splines, sizes that go to the corner of a fillet, what a trim leaves, IDs never used again, one undo step for each change, points on the mirror line, and how the five tools are used |
 | 0.8.12 | 2026-12-15 | as built (#15): what moving the view, keys, undo, drags and closing do in the middle of a shape; the origin and existing points as snaps; regions found by the sketch solver |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-1 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.12 | 2026-12-15 | as built (#15): what moving the view, keys, undo, drags and closing do in the middle of a shape; the origin and existing points as snaps; regions found by the sketch solver |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-1 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |

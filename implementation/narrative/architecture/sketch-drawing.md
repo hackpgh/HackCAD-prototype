@@ -5,8 +5,8 @@ title: Drawing in a sketch
 # Drawing in a sketch
 
 How the drawing tools make a shape out of clicks and typed sizes, how the rules are found that a shape gets by itself, and how closed outlines become
-regions. It realizes part of A-SOLV-1, A-DOC-1 and A-UI-1, implements R-SKT-008, R-SKT-009, R-SKT-010 and R-SKT-011, and builds the toolbar, the value
-fields, the marks of automatic rules, the shading and the crossing of SCR-SKETCH-01. How a sketch is opened is on
+regions. It realizes part of A-SOLV-1, A-DOC-1 and A-UI-1, implements R-SKT-008 to R-SKT-011 and the spline of R-SKT-012, and builds the toolbar, the value
+fields, the marks of automatic rules, the shading and the crossing of SCR-SKETCH-01. The tools that change what is drawn are on [Changing a sketch](sketch-editing.md). How a sketch is opened is on
 [Sketches on planes and faces](sketches.md), how it is solved on [Sketch solver](sketch-solver.md).
 
 ## From a click to a shape
@@ -36,7 +36,8 @@ always stay inside the view, and never lie under the pointer while there is anot
 | `src/core/sketch/shapes.h` | `draw()`: the entities, rules and dimensions of each shape; what cannot be, with the reason |
 | `src/core/sketch/suggest.h` | `Suggest`: the rules that the member most likely means |
 | `src/core/sketch/regions.h` | `regions()`: the closed areas with their names, holes and areas, and where outlines cross themselves |
-| `src/core/sketch/curves.h` | Lines, circles, arcs and ellipses as one kind of curve: points, nearest point, intersections |
+| `src/core/sketch/spline.h` | A spline from its points: its curve, its tangent at an end |
+| `src/core/sketch/curves.h` | Lines, circles, arcs, ellipses and splines as one kind of curve: points, nearest point, intersections |
 | `src/core/sketch/commands.h`, `views.h` | The commands `draw_shape`, `set_construction`, `drag_sketch` and the views `sketch_shape`, `sketch_state` |
 | `src/shell/sketch_tools.h` | `SketchTools`: the active tool, its points, keys and hints |
 | `src/shell/sketch_shape.h` | Which points and sizes each tool needs |
@@ -57,7 +58,13 @@ always stay inside the view, and never lie under the pointer while there is anot
 | Slot | Two centres, the width | Length over all, width | Two lines, two arcs, a construction centre line, both dimensions |
 | Polygon | Centre, corner | Corner to corner, sides | 3 to 64 equal lines on a construction circle |
 | Ellipse | Centre, end of one axis, the other | Both full axes | One ellipse; the longer axis is the long one, whichever came first |
+| Spline | Point after point | None | One spline and a `point` entity for each of its points; a double-click or Enter ends it, a click on its first point closes it |
 
+- The JSON of a spline holds only the IDs of its points, in `points`. The points are entities of their own, so each takes rules and dimensions and is dragged
+  like any other. Dragging the curve moves them all.
+- The curve is a cubic one with the same curvature on both sides of each point. `spline.cpp` works it out again wherever it is needed; the view `sketch`
+  also gives it as `outline`, a row of points.
+- A spline that begins or ends within 3° of the line or arc it joins gets a tangent rule. Nothing is joined `on` a spline by itself.
 - A typed size becomes a dimension. A size from the mouse does not, except for a slot, which always gets both.
 - "From the centre" in the corner of the view, or Ctrl, draws a rectangle from its centre and an arc from centre, start and end.
 - Each shape is one command and one undo step; each line of a chain is one too.
@@ -107,12 +114,15 @@ Alt and a press belong to the view when they become a drag, as [Navigation style
 A click selects the point or curve under the pointer, Shift adds to it, and a drag moves it within its rules as one undo step. Esc during the drag puts it back. What the rules
 hold does not move, and the hint bar says so. Construction (X) turns the selected entities into dashed helpers and back.
 
+A double-click on a spline adds a point there. Delete or Backspace takes selected points away from their splines, all or none, down to two. With anything else selected it only says to hold T.
+
 ## Tests
 
 | Test | What it checks |
 |---|---|
 | `SketchShapes.*` | Every shape: coordinates, rules, dimensions, areas, refusals (R-SKT-008, R-SKT-009) |
 | `SketchSuggest.*` | Which rules are found, their order, none twice, the origin, closing an outline (R-SKT-010) |
+| `sketch_spline.*` | Points, curvature, tangent ends, adding and removing points, closing, dividing an area (R-SKT-012) |
 | `SketchRegions.*` | Holes, names, cuts, crossings, ends that nearly meet (R-SKT-011) |
 | `sketch_commands.*` | The same through `hc_execute` and `hc_query`; undo; a large sketch |
 | `viewport_drawing_test` | All of it in the window with clicks and keys: tools, fields, moving the view, undo, the reach at 200 %. Needs a graphics device, no display |
@@ -120,12 +130,12 @@ hold does not move, and the hint bar says so. Construction (X) turns the selecte
 
 ## Known limits
 
-- **Tools:** Spline, Text, Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Dimension and Constrain are shown disabled and say that they come later. The drawing tools are not
+- **Tools:** Text, Project, Sketch pattern, Dimension and Constrain are shown disabled and say that they come later. The drawing tools are not
   in the command search.
 - **Marks of rules** are shown for the shape being drawn and for the last one. They cannot be pointed at, clicked or filtered, and the list of rules is missing (issue 17). So a rule that was
   added by itself can be taken back only with its shape, by an undo.
-- **Deleting:** nothing deletes a single entity. A shape goes away with an undo.
-- **IDs of entities** are the highest number plus one. Deleting the last one would give its ID out again, so a command that deletes has to change that first.
+- **Deleting:** a shape goes away with Trim, when nothing crosses it. There is no Delete for selected shapes.
+- The shape that an undo took away did not exist for the document, so its number may be given to the next one.
 - **Colours and handles** for free, defined and conflicting geometry come with issue 17, the count of what is free with issue 18.
 - A line that goes on from an arc gets no tangent rule.
 - A region cannot be selected, only pointed at; no feature uses one yet (issue 29).

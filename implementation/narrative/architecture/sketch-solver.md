@@ -15,8 +15,9 @@ The solver is reached through the commands that [draw](sketch-drawing.md), add a
 | File | What it does |
 |---|---|
 | `src/core/sketch/sketch.h`, `sketch.cpp` | A sketch as plain values: points, lines, circles, arcs and ellipses, constraints and dimensions, reference and construction geometry. Reads and writes the `params` of a `sketch` feature, and `problem()` refuses what cannot be solved before PlaneGCS sees it. |
-| `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. Only this file and the next see PlaneGCS types (A-SOLV-1 K4). |
-| `src/core/sketch/gcs_rules.h`, `gcs_rules.cpp` | Rules that PlaneGCS has no constraint for, or whose own one is singular where curves are joined |
+| `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. Only this file and the next two see PlaneGCS types (A-SOLV-1 K4). |
+| `src/core/sketch/gcs_model.h` | `Model`: a sketch as PlaneGCS works on it. Included by `solver.cpp` alone |
+| `src/core/sketch/gcs_rules.h`, `gcs_rules.cpp` | Rules that PlaneGCS has no constraint for, or whose own one is singular where curves are joined: tangents at a joint, how far a point is to the left of a line (`to_left`), and two points that nothing separates along a line (`across`) |
 | `shapes`, `suggest`, `regions`, `curves`, `commands`, `views` | [Drawing in a sketch](sketch-drawing.md) |
 | `src/core/sketch/freedom.h`, `freedom.cpp` | Turns the free motions of an entity's numbers into directions: a move along a unit vector, a rotation about a point, or a change of size. |
 | `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra of a drag step: the least change that meets the rules, and a step towards the pointer along them. |

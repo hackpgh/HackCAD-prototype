@@ -11,12 +11,13 @@ title: "Sketch tools"
 | Arc | A | Three points, or centre-start-end (From the centre, or hold Ctrl) | Tangent arc from a line's end with Line |
 | Slot | — | Two centres, then width | Width and length dimension automatically |
 | Polygon | — | Centre, corner; type sides | Equal sides constrained for you |
-| Spline | — | Click through points | For organic curves; Blender remains better for sculpted shapes |
+| Spline | — | Click through points; double-click or Enter to stop, or click the first point to close it. Later, a double-click on it adds a point and Delete takes one away | For organic curves; Blender remains better for sculpted shapes |
 | Text | — | Click, type, pick a font | Becomes outlines you can extrude or engrave |
 | Project | — | Click edges or faces of other parts | Copies them into the sketch, linked: they update when the source changes |
-| Offset | O | Select curves, type a distance | Adds an Offset dimension; positive is outward |
-| Trim | T (hold) | Drag across bits to remove | Extends with Shift |
-| Mirror | — | Select items, then a line | Adds Symmetric rules, so both sides stay matched |
+| Offset | O | Click a curve or select some, then click where the copy goes or type a distance | Adds an Offset dimension; positive is outward, a minus turns it to the other side |
+| Trim | T (hold) | Click a piece or drag across several to remove them | Extends with Shift |
+| Fillet | — | Click a corner, then type the radius | Rounds the corner and keeps it as a construction point, so sizes to it stay |
+| Mirror | — | Select items (Enter when done), then click a line | Adds Symmetric rules, so both sides stay matched |
 | Sketch pattern | — | Select items: linear or circular | For holes on a bolt circle, slats, vents |
 | Construction | X | Toggle any item | Dashed helpers: centrelines, reference circles |
 | Import DXF / SVG | — | Drop a file on a face | Imported curves are free (blue) until you lock them |

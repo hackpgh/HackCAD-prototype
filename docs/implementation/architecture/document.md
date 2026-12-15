@@ -58,6 +58,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `expression` | `formula`; optional `kind`, `parameter`, `owner` (whose scope counts) | What a formula that is being typed comes to, or the reason and the position of the mistake |
 | `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), its plane, its `constraints`, its closed `regions` and the `crossings` of outlines |
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
+| `sketch_edit` | The same as the command `edit_sketch` | [What that command would change](sketch-editing.md), or why it cannot |
 | `sketch_state` | `sketch` | Whether something can still move (`free`), nothing can (`defined`) or rules disagree (`conflict`); slow in a large sketch |
 | `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
 
@@ -110,6 +111,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `add_sketch` | `part`, `entities`, `constraints`; optional `attachment`, and `onto` for a projected sketch; solved before it is kept, refused when it cannot be ([Sketch solver](sketch-solver.md)) | Undo Sketch 1 |
 | `drag_sketch` | `feature`, `entity`, `at` (`start`, `end` or `center`; none for a point), `to` as x and y in mm; one step of a drag | Undo Sketch 1 |
 | `draw_shape` | `feature`, `shape`, `points`; optional `values`, `sides`, `clockwise`, `from`, `automatic`, `reach` ([Drawing in a sketch](sketch-drawing.md)) | Undo Sketch 1 |
+| `edit_sketch` | `feature`, `tool`; as the tool needs them `entities`, `points`, `size`, `reach` ([Changing a sketch](sketch-editing.md)) | Undo Sketch 1 |
 | `set_construction` | `feature`, `entities`, `construction` | Undo Sketch 1 |
 
 - IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
@@ -155,7 +157,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Ten views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_shape`, `sketch_state` and `sketch_face`. History, constraints, warnings, tables, toolpaths and
+- **Eleven views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state` and `sketch_face`. History, constraints, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
 - **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel (move, paste, delete) send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.

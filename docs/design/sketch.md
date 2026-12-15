@@ -905,6 +905,8 @@ With nothing selected, the tool asks instead of refusing: what lies under the po
 
 Every region is shaded, also one inside a circle or a slot, which the mockup leaves plain. The crossing's message is shown to everybody, with or without guidance, because it is a fact about the sketch and no instruction.
 
+The tools that change a drawing mark under the pointer what a click would take and show the result before it is made. One that cannot do what is asked says why in the hint bar or below the field, and changes nothing. Trim and Fillet say how many rules they had to remove.
+
 **Mockup.**
 
 ```mockitdown
@@ -996,11 +998,15 @@ SketchWindow() tools: {
 - hold Alt while drawing to add no automatic rules; a faint glyph shows each one as it is added
 - right-click the sketch ▸ Lock position: pins it to the origin, or to a selected projected point
 - rectangle: two corners, or hold Ctrl for centre then corner; selecting the finished rectangle opens SCR-SKETCH-03
-- hold T and drag across pieces to remove them; hold Shift as well to extend instead
+- hold T and click a piece or drag across several to remove them, with any tool, or use the Trim tool; hold Shift as well to extend instead; what would go is marked first; while something is begun, T says to end it with Esc first
 - S or Sketch with nothing selected: the three planes are shown, and the next click on a flat face or a plane starts the sketch there; a face in front of or behind a plane is taken before the plane; Esc ends picking
 - the next point is placed by a click, or where a drag from the last one ends
 - panning, orbiting, zooming and scrolling keep the unfinished shape, also in Pan and Orbit mode; another tool drops it and keeps what is finished
 - undo in a chain of lines takes back its last line, and the chain goes on from the end that is left
+- Spline: click point after point and end with a double-click or Enter, or close it with a click on the first point; without a tool, a double-click on a spline adds a point, and Delete or Backspace takes the selected points away, with anything else selected it says to hold T
+- Fillet: click a corner, then click how round it becomes or type the radius; the new corner is shown before the click, and the largest radius that fits stands below the field when the typed one does not
+- Offset: click a line, an arc or a circle, which takes the whole chain, or begin with a selection; then click where the copy goes or type the distance, where a minus turns it to the other side
+- Mirror: begin with a selection, or click the shapes and press Enter; then click the line to mirror across
 
 ### SCR-SKETCH-02 Constraints list { #scr-sketch-02 }
 
