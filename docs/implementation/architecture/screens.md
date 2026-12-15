@@ -22,12 +22,14 @@ flowchart TD
 
 | File | What it does |
 |---|---|
-| `src/shell/theme.h` | `followSystemTheme()` for the app, `useTheme()` for one theme: the Fusion style and the light or dark palette |
+| `src/shell/theme.h` | `followAppearance()` for the app, `useTheme()` for one theme: the Fusion style and the light, dark or high-contrast palette |
 | `src/shell/screen_part.h` | `nameScreenPart()` gives a control its clause's name and the name that screen readers say |
 | `tests/shell/screens/built.json` | The clauses that are built, per screen |
 | `tests/shell/screens/clauses.json` | The copy of the design. Never edit it; the script writes it |
 | `tests/shell/screen_check.h` | `readScreens()`, `checkScreen()` and `takePicture()` |
-| `tests/shell/screens_test.cpp` | Opens every screen, checks it and takes its picture; also tests the check itself |
+| `tests/shell/screen_states.h` | `openScreen()` opens a screen in a state of `built.json`, with content like the mockup's |
+| `tests/shell/screens_test.cpp` | Checks every screen and takes its picture; also tests the check itself |
+| `tests/shell/appearance_test.cpp` | Looks at every screen at each [interface scale](window.md#interface-scale) and in high contrast, with pictures |
 | `tools/screen_clauses.py` | Copies the clauses, or with `--check` compares them |
 
 ## Building a screen, or a part of one
@@ -38,7 +40,7 @@ flowchart TD
    `nameScreenPart(*menuBar(), QLatin1StringView("SCR-SHELL-02.E13"), tr("Menu bar"))`. A control has one name. When the clauses of two
    screens describe the same thing, put one in the other: the container for the main window, the content for the detailed screen.
 3. Add the clause to `built.json`, for a new screen also the screen, and run `python3 tools/screen_clauses.py`.
-4. For a new screen or state, say in `openScreen()` in `screens_test.cpp` how to open it, with content like the mockup's.
+4. For a new screen or state, say in `openScreen()` in `screen_states.cpp` how to open it, with content like the mockup's.
 5. Run `ctest`, then put the picture from `build/<preset>/screens/` beside the mockup. The check cannot see order, place, size or kind.
 
 ## What built.json can say
@@ -73,6 +75,10 @@ A window is taken at 1440 × 900 without its title bar, a dialog or panel at its
 writes them to `screens/` in the build folder, with `report.txt`; GitHub offers them as `screens-<preset>` for 14 days. They show the menu
 bar in the window on macOS too, because there is no system menu bar without a display.
 
+`appearance_test` adds each screen at 125 %, 150 % and 200 %, such as `SCR-SHELL-02 at 200 %.png`, and in high contrast. The test screen is 1280 × 800 there, the
+smallest that the app is for (`tests/shell/screens/smallest_screen.json`). The name of this file goes to Qt's offscreen platform without a folder, because a colon in a
+Windows path would end it.
+
 Pictures need a font. On Linux `fonts-dejavu-core` is installed for this, on Windows `QT_QPA_FONTDIR` points to the system's fonts, and
 `picturesShowLetters` fails when all letters look the same.
 
@@ -80,7 +86,9 @@ Pictures need a font. On Linux `fonts-dejavu-core` is installed for this, on Win
 
 The palettes follow the colours of the mockups. The selection colour is darker, `#2a7cb0` instead of `#308cc6`, because
 white text on the latter has a contrast of only 3.7:1. Every pair of text and ground has at least 4.5:1, which a test measures; greyed-out
-text is not measured.
+text is measured in high contrast only.
+
+High contrast is light text on black with white lines, and yellow for what is selected, which is also marked by its outline, its check mark or its bar.
 
 A new palette reaches open windows only while the event loop runs. A test that changes the theme opens its window afterwards.
 
@@ -91,6 +99,7 @@ A new palette reaches open windows only while the event loop runs. A test that c
 - The screens with the 3D view are not checked on a computer without a graphics device; the report says so. Their picture shows two boards
   instead of the mockup's model, which no command can make yet.
 - The mockup of SCR-SHELL-06 shows the bottom view, which is not built as drawn there.
-- The theme cannot be chosen in the app yet, and there is no high contrast (R-APP-026).
+- Greyed-out words that Qt draws, such as those of a disabled button, have less than 4.5:1 in the light and the dark theme.
+- The states preview and error of a face have no look yet, because nothing shows them (R-APP-026.C5).
 - The change of theme is tested only on a computer with a display.
 - Pictures are for people. Comparing them with earlier ones comes with R-APP-907.

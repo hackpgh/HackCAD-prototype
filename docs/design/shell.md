@@ -1989,7 +1989,7 @@ Sizes are in points, relative to the system's own fonts, so that 13 pt on a Reti
 |---|---|
 | C1 | The app MUST use the system font, with tabular figures for numbers, at these sizes at 100 % scale, given in points and never in device pixels so that they hold at any display density: body text and the names on buttons and tools at the system's standard control size (13 pt on macOS, the desktop's default on Windows and Linux) and never smaller; secondary text, such as a tool's description, 1.5 pt smaller than body text and never smaller than 11 pt on macOS or 8 pt on Windows and Linux; panel titles 2 pt larger than body text. |
 | C2 | Viewport dimensions MUST be 12 px text on a halo. |
-| C3 | The smallest supported window MUST be 1280 × 800, and side panels MUST collapse to icon rails below 1440 px. |
+| C3 | The smallest supported window MUST be 1280 × 800, and side panels MUST collapse to icon rails below 1440 px at 100 % scale, and at a larger scale below as many times that width. |
 | C4 | Hit targets MUST be at least 24 × 24 px. |
 | C5 | Every focused control MUST show a visible focus ring. |
 | C6 | When the system asks for reduced motion, camera moves MUST cut and playback MUST step. |

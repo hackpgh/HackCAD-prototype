@@ -51,6 +51,7 @@ Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the
 - **Faces** have one colour and are shaded by the direction they face, so three sides of a box differ.
 - **Edges** are strips as wide as the line, in pixels of the screen. WebGPU's own lines are one pixel wide.
 - The picture is smoothed with four samples per pixel. The depth runs from 1 near to 0 far, which keeps far things exact.
+- Lines are as many times thicker as the [interface scale](window.md#interface-scale) says, and the picture still has every pixel of the screen, so they stay sharp.
 - Colours come from `viewColours()` in `theme.h`. Tests measure their contrast (UXR-SHELL-002.C3).
 - A project without bodies shows the three origin planes, 100 mm wide, in grey. They cannot be selected yet.
 
@@ -142,7 +143,7 @@ panel over the view, then the tool. The hint bar says so with guided mode off to
 ### The view cube and the axis widget
 
 `ViewCorner` shows one of them, as `Settings::cornerWidget()` says; the setting belongs to the member's [profile](units-and-types.md). Both have the same
-place, 84 by 84, so the button under them stays under the pointer.
+place, 84 by 84 at 100 %, so the button under them stays under the pointer.
 
 - Each ball is a real button without a picture of its own, named such as "X: Right view", so Tab and a screen reader reach it. The widget draws all
   of them, the nearest last, and `ballAt()` finds them in the same order.
@@ -154,7 +155,7 @@ place, 84 by 84, so the button under them stays under the pointer.
 ### The corner with the controls
 
 `Viewport::placeControls()` holds the controls as a list of rows, each aligned to the right: the cube or the axis widget, the button that swaps them, Pan and Orbit, the projection. It also sets
-the smallest size of the view, so the column always fits, whatever the size of the letters. A further control needs:
+the smallest size of the view, so the column always fits, whatever the size of the letters. Where the view is too low for that at a larger [interface scale](window.md#interface-scale), the projection goes beside Pan and Orbit. A further control needs:
 
 1. A place in that list, and to be made in the order in which Tab reaches it.
 2. A window of its own, in `startGraphics()`, and to be hidden in `showProblem()`.
@@ -162,7 +163,7 @@ the smallest size of the view, so the column always fits, whatever the size of t
 
 ## Selecting
 
-`pick()` looks for a vertex within 6 units of the desktop, then for an edge, then for a face. Vertices and edges hidden by a face are skipped. An
+`pick()` looks for a vertex within 6 units of the desktop, times the [interface scale](window.md#interface-scale), then for an edge, then for a face. Vertices and edges hidden by a face are skipped. An
 `Item` is the ID of a feature, a kind, and the number that the mesh gives the face, edge or vertex.
 
 A tree of boxes over the triangles makes the search short. It is built when a body is searched for the first time.

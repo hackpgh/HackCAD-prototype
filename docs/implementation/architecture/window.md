@@ -5,7 +5,7 @@ title: Window and projects
 # Window and projects
 
 What the window shows, how a project is created, opened, saved and closed without losing work, and where an issue puts its tools and
-panels. It realizes part of A-UI-1 and implements R-APP-011, R-TYPE-003 to R-TYPE-006, R-TYPE-008, R-TYPE-015 and R-TYPE-016.
+panels. It realizes part of A-UI-1 and implements R-APP-011, R-APP-026, R-TYPE-003 to R-TYPE-006, R-TYPE-008, R-TYPE-015 and R-TYPE-016.
 
 ## Who does what
 
@@ -43,6 +43,7 @@ flowchart TD
 | `command_search.h`, `search_index.h` | The command search, and what it finds in which order |
 | `type_dialog.h` | Project type and tool sets, DLG-SHELL-01 |
 | `status_bar.h` | Save state, units, what is selected, one message |
+| `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
 
 `Project::isClosed()` is true until something was created, opened or restored, and the start screen shows as long. There is always a document
@@ -85,7 +86,7 @@ A project without a file keeps its name in the core and in the recovery data. On
 There is one set of regions and one 3D view. A workspace changes what is in them, never where they are. Each workspace remembers its
 camera, and the selection and the undo list belong to the project, so a change of tab cannot lose them. An active tool ends as with Esc, and so does [Pan or Orbit](viewport.md).
 
-From 1440 px the panels are beside the view; their edges can be dragged and the widths are remembered. Below that, rails with icons remain, and a
+From 1440 px, times the [interface scale](#interface-scale), the panels are beside the view; their edges can be dragged and the widths are remembered. Below that, rails with icons remain, and a
 panel opens over the view. It has a window of its own then, because the [3D view](viewport.md) would cover it otherwise.
 
 Window place, panel widths and the last ten projects are kept in the [settings](units-and-types.md). A window whose screen is gone comes back on
@@ -138,12 +139,52 @@ flowchart LR
 
 - **Size:** `ToolBar::useFont()` gives the tools the size of the app's font, because macOS has a font of 10 pt for every `QToolButton`. The bar's height
   comes from the font too: 34 px at 13 pt, more when the text is larger. It follows `QApplication::setFont()`, so never set a size or a style sheet on
-  one of its buttons: a style sheet keeps the old font.
+  one of its buttons: a style sheet keeps the old font. The interface scale uses the same way.
 - **A tool that cannot be used** is drawn by `ToolButton` in the palette's `PlaceholderText`, without a reaction to the pointer; its tooltip says why. This is so for
   disabled actions, and with "Show all tools" on also for tools that start but first ask for a selection. The menus under "More ▾" use the same grey.
 - **Smaller text**, such as a description, takes `smallFont()` from `theme.h`: 1.5 pt smaller, not below 11 pt on macOS or 8 pt elsewhere.
 
 To fill a region, put the content into it in `WorkspaceFrame`. Until then it shows its name or its empty text (R-TYPE-004.C6).
+
+## Interface scale
+
+Settings > Appearance sets it, from 100 % to 200 % in steps of 25 %. It is in the member's [profile](units-and-types.md); a profile without it, or with another
+number, opens at 100 % or the nearest step.
+
+**Decision: HackCAD scales itself; Qt's own scale factor is not used.** R-APP-026.C1 asks for a change at once and without a restart. Qt reads
+`QT_SCALE_FACTOR` once, before the application starts, and the function that changes it later is private, does not touch open windows, and would scale the
+window of the 3D view a second time. The price is a rule for everyone who writes a size:
+
+> Every size in the code is the size at 100 %, and goes through `interface_scale.h`.
+
+| Where the size is | What to use |
+|---|---|
+| Painted in `paintEvent()`, or returned from `sizeHint()` | `scaled(8)`, asked for each time |
+| Set once on a widget or a layout | `setScaledMargins()`, `setScaledFixedWidth()` and the like, or `whenScaled(owner, fit)` for anything else |
+| A font | Nothing, when it is the app's or comes from `smallFont()`. One that was set on a widget has to be set again in `whenScaled()` |
+| The size of a dialog | `fitToScreen()` when it is made and `fitWhenScaled()` for later, with its content in a `QScrollArea` |
+| A position of the mouse, or how far a drag goes before it counts | Never scaled. Only the reach for picking a vertex or an edge is |
+
+```mermaid
+flowchart LR
+  choice["Settings::setScale()"] -->|scaleChanged| set["setInterfaceScale()"]
+  set --> style["Style and fonts<br/><small>InterfaceStyle, applyInterfaceFonts()</small>"]
+  style --> fits["Every whenScaled()"]
+  fits --> forget["Remembered sizes<br/>are dropped"]
+  forget --> windows["Every fitWhenScaled()"]
+```
+
+- It comes on top of the system's scale: the units of Qt stay those of the desktop, and the 3D view still draws one pixel for one pixel of the screen.
+- At 100 % Qt's plain Fusion style is in use, without `InterfaceStyle`, so nothing changes for who never sets a scale.
+- **It can always be undone.** Dialogs are never larger than the screen and scroll, so "Interface scale" can be reached at 200 % in a window of 1280 × 800, by the menu, the
+  command search and the keyboard.
+- **When there is little room**, at more than 100 % only: the start screen puts its parts below one another, the projection button goes beside Pan and Orbit, tabs lose
+  some of their padding, the search field shows as much of its words as fits, headers of groups show fewer letters, and the report dialog shows fewer lines.
+- **Not scaled:** the menu bar at the top of the screen on macOS, title bars, and the dialogs for files. The system draws them.
+- macOS has fonts of its own for some sorts of widgets. `QApplication::setFont()` takes them away, so `applyInterfaceFonts()` gives each back at its new size.
+
+High contrast also needs `InterfaceStyle`, because the lines of Fusion are only a little darker than the ground and cannot be seen on black. "System"
+follows light and dark, not the system's setting for more contrast.
 
 ## Command search
 
@@ -156,7 +197,7 @@ over it, so the window keeps its focus for afterwards.
   what can be used now comes first, then what the project has. The group with the best match is on top.
 - Capitals and accents do not count, and every word that was typed has to be found.
 - Choosing a tool goes to the workspace Model first, if another one is open. It never changes the project type.
-- A tool or shelf that does not exist yet is found, says so, and cannot be chosen. So a person learns that it is coming.
+- A tool, shelf or setting that does not exist yet is found, says so, and cannot be chosen. So a person learns that it is coming.
 - The last five tools are kept in the settings of the computer, under "Recent".
 - **Speed (R-TYPE-008.C2):** `openOver()` builds the list of everything that can be found once, and each key searches it again and fills the list; a key
   takes about 2 to 15 ms on a Mac, the first key of the window included. `itIsFast` waits until the window and the search are on the screen, because the
@@ -175,6 +216,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice. Runs a second time at 200% |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
+| `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live and opened so: nothing cut off or overlapping, the same size both ways; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion |
 | `status_bar_test` | What is selected, areas and lengths, the time of a rebuild, shortened texts |
 
 `tests/shell/answer.h` presses the buttons of questions and cancels one that nobody expected, so a test fails instead of waiting. The dialogs for
@@ -193,6 +235,9 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 - **Regions with little in them:** the command search has no help topics and no library items, the library names the shelves of the type or tool set and has nothing on them,
   the properties name only what is selected, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
   and no dragging; the timeline has no rollback bar.
+- **Interface scale:** with "Show all tools" on, the names of groups are shortened at 200 % in a narrow window; the tooltip has the whole name.
+- **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units
+  in the status bar (22 px), the balls of the axis widget (16 and 10 px), and the rows of the tree, the library and lists.
 - **Toolbar:** icons and names only. Pictures, their switch and the hover card with the description (R-TYPE-016.C3) come with issue 38; a tooltip gives the name or the reason.
 - **Printer and bed check** (SCR-SHELL-04.E5) is missing, since there are no printers yet.
 - **Most tools cannot be used yet.** Each comes with its own issue, so "Show all tools" is mostly a list of what is coming.

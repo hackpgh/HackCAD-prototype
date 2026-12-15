@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.8.10 | 2026-12-15 | `REQ.TYPE` | As built (#157): the side panels become rails below 1440 px times the interface scale |
 | 0.8.9 | 2026-12-15 | `REQ.TYPE` | Toolbar headers that shrink and open the groups of Show all tools (#156) |
 | 0.8.8 | 2026-12-15 | `REQ.VIEW` | As built (#154): the axis widget's drag also begins on a ball, after 4 px, and along the ring only the horizon tilts |
 | 0.8.7 | 2026-12-15 | `REQ.VIEW` | As built (#153): a pan or orbit that begins just beside the model takes hold of the edge or corner in reach |

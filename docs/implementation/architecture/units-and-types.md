@@ -37,7 +37,7 @@ flowchart TD
 | `src/shell/project_types.h` | `ProjectTypes`: reads the types on a thread and keeps what was wrong |
 | `src/shell/settings.h` | `Settings`: what a member or a computer chose |
 | `src/shell/profile_store.h` | `ProfileStore`: the settings that go with a member, in a folder and in a copy |
-| `src/shell/settings_dialog.h` | `SettingsDialog`: the pages Navigation (the two styles, and the table "Scroll and trackpad"), Learning and Files so far. It opens as high as its highest page needs, and scrolls where the screen is smaller |
+| `src/shell/settings_dialog.h` | `SettingsDialog`: the pages Appearance (theme and [interface scale](window.md#interface-scale)), Navigation (the two styles, and the table "Scroll and trackpad"), Learning and Files so far. It opens as high as its highest page needs, and scrolls where the screen is smaller |
 | `src/shell/type_dialog.h` | `TypeDialog` and `changeType()`: another type or other tool sets for the open project |
 | `src/shell/length_field.h` | `LengthField`: the field for a length |
 
@@ -101,7 +101,7 @@ reaches the windows at once. File ▸ Settings… opens the dialog; on macOS it 
 
 ### The profile of a member
 
-Guided mode, "Show all tools", the [groups of the toolbar that are shrunk](window.md#groups-that-shrink) and the navigation belong to the member. `ProfileStore` keeps them in `hackcad-settings.json` in the profile folder that page Files
+Theme, interface scale, guided mode, "Show all tools", the [groups of the toolbar that are shrunk](window.md#groups-that-shrink) and the navigation belong to the member. `ProfileStore` keeps them in `hackcad-settings.json` in the profile folder that page Files
 names, each with the time of its last change:
 
 `{"schema":1,"settings":{"guided":{"value":false,"changed":1797206400000}}}`
@@ -144,6 +144,7 @@ A test makes `Settings` without a file name, or with one in a temporary folder.
 - **No screen of the app shows a length yet.** `LengthField` is finished and tested, and waits for the first panel with a dimension.
 - **No formulas** in `LengthField`. The field for values with formulas is `ValueField` ([Parameters and formulas](parameters.md)).
 - **Things made with a tool set** cannot be opened for editing after the set is gone, because nothing can be made with one yet (R-TYPE-007.C5).
-- **The settings have four of six pages** (Tester reports is in [Tester reports](reports.md)). Theme, scale and language have no control; the profile keeps them if another version sets them. Page Learning has only
+- **The settings have five of six pages** (Tester reports is in [Tester reports](reports.md)). On the page Appearance the [scale](window.md#interface-scale) and the theme can be chosen; "Language" shows English and cannot be
+  changed, because there is no translation yet; the command search finds it and says the same. Page Learning has only
   guided mode.
 - **Guided mode** does not yet change the toolbar's pictures or how dimensions look, and no hint can be dismissed (R-TYPE-009.C6).
