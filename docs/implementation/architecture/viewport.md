@@ -5,7 +5,7 @@ title: 3D view
 # 3D view
 
 How the model gets onto the screen, how the camera moves and how something is selected. It realizes A-REND-1 and part of A-UI-1
-as far as they are built, and implements R-VIEW-001, R-VIEW-002, R-VIEW-003 and R-VIEW-013.
+as far as they are built, and implements R-VIEW-001, R-VIEW-002, R-VIEW-003, R-VIEW-013 and R-VIEW-014.
 
 On 14 December 2026 every test of the 3D view passed on GitHub's Mac, Windows and Linux computers (run 49374607812) and on a Mac here.
 GitHub's Windows and Linux computers have no graphics hardware and draw with the processor: 500,000 triangles take 144 ms a picture on
@@ -27,14 +27,18 @@ flowchart TD
 
 | File | What it does |
 |---|---|
-| `src/render/camera.h` | `Camera`: where the model is seen from; orbit, pan, zoom, fit, the standard views |
+| `src/render/camera.h` | `Camera`: where the model is seen from; orbit, pan, zoom, fit, the standard views, free rotation and the way back to upright |
+| `src/shell/camera_turn.h` | `CameraTurn`: the animated jumps, and an orbit that stands a tilted model up first |
 | `src/render/scene.h` | `Scene` and `Body`: copies of the meshes, `pick()`, `inside()` for boxes, `chain()` for tangent edges |
 | `src/render/renderer.h`, `shaders.h` | `Renderer`: draws a scene into a window or a picture |
 | `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
 | `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
+| `src/shell/view_corner.h` | `ViewCorner`: the place in the corner, which of the two widgets is in it, and the button that swaps them, SCR-SHELL-06.E8 |
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
+| `src/shell/axis_widget.h` | `AxisWidget`: the ring with the balls, SCR-SHELL-06.E7 |
+| `src/shell/picture_button.h` | `PictureButton`: a button with a drawn picture, for E8 to E10 |
 | `src/shell/view_modes.h` | `ViewModes`: the buttons Pan and Orbit, which of them is on, and the pointer for orbiting; SCR-SHELL-06.E9 and E10 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
 | `src/shell/native_window.h` | The window handle of a widget, per system |
@@ -55,9 +59,9 @@ Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the
 With Qt's platforms `cocoa`, `windows` and `xcb` the renderer draws into the widget's own window. A widget with its own window lies over
 everything that Qt paints, therefore:
 
-- The view cube and the selection box are drawn by the renderer; the cube as a picture that Qt made.
+- The view cube or the axis widget, and the selection box, are drawn by the renderer; the first two as a picture that Qt made, with the mark of a ball that has the focus.
 - The outline of the selection box lies on whole pixels. Between two it would have half its colour on both.
-- The buttons "Pan", "Orbit" and "Perspective" and the message have windows of their own, and so has a side panel that [opens over the view](window.md). Any other control over the view needs the same.
+- The buttons "Show axes", "Pan", "Orbit" and "Perspective" and the message have windows of their own, and so has a side panel that [opens over the view](window.md). Any other control over the view needs the same.
 - `main.cpp` sets `AA_DontCreateNativeWidgetSiblings`, without which every other widget of the window would get one too.
 
 On other platforms, which means Wayland and tests without a display, the renderer makes a picture and the widget paints it.
@@ -78,7 +82,9 @@ Windows refuses with error 87. `start()` therefore gives Dawn the system folder,
 
 ## Camera
 
-The camera has a centre, two angles and a height. The second angle stops at straight up and down, so upright edges stay upright.
+The camera has a centre, two angles, a tilt and a height. The second angle stops at straight up and down, so upright edges stay upright.
+The tilt is how far the camera is rolled about its view direction. It is 0 except after a drag on the axis widget, and with 0 everything is
+computed as before there was a tilt.
 Orthographic and perspective show the plane through the centre at the same size.
 
 An orbit turns around what is under the pointer, or the centre of the model, and a pan keeps the same point under the pointer. `pivotAt()` finds it: a
@@ -89,6 +95,19 @@ fraction of a pixel beside an edge moved the model about a tenth less or more th
 buttons, as page Navigation of the [settings](units-and-types.md) says. A jump takes 200 ms, and none when the system asks for less motion and Qt is 6.12 or newer.
 
 Each workspace has its own camera: `place()` and `setPlace()` keep and restore it.
+
+### Free rotation
+
+Only the axis widget tilts the view (R-VIEW-014). `Camera::roll_ball()` turns the model like a ball as large as the ring: a drag across the ring is
+180°, and a drag along it tilts the horizon. `rotate()` turns the three directions of the camera and then reads the angles and the tilt from
+them, so nothing stops or jumps at the poles.
+
+Straight above and below the model a tilt and an orbit about the vertical are the same movement. There the turn is put into the azimuth, the tilt is 0
+and `is_upright()` is true.
+
+`CameraTurn::orbit()` takes every other orbit. With a tilt it turns the model upright in 200 ms, keeps the view direction, and adds what is dragged
+meanwhile. At the end what was grabbed is under the pointer again. A pan, a zoom or a press on the corner during that time first arrives at the upright
+view. Pan, zoom and "Zoom to fit" keep a tilt; a standard view ends it.
 
 ### Scrolling and dragging
 
@@ -120,9 +139,21 @@ with a left drag work as before.
 The viewport owns the mode. `WorkspaceFrame` ends it when a tool starts, the workspace changes or another project opens. Esc ends the mode first, then a
 panel over the view, then the tool. The hint bar says so with guided mode off too, because the left button does something unusual.
 
+### The view cube and the axis widget
+
+`ViewCorner` shows one of them, as `Settings::cornerWidget()` says; the setting belongs to the member's [profile](units-and-types.md). Both have the same
+place, 84 by 84, so the button under them stays under the pointer.
+
+- Each ball is a real button without a picture of its own, named such as "X: Right view", so Tab and a screen reader reach it. The widget draws all
+  of them, the nearest last, and `ballAt()` finds them in the same order.
+- A press on the widget waits: up to 4 px it is a click, which turns to the view of a ball and does nothing beside one. Farther, it rotates, also when it
+  began on a ball. A press in the outer fifth of the ring, off the balls, holds the ring and tilts.
+- The red and the green are darker than in the mockup, so that a white letter on them has a contrast of 4.5. In dark colours the balls are light and
+  their letters dark.
+
 ### The corner with the controls
 
-`Viewport::placeControls()` holds the controls as a list of rows, each aligned to the right: the cube, Pan and Orbit, the projection. It also sets
+`Viewport::placeControls()` holds the controls as a list of rows, each aligned to the right: the cube or the axis widget, the button that swaps them, Pan and Orbit, the projection. It also sets
 the smallest size of the view, so the column always fits, whatever the size of the letters. A further control needs:
 
 1. A place in that list, and to be made in the order in which Tab reaches it.
@@ -158,6 +189,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `scene_tests` (label `core`) | Nothing |
 | `viewport_render_test`, `viewport_camera_test`, `viewport_pick_test` | A graphics device, no display. They share `tests/shell/viewport_fixture.h`; `viewport_render_test` runs a second time at 200 % scale as `shell.viewport_render_test_at_200_percent` |
 | `viewport_buttons_test` | A graphics device, no display. Pan and Orbit in the whole window: moving, the ways out, names and keys, small windows with large letters |
+| `viewport_axes_test` | A graphics device, no display. The axis widget in the whole window: the choice, places and colours, free rotation, back to upright, names and keys |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
 Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
@@ -170,6 +202,8 @@ Without a device the programs that need one are reported as skipped, with the re
 - R-VIEW-002.C12: some window managers on Linux keep Alt and left drag for moving windows. HackCAD then gets no drag.
 - Scrolling with keys was tested with made events only, not yet with a real trackpad or wheel on any system.
 - The buttons Pan and Orbit were tested with made events; their names were not yet heard with a screen reader.
+- R-VIEW-014.C8: the label and the markers of the bottom view are not built (R-VIEW-004). `is_upright()` is what they have to ask.
+- The axis widget was tested with made events; its names were not yet heard with a screen reader.
 - A drawing shows no selection yet, because there are no drawings.
 - A-REND-1.K2: no lighter meshes for large models.
 - A-UI-1.K2: meshes are fetched on the thread of the user interface, because the core allows only one thread. A large body holds up the window.

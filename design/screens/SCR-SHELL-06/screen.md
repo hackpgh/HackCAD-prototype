@@ -2,15 +2,15 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.5.0
-rev: 4
+version: 0.6.2
+rev: 5
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 S1 S4 S5 S6 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 A3), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
 satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34]
-hash: 2721393763f2
+hash: 26a7c402a731
 pins: [definition@0.4.0]
 refs: [DLG-SHELL-03]
 ---
@@ -40,7 +40,7 @@ I6: choosing a display mode or look keeps the camera and the selection
 I7: Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, or the whole model when nothing is selected; the menu also lists the seven views and "Perspective"
 I8: scrolling, the same in both styles: a plain wheel or a two-finger drag zooms at the pointer; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
 I9: Option (Alt) + left-drag acts as the middle button: it orbits in SketchUp style and pans in Fusion style, and with Shift as well it does the other; Option + left click without a drag selects as a plain click does
-I10: dragging the ring of E7, or anywhere inside it but a ball, turns the model freely like a ball in the hand, about the point in the middle of the view: any direction, the horizon may tilt and the model may turn over (S5)
+I10: dragging E7 turns the model freely like a ball in the hand, about the point in the middle of the view: any direction, the horizon may tilt and the model may turn over (S5); along the ring only the horizon tilts; a drag that begins on a ball turns the model too, once the pointer has moved 4 px, so a shaking hand still clicks (I11)
 I11: clicking a ball of E7 turns to the view from that side, upright, as the cube faces do: X right, −X left, −Y front, Y back, Z top, −Z bottom
 I12: clicking E8 swaps E1 and E7; the choice is saved for the member at once
 I13: clicking E9 or E10 turns its mode on and the other off (S6); clicking it again, Esc, or starting a tool ends it
