@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.6.0
+spec_version: 0.6.1
 status: draft
 updated: 2026-12-14
 page_id: REQ.APP
@@ -452,13 +452,13 @@ The first scripts cover step 1 of three tutorials: the bins (S7: a 3D print proj
 
 **Requires:** R-APP-906
 
-**Requirement.** After each scripted step the harness saves a picture of the window, with the 3D view included. The window is always 1440 × 900 at a scale of 1, in the light theme, with animations and the text cursor off. If the step has an accepted baseline for that operating system, the two are compared: a pixel counts as different when any colour channel differs by more than 8 of 255, and the step fails when more than 0.1% of pixels differ. The run then keeps the new picture, the baseline and a picture of the differences.
+**Requirement.** After each scripted step the harness saves a picture of the window, with the 3D view included. The window is always 1440 × 900 at a scale of 1, in the light theme, with animations off and a text cursor that does not blink. If the step has an accepted baseline for that operating system, the two are compared: a pixel counts as different when any colour channel differs by more than 8 of 255, and the step fails when more than 0.1% of pixels differ, or more than 64 pixels of one 32 × 32 square, so that one moved button is not lost in a large window. The run then keeps the new picture, the baseline and a picture of the differences.
 
-If there is no baseline yet, the step does not fail for that reason; it is listed as "not accepted" and its picture is kept. A person accepts a picture with one command, `python3 tools/baselines.py accept S7.01 --os linux --from <folder>`, which copies it into the repository, where the change is seen in review. Nothing accepts pictures automatically, and the tutorial pictures are never used.
+If there is no baseline yet, the step does not fail for that reason; it is listed as "not accepted" and its picture is kept. Beside each baseline the accept command keeps how it was taken: the Qt version, what drew the 3D view and the font. A step taken another way is listed as "not comparable" and does not fail either, because a new Qt, another graphics driver on GitHub's computers or another default font changes many pixels without anything being wrong. A person accepts a picture with one command, `python3 tools/baselines.py accept S7.01 --os linux --from <folder>`, which copies it into the repository, where the change is seen in review. Nothing accepts pictures automatically, and the tutorial pictures are never used.
 
-**Rationale.** The app's own earlier look is the only fair thing to compare with; the tutorial pictures are drawings (plan section 0). Baselines are kept per system because fonts and graphics drivers differ. Accepting from a downloaded CI folder lets a Mac user accept the Windows picture. A plain Qt window grab misses a 3D view drawn on its own surface, so the view is read back from the renderer and placed in the picture. Size, tolerance, file names and the command are assumed.
+**Rationale.** The app's own earlier look is the only fair thing to compare with; the tutorial pictures are drawings (plan section 0). Baselines are kept per system because fonts and graphics drivers differ. Accepting from a downloaded CI folder lets a Mac user accept the Windows picture. A plain Qt window grab misses a 3D view drawn on its own surface, so the view is read back from the renderer and placed in the picture. Size, tolerance, file names and the command are assumed. The square was added as built (#10): a flat toolbar button moved by 10 pixels changes about 200 pixels, well under 0.1% of the window.
 
-**Verification.** Small changes inside the tolerance pass and larger ones fail, with all three pictures kept. Missing baselines are listed. Only the accept command changes a baseline.
+**Verification.** Small changes inside the tolerance pass and larger ones fail, with all three pictures kept; a run of the same build passes again. Missing baselines are listed, and so are baselines taken another way. Only the accept command changes a baseline.
 
 ---
 
@@ -580,6 +580,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6.1 | 2026-12-14 | as built (#10): the stuck-step test shortens the wait and checks the 30 s default; Create's action is disconnected in a test, not a separate build; as built (#10): a step also fails when more than 64 pixels of one 32 x 32 square differ, so a moved button is caught; a baseline taken with another Qt, graphics device or font is not comparable (C9, TC-5); TC-2 compares with an empty view; the text cursor does not blink. CR-1 holds most of this under the summary meant for R-APP-906 |
 | 0.6.0 | 2026-12-14 | as built (#149): the project view also gives the type in use and the precision; each view has query:/view: entries in the schema, so a new view keeps the schema version |
 | 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
 | 0.4.5 | 2026-12-14 | as built (#8): a test of the question that the app asks; as built (#8): the shortcuts are also tested in another workspace; as built (#8): the question before another project takes the place of the open one, and what happens when saving fails |
@@ -590,6 +591,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.6.0 | 2026-12-14 | as built (#149): the project view also gives the type in use and the precision; each view has query:/view: entries in the schema, so a new view keeps the schema version |
 | 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
 | 0.4.5 | 2026-12-14 | as built (#8): a test of the question that the app asks; as built (#8): the shortcuts are also tested in another workspace; as built (#8): the question before another project takes the place of the open one, and what happens when saving fails |
 | 0.4.4 | 2026-12-14 | as built (#7): what counts as rounded, its mark, and the exact millimetres on hover |

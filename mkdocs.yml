@@ -123,6 +123,7 @@ nav:
       - 3D view: implementation/architecture/viewport.md
       - Units and project types: implementation/architecture/units-and-types.md
       - Screens and mockups: implementation/architecture/screens.md
+      - Tutorial steps as tests: implementation/architecture/acceptance.md
       - Automatic builds: implementation/architecture/ci.md
       - Requirements status: implementation/requirements-status.md
   - User Guide:

@@ -12,6 +12,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [3D view](architecture/viewport.md)
 - [Units and project types](architecture/units-and-types.md)
 - [Screens and mockups](architecture/screens.md)
+- [Tutorial steps as tests](architecture/acceptance.md)
 - [Automatic builds](architecture/ci.md)
 
 ## Build and run

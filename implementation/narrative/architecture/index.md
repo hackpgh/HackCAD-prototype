@@ -18,6 +18,7 @@ The build, a document that changes by commands, a first piece of geometry, a 3D 
 | `CMakeLists.txt`, `cmake/`, `CMakePresets.json`, `vcpkg.json` | The build description and the list of libraries. |
 | `.github/`, `tools/ci/` | The [automatic builds](ci.md) of every push. |
 | `tests/shell/screens/`, `tools/screen_clauses.py` | What of each screen is built, and the copy of its design that the tests compare it with: [Screens and mockups](screens.md). |
+| `tests/acceptance/`, `tools/baselines.py` | The tutorial steps that run as tests in the window, and the accepted pictures of each: [Tutorial steps as tests](acceptance.md). |
 | `docs/dependencies.md`, `tools/check_dependencies.py` | Why each library was accepted, and the check that keeps that record complete. |
 
 ```mermaid
@@ -31,7 +32,7 @@ flowchart LR
   adapter --> kernel["Open CASCADE"]
   core --> eigen["Eigen"]
   coretests["core_tests<br/><small>GoogleTest</small>"] --> core
-  shelltests["start_window_test, edit_menu_test,<br/>recovery_test, length_field_test,<br/>member_profile_test, type_change_test,<br/>command_search_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_render_test,<br/>viewport_camera_test, viewport_pick_test,<br/>viewport_window_test<br/><small>Qt Test</small>"] --> shell
+  shelltests["start_window_test, edit_menu_test,<br/>recovery_test, length_field_test,<br/>member_profile_test, type_change_test,<br/>command_search_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_render_test,<br/>viewport_camera_test, viewport_pick_test,<br/>viewport_window_test,<br/>acceptance_test, acceptance_harness_test<br/><small>Qt Test</small>"] --> shell
 ```
 
 [Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered.
@@ -49,7 +50,7 @@ flowchart LR
 | The 3D view shows bodies, shaded with edges | Also sketches, previews, toolpaths and display modes (A-REND-1) |
 | No sketching | The components listed in the specification |
 
-Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), the [3D view](viewport.md), the [window](window.md) and the [check of screens against their mockups](screens.md).
+Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), the [3D view](viewport.md), the [window](window.md) the [check of screens against their mockups](screens.md) and the [tutorial steps as tests](acceptance.md), of which step 1 of S2, S7 and S8 exists.
 
 ## How these pages grow
 

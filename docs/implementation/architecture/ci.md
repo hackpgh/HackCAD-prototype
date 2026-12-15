@@ -45,7 +45,9 @@ The branches `docs` and `issues` do not contain the workflow, so a push to them 
 | `tools/coverage_report.py`, `tools/comment_report.py` | The reports |
 
 The download `screens-<preset>` has a picture of every built screen and a report of what is not built yet; see
-[Screens and mockups](screens.md). 
+[Screens and mockups](screens.md). The download `acceptance-<preset>` has the picture of every [tutorial step](acceptance.md), and for a
+step whose picture differs from the accepted one also that one and a picture of the differences; the page of the run lists each
+step with its verdict.
 
 ## The 3D view without a graphics device
 

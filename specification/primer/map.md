@@ -87,8 +87,8 @@ R-APP-902 | requirements | active | 0.2.0 r0 | REQ.APP | Core tests run with Goo
 R-APP-903 | requirements | active | 0.3.1 r1 | REQ.APP | Libraries are evaluated, recorded and licence-checked
 R-APP-904 | requirements | active | 0.3.2 r1 | REQ.APP | Every push builds and tests on three systems
 R-APP-905 | requirements | active | 0.2.0 r0 | REQ.APP | Memory checks, coverage and comment reports
-R-APP-906 | requirements | active | 0.5.0 r1 | REQ.APP | Tutorial steps run as scripts in the real window
-R-APP-907 | requirements | active | 0.2.0 r0 | REQ.APP | Window pictures are compared with accepted baselines
+R-APP-906 | requirements | active | 0.6.1 r2 | REQ.APP | Tutorial steps run as scripts in the real window
+R-APP-907 | requirements | active | 0.6.1 r2 | REQ.APP | Window pictures are compared with accepted baselines
 R-APP-908 | requirements | active | 0.2.0 r0 | REQ.APP | The core also builds for iPadOS and WebAssembly
 R-APP-909 | requirements | active | 0.2.0 r0 | REQ.APP | Speed is measured on every change
 R-APP-910 | requirements | active | 0.2.0 r0 | REQ.APP | Early releases are unsigned builds with an install note

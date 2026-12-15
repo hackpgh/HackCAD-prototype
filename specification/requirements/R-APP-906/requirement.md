@@ -2,15 +2,15 @@
 id: R-APP-906
 title: Tutorial steps run as scripts in the real window
 status: active
-version: 0.5.0
-rev: 1
+version: 0.6.1
+rev: 2
 page: REQ.APP
 slot: reqs
 order: 906
 source: [A-TEST-1.K1, ADR-7, SRC-29#p1, SRC-29#p7, SRC-25#p2, SRC-27#p2, SRC-24#p2]
 constrained_by: [A-TEST-1, A-UI-1, A-API-1]
 requires: [R-APP-902, R-APP-916]
-hash: 7572b74e3a28
+hash: 1a7c57a2025a
 refs: [A-API-1, A-TEST-1]
 ---
 

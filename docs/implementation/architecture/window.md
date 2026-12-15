@@ -47,6 +47,9 @@ flowchart TD
 `Project::isClosed()` is true until something was created, opened or restored, and the start screen shows as long. There is always a document
 in the core; an empty one stands in when no project is open.
 
+`Project::query(view, arguments)` reads a view of the document with `hc_query` (R-APP-916), such as `project` or `outline`, as JSON. It
+changes nothing; the [tutorial steps](acceptance.md) check their results with it.
+
 ## Work is never lost
 
 Nothing else may call `Project::create()`, `open()` or `close()`: **go through `ProjectFiles`**, which asks first.
