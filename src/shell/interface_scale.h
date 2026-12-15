@@ -59,7 +59,8 @@ void setScaledMinimumSize(QWidget &widget, const QSize &size);
 /** Gives a widget a greatest width that follows the scale. */
 void setScaledMaximumWidth(QWidget &widget, int width);
 
-/** Makes the buttons and fields of a dialog at least 24 high at 100 %, so that they can be hit (R-APP-026 C7); for when all are in it. */
+/** Makes the buttons and fields of a dialog at least 24 high at 100 %, so that they can be hit (R-APP-026 C7); for when all are in it.
+ *  Then asks everything how large it is: a window has the size that it has when the scale changes to this one. */
 void makeRoomToHit(QWidget &dialog);
 
 /** The size that a window's contents ask for, with as many lines as its texts need at that width. */

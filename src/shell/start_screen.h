@@ -7,9 +7,9 @@
 #include "project.h"
 #include "project_types.h"
 #include "settings.h"
+#include "steady_scroll_area.h"
 
 #include <QList>
-#include <QScrollArea>
 #include <QString>
 
 class QButtonGroup;
@@ -25,7 +25,7 @@ class QVBoxLayout;
 class TypeCard;
 
 /** The start screen, SCR-SHELL-01. It asks what to make and lists the last projects; others create and open them. */
-class StartScreen : public QScrollArea {
+class StartScreen : public SteadyScrollArea {
     Q_OBJECT
 public:
     /** A start screen for the types and the last projects, which must both live longer. */

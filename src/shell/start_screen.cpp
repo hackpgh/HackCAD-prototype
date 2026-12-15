@@ -18,6 +18,7 @@
 #include <QLocale>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScrollBar>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -77,10 +78,8 @@ QString folderName(const QString &folder, const QString &home) {
 }
 
 StartScreen::StartScreen(ProjectTypes &types, Settings &settings, QWidget *parent)
-    : QScrollArea(parent), m_types(types), m_settings(settings) {
+    : SteadyScrollArea(parent), m_types(types), m_settings(settings) {
     setObjectName(QStringLiteral("startScreen"));
-    setFrameShape(QFrame::NoFrame);
-    setWidgetResizable(true);
     setFocusPolicy(Qt::NoFocus); // its controls take the focus, and scroll into sight
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
@@ -282,13 +281,14 @@ QLayout *StartScreen::makeTutorial() {
 }
 
 void StartScreen::resizeEvent(QResizeEvent *event) {
-    QScrollArea::resizeEvent(event);
     arrange();
+    SteadyScrollArea::resizeEvent(event);
 }
 
 /** Puts the cards and the columns beside each other, or below each other when the interface is too large for the window. */
 void StartScreen::arrange() {
-    const int room = viewport()->width() - 2 * scaled(AROUND);
+    // As if there were a scroll bar, which depends on how the cards are put.
+    const int room = contentsRect().width() - verticalScrollBar()->sizeHint().width() - 2 * scaled(AROUND);
     const bool stacked = interfaceScale() > 1 && room < scaled(FULL_WIDTH) - 2 * scaled(AROUND);
     const auto direction = stacked ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
     for (auto *row : {m_choiceRow, m_columns})

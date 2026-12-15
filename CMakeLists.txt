@@ -71,7 +71,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/restore_dialog.h src/shell/screen_part.h src/shell/selection.cpp src/shell/selection.h src/shell/settings.cpp
         src/shell/settings.h src/shell/settings_dialog.cpp src/shell/settings_dialog.h src/shell/side_panel.cpp
         src/shell/side_panel.h src/shell/start_screen.cpp src/shell/start_screen.h src/shell/start_window.cpp
-        src/shell/start_window.h src/shell/short_label.cpp src/shell/short_label.h src/shell/status_bar.cpp src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h
+        src/shell/start_window.h src/shell/short_label.cpp src/shell/short_label.h src/shell/steady_scroll_area.cpp src/shell/steady_scroll_area.h
+        src/shell/status_bar.cpp src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h
         src/shell/tool_bar.cpp src/shell/tool_bar.h src/shell/tool_button.cpp src/shell/tool_button.h
         src/shell/tool_register.cpp src/shell/tool_register.h src/shell/sketch_bar.cpp src/shell/sketch_bar.h
         src/shell/sketch_canvas.cpp src/shell/sketch_canvas.h src/shell/sketch_mode.cpp src/shell/sketch_mode.h

@@ -3,6 +3,7 @@
 #include "camera_keys.h"
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "steady_scroll_area.h"
 #include "tester_reports_page.h"
 
 #include <QCheckBox>
@@ -18,7 +19,6 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QRadioButton>
-#include <QScrollArea>
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
@@ -63,23 +63,26 @@ private:
 };
 
 /** Holds the pages. Asks for as much height as the highest one needs; on a small screen or with large letters it scrolls. */
-class PageArea : public QScrollArea {
+class PageArea : public SteadyScrollArea {
 public:
     /** Takes the pages. */
     explicit PageArea(QWidget &pages) {
-        setFrameShape(QFrame::NoFrame);
-        setWidgetResizable(true);
         setWidget(&pages);
         whenScaled(*this, [this] { // beside the list, and no larger than the screen
-            const auto room = roomFor(*this) - scaled(QSize(LIST_WIDTH + 3 * AROUND, 2 * AROUND));
-            setMinimumSize(scaled(QSize(446, 250)).boundedTo(room));
+            setMinimumSize(scaled(QSize(446, 250)).boundedTo(room()));
             updateGeometry();
         });
     }
     QSize sizeHint() const override {
         const auto wanted = widget()->sizeHint().expandedTo(minimumSize());
-        return {wanted.width(), std::max(wanted.height(), widget()->heightForWidth(wanted.width()))};
+        const int width = std::min(wanted.width(), room().width()); // where long rows may need more lines
+        // Of all pages: the widget itself only counts their lines when the page that shows has lines to wrap.
+        return {width, std::max(minimumHeight(), widget()->layout()->totalHeightForWidth(width))};
     }
+
+private:
+    /** What the screen leaves beside the list. */
+    QSize room() const { return roomFor(*this) - scaled(QSize(LIST_WIDTH + 3 * AROUND, 2 * AROUND)); }
 };
 
 } // namespace
@@ -174,15 +177,22 @@ QWidget *SettingsDialog::appearancePage() {
     form->setContentsMargins(0, 0, 0, 0);
     form->setRowWrapPolicy(QFormLayout::WrapLongRows); // large letters on a small screen
     whenScaled(*form, [form] {
-        form->setHorizontalSpacing(scaled(12));
+        form->setHorizontalSpacing(0);
         form->setVerticalSpacing(scaled(12));
     });
+    // The room between is part of the label: Qt forgets the spacing when it decides whether a row needs two lines, and squeezes the field.
+    const auto label = [](const QString &text, QWidget *of = nullptr) {
+        auto *made = new QLabel(text);
+        made->setBuddy(of);
+        whenScaled(*made, [made] { made->setContentsMargins(0, 0, scaled(12), 0); });
+        return made;
+    };
 
     auto *themes = new QWidget;
     auto *row = new QHBoxLayout(themes);
     row->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*row, 12);
-    auto *themeLabel = new QLabel(tr("Theme"));
+    auto *themeLabel = label(tr("Theme"));
     const std::pair<ThemeChoice, std::pair<const char *, QString>> choices[] = {
         {ThemeChoice::System, {"themeSystem", tr("System")}},
         {ThemeChoice::Light, {"themeLight", tr("Light")}},
@@ -217,7 +227,7 @@ QWidget *SettingsDialog::appearancePage() {
             Qt::QueuedConnection);
     connect(&m_settings, &Settings::scaleChanged, scale, showScale);
     showScale();
-    form->addRow(tr("&Interface scale"), scale);
+    form->addRow(label(tr("&Interface scale"), scale), scale);
 
     auto *language = new QComboBox;
     language->setObjectName(QStringLiteral("language"));
@@ -226,7 +236,7 @@ QWidget *SettingsDialog::appearancePage() {
     language->setEnabled(false);
     language->setToolTip(tr("Other languages come in a later version"));
     language->setAccessibleDescription(language->toolTip());
-    form->addRow(tr("Language"), language);
+    form->addRow(label(tr("Language"), language), language);
     return page;
 }
 

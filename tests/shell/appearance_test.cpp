@@ -24,6 +24,7 @@
 #include <QRadioButton>
 #include <QScreen>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -94,7 +95,8 @@ QStringList problemsOf(const QWidget &window) {
         }
         if (const auto *button = qobject_cast<const QAbstractButton *>(part); button && !button->text().isEmpty()) {
             const auto letters = button->fontMetrics().size(Qt::TextShowMnemonic, button->text());
-            if ((needed.width() > button->width() && !button->toolTip().contains(button->accessibleName())) || letters.height() > button->height())
+            const bool saysItElsewhere = !button->accessibleName().isEmpty() && button->toolTip().contains(button->accessibleName());
+            if ((needed.width() > button->width() && !saysItElsewhere) || letters.height() > button->height())
                 problems << nameOf(*part) + u" has no room for its text, %1x%2 of %3x%4"_s.arg(part->width()).arg(part->height()).arg(needed.width()).arg(needed.height());
         }
         if (!isControl(*part) && !qobject_cast<const QLabel *>(part))
@@ -136,19 +138,18 @@ QList<Place> placesIn(const QWidget &window) {
     QList<Place> places;
     for (const auto *part : partsOf(window)) {
         if (part->inherits("QScrollBar") || part->objectName().startsWith(u"qt_scrollarea_"))
-            continue; // a text that just fits may get one or not
+            continue; // barsOf() and sizes() compare them
         const bool random = part->inherits("ShortLabel") && part->objectName().isEmpty(); // the path of a test's own folder
         places << Place{random ? QString() : nameOf(*part), placeIn(*part, window), part->font().pointSizeF()};
     }
     return places;
 }
 
-/** Where two windows differ by more than a line of text may move what is below it. */
-QStringList differences(const QList<Place> &now, const QList<Place> &wanted) {
+/** Where two windows differ by more than a number of pixels. */
+QStringList differences(const QList<Place> &now, const QList<Place> &wanted, int near) {
     if (now.size() != wanted.size())
         return {u"%1 parts and not %2"_s.arg(now.size()).arg(wanted.size())};
     QStringList found;
-    const int near = scaled(24);
     for (qsizetype i = 0; i < now.size(); ++i) {
         const auto &a = now[i], &b = wanted[i];
         const auto corners = [&](QPoint by) { return std::max(std::abs(by.x()), std::abs(by.y())) <= near; };
@@ -159,6 +160,17 @@ QStringList differences(const QList<Place> &now, const QList<Place> &wanted) {
                          + u" size %1x%2 letters %3"_s.arg(b.at.width()).arg(b.at.height()).arg(b.letters);
     }
     return found;
+}
+
+/** How large a window is, and which of its areas have a scroll bar. */
+QString sizesOf(const QWidget &window) {
+    auto sizes = u"%1x%2"_s.arg(window.width()).arg(window.height());
+    for (const auto *area : window.findChildren<QScrollArea *>())
+        if (area->isVisible())
+            sizes += u", an area of %1x%2%3%4"_s.arg(area->viewport()->width()).arg(area->viewport()->height())
+                             .arg(area->verticalScrollBar()->isVisible() ? u" with a scroll bar"_s : QString(),
+                                  area->horizontalScrollBar()->isVisible() ? u" and one below"_s : QString());
+    return sizes;
 }
 
 void settle() {
@@ -180,6 +192,7 @@ Opened openSmall(const QString &screen, const QString &state) {
 class AppearanceTest : public QObject {
     Q_OBJECT
 private slots:
+    void initTestCase();
     void init() {
         setInterfaceScale(100);
         useTheme(Theme::Light);
@@ -188,6 +201,8 @@ private slots:
 
     void everyScreen_data();
     void everyScreen();
+    void theSameWhicheverWay_data();
+    void theSameWhicheverWay();
     void theChoicesAreKept();
     void oldAndDamagedSettings();
     void theDialogWorksAtOnce();
@@ -195,6 +210,15 @@ private slots:
     void highContrast();
     void lessMotion();
 };
+
+// Letters as wide as those of another system, in percent: a second run of this test has them.
+void AppearanceTest::initTestCase() {
+    if (const int percent = qEnvironmentVariableIntValue("HACKCAD_TEST_LETTERS"); percent > 0) {
+        auto letters = QApplication::font();
+        letters.setLetterSpacing(QFont::PercentageSpacing, percent);
+        QApplication::setFont(letters);
+    }
+}
 
 void AppearanceTest::everyScreen_data() {
     QTest::addColumn<QString>("screen");
@@ -222,7 +246,8 @@ void AppearanceTest::everyScreen() {
     for (const auto *part : partsOf(window))
         if (screen.startsWith(u"DLG") && isControl(*part) && !isControl(*part->parentWidget()))
             QVERIFY2(part->width() >= 24 && part->height() >= 24, qPrintable(nameOf(*part) + u" is %1x%2"_s.arg(part->width()).arg(part->height())));
-    for (const int percent : SCALES) {
+    const bool isDialog = screen.startsWith(u"DLG");
+    for (const int percent : {100, 125, 150, 175, 200, 150, 200, 175, 125}) {
         setInterfaceScale(percent);
         settle();
         const auto problems = problemsOf(window);
@@ -232,13 +257,53 @@ void AppearanceTest::everyScreen() {
         QVERIFY2(window.width() <= window.screen()->size().width() && window.height() <= window.screen()->size().height(),
                  qPrintable(u"At %1 %: %2x%3"_s.arg(percent).arg(window.width()).arg(window.height())));
         const auto fresh = openSmall(screen, state);
-        const auto others = differences(placesIn(window), placesIn(*fresh.window));
+        if (isDialog)
+            QCOMPARE(sizesOf(window), sizesOf(*fresh.window));
+        const auto others = differences(placesIn(window), placesIn(*fresh.window), isDialog ? 0 : scaled(24)); // a line of text may move what is below it
         QVERIFY2(others.isEmpty(), qPrintable(u"Changed to %1 % and opened so:\n   "_s.arg(percent) + others.join(u"\n   "_s)));
     }
     setInterfaceScale(100);
     settle();
-    const auto others = differences(placesIn(window), atFirst);
+    const auto others = differences(placesIn(window), atFirst, scaled(24));
     QVERIFY2(others.isEmpty() || !isScreen, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
+}
+
+void AppearanceTest::theSameWhicheverWay_data() {
+    QTest::addColumn<QString>("screen");
+    for (const auto &screen : {u"DLG-SHELL-01"_s, u"DLG-SHELL-03"_s, u"SCR-SHELL-01"_s})
+        QTest::newRow(qPrintable(screen)) << screen;
+}
+
+// What scrolls looks the same in a window of one size, made larger to it or smaller: the scroll bar takes room, and what is there
+// with it and without it must not depend on what was there before. At any width, as other systems have other letters.
+void AppearanceTest::theSameWhicheverWay() {
+    QFETCH(const QString, screen);
+    for (const int percent : SCALES) {
+        setInterfaceScale(percent);
+        const auto opened = openSmall(screen, {});
+        QVERIFY(opened.window);
+        auto &window = *opened.window;
+        const auto first = window.size();
+        for (const int wider : {-120, -60, -45, -30, -20, -10, 0, 20, 60})
+            for (const int higher : {-60, -30, -20, -12, -6, 0, 6, 30}) {
+                const auto size = (first + QSize(wider, higher)).expandedTo(window.minimumSizeHint());
+                QList<Place> places[2];
+                QString sizes[2];
+                for (const int from : {0, 1}) {
+                    window.resize(from == 0 ? size + QSize(200, 300) : window.minimumSizeHint());
+                    settle();
+                    window.resize(size);
+                    settle();
+                    places[from] = placesIn(window);
+                    sizes[from] = sizesOf(window);
+                    const auto problems = problemsOf(window);
+                    QVERIFY2(problems.isEmpty(), qPrintable(u"At %1 %, %2:\n   "_s.arg(percent).arg(sizes[from]) + problems.join(u"\n   "_s)));
+                }
+                QCOMPARE(sizes[0], sizes[1]);
+                const auto others = differences(places[0], places[1], 0);
+                QVERIFY2(others.isEmpty(), qPrintable(u"At %1 %, %2, made smaller and larger:\n   "_s.arg(percent).arg(sizes[0]) + others.join(u"\n   "_s)));
+            }
+    }
 }
 
 void AppearanceTest::theChoicesAreKept() {

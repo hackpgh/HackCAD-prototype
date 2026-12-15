@@ -82,6 +82,17 @@ void forgetSizes() {
     QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
 }
 
+/** Gives everything in a window its own letters, and forgets the sizes that layouts keep from before. Qt does so when the window shows. */
+void askSizesAgain(QWidget &window) {
+    window.ensurePolished();
+    for (auto *widget : window.findChildren<QWidget *>()) {
+        widget->ensurePolished();
+        widget->updateGeometry();
+    }
+    for (auto *layout : window.findChildren<QLayout *>())
+        layout->invalidate();
+}
+
 } // namespace
 
 int nearestScale(int percent) {
@@ -165,10 +176,12 @@ void makeRoomToHit(QWidget &dialog) {
         if (isHit && !control->layout() && control->minimumHeight() == 0) // a card is as large as what is on it
             whenScaled(*control, [control] { control->setMinimumHeight(scaled(24)); });
     }
+    askSizesAgain(dialog);
 }
 
 QSize naturalSize(const QWidget &window) {
     auto wanted = window.sizeHint();
+    wanted.setWidth(std::min(wanted.width(), roomFor(window).width()));
     if (const auto *layout = window.layout(); layout && layout->hasHeightForWidth())
         wanted.setHeight(layout->totalHeightForWidth(wanted.width()));
     return wanted;

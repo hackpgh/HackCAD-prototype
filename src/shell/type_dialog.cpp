@@ -5,6 +5,7 @@
 #include "pictures.h"
 #include "screen_part.h"
 #include "short_label.h"
+#include "steady_scroll_area.h"
 
 #include <QCheckBox>
 #include <QFrame>
@@ -17,7 +18,6 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QScreen>
-#include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalBlocker>
 #include <QUuid>
@@ -103,9 +103,7 @@ TypeDialog::TypeDialog(Project &project, const ProjectTypes &types, QWidget *par
     parts->addStretch();
     makeRoomToHit(*content); // before anything asks how large it is
 
-    auto *scroll = new QScrollArea; // for many types, or large letters on a small screen
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidgetResizable(true);
+    auto *scroll = new SteadyScrollArea; // for many types, or large letters on a small screen
     scroll->setWidget(content);
     scroll->setFocusPolicy(Qt::NoFocus);
     auto *buttons = new QWidget;
@@ -143,8 +141,11 @@ TypeDialog::TypeDialog(Project &project, const ProjectTypes &types, QWidget *par
     showRows();
     if (auto *current = cards->findChild<QWidget *>(QStringLiteral("type-") + m_type))
         current->setFocus();
-    const auto wanted = [content, bottom] {
-        return content->sizeHint().expandedTo({scaled(734), 0}) + QSize(scaled(34), bottom->sizeHint().height() + scaled(46));
+    const auto wanted = [this, scroll, content, bottom] {
+        const auto hint = content->sizeHint();
+        const int width = std::min(std::max(hint.width(), scaled(734)), roomFor(*this).width() - scaled(34));
+        const int height = std::max(hint.height(), scroll->contentHeight(width));
+        return QSize(width + scaled(34), height + bottom->sizeHint().height() + scaled(46));
     };
     makeRoomToHit(*this);
     fitToScreen(*this, wanted());
