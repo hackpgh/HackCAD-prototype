@@ -2,16 +2,16 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.8.0
-rev: 7
+version: 0.8.1
+rev: 8
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 E11 S1 S4 S5 S6 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 I14 A3 A4), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
-satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-2.AC2, F-VIEW-6.AC3]
+satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-1.AC13, F-VIEW-1.AC14, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
 source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34, SRC-35, SRC-36]
-hash: 486481a6ad95
-pins: [definition@0.4.0]
+hash: 3e469dd3b70b
+pins: [definition@0.4.3]
 refs: [DLG-SHELL-03]
 ---
 
@@ -24,7 +24,7 @@ E7: Axis widget: a ring about 80 px across with balls on the axes, X red, Y gree
 E8: Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip "Show axes: drag them to turn the model freely" or "Show view cube: click a side to look at it"; one of E1 and E7 shows at a time; the choice follows the member to every project
 E9: Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Control + scroll)"
 E10: Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view (Option + scroll)", with Alt on Windows and Linux
-E11: Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 %; no frame or background until it is pointed at, focused or on
+E11: Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on
 E6: View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked
 S1: state bottom view: → E4 and E5 show, the top's features are faint ghosts, and slots hidden below the surface are dashed
 S2: state empty project: → only the origin planes show; "Zoom to fit" frames them

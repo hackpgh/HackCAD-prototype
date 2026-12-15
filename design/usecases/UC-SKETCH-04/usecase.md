@@ -13,7 +13,7 @@ screens: [SCR-SKETCH-01, DLG-SKETCH-04]
 source: [SRC-18#p18, SRC-22#p6, SRC-27#p6, SRC-27#p8]
 maturity: draft
 hash: f8d409faf644
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.4.3, design@0.8.1]
 ---
 
 G1: Put a bought part's real outline and holes into the open sketch.

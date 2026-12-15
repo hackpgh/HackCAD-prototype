@@ -14,7 +14,7 @@ screens: [SCR-SHELL-02, SCR-SHELL-08]
 flow: FL-SHELL-05
 source: [SRC-26#p14, SRC-16#p6, SRC-16#p30]
 hash: a1f7ee51a370
-pins: [definition@0.4.0, design@0.6.0]
+pins: [definition@0.4.3, design@0.8.0]
 ---
 
 G1: See a part behind others, and know why the view looks the way it does.

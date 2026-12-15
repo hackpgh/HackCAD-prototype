@@ -137,7 +137,7 @@ SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | 0.4.0 r1 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
 SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
-SCR-PARAM-01 | screens | active | 0.7.1 r2 | - | Parameters panel
+SCR-PARAM-01 | screens | active | 0.8.1 r3 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.4.0 r1 | - | Value field
 SCR-PARAM-03 | screens | active | 0.4.0 r1 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.4.0 r1 | - | Condition row
@@ -148,12 +148,12 @@ SCR-SHELL-02 | screens | active | 0.7.0 r6 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.4.6 r2 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.6.3 r3 | - | Toolbar: tool-set switcher and pictures
-SCR-SHELL-06 | screens | active | 0.8.0 r7 | - | View controls
+SCR-SHELL-06 | screens | active | 0.8.1 r8 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.4.0 r1 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.7.2 r4 | - | Sketch mode
+SCR-SKETCH-01 | screens | active | 0.8.1 r5 | - | Sketch mode
 SCR-SKETCH-02 | screens | active | 0.4.0 r1 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.4.0 r1 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.4.0 r1 | - | Dimension tool and labels
@@ -228,7 +228,7 @@ UC-MOTION-04 | usecases | active | 0.1.0 r0 | - | Design a linkage and mirror it
 UC-MOTION-05 | usecases | active | 0.1.0 r0 | - | Check a lift against its spring
 UC-PARAM-01 | usecases | active | 0.1.0 r0 | - | Change one value and let the model follow
 UC-PARAM-02 | usecases | active | 0.1.0 r0 | - | Name a number while typing it
-UC-PARAM-03 | usecases | active | 0.1.0 r0 | - | Copy a set of parameters to another project
+UC-PARAM-03 | usecases | active | 0.8.1 r1 | - | Copy a set of parameters to another project
 UC-PARAM-04 | usecases | active | 0.1.0 r0 | - | Build and export a family of sizes
 UC-PARAM-05 | usecases | active | 0.1.0 r0 | - | Let a switch turn a feature on or off
 UC-PRINT-01 | usecases | active | 0.1.0 r0 | - | Colour, lay out and check a multicolour print

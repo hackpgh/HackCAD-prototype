@@ -1487,7 +1487,7 @@ ZStack(alignment: .topLeading) {
         VStack(alignment: .leading, spacing: 6) {
           Text("Axes chosen (S4): drag the ring to turn freely").font(.caption)
           HStack(spacing: 8) { Image("SCR-SHELL-06/axes.svg").resizable().frame(width: 84, height: 84).id("E7").ref("F-VIEW-1.AC5"); Callout(7) }
-          HStack(spacing: 2) { ToolButton("◧"); ToolButton("✋"); ToolButton("⟳"); ToolButton("⬚") }
+          HStack(spacing: 2) { ToolButton("◧"); ToolButton("✋"); ToolButton("⟳"); Image("SCR-SHELL-06/floor.svg").resizable().frame(width: 24, height: 24) }
         }
         .padding(8).background(.surface).border(.separator).cornerRadius(4)
       }
@@ -1497,7 +1497,7 @@ ZStack(alignment: .topLeading) {
       At(x: 716, y: 12) {
         VStack(alignment: .trailing, spacing: 8) {
           HStack(spacing: 8) { Callout(1); Image("SCR-SHELL-06/cube.svg").resizable().frame(width: 78, height: 73).id("E1").ref("F-VIEW-1.AC1") }
-          HStack(spacing: 2) { ToolButton("✛").id("E8").ref("F-VIEW-1.AC8"); ToolButton("✋").id("E9").ref("F-VIEW-1.AC7"); ToolButton("⟳").id("E10"); ToolButton("⬚").id("E2"); ToolButton("◪").id("E3").ref("F-VIEW-2.AC2") }.id("E11")
+          HStack(spacing: 2) { ToolButton("✛").id("E8").ref("F-VIEW-1.AC8"); ToolButton("✋").id("E9").ref("F-VIEW-1.AC7"); ToolButton("⟳").id("E10"); Image("SCR-SHELL-06/floor.svg").resizable().frame(width: 24, height: 24).id("E2"); ToolButton("◪").id("E3").ref("F-VIEW-2.AC2") }.id("E11")
           HStack(spacing: 10) { Callout(8); Callout(9); Callout(10); Callout(2); Callout(3) }
           Text("Pan: drag to move the view (Control + scroll)").font(.caption).padding(5).background(.surface).border(.separator).cornerRadius(3)
         }
@@ -1551,7 +1551,7 @@ ZStack(alignment: .topLeading) {
 | Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip "Show axes: drag them to turn the model freely" or "Show view cube: click a side to look at it"; one of E1 and E7 shows at a time; the choice follows the member to every project |
 | Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Control + scroll)" |
 | Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view (Option + scroll)", with Alt on Windows and Linux |
-| Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 %; no frame or background until it is pointed at, focused or on |
+| Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on |
 | View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked |
 
 </div>

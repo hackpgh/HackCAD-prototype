@@ -2,15 +2,15 @@
 id: SCR-PARAM-01
 title: Parameters panel
 status: active
-version: 0.7.1
-rev: 2
+version: 0.8.1
+rev: 3
 area: PARAM
 serves: [F-PRM-1, F-PRM-2 (E4 E6 S3 S4)]
 satisfies: [F-PRM-1.AC1, F-PRM-1.AC2, F-PRM-1.AC5, F-PRM-2.AC1, F-PRM-2.AC2, F-PRM-2.AC3]
 source: [SRC-15#p39, SRC-16#p13, SRC-18#p4, SRC-18#p5, SRC-23#p3, SRC-25#p3, SRC-27#p3]
 maturity: draft
-hash: f7a706ba8620
-pins: [definition@0.4.0]
+hash: 34b507787bce
+pins: [definition@0.4.3]
 refs: [DLG-PARAM-03, SCR-PARAM-02, SCR-PARAM-03]
 ---
 
@@ -25,7 +25,7 @@ E8: Variants tab | beside Values | opens SCR-PARAM-03
 E9: Done button | fixed label | closes the panel
 E10: Uses list | on hover or on the count: "Width of Sketch 1, Extrude 2 distance" | a click goes to that use
 E11: More button | "More ▾" | the menu of I2 for the chosen rows
-E12: Paste set button | "Paste set…" | opens DLG-PARAM-03 with the set on the clipboard; says so in a line above the buttons when there is none
+E12: Paste set button | "Paste set…" | opens DLG-PARAM-03 with the set on the clipboard; when there is none, a red line below the list says "This isn't a set of parameters"
 S1: state empty: no project parameters → "No named values yet · Add your main sizes first, like width or wall" and + Add
 S2: state error: a formula cannot be worked out → the row is red, with the reason in a line below it; the last good value stays in force
 S3: state read-only: printer or material → grey field with a lock; the hover text names where to change it

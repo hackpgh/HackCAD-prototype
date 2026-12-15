@@ -13,7 +13,7 @@ persona: [all]
 screens: [SCR-SHELL-02, SCR-SHELL-10]
 source: [SRC-18#p28, SRC-32]
 hash: 035eeebcd64e
-pins: [definition@0.4.0, design@0.6.0]
+pins: [definition@0.4.3, design@0.8.0]
 ---
 
 G1: Read a size from the model without changing it.

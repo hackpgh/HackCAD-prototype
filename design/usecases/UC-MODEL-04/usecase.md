@@ -14,7 +14,7 @@ screens: [SCR-MODEL-02, SCR-MODEL-04]
 flow: FL-MODEL-03
 source: [SRC-16#p29, SRC-28#p5, SRC-28#p7, SRC-28#p8]
 hash: 614760c9ebbc
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.4.3, design@0.8.0]
 ---
 
 G1: Change an old sketch while seeing the finished part.

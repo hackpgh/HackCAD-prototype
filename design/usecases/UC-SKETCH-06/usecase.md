@@ -13,7 +13,7 @@ screens: [SCR-SKETCH-04, SCR-SKETCH-01]
 source: [SRC-18#p10, SRC-18#p16, SRC-18#p17, SRC-20#p7, SRC-23#p8]
 maturity: draft
 hash: bc0ca3fecfe6
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.4.3, design@0.8.1]
 ---
 
 G1: Place the intended angle and lengths, and read the sketch like a drawing.

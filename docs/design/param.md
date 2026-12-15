@@ -102,7 +102,7 @@
 
 **Alternatives and exceptions.**
 
-- **2a** the clipboard holds no set → Paste set is grey.
+- **2a** the clipboard holds no set → Paste set stays on, and a red line below the list says "This isn't a set of parameters"; nothing is added.
 
 **Postconditions and record.** The second project has its own copies. Changing one project does not change the other.
 
@@ -593,7 +593,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Done button | fixed label | closes the panel |
 | Uses list | on hover or on the count: "Width of Sketch 1, Extrude 2 distance" | a click goes to that use |
 | More button | "More ▾" | the menu of I2 for the chosen rows |
-| Paste set button | "Paste set…" | opens DLG-PARAM-03 with the set on the clipboard; says so in a line above the buttons when there is none |
+| Paste set button | "Paste set…" | opens DLG-PARAM-03 with the set on the clipboard; when there is none, a red line below the list says "This isn't a set of parameters" |
 
 </div>
 
