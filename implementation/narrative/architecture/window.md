@@ -165,7 +165,8 @@ window of the 3D view a second time. The price is a rule for everyone who writes
 | Painted in `paintEvent()`, or returned from `sizeHint()` | `scaled(8)`, asked for each time |
 | Set once on a widget or a layout | `setScaledMargins()`, `setScaledFixedWidth()` and the like, or `whenScaled(owner, fit)` for anything else |
 | A font | Nothing, when it is the app's or comes from `smallFont()`. One that was set on a widget has to be set again in `whenScaled()` |
-| The size of a dialog | `fitToScreen()` when it is made and `fitWhenScaled()` for later, with its content in a `QScrollArea` |
+| The size of a dialog | `fitToScreen()` when it is made and `fitWhenScaled()` for later, with its content in a `SteadyScrollArea` |
+| The room between the label and the field of a form whose long rows wrap | A margin of the label; the spacing of the form is 0 |
 | A position of the mouse, or how far a drag goes before it counts | Never scaled. Only the reach for picking a vertex or an edge is |
 
 ```mermaid
@@ -181,6 +182,11 @@ flowchart LR
 - At 100 % Qt's plain Fusion style is in use, without `InterfaceStyle`, so nothing changes for who never sets a scale.
 - **It can always be undone.** Dialogs are never larger than the screen and scroll, so "Interface scale" can be reached at 200 % in a window of 1280 × 800, by the menu, the
   command search and the keyboard.
+- **A window looks the same whichever way it got its size**: opened at a scale, or changed to it from a smaller or a larger one. Three things of Qt stand in the way.
+  A `QScrollArea` decides about its scroll bar from the room there was before, so where the content fits without the bar but not beside it, both stay;
+  `SteadyScrollArea` shows the bar only when the content does not fit without it. A `QFormLayout` that wraps long rows forgets its spacing when it decides, and
+  cuts off the field's text just above that width, so the spacing is part of the label. And layouts keep sizes from before a window has its letters;
+  `makeRoomToHit()` makes them ask again. Where "Theme" and its choices do not fit beside each other, the choices go below the word.
 - **When there is little room**, at more than 100 % only: the start screen puts its parts below one another, the projection button goes beside Pan and Orbit, tabs lose
   some of their padding, the search field shows as much of its words as fits, headers of groups show fewer letters, and the report dialog shows fewer lines.
 - **Not scaled:** the menu bar at the top of the screen on macOS, title bars, and the dialogs for files. The system draws them.
@@ -219,7 +225,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice. Runs a second time at 200% |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
-| `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live and opened so: nothing cut off or overlapping, the same size both ways; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion |
+| `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live, up and down, and opened so: nothing cut off or overlapping, dialogs the same to the pixel; what scrolls, made larger and smaller to the same size, over a range of widths; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion. Runs a second time with letters 30 % further apart, as other systems have wider ones |
 | `status_bar_test` | What is selected, areas and lengths, the time of a rebuild, shortened texts |
 
 `tests/shell/answer.h` presses the buttons of questions and cancels one that nobody expected, so a test fails instead of waiting. The dialogs for
