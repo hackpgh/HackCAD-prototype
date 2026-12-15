@@ -1,5 +1,6 @@
 #include "settings_dialog.h"
 
+#include "camera_keys.h"
 #include "screen_part.h"
 #include "tester_reports_page.h"
 
@@ -7,6 +8,7 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QFormLayout>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -17,6 +19,9 @@
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QVBoxLayout>
+
+#include <algorithm>
+#include <utility>
 
 namespace {
 
@@ -49,6 +54,22 @@ private:
     bool m_shift;
 };
 
+/** Holds the pages. Asks for as much height as the highest one needs; on a small screen or with large letters it scrolls. */
+class PageArea : public QScrollArea {
+public:
+    /** Takes the pages. */
+    explicit PageArea(QWidget &pages) {
+        setFrameShape(QFrame::NoFrame);
+        setWidgetResizable(true);
+        setWidget(&pages);
+        setMinimumSize(446, 250);
+    }
+    QSize sizeHint() const override {
+        const auto wanted = widget()->sizeHint().expandedTo(minimumSize());
+        return {wanted.width(), std::max(wanted.height(), widget()->heightForWidth(wanted.width()))};
+    }
+};
+
 } // namespace
 
 SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget *parent, TesterReports *reports)
@@ -66,16 +87,11 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
         addPage(QLatin1StringView("DLG-SHELL-03.E5"), tr("Tester reports"), *new TesterReportsPage(*reports));
     m_list->setCurrentRow(0);
 
-    auto *scroll = new QScrollArea; // for large letters on a small screen
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidgetResizable(true);
-    scroll->setWidget(m_pages);
-    scroll->setMinimumSize(446, 250);
     auto *layout = new QHBoxLayout(this);
     layout->setContentsMargins(16, 16, 16, 16);
     layout->setSpacing(16);
     layout->addWidget(m_list);
-    layout->addWidget(scroll, 1);
+    layout->addWidget(new PageArea(*m_pages), 1);
 
     connect(&m_types, &ProjectTypes::changed, this, &SettingsDialog::showFolder);
     connect(&m_settings, &Settings::profileFolderChanged, this, &SettingsDialog::showProfileFolder);
@@ -104,8 +120,8 @@ QList<SearchEntry> SettingsDialog::searchEntries() {
         return setting;
     };
     //: The last texts are other names that people may search for, with commas between them
-    return {entry("navigationSketchUp", tr("SketchUp style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera")),
-            entry("navigationFusion", tr("Fusion style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera")),
+    return {entry("navigationSketchUp", tr("SketchUp style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
+            entry("navigationFusion", tr("Fusion style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
             entry("guidedMode", tr("Guided mode"), tr("Learning"), tr("hints, help, tutorial, beginner, step by step")),
             entry("spaceFolder", tr("Space folder"), tr("Files"), tr("shared folder, network drive, makerspace")),
             entry("profileFolder", tr("Member profile folder"), tr("Files"), tr("my settings, roaming, user folder"))};
@@ -159,6 +175,39 @@ QWidget *SettingsDialog::navigationPage() {
     };
     add(Navigation::SketchUp, tr("SketchUp style"), "navigationSketchUp", false);
     add(Navigation::Fusion, tr("Fusion style"), "navigationFusion", true);
+
+    auto *title = new QLabel(tr("Scroll and trackpad"));
+    auto bold = title->font();
+    bold.setBold(true);
+    title->setFont(bold);
+    layout->addWidget(title);
+    auto *table = new QWidget;
+    table->setObjectName(QStringLiteral("scrollTable"));
+    auto *rows = new QGridLayout(table);
+    rows->setContentsMargins(24, 0, 0, 0);
+    rows->setHorizontalSpacing(24);
+    rows->setVerticalSpacing(4);
+    rows->setColumnStretch(1, 1);
+    const std::pair<QString, QString> gestures[] = {
+        {tr("Scroll"), tr("Zoom at the pointer")},
+        {MAC_KEYS ? tr("Option + scroll") : tr("Alt + scroll"), tr("Orbit")},
+        {MAC_KEYS ? tr("Control + scroll") : tr("Ctrl + scroll"), tr("Pan")},
+        {tr("Pinch"), tr("Zoom at the pointer")},
+        {MAC_KEYS ? tr("Option + left drag") : tr("Alt + left drag"), tr("Same as the middle button")},
+    };
+    for (int row = 0; const auto &[gesture, effect] : gestures) {
+        rows->addWidget(new QLabel(gesture), row, 0);
+        rows->addWidget(new QLabel(effect), row++, 1);
+    }
+    layout->addWidget(table);
+    if (MAC_KEYS) {
+        auto *zoom = new QLabel(tr("If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in "
+                                   "System Settings › Accessibility › Zoom, or pan with the Pan button."));
+        zoom->setObjectName(QStringLiteral("macZoom"));
+        zoom->setWordWrap(true);
+        zoom->setForegroundRole(QPalette::PlaceholderText);
+        layout->addWidget(zoom);
+    }
     return page;
 }
 

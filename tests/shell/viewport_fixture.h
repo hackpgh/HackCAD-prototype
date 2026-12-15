@@ -77,13 +77,22 @@ struct Opened {
         mouse(QEvent::MouseButtonDblClick, at, Qt::LeftButton, Qt::LeftButton);
         mouse(QEvent::MouseButtonRelease, at, Qt::LeftButton, Qt::NoButton);
     }
-    void wheel(const QPointF &at, int steps) {
-        QWheelEvent event(at, view.mapToGlobal(at), {}, {0, 120 * steps}, Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+    void wheel(const QPointF &at, int steps, Qt::KeyboardModifiers keys = {}) { wheelBy(at, {0, 120 * steps}, keys); }
+    // A wheel as each system gives it: some turn its step sideways while Shift or Alt is held.
+    void wheelBy(const QPointF &at, const QPoint &angle, Qt::KeyboardModifiers keys) {
+        QWheelEvent event(at, view.mapToGlobal(at), {}, angle, Qt::NoButton, keys, Qt::NoScrollPhase, false);
         QApplication::sendEvent(&view, &event);
     }
-    void fingers(const QPointF &at, const QPoint &by, Qt::KeyboardModifiers keys = {}) {
-        QWheelEvent event(at, view.mapToGlobal(at), by, by * 8, Qt::NoButton, keys, Qt::ScrollUpdate, false);
+    // One event of a two-finger drag; Qt on a Mac gives two eighths of a degree for a pixel.
+    void finger(const QPointF &at, const QPoint &by, Qt::ScrollPhase phase, Qt::KeyboardModifiers keys = {}) {
+        QWheelEvent event(at, view.mapToGlobal(at), by, by * 2, Qt::NoButton, keys, phase, false);
         QApplication::sendEvent(&view, &event);
+    }
+    // A whole two-finger drag.
+    void fingers(const QPointF &at, const QPoint &by, Qt::KeyboardModifiers keys = {}) {
+        finger(at, {}, Qt::ScrollBegin, keys);
+        finger(at, by, Qt::ScrollUpdate, keys);
+        finger(at, {}, Qt::ScrollEnd, keys);
     }
     void pinch(const QPointF &at, double by) {
         QNativeGestureEvent event(Qt::ZoomNativeGesture, QPointingDevice::primaryPointingDevice(), 2, at, at, view.mapToGlobal(at), by, {});

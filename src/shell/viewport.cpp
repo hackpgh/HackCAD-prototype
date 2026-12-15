@@ -39,6 +39,8 @@ using render::Vec3;
 constexpr int TURN = 200;             // milliseconds that a jump to a view takes; with the last picture less than 300
 constexpr double DEGREES = 0.4;       // per pixel of an orbit
 constexpr double ZOOM_PER_STEP = 1.2; // of the mouse wheel
+constexpr double TURN_PER_STEP = 15;  // degrees
+constexpr double PAN_PER_STEP = 0.1;  // of the height of the view
 constexpr int MARGIN = 12;
 
 Vec2 vec(const QPointF &p) { return {p.x(), p.y()}; }
@@ -60,9 +62,10 @@ bool wantsNoMotion() {
 }
 
 /** Whether the system gives a two-finger drag as such. Elsewhere a trackpad looks like a wheel. */
-bool isTwoFingerDrag(const QWheelEvent &event) {
-    return event.phase() != Qt::NoScrollPhase && event.hasPixelDelta();
-}
+bool isTwoFingerDrag(const QWheelEvent &event) { return event.phase() != Qt::NoScrollPhase; }
+
+/** The steps of the wheel on the axis that moved: some systems turn the wheel sideways while Shift or Alt is held. */
+double stepsOf(const QPointF &angle) { return (std::abs(angle.y()) >= std::abs(angle.x()) ? angle.y() : angle.x()) / 120; }
 
 } // namespace
 
@@ -412,14 +415,22 @@ void Viewport::hoverAt(const std::optional<QPointF> &at) {
     update();
 }
 
+/** Starts what the pointer does from the place where the button was pressed. */
+void Viewport::startDrag(Drag drag) {
+    m_drag = drag;
+    m_last = m_pressed;
+    if (drag == Drag::Orbit || drag == Drag::Pan) {
+        m_turn.stop();
+        m_pivot = pivotAt(m_pressed);
+    }
+    hoverAt(std::nullopt);
+}
+
 void Viewport::mousePressEvent(QMouseEvent *event) {
     m_pressed = m_last = event->position();
-    const bool shift = event->modifiers().testFlag(Qt::ShiftModifier);
+    const auto middle = middleDragMove(event->modifiers(), m_navigation) == CameraMove::Pan ? Drag::Pan : Drag::Orbit;
     if (event->button() == Qt::MiddleButton) {
-        m_turn.stop();
-        m_drag = shift == (m_navigation == Navigation::SketchUp) ? Drag::Pan : Drag::Orbit;
-        m_pivot = pivotAt(m_pressed);
-        hoverAt(std::nullopt);
+        startDrag(middle);
     } else if (event->button() == Qt::LeftButton) {
         if (const auto there = onCube(m_pressed)) {
             const auto direction = *m_cube->directionAt(*there);
@@ -433,6 +444,7 @@ void Viewport::mousePressEvent(QMouseEvent *event) {
         }
         hoverAt(m_pressed); // so that what is selected is what is lit
         m_drag = Drag::Click;
+        m_clickBecomes = event->modifiers().testFlag(Qt::AltModifier) ? middle : Drag::Box;
     } else {
         QWidget::mousePressEvent(event);
     }
@@ -440,6 +452,8 @@ void Viewport::mousePressEvent(QMouseEvent *event) {
 
 void Viewport::mouseMoveEvent(QMouseEvent *event) {
     const auto at = event->position();
+    if (m_drag == Drag::Click && (at - m_pressed).manhattanLength() >= QApplication::startDragDistance())
+        startDrag(m_clickBecomes);
     switch (m_drag) {
     case Drag::None:
         hoverAt(at);
@@ -455,13 +469,8 @@ void Viewport::mouseMoveEvent(QMouseEvent *event) {
         cameraMoved();
         break;
     case Drag::Click:
-        if ((at - m_pressed).manhattanLength() < QApplication::startDragDistance())
-            break;
-        m_drag = Drag::Box;
-        hoverAt(std::nullopt);
-        [[fallthrough]];
+        break;
     case Drag::Box:
-        m_last = at;
         update();
         break;
     }
@@ -510,39 +519,60 @@ void Viewport::mouseDoubleClickEvent(QMouseEvent *event) {
 
 void Viewport::leaveEvent(QEvent *) { hoverAt(std::nullopt); }
 
-void Viewport::wheelEvent(QWheelEvent *event) {
-    const auto at = event->position();
-    event->accept();
+/** Zooms so that what is under a place stays there. */
+void Viewport::zoomAt(const QPointF &at, double factor) {
     m_turn.stop();
     m_untouched = false;
-    if (isTwoFingerDrag(*event)) {
-        if (event->phase() == Qt::ScrollBegin || m_drag == Drag::None)
-            m_pivot = pivotAt(at);
-        const auto by = event->pixelDelta();
-        if (event->modifiers().testFlag(Qt::ShiftModifier))
-            m_camera.pan(m_pivot, vec(at), vec(at + by), viewSize());
-        else
-            m_camera.orbit(m_pivot, -by.x() * DEGREES, by.y() * DEGREES);
-    } else {
-        // macOS turns the wheel sideways while Shift is held.
-        const double steps = (event->angleDelta().y() ? event->angleDelta().y() : event->angleDelta().x()) / 120.0;
-        const auto point = m_scene.surface(m_camera, viewSize(), vec(at)).value_or(m_camera.unproject(vec(at), m_camera.centre, viewSize()));
-        m_camera.zoom(point, std::pow(ZOOM_PER_STEP, steps));
+    m_camera.zoom(m_scene.surface(m_camera, viewSize(), vec(at)).value_or(m_camera.unproject(vec(at), m_camera.centre, viewSize())), factor);
+    cameraMoved();
+}
+
+void Viewport::wheelEvent(QWheelEvent *event) {
+    event->accept();
+    const bool fingers = isTwoFingerDrag(*event);
+    const auto phase = event->phase();
+    // One gesture does one thing until it has run out, whatever happens to the keys meanwhile. Qt may tell the end of the touch
+    // before the momentum.
+    if (!fingers || phase == Qt::ScrollBegin || (m_scrollEnded && phase != Qt::ScrollMomentum)) {
+        m_scrollMove = scrollMove(event->modifiers());
+        m_scrollPivot.reset();
     }
+    m_scrollEnded = !fingers || phase == Qt::ScrollEnd;
+
+    const auto at = event->position();
+    const QPointF angle = event->angleDelta();
+    const QPointF pixels = event->hasPixelDelta() ? QPointF(event->pixelDelta()) : angle / 2;
+    if (angle.isNull() && pixels.isNull())
+        return; // a gesture begins or ends
+    if (m_scrollMove == CameraMove::Zoom) {
+        const bool sideways = !fingers || event->modifiers().testFlag(Qt::ShiftModifier);
+        zoomAt(at, std::pow(ZOOM_PER_STEP, sideways ? stepsOf(angle) : angle.y() / 120));
+        return hoverAt(at);
+    }
+    m_turn.stop();
+    m_untouched = false;
+    if (!m_scrollPivot)
+        m_scrollPivot = pivotAt(at);
+    if (m_scrollMove == CameraMove::Pan)
+        m_camera.pan(*m_scrollPivot, vec(at), vec(at + (fingers ? pixels : angle / 120 * PAN_PER_STEP * height())), viewSize());
+    else if (fingers)
+        m_camera.orbit(*m_scrollPivot, -pixels.x() * DEGREES, pixels.y() * DEGREES);
+    else
+        m_camera.orbit(*m_scrollPivot, -stepsOf(angle) * TURN_PER_STEP, 0);
     cameraMoved();
     hoverAt(at);
+    if (m_drag == Drag::None && event->modifiers().testFlag(Qt::AltModifier)) {
+        // QMenuBar takes the keyboard when Alt is released, unless the mouse was used meanwhile; a wheel does not count for it.
+        QMouseEvent used(QEvent::MouseMove, at, event->globalPosition(), Qt::NoButton, Qt::NoButton, event->modifiers());
+        QApplication::sendEvent(this, &used);
+    }
 }
 
 bool Viewport::event(QEvent *event) {
     if (event->type() == QEvent::NativeGesture) {
         const auto &gesture = *static_cast<QNativeGestureEvent *>(event);
         if (gesture.gestureType() == Qt::ZoomNativeGesture) {
-            m_turn.stop();
-            m_untouched = false;
-            const auto at = vec(gesture.position());
-            const auto point = m_scene.surface(m_camera, viewSize(), at).value_or(m_camera.unproject(at, m_camera.centre, viewSize()));
-            m_camera.zoom(point, std::max(0.1, 1 + gesture.value()));
-            cameraMoved();
+            zoomAt(gesture.position(), std::max(0.1, 1 + gesture.value()));
             return true;
         }
     }

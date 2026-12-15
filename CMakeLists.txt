@@ -58,7 +58,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h
         src/shell/type_dialog.cpp src/shell/type_dialog.h src/shell/search_index.cpp src/shell/search_index.h
-        src/shell/command_search.cpp src/shell/command_search.h src/shell/credential_store.h src/shell/feedback_sink.h
+        src/shell/camera_keys.h src/shell/command_search.cpp src/shell/command_search.h src/shell/credential_store.h src/shell/feedback_sink.h
         src/shell/github_sink.cpp src/shell/github_sink.h src/shell/report_details.cpp src/shell/report_details.h
         src/shell/report_dialog.cpp src/shell/report_dialog.h src/shell/tester_reports.cpp src/shell/tester_reports.h
         src/shell/tester_reports_page.cpp src/shell/tester_reports_page.h

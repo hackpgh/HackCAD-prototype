@@ -57,7 +57,7 @@
     "title": "Settings",
     "clauses": {
       "E1": "Page \"Appearance\": \"Theme\" (System, Light, Dark, High contrast), \"Interface scale\" (100 % to 200 % in steps of 25 %), \"Language\" | the member's settings | a change shows at once",
-      "E2": "Page \"Navigation\": \"SketchUp style\" / \"Fusion style\" | the member's settings | a picture shows the mouse buttons for each",
+      "E2": "Page \"Navigation\": \"SketchUp style\" / \"Fusion style\" | the member's settings | a picture shows the mouse buttons for each; below them, a table \"Scroll and trackpad\" lists what plain scrolling, Option (Alt) + scrolling, Control + scrolling, a pinch and Option (Alt) + left drag do (SCR-SHELL-06.I8, SCR-SHELL-06.I9), the same in both styles; on macOS a last line says \"If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in System Settings › Accessibility › Zoom, or pan with the Pan button.\"",
       "E3": "Page \"Learning\": \"Guided mode\" switch, \"Show pictures on the toolbar\" switch, \"Reset hints\" button | the member's settings | —",
       "E4": "Page \"Files\": \"Space folder\", \"Member profile folder\" with \"Choose…\" | the computer's settings | where shared profiles, libraries and member settings live",
       "E5": "Page \"Tester reports\" | DLG-HELP-02 | —",

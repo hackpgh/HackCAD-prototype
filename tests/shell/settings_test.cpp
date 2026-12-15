@@ -42,6 +42,7 @@ private slots:
     void theLastTenProjects();
     void oneProjectIsThereOnce();
     void theWindowFollowsTheNavigation();
+    void theGesturesAreListed();
     void typesOfTheSpaceFolder();
     void aFolderThatCannotBeReached();
     void faultyFilesAreNamed();
@@ -138,6 +139,40 @@ void SettingsTest::theWindowFollowsTheNavigation() {
     QCOMPARE(window.viewport().navigation(), Navigation::Fusion);
     settings.setNavigation(Navigation::SketchUp);
     QCOMPARE(window.viewport().navigation(), Navigation::SketchUp);
+}
+
+// R-VIEW-002 TC-6
+void SettingsTest::theGesturesAreListed() {
+#ifdef Q_OS_MACOS
+    const bool mac = true;
+#else
+    const bool mac = false;
+#endif
+    const auto option = mac ? u"Option"_s : u"Alt"_s, control = mac ? u"Control"_s : u"Ctrl"_s;
+    const QStringList wanted{u"Scroll"_s, u"Zoom at the pointer"_s, option + u" + scroll"_s, u"Orbit"_s, control + u" + scroll"_s, u"Pan"_s,
+                             u"Pinch"_s, u"Zoom at the pointer"_s, option + u" + left drag"_s, u"Same as the middle button"_s};
+    Settings settings(file());
+    ProjectTypes types(settings);
+    for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
+        settings.setNavigation(navigation);
+        SettingsDialog dialog(settings, types);
+        dialog.show();
+        QStringList texts;
+        const auto *table = dialog.findChild<QWidget *>(u"scrollTable"_s);
+        QVERIFY(table);
+        for (const auto *label : table->findChildren<QLabel *>()) {
+            QVERIFY(label->isVisible());
+            texts << label->text();
+        }
+        QCOMPARE(texts, wanted);
+        const auto *zoom = dialog.findChild<QLabel *>(u"macZoom"_s);
+        QCOMPARE(zoom != nullptr, mac);
+        if (zoom) {
+            QVERIFY(zoom->isVisible());
+            QCOMPARE(zoom->text(), u"If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in "
+                                   "System Settings › Accessibility › Zoom, or pan with the Pan button."_s);
+        }
+    }
 }
 
 void SettingsTest::typesOfTheSpaceFolder() {

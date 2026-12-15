@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "camera_keys.h"
 #include "project.h"
 #include "renderer.h"
 #include "scene.h"
@@ -131,6 +132,8 @@ private:
     void turnTo(const render::Direction &direction);
     void moveTo(const render::Camera &camera);
     void cameraMoved();
+    void startDrag(Drag drag);
+    void zoomAt(const QPointF &at, double factor);
     void hoverAt(const std::optional<QPointF> &at);
     std::optional<QPointF> onCube(const QPointF &at) const;
     render::View view();
@@ -148,9 +151,12 @@ private:
     bool m_untouched = true; // the member has not moved the camera, so it goes on framing the model
     Navigation m_navigation = Navigation::SketchUp;
 
-    Drag m_drag = Drag::None;
+    Drag m_drag = Drag::None, m_clickBecomes = Drag::Box; // once the pointer has moved far enough
     QPointF m_pressed, m_last;
     render::Vec3 m_pivot;
+    CameraMove m_scrollMove = CameraMove::Zoom; // of the two-finger drag that is going on, or the last one
+    bool m_scrollEnded = true;
+    std::optional<render::Vec3> m_scrollPivot;
     std::optional<render::Item> m_hovered;
 
     QList<QAction *> m_actions;

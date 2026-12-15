@@ -1,5 +1,6 @@
 // The 3D view without a display, the camera: standard views, orbit, pan and zoom, trackpad, projection, fit (R-VIEW-002).
 #include "viewport_fixture.h"
+#include "camera_keys.h"
 #include "left_behind.h"
 #include "theme.h"
 #include "view_cube.h"
@@ -8,8 +9,22 @@
 #include <QClipboard>
 #include <QLabel>
 #include <QMenu>
+#include <QMenuBar>
 #include <QPushButton>
+#include <QStyle>
+#include <QStyleFactory>
 #include <QTemporaryDir>
+
+namespace {
+
+constexpr auto CONTROL_KEY = MAC_KEYS ? Qt::MetaModifier : Qt::ControlModifier;
+
+// Whether the view is turned by as much, in degrees.
+bool turned(const render::Camera &from, const render::Camera &to, double azimuth, double elevation) {
+    return std::abs(to.azimuth - from.azimuth - azimuth) < 0.01 && std::abs(to.elevation - from.elevation - elevation) < 0.01;
+}
+
+} // namespace
 
 class ViewportCameraTest : public QObject {
     Q_OBJECT
@@ -21,6 +36,13 @@ private slots:
     void cubeCorners();
     void orbitPanZoom();
     void trackpad();
+    void oneGestureKeepsItsMove();
+    void wheelWithKeys();
+    void altScrollOpensNoMenu();
+    void optionDragIsTheMiddleButton();
+    void optionClickSelects();
+    void leftDragAsBefore();
+    void keysOfEachSystem();
     void projection();
     void zoomToFit();
     void emptyProject();
@@ -128,31 +150,237 @@ void ViewportCameraTest::orbitPanZoom() {
     }
 }
 
+// R-VIEW-002 TC-2, the trackpad
 void ViewportCameraTest::trackpad() {
+    for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
+        Opened opened(R"("width":100,"depth":100,"distance":100)");
+        auto &view = opened.view;
+        view.setNavigation(navigation);
+        const Vec3 corner{100, 0, 100};
+        opened.look(StandardView::isometric, {50, 50, 50}, 300);
+        const auto start = view.camera();
+        const auto corner_before = opened.seen(corner);
+        const auto at = corner_before + QPointF(0, 0.6), by = QPointF(60, -25);
+        const auto stays = [&] { return apart(corner_before, view.camera().project(corner, opened.size()).at) < 1; };
+
+        opened.fingers(at, {0, 60});
+        QVERIFY(view.camera().height < 300);
+        QVERIFY(turned(start, view.camera(), 0, 0));
+        QVERIFY(stays());
+        opened.fingers(at, {0, -120});
+        QVERIFY(view.camera().height > 300);
+        QVERIFY(stays());
+
+        view.setCamera(start);
+        opened.drag(Qt::MiddleButton, at, at + by, navigation == Navigation::SketchUp ? Qt::NoModifier : Qt::ShiftModifier);
+        const auto orbited = view.camera();
+        view.setCamera(start);
+        opened.fingers(at, by.toPoint(), Qt::AltModifier);
+        QVERIFY(turned(orbited, view.camera(), 0, 0));
+        QVERIFY(std::abs(view.camera().azimuth - start.azimuth) > 10);
+        QCOMPARE(view.camera().height, start.height);
+        QVERIFY(stays());
+
+        view.setCamera(start);
+        opened.fingers(at, by.toPoint(), CONTROL_KEY);
+        QVERIFY(turned(start, view.camera(), 0, 0));
+        QCOMPARE(view.camera().height, start.height);
+        QVERIFY(apart(corner_before + by, view.camera().project(corner, opened.size()).at) < 1);
+
+        view.setCamera(start);
+        opened.pinch(at, 0.25);
+        QVERIFY(view.camera().height < 300);
+        QVERIFY(stays());
+        QVERIFY(opened.selected().empty());
+    }
+}
+
+// R-VIEW-002 TC-7, the gesture. The fingers lift and the scrolling runs on: a key pressed or released meanwhile changes nothing until the next gesture.
+void ViewportCameraTest::oneGestureKeepsItsMove() {
     Opened opened(R"("width":100,"depth":100,"distance":100)");
     auto &view = opened.view;
-    const Vec3 corner{100, 0, 100};
-    opened.look(StandardView::isometric, {50, 50, 50}, 300);
-    const auto corner_before = opened.seen(corner);
-    const auto at = corner_before + QPointF(0, 0.6), by = QPointF(60, -25);
+    const QPointF at = QPointF(view.width(), view.height()) / 2;
+    const Qt::KeyboardModifiers none, option = Qt::AltModifier, control = CONTROL_KEY;
+    const auto check = [&](Qt::KeyboardModifiers first, Qt::KeyboardModifiers then, bool ends) {
+        opened.look(StandardView::isometric, {50, 50, 50}, 300);
+        auto before = view.camera();
+        const auto onlyItsMove = [&] {
+            const auto &now = view.camera();
+            const auto move = scrollMove(first);
+            const bool fits = (now.height != before.height) == (move == CameraMove::Zoom) &&
+                              !turned(before, now, 0, 0) == (move == CameraMove::Orbit) && now != before;
+            before = now;
+            return fits;
+        };
+        opened.finger(at, {}, Qt::ScrollBegin, first);
+        opened.finger(at, {9, 12}, Qt::ScrollUpdate, first);
+        QVERIFY(onlyItsMove());
+        opened.finger(at, {9, 12}, Qt::ScrollUpdate, then);
+        QVERIFY(onlyItsMove());
+        if (ends) // Qt does not always know yet that the scrolling runs on
+            opened.finger(at, {}, Qt::ScrollEnd, then);
+        opened.finger(at, {9, 12}, Qt::ScrollMomentum, then);
+        QVERIFY(onlyItsMove());
+        opened.finger(at, {}, Qt::ScrollEnd, then);
+        QCOMPARE(view.camera(), before);
+        first = then;
+        opened.finger(at, {9, 12}, Qt::ScrollUpdate, then); // a new one, whose beginning was not told
+        QVERIFY(onlyItsMove());
+    };
+    for (const auto first : {none, option, control})
+        for (const auto then : {none, option, control})
+            for (const bool ends : {false, true})
+                check(first, then, ends);
 
-    opened.drag(Qt::MiddleButton, at, at + by);
-    const auto orbited = view.camera();
-    opened.look(StandardView::isometric, {50, 50, 50}, 300);
-    opened.fingers(at, by.toPoint());
-    QVERIFY(std::abs(view.camera().azimuth - orbited.azimuth) < 1e-6);
-    QVERIFY(std::abs(view.camera().elevation - orbited.elevation) < 1e-6);
-    QVERIFY(apart(corner_before, view.camera().project(corner, opened.size()).at) < 1);
+    // Two fingers that only rest on the trackpad do not move the camera.
+    Opened resting;
+    const auto fitted = resting.view.camera();
+    resting.fingers(at, {});
+    QCOMPARE(resting.view.camera(), fitted);
+    QVERIFY(resting.view.place().untouched);
+}
 
-    opened.look(StandardView::isometric, {50, 50, 50}, 300);
-    opened.fingers(at, by.toPoint(), Qt::ShiftModifier);
-    QCOMPARE(view.camera().azimuth, 45.0);
-    QVERIFY(apart(corner_before + by, view.camera().project(corner, opened.size()).at) < 1);
+// R-VIEW-002 TC-5, the wheel
+void ViewportCameraTest::wheelWithKeys() {
+    for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
+        Opened opened(R"("width":100,"depth":100,"distance":100)");
+        auto &view = opened.view;
+        view.setNavigation(navigation);
+        const Vec3 corner{100, 0, 100};
+        opened.look(StandardView::front, {50, 50, 50}, 300);
+        const auto start = view.camera();
+        const auto corner_before = opened.seen(corner);
+        const QPointF at = corner_before + QPointF(-1, 1);
 
-    opened.look(StandardView::isometric, {50, 50, 50}, 300);
-    opened.pinch(at, 0.25);
-    QVERIFY(view.camera().height < 300);
-    QVERIFY(apart(corner_before, view.camera().project(corner, opened.size()).at) < 1);
+        for (const QPoint angle : {QPoint(0, 120), QPoint(120, 0), QPoint(0, -120), QPoint(-120, 0)}) {
+            view.setCamera(start);
+            opened.wheelBy(at, angle, Qt::AltModifier);
+            QVERIFY(turned(start, view.camera(), angle.x() + angle.y() > 0 ? -15 : 15, 0));
+            QCOMPARE(view.camera().height, start.height);
+            auto flat = view.camera(); // without perspective, upright edges are exactly upright
+            flat.perspective = false;
+            QVERIFY(std::abs(flat.project({100, 0, 0}, opened.size()).at.x - flat.project(corner, opened.size()).at.x) < 1e-6);
+
+            view.setCamera(start);
+            opened.wheelBy(at, angle, CONTROL_KEY);
+            QVERIFY(turned(start, view.camera(), 0, 0));
+            QCOMPARE(view.camera().height, start.height);
+            const auto wanted = corner_before + QPointF(angle) / 120 * (view.height() / 10.0);
+            QVERIFY(apart(wanted, view.camera().project(corner, opened.size()).at) < 1);
+        }
+        for (const QPoint angle : {QPoint(0, 120), QPoint(120, 0)}) { // a Mac turns the step sideways while Shift is held
+            view.setCamera(start);
+            opened.wheelBy(at, angle, Qt::ShiftModifier);
+            QVERIFY(view.camera().height < start.height);
+            QVERIFY(turned(start, view.camera(), 0, 0));
+        }
+        QVERIFY(opened.selected().empty());
+    }
+}
+
+// R-VIEW-002 TC-7, the menu bar. On Windows and Linux, Alt pressed and released by itself goes to the menu bar; after scrolling with it the keys stay with the view.
+void ViewportCameraTest::altScrollOpensNoMenu() {
+    Opened opened;
+    auto &view = opened.view;
+    auto &bar = *opened.window.menuBar();
+    const std::unique_ptr<QStyle> style(QStyleFactory::create(QStringLiteral("Fusion")));
+    bar.setNativeMenuBar(false);
+    bar.setStyle(style.get());
+    QVERIFY(QTest::qWaitForWindowActive(&opened.window));
+    for (const bool scrolls : {false, true}) {
+        view.setFocus();
+        QTest::keyPress(&view, Qt::Key_Alt);
+        if (scrolls)
+            opened.wheelBy({300, 300}, {120, 0}, Qt::AltModifier);
+        QTest::keyRelease(&view, Qt::Key_Alt);
+        QCOMPARE(view.hasFocus(), scrolls);
+        QCOMPARE(bar.activeAction() == nullptr, scrolls);
+    }
+    bar.setStyle(nullptr);
+}
+
+// R-VIEW-002 TC-5, the left button
+void ViewportCameraTest::optionDragIsTheMiddleButton() {
+    for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
+        Opened opened(R"("width":100,"depth":100,"distance":100)");
+        auto &view = opened.view;
+        view.setNavigation(navigation);
+        opened.look(StandardView::front, {50, 50, 50}, 300);
+        const auto start = view.camera();
+        const auto at = opened.seen({50, 0, 50}), to = at + QPointF(90, -40);
+        const std::vector<Item> chosen{{"extrude-1", Kind::body, 0}};
+        opened.window.selection().set(chosen);
+        for (const bool shift : {false, true}) {
+            const Qt::KeyboardModifiers keys = shift ? Qt::ShiftModifier : Qt::NoModifier;
+            view.setCamera(start);
+            opened.drag(Qt::MiddleButton, at, to, keys);
+            const auto wanted = view.camera();
+            QCOMPARE(wanted.azimuth != start.azimuth, shift == (navigation == Navigation::Fusion));
+            view.setCamera(start);
+            opened.drag(Qt::LeftButton, at, to, keys | Qt::AltModifier);
+            QVERIFY(turned(wanted, view.camera(), 0, 0));
+            QVERIFY(length(view.camera().centre - wanted.centre) < 1e-6);
+            QCOMPARE(opened.selected(), chosen);
+
+            // Released before the button, the key changes nothing.
+            view.setCamera(start);
+            opened.mouse(QEvent::MouseButtonPress, at, Qt::LeftButton, Qt::LeftButton, keys | Qt::AltModifier);
+            opened.mouse(QEvent::MouseMove, (at + to) / 2, Qt::NoButton, Qt::LeftButton, keys | Qt::AltModifier);
+            QVERIFY(!view.hovered());
+            opened.mouse(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
+            opened.mouse(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+            QVERIFY(turned(wanted, view.camera(), 0, 0));
+            QCOMPARE(opened.selected(), chosen);
+        }
+    }
+}
+
+// R-VIEW-002 TC-5, a click that trembles
+void ViewportCameraTest::optionClickSelects() {
+    for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
+        Opened opened(R"("width":100,"depth":100,"distance":100)");
+        auto &view = opened.view;
+        view.setNavigation(navigation);
+        opened.look(StandardView::front, {50, 50, 50}, 300);
+        const auto start = view.camera();
+        const auto at = opened.seen({50, 0, 50});
+        opened.move(at);
+        const auto face = view.hovered();
+        QVERIFY(face && face->kind == Kind::face);
+        opened.drag(Qt::LeftButton, at, at + QPointF(1, 0), Qt::AltModifier);
+        QCOMPARE(opened.selected(), std::vector<Item>{*face});
+        QCOMPARE(view.camera(), start);
+        opened.drag(Qt::LeftButton, {5, 5}, {6, 5}, Qt::AltModifier); // beside the block, as a plain click there
+        QVERIFY(opened.selected().empty());
+    }
+}
+
+void ViewportCameraTest::leftDragAsBefore() {
+    Opened opened(R"("width":100,"depth":100,"distance":100)");
+    auto &view = opened.view;
+    opened.look(StandardView::front, {50, 50, 50}, 300);
+    const auto start = view.camera();
+    const auto low = opened.seen({0, 0, 0}), high = opened.seen({100, 0, 100});
+    opened.drag(Qt::LeftButton, {low.x() - 40, high.y() - 40}, {high.x() + 40, low.y() + 40});
+    QVERIFY(!opened.selected().empty());
+    QCOMPARE(view.camera(), start);
+}
+
+// R-VIEW-002.C11: what Qt calls the keys on each system.
+void ViewportCameraTest::keysOfEachSystem() {
+    for (const bool mac : {false, true}) {
+        const auto control = mac ? Qt::MetaModifier : Qt::ControlModifier, other = mac ? Qt::ControlModifier : Qt::MetaModifier;
+        QCOMPARE(scrollMove(Qt::NoModifier, mac), CameraMove::Zoom);
+        QCOMPARE(scrollMove(Qt::ShiftModifier, mac), CameraMove::Zoom);
+        QCOMPARE(scrollMove(Qt::AltModifier, mac), CameraMove::Orbit);
+        QCOMPARE(scrollMove(control, mac), CameraMove::Pan);
+        QCOMPARE(scrollMove(other, mac), CameraMove::Zoom); // Command, or the Windows key
+    }
+#ifdef Q_OS_MACOS
+    QCOMPARE(scrollMove(Qt::MetaModifier), CameraMove::Pan);
+#else
+    QCOMPARE(scrollMove(Qt::ControlModifier), CameraMove::Pan);
+#endif
 }
 
 // R-VIEW-002 TC-3, first part
