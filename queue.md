@@ -1543,8 +1543,8 @@ entries:
   - seq: 172
     issue: 175
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-15T22:57:35Z
     queued-by: agent:specification-auditor
     started:
