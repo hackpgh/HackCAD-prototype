@@ -306,9 +306,9 @@ R-MOT-012 | requirements | active | 0.2.0 r0 | REQ.MOT | Suggest lengths and Mak
 R-MOT-013 | requirements | active | 0.2.0 r0 | REQ.MOT | Mirror a mechanism
 R-MOT-014 | requirements | active | 0.2.0 r0 | REQ.MOT | Cam, bevel and worm generators
 R-MOT-015 | requirements | active | 0.2.0 r0 | REQ.MOT | Moving weight against the spring range
-R-PRM-001 | requirements | active | 0.2.0 r0 | REQ.PRM | Names, values and formulas
+R-PRM-001 | requirements | active | 0.8.1 r1 | REQ.PRM | Names, values and formulas
 R-PRM-002 | requirements | active | 0.2.0 r0 | REQ.PRM | Units mix freely
-R-PRM-003 | requirements | active | 0.2.0 r0 | REQ.PRM | Values follow each other, and loops are refused
+R-PRM-003 | requirements | active | 0.8.1 r1 | REQ.PRM | Values follow each other, and loops are refused
 R-PRM-004 | requirements | active | 0.2.0 r0 | REQ.PRM | Rename and delete without breaking uses
 R-PRM-005 | requirements | active | 0.2.0 r0 | REQ.PRM | The Parameters panel
 R-PRM-006 | requirements | active | 0.2.0 r0 | REQ.PRM | Type a name in any number field

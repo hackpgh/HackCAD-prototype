@@ -4,7 +4,11 @@ A value is a length, an angle, a plain number (a count, for example) or yes/no. 
 
 What was typed is kept as it is. Calculation does not round; only the display does. If a formula cannot be read, the place of the mistake is shown and the former value stays. The length of names, the reserved words and the rule on capitals are assumed.
 
-**Rationale.** These are the formulas the tutorials type. Anything more, such as functions, has no source and can be added later without breaking projects.
+A formula can be of any length, but at most 100 brackets can stand inside each other and at most 100 signs can follow each other. One that goes further, typed, pasted or read from a file, is a mistake like any other: "This has more than 100 brackets inside each other", with the place. A project file that holds one opens, and the parameter shows the mistake.
+
+**Rationale.** The limit is far above any real formula. Without it, 20000 brackets used up the stack and ended the app with the member's work (#159).
+
+These are the formulas the tutorials type. Anything more, such as functions, has no source and can be added later without breaking projects.
 
 **Verification.** A table of formulas is evaluated and compared with values worked out by hand.
 
@@ -13,3 +17,4 @@ What was typed is kept as it is. Calculation does not round; only the display do
 - TC-3 (GoogleTest): Fractions.
 - TC-4 (GoogleTest): Mistakes.
 - TC-5 (GoogleTest): Ten Gridfinity values in two groups.
+- TC-6 (GoogleTest): Very deep and very long formulas.

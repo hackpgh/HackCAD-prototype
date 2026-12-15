@@ -25,7 +25,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-14 | #12 |
-| R-PRM-003 | Values follow each other, and loops are refused | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
+| R-PRM-003 | Values follow each other, and loops are refused | 0.8.1 | 0.8.1 | 2026-12-15 | #159 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -396,7 +396,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-907 | Window pictures are compared with accepted baselines | 0.6.1 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
-| R-PRM-001 | Names, values and formulas | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
+| R-PRM-001 | Names, values and formulas | 0.8.1 | 0.8.1 | 2026-12-15 | #159 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |

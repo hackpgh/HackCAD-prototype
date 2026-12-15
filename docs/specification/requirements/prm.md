@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Parameters and variants"
-spec_version: 0.2.0
+spec_version: 0.8.1
 status: draft
-updated: 2026-12-14
+updated: 2026-12-15
 page_id: REQ.PRM
 ---
 
@@ -16,7 +16,11 @@ A value is a length, an angle, a plain number (a count, for example) or yes/no. 
 
 What was typed is kept as it is. Calculation does not round; only the display does. If a formula cannot be read, the place of the mistake is shown and the former value stays. The length of names, the reserved words and the rule on capitals are assumed.
 
-**Rationale.** These are the formulas the tutorials type. Anything more, such as functions, has no source and can be added later without breaking projects.
+A formula can be of any length, but at most 100 brackets can stand inside each other and at most 100 signs can follow each other. One that goes further, typed, pasted or read from a file, is a mistake like any other: "This has more than 100 brackets inside each other", with the place. A project file that holds one opens, and the parameter shows the mistake.
+
+**Rationale.** The limit is far above any real formula. Without it, 20000 brackets used up the stack and ended the app with the member's work (#159).
+
+These are the formulas the tutorials type. Anything more, such as functions, has no source and can be added later without breaking projects.
 
 **Verification.** A table of formulas is evaluated and compared with values worked out by hand.
 
@@ -25,6 +29,7 @@ What was typed is kept as it is. Calculation does not round; only the display do
 - TC-3 (GoogleTest): Fractions.
 - TC-4 (GoogleTest): Mistakes.
 - TC-5 (GoogleTest): Ten Gridfinity values in two groups.
+- TC-6 (GoogleTest): Very deep and very long formulas.
 
 ---
 
@@ -57,6 +62,8 @@ If a project's units are changed later, nothing changes in size. Each formula re
 
 A formula that leads back to itself is refused before anything changes, and the loop is named: "a → b → a". If a new value makes a feature impossible, the value stays and the feature shows the problem. Five hundred parameters are evaluated in under 5 ms (assumed numbers).
 
+A chain of parameters that use each other can have any length. Of a loop with more than 20 names the message leaves out those in the middle: "… → c9 → … 4989 more … → c4999 → c0".
+
 **Rationale.** "Refused with the loop named, before anything breaks" is SRC-18's wording. Evaluating only what changed keeps a drag on one value smooth in a large project.
 
 **Verification.** Chains, shared uses and loops of one, two and five names are built, and the evaluated set is read after each change.
@@ -66,6 +73,7 @@ A formula that leads back to itself is refused before anything changes, and the 
 - TC-3 (GoogleTest): Ten uses of wall.
 - TC-4 (GoogleTest): A value that breaks a feature.
 - TC-5 (GoogleTest): Speed.
+- TC-6 (GoogleTest): A chain and a loop of 5000.
 
 ---
 
@@ -330,4 +338,6 @@ Other parts of the project, such as the baseplate, can be ticked to go along onc
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.1 | 2026-12-15 | as built (#159): formulas and chains of any length on a small stack, at most 100 nested brackets or signs, long loops named in short |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -2,15 +2,16 @@
 id: R-PRM-001
 title: Names, values and formulas
 status: active
-version: 0.2.0
-rev: 0
+version: 0.8.1
+rev: 1
 page: REQ.PRM
 slot: reqs
 order: 1
 source: [F-PRM-1.C1, F-PRM-1.C2, F-PRM-1.C7, F-PRM-1.AC1, F-PRM-1.AC2]
 constrained_by: [A-DOC-1, A-PRM-1]
-hash: 85db2fc23994
+hash: 4ef07f778a84
 pins: [specification@0.5.0]
+refs: [A-DOC-1, A-PRM-1]
 ---
 
 C1: A-PRM-1 MUST accept a name that starts with a letter A–Z or a–z and continues with letters, digits and _, up to 64 characters, and refuse any other with the reason.
@@ -22,4 +23,6 @@ C6: A-PRM-1 MUST keep the text of a formula as it was typed, and calculate with 
 C7: A-PRM-1 MUST report for text that it cannot read the position of the first character at fault, and for a division by zero the message "This divides by zero".
 C8: A-PRM-1 MUST keep the former value in force when a new formula is refused.
 C9: A-DOC-1 MUST store for each parameter its name, formula, kind, scope, group and order, and record each change as one undo step.
+C10: A-PRM-1 MUST refuse a formula with more than 100 brackets inside each other, or more than 100 signs in a row, with the reason and the position of the first one too many.
+C11: A-PRM-1 MUST read, evaluate and rewrite a formula of any length on a thread with a stack of 512 KB.
 V1: A table of formulas is evaluated and compared with values worked out by hand.

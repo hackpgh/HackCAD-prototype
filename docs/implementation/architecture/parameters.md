@@ -44,6 +44,10 @@ flowchart TD
 - **Changing the units** touches no formula. A field shows `2 mm` for a `2` that was typed in a millimetre project.
 - **Order.** `settle()` takes the parameters that changed and everything that uses them, each after those it uses, and replaces only
   those. 500 parameters take about 0.6 ms (95th percentile, optimised, Apple silicon).
+- **Depth.** A formula can be of any length, but has at most 100 brackets inside each other and 100 signs in a row (`DEEPEST`); the
+  next one is a mistake with its place. Only brackets take stack: signs, sums and products are loops. `settle()` walks a chain of
+  parameters with a list of its own, so that a chain can be of any length. JSON text has its own limit, 64 levels.
+- **A long loop** is named in short, the first ten and the last of more than 20 names, because each of its members keeps the text.
 - **A value that no body can have** stays. The feature keeps its formula and its shape is an error with the reason, until the value
   fits again.
 - **Deleting with a replacement** puts the value with its unit (`2 mm`), or another name, into every formula, in one undo step.
@@ -62,6 +66,8 @@ feature out of the list of other uses; the host then calls `setFormula()` itself
 
 - `hc_query` with `parameters` gives every formula, value and use. With
   `{"formula":"wall * 2","kind":"length"}` the view `expression` gives what a field would show.
+- `params_deep` runs on a thread with a stack of 512 KB (`tests/core/small_stack.h`), where recursion without a limit ends the
+  program on every system. Use it for any new code that follows a formula or a chain.
 - Tests: `params_*` in `core_tests`, `value_field_test`, `delete_parameter_test`, and both screens in `screens_test`.
 
 ## Known limits
