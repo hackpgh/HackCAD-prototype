@@ -56,7 +56,7 @@ A text is rounded when reading it back gives another length, by more than a mill
 
 `read_length()` takes `25`, `2.5 cm`, `0,75"`, `1-3/8`, `1 3/8 in` and `1'`, with a point or a comma. A number alone is in the units
 of the project. For anything else it quotes what it could not read. A formula such as `2*w` is told apart, with the status
-`HC_FORMULA`, so that the expressions of a later issue can take over there. Nothing here asks the system for its language.
+`HC_FORMULA`; formulas are read by the [parameter engine](parameters.md). Nothing here asks the system for its language.
 
 **LengthField** remembers the length and the text it showed. Only a text that somebody changed is read, so leaving the field never
 writes a rounded number back. A wrong text stays, the field turns amber and says why, and the length stays as it was. Escape brings
@@ -142,7 +142,7 @@ A test makes `Settings` without a file name, or with one in a temporary folder.
 ## Known limits
 
 - **No screen of the app shows a length yet.** `LengthField` is finished and tested, and waits for the first panel with a dimension.
-- **No formulas** in a length field until expressions exist.
+- **No formulas** in `LengthField`. The field for values with formulas is `ValueField` ([Parameters and formulas](parameters.md)).
 - **Things made with a tool set** cannot be opened for editing after the set is gone, because nothing can be made with one yet (R-TYPE-007.C5).
 - **The settings have four of six pages** (Tester reports is in [Tester reports](reports.md)). Theme, scale and language have no control; the profile keeps them if another version sets them. Page Learning has only
   guided mode.

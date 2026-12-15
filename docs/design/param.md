@@ -333,7 +333,7 @@ VBoxLayout(alignment: .leading, spacing: 14) {
 |---|---|---|
 | Question | "wall is used in 10 places. What should replace it?" | names the parameter and the count |
 | Its value now | "2 mm, as a plain number" | the first choice and the default |
-| Another parameter | a list of parameters of the same kind | enabled when one is picked |
+| Another parameter | a list of parameters of the same kind, without those that would make a circle | enabled when one is picked |
 | Places list | each use | collapsed; a click highlights the use |
 | Replace and delete, Cancel | fixed labels | the first deletes the parameter and puts the choice in its place |
 

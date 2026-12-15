@@ -2,21 +2,21 @@
 id: DLG-PARAM-02
 title: Delete a parameter in use
 status: active
-version: 0.4.0
-rev: 1
+version: 0.6.1
+rev: 2
 area: PARAM
 serves: [F-PRM-1]
 satisfies: [F-PRM-1.AC7]
 over: SCR-PARAM-01
 source: [SRC-15#p39, SRC-18#p6]
 maturity: draft
-hash: 10121c0cda40
-pins: [definition@0.3.0]
+hash: ac6597de3b19
+pins: [definition@0.4.0]
 ---
 
 E1: Question | "wall is used in 10 places. What should replace it?" | names the parameter and the count
 E2: Its value now | "2 mm, as a plain number" | the first choice and the default
-E3: Another parameter | a list of parameters of the same kind | enabled when one is picked
+E3: Another parameter | a list of parameters of the same kind, without those that would make a circle | enabled when one is picked
 E4: Places list | each use | collapsed; a click highlights the use
 E5: Replace and delete, Cancel | fixed labels | the first deletes the parameter and puts the choice in its place
 S1: state not in use: → the dialog does not open; the parameter is deleted at once

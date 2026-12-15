@@ -36,7 +36,7 @@ DLG-MOTION-04 | screens | active | 0.4.0 r1 | - | Make links
 DLG-MOTION-05 | screens | active | 0.4.0 r1 | - | Mirror mechanism
 DLG-MOTION-06 | screens | active | 0.4.0 r1 | - | Lift mechanism
 DLG-PARAM-01 | screens | active | 0.4.0 r1 | - | New parameter
-DLG-PARAM-02 | screens | active | 0.4.0 r1 | - | Delete a parameter in use
+DLG-PARAM-02 | screens | active | 0.6.1 r2 | - | Delete a parameter in use
 DLG-PARAM-03 | screens | active | 0.4.0 r1 | - | Paste a parameter set
 DLG-PARAM-04 | screens | active | 0.4.0 r1 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.4.0 r1 | - | Printer picker and printer profile

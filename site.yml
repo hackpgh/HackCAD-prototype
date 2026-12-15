@@ -104,6 +104,7 @@ nav:
       - Project files and recovery: implementation/architecture/files.md
       - Kernel adapter: implementation/architecture/kernel.md
       - Sketch solver: implementation/architecture/sketch-solver.md
+      - Parameters and formulas: implementation/architecture/parameters.md
       - Window and projects: implementation/architecture/window.md
       - 3D view: implementation/architecture/viewport.md
       - Units and project types: implementation/architecture/units-and-types.md

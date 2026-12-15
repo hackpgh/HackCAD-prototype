@@ -32,7 +32,7 @@ flowchart LR
   adapter --> kernel["Open CASCADE"]
   core --> eigen["Eigen"]
   coretests["core_tests<br/><small>GoogleTest</small>"] --> core
-  shelltests["start_window_test, edit_menu_test,<br/>recovery_test, length_field_test,<br/>member_profile_test, type_change_test,<br/>command_search_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_render_test,<br/>viewport_camera_test, viewport_pick_test,<br/>viewport_window_test,<br/>acceptance_test, acceptance_harness_test<br/><small>Qt Test</small>"] --> shell
+  shelltests["start_window_test, edit_menu_test,<br/>value_field_test, delete_parameter_test,<br/>recovery_test, length_field_test,<br/>member_profile_test, type_change_test,<br/>command_search_test,<br/>settings_test, screens_test,<br/>project_files_test, start_screen_test,<br/>workspaces_test, tool_bar_test,<br/>status_bar_test,<br/>viewport_render_test,<br/>viewport_camera_test, viewport_pick_test,<br/>viewport_window_test,<br/>acceptance_test, acceptance_harness_test<br/><small>Qt Test</small>"] --> shell
 ```
 
 [Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered.
@@ -41,16 +41,16 @@ flowchart LR
 
 | Today | Target in the specification |
 |---|---|
-| The C interface has eight commands, one event type, a published schema, the `project` and `outline` views of `hc_query`, meshes, project types and lengths | Also the other views of `hc_query`, import and export, and the commands of every module (A-API-1) |
+| The C interface has fifteen commands, one event type, a published schema, the `project`, `outline`, `parameters` and `expression` views of `hc_query`, meshes, project types and lengths | Also the other views of `hc_query`, import and export, and the commands of every module (A-API-1) |
 | The kernel adapter makes boxes, extrudes, joins, cuts, intersects, measures and meshes | Also revolve, fillet, shell, STEP and the history of faces (A-KERN-1) |
-| The document holds its type, its units, parts and extruded blocks, with log, undo and events | Also the graph of references and expressions (A-DOC-1) |
+| The document holds its type, its units, parameters, parts, sketches and extruded blocks, with log, undo and events | Also the graph of references (A-DOC-1) |
 | A `.hackcad` file holds the manifest and the document | Also library parts, drawings, a thumbnail and the shape cache (A-FILE-1) |
 | The window has its regions and a command search; most tools, the library, the properties and the hints are shown without a function | All of them working (A-UI-1) |
 | Only the tests use Eigen | The sketch solver (A-SOLV-1) |
 | The 3D view shows bodies, shaded with edges | Also sketches, previews, toolpaths and display modes (A-REND-1) |
 | No sketching | The components listed in the specification |
 
-Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md) with the [smoke builds for iPadOS and WebAssembly](smoke-builds.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), the [3D view](viewport.md), the [window](window.md) the [check of screens against their mockups](screens.md) and the [tutorial steps as tests](acceptance.md), of which step 1 of S2, S7 and S8 exists.
+Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md) with the [smoke builds for iPadOS and WebAssembly](smoke-builds.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), [parameters and formulas](parameters.md), the [3D view](viewport.md), the [window](window.md) the [check of screens against their mockups](screens.md) and the [tutorial steps as tests](acceptance.md), of which step 1 of S2, S7 and S8 exists.
 
 ## How these pages grow
 

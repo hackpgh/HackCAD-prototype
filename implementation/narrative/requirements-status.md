@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (8)
+## Changes pending (10)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -15,22 +15,25 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-008 | Crash recovery by replay | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-906 | Tutorial steps run as scripts in the real window | 0.5.0 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
+| R-SKT-002 | The solver reports what is still free | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
+| R-SKT-004 | A 200-entity sketch solves within one frame | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
 | R-VIEW-002 | Move the camera | 0.4.3 | 0.7.0 | 2026-12-14 | #7 |
 
-## Partly implemented (8)
+## Partly implemented (9)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-14 | #12 |
-| R-SKT-004 | A 200-entity sketch solves within one frame | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
+| R-PRM-003 | Values follow each other, and loops are refused | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
+| R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 
-## Not started (342)
+## Not started (338)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -260,10 +263,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
 | R-MOT-014 | Cam, bevel and worm generators | — | 0.2.0 |  |  |
 | R-MOT-015 | Moving weight against the spring range | — | 0.2.0 |  |  |
-| R-PRM-001 | Names, values and formulas | — | 0.2.0 |  |  |
-| R-PRM-002 | Units mix freely | — | 0.2.0 |  |  |
-| R-PRM-003 | Values follow each other, and loops are refused | — | 0.2.0 |  |  |
-| R-PRM-004 | Rename and delete without breaking uses | — | 0.2.0 |  |  |
 | R-PRM-005 | The Parameters panel | — | 0.2.0 |  |  |
 | R-PRM-006 | Type a name in any number field | — | 0.2.0 |  |  |
 | R-PRM-007 | Make a parameter from sizes that exist already | — | 0.2.0 |  |  |
@@ -377,7 +376,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (25)
+## Implemented (26)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -397,8 +396,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-907 | Window pictures are compared with accepted baselines | 0.6.1 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
+| R-PRM-001 | Names, values and formulas | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
+| R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
-| R-SKT-002 | The solver reports what is still free | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |

@@ -50,8 +50,10 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 |---|---|---|
 | `project` | `{}` | `name`, `type`, `usedType` (the built-in type whose settings apply, which differs from `type` only when that is unknown here), `units`, `precision`, `toolSets` |
 | `outline` | `{}` | What `hc_get_outline()` gives: the name, the tool sets, the parts and their features |
+| `parameters` | `{}` | All parameters in their order: formula, kind, value as shown, and where each is used |
+| `expression` | `formula`; optional `kind`, `parameter` | What a formula that is being typed comes to, or the reason and the position of the mistake |
 
-Both views are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
+The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
 cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON, or that the view does not accept, are
 `HC_BAD_ARGUMENT`; each says why through `hc_last_error()`. A closed document is `HC_NO_DOCUMENT`.
 
@@ -85,6 +87,10 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `edit_extrude` | `feature` and at least one of `width`, `depth`, `distance` | Undo Edit Extrude 1 |
 | `rename_feature` | `feature`, `name` | Undo Rename Plate |
 | `delete_feature` | `feature` | Undo Delete Plate |
+| `add_parameter` | `name`, `formula`; optional `kind`, `group` ([Parameters and formulas](parameters.md)) | Undo wall |
+| `edit_parameter` | `parameter` and at least one of `formula`, `kind`, `group` | Undo Edit wall |
+| `rename_parameter` | `parameter`, `name`; changes every formula that uses it | Undo Rename wall |
+| `delete_parameter` | `parameter`; for one in use also `replacement`: `{"value":"now"}` or `{"parameter":"parameter-2"}` | Undo Delete wall |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
 | `add_sketch` | `part`, `entities`, `constraints`; solved before it is kept, refused when it cannot be ([Sketch solver](sketch-solver.md)) | Undo Sketch 1 |
@@ -95,6 +101,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
   exactly what it was.
 - `id` is the sender's choice. One that is already in the log is refused. After an undo it may be sent again.
 - Commands that follow each other with the same `group` are one undo step. Any other command, an undo or a redo ends it.
+- `width`, `depth` and `distance` of an extrude are millimetres as a number, or a formula as text: `"wall + 10"`.
 - Width and depth stand in for a sketch until there are sketches (issue 13 and later).
 
 **To add a command:** describe it in `hc_schema.json` as `command:<type>` and name it in the list under `command`; write its
@@ -118,7 +125,7 @@ There is one type, `document_changed`:
 
 `{"schema":1,"type":"document_changed","revision":5,"cause":"undo","added":[],"changed":[{"kind":"feature","id":"extrude-1"}],"removed":[],"undo":{"command":"add_extrude","name":"Extrude 1"},"redo":{"command":"edit_extrude","name":"Extrude 1"}}`
 
-- `kind` is `part`, `feature` or `setting`. The only setting so far has the ID `units`.
+- `kind` is `part`, `feature`, `parameter` or `setting`. The only setting so far has the ID `units`.
 - `cause` is `opened`, `command`, `undo` or `redo`. The first event of a document is `opened` and lists all that is in it.
 - `undo` and `redo` say which step comes next, or are missing. The shell puts the words around the name, so they can be
   translated.
@@ -132,7 +139,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Two views.** `hc_query` reads only `project` and `outline`. History, parameters, constraints, warnings, tables, toolpaths and
+- **Four views.** `hc_query` reads only `project`, `outline`, `parameters` and `expression`. History, constraints, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
 - **Few commands in the app.** Only the units and the project type send one. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
@@ -141,4 +148,4 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 - The check for a repeated `id` reads the whole log. With very long logs, commands get slower in proportion.
 - A command that changes nothing, such as a rename to the same name, is logged and is an undo step.
 - The order of parts and features cannot change, so events have no word for it.
-- Not there yet: the graph of references between features (A-DOC-1 P6) and expressions (U2).
+- Not there yet: the graph of references between features (A-DOC-1 P6).
