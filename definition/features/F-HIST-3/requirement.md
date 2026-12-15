@@ -10,7 +10,7 @@ order: 3
 requires: [F-HIST-1, F-VIEW-1]
 source: [SRC-15#p33, SRC-15#p45, SRC-16#p9, SRC-16#p28, SRC-18#p20, SRC-28#p5, SRC-28#p6, SRC-28#p7]
 hash: 203a875e2ecf
-pins: [definition@0.4.2]
+pins: [definition@0.4.3]
 ---
 
 G1: A member can see at a glance which step made the shape go wrong.

@@ -2,14 +2,14 @@
 id: F-VIEW-1
 title: 3D viewport, view cube, standard views
 status: active
-version: 0.4.2
-rev: 3
+version: 0.4.3
+rev: 4
 page: FEAT.VIEW
 slot: features
 order: 1
 source: [SRC-15#p18, SRC-15#p25, SRC-16#p5, SRC-16#p6, SRC-16#p34, SRC-20#p13, SRC-34, SRC-35, SRC-36]
 requires: [F-APP-1]
-hash: c923c14450fb
+hash: 8ca43940638e
 refs: [UC-1, UC-2, UC-3]
 ---
 
@@ -30,5 +30,5 @@ AC5: A part can be turned so that its top faces down and its horizon tilts, and 
 AC6: With no key held, scrolling on a mouse wheel or a trackpad zooms at the pointer; with Option (Alt on Windows and Linux) it orbits; with Control it pans (SRC-34) (UC-1).
 AC7: On a Mac trackpad, and with a mouse that has no middle button, a member can orbit and pan the view without any middle click (SRC-34) (UC-1).
 AC8: The member's choice between the view cube and the free-rotation widget is the same in every project they open (SRC-34) (UC-3).
-AC13: At a window of 1280 × 800 and 100 % scale, the view controls cover no more than 10 % of the view's width and 5 % of its height (SRC-35) (UC-1).
+AC13: In a window of 1280 × 800 at 100 % scale, the buttons for the view, not counting the cube or the axis widget, cover no more than 10 % of the width of the 3D view and 5 % of its height (SRC-35) (UC-1).
 AC14: Each view control tells in plain words what it does and its shortcut, when the pointer rests on it and when the keyboard reaches it, before it is used (SRC-35, SRC-36) (UC-1).

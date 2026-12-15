@@ -84,7 +84,7 @@ F-TYPE-2 | requirements | active | 0.3.1 r1 | FEAT.TYPE | Type profiles as data 
 F-TYPE-3 | requirements | active | 0.4.0 r1 | FEAT.TYPE | Workspace tabs and tool sets
 F-TYPE-4 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Guided mode
 F-TYPE-5 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Picture toolbar
-F-VIEW-1 | requirements | active | 0.4.2 r3 | FEAT.VIEW | 3D viewport, view cube, standard views
+F-VIEW-1 | requirements | active | 0.4.3 r4 | FEAT.VIEW | 3D viewport, view cube, standard views
 F-VIEW-2 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Display modes
 F-VIEW-3 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Section view
 F-VIEW-4 | requirements | active | 0.2.0 r0 | FEAT.VIEW | See-through occluders
