@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.9.2 | 2026-12-15 | `REQ.VIEW` | R-VIEW-015 as built: tooltips keep off the row of view buttons and go when what they say is no longer true (#163) |
 | 0.9.1 | 2026-12-15 | `ARCH.2`, `REQ.PRM` | As built: parameter scopes, values from printer, stock and library parts, and sets (#23) |
 | 0.9.0 | 2026-12-15 | `REQ.VIEW` | view buttons as one row of icons under the corner widget, with tooltips (SRC-35, #163) |
 | 0.8.12 | 2026-12-15 | `REQ.SKT` | As built (#15): drawing, automatic rules and regions of sketches |

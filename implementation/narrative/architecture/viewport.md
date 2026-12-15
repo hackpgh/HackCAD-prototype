@@ -5,7 +5,7 @@ title: 3D view
 # 3D view
 
 How the model gets onto the screen, how the camera moves and how something is selected. It realizes A-REND-1 and part of A-UI-1
-as far as they are built, and implements R-VIEW-001, R-VIEW-002, R-VIEW-003, R-VIEW-013 and R-VIEW-014.
+as far as they are built, and implements R-VIEW-001, R-VIEW-002, R-VIEW-003, R-VIEW-013, R-VIEW-014 and R-VIEW-015.
 
 On 14 December 2026 every test of the 3D view passed on GitHub's Mac, Windows and Linux computers (run 49374607812) and on a Mac here.
 GitHub's Windows and Linux computers have no graphics hardware and draw with the processor: 500,000 triangles take 144 ms a picture on
@@ -36,11 +36,13 @@ flowchart TD
 | `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
-| `src/shell/view_corner.h` | `ViewCorner`: the place in the corner, which of the two widgets is in it, and the button that swaps them, SCR-SHELL-06.E8 |
+| `src/shell/view_corner.h` | `ViewCorner`: the place in the corner, which of the two widgets is in it, and the row of buttons under it |
+| `src/shell/view_row.h` | `ViewRow`: the four icon buttons under the widget, their place, look, names and tooltips, SCR-SHELL-06.E11; `ViewButton`: one of them |
+| `src/shell/view_pictures.h` | The pictures on the buttons: the cube, the hand, the turning arrows and the two boxes |
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
 | `src/shell/axis_widget.h` | `AxisWidget`: the ring with the balls, SCR-SHELL-06.E7 |
-| `src/shell/picture_button.h` | `PictureButton`: a button with a drawn picture, for E8 to E10 |
-| `src/shell/view_modes.h` | `ViewModes`: the buttons Pan and Orbit, which of them is on, and the pointer for orbiting; SCR-SHELL-06.E9 and E10 |
+| `src/shell/picture_button.h` | `PictureButton`: a button with a drawn picture beside its words, for "Finish sketch" |
+| `src/shell/view_modes.h` | `ViewModes`: what the buttons Pan and Orbit do, which of them is on, and the pointer for orbiting; SCR-SHELL-06.E9 and E10 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
 | `src/shell/native_window.h` | The window handle of a widget, per system |
 
@@ -63,9 +65,9 @@ Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the
 With Qt's platforms `cocoa`, `windows` and `xcb` the renderer draws into the widget's own window. A widget with its own window lies over
 everything that Qt paints, therefore:
 
-- The view cube or the axis widget, and the selection box, are drawn by the renderer; the first two as a picture that Qt made, with the mark of a ball that has the focus.
+- The corner, which is the view cube or the axis widget with the buttons under it, and the selection box are drawn by the renderer; the corner as a picture that Qt made, with the mark of what has the focus. Only so can the model be seen between and behind the buttons.
 - The outline of the selection box lies on whole pixels. Between two it would have half its colour on both.
-- The buttons "Show axes", "Pan", "Orbit" and "Perspective", the fields and the option of the [drawing tools](sketch-drawing.md), the banner of a [sketch that lost its face](sketches.md) and the message have windows of their own, and so has a side panel that [opens over the view](window.md). Any other control over the view needs the same.
+- The fields and the option of the [drawing tools](sketch-drawing.md), the banner of a [sketch that lost its face](sketches.md) and the message have windows of their own, and so has a side panel that [opens over the view](window.md). Any other control over the view needs the same.
 - `main.cpp` sets `AA_DontCreateNativeWidgetSiblings`, without which every other widget of the window would get one too.
 
 On other platforms, which means Wayland and tests without a display, the renderer makes a picture and the widget paints it.
@@ -146,7 +148,7 @@ panel over the view, then the tool. The hint bar says so with guided mode off to
 ### The view cube and the axis widget
 
 `ViewCorner` shows one of them, as `Settings::cornerWidget()` says; the setting belongs to the member's [profile](units-and-types.md). Both have the same
-place, 84 by 84 at 100 %, so the button under them stays under the pointer.
+place, 84 by 84 at 100 %, so the row under them stays under the pointer.
 
 - Each ball is a real button without a picture of its own, named such as "X: Right view", so Tab and a screen reader reach it. The widget draws all
   of them, the nearest last, and `ballAt()` finds them in the same order.
@@ -155,14 +157,24 @@ place, 84 by 84 at 100 %, so the button under them stays under the pointer.
 - The red and the green are darker than in the mockup, so that a white letter on them has a contrast of 4.5. In dark colours the balls are light and
   their letters dark.
 
-### The corner with the controls
+### The row of buttons
 
-`Viewport::placeControls()` holds the controls as a list of rows, each aligned to the right: the cube or the axis widget, the button that swaps them, Pan and Orbit, the projection. It also sets
-the smallest size of the view, so the column always fits, whatever the size of the letters. Where the view is too low for that at a larger [interface scale](window.md#interface-scale), the projection goes beside Pan and Orbit. A further control needs:
+`ViewRow` holds the switch, Pan, Orbit and the projection, in this order, 24 by 24 each at 100 %, 2 px under the widget. It owns everything about them
+but what a click does: `ViewCorner` connects the switch, `ViewModes` takes Pan and Orbit, and `Viewport` connects the projection.
+`Viewport::placeControls()` only puts the corner in the upper right and keeps the view large enough for it.
 
-1. A place in that list, and to be made in the order in which Tab reaches it.
-2. A window of its own, in `startGraphics()`, and to be hidden in `showProblem()`.
-3. An arrow as its pointer. Otherwise it shows the hand of the view.
+- **The pointer.** The corner has no window that the system knows, so the view passes on what the pointer does: `hover()`, `press()`, `drag()`,
+  `release()`, `cancel()` and `showToolTipAt()`. A press in a gap between two buttons does nothing; it does not select behind them.
+- **Seen over the model.** A button has no background until it is pointed at, has the focus or is on. `ViewButton` therefore draws its picture with a
+  thin halo in the colour of the view, which keeps the contrast of 3:1 over any face or edge.
+- **Tooltips.** Qt places a tooltip by the height of the pointer, which differs between systems, and it covered the row. `showToolTip()` moves it to
+  6 px under the row, or above it where the screen ends. Tab shows them too. They go when the row is hidden, a button is clicked or its words change.
+- **Keys in tooltips.** `setProjectionKey()` leaves out the O while a sketch is open, where the key belongs to Offset.
+
+A further button, such as the display mode of R-VIEW-007, needs one `add()` in `ViewRow`, a `setLook()` with its picture, name and tooltip, and what it
+does. The row and the smallest size of the view grow by themselves.
+
+Any other control over the view needs a window of its own in `startGraphics()`, to be hidden in `showProblem()`, and an arrow as its pointer.
 
 ## Selecting
 
@@ -192,7 +204,8 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 |---|---|
 | `scene_tests` (label `core`) | Nothing |
 | `viewport_render_test`, `viewport_camera_test`, `viewport_pick_test` | A graphics device, no display. They share `tests/shell/viewport_fixture.h`; `viewport_render_test` runs a second time at 200 % scale as `shell.viewport_render_test_at_200_percent` |
-| `viewport_buttons_test` | A graphics device, no display. Pan and Orbit in the whole window: moving, the ways out, names and keys, small windows with large letters |
+| `viewport_buttons_test` | A graphics device, no display. Pan and Orbit in the whole window: moving, the ways out, names and keys |
+| `viewport_row_test` | A graphics device, no display. The row of buttons: place, size, frames, pictures, contrast over the model in three themes, tooltips, names and tab order; a second time at 200 % as `shell.viewport_row_test_at_200_percent` |
 | `viewport_axes_test` | A graphics device, no display. The axis widget in the whole window: the choice, places and colours, free rotation, back to upright, names and keys |
 | `viewport_drawing_test` | A graphics device, no display. [Drawing in a sketch](sketch-drawing.md) in the whole window |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
@@ -207,7 +220,9 @@ Without a device the programs that need one are reported as skipped, with the re
 - R-VIEW-002.C3: where the system reports no phases of a two-finger drag, it looks like a wheel. With Alt it then turns only about the vertical.
 - R-VIEW-002.C12: some window managers on Linux keep Alt and left drag for moving windows. HackCAD then gets no drag.
 - Scrolling with keys was tested with made events only, not yet with a real trackpad or wheel on any system.
-- The buttons Pan and Orbit were tested with made events; their names were not yet heard with a screen reader.
+- The buttons of the row were tested with made events; their names were not yet heard with a screen reader.
+- On macOS Tab reaches the buttons, and so shows their tooltips, only with "Keyboard navigation" on in the system's settings. Qt follows that setting.
+- In a sketch O still changes the projection, because Offset is not built; the tooltip already leaves it out.
 - R-VIEW-014.C8: the label and the markers of the bottom view are not built (R-VIEW-004). `is_upright()` is what they have to ask.
 - The axis widget was tested with made events; its names were not yet heard with a screen reader.
 - A drawing shows no selection yet, because there are no drawings.

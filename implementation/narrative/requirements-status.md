@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (11)
+## Changes pending (8)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -16,11 +16,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
 | R-SKT-002 | The solver reports what is still free | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
 | R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.8.10 | 2026-12-14 | #8 |
-| R-VIEW-002 | Move the camera | 0.8.7 | 0.9.0 | 2026-12-15 | #153 |
-| R-VIEW-013 | Pan and Orbit buttons | 0.8.5 | 0.9.0 | 2026-12-15 | #153 |
-| R-VIEW-014 | Axis widget and free rotation | 0.8.8 | 0.9.0 | 2026-12-15 | #154 |
 
-## Partly implemented (14)
+## Partly implemented (16)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -38,8 +35,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
+| R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
+| R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (324)
+## Not started (323)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -334,7 +333,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 | R-VIEW-011 | Exact measurements between picked geometry | — | 0.3.0 |  |  |
 | R-VIEW-012 | Measure tool | — | 0.3.0 |  |  |
-| R-VIEW-015 | Icon buttons under the corner widget | — | 0.9.0 |  |  |
 | R-WOOD-001 | Lumber and sheet stock with true sizes | — | 0.2.0 |  |  |
 | R-WOOD-002 | Use a stock in a project | — | 0.2.0 |  |  |
 | R-WOOD-003 | Cut a part from stock | — | 0.2.0 |  |  |
@@ -368,7 +366,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (35)
+## Implemented (37)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -407,3 +405,5 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.8.9 | 0.8.9 | 2026-12-15 | #156 |
 | R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
+| R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
+| R-VIEW-015 | Icon buttons under the corner widget | 0.9.2 | 0.9.2 | 2026-12-15 | #163 |

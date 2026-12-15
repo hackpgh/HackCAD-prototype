@@ -189,7 +189,7 @@ flowchart LR
   `SteadyScrollArea` shows the bar only when the content does not fit without it. A `QFormLayout` that wraps long rows forgets its spacing when it decides, and
   cuts off the field's text just above that width, so the spacing is part of the label. And layouts keep sizes from before a window has its letters;
   `makeRoomToHit()` makes them ask again. Where "Theme" and its choices do not fit beside each other, the choices go below the word.
-- **When there is little room**, at more than 100 % only: the start screen puts its parts below one another, the projection button goes beside Pan and Orbit, tabs lose
+- **When there is little room**, at more than 100 % only: the start screen puts its parts below one another, tabs lose
   some of their padding, the search field shows as much of its words as fits, headers of groups show fewer letters, and the report dialog shows fewer lines.
 - **Not scaled:** the menu bar at the top of the screen on macOS, title bars, and the dialogs for files. The system draws them.
 - macOS has fonts of its own for some sorts of widgets. `QApplication::setFont()` takes them away, so `applyInterfaceFonts()` gives each back at its new size.

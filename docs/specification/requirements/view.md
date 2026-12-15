@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.9.0
+spec_version: 0.9.2
 status: draft
 updated: 2026-12-15
 page_id: REQ.VIEW
@@ -207,7 +207,7 @@ Upright means the model's up direction, +Z, points up on the screen; a view stra
 
 **Requires:** R-VIEW-002, R-VIEW-013, R-VIEW-014
 
-**Requirement.** Four small pictures stand in one row directly under the view cube or the axis widget: the other widget, a hand, turning arrows, and a box in perspective or with parallel edges. They have no words and no frame until a member points at them, reaches them with Tab or turns one on. A tooltip says what each does and names the key or gesture that does the same.
+**Requirement.** Four small pictures stand in one row directly under the view cube or the axis widget: the other widget, a hand, turning arrows, and a box in perspective or with parallel edges. They have no words and no frame until a member points at them, reaches them with Tab or turns one on. A tooltip says what each does and names the key or gesture that does the same. It stands just under the row, so that the other pictures stay in sight, and goes when what it says is no longer true.
 
 **Rationale.** The first build had buttons with words in three rows. The developer found them overly large and distracting (SRC-35). The view belongs to the model; the words are only needed until a member knows the pictures.
 
@@ -219,7 +219,8 @@ C9 is there because buttons without a background may have the model behind them:
 
 | Version | Date | Change |
 |---|---|---|
-| 0.9.0 | 2026-12-15 | New R-VIEW-015: Icon buttons under the corner widget; view buttons as one row of icons under the corner widget, with tooltips (SRC-35, #163) |
+| 0.9.2 | 2026-12-15 | as built (#163): tooltips keep off the row and go when what they say is no longer true |
+| 0.9.0 | 2026-12-15 | view buttons as one row of icons under the corner widget, with tooltips (SRC-35, #163) |
 | 0.8.8 | 2026-12-15 | as built (#154): a drag that begins on a ball of the axis widget rotates too, after 4 px; along the ring only the horizon tilts |
 | 0.8.7 | 2026-12-15 | as built (#153): just beside the model, an edge or corner in reach of a pick is what a pan or orbit takes hold of |
 | 0.8.5 | 2026-12-15 | as built (#153): the hint bar says how to stop with guided mode off too, opening another project ends the mode, and Option (Alt) with a left drag keeps working as the middle button |
@@ -228,6 +229,7 @@ C9 is there because buttons without a background may have the model behind them:
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.9.0 | 2026-12-15 | view buttons as one row of icons under the corner widget, with tooltips (SRC-35, #163) |
 | 0.8.8 | 2026-12-15 | as built (#154): a drag that begins on a ball of the axis widget rotates too, after 4 px; along the ring only the horizon tilts |
 | 0.8.7 | 2026-12-15 | as built (#153): just beside the model, an edge or corner in reach of a pick is what a pan or orbit takes hold of |
 | 0.8.5 | 2026-12-15 | as built (#153): the hint bar says how to stop with guided mode off too, opening another project ends the mode, and Option (Alt) with a left drag keeps working as the middle button |
