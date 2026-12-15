@@ -8,7 +8,9 @@
 #include "workspace_frame.h"
 
 #include <QAbstractButton>
+#include <QApplication>
 #include <QCheckBox>
+#include <QFont>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -16,6 +18,7 @@
 #include <QLineEdit>
 #include <QRect>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QSet>
 
 #include <algorithm>
@@ -28,6 +31,23 @@
 using namespace Qt::StringLiterals;
 
 namespace {
+
+// Wider letters for the whole app at the present scale, as another system has, until the end of a test.
+struct LettersOfTest {
+    QFont usual = QApplication::font();
+    LettersOfTest() = default;
+    LettersOfTest(const LettersOfTest &) = delete;
+    LettersOfTest &operator=(const LettersOfTest &) = delete;
+    ~LettersOfTest() { QApplication::setFont(usual); }
+    void use(int percent, const QWidget &view) const {
+        auto font = usual;
+        font.setPointSizeF(scaled(usual.pointSizeF()) * percent / 100);
+        QApplication::setFont(font);
+        QApplication::processEvents();
+        for (auto *option : view.findChildren<QCheckBox *>())
+            option->adjustSize(); // which has its size from the start
+    }
+};
 
 // A window with an empty sketch on the Top plane, seen from above, 4 pixels to the millimetre.
 struct Drawn : Opened {
@@ -628,42 +648,41 @@ void ViewportDrawingTest::reachGrowsWithTheScale() {
     }
 }
 
-// SCR-SKETCH-01.E4: the fields stay in the view, beside the pointer, and off the buttons that lie over the view,
-// unless the pointer itself is among those or right beside one.
+// #163, SCR-SKETCH-01.E4: the fields stay in the view, beside the pointer, and off everything that can be pressed over the view, in
+// letters of any width.
 void ViewportDrawingTest::theFieldsCoverNoButton() {
-    for (const int percent : {100, 200}) {
-        Drawn on;
-        setInterfaceScale(percent);
-        QTest::qWait(50);
-        on.straight();
-        on.press(Qt::Key_R);
-        on.pick(-10, 10);
-        const auto *frame = on.view.findChild<QWidget *>(u"SCR-SKETCH-01.E4"_s);
-        QVERIFY(frame);
-        const auto buttons = on.view.findChildren<QAbstractButton *>();
-        int left = on.view.width(); // where the buttons on the right begin
-        for (const auto *button : buttons)
-            if (const int at = button->mapTo(&on.view, QPoint()).x(); button->isVisible() && at > on.view.width() / 2)
-                left = std::min(left, at);
-        for (int x = 10; x < on.view.width(); x += 45)
-            for (int y = 10; y < on.view.height(); y += 45) {
-                on.mouse(QEvent::MouseMove, QPointF(x, y), Qt::NoButton, Qt::NoButton);
-                if (on.view.isOnCorner(QPointF(x, y)))
-                    continue; // the widget in the corner has the pointer
-                const auto place = frame->geometry();
-                QVERIFY(frame->isVisible());
-                QVERIFY(on.view.rect().contains(place));
-                QVERIFY2(!place.contains(x, y), qPrintable(u"%1 %: %2, %3"_s.arg(percent).arg(x).arg(y)));
-                for (const auto *button : buttons)
-                    if (button->isVisible()) {
-                        const QRect covered(button->mapTo(&on.view, QPoint()), button->size());
-                        const auto where = u"%1 under the fields with the pointer at %2, %3"_s.arg(button->text()).arg(x).arg(y);
-                        if (x < left && !covered.adjusted(-20, -20, 20, 20).contains(x, y))
-                            QVERIFY2(!place.intersects(covered), qPrintable(where));
-                    }
-            }
-        setInterfaceScale(100);
-    }
+    const LettersOfTest letters;
+    for (const int wider : {100, 130})
+        for (const int percent : {100, 200}) {
+            Drawn on;
+            setInterfaceScale(percent);
+            const auto back = qScopeGuard([] { setInterfaceScale(100); });
+            letters.use(wider, on.view);
+            QTest::qWait(50);
+            on.straight();
+            on.press(Qt::Key_R);
+            on.pick(-10, 10);
+            const auto *frame = on.view.findChild<QWidget *>(u"SCR-SKETCH-01.E4"_s);
+            QVERIFY(frame);
+            const auto buttons = on.view.findChildren<QAbstractButton *>();
+            for (int x = 10; x < on.view.width(); x += 45)
+                for (int y = 10; y < on.view.height(); y += 45) {
+                    on.mouse(QEvent::MouseMove, QPointF(x, y), Qt::NoButton, Qt::NoButton);
+                    if (on.view.isOnCorner(QPointF(x, y)))
+                        continue; // the widget in the corner has the pointer
+                    const auto place = frame->geometry();
+                    const auto where = u"at %1 % with letters of %2 % and the pointer at %3, %4"_s.arg(percent).arg(wider).arg(x).arg(y);
+                    QVERIFY2(frame->isVisible(), qPrintable(where));
+                    QVERIFY2(on.view.rect().contains(place), qPrintable(where));
+                    QVERIFY2(!place.contains(x, y), qPrintable(where));
+                    for (const auto *button : buttons)
+                        if (button->isVisible()) {
+                            const QRect covered(button->mapTo(&on.view, QPoint()), button->size());
+                            const auto name = button->text().isEmpty() ? button->accessibleName() : button->text();
+                            QVERIFY2(!place.intersects(covered), qPrintable(name + u" under the fields "_s + where));
+                        }
+                }
+        }
 }
 
 void ViewportDrawingTest::nothingIsDrawnFromTheSide() {
