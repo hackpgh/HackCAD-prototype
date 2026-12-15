@@ -10,6 +10,7 @@
 #include "status_bar.h"
 #include "tester_reports.h"
 #include "viewport.h"
+#include "view_corner.h"
 #include "workspace_frame.h"
 
 #include <QAction>
@@ -37,6 +38,10 @@ StartWindow::StartWindow(Project &project, Settings &settings, QWidget *parent)
     const auto navigate = [this] { viewport().setNavigation(m_settings.navigation()); };
     connect(&settings, &Settings::navigationChanged, this, navigate);
     navigate();
+    const auto showCorner = [this] { viewport().corner().show(m_settings.cornerWidget()); };
+    connect(&settings, &Settings::cornerWidgetChanged, this, showCorner);
+    connect(&viewport().corner(), &ViewCorner::switched, &settings, &Settings::setCornerWidget);
+    showCorner();
 
     connect(m_start, &StartScreen::createWanted, this, [this](const Project::Start &start) { m_files.create(start); });
     connect(m_start, &StartScreen::openWanted, &m_files, &ProjectFiles::chooseAndOpen);

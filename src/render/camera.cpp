@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <numbers>
+#include <utility>
 
 namespace render {
 namespace {
@@ -12,6 +13,51 @@ double radians(double degrees) { return degrees * std::numbers::pi / 180; }
 
 /** An angle in the range from -180 to 180. */
 double wrapped(double degrees) { return std::remainder(degrees, 360); }
+
+double degrees(double radians) { return radians * 180 / std::numbers::pi; }
+
+/** A vector turned about an axis of length 1, counter-clockwise when the axis points at the viewer (Rodrigues). */
+Vec3 turned(const Vec3 &v, const Vec3 &axis, double angle) {
+    return v * std::cos(angle) + cross(axis, v) * std::sin(angle) + axis * (dot(axis, v) * (1 - std::cos(angle)));
+}
+
+/** Gives a camera the angles of a screen-right and a direction to the eye, which are at right angles and have length 1. */
+void set_axes(Camera &camera, const Vec3 &right, const Vec3 &back) {
+    const double level = std::hypot(back.x, back.y);
+    camera.tilt = 0;
+    camera.elevation = degrees(std::atan2(back.z, level));
+    if (level < 1e-9) { // straight from above or below, where a tilt and the azimuth are the same turn
+        camera.elevation = back.z > 0 ? 90 : -90;
+        camera.azimuth = degrees(std::atan2(right.y, right.x));
+        return;
+    }
+    camera.azimuth = degrees(std::atan2(back.x, -back.y));
+    const double tilt = degrees(std::atan2(dot(right, camera.up()), dot(right, camera.right())));
+    camera.tilt = std::abs(tilt) < 1e-7 ? 0 : tilt; // rounding is no tilt
+}
+
+/** The turn that takes the axes of one camera to those of another: an axis, and the angle about it in radians, at most half a turn. */
+std::pair<Vec3, double> turn_between(const Camera &from, const Camera &to) {
+    const Vec3 f[] = {from.right(), from.up(), from.back()}, t[] = {to.right(), to.up(), to.back()};
+    // The matrix of the turn is the sum of t[i] * f[i]^T. Its trace gives the angle and its skew part the axis.
+    Vec3 twice_sine;
+    double trace = 0;
+    for (int i = 0; i < 3; ++i) {
+        twice_sine = twice_sine + cross(f[i], t[i]);
+        trace += dot(f[i], t[i]);
+    }
+    const double angle = std::atan2(length(twice_sine), trace - 1);
+    if (length(twice_sine) > 1e-6)
+        return {normalized(twice_sine), angle};
+    if (trace > 0)
+        return {{0, 0, 1}, 0};
+    // Half a turn: v and its image add up to a multiple of the axis. Take the v that is the nearest to it.
+    Vec3 longest;
+    for (int i = 0; i < 3; ++i)
+        if (length(f[i] + t[i]) > length(longest))
+            longest = f[i] + t[i];
+    return {normalized(longest), angle};
+}
 
 } // namespace
 
@@ -41,7 +87,12 @@ Direction corner(int x, int y, int z) {
     return {std::atan2(x, -y) * 180 / std::numbers::pi, z * SLOPE};
 }
 
-Vec3 Camera::right() const { return {std::cos(radians(azimuth)), std::sin(radians(azimuth)), 0}; }
+Vec3 Camera::right() const {
+    const Vec3 level{std::cos(radians(azimuth)), std::sin(radians(azimuth)), 0};
+    if (tilt == 0)
+        return level;
+    return level * std::cos(radians(tilt)) + cross(back(), level) * std::sin(radians(tilt));
+}
 
 Vec3 Camera::back() const {
     const double a = radians(azimuth), e = radians(elevation);
@@ -86,6 +137,38 @@ void Camera::orbit(const Vec3 &pivot, double by_azimuth, double by_elevation) {
     azimuth = wrapped(azimuth + by_azimuth);
     elevation = std::clamp(elevation + by_elevation, -90.0, 90.0);
     centre = pivot + right() * x + up() * y + back() * z;
+}
+
+void Camera::rotate(const Vec3 &axis, double degrees, const Vec3 &pivot) {
+    const double angle = -radians(degrees); // the camera goes the other way
+    const Vec3 new_right = turned(right(), axis, angle), new_back = turned(back(), axis, angle);
+    centre = pivot + turned(centre - pivot, axis, angle);
+    set_axes(*this, new_right, new_back);
+}
+
+void Camera::make_upright(const Vec3 &pivot) {
+    if (tilt == 0)
+        return;
+    rotate(back(), tilt, pivot);
+    tilt = 0; // free of rounding
+}
+
+void Camera::roll_ball(const Vec2 &from, const Vec2 &to, bool at_rim, const Vec3 &pivot) {
+    Vec2 over = to - from; // what turns about an axis in the screen
+    if (at_rim) {
+        // Near the outline a movement along it turns the picture, and less so further in, so that a drag through the middle goes over.
+        const Vec2 middle = (from + to) * 0.5;
+        const double distance = length(middle), inward = std::clamp((distance - 0.5) / 0.35, 0.0, 1.0);
+        const double rim = inward * inward * (3 - 2 * inward);
+        if (rim > 0) {
+            const Vec2 along = Vec2{-middle.y, middle.x} * (1 / distance);
+            const double by = dot(over, along) * rim;
+            rotate(back(), degrees(2 * std::atan(by / 2 / distance)), pivot);
+            over = over - along * by;
+        }
+    }
+    if (const double moved = length(over); moved > 0) // `far` is a macro on Windows
+        rotate(cross(back(), right() * (over.x / moved) + up() * (over.y / moved)), moved * 90, pivot);
 }
 
 void Camera::pan(const Vec3 &point, const Vec2 &from, const Vec2 &to, const Size &size) {
@@ -141,6 +224,7 @@ void Camera::fit(std::span<const Vec3> points, const Size &size) {
 }
 
 void Camera::turn_to(const Direction &to, const Vec3 &pivot) {
+    make_upright(pivot);
     orbit(pivot, wrapped(to.azimuth - azimuth), to.elevation - elevation);
     azimuth = to.azimuth; // free of rounding
     elevation = to.elevation;
@@ -173,7 +257,7 @@ std::array<float, 16> Camera::matrix(const Size &size, double near_depth, double
     return result;
 }
 
-Camera between(const Camera &from, const Camera &to, double part) {
+Camera between(const Camera &from, const Camera &to, double part, const std::optional<Vec3> &around) {
     if (part >= 1)
         return to;
     Camera camera = to;
@@ -181,6 +265,16 @@ Camera between(const Camera &from, const Camera &to, double part) {
     camera.azimuth = from.azimuth + wrapped(to.azimuth - from.azimuth) * part;
     camera.elevation = from.elevation + (to.elevation - from.elevation) * part;
     camera.height = from.height * std::pow(to.height / from.height, part);
+    if (from.tilt != 0 || to.tilt != 0) { // turn about one axis, as the angles would take a detour
+        const auto [axis, angle] = turn_between(from, to);
+        set_axes(camera, turned(from.right(), axis, angle * part), turned(from.back(), axis, angle * part));
+    }
+    if (around) {
+        const Vec3 a = from.centre - *around, b = to.centre - *around;
+        const auto mix = [part](double one, double other) { return one + (other - one) * part; };
+        camera.centre = *around + camera.right() * mix(dot(a, from.right()), dot(b, to.right()))
+                        + camera.up() * mix(dot(a, from.up()), dot(b, to.up())) + camera.back() * mix(dot(a, from.back()), dot(b, to.back()));
+    }
     return camera;
 }
 

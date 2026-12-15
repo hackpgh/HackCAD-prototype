@@ -102,7 +102,7 @@
       "E5": "Model tree | parts, bodies and features | left panel; each body has a process chip; drag to reorder, right-click for actions; a \"Sketches\" tab sits beside it",
       "E6": "Library rail | shelves of the type profile and tool sets | left, below the tree; drag an item into the viewport or onto a face",
       "E7": "Viewport | the model | centre; hover highlights, click selects, drag manipulates; dimensions are edited in place",
-      "E8": "View cube | the camera | upper right of the viewport; detailed in SCR-SHELL-06",
+      "E8": "View cube, or the axis widget by the member's choice, with the Pan and Orbit buttons under it | the camera | upper right of the viewport; detailed in SCR-SHELL-06",
       "E9": "Properties panel | the active tool or the selection | right; step card (SCR-HELP-02) above the fields; \"OK\" and \"Cancel\" always at the bottom",
       "E10": "Hint bar | the active tool and selection | bottom of the viewport; detailed in SCR-HELP-01",
       "E11": "History timeline | the features in order | below the hint bar; rollback bar; failed features red with a link to the error coach",
@@ -139,21 +139,24 @@
       "E3": "Picture card | the tool's picture, name and description | before-and-after picture, name (\"Fillet\") and three to five words (\"Round an edge\"); the toolbar is about 76 px taller",
       "E4": "Compact button | the tool's icon and name | used when pictures are hidden",
       "E5": "\"Show pictures\" / \"Hide pictures\" toggle | the member's setting | at the right end of the toolbar, left of \"Finish sketch\" in a sketch",
-      "E6": "Offer \"You know these tools now. Hide the pictures to see more of your model?\" with \"Hide pictures\" and \"Keep them\" | the member's tool use | a strip under the toolbar, not a dialog"
+      "E6": "Offer \"You know these tools now. Hide the pictures to see more of your model?\" with \"Hide pictures\" and \"Keep them\" | the member's tool use | a strip under the toolbar, not a dialog",
+      "E7": "Group header, such as \"▾ Electronics\" | a group of the toolbar while \"Show all tools\" is on (SCR-SHELL-02.I4) | before the group's first tool, where the grey group title was; \"▾ ‹group›\" while the group is open, \"▸ ‹group› · ‹n›\" with the number of its tools while it is shrunk; the same text size as the tool names"
     },
     "not_in_mockup": []
   },
   "SCR-SHELL-06": {
     "title": "View controls",
     "clauses": {
-      "E1": "View cube with faces \"Front\", \"Back\", \"Left\", \"Right\", \"Top\", \"Bottom\" and clickable corners | the camera | turns with the model; a click on a face or corner turns the view to it",
+      "E1": "View cube with faces \"Front\", \"Back\", \"Left\", \"Right\", \"Top\", \"Bottom\" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice",
       "E2": "Projection button \"Perspective\" / \"Orthographic\" | the camera | below E9 and E10",
       "E3": "Display mode button | the view | shows the current mode's name; its menu lists \"Shaded\", \"Shaded with edges\", \"Wireframe\", \"X-ray\"",
       "E4": "View label \"Bottom (flipped on X)\" | the camera | top centre of the viewport, only in the bottom view",
       "E5": "Front/back marker | the model's front direction | \"FRONT\" and \"BACK\" at the matching edges of the part, only in the bottom view",
-      "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked",
+      "E7": "Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others",
+      "E8": "Corner widget switch, a small button under E1 or E7 showing the other one's picture, \"Show axes\" or \"Show view cube\" | the member's setting | one of E1 and E7 shows at a time; the choice follows the member to every project",
       "E9": "\"Pan\" button with a hand | the navigation mode | under E8, beside E10; checked while on",
-      "E10": "\"Orbit\" button with turning arrows | the navigation mode | beside E9; checked while on"
+      "E10": "\"Orbit\" button with turning arrows | the navigation mode | beside E9; checked while on",
+      "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked"
     },
     "not_in_mockup": []
   }

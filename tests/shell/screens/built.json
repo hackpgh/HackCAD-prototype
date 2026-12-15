@@ -165,6 +165,14 @@
         "Orthographic": "after a click on it; viewport_camera_test checks it"
       }
     },
+    "E7": {
+      "state": "axes chosen"
+    },
+    "E8": {
+      "except": {
+        "Show view cube": "while the axis widget shows; viewport_axes_test checks it"
+      }
+    },
     "E9": {},
     "E10": {}
   },

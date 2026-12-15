@@ -7,6 +7,7 @@
 #include "vec.h"
 
 #include <array>
+#include <optional>
 #include <span>
 
 namespace render {
@@ -41,8 +42,9 @@ struct Projected {
 };
 
 /**
- * Looks at the model from a direction given by two angles, so that the model's up direction, +Z, is always upright on the
- * screen. Front is seen from -Y, with +X to the right.
+ * Looks at the model from a direction given by two angles. Without a tilt the model's up direction, +Z, is upright on the
+ * screen. Front is seen from -Y, with +X to the right. Only the axis widget gives a tilt, and with it any orientation
+ * (R-VIEW-014).
  */
 class Camera {
 public:
@@ -51,6 +53,7 @@ public:
     double elevation = 35.26439; ///< Degrees above the horizon, from -90 to 90.
     double height = 200;         ///< Millimetres from the top to the bottom of the screen, at the centre.
     bool perspective = true;
+    double tilt = 0; ///< Degrees that the camera is rolled about the view direction, counter-clockwise; 180 is upside down.
 
     bool operator==(const Camera &) const = default;
 
@@ -68,7 +71,20 @@ public:
     /** How many millimetres a pixel covers at the depth of a point. */
     double pixel(const Vec3 &at, const Size &size) const;
 
-    /** Turns around a point, which stays where it is on the screen. */
+    /** Whether the camera has no tilt. Straight from above or below any turn about the view direction counts as upright. */
+    bool is_upright() const { return tilt == 0; }
+    /** Takes the tilt away around a point, which stays where it is on the screen. The view direction stays. */
+    void make_upright(const Vec3 &pivot);
+    /** Turns the model in the picture about an axis through a point: any axis of length 1, and as far as wanted. */
+    void rotate(const Vec3 &axis, double degrees, const Vec3 &pivot);
+    /**
+     * Turns the model like a ball in the hand, around a point. `from` and `to` are places on the ball, with its middle at 0 and its
+     * outline at a distance of 1, x to the right and y up; moving by 2, its full width, turns by 180 degrees. When the ball is held
+     * `at_rim`, moving along its outline turns the picture about the view direction instead.
+     */
+    void roll_ball(const Vec2 &from, const Vec2 &to, bool at_rim, const Vec3 &pivot);
+
+    /** Turns around a point, which stays where it is on the screen. Keeps the tilt, which is 0 unless the axis widget gave one. */
     void orbit(const Vec3 &pivot, double by_azimuth, double by_elevation);
     /** Moves the view so that the point that was at `from` comes to `to`. */
     void pan(const Vec3 &point, const Vec2 &from, const Vec2 &to, const Size &size);
@@ -80,7 +96,7 @@ public:
     void set_perspective(bool on, const Vec3 &same_size_at);
     /** Moves back or closer until some points fill 85 % of the smaller side of the view; does nothing without points. */
     void fit(std::span<const Vec3> points, const Size &size);
-    /** Turns to a direction around a point, which stays where it is on the screen. */
+    /** Turns to a direction, upright, around a point, which stays where it is on the screen. */
     void turn_to(const Direction &to, const Vec3 &pivot);
 
     /**
@@ -90,8 +106,11 @@ public:
     std::array<float, 16> matrix(const Size &size, double near_depth, double far_depth) const;
 };
 
-/** The camera on the way from one view to another, at a part from 0 to 1. It takes the shorter way round. */
-Camera between(const Camera &from, const Camera &to, double part);
+/**
+ * The camera on the way from one view to another, at a part from 0 to 1. It takes the shorter way round. With a point to go
+ * `around`, that point moves straight on the screen, so one that both views show at the same place stays there.
+ */
+Camera between(const Camera &from, const Camera &to, double part, const std::optional<Vec3> &around = {});
 
 /** Half of the angle of view in perspective, from the middle to the upper edge, as a tangent. */
 inline constexpr double HALF_VIEW = 0.2679491924311227; // 15 degrees

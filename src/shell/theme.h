@@ -8,6 +8,8 @@
 #include <QFont>
 #include <QPalette>
 
+#include <array>
+
 /** The two sets of colours. */
 enum class Theme { Light, Dark };
 
@@ -27,6 +29,12 @@ struct ViewColours {
     QColor accentFace, accent; ///< Of what is selected: its faces, and its outline.
     QColor plane, planeEdge;   ///< The origin planes, in grey as all reference objects; the first is transparent.
     QColor cube, cubeCurrent, cubeEdge, cubeText, corner;
+    /** The colours of an axis of the axis widget: of its positive end, and of its negative one. */
+    struct Axis {
+        QColor strong, pale;
+    };
+    std::array<Axis, 3> axes; ///< X red, Y green, Z blue.
+    QColor axisLetter;        ///< On the positive ends.
 };
 
 /** The colours of the 3D view that go with a palette: those of the light or of the dark theme. */

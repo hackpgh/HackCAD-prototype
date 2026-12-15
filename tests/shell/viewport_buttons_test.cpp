@@ -17,6 +17,7 @@ struct Corner : Opened {
     QAbstractButton *pan = window.findChild<QAbstractButton *>(u"SCR-SHELL-06.E9"_s);
     QAbstractButton *orbit = window.findChild<QAbstractButton *>(u"SCR-SHELL-06.E10"_s);
     QAbstractButton *projection = window.findChild<QAbstractButton *>(u"SCR-SHELL-06.E2"_s);
+    QAbstractButton *swap = window.findChild<QAbstractButton *>(u"SCR-SHELL-06.E8"_s);
     QWidget *cube = window.findChild<QWidget *>(u"SCR-SHELL-06.E1"_s);
     QLabel *hint = window.findChild<QLabel *>(u"hint"_s);
     std::vector<Item> top;
@@ -28,7 +29,7 @@ struct Corner : Opened {
         front();
     }
     void front() { look(StandardView::front, {50, 50, 50}, 300); }
-    bool found() const { return pan && orbit && projection && cube && hint && top.size() == 1 && top[0].kind == Kind::face; }
+    bool found() const { return swap && pan && orbit && projection && cube && hint && top.size() == 1 && top[0].kind == Kind::face; }
     void press(Qt::Key key) { QTest::keyClick(&window, key); }
     Qt::CursorShape pointer() const { return view.cursor().shape(); }
     QRect placeOf(const QWidget *widget) const { return {widget->mapTo(&view, QPoint()), widget->size()}; }
@@ -369,7 +370,7 @@ void ViewportButtonsTest::namesKeysAndToolTips() {
     QVERIFY(first >= 0);
     QCOMPARE(order.indexOf(on.orbit), first + 1);
     QCOMPARE(order.indexOf(on.projection), first + 2);
-    QVERIFY(on.cube->focusPolicy() == Qt::NoFocus || order.indexOf(on.cube) == first - 1);
+    QCOMPARE(order.indexOf(on.swap), first - 1);
     on.view.setFocus();
     QTest::mouseClick(on.pan, Qt::LeftButton);
     QVERIFY(on.view.hasFocus()); // a click leaves the keys with the view
@@ -382,19 +383,22 @@ void ViewportButtonsTest::fitsIntoASmallWindow() {
     QVERIFY(on.found());
     for (const double larger : {1.0, 1.3, 1.6, 2.0, 1.0}) {
         font.enlarge(larger);
+        on.swap->click(); // the axis widget and the view cube in turn
         for (const QSize size : {QSize(1280, 800), QSize(800, 480), QSize(300, 200)}) {
             on.window.resize(size); // not smaller than the window allows
             QCoreApplication::sendPostedEvents();
             QTest::qWait(1);
             const auto about = u"letters %1, window %2 x %3, view %4 x %5"_s.arg(larger).arg(on.window.width()).arg(on.window.height())
                                    .arg(on.view.width()).arg(on.view.height());
-            int bottom = on.placeOf(on.cube).bottom();
-            QVERIFY2(on.view.rect().contains(on.placeOf(on.cube)), qPrintable(about));
+            const auto corner = on.placeOf(on.window.findChild<QWidget *>(u"SCR-SHELL-02.E8"_s)), swap = on.placeOf(on.swap);
+            const int bottom = swap.bottom();
+            QVERIFY2(on.view.rect().contains(corner), qPrintable(about));
+            QVERIFY2(swap.top() > corner.bottom(), qPrintable(about));
             const auto pan = on.placeOf(on.pan), orbit = on.placeOf(on.orbit), projection = on.placeOf(on.projection);
-            for (const auto *button : {on.pan, on.orbit, on.projection}) {
+            for (const auto *button : {on.swap, on.pan, on.orbit, on.projection}) {
                 const auto place = on.placeOf(button);
                 QVERIFY2(on.view.rect().contains(place), qPrintable(about));
-                QVERIFY2(place.top() > bottom, qPrintable(about));
+                QVERIFY2(button == on.swap || place.top() > bottom, qPrintable(about));
                 QVERIFY2(place.width() >= button->sizeHint().width() && place.height() >= button->sizeHint().height(), qPrintable(about));
             }
             QVERIFY2(pan.right() < orbit.left() && pan.top() == orbit.top(), qPrintable(about));

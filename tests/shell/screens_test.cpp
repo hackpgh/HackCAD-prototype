@@ -151,7 +151,9 @@ Opened openScreen(const QString &screen, const QString &state) {
         runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":80,"depth":50,"distance":40})");
         opened.window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
     }
-    if ((screen == u"SCR-SHELL-02" || screen == u"SCR-SHELL-06") && state.isEmpty()) {
+    if ((screen == u"SCR-SHELL-02" && state.isEmpty()) || (screen == u"SCR-SHELL-06" && (state.isEmpty() || state == u"axes chosen"))) {
+        if (!state.isEmpty())
+            opened.settings->setCornerWidget(CornerWidget::Axes);
         opened.project->create(Project::Start{u"woodworking"_s, u"bookshelf"_s, {}, {}});
         // Boards stand in for the mockups' models, which need sketches, joints and holes.
         runCommand(*opened.project, "create_part", R"({"name":"Shelf"})");
@@ -354,6 +356,12 @@ void ScreensTest::everyScreenMatchesItsClauses() {
                     const auto panning = openScreen(screen.id, state);
                     panning.window->findChild<QAbstractButton *>(u"SCR-SHELL-06.E9"_s)->click();
                     pictureOf(panning).save(pictures.filePath(name + (theme == Theme::Light ? u" Pan on.png"_s : u" Pan on dark.png"_s)));
+                    const auto tilted = openScreen(screen.id, state); // S5
+                    auto &view = static_cast<StartWindow &>(*tilted.window).viewport();
+                    auto camera = view.camera();
+                    camera.rotate(camera.back(), 35, camera.centre);
+                    view.setCamera(camera);
+                    pictureOf(tilted).save(pictures.filePath(name + (theme == Theme::Light ? u" tilted.png"_s : u" tilted dark.png"_s)));
                 }
                 useTheme(Theme::Light);
             }
@@ -386,7 +394,7 @@ void ScreensTest::aMissingOrRewordedElementFails() {
     }
     auto findings = checkScreen(onlyMenu, window);
     QCOMPARE(findings.failures, QStringList());
-    QVERIFY(findings.report.contains(u"  E8 not built yet: View cube"_s));
+    QVERIFY(findings.report.contains(u"  E8 not built yet: "_s + screen->clauses[u"E8"].toString().section(u" | "_s, 0, 0)));
 
     auto *edit = window.findChild<QMenu *>(u"editMenu"_s);
     QVERIFY(edit);

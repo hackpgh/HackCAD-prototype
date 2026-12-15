@@ -101,8 +101,20 @@ void ViewportWindowTest::drawsIntoTheWindow() {
     const auto *cube = view.findChild<QWidget *>(QStringLiteral("SCR-SHELL-02.E8"));
     const auto middle = QPointF(cube->geometry().center()) * view.devicePixelRatio();
     QVERIFY(QColor(in_window.pixel(middle.toPoint())) != viewColours(view.palette()).background);
-    for (const auto *name : {"SCR-SHELL-06.E2", "SCR-SHELL-06.E9", "SCR-SHELL-06.E10"})
+    for (const auto *name : {"SCR-SHELL-06.E2", "SCR-SHELL-06.E8", "SCR-SHELL-06.E9", "SCR-SHELL-06.E10"})
         QVERIFY(view.findChild<QPushButton *>(QLatin1StringView(name))->internalWinId());
+    // The axis widget comes into the picture in its place, and the mark of a ball that has the focus too.
+    view.findChild<QPushButton *>(QStringLiteral("SCR-SHELL-06.E8"))->click();
+    const auto axes = view.capture();
+    QVERIFY(difference(axes, in_window) > 0);
+    QVERIFY(difference(axes, view.offScreen()) <= 0.005);
+    const auto corner = [&](const QImage &image) {
+        const double scale = view.devicePixelRatio();
+        return image.copy(QRectF(QPointF(cube->pos()) * scale, QSizeF(cube->size()) * scale).toRect());
+    };
+    view.findChild<QWidget *>(QStringLiteral("axisBall0"))->setFocus(Qt::TabFocusReason);
+    if (window.isActiveWindow())
+        QTRY_VERIFY(difference(corner(view.capture()), corner(axes)) > 0);
     QVERIFY(view.renderer().mistakes().empty());
 }
 

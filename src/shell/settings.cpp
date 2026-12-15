@@ -14,7 +14,7 @@
 namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
-    ALL_TOOLS("allTools"); // of the member
+    ALL_TOOLS("allTools"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
     PANELS("panels");
@@ -40,6 +40,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit guidedChanged();
         else if (name == ALL_TOOLS)
             emit allToolsChanged();
+        else if (name == CORNER)
+            emit cornerWidgetChanged();
     });
     connect(&m_profile, &ProfileStore::reachChanged, this, &Settings::profileFolderChanged);
     if (file.isEmpty())
@@ -102,6 +104,15 @@ Navigation Settings::navigation() const {
 void Settings::setNavigation(Navigation navigation) {
     if (navigation != this->navigation())
         m_profile.set(NAVIGATION, QString(navigation == Navigation::Fusion ? FUSION : SKETCHUP));
+}
+
+CornerWidget Settings::cornerWidget() const {
+    return m_profile.value(CORNER, QString(CUBE)).toString() == AXES ? CornerWidget::Axes : CornerWidget::Cube;
+}
+
+void Settings::setCornerWidget(CornerWidget widget) {
+    if (widget != cornerWidget())
+        m_profile.set(CORNER, QString(widget == CornerWidget::Axes ? AXES : CUBE));
 }
 
 void Settings::setSpaceFolder(const QString &folder) {

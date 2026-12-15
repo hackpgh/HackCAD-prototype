@@ -239,6 +239,10 @@ void ViewportRenderTest::coloursCanBeToldApart() {
         check("letters of the cube", colours.cubeText, colours.cube, 4.5);
         check("letters of the cube's front", colours.cubeText, colours.cubeCurrent, 4.5);
         check("edge of the cube", colours.cubeEdge, colours.background, 3);
+        for (const auto &axis : colours.axes) {
+            check("letter of an axis", colours.axisLetter, axis.strong, 4.5);
+            check("axis", axis.strong, colours.background, 3);
+        }
         check("lit and selected outline", colours.hoverEdge, colours.accent, 1.2);
     }
 }

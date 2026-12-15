@@ -23,6 +23,12 @@ enum class Navigation {
     Fusion,   ///< The other way round.
 };
 
+/** What shows from where the model is seen, in the corner of the 3D view. */
+enum class CornerWidget {
+    Cube, ///< The view cube.
+    Axes, ///< The axis widget, which also turns the model freely.
+};
+
 /**
  * Keeps the choices of DLG-SHELL-03, and what the app remembers. Each is written when it is made, and applies at once. Those that
  * belong to the member are in the profile folder, if there is one; the others are for this computer.
@@ -67,6 +73,11 @@ public:
     /** Chooses which mouse buttons move the camera. */
     void setNavigation(Navigation navigation);
 
+    /** What is in the corner of the 3D view. */
+    CornerWidget cornerWidget() const;
+    /** Chooses what is in the corner of the 3D view. */
+    void setCornerWidget(CornerWidget widget);
+
     /** The folder that the computers of a space share; empty when there is none. */
     const QString &spaceFolder() const { return m_spaceFolder; }
     /** Chooses the shared folder; empty for none. */
@@ -103,6 +114,8 @@ signals:
     void profileFolderChanged();
     /** navigation() is different. */
     void navigationChanged();
+    /** cornerWidget() is different. */
+    void cornerWidgetChanged();
     /** spaceFolder() is different. */
     void spaceFolderChanged();
     /** recent() is different. */

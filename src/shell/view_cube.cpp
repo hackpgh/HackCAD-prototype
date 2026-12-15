@@ -58,7 +58,7 @@ render::Direction directionOf(int part) {
 ViewCube::ViewCube(QWidget *parent) : QWidget(parent) { setFixedSize(sizeHint()); }
 
 void ViewCube::setCamera(const render::Camera &camera) {
-    if (camera.azimuth == m_camera.azimuth && camera.elevation == m_camera.elevation)
+    if (camera.azimuth == m_camera.azimuth && camera.elevation == m_camera.elevation && camera.tilt == m_camera.tilt)
         return;
     m_camera = camera;
     update();

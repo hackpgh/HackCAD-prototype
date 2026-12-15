@@ -5,16 +5,17 @@
 #pragma once
 
 #include "camera_keys.h"
+#include "camera_turn.h"
 #include "project.h"
 #include "renderer.h"
 #include "scene.h"
 #include "selection.h"
 #include "settings.h"
+#include "view_corner.h"
 #include "view_modes.h"
 
 #include <QElapsedTimer>
 #include <QImage>
-#include <QVariantAnimation>
 #include <QWidget>
 
 #include <optional>
@@ -22,7 +23,6 @@
 class QAction;
 class QLabel;
 class QPushButton;
-class ViewCube;
 
 /**
  * The viewport, SCR-SHELL-02.E7, with the view controls of SCR-SHELL-06. It shows the bodies of a project, moves the camera and
@@ -55,6 +55,9 @@ public:
     /** The buttons "Pan" and "Orbit". */
     ViewModes &modes() const { return *m_modes; }
 
+    /** The view cube or the axis widget, with the button that swaps them. */
+    ViewCorner &corner() const { return *m_corner; }
+
     /** Shows a body that is in no project, or takes it away when the mesh is null. */
     void setBody(const QString &id, const hc_mesh *mesh);
 
@@ -68,11 +71,11 @@ public:
         bool untouched = true; ///< Whether it still frames the model by itself.
     };
     /** Where the view is, or is turning to. */
-    Place place() const { return {isMoving() ? m_to : m_camera, m_untouched}; }
+    Place place() const { return {m_turn.target(), m_untouched}; }
     /** Goes there at once. */
     void setPlace(const Place &place);
     /** Whether the view is still turning. */
-    bool isMoving() const { return m_turn.state() == QAbstractAnimation::Running; }
+    bool isMoving() const { return m_turn.isRunning(); }
     /** What the pointer is on. */
     const std::optional<render::Item> &hovered() const { return m_hovered; }
     /** The bodies in the view. */
@@ -120,8 +123,8 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
 
 private:
-    /** What a pressed button does. */
-    enum class Drag { None, Orbit, Pan, Click, Box };
+    /** What a pressed button does. On the axis widget it is Ball until the pointer has moved far enough, then Roll. */
+    enum class Drag { None, Orbit, Pan, Click, Box, Ball, Roll };
 
     void makeControls();
     void placeControls();
@@ -137,12 +140,12 @@ private:
     std::vector<render::Vec3> pointsToFit() const;
     void fitAtOnce();
     void turnTo(const render::Direction &direction);
-    void moveTo(const render::Camera &camera);
     void cameraMoved();
     void startDrag(Drag drag);
     void zoomAt(const QPointF &at, double factor);
     void hoverAt(const std::optional<QPointF> &at);
-    std::optional<QPointF> onCube(const QPointF &at) const;
+    bool pressCorner(const QPointF &at);
+    bool isOnCorner(const QPointF &at) const;
     render::View view();
     void addBox(render::View &view) const;
     void announce(const QString &text);
@@ -153,12 +156,13 @@ private:
     render::Window m_window;
     render::Scene m_scene;
 
-    render::Camera m_camera, m_from, m_to;
-    QVariantAnimation m_turn;
+    render::Camera m_camera;
+    CameraTurn m_turn{m_camera, *this};
     bool m_untouched = true; // the member has not moved the camera, so it goes on framing the model
     Navigation m_navigation = Navigation::SketchUp;
 
     Drag m_drag = Drag::None, m_clickBecomes = Drag::Box; // once the pointer has moved far enough
+    bool m_holdsRim = false; // of the axis widget
     QPointF m_pressed, m_last;
     render::Vec3 m_pivot;
     CameraMove m_scrollMove = CameraMove::Zoom; // of the two-finger drag that is going on, or the last one
@@ -168,10 +172,9 @@ private:
 
     QList<QAction *> m_actions;
     QAction *m_perspective = nullptr;
-    QWidget *m_cubeFrame = nullptr, *m_message = nullptr;
+    QWidget *m_message = nullptr;
     QLabel *m_reason = nullptr;
-    ViewCube *m_cube = nullptr;
+    ViewCorner *m_corner = nullptr;
     ViewModes *m_modes = nullptr;
     QPushButton *m_projection = nullptr;
-    std::shared_ptr<const render::Image> m_cubePicture; // for the renderer; empty when it has to be taken again
 };
