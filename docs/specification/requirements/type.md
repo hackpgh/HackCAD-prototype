@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.7.0
+spec_version: 0.7.1
 status: draft
 updated: 2026-12-14
 page_id: REQ.TYPE
@@ -229,10 +229,12 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7.1 | 2026-12-14 | as built (#150): TC-1 says how the 100 ms of C2 is measured: window and search shown first, best of three times per text, times logged, a deliberately slowed search noticed |
 | 0.7.0 | 2026-12-14 | New R-TYPE-016: Readable toolbar text; New R-TYPE-015: Shrink groups of the Show all tools bar |
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.7.0 | 2026-12-14 | New R-TYPE-016: Readable toolbar text; New R-TYPE-015: Shrink groups of the Show all tools bar |
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |

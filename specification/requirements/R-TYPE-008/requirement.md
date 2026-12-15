@@ -2,8 +2,8 @@
 id: R-TYPE-008
 title: Command search
 status: active
-version: 0.2.0
-rev: 0
+version: 0.7.1
+rev: 1
 page: REQ.TYPE
 slot: reqs
 order: 8
@@ -11,8 +11,9 @@ source: [F-TYPE-3.AC5, F-TYPE-3.C5, F-TYPE-1.AC4, SRC-16#p4, SRC-16#p35, SRC-18#
 constrained_by: [A-UI-1]
 design: [SCR-SHELL-03]
 requires: [R-TYPE-006]
-hash: f909ac8243c8
+hash: 2746546f5fb1
 pins: [specification@0.5.0]
+refs: [A-UI-1]
 ---
 
 C1: A-UI-1 MUST open command search with Ctrl/Cmd+K and from the search field, from every workspace.

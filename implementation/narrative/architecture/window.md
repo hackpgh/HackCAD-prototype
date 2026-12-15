@@ -123,6 +123,10 @@ over it, so the window keeps its focus for afterwards.
 - Choosing a tool goes to the workspace Model first, if another one is open. It never changes the project type.
 - A tool or shelf that does not exist yet is found, says so, and cannot be chosen. So a person learns that it is coming.
 - The last five tools are kept in the settings of the computer, under "Recent".
+- **Speed (R-TYPE-008.C2):** `openOver()` builds the list of everything that can be found once, and each key searches it again and fills the list; a key
+  takes about 2 to 15 ms on a Mac, the first key of the window included. `itIsFast` waits until the window and the search are on the screen, because the
+  window's first showing takes about 70 ms and comes before anybody can type; it then takes the best of three times per text, logs every time with
+  `qInfo`, and checks itself against a search slowed by 110 ms on purpose.
 
 A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are entries of that kind.
 
