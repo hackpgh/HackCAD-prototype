@@ -10,10 +10,12 @@ function(hackcad_program_options target)
 endfunction()
 
 # Every GoogleTest case of the program becomes one ctest case labelled `core`.
+# DISCOVERY_TIMEOUT: CMake starts the program once at build time to list its cases (5 s by default); the first start in
+# the iPadOS simulator on GitHub's Mac takes longer (#12). One value for all presets: it only limits, it never delays.
 function(hackcad_add_core_tests target)
     target_link_libraries(${target} PRIVATE GTest::gtest_main)
     hackcad_program_options(${target})
-    gtest_discover_tests(${target} PROPERTIES LABELS core)
+    gtest_discover_tests(${target} PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
 endfunction()
 
 # A Qt Test program: one ctest case labelled `shell`, run without a display.

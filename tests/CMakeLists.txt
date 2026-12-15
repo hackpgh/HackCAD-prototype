@@ -27,7 +27,7 @@ target_compile_definitions(sketch_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"
 target_include_directories(sketch_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(sketch_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
 hackcad_program_options(sketch_benchmark)
-gtest_discover_tests(sketch_benchmark PROPERTIES LABELS core)
+gtest_discover_tests(sketch_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
 add_executable(scene_tests render/camera_test.cpp render/scene_test.cpp)
