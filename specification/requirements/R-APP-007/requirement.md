@@ -2,8 +2,8 @@
 id: R-APP-007
 title: Autosave
 status: active
-version: 0.4.2
-rev: 1
+version: 0.8.6
+rev: 2
 page: REQ.APP
 slot: reqs
 order: 7
@@ -11,7 +11,7 @@ source: [F-APP-2.C3, F-APP-2.AC4, SRC-15#p57]
 constrained_by: [A-DOC-1, A-FILE-1, A-UI-1]
 design: [SCR-SHELL-04.S1, SCR-SHELL-04.S2]
 requires: [R-APP-005]
-hash: e6610aeeb589
+hash: 46f7efbece6f
 refs: [A-DOC-1, A-UI-1]
 ---
 

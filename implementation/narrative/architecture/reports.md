@@ -72,7 +72,8 @@ send, Cancel or closing the dialog keeps them (R-APP-014 C6); they are never wri
 HTTPS server on 127.0.0.1 that answers from a scenario file and logs the requests it gets, with the Authorization
 header replaced by its hash. Its certificate is made for each run with `openssl` and trusted only by the sink under
 test. A route marked `drop` closes the connection without an answer, which is how the tests show a GitHub out of
-reach without stopping the server. The credential store is a fake in memory. The test of R-APP-014 TC-1 points the data, settings and temporary
+reach without stopping the server. A route marked `gate` takes the request and answers only when the test opens the
+gate, so no test has to guess how long a busy computer needs. The credential store is a fake in memory. The test of R-APP-014 TC-1 points the data, settings and temporary
 folders at a test folder and looks through every file there, and through every log message, for the token.
 
 ## Who issues tokens
@@ -87,11 +88,17 @@ repository, so without it a report arrives without `tester-report`. That decisio
 |---|---|
 | `report_tests` | R-APP-012: the text, `unknown` details, the title rules, no `@` mention, no path or name (no Qt) |
 | `github_sink_test` | R-APP-013 against the fake server: one issue with the label, the label made when missing and the issue still sent when it cannot be, another repository, 401, 403, 404 and 503, waiting until the time GitHub names (429, 403 with a reset, `Retry-After`), a silent server, a closed port, an untrusted certificate, plain HTTP refused before any request, Cancel, the token check; and the fake server's own message when it ends at once or never listens |
-| `tester_reports_test` | R-APP-014: the token written nowhere (files, temporary folder, log messages, the server's log), no store, the menu following the token, the text kept after a failure, the window turning while a send waits |
+| `tester_reports_test` | R-APP-014: the token written nowhere (files, temporary folder, log messages, the server's log), no store, the menu following the token, the text kept after a failure, the window turning while a send waits, and that this is noticed when it does not |
 | `screens_test` | DLG-HELP-01 and DLG-HELP-02 against their clauses, in light and dark |
 
 The silent-server test waits one second instead of fifteen: it checks that the default is 15 000 ms and sets a
 shorter one for the run.
+
+**Sending does not hold the window** (`sendingDoesNotHoldTheWindow`, R-APP-013 TC-4, issue #161). The server answers only
+after the checks, so sending that waits for the answer can never pass, however fast or slow the computer is. The click,
+the longest time without a turn of the view and Cancel may take 0.5 s each, the best of up to 5 rounds.
+`sendingThatHoldsTheWindowIsNoticed` runs the same checks with `BlockingSink` (`tests/shell/fake_reports.h`), which holds
+the window until the answer, in the click or after the click; each has to be found.
 
 **The fake server, started once and never skipped silently** (`tests/shell/fake_github.h`, issue #151). Each test
 class starts one server, in the first test that needs it, and every test then empties its scenario and its request

@@ -2,15 +2,15 @@
 id: R-SKT-004
 title: A 200-entity sketch solves within one frame
 status: active
-version: 0.8.4
-rev: 2
+version: 0.8.6
+rev: 3
 page: REQ.SKT
 slot: reqs
 order: 4
 source: [F-SKT-3.C3, F-SKT-2.C3]
 constrained_by: [A-BLD-1, A-SOLV-1]
 requires: [R-SKT-003]
-hash: a99fc45ee802
+hash: 2f9a2c3d3dac
 refs: [A-BLD-1, A-SOLV-1]
 ---
 

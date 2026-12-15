@@ -113,6 +113,11 @@ On Apple silicon, 14 December 2026, optimised core:
   really killed.
 - `session.killed_at_a_random_moment` runs 50 of them at once. It took between 10 and 140 s on the same computer, with the
   processor mostly idle. Simple pauses in a shell script were stretched as well at that time; the cause is not known.
+- `session.autosave_does_not_get_in_the_way` (R-APP-007 TC-2) judges the best of up to 8 runs against 5 ms and prints each.
+  Its project holds a 128 MB file, because 2,000 features alone are copied in under 4 ms: with them only, a copy written
+  on the thread of the window passed. The test now measures a change that waits for its copy (about 27 ms on Apple
+  silicon) and fails if that is under 10 ms. Tried with a copy written on the window's thread, and with a journal that
+  leaves out the changes made during a copy: it fails with both. In the simulator the times are [not judged](smoke-builds.md).
 - The journal is text: to see what happened before a crash, read it.
 
 ## Known limits

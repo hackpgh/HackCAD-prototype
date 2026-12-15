@@ -24,6 +24,11 @@ build system are left out when cross-compiling (`tests/CMakeLists.txt`): they ne
   instead of after linking, with a limit of 120 s for that listing (`DISCOVERY_TIMEOUT`, for all presets; CMake's 5 s
   was too short for the first start of a program in the simulator on GitHub's Mac, which failed the ios job before
   any test ran, #12). The ios job's other steps (`simctl bootstatus`, the Swift program) have no limit of their own.
+- Times are printed but not judged in the simulator: its processor and disk are those of the Mac it shares with other
+  work, so they say nothing about an iPad. `tests/core/timing.h` is the one place that knows this (`timing::SIMULATOR`)
+  and whether the build has sanitizers or no optimisation (`timing::SLOW_BUILD`). It is used by the autosave, the 500
+  parameters, the folder that does not answer, the sketch benchmark and the picking of 500,000 triangles. Whatever else
+  these tests check is checked in the simulator too, and they pass rather than skip there. A new timed core test uses it.
 - Emscripten: `-pthread -fwasm-exceptions` for everything, ours and the libraries, because a build with shared memory
   refuses objects without atomics and Open CASCADE throws. Test programs get `PROXY_TO_PTHREAD` (`main` off the main
   thread, so it can wait for others), `NODERAWFS` (the real files of the computer, for the temporary folders of the

@@ -12,4 +12,4 @@ Framework: GoogleTest.
 
 **Then** the 95th percentile of the step time is under 16 ms on the CI reference runner. Because a busy computer holds up programs too, the 300 steps are one batch, the test runs up to 3 batches and stops at the first whose 95th percentile is under 16 ms, and the best batch is judged and recorded; every batch's median and 95th percentile is printed.
 
-In a build with sanitizers or without optimisation the times are printed and the test is skipped, since such times say nothing about the budget.
+In a build with sanitizers or without optimisation the times are printed and the test is skipped, since such times say nothing about the budget. In the iPadOS simulator they are printed and neither judged nor recorded, for the same reason.

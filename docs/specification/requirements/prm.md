@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Parameters and variants"
-spec_version: 0.8.4
+spec_version: 0.8.6
 status: draft
 updated: 2026-12-15
 page_id: REQ.PRM
@@ -338,8 +338,10 @@ Other parts of the project, such as the baseplate, can be ticked to go along onc
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.6 | 2026-12-15 | as built (#161): TC-5 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.1 | 2026-12-15 | as built (#159): formulas and chains of any length on a small stack, at most 100 nested brackets or signs, long loops named in short |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.1 | 2026-12-15 | as built (#159): formulas and chains of any length on a small stack, at most 100 nested brackets or signs, long loops named in short |
 | 0.2.0 | 2026-12-14 | Page created |

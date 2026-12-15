@@ -43,7 +43,7 @@ flowchart TD
   length in the unit it was typed in. A plain-number parameter that is the whole formula of a length becomes a length.
 - **Changing the units** touches no formula. A field shows `2 mm` for a `2` that was typed in a millimetre project.
 - **Order.** `settle()` takes the parameters that changed and everything that uses them, each after those it uses, and replaces only
-  those. 500 parameters take about 0.4 ms (95th percentile, optimised, Apple silicon). `params_order.five_hundred_are_quick` (R-PRM-003 TC-5) judges the best 95th percentile of up to 5 batches of 100 changes against 5 ms, prints each batch, and checks that an evaluation slowed by 6 ms fails in 3 of 3 batches.
+  those. 500 parameters take about 0.4 ms (95th percentile, optimised, Apple silicon). `params_order.five_hundred_are_quick` (R-PRM-003 TC-5) judges the best 95th percentile of up to 5 batches of 100 changes against 5 ms, prints each batch, and checks that an evaluation slowed by 6 ms fails in 3 of 3 batches. In the simulator the times are [not judged](smoke-builds.md).
 - **Depth.** A formula can be of any length, but has at most 100 brackets inside each other and 100 signs in a row (`DEEPEST`); the
   next one is a mistake with its place. Only brackets take stack: signs, sums and products are loops. `settle()` walks a chain of
   parameters with a list of its own, so that a chain can be of any length. JSON text has its own limit, 64 levels.

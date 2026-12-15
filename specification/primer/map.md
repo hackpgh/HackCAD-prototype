@@ -61,13 +61,13 @@ R-APP-003 | requirements | active | 0.5.0 r2 | REQ.APP | C interface, version 0
 R-APP-004 | requirements | active | 0.4.2 r1 | REQ.APP | The .hackcad file
 R-APP-005 | requirements | active | 0.4.2 r1 | REQ.APP | Saving is stable, complete and safe
 R-APP-006 | requirements | active | 0.4.5 r2 | REQ.APP | Old and newer files open
-R-APP-007 | requirements | active | 0.4.2 r1 | REQ.APP | Autosave
+R-APP-007 | requirements | active | 0.8.6 r2 | REQ.APP | Autosave
 R-APP-008 | requirements | active | 0.4.2 r1 | REQ.APP | Crash recovery by replay
 R-APP-009 | requirements | active | 0.4.4 r1 | REQ.APP | Project units and how values are shown
 R-APP-010 | requirements | active | 0.2.0 r0 | REQ.APP | Type a length in any unit
 R-APP-011 | requirements | active | 0.4.5 r1 | REQ.APP | Save, close and the status bar
 R-APP-012 | requirements | active | 0.2.0 r0 | REQ.APP | Build a problem report
-R-APP-013 | requirements | active | 0.2.0 r0 | REQ.APP | Send the report to GitHub
+R-APP-013 | requirements | active | 0.8.6 r1 | REQ.APP | Send the report to GitHub
 R-APP-014 | requirements | active | 0.2.0 r0 | REQ.APP | Tester token and the report form
 R-APP-015 | requirements | active | 0.2.0 r0 | REQ.APP | Recent projects and starter templates
 R-APP-016 | requirements | active | 0.2.0 r0 | REQ.APP | Hint bar and first actions
@@ -308,7 +308,7 @@ R-MOT-014 | requirements | active | 0.2.0 r0 | REQ.MOT | Cam, bevel and worm gen
 R-MOT-015 | requirements | active | 0.2.0 r0 | REQ.MOT | Moving weight against the spring range
 R-PRM-001 | requirements | active | 0.8.1 r1 | REQ.PRM | Names, values and formulas
 R-PRM-002 | requirements | active | 0.2.0 r0 | REQ.PRM | Units mix freely
-R-PRM-003 | requirements | active | 0.8.4 r2 | REQ.PRM | Values follow each other, and loops are refused
+R-PRM-003 | requirements | active | 0.8.6 r3 | REQ.PRM | Values follow each other, and loops are refused
 R-PRM-004 | requirements | active | 0.2.0 r0 | REQ.PRM | Rename and delete without breaking uses
 R-PRM-005 | requirements | active | 0.2.0 r0 | REQ.PRM | The Parameters panel
 R-PRM-006 | requirements | active | 0.2.0 r0 | REQ.PRM | Type a name in any number field
@@ -334,7 +334,7 @@ R-PRT-009 | requirements | active | 0.2.0 r0 | REQ.PRT | The Print tab
 R-SKT-001 | requirements | active | 0.2.0 r0 | REQ.SKT | Sketch entities and geometric rules are solved
 R-SKT-002 | requirements | active | 0.8.0 r1 | REQ.SKT | The solver reports what is still free
 R-SKT-003 | requirements | active | 0.2.0 r0 | REQ.SKT | Dragging moves geometry only where its rules allow
-R-SKT-004 | requirements | active | 0.8.4 r2 | REQ.SKT | A 200-entity sketch solves within one frame
+R-SKT-004 | requirements | active | 0.8.6 r3 | REQ.SKT | A 200-entity sketch solves within one frame
 R-SKT-005 | requirements | active | 0.2.0 r0 | REQ.SKT | A sketch attaches to a plane or to any flat face
 R-SKT-006 | requirements | active | 0.2.0 r0 | REQ.SKT | A sketch follows its face and survives losing it
 R-SKT-007 | requirements | active | 0.2.0 r0 | REQ.SKT | Unsuitable faces lead to an offer, not a refusal
@@ -377,7 +377,7 @@ R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow 
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
 R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch shapes both sides of a join
 R-TYPE-001 | requirements | active | 0.4.4 r1 | REQ.TYPE | The four built-in project types
-R-TYPE-002 | requirements | active | 0.4.5 r2 | REQ.TYPE | Space profiles override built-in ones
+R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
 R-TYPE-004 | requirements | active | 0.2.0 r0 | REQ.TYPE | Main window with fixed regions
 R-TYPE-005 | requirements | active | 0.2.0 r0 | REQ.TYPE | Workspace tabs keep everything
