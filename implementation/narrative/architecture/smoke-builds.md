@@ -21,7 +21,9 @@ build system are left out when cross-compiling (`tests/CMakeLists.txt`): they ne
 `cmake/HackCADSmoke.cmake` holds what only these builds need:
 
 - When cross-compiling, GoogleTest lists a program's tests when ctest runs them (`PRE_TEST`), through the emulator,
-  instead of after linking.
+  instead of after linking, with a limit of 120 s for that listing (`DISCOVERY_TIMEOUT`, for all presets; CMake's 5 s
+  was too short for the first start of a program in the simulator on GitHub's Mac, which failed the ios job before
+  any test ran, #12). The ios job's other steps (`simctl bootstatus`, the Swift program) have no limit of their own.
 - Emscripten: `-pthread -fwasm-exceptions` for everything, ours and the libraries, because a build with shared memory
   refuses objects without atomics and Open CASCADE throws. Test programs get `PROXY_TO_PTHREAD` (`main` off the main
   thread, so it can wait for others), `NODERAWFS` (the real files of the computer, for the temporary folders of the
