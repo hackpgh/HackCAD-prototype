@@ -121,6 +121,10 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 
 Undo works while a sketch is open. When the sketch itself is undone, the mode ends.
 
+**Closing.** Qt deletes the widgets of a window in an order nobody should rely on, and the view goes before `SketchMode` or after it. So neither cleans up in the other's destructor.
+`Viewport::setGuest()` and `ToolRegister::build()` are told who owns the functions they keep, and drop them when the owner is deleted. `SketchMode` closes its sketch when the view is deleted.
+`ToolRegister` then tells nobody, because its listeners may be half deleted themselves.
+
 ## Tests
 
 | Test | What it checks |
@@ -129,6 +133,7 @@ Undo works while a sketch is open. When the sketch itself is undone, the mode en
 | `sketch_offers.*`, `sketch_views.*` | Narrow, turned away and curved faces, the order of the offers (R-SKT-007) |
 | `tests/render/drawing_test.cpp` | Lines, arcs and the grid on a plane |
 | `viewport_sketch_test` | Picking, the pop-over, the banner, a tilted view, held tools, the lists, undo, all in the window. Needs a graphics device, no display |
+| `closing_test` | The view, the sketch mode and the window deleted in either order, in the middle of something |
 | `screens_test`, `appearance_test` | SCR-SKETCH-01 empty, with shapes and with a lost face, DLG-SKETCH-01 flat and curved, at every [scale](window.md#interface-scale) and in every theme |
 
 ## Known limits
