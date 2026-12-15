@@ -390,8 +390,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-010 | Type a length in any unit | 0.2.0 | 0.2.0 | 2026-12-14 | #7 |
 | R-APP-011 | Save, close and the status bar | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-012 | Build a problem report | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
-| R-APP-013 | Send the report to GitHub | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
-| R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
+| R-APP-013 | Send the report to GitHub | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
+| R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-902 | Core tests run with GoogleTest | 0.2.0 | 0.2.0 | 2026-12-14 | #1 |
 | R-APP-903 | Libraries are evaluated, recorded and licence-checked | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |

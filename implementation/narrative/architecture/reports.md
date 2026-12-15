@@ -71,7 +71,8 @@ send, Cancel or closing the dialog keeps them (R-APP-014 C6); they are never wri
 **Tests never reach GitHub or the real store.** The sink is tested against `tests/shell/fake_github.py`, a small
 HTTPS server on 127.0.0.1 that answers from a scenario file and logs the requests it gets, with the Authorization
 header replaced by its hash. Its certificate is made for each run with `openssl` and trusted only by the sink under
-test. The credential store is a fake in memory. The test of R-APP-014 TC-1 points the data, settings and temporary
+test. A route marked `drop` closes the connection without an answer, which is how the tests show a GitHub out of
+reach without stopping the server. The credential store is a fake in memory. The test of R-APP-014 TC-1 points the data, settings and temporary
 folders at a test folder and looks through every file there, and through every log message, for the token.
 
 ## Who issues tokens
@@ -85,12 +86,33 @@ repository, so without it a report arrives without `tester-report`. That decisio
 | Test | What it shows |
 |---|---|
 | `report_tests` | R-APP-012: the text, `unknown` details, the title rules, no `@` mention, no path or name (no Qt) |
-| `github_sink_test` | R-APP-013 against the fake server: one issue with the label, the label made when missing and the issue still sent when it cannot be, another repository, 401, 403, 404 and 503, waiting until the time GitHub names (429, 403 with a reset, `Retry-After`), a silent server, a closed port, an untrusted certificate, plain HTTP refused before any request, Cancel, the token check |
+| `github_sink_test` | R-APP-013 against the fake server: one issue with the label, the label made when missing and the issue still sent when it cannot be, another repository, 401, 403, 404 and 503, waiting until the time GitHub names (429, 403 with a reset, `Retry-After`), a silent server, a closed port, an untrusted certificate, plain HTTP refused before any request, Cancel, the token check; and the fake server's own message when it ends at once or never listens |
 | `tester_reports_test` | R-APP-014: the token written nowhere (files, temporary folder, log messages, the server's log), no store, the menu following the token, the text kept after a failure, the window turning while a send waits |
 | `screens_test` | DLG-HELP-01 and DLG-HELP-02 against their clauses, in light and dark |
 
 The silent-server test waits one second instead of fifteen: it checks that the default is 15 000 ms and sets a
-shorter one for the run. The tests skip (with the reason) where `openssl` cannot be found or Qt has no TLS.
+shorter one for the run.
+
+**The fake server, started once and never skipped silently** (`tests/shell/fake_github.h`, issue #151). Each test
+class starts one server, in the first test that needs it, and every test then empties its scenario and its request
+log. It waits up to 30 s for the line `PORT n`, and logs `fake GitHub server ready in … ms` with the Python and
+`openssl` it used; the CI page of each system lists that line. A test skips only when no `openssl` program was found
+when the build was configured. Where the tools are, a server that does not start, or a Qt without TLS, fails the
+test, with a message that names:
+
+- the time waited for the server and for its certificate, and the whole command;
+- the fake servers still running (`ps`, not on Windows), with their state, age and processor use;
+- the state the server was in when given up, its exit code, and everything it wrote: `fake_github.py` writes each
+  stage of its start (Python version and path, imports, listening, certificate) to stderr, and after 10 s without
+  listening a Python traceback of where it is stuck;
+- whether Python alone starts, has `ssl` and may listen on 127.0.0.1.
+
+`github_sink_test` proves that message with a server that ends at once and one that never listens.
+
+**Open: GitHub's Mac (issue #151).** In run 49441067306 the first server of `github_sink_test` started and its test
+passed; every later start there, and every start in `tester_reports_test`, gave no `PORT` line within 10 s and wrote
+nothing. The cause is not known yet; the next run's message names it, and starting one server per test class means
+the first, working start serves the whole class.
 
 ## Known limits
 
