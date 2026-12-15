@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Parameters and variants"
-spec_version: 0.8.6
+spec_version: 0.9.1
 status: draft
 updated: 2026-12-15
 page_id: REQ.PRM
@@ -183,6 +183,10 @@ Double-clicking a purple value edits the parameter itself, so every use changes.
 
 New parameters go to the project unless a part is chosen. A parameter can be moved between the two when nothing that uses it would be left without a value. In the panel the project comes first, then each part with its own values, then the printer, the material and the library parts. A part's value that hides a project value says so.
 
+A part's own value may hide a value of the project on purpose: a new one with the same name is used in that part from then on. Moving and renaming never do this silently. They are refused when a name in a formula would then stand for another value, and the message names the places. A parameter that has the same name in another scope is left alone by renaming and deleting. Deleting a part takes its own parameters along, and one undo brings them all back.
+
+In a project file the project's scope is called `document`, as before; a part's parameters carry the part's ID. Files from before parts had parameters of their own open unchanged. The scope template (C1) waits for parts made from templates: nothing supplies such values yet.
+
 **Rationale.** SRC-18's example is boss_h "in the back shell". Keeping one part from reading another avoids hidden ties; a value that two parts need belongs to the project.
 
 **Verification.** Two parts and the project each define boss_h; each formula's result is read.
@@ -191,6 +195,9 @@ New parameters go to the project unless a part is chosen. A parameter can be mov
 - TC-2 (GoogleTest): Not across parts.
 - TC-3 (GoogleTest): Moving.
 - TC-4 (Qt Test): The panel's order.
+- TC-5 (GoogleTest): A name keeps its meaning.
+- TC-6 (GoogleTest): Circles.
+- TC-7 (GoogleTest): A part is deleted.
 
 ---
 
@@ -204,6 +211,10 @@ When another printer or stock is chosen, or the profile changes, everything that
 
 The settings of a library part, such as rail.length, are the other way round: they can be used under the part's name and can be set from a project formula.
 
+The project keeps a copy of the values of its printer and stock, so that it opens with the same sizes on a computer that does not have that profile. Choosing another printer or stock can be undone.
+
+HackCAD brings no values of its own. Until the printer profiles (issue 48) and the stock libraries (issues 73 and 84) exist, nothing in the app chooses a printer or a stock: the commands set_printer and set_stock are there for them, and the tests supply made-up profiles. Until then the panel shows no Printer or Material heading, and the link of C7 is disabled and says that it comes later.
+
 **Rationale.** A fit belongs to the printer, not to the project. With a read-only value, moving to another printer needs no edit, and nobody tunes a shared profile by accident from within a project.
 
 **Verification.** A formula with printer.slip and one with stock.thickness are read while the printer and the stock are changed.
@@ -213,6 +224,8 @@ The settings of a library part, such as rail.length, are the other way round: th
 - TC-3 (GoogleTest): Set a rail's length.
 - TC-4 (GoogleTest): No printer, no stock.
 - TC-5 (Qt Test): The locked rows.
+- TC-6 (GoogleTest): The values are kept in the project.
+- TC-7 (GoogleTest): Names of parts with settings.
 
 ---
 
@@ -224,6 +237,8 @@ The settings of a library part, such as rail.length, are the other way round: th
 
 Before anything is added, a list shows what will come. If a name exists already with another value, choose Keep mine (preselected), Use theirs, or Add as a new name. If a formula in the set uses something that is in neither place, that is added as a plain value, and the list says so. Pasting is one undo step.
 
+A set always arrives in the project's own scope, also when it was copied from a part. Use theirs changes only the value: the parameter keeps its place, its group and everything that uses it. A formula that uses a name the target has, and the set does not bring, uses the target's, and the list says so. A value from a printer or a stock that the target does not have is written into the formula as a number. Lengths stay the same length between a project in mm and one in inches.
+
 The set is text, so it can also be sent in a message. Anything else on the clipboard is refused.
 
 **Rationale.** PM-6. The example is a Gridfinity set with grid = 42 and height_unit = 7. Keep mine is preselected because it cannot change the project that is open. That the set travels as text, and the three choices, are assumed.
@@ -234,6 +249,10 @@ The set is text, so it can also be sent in a message. Anything else on the clipb
 - TC-2 (GoogleTest): A missing name.
 - TC-3 (Qt Test): A clash.
 - TC-4 (GoogleTest): Something else on the clipboard.
+- TC-5 (GoogleTest): Other units.
+- TC-6 (GoogleTest): Names of the target and of the printer.
+- TC-7 (GoogleTest): Theirs would break something.
+- TC-8 (GoogleTest): One name, two parameters.
 
 ---
 
@@ -338,10 +357,12 @@ Other parts of the project, such as the baseplate, can be ticked to go along onc
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9.1 | 2026-12-15 | as built (#23): scopes, outside values and sets of parameters, with the panel and the paste window |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-5 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.1 | 2026-12-15 | as built (#159): formulas and chains of any length on a small stack, at most 100 nested brackets or signs, long loops named in short |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.6 | 2026-12-15 | as built (#161): TC-5 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.1 | 2026-12-15 | as built (#159): formulas and chains of any length on a small stack, at most 100 nested brackets or signs, long loops named in short |
 | 0.2.0 | 2026-12-14 | Page created |

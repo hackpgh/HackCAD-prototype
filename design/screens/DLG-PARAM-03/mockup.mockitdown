@@ -10,7 +10,14 @@ VBoxLayout(alignment: .leading, spacing: 12) {
     VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 8) {
         Text("grid").frame(width: 100, alignment: .leading); Text("42").frame(width: 50, alignment: .leading)
-        HStack(spacing: 10) { RadioButton("Keep mine", checked: true); RadioButton("Use theirs"); RadioButton("Add as a new name") }.id("E3"); Callout(3)
+        Text("Yours is 25 mm").foregroundStyle(.secondary)
+      }
+      HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
+          RadioButton("Keep mine", checked: true)
+          RadioButton("Use theirs")
+          HStack(spacing: 8) { RadioButton("Add as a new name"); LineEdit("grid_2").frame(width: 200) }
+        }.padding(.leading, 16).id("E3"); Callout(3)
       }
       HStack(spacing: 8) { Text("height_unit").frame(width: 100, alignment: .leading); Text("7").frame(width: 50, alignment: .leading); Callout(2) }
     }

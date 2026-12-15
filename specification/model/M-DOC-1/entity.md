@@ -2,14 +2,14 @@
 id: M-DOC-1
 title: Document
 status: active
-version: 0.4.5
-rev: 2
+version: 0.9.1
+rev: 3
 page: ARCH.2
 slot: entities
 order: 1
 level: entity
 realizes: [F-APP-1, F-TYPE-1, F-TYPE-3]
-hash: f9fa67c048ce
+hash: 275d91a23a40
 refs: [M-ASM-1, M-ASM-2, M-CAM-2, M-DRW-1, M-ELEC-1, M-ELEC-2, M-LIB-1, M-MOT-1, M-PART-1, M-PRM-1, M-PRM-2]
 ---
 
@@ -21,7 +21,7 @@ F5: projectType: string — woodworking, print3d, electronics, machining, or the
 F6: toolSets: list<enum> · optional — extra groups turned on: motion, electronics, cnc, print3d, casting
 F7: units: enum — mm, in_fractions or in_decimals, the default for typing and display
 F8: properties: map · optional — author, material note, revision and other title-block fields
-F9: printerProfile: string · optional — the printer whose values fill the printer scope
+F9: printerProfile: string · optional — the printer whose values fill the printer scope; its ID and name with a copy of the values, so that the project opens alike elsewhere
 F10: linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or step), content hash and mapped IDs of each linked file
 F11: basedOn: string — the built-in type that projectType is based on, used when this computer does not know projectType
 R1: parameters: → M-PRM-1 (0..*) — project-scope named values

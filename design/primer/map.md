@@ -37,7 +37,7 @@ DLG-MOTION-05 | screens | active | 0.4.0 r1 | - | Mirror mechanism
 DLG-MOTION-06 | screens | active | 0.4.0 r1 | - | Lift mechanism
 DLG-PARAM-01 | screens | active | 0.4.0 r1 | - | New parameter
 DLG-PARAM-02 | screens | active | 0.6.1 r2 | - | Delete a parameter in use
-DLG-PARAM-03 | screens | active | 0.4.0 r1 | - | Paste a parameter set
+DLG-PARAM-03 | screens | active | 0.7.1 r2 | - | Paste a parameter set
 DLG-PARAM-04 | screens | active | 0.4.0 r1 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.4.0 r1 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
@@ -137,7 +137,7 @@ SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | 0.4.0 r1 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
 SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
-SCR-PARAM-01 | screens | active | 0.4.0 r1 | - | Parameters panel
+SCR-PARAM-01 | screens | active | 0.7.1 r2 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.4.0 r1 | - | Value field
 SCR-PARAM-03 | screens | active | 0.4.0 r1 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.4.0 r1 | - | Condition row

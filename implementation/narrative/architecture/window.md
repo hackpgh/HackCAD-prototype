@@ -44,6 +44,7 @@ flowchart TD
 | `sketch_mode.h`, `sketch_canvas.h`, `sketch_bar.h`, `sketch_offer.h` | [Sketches](sketches.md): choosing a place, the open sketch, its toolbar, the pop-over |
 | `command_search.h`, `search_index.h` | The command search, and what it finds in which order |
 | `type_dialog.h` | Project type and tool sets, DLG-SHELL-01 |
+| `parameters_panel.h`, `paste_parameters_dialog.h`, `lock.h` | The [Parameters panel](parameters.md#the-panel), the dialog that adds a set, and the padlock of both |
 | `status_bar.h` | Save state, units, what is selected, one message |
 | `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |

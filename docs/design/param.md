@@ -365,7 +365,14 @@ VBoxLayout(alignment: .leading, spacing: 12) {
     VStack(alignment: .leading, spacing: 10) {
       HStack(spacing: 8) {
         Text("grid").frame(width: 100, alignment: .leading); Text("42").frame(width: 50, alignment: .leading)
-        HStack(spacing: 10) { RadioButton("Keep mine", checked: true); RadioButton("Use theirs"); RadioButton("Add as a new name") }.id("E3"); Callout(3)
+        Text("Yours is 25 mm").foregroundStyle(.secondary)
+      }
+      HStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
+          RadioButton("Keep mine", checked: true)
+          RadioButton("Use theirs")
+          HStack(spacing: 8) { RadioButton("Add as a new name"); LineEdit("grid_2").frame(width: 200) }
+        }.padding(.leading, 16).id("E3"); Callout(3)
       }
       HStack(spacing: 8) { Text("height_unit").frame(width: 100, alignment: .leading); Text("7").frame(width: 50, alignment: .leading); Callout(2) }
     }
@@ -380,8 +387,12 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 **States.**
 
-- state missing name: a formula uses a name that is in neither project → the row says "Needs wall; it will be added as the number 1.2"
+- state missing name: a formula uses a name that is in neither project → a line below the rows says "Needs wall; it will be added as the number 1.2"
 - state same already: every name and value exists → "You already have all of these"; Add is disabled
+- state clash: the project has the name with another value → the row says "Yours is 25 mm"; grid_2 is suggested as the new name
+- state own name: a formula uses a name that the project has and the set does not bring → a line below the rows says "Uses the wall of this project"
+- state not here: a formula uses a value of a printer or stock that the project does not have → a line below the rows says "printer.slip is not in this project; formulas get its value 0.2 mm instead"
+- state refused: the set cannot be added with these choices → the reason is above the buttons; Add is disabled
 
 **Elements.**
 
@@ -391,7 +402,7 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 |---|---|---|
 | Heading | "Add 2 parameters from Gridfinity" | the set's name and count |
 | Rows | each name with its value | in the order of the set |
-| Choice on a clash | Keep mine · Use theirs · Add as a new name | shown on a name that already exists with another value; Keep mine is selected |
+| Choice on a clash | Keep mine · Use theirs · Add as a new name, below each other, with a field for the new name | shown below a name that already exists with another value; Keep mine is selected |
 | Group | the group the parameters go into | pre-filled with the set's name |
 | Add and Cancel | fixed labels | Add brings in the whole set at once |
 
@@ -399,7 +410,7 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 **Entry and exit.**
 
-- entry: Paste set, or Copy set ▸ To another project
+- entry: Paste set in SCR-PARAM-01
 
 ### DLG-PARAM-04 Batch export { #dlg-param-04 }
 
@@ -470,7 +481,11 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 **Kind:** — · **Use cases:** [UC-PARAM-01](#uc-param-01), [UC-PARAM-03](#uc-param-03), [UC-PARAM-05](#uc-param-05) · **Status:** draft
 
-**Purpose.** The table of every named value the project can use, with the ones it owns at the top.
+**Purpose.**
+
+The table of every named value the project can use, with the ones it owns at the top.
+
+As built so far (#23): the list, the headings, moving, copying, pasting and deleting. Adding and editing in the panel, the Yes / No switch, work on groups, the search, the Variants tab and the list of uses to click follow with issue 22. Until then + Add and Rename are disabled and say so, the empty panel says only "No named values yet", and the uses are a hover text. The link to the profile or the stock is disabled until those have a place of their own (issues 48 and 73).
 
 **Mockup.**
 
@@ -529,7 +544,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
         HStack(spacing: 8) { ParamRow(name: "wall", value: "1.2", result: "1.2 mm", uses: "10", editing: true).id("E2"); Callout(2) }
         ParamRow(name: "dividers", value: "1", result: "1", uses: "1")
         HStack(spacing: 8) { ParamRow(name: "magnets", value: "Yes", result: "Yes", uses: "1", yesno: true).id("E3"); Callout(3) }
-        ScopeHead(name: "Part: Bin")
+        ScopeHead(name: "Bin")
         ParamRow(name: "inner_w", value: "units_x * grid - 2 * wall", result: "81.6 mm", uses: "2")
         ScopeHead(name: "Printer", locked: true)
         ParamRow(name: "printer.slip", value: "0.2", result: "0.2 mm", uses: "1", locked: true) { Link("From Prusa MK4", destination: "#").id("E6"); Callout(6) }
@@ -537,7 +552,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
         ScopeHead(name: "Material", open: false, locked: true)
         ScopeHead(name: "Library parts", open: false)
       }
-      HStack(spacing: 8) { Spacer(); Callout(9); PushButton("Done", default: true).id("E9") }
+      HStack(spacing: 8) { PushButton("More ▾").id("E11"); Callout(11); PushButton("Paste set…").id("E12"); Callout(12); Spacer(); Callout(9); PushButton("Done", default: true).id("E9") }
     } }
     At(x: 600, y: 380) { Popup(width: 190) {
       HStack { Link("Width of Sketch 1", destination: "#"); Spacer(); Callout(10) }
@@ -557,9 +572,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **States.**
 
 - state empty: no project parameters → "No named values yet · Add your main sizes first, like width or wall" and + Add
-- state error: a formula cannot be worked out → the row is red with the reason; the last good value stays in force
+- state error: a formula cannot be worked out → the row is red, with the reason in a line below it; the last good value stays in force
 - state read-only: printer or material → grey field with a lock; the hover text names where to change it
-- state shadowed: a part's value hides a project value of the same name → the row says "Used in Back shell instead of the project's 10"
+- state shadowed: a part's value hides a project value of the same name → a line below the row says "Used in Back shell instead of the project's 10"
 
 **Elements.**
 
@@ -570,21 +585,25 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | + Add button | fixed label | opens an empty row in the selected group with the name field focused |
 | Parameter row | name, value field (SCR-PARAM-02), result in project units, and the number of features that use it | Enter accepts and opens the next row; Tab moves between fields |
 | Yes/no row | a name and a Yes / No switch | created by typing yes or no as the value |
-| Scope headings | Project first, then Part (one heading per part that has its own), Printer, Material and Library parts | collapsible; read-only scopes show a lock |
+| Scope headings | Project first, then each part that has its own by its name, Printer, Material and Library parts; below the last two a heading per part | only scopes that have values; collapsible; read-only scopes show a lock |
 | Group headings | named by the member, such as System and Bin | drag a row to another group; a group's menu has Rename, Copy set and Remove group |
 | Where it lives link | on printer and material rows: "From Prusa MK4" | opens the printer profile or the stock |
 | Search field | "Find a parameter" | filters by name |
 | Variants tab | beside Values | opens SCR-PARAM-03 |
 | Done button | fixed label | closes the panel |
 | Uses list | on hover or on the count: "Width of Sketch 1, Extrude 2 distance" | a click goes to that use |
+| More button | "More ▾" | the menu of I2 for the chosen rows |
+| Paste set button | "Paste set…" | opens DLG-PARAM-03 with the set on the clipboard; says so in a line above the buttons when there is none |
 
 </div>
 
 **Entry and exit.**
 
 - entry: Parameters on the toolbar, or command search
-- right-click a row: Rename, Move to part or project, Copy, Delete
+- right-click a row, the Menu key or Shift+F10: Rename, Move to ▸ project or a part, Copy set (Ctrl/⌘+C), Paste set (Ctrl/⌘+V), Delete; an entry that cannot be used is disabled and says why
 - a change takes effect on Enter or when the field loses focus; one undo reverses it
+- the panel lies over the upper left of the 3D view and never covers the view's own controls; Done, Esc, another tool or a sketch closes it
+- several rows can be chosen for Copy set; a heading stands for the rows below it; the other entries need one row
 
 ### SCR-PARAM-02 Value field { #scr-param-02 }
 

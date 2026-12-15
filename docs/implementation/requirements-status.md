@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (8)
+## Changes pending (11)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -16,6 +16,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
 | R-SKT-002 | The solver reports what is still free | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
 | R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.8.10 | 2026-12-14 | #8 |
+| R-VIEW-002 | Move the camera | 0.8.7 | 0.9.0 | 2026-12-15 | #153 |
+| R-VIEW-013 | Pan and Orbit buttons | 0.8.5 | 0.9.0 | 2026-12-15 | #153 |
+| R-VIEW-014 | Axis widget and free rotation | 0.8.8 | 0.9.0 | 2026-12-15 | #154 |
 
 ## Partly implemented (14)
 
@@ -26,6 +29,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-14 | #12 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
+| R-PRM-009 | Project and part scopes | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
+| R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-SKT-005 | A sketch attaches to a plane or to any flat face | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -33,10 +38,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
-| R-VIEW-002 | Move the camera | 0.8.7 | 0.8.7 | 2026-12-15 | #153 |
-| R-VIEW-014 | Axis widget and free rotation | 0.8.8 | 0.8.8 | 2026-12-15 | #154 |
 
-## Not started (326)
+## Not started (324)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -269,9 +272,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-006 | Type a name in any number field | — | 0.2.0 |  |  |
 | R-PRM-007 | Make a parameter from sizes that exist already | — | 0.2.0 |  |  |
 | R-PRM-008 | A named value shows its name, its number and its uses | — | 0.2.0 |  |  |
-| R-PRM-009 | Project and part scopes | — | 0.2.0 |  |  |
-| R-PRM-010 | Printer, material and library values | — | 0.2.0 |  |  |
-| R-PRM-011 | Copy a set of parameters between projects | — | 0.2.0 |  |  |
 | R-PRM-012 | A condition switches a feature on and off | — | 0.2.0 |  |  |
 | R-PRM-013 | The Condition row and the greyed step | — | 0.2.0 |  |  |
 | R-PRM-014 | A table of variants | — | 0.2.0 |  |  |
@@ -328,12 +328,13 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-004 | Labelled bottom view | — | 0.2.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
 | R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |
-| R-VIEW-007 | Display modes | — | 0.2.0 |  |  |
+| R-VIEW-007 | Display modes | — | 0.9.0 |  |  |
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 | R-VIEW-011 | Exact measurements between picked geometry | — | 0.3.0 |  |  |
 | R-VIEW-012 | Measure tool | — | 0.3.0 |  |  |
+| R-VIEW-015 | Icon buttons under the corner widget | — | 0.9.0 |  |  |
 | R-WOOD-001 | Lumber and sheet stock with true sizes | — | 0.2.0 |  |  |
 | R-WOOD-002 | Use a stock in a project | — | 0.2.0 |  |  |
 | R-WOOD-003 | Cut a part from stock | — | 0.2.0 |  |  |
@@ -390,6 +391,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-PRM-001 | Names, values and formulas | 0.8.1 | 0.8.1 | 2026-12-15 | #159 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
+| R-PRM-011 | Copy a set of parameters between projects | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-006 | A sketch follows its face and survives losing it | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
@@ -405,4 +407,3 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.8.9 | 0.8.9 | 2026-12-15 | #156 |
 | R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
-| R-VIEW-013 | Pan and Orbit buttons | 0.8.5 | 0.8.5 | 2026-12-15 | #153 |

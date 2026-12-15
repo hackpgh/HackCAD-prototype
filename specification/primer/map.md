@@ -42,7 +42,7 @@ M-BODY-1 | model | active | 0.2.0 r0 | ARCH.2 | Body
 M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | 0.2.0 r0 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
-M-DOC-1 | model | active | 0.4.5 r2 | ARCH.2 | Document
+M-DOC-1 | model | active | 0.9.1 r3 | ARCH.2 | Document
 M-DRW-1 | model | active | 0.2.0 r0 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.2.0 r0 | ARCH.2 | Electronic part and net
 M-ELEC-2 | model | active | 0.2.0 r0 | ARCH.2 | Board and breadboard layout
@@ -50,7 +50,7 @@ M-FEAT-1 | model | active | 0.2.0 r0 | ARCH.2 | Feature
 M-LIB-1 | model | active | 0.2.0 r0 | ARCH.2 | Library component
 M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
 M-PART-1 | model | active | 0.2.0 r0 | ARCH.2 | Part
-M-PRM-1 | model | active | 0.2.0 r0 | ARCH.2 | Parameter
+M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.2.0 r0 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.2.0 r0 | ARCH.2 | Printer profile and plate
 M-SKT-1 | model | active | 0.8.11 r1 | ARCH.2 | Sketch
@@ -314,9 +314,9 @@ R-PRM-005 | requirements | active | 0.2.0 r0 | REQ.PRM | The Parameters panel
 R-PRM-006 | requirements | active | 0.2.0 r0 | REQ.PRM | Type a name in any number field
 R-PRM-007 | requirements | active | 0.2.0 r0 | REQ.PRM | Make a parameter from sizes that exist already
 R-PRM-008 | requirements | active | 0.2.0 r0 | REQ.PRM | A named value shows its name, its number and its uses
-R-PRM-009 | requirements | active | 0.2.0 r0 | REQ.PRM | Project and part scopes
-R-PRM-010 | requirements | active | 0.2.0 r0 | REQ.PRM | Printer, material and library values
-R-PRM-011 | requirements | active | 0.2.0 r0 | REQ.PRM | Copy a set of parameters between projects
+R-PRM-009 | requirements | active | 0.9.1 r1 | REQ.PRM | Project and part scopes
+R-PRM-010 | requirements | active | 0.9.1 r1 | REQ.PRM | Printer, material and library values
+R-PRM-011 | requirements | active | 0.9.1 r1 | REQ.PRM | Copy a set of parameters between projects
 R-PRM-012 | requirements | active | 0.2.0 r0 | REQ.PRM | A condition switches a feature on and off
 R-PRM-013 | requirements | active | 0.2.0 r0 | REQ.PRM | The Condition row and the greyed step
 R-PRM-014 | requirements | active | 0.2.0 r0 | REQ.PRM | A table of variants

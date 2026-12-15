@@ -2,8 +2,8 @@
 id: R-PRM-010
 title: Printer, material and library values
 status: active
-version: 0.2.0
-rev: 0
+version: 0.9.1
+rev: 1
 page: REQ.PRM
 slot: reqs
 order: 10
@@ -11,8 +11,9 @@ source: [F-PRM-2.C3, F-PRM-2.C4, F-PRM-2.AC2, F-PRM-2.AC3]
 constrained_by: [A-PRM-1, A-PROF-1, A-UI-1]
 requires: [R-PRM-009]
 design: [SCR-PARAM-01.E6, SCR-PARAM-01.S3]
-hash: a04a0be87514
+hash: ea6782bf7c04
 pins: [specification@0.5.0]
+refs: [A-DOC-1, A-PRM-1, A-PROF-1, A-UI-1]
 ---
 
 C1: A-PRM-1 MUST provide the values of the active printer profile under the prefix printer., such as printer.slip, printer.press, printer.run, printer.clear and printer.nozzle.
@@ -23,4 +24,8 @@ C5: A-PRM-1 MUST provide the exposed settings of a library part under the part's
 C6: A-PRM-1 MUST report the error "No printer is chosen", or "This part has no stock", for a formula that uses a value which is not there, and keep the last value.
 C7: A-UI-1 MUST show these rows with a lock, and link "From ‹profile or stock›" to the place where the value can be changed.
 C8: A-PROF-1 MUST supply the profile values as data, so that a test profile can stand in for a real one.
+C9: A-DOC-1 MUST keep a copy of the values of the chosen printer, and of the stock of each part, in the project.
+C10: A-PRM-1 MUST write a part's new name into the formulas that use its settings when the part is renamed.
+C11: A-PRM-1 MUST refuse an exposed setting that a formula could not name, because the part's name has a space or such, or another part of the same name has that setting.
+C12: A-PRM-1 MUST refuse to delete a part when a formula outside it uses one of its settings, and name the formula.
 V1: A formula with printer.slip and one with stock.thickness are read while the printer and the stock are changed.

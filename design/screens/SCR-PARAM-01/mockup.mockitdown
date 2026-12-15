@@ -52,7 +52,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
         HStack(spacing: 8) { ParamRow(name: "wall", value: "1.2", result: "1.2 mm", uses: "10", editing: true).id("E2"); Callout(2) }
         ParamRow(name: "dividers", value: "1", result: "1", uses: "1")
         HStack(spacing: 8) { ParamRow(name: "magnets", value: "Yes", result: "Yes", uses: "1", yesno: true).id("E3"); Callout(3) }
-        ScopeHead(name: "Part: Bin")
+        ScopeHead(name: "Bin")
         ParamRow(name: "inner_w", value: "units_x * grid - 2 * wall", result: "81.6 mm", uses: "2")
         ScopeHead(name: "Printer", locked: true)
         ParamRow(name: "printer.slip", value: "0.2", result: "0.2 mm", uses: "1", locked: true) { Link("From Prusa MK4", destination: "#").id("E6"); Callout(6) }
@@ -60,7 +60,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
         ScopeHead(name: "Material", open: false, locked: true)
         ScopeHead(name: "Library parts", open: false)
       }
-      HStack(spacing: 8) { Spacer(); Callout(9); PushButton("Done", default: true).id("E9") }
+      HStack(spacing: 8) { PushButton("More ▾").id("E11"); Callout(11); PushButton("Paste set…").id("E12"); Callout(12); Spacer(); Callout(9); PushButton("Done", default: true).id("E9") }
     } }
     At(x: 600, y: 380) { Popup(width: 190) {
       HStack { Link("Width of Sketch 1", destination: "#"); Spacer(); Callout(10) }

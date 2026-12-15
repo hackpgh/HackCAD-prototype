@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.8.11
+spec_version: 0.9.1
 status: draft
 updated: 2026-12-15
 page_id: ARCH.2
@@ -173,6 +173,7 @@ erDiagram
     enum kind
     enum scope
     string note
+    boolean exposed
   }
   Parametersetandvariant {
     string id PK
@@ -272,7 +273,7 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F6 | toolSets: list<enum> · optional — extra groups turned on: motion, electronics, cnc, print3d, casting |
 | F7 | units: enum — mm, in_fractions or in_decimals, the default for typing and display |
 | F8 | properties: map · optional — author, material note, revision and other title-block fields |
-| F9 | printerProfile: string · optional — the printer whose values fill the printer scope |
+| F9 | printerProfile: string · optional — the printer whose values fill the printer scope; its ID and name with a copy of the values, so that the project opens alike elsewhere |
 | F10 | linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or step), content hash and mapped IDs of each linked file |
 | F11 | basedOn: string — the built-in type that projectType is based on, used when this computer does not know projectType |
 | R1 | parameters: → M-PRM-1 (0..*) — project-scope named values |
@@ -401,6 +402,7 @@ A named value such as `wall = 2 mm` that can be used in any number field. Its fo
 | F3 | kind: enum — length, angle, count or yesno |
 | F4 | scope: enum — project or part; printer, material and template values are looked up, not stored here |
 | F5 | note: string · optional — what the value is for |
+| F6 | exposed: boolean · optional — a part value that other parts read as rail.length |
 | I1 | Names MUST be unique within one scope; a part value hides a project value of the same name |
 | I2 | The expressions of a document MUST NOT form a cycle |
 | I3 | A parameter that is in use MUST NOT be deleted without a replacement |
@@ -723,11 +725,13 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9.1 | 2026-12-15 | as built (#23): the printer is kept as a copy of its values; a part value can be exposed to other parts |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.4.5 | 2026-12-14 | as built (#8): a file's name is the name of its project |
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.4.5 | 2026-12-14 | as built (#8): a file's name is the name of its project |
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |

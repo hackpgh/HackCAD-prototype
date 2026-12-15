@@ -52,8 +52,10 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 |---|---|---|
 | `project` | `{}` | `name`, `type`, `usedType` (the built-in type whose settings apply, which differs from `type` only when that is unknown here), `units`, `precision`, `toolSets` |
 | `outline` | `{}` | What `hc_get_outline()` gives: the name, the tool sets, the parts and their features |
-| `parameters` | `{}` | All parameters in their order: formula, kind, value as shown, and where each is used |
-| `expression` | `formula`; optional `kind`, `parameter` | What a formula that is being typed comes to, or the reason and the position of the mistake |
+| `parameters` | `{}` | All parameters in their order: formula, kind, scope, value as shown, and where each is used; and the values from [outside](parameters.md#values-from-outside) |
+| `parameter_set` | `parameters`, `name` | These parameters [as text](parameters.md#sets), or why they cannot be copied |
+| `parameter_paste` | The same as the command `paste_parameters` | What that command would do with each name, or why it cannot |
+| `expression` | `formula`; optional `kind`, `parameter`, `owner` (whose scope counts) | What a formula that is being typed comes to, or the reason and the position of the mistake |
 | `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), its plane, its `constraints`, its closed `regions` and the `crossings` of outlines |
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
 | `sketch_state` | `sketch` | Whether something can still move (`free`), nothing can (`defined`) or rules disagree (`conflict`); slow in a large sketch |
@@ -87,16 +89,20 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | Type | Arguments | Undo text in the Edit menu |
 |---|---|---|
 | `create_part` | `name` | Undo Create Box |
-| `rename_part` | `part`, `name` | Undo Rename Base |
-| `delete_part` | `part` | Undo Delete Base |
+| `rename_part` | `part`, `name`; changes every formula that reads its settings | Undo Rename Base |
+| `delete_part` | `part`; refused while other places use [a setting it exposes](parameters.md#what-a-name-means) | Undo Delete Base |
 | `add_extrude` | `part`, `width`, `depth`, `distance` | Undo Extrude 1 |
 | `edit_extrude` | `feature` and at least one of `width`, `depth`, `distance` | Undo Edit Extrude 1 |
 | `rename_feature` | `feature`, `name` | Undo Rename Plate |
 | `delete_feature` | `feature` | Undo Delete Plate |
-| `add_parameter` | `name`, `formula`; optional `kind`, `group` ([Parameters and formulas](parameters.md)) | Undo wall |
+| `add_parameter` | `name`, `formula`; optional `kind`, `group`, `part`, `exposed` ([Parameters and formulas](parameters.md)) | Undo wall |
 | `edit_parameter` | `parameter` and at least one of `formula`, `kind`, `group` | Undo Edit wall |
 | `rename_parameter` | `parameter`, `name`; changes every formula that uses it | Undo Rename wall |
 | `delete_parameter` | `parameter`; for one in use also `replacement`: `{"value":"now"}` or `{"parameter":"parameter-2"}` | Undo Delete wall |
+| `move_parameter` | `parameter`; `part`, or none for the project | Undo Move wall |
+| `paste_parameters` | `text`; optional `group`, `choices` by name | Undo Paste Fits |
+| `set_printer` | `printer` with `id`, `name`, `values`; none takes it away | Undo Change Printer |
+| `set_stock` | `part`, and `stock` as for a printer | Undo Change Stock |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
 | `add_plane` | `part`, `base` (`top`, `front` or `right`), `offset`; a datum plane | Undo Plane 1 |
@@ -135,7 +141,7 @@ There is one type, `document_changed`:
 
 `{"schema":1,"type":"document_changed","revision":5,"cause":"undo","added":[],"changed":[{"kind":"feature","id":"extrude-1"}],"removed":[],"undo":{"command":"add_extrude","name":"Extrude 1"},"redo":{"command":"edit_extrude","name":"Extrude 1"}}`
 
-- `kind` is `part`, `feature`, `parameter` or `setting`. The only setting so far has the ID `units`.
+- `kind` is `part`, `feature`, `parameter` or `setting`. The settings have the IDs `units`, `type`, `toolSets` and `printer`.
 - `cause` is `opened`, `command`, `undo` or `redo`. The first event of a document is `opened` and lists all that is in it.
 - `undo` and `redo` say which step comes next, or are missing. The shell puts the words around the name, so they can be
   translated.
@@ -149,9 +155,9 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Eight views.** `hc_query` reads only `project`, `outline`, `parameters`, `expression`, `sketch`, `sketch_shape`, `sketch_state` and `sketch_face`. History, constraints, warnings, tables, toolpaths and
+- **Ten views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_shape`, `sketch_state` and `sketch_face`. History, constraints, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
-- **Few commands in the app.** Only the units, the project type, Sketch and the tools of a sketch send one; Sketch also makes the first part. The tests send the others.
+- **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel (move, paste, delete) send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.
