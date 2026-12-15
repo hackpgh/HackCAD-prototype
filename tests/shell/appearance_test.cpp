@@ -201,6 +201,7 @@ private slots:
 
     void everyScreen_data();
     void everyScreen();
+    void startScreenIsNotOfTheClock();
     void theSameWhicheverWay_data();
     void theSameWhicheverWay();
     void theChoicesAreKept();
@@ -266,6 +267,20 @@ void AppearanceTest::everyScreen() {
     settle();
     const auto others = differences(placesIn(window), atFirst, scaled(24));
     QVERIFY2(others.isEmpty() || !isScreen, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
+}
+
+// The test screens compare two start screens opened one after the other: neither may read the time of day
+// ('Today 19:33' and a minute later 'Today 19:34'), nor a day that can change at midnight or at New Year.
+void AppearanceTest::startScreenIsNotOfTheClock() {
+    const auto opened = openScreen(u"SCR-SHELL-01"_s, {});
+    QVERIFY(opened.window);
+    int dates = 0;
+    for (const auto *label : opened.window->findChildren<QLabel *>()) {
+        QVERIFY2(!label->text().contains(u"Today"_s) && !label->text().contains(u"Yesterday"_s), qPrintable(label->text()));
+        if (label->text().contains(u"2019"_s) || label->text().contains(u"2020"_s))
+            ++dates;
+    }
+    QVERIFY2(dates > 0, "the recent projects show their fixed old dates");
 }
 
 void AppearanceTest::theSameWhicheverWay_data() {

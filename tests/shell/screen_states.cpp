@@ -285,7 +285,9 @@ Opened openScreen(const QString &screen, const QString &state) {
     opened.settings->setScale(int(std::lround(interfaceScale() * 100))); // what the member has when it looks like this
     if (screen == u"SCR-SHELL-01" && state.isEmpty()) {
         opened.folder = std::make_unique<QTemporaryDir>();
-        const auto now = QDateTime::currentDateTime();
+        // Fixed dates long ago, so that two start screens read the same whatever the time of day, midnight and New Year included:
+        // the screen counts from the real clock, and 'Today 19:33' would be 'Today 19:34' a minute later.
+        const QDateTime now(QDate(2020, 6, 30), QTime(10, 0));
         const std::pair<QString, int> files[] = {{u"desk organizer"_s, 210}, {u"Glowforge tray"_s, 45}, {u"cam slider"_s, 12},
                                                  {u"flying toaster"_s, 5}, {u"bit bins"_s, 3}, {u"bookshelf"_s, 1}, {u"phone stand"_s, 0}};
         for (const auto &[name, days] : files) // the oldest first
