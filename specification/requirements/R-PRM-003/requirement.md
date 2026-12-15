@@ -2,8 +2,8 @@
 id: R-PRM-003
 title: Values follow each other, and loops are refused
 status: active
-version: 0.8.1
-rev: 1
+version: 0.8.4
+rev: 2
 page: REQ.PRM
 slot: reqs
 order: 3
@@ -11,7 +11,7 @@ source: [F-PRM-1.C5, F-PRM-1.AC1, F-PRM-1.AC5, F-PRM-1.AC6]
 constrained_by: [A-EVAL-1, A-PRM-1]
 requires: [R-PRM-001]
 design: [SCR-PARAM-02.S3]
-hash: 40a3412ff697
+hash: af08d4fd946b
 refs: [A-EVAL-1, A-PRM-1]
 ---
 

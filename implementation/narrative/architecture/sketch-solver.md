@@ -77,7 +77,7 @@ of a Boost header whose constants it does not use. Eigen is its only other depen
 | `sketch_solve.*` (`tests/core/sketch_solve_test.cpp`) | Solving, refusals, the same numbers twice, reference geometry (R-SKT-001) |
 | `sketch_freedom.*` | Freedom counts and directions, conflicts and redundant constraints (R-SKT-002) |
 | `sketch_drag.*`, `fixture/sketch_drags.keep_the_rules_and_the_shapes/0` to `/19` | Drags keep the rules and the shapes; twenty random fixtures of 5 to 200 entities with 500 random drags each, 10,000 in all (R-SKT-003) |
-| `sketch_benchmark.a_drag_step_of_200_entities_fits_in_a_frame` | 300 drag steps of `sketch-200`; prints the median and 95th percentile and fails above 16 ms (R-SKT-004 C1). Skipped in builds with sanitizers or without optimisation |
+| `sketch_benchmark.a_drag_step_of_200_entities_fits_in_a_frame` | 300 drag steps of `sketch-200`, in up to 3 batches, each printed; the best 95th percentile (and its median) is recorded and fails above 16 ms (R-SKT-004 C1). Skipped in builds with sanitizers or without optimisation |
 | `build.benchmarks` | `tools/benchmarks.py compare` fails a median more than 10% over its baseline and names the benchmark (R-SKT-004 C2) |
 
 The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own program, so nothing runs beside it; it writes

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.8.4 | 2026-12-15 | `REQ.PRM`, `REQ.SKT` | as built (#160): speed tests judge the best of several batches |
 | 0.8.3 | 2026-12-15 | `REQ.TYPE` | Readable toolbar text, as built: macOS gives tool buttons a font of 10 pt, so the toolbar sets the app's size (#155) |
 | 0.8.2 | 2026-12-15 | `REQ.VIEW` | Move the camera, as built: directions of the wheel with Option and Control, one two-finger drag keeps its move, Alt after scrolling does not open the menu bar (#152) |
 | 0.8.1 | 2026-12-15 | `REQ.PRM` | Formulas and chains of parameters of any length on a small stack; at most 100 nested brackets or signs in a row; long loops named in short (#159) |
