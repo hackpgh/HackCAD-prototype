@@ -40,6 +40,7 @@ flowchart TD
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
 | `tool_button.h` | A button for a tool, and the header of a group |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
+| `sketch_mode.h`, `sketch_canvas.h`, `sketch_bar.h`, `sketch_offer.h` | [Sketches](sketches.md): choosing a place, the open sketch, its toolbar, the pop-over |
 | `command_search.h`, `search_index.h` | The command search, and what it finds in which order |
 | `type_dialog.h` | Project type and tool sets, DLG-SHELL-01 |
 | `status_bar.h` | Save state, units, what is selected, one message |
@@ -107,6 +108,8 @@ The keys of tools are single letters. They work while a project is open, and not
 
 "Show all tools" in the menu of the project type puts every registered tool on the toolbar, by craft: first those that several crafts share. What
 does not fit is in a menu for each craft under "More ▾". The choice belongs to the member, not to the project.
+
+While a sketch is open, `ToolRegister::hold(why)` disables every tool, and each gives `why` as its reason. `hold({})` lets them go. A [mode](sketches.md) of its own toolbar works the same way.
 
 The active tool keeps its place however narrow the toolbar is: the smallest width of `ToolStrip` has room for it and for "More ▾".
 
@@ -233,11 +236,11 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 - **Start screen:** templates, samples and the tutorial are shown but cannot be used. The list of the last projects has one picture for all, and
   does not mark missing files. Dropping a file on the window does nothing. "Open last autosave" is not offered for a damaged file.
 - **Regions with little in them:** the command search has no help topics and no library items, the library names the shelves of the type or tool set and has nothing on them,
-  the properties name only what is selected, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
+  the properties name only what is selected and what a sketch lies on, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
   and no dragging; the timeline has no rollback bar.
 - **Interface scale:** with "Show all tools" on, the names of groups are shortened at 200 % in a narrow window; the tooltip has the whole name.
 - **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units
   in the status bar (22 px), the balls of the axis widget (16 and 10 px), and the rows of the tree, the library and lists.
 - **Toolbar:** icons and names only. Pictures, their switch and the hover card with the description (R-TYPE-016.C3) come with issue 38; a tooltip gives the name or the reason.
 - **Printer and bed check** (SCR-SHELL-04.E5) is missing, since there are no printers yet.
-- **Most tools cannot be used yet.** Each comes with its own issue, so "Show all tools" is mostly a list of what is coming.
+- **Most tools cannot be used yet.** [Sketch](sketches.md) can; each other one comes with its own issue, so "Show all tools" is mostly a list of what is coming.

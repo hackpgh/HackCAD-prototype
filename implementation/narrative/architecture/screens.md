@@ -82,6 +82,8 @@ Windows path would end it.
 Pictures need a font. On Linux `fonts-dejavu-core` is installed for this, on Windows `QT_QPA_FONTDIR` points to the system's fonts, and
 `picturesShowLetters` fails when all letters look the same.
 
+Some screens have a second picture in another state, such as `SCR-SKETCH-01 face lost.png`. It is for people; only the first is compared with the design.
+
 ## Colours
 
 The palettes follow the colours of the mockups. The selection colour is darker, `#2a7cb0` instead of `#308cc6`, because

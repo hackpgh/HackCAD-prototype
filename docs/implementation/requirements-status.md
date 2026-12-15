@@ -4,37 +4,39 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (9)
+## Changes pending (8)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-003 | C interface, version 0 | 0.3.4 | 0.5.0 | 2026-12-14 | #3 |
 | R-APP-004 | The .hackcad file | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-005 | Saving is stable, complete and safe | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
-| R-APP-007 | Autosave | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-008 | Crash recovery by replay | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-906 | Tutorial steps run as scripts in the real window | 0.5.0 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
 | R-SKT-002 | The solver reports what is still free | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
-| R-SKT-004 | A 200-entity sketch solves within one frame | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
+| R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.8.10 | 2026-12-14 | #8 |
 
-## Partly implemented (11)
+## Partly implemented (14)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
+| R-APP-026 | Scale, themes, contrast and motion | 0.2.0 | 0.2.0 | 2026-12-15 | #157 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-14 | #12 |
-| R-PRM-003 | Values follow each other, and loops are refused | 0.8.1 | 0.8.1 | 2026-12-15 | #159 |
+| R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
-| R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
+| R-SKT-004 | A 200-entity sketch solves within one frame | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
+| R-SKT-005 | A sketch attaches to a plane or to any flat face | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
-| R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #155 |
+| R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
-| R-VIEW-002 | Move the camera | 0.8.2 | 0.8.2 | 2026-12-15 | #152 |
+| R-VIEW-002 | Move the camera | 0.8.7 | 0.8.7 | 2026-12-15 | #153 |
+| R-VIEW-014 | Axis widget and free rotation | 0.8.8 | 0.8.8 | 2026-12-15 | #154 |
 
-## Not started (337)
+## Not started (330)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -49,7 +51,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-023 | Hints for eccentric spacers and belt tension | — | 0.2.0 |  |  |
 | R-APP-024 | Speed on the hardware floor | — | 0.2.0 |  |  |
 | R-APP-025 | Everything from the keyboard, announced to screen readers | — | 0.2.0 |  |  |
-| R-APP-026 | Scale, themes, contrast and motion | — | 0.2.0 |  |  |
 | R-APP-027 | All wording can be translated | — | 0.2.0 |  |  |
 | R-APP-909 | Speed is measured on every change | — | 0.2.0 |  |  |
 | R-APP-910 | Early releases are unsigned builds with an install note | — | 0.2.0 |  |  |
@@ -285,9 +286,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
 | R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
-| R-SKT-005 | A sketch attaches to a plane or to any flat face | — | 0.2.0 |  |  |
-| R-SKT-006 | A sketch follows its face and survives losing it | — | 0.2.0 |  |  |
-| R-SKT-007 | Unsuitable faces lead to an offer, not a refusal | — | 0.2.0 |  |  |
 | R-SKT-008 | Draw lines, arcs, circles and rectangles | — | 0.2.0 |  |  |
 | R-SKT-009 | Draw slots, polygons and ellipses | — | 0.2.0 |  |  |
 | R-SKT-010 | Obvious rules are added while drawing | — | 0.2.0 |  |  |
@@ -331,7 +329,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-012 | One picture per tool | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
-| R-TYPE-015 | Shrink groups of the Show all tools bar | — | 0.7.0 |  |  |
 | R-VIEW-004 | Labelled bottom view | — | 0.2.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
 | R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |
@@ -341,8 +338,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 | R-VIEW-011 | Exact measurements between picked geometry | — | 0.3.0 |  |  |
 | R-VIEW-012 | Measure tool | — | 0.3.0 |  |  |
-| R-VIEW-013 | Pan and Orbit buttons | — | 0.7.0 |  |  |
-| R-VIEW-014 | Axis widget and free rotation | — | 0.7.0 |  |  |
 | R-WOOD-001 | Lumber and sheet stock with true sizes | — | 0.2.0 |  |  |
 | R-WOOD-002 | Use a stock in a project | — | 0.2.0 |  |  |
 | R-WOOD-003 | Cut a part from stock | — | 0.2.0 |  |  |
@@ -376,17 +371,18 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (26)
+## Implemented (31)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-001 | Every change is a versioned command | 0.3.4 | 0.3.4 | 2026-12-14 | #3 |
 | R-APP-002 | Undo and redo without a limit | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-006 | Old and newer files open | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-APP-007 | Autosave | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-APP-010 | Type a length in any unit | 0.2.0 | 0.2.0 | 2026-12-14 | #7 |
 | R-APP-011 | Save, close and the status bar | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-012 | Build a problem report | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
-| R-APP-013 | Send the report to GitHub | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
+| R-APP-013 | Send the report to GitHub | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-902 | Core tests run with GoogleTest | 0.2.0 | 0.2.0 | 2026-12-14 | #1 |
@@ -400,9 +396,13 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
+| R-SKT-006 | A sketch follows its face and survives losing it | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
+| R-SKT-007 | Unsuitable faces lead to an offer, not a refusal | 0.2.0 | 0.2.0 | 2026-12-15 | #14 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
-| R-TYPE-002 | Space profiles override built-in ones | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-TYPE-015 | Shrink groups of the Show all tools bar | 0.8.9 | 0.8.9 | 2026-12-15 | #156 |
 | R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
+| R-VIEW-013 | Pan and Orbit buttons | 0.8.5 | 0.8.5 | 2026-12-15 | #153 |

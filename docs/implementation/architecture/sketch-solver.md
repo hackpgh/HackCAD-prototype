@@ -97,4 +97,4 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
   CI does not run the comparison yet. Issue S3-13 adds both.
 - The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
 - The iPadOS and WebAssembly smoke builds have not been tried with PlaneGCS; there it would be static.
-- No tool draws or edits a sketch in the app yet.
+- The app [opens and shows sketches](sketches.md), but no tool draws or edits one yet.

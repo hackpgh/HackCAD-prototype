@@ -32,6 +32,7 @@ flowchart TD
 | `src/core/queries.h` | The views of `hc_query`, and the facts of a project that `hc_get_project` also gives |
 | `src/core/schema.h` | Checks a JSON value against the schema |
 | `src/core/json.h` | Reads and writes JSON |
+| `src/core/attach/` | Where [a sketch lies](sketches.md), worked out again after every command, and the views `sketch` and `sketch_face` |
 | `src/core/bodies.h` | From a feature to its shape, for meshes |
 | `src/core/session.h` | `Session`: the document with its file and its [recovery data](files.md) |
 | `src/core/context.h` | What is behind an `hc_context` |
@@ -52,6 +53,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `outline` | `{}` | What `hc_get_outline()` gives: the name, the tool sets, the parts and their features |
 | `parameters` | `{}` | All parameters in their order: formula, kind, value as shown, and where each is used |
 | `expression` | `formula`; optional `kind`, `parameter` | What a formula that is being typed comes to, or the reason and the position of the mistake |
+| `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), and its plane |
+| `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
 cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON, or that the view does not accept, are
@@ -93,7 +96,9 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `delete_parameter` | `parameter`; for one in use also `replacement`: `{"value":"now"}` or `{"parameter":"parameter-2"}` | Undo Delete wall |
 | `set_type` | `type`, `basedOn`, `toolSets`; all three are replaced | Undo Change Project type, or Undo Change Tool sets |
 | `set_units` | `units`: `mm`, `in_fractions` or `in_decimals` | Undo Change Units |
-| `add_sketch` | `part`, `entities`, `constraints`; solved before it is kept, refused when it cannot be ([Sketch solver](sketch-solver.md)) | Undo Sketch 1 |
+| `add_plane` | `part`, `base` (`top`, `front` or `right`), `offset`; a datum plane | Undo Plane 1 |
+| `attach_sketch` | `feature`, `attachment`: [what the sketch lies on](sketches.md#what-the-file-says) | Undo Sketch 1 |
+| `add_sketch` | `part`, `entities`, `constraints`; optional `attachment`, and `onto` for a projected sketch; solved before it is kept, refused when it cannot be ([Sketch solver](sketch-solver.md)) | Undo Sketch 1 |
 | `drag_sketch` | `feature`, `entity`, `at` (`start`, `end` or `center`; none for a point), `to` as x and y in mm; one step of a drag | Undo Sketch 1 |
 
 - IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
@@ -102,7 +107,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 - `id` is the sender's choice. One that is already in the log is refused. After an undo it may be sent again.
 - Commands that follow each other with the same `group` are one undo step. Any other command, an undo or a redo ends it.
 - `width`, `depth` and `distance` of an extrude are millimetres as a number, or a formula as text: `"wall + 10"`.
-- Width and depth stand in for a sketch until there are sketches (issue 13 and later).
+- Width and depth stand in for a sketch until a feature can use one (issue 29).
 
 **To add a command:** describe it in `hc_schema.json` as `command:<type>` and name it in the list under `command`; write its
 function in `commands.cpp` and add it to `builtin_commands()`; add an example to `tests/core/schema_test.cpp`, and the type
@@ -139,9 +144,9 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Four views.** `hc_query` reads only `project`, `outline`, `parameters` and `expression`. History, constraints, warnings, tables, toolpaths and
+- **Six views.** `hc_query` reads only `project`, `outline`, `parameters`, `expression`, `sketch` and `sketch_face`. History, constraints, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
-- **Few commands in the app.** Only the units and the project type send one. The tests send the others.
+- **Few commands in the app.** Only the units, the project type and Sketch send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.

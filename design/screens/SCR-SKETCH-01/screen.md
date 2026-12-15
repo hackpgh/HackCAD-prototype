@@ -2,15 +2,15 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.4.0
-rev: 1
+version: 0.6.5
+rev: 2
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-SKT-3 (E5 E6 S2 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6)]
 satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4]
 source: [SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7]
 maturity: draft
-hash: e10a77942c37
-pins: [definition@0.3.0]
+hash: 389f904d43fb
+pins: [definition@0.4.0]
 refs: [DLG-SKETCH-03, SCR-SKETCH-03]
 ---
 
@@ -41,6 +41,7 @@ I5: hold Alt while drawing to add no automatic rules; a faint glyph shows each o
 I6: right-click the sketch ▸ Lock position: pins it to the origin, or to a selected projected point
 I7: rectangle: two corners, or hold Ctrl for centre then corner; selecting the finished rectangle opens SCR-SKETCH-03
 I8: hold T and drag across pieces to remove them; hold Shift as well to extend instead
+I9: S or Sketch with nothing selected: the three planes are shown, and the next click on a flat face or a plane starts the sketch there; a face in front of or behind a plane is taken before the plane; Esc ends picking
 A1: free and defined geometry differ by handle shape (open or solid), conflicts by a triangle, and projected geometry by its dashes, so no state relies on colour
 A2: every toolbar tool is reachable by Tab and arrow keys and announces its name and key; the status bar text is a live region
 A3: with reduce motion set in the OS, the camera cuts to the sketch plane instead of turning

@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.8.6
+spec_version: 0.8.11
 status: draft
 updated: 2026-12-15
 page_id: REQ.SKT
@@ -86,6 +86,9 @@ Geometry projected from other parts follows its source, so it is never counted a
 On a face, the sketch's origin is the face's centroid and its normal points out of the body. The X axis runs along the face's longest straight edge, in the positive direction. A face with no straight edge, such as the end of a cylinder, uses the project's X axis, or its Y axis when X is square to the face. The direction and round-face rules are assumed; SRC-15 states only "normal, X along the longest straight edge".
 
 The attachment is stored as a reference to the face, not as a position.
+A face that the project cannot name yet is refused, with the reason. An attachment by position would lie on the wrong face after the next change.
+
+On the three origin planes the sketch is seen from the same side as in the view of that name: Top from above with X to the right, Front from the front with X to the right, Right from the right with Y to the right.
 
 **Rationale.** A predictable origin and direction mean that the same face always gives the same sketch axes, so typed positions stay meaningful after a rebuild.
 
@@ -96,6 +99,8 @@ The attachment is stored as a reference to the face, not as a position.
 - TC-3 (GoogleTest): A sketch on another part's face.
 - TC-4 (GoogleTest): The attachment is a reference.
 - TC-5 (GoogleTest): Datum and origin planes.
+- TC-6 (GoogleTest): A face without a name.
+- TC-7 (GoogleTest): The axes of the origin planes.
 
 ---
 
@@ -106,6 +111,7 @@ The attachment is stored as a reference to the face, not as a position.
 **Requirement.** Whenever the model rebuilds, the sketch's plane is worked out again from its face, and the drawing moves with it. Inside the sketch nothing changes: every shape keeps its place relative to the sketch's origin.
 
 If the face no longer exists, the sketch is kept exactly as it was, in its last position, and marked as having lost its face. A banner says so and offers Pick a new face. Choosing one attaches the same drawing there, and one undo takes it back.
+If the same face comes back, by an undo or because a formula gives the body a size again, the sketch lies on it again without being asked. It is never put on another face in its place: only the member chooses a new one.
 
 **Rationale.** SRC-15 says that a sketch whose face disappears is "flagged, not deleted". Losing a drawing because of an earlier edit is exactly what makes members distrust a history.
 
@@ -114,6 +120,8 @@ If the face no longer exists, the sketch is kept exactly as it was, in its last 
 - TC-1 (GoogleTest): The plane follows.
 - TC-2 (GoogleTest): The face disappears.
 - TC-3 (Qt Test): Attach again.
+- TC-4 (GoogleTest): The face returns.
+- TC-5 (GoogleTest): Another face is never taken.
 
 ---
 
@@ -952,10 +960,12 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-1 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.6 | 2026-12-15 | as built (#161): TC-1 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |

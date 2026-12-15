@@ -34,6 +34,7 @@ for every fetch, because there is no cache yet (A-EVAL-1).
 | `kernel/extrude.cpp` | Outlines to faces to a solid, and the checks of the outlines |
 | `kernel/solid.cpp` | Box, join, cut, intersect, measuring, and the check of every shape that leaves the adapter |
 | `kernel/tessellate.cpp` | Solid to triangles and edge lines |
+| `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
 | `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types |
 | `features/extrude.h` | The extrude feature: inputs and settings in, solid or reason out |
 | `bodies.h` | From a feature in the document to its shape |
@@ -82,6 +83,12 @@ tolerances of its inputs, so `combine()` forbids it with `SetNonDestructive`.
 - The mesh belongs to the caller, also after `hc_destroy`, until `hc_free_mesh`.
 
 The header is also compiled as C11, by `tests/core/hc_contract.c`. That is why the project has C as a second language.
+
+## Flat faces and tangent planes
+
+`flat_face()` gives the plane for a [sketch on a face](sketches.md): the centroid, the normal out of the body, the X axis along the longest straight edge, and how
+wide and high the face is along its axes. `tangent_plane()` gives the plane that touches a curved face at the point nearest to a given one. Both take the number of the
+face, so a caller first finds the number that belongs to a name.
 
 ## Known limits
 

@@ -1,0 +1,141 @@
+---
+title: Sketches on planes and faces
+---
+
+# Sketches on planes and faces
+
+How a sketch gets its place, how it keeps it when the model changes, and how it is opened. It realizes part of A-DOC-1, A-KERN-1 and A-NAME-1, implements
+R-SKT-005, R-SKT-006 and R-SKT-007, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. What is inside a sketch is on [Sketch solver](sketch-solver.md).
+
+## From a click to a sketch
+
+```mermaid
+flowchart TD
+  start["S, or the tool Sketch"] --> selected{"Is one face selected?"}
+  selected -->|yes| ask
+  selected -->|no| pick["The next click picks<br/><small>origin planes are shown</small>"]
+  pick -->|"an origin plane"| add
+  pick -->|"a face of the model"| ask["sketch_face<br/><small>view of hc_query</small>"]
+  ask -->|flat| add["add_sketch"]
+  ask -->|"narrow, turned away, curved"| offer["SketchOfferPopup<br/><small>DLG-SKETCH-01</small>"]
+  ask -->|"no name"| why["The hint bar says why"]
+  offer -->|"one of its planes"| add
+  offer -->|closed| nothing["No sketch"]
+  add --> open["The sketch is open<br/><small>SCR-SKETCH-01</small>"]
+```
+
+| File | What it does |
+|---|---|
+| `src/core/attach/attachment.h` | The names of faces, `place_of()` for where a sketch lies, `settle()` after every change |
+| `src/core/attach/offers.h` | `offers()`: whether a face can carry a sketch, and what to offer when it should not |
+| `src/core/attach/views.h` | The views `sketch` and `sketch_face` |
+| `src/core/kernel/face.h` | `flat_face()` with origin and axes, `tangent_plane()` |
+| `src/render/drawing.h` | `Drawing`: lines, arcs and filled shapes on a plane, as a layer of the 3D view; the grid |
+| `src/shell/sketch_mode.h` | `SketchMode`: picking, the open sketch, the camera, and the way out |
+| `src/shell/sketch_canvas.h` | `SketchCanvas`: what an open sketch looks like, and `straightOn()` for the camera |
+| `src/shell/sketch_bar.h` | The toolbar of the sketch with Finish sketch, and the banner of a lost face |
+| `src/shell/sketch_offer.h` | The pop-over with the offers |
+
+The sketch belongs to the active part: the one last chosen in the tree or the timeline, else the last one of the project. With more than one part the hint bar names it. A project
+without parts gets one together with the sketch, in the same undo step.
+
+## What the file says
+
+A sketch keeps what it lies on, never where that is. `attachment` in its settings is one of these:
+
+| `attachment` | The sketch lies on |
+|---|---|
+| none | The Top plane, as in files from before |
+| `{"plane":"front","offset":12}` | An origin plane, or one parallel to it |
+| `{"datum":"plane-1"}` | A datum plane of the part or of another one |
+| `{"face":{"feature":"extrude-1","path":"extrude-1/profile/end"}}` | A flat face |
+| the same with `"at":[x,y,z]` | The plane that touches a curved face at this point |
+
+| Plane | Normal | X axis |
+|---|---|---|
+| Top | Z | X |
+| Front | -Y | X |
+| Right | X | Y |
+| A flat face | Out of the body | Along its longest straight edge, else the project's X, else its Y; the largest component is positive |
+
+On a face the origin is the centroid. On a plane it is the origin of the project, moved along the normal by `offset`.
+
+## Names of faces until issue 28
+
+The number of a face changes with the shape, so it is never stored. `attach::name_of()` gives a name instead, as `feature/element/role` in the form of R-HIST-004. Today there are
+names only for an extruded rectangle, the only body that a document can hold:
+
+- `extrude-1/profile/start` and `extrude-1/profile/end` for the two ends,
+- `extrude-1/line-1/side` to `extrude-1/line-4/side` for the sides, beginning at Y = 0 and going around counter-clockwise.
+
+A face without a name is refused, with the reason in the hint bar. Issue 28 replaces `name_of()` and `find()`; where its names differ, it has to
+translate those of older files.
+
+## When the face moves or disappears
+
+`Document` calls `attach::settle(before, after)` after every command. It works out the place of each sketch again.
+
+```mermaid
+stateDiagram-v2
+  [*] --> ok
+  ok --> ok: the face moved, the sketch follows
+  ok --> lost: the face cannot be found
+  lost --> ok: the same face is back, or another was picked
+  lost --> lost: stays at lastPlane
+```
+
+- **The face moves or changes its size:** the sketch moves with it. Its numbers are relative to its origin and do not change. Because the origin is the centroid, a face that
+  grows on one side moves the sketch by half of that.
+- **The face disappears**, because its feature, part or datum plane was deleted or a formula leaves no body: the sketch keeps all its geometry and stays where it was. `lastPlane` in its
+  settings holds that place, also in the file. The view `sketch` says `face lost`, and the banner offers Pick a new face.
+- **The same face returns**, by an undo or another value: the sketch lies on it again and `lastPlane` goes.
+- **Never another face.** `find()` gives the face of that name or nothing. There is no search for a similar one, also not when another face is in the same place.
+
+Pick a new face sends `attach_sketch`, one undo step. It accepts any flat face, whatever its size, and any plane. It refuses a curved one.
+
+A sketch on a face of a later feature, or a body made from a sketch that lies on that body, cannot arise yet, because no feature uses a sketch. Issue 29 has to refuse the second.
+
+## Faces that should not carry a sketch
+
+`offers()` sorts a face by its narrow side and by the angle to the viewer, and gives the offers in their order.
+
+| Fit | When | Offers |
+|---|---|---|
+| `flat` | None of the others | None; the sketch is made |
+| `narrow` | Less than 3 mm, or on a project body less than an eighth of the longer side | Top, Front and Right through the clicked point, the one that faces the viewer most first; Use this face anyway |
+| `turned_away` | More than 80° from the direction to the viewer | The same |
+| `curved` | Not flat | Tangent plane here, Projected sketch |
+
+A projected sketch lies on the tangent plane and also stores the curved face, as `onto`. Nothing wraps it onto that face yet.
+
+## The open sketch
+
+`SketchMode` is a guest of the [3D view](viewport.md): the view asks it what to draw and gives it clicks and movements first.
+
+- **Camera.** It turns until the plane is seen straight on, also from a [tilted](viewport.md#free-rotation) view, with the clicked place in sight. Afterwards the former view comes back, with its tilt.
+  Meanwhile zoom, pan, orbit, the view cube and the axis widget work as always. With reduced motion it cuts.
+- **Drawing.** The grid, the mark of the origin and the shapes lie on the plane. The origin and the shapes show through the model, the grid does not. Widths follow the [interface scale](window.md#interface-scale), positions of the mouse do not.
+- **Tools.** The sketch has its own toolbar. The tools of the model are held with `ToolRegister::hold(why)`: disabled, and each says "Finish the sketch first".
+- **Ways out.** Finish sketch, Enter, Esc, another workspace. Another project ends it too. Each shape is already in the document, so nothing can be lost by leaving.
+- **Ways in.** A double click on a sketch in the model tree or the timeline, or Enter there. Both mark the open one.
+
+Undo works while a sketch is open. When the sketch itself is undone, the mode ends.
+
+## Tests
+
+| Test | What it checks |
+|---|---|
+| `attachment.*` in `tests/core/attach_test.cpp` | Origin, normal and axes; other parts; names; following, losing and finding a face; saving; refusals (R-SKT-005, R-SKT-006) |
+| `sketch_offers.*`, `sketch_views.*` | Narrow, turned away and curved faces, the order of the offers (R-SKT-007) |
+| `tests/render/drawing_test.cpp` | Lines, arcs and the grid on a plane |
+| `viewport_sketch_test` | Picking, the pop-over, the banner, a tilted view, held tools, the lists, undo, all in the window. Needs a graphics device, no display |
+| `screens_test`, `appearance_test` | SCR-SKETCH-01 empty, with shapes and with a lost face, DLG-SKETCH-01 flat and curved, at every [scale](window.md#interface-scale) and in every theme |
+
+## Known limits
+
+- **Nothing can be drawn yet.** The drawing tools of the sketch are shown disabled. They come with issues 15 and 16. The hint of an empty sketch says so, where the design has "Pick a tool and draw your first shape".
+- **R-SKT-005.C1:** library parts cannot be inserted yet, so no sketch lies on one. Datum planes have the command `add_plane` and no control in the window.
+- **R-SKT-007, curved faces:** no command makes one yet. The core's tests use cylinders, and the pop-over is tested with made answers.
+- **SCR-SKETCH-01:** Show and the rules come with issue 17, the count of what is free with issue 18.
+- A finished sketch is not drawn in the model, only named in the tree and the timeline.
+- The grid does not label its distances.
