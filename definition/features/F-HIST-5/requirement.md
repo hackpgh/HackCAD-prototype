@@ -2,21 +2,22 @@
 id: F-HIST-5
 title: Final result while sketching
 status: active
-version: 0.2.0
-rev: 0
+version: 0.4.1
+rev: 1
 page: FEAT.HIST
 slot: features
 order: 5
 requires: [F-HIST-4, F-FEAT-2]
 source: [SRC-15#p30, SRC-15#p62, SRC-16#p7, SRC-16#p29, SRC-18#p21, SRC-24#p4, SRC-28#p7, SRC-28#p8, SRC-29#p10]
-hash: ca741a68203f
+hash: b88c7a91847e
+refs: [UC-1]
 ---
 
 G1: A member editing an old sketch sees what the change does to the finished part while they work.
 C1: Editing a sketch that already made a solid shows the finished part by default, and the member can switch to the part as it was at that step (Must, UF-84).
-C2: The solid follows the sketch shortly after a drag pauses and after every typed value, without slowing the drag itself (Must, UF-85).
+C2: The solid follows the sketch 150 ms after a drag pauses and after every typed value, without slowing the drag itself (Must, UF-85).
 C3: The previous shape stays visible as an outline, so the change can be judged before the sketch is finished.
-C4: When a part is too heavy to follow along, the solid is rebuilt when the member lets go, and HackCAD says so.
+C4: When a part is too heavy to follow along (one rebuild takes longer than 1 second), the solid is rebuilt when the member lets go, and HackCAD says so.
 AC1: Opening the footprint sketch of the finished toaster body shows the finished body, not the plain sketch (UC-1) (SRC-24#p4, step 3).
 AC2: After a drag pauses for about 150 ms, or a value is typed, the finished part is rebuilt to match; the sketch itself follows the pointer all the time (UC-1).
 AC3: The outline of the faces that changed stays visible, dashed, until the sketch is finished (UC-1).

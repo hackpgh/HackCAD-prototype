@@ -4,6 +4,6 @@
 
 Releases 0.1 to 0.3 are unsigned test builds. Signed installers come with the beta.
 
-**Done when.** Each installer runs on a clean computer without a warning; the tutorials work offline; the app starts in under 3 seconds and turns a 500,000-triangle model at 60 frames per second on the hardware floor; a part can be made with the keyboard alone; nothing is cut off at 200 %; and a tampered package is refused.
+**Done when.** Each installer runs on a clean computer without a warning; the tutorials work offline; the app starts in under 3 seconds and turns a 500,000-triangle model at 60 frames per second on the hardware floor; a part can be made with the keyboard alone; nothing is cut off at 200 % in a 1280 × 800 window; and a tampered package is refused.
 
 **Readable text (SRC-34).** Text sizes follow the system's own fonts, measured in points, so they hold on a high-density laptop screen as on a desktop monitor, and the interface scale only ever makes them larger. A tool that cannot be used yet still has a readable name; it is told apart by more than faint grey.

@@ -1,8 +1,8 @@
 ---
 title: "Features: App and documents"
-def_version: 0.4.0
+def_version: 0.4.1
 status: draft
-updated: 2026-12-14
+updated: 2026-12-15
 page_id: FEAT.APP
 ---
 
@@ -140,7 +140,7 @@ A 10-minute tutorial for each project type lets a newcomer build something real:
 
 Releases 0.1 to 0.3 are unsigned test builds. Signed installers come with the beta.
 
-**Done when.** Each installer runs on a clean computer without a warning; the tutorials work offline; the app starts in under 3 seconds and turns a 500,000-triangle model at 60 frames per second on the hardware floor; a part can be made with the keyboard alone; nothing is cut off at 200 %; and a tampered package is refused.
+**Done when.** Each installer runs on a clean computer without a warning; the tutorials work offline; the app starts in under 3 seconds and turns a 500,000-triangle model at 60 frames per second on the hardware floor; a part can be made with the keyboard alone; nothing is cut off at 200 % in a 1280 × 800 window; and a tampered package is refused.
 
 **Readable text (SRC-34).** Text sizes follow the system's own fonts, measured in points, so they hold on a high-density laptop screen as on a desktop monitor, and the interface scale only ever makes them larger. A tool that cannot be used yet still has a readable name; it is told apart by more than faint grey.
 
@@ -172,6 +172,8 @@ Releases 0.1 to 0.3 are unsigned test builds. Signed installers come with the be
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.1 | 2026-12-15 | audit (#168): F-VIEW-1 cites SRC-35 and SRC-36, gains the icon row (C8, AC9-AC12) as built; smoothness and typical part replaced by 60 fps at 500,000 triangles; F-APP-5 AC5 gets the 1280 x 800 window; F-HIST-5 C2 and C4 get 150 ms and 1 second |
 | 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): text readable on high-density screens at 100 %, never below the system's standard sizes, unusable tools still legible (C8, AC7) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): text readable on high-density screens at 100 %, never below the system's standard sizes, unusable tools still legible (C8, AC7) |
 | 0.2.0 | 2026-12-14 | Page created |
