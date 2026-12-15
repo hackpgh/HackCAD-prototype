@@ -2,14 +2,14 @@
 id: SCR-SHELL-02
 title: Main window
 status: active
-version: 0.6.0
-rev: 5
+version: 0.7.0
+rev: 6
 maturity: draft
 area: SHELL
 serves: [F-TYPE-3, F-TYPE-1 (E2 I4), F-TYPE-4 (E9), F-VIEW-1 (E7 E8), F-APP-1 (E13 S7), F-APP-2 (E13 S6 I6), F-HIST-1 (E11), F-LIB-1 (E6), F-FAB-1 (E5)]
 satisfies: [F-TYPE-3.AC1, F-TYPE-3.AC3, F-TYPE-3.AC4]
 source: [SRC-16#p2, SRC-16#p3, SRC-16#p4, SRC-16#p5, SRC-16#p6, SRC-16#p10, SRC-15#p35, SRC-34]
-hash: b57e5a75d75f
+hash: 4ce048988bcc
 pins: [definition@0.4.0]
 refs: [DLG-EXPORT-01, DLG-SHELL-01, SCR-HELP-01, SCR-HELP-02, SCR-HELP-03, SCR-SHELL-01, SCR-SHELL-03, SCR-SHELL-04, SCR-SHELL-05, SCR-SHELL-06]
 ---
@@ -21,7 +21,7 @@ E4: Context toolbar | the selection, the type profile and the tool-set switcher 
 E5: Model tree | parts, bodies and features | left panel; each body has a process chip; drag to reorder, right-click for actions; a "Sketches" tab sits beside it
 E6: Library rail | shelves of the type profile and tool sets | left, below the tree; drag an item into the viewport or onto a face
 E7: Viewport | the model | centre; hover highlights, click selects, drag manipulates; dimensions are edited in place
-E8: View cube, or the axis widget by the member's choice, with the Pan and Orbit buttons under it | the camera | upper right of the viewport; detailed in SCR-SHELL-06
+E8: View cube, or the axis widget by the member's choice, with one row of small icon buttons under it | the camera | upper right of the viewport; detailed in SCR-SHELL-06
 E9: Properties panel | the active tool or the selection | right; step card (SCR-HELP-02) above the fields; "OK" and "Cancel" always at the bottom
 E10: Hint bar | the active tool and selection | bottom of the viewport; detailed in SCR-HELP-01
 E11: History timeline | the features in order | below the hint bar; rollback bar; failed features red with a link to the error coach

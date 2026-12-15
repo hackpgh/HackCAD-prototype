@@ -393,19 +393,20 @@ R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with succe
 R-TYPE-015 | requirements | active | 0.8.9 r1 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
-R-VIEW-002 | requirements | active | 0.8.7 r4 | REQ.VIEW | Move the camera
+R-VIEW-002 | requirements | active | 0.9.0 r5 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.4.3 r1 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.2.0 r0 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | 0.2.0 r0 | REQ.VIEW | Status block
 R-VIEW-006 | requirements | active | 0.2.0 r0 | REQ.VIEW | Section view in the viewport
-R-VIEW-007 | requirements | active | 0.2.0 r0 | REQ.VIEW | Display modes
+R-VIEW-007 | requirements | active | 0.9.0 r1 | REQ.VIEW | Display modes
 R-VIEW-008 | requirements | active | 0.2.0 r0 | REQ.VIEW | See-through parts in front of the selection
 R-VIEW-009 | requirements | active | 0.2.0 r0 | REQ.VIEW | Appearance materials
 R-VIEW-010 | requirements | active | 0.2.0 r0 | REQ.VIEW | Show print colours or materials
 R-VIEW-011 | requirements | active | 0.3.0 r0 | REQ.VIEW | Exact measurements between picked geometry
 R-VIEW-012 | requirements | active | 0.3.0 r0 | REQ.VIEW | Measure tool
-R-VIEW-013 | requirements | active | 0.8.5 r1 | REQ.VIEW | Pan and Orbit buttons
-R-VIEW-014 | requirements | active | 0.8.8 r1 | REQ.VIEW | Axis widget and free rotation
+R-VIEW-013 | requirements | active | 0.9.0 r2 | REQ.VIEW | Pan and Orbit buttons
+R-VIEW-014 | requirements | active | 0.9.0 r2 | REQ.VIEW | Axis widget and free rotation
+R-VIEW-015 | requirements | active | 0.9.0 r0 | REQ.VIEW | Icon buttons under the corner widget
 R-WOOD-001 | requirements | active | 0.2.0 r0 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | 0.2.0 r0 | REQ.WOOD | Use a stock in a project
 R-WOOD-003 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut a part from stock

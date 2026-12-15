@@ -1123,7 +1123,7 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
 | Model tree | parts, bodies and features | left panel; each body has a process chip; drag to reorder, right-click for actions; a "Sketches" tab sits beside it |
 | Library rail | shelves of the type profile and tool sets | left, below the tree; drag an item into the viewport or onto a face |
 | Viewport | the model | centre; hover highlights, click selects, drag manipulates; dimensions are edited in place |
-| View cube, or the axis widget by the member's choice, with the Pan and Orbit buttons under it | the camera | upper right of the viewport; detailed in SCR-SHELL-06 |
+| View cube, or the axis widget by the member's choice, with one row of small icon buttons under it | the camera | upper right of the viewport; detailed in SCR-SHELL-06 |
 | Properties panel | the active tool or the selection | right; step card (SCR-HELP-02) above the fields; "OK" and "Cancel" always at the bottom |
 | Hint bar | the active tool and selection | bottom of the viewport; detailed in SCR-HELP-01 |
 | History timeline | the features in order | below the hint bar; rollback bar; failed features red with a link to the error coach |
@@ -1446,9 +1446,11 @@ The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open;
 
 Scrolling zooms, as in nearly every other application; Option (Alt) turns scrolling into orbiting and Control into panning, on a wheel and on a trackpad alike. On 14 December 2026 we looked at Fusion: on a Mac trackpad it pans with a two-finger drag, orbits with Shift and two fingers, and zooms with Control and two fingers or a pinch; with a mouse it pans with the middle button, orbits with Shift and the middle button, and zooms with the wheel. Its users ask on the Autodesk forum for one default plus modifier keys, because every trackpad gesture is a two-finger one, which is what this design does with zoom as the default. Shift is left out of the scroll mapping because macOS turns Shift + wheel into a sideways scroll and because Shift already means "add to the selection".
 
-macOS has no middle click on a trackpad, and many mice have none either. Two ways replace it. The Pan and Orbit buttons are visible and need no knowledge: while one is on, a left drag pans or orbits, so selection and box selection never clash with them, and Esc ends it. Option + left drag is the fast way, as Blender's "Emulate 3 Button Mouse" does with Alt: it behaves exactly like the middle button, so both navigation styles carry over. Control + click was not used because macOS treats it as a right click, and Shift + drag already adds to a box selection. On some Linux desktops the window manager takes Alt + drag to move windows; there the Pan and Orbit buttons still work.
+macOS has no middle click on a trackpad, and many mice have none either. Two ways replace it. The Pan and Orbit buttons are always in view and their tooltips explain them: while one is on, a left drag pans or orbits, so selection and box selection never clash with them, and Esc ends it. Option + left drag is the fast way, as Blender's "Emulate 3 Button Mouse" does with Alt: it behaves exactly like the middle button, so both navigation styles carry over. Control + click was not used because macOS treats it as a right click, and Shift + drag already adds to a box selection. On some Linux desktops the window manager takes Alt + drag to move windows; there the Pan and Orbit buttons still work.
 
 If macOS Accessibility zoom is set to use Control with scroll (it is off by default), macOS takes that gesture before HackCAD sees it; the Navigation page in Settings says so, and the Pan button, or Option + left drag in its panning form, still pans.
+
+**One row of icons (SRC-35).** The first build had buttons with words in three rows under the cube: "Show axes", "Pan" and "Orbit", "Perspective". The developer found them overly large and distracting, over the very thing a member looks at. Now four small pictures stand in one row directly under the widget, quiet until they are pointed at, and the words moved into the tooltips. A tooltip says what the button does and names the faster way, so it also teaches the gestures. 24 px is the smallest hit target the accessibility rules allow. The display mode button, which is not built yet, is to join the row as a fifth picture instead of a wide button with the mode's name; that is assumed, not asked.
 
 **Mockup.**
 
@@ -1483,7 +1485,7 @@ ZStack(alignment: .topLeading) {
         VStack(alignment: .leading, spacing: 6) {
           Text("Axes chosen (S4): drag the ring to turn freely").font(.caption)
           HStack(spacing: 8) { Image("SCR-SHELL-06/axes.svg").resizable().frame(width: 84, height: 84).id("E7").ref("F-VIEW-1.AC5"); Callout(7) }
-          PushButton("Show view cube")
+          HStack(spacing: 2) { ToolButton("◧"); ToolButton("✋"); ToolButton("⟳"); ToolButton("⬚") }
         }
         .padding(8).background(.surface).border(.separator).cornerRadius(4)
       }
@@ -1493,10 +1495,9 @@ ZStack(alignment: .topLeading) {
       At(x: 716, y: 12) {
         VStack(alignment: .trailing, spacing: 8) {
           HStack(spacing: 8) { Callout(1); Image("SCR-SHELL-06/cube.svg").resizable().frame(width: 78, height: 73).id("E1").ref("F-VIEW-1.AC1") }
-          HStack(spacing: 8) { Callout(8); PushButton("Show axes").id("E8").ref("F-VIEW-1.AC8") }
-          HStack(spacing: 4) { Callout(9); ToolButton("✋ Pan").id("E9").ref("F-VIEW-1.AC7"); ToolButton("⟳ Orbit").id("E10"); Callout(10) }
-          HStack(spacing: 8) { Callout(2); PushButton("Orthographic").id("E2") }
-          HStack(spacing: 8) { Callout(3); PushButton("Shaded with edges ▾").id("E3").ref("F-VIEW-2.AC2") }
+          HStack(spacing: 2) { ToolButton("✛").id("E8").ref("F-VIEW-1.AC8"); ToolButton("✋").id("E9").ref("F-VIEW-1.AC7"); ToolButton("⟳").id("E10"); ToolButton("⬚").id("E2"); ToolButton("◪").id("E3").ref("F-VIEW-2.AC2") }.id("E11")
+          HStack(spacing: 10) { Callout(8); Callout(9); Callout(10); Callout(2); Callout(3) }
+          Text("Pan: drag to move the view (Control + scroll)").font(.caption).padding(5).background(.surface).border(.separator).cornerRadius(3)
         }
         .frame(width: 176, alignment: .trailing)
       }
@@ -1540,14 +1541,15 @@ ZStack(alignment: .topLeading) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice |
-| Projection button "Perspective" / "Orthographic" | the camera | below E9 and E10 |
-| Display mode button | the view | shows the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray" |
+| Projection button, a box drawn in perspective or with parallel edges, whichever is on now | the camera | fourth in E11; tooltip "Perspective view. Click for orthographic (O)" or "Orthographic view. Click for perspective (O)" |
+| Display mode button, a box drawn in the current mode | the view | fifth and last in E11 once display modes exist; tooltip with the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked |
 | View label "Bottom (flipped on X)" | the camera | top centre of the viewport, only in the bottom view |
 | Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, only in the bottom view |
 | Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others |
-| Corner widget switch, a small button under E1 or E7 showing the other one's picture, "Show axes" or "Show view cube" | the member's setting | one of E1 and E7 shows at a time; the choice follows the member to every project |
-| "Pan" button with a hand | the navigation mode | under E8, beside E10; checked while on |
-| "Orbit" button with turning arrows | the navigation mode | beside E9; checked while on |
+| Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip "Show axes: drag them to turn the model freely" or "Show view cube: click a side to look at it"; one of E1 and E7 shows at a time; the choice follows the member to every project |
+| Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Control + scroll)" |
+| Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view (Option + scroll)", with Alt on Windows and Linux |
+| Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 %; no frame or background until it is pointed at, focused or on |
 | View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked |
 
 </div>
@@ -1567,6 +1569,7 @@ ZStack(alignment: .topLeading) {
 - clicking a ball of E7 turns to the view from that side, upright, as the cube faces do: X right, −X left, −Y front, Y back, Z top, −Z bottom
 - clicking E8 swaps E1 and E7; the choice is saved for the member at once
 - clicking E9 or E10 turns its mode on and the other off (S6); clicking it again, Esc, or starting a tool ends it
+- resting the pointer on a button of E11, or reaching it with Tab, shows its tooltip: what it does and its key or gesture; a key that means something else at the moment, as O in a sketch, is left out
 
 ### SCR-SHELL-07 Section view panel { #scr-shell-07 }
 

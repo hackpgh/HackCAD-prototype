@@ -144,11 +144,11 @@ SCR-PARAM-04 | screens | active | 0.4.0 r1 | - | Condition row
 SCR-PRINT-01 | screens | active | 0.4.0 r1 | - | Print tab
 SCR-PRINT-02 | screens | active | 0.4.0 r1 | - | Compare orientations
 SCR-SHELL-01 | screens | active | 0.4.6 r2 | - | Start screen
-SCR-SHELL-02 | screens | active | 0.6.0 r5 | - | Main window
+SCR-SHELL-02 | screens | active | 0.7.0 r6 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.4.6 r2 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.6.3 r3 | - | Toolbar: tool-set switcher and pictures
-SCR-SHELL-06 | screens | active | 0.6.2 r5 | - | View controls
+SCR-SHELL-06 | screens | active | 0.7.0 r6 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel

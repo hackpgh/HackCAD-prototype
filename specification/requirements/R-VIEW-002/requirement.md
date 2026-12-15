@@ -2,8 +2,8 @@
 id: R-VIEW-002
 title: Move the camera
 status: active
-version: 0.8.7
-rev: 4
+version: 0.9.0
+rev: 5
 page: REQ.VIEW
 slot: reqs
 order: 2
@@ -11,8 +11,8 @@ source: [F-VIEW-1.AC1, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.C1, F-VIEW-1.C2, F-V
 constrained_by: [A-REND-1, A-UI-1]
 design: [SCR-SHELL-06.E1, SCR-SHELL-06.E2, SCR-SHELL-06.S3, SCR-SHELL-06.I2, SCR-SHELL-06.I3, SCR-SHELL-06.I4, SCR-SHELL-06.I8, SCR-SHELL-06.I9, DLG-SHELL-03.E2]
 requires: [R-VIEW-001]
-hash: 7dc239ee4127
-refs: [A-REND-1, A-UI-1, R-VIEW-003]
+hash: bb670b37a833
+refs: [A-REND-1, A-UI-1, R-VIEW-003, R-VIEW-015]
 ---
 
 C1: A-UI-1 MUST orbit with the middle button, pan with Shift and the middle button, and zoom with the wheel, keeping the point under the pointer in place.
@@ -20,7 +20,7 @@ C2: A-UI-1 MUST offer "Fusion style" as a setting: the middle button pans, and S
 C3: A-UI-1 MUST, on a trackpad and in both styles, zoom at the pointer with a two-finger drag and no modifier, orbit with Option (Alt on Windows and Linux) and a two-finger drag, pan with Control and a two-finger drag, and zoom at the pointer with a pinch.
 C4: A-REND-1 MUST orbit around the point under the pointer, where beside the model an edge or corner within the 6 px reach of R-VIEW-003 counts with its depth, or the centre of the model when nothing is there, and keep the model's up direction vertical.
 C5: A-UI-1 MUST turn to front, top, right, isometric, back, bottom and left with the keys 1 to 7 in this order, and with a click on the matching face or a corner of the view cube.
-C6: A-UI-1 MUST switch between perspective and orthographic with O and the button, keeping the direction and the size of the model on screen at the orbit point.
+C6: A-UI-1 MUST switch between perspective and orthographic with O and the projection button of R-VIEW-015, keeping the direction and the size of the model on screen at the orbit point.
 C7: A-REND-1 MUST animate a jump to a view for at most 300 ms.
 C8: A-UI-1 MUST frame the selection, or the whole model when nothing is selected, with "Zoom to fit".
 C9: A-UI-1 MUST keep the whole model framed while it changes and the window is resized, until the member moves the camera for the first time in that project.

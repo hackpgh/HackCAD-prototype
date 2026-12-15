@@ -2,28 +2,29 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.6.2
-rev: 5
+version: 0.7.0
+rev: 6
 maturity: draft
 area: SHELL
-serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 S1 S4 S5 S6 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 A3), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
+serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 E11 S1 S4 S5 S6 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 I14 A3 A4), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
 satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
-source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34]
-hash: 26a7c402a731
+source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34, SRC-35]
+hash: d42642671732
 pins: [definition@0.4.0]
 refs: [DLG-SHELL-03]
 ---
 
 E1: View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice
-E2: Projection button "Perspective" / "Orthographic" | the camera | below E9 and E10
-E3: Display mode button | the view | shows the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray"
+E2: Projection button, a box drawn in perspective or with parallel edges, whichever is on now | the camera | fourth in E11; tooltip "Perspective view. Click for orthographic (O)" or "Orthographic view. Click for perspective (O)"
+E3: Display mode button, a box drawn in the current mode | the view | fifth and last in E11 once display modes exist; tooltip with the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked
 E4: View label "Bottom (flipped on X)" | the camera | top centre of the viewport, only in the bottom view
 E5: Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, only in the bottom view
 E7: Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others
-E8: Corner widget switch, a small button under E1 or E7 showing the other one's picture, "Show axes" or "Show view cube" | the member's setting | one of E1 and E7 shows at a time; the choice follows the member to every project
-E9: "Pan" button with a hand | the navigation mode | under E8, beside E10; checked while on
-E10: "Orbit" button with turning arrows | the navigation mode | beside E9; checked while on
+E8: Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip "Show axes: drag them to turn the model freely" or "Show view cube: click a side to look at it"; one of E1 and E7 shows at a time; the choice follows the member to every project
+E9: Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Control + scroll)"
+E10: Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view (Option + scroll)", with Alt on Windows and Linux
+E11: Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 %; no frame or background until it is pointed at, focused or on
 E6: View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked
 S1: state bottom view: → E4 and E5 show, the top's features are faint ghosts, and slots hidden below the surface are dashed
 S2: state empty project: → only the origin planes show; "Zoom to fit" frames them
@@ -44,6 +45,8 @@ I10: dragging E7 turns the model freely like a ball in the hand, about the point
 I11: clicking a ball of E7 turns to the view from that side, upright, as the cube faces do: X right, −X left, −Y front, Y back, Z top, −Z bottom
 I12: clicking E8 swaps E1 and E7; the choice is saved for the member at once
 I13: clicking E9 or E10 turns its mode on and the other off (S6); clicking it again, Esc, or starting a tool ends it
+I14: resting the pointer on a button of E11, or reaching it with Tab, shows its tooltip: what it does and its key or gesture; a key that means something else at the moment, as O in a sketch, is left out
 A1: arrow keys step through the faces and edges of the hovered body, and each is announced, such as "Top face of Extrude 1"
 A2: the direction is announced after a standard view, such as "Top view"
 A3: each ball of E7 is a button announced with its view, such as "X: Right view"; E8, E9 and E10 come after E1 or E7 in the tab order and are announced with their names and whether E9 or E10 is on
+A4: the buttons of E11 have names without seeing the pictures: "Show axes" or "Show view cube", "Pan", "Orbit", and "Perspective" or "Orthographic"; on and off differ by a frame as well as by colour
