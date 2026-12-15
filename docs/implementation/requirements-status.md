@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (6)
+## Changes pending (8)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -13,15 +13,15 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-005 | Saving is stable, complete and safe | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-007 | Autosave | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-008 | Crash recovery by replay | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
+| R-APP-906 | Tutorial steps run as scripts in the real window | 0.5.0 | 0.6.1 | 2026-12-14 | #10 |
+| R-APP-907 | Window pictures are compared with accepted baselines | 0.2.0 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
 
-## Partly implemented (9)
+## Partly implemented (7)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
-| R-APP-906 | Tutorial steps run as scripts in the real window | 0.5.0 | 0.5.0 | 2026-12-14 | #10 |
-| R-APP-907 | Window pictures are compared with accepted baselines | 0.2.0 | 0.2.0 | 2026-12-14 | #10 |
 | R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -29,13 +29,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.4.3 | 0.4.3 | 2026-12-14 | #7 |
 
-## Not started (346)
+## Not started (343)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-012 | Build a problem report | — | 0.2.0 |  |  |
-| R-APP-013 | Send the report to GitHub | — | 0.2.0 |  |  |
-| R-APP-014 | Tester token and the report form | — | 0.2.0 |  |  |
 | R-APP-015 | Recent projects and starter templates | — | 0.2.0 |  |  |
 | R-APP-016 | Hint bar and first actions | — | 0.2.0 |  |  |
 | R-APP-017 | Error coach | — | 0.2.0 |  |  |
@@ -380,7 +377,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (18)
+## Implemented (21)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -389,6 +386,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-006 | Old and newer files open | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-010 | Type a length in any unit | 0.2.0 | 0.2.0 | 2026-12-14 | #7 |
 | R-APP-011 | Save, close and the status bar | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-APP-012 | Build a problem report | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
+| R-APP-013 | Send the report to GitHub | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
+| R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
 | R-APP-901 | One build description with pinned libraries | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-902 | Core tests run with GoogleTest | 0.2.0 | 0.2.0 | 2026-12-14 | #1 |
 | R-APP-903 | Libraries are evaluated, recorded and licence-checked | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |

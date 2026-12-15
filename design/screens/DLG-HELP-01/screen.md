@@ -2,16 +2,16 @@
 id: DLG-HELP-01
 title: Report a problem
 status: active
-version: 0.4.0
-rev: 1
+version: 0.4.9
+rev: 2
 maturity: draft
 area: HELP
 serves: [F-APP-3]
 satisfies: [F-APP-3.AC1, F-APP-3.AC3]
 over: SCR-SHELL-02
 source: [SRC-29#p8, SRC-17#p8]
-hash: 5e2c3de054de
-pins: [definition@0.3.0]
+hash: c766b86e2667
+pins: [definition@0.3.2]
 refs: [DLG-HELP-02]
 ---
 
@@ -26,6 +26,7 @@ S3: state no network: → "Can't reach GitHub. Your text is safe" with "Try agai
 S4: state token refused: → "GitHub didn't accept your token. It may have expired" with "Change token" (DLG-HELP-02) and "Copy report"
 S5: state repository not found: → "Can't find ‹repository›, or your token can't see it" with "Open settings"
 S6: state too many requests: → "GitHub asks us to wait until ‹time›" with "Copy report"
+S7: state server error: → "GitHub had a problem (‹status›). Your text is safe" with "Try again" and "Copy report"
 I1: entry: Help ▸ Report a problem, which is in the menu only when a token is set
 I2: E3 updates as the tester types
 I3: Esc closes; text not yet sent is kept until it is sent or HackCAD closes

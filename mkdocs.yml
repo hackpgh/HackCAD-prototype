@@ -122,6 +122,7 @@ nav:
       - Window and projects: implementation/architecture/window.md
       - 3D view: implementation/architecture/viewport.md
       - Units and project types: implementation/architecture/units-and-types.md
+      - Tester reports: implementation/architecture/reports.md
       - Screens and mockups: implementation/architecture/screens.md
       - Tutorial steps as tests: implementation/architecture/acceptance.md
       - Automatic builds: implementation/architecture/ci.md

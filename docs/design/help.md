@@ -322,10 +322,10 @@ VBoxLayout(alignment: .leading, spacing: 10) {
   VStack(alignment: .leading, spacing: 5) {
     Text("Fillet fails on the lip of the phone stand").bold()
     Text("I picked the short edge at the front of the lip and typed 2 mm. I expected a round edge. The fillet turned red and the edge stayed sharp.")
-    Separator()
-    Text("Version and build: HackCAD 0.1.0, build 214")
-    Text("System: Windows 11, 64-bit")
-    Text("Graphics card and driver: integrated graphics, driver 31.0.101")
+    Text("### System")
+    Text("App: 0.1.0 (build 214)")
+    Text("System: Windows 11, x86_64")
+    Text("Graphics: Intel(R) UHD Graphics, driver 31.0.101")
     Text("Workspace: Model")
     Text("Label: tester-report")
     Text("Repository: hackpgh/HackCAD-prototype")
@@ -348,6 +348,7 @@ VBoxLayout(alignment: .leading, spacing: 10) {
 - state token refused: → "GitHub didn't accept your token. It may have expired" with "Change token" (DLG-HELP-02) and "Copy report"
 - state repository not found: → "Can't find ‹repository›, or your token can't see it" with "Open settings"
 - state too many requests: → "GitHub asks us to wait until ‹time›" with "Copy report"
+- state server error: → "GitHub had a problem (‹status›). Your text is safe" with "Try again" and "Copy report"
 
 **Elements.**
 
@@ -421,6 +422,8 @@ HStack(alignment: .top, spacing: 16) {
 - state offline: → "Can't check the token now. Save it anyway?" with "Save" and "Cancel"
 - state no credential store: → "This computer has no safe place for the token, so reports are off"
 - state bad repository name: → "Use the form owner/name"
+- state checking: → "Checking the token with GitHub…"; the token field is locked meanwhile
+- state repository not found: → "Can't find ‹repository›, or this token can't see it"; nothing is stored
 
 **Elements.**
 

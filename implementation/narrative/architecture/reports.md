@@ -1,0 +1,102 @@
+---
+title: Tester reports
+---
+
+# Tester reports
+
+How a tester sends a problem report from Help › Report a problem to GitHub, and how the token that allows it is kept.
+It realizes A-RPT-1 and implements R-APP-012, R-APP-013 and R-APP-014 (issue #11). The libraries it relies on, and
+why, are in the repository's `docs/dependencies.md` (qtbase with Qt Network, OpenSSL on Linux, the credential stores).
+
+## Who does what
+
+```mermaid
+flowchart TD
+  menu["Help › Report a problem<br/><small>only while a token is stored</small>"] --> dialog["ReportDialog<br/><small>DLG-HELP-01, not modal</small>"]
+  page["TesterReportsPage<br/><small>DLG-HELP-02, a page of Settings</small>"] --> reports
+  dialog --> reports["TesterReports<br/><small>draft, token state, one send at a time</small>"]
+  reports --> build["report::build<br/><small>pure, no Qt (P1)</small>"]
+  reports --> sink["FeedbackSink<br/><small>send, cancel (P2)</small>"]
+  sink --> github["GitHubSink<br/><small>Qt Network, HTTPS only (P3)</small>"]
+  reports --> store["CredentialStore<br/><small>Keychain, Credential Manager, Secret Service</small>"]
+  github --> store
+```
+
+- `src/report/report.cpp` builds the title, the text and the preview from what it is given, and nothing else. It is
+  a library without Qt, tested like the core.
+- `src/shell/feedback_sink.h` is the one way out (R-APP-013 C1). `GitHubSink` is the only implementation in the
+  app; the tests add a recording one.
+- `src/shell/credential_store.h` is the one way to the token. Each system has its own file; the tests use a fake.
+- `src/shell/tester_reports.cpp` holds the draft and whether a token is stored, and tells the window when the menu
+  item comes or goes.
+
+## Decisions
+
+**The report is what the preview shows, and nothing else.** `report::build` receives the title, the notes and five
+details (version and build, system, graphics card and driver, workspace), and the preview is made from its output,
+not separately: what is sent is byte for byte the previewed text. No path, project name, member name, computer
+name, user name or token is among its inputs, so none can reach it; project content reaches it only if the member
+types it into the notes. `@` before a letter or digit gets an invisible space after it, so a report cannot notify
+anyone on GitHub. The member always sees the preview before anything is sent (A-RPT-1 K1).
+
+**Nothing is sent without a click.** The only request a report makes starts from Send report in the open dialog
+(A-UI-1 K3); there is no retry, no queue and no sending in the background or at close (R-APP-013 C5). The token
+check of a new token starts from Save token. No other network code exists in the app (R-APP-020 C1).
+
+**HTTPS only, with the system's checks.** The sink refuses an address that is not `https://` before any request,
+leaves certificate checks on, follows no redirects and gives up after 15 seconds (R-APP-013 C4). It asks Qt Network
+for the system's TLS (Secure Transport, Schannel, OpenSSL) and refuses to send with none, rather than falling back.
+The token goes only in the `Authorization` header of requests to the configured GitHub address.
+
+**The system's TLS is chosen first.** `main()` calls `GitHubSink::tlsBackend()` before anything else touches TLS:
+Qt starts its default backend as soon as any TLS object exists (even when the backends are only listed), and after
+that it cannot change. The wanted one is Secure Transport on macOS, Schannel on Windows and OpenSSL on Linux; Qt's
+"cert-only" backend, which can read certificates but not connect, is never used. The test fixture does the same as
+its first member, before it makes a certificate.
+
+**The token lives in the credential store, and only there.** Saving puts it into the store and clears the field;
+the field never shows it again, only "A token is saved on this computer". The app reads it from the store when a
+report or a check is sent, keeps it in memory for that request only, and never writes it to a file, setting, log,
+report, crash dump or test output (R-APP-014 C1, C2). Whether a token is stored is asked without reading it, so
+macOS asks no permission at start. Without a store (on Linux, no libsecret or no running secret service, as on many
+lab computers) nothing is stored, the page says so, and the menu item stays hidden; there is no fallback to a file.
+
+**A new token is checked first.** Save token asks GitHub for the repository with the token. Refused (401, 403) or
+not found (404): nothing is stored. GitHub out of reach: the page asks "Can't check the token now. Save it anyway?"
+(R-APP-014 C4).
+
+**The draft stays until it is sent.** Title and notes live in `TesterReports` for the life of the app, so a failed
+send, Cancel or closing the dialog keeps them (R-APP-014 C6); they are never written to disk.
+
+**Tests never reach GitHub or the real store.** The sink is tested against `tests/shell/fake_github.py`, a small
+HTTPS server on 127.0.0.1 that answers from a scenario file and logs the requests it gets, with the Authorization
+header replaced by its hash. Its certificate is made for each run with `openssl` and trusted only by the sink under
+test. The credential store is a fake in memory. The test of R-APP-014 TC-1 points the data, settings and temporary
+folders at a test folder and looks through every file there, and through every log message, for the token.
+
+## Who issues tokens
+
+The documents do not say who gives testers their tokens, nor with which rights. A fine-grained token with "Issues:
+read and write" on the one repository is enough to send; GitHub only keeps the label when the tester may triage the
+repository, so without it a report arrives without `tester-report`. That decision is the developer's.
+
+## Tests
+
+| Test | What it shows |
+|---|---|
+| `report_tests` | R-APP-012: the text, `unknown` details, the title rules, no `@` mention, no path or name (no Qt) |
+| `github_sink_test` | R-APP-013 against the fake server: one issue with the label, the label made when missing and the issue still sent when it cannot be, another repository, 401, 403, 404 and 503, waiting until the time GitHub names (429, 403 with a reset, `Retry-After`), a silent server, a closed port, an untrusted certificate, plain HTTP refused before any request, Cancel, the token check |
+| `tester_reports_test` | R-APP-014: the token written nowhere (files, temporary folder, log messages, the server's log), no store, the menu following the token, the text kept after a failure, the window turning while a send waits |
+| `screens_test` | DLG-HELP-01 and DLG-HELP-02 against their clauses, in light and dark |
+
+The silent-server test waits one second instead of fifteen: it checks that the default is 15 000 ms and sets a
+shorter one for the run. The tests skip (with the reason) where `openssl` cannot be found or Qt has no TLS.
+
+## Known limits
+
+- **Only macOS was run here.** The Windows store (Credential Manager) and the Linux store (libsecret through
+  `dlopen`) are built and tested by CI only; whether Schannel trusts the test's own certificate is first seen there.
+- **The build number** is the CI run number (`GITHUB_RUN_NUMBER`); a local build says `unknown`.
+- **The graphics driver** is what Dawn reports for the adapter; where it reports nothing the line says `unknown`.
+- **No page "Network"** in the settings yet (DLG-SHELL-03.E6), though the DLG-HELP-02 mockup lists it.
+

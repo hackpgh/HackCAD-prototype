@@ -22,8 +22,8 @@ DLG-EXPORT-01 | screens | active | 0.4.0 r1 | - | Export sheet
 DLG-EXPORT-02 | screens | active | 0.4.0 r1 | - | Cutting file options
 DLG-EXPORT-03 | screens | active | 0.4.0 r1 | - | PDF options
 DLG-EXPORT-04 | screens | active | 0.4.0 r1 | - | Import
-DLG-HELP-01 | screens | active | 0.4.0 r1 | - | Report a problem
-DLG-HELP-02 | screens | active | 0.4.0 r1 | - | Tester reports settings
+DLG-HELP-01 | screens | active | 0.4.9 r2 | - | Report a problem
+DLG-HELP-02 | screens | active | 0.4.9 r2 | - | Tester reports settings
 DLG-LIB-01 | screens | active | 0.4.0 r1 | - | Publish as template
 DLG-LIB-02 | screens | active | 0.4.0 r1 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate

@@ -57,8 +57,9 @@ Rules that are easy to run into:
 
 - Wording has to be the whole text of a control, with the same capitals. A colon at the end and the `&` of a shortcut letter do not
   count; `‹name›` stands for any text.
-- The words come from labels, buttons, group titles, placeholders, choices, tabs and menus. A list, a tree or a dock title needs a line in
-  `addWords()` first; until then its words count as missing.
+- The words come from labels, buttons, group titles, placeholders (also of a text box of several lines), choices, tabs and menus. A field
+  also says what every visible label whose buddy it is says, so "Title" and its field are one element. A label with a link says its
+  text, not its HTML. A list, a tree or a dock title needs a line in `addWords()` first; until then its words count as missing.
 - A control that is hidden, exists twice, or has a clause's name without being listed fails.
 - An element missing from the mockup fails until `state` is given. Today that concerns SCR-SHELL-07.E6, SCR-SHELL-09.E4 and
   SCR-LIB-02.E9. The script finds these by itself, also through the shared parts in `design/mockups/`.

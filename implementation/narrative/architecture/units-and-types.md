@@ -144,6 +144,6 @@ A test makes `Settings` without a file name, or with one in a temporary folder.
 - **No screen of the app shows a length yet.** `LengthField` is finished and tested, and waits for the first panel with a dimension.
 - **No formulas** in a length field until expressions exist.
 - **Things made with a tool set** cannot be opened for editing after the set is gone, because nothing can be made with one yet (R-TYPE-007.C5).
-- **The settings have three of six pages.** Theme, scale and language have no control; the profile keeps them if another version sets them. Page Learning has only
+- **The settings have four of six pages** (Tester reports is in [Tester reports](reports.md)). Theme, scale and language have no control; the profile keeps them if another version sets them. Page Learning has only
   guided mode.
 - **Guided mode** does not yet change the toolbar's pictures or how dimensions look, and no hint can be dismissed (R-TYPE-009.C6).
