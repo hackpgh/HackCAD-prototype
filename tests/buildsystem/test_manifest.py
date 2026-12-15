@@ -1,4 +1,4 @@
-"""The manifest and the presets say what the build needs (R-APP-901 TC-1)."""
+"""The manifest and the presets say what the build needs (R-APP-901 TC-1; R-APP-908 C1, C3)."""
 import json
 import os
 import re
@@ -49,6 +49,16 @@ class Manifest(unittest.TestCase):
             for kind in ("buildPresets", "testPresets"):
                 match = [p for p in self.presets[kind] if p["name"] == name]
                 self.assertEqual([p["configurePreset"] for p in match], [name], kind)
+
+    def test_smoke_presets_build_and_test_only_the_core(self):  # R-APP-908 C1, C3
+        configure = {p["name"]: p for p in self.presets["configurePresets"]}
+        tests = {p["name"]: p for p in self.presets["testPresets"]}
+        for name in ("ios-arm64", "wasm"):
+            self.assertEqual(configure[name]["cacheVariables"]["HACKCAD_BUILD_SHELL"], "OFF")
+            self.assertEqual(tests[name]["filter"]["include"]["label"], "core")
+            self.assertEqual(tests[name]["configurePreset"], name)
+        self.assertEqual(configure["ios-arm64"]["cacheVariables"]["CMAKE_OSX_SYSROOT"], "iphonesimulator")
+        self.assertIn("Emscripten.cmake", configure["wasm"]["cacheVariables"]["VCPKG_CHAINLOAD_TOOLCHAIN_FILE"])
 
     def test_cmake_accepts_the_presets(self):
         done = subprocess.run([os.environ["CMAKE"], "--list-presets=all"], cwd=ROOT, capture_output=True, text=True)

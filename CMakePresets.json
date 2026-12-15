@@ -58,6 +58,35 @@
         "CMAKE_C_COMPILER": "clang-cl",
         "CMAKE_CXX_COMPILER": "clang-cl"
       }
+    },
+    {
+      "name": "ios-arm64",
+      "displayName": "iPadOS simulator, Apple silicon: the core and its tests (smoke build)",
+      "inherits": "vcpkg",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      },
+      "cacheVariables": {
+        "HACKCAD_BUILD_SHELL": "OFF",
+        "CMAKE_SYSTEM_NAME": "iOS",
+        "CMAKE_OSX_SYSROOT": "iphonesimulator",
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "VCPKG_TARGET_TRIPLET": "arm64-ios-simulator-release",
+        "CMAKE_CROSSCOMPILING_EMULATOR": "${sourceDir}/tools/ci/simulator.sh"
+      }
+    },
+    {
+      "name": "wasm",
+      "displayName": "WebAssembly with Emscripten: the core and its tests, run under Node (smoke build)",
+      "inherits": "vcpkg",
+      "cacheVariables": {
+        "HACKCAD_BUILD_SHELL": "OFF",
+        "VCPKG_TARGET_TRIPLET": "wasm32-emscripten-threads",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets",
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
+      }
     }
   ],
   "buildPresets": [
@@ -72,6 +101,14 @@
     {
       "name": "win-x64",
       "configurePreset": "win-x64"
+    },
+    {
+      "name": "ios-arm64",
+      "configurePreset": "ios-arm64"
+    },
+    {
+      "name": "wasm",
+      "configurePreset": "wasm"
     }
   ],
   "testPresets": [
@@ -100,6 +137,36 @@
       "configurePreset": "win-x64",
       "output": {
         "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "ios-arm64",
+      "configurePreset": "ios-arm64",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "include": {
+          "label": "core"
+        }
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "wasm",
+      "configurePreset": "wasm",
+      "output": {
+        "outputOnFailure": true
+      },
+      "filter": {
+        "include": {
+          "label": "core"
+        }
       },
       "execution": {
         "noTestsAction": "error"

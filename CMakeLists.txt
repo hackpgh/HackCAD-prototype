@@ -18,6 +18,7 @@ include(cmake/HackCADLibraries.cmake)
 include(cmake/HackCADWarnings.cmake)
 include(cmake/HackCADChecks.cmake)
 include(cmake/HackCADData.cmake)
+include(cmake/HackCADSmoke.cmake)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
 add_library(hackcad_kernel OBJECT src/core/kernel/extrude.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp)

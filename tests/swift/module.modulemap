@@ -1,0 +1,5 @@
+module HackCADCore {
+    header "hackcad/hc_api.h"
+    link "c++"
+    export *
+}

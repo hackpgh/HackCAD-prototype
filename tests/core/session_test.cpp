@@ -525,6 +525,8 @@ TEST(session, finds_the_last_changed_project_first) {
 
 // R-APP-008 TC-4
 TEST(session, a_second_window_is_not_a_crash) {
+    if (!Process::supported())
+        GTEST_SKIP() << "no second program can run here";
     Desk desk;
     const auto path = desk.project("bracket.hackcad"), report = desk.files.path("report");
     std::filesystem::create_directories(desk.recovery.folder() / "HackCAD");
@@ -543,6 +545,8 @@ TEST(session, a_second_window_is_not_a_crash) {
 
 // R-APP-008 TC-1. All 50 run at the same time, so that this takes ten seconds and not five minutes.
 TEST(session, killed_at_a_random_moment) {
+    if (!Process::supported())
+        GTEST_SKIP() << "no second program can run here";
     struct Run {
         Temporary folder;
         std::unique_ptr<Process> child;

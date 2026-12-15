@@ -1,4 +1,4 @@
-"""What can be read from the workflow without running it (R-APP-904 C1, C2, C4-C6; R-APP-905 C1, C4; R-APP-915 C5; R-VIEW-001 TC-1).
+"""What can be read from the workflow without running it (R-APP-904 C1, C2, C4-C6; R-APP-905 C1, C4; R-APP-908 C3-C5; R-APP-915 C5; R-VIEW-001 TC-1).
 
 Python has no YAML reader of its own, so these look at the text.
 """
@@ -74,7 +74,35 @@ class Workflow(unittest.TestCase):
         self.assertIn("ctest --preset linux-x64 -L core", sanitizers)
 
     def test_nothing_fails_silently(self):
-        self.assertNotIn("continue-on-error", self.text + self.configure)
+        # Only the smoke builds may fail without failing the run (R-APP-908 C4); they say so on its page.
+        rest = self.text.replace(job(self.text, "ios"), "").replace(job(self.text, "wasm"), "")
+        self.assertNotIn("continue-on-error", rest + self.configure)
+
+    def test_smoke_builds_test_the_core_and_report(self):  # R-APP-908 C3-C5
+        for name, preset in (("ios", "ios-arm64"), ("wasm", "wasm")):
+            smoke = job(self.text, name)
+            self.assertIn("continue-on-error: true", smoke)
+            self.assertIn("preset: %s\n" % preset, smoke)
+            self.assertIn("save-cache: true", smoke)
+            self.assertIn("cmake --build --preset %s" % preset, smoke)
+            self.assertIn("ctest --preset %s --output-junit junit.xml" % preset, smoke)
+            report = smoke.split("- name: Report the tests")[1].split("- name:")[0]
+            self.assertIn("if: ${{ !cancelled() }}", report)
+            self.assertIn("python3 tools/ci/smoke_summary.py build/%s" % preset, report)
+        self.assertIn("--module build/wasm/hackcad_core_module.wasm", job(self.text, "wasm"))
+        self.assertIn("tools/ci/xcframework.sh pack", job(self.text, "ios"))
+        self.assertIn("more: tools/ci/xcframework.sh configure", job(self.text, "ios"))
+        self.assertIn("run: $MORE", self.configure)
+
+    def test_emscripten_is_pinned_and_cached(self):
+        wasm = job(self.text, "wasm")
+        keys = re.findall(r"\bkey: (.*)", wasm)
+        self.assertEqual(len(keys), 2)
+        self.assertEqual(keys[0], keys[1])
+        self.assertIn("hashFiles('tools/ci/get_emsdk.sh')", keys[0])
+        script = (ROOT / "tools" / "ci" / "get_emsdk.sh").read_text()
+        self.assertRegex(script, r"(?m)^version=\d+\.\d+\.\d+$")
+        self.assertRegex(script, r"(?m)^commit=[0-9a-f]{40} ")
 
     def test_workflow_may_only_read(self):
         self.assertEqual(re.findall(r"(?m)^ *permissions:.*\n((?: +[\w-]+: \w+\n)*)", self.text), ["  contents: read\n"])

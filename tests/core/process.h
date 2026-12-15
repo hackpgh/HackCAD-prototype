@@ -16,6 +16,15 @@ class Process {
     // Ends it as a crash would: none of its code runs any more.
     void kill();
 
+    // Whether this system can start a program at all; WebAssembly cannot (R-APP-908).
+    static constexpr bool supported() {
+#ifdef __EMSCRIPTEN__
+        return false;
+#else
+        return true;
+#endif
+    }
+
   private:
 #ifdef _WIN32
     void *handle_ = nullptr;

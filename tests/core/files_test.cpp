@@ -375,7 +375,7 @@ TEST(files, a_failed_save_harms_nothing) {
             EXPECT_TRUE(session.state().unsaved);
         }
     }
-    {
+    if (Process::supported()) { // the half-saved file of a killed program
         Process child(HACKCAD_CRASH_CHILD, {"save", path, report});
         for (int i = 0; i < 600 && bytes_of(report).empty(); ++i)
             std::this_thread::sleep_for(std::chrono::milliseconds(50));

@@ -129,3 +129,80 @@ jobs:
             coverage.md
             comments.md
           retention-days: 14
+
+  # Smoke builds of the core for the iPad and the browser (R-APP-908): the core and its tests only, no window. A failure
+  # shows on the run without failing it, and the page of the run gets the test counts and the size of the module.
+  ios:
+    runs-on: macos-26
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/configure
+        with:
+          preset: ios-arm64
+          save-cache: true
+          more: tools/ci/xcframework.sh configure
+      - name: Start an iPad simulator
+        run: echo "HACKCAD_SIMULATOR=$(python3 tools/ci/boot_simulator.py)" >> "$GITHUB_ENV"
+      - name: Build
+        run: cmake --build --preset ios-arm64
+      - name: Test the core in the simulator
+        run: ctest --preset ios-arm64 --output-junit junit.xml --output-log "$PWD/build/ios-arm64/ctest.log"
+      - name: Pack HackCADCore.xcframework and call it from Swift
+        run: tools/ci/xcframework.sh pack
+      - name: Report the tests
+        if: ${{ !cancelled() }}
+        run: python3 tools/ci/smoke_summary.py build/ios-arm64 >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-ios-arm64
+          path: |
+            build/ios-arm64/junit.xml
+            build/ios-arm64/ctest.log
+          retention-days: 14
+
+  wasm:
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Restore the Emscripten SDK
+        id: emsdk
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/emsdk
+          key: emsdk-${{ hashFiles('tools/ci/get_emsdk.sh') }}-${{ runner.os }}
+      - name: Emscripten SDK at the pinned version
+        run: tools/ci/get_emsdk.sh "$RUNNER_TEMP/emsdk" >> "$GITHUB_ENV"
+      - name: Store the Emscripten SDK
+        if: steps.emsdk.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/emsdk
+          key: emsdk-${{ hashFiles('tools/ci/get_emsdk.sh') }}-${{ runner.os }}
+      - uses: ./.github/actions/configure
+        with:
+          preset: wasm
+          save-cache: true
+      - name: Build
+        run: cmake --build --preset wasm
+      - name: Test the core under Node
+        run: ctest --preset wasm --output-junit junit.xml --output-log "$PWD/build/wasm/ctest.log"
+      - name: Report the tests and the size of the module
+        if: ${{ !cancelled() }}
+        run: python3 tools/ci/smoke_summary.py build/wasm --module build/wasm/hackcad_core_module.wasm >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-wasm
+          path: |
+            build/wasm/junit.xml
+            build/wasm/ctest.log
+          retention-days: 14

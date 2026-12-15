@@ -7,6 +7,9 @@ inputs:
   options:
     description: More options for CMake
     default: ""
+  more:
+    description: A command that configures further build folders, whose libraries are stored with the others
+    default: ""
   save-cache:
     description: Whether to keep newly built libraries. Only for jobs that need all of them.
     default: "false"
@@ -57,6 +60,12 @@ runs:
         touch "$VCPKG_DEFAULT_BINARY_CACHE/.restored"
         # $OPTIONS is several words on purpose. Build folders of finished libraries would fill the disk.
         cmake --preset "$PRESET" -DVCPKG_INSTALL_OPTIONS=--clean-after-build $OPTIONS
+    - name: Configure the other build folders
+      if: inputs.more != ''
+      shell: bash
+      env:
+        MORE: ${{ inputs.more }}
+      run: $MORE
 
     - name: Look for newly built libraries
       id: built

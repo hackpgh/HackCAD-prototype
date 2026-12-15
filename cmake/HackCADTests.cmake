@@ -1,9 +1,18 @@
 # How tests are registered, so that every one gets its label (R-APP-902).
 include(GoogleTest)
 
+# hackcad_program_options(<target>): on WebAssembly (R-APP-908), a program that runs under Node with the files of
+# this computer, main() on a thread of its own so that the threads it starts can begin, and its exit code as Node's.
+function(hackcad_program_options target)
+    if(EMSCRIPTEN)
+        target_link_options(${target} PRIVATE -sPROXY_TO_PTHREAD=1 -sNODERAWFS=1 -sEXIT_RUNTIME=1)
+    endif()
+endfunction()
+
 # Every GoogleTest case of the program becomes one ctest case labelled `core`.
 function(hackcad_add_core_tests target)
     target_link_libraries(${target} PRIVATE GTest::gtest_main)
+    hackcad_program_options(${target})
     gtest_discover_tests(${target} PROPERTIES LABELS core)
 endfunction()
 

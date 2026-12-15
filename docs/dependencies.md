@@ -240,3 +240,19 @@ reading it, so that macOS does not ask the member's permission each time the app
 - **Licence:** `GPL-2.0-only`. A separate program, like the compiler's tools: it is run on the build computer, never linked
   with HackCAD and never shipped. It must stay that way.
 - **Version:** Not pinned: whatever Ubuntu 26.04 installs, 1.15.0 on 14 December 2026.
+
+## emscripten
+
+- **Purpose:** The compiler for the WebAssembly smoke build of the core (`wasm` preset, R-APP-908): clang for
+  WebAssembly, its C and C++ libraries, and Node to run the core's tests. No other toolchain builds C++ with threads and
+  exceptions for the browser. Fetched by `tools/ci/get_emsdk.sh` as the Emscripten SDK.
+- **Stability:** Developed in the open since 2010 ([emsdk releases](https://github.com/emscripten-core/emsdk/tags));
+  7.0.5 was tagged on 11 December 2026, and releases come every few weeks.
+- **Own dependencies:** The SDK brings its own LLVM (`Apache-2.0 WITH LLVM-exception`), Binaryen (`Apache-2.0`) and
+  Node (`MIT`).
+- **Share used:** `emcc` and `em++` through CMake's toolchain file, with threads (`-pthread`) and WebAssembly
+  exceptions; Node runs the tests. No browser code, no window.
+- **Licence:** `MIT` (the SDK; the compiler is `MIT OR NCSA`). A tool of the build computer, like the compiler: its C
+  and C++ libraries go into the module under the same licences. The smoke builds of iPadOS and WebAssembly link Open
+  CASCADE statically; nothing of them is shipped, and an app built from them (S17, S18) must settle this first.
+- **Version:** 7.0.5, emsdk commit `5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd`, in `tools/ci/get_emsdk.sh`.

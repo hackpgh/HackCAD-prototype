@@ -118,7 +118,11 @@ if(HACKCAD_BUILD_SHELL)
     add_subdirectory(acceptance)
 endif()
 
-# --- build: the build description itself
+# --- build: the build description itself, checked on the desktop. The smoke builds for iPadOS and WebAssembly
+# (R-APP-908) run the core tests alone.
+if(CMAKE_CROSSCOMPILING)
+    return()
+endif()
 find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
 
 # Sources that must not compile, or must, with exactly what shell code gets to see.
@@ -172,6 +176,7 @@ hackcad_add_build_test(build.comment_report buildsystem/test_comment_report.py)
 set_tests_properties(build.comment_report PROPERTIES SKIP_RETURN_CODE 77) # without Doxygen
 hackcad_add_build_test(build.screen_clauses buildsystem/test_screen_clauses.py)
 hackcad_add_build_test(build.workflow buildsystem/test_workflow.py)
+hackcad_add_build_test(build.smoke_summary buildsystem/test_smoke_summary.py)
 hackcad_add_build_test(build.baselines buildsystem/test_baselines.py)
 hackcad_add_build_test(build.acceptance_scripts buildsystem/test_acceptance_scripts.py)
 hackcad_add_build_test(build.dependency_check buildsystem/test_dependency_check.py)
