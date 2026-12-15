@@ -9,6 +9,7 @@
 #include <thread>
 
 #include "params_fixtures.h"
+#include "timing.h"
 
 using namespace params_fixtures;
 namespace params = core::params;
@@ -134,19 +135,6 @@ TEST(params_order, a_value_no_body_can_have_is_an_error_of_that_body) {
 // R-PRM-003 TC-5
 namespace {
 
-// Whether the times of this build are held to the limit: not with sanitizers, nor without optimisation.
-#if !defined(NDEBUG) || defined(__SANITIZE_ADDRESS__)
-constexpr bool TIMED = false;
-#elif defined(__has_feature)
-#if __has_feature(address_sanitizer) || __has_feature(undefined_behavior_sanitizer)
-constexpr bool TIMED = false;
-#else
-constexpr bool TIMED = true;
-#endif
-#else
-constexpr bool TIMED = true;
-#endif
-
 // One batch of 100 changes to the first parameter of each of 50 chains: the evaluation times, sorted, in milliseconds.
 // `pause` is time added to each evaluation, to show that the check notices a slow engine.
 std::vector<double> five_hundred_batch(core::Document &document, std::chrono::microseconds pause = {}) {
@@ -197,7 +185,7 @@ TEST(params_order, five_hundred_are_quick) {
     constexpr double LIMIT = 5;
     const auto best = best_p95(document, "500 parameters", {}, LIMIT);
     // Compiled in every build, so that nothing is left unused where the times mean nothing.
-    if constexpr (TIMED) {
+    if constexpr (!timing::SIMULATOR && timing::SLOW_BUILD.empty()) {
         EXPECT_LT(best, LIMIT);
         // An engine that really is slow is noticed, in every batch.
         EXPECT_GE(best_p95(document, "500 parameters made slow on purpose", std::chrono::microseconds(6000), LIMIT, 3), LIMIT);

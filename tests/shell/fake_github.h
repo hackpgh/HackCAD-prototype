@@ -124,6 +124,8 @@ public:
 
     /** Ready for the next test: no requests seen, and the empty scenario (every request 404). */
     void reset() {
+        QFile::remove(path("gate"));
+        QFile::remove(path("gate.answered"));
         clearRequests();
         setScenario(QJsonArray{});
     }
@@ -196,6 +198,23 @@ public:
                              const QJsonObject &headers = {}, double delay = 0) {
         return {{QStringLiteral("method"), method}, {QStringLiteral("path"), path},  {QStringLiteral("status"), status},
                 {QStringLiteral("body"), body},     {QStringLiteral("headers"), headers}, {QStringLiteral("delay"), delay}};
+    }
+
+    /** A route that answers with 201 only after openGate(), however long that takes. */
+    QJsonObject gated() const {
+        auto gated = route(QStringLiteral("*"), QStringLiteral("*"), 201, {{QStringLiteral("number"), 9}});
+        gated[QStringLiteral("gate")] = path("gate");
+        return gated;
+    }
+    /** Lets the gated routes answer. */
+    void openGate() {
+        QFile gate(path("gate"));
+        QVERIFY(gate.open(QIODevice::WriteOnly));
+    }
+    /** How many requests the gated routes have answered, also when nobody waited any more. */
+    int gatedAnswers() const {
+        QFile answered(path("gate.answered"));
+        return answered.open(QIODevice::ReadOnly) ? int(answered.readAll().count('\n')) : 0;
     }
 
     /** A route that closes the connection without an answer, as a GitHub out of reach. */

@@ -10,6 +10,9 @@ server runs. A scenario is JSON:
     {"routes": [{"method": "GET", "path": "/repos/o/n/labels/tester-report", "status": 404,
                  "headers": {"x-ratelimit-reset": "1797174600"}, "body": {...}, "delay": 0}]}
 
+A route with "gate": FILE answers only once that file exists, however long that takes, and then adds a line to
+FILE.answered, also when the app had stopped waiting.
+
 The first route whose method and path match answers; a route with "drop": true closes the connection without an
 answer, as a GitHub out of reach; "*" matches any method or any path. Without a match the answer
 is 404. Every request is added to the log file as one JSON line: method, path and body. Of the Authorization header
@@ -32,6 +35,7 @@ stage(f"python {sys.version.split()[0]} at {sys.executable}")
 import argparse  # noqa: E402 - after the first stage, so that a slow import shows
 import hashlib  # noqa: E402
 import json  # noqa: E402
+import os  # noqa: E402
 import threading  # noqa: E402
 
 lock = threading.Lock()
@@ -86,6 +90,9 @@ def main():
                     pass
                 return
             time.sleep(route.get("delay", 0))
+            gate = route.get("gate")
+            while gate and not os.path.exists(gate):
+                time.sleep(0.02)
             content = json.dumps(route.get("body", {})).encode()
             try:
                 self.send_response(route.get("status", 200))
@@ -97,6 +104,9 @@ def main():
                 self.wfile.write(content)
             except OSError:  # the app stopped waiting
                 pass
+            if gate:
+                with lock, open(gate + ".answered", "a", encoding="utf-8") as answered:
+                    answered.write("answered\n")
 
         do_GET = do_POST = do_PATCH = do_PUT = do_DELETE = answer
 

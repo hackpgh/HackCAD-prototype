@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdio>
 #include <random>
 #include <thread>
 
@@ -13,6 +14,7 @@
 #include "process.h"
 #include "random_work.h"
 #include "temporary.h"
+#include "timing.h"
 
 namespace {
 
@@ -159,7 +161,9 @@ TEST(session, a_clock_that_is_set_back_does_not_stop_the_copies) {
     EXPECT_NE(desk.kept("copy-"), "");
 }
 
-// R-APP-007 TC-2. Computers have hiccups of their own, so the best of some runs counts.
+// R-APP-007 TC-2. Computers have hiccups of their own, so the best of some runs counts. In the simulator the times are
+// only printed; that the copy is whole and no change is lost is checked everywhere. The 2,000 features alone are written
+// in less time than the limit, so a copy that holds up the window would pass: a large file in the project makes it slow.
 TEST(session, autosave_does_not_get_in_the_way) {
     Desk desk;
     core::Project project;
@@ -171,7 +175,14 @@ TEST(session, autosave_does_not_get_in_the_way) {
     }
     project.model.parts.push_back(std::make_shared<const core::Part>(std::move(part)));
     project.model.last_numbers = {{"part", 1}, {"extrude", 2000}};
-    Session session(std::move(project), "", desk.settings());
+    std::string noise(128 << 20, '\0'); // does not get smaller when it is packed
+    std::mt19937 random(161);
+    std::generate(noise.begin(), noise.end(), [&] { return static_cast<char>(random() & 0xff); });
+    core::Extras extras;
+    extras.entries = {zip::pack("manifest.json", ""), zip::pack("document.json", ""), zip::pack("library/large.bin", noise)};
+    project.extras = std::make_shared<const core::Extras>(std::move(extras));
+    auto kept = std::make_unique<Session>(std::move(project), "", desk.settings());
+    auto &session = *kept;
 
     using Clock = std::chrono::steady_clock;
     const auto change = [&](int i) {
@@ -181,22 +192,54 @@ TEST(session, autosave_does_not_get_in_the_way) {
         session.tick();
         return std::chrono::duration<double, std::milli>(Clock::now() - start).count();
     };
+    constexpr double LIMIT = 5;
+
+    // What the fault looks like: a change that waits for its copy.
+    change(0);
+    desk.now += 61 * SECOND;
+    const auto start = Clock::now();
+    change(1);
+    session.finish_copy();
+    const auto waiting = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
+    ASSERT_EQ(session.state().copied, desk.now);
+    std::printf("a change that waits for its copy: %.3f ms\n", waiting);
+
     double extra = 1e9;
-    for (int attempt = 0; attempt < 8 && extra > 5; ++attempt) {
+    for (int attempt = 1; attempt <= 8 && extra > LIMIT; ++attempt) {
+        std::shared_ptr<const core::Model> copied;
         std::vector<double> before, during;
         auto next = Clock::now();
         for (int i = 0; i < 60; ++i) {
             if (i == 30)
                 desk.now += 61 * SECOND; // so that a copy starts now
-            (i < 30 ? before : during).push_back(change(i));
+            (i < 30 ? before : during).push_back(change(60 * attempt + i)); // each run with features of its own
+            if (i == 30)
+                copied = session.document().snapshot();
             std::this_thread::sleep_until(next += std::chrono::milliseconds(16));
         }
         std::sort(before.begin(), before.end());
         extra = *std::max_element(during.begin(), during.end()) - before[before.size() / 2];
+        std::printf("autosave, run %d: median before %.3f ms, longest during it %.3f ms more\n", attempt, before[before.size() / 2],
+                    extra);
         session.finish_copy();
-        EXPECT_EQ(session.state().copied, desk.now);
+        ASSERT_EQ(session.state().copied, desk.now);
+        EXPECT_EQ(session.state().problem, "");
+        const auto copy = core::open(desk.kept("copy-"));
+        ASSERT_TRUE(std::holds_alternative<core::Project>(copy));
+        EXPECT_TRUE(core::write(std::get<core::Project>(copy).model) == core::write(*copied)) << "the copy is not what was there";
+        EXPECT_GT(std::filesystem::file_size(disk::native(desk.kept("copy-"))), noise.size()) << "the large file is not in the copy";
     }
-    EXPECT_LE(extra, 5) << "milliseconds";
+    if constexpr (!timing::SIMULATOR) {
+        EXPECT_LE(extra, LIMIT) << "milliseconds";
+        EXPECT_GE(waiting, 2 * LIMIT) << "milliseconds: the copy is too quick to show that it holds up the window";
+    }
+
+    // The changes made while the copy was written are not lost either.
+    const auto expected = text(session);
+    crash(desk, std::move(kept));
+    const auto restored = desk.restore();
+    EXPECT_EQ(restored.left_out, 0u);
+    EXPECT_TRUE(text(*restored.session) == expected) << "a change is lost";
 }
 
 // R-APP-007 TC-3

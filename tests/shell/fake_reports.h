@@ -4,6 +4,7 @@
 #include "credential_store.h"
 #include "feedback_sink.h"
 
+#include <QThread>
 #include <QTimer>
 
 #include <optional>
@@ -27,6 +28,43 @@ public:
         return true;
     }
     void remove() override { saved.reset(); }
+};
+
+/** A sink with the fault that sending must not have: it holds the thread of the window for a while. */
+class BlockingSink : public FeedbackSink {
+public:
+    enum class Fault {
+        UntilTheAnswer, ///< send() comes back when all is over.
+        InTheClick,     ///< send() takes long, and the answer is still to come.
+        AfterTheClick,  ///< send() is quick, and the window stands still after it.
+    };
+    static constexpr int HELD = 800; ///< For how long, in milliseconds.
+
+    explicit BlockingSink(Fault fault) : m_fault(fault) {}
+
+    void send(const report::Report &) override {
+        m_busy = true;
+        if (m_fault == Fault::AfterTheClick) {
+            QTimer::singleShot(0, this, [] { QThread::msleep(HELD); });
+            return;
+        }
+        QThread::msleep(HELD);
+        if (m_fault == Fault::UntilTheAnswer)
+            finish(SendResult::NoConnection);
+    }
+    void check(const QString &) override {}
+    void cancel() override {
+        QTimer::singleShot(0, this, [this] { finish(SendResult::Cancelled); });
+    }
+    bool isBusy() const override { return m_busy; }
+
+private:
+    void finish(SendResult::Kind kind) {
+        m_busy = false;
+        emit finished(SendResult::of(kind));
+    }
+    Fault m_fault;
+    bool m_busy = false;
 };
 
 /** A sink that keeps what it is given and answers as told. */

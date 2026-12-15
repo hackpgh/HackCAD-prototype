@@ -21,6 +21,10 @@
 #include <QTextEdit>
 #include <QtTest>
 
+#include <algorithm>
+#include <chrono>
+#include <functional>
+
 namespace {
 
 using Qt::StringLiterals::operator""_s;
@@ -72,6 +76,89 @@ const auto createdRoutes = [] {
                                         {{u"number"_s, 7}, {u"html_url"_s, u"https://github.com/hackpgh/HackCAD-prototype/issues/7"_s}}),
                       FakeGitHub::route(u"*"_s, u"*"_s, 200, {{u"name"_s, u"HackCAD-prototype"_s}})};
 };
+
+/** How long a busy computer may take for what has no limit of its own, in milliseconds. */
+constexpr int LONG = 60000;
+
+/** The app with a report typed in, ready to be sent. */
+struct SendingForm {
+    SendingForm(FeedbackSink &sink, CredentialStore &store) : reports(settings, store, sink), window(project, settings) {
+        if (!project.create(u"print3d"_s))
+            return;
+        window.useTesterReports(reports);
+        window.resize(1280, 720);
+        window.show();
+        window.reportProblem();
+        form = window.reportDialog();
+        title = part<QLineEdit>(*form, "DLG-HELP-01.E1");
+        QTest::keyClicks(title, u"Fillet crashes"_s);
+    }
+    Project project;
+    Settings settings;
+    TesterReports reports;
+    StartWindow window;
+    ReportDialog *form = nullptr; ///< Null when there is no project.
+    QLineEdit *title = nullptr;
+};
+
+/**
+ * Sends the report, orbits the view while there is no answer yet, and cancels. Says what held the window; empty when
+ * nothing did. `asked` says whether the request has arrived. The click, the longest time without a turn and Cancel
+ * may take 500 ms each; a busy computer holds up one round, hardly all of five, so the best round counts.
+ */
+QString whatHolds(SendingForm &in, const std::function<bool()> &asked, int *rounds = nullptr) {
+    constexpr qint64 LIMIT = 500;
+    qint64 click = LIMIT, gap = LIMIT, cancel = LIMIT;
+    auto *send = part<QPushButton>(*in.form, "DLG-HELP-01.E4");
+    for (int round = 1; round <= 5 && std::max({click, gap, cancel}) >= LIMIT; ++round) {
+        if (rounds)
+            *rounds = round;
+        QElapsedTimer clock;
+        clock.start();
+        send->click();
+        const auto clicked = clock.restart();
+        if (!in.reports.isSending())
+            return u"sending was over when the click came back"_s;
+
+        auto &view = in.window.viewport();
+        const auto camera = view.camera();
+        int turns = 0;
+        qint64 longest = 0;
+        QTimer orbit;
+        QObject::connect(&orbit, &QTimer::timeout, &view, [&] {
+            longest = std::max(longest, clock.restart());
+            auto turned = view.camera();
+            turned.orbit({}, 1, 0);
+            view.setCamera(turned);
+            ++turns;
+        });
+        orbit.start(20);
+        const bool turned = QTest::qWaitFor([&] { return !in.reports.isSending() || (turns >= 10 && asked()); }, LONG);
+        orbit.stop();
+        if (!in.reports.isSending())
+            return u"sending was over after %1 turns of the view, before there was an answer"_s.arg(turns);
+        if (!turned || view.camera() == camera)
+            return u"the view turned %1 times, and the request %2"_s.arg(turns).arg(asked() ? u"arrived"_s : u"did not arrive"_s);
+
+        clock.restart();
+        part<QPushButton>(*in.form, "DLG-HELP-01.E5")->click();
+        if (!QTest::qWaitFor([&] { return !in.reports.isSending() && send->isEnabled(); }, LONG))
+            return u"Cancel did not bring the form back"_s;
+        const auto cancelled = clock.elapsed();
+        qInfo("sending, round %d: the click took %lld ms, the longest time without a turn %lld ms, Cancel %lld ms", round, clicked,
+              longest, cancelled);
+        click = std::min(click, clicked);
+        gap = std::min(gap, longest);
+        cancel = std::min(cancel, cancelled);
+    }
+    if (click >= LIMIT)
+        return u"the click on Send report took %1 ms or more in every round"_s.arg(LIMIT);
+    if (gap >= LIMIT)
+        return u"the window stood still for %1 ms or more in every round"_s.arg(LIMIT);
+    if (cancel >= LIMIT)
+        return u"Cancel took %1 ms or more in every round"_s.arg(LIMIT);
+    return {};
+}
 
 } // namespace
 
@@ -262,60 +349,56 @@ private slots:
         QCOMPARE(settings.reportRepository(), u"hackpgh/HackCAD-prototype"_s);
     }
 
-    // R-APP-013.TC-4
+    // R-APP-013.TC-4. The server answers only after the checks, so that a slow computer has all the time it needs, and
+    // sending that waits for the answer never gets it.
     void sendingDoesNotHoldTheWindow() {
         auto &server = github();
         REQUIRE_FAKE_GITHUB(server);
-        server.setScenario({FakeGitHub::route(u"*"_s, u"*"_s, 201, {{u"number"_s, 9}}, {}, 5)});
-        Project project;
-        QVERIFY(project.create(u"print3d"_s));
-        Settings settings;
+        server.setScenario({server.gated()});
         FakeStore store;
         store.saved = u"ghp_TEST"_s;
-        GitHubSink sink(store, server.options());
-        TesterReports reports(settings, store, sink);
-        StartWindow window(project, settings);
-        window.useTesterReports(reports);
-        window.resize(1280, 720);
-        window.show();
-        window.reportProblem();
-        auto *form = window.reportDialog();
-        auto *title = part<QLineEdit>(*form, "DLG-HELP-01.E1");
-        QTest::keyClicks(title, u"Fillet crashes"_s);
-        QSignalSpy sent(&reports, &TesterReports::sent);
+        auto options = server.options();
+        options.timeout = std::chrono::minutes(10); // a busy computer is no silent server
+        GitHubSink sink(store, options);
+        SendingForm sending(sink, store);
+        QVERIFY(sending.form);
+        QSignalSpy sent(&sending.reports, &TesterReports::sent);
 
-        auto &view = window.viewport();
-        const auto camera = view.camera();
-        int turns = 0;
-        QTimer orbit;
-        connect(&orbit, &QTimer::timeout, &view, [&view, &turns] {
-            auto turned = view.camera();
-            turned.orbit({}, 1, 0);
-            view.setCamera(turned);
-            ++turns;
-        });
-        QElapsedTimer clock;
-        clock.start();
-        part<QPushButton>(*form, "DLG-HELP-01.E4")->click();
-        QVERIFY(reports.isSending());
-        QVERIFY(clock.elapsed() < 500); // the click came back at once
-        orbit.start(50);
-        QTest::qWait(1000);
-        orbit.stop();
-        QVERIFY2(turns >= 10, qPrintable(QString::number(turns)));
-        QVERIFY(!(view.camera() == camera));
+        int rounds = 0;
+        const auto problem = whatHolds(sending, [&] { return server.requests().size() >= rounds; }, &rounds);
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        QVERIFY(sending.form->isVisible());
+        QCOMPARE(sending.title->text(), u"Fillet crashes"_s);
+        QVERIFY(!sending.title->isReadOnly());
 
-        part<QPushButton>(*form, "DLG-HELP-01.E5")->click();
-        clock.restart();
-        QTRY_VERIFY_WITH_TIMEOUT(!reports.isSending() && part<QPushButton>(*form, "DLG-HELP-01.E4")->isEnabled(), 500);
-        QVERIFY(clock.elapsed() <= 500);
-        QVERIFY(form->isVisible());
-        QCOMPARE(title->text(), u"Fillet crashes"_s);
-        QVERIFY(!title->isReadOnly());
-        QTest::qWait(4500); // past the moment the server answers
-        QCOMPARE(sent.size(), 1);
-        QCOMPARE(sent.first().first().value<SendResult>().kind, SendResult::Cancelled);
-        QVERIFY(!part<QLabel>(*form, "reportMessageText")->text().startsWith(u"Thanks"_s));
+        QCOMPARE(server.gatedAnswers(), 0);
+        server.openGate();
+        QTRY_COMPARE_WITH_TIMEOUT(server.gatedAnswers(), int(server.requests().size()), LONG);
+        QTest::qWait(200); // an answer that comes after Cancel changes nothing
+        QCOMPARE(sent.size(), rounds);
+        for (const auto &one : std::as_const(sent))
+            QCOMPARE(one.first().value<SendResult>().kind, SendResult::Cancelled);
+        QVERIFY(!part<QLabel>(*sending.form, "reportMessageText")->text().startsWith(u"Thanks"_s));
+    }
+
+    // The check above notices a sink that does hold the window (#161).
+    void sendingThatHoldsTheWindowIsNoticed_data() {
+        QTest::addColumn<BlockingSink::Fault>("fault");
+        QTest::addColumn<QString>("problem");
+        QTest::newRow("until the answer") << BlockingSink::Fault::UntilTheAnswer << u"sending was over when the click came back"_s;
+        QTest::newRow("in the click") << BlockingSink::Fault::InTheClick << u"the click on Send report took"_s;
+        QTest::newRow("after the click") << BlockingSink::Fault::AfterTheClick << u"the window stood still for"_s;
+    }
+    void sendingThatHoldsTheWindowIsNoticed() {
+        QFETCH(const BlockingSink::Fault, fault);
+        QFETCH(const QString, problem);
+        FakeStore store;
+        store.saved = u"ghp_TEST"_s;
+        BlockingSink sink(fault);
+        SendingForm sending(sink, store);
+        QVERIFY(sending.form);
+        const auto found = whatHolds(sending, [] { return true; });
+        QVERIFY2(found.startsWith(problem), qPrintable(found));
     }
 
 private:

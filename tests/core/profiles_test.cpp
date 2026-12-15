@@ -7,12 +7,14 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdio>
 #include <thread>
 
 #include <gtest/gtest.h>
 
 #include "commands.h"
 #include "temporary.h"
+#include "timing.h"
 
 namespace {
 
@@ -248,7 +250,10 @@ TEST(profiles, a_folder_that_does_not_answer) {
         answer->given = true;
         return std::optional(std::vector<core::ProfileFile>{{"a.json", R"({"id":"machining","name":"Late"})"}});
     });
-    EXPECT_LT(std::chrono::steady_clock::now() - start, std::chrono::milliseconds(2500));
+    const std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - start;
+    std::printf("gave the folder up after %.0f ms\n", took.count());
+    if constexpr (!timing::SIMULATOR)
+        EXPECT_LT(took.count(), 2500);
     EXPECT_FALSE(profiles.reached);
     EXPECT_EQ(type_ids(profiles).size(), 4u);
     EXPECT_EQ(type(profiles, "machining").name, "Machining");

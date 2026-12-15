@@ -1,6 +1,6 @@
 // How long a drag step of a 200-entity sketch takes (R-SKT-004). A program of its own, so that nothing else runs beside
-// it in the same process. In a build whose times mean nothing (sanitizers, no optimisation) it still drags, but holds
-// the times to no budget and records none.
+// it in the same process. In a build whose times mean nothing (sanitizers, no optimisation, the iPadOS simulator) it
+// still drags, but holds the times to no budget and records none.
 #include "core/sketch/solver.h"
 
 #include <algorithm>
@@ -13,24 +13,13 @@
 #include <gtest/gtest.h>
 
 #include "../core/sketch_fixtures.h"
+#include "../core/timing.h"
 
 using namespace fixtures;
 
 namespace {
 
 constexpr double budget_ms = 16;
-
-#if defined(__has_feature)
-#if __has_feature(address_sanitizer) || __has_feature(undefined_behavior_sanitizer)
-#define HACKCAD_UNTIMED "with sanitizers"
-#endif
-#endif
-#if !defined(HACKCAD_UNTIMED) && defined(__SANITIZE_ADDRESS__)
-#define HACKCAD_UNTIMED "with sanitizers"
-#endif
-#if !defined(HACKCAD_UNTIMED) && !defined(NDEBUG)
-#define HACKCAD_UNTIMED "without optimisation"
-#endif
 
 /** The value below which the given share of the sorted times lie. */
 double percentile(const std::vector<double> &sorted, double share) {
@@ -70,9 +59,10 @@ TEST(sketch_benchmark, a_drag_step_of_200_entities_fits_in_a_frame) {
         if (batch_p95 < p95)
             median = batch_median, p95 = batch_p95;
     }
-#ifdef HACKCAD_UNTIMED
-    GTEST_SKIP() << "built " HACKCAD_UNTIMED ": the times are not held to the budget";
-#endif
+    if (!timing::SLOW_BUILD.empty())
+        GTEST_SKIP() << "built " << timing::SLOW_BUILD << ": the times are not held to the budget";
+    if (timing::SIMULATOR)
+        return; // the steps were solved, which is what the simulator can show
 
     // What the comparison with the baseline reads (tools/benchmarks.py).
     std::filesystem::create_directories(HACKCAD_BENCHMARK_FOLDER);

@@ -2,6 +2,8 @@
 #include "meshes.h"
 #include "scene.h"
 
+#include "../core/timing.h"
+
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -188,7 +190,8 @@ TEST(scene, half_a_million_triangles) {
             EXPECT_TRUE(scene.pick(camera, VIEW, {400.0 + i % 100, 300.0 + i / 10.0}));
     }) / 1000;
     std::cout << "500,000 triangles: copied in " << load << " ms, first search " << first << " ms, next " << next << " ms\n";
-    EXPECT_LT(next, 50);
+    if constexpr (!timing::SIMULATOR)
+        EXPECT_LT(next, 50);
 }
 
 } // namespace
