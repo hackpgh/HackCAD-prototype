@@ -169,7 +169,7 @@ but what a click does: `ViewCorner` connects the switch, `ViewModes` takes Pan a
   thin halo in the colour of the view, which keeps the contrast of 3:1 over any face or edge.
 - **Tooltips.** Qt places a tooltip by the height of the pointer, which differs between systems, and it covered the row. `showToolTip()` moves it to
   6 px under the row, or above it where the screen ends. Tab shows them too. They go when the row is hidden, a button is clicked or its words change.
-- **Keys in tooltips.** `setProjectionKey()` leaves out the O while a sketch is open, where the key belongs to Offset.
+- **Keys in tooltips.** `setProjectionKey()` takes the key O away from the projection, and out of its tooltip, while a sketch is open, where it belongs to Offset.
 
 A further button, such as the display mode of R-VIEW-007, needs one `add()` in `ViewRow`, a `setLook()` with its picture, name and tooltip, and what it
 does. The row and the smallest size of the view grow by themselves.
@@ -208,6 +208,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_row_test` | A graphics device, no display. The row of buttons: place, size, frames, pictures, contrast over the model in three themes, tooltips, names and tab order; a second time at 200 % as `shell.viewport_row_test_at_200_percent` |
 | `viewport_axes_test` | A graphics device, no display. The axis widget in the whole window: the choice, places and colours, free rotation, back to upright, names and keys |
 | `viewport_drawing_test` | A graphics device, no display. [Drawing in a sketch](sketch-drawing.md) in the whole window |
+| `viewport_edit_test` | A graphics device, no display. [Changing a sketch](sketch-editing.md) in the whole window |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
@@ -222,7 +223,6 @@ Without a device the programs that need one are reported as skipped, with the re
 - Scrolling with keys was tested with made events only, not yet with a real trackpad or wheel on any system.
 - The buttons of the row were tested with made events; their names were not yet heard with a screen reader.
 - On macOS Tab reaches the buttons, and so shows their tooltips, only with "Keyboard navigation" on in the system's settings. Qt follows that setting.
-- In a sketch O still changes the projection, because Offset is not built; the tooltip already leaves it out.
 - R-VIEW-014.C8: the label and the markers of the bottom view are not built (R-VIEW-004). `is_upright()` is what they have to ask.
 - The axis widget was tested with made events; its names were not yet heard with a screen reader.
 - A drawing shows no selection yet, because there are no drawings.

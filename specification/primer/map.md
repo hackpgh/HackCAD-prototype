@@ -342,9 +342,9 @@ R-SKT-008 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw lines, arcs, circ
 R-SKT-009 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw slots, polygons and ellipses
 R-SKT-010 | requirements | active | 0.8.12 r1 | REQ.SKT | Obvious rules are added while drawing
 R-SKT-011 | requirements | active | 0.8.12 r1 | REQ.SKT | Closed outlines become regions
-R-SKT-012 | requirements | active | 0.2.0 r0 | REQ.SKT | Splines and rounded sketch corners
-R-SKT-013 | requirements | active | 0.2.0 r0 | REQ.SKT | Offset, trim and extend
-R-SKT-014 | requirements | active | 0.2.0 r0 | REQ.SKT | Mirrored and patterned shapes follow the original
+R-SKT-012 | requirements | active | 0.9.3 r1 | REQ.SKT | Splines and rounded sketch corners
+R-SKT-013 | requirements | active | 0.9.3 r1 | REQ.SKT | Offset, trim and extend
+R-SKT-014 | requirements | active | 0.9.3 r1 | REQ.SKT | Mirrored and patterned shapes follow the original
 R-SKT-015 | requirements | active | 0.2.0 r0 | REQ.SKT | Enter and leave sketch mode
 R-SKT-016 | requirements | active | 0.2.0 r0 | REQ.SKT | The sketch shows free, defined and in conflict
 R-SKT-017 | requirements | active | 0.2.0 r0 | REQ.SKT | Every rule is listed in plain words

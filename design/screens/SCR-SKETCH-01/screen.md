@@ -2,14 +2,14 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.6.6
-rev: 3
+version: 0.7.2
+rev: 4
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-SKT-3 (E5 E6 S2 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6)]
 satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4]
 source: [SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7]
 maturity: draft
-hash: 9503cea95fdc
+hash: 7eab180c67c9
 pins: [definition@0.4.0]
 refs: [DLG-SKETCH-03, SCR-SKETCH-03]
 ---
@@ -41,11 +41,15 @@ I4: Line: click point to point, and stop with a double-click, Enter, Esc or a cl
 I5: hold Alt while drawing to add no automatic rules; a faint glyph shows each one as it is added
 I6: right-click the sketch ▸ Lock position: pins it to the origin, or to a selected projected point
 I7: rectangle: two corners, or hold Ctrl for centre then corner; selecting the finished rectangle opens SCR-SKETCH-03
-I8: hold T and drag across pieces to remove them; hold Shift as well to extend instead
+I8: hold T and click a piece or drag across several to remove them, with any tool, or use the Trim tool; hold Shift as well to extend instead; what would go is marked first; while something is begun, T says to end it with Esc first
 I9: S or Sketch with nothing selected: the three planes are shown, and the next click on a flat face or a plane starts the sketch there; a face in front of or behind a plane is taken before the plane; Esc ends picking
 I10: the next point is placed by a click, or where a drag from the last one ends
 I11: panning, orbiting, zooming and scrolling keep the unfinished shape, also in Pan and Orbit mode; another tool drops it and keeps what is finished
 I12: undo in a chain of lines takes back its last line, and the chain goes on from the end that is left
+I13: Spline: click point after point and end with a double-click or Enter, or close it with a click on the first point; without a tool, a double-click on a spline adds a point, and Delete or Backspace takes the selected points away, with anything else selected it says to hold T
+I14: Fillet: click a corner, then click how round it becomes or type the radius; the new corner is shown before the click, and the largest radius that fits stands below the field when the typed one does not
+I15: Offset: click a line, an arc or a circle, which takes the whole chain, or begin with a selection; then click where the copy goes or type the distance, where a minus turns it to the other side
+I16: Mirror: begin with a selection, or click the shapes and press Enter; then click the line to mirror across
 A1: free and defined geometry differ by handle shape (open or solid), conflicts by a triangle, and projected geometry by its dashes, so no state relies on colour
 A2: every toolbar tool is reachable by Tab and arrow keys and announces its name and key; the status bar text is a live region
 A3: with reduce motion set in the OS, the camera cuts to the sketch plane instead of turning
