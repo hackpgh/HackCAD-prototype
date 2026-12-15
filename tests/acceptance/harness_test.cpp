@@ -18,6 +18,8 @@
 #include <QToolButton>
 #include <QtTest>
 
+#include <algorithm>
+
 using Qt::StringLiterals::operator""_s;
 
 namespace {

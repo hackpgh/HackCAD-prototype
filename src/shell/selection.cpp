@@ -1,6 +1,7 @@
 #include "selection.h"
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 bool Selection::contains(const render::Item &item) const {

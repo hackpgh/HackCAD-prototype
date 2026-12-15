@@ -4,6 +4,7 @@
 #include "core/bodies.h"
 #include "core/session.h"
 
+#include <chrono>
 #include <clocale>
 #include <cmath>
 #include <fstream>

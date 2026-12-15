@@ -18,6 +18,8 @@
 #include <QRadioButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
+
 namespace {
 
 /** Empties a layout. Later, because one of its buttons may be what asked for it. */

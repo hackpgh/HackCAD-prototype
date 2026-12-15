@@ -1,6 +1,7 @@
 #include "report.h"
 
 #include <cctype>
+#include <utility>
 
 namespace {
 
