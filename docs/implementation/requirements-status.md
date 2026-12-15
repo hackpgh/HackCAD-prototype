@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (8)
+## Changes pending (7)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -14,7 +14,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-007 | Autosave | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-008 | Crash recovery by replay | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-906 | Tutorial steps run as scripts in the real window | 0.5.0 | 0.6.1 | 2026-12-14 | #10 |
-| R-APP-907 | Window pictures are compared with accepted baselines | 0.2.0 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
 
 ## Partly implemented (7)
@@ -377,7 +376,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (21)
+## Implemented (22)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -394,6 +393,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-903 | Libraries are evaluated, recorded and licence-checked | 0.3.1 | 0.3.1 | 2026-12-14 | #1 |
 | R-APP-904 | Every push builds and tests on three systems | 0.3.2 | 0.3.2 | 2026-12-14 | #2 |
 | R-APP-905 | Memory checks, coverage and comment reports | 0.2.0 | 0.2.0 | 2026-12-14 | #2 |
+| R-APP-907 | Window pictures are compared with accepted baselines | 0.6.1 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
