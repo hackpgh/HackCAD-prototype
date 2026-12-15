@@ -5,7 +5,7 @@ title: 3D view
 # 3D view
 
 How the model gets onto the screen, how the camera moves and how something is selected. It realizes A-REND-1 and part of A-UI-1
-as far as they are built, and implements R-VIEW-001, R-VIEW-002 and R-VIEW-003.
+as far as they are built, and implements R-VIEW-001, R-VIEW-002, R-VIEW-003 and R-VIEW-013.
 
 On 14 December 2026 every test of the 3D view passed on GitHub's Mac, Windows and Linux computers (run 49374607812) and on a Mac here.
 GitHub's Windows and Linux computers have no graphics hardware and draw with the processor: 500,000 triangles take 144 ms a picture on
@@ -35,6 +35,7 @@ flowchart TD
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
+| `src/shell/view_modes.h` | `ViewModes`: the buttons Pan and Orbit, which of them is on, and the pointer for orbiting; SCR-SHELL-06.E9 and E10 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
 | `src/shell/native_window.h` | The window handle of a widget, per system |
 
@@ -56,7 +57,7 @@ everything that Qt paints, therefore:
 
 - The view cube and the selection box are drawn by the renderer; the cube as a picture that Qt made.
 - The outline of the selection box lies on whole pixels. Between two it would have half its colour on both.
-- The button "Perspective" and the message have windows of their own, and so has a side panel that [opens over the view](window.md). Any other control over the view needs the same.
+- The buttons "Pan", "Orbit" and "Perspective" and the message have windows of their own, and so has a side panel that [opens over the view](window.md). Any other control over the view needs the same.
 - `main.cpp` sets `AA_DontCreateNativeWidgetSiblings`, without which every other widget of the window would get one too.
 
 On other platforms, which means Wayland and tests without a display, the renderer makes a picture and the widget paints it.
@@ -83,6 +84,8 @@ Orthographic and perspective show the plane through the centre at the same size.
 An orbit turns around what is under the pointer, or the centre of the model. `setNavigation()` chooses between SketchUp's and Fusion's
 buttons, as page Navigation of the [settings](units-and-types.md) says. A jump takes 200 ms, and none when the system asks for less motion and Qt is 6.12 or newer.
 
+Each workspace has its own camera: `place()` and `setPlace()` keep and restore it.
+
 ### Scrolling and dragging
 
 | Input | Does |
@@ -104,7 +107,23 @@ buttons, as page Navigation of the [settings](units-and-types.md) says. A jump t
 - **Alt and the menu bar.** `QMenuBar` takes the keyboard when Alt is released, unless the mouse was used meanwhile, and a wheel does not count.
   After scrolling with Alt the view therefore sends itself a mouse move.
 
-Each workspace has its own camera: `place()` and `setPlace()` keep and restore it.
+### The buttons Pan and Orbit
+
+While one is on, a press with the left button begins a pan or an orbit at once, with the same `startDrag()` as the middle button. There are no
+clicks then, so nothing is selected, and `hoverAt()` lights nothing. The cube, the projection, the middle button, scrolling, and Option (Alt)
+with a left drag work as before.
+
+The viewport owns the mode. `WorkspaceFrame` ends it when a tool starts, the workspace changes or another project opens. Esc ends the mode first, then a
+panel over the view, then the tool. The hint bar says so with guided mode off too, because the left button does something unusual.
+
+### The corner with the controls
+
+`Viewport::placeControls()` holds the controls as a list of rows, each aligned to the right: the cube, Pan and Orbit, the projection. It also sets
+the smallest size of the view, so the column always fits, whatever the size of the letters. A further control needs:
+
+1. A place in that list, and to be made in the order in which Tab reaches it.
+2. A window of its own, in `startGraphics()`, and to be hidden in `showProblem()`.
+3. An arrow as its pointer. Otherwise it shows the hand of the view.
 
 ## Selecting
 
@@ -134,6 +153,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 |---|---|
 | `scene_tests` (label `core`) | Nothing |
 | `viewport_render_test`, `viewport_camera_test`, `viewport_pick_test` | A graphics device, no display. They share `tests/shell/viewport_fixture.h`; `viewport_render_test` runs a second time at 200 % scale as `shell.viewport_render_test_at_200_percent` |
+| `viewport_buttons_test` | A graphics device, no display. Pan and Orbit in the whole window: moving, the ways out, names and keys, small windows with large letters |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
 Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
@@ -145,6 +165,7 @@ Without a device the programs that need one are reported as skipped, with the re
 - R-VIEW-002.C3: where the system reports no phases of a two-finger drag, it looks like a wheel. With Alt it then turns only about the vertical.
 - R-VIEW-002.C12: some window managers on Linux keep Alt and left drag for moving windows. HackCAD then gets no drag.
 - Scrolling with keys was tested with made events only, not yet with a real trackpad or wheel on any system.
+- The buttons Pan and Orbit were tested with made events; their names were not yet heard with a screen reader.
 - A drawing shows no selection yet, because there are no drawings.
 - A-REND-1.K2: no lighter meshes for large models.
 - A-UI-1.K2: meshes are fetched on the thread of the user interface, because the core allows only one thread. A large body holds up the window.

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.8.5 | 2026-12-15 | `REQ.VIEW` | As built (#153): Pan and Orbit say how to stop with guided mode off too, end when another project opens, and leave Option (Alt) with a left drag working |
 | 0.8.4 | 2026-12-15 | `REQ.PRM`, `REQ.SKT` | as built (#160): speed tests judge the best of several batches |
 | 0.8.3 | 2026-12-15 | `REQ.TYPE` | Readable toolbar text, as built: macOS gives tool buttons a font of 10 pt, so the toolbar sets the app's size (#155) |
 | 0.8.2 | 2026-12-15 | `REQ.VIEW` | Move the camera, as built: directions of the wheel with Option and Control, one two-finger drag keeps its move, Alt after scrolling does not open the menu bar (#152) |

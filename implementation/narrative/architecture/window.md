@@ -82,7 +82,7 @@ A project without a file keeps its name in the core and in the recovery data. On
 ## Regions and workspaces
 
 There is one set of regions and one 3D view. A workspace changes what is in them, never where they are. Each workspace remembers its
-camera, and the selection and the undo list belong to the project, so a change of tab cannot lose them. An active tool ends as with Esc.
+camera, and the selection and the undo list belong to the project, so a change of tab cannot lose them. An active tool ends as with Esc, and so does [Pan or Orbit](viewport.md).
 
 From 1440 px the panels are beside the view; their edges can be dragged and the widths are remembered. Below that, rails with icons remain, and a
 panel opens over the view. It has a window of its own then, because the [3D view](viewport.md) would cover it otherwise.

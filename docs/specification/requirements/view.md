@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.8.2
+spec_version: 0.8.5
 status: draft
 updated: 2026-12-15
 page_id: REQ.VIEW
@@ -181,7 +181,7 @@ Values use the project's units and decimals and can be copied. If the model chan
 
 **Requires:** R-VIEW-002
 
-**Requirement.** Two buttons under the corner widget, "Pan" with a hand and "Orbit" with turning arrows, make the left button move the camera: while one is on, a left drag pans or orbits exactly as the middle button would, nothing is selected or highlighted, the pointer shows the mode, and the hint bar says how to stop. A second click, Esc, starting a tool or changing workspace ends it; that Esc keeps the selection. The middle button, the wheel and the trackpad still work as always.
+**Requirement.** Two buttons under the corner widget, "Pan" with a hand and "Orbit" with turning arrows, make the left button move the camera: while one is on, a left drag pans or orbits exactly as the middle button would, nothing is selected or highlighted, the pointer shows the mode, and the hint bar says how to stop. A second click, Esc, starting a tool, changing workspace or opening another project ends it; that Esc keeps the selection. The middle button, the wheel, the trackpad and Option + left drag still work as always.
 
 **Rationale.** The developer asked for a pan tool (SRC-34): a visible control any member finds, which needs no middle button and no modifier knowledge, and which never clashes with selection because selection is off while it is on. Option + left drag (R-VIEW-002.C12) is the fast way for those who know it.
 
@@ -205,12 +205,14 @@ Upright means the model's up direction, +Z, points up on the screen; a view stra
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.5 | 2026-12-15 | as built (#153): the hint bar says how to stop with guided mode off too, opening another project ends the mode, and Option (Alt) with a left drag keeps working as the middle button |
 | 0.8.2 | 2026-12-15 | as built (#152): directions of the wheel with Option and Control (C10), one two-finger drag keeps its move through the momentum (C14), Alt after scrolling does not open the menu bar (C15) |
-| 0.7.0 | 2026-12-14 | New R-VIEW-013: Pan and Orbit buttons; New R-VIEW-014: Axis widget and free rotation; SRC-34 (developer prompt 2026-12-14): scroll and two-finger drag zoom, Option (Alt) orbits, Control pans (C3, C10, C11); Option (Alt) + left drag as the middle button (C12); Navigation page lists the gestures (C13); TC-2 changed, TC-5 and TC-6 added |
+| 0.7.0 | 2026-12-14 | New R-VIEW-014: Axis widget and free rotation; SRC-34 (developer prompt 2026-12-14): scroll and two-finger drag zoom, Option (Alt) orbits, Control pans (C3, C10, C11); Option (Alt) + left drag as the middle button (C12); Navigation page lists the gestures (C13); TC-2 changed, TC-5 and TC-6 added |
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
 | 0.2.0 | 2026-12-14 | Page created |
-| 0.7.0 | 2026-12-14 | New R-VIEW-013: Pan and Orbit buttons; New R-VIEW-014: Axis widget and free rotation; SRC-34 (developer prompt 2026-12-14): scroll and two-finger drag zoom, Option (Alt) orbits, Control pans (C3, C10, C11); Option (Alt) + left drag as the middle button (C12); Navigation page lists the gestures (C13); TC-2 changed, TC-5 and TC-6 added |
+| 0.8.2 | 2026-12-15 | as built (#152): directions of the wheel with Option and Control (C10), one two-finger drag keeps its move through the momentum (C14), Alt after scrolling does not open the menu bar (C15) |
+| 0.7.0 | 2026-12-14 | New R-VIEW-014: Axis widget and free rotation; SRC-34 (developer prompt 2026-12-14): scroll and two-finger drag zoom, Option (Alt) orbits, Control pans (C3, C10, C11); Option (Alt) + left drag as the middle button (C12); Navigation page lists the gestures (C13); TC-2 changed, TC-5 and TC-6 added |
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
 | 0.2.0 | 2026-12-14 | Page created |

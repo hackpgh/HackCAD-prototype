@@ -404,7 +404,7 @@ R-VIEW-009 | requirements | active | 0.2.0 r0 | REQ.VIEW | Appearance materials
 R-VIEW-010 | requirements | active | 0.2.0 r0 | REQ.VIEW | Show print colours or materials
 R-VIEW-011 | requirements | active | 0.3.0 r0 | REQ.VIEW | Exact measurements between picked geometry
 R-VIEW-012 | requirements | active | 0.3.0 r0 | REQ.VIEW | Measure tool
-R-VIEW-013 | requirements | active | 0.7.0 r0 | REQ.VIEW | Pan and Orbit buttons
+R-VIEW-013 | requirements | active | 0.8.5 r1 | REQ.VIEW | Pan and Orbit buttons
 R-VIEW-014 | requirements | active | 0.7.0 r0 | REQ.VIEW | Axis widget and free rotation
 R-WOOD-001 | requirements | active | 0.2.0 r0 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | 0.2.0 r0 | REQ.WOOD | Use a stock in a project
