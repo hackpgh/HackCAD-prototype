@@ -274,9 +274,16 @@ Vec3 Viewport::modelCentre() const {
     return (bounds.low + bounds.high) * 0.5;
 }
 
-/** The point of the model under the pointer, around which the view turns; its centre when there is none. */
+/**
+ * The point of the model under the pointer, which a drag keeps there or turns around; its centre when there is none. Just beside
+ * the model, an edge or a corner in reach counts: who aims at it would see it slide away at the depth of the centre.
+ */
 Vec3 Viewport::pivotAt(const QPointF &at) const {
-    return m_scene.surface(m_camera, viewSize(), vec(at)).value_or(modelCentre());
+    if (const auto point = m_scene.surface(m_camera, viewSize(), vec(at)))
+        return *point;
+    if (const auto beside = m_scene.pick(m_camera, viewSize(), vec(at)))
+        return m_camera.unproject(vec(at), beside->point, viewSize());
+    return modelCentre();
 }
 
 std::vector<Vec3> Viewport::pointsToFit() const {

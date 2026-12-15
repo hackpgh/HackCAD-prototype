@@ -40,6 +40,15 @@ struct Corner : Opened {
     void buildSketch() { window.tools().build(u"sketch"_s, [] {}, [] {}); }
 };
 
+// For a failed check: where a point of the model is in the picture, and where it should be.
+QByteArray where(const QPointF &wanted, const Vec2 &got) {
+    return u"at %1, %2 instead of %3, %4: %5 pixels off"_s.arg(got.x).arg(got.y).arg(wanted.x()).arg(wanted.y()).arg(apart(wanted, got)).toUtf8();
+}
+QByteArray numbers(const render::Camera &camera) {
+    return u"azimuth %1, elevation %2, centre %3, %4, %5, height %6"_s.arg(camera.azimuth).arg(camera.elevation)
+        .arg(camera.centre.x).arg(camera.centre.y).arg(camera.centre.z).arg(camera.height).toUtf8();
+}
+
 bool isSame(const render::Camera &a, const render::Camera &b) {
     return length(a.centre - b.centre) < 1e-9 && a.azimuth == b.azimuth && a.elevation == b.elevation && a.height == b.height;
 }
@@ -64,6 +73,7 @@ private slots:
     void init() { useTheme(Theme::Light); }
 
     void panAndOrbitWithTheLeftButton();
+    void aPressBesideAnEdgeTakesTheEdge();
     void nothingIsSelected();
     void cubeAndProjectionWorkInAMode();
     void theOtherWaysToMoveGoOn();
@@ -89,8 +99,8 @@ void ViewportButtonsTest::panAndOrbitWithTheLeftButton() {
 
     QTest::mouseClick(on.pan, Qt::LeftButton);
     QVERIFY(on.pan->isChecked() && !on.orbit->isChecked());
-    const Vec3 corner{100, 0, 100};
-    const auto from = on.seen(corner);
+    const Vec3 grabbed{80, 0, 70}; // on the front face, well inside its outline: rounding may put a press on the outline beside it
+    const auto from = on.seen(grabbed);
     on.move(from);
     QCOMPARE(on.pointer(), Qt::OpenHandCursor);
     QVERIFY(!on.view.hovered());
@@ -100,7 +110,8 @@ void ViewportButtonsTest::panAndOrbitWithTheLeftButton() {
     for (int i = 1; i <= 10; ++i) { // from the first pixel on
         const auto at = from + QPointF(5 * i, 3 * i);
         on.mouse(QEvent::MouseMove, at, Qt::NoButton, Qt::LeftButton);
-        QVERIFY(apart(at, on.view.camera().project(corner, on.size()).at) < 1);
+        const auto there = on.view.camera().project(grabbed, on.size()).at;
+        QVERIFY2(apart(at, there) < 1, where(at, there));
         QCOMPARE(on.pointer(), Qt::ClosedHandCursor);
     }
     on.mouse(QEvent::MouseButtonRelease, from + QPointF(50, 30), Qt::LeftButton, Qt::NoButton);
@@ -115,12 +126,13 @@ void ViewportButtonsTest::panAndOrbitWithTheLeftButton() {
     QVERIFY(on.orbit->isChecked() && !on.pan->isChecked());
     on.move({300, 200});
     QCOMPARE(on.pointer(), Qt::BitmapCursor);
-    const auto start = on.seen(corner);
+    const auto start = on.seen(grabbed);
     on.drag(Qt::LeftButton, start, start + QPointF(50, 20));
-    QVERIFY(std::abs(on.view.camera().azimuth - before.azimuth) > 5);
-    QVERIFY(std::abs(on.view.camera().elevation - before.elevation) > 2);
-    QVERIFY(apart(start, on.view.camera().project(corner, on.size()).at) < 1); // about the point of the press
-    QVERIFY(on.isUpright());
+    QVERIFY2(std::abs(on.view.camera().azimuth - before.azimuth) > 5, numbers(on.view.camera()));
+    QVERIFY2(std::abs(on.view.camera().elevation - before.elevation) > 2, numbers(on.view.camera()));
+    const auto there = on.view.camera().project(grabbed, on.size()).at;
+    QVERIFY2(apart(start, there) < 1, where(start, there)); // about the point of the press
+    QVERIFY2(on.isUpright(), numbers(on.view.camera()));
     QVERIFY(!on.view.hovered());
     on.click(on.seen({50, 0, 50})); // another face
     QVERIFY(!on.view.hovered());
@@ -130,6 +142,36 @@ void ViewportButtonsTest::panAndOrbitWithTheLeftButton() {
     QTest::mouseClick(on.orbit, Qt::LeftButton);
     on.move({300, 200});
     QCOMPARE(on.pointer(), Qt::ArrowCursor);
+}
+
+// R-VIEW-002.C4: a member who aims at an edge is as often beside the model as on it. The edge is under the pointer either way.
+void ViewportButtonsTest::aPressBesideAnEdgeTakesTheEdge() {
+    const struct {
+        Vec3 point;
+        QPointF outward;
+    } places[] = {{{100, 0, 100}, {0.3, -0.3}}, {{100, 0, 100}, {2.5, -2.5}}, {{100, 0, 50}, {0.3, 0}}, {{100, 0, 50}, {4, 0}}, {{0, 0, 50}, {-4, 0}}};
+    Corner on;
+    QVERIFY(on.found());
+    for (const bool orbit : {false, true}) {
+        (orbit ? on.orbit : on.pan)->click();
+        for (const auto &[point, outward] : places) {
+            on.front();
+            const auto from = on.seen(point) + outward, by = QPointF(200, 60);
+            QVERIFY(!on.view.scene().surface(on.view.camera(), on.size(), {from.x(), from.y()})); // beside the model
+            on.drag(Qt::LeftButton, from, from + by);
+            const auto there = on.view.camera().project(point, on.size()).at;
+            const auto expected = from - outward + (orbit ? QPointF() : by);
+            // An orbit turns what lies beside the point of the press a little around it.
+            QVERIFY2(apart(expected, there) < (orbit ? 8 : 1), (orbit ? "orbit, " : "pan, ") + where(expected, there));
+        }
+    }
+    on.orbit->click();
+    on.pan->click();
+    on.front();
+    const auto centre = on.seen({50, 50, 50}); // far from any edge it is the depth of the centre, as before
+    on.drag(Qt::LeftButton, {60, 60}, {160, 100});
+    const auto there = on.view.camera().project({50, 50, 50}, on.size()).at;
+    QVERIFY2(apart(centre + QPointF(100, 40), there) < 1, where(centre + QPointF(100, 40), there));
 }
 
 // C4, also for what is not in the test case: a double click, a box, with Shift, beside the model, and with Alt, which is the middle button.
