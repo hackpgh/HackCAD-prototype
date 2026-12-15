@@ -261,6 +261,8 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                               ? commands::make("attach_sketch", feature_arg + R"(,"attachment":)" + top_of_a_body(*model) + "}")
                           : feature.type == "sketch" && below(3) == 0
                               ? commands::make("draw_shape", feature_arg + R"(,"shape":"circle","points":[[0,0],[)" + length + ",7]]}")
+                          : feature.type == "sketch" && below(3) == 0
+                              ? commands::make("edit_sketch", feature_arg + R"(,"tool":"offset","entities":["line-1"],"size":)" + length + "}")
                           : feature.type == "sketch" && below(2) == 0
                               ? commands::make("set_construction", feature_arg + R"(,"entities":["line-1"],"construction":)" +
                                                                        (below(2) ? "true}" : "false}"))

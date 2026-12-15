@@ -18,11 +18,13 @@
 #include <optional>
 #include <vector>
 
+class QKeyEvent;
 class QMouseEvent;
 
 /**
  * What the pointer does in an open sketch while no tool is on, SCR-SKETCH-01.E3: a click selects a shape, with Shift it adds it, and a
- * drag moves a point or a shape as far as its rules allow. What is not on a shape goes on to the view.
+ * drag moves a point or a shape as far as its rules allow. A double-click on a spline adds a point to it, and Delete takes away those
+ * of its points that are selected (R-SKT-012 C4). What is not on a shape goes on to the view.
  */
 class SketchPicks : public QObject {
     Q_OBJECT
@@ -36,6 +38,8 @@ public:
     void setActive(bool active);
     /** The IDs of the shapes that are selected. */
     const QSet<QString> &selected() const { return m_selected; }
+    /** Whether a spline, or one of its points, is selected. */
+    bool hasSpline() const;
     /** Selects nothing; false when nothing was. */
     bool clear();
     /** Ends a drag and puts everything back; false when there is none. */
@@ -77,6 +81,9 @@ private:
     SketchSight sight() const;
     std::optional<Pick> pickAt(const QPointF &at) const;
     bool press(const QMouseEvent &event);
+    bool key(QKeyEvent &event);
+    void addPoint(const QString &spline, const QPointF &at);
+    void removePoints();
     void drag(const QPointF &at);
     /** Whether everything that is dragged is where it was, because the rules hold it back. */
     bool isHeld() const;

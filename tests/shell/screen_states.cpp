@@ -22,6 +22,7 @@
 #include "workspace_frame.h"
 
 #include <QAbstractButton>
+#include <QAction>
 #include <QApplication>
 #include <QBoxLayout>
 #include <QHelpEvent>
@@ -196,9 +197,37 @@ void drawIn(StartWindow &window, const QString &state) {
             click(x, y);
         return;
     }
+    if (state.startsWith(u"changing")) {
+        mode.useTool(u"spline"_s);
+        for (const auto &[x, y] : {std::pair(-40.0, 10.0), {-20.0, 25.0}, {5.0, 12.0}, {30.0, 28.0}})
+            click(x, y);
+        window.findChild<QAction *>(u"finishSketch"_s)->trigger(); // Enter, also where the window is not the active one
+    }
     mode.useTool(u"rectangle"_s);
     click(-55, -35);
     click(55, 35);
+    if (state == u"changing a corner") { // with more than fits there
+        mode.useTool(u"fillet"_s);
+        click(55, -35);
+        QTest::keyClick(&view, Qt::Key_9);
+        QTest::keyClick(window.focusWidget(), Qt::Key_9);
+        return;
+    }
+    if (state == u"changing by an offset") {
+        mode.useTool(u"offset"_s);
+        click(0, -35);
+        move(5, -20);
+        return;
+    }
+    if (state == u"changing by a trim") {
+        mode.useTool(u"line"_s);
+        click(20, -34);
+        click(20, 34);
+        mode.escape();
+        QTest::keyPress(&view, Qt::Key_T);
+        move(20, 0);
+        return;
+    }
     mode.useTool(u"ellipse"_s);
     click(30, 0);
     click(45, 0);
@@ -228,7 +257,7 @@ void openSketch(Opened &opened, const QString &state) {
     runCommand(project, "create_part", R"({"name":"Case"})");
     runCommand(project, "add_extrude", R"({"part":"part-1","width":120,"depth":80,"distance":20})");
     runCommand(project, "add_extrude", R"({"part":"part-1","width":40,"depth":40,"distance":40})");
-    const bool drawing = state.startsWith(u"drawing");
+    const bool drawing = state.startsWith(u"drawing") || state.startsWith(u"changing");
     const QByteArray shapes = R"({"id":"line-1","kind":"line","start":[-60,-40],"end":[60,-40]},{"id":"line-2","kind":"line","start":[60,-40],"end":[60,40]},
         {"id":"line-3","kind":"line","start":[60,40],"end":[-60,40]},{"id":"line-4","kind":"line","start":[-60,40],"end":[-60,-40]},
         {"id":"circle-1","kind":"circle","center":[-35,16],"radius":8})";
@@ -387,7 +416,8 @@ Opened openScreen(const QString &screen, const QString &state) {
         };
         opened.window = std::move(window);
     }
-    if (screen == u"SCR-SKETCH-01" && (state.isEmpty() || state == u"face lost" || state == u"with shapes" || state.startsWith(u"drawing")))
+    if (screen == u"SCR-SKETCH-01" && (state.isEmpty() || state == u"face lost" || state == u"with shapes" || state.startsWith(u"drawing") ||
+                                        state.startsWith(u"changing")))
         openSketch(opened, state);
     if (screen == u"DLG-SKETCH-01" && (state.isEmpty() || state == u"curved" || state == u"in the view"))
         openSketchOffer(opened, state);

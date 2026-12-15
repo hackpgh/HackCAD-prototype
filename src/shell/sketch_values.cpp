@@ -264,6 +264,25 @@ void SketchValues::type(const QString &character) {
         m_fields.last()->start(character);
 }
 
+bool SketchValues::take(QKeyEvent &event, bool negative) {
+    if (event.type() == QEvent::KeyRelease || isHidden())
+        return false;
+    const int key = event.key();
+    const bool isDigit = key >= Qt::Key_0 && key <= Qt::Key_9;
+    const bool plain = !(event.modifiers() & (Qt::AltModifier | Qt::MetaModifier));
+    const bool isValue = plain && (isDigit || key == Qt::Key_Period || key == Qt::Key_Comma || (negative && key == Qt::Key_Minus));
+    if (!isValue && (key != Qt::Key_Tab || event.modifiers()))
+        return false;
+    event.accept(); // instead of the shortcuts for the standard views
+    if (event.type() == QEvent::ShortcutOverride)
+        return true;
+    if (isValue)
+        type(isDigit ? QString::number(key - Qt::Key_0) : event.text());
+    else
+        enter();
+    return true;
+}
+
 void SketchValues::enter() {
     if (m_fields.isEmpty())
         return;

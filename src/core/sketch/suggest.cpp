@@ -1,11 +1,11 @@
 #include "core/sketch/suggest.h"
 
 #include "core/sketch/solver.h"
+#include "core/sketch/spline.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdlib>
 #include <initializer_list>
 #include <iterator>
 #include <numbers>
@@ -33,6 +33,8 @@ std::vector<Ref> points_of(const Entity &entity) {
     case Kind::circle:
     case Kind::ellipse:
         break;
+    case Kind::spline: // its points are entities
+        return {};
     }
     return {{entity.id, Spot::center}};
 }
@@ -42,6 +44,10 @@ Sketch hanging_on(const Sketch &sketch, const std::vector<std::string> &some) {
     std::set<std::string> in(some.begin(), some.end());
     for (bool more = true; more;) {
         more = false;
+        for (const auto &entity : sketch.entities)
+            if (!entity.through.empty() && in.count(entity.id))
+                for (const auto &id : entity.through)
+                    more = in.insert(id).second || more;
         for (const auto &rule : sketch.constraints) {
             const auto held = static_cast<std::size_t>(
                 std::count_if(rule.refs.begin(), rule.refs.end(), [&](const Ref &ref) { return in.count(ref.entity); }));
@@ -109,14 +115,6 @@ Vec onward(const Sketch &sketch, const Ref &end) {
     return end.spot == Spot::end ? unit(curve.towards(curve.to)) : unit(curve.towards(curve.from)) * -1;
 }
 
-std::string next_rule(const Sketch &sketch) {
-    long highest = 0;
-    for (const auto &rule : sketch.constraints)
-        if (const auto dash = rule.id.rfind('-'); dash != std::string::npos)
-            highest = std::max(highest, std::strtol(rule.id.c_str() + dash + 1, nullptr, 10));
-    return "c-" + std::to_string(highest + 1);
-}
-
 std::optional<Target> target(const Sketch &sketch, Vec point, double reach) {
     std::optional<Target> best;
     double nearest = reach;
@@ -140,7 +138,7 @@ std::optional<Target> target(const Sketch &sketch, Vec point, double reach) {
     if (best)
         return best;
     for (const auto &entity : sketch.entities)
-        if (entity.kind != Kind::point) {
+        if (entity.kind != Kind::point && entity.kind != Kind::spline) { // nothing is kept on a spline yet
             const auto curve = curve_of(entity);
             take("on", {entity.id, Spot::whole}, curve.at(curve.nearest(point)));
         }
@@ -197,11 +195,11 @@ bool Suggest::offer(Constraint rule, Vec mark) {
 }
 
 bool Suggest::add(const std::string &type, std::vector<Ref> refs, Vec mark) {
-    return offer({next_rule(drawn_.sketch), type, std::move(refs), {}, {}, true}, mark);
+    return offer({new_rule(drawn_.sketch), type, std::move(refs), {}, {}, true}, mark);
 }
 
 bool Suggest::keep(const Ref &point, Vec at) {
-    return offer({next_rule(drawn_.sketch), "lock", {point}, {}, {at.x, at.y}, true}, at);
+    return offer({new_rule(drawn_.sketch), "lock", {point}, {}, {at.x, at.y}, true}, at);
 }
 
 void Suggest::straighten(const std::string &line) {
@@ -248,6 +246,29 @@ void Suggest::smooth(const std::string &arc, const Ref &start) {
                 turn(way, onward(drawn_.sketch, end)) <= NEARLY + 1e-9 &&
                 add("tangent", {{other.id, Spot::whole}, {arc, Spot::whole}}, at))
                 return;
+        }
+    }
+}
+
+void Suggest::smooth_spline(const std::string &id) {
+    const auto spline = *drawn_.sketch.find(id);
+    if (spline.through.front() == spline.through.back())
+        return;
+    const auto curves = curves_of(drawn_.sketch, spline);
+    if (curves.empty())
+        return;
+    for (const bool first : {true, false}) {
+        const auto way = first ? curves.front().towards(0) : curves.back().towards(1) * -1;
+        for (const auto &end : joined_with(drawn_.sketch, {first ? spline.through.front() : spline.through.back(), Spot::whole})) {
+            const auto &other = *drawn_.sketch.find(end.entity);
+            if ((other.kind != Kind::line && other.kind != Kind::arc) || end.spot == Spot::center ||
+                turn(way, onward(drawn_.sketch, end)) > NEARLY + 1e-9)
+                continue;
+            // It takes no freedom from the points, only the direction from the curve, so there is nothing to solve.
+            const Constraint rule{new_rule(drawn_.sketch), "tangent", {{other.id, Spot::whole}, {id, Spot::whole}}, {}, {}, true};
+            drawn_.sketch.constraints.push_back(rule);
+            drawn_.rules.push_back({rule, vec(*position(drawn_.sketch, end))});
+            break;
         }
     }
 }

@@ -292,7 +292,7 @@ void WorkspaceFrame::showSketch() {
     other->hide(); // first, as there is room for one
     bar->show();
     m_sketchBar->showTool(m_sketch->tool(), !m_sketch->picks().selected().isEmpty());
-    m_viewport->corner().row().setProjectionKey(!sketch); // in a sketch O is the tool Offset (SCR-SHELL-06.I4)
+    m_viewport->setProjectionKey(!sketch); // in a sketch O is the tool Offset (SCR-SHELL-06.I4)
     m_lostFace->setVisible(sketch && sketch->lostFace);
     m_tree->showOpen(sketch ? sketch->id : QString());
     m_timeline->showOpen(sketch ? sketch->id : QString());

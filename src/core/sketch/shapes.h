@@ -31,6 +31,7 @@ struct Request {
      * - `slot`: the centres of both ends, a point on a side; its whole length and its width.
      * - `polygon`: centre, corner; its width from corner to corner.
      * - `ellipse`: centre, an end of the first axis, a point as far out as the other axis; both axes in full.
+     * - `spline`: two or more points that it goes through; the last one on the first one closes it. No sizes.
      */
     std::string shape;
     std::vector<Vec> points;
@@ -42,7 +43,7 @@ struct Request {
     double reach = 0;                          ///< How near a point has to be to a place to be put there, in mm.
 };
 
-/** How many points and typed sizes a shape takes; nothing for a name that is none. */
+/** How many points and typed sizes a shape takes, a spline that many points or more; nothing for a name that is none. */
 struct Takes {
     std::size_t points, values;
 };

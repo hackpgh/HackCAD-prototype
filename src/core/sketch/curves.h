@@ -36,12 +36,17 @@ inline Vec vec(const std::array<double, 2> &at) { return {at[0], at[1]}; }
 
 /**
  * A line from `middle` by `along`, with t from 0 to 1; or a part of an ellipse, a circle being one too, around `middle`
- * at `along` cos t + `across` sin t.
+ * at `along` cos t + `across` sin t; or a piece of a spline, `middle` + `along` t + `square` t2 + `cube` t3 with t from 0 to 1.
  */
 struct Curve {
     Vec middle, along, across;
     double from = 0, to = 1; ///< The range of t; a whole turn when the curve is closed.
     bool straight = true;
+    bool cubic = false;
+    Vec square = {}, cube = {};
+
+    /** A part of an ellipse or a circle, whose t is an angle. */
+    bool round() const { return !straight && !cubic; }
 
     /** The point at t. */
     Vec at(double t) const;
@@ -55,9 +60,11 @@ struct Curve {
     double within(double angle) const;
     /** The longest distance between the piece from a to b and its chord, or more. */
     double bulge(double a, double b) const;
+    /** Points of the piece from a to b, so near that lines between them look like the curve. */
+    std::vector<Vec> corners(double a, double b) const;
 };
 
-/** An entity that is no point. */
+/** An entity that is no point and no spline; curves_of() in spline.h takes every one. */
 Curve curve_of(const Entity &entity);
 
 /** Where two curves meet. */

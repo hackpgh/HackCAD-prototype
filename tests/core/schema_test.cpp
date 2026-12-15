@@ -25,6 +25,7 @@ const std::pair<std::string, std::string> EXAMPLES[] = {
     {"drag_sketch", R"({"feature":"sketch-1","entity":"point-1","to":[1,2]})"},
     {"draw_shape", R"({"feature":"sketch-1","shape":"line","points":[[5,5],[25,15]],"values":[null],"automatic":false,"reach":1})"},
     {"set_construction", R"({"feature":"sketch-1","entities":["line-2"],"construction":true})"},
+    {"edit_sketch", R"({"feature":"sketch-1","tool":"offset","entities":["line-2"],"points":[[0,20]],"size":3,"reach":1})"},
     {"edit_extrude", R"({"feature":"extrude-1","distance":12})"},
     {"add_parameter", R"({"name":"wall","formula":"2 mm"})"},
     {"edit_parameter", R"({"parameter":"parameter-1","formula":"3 mm"})"},

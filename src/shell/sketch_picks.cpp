@@ -6,8 +6,11 @@
 #include "view_modes.h"
 
 #include <QApplication>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QLineF>
+#include <QKeyEvent>
 #include <QMouseEvent>
 
 #include <algorithm>
@@ -131,6 +134,9 @@ bool SketchPicks::eventFilter(QObject *, QEvent *event) {
     case QEvent::MouseButtonPress:
     case QEvent::MouseButtonDblClick:
         return press(*static_cast<QMouseEvent *>(event));
+    case QEvent::ShortcutOverride:
+    case QEvent::KeyPress:
+        return key(*static_cast<QKeyEvent *>(event));
     case QEvent::MouseMove:
         if (!m_drag)
             return false;
@@ -161,16 +167,84 @@ bool SketchPicks::press(const QMouseEvent &event) {
     if (!pick)
         return false;
     m_viewport.setFocus();
+    const auto entity = entityOf(m_sketch->entities, pick->entity);
+    const auto through = entity[QLatin1String("points")].toArray(); // of a spline
+    if (event.type() == QEvent::MouseButtonDblClick && !through.isEmpty()) {
+        addPoint(pick->entity, at);
+        return true;
+    }
     Drag drag{*pick, at, sight().under(at).value_or(Vec2{}), {}, {}, false};
     if (pick->spot) {
         drag.moved = {*pick->spot};
+    } else if (!through.isEmpty()) { // a closed one names its first point twice
+        for (const auto &id : through)
+            if (const auto spots = spotsOf(entityOf(m_sketch->entities, id.toString()));
+                !spots.empty() && std::none_of(drag.moved.begin(), drag.moved.end(), [&](const SketchSpot &one) { return one.entity == spots[0].entity; }))
+                drag.moved.push_back(spots[0]);
     } else { // a line goes with both ends, and something round with its centre
-        const auto spots = spotsOf(entityOf(m_sketch->entities, pick->entity));
+        const auto spots = spotsOf(entity);
         std::copy_if(spots.begin(), spots.end(), std::back_inserter(drag.moved), [&](const SketchSpot &spot) {
             return spot.at == QLatin1String("center") || spots.back().at != QLatin1String("center");
         });
     }
     m_drag = std::move(drag);
+    return true;
+}
+
+bool SketchPicks::hasSpline() const {
+    return m_sketch && std::any_of(m_sketch->entities.begin(), m_sketch->entities.end(), [this](const QJsonValue &value) {
+        const auto points = value[QLatin1String("points")].toArray();
+        return !points.isEmpty() && (m_selected.contains(value[QLatin1String("id")].toString()) ||
+                                     std::any_of(points.begin(), points.end(), [this](const QJsonValue &id) { return m_selected.contains(id.toString()); }));
+    });
+}
+
+void SketchPicks::addPoint(const QString &spline, const QPointF &at) {
+    const auto point = sight().under(at);
+    if (!point)
+        return;
+    const QJsonObject args{{QStringLiteral("feature"), m_sketch->id},
+                           {QStringLiteral("tool"), QStringLiteral("add_point")},
+                           {QStringLiteral("entities"), QJsonArray{spline}},
+                           {QStringLiteral("points"), QJsonArray{writePoint(*point)}},
+                           {QStringLiteral("reach"), scaled(REACH) * sight().pixel(*point)}};
+    if (!m_project.execute(commandText(QStringLiteral("edit_sketch"), args, newId())))
+        emit said(m_project.problem());
+}
+
+/** Takes the selected points of splines away in one step, or none of them. */
+void SketchPicks::removePoints() {
+    QSet<QString> all;
+    for (const auto &value : std::as_const(m_sketch->entities))
+        for (const auto &id : value[QLatin1String("points")].toArray())
+            all << id.toString();
+    if (!all.contains(m_selected))
+        return emit said(tr("Hold T and click what you want to remove"));
+    const auto group = newId();
+    bool isStep = false;
+    const auto wanted = m_selected; // which gets less with each of them
+    for (const auto &id : wanted) {
+        const QJsonObject args{{QStringLiteral("feature"), m_sketch->id},
+                               {QStringLiteral("tool"), QStringLiteral("remove_point")},
+                               {QStringLiteral("entities"), QJsonArray{id}}};
+        if (!m_project.execute(commandText(QStringLiteral("edit_sketch"), args, group))) {
+            const auto why = m_project.problem();
+            if (isStep)
+                m_project.undo();
+            return emit said(why);
+        }
+        isStep = true;
+        if (!m_sketch)
+            return;
+    }
+}
+
+bool SketchPicks::key(QKeyEvent &event) {
+    if ((event.key() != Qt::Key_Delete && event.key() != Qt::Key_Backspace) || event.modifiers() & ~Qt::KeypadModifier || m_selected.isEmpty() || m_drag)
+        return false;
+    event.accept(); // instead of a shortcut for the model
+    if (event.type() == QEvent::KeyPress && !event.isAutoRepeat())
+        removePoints();
     return true;
 }
 

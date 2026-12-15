@@ -1,10 +1,10 @@
 #include "core/sketch/shapes.h"
 
+#include "core/sketch/spline.h"
 #include "core/sketch/suggest.h"
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 #include <map>
 #include <numbers>
 #include <utility>
@@ -42,9 +42,6 @@ class Draft {
   public:
     Draft(const Sketch &sketch, const Request &request) : asked_(request), points_(request.points) {
         drawn_.sketch = sketch;
-        for (const auto &entity : sketch.entities)
-            if (const auto dash = entity.id.rfind('-'); dash != std::string::npos)
-                last_ = std::max(last_, std::strtol(entity.id.c_str() + dash + 1, nullptr, 10));
     }
 
     Drawn make() {
@@ -61,7 +58,8 @@ class Draft {
                                                                      {"centred_rectangle", &Draft::centred_rectangle},
                                                                      {"slot", &Draft::slot},
                                                                      {"polygon", &Draft::polygon},
-                                                                     {"ellipse", &Draft::ellipse}};
+                                                                     {"ellipse", &Draft::ellipse},
+                                                                     {"spline", &Draft::spline}};
         (this->*shapes.at(asked_.shape))();
         join();
         return std::move(drawn_);
@@ -81,7 +79,7 @@ class Draft {
     }
 
     std::string entity(Kind kind, std::vector<double> numbers, bool construction = false) {
-        auto id = std::string(name_of(kind)) + "-" + std::to_string(++last_);
+        auto id = new_entity(drawn_.sketch, kind);
         drawn_.sketch.entities.push_back({id, kind, std::move(numbers), construction});
         drawn_.entities.push_back(id);
         return id;
@@ -90,7 +88,7 @@ class Draft {
         return entity(Kind::line, {a.x, a.y, b.x, b.y}, construction);
     }
     void rule(const char *type, std::vector<Ref> refs, std::optional<double> value = {}) {
-        drawn_.sketch.constraints.push_back({next_rule(drawn_.sketch), type, std::move(refs), value, {}, true});
+        drawn_.sketch.constraints.push_back({new_rule(drawn_.sketch), type, std::move(refs), value, {}, true});
     }
     /** The size, and the dimension for it when it was typed. */
     void size(std::size_t i, double measured, const char *type, Ref of) {
@@ -122,8 +120,8 @@ class Draft {
         double across = 0;
         for (const auto &id : drawn_.entities)
             if (const auto &made = *drawn_.sketch.find(id); made.kind != Kind::point) {
-                const auto curve = curve_of(made);
-                across = std::max({across, length(curve.along), length(curve.across)});
+                for (const auto &curve : curves_of(drawn_.sketch, made))
+                    across = std::max({across, length(curve.along), length(curve.across)});
             }
         Suggest suggest(drawn_, stands_.front().second, across, asked_.reach);
         if (asked_.from) {
@@ -153,6 +151,8 @@ class Draft {
             suggest.straighten(id);
         if (arc_start_)
             suggest.smooth(arc_start_->entity, *arc_start_);
+        if (drawn_.sketch.find(drawn_.entities.back())->kind == Kind::spline)
+            suggest.smooth_spline(drawn_.entities.back());
     }
 
     void line() {
@@ -357,6 +357,23 @@ class Draft {
         size(1, second, turned ? "major_diameter" : "minor_diameter", whole(id));
     }
 
+    /** The points are entities; the last one is the first again when it is put there, which closes the spline. */
+    void spline() {
+        const bool closed = points_.size() > 3 && length(asked_.points.back() - asked_.points.front()) <= std::max(asked_.reach, LEAST);
+        const std::size_t count = points_.size() - (closed ? 1 : 0);
+        std::vector<std::string> through;
+        for (std::size_t i = 0; i < count; ++i) {
+            need(i == 0 || length(points_[i] - points_[i - 1]) > LEAST, "Two points of a spline are in the same place");
+            through.push_back(entity(Kind::point, {points_[i].x, points_[i].y}));
+            stands(i, whole(through.back()));
+        }
+        need(!closed || length(points_[count - 1] - points_[0]) > LEAST, "Two points of a spline are in the same place");
+        if (closed)
+            through.push_back(through.front());
+        entity(Kind::spline, {});
+        drawn_.sketch.entities.back().through = std::move(through);
+    }
+
     const Request &asked_;
     std::vector<Vec> points_;
     std::vector<std::optional<Target>> targets_;
@@ -365,7 +382,6 @@ class Draft {
     std::optional<Ref> arc_start_;      ///< Where an arc begins, whichever way its entity runs.
     bool smooth_ = false;
     Drawn drawn_;
-    long last_ = 0;
 };
 
 } // namespace
@@ -374,7 +390,7 @@ std::optional<Takes> takes(const std::string &shape) {
     static const std::map<std::string, Takes> all{
         {"line", {2, 1}},      {"arc", {3, 1}},       {"centred_arc", {3, 1}},       {"tangent_arc", {2, 1}},
         {"circle", {2, 1}},    {"rectangle", {2, 2}}, {"centred_rectangle", {2, 2}}, {"slot", {3, 2}},
-        {"polygon", {2, 1}},   {"ellipse", {3, 2}}};
+        {"polygon", {2, 1}},   {"ellipse", {3, 2}},   {"spline", {2, 0}}};
     const auto found = all.find(shape);
     return found == all.end() ? std::nullopt : std::optional(found->second);
 }
@@ -383,7 +399,8 @@ std::variant<Drawn, std::string> draw(const Sketch &sketch, const Request &reque
     const auto takes_ = takes(request.shape);
     if (!takes_)
         return "There is no shape " + request.shape;
-    if (request.points.size() != takes_->points || request.values.size() > takes_->values)
+    const bool any = request.shape == "spline"; // as many points as it gets, from two
+    if ((any ? request.points.size() < takes_->points : request.points.size() != takes_->points) || request.values.size() > takes_->values)
         return "The shape " + request.shape + " takes " + std::to_string(takes_->points) + " points and up to " +
                std::to_string(takes_->values) + " sizes";
     if (request.from && (!position(sketch, *request.from) || request.from->spot == Spot::center ||

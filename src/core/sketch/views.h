@@ -8,10 +8,22 @@
 #include "core/session.h"
 #include "core/sketch/sketch.h"
 
+#include <string>
+#include <vector>
+
 namespace core::sketch_views {
 
 /** The view `sketch_shape`: what `draw_shape` would add with the same arguments, without adding it. */
 json::Value read_shape(const Session &session, const json::Value &args);
+
+/** The view `sketch_edit`: what `edit_sketch` would make with the same arguments, without doing it. */
+json::Value read_edit(const Session &session, const json::Value &args);
+
+/**
+ * Entities as they are written in the document, and of every spline also `outline`, points to draw it with. `names` are the
+ * ones that are wanted; all of them when it is null.
+ */
+json::Value drawn(const sketch::Sketch &sketch, const std::vector<std::string> *names);
 
 /** The view `sketch_state`: whether something can still move. It takes long in a large sketch, so it is not in `sketch`. */
 json::Value read_state(const Session &session, const json::Value &args);

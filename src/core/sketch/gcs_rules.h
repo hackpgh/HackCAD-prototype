@@ -1,7 +1,7 @@
 /**
  * @file
- * Rules that PlaneGCS does not have in the form that solver.cpp needs. For solver.cpp only: PlaneGCS's types stay in these
- * two (A-SOLV-1 K4).
+ * Rules that PlaneGCS does not have in the form that a sketch needs. For gcs_model.h only: PlaneGCS's types stay in these
+ * files and solver.cpp (A-SOLV-1 K4).
  */
 #pragma once
 
@@ -32,5 +32,20 @@ GCS::Constraint *overall_length(const GCS::Circle &a, const GCS::Circle &b, doub
 
 /** The long axis of an ellipse, whose focus and short half axis are kept. */
 GCS::Constraint *major_diameter(const GCS::Ellipse &ellipse, double *value);
+
+/** How far a point is to the left of a line that runs on at both ends; below 0 on its right. */
+GCS::Constraint *to_left(const GCS::Line &line, const GCS::Point &point, double *value);
+
+/**
+ * Two points with nothing between them along a line: what joins them is square to it. They may be the same point, which
+ * PlaneGCS's own rule cannot start from.
+ */
+GCS::Constraint *across(const GCS::Line &line, const GCS::Point &a, const GCS::Point &b);
+
+/** Two angles that point the same way, whole turns apart or not. */
+GCS::Constraint *same_way(double *a, double *b);
+
+/** Two angles that a line mirrors into each other. */
+GCS::Constraint *mirrored_way(double *a, double *b, const GCS::Line &line);
 
 } // namespace sketch::gcs

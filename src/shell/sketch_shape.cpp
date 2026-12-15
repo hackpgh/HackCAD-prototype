@@ -2,6 +2,8 @@
 
 #include <QKeySequence>
 
+#include <limits>
+
 using render::Vec2;
 
 namespace {
@@ -18,7 +20,13 @@ QString SketchShape::name() const {
     return tool;
 }
 
+bool SketchShape::isClosedBy(const Vec2 &point, double reach) const {
+    return is(tool, "spline") && points.size() > 2 && length(point - points.front()) <= reach;
+}
+
 std::size_t SketchShape::needed() const {
+    if (is(tool, "spline"))
+        return std::numeric_limits<std::size_t>::max();
     return (is(tool, "arc") && !tangent) || is(tool, "slot") || is(tool, "ellipse") ? 3 : 2;
 }
 
@@ -49,7 +57,7 @@ std::optional<std::vector<Vec2>> SketchShape::finished(const Vec2 &next, bool al
         const auto way = next - points[0];
         all.push_back(next + Vec2{-way.y, way.x}); // only the side counts, as both sizes are typed
     }
-    if (all.size() < needed())
+    if (all.size() < needed() && !is(tool, "spline"))
         return {};
     return all;
 }
@@ -59,6 +67,10 @@ QString SketchShape::hint(bool isGoingOn) const {
     const auto control = QKeySequence(Qt::CTRL).toString(QKeySequence::NativeText).remove(QLatin1Char('+'));
     if (tangent)
         return tr("Let go where the arc ends");
+    if (is(tool, "spline"))
+        return stage == 0  ? tr("Click where the spline starts")
+               : stage < 3 ? tr("Click the next point · Double-click or Enter ends the spline")
+                           : tr("Click the next point, or the first one to close it · Double-click or Enter ends the spline");
     if (is(tool, "line"))
         return isGoingOn    ? tr("Click the next point, or drag from the last one for an arc · Double-click or Esc ends the lines")
                : stage == 0 ? tr("Click where the line starts, or drag from the end of a line for an arc")

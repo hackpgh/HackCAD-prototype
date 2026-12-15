@@ -3,7 +3,9 @@
 #include "core/sketch/commands.h"
 #include "core/sketch/regions.h"
 #include "core/sketch/solver.h"
+#include "core/sketch/spline.h"
 
+#include <algorithm>
 #include <string>
 #include <utility>
 #include <variant>
@@ -14,6 +16,13 @@ namespace {
 json::Value problem(std::string text) { return {json::Object{{"problem", {std::move(text)}}}}; }
 
 json::Value pair(sketch::Vec at) { return {json::Array{{at.x}, {at.y}}}; }
+
+json::Value line(const std::vector<sketch::Vec> &corners) {
+    json::Array out;
+    for (const auto corner : corners)
+        out.push_back(pair(corner));
+    return {std::move(out)};
+}
 
 json::Value ids(const std::vector<std::string> &list) {
     json::Array out;
@@ -47,18 +56,62 @@ json::Value read_shape(const Session &session, const json::Value &args) {
     if (const auto *why = std::get_if<std::string>(&result))
         return problem(*why);
     const auto &drawn = std::get<sketch::Drawn>(result);
-    sketch::Sketch shape;
-    for (const auto &id : drawn.entities)
-        shape.entities.push_back(*drawn.sketch.find(id));
     json::Array rules, sizes;
     for (const auto &added : drawn.rules)
         rules.push_back({json::Object{{"type", {added.rule.type}}, {"at", pair(added.at)}}});
     for (const double size : drawn.sizes)
         sizes.push_back({size});
-    json::Object out{{"entities", sketch::to_json(shape)["entities"]}, {"rules", {std::move(rules)}}, {"sizes", {std::move(sizes)}}};
+    json::Object out{{"entities", sketch_views::drawn(drawn.sketch, &drawn.entities)}, {"rules", {std::move(rules)}}, {"sizes", {std::move(sizes)}}};
     if (drawn.end)
         out.emplace("end", json::Object{{"entity", {drawn.end->entity}},
                                         {"at", {std::string(drawn.end->spot == sketch::Spot::start ? "start" : "end")}}});
+    return {std::move(out)};
+}
+
+json::Value drawn(const sketch::Sketch &sketch, const std::vector<std::string> *names) {
+    json::Array all;
+    const json::Value written = sketch::to_json(sketch)["entities"];
+    const auto &entities = *written.as<json::Array>();
+    for (std::size_t i = 0; i < entities.size(); ++i) {
+        const auto &entity = sketch.entities[i];
+        if (names && std::find(names->begin(), names->end(), entity.id) == names->end())
+            continue;
+        if (entity.kind != sketch::Kind::spline) {
+            all.push_back(entities[i]);
+            continue;
+        }
+        std::vector<sketch::Vec> outline;
+        for (const auto &curve : sketch::curves_of(sketch, entity))
+            for (const auto corner : curve.corners(curve.from, curve.to))
+                outline.push_back(corner);
+        auto out = *entities[i].as<json::Object>();
+        out.emplace("outline", line(outline));
+        all.push_back({std::move(out)});
+    }
+    return {std::move(all)};
+}
+
+json::Value read_edit(const Session &session, const json::Value &args) {
+    const auto was = sketch_commands::read(*session.document().snapshot(), *args.member("feature")->as<std::string>());
+    if (const auto *refused = std::get_if<Refusal>(&was))
+        return problem(refused->reason);
+    const auto ask = sketch_commands::ask_of(args);
+    if (const auto *refused = std::get_if<Refusal>(&ask))
+        return problem(refused->reason);
+    const auto result = sketch::edit(std::get<sketch::Sketch>(was), std::get<sketch::Ask>(ask));
+    if (const auto *refused = std::get_if<sketch::Refused>(&result)) {
+        json::Object out{{"problem", {refused->why}}};
+        if (refused->largest)
+            out.emplace("largest", *refused->largest);
+        return {std::move(out)};
+    }
+    const auto &edited = std::get<sketch::Edited>(result);
+    json::Array cut;
+    for (const auto &piece : edited.cut)
+        cut.push_back(line(piece));
+    json::Object out{{"entities", drawn(edited.sketch, &edited.entities)}, {"cut", {std::move(cut)}}, {"removed", {double(edited.removed)}}};
+    if (edited.size)
+        out.emplace("size", *edited.size);
     return {std::move(out)};
 }
 
@@ -75,10 +128,7 @@ json::Object facts_of(const sketch::Sketch &sketch) {
     for (const auto &region : found.list) {
         json::Array outlines;
         for (const auto &corners : region.outlines) {
-            json::Array outline;
-            for (const auto corner : corners)
-                outline.push_back(pair(corner));
-            outlines.push_back({std::move(outline)});
+            outlines.push_back(line(corners));
         }
         regions.push_back({json::Object{{"name", {region.name}},
                                         {"area", {region.area}},

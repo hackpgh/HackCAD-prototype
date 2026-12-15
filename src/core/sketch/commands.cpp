@@ -33,6 +33,19 @@ std::optional<sketch::Vec> point_of(const json::Value &value) {
     return sketch::Vec{*numbers[0].as<double>(), *numbers[1].as<double>()};
 }
 
+/** The points of a list; the refusal when one of them is none. */
+std::variant<std::vector<sketch::Vec>, Refusal> points_of(const json::Value &args) {
+    std::vector<sketch::Vec> points;
+    if (const auto *list = args.member("points"))
+        for (const auto &value : *list->as<json::Array>()) {
+            const auto point = point_of(value);
+            if (!point)
+                return Refusal{"`args.points` must be pairs of numbers, x and y"};
+            points.push_back(*point);
+        }
+    return points;
+}
+
 /** Puts what `change` makes of the sketch that `args.feature` names in its place. */
 template <typename Change> Outcome with_sketch(const Model &before, const json::Value &args, Change change) {
     const auto &id = text(args, "feature");
@@ -48,6 +61,8 @@ template <typename Change> Outcome with_sketch(const Model &before, const json::
             if (part->features[i]->id != id)
                 continue;
             auto feature = *part->features[i];
+            for (const char *only_sometimes : {"lastEntity", "lastConstraint"})
+                feature.params.erase(only_sometimes);
             for (auto &[name, value] : sketch::to_json(std::get<sketch::Sketch>(made)))
                 feature.params.insert_or_assign(name, std::move(value));
             result.name = feature.name;
@@ -87,6 +102,19 @@ Outcome draw_shape(const Model &before, const json::Value &args) {
     });
 }
 
+/** Changes what is drawn already. */
+Outcome edit_sketch(const Model &before, const json::Value &args) {
+    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
+        const auto ask = ask_of(args);
+        if (const auto *refused = std::get_if<Refusal>(&ask))
+            return *refused;
+        auto made = sketch::edit(was, std::get<sketch::Ask>(ask));
+        if (const auto *refused = std::get_if<sketch::Refused>(&made))
+            return Refusal{refused->why};
+        return std::move(std::get<sketch::Edited>(made).sketch);
+    });
+}
+
 /** Makes entities construction geometry, or ordinary geometry again. */
 Outcome set_construction(const Model &before, const json::Value &args) {
     return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
@@ -106,7 +134,7 @@ Outcome set_construction(const Model &before, const json::Value &args) {
 } // namespace
 
 std::vector<Command> commands() {
-    return {{"drag_sketch", &drag_sketch}, {"draw_shape", &draw_shape}, {"set_construction", &set_construction}};
+    return {{"drag_sketch", &drag_sketch}, {"draw_shape", &draw_shape}, {"edit_sketch", &edit_sketch}, {"set_construction", &set_construction}};
 }
 
 std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string &id) {
@@ -127,12 +155,10 @@ std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string
 std::variant<sketch::Request, Refusal> request_of(const json::Value &args) {
     sketch::Request request;
     request.shape = text(args, "shape");
-    for (const auto &value : *args.member("points")->as<json::Array>()) {
-        const auto point = point_of(value);
-        if (!point)
-            return Refusal{"`args.points` must be pairs of numbers, x and y"};
-        request.points.push_back(*point);
-    }
+    auto points = points_of(args);
+    if (auto *refused = std::get_if<Refusal>(&points))
+        return std::move(*refused);
+    request.points = std::get<std::vector<sketch::Vec>>(std::move(points));
     if (const auto *values = args.member("values"))
         for (const auto &value : *values->as<json::Array>())
             request.values.push_back(value.as<double>() ? std::optional(*value.as<double>()) : std::nullopt);
@@ -147,6 +173,23 @@ std::variant<sketch::Request, Refusal> request_of(const json::Value &args) {
     if (const auto *reach = args.member("reach"))
         request.reach = *reach->as<double>();
     return request;
+}
+
+std::variant<sketch::Ask, Refusal> ask_of(const json::Value &args) {
+    sketch::Ask ask;
+    ask.tool = text(args, "tool");
+    auto points = points_of(args);
+    if (auto *refused = std::get_if<Refusal>(&points))
+        return std::move(*refused);
+    ask.points = std::get<std::vector<sketch::Vec>>(std::move(points));
+    if (const auto *entities = args.member("entities"))
+        for (const auto &value : *entities->as<json::Array>())
+            ask.entities.push_back(*value.as<std::string>());
+    if (const auto *size = args.member("size"))
+        ask.size = *size->as<double>();
+    if (const auto *reach = args.member("reach"))
+        ask.reach = *reach->as<double>();
+    return ask;
 }
 
 } // namespace core::sketch_commands

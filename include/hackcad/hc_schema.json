@@ -22,6 +22,7 @@
         { "$ref": "#/$defs/command:draw_shape" },
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:edit_parameter" },
+        { "$ref": "#/$defs/command:edit_sketch" },
         { "$ref": "#/$defs/command:move_parameter" },
         { "$ref": "#/$defs/command:paste_parameters" },
         { "$ref": "#/$defs/command:rename_feature" },
@@ -175,6 +176,13 @@
       "properties": {
         "type": { "const": "draw_shape" },
         "args": { "$ref": "#/$defs/shape" }
+      }
+    },
+    "command:edit_sketch": {
+      "description": "Changes what is drawn in a sketch already, with one of the tools for that (R-SKT-012 to R-SKT-014). One command is one undo step. Constraints that the result cannot meet are taken out; the view `sketch_edit` counts them. Refused with a sentence for the member when the tool cannot do it, and then nothing changes.",
+      "properties": {
+        "type": { "const": "edit_sketch" },
+        "args": { "$ref": "#/$defs/sketch_edit" }
       }
     },
     "command:set_construction": {
@@ -584,7 +592,9 @@
             "constraints": { "$ref": "#/$defs/sketch_constraints" },
             "attachment": { "$ref": "#/$defs/attachment" },
             "onto": { "$ref": "#/$defs/face_name" },
-            "lastPlane": { "description": "Where it was when its face was lost; only while it is.", "$ref": "#/$defs/place" }
+            "lastPlane": { "description": "Where it was when its face was lost; only while it is.", "$ref": "#/$defs/place" },
+            "lastEntity": { "description": "The highest number in the ID of an entity that was ever there, when that one is gone: no number is given twice.", "type": "number", "minimum": 1 },
+            "lastConstraint": { "description": "The same of the constraints.", "type": "number", "minimum": 1 }
           }
         }
       }
@@ -643,14 +653,14 @@
       }
     },
     "sketch_entities": {
-      "description": "Points, lines, circles, arcs and ellipses, each with an ID and a `kind`: point has `position`; line `start` and `end`; circle `center` and `radius`; arc also `startAngle` and `endAngle` in radians, counterclockwise; ellipse `center`, `focus` and `minorRadius`. `construction` and `reference` are true or left out.",
+      "description": "Points, lines, circles, arcs and ellipses, each with an ID and a `kind`: point has `position`; line `start` and `end`; circle `center` and `radius`; arc also `startAngle` and `endAngle` in radians, counterclockwise; ellipse `center`, `focus` and `minorRadius`; spline `points`, the IDs of the points that it goes through, the first one again at the end when it is closed. `construction` and `reference` are true or left out.",
       "type": "array",
       "items": {
         "type": "object",
         "required": ["id", "kind"],
         "properties": {
           "id": { "$ref": "#/$defs/id" },
-          "kind": { "enum": ["point", "line", "circle", "arc", "ellipse"] },
+          "kind": { "enum": ["point", "line", "circle", "arc", "ellipse", "spline"] },
           "position": { "$ref": "#/$defs/coordinates" },
           "start": { "$ref": "#/$defs/coordinates" },
           "end": { "$ref": "#/$defs/coordinates" },
@@ -658,6 +668,8 @@
           "focus": { "$ref": "#/$defs/coordinates" },
           "radius": { "type": "number" },
           "minorRadius": { "type": "number" },
+          "points": { "$ref": "#/$defs/ids" },
+          "outline": { "description": "Of a spline, only in views: points to draw it with.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
           "startAngle": { "type": "number" },
           "endAngle": { "type": "number" },
           "construction": { "type": "boolean" },
@@ -695,19 +707,33 @@
     "coordinates": { "type": "array", "items": { "type": "number" } },
 
     "shape": {
-      "description": "A shape to draw in the sketch `feature`. `points` by shape: line start, end; arc start, on the way, end; centred_arc center, start, end; tangent_arc start, end; circle center, on it; rectangle two opposite corners; centred_rectangle center, corner; slot both centers, a point on a side; polygon center, corner; ellipse center, an end of one axis, a point as far out as the other. `values` are the typed sizes in mm, null for one that comes from the points: line length; arcs radius; circle diameter; rectangles width, height; slot whole length, width; polygon width from corner to corner; ellipse both full axes. Typed sizes become dimensions. `from` is the end that the first point is joined to; `automatic: false` adds no other rules; `reach` is how near a point must be to a place to be put there, in mm.",
+      "description": "A shape to draw in the sketch `feature`. `points` by shape: line start, end; arc start, on the way, end; centred_arc center, start, end; tangent_arc start, end; circle center, on it; rectangle two opposite corners; centred_rectangle center, corner; slot both centers, a point on a side; polygon center, corner; ellipse center, an end of one axis, a point as far out as the other; spline two or more points, the last one on the first to close it. `values` are the typed sizes in mm, null for one that comes from the points: line length; arcs radius; circle diameter; rectangles width, height; slot whole length, width; polygon width from corner to corner; ellipse both full axes. Typed sizes become dimensions. `from` is the end that the first point is joined to; `automatic: false` adds no other rules; `reach` is how near a point must be to a place to be put there, in mm.",
       "type": "object",
       "required": ["feature", "shape", "points"],
       "additionalProperties": false,
       "properties": {
         "feature": { "$ref": "#/$defs/id" },
-        "shape": { "enum": ["line", "arc", "centred_arc", "tangent_arc", "circle", "rectangle", "centred_rectangle", "slot", "polygon", "ellipse"] },
+        "shape": { "enum": ["line", "arc", "centred_arc", "tangent_arc", "circle", "rectangle", "centred_rectangle", "slot", "polygon", "ellipse", "spline"] },
         "points": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
         "values": { "type": "array", "items": { "oneOf": [{ "type": "number" }, { "type": "null" }] } },
         "sides": { "description": "Of a polygon, 3 to 64; 6 without it.", "type": "number" },
         "clockwise": { "description": "The way round of a centred_arc.", "type": "boolean" },
         "from": { "$ref": "#/$defs/sketch_end" },
         "automatic": { "type": "boolean" },
+        "reach": { "type": "number", "minimum": 0 }
+      }
+    },
+    "sketch_edit": {
+      "description": "A change of what is drawn in the sketch `feature`. By `tool`: fillet one point at a corner, and `size` its radius; add_point a spline in `entities` and a point near it; remove_point a point of a spline in `entities`; offset the lines and arcs of one chain, or one of them for all that go on from it, or a circle, with `size` the distance, above 0 outside or on the side of the point, below 0 the other way, or without `size` through the point; trim a point on the piece to remove; extend a point near the end to make longer; mirror the line to mirror across and after it what to copy. `reach` is how near a point must be to what it is meant for, in mm.",
+      "type": "object",
+      "required": ["feature", "tool"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "tool": { "enum": ["fillet", "add_point", "remove_point", "offset", "trim", "extend", "mirror"] },
+        "entities": { "$ref": "#/$defs/ids" },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+        "size": { "type": "number" },
         "reach": { "type": "number", "minimum": 0 }
       }
     },
@@ -788,6 +814,23 @@
         },
         "sizes": { "type": "array", "items": { "type": "number" } },
         "end": { "$ref": "#/$defs/sketch_end" }
+      }
+    },
+    "query:sketch_edit": {
+      "description": "The arguments of the view `sketch_edit` of hc_query(): those of the command edit_sketch.",
+      "$ref": "#/$defs/sketch_edit"
+    },
+    "view:sketch_edit": {
+      "description": "What hc_query() gives for `sketch_edit`: what edit_sketch would make, or only `problem`, why it cannot, with `largest`, the largest size that works, when the size is the reason. `entities` are new or have another form; `cut` is what is taken away, as lines through points; `removed` is how many constraints could not hold any longer; `size` is the distance of an offset.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "largest": { "type": "number" },
+        "entities": { "$ref": "#/$defs/sketch_entities" },
+        "cut": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } },
+        "removed": { "type": "number", "minimum": 0 },
+        "size": { "type": "number" }
       }
     },
     "query:sketch_state": {

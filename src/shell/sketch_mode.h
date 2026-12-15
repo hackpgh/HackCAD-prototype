@@ -7,6 +7,7 @@
 #include "project.h"
 #include "selection.h"
 #include "sketch_canvas.h"
+#include "sketch_edits.h"
 #include "sketch_note.h"
 #include "sketch_offer.h"
 #include "sketch_picks.h"
@@ -44,9 +45,10 @@ public:
     /** Whether the hint is for everybody, as it says how to go on or what is wrong. */
     bool hintIsNeeded() const { return isPicking() || !m_note.text().isEmpty() || isCrossing(); }
     /** The drawing tool that is on; empty for none. */
-    const QString &tool() const { return m_drawing->active(); }
+    const QString &tool() const { return m_edits->active().isEmpty() ? m_drawing->active() : m_edits->active(); }
     /** The tools, and what is selected in the sketch. */
     const SketchTools &drawing() const { return *m_drawing; }
+    const SketchEdits &edits() const { return *m_edits; }
     const SketchPicks &picks() const { return *m_picks; }
     /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */
     QString whereItLies() const;
@@ -115,8 +117,10 @@ private:
     std::optional<Target> m_target; ///< What the pointer is on while picking.
     std::shared_ptr<const render::Body> m_lit; ///< The origin plane that the pointer is on.
     SketchNote m_note{this};
+    SketchValues *m_values; ///< The fields at the pointer, for the tools that draw and for those that change.
     SketchTools *m_drawing;
     SketchPicks *m_picks;
+    SketchEdits *m_edits; ///< After the other two, so that it gets the keys and the pointer first.
     QString m_part;
     QPointer<SketchOfferPopup> m_offer;
     QAction *m_enter;

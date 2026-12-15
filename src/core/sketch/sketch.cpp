@@ -2,8 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <initializer_list>
-#include <iterator>
 #include <numbers>
 #include <set>
 
@@ -20,6 +20,8 @@ std::size_t size_of(Kind kind) {
     case Kind::arc:
     case Kind::ellipse:
         return 5;
+    case Kind::spline:
+        break;
     }
     return 0;
 }
@@ -36,6 +38,8 @@ const char *name_of(Kind kind) {
         return "arc";
     case Kind::ellipse:
         return "ellipse";
+    case Kind::spline:
+        return "spline";
     }
     return "";
 }
@@ -44,10 +48,6 @@ const Entity *Sketch::find(std::string_view id) const {
     const auto found = std::find_if(entities.begin(), entities.end(), [&](const Entity &e) { return e.id == id; });
     return found == entities.end() ? nullptr : &*found;
 }
-
-namespace {
-
-constexpr Kind kinds[] = {Kind::point, Kind::line, Kind::circle, Kind::arc, Kind::ellipse};
 
 const char *name_of(Spot spot) {
     switch (spot) {
@@ -63,7 +63,9 @@ const char *name_of(Spot spot) {
     return "";
 }
 
-/** The letter of a shape in a signature: A arc, C circle, E ellipse, L line, P point. */
+namespace {
+
+/** The letter of a shape in a signature: A arc, C circle, E ellipse, L line, P point, S spline. */
 char letter_of(Shape shape) {
     switch (shape) {
     case Shape::point:
@@ -76,8 +78,16 @@ char letter_of(Shape shape) {
         return 'A';
     case Shape::ellipse:
         return 'E';
+    case Shape::spline:
+        return 'S';
     }
     return '?';
+}
+
+/** The number at the end of an ID. */
+long number_of(const std::string &id) {
+    const auto dash = id.rfind('-');
+    return dash == std::string::npos ? 0 : std::strtol(id.c_str() + dash + 1, nullptr, 10);
 }
 
 enum class Value { none, any, positive, non_negative };
@@ -97,9 +107,9 @@ const std::vector<Type> &types() {
         {"vertical", "a line or two points", {"L", "PP"}},
         {"parallel", "two lines", {"LL"}},
         {"perpendicular", "two lines", {"LL"}},
-        {"tangent", "a line and a circle, arc or ellipse, or two circles or arcs", {"CL", "AL", "EL", "CC", "AC", "AA"}},
+        {"tangent", "a line and a circle, arc or ellipse, two circles or arcs, or a spline and a line or arc", {"CL", "AL", "EL", "CC", "AC", "AA", "LS", "AS"}},
         {"equal", "two lines, or two circles or arcs", {"LL", "CC", "AC", "AA"}},
-        {"symmetric", "two points and a line or a third point", {"LPP", "PPP"}},
+        {"symmetric", "two points and a line or a third point, or two circles, arcs or ellipses and a line", {"LPP", "PPP", "CCL", "AAL", "EEL"}},
         {"midpoint", "a point and a line", {"LP"}},
         {"concentric", "arcs or circles", {"CC", "AC", "AA"}},
         {"collinear", "two lines", {"LL"}},
@@ -115,6 +125,7 @@ const std::vector<Type> &types() {
         {"overall_length", "two arcs", {"AA"}, Value::positive},
         {"major_diameter", "an ellipse", {"E"}, Value::positive},
         {"minor_diameter", "an ellipse", {"E"}, Value::positive},
+        {"offset", "lines, circles or arcs, each with its copy", {}, Value::any},
     };
     return all;
 }
@@ -133,10 +144,63 @@ std::optional<std::string> problem_of(const Entity &e) {
         return e.id + ": the minor radius must be above 0";
     if (e.kind == Kind::ellipse && e.numbers[0] == e.numbers[2] && e.numbers[1] == e.numbers[3])
         return e.id + ": the focus must not be the centre";
+    if (e.kind != Kind::spline && !e.through.empty())
+        return e.id + ": only a spline goes through points";
     return {};
 }
 
+/** The end of a line or arc that an end of a spline is joined to. */
+std::optional<Ref> joined_end(const Sketch &sketch, const Entity &spline, bool at_start, const std::string &to) {
+    if (spline.through.empty())
+        return {};
+    const auto same = joined_with(sketch, {at_start ? spline.through.front() : spline.through.back(), Spot::whole});
+    for (const auto spot : {Spot::start, Spot::end})
+        if (std::find(same.begin(), same.end(), Ref{to, spot}) != same.end())
+            return Ref{to, spot};
+    return {};
+}
+
+/** What is wrong with the points of a spline. */
+std::optional<std::string> through_problem(const Sketch &sketch, const Entity &spline) {
+    const auto &points = spline.through;
+    if (points.size() < 2)
+        return spline.id + ": a spline needs two points";
+    for (const auto &id : points)
+        if (const auto *point = sketch.find(id); !point || point->kind != Kind::point)
+            return spline.id + ": no point " + id;
+    const bool closed = points.front() == points.back();
+    if (closed && points.size() < 4)
+        return spline.id + ": a closed spline needs three points";
+    if (std::set<std::string_view>(points.begin(), points.end()).size() != points.size() - (closed ? 1 : 0))
+        return spline.id + ": goes through a point twice";
+    return {};
+}
+
+/** What is wrong with the references of an `offset`: each has to be followed by its copy, or an end by the copy's end. */
+std::optional<std::string> pairs_problem(const std::vector<Ref> &refs, const std::vector<Shape> &shapes) {
+    bool fits = !shapes.empty() && shapes.size() % 2 == 0, whole = false;
+    for (std::size_t i = 0; fits && i < shapes.size(); i += 2) {
+        const bool end = refs[i].spot == Spot::start || refs[i].spot == Spot::end;
+        whole = whole || !end;
+        fits = shapes[i] == shapes[i + 1] && refs[i].spot == refs[i + 1].spot &&
+               (end || shapes[i] == Shape::line || shapes[i] == Shape::circle || shapes[i] == Shape::arc);
+    }
+    return fits && whole ? std::nullopt : std::optional<std::string>("offset: needs lines, circles or arcs, each with its copy");
+}
+
 } // namespace
+
+std::string new_entity(Sketch &sketch, Kind kind) {
+    for (const auto &entity : sketch.entities)
+        sketch.last_entity = std::max(sketch.last_entity, number_of(entity.id));
+    return std::string(name_of(kind)) + "-" + std::to_string(++sketch.last_entity);
+}
+
+std::string new_rule(Sketch &sketch) {
+    for (const auto &rule : sketch.constraints)
+        sketch.last_rule = std::max(sketch.last_rule, number_of(rule.id));
+    return "c-" + std::to_string(++sketch.last_rule);
+}
 
 std::optional<Shape> shape_of(const Sketch &sketch, const Ref &ref) {
     const auto *e = sketch.find(ref.entity);
@@ -185,26 +249,36 @@ std::optional<std::vector<double>> lockable(const Sketch &sketch, const Ref &ref
     return std::vector<double>{(*at)[0], (*at)[1]};
 }
 
+std::vector<Ref> joined_with(const Sketch &sketch, const Ref &point) {
+    std::vector<Ref> same{point};
+    for (std::size_t i = 0; i < same.size(); ++i)
+        for (const auto &c : sketch.constraints)
+            if (c.type == "coincident" && c.driving && c.refs.size() == 2)
+                for (const std::size_t k : {0U, 1U})
+                    if (c.refs[k] == same[i] && std::find(same.begin(), same.end(), c.refs[1 - k]) == same.end())
+                        same.push_back(c.refs[1 - k]);
+    return same;
+}
+
 std::optional<std::pair<Spot, Spot>> joint(const Sketch &sketch, const std::string &first, const std::string &second) {
-    const auto ends = [&](const std::string &id) {
-        std::vector<Ref> list;
-        for (const auto spot : {Spot::start, Spot::end})
-            if (const Ref ref{id, spot}; shape_of(sketch, ref))
-                list.push_back(ref);
-        return list;
-    };
-    for (const auto &from : ends(first)) {
-        std::vector<Ref> same{from}; // every point that rules hold in this place
-        for (std::size_t i = 0; i < same.size(); ++i)
-            for (const auto &c : sketch.constraints)
-                if (c.type == "coincident" && c.driving && c.refs.size() == 2)
-                    for (const std::size_t k : {0U, 1U})
-                        if (c.refs[k] == same[i] && std::find(same.begin(), same.end(), c.refs[1 - k]) == same.end())
-                            same.push_back(c.refs[1 - k]);
-        for (const auto &to : ends(second))
-            if (std::find(same.begin(), same.end(), to) != same.end())
-                return std::pair{from.spot, to.spot};
+    for (const auto from : {Spot::start, Spot::end}) {
+        if (!shape_of(sketch, {first, from}))
+            continue;
+        const auto same = joined_with(sketch, {first, from});
+        for (const auto to : {Spot::start, Spot::end})
+            if (std::find(same.begin(), same.end(), Ref{second, to}) != same.end())
+                return std::pair{from, to};
     }
+    return {};
+}
+
+std::optional<Ref> tangent_end(const Sketch &sketch, const Entity &spline, bool at_start) {
+    for (const auto &c : sketch.constraints)
+        if (c.type == "tangent" && c.driving && c.refs.size() == 2)
+            for (const std::size_t k : {0U, 1U})
+                if (c.refs[k].entity == spline.id)
+                    if (auto end = joined_end(sketch, spline, at_start, c.refs[1 - k].entity))
+                        return end;
     return {};
 }
 
@@ -217,6 +291,7 @@ std::optional<std::string> problem(const Sketch &sketch, const Constraint &c) {
     if (type == types().end())
         return "unknown constraint type: " + c.type;
     std::string letters, got;
+    std::vector<Shape> shapes;
     for (const auto &ref : c.refs) {
         const auto *e = sketch.find(ref.entity);
         if (!e)
@@ -224,18 +299,24 @@ std::optional<std::string> problem(const Sketch &sketch, const Constraint &c) {
         const auto shape = shape_of(sketch, ref);
         if (!shape)
             return c.type + ": a " + name_of(e->kind) + " has no " + name_of(ref.spot);
+        shapes.push_back(*shape);
         letters += letter_of(*shape);
         got += std::string(got.empty() ? "" : ", ") + name_of(e->kind) +
                (ref.spot == Spot::whole ? "" : std::string(" ") + name_of(ref.spot));
     }
     std::sort(letters.begin(), letters.end());
-    const bool fits = type->name == "lock" ? c.refs.size() == 1
+    const bool pairs = type->name == "offset";
+    if (pairs)
+        if (auto found = pairs_problem(c.refs, shapes))
+            return found;
+    const bool fits = pairs                  ? true
+                      : type->name == "lock" ? c.refs.size() == 1
                                            : std::find(type->takes.begin(), type->takes.end(), letters) != type->takes.end();
     if (!fits)
         return c.type + ": needs " + std::string(type->needs) + ", got " + (got.empty() ? "nothing" : got);
     for (std::size_t i = 0; i < c.refs.size(); ++i)
         for (std::size_t j = i + 1; j < c.refs.size(); ++j)
-            if (c.refs[i] == c.refs[j])
+            if (c.refs[i] == c.refs[j] && !pairs)
                 return c.type + ": names " + c.refs[i].entity + " twice";
     if (type->value == Value::none) {
         if (c.value)
@@ -248,13 +329,22 @@ std::optional<std::string> problem(const Sketch &sketch, const Constraint &c) {
         return c.type + ": needs a value above 0";
     else if (type->value == Value::non_negative && !(*c.value >= 0))
         return c.type + ": needs a value of 0 or more";
+    if (pairs && *c.value == 0)
+        return std::string("offset: needs a distance");
     if (type->name == "lock") {
+        if (shapes[0] == Shape::spline)
+            return std::string("lock: a spline is held by its points; lock those");
         const auto held = lockable(sketch, c.refs[0]);
         if (c.locked.size() != held->size() ||
             !std::all_of(c.locked.begin(), c.locked.end(), [](double v) { return std::isfinite(v); }))
             return "lock: needs the " + std::to_string(held->size()) + " numbers of what it holds";
     } else if (!c.locked.empty())
         return c.type + ": holds no numbers";
+    if (c.type == "tangent" && c.driving)
+        for (const std::size_t k : {0U, 1U})
+            if (const auto &e = *sketch.find(c.refs[k].entity); e.kind == Kind::spline)
+                if (const auto &to = c.refs[1 - k].entity; !joined_end(sketch, e, true, to) && !joined_end(sketch, e, false, to))
+                    return std::string("tangent: a spline is tangent to what one of its ends is joined to");
     return {};
 }
 
@@ -267,6 +357,9 @@ std::optional<std::string> problem(const Sketch &sketch) {
             return "two entities are called " + e.id;
         if (auto found = problem_of(e))
             return found;
+        if (e.kind == Kind::spline)
+            if (auto found = through_problem(sketch, e))
+                return found;
     }
     std::set<std::string_view> rules;
     for (const auto &c : sketch.constraints) {
@@ -278,244 +371,6 @@ std::optional<std::string> problem(const Sketch &sketch) {
             return found;
     }
     return {};
-}
-
-// --- JSON
-
-namespace {
-
-json::Value number_list(std::initializer_list<double> numbers) {
-    json::Array list;
-    for (double v : numbers)
-        list.push_back({v});
-    return {list};
-}
-
-json::Object to_json(const Entity &e) {
-    const auto &n = e.numbers;
-    json::Object o{{"id", {e.id}}, {"kind", {std::string(name_of(e.kind))}}};
-    switch (e.kind) {
-    case Kind::point:
-        o["position"] = number_list({n[0], n[1]});
-        break;
-    case Kind::line:
-        o["start"] = number_list({n[0], n[1]});
-        o["end"] = number_list({n[2], n[3]});
-        break;
-    case Kind::circle:
-    case Kind::arc:
-        o["center"] = number_list({n[0], n[1]});
-        o["radius"] = {n[2]};
-        if (e.kind == Kind::arc) {
-            o["startAngle"] = {n[3]};
-            o["endAngle"] = {n[4]};
-        }
-        break;
-    case Kind::ellipse:
-        o["center"] = number_list({n[0], n[1]});
-        o["focus"] = number_list({n[2], n[3]});
-        o["minorRadius"] = {n[4]};
-        break;
-    }
-    if (e.construction)
-        o["construction"] = {true};
-    if (e.reference)
-        o["reference"] = {true};
-    return o;
-}
-
-json::Object to_json(const Constraint &c) {
-    json::Array refs;
-    for (const auto &r : c.refs) {
-        json::Object ref{{"entity", {r.entity}}};
-        if (r.spot != Spot::whole)
-            ref["at"] = {std::string(name_of(r.spot))};
-        refs.push_back({ref});
-    }
-    json::Object o{{"id", {c.id}}, {"type", {c.type}}, {"refs", {refs}}};
-    if (c.value)
-        o["value"] = {*c.value};
-    if (!c.locked.empty()) {
-        json::Array locked;
-        for (double v : c.locked)
-            locked.push_back({v});
-        o["locked"] = {locked};
-    }
-    if (!c.driving)
-        o["driving"] = {false};
-    return o;
-}
-
-/** Reads the members of one object, or says what is wrong. */
-struct Reader {
-    const json::Object &object;
-    std::string where;
-    std::string error;
-
-    const json::Value *get(std::string_view name) {
-        const auto found = object.find(name);
-        return found == object.end() ? nullptr : &found->second;
-    }
-    bool fail(std::string_view name, std::string_view what) {
-        if (error.empty())
-            error = "`" + where + "." + std::string(name) + "` " + std::string(what);
-        return false;
-    }
-    bool text(std::string_view name, std::string &out) {
-        const auto *v = get(name);
-        if (!v || !v->as<std::string>())
-            return fail(name, "must be text");
-        out = *v->as<std::string>();
-        return true;
-    }
-    bool number(std::string_view name, std::vector<double> &out) {
-        const auto *v = get(name);
-        if (!v || !v->as<double>())
-            return fail(name, "must be a number");
-        out.push_back(*v->as<double>());
-        return true;
-    }
-    bool pair(std::string_view name, std::vector<double> &out) {
-        const auto *v = get(name);
-        const auto *list = v ? v->as<json::Array>() : nullptr;
-        if (!list || list->size() != 2 || !(*list)[0].as<double>() || !(*list)[1].as<double>())
-            return fail(name, "must be two numbers");
-        out.push_back(*(*list)[0].as<double>());
-        out.push_back(*(*list)[1].as<double>());
-        return true;
-    }
-    bool flag(std::string_view name, bool &out) {
-        const auto *v = get(name);
-        if (!v)
-            return true;
-        if (!v->as<bool>())
-            return fail(name, "must be true or false");
-        out = *v->as<bool>();
-        return true;
-    }
-};
-
-std::variant<Entity, std::string> entity_from(const json::Object &o, const std::string &where) {
-    Reader r{o, where, {}};
-    Entity e;
-    std::string kind;
-    if (!r.text("id", e.id) || !r.text("kind", kind))
-        return r.error;
-    const auto found = std::find_if(std::begin(kinds), std::end(kinds), [&](Kind k) { return kind == name_of(k); });
-    if (found == std::end(kinds))
-        return "`" + where + ".kind` is no kind of entity: " + kind;
-    e.kind = *found;
-    switch (e.kind) {
-    case Kind::point:
-        r.pair("position", e.numbers);
-        break;
-    case Kind::line:
-        r.pair("start", e.numbers) && r.pair("end", e.numbers);
-        break;
-    case Kind::circle:
-        r.pair("center", e.numbers) && r.number("radius", e.numbers);
-        break;
-    case Kind::arc:
-        r.pair("center", e.numbers) && r.number("radius", e.numbers) && r.number("startAngle", e.numbers) &&
-            r.number("endAngle", e.numbers);
-        break;
-    case Kind::ellipse:
-        r.pair("center", e.numbers) && r.pair("focus", e.numbers) && r.number("minorRadius", e.numbers);
-        break;
-    }
-    r.flag("construction", e.construction) && r.flag("reference", e.reference);
-    if (!r.error.empty())
-        return r.error;
-    return e;
-}
-
-std::variant<Constraint, std::string> constraint_from(const json::Object &o, const std::string &where) {
-    Reader r{o, where, {}};
-    Constraint c;
-    if (!r.text("id", c.id) || !r.text("type", c.type) || !r.flag("driving", c.driving))
-        return r.error;
-    const auto *refs = r.get("refs");
-    if (!refs || !refs->as<json::Array>())
-        return "`" + where + ".refs` must be a list";
-    for (std::size_t i = 0; i < refs->as<json::Array>()->size(); ++i) {
-        const auto *ref = (*refs->as<json::Array>())[i].as<json::Object>();
-        const auto at = where + ".refs[" + std::to_string(i) + "]";
-        if (!ref)
-            return "`" + at + "` must be an object";
-        Reader read{*ref, at, {}};
-        Ref out;
-        std::string spot = "whole";
-        if (!read.text("entity", out.entity) || (read.get("at") && !read.text("at", spot)))
-            return read.error;
-        if (spot == "start")
-            out.spot = Spot::start;
-        else if (spot == "end")
-            out.spot = Spot::end;
-        else if (spot == "center")
-            out.spot = Spot::center;
-        else if (read.get("at"))
-            return "`" + at + ".at` must be start, end or center";
-        c.refs.push_back(out);
-    }
-    if (const auto *value = r.get("value")) {
-        if (!value->as<double>())
-            return "`" + where + ".value` must be a number";
-        c.value = *value->as<double>();
-    }
-    if (const auto *locked = r.get("locked")) {
-        if (!locked->as<json::Array>())
-            return "`" + where + ".locked` must be a list of numbers";
-        for (const auto &v : *locked->as<json::Array>()) {
-            if (!v.as<double>())
-                return "`" + where + ".locked` must be a list of numbers";
-            c.locked.push_back(*v.as<double>());
-        }
-    }
-    return c;
-}
-
-} // namespace
-
-json::Object to_json(const Sketch &sketch) {
-    json::Array entities, constraints;
-    for (const auto &e : sketch.entities)
-        entities.push_back({to_json(e)});
-    for (const auto &c : sketch.constraints)
-        constraints.push_back({to_json(c)});
-    return {{"entities", {entities}}, {"constraints", {constraints}}};
-}
-
-std::variant<Sketch, std::string> from_json(const json::Object &params) {
-    Sketch sketch;
-    const auto list = [&](const char *name) -> const json::Array * {
-        const auto found = params.find(name);
-        return found == params.end() ? nullptr : found->second.as<json::Array>();
-    };
-    const auto *entities = list("entities");
-    const auto *constraints = list("constraints");
-    if (!entities || !constraints)
-        return std::string("a sketch has a list of `entities` and one of `constraints`");
-    for (std::size_t i = 0; i < entities->size(); ++i) {
-        const auto where = "entities[" + std::to_string(i) + "]";
-        const auto *o = (*entities)[i].as<json::Object>();
-        if (!o)
-            return "`" + where + "` must be an object";
-        auto e = entity_from(*o, where);
-        if (auto *error = std::get_if<std::string>(&e))
-            return *error;
-        sketch.entities.push_back(std::move(std::get<Entity>(e)));
-    }
-    for (std::size_t i = 0; i < constraints->size(); ++i) {
-        const auto where = "constraints[" + std::to_string(i) + "]";
-        const auto *o = (*constraints)[i].as<json::Object>();
-        if (!o)
-            return "`" + where + "` must be an object";
-        auto c = constraint_from(*o, where);
-        if (auto *error = std::get_if<std::string>(&c))
-            return *error;
-        sketch.constraints.push_back(std::move(std::get<Constraint>(c)));
-    }
-    return sketch;
 }
 
 } // namespace sketch

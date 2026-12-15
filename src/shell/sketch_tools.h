@@ -34,8 +34,8 @@ class QMouseEvent;
 class SketchTools : public QObject {
     Q_OBJECT
 public:
-    /** Tools for a view, which deletes the controls that they put into it. */
-    SketchTools(Project &project, Viewport &viewport, QObject *parent);
+    /** Tools for a view, which deletes the controls that they put into it; `values` are the fields at the pointer, shared with others. */
+    SketchTools(Project &project, Viewport &viewport, SketchValues &values, QObject *parent);
 
     /** Works in a sketch as it is now; nothing ends the tool. */
     void setSketch(const std::optional<SketchState> &sketch);
@@ -105,7 +105,7 @@ private:
 
     Project &m_project;
     Viewport &m_viewport;
-    SketchValues *m_values;
+    SketchValues &m_values;
     QCheckBox *m_option; ///< "From the centre", in a corner of the view.
     std::optional<SketchState> m_sketch;
     SketchShape m_shape;

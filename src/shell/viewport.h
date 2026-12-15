@@ -121,6 +121,8 @@ public slots:
     void zoomToFit();
     /** Changes between perspective and orthographic. */
     void setPerspective(bool on);
+    /** Whether O changes between them; in a sketch it is the key of a tool. */
+    void setProjectionKey(bool on);
 
 signals:
     /** A new picture is on the screen. */

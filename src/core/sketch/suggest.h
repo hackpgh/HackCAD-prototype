@@ -53,6 +53,8 @@ class Suggest {
     void straighten(const std::string &line);
     /** Goes on without a corner from what the start of an arc is joined to (C3). */
     void smooth(const std::string &arc, const Ref &start);
+    /** Gives a spline the direction of a line or arc that an end of it is joined to, when it nearly has it. */
+    void smooth_spline(const std::string &spline);
 
   private:
     bool offer(Constraint rule, Vec mark);
@@ -70,8 +72,5 @@ class Suggest {
 
 /** The way on from an end of a line or arc, with length 1. */
 Vec onward(const Sketch &sketch, const Ref &end);
-
-/** An ID for a new rule. */
-std::string next_rule(const Sketch &sketch);
 
 } // namespace sketch

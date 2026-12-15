@@ -33,7 +33,9 @@ public:
     bool canBeCentred() const { return tool == QLatin1String("rectangle") || tool == QLatin1String("arc"); }
     /** The name that the command draw_shape has for it. */
     QString name() const;
-    /** How many points it needs. */
+    /** Whether a click at a point joins the spline with its beginning; `reach` is how near that is. */
+    bool isClosedBy(const render::Vec2 &point, double reach) const;
+    /** How many points it needs; a spline takes as many as there are clicks. */
     std::size_t needed() const;
     /** The sizes that can be typed now, in the order that draw_shape has for them; the sides of a polygon come last. */
     QList<Size> sizes() const;

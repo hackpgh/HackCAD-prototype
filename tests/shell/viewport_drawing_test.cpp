@@ -1,11 +1,8 @@
 // Drawing in an open sketch with the pointer and the keys: the tools, the rules that come with the shapes, the areas they bound, and
 // picking and dragging what is drawn (R-SKT-008 to R-SKT-011, SCR-SKETCH-01).
+#include "drawn_fixture.h"
 #include "interface_scale.h"
-#include "sketch_bar.h"
-#include "sketch_mode.h"
 #include "view_modes.h"
-#include "viewport_fixture.h"
-#include "workspace_frame.h"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -48,81 +45,6 @@ struct LettersOfTest {
             option->adjustSize(); // which has its size from the start
     }
 };
-
-// A window with an empty sketch on the Top plane, seen from above, 4 pixels to the millimetre.
-struct Drawn : Opened {
-    explicit Drawn(QSize size = {1280, 800}) : Opened("", size) {
-        if (!QTest::qWaitForWindowActive(&window)) // a key reaches a tool only in the active window
-            qWarning("the window did not become active");
-        runCommand(project, "create_part", R"({"name":"Part 1"})");
-        runCommand(project, "add_sketch", R"({"part":"part-1","entities":[],"constraints":[]})");
-        mode().open(u"sketch-1"_s);
-        straight();
-    }
-    void straight() { view.setCamera({{0, 20, 0}, 0, 90, view.height() / 4.0, false}); }
-
-    SketchMode &mode() { return window.findChild<WorkspaceFrame *>()->sketchMode(); }
-    SketchBar &bar() { return *window.findChild<SketchBar *>(); }
-    const SketchState &sketch() { return *mode().sketch(); }
-    QPointF at(double x, double y) { return seen(mode().sketch()->place.at({x, y})); }
-    void pick(double x, double y, Qt::KeyboardModifiers keys = {}) { click(at(x, y), keys); }
-    void pull(double x, double y, double toX, double toY) { drag(Qt::LeftButton, at(x, y), at(toX, toY)); }
-    void press(Qt::Key key, Qt::KeyboardModifiers keys = {}) { QTest::keyClick(window.focusWidget() ? window.focusWidget() : &view, key, keys); }
-    void type(const QString &text, Qt::KeyboardModifiers keys = {}) {
-        for (const auto letter : text)
-            QTest::keyClick(window.focusWidget(), letter.toLatin1(), keys);
-    }
-    QString hint() const { return window.findChild<QLabel *>(u"hint"_s)->text(); }
-    QList<QLineEdit *> fields() const {
-        QList<QLineEdit *> found;
-        for (auto *field : view.findChildren<QLineEdit *>(u"sketchValue"_s))
-            if (field->isVisible())
-                found << field;
-        return found;
-    }
-    QString reason() const {
-        const auto *label = view.findChild<QLabel *>(u"sketchReason"_s);
-        return label->isVisible() ? label->text() : QString();
-    }
-    QAction *tool(const QString &name) { return bar().findChild<QAction *>(u"sketch-"_s + name); }
-
-    QList<QJsonObject> shapes(const QString &kind, bool construction = false) {
-        QList<QJsonObject> found;
-        for (const auto &value : mode().sketch()->entities)
-            if (const auto shape = value.toObject(); shape["kind"_L1].toString() == kind && shape["construction"_L1].toBool() == construction)
-                found << shape;
-        return found;
-    }
-    QJsonArray constraints() const {
-        const auto text = project.query(u"sketch"_s, R"({"sketch":"sketch-1"})");
-        return QJsonDocument::fromJson(text.value_or(QByteArray())).object()["constraints"_L1].toArray();
-    }
-    QStringList rules() {
-        QStringList found;
-        for (const auto &value : constraints())
-            found << value["type"_L1].toString();
-        found.sort();
-        return found;
-    }
-    QString state() {
-        const auto text = project.query(u"sketch_state"_s, R"({"sketch":"sketch-1"})");
-        return QJsonDocument::fromJson(text.value_or(QByteArray())).object()["state"_L1].toString();
-    }
-    QStringList signs() {
-        QStringList found;
-        for (const auto &mark : mode().drawing().marks())
-            found << mark.rule;
-        return found;
-    }
-};
-
-Vec2 point(const QJsonValue &value) { return {value[0].toDouble(), value[1].toDouble()}; }
-double apart(const Vec2 &a, const Vec2 &b) { return length(a - b); }
-// The direction of a line, in degrees.
-double slope(const QJsonObject &line) {
-    const auto way = point(line["end"_L1]) - point(line["start"_L1]);
-    return std::atan2(way.y, way.x) * 57.29577951308232;
-}
 
 } // namespace
 
@@ -474,7 +396,8 @@ void ViewportDrawingTest::undoInTheMiddleOfAChain() {
 void ViewportDrawingTest::toolsAndTheirKeys() {
     Drawn on;
     QCOMPARE(on.hint(), u"Pick a tool and draw your first shape"_s);
-    const std::initializer_list<std::pair<Qt::Key, QString>> keys{{Qt::Key_L, u"line"_s}, {Qt::Key_R, u"rectangle"_s}, {Qt::Key_C, u"circle"_s}, {Qt::Key_A, u"arc"_s}};
+    const std::initializer_list<std::pair<Qt::Key, QString>> keys{{Qt::Key_L, u"line"_s}, {Qt::Key_R, u"rectangle"_s}, {Qt::Key_C, u"circle"_s}, {Qt::Key_A, u"arc"_s},
+                                                                     {Qt::Key_O, u"offset"_s}};
     for (const auto &[key, name] : keys) {
         on.press(key);
         QCOMPARE(on.mode().tool(), name);
@@ -485,9 +408,9 @@ void ViewportDrawingTest::toolsAndTheirKeys() {
     on.press(Qt::Key_Q);
     QCOMPARE(on.mode().tool(), u"rectangle"_s);
     QVERIFY(!on.tool(u"arc"_s)->isChecked());
-    for (const auto *name : {"slot", "polygon", "ellipse"})
-        QVERIFY(on.tool(QLatin1String(name))->isEnabled());
-    for (const auto *name : {"spline", "text", "project", "offset", "trim", "fillet", "mirror", "pattern", "dimension", "constrain"}) {
+    for (const auto *name : {"slot", "polygon", "ellipse", "spline", "trim", "fillet", "mirror"})
+        QVERIFY2(on.tool(QLatin1String(name))->isEnabled(), name);
+    for (const auto *name : {"text", "project", "pattern", "dimension", "constrain"}) {
         const auto *action = on.tool(QLatin1String(name));
         QVERIFY2(action, name);
         QVERIFY(!action->isEnabled());

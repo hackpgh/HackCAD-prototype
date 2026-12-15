@@ -145,3 +145,50 @@ TEST(sketch_commands, reads_a_large_sketch_at_every_step) {
         EXPECT_LE(times[times.size() / 2], 16);
     }
 }
+
+// A-DOC-1.K5: an ID that was given once never comes back for something else, whatever happens in between.
+TEST(sketch_commands, a_deleted_id_never_comes_back) {
+    Bench bench;
+    ASSERT_EQ(bench.draw("spline", "[[0,0],[10,8],[20,0],[30,8]]"), "");
+    const auto has = [&](const std::string &id) {
+        const auto now = bench.sketch();
+        for (const auto &entity : *now.member("entities")->as<json::Array>())
+            if (*entity.member("id")->as<std::string>() == id)
+                return true;
+        return false;
+    };
+    ASSERT_TRUE(has("point-1") && has("spline-5"));
+    ASSERT_EQ(bench.run(commands::make("edit_sketch", R"({"feature":"sketch-1","tool":"add_point","entities":["spline-5"],"points":[[15,5]]})")), "");
+    ASSERT_TRUE(has("point-6"));
+    ASSERT_EQ(bench.run(commands::make("edit_sketch", R"({"feature":"sketch-1","tool":"remove_point","entities":["point-6"]})")), "");
+    ASSERT_FALSE(has("point-6"));
+    // Undo and redo go over the deletion, and then something new is drawn.
+    ASSERT_EQ(hc_undo(bench.context.get(), nullptr), HC_OK);
+    EXPECT_TRUE(has("point-6"));
+    ASSERT_EQ(hc_redo(bench.context.get(), nullptr), HC_OK);
+    ASSERT_EQ(bench.draw("line", "[[0,40],[10,40]]"), "");
+    EXPECT_TRUE(has("line-7"));
+    EXPECT_FALSE(has("line-6"));
+}
+
+// R-SKT-012.C5: what is shown before a fillet is what it makes.
+TEST(sketch_commands, the_preview_of_a_fillet_is_the_fillet) {
+    Bench bench;
+    ASSERT_EQ(bench.draw("rectangle", "[[0,0],[40,20]]"), "");
+    const auto ask = [](const char *size) {
+        return R"({"feature":"sketch-1","tool":"fillet","points":[[40,20]],"reach":0.5,"size":)" + std::string(size) + "}";
+    };
+    const auto tight = bench.read("sketch_edit", ask("25"));
+    EXPECT_EQ(*tight.member("problem")->as<std::string>(), "Largest that fits: 20");
+    EXPECT_NEAR(*tight.member("largest")->as<double>(), 20, 1e-9);
+    const auto before = json::write(bench.sketch());
+    EXPECT_EQ(bench.run(commands::make("edit_sketch", ask("25"))), "Largest that fits: 20");
+    EXPECT_EQ(json::write(bench.sketch()), before);
+    const auto shown = bench.read("sketch_edit", ask("5"));
+    ASSERT_EQ(bench.run(commands::make("edit_sketch", ask("5"))), "");
+    const auto now = json::write(*bench.sketch().member("entities"));
+    for (const auto &entity : *shown.member("entities")->as<json::Array>())
+        EXPECT_NE(now.find(json::write(entity)), std::string::npos) << json::write(entity);
+    ASSERT_EQ(hc_undo(bench.context.get(), nullptr), HC_OK);
+    EXPECT_EQ(json::write(bench.sketch()), before);
+}

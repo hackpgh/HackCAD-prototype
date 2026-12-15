@@ -333,6 +333,11 @@ void Viewport::setPerspective(bool on) {
     cameraMoved();
 }
 
+void Viewport::setProjectionKey(bool on) {
+    m_perspective->setShortcut(on ? QKeySequence(Qt::Key_O) : QKeySequence());
+    corner().row().setProjectionKey(on);
+}
+
 void Viewport::setCamera(const Camera &camera) {
     m_turn.stop();
     m_camera = camera;

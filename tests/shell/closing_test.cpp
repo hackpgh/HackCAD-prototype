@@ -55,6 +55,23 @@ struct Parts {
     }
 };
 
+// Opens the sketch and begins something in it, where the test is about that.
+void work(SketchMode &mode, Viewport &view, const QString &doing) {
+    if (doing != u"a sketch is open" && doing != u"an edit has begun" && doing != u"T is held" && doing != u"T cuts")
+        return;
+    mode.open(u"sketch-1"_s);
+    if (doing == u"an edit has begun") {
+        mode.useTool(u"fillet"_s);
+        QCOMPARE(mode.tool(), u"fillet"_s);
+    }
+    if (doing == u"T is held" || doing == u"T cuts") {
+        QTest::keyPress(&view, Qt::Key_T);
+        QCOMPARE(mode.tool(), u"trim"_s);
+    }
+    if (doing == u"T cuts")
+        QTest::mousePress(&view, Qt::LeftButton, {}, {100, 100});
+}
+
 } // namespace
 
 class ClosingTest : public QObject {
@@ -71,7 +88,7 @@ private slots:
 
 void ClosingTest::theViewGoesFirst_data() {
     QTest::addColumn<QString>("doing");
-    for (const char *doing : {"nothing", "a sketch is open", "the tool Sketch is on"})
+    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the tool Sketch is on"})
         QTest::newRow(doing) << QString::fromLatin1(doing);
 }
 
@@ -81,8 +98,7 @@ void ClosingTest::theViewGoesFirst() {
     Parts parts;
     auto *view = new GoneView(parts.project, parts.selection);
     auto mode = std::make_unique<SketchMode>(parts.project, parts.selection, parts.tools, *view);
-    if (doing == u"a sketch is open")
-        mode->open(u"sketch-1"_s);
+    work(*mode, *view, doing);
     if (doing == u"the tool Sketch is on")
         parts.tools.start(u"sketch"_s);
     delete view;
@@ -102,8 +118,7 @@ void ClosingTest::theSketchModeGoesFirst() {
     GoneView view(parts.project, parts.selection);
     view.resize(400, 300);
     auto mode = std::make_unique<SketchMode>(parts.project, parts.selection, parts.tools, view);
-    if (doing == u"a sketch is open")
-        mode->open(u"sketch-1"_s);
+    work(*mode, view, doing);
     if (doing == u"the tool Sketch is on")
         parts.tools.start(u"sketch"_s);
     mode.reset();
@@ -143,7 +158,7 @@ void ClosingTest::theParametersAndTheView() {
 
 void ClosingTest::theWindowCloses_data() {
     QTest::addColumn<QString>("doing");
-    for (const char *doing : {"nothing", "a sketch is open", "the tool Sketch is on", "planes are offered", "something is selected", "the parameters are open"})
+    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the tool Sketch is on", "planes are offered", "something is selected", "the parameters are open"})
         QTest::newRow(doing) << QString::fromLatin1(doing);
 }
 
@@ -159,11 +174,12 @@ void ClosingTest::theWindowCloses() {
     QVERIFY(runCommand(project, "add_sketch", R"({"part":"part-1","entities":[],"constraints":[]})"));
     window->resize(1280, 800);
     window->show();
+    window->activateWindow(); // so that closing it also takes the focus away, as it does for a member
+    QVERIFY(QTest::qWaitForWindowActive(window.get()));
     auto &view = window->viewport();
     view.setFocus();
     QTest::mouseMove(&view, view.rect().center());
-    if (doing == u"a sketch is open")
-        window->frame().sketchMode().open(u"sketch-1"_s);
+    work(window->frame().sketchMode(), view, doing);
     if (doing == u"the tool Sketch is on")
         window->tools().start(u"sketch"_s);
     if (doing == u"the parameters are open")

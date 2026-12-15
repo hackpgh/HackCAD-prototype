@@ -2,6 +2,8 @@
 // walked once in either direction, always turning as far left as possible, so that the area is on the left.
 #include "core/sketch/regions.h"
 
+#include "core/sketch/spline.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -70,6 +72,14 @@ double swept(const Curve &c, double a, double b) {
     const auto p = c.at(a), q = c.at(b);
     if (c.straight)
         return cross(p, q) / 2;
+    if (c.cubic) { // three places give the sum exactly (Gauss)
+        double sum = 0;
+        for (const double way : {-std::sqrt(0.6), 0.0, std::sqrt(0.6)}) {
+            const double t = (a + b) / 2 + way * (b - a) / 2;
+            sum += (way == 0 ? 8.0 : 5.0) / 18 * cross(c.at(t), c.towards(t));
+        }
+        return sum * (b - a) / 2;
+    }
     return (cross(c.middle, q - p) + cross(c.along, c.across) * (b - a)) / 2;
 }
 
@@ -82,7 +92,7 @@ double seen(const Curve &c, double a, double b, Vec from, int depth = 0) {
     const double size = std::abs(b - a);
     const auto chord = q - p;
     const double t = std::clamp(-dot(p, chord) / std::max(dot(chord, chord), 1e-300), 0.0, 1.0);
-    if (!c.straight && depth < 40 && (size > turn / 8 || length(p + chord * t) <= c.bulge(0, size))) {
+    if (!c.straight && depth < 40 && ((c.round() && size > turn / 8) || length(p + chord * t) <= c.bulge(a, b))) {
         const double middle = (a + b) / 2;
         return seen(c, a, middle, from, depth + 1) + seen(c, middle, b, from, depth + 1);
     }
@@ -245,8 +255,10 @@ class Walk {
             double small = 1e300;
             for (const auto half : halves) {
                 const auto &c = curve(half);
-                const double size = c.straight ? length(c.along) : std::min(length(c.along), length(c.across));
-                small = std::min(small, size * (c.straight ? 1 : 0.5) * std::min(1.0, std::abs(to(half) - from(half))));
+                const double size = c.cubic      ? length(c.at(c.to) - c.at(c.from))
+                                    : c.straight ? length(c.along)
+                                                 : std::min(length(c.along), length(c.across));
+                small = std::min(small, size * (c.round() ? 0.5 : 1) * std::min(1.0, std::abs(to(half) - from(half))));
             }
             small *= 1e-2;
             std::map<std::size_t, double> angle;
@@ -308,7 +320,8 @@ std::vector<Vec> outline_of(const Walk &walk, const std::vector<std::size_t> &fa
     for (const auto half : face) {
         const auto &c = walk.curve(half);
         const double a = walk.from(half), b = walk.to(half);
-        const int count = c.straight ? 1 : std::max(2, static_cast<int>(std::ceil(std::abs(b - a) / turn * steps - 1e-9)));
+        const double share = std::abs(b - a) / (c.cubic ? 8 : turn); // a piece of a spline turns little
+        const int count = c.straight ? 1 : std::max(2, static_cast<int>(std::ceil(share * steps - 1e-9)));
         for (int i = 0; i < count; ++i)
             points.push_back(c.at(a + (b - a) * i / count));
     }
@@ -328,8 +341,9 @@ Regions regions(const Sketch &sketch) {
     std::vector<Source> sources;
     for (const auto &entity : sketch.entities)
         if (entity.kind != Kind::point && !entity.construction && !entity.reference)
-            if (auto curve = curve_of(entity); curve.straight ? length(curve.along) > together : true)
-                sources.push_back({&entity, curve, {}});
+            for (const auto &curve : curves_of(sketch, entity))
+                if (!curve.straight || length(curve.along) > together)
+                    sources.push_back({&entity, curve, {}});
     out.crossings = take_crossed(sources);
     auto edges = cut(sources);
     const Walk walk(sources, edges);

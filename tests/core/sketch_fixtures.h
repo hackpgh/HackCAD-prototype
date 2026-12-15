@@ -242,6 +242,8 @@ inline double miss(const Sketch &s, const Constraint &c) {
         const XY a = at(s, r[0]), b = at(s, r[1]);
         return norm(XY{(a.x + b.x) / 2, (a.y + b.y) / 2} - at(s, r[2]));
     }
+    if (c.type == "symmetric" && !is_point(0))
+        return std::abs(entity(s, r[0]).numbers.back() - entity(s, r[1]).numbers.back()) * (entity(s, r[0]).kind != Kind::arc) + std::abs(distance_to_line(centre(0), entity(s, r[2])) - distance_to_line(centre(1), entity(s, r[2])));
     if (c.type == "symmetric") {
         const auto &l = entity(s, r[2]);
         const XY a = at(s, r[0]), b = at(s, r[1]), mid{(a.x + b.x) / 2, (a.y + b.y) / 2};

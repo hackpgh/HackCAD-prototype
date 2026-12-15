@@ -39,8 +39,11 @@ json::Value read_sketch(const Session &session, const json::Value &args) {
             for (const char *name : {"entities", "constraints", "attachment", "onto"})
                 if (const auto found = feature->params.find(name); found != feature->params.end())
                     result.emplace(name, found->second);
-            if (const auto drawn = sketch::from_json(feature->params); std::holds_alternative<sketch::Sketch>(drawn))
-                result.merge(sketch_views::facts_of(std::get<sketch::Sketch>(drawn)));
+            if (const auto read = sketch::from_json(feature->params); std::holds_alternative<sketch::Sketch>(read)) {
+                const auto &sketch = std::get<sketch::Sketch>(read);
+                result.insert_or_assign("entities", sketch_views::drawn(sketch, nullptr));
+                result.merge(sketch_views::facts_of(sketch));
+            }
             return {std::move(result)};
         }
     return problem("There is no sketch " + id + ".");

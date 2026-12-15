@@ -83,4 +83,49 @@ GCS::Constraint *major_diameter(const GCS::Ellipse &ellipse, double *value) {
                     });
 }
 
+GCS::Constraint *to_left(const GCS::Line &line, const GCS::Point &point, double *value) {
+    return new Rule({line.p1.x, line.p1.y, line.p2.x, line.p2.y, point.x, point.y, value},
+                    [](const std::vector<double> &n, std::vector<double> &slopes) {
+                        const double x = n[2] - n[0], y = n[3] - n[1], size = std::hypot(x, y), u = n[4] - n[0], v = n[5] - n[1];
+                        if (!(size > 0))
+                            return -n[6];
+                        const double away = (x * v - y * u) / size;
+                        const double along = (x * u + y * v) / (size * size); // how far along the line the point is, of 1
+                        slopes = {(1 - along) * y / size, (along - 1) * x / size, along * y / size, -along * x / size,
+                                  -y / size, x / size, -1};
+                        return away - n[6];
+                    });
+}
+
+GCS::Constraint *across(const GCS::Line &line, const GCS::Point &a, const GCS::Point &b) {
+    return new Rule({line.p1.x, line.p1.y, line.p2.x, line.p2.y, a.x, a.y, b.x, b.y},
+                    [](const std::vector<double> &n, std::vector<double> &slopes) {
+                        const double size = std::hypot(n[2] - n[0], n[3] - n[1]);
+                        if (!(size > 0))
+                            return 0.0;
+                        const double x = (n[2] - n[0]) / size, y = (n[3] - n[1]) / size, u = n[6] - n[4], v = n[7] - n[5];
+                        const double along = x * u + y * v, dx = (u - along * x) / size, dy = (v - along * y) / size;
+                        slopes = {-dx, -dy, dx, dy, -x, -y, x, y};
+                        return along;
+                    });
+}
+
+GCS::Constraint *same_way(double *a, double *b) {
+    return new Rule({a, b}, [](const std::vector<double> &n, std::vector<double> &slopes) {
+        const double apart = n[0] - n[1];
+        slopes = {std::cos(apart), -std::cos(apart)};
+        return std::sin(apart);
+    });
+}
+
+GCS::Constraint *mirrored_way(double *a, double *b, const GCS::Line &line) {
+    return new Rule({a, b, line.p1.x, line.p1.y, line.p2.x, line.p2.y}, [](const std::vector<double> &n, std::vector<double> &slopes) {
+        const double x = n[4] - n[2], y = n[5] - n[3], size = x * x + y * y;
+        const double apart = n[0] + n[1] - 2 * std::atan2(y, x), steep = std::cos(apart);
+        if (size > 0)
+            slopes = {steep, steep, -2 * steep * y / size, 2 * steep * x / size, 2 * steep * y / size, -2 * steep * x / size};
+        return std::sin(apart);
+    });
+}
+
 } // namespace sketch::gcs

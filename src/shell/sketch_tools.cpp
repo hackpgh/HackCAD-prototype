@@ -55,8 +55,8 @@ std::vector<Vec2> surfaceOf(const QJsonArray &entities) {
 
 } // namespace
 
-SketchTools::SketchTools(Project &project, Viewport &viewport, QObject *parent)
-    : QObject(parent), m_project(project), m_viewport(viewport), m_values(new SketchValues(project, viewport, viewport.drawsIntoWindow())),
+SketchTools::SketchTools(Project &project, Viewport &viewport, SketchValues &values, QObject *parent)
+    : QObject(parent), m_project(project), m_viewport(viewport), m_values(values),
       m_option(new QCheckBox(tr("From the centre"), &viewport)) {
     nameScreenPart(*m_option, QLatin1StringView("SCR-SKETCH-01.E12"), tr("From the centre"));
     m_option->setToolTip(tr("The first click is the centre. %1 does the same while it is held.")
@@ -74,9 +74,12 @@ SketchTools::SketchTools(Project &project, Viewport &viewport, QObject *parent)
         option->resize(option->sizeHint() + scaled(QSize(8, 4)));
     });
     connect(m_option, &QCheckBox::toggled, this, &SketchTools::refresh);
-    connect(m_values, &SketchValues::changed, this, &SketchTools::refresh);
-    connect(m_values, &SketchValues::held, this, &SketchTools::modifiersAre);
-    connect(m_values, &SketchValues::accepted, this, &SketchTools::acceptValues);
+    connect(&values, &SketchValues::changed, this, [this] {
+        if (!active().isEmpty()) // otherwise the fields are for somebody else
+            refresh();
+    });
+    connect(&values, &SketchValues::held, this, &SketchTools::modifiersAre);
+    connect(&values, &SketchValues::accepted, this, &SketchTools::acceptValues);
     connect(&viewport.modes(), &ViewModes::changed, this, [this] { m_down.reset(); });
     viewport.installEventFilter(this);
 }
@@ -104,6 +107,8 @@ void SketchTools::setSketch(const std::optional<SketchState> &sketch) {
 }
 
 void SketchTools::use(const QString &tool) {
+    if (tool.isEmpty() && active().isEmpty())
+        return;
     const auto next = tool == active() ? QString() : tool;
     drop();
     m_marks.clear();
@@ -129,8 +134,8 @@ void SketchTools::drop() {
     m_swept = 0;
     m_down.reset();
     m_preview = {};
-    m_values->forget();
-    if (m_values->isEntered())
+    m_values.forget();
+    if (m_values.isEntered())
         m_viewport.setFocus();
 }
 
@@ -162,8 +167,10 @@ bool SketchTools::escape() {
 bool SketchTools::enter() {
     if (active().isEmpty())
         return false;
-    if (!isDrawing() || (isGoingOn() && !m_values->isTyped()))
+    if (!isDrawing() || (isGoingOn() && !m_values.isTyped()))
         return escape();
+    if (active() == QLatin1String("spline"))
+        return m_shape.points.size() > 1 ? commit(m_shape.points) || true : escape();
     acceptValues();
     return true;
 }
@@ -303,6 +310,8 @@ void SketchTools::release(const QPointF &at) {
     // The first click of the two did its work. For lines the second one is the end.
     if (active() == QLatin1String("line") && isDrawing())
         escape();
+    else if (active() == QLatin1String("spline") && m_shape.points.size() > 1)
+        commit(m_shape.points);
 }
 
 void SketchTools::click(const QPointF &at) {
@@ -332,6 +341,12 @@ void SketchTools::place(const Vec2 &point) {
         m_marks.clear();
         return showStage();
     }
+    if (m_shape.isClosedBy(point, reach(point))) {
+        auto points = m_shape.points;
+        points.push_back(points.front());
+        commit(points);
+        return;
+    }
     if (m_shape.points.size() + 1 < m_shape.needed()) {
         if (length(point - m_shape.points.back()) <= 2 * sight().pixel(point))
             return; // the same click again
@@ -357,7 +372,7 @@ QJsonObject SketchTools::arguments(const std::vector<Vec2> &points) const {
     shape.points = points;
     const auto sizes = shape.sizes();
     for (int i = 0; i < sizes.size(); ++i) {
-        const auto typed = m_values->typed(i);
+        const auto typed = m_values.typed(i);
         if (!sizes[i].isCount)
             values << (typed ? QJsonValue(*typed) : QJsonValue());
         else
@@ -379,14 +394,14 @@ QJsonObject SketchTools::arguments(const std::vector<Vec2> &points) const {
 /** Adds the shape as one step (R-SKT-008 C11). False when it cannot be, and then it says why. */
 bool SketchTools::commit(const std::vector<Vec2> &points) {
     const auto refuse = [this](const QString &why) {
-        if (m_values->isHidden())
+        if (m_values.isHidden())
             emit said(why);
         else
-            m_values->setReason(why);
+            m_values.setReason(why);
         return false;
     };
-    if (!m_values->problem().isEmpty())
-        return refuse(m_values->problem());
+    if (!m_values.problem().isEmpty())
+        return refuse(m_values.problem());
     const auto args = arguments(points);
     const auto text = QJsonDocument(args).toJson();
     QString reason;
@@ -399,8 +414,8 @@ bool SketchTools::commit(const std::vector<Vec2> &points) {
     if (!done)
         return refuse(m_project.problem());
     if (active() == QLatin1String("polygon"))
-        m_sides = m_values->typed(1).value_or(m_sides); // the next one is likely to have as many
-    m_values->forget();
+        m_sides = m_values.typed(1).value_or(m_sides); // the next one is likely to have as many
+    m_values.forget();
     m_marks.clear();
     for (const auto &rule : made[QLatin1String("rules")].toArray())
         m_marks.push_back({rule[QLatin1String("type")].toString(), readPoint(rule[QLatin1String("at")])});
@@ -444,7 +459,7 @@ void SketchTools::acceptValues() {
     if (!isDrawing())
         return;
     const auto next = m_pointer.value_or(m_shape.points.back() + Vec2{1, 1});
-    const auto points = shape().finished(next, m_values->isAllTyped());
+    const auto points = shape().finished(next, m_values.isAllTyped());
     if (points)
         commit(*points);
     else
@@ -473,7 +488,7 @@ void SketchTools::hover(const std::optional<QPointF> &at) {
     const auto end = m_dragged && m_down ? std::nullopt : endNear(*at);
     m_near = end ? std::optional(end->place) : std::nullopt;
     if (isDrawing())
-        m_values->follow(*at);
+        m_values.follow(*at);
     refresh();
 }
 
@@ -485,21 +500,21 @@ void SketchTools::refresh() {
     if (!isDrawing() || !m_sketch || !m_pointer)
         return;
     m_marks.clear();
-    const auto points = shape().finished(*m_pointer, m_values->isAllTyped());
-    const bool isTyped = m_values->isTyped();
-    if (!m_values->problem().isEmpty())
-        return m_values->setReason(m_values->problem());
+    const auto points = shape().finished(*m_pointer, m_values.isAllTyped());
+    const bool isTyped = m_values.isTyped();
+    if (!m_values.problem().isEmpty())
+        return m_values.setReason(m_values.problem());
     if (!points) {
-        m_values->setReason({});
+        m_values.setReason({});
         const double measured = 2 * length(*m_pointer - m_shape.points[0]);
         if (active() == QLatin1String("ellipse"))
-            m_values->measure({measured});
+            m_values.measure({measured});
         return;
     }
     const auto text = m_project.query(QStringLiteral("sketch_shape"), QJsonDocument(arguments(*points)).toJson());
     const auto made = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
     const auto problem = made[QLatin1String("problem")].toString();
-    m_values->setReason(isTyped ? problem : QString());
+    m_values.setReason(isTyped ? problem : QString());
     if (!problem.isEmpty())
         return;
     m_preview = made[QLatin1String("entities")].toArray();
@@ -509,36 +524,20 @@ void SketchTools::refresh() {
     for (const auto &size : made[QLatin1String("sizes")].toArray())
         sizes.push_back(size.toDouble());
     if (active() == QLatin1String("polygon"))
-        sizes.push_back(m_values->typed(1).value_or(m_sides));
-    m_values->measure(sizes);
+        sizes.push_back(m_values.typed(1).value_or(m_sides));
+    m_values.measure(sizes);
 }
 
 /** Offers the sizes that can be typed now. */
 void SketchTools::showValues() {
-    m_values->offer(shape().sizes());
+    m_values.offer(shape().sizes());
 }
 
-/** Digits go into the first size, Tab goes to the fields, and Ctrl and Alt show what they do at once. */
+/** Ctrl and Alt show what they do at once; the other keys are for the sizes. */
 bool SketchTools::key(QKeyEvent &event) {
-    const auto type = event.type();
-    if (type != QEvent::ShortcutOverride)
+    if (event.type() != QEvent::ShortcutOverride)
         modifiersAre(event.modifiers());
-    if (type == QEvent::KeyRelease || m_values->isHidden())
-        return false;
-    const int key = event.key();
-    const bool isDigit = key >= Qt::Key_0 && key <= Qt::Key_9;
-    const bool plain = !(event.modifiers() & (Qt::AltModifier | Qt::MetaModifier));
-    const bool isValue = plain && (isDigit || key == Qt::Key_Period || key == Qt::Key_Comma);
-    if (!isValue && (key != Qt::Key_Tab || event.modifiers()))
-        return false;
-    event.accept(); // instead of the shortcuts for the standard views
-    if (type == QEvent::ShortcutOverride)
-        return true;
-    if (isValue)
-        m_values->type(isDigit ? QString::number(key - Qt::Key_0) : event.text());
-    else
-        m_values->enter();
-    return true;
+    return m_values.take(event, false);
 }
 
 void SketchTools::draw(render::View &view, const ViewColours &colours) {

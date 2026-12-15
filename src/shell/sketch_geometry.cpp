@@ -42,7 +42,10 @@ std::vector<Vec2> outlineOf(const QJsonObject &entity) {
         const double large = std::hypot(small, away);
         return render::arc_points(centre, away > 0 ? focus * (large / away) : Vec2{large, 0}, small, 0, ROUND);
     }
-    return {};
+    std::vector<Vec2> line; // a spline has points of its own, and the core says where it runs between them
+    for (const auto &point : entity[QLatin1String("outline")].toArray())
+        line.push_back(readPoint(point));
+    return line;
 }
 
 std::vector<SketchSpot> spotsOf(const QJsonObject &entity) {
@@ -52,6 +55,8 @@ std::vector<SketchSpot> spotsOf(const QJsonObject &entity) {
     const auto start = QStringLiteral("start"), end = QStringLiteral("end");
     if (kind == QLatin1String("line"))
         return {{id, start, readPoint(entity[start])}, {id, end, readPoint(entity[end])}};
+    if (kind == QLatin1String("spline")) // its points are shapes themselves
+        return {};
     const auto centre = readPoint(entity[QLatin1String("center")]);
     std::vector<SketchSpot> spots;
     if (kind == QLatin1String("arc")) {

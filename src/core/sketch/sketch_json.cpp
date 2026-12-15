@@ -1,0 +1,307 @@
+// Sketches as JSON, and back.
+#include "core/sketch/sketch.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdlib>
+#include <initializer_list>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace sketch {
+namespace {
+
+constexpr Kind kinds[] = {Kind::point, Kind::line, Kind::circle, Kind::arc, Kind::ellipse, Kind::spline};
+
+json::Value number_list(std::initializer_list<double> numbers) {
+    json::Array list;
+    for (double v : numbers)
+        list.push_back({v});
+    return {list};
+}
+
+json::Value list_of(const std::vector<std::string> &texts) {
+    json::Array list;
+    for (const auto &text : texts)
+        list.push_back({text});
+    return {list};
+}
+
+json::Object to_json(const Entity &e) {
+    const auto &n = e.numbers;
+    json::Object o{{"id", {e.id}}, {"kind", {std::string(name_of(e.kind))}}};
+    switch (e.kind) {
+    case Kind::point:
+        o["position"] = number_list({n[0], n[1]});
+        break;
+    case Kind::line:
+        o["start"] = number_list({n[0], n[1]});
+        o["end"] = number_list({n[2], n[3]});
+        break;
+    case Kind::circle:
+    case Kind::arc:
+        o["center"] = number_list({n[0], n[1]});
+        o["radius"] = {n[2]};
+        if (e.kind == Kind::arc) {
+            o["startAngle"] = {n[3]};
+            o["endAngle"] = {n[4]};
+        }
+        break;
+    case Kind::ellipse:
+        o["center"] = number_list({n[0], n[1]});
+        o["focus"] = number_list({n[2], n[3]});
+        o["minorRadius"] = {n[4]};
+        break;
+    case Kind::spline:
+        o["points"] = list_of(e.through);
+        break;
+    }
+    if (e.construction)
+        o["construction"] = {true};
+    if (e.reference)
+        o["reference"] = {true};
+    return o;
+}
+
+json::Object to_json(const Ref &r) {
+    json::Object ref{{"entity", {r.entity}}};
+    if (r.spot != Spot::whole)
+        ref["at"] = {std::string(name_of(r.spot))};
+    return ref;
+}
+
+json::Object to_json(const Constraint &c) {
+    json::Array refs;
+    for (const auto &r : c.refs)
+        refs.push_back({to_json(r)});
+    json::Object o{{"id", {c.id}}, {"type", {c.type}}, {"refs", {refs}}};
+    if (c.value)
+        o["value"] = {*c.value};
+    if (!c.locked.empty()) {
+        json::Array locked;
+        for (double v : c.locked)
+            locked.push_back({v});
+        o["locked"] = {locked};
+    }
+    if (!c.driving)
+        o["driving"] = {false};
+    return o;
+}
+
+/** Reads the members of one object, or says what is wrong. */
+struct Reader {
+    const json::Object &object;
+    std::string where;
+    std::string error;
+
+    const json::Value *get(std::string_view name) {
+        const auto found = object.find(name);
+        return found == object.end() ? nullptr : &found->second;
+    }
+    bool fail(std::string_view name, std::string_view what) {
+        if (error.empty())
+            error = "`" + where + "." + std::string(name) + "` " + std::string(what);
+        return false;
+    }
+    bool text(std::string_view name, std::string &out) {
+        const auto *v = get(name);
+        if (!v || !v->as<std::string>())
+            return fail(name, "must be text");
+        out = *v->as<std::string>();
+        return true;
+    }
+    bool texts(std::string_view name, std::vector<std::string> &out) {
+        const auto *v = get(name);
+        const auto *list = v ? v->as<json::Array>() : nullptr;
+        if (!list || !std::all_of(list->begin(), list->end(), [](const json::Value &one) { return one.as<std::string>() != nullptr; }))
+            return fail(name, "must be a list of texts");
+        for (const auto &one : *list)
+            out.push_back(*one.as<std::string>());
+        return true;
+    }
+    bool number(std::string_view name, std::vector<double> &out) {
+        const auto *v = get(name);
+        if (!v || !v->as<double>())
+            return fail(name, "must be a number");
+        out.push_back(*v->as<double>());
+        return true;
+    }
+    bool pair(std::string_view name, std::vector<double> &out) {
+        const auto *v = get(name);
+        const auto *list = v ? v->as<json::Array>() : nullptr;
+        if (!list || list->size() != 2 || !(*list)[0].as<double>() || !(*list)[1].as<double>())
+            return fail(name, "must be two numbers");
+        out.push_back(*(*list)[0].as<double>());
+        out.push_back(*(*list)[1].as<double>());
+        return true;
+    }
+    bool flag(std::string_view name, bool &out) {
+        const auto *v = get(name);
+        if (!v)
+            return true;
+        if (!v->as<bool>())
+            return fail(name, "must be true or false");
+        out = *v->as<bool>();
+        return true;
+    }
+};
+
+std::variant<Entity, std::string> entity_from(const json::Object &o, const std::string &where) {
+    Reader r{o, where, {}};
+    Entity e;
+    std::string kind;
+    if (!r.text("id", e.id) || !r.text("kind", kind))
+        return r.error;
+    const auto found = std::find_if(std::begin(kinds), std::end(kinds), [&](Kind k) { return kind == name_of(k); });
+    if (found == std::end(kinds))
+        return "`" + where + ".kind` is no kind of entity: " + kind;
+    e.kind = *found;
+    switch (e.kind) {
+    case Kind::point:
+        r.pair("position", e.numbers);
+        break;
+    case Kind::line:
+        r.pair("start", e.numbers) && r.pair("end", e.numbers);
+        break;
+    case Kind::circle:
+        r.pair("center", e.numbers) && r.number("radius", e.numbers);
+        break;
+    case Kind::arc:
+        r.pair("center", e.numbers) && r.number("radius", e.numbers) && r.number("startAngle", e.numbers) &&
+            r.number("endAngle", e.numbers);
+        break;
+    case Kind::ellipse:
+        r.pair("center", e.numbers) && r.pair("focus", e.numbers) && r.number("minorRadius", e.numbers);
+        break;
+    case Kind::spline:
+        r.texts("points", e.through);
+        break;
+    }
+    r.flag("construction", e.construction) && r.flag("reference", e.reference);
+    if (!r.error.empty())
+        return r.error;
+    return e;
+}
+
+/** Reads a reference, or returns what is wrong. */
+std::optional<std::string> read_ref(const json::Value &value, const std::string &at, Ref &out) {
+    const auto *ref = value.as<json::Object>();
+    if (!ref)
+        return "`" + at + "` must be an object";
+    Reader read{*ref, at, {}};
+    std::string spot;
+    if (!read.text("entity", out.entity) || (read.get("at") && !read.text("at", spot)))
+        return read.error;
+    for (const auto one : {Spot::start, Spot::end, Spot::center})
+        if (spot == name_of(one))
+            out.spot = one;
+    if (read.get("at") && out.spot == Spot::whole)
+        return "`" + at + ".at` must be start, end or center";
+    return {};
+}
+
+std::variant<Constraint, std::string> constraint_from(const json::Object &o, const std::string &where) {
+    Reader r{o, where, {}};
+    Constraint c;
+    if (!r.text("id", c.id) || !r.text("type", c.type) || !r.flag("driving", c.driving))
+        return r.error;
+    const auto *refs = r.get("refs");
+    if (!refs || !refs->as<json::Array>())
+        return "`" + where + ".refs` must be a list";
+    for (std::size_t i = 0; i < refs->as<json::Array>()->size(); ++i) {
+        Ref out;
+        if (auto wrong = read_ref((*refs->as<json::Array>())[i], where + ".refs[" + std::to_string(i) + "]", out))
+            return *wrong;
+        c.refs.push_back(out);
+    }
+    if (const auto *value = r.get("value")) {
+        if (!value->as<double>())
+            return "`" + where + ".value` must be a number";
+        c.value = *value->as<double>();
+    }
+    if (const auto *locked = r.get("locked")) {
+        if (!locked->as<json::Array>())
+            return "`" + where + ".locked` must be a list of numbers";
+        for (const auto &v : *locked->as<json::Array>()) {
+            if (!v.as<double>())
+                return "`" + where + ".locked` must be a list of numbers";
+            c.locked.push_back(*v.as<double>());
+        }
+    }
+    return c;
+}
+
+/** The highest number in the IDs of a list. */
+template <typename List> long highest(const List &list) {
+    long most = 0;
+    for (const auto &one : list)
+        if (const auto dash = one.id.rfind('-'); dash != std::string::npos)
+            most = std::max(most, std::strtol(one.id.c_str() + dash + 1, nullptr, 10));
+    return most;
+}
+
+} // namespace
+
+json::Object to_json(const Sketch &sketch) {
+    json::Array entities, constraints;
+    for (const auto &e : sketch.entities)
+        entities.push_back({to_json(e)});
+    for (const auto &c : sketch.constraints)
+        constraints.push_back({to_json(c)});
+    json::Object out{{"entities", {entities}}, {"constraints", {constraints}}};
+    // Only a number that the IDs do not tell: one that was given to something that is gone.
+    const auto keep = [&](const char *name, long last, const auto &list) {
+        if (last > highest(list))
+            out.emplace(name, json::Value{static_cast<double>(last)});
+    };
+    keep("lastEntity", sketch.last_entity, sketch.entities);
+    keep("lastConstraint", sketch.last_rule, sketch.constraints);
+    return out;
+}
+
+std::variant<Sketch, std::string> from_json(const json::Object &params) {
+    Sketch sketch;
+    const auto list = [&](const char *name) -> const json::Array * {
+        const auto found = params.find(name);
+        return found == params.end() ? nullptr : found->second.as<json::Array>();
+    };
+    const auto *entities = list("entities");
+    const auto *constraints = list("constraints");
+    if (!entities || !constraints)
+        return std::string("a sketch has a list of `entities` and one of `constraints`");
+    for (std::size_t i = 0; i < entities->size(); ++i) {
+        const auto where = "entities[" + std::to_string(i) + "]";
+        const auto *o = (*entities)[i].as<json::Object>();
+        if (!o)
+            return "`" + where + "` must be an object";
+        auto e = entity_from(*o, where);
+        if (auto *error = std::get_if<std::string>(&e))
+            return *error;
+        sketch.entities.push_back(std::move(std::get<Entity>(e)));
+    }
+    for (std::size_t i = 0; i < constraints->size(); ++i) {
+        const auto where = "constraints[" + std::to_string(i) + "]";
+        const auto *o = (*constraints)[i].as<json::Object>();
+        if (!o)
+            return "`" + where + "` must be an object";
+        auto c = constraint_from(*o, where);
+        if (auto *error = std::get_if<std::string>(&c))
+            return *error;
+        sketch.constraints.push_back(std::move(std::get<Constraint>(c)));
+    }
+    const auto last = [&](const char *name, const auto &of) {
+        const auto found = params.find(name);
+        const auto *number = found == params.end() ? nullptr : found->second.as<double>();
+        return std::max(highest(of), number && *number > 0 && *number < 1e9 ? static_cast<long>(*number) : 0L);
+    };
+    sketch.last_entity = last("lastEntity", sketch.entities);
+    sketch.last_rule = last("lastConstraint", sketch.constraints);
+    return sketch;
+}
+
+} // namespace sketch

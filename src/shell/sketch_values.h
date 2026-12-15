@@ -79,6 +79,11 @@ public:
     void setReason(const QString &reason);
     /** Types a character into the first field that has nothing typed in it. */
     void type(const QString &character);
+    /**
+     * Takes a key that came to the view while the fields are shown, before it is a shortcut: what a size begins with goes into
+     * the first field, and Tab goes there. With `negative` a minus is such a key. False when it is none of these.
+     */
+    bool take(QKeyEvent &event, bool negative);
     /** Puts the focus into the first field. */
     void enter();
     /** Whether a field has the focus. */
