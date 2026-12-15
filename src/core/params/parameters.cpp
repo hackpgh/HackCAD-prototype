@@ -10,8 +10,6 @@
 namespace core::params {
 namespace {
 
-constexpr double SHORTEST = 0.001, LONGEST = 1e6; ///< What a length setting can be, as `length` in hc_schema.json.
-
 /** The text of a member that is there. */
 std::string member(const json::Value &value, std::string_view name) {
     const auto *found = value.member(name);
@@ -19,42 +17,47 @@ std::string member(const json::Value &value, std::string_view name) {
     return text ? *text : std::string();
 }
 
-/** Small letters. */
-std::string lower(std::string_view text) {
-    std::string result(text);
-    std::transform(result.begin(), result.end(), result.begin(), [](char c) { return c >= 'A' && c <= 'Z' ? char(c - 'A' + 'a') : c; });
-    return result;
+/** Whether the ID of what a name stands for is one of these, or belongs to one, as `printer.slip` does to `printer`. */
+bool is_among(const std::set<std::string, std::less<>> &ids, const std::string &id) {
+    if (ids.contains(id))
+        return true;
+    const auto point = id.rfind('.');
+    return point != std::string::npos && ids.contains(std::string_view(id).substr(0, point));
 }
 
 /** Works out parameters in the order of their uses, each once. */
 class Settler {
   public:
-    explicit Settler(const Model &model) : model_(model) {
+    explicit Settler(const Model &model) : model_(model), names_(model) {
         for (std::size_t i = 0; i < model.parameters.size(); ++i)
-            index_.emplace(model.parameters[i]->name, i);
+            index_.emplace(model.parameters[i]->id, i);
         values_.resize(model.parameters.size());
         state_.resize(model.parameters.size(), State::waiting);
-        names_.reserve(model.parameters.size());
+        used_.reserve(model.parameters.size());
         for (const auto &parameter : model.parameters)
-            names_.push_back(names_in(parameter->formula));
+            used_.push_back(names_.meanings(parameter->formula, formula_scope(*parameter)));
     }
 
-    /** Marks the parameters with these IDs and all that use them, directly or not. */
+    /** Marks the parameters with these IDs, those that use one of the values from outside, and all that use them, directly or not. */
     void reach(const std::vector<std::string> &ids) {
+        const std::set<std::string, std::less<>> wanted(ids.begin(), ids.end());
         std::map<std::string, std::vector<std::size_t>, std::less<>> users;
-        for (std::size_t i = 0; i < model_.parameters.size(); ++i)
-            for (const auto &name : names_[i])
-                users[name].push_back(i);
         std::deque<std::size_t> todo;
-        for (std::size_t i = 0; i < model_.parameters.size(); ++i)
-            if (std::find(ids.begin(), ids.end(), model_.parameters[i]->id) != ids.end())
+        for (std::size_t i = 0; i < model_.parameters.size(); ++i) {
+            bool starts = wanted.contains(model_.parameters[i]->id);
+            for (const auto &id : used_[i]) {
+                users[id].push_back(i);
+                starts = starts || (!id.empty() && is_among(wanted, id));
+            }
+            if (starts)
                 todo.push_back(i);
+        }
         while (!todo.empty()) {
             const auto i = todo.front();
             todo.pop_front();
             if (!reached_.insert(i).second)
                 continue;
-            if (const auto found = users.find(model_.parameters[i]->name); found != users.end())
+            if (const auto found = users.find(model_.parameters[i]->id); found != users.end())
                 todo.insert(todo.end(), found->second.begin(), found->second.end());
         }
     }
@@ -85,12 +88,12 @@ class Settler {
         state_[start] = State::working;
         while (!steps.empty()) {
             auto &[i, next] = steps.back();
-            if (next == names_[i].size()) {
+            if (next == used_[i].size()) {
                 finish(i);
                 steps.pop_back();
                 continue;
             }
-            const auto used = index_.find(names_[i][next++]);
+            const auto used = index_.find(used_[i][next++]);
             if (used != index_.end() && reached_.contains(used->second) && state_[used->second] == State::waiting) {
                 state_[used->second] = State::working;
                 steps.push_back({used->second});
@@ -102,10 +105,9 @@ class Settler {
     void finish(std::size_t i) {
         const auto &parameter = *model_.parameters[i];
         auto result = evaluate(parameter.formula, parameter.typed, [&](std::string_view name) -> std::optional<Result> {
-            const auto found = index_.find(name);
-            if (found == index_.end())
-                return std::nullopt;
-            return value(found->second);
+            const auto scope = formula_scope(parameter);
+            const auto found = index_.find(names_.meaning(name, scope));
+            return found == index_.end() ? names_.value(name, scope) : value(found->second);
         });
         if (const auto *quantity = std::get_if<Quantity>(&result))
             result = as_kind(*quantity, parameter.kind);
@@ -120,73 +122,72 @@ class Settler {
             return model_.parameters[i]->value;
         if (state_[i] == State::done)
             return *values_[i];
-        const auto circle = loop_from(model_, model_.parameters[i]->name);
+        const auto circle = loop_from(model_, model_.parameters[i]->id);
         return Problem{circle ? loop_text(*circle) : "This goes round in a circle", 0};
     }
 
     const Model &model_;
-    std::map<std::string, std::size_t, std::less<>> index_;
+    const Names names_;
+    std::map<std::string, std::size_t, std::less<>> index_; ///< By ID.
     std::vector<std::optional<Result>> values_;
     std::vector<State> state_;
-    std::vector<std::vector<std::string>> names_; ///< That each formula uses.
+    std::vector<std::vector<std::string>> used_; ///< The IDs of what the names in each formula stand for.
     std::set<std::size_t> reached_;
     std::vector<std::string> order_;
 };
 
 } // namespace
 
-Lookup lookup(const Model &model) {
-    return [&model](std::string_view name) -> std::optional<Result> {
-        if (const auto *parameter = named(model, name))
-            return parameter->value;
-        return std::nullopt;
-    };
-}
+Units typed_in(const Model &model) { return model.units == Units::mm ? Units::mm : Units::inch_fractions; }
 
-const Parameter *named(const Model &model, std::string_view name, bool any_case) {
-    for (const auto &parameter : model.parameters)
-        if (parameter->name == name || (any_case && lower(parameter->name) == lower(name)))
-            return parameter.get();
-    return nullptr;
+void change_features(Model &model, const std::function<std::optional<Feature>(const Part &, const Feature &)> &changed) {
+    for (auto &part : model.parts) {
+        auto features = part->features;
+        bool touched = false;
+        for (auto &feature : features)
+            if (auto copy = changed(*part, *feature)) {
+                feature = std::make_shared<const Feature>(std::move(*copy));
+                touched = true;
+            }
+        if (!touched)
+            continue;
+        Part copy = *part;
+        copy.features = std::move(features);
+        part = std::make_shared<const Part>(std::move(copy));
+    }
 }
 
 std::vector<std::string> settle(Model &model, const std::vector<std::string> &changed) {
     Settler settler(model);
     settler.reach(changed);
     settler.run();
-    std::set<std::string, std::less<>> names;
+    std::set<std::string, std::less<>> ids(changed.begin(), changed.end());
     for (const auto i : settler.reached()) {
-        names.insert(model.parameters[i]->name);
+        ids.insert(model.parameters[i]->id);
         Parameter copy = *model.parameters[i];
         copy.value = settler.result(i);
+        if (const auto *quantity = std::get_if<Quantity>(&copy.value))
+            copy.last = *quantity;
         model.parameters[i] = std::make_shared<const Parameter>(std::move(copy));
     }
-    for (auto &part : model.parts) {
-        bool touched = false;
-        auto features = part->features;
-        for (auto &feature : features) {
-            const bool uses_one = std::any_of(feature->formulas.begin(), feature->formulas.end(), [&](const auto &field) {
-                const auto used = names_in(member(field.second, "formula"));
-                return std::any_of(used.begin(), used.end(), [&](const std::string &name) { return names.contains(name); });
-            });
-            if (!uses_one)
-                continue;
-            Feature copy = *feature;
-            for (const auto &[field, formula] : copy.formulas) {
-                const auto result = field_value(model, formula, Kind::length);
-                if (const auto *quantity = std::get_if<Quantity>(&result);
-                    quantity && quantity->value > SHORTEST && quantity->value <= LONGEST)
-                    copy.params[field] = json::Value{quantity->value};
-            }
-            feature = std::make_shared<const Feature>(std::move(copy));
-            touched = true;
+    const auto settled = model; // what the names stand for, while the features change
+    const Names names(settled);
+    change_features(model, [&](const Part &part, const Feature &feature) -> std::optional<Feature> {
+        const bool uses_one = std::any_of(feature.formulas.begin(), feature.formulas.end(), [&](const auto &field) {
+            const auto used = names.meanings(member(field.second, "formula"), part.id);
+            return std::any_of(used.begin(), used.end(), [&](const std::string &id) { return is_among(ids, id); });
+        });
+        if (!uses_one)
+            return std::nullopt;
+        Feature copy = feature;
+        for (const auto &[field, formula] : copy.formulas) {
+            const auto result = field_value(names, part.id, formula, Kind::length);
+            if (const auto *quantity = std::get_if<Quantity>(&result);
+                quantity && quantity->value > SHORTEST && quantity->value <= LONGEST)
+                copy.params[field] = json::Value{quantity->value};
         }
-        if (touched) {
-            Part copy = *part;
-            copy.features = std::move(features);
-            part = std::make_shared<const Part>(std::move(copy));
-        }
-    }
+        return copy;
+    });
     return settler.order();
 }
 
@@ -197,21 +198,23 @@ void settle_all(Model &model) {
     settle(model, all);
 }
 
-std::optional<std::vector<std::string>> loop_from(const Model &model, std::string_view name) {
-    std::map<std::string, std::string, std::less<>> came_from; // the name before each one reached
-    std::deque<std::string> todo{std::string(name)};
+std::optional<std::vector<std::string>> loop_from(const Model &model, std::string_view id) {
+    const Names names(model);
+    std::map<std::string, std::string, std::less<>> came_from; // the ID before each one reached
+    std::deque<std::string> todo{std::string(id)};
+    const auto said = [&](const std::string &one) { return names.written(*names.parameter(one), PROJECT); };
     while (!todo.empty()) {
         const auto here = todo.front();
         todo.pop_front();
-        const auto *parameter = named(model, here);
+        const auto *parameter = names.parameter(here);
         if (!parameter)
             continue;
-        for (const auto &next : names_in(parameter->formula)) {
-            if (next == name) {
-                std::vector<std::string> path{next};
-                for (auto at = here; at != name; at = came_from[at])
-                    path.push_back(at);
-                path.push_back(std::string(name));
+        for (const auto &next : names.meanings(parameter->formula, formula_scope(*parameter))) {
+            if (next == id) {
+                std::vector<std::string> path{said(next)};
+                for (auto at = here; at != id; at = came_from[at])
+                    path.push_back(said(at));
+                path.push_back(said(next));
                 std::reverse(path.begin(), path.end());
                 return path;
             }
@@ -237,30 +240,34 @@ std::string loop_text(const std::vector<std::string> &names) {
     return text;
 }
 
-std::vector<Use> uses(const Model &model, std::string_view name) {
+std::vector<Use> uses(const Model &model, std::string_view id) {
     std::vector<Use> result;
-    const auto names = [&](std::string_view formula) {
-        const auto found = names_in(formula);
-        return std::find(found.begin(), found.end(), name) != found.end();
+    const Names names(model);
+    const auto is_used = [&](std::string_view formula, std::string_view scope) {
+        const auto found = names.meanings(formula, scope);
+        return std::find(found.begin(), found.end(), id) != found.end();
     };
     for (const auto &parameter : model.parameters)
-        if (parameter->name != name && names(parameter->formula))
-            result.push_back({"parameter", parameter->id, "", parameter->name});
+        if (parameter->id != id && is_used(parameter->formula, formula_scope(*parameter)))
+            result.push_back({"parameter", parameter->id, "", parameter->name, parameter->scope == PROJECT ? "" : parameter->scope});
     for (const auto &part : model.parts)
         for (const auto &feature : part->features)
             for (const auto &[field, formula] : feature->formulas)
-                if (names(member(formula, "formula")))
-                    result.push_back({"feature", feature->id, field, feature->name});
+                if (is_used(member(formula, "formula"), part->id))
+                    result.push_back({"feature", feature->id, field, feature->name, part->id});
     return result;
 }
 
-Result field_value(const Model &model, const json::Value &formula, Kind field) {
+Result field_value(const Names &names, std::string_view scope, const json::Value &formula, Kind field) {
     const auto typed = member(formula, "typed") == "in" ? Units::inch_fractions : Units::mm;
-    auto result = evaluate(member(formula, "formula"), typed, lookup(model));
+    auto result = evaluate(member(formula, "formula"), typed,
+                           [&](std::string_view name) { return names.value(name, scope); });
     if (const auto *quantity = std::get_if<Quantity>(&result))
         return as_kind(*quantity, field);
     return result;
 }
+
+std::string formula_text(const json::Value &formula) { return member(formula, "formula"); }
 
 std::string as_formula(const Quantity &value) {
     if (value.kind == Kind::yes_no)

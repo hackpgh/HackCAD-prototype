@@ -23,7 +23,7 @@ params::Result nothing_named(std::string_view formula, core::Units units = core:
 params::Result in_field(const core::Document &document, const std::string &formula, Kind kind) {
     const auto model = document.snapshot();
     const bool mm = model->units == core::Units::mm;
-    return params::field_value(*model, {json::Object{{"formula", {formula}}, {"typed", {std::string(mm ? "mm" : "in")}}}}, kind);
+    return params::field_value(params::Names(*model), params::PROJECT, {json::Object{{"formula", {formula}}, {"typed", {std::string(mm ? "mm" : "in")}}}}, kind);
 }
 
 double number(const params::Result &result) {
@@ -186,7 +186,8 @@ TEST(params, kinds_are_kept_apart) {
     run(document, add("wall", "2 mm", "length"));
     run(document, add("tilt", "15 deg", "angle"));
     const auto kind = [](const params::Result &result) { return std::get<params::Quantity>(result).kind; };
-    const auto names = params::lookup(*document.snapshot());
+    const auto model = document.snapshot();
+    const auto names = params::lookup(*model);
     const auto triple = params::evaluate("wall * 3", core::Units::mm, names);
     EXPECT_NEAR(number(triple), 6, 1e-9);
     EXPECT_EQ(kind(triple), Kind::length);

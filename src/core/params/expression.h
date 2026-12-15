@@ -74,8 +74,8 @@ bool is_single_name(std::string_view formula);
 /** The numbers without a unit in a formula: for each, the place in the text after its last digit. */
 std::vector<std::size_t> plain_numbers(std::string_view formula);
 
-/** The formula with every use of a name replaced by a text; the rest stays as it was typed. */
-std::string replace_name(std::string_view formula, std::string_view name, std::string_view text);
+/** The formula with the text that `with` gives in the place of each name; the rest, and a name it gives nothing for, stays. */
+std::string replace_names(std::string_view formula, const std::function<std::optional<std::string>(const std::string &name)> &with);
 
 /** Why a text cannot be the name of a parameter (R-PRM-001 C1, C2); nothing when it can. Names of others are not looked at. */
 std::optional<std::string> name_problem(std::string_view name);

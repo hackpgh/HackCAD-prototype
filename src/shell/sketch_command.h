@@ -1,6 +1,6 @@
 /**
  * @file
- * The commands that the sketch mode sends to the core.
+ * The text of commands that the app sends to the core.
  */
 #pragma once
 

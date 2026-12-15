@@ -32,6 +32,17 @@
     },
     "not_in_mockup": []
   },
+  "DLG-PARAM-03": {
+    "title": "Paste a parameter set",
+    "clauses": {
+      "E1": "Heading | \"Add 2 parameters from Gridfinity\" | the set's name and count",
+      "E2": "Rows | each name with its value | in the order of the set",
+      "E3": "Choice on a clash | Keep mine · Use theirs · Add as a new name, below each other, with a field for the new name | shown below a name that already exists with another value; Keep mine is selected",
+      "E4": "Group | the group the parameters go into | pre-filled with the set's name",
+      "E5": "Add and Cancel | fixed labels | Add brings in the whole set at once"
+    },
+    "not_in_mockup": []
+  },
   "DLG-SHELL-01": {
     "title": "Project type and tool sets",
     "clauses": {
@@ -73,6 +84,24 @@
       "E3": "Tangent plane here | shown for a curved face | starts the sketch on the plane that touches the face at the clicked point",
       "E4": "Projected sketch | shown for a curved face | starts a flat sketch whose shapes are projected onto the curved face by the feature that uses it",
       "E5": "Use this face anyway | shown for a flat face | starts the sketch on the face itself"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-PARAM-01": {
+    "title": "Parameters panel",
+    "clauses": {
+      "E1": "+ Add button | fixed label | opens an empty row in the selected group with the name field focused",
+      "E2": "Parameter row | name, value field (SCR-PARAM-02), result in project units, and the number of features that use it | Enter accepts and opens the next row; Tab moves between fields",
+      "E3": "Yes/no row | a name and a Yes / No switch | created by typing yes or no as the value",
+      "E4": "Scope headings | Project first, then each part that has its own by its name, Printer, Material and Library parts; below the last two a heading per part | only scopes that have values; collapsible; read-only scopes show a lock",
+      "E5": "Group headings | named by the member, such as System and Bin | drag a row to another group; a group's menu has Rename, Copy set and Remove group",
+      "E6": "Where it lives link | on printer and material rows: \"From Prusa MK4\" | opens the printer profile or the stock",
+      "E7": "Search field | \"Find a parameter\" | filters by name",
+      "E8": "Variants tab | beside Values | opens SCR-PARAM-03",
+      "E9": "Done button | fixed label | closes the panel",
+      "E10": "Uses list | on hover or on the count: \"Width of Sketch 1, Extrude 2 distance\" | a click goes to that use",
+      "E11": "More button | \"More ▾\" | the menu of I2 for the chosen rows",
+      "E12": "Paste set button | \"Paste set…\" | opens DLG-PARAM-03 with the set on the clipboard; says so in a line above the buttons when there is none"
     },
     "not_in_mockup": []
   },

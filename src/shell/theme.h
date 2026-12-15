@@ -19,6 +19,9 @@ QPalette themePalette(Theme theme);
 /** The size in points of the smallest text of the system: 11 on macOS, 8 elsewhere (UXR-SHELL-004), times the interface scale. */
 double smallestText();
 
+/** The colour of a text about what is wrong, readable on the window and in a field. */
+QColor wrongColour(const QPalette &palette);
+
 /** The font for what is less important, such as the description of a tool: 1.5 pt at 100 % smaller, but not below `smallest`. */
 QFont smallFont(QFont font, double smallest = smallestText());
 

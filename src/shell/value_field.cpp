@@ -2,6 +2,7 @@
 
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "theme.h"
 
 #include <QAccessible>
 #include <QFocusEvent>
@@ -26,11 +27,6 @@ namespace {
 
 constexpr int MOST_NAMES = 8; ///< How many names the list shows at once.
 
-/** The colour of what is wrong, readable on the window and in a field. */
-QColor wrongColour(const QPalette &palette) {
-    return palette.window().color().lightness() < 128 ? QColor(0xff9a92) : QColor(0xb3261e);
-}
-
 /** A formula without the = that may stand before it. */
 QString bare(const QString &formula) {
     const auto text = formula.trimmed();
@@ -52,7 +48,7 @@ bool isNumber(const QString &formula) {
 
 /** The parameter name that is being typed before the cursor; nothing when there is none to offer. */
 std::optional<QString> wordBefore(const QString &before) {
-    static const QRegularExpression last(QStringLiteral("([\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)$"));
+    static const QRegularExpression last(QStringLiteral("[\\p{L}_][\\p{L}\\p{M}\\p{N}_]*(\\.[\\p{L}\\p{M}\\p{N}_]*)?$"));
     static const QRegularExpression afterNumber(QStringLiteral("[\\d.]\\s*$")); // what follows a number is a unit
     const auto match = last.match(before);
     if (!match.hasMatch())
@@ -164,11 +160,7 @@ ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
 
 QLineEdit *ValueField::line() const { return m_line; }
 
-FormulaResult ValueField::read(const QString &text) const {
-    const auto parameters = readParameters(m_project);
-    const bool parameter = std::any_of(parameters.begin(), parameters.end(), [this](const auto &one) { return one.id == m_owner; });
-    return readFormula(m_project, text, m_kind, parameter ? m_owner : QString());
-}
+FormulaResult ValueField::read(const QString &text) const { return readFormula(m_project, text, m_kind, m_owner); }
 
 void ValueField::setFormula(const QString &formula) {
     m_formula = m_former = formula;
@@ -233,7 +225,7 @@ void ValueField::showRest() {
         showProblem(result, false);
         return;
     }
-    const auto names = namesIn(formula, readParameters(m_project));
+    const auto names = namesIn(formula, namesFor(m_project, m_owner));
     if (isPlainNumber(formula))
         m_line->setText(result.shown);
     else if (isNumber(formula))
@@ -358,13 +350,13 @@ void ValueField::offer() {
     m_names->clear();
     const auto word = wordBefore(m_line->text().left(m_line->cursorPosition()));
     if (word) {
-        for (const auto &parameter : readParameters(m_project)) {
-            if (parameter.id == m_owner || !parameter.name.startsWith(*word, Qt::CaseInsensitive))
+        for (const auto &[name, parameter] : namesFor(m_project, m_owner)) {
+            if (parameter.id == m_owner || !name.startsWith(*word, Qt::CaseInsensitive))
                 continue;
             const auto value = parameter.result.shown;
-            auto *item = new QListWidgetItem(parameter.name + QStringLiteral("   ") + value, m_names);
-            item->setData(Qt::UserRole, parameter.name);
-            item->setData(Qt::AccessibleTextRole, QString(parameter.name + QStringLiteral(", ") + value));
+            auto *item = new QListWidgetItem(name + QStringLiteral("   ") + value, m_names);
+            item->setData(Qt::UserRole, name);
+            item->setData(Qt::AccessibleTextRole, QString(name + QStringLiteral(", ") + value));
         }
     }
     if (!m_names->count() || !m_editing) {
@@ -414,16 +406,16 @@ void ValueField::showHover() {
     m_other->setVisible(!others.isEmpty());
 
     QStringList uses;
-    const auto parameters = readParameters(m_project);
-    const auto names = namesIn(formula, parameters);
-    for (const auto &parameter : parameters) {
-        if (!names.contains(parameter.name))
+    const auto known = namesFor(m_project, m_owner);
+    const auto names = namesIn(formula, known);
+    for (const auto &[name, parameter] : known) {
+        if (!names.contains(name))
             continue;
         QStringList places;
         for (const auto &use : parameter.uses)
             if (use.id != m_owner && !places.contains(use.name))
                 places << use.name;
-        uses << parameter.name + QStringLiteral(": ") + (places.isEmpty() ? tr("no other use") : places.join(QStringLiteral(", ")));
+        uses << name + QStringLiteral(": ") + (places.isEmpty() ? tr("no other use") : places.join(QStringLiteral(", ")));
     }
     m_uses->setText(uses.join(QLatin1Char('\n')));
     m_uses->setVisible(!uses.isEmpty());

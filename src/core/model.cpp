@@ -1,10 +1,13 @@
 #include "core/model.h"
 
+#include "core/params/names.h"
 #include "core/params/parameters.h"
 #include "core/schema.h"
 
 #include <algorithm>
 #include <initializer_list>
+#include <memory>
+#include <optional>
 #include <set>
 
 namespace core {
@@ -58,6 +61,37 @@ json::Object without(const json::Value &value, std::initializer_list<std::string
     return result;
 }
 
+/** A printer or a stock as JSON. */
+json::Value source_to_json(const Source &source) {
+    json::Object values;
+    for (const auto &[name, value] : source.values)
+        values.emplace(name, json::Value{value});
+    return with(source.unknown, {{"id", {source.id}}, {"name", {source.name}}, {"values", {std::move(values)}}});
+}
+
+/** Reads a parameter that the schema has checked; refuses one that does not fit those read so far. */
+std::optional<Refusal> read_parameter(const json::Value &value, Model &model, std::set<std::string> &seen) {
+    Parameter parameter{text(value, "id"), text(value, "name"), text(value, "formula"),
+                        *params::kind_named(text(value, "kind")), text(value, "typed") == "mm" ? Units::mm : Units::inch_fractions,
+                        text(value, "scope"), value.member("group") ? text(value, "group") : std::string()};
+    parameter.unknown = without(value, {"id", "name", "formula", "kind", "typed", "scope", "group", "exposed", "last"});
+    if (const auto *exposed = value.member("exposed"))
+        parameter.exposed = *exposed->as<bool>();
+    if (const auto *last = value.member("last"))
+        parameter.last = params::Quantity{parameter.kind, *last->as<double>(), params::unit_of(parameter.typed)};
+    if (!was_given(parameter.id, "parameter", model) || !seen.insert(parameter.id).second)
+        return Refusal{"`id` of a parameter is used twice or does not fit `lastNumbers`: " + parameter.id};
+    if (auto problem = params::name_problem(parameter.name))
+        return Refusal{"The parameter " + parameter.id + " has a name that cannot be used: " + *problem};
+    const bool in_project = parameter.scope == params::PROJECT;
+    if (in_project ? parameter.exposed : !params::part_of(model, parameter.scope))
+        return Refusal{"`scope` of the parameter " + parameter.id + " names no part: " + parameter.scope};
+    if (params::named(model, parameter.name, true, parameter.scope))
+        return Refusal{"Two parameters are called " + parameter.name};
+    model.parameters.push_back(std::make_shared<const Parameter>(std::move(parameter)));
+    return std::nullopt;
+}
+
 } // namespace
 
 Changes compare(const Model &before, const Model &after) {
@@ -71,7 +105,7 @@ Changes compare(const Model &before, const Model &after) {
             result.added.push_back(item.entity);
             continue;
         }
-        if (item.part ? item.part->name != found->second.part->name : item.feature != found->second.feature)
+        if (item.part ? (item.part->name != found->second.part->name || item.part->stock != found->second.part->stock) : item.feature != found->second.feature)
             result.changed.push_back(item.entity);
         old.erase(found);
     }
@@ -99,6 +133,8 @@ Changes compare(const Model &before, const Model &after) {
         result.changed.push_back({"setting", "type"});
     if (before.tool_sets != after.tool_sets)
         result.changed.push_back({"setting", "toolSets"});
+    if (before.printer != after.printer)
+        result.changed.push_back({"setting", "printer"});
     return result;
 }
 
@@ -115,8 +151,10 @@ json::Value to_json(const Model &model) {
                 known.emplace("formulas", json::Value{feature->formulas});
             features.push_back(with(feature->unknown, std::move(known)));
         }
-        parts.push_back(
-            with(part->unknown, {{"id", {part->id}}, {"name", {part->name}}, {"features", {std::move(features)}}}));
+        json::Object known{{"id", {part->id}}, {"name", {part->name}}, {"features", {std::move(features)}}};
+        if (part->stock)
+            known.emplace("stock", source_to_json(*part->stock));
+        parts.push_back(with(part->unknown, std::move(known)));
     }
     json::Object known{{"lastNumbers", {std::move(last_numbers)}}, {"parts", {std::move(parts)}}};
     if (!model.parameters.empty()) {
@@ -130,10 +168,16 @@ json::Value to_json(const Model &model) {
                                 {"scope", {parameter->scope}}};
             if (!parameter->group.empty())
                 fields.emplace("group", json::Value{parameter->group});
+            if (parameter->exposed)
+                fields.emplace("exposed", json::Value{true});
+            if (parameter->last && std::holds_alternative<params::Problem>(parameter->value))
+                fields.emplace("last", json::Value{parameter->last->value});
             parameters.push_back(with(parameter->unknown, std::move(fields)));
         }
         known.emplace("parameters", json::Value{std::move(parameters)});
     }
+    if (model.printer)
+        known.emplace("printer", source_to_json(*model.printer));
     return with(model.unknown, std::move(known));
 }
 
@@ -151,18 +195,29 @@ json::Object outline_of(const Model &model) {
     return {{"toolSets", {std::move(tool_sets)}}, {"parts", {std::move(parts)}}};
 }
 
+std::shared_ptr<const Source> read_source(const json::Value &value) {
+    Source source{text(value, "id"), text(value, "name"), {}, without(value, {"id", "name", "values"})};
+    for (const auto &[name, number] : *value.member("values")->as<json::Object>())
+        source.values.emplace(name, *number.as<double>());
+    return std::make_shared<const Source>(std::move(source));
+}
+
 std::variant<Model, Refusal> from_json(const json::Value &document) {
     if (auto problem = schema::check(document, *schema::definition("document")))
         return Refusal{*problem};
 
     Model model;
-    model.unknown = without(document, {"lastNumbers", "parts", "parameters"});
+    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
+    if (const auto *printer = document.member("printer"))
+        model.printer = read_source(*printer);
     std::set<std::string> seen;
     std::size_t place = 0;
     for (const auto &part_value : *document.member("parts")->as<json::Array>()) {
-        Part part{text(part_value, "id"), text(part_value, "name"), {}, without(part_value, {"id", "name", "features"})};
+        Part part{text(part_value, "id"), text(part_value, "name"), {}, without(part_value, {"id", "name", "features", "stock"})};
+        if (const auto *stock = part_value.member("stock"))
+            part.stock = read_source(*stock);
         if (!was_given(part.id, "part", model) || !seen.insert(part.id).second)
             return Refusal{"`id` of a part is used twice or does not fit `lastNumbers`: " + part.id};
         for (const auto &value : *part_value.member("features")->as<json::Array>()) {
@@ -183,19 +238,9 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         ++place;
     }
     if (const auto *parameters = document.member("parameters")) {
-        for (const auto &value : *parameters->as<json::Array>()) {
-            Parameter parameter{text(value, "id"), text(value, "name"), text(value, "formula"),
-                                *params::kind_named(text(value, "kind")), text(value, "typed") == "mm" ? Units::mm : Units::inch_fractions,
-                                text(value, "scope"), value.member("group") ? text(value, "group") : std::string()};
-            parameter.unknown = without(value, {"id", "name", "formula", "kind", "typed", "scope", "group"});
-            if (!was_given(parameter.id, "parameter", model) || !seen.insert(parameter.id).second)
-                return Refusal{"`id` of a parameter is used twice or does not fit `lastNumbers`: " + parameter.id};
-            if (auto problem = params::name_problem(parameter.name))
-                return Refusal{"The parameter " + parameter.id + " has a name that cannot be used: " + *problem};
-            if (params::named(model, parameter.name, true))
-                return Refusal{"Two parameters are called " + parameter.name};
-            model.parameters.push_back(std::make_shared<const Parameter>(std::move(parameter)));
-        }
+        for (const auto &value : *parameters->as<json::Array>())
+            if (auto refused = read_parameter(value, model, seen))
+                return *refused;
     }
     params::settle_all(model);
     return model;

@@ -5,12 +5,20 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <memory>
+#include <vector>
 
 namespace core::params {
 namespace {
 
-/** The units that a project's plain numbers count in; both sorts of inches count as one. */
-Units typed_in(const Model &model) { return model.units == Units::mm ? Units::mm : Units::inch_fractions; }
+/** Where something is used, as the schema describes it. */
+json::Value write(const std::vector<Use> &uses) {
+    json::Array result;
+    for (const auto &use : uses)
+        result.push_back({json::Object{{"kind", {use.kind}}, {"id", {use.id}}, {"name", {use.name}},
+                                       {"field", {use.field}}, {"part", {use.part}}}});
+    return {std::move(result)};
+}
 
 /** A result as the schema describes it. */
 json::Value write(const Result &result, const Display &display) {
@@ -53,7 +61,7 @@ std::string shown_formula(const Model &model, const Parameter &parameter) {
     constexpr std::size_t MOST = 10; // 2 to this power ways are tried
     if (unit_of(parameter.typed) == unit_of(present) || !value || parameter.kind != Kind::length || places.empty())
         return parameter.formula;
-    const auto names = lookup(model);
+    const auto names = lookup(model, formula_scope(parameter));
     const auto same = [&](const std::string &formula) {
         const auto result = evaluate(formula, present, names);
         const auto *quantity = std::get_if<Quantity>(&result);
@@ -84,23 +92,33 @@ std::string shown_formula(const Model &model, const Parameter &parameter) {
 json::Value read_parameters(const Session &session, const json::Value &) {
     const auto model = session.document().snapshot();
     const auto display = display_of(*model);
-    json::Array all;
+    json::Array all, outside;
     for (const auto &parameter : model->parameters) {
-        json::Array used;
-        for (auto &use : uses(*model, parameter->name))
-            used.push_back({json::Object{{"kind", {std::move(use.kind)}}, {"id", {std::move(use.id)}},
-                                         {"name", {std::move(use.name)}}, {"field", {std::move(use.field)}}}});
-        all.push_back({json::Object{{"id", {parameter->id}},
-                                    {"name", {parameter->name}},
-                                    {"formula", {parameter->formula}},
-                                    {"text", {shown_formula(*model, *parameter)}},
-                                    {"kind", {std::string(name_of(parameter->kind))}},
-                                    {"scope", {parameter->scope}},
-                                    {"group", {parameter->group}},
-                                    {"result", write(parameter->value, display)},
-                                    {"uses", {std::move(used)}}}});
+        json::Object row{{"id", {parameter->id}},
+                         {"name", {parameter->name}},
+                         {"formula", {parameter->formula}},
+                         {"text", {shown_formula(*model, *parameter)}},
+                         {"kind", {std::string(name_of(parameter->kind))}},
+                         {"scope", {parameter->scope}},
+                         {"exposed", {parameter->exposed}},
+                         {"group", {parameter->group}},
+                         {"result", write(parameter->value, display)},
+                         {"uses", write(uses(*model, parameter->id))}};
+        if (parameter->last && std::holds_alternative<Problem>(parameter->value))
+            row.emplace("last", json::Value{show(*parameter->last, display).text});
+        if (const auto *hidden = parameter->scope == PROJECT ? nullptr : named(*model, parameter->name))
+            if (const auto *value = std::get_if<Quantity>(&hidden->value))
+                row.emplace("hides", json::Value{show(*value, display).text});
+        all.push_back({std::move(row)});
     }
-    return {json::Object{{"parameters", {std::move(all)}}}};
+    for (const auto &given : given_values(*model))
+        outside.push_back({json::Object{{"id", {given.id}},
+                                        {"name", {given.name}},
+                                        {"part", {given.part}},
+                                        {"source", {json::Object{{"id", {given.source->id}}, {"name", {given.source->name}}}}},
+                                        {"result", write(Quantity{Kind::length, given.value}, display)},
+                                        {"uses", write(uses(*model, given.id))}}});
+    return {json::Object{{"parameters", {std::move(all)}}, {"outside", {std::move(outside)}}}};
 }
 
 json::Value read_expression(const Session &session, const json::Value &args) {
@@ -109,18 +127,26 @@ json::Value read_expression(const Session &session, const json::Value &args) {
     const auto &formula = *args.member("formula")->as<std::string>();
     const auto *kind = args.member("kind");
     const auto *own = args.member("parameter");
-    auto result = evaluate(formula, typed_in(model), lookup(model));
-    if (own && std::holds_alternative<Quantity>(result)) // the same with the formula in its place, where a loop shows
-        for (auto &parameter : model.parameters)
-            if (parameter->id == *own->as<std::string>()) {
-                Parameter changed = *parameter;
-                changed.formula = formula;
-                const auto name = changed.name;
-                parameter = std::make_shared<const Parameter>(std::move(changed));
-                if (const auto circle = loop_from(model, name))
-                    result = Problem{loop_text(*circle), 0};
-                break;
-            }
+    const auto *owner = args.member("owner");
+    std::string scope(PROJECT);
+    if (owner) // a part, or a feature in one
+        for (const auto &part : model.parts)
+            if (const auto &id = *owner->as<std::string>();
+                part->id == id || std::any_of(part->features.begin(), part->features.end(), [&](const auto &f) { return f->id == id; }))
+                scope = part->id;
+    const auto edited = std::find_if(model.parameters.begin(), model.parameters.end(),
+                                     [&](const auto &parameter) { return own && parameter->id == *own->as<std::string>(); });
+    if (edited != model.parameters.end())
+        scope = formula_scope(**edited);
+    auto result = evaluate(formula, typed_in(model), lookup(model, scope));
+    if (edited != model.parameters.end() && std::holds_alternative<Quantity>(result)) {
+        // The same with the formula in its place, where a loop shows.
+        Parameter changed = **edited;
+        changed.formula = formula;
+        *edited = std::make_shared<const Parameter>(std::move(changed));
+        if (const auto circle = loop_from(model, (*edited)->id))
+            result = Problem{loop_text(*circle), 0};
+    }
     if (const auto *value = std::get_if<Quantity>(&result); value && kind)
         result = as_kind(*value, *kind_named(*kind->as<std::string>()));
     return write(result, display);

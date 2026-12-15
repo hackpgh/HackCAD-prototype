@@ -2,6 +2,7 @@
 
 #include "cards.h"
 #include "interface_scale.h"
+#include "lock.h"
 #include "pictures.h"
 #include "screen_part.h"
 #include "short_label.h"
@@ -28,27 +29,6 @@
 namespace {
 
 constexpr int CARDS_IN_A_ROW = 4;
-
-/** A padlock in the colour of the text beside it. */
-class Lock : public QWidget {
-public:
-    Lock() { setScaledFixedSize(*this, {12, 14}); }
-
-protected:
-    void paintEvent(QPaintEvent *) override {
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing);
-        painter.scale(interfaceScale(), interfaceScale());
-        const auto colour = palette().color(QPalette::PlaceholderText);
-        painter.setPen(QPen(colour, 1.5));
-        painter.drawArc(QRectF(3, 1, 6, 8), 0, 180 * 16);
-        painter.drawLine(QPointF(3, 5), QPointF(3, 7));
-        painter.drawLine(QPointF(9, 5), QPointF(9, 7));
-        painter.setPen(Qt::NoPen);
-        painter.setBrush(colour);
-        painter.drawRoundedRect(QRectF(1, 6, 10, 7), 1.5, 1.5);
-    }
-};
 
 /** A thin line between two rows. */
 class Separator : public QWidget {

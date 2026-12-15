@@ -8,6 +8,7 @@
 
 #include <initializer_list>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -17,15 +18,21 @@ namespace core::params {
 /** A command type by name. */
 using Command = std::pair<const char *, std::variant<Applied, Refusal> (*)(const Model &, const json::Value &)>;
 
-/** add_parameter, edit_parameter, rename_parameter and delete_parameter. */
+/** add_parameter, edit_parameter, rename_parameter, delete_parameter, move_parameter, set_printer, set_stock and paste_parameters. */
 std::vector<Command> commands();
+
+/** After a part got another name in `model`: lets formulas follow, as `rail.length`; refused when one cannot. */
+std::optional<Refusal> rename_part(const Model &before, Model &model, const std::string &part);
+
+/** After a part was taken out of `model`: takes its parameters out too; refused while something uses one of its settings. */
+std::optional<Refusal> delete_part(const Model &before, Model &model, const std::string &part);
 
 /**
  * Takes the length settings of a feature that the arguments give as formulas: works each out (refused when one has no
  * length, or one that cannot be), and keeps its text with the unit that its plain numbers are typed in. A setting given
- * as a number loses its formula. A plain-number parameter that is a whole formula becomes a length (R-PRM-002 C5).
+ * as a number loses its formula. `part` is the ID of the part that the feature is in, whose names count first. A plain-number parameter that is a whole formula becomes a length (R-PRM-002 C5).
  */
-std::optional<Refusal> take_formulas(Model &model, Feature &feature, const json::Value &args,
+std::optional<Refusal> take_formulas(Model &model, std::string_view part, Feature &feature, const json::Value &args,
                                      std::initializer_list<std::string_view> fields);
 
 } // namespace core::params

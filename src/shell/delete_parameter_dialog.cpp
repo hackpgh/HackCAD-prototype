@@ -3,11 +3,11 @@
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "selection.h"
+#include "sketch_command.h"
 
 #include <QButtonGroup>
 #include <QComboBox>
 #include <QHBoxLayout>
-#include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
 #include <QListWidget>
@@ -15,7 +15,6 @@
 #include <QRadioButton>
 #include <QSet>
 #include <QToolButton>
-#include <QUuid>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -29,14 +28,13 @@ bool runDelete(Project &project, const QString &id, const QJsonObject &replaceme
     QJsonObject arguments{{QStringLiteral("parameter"), id}};
     if (!replacement.isEmpty())
         arguments[QStringLiteral("replacement")] = replacement;
-    return project.execute(QJsonDocument(QJsonObject{{QStringLiteral("schema"), 1},
-                                                     {QStringLiteral("id"), QUuid::createUuid().toString(QUuid::WithoutBraces)},
-                                                     {QStringLiteral("type"), QStringLiteral("delete_parameter")},
-                                                     {QStringLiteral("args"), arguments}})
-                               .toJson(QJsonDocument::Compact));
+    return project.execute(commandText(QStringLiteral("delete_parameter"), arguments, {}));
 }
 
-/** The parameters that can take the place of one: of its kind, and not worked out from it, which would be a circle. */
+/**
+ * The parameters that can take the place of one: of its kind, not worked out from it, which would be a circle, and with a name
+ * that stands for them wherever this one is used.
+ */
 QList<ParameterShown> replacementsOf(const ParameterShown &parameter, const QList<ParameterShown> &all) {
     QSet<QString> madeFromIt{parameter.id};
     for (bool more = true; more;) {
@@ -49,9 +47,20 @@ QList<ParameterShown> replacementsOf(const ParameterShown &parameter, const QLis
                         more = true;
                     }
     }
+    // One of the project counts in all parts that have none of that name; one of a part only there.
+    const auto countsForUsesOf = [&](const ParameterShown &one) {
+        return std::all_of(parameter.uses.begin(), parameter.uses.end(), [&](const auto &use) {
+            if (one.scope != PROJECT_SCOPE)
+                return one.scope == use.part;
+            return std::none_of(all.begin(), all.end(), [&](const auto &other) {
+                return other.id != parameter.id && other.scope == use.part && other.scope != one.scope &&
+                       other.name.compare(one.name, Qt::CaseInsensitive) == 0;
+            });
+        });
+    };
     QList<ParameterShown> found;
     std::copy_if(all.begin(), all.end(), std::back_inserter(found),
-                 [&](const auto &one) { return one.kind == parameter.kind && !madeFromIt.contains(one.id); });
+                 [&](const auto &one) { return one.kind == parameter.kind && !madeFromIt.contains(one.id) && countsForUsesOf(one); });
     return found;
 }
 
@@ -125,7 +134,7 @@ DeleteParameterDialog::DeleteParameterDialog(Project &project, Selection &select
     m_uses->setTextElideMode(Qt::ElideRight);
     m_uses->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     for (const auto &use : std::as_const(m_parameter.uses)) {
-        auto *item = new QListWidgetItem(use.parameter ? tr("%1, a parameter").arg(use.name) : use.name + QStringLiteral(": ") + use.field, m_uses);
+        auto *item = new QListWidgetItem(placeOf(use), m_uses);
         item->setToolTip(item->text().toHtmlEscaped());
         item->setData(Qt::UserRole, use.parameter ? QString() : use.id);
     }

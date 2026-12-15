@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -43,10 +44,24 @@ struct Parameter {
     std::string formula; ///< As it was typed, such as `travel + 100`.
     params::Kind kind = params::Kind::number;
     Units typed = Units::mm;        ///< What its plain numbers count in: millimetres, or inches for both inch units.
-    std::string scope = "document"; ///< Only the document so far.
+    std::string scope = "document"; ///< Where the name counts: `document` for the project, or the ID of a part (R-PRM-009).
     std::string group;              ///< Such as `Bin`; empty for none.
     params::Result value = params::Problem{"not worked out", 0}; ///< Worked out from the formula; not in files.
     json::Object unknown = {};      ///< As in Feature.
+    std::optional<params::Quantity> last = {}; ///< What it was worth when it last had a value (R-PRM-010 C6).
+    /** Whether its part offers it to the project as a setting, such as `rail.length`; its formula then uses the project's names. */
+    bool exposed = false;
+};
+
+/**
+ * A printer profile or a stock that was chosen, with the values it supplies (R-PRM-010 C8). The document keeps a copy, so that it
+ * is worth the same on a computer that does not have the profile. Formulas read it; only choosing one again changes it.
+ */
+struct Source {
+    std::string id;   ///< Of the profile or stock that it was copied from.
+    std::string name; ///< Such as `Prusa MK4`.
+    std::map<std::string, double, std::less<>> values; ///< In mm, by the name after the point, such as `slip`.
+    json::Object unknown = {}; ///< As in Feature.
 };
 
 /** A thing that can be made (M-PART-1). */
@@ -55,6 +70,7 @@ struct Part {
     std::string name;
     std::vector<std::shared_ptr<const Feature>> features; ///< In the order they were added.
     json::Object unknown = {}; ///< As in Feature.
+    std::shared_ptr<const Source> stock = {}; ///< What it is made from; null when none is chosen.
 };
 
 /**
@@ -70,9 +86,10 @@ struct Model {
     std::vector<std::string> tool_sets; ///< IDs of those that were added to the type, also ones not on this computer.
     std::vector<std::shared_ptr<const Parameter>> parameters; ///< In their order (R-PRM-001 C9).
     json::Object unknown = {}; ///< As in Feature.
+    std::shared_ptr<const Source> printer = {}; ///< The chosen one; null when there is none.
 };
 
-/** A part, a feature, a parameter or one of the settings `units`, `type` and `toolSets`, as events name them. */
+/** A part, a feature, a parameter or one of the settings `units`, `type`, `toolSets` and `printer`, as events name them. */
 struct Entity {
     std::string kind; ///< `part`, `feature`, `parameter` or `setting`.
     std::string id;
@@ -87,13 +104,16 @@ struct Changes {
 };
 
 /**
- * Compares two models, of which one came from the other. A part counts as changed when its own name does, not when one
- * of its features does.
+ * Compares two models, of which one came from the other. A part counts as changed when its own name or stock does, not
+ * when one of its features does.
  */
 Changes compare(const Model &before, const Model &after);
 
 /** The model as JSON, without its units, type and tool sets, which `manifest.json` has. */
 json::Value to_json(const Model &model);
+
+/** Reads a printer or a stock that fits `source` in the schema. */
+std::shared_ptr<const Source> read_source(const json::Value &value);
 
 /** Reads what to_json() gave. Keeps the fields it does not know, and refuses known ones that it cannot use. */
 std::variant<Model, Refusal> from_json(const json::Value &document);

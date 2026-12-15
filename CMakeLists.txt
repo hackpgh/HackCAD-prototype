@@ -33,8 +33,8 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/o
     src/core/sketch/freedom.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/regions.cpp
     src/core/sketch/shapes.cpp src/core/sketch/sketch.cpp src/core/sketch/solver.cpp src/core/sketch/steps.cpp src/core/sketch/suggest.cpp src/core/sketch/views.cpp
     src/core/title.cpp src/core/units.cpp src/core/zip.cpp
-    src/core/params/commands.cpp src/core/params/expression.cpp src/core/params/parameters.cpp
-    src/core/params/views.cpp)
+    src/core/params/commands.cpp src/core/params/edits.cpp src/core/params/expression.cpp
+    src/core/params/names.cpp src/core/params/parameters.cpp src/core/params/sets.cpp src/core/params/views.cpp)
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen unofficial::planegcs::planegcs)
@@ -61,6 +61,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/interface_scale.cpp src/shell/interface_scale.h src/shell/interface_style.cpp src/shell/interface_style.h
         src/shell/value_field.cpp src/shell/value_field.h src/shell/parameters.cpp src/shell/parameters.h
         src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h
+        src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
+        src/shell/paste_parameters_dialog.cpp src/shell/paste_parameters_dialog.h
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h
         src/shell/type_dialog.cpp src/shell/type_dialog.h src/shell/search_index.cpp src/shell/search_index.h

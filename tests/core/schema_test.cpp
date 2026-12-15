@@ -29,7 +29,12 @@ const std::pair<std::string, std::string> EXAMPLES[] = {
     {"add_parameter", R"({"name":"wall","formula":"2 mm"})"},
     {"edit_parameter", R"({"parameter":"parameter-1","formula":"3 mm"})"},
     {"rename_parameter", R"({"parameter":"parameter-1","name":"shell_t"})"},
+    {"move_parameter", R"({"parameter":"parameter-1","part":"part-1"})"},
     {"delete_parameter", R"({"parameter":"parameter-1"})"},
+    {"paste_parameters", R"({"text":"{\"hackcadParameters\":1,\"name\":\"Set\",\"needs\":[],\"parameters\":[{\"name\":\"grid\",)"
+                         R"(\"formula\":\"42 mm\",\"kind\":\"length\",\"typed\":\"mm\"}]}"})"},
+    {"set_printer", R"({"printer":{"id":"P1","name":"P1","values":{"slip":0.2}}})"},
+    {"set_stock", R"({"part":"part-1","stock":{"id":"ply","name":"Plywood","values":{"thickness":18}}})"},
     {"rename_feature", R"({"feature":"extrude-1","name":"Plate"})"},
     {"rename_part", R"({"part":"part-1","name":"Base"})"},
     {"set_units", R"({"units":"in_decimals"})"},
@@ -57,7 +62,10 @@ void expect_all_needed(const json::Value &message, const char *definition, const
 
 std::vector<std::string> required(const json::Value &rule) {
     std::vector<std::string> result;
-    for (const auto &name : *rule.member("required")->as<json::Array>())
+    const auto *names = rule.member("required");
+    if (!names)
+        return result;
+    for (const auto &name : *names->as<json::Array>())
         result.push_back(*name.as<std::string>());
     return result;
 }

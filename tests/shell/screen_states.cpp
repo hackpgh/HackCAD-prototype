@@ -4,6 +4,7 @@
 #include "fake_reports.h"
 #include "interface_scale.h"
 #include "left_behind.h"
+#include "paste_parameters_dialog.h"
 #include "project.h"
 #include "report_dialog.h"
 #include "restore_dialog.h"
@@ -24,6 +25,9 @@
 #include <QApplication>
 #include <QBoxLayout>
 #include <QHelpEvent>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -44,6 +48,62 @@ using Qt::StringLiterals::operator""_s;
 
 bool addParameter(Project &project, const QByteArray &name, const QByteArray &formula) {
     return runCommand(project, "add_parameter", R"({"name":")" + name + R"(","formula":")" + formula + R"(","kind":"length"})");
+}
+
+// A value as the Parameters panel and a set have it: with a group, and in a part when one is given.
+void addValue(Project &project, const QByteArray &name, const QByteArray &formula, const QByteArray &kind, const QByteArray &group = {},
+              const QByteArray &more = {}) {
+    runCommand(project, "add_parameter", R"({"name":")" + name + R"(","formula":")" + formula + R"(","kind":")" + kind + '"'
+               + (group.isEmpty() ? QByteArray() : R"(,"group":")" + group + '"') + more + '}');
+}
+
+// The panel with the parameters as in its mockup; with too little in it, or with rows that have something to say.
+void openParameters(Opened &opened, const QString &state) {
+    opened.project->create(Project::Start{u"print3d"_s, u"bit-bins"_s, {}, {}});
+    auto &project = *opened.project;
+    if (state != u"nothing") {
+        runCommand(project, "create_part", R"({"name":"Baseplate"})");
+        runCommand(project, "create_part", R"({"name":"Bin"})");
+        addValue(project, "grid", "42", "length", "System");
+        addValue(project, "unit_h", "7", "length", "System");
+        addValue(project, "units_x", "2", "number", "Bin");
+        addValue(project, "wall", "1.2", "length", "Bin");
+        addValue(project, "inner_w", "units_x * grid - 2 * wall", "length", {}, R"(,"part":"part-2")");
+        // What a printer profile will give; the numbers are those of the mockup.
+        runCommand(project, "set_printer", R"({"printer":{"id":"mk4","name":"Prusa MK4","values":{"slip":0.2,"press":0.05}}})");
+        addValue(project, "length", "units_x * grid", "length", {}, R"(,"part":"part-1","exposed":true)");
+        runCommand(project, "set_stock", R"({"part":"part-1","stock":{"id":"ply","name":"plywood 18 mm","values":{"thickness":18.2}}})");
+        if (state == u"with notes") { // a part's value that hides the project's, and one that lost its printer
+            addValue(project, "wall", "printer.slip * 4", "length", {}, R"(,"part":"part-1")");
+            addValue(project, "rib_t", "wall * 2", "length", {}, R"(,"part":"part-1")");
+            runCommand(project, "set_printer", "{}");
+        }
+        runCommand(project, "add_extrude", R"({"part":"part-2","width":"grid","depth":"grid","distance":"wall"})");
+    }
+    auto window = std::make_unique<StartWindow>(project, *opened.settings);
+    window->tools().start(u"parameters"_s);
+    opened.window = std::move(window);
+}
+
+// A set from another project, which has one name with another value, one that is new and one that needs a third.
+void openPaste(Opened &opened, const QString &state) {
+    Project other;
+    addValue(other, "wall", "1.2", "length");
+    addValue(other, "grid", "42", "length", "Gridfinity");
+    addValue(other, "height_unit", state.isEmpty() ? "7" : "7 * wall", "length", "Gridfinity");
+    QJsonArray ids;
+    for (const auto &parameter : readParameters(other))
+        if (!parameter.group.isEmpty())
+            ids << parameter.id;
+    const auto arguments = QJsonDocument(QJsonObject{{u"parameters"_s, ids}, {u"name"_s, u"Gridfinity"_s}}).toJson(QJsonDocument::Compact);
+    const auto set = QJsonDocument::fromJson(other.query(u"parameter_set"_s, arguments).value_or(QByteArray()))[u"text"].toString();
+    auto &project = *opened.project;
+    if (state == u"the same already") {
+        addValue(project, "wall", "1.2", "length");
+        addValue(project, "height_unit", "7 * wall", "length");
+    }
+    addValue(project, "grid", state == u"the same already" ? "42" : "40", "length");
+    opened.window = std::make_unique<PasteParametersDialog>(project, set, nullptr);
 }
 
 // The value field as in its mockup: while a name is typed, while a formula is, and while nobody edits it.
@@ -331,6 +391,10 @@ Opened openScreen(const QString &screen, const QString &state) {
         openSketchOffer(opened, state);
     if (screen == u"SCR-PARAM-02" && state.isEmpty())
         openValueFields(opened);
+    if (screen == u"SCR-PARAM-01" && (state.isEmpty() || state == u"with notes" || state == u"nothing"))
+        openParameters(opened, state);
+    if (screen == u"DLG-PARAM-03" && (state.isEmpty() || state == u"something is missing" || state == u"the same already"))
+        openPaste(opened, state);
     if (screen == u"DLG-PARAM-02" && (state.isEmpty() || state == u"places open" || state == u"no other")) {
         addParameter(*opened.project, "wall", "2");
         if (state != u"no other")

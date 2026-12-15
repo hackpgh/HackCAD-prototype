@@ -8,7 +8,8 @@ target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
 add_executable(core_tests core/attach_test.cpp core/document_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp
-    core/model_test.cpp core/params_deep_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
+    core/model_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp
+    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
     core/profiles_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_drag_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp
     core/sketch_commands_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_test.cpp
@@ -55,7 +56,7 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(length_field_test shell/length_field_test.cpp)
     target_link_libraries(length_field_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(length_field_test)
-    foreach(test IN ITEMS value_field_test delete_parameter_test)
+    foreach(test IN ITEMS value_field_test delete_parameter_test parameters_panel_test paste_parameters_test)
         add_executable(${test} shell/left_behind.h shell/${test}.cpp)
         target_link_libraries(${test} PRIVATE hackcad_shell hackcad_warnings)
         hackcad_add_shell_test(${test})

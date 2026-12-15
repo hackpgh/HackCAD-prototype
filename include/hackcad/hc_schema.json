@@ -22,10 +22,14 @@
         { "$ref": "#/$defs/command:draw_shape" },
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:edit_parameter" },
+        { "$ref": "#/$defs/command:move_parameter" },
+        { "$ref": "#/$defs/command:paste_parameters" },
         { "$ref": "#/$defs/command:rename_feature" },
         { "$ref": "#/$defs/command:rename_parameter" },
         { "$ref": "#/$defs/command:rename_part" },
         { "$ref": "#/$defs/command:set_construction" },
+        { "$ref": "#/$defs/command:set_printer" },
+        { "$ref": "#/$defs/command:set_stock" },
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" }
       ]
@@ -231,7 +235,7 @@
     },
 
     "command:add_parameter": {
-      "description": "Adds a parameter (R-PRM-001). Its ID is parameter-1, parameter-2 and so on. It comes last in its group. Without a kind it has that of what its formula gives. Refused, with the reason, when the formula has no value or the name cannot be used.",
+      "description": "Adds a parameter (R-PRM-001). Its ID is parameter-1, parameter-2 and so on. It comes last in its group. It belongs to the project, or to `part`, whose formulas then use it in the place of one of the project with the same name. `exposed` makes it a setting of the part that other formulas read and write as `rail.length`; its own formula then uses the names of the project. Without a kind it has that of what its formula gives. Refused, with the reason, when the formula has no value or the name cannot be used.",
       "properties": {
         "type": { "const": "add_parameter" },
         "args": {
@@ -242,7 +246,9 @@
             "name": { "$ref": "#/$defs/name" },
             "formula": { "$ref": "#/$defs/formula" },
             "kind": { "$ref": "#/$defs/kind" },
-            "group": { "type": "string" }
+            "group": { "type": "string" },
+            "part": { "$ref": "#/$defs/id" },
+            "exposed": { "type": "boolean" }
           }
         }
       }
@@ -308,6 +314,99 @@
         }
       }
     },
+    "command:move_parameter": {
+      "description": "Moves a parameter to `part`, or to the project without it (R-PRM-009). Refused, naming the places, when a formula would lose what it uses or use something else.",
+      "properties": {
+        "type": { "const": "move_parameter" },
+        "args": {
+          "type": "object",
+          "required": ["parameter"],
+          "additionalProperties": false,
+          "properties": { "parameter": { "$ref": "#/$defs/id" }, "part": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "command:paste_parameters": {
+      "description": "Adds a set of parameters to the project in one step (R-PRM-011). Refused when the text is no set.",
+      "properties": { "type": { "const": "paste_parameters" }, "args": { "$ref": "#/$defs/paste" } }
+    },
+    "paste": {
+      "description": "A set that goes into the project. `text` is what the view `parameter_set` gave. `group` is the heading for what is added, the name of the set when missing.",
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "text": { "type": "string" },
+        "group": { "type": "string" },
+        "choices": {
+          "description": "For names of the set that the project has with another value: keep `mine`, as without a choice, use `theirs`, or add it as a `new` name, by default the suggested one.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["take"],
+            "additionalProperties": false,
+            "properties": { "take": { "enum": ["mine", "theirs", "new"] }, "name": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "parameter_set": {
+      "description": "A set of parameters as text, to go from one project to another (R-PRM-011). `needs` are the values of what the formulas use besides.",
+      "type": "object",
+      "required": ["hackcadParameters", "name", "parameters", "needs"],
+      "properties": {
+        "hackcadParameters": { "description": "The version of this form.", "const": 1 },
+        "name": { "$ref": "#/$defs/name" },
+        "parameters": { "$ref": "#/$defs/set_items" },
+        "needs": { "$ref": "#/$defs/set_items" }
+      }
+    },
+    "set_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "formula", "kind", "typed"],
+        "properties": {
+          "name": { "$ref": "#/$defs/name" },
+          "formula": { "$ref": "#/$defs/formula" },
+          "kind": { "$ref": "#/$defs/kind" },
+          "typed": { "$ref": "#/$defs/typed" }
+        }
+      }
+    },
+    "command:set_printer": {
+      "description": "Chooses the printer whose values formulas read as `printer.slip`, or none without `printer` (R-PRM-010). The project keeps a copy of the values.",
+      "properties": {
+        "type": { "const": "set_printer" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "printer": { "$ref": "#/$defs/source" } }
+        }
+      }
+    },
+    "command:set_stock": {
+      "description": "Chooses the stock or filament of a part, whose values its formulas read as `stock.thickness`, or none without `stock` (R-PRM-010). The project keeps a copy of the values.",
+      "properties": {
+        "type": { "const": "set_stock" },
+        "args": {
+          "type": "object",
+          "required": ["part"],
+          "additionalProperties": false,
+          "properties": { "part": { "$ref": "#/$defs/id" }, "stock": { "$ref": "#/$defs/source" } }
+        }
+      }
+    },
+    "source": {
+      "description": "A printer profile or a stock: its ID, its name, and its values in mm by the name that follows the point in formulas, such as `slip`.",
+      "type": "object",
+      "required": ["id", "name", "values"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "values": { "type": "object", "additionalProperties": { "type": "number" } }
+      }
+    },
 
     "command:set_type": {
       "description": "Changes the project type and the tool sets that were added to it. No part and no feature changes. The type may be one that this computer does not have.",
@@ -369,7 +468,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type` or `toolSets` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets` or `printer` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -413,11 +512,13 @@
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "name": { "$ref": "#/$defs/name" },
-              "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } }
+              "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } },
+              "stock": { "description": "What it is made from. Missing when none is chosen.", "$ref": "#/$defs/source" }
             }
           }
         },
-        "parameters": { "description": "In the order in which people see them. Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/parameter" } }
+        "parameters": { "description": "In the order in which people see them. Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/parameter" } },
+        "printer": { "description": "The printer that was chosen. Missing when there is none.", "$ref": "#/$defs/source" }
       }
     },
     "feature": {
@@ -451,8 +552,10 @@
         "formula": { "$ref": "#/$defs/formula" },
         "kind": { "$ref": "#/$defs/kind" },
         "typed": { "$ref": "#/$defs/typed" },
-        "scope": { "description": "Where the name counts: `document`.", "type": "string", "minLength": 1 },
-        "group": { "description": "The heading it stands under. Missing when there is none.", "type": "string" }
+        "scope": { "description": "Where the name counts: `document` for the whole project, or the ID of a part.", "type": "string", "minLength": 1 },
+        "group": { "description": "The heading it stands under. Missing when there is none.", "type": "string" },
+        "exposed": { "description": "Whether it is a setting of its part that the project reads as `rail.length`. Missing when it is not.", "type": "boolean" },
+        "last": { "description": "What it was worth when it last had a value, in mm or degrees. Missing while it has one.", "type": "number" }
       }
     },
     "feature:extrude": {
@@ -629,9 +732,18 @@
       "properties": {
         "formula": { "type": "string" },
         "kind": { "description": "What the field takes; any when missing.", "$ref": "#/$defs/kind" },
-        "parameter": { "description": "The parameter that gets the formula, to find loops.", "$ref": "#/$defs/id" }
+        "parameter": { "description": "The parameter that gets the formula, to find loops. Its names count as there.", "$ref": "#/$defs/id" },
+        "owner": { "description": "The part, or a feature of the part, whose names count first; only those of the project when missing.", "$ref": "#/$defs/id" }
       }
     },
+    "query:parameter_set": {
+      "description": "The arguments of the view `parameter_set` of hc_query(): the IDs of parameters that go to another project, and a name for them together.",
+      "type": "object",
+      "required": ["parameters", "name"],
+      "additionalProperties": false,
+      "properties": { "parameters": { "$ref": "#/$defs/ids" }, "name": { "$ref": "#/$defs/name" } }
+    },
+    "query:parameter_paste": { "description": "The arguments of the view `parameter_paste` of hc_query(): those of paste_parameters.", "$ref": "#/$defs/paste" },
     "query:sketch": {
       "description": "The arguments of the view `sketch` of hc_query().",
       "type": "object",
@@ -780,16 +892,16 @@
       }
     },
     "view:parameters": {
-      "description": "What hc_query() gives for `parameters`: all parameters in their order, with their values.",
+      "description": "What hc_query() gives for `parameters`: all parameters in their order, with their values, and the values from outside that the project reads and cannot change.",
       "type": "object",
-      "required": ["parameters"],
+      "required": ["parameters", "outside"],
       "additionalProperties": false,
       "properties": {
         "parameters": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["id", "name", "formula", "text", "kind", "scope", "group", "result", "uses"],
+            "required": ["id", "name", "formula", "text", "kind", "scope", "exposed", "group", "result", "uses"],
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
@@ -797,27 +909,98 @@
               "formula": { "description": "As it was typed.", "$ref": "#/$defs/formula" },
               "text": { "description": "What a field shows: the formula, with the unit at plain numbers that were typed in other units than the project has now.", "type": "string", "minLength": 1 },
               "kind": { "$ref": "#/$defs/kind" },
-              "scope": { "type": "string", "minLength": 1 },
+              "scope": { "description": "`document`, or the ID of a part.", "type": "string", "minLength": 1 },
+              "exposed": { "description": "Whether other formulas read it as `rail.length`.", "type": "boolean" },
               "group": { "type": "string" },
+              "last": { "description": "What it was worth when it last had a value, as people read it. Missing while it has one.", "type": "string" },
+              "hides": { "description": "The value of the parameter of the project with the same name, which its part does not use.", "type": "string" },
               "result": { "$ref": "#/$defs/result" },
-              "uses": {
-                "description": "Every place where it is used, parameters first.",
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "required": ["kind", "id", "name", "field"],
-                  "additionalProperties": false,
-                  "properties": {
-                    "kind": { "enum": ["parameter", "feature"] },
-                    "id": { "$ref": "#/$defs/id" },
-                    "name": { "$ref": "#/$defs/name" },
-                    "field": { "description": "Which value of a feature, such as `distance`; empty for a parameter.", "type": "string" }
-                  }
-                }
-              }
+              "uses": { "$ref": "#/$defs/uses" }
+            }
+          }
+        },
+        "outside": {
+          "description": "The values of the chosen printer, then those of the stock of each part.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "part", "source", "result", "uses"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "description": "As a formula writes it, such as `printer.slip`.", "$ref": "#/$defs/name" },
+              "part": { "description": "The ID of the part whose stock it is; empty for the printer.", "type": "string" },
+              "source": {
+                "description": "The profile or stock where it can be changed.",
+                "type": "object",
+                "required": ["id", "name"],
+                "additionalProperties": false,
+                "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+              },
+              "result": { "$ref": "#/$defs/result" },
+              "uses": { "$ref": "#/$defs/uses" }
             }
           }
         }
+      }
+    },
+    "uses": {
+      "description": "Every place where something is used, parameters first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "id", "name", "field", "part"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "enum": ["parameter", "feature"] },
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "$ref": "#/$defs/name" },
+          "field": { "description": "Which value of a feature, such as `distance`; empty for a parameter.", "type": "string" },
+          "part": { "description": "The ID of the part that it is in; empty for the project.", "type": "string" }
+        }
+      }
+    },
+    "view:parameter_set": {
+      "description": "What hc_query() gives for `parameter_set`: the set as text, which is a `parameter_set`, or only `problem`, why it cannot be copied.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "text": { "type": "string" }, "problem": { "type": "string", "minLength": 1 } }
+    },
+    "view:parameter_paste": {
+      "description": "What hc_query() gives for `parameter_paste`: what paste_parameters would do, and in `problem` why it cannot; only `problem` when the text is no set. Values are as people read them, empty when there is none.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "rows": {
+          "description": "The parameters of the set in their order. The project has the name of a `same` with the same value, and that of a `clash` with another, `mine`; `suggestion` is a name that is free.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "state", "shown"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "$ref": "#/$defs/name" },
+              "state": { "enum": ["new", "same", "clash"] },
+              "shown": { "type": "string" },
+              "mine": { "type": "string" },
+              "suggestion": { "type": "string" }
+            }
+          }
+        },
+        "added": { "description": "What the formulas use that neither the set nor the project has. They come too, as plain values.", "$ref": "#/$defs/values_shown" },
+        "writtenOut": { "description": "Values such as `printer.slip` that the project cannot give. The formulas get them as numbers.", "$ref": "#/$defs/values_shown" },
+        "used": { "description": "Names outside the set that the project has. The formulas use the values it has.", "$ref": "#/$defs/ids" },
+        "problem": { "type": "string", "minLength": 1 }
+      }
+    },
+    "values_shown": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "kind", "shown"],
+        "additionalProperties": false,
+        "properties": { "name": { "$ref": "#/$defs/name" }, "kind": { "$ref": "#/$defs/kind" }, "shown": { "type": "string" } }
       }
     },
     "view:expression": { "description": "What hc_query() gives for `expression`.", "$ref": "#/$defs/result" },

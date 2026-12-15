@@ -21,6 +21,7 @@
 class CommandSearch;
 class LostFaceBanner;
 class ModelTree;
+class ParametersPanel;
 class PanelArea;
 class QLabel;
 class QListWidget;
@@ -101,6 +102,7 @@ private:
     void showProject();
     void showType();
     void showLibrary();
+    void makeParameters();
     void connectSketch();
     void showSketch();
     void showSelection();
@@ -127,6 +129,7 @@ private:
     ModelTree *m_tree;
     QListWidget *m_library;
     Viewport *m_viewport;
+    ParametersPanel *m_parameters;
     ShortLabel *m_hint;
     QLabel *m_what, *m_settings;
     Timeline *m_timeline;

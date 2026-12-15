@@ -99,7 +99,7 @@ TEST(params_deep, long_formulas_are_worked_out) {
     EXPECT_EQ(evaluated("1" + times(MANY - 1, "*1")), "1.000000");
     const auto names = "a" + times(MANY - 1, "+a");
     on_small_stack([&] {
-        EXPECT_EQ(params::replace_name(names, "a", "1"), sum);
+        EXPECT_EQ(params::replace_names(names, [](const std::string &) { return "1"; }), sum);
         EXPECT_EQ(params::names_in(names), std::vector<std::string>{"a"});
         EXPECT_EQ(params::plain_numbers(sum).size(), MANY);
     });

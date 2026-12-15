@@ -6,6 +6,28 @@
     "E4": {},
     "E5": {}
   },
+  "DLG-PARAM-03": {
+    "E1": {
+      "except": {
+        "Add 2 parameters from Gridfinity": "an example; paste_parameters_test checks it"
+      }
+    },
+    "E2": {},
+    "E3": {
+      "words": [
+        "Keep mine",
+        "Use theirs",
+        "Add as a new name"
+      ]
+    },
+    "E4": {},
+    "E5": {
+      "words": [
+        "Add",
+        "Cancel"
+      ]
+    }
+  },
   "DLG-SHELL-01": {
     "E1": {},
     "E2": {
@@ -48,6 +70,28 @@
     "E5": {
       "state": "page Tester reports"
     }
+  },
+  "SCR-PARAM-01": {
+    "E1": {},
+    "E2": {},
+    "E4": {
+      "in": "E2",
+      "words": [
+        "Project",
+        "Printer",
+        "Material",
+        "Library parts"
+      ]
+    },
+    "E5": {
+      "in": "E2"
+    },
+    "E6": {
+      "in": "E2"
+    },
+    "E9": {},
+    "E11": {},
+    "E12": {}
   },
   "SCR-PARAM-02": {
     "E1": {},

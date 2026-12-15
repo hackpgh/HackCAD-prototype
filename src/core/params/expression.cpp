@@ -159,6 +159,11 @@ class Lexer {
                 token.type = Type::name;
                 while (i < text.size() && is_name_part(text[i]))
                     token.name.push_back(text[i++]);
+                if (i + 1 < text.size() && text[i] == U'.' && is_letter(text[i + 1])) { // `printer.slip` is one name
+                    token.name.push_back(text[i++]);
+                    while (i < text.size() && is_name_part(text[i]))
+                        token.name.push_back(text[i++]);
+                }
                 token.last = i;
             } else if (std::u32string_view(U"+-*/()").find(c) != std::u32string_view::npos) {
                 token.op = c;
@@ -483,16 +488,17 @@ std::vector<std::size_t> plain_numbers(std::string_view formula) {
     return result;
 }
 
-std::string replace_name(std::string_view formula, std::string_view name, std::string_view text) {
+std::string replace_names(std::string_view formula, const std::function<std::optional<std::string>(const std::string &)> &with) {
     Lexer lexer(formula);
     const auto &chars = lexer.chars();
     std::string result;
     std::size_t done = 0;
     for (const auto &token : lexer.tokens().first) {
-        if (token.type != Type::name || std::string(token.name.begin(), token.name.end()) != name)
+        const auto text = token.type == Type::name ? with(std::string(token.name.begin(), token.name.end())) : std::nullopt;
+        if (!text)
             continue;
         result += formula.substr(done, chars.bytes[token.first] - done);
-        result += text;
+        result += *text;
         done = chars.bytes[token.last];
     }
     return result + std::string(formula.substr(done));

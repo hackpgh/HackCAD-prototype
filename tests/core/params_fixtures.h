@@ -3,10 +3,16 @@
 
 #include "core/document.h"
 #include "core/params/parameters.h"
+#include "core/params/sets.h"
+#include "core/params/views.h"
+#include "core/schema.h"
+#include "core/session.h"
 
 #include <array>
-#include <set>
+#include <memory>
 #include <string>
+#include <string_view>
+#include <variant>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -43,14 +49,14 @@ inline std::string extrude(const std::string &part, const std::string &width, co
                                              {"part", {part}}, {"width", {width}}, {"depth", {depth}}, {"distance", {distance}}}}));
 }
 
-inline void run(core::Document &document, const std::string &command) {
+template <class Target> void run(Target &document, const std::string &command) {
     const auto result = document.execute(command);
     if (const auto *refused = std::get_if<core::Refusal>(&result))
         FAIL() << command << ": " << refused->reason;
 }
 
 // Why a command was refused; empty when it was not.
-inline std::string refusal(core::Document &document, const std::string &command) {
+template <class Target> std::string refusal(Target &document, const std::string &command) {
     const auto result = document.execute(command);
     const auto *refused = std::get_if<core::Refusal>(&result);
     return refused ? refused->reason : "";
@@ -95,6 +101,47 @@ inline std::string formula(const core::Document &document, const std::string &id
     const auto found = feature(document, id);
     const auto entry = found ? found->formulas.find(name) : json::Object::const_iterator{};
     return found && entry != found->formulas.end() ? *entry->second.member("formula")->as<std::string>() : "";
+}
+
+// Adds a parameter to a part.
+inline std::string add_to(const std::string &part, const std::string &name, const std::string &formula, bool exposed = false) {
+    json::Object args{{"name", {name}}, {"formula", {formula}}, {"part", {part}}};
+    if (exposed)
+        args["exposed"] = json::Value{true};
+    return commands::make("add_parameter", json::write(json::Value{std::move(args)}));
+}
+
+inline core::Parameter in_part(const core::Document &document, const std::string &part, const std::string &name) {
+    const auto model = document.snapshot();
+    const auto *found = core::params::named(*model, name, false, part);
+    if (!found)
+        ADD_FAILURE() << "no parameter " << name << " in " << part;
+    return found ? *found : core::Parameter{};
+}
+
+inline double worth(const core::Parameter &parameter) {
+    const auto *quantity = std::get_if<core::params::Quantity>(&parameter.value);
+    if (!quantity)
+        ADD_FAILURE() << parameter.name << ": " << std::get<core::params::Problem>(parameter.value).reason;
+    return quantity ? quantity->value : 0;
+}
+
+// A view, which must fit the schema.
+inline json::Value view(const core::Session &session, const std::string &name, const json::Value &args = {json::Object{}}) {
+    EXPECT_EQ(schema::check(args, *schema::definition("query:" + name)).value_or(""), "");
+    const auto result = name == "parameters"      ? core::params::read_parameters(session, args)
+                        : name == "parameter_set" ? core::params::read_set(session, args)
+                        : name == "expression"    ? core::params::read_expression(session, args)
+                                                  : core::params::read_paste(session, args);
+    EXPECT_EQ(schema::check(result, *schema::definition("view:" + name)).value_or(""), "") << json::write(result);
+    return result;
+}
+
+// A text in a view; empty when it is missing.
+inline std::string text(const json::Value &value, std::string_view name) {
+    const auto *member = value.member(name);
+    const auto *found = member ? member->as<std::string>() : nullptr;
+    return found ? *found : std::string();
 }
 
 } // namespace params_fixtures

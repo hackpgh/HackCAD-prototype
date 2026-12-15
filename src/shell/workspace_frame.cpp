@@ -3,6 +3,7 @@
 #include "command_search.h"
 #include "interface_scale.h"
 #include "model_tree.h"
+#include "parameters_panel.h"
 #include "screen_part.h"
 #include "short_label.h"
 #include "side_panel.h"
@@ -117,6 +118,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     m_sketch = new SketchMode(project, selection, tools, *m_viewport);
     m_sketch->setParent(this);
 
+    makeParameters();
     makeKeys();
     connectSketch();
     connect(m_toolBar, &ToolBar::setChanged, this, [this] {
@@ -254,6 +256,16 @@ void WorkspaceFrame::makeKeys() {
     });
 }
 
+/** Makes the panel with the parameters, which is open for as long as its tool is on. */
+void WorkspaceFrame::makeParameters() {
+    const auto id = QStringLiteral("parameters");
+    m_parameters = new ParametersPanel(m_project, m_selection, *m_viewport, m_viewport->drawsIntoWindow());
+    if (!m_tools.action(id))
+        m_tools.add(id, tr("Parameters"), ToolRegister::Nothing | ToolRegister::Face | ToolRegister::Edge | ToolRegister::Vertex | ToolRegister::Body);
+    m_tools.build(id, [this] { m_parameters->open(); }, [this] { m_parameters->close(); }, m_parameters);
+    connect(m_parameters, &ParametersPanel::doneWanted, &m_tools, &ToolRegister::endActive);
+}
+
 /** Lets the bars, the tree and the timeline work with the open sketch. */
 void WorkspaceFrame::connectSketch() {
     const auto open = [this](const QString &sketch) {
@@ -310,7 +322,12 @@ void WorkspaceFrame::moveFocus(int by) {
     switch (now == count ? (by > 0 ? 0 : count - 1) : (now + by + count) % count) {
     case 0: into(bar); break;
     case 1: m_area->focusSide(PanelArea::Left); break;
-    case 2: m_viewport->setFocus(Qt::TabFocusReason); break;
+    case 2:
+        if (m_parameters->isVisible()) // it lies over the view
+            into(m_parameters);
+        else
+            m_viewport->setFocus(Qt::TabFocusReason);
+        break;
     case 3: m_area->focusSide(PanelArea::Right); break;
     default: into(m_timeline); break;
     }

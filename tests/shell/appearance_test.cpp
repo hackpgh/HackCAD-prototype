@@ -234,7 +234,7 @@ void AppearanceTest::everyScreen_data() {
 void AppearanceTest::everyScreen() {
     QFETCH(const QString, screen);
     QFETCH(const QString, state);
-    if (const auto missing = missingGraphics(); !missing.isEmpty() && screen.startsWith(u"SCR-SHELL-0") && screen != u"SCR-SHELL-01" && screen != u"SCR-SHELL-04") {
+    if (const auto missing = missingGraphics(); !missing.isEmpty() && (screen.startsWith(u"SCR-SHELL-0") || screen == u"SCR-PARAM-01") && screen != u"SCR-SHELL-01" && screen != u"SCR-SHELL-04") {
         QVERIFY2(!graphicsRequired(), qPrintable(missing));
         QSKIP(qPrintable(missing));
     }

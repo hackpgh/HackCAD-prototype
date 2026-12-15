@@ -221,7 +221,7 @@ TEST(params_uses, its_value_takes_its_place) {
     EXPECT_EQ(height(document, "extrude-1"), 2);
     EXPECT_FALSE(params::named(*document.snapshot(), "wall"));
     ASSERT_TRUE(document.undo());
-    EXPECT_EQ(params::uses(*document.snapshot(), "wall").size(), 2u);
+    EXPECT_EQ(params::uses(*document.snapshot(), wall).size(), 2u);
     EXPECT_EQ(named(document, "inner").formula, "width - 2 * wall");
 }
 

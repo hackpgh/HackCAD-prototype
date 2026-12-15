@@ -20,6 +20,8 @@
 #include <QTextDocumentFragment>
 #include <QTextEdit>
 #include <QToolButton>
+#include <QTreeWidget>
+#include <QTreeWidgetItemIterator>
 #include <QtTest>
 
 #include <algorithm>
@@ -94,6 +96,11 @@ void addWords(const QWidget &widget, QStringList &words) {
     if (const auto *list = qobject_cast<const QListWidget *>(&widget)) {
         for (int i = 0; i < list->count(); ++i)
             words << list->item(i)->text() << list->item(i)->data(Qt::AccessibleTextRole).toString().split(u", "_s);
+    }
+    if (const auto *tree = qobject_cast<const QTreeWidget *>(&widget)) {
+        for (QTreeWidgetItemIterator it(const_cast<QTreeWidget *>(tree)); *it; ++it)
+            for (int i = 0; i < tree->columnCount(); ++i)
+                words << (*it)->text(i);
     }
     if (const auto *tabs = qobject_cast<const QTabBar *>(&widget)) {
         for (int i = 0; i < tabs->count(); ++i) {

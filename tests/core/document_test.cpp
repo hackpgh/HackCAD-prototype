@@ -2,6 +2,7 @@
 #include "core/document.h"
 
 #include "core/files.h"
+#include "core/params/parameters.h"
 
 #include <random>
 #include <set>
@@ -196,10 +197,11 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
         const auto model = document.snapshot();
         std::string command = commands::part("Part " + std::to_string(texts.size()));
         if (below(6) == 0) {
-            const auto &all = model->parameters;
+            auto all = model->parameters;
+            std::erase_if(all, [](const auto &parameter) { return parameter->scope != "document"; });
             const auto name = "p" + std::to_string(texts.size());
             const auto which = all.empty() ? "" : R"({"parameter":")" + all[below(all.size())]->id + "\"";
-            switch (all.empty() ? 0 : below(5)) {
+            switch (all.empty() ? 0 : below(7)) {
             case 0:
                 command = commands::make("add_parameter", R"({"name":")" + name + R"(","formula":")" +
                                                               (all.empty() ? "" : all.front()->name + " + ") + "3 mm\"}");
@@ -209,6 +211,14 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                 break;
             case 2: command = commands::make("rename_parameter", which + R"(,"name":")" + name + "\"}"); break;
             case 3: command = commands::make("delete_parameter", which + R"(,"replacement":{"value":"now"}})"); break;
+            case 4:
+                command = commands::make("paste_parameters", R"({"text":"{\"hackcadParameters\":1,\"name\":\"S\",\"needs\":[],\"parameters\":[{)"
+                                                             R"(\"name\":\")" + name + R"(\",\"formula\":\"4 mm\",\"kind\":\"length\",\"typed\":\"mm\"}]}"})");
+                break;
+            case 5:
+                if (!model->parts.empty() && core::params::uses(*model, all.back()->id).empty())
+                    command = commands::make("move_parameter", R"({"parameter":")" + all.back()->id + R"(","part":")" + model->parts.back()->id + "\"}");
+                break;
             default:
                 if (!model->parts.empty())
                     command = commands::make("add_extrude", R"({"part":")" + model->parts.front()->id + R"(","width":"2 * )" +
@@ -218,9 +228,14 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
             const auto &part = *model->parts[below(model->parts.size())];
             const std::string part_arg = R"({"part":")" + part.id + "\"";
             const std::string name_arg = R"(,"name":"Name )" + std::to_string(below(1000)) + "\"}";
-            const auto choice = below(13);
+            const auto choice = below(15);
             const std::string length = std::to_string(1 + below(100));
-            if (choice == 12)
+            const std::string source = R"({"id":"x","name":"X","values":{"slip":)" + length + "}}";
+            if (choice == 14)
+                command = commands::make("set_stock", part_arg + R"(,"stock":)" + source + "}");
+            else if (choice == 13)
+                command = commands::make("set_printer", below(3) ? R"({"printer":)" + source + "}" : "{}");
+            else if (choice == 12)
                 command = commands::make("add_sketch", part_arg + R"(,"entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[)" +
                                                            length + R"(,3]}],"constraints":[{"id":"c-1","type":"horizontal","refs":[{"entity":"line-1"}]}]})");
             else if (choice == 10)

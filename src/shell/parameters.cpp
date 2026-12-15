@@ -2,6 +2,7 @@
 
 #include "project.h"
 
+#include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -45,12 +46,37 @@ FormulaResult resultFrom(const QJsonObject &view, const Project &project, const 
     return result;
 }
 
+QList<ParameterShown::Use> usesFrom(const QJsonObject &read) {
+    QList<ParameterShown::Use> uses;
+    for (const auto &place : read[QLatin1StringView("uses")].toArray()) {
+        const auto use = place.toObject();
+        uses.append({use[QLatin1StringView("kind")].toString() == QLatin1StringView("parameter"), use[QLatin1StringView("id")].toString(),
+                     use[QLatin1StringView("name")].toString(), use[QLatin1StringView("field")].toString(),
+                     use[QLatin1StringView("part")].toString()});
+    }
+    return uses;
+}
+
+QJsonArray rowsOf(const Project &project, QLatin1StringView list) {
+    return QJsonDocument::fromJson(project.query(QStringLiteral("parameters")).value_or(QByteArray()))[list].toArray();
+}
+
+/** The scope in which the names of a formula are looked up, for what has the formula. */
+QString scopeFor(const Project &project, const QList<ParameterShown> &parameters, const QString &owner) {
+    for (const auto &parameter : parameters)
+        if (parameter.id == owner) // a setting of a library part is worked out from what its users have
+            return parameter.exposed ? QString(PROJECT_SCOPE) : parameter.scope;
+    for (const auto &part : project.parts())
+        if (part.id == owner || std::any_of(part.features.begin(), part.features.end(), [&](const auto &one) { return one.id == owner; }))
+            return part.id;
+    return PROJECT_SCOPE;
+}
+
 } // namespace
 
 QList<ParameterShown> readParameters(const Project &project) {
     QList<ParameterShown> all;
-    const auto view = QJsonDocument::fromJson(project.query(QStringLiteral("parameters")).value_or(QByteArray()));
-    for (const auto &entry : view[QLatin1StringView("parameters")].toArray()) {
+    for (const auto &entry : rowsOf(project, QLatin1StringView("parameters"))) {
         const auto read = entry.toObject();
         ParameterShown parameter;
         parameter.id = read[QLatin1StringView("id")].toString();
@@ -58,23 +84,72 @@ QList<ParameterShown> readParameters(const Project &project) {
         parameter.text = read[QLatin1StringView("text")].toString();
         parameter.kind = read[QLatin1StringView("kind")].toString();
         parameter.result = resultFrom(read[QLatin1StringView("result")].toObject(), project, parameter.text);
-        for (const auto &place : read[QLatin1StringView("uses")].toArray()) {
-            const auto use = place.toObject();
-            parameter.uses.append({use[QLatin1StringView("kind")].toString() == QLatin1StringView("parameter"),
-                                   use[QLatin1StringView("id")].toString(), use[QLatin1StringView("name")].toString(),
-                                   use[QLatin1StringView("field")].toString()});
-        }
+        parameter.uses = usesFrom(read);
+        parameter.scope = read[QLatin1StringView("scope")].toString();
+        parameter.group = read[QLatin1StringView("group")].toString();
+        parameter.exposed = read[QLatin1StringView("exposed")].toBool();
+        parameter.last = read[QLatin1StringView("last")].toString();
+        parameter.hides = read[QLatin1StringView("hides")].toString();
         all.append(parameter);
     }
     return all;
 }
 
-FormulaResult readFormula(const Project &project, const QString &formula, const QString &kind, const QString &parameter) {
+QList<ParameterShown> readOutsideValues(const Project &project) {
+    QList<ParameterShown> all;
+    for (const auto &entry : rowsOf(project, QLatin1StringView("outside"))) {
+        const auto read = entry.toObject();
+        ParameterShown value;
+        value.id = read[QLatin1StringView("id")].toString();
+        value.name = read[QLatin1StringView("name")].toString();
+        value.result = resultFrom(read[QLatin1StringView("result")].toObject(), project, {});
+        value.kind = value.result.kind;
+        value.text = value.result.shown;
+        value.uses = usesFrom(read);
+        value.scope = read[QLatin1StringView("part")].toString();
+        value.source = read[QLatin1StringView("source")].toObject()[QLatin1StringView("name")].toString();
+        all.append(value);
+    }
+    return all;
+}
+
+QList<NameShown> namesFor(const Project &project, const QString &owner) {
+    const auto parameters = readParameters(project);
+    const auto scope = scopeFor(project, parameters, owner);
+    QList<NameShown> own, common, settings;
+    for (const auto &parameter : parameters) {
+        if (parameter.scope == scope)
+            own.append({parameter.name, parameter});
+        else if (parameter.scope == PROJECT_SCOPE)
+            common.append({parameter.name, parameter});
+        if (parameter.exposed)
+            for (const auto &part : project.parts())
+                if (part.id == parameter.scope)
+                    settings.append({part.name + QLatin1Char('.') + parameter.name, parameter});
+    }
+    common.removeIf([&](const NameShown &one) {
+        return std::any_of(own.begin(), own.end(), [&](const auto &nearer) { return nearer.name.compare(one.name, Qt::CaseInsensitive) == 0; });
+    });
+    auto all = own + common + settings;
+    for (const auto &value : readOutsideValues(project))
+        if (value.scope.isEmpty() || value.scope == scope)
+            all.append({value.name, value});
+    return all;
+}
+
+QString placeOf(const ParameterShown::Use &use) {
+    return use.parameter ? QCoreApplication::translate("Parameters", "%1, a parameter").arg(use.name) : use.name + QStringLiteral(": ") + use.field;
+}
+
+FormulaResult readFormula(const Project &project, const QString &formula, const QString &kind, const QString &owner) {
     QJsonObject arguments{{QStringLiteral("formula"), formula}};
     if (!kind.isEmpty())
         arguments[QStringLiteral("kind")] = kind;
-    if (!parameter.isEmpty())
-        arguments[QStringLiteral("parameter")] = parameter;
+    if (!owner.isEmpty()) {
+        const auto parameters = readParameters(project);
+        const bool parameter = std::any_of(parameters.begin(), parameters.end(), [&](const auto &one) { return one.id == owner; });
+        arguments[parameter ? QStringLiteral("parameter") : QStringLiteral("owner")] = owner;
+    }
     QString reason;
     const auto view = project.query(QStringLiteral("expression"), QJsonDocument(arguments).toJson(QJsonDocument::Compact), &reason);
     if (!view) {
@@ -85,13 +160,13 @@ FormulaResult readFormula(const Project &project, const QString &formula, const 
     return resultFrom(QJsonDocument::fromJson(*view).object(), project, formula);
 }
 
-QStringList namesIn(const QString &formula, const QList<ParameterShown> &parameters) {
-    static const QRegularExpression word(QStringLiteral("[\\p{L}_][\\p{L}\\p{M}\\p{N}_]*"));
-    QStringList names;
+QStringList namesIn(const QString &formula, const QList<NameShown> &names) {
+    static const QRegularExpression word(QStringLiteral("[\\p{L}_][\\p{L}\\p{M}\\p{N}_]*(?:\\.[\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)?"));
+    QStringList found;
     for (const auto &match : word.globalMatch(formula)) {
         const auto name = match.captured();
-        if (!names.contains(name) && std::any_of(parameters.begin(), parameters.end(), [&](const auto &one) { return one.name == name; }))
-            names << name;
+        if (!found.contains(name) && std::any_of(names.begin(), names.end(), [&](const auto &one) { return one.name == name; }))
+            found << name;
     }
-    return names;
+    return found;
 }

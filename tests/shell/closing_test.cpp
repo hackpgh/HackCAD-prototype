@@ -1,6 +1,7 @@
 // What happens to the 3D view, the sketch mode and the window around them when they are closed: none of them may use another
 // one that is gone already, in whatever order Qt deletes them (SCR-SKETCH-01, found on Windows after issue 14).
 #include "left_behind.h"
+#include "parameters_panel.h"
 #include "project.h"
 #include "project_types.h"
 #include "selection.h"
@@ -63,6 +64,7 @@ private slots:
     void theViewGoesFirst();
     void theSketchModeGoesFirst_data() { theViewGoesFirst_data(); }
     void theSketchModeGoesFirst();
+    void theParametersAndTheView();
     void theWindowCloses_data();
     void theWindowCloses();
 };
@@ -116,9 +118,32 @@ void ClosingTest::theSketchModeGoesFirst() {
     QVERIFY(runCommand(parts.project, "create_part", R"({"name":"Another"})"));
 }
 
+// The panel with the parameters goes with its view, or before it, while its tool is on; the rest goes on without it.
+void ClosingTest::theParametersAndTheView() {
+    for (const bool panelFirst : {false, true}) {
+        Parts parts;
+        parts.tools.add(u"parameters"_s, u"Parameters"_s, ToolRegister::Nothing);
+        auto view = std::make_unique<GoneView>(parts.project, parts.selection);
+        view->resize(800, 600);
+        auto *panel = new ParametersPanel(parts.project, parts.selection, *view, false);
+        parts.tools.build(u"parameters"_s, [panel] { panel->open(); }, [panel] { panel->close(); }, panel);
+        parts.tools.start(u"parameters"_s);
+        if (panelFirst) {
+            delete panel;
+            QTest::keyClick(view.get(), Qt::Key_Return);
+            view->resize(700, 500);
+        }
+        view.reset();
+        QVERIFY(runCommand(parts.project, "create_part", R"({"name":"Another"})"));
+        parts.tools.endActive();
+        QVERIFY(!parts.tools.isBuilt(u"parameters"_s));
+        QCoreApplication::processEvents();
+    }
+}
+
 void ClosingTest::theWindowCloses_data() {
     QTest::addColumn<QString>("doing");
-    for (const char *doing : {"nothing", "a sketch is open", "the tool Sketch is on", "planes are offered", "something is selected"})
+    for (const char *doing : {"nothing", "a sketch is open", "the tool Sketch is on", "planes are offered", "something is selected", "the parameters are open"})
         QTest::newRow(doing) << QString::fromLatin1(doing);
 }
 
@@ -141,6 +166,8 @@ void ClosingTest::theWindowCloses() {
         window->frame().sketchMode().open(u"sketch-1"_s);
     if (doing == u"the tool Sketch is on")
         window->tools().start(u"sketch"_s);
+    if (doing == u"the parameters are open")
+        window->tools().start(u"parameters"_s);
     if (doing == u"something is selected")
         window->selection().set({{"extrude-1", render::Kind::face, 1}});
     if (doing == u"planes are offered") {

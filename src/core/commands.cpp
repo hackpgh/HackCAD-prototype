@@ -76,17 +76,23 @@ Outcome create_part(const Model &before, const json::Value &args) {
 
 /** Gives a part another name. */
 Outcome rename_part(const Model &before, const json::Value &args) {
-    return with_part(before, args, [&](Applied &result, std::size_t i) {
+    std::optional<Refusal> refused;
+    auto outcome = with_part(before, args, [&](Applied &result, std::size_t i) {
         result.name = text(args, "name");
         replace(result.model.parts[i], [&](Part &part) { part.name = result.name; });
+        refused = params::rename_part(before, result.model, text(args, "part"));
     });
+    return refused ? Outcome{*refused} : outcome;
 }
 
-/** Deletes a part with its features. */
+/** Deletes a part with its features and its parameters. */
 Outcome delete_part(const Model &before, const json::Value &args) {
-    return with_part(before, args, [](Applied &result, std::size_t i) {
+    std::optional<Refusal> refused;
+    auto outcome = with_part(before, args, [&](Applied &result, std::size_t i) {
         result.model.parts.erase(result.model.parts.begin() + static_cast<std::ptrdiff_t>(i));
+        refused = params::delete_part(before, result.model, text(args, "part"));
     });
+    return refused ? Outcome{*refused} : outcome;
 }
 
 /** Puts every argument but the one that names a part or feature into the settings. */
@@ -107,7 +113,7 @@ Outcome add_extrude(const Model &before, const json::Value &args) {
         Feature feature{"extrude-" + number, "extrude", "Extrude " + number, {}};
         result.name = feature.name;
         take_params(feature.params, args, "part");
-        refused = params::take_formulas(result.model, feature, args, EXTRUDE_LENGTHS);
+        refused = params::take_formulas(result.model, text(args, "part"), feature, args, EXTRUDE_LENGTHS);
         replace(result.model.parts[i], [&](Part &part) {
             part.features.push_back(std::make_shared<const Feature>(std::move(feature)));
         });
@@ -117,15 +123,19 @@ Outcome add_extrude(const Model &before, const json::Value &args) {
 
 /** Changes the settings that are given. */
 Outcome edit_extrude(const Model &before, const json::Value &args) {
+    std::string in;
     for (const auto &part : before.parts)
         for (const auto &feature : part->features)
-            if (feature->id == text(args, "feature") && feature->type != "extrude")
-                return Refusal{"`args.feature` is not an extrude: " + feature->id};
+            if (feature->id == text(args, "feature")) {
+                if (feature->type != "extrude")
+                    return Refusal{"`args.feature` is not an extrude: " + feature->id};
+                in = part->id;
+            }
     std::optional<Refusal> refused;
     auto outcome = with_feature(before, args, [&](Applied &result, auto &features, std::size_t i) {
         Feature feature = *features[i];
         take_params(feature.params, args, "feature");
-        refused = params::take_formulas(result.model, feature, args, EXTRUDE_LENGTHS);
+        refused = params::take_formulas(result.model, in, feature, args, EXTRUDE_LENGTHS);
         features[i] = std::make_shared<const Feature>(std::move(feature));
     });
     return refused ? Outcome{*refused} : outcome;
