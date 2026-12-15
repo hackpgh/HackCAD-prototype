@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (10)
+## Changes pending (9)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -17,9 +17,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
 | R-SKT-002 | The solver reports what is still free | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
-| R-VIEW-002 | Move the camera | 0.4.3 | 0.7.0 | 2026-12-14 | #7 |
 
-## Partly implemented (9)
+## Partly implemented (10)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -32,6 +31,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
+| R-VIEW-002 | Move the camera | 0.8.2 | 0.8.2 | 2026-12-15 | #152 |
 
 ## Not started (338)
 

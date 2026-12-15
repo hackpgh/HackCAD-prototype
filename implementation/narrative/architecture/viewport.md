@@ -33,6 +33,7 @@ flowchart TD
 | `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
 | `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
+| `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
 | `src/shell/native_window.h` | The window handle of a widget, per system |
@@ -82,6 +83,27 @@ Orthographic and perspective show the plane through the centre at the same size.
 An orbit turns around what is under the pointer, or the centre of the model. `setNavigation()` chooses between SketchUp's and Fusion's
 buttons, as page Navigation of the [settings](units-and-types.md) says. A jump takes 200 ms, and none when the system asks for less motion and Qt is 6.12 or newer.
 
+### Scrolling and dragging
+
+| Input | Does |
+|---|---|
+| Wheel or two fingers | Zooms at the pointer, 1.2 times per notch |
+| With Option (Alt) | Orbits; a wheel notch turns 15° about the vertical |
+| With Control | Pans; a wheel notch moves the picture by a tenth of the view's height |
+| Pinch | Zooms at the pointer |
+| Option (Alt) and left drag | The same as the middle button, with Shift too |
+
+`scrollMove()` and `middleDragMove()` choose the move. On a Mac Qt calls the Control key `MetaModifier`, because Command is `ControlModifier`.
+
+- **One gesture, one move.** `wheelEvent()` chooses when the fingers begin and keeps the move, and the point it turns around, until the momentum
+  has run out. Qt may report an end before the momentum, so an event after an end starts a new gesture only when it is not momentum.
+- **Either axis.** macOS turns the wheel sideways while Shift is held, Windows and Linux while Alt is held. A wheel takes the axis that moved.
+  Two fingers zoom by their vertical movement only, so a slanted drag does not zoom by accident.
+- **Left button.** A press is a click until the pointer has moved the drag distance. `m_clickBecomes`, set at the press, says what it is then: a
+  selection box, or with Option (Alt) an orbit or a pan. `startDrag()` is the one place where any of them begins.
+- **Alt and the menu bar.** `QMenuBar` takes the keyboard when Alt is released, unless the mouse was used meanwhile, and a wheel does not count.
+  After scrolling with Alt the view therefore sends itself a mouse move.
+
 Each workspace has its own camera: `place()` and `setPlace()` keep and restore it.
 
 ## Selecting
@@ -120,7 +142,9 @@ Without a device the programs that need one are reported as skipped, with the re
 ## Known limits
 
 - R-VIEW-001.C1: no drawing into a Wayland window; the picture is copied instead. `QT_QPA_PLATFORM=xcb` avoids that.
-- R-VIEW-002.C3: two fingers orbit only where Qt reports the gesture, which is macOS. Elsewhere they zoom like a wheel.
+- R-VIEW-002.C3: where the system reports no phases of a two-finger drag, it looks like a wheel. With Alt it then turns only about the vertical.
+- R-VIEW-002.C12: some window managers on Linux keep Alt and left drag for moving windows. HackCAD then gets no drag.
+- Scrolling with keys was tested with made events only, not yet with a real trackpad or wheel on any system.
 - A drawing shows no selection yet, because there are no drawings.
 - A-REND-1.K2: no lighter meshes for large models.
 - A-UI-1.K2: meshes are fetched on the thread of the user interface, because the core allows only one thread. A large body holds up the window.

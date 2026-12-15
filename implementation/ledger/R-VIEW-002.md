@@ -2,9 +2,9 @@
 requirement: R-VIEW-002
 title: Move the camera
 status: partial
-version: 0.4.3
-date: 2026-12-14
-issue: 7
+version: 0.8.2
+date: 2026-12-15
+issue: 152
 ---
 
 # R-VIEW-002 — Move the camera
@@ -13,6 +13,7 @@ issue: 7
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.8.2 | 2026-12-15 | partial | #152 | Scrolling zooms at the pointer, with Option (Alt) it orbits and with Control it pans, by wheel and by two fingers, in both styles; one gesture keeps its move until its momentum has run out; Option (Alt) and left drag act as the middle button; Settings lists it all; Alt after scrolling does not open the menu bar. Not met in full: C3, where the system reports no phases of a two-finger drag, Alt turns the view only about the vertical. The macOS line names the Pan button, which comes with #153. Tested with made events, not with a real trackpad or wheel | [3D view](../narrative/architecture/viewport.md), [Units and project types](../narrative/architecture/units-and-types.md) |
 | 0.4.3 | 2026-12-14 | partial | #7 | Orbit, pan and zoom by mouse and trackpad around the point under the pointer, seven views by key and view cube, perspective and orthographic, Zoom to fit with Shift+Z, and since #7 a setting for SketchUp or Fusion style (C2). Passed on macOS, Windows and Linux (the last two drawing with the processor); the setting on macOS only so far. Not met: C3 orbits with two fingers only where Qt reports the gesture, which is macOS | [3D view](../narrative/architecture/viewport.md) |
 | 0.4.3 | 2026-12-14 | partial | #6 | Orbit, pan and zoom by mouse and trackpad around the point under the pointer, seven views by key and view cube, perspective and orthographic, Zoom to fit with Shift+Z. Passed on macOS, Windows and Linux (the last two drawing with the processor). Not met: C2 has both styles but no setting for members yet; C3 orbits with two fingers only where Qt reports the gesture, which is macOS | [3D view](../narrative/architecture/viewport.md) |
 | 0.4.3 | 2026-12-14 | partial | #6 | Orbit, pan and zoom by mouse and trackpad around the point under the pointer, seven views by key and view cube, perspective and orthographic, Zoom to fit with Shift+Z. Passed on macOS; Linux and Windows not run yet. Not met: C2 has both styles but no setting for members yet; C3 orbits with two fingers only where Qt reports the gesture, which is macOS | [3D view](../narrative/architecture/viewport.md) |
