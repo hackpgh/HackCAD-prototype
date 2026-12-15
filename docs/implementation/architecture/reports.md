@@ -109,10 +109,13 @@ test, with a message that names:
 
 `github_sink_test` proves that message with a server that ends at once and one that never listens.
 
-**Open: GitHub's Mac (issue #151).** In run 49441067306 the first server of `github_sink_test` started and its test
-passed; every later start there, and every start in `tester_reports_test`, gave no `PORT` line within 10 s and wrote
-nothing. The cause is not known yet; the next run's message names it, and starting one server per test class means
-the first, working start serves the whole class.
+**GitHub's Mac (issue #151), cause found.** In run 49441067306 the first server of `github_sink_test` started and its
+test passed; every later start there gave no `PORT` line within 10 s and wrote nothing. The message of run 49461122863
+named the cause: `http.server.HTTPServer.server_bind` calls `socket.getfqdn`, a reverse name lookup that does not answer
+on that computer (over 30 s) and only sometimes. The server's own `server_bind` now calls `socketserver.TCPServer.server_bind`
+and sets `server_name` to `127.0.0.1` itself, so nothing is looked up; run with `socket.getfqdn` made to hang, it
+prints its `PORT` line in 0.2 s (the old one never did). Starting one server per test class stays, and a failed start
+still fails the test with the message above. Not shown yet: a green run of the mac-arm64 job.
 
 ## Known limits
 
