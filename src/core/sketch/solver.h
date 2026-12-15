@@ -1,0 +1,89 @@
+/**
+ * @file
+ * The sketch solver (A-SOLV-1): solving, what is still free, and dragging (R-SKT-001 to R-SKT-004). PlaneGCS does the
+ * work; none of its types leave solver.cpp (A-SOLV-1 K4).
+ */
+#pragma once
+
+#include "core/sketch/sketch.h"
+
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace sketch {
+
+/** How a solve ended. */
+enum class Status {
+    solved,   ///< Every driving constraint is met within 1e-6 mm and 1e-6 rad.
+    failed,   ///< No solution within 100 iterations; the geometry is as it was.
+    rejected, ///< problem() found something wrong before solving; the geometry is as it was.
+};
+
+/** What a solve gives. */
+struct Solution {
+    Status status = Status::failed;
+    Sketch sketch;      ///< The new positions, or the old ones when it did not solve.
+    std::string reason; ///< Why not, when it did not.
+};
+
+/** Solves a sketch. The same sketch gives the same numbers, to the bit. */
+Solution solve(const Sketch &sketch);
+
+/** A way in which an entity can still move. */
+struct Freedom {
+    enum class Kind {
+        move,   ///< Along a unit vector (x, y).
+        rotate, ///< About the point (x, y).
+        resize, ///< Changes size or shape, such as a radius, a length or the end of an arc.
+    };
+    Kind kind = Kind::move;
+    double x = 0, y = 0;
+};
+
+/** What is still free of one entity. */
+struct EntityFreedom {
+    std::string entity;
+    bool free = false;               ///< False for a fully defined entity, and for reference geometry.
+    std::vector<Freedom> directions; ///< Independent ones; empty when it is not free.
+};
+
+/** The state of a whole sketch. */
+enum class State { free, defined, conflict };
+
+/** What is still free of a sketch, measured where its geometry is now. */
+struct Analysis {
+    State state = State::free;
+    int freedoms = 0;                    ///< Degrees of freedom left.
+    std::vector<EntityFreedom> entities; ///< In the order of the sketch.
+    std::vector<std::string> conflicting; ///< IDs of constraints that disagree.
+    std::vector<std::string> redundant;   ///< IDs of constraints that say again what others say.
+    std::string reason;                   ///< What problem() found; then the rest is empty.
+};
+
+/** Analyses a sketch. Reference geometry is fixed, and construction geometry counts as any other (R-SKT-002 C5). */
+Analysis analyse(const Sketch &sketch);
+
+/**
+ * One drag of a point, from press to release: each step moves the point as close to where it is asked to be as the
+ * constraints allow, and every other entity only as far as it must.
+ */
+class Drag {
+  public:
+    Drag(const Sketch &sketch, const Ref &point);
+    ~Drag();
+    Drag(const Drag &) = delete;
+    Drag &operator=(const Drag &) = delete;
+
+    /** One step. When it does not solve, or would turn an arc round, the geometry stays where the last step left it. */
+    Solution to(double x, double y);
+
+    /** Where the geometry is after the last step that solved. */
+    const Sketch &sketch() const;
+
+  private:
+    struct Inside;
+    std::unique_ptr<Inside> inside_;
+};
+
+} // namespace sketch

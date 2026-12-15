@@ -8,8 +8,9 @@ target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
 add_executable(core_tests core/document_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp
-    core/model_test.cpp core/process.cpp core/profiles_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp core/title_test.cpp
-    core/units_test.cpp core/zip_test.cpp)
+    core/model_test.cpp core/process.cpp core/profiles_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
+    core/sketch_drag_test.cpp core/sketch_freedom_test.cpp core/sketch_solve_test.cpp core/title_test.cpp core/units_test.cpp
+    core/zip_test.cpp)
 add_dependencies(core_tests crash_child)
 target_compile_definitions(core_tests PRIVATE
     "HACKCAD_CRASH_CHILD=\"$<TARGET_FILE:crash_child>\""
@@ -18,6 +19,15 @@ target_compile_definitions(core_tests PRIVATE
 target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(core_tests PRIVATE hackcad_core hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
 hackcad_add_core_tests(core_tests)
+
+# How long a drag step of a 200-entity sketch takes (R-SKT-004); a build with sanitizers runs it but does not time it.
+# tools/benchmarks.py compares what it writes with a recorded baseline.
+add_executable(sketch_benchmark benchmarks/sketch_benchmark_test.cpp)
+target_compile_definitions(sketch_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"${PROJECT_BINARY_DIR}/benchmarks\"")
+target_include_directories(sketch_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(sketch_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
+hackcad_program_options(sketch_benchmark)
+gtest_discover_tests(sketch_benchmark PROPERTIES LABELS core)
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
 add_executable(scene_tests render/camera_test.cpp render/scene_test.cpp)
@@ -182,9 +192,11 @@ hackcad_add_build_test(build.smoke_summary buildsystem/test_smoke_summary.py)
 hackcad_add_build_test(build.baselines buildsystem/test_baselines.py)
 hackcad_add_build_test(build.acceptance_scripts buildsystem/test_acceptance_scripts.py)
 hackcad_add_build_test(build.dependency_check buildsystem/test_dependency_check.py)
+hackcad_add_build_test(build.benchmarks buildsystem/test_benchmarks.py)
 
 # The record of libraries, with what this build really links.
-set(built --built "opencascade=$<TARGET_PROPERTY:TKernel,TYPE>")
+set(built --built "opencascade=$<TARGET_PROPERTY:TKernel,TYPE>"
+    --built "planegcs=$<TARGET_PROPERTY:unofficial::planegcs::planegcs,TYPE>")
 if(HACKCAD_BUILD_SHELL)
     list(APPEND built --built "qtbase=$<TARGET_PROPERTY:Qt6::Core,TYPE>")
 endif()

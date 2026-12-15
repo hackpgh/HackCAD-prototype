@@ -10,9 +10,11 @@
       "allOf": [{ "$ref": "#/$defs/envelope" }],
       "oneOf": [
         { "$ref": "#/$defs/command:add_extrude" },
+        { "$ref": "#/$defs/command:add_sketch" },
         { "$ref": "#/$defs/command:create_part" },
         { "$ref": "#/$defs/command:delete_feature" },
         { "$ref": "#/$defs/command:delete_part" },
+        { "$ref": "#/$defs/command:drag_sketch" },
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:rename_feature" },
         { "$ref": "#/$defs/command:rename_part" },
@@ -86,6 +88,39 @@
             "width": { "$ref": "#/$defs/length" },
             "depth": { "$ref": "#/$defs/length" },
             "distance": { "$ref": "#/$defs/length" }
+          }
+        }
+      }
+    },
+    "command:add_sketch": {
+      "description": "Adds a sketch to a part, solved (R-SKT-001). Its ID is sketch-1, sketch-2 and so on. Refused, naming the constraint and the types it got, when a constraint does not fit its entities; kept as drawn when it has no solution.",
+      "properties": {
+        "type": { "const": "add_sketch" },
+        "args": {
+          "type": "object",
+          "required": ["part", "entities", "constraints"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "entities": { "$ref": "#/$defs/sketch_entities" },
+            "constraints": { "$ref": "#/$defs/sketch_constraints" }
+          }
+        }
+      }
+    },
+    "command:drag_sketch": {
+      "description": "One step of a drag of a point of a sketch (R-SKT-003): the point goes as close to `to` as the constraints allow. A drag sends all its steps with one group, so that one undo takes it back.",
+      "properties": {
+        "type": { "const": "drag_sketch" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "entity", "to"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "entity": { "$ref": "#/$defs/id" },
+            "at": { "description": "Which point of a line, circle, arc or ellipse; none for a point.", "enum": ["start", "end", "center"] },
+            "to": { "description": "x and y in mm.", "$ref": "#/$defs/coordinates" }
           }
         }
       }
@@ -266,6 +301,71 @@
         }
       }
     },
+
+    "feature:sketch": {
+      "properties": {
+        "type": { "const": "sketch" },
+        "params": {
+          "type": "object",
+          "required": ["entities", "constraints"],
+          "properties": {
+            "entities": { "$ref": "#/$defs/sketch_entities" },
+            "constraints": { "$ref": "#/$defs/sketch_constraints" }
+          }
+        }
+      }
+    },
+    "sketch_entities": {
+      "description": "Points, lines, circles, arcs and ellipses, each with an ID and a `kind`: point has `position`; line `start` and `end`; circle `center` and `radius`; arc also `startAngle` and `endAngle` in radians, counterclockwise; ellipse `center`, `focus` and `minorRadius`. `construction` and `reference` are true or left out.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["point", "line", "circle", "arc", "ellipse"] },
+          "position": { "$ref": "#/$defs/coordinates" },
+          "start": { "$ref": "#/$defs/coordinates" },
+          "end": { "$ref": "#/$defs/coordinates" },
+          "center": { "$ref": "#/$defs/coordinates" },
+          "focus": { "$ref": "#/$defs/coordinates" },
+          "radius": { "type": "number" },
+          "minorRadius": { "type": "number" },
+          "startAngle": { "type": "number" },
+          "endAngle": { "type": "number" },
+          "construction": { "type": "boolean" },
+          "reference": { "type": "boolean" }
+        }
+      }
+    },
+    "sketch_constraints": {
+      "description": "Constraints and dimensions, each with an ID, a `type` and `refs`: the entities, or with `at` a point of one. Dimensions have a `value` in mm or radians; `driving: false` makes one a reference dimension; a lock has `locked`, the numbers it holds.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "refs"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "type": { "type": "string", "minLength": 1 },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["entity"],
+              "additionalProperties": false,
+              "properties": {
+                "entity": { "$ref": "#/$defs/id" },
+                "at": { "enum": ["start", "end", "center"] }
+              }
+            }
+          },
+          "value": { "type": "number" },
+          "driving": { "type": "boolean" },
+          "locked": { "type": "array", "items": { "type": "number" } }
+        }
+      }
+    },
+    "coordinates": { "type": "array", "items": { "type": "number" } },
 
     "query:project": { "description": "The arguments of the view `project` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:outline": { "description": "The arguments of the view `outline` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },

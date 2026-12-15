@@ -5,12 +5,18 @@
   "description": "Approachable CAD/CAM for makers",
   "license": "MIT",
   "builtin-baseline": "d07e37a8b507a250a09696253b41e1a82df0240e",
+  "vcpkg-configuration": {
+    "overlay-ports": [
+      "./ports"
+    ]
+  },
   "dependencies": [
     "eigen3",
     {
       "name": "opencascade",
       "default-features": false
-    }
+    },
+    "planegcs"
   ],
   "features": {
     "renderer": {

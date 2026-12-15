@@ -61,6 +61,36 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   would have to be published; we make none.
 - **Version:** 5.0.1
 
+## planegcs
+
+- **Purpose:** The sketch solver (A-SOLV-1, R-SKT-001 to R-SKT-004): moves the points of a sketch until its
+  constraints hold, counts the degrees of freedom and finds conflicting constraints. PlaneGCS is the solver of FreeCAD's
+  Sketcher. Genuinely hard: a solver that converges reliably while a member drags, and that tells which constraint
+  conflicts, took FreeCAD's developers more than a decade of fixes. No other open 2D constraint solver of that quality
+  has a licence we may use.
+- **Stability:** Written by Konstantinos Poulios in 2011 and maintained since as part of FreeCAD
+  ([folder](https://github.com/FreeCAD/FreeCAD/tree/26.3/src/Mod/Sketcher/App/planegcs)); its last changes before
+  this entry were on 18 November 2026. FreeCAD 26.3 was tagged on 3 December 2026. There are no releases of the solver
+  on its own, and its interface is FreeCAD's internal one: an update may change it. Main risk: few people know the
+  code, and it follows the needs of FreeCAD. Only `src/core/sketch/solver.cpp` may include its headers (A-SOLV-1 K4).
+- **Own dependencies:** Eigen (above). Upstream it also includes three FreeCAD headers of its `Base` library (logging
+  only) and Boost.Graph (a graph and `connected_components`, to split a sketch into independent parts). Boost was
+  evaluated and is not taken: Boost.Graph pulls in some forty Boost libraries for about ten lines of use. The overlay port
+  `ports/planegcs` instead builds the eleven files with small replacements of our own (MIT, in
+  `ports/planegcs/standalone/`): logging that does nothing and a graph whose connected parts are found with a
+  union-find. No other FreeCAD code is taken; none of the GPL parts of FreeCAD.
+- **Share used:** The solver `GCS::System` with points, lines, circles, arcs and ellipses, its constraints between
+  them, solving with DogLeg and the diagnosis of degrees of freedom and conflicts. B-splines, hyperbolas and parabolas
+  are built but not used.
+- **Licence:** `LGPL-2.1-or-later` (the SPDX line of each file; FreeCAD's
+  [LICENSE](https://github.com/FreeCAD/FreeCAD/blob/26.3/LICENSE)). Built as its own shared library on the desktop
+  (A-BLD-1 K3, A-SOLV-1 K4), so that it can be replaced: `libplanegcs.dylib`, `libplanegcs.so`, `planegcs.dll`. The
+  smoke builds for iPadOS and WebAssembly link it statically, like Open CASCADE; nothing of them is shipped. The
+  port downloads the upstream files unchanged except for one line: `Geo.h` includes a Boost header for `<cmath>`,
+  and includes `<cmath>` itself instead, which the port says in the installed copyright file.
+- **Version:** 26.3, FreeCAD commit `bdfd04f951df2520c80ef7229a83e37b1d89d4a2`, each file checked by its SHA-512 in
+  `ports/planegcs/portfile.cmake`. Updating means a new commit and new hashes there.
+
 ## qtbase
 
 - **Purpose:** The desktop app's windows, menus, docking panels, trees, tables, text input and accessibility on

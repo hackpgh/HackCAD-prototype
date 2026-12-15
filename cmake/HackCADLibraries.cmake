@@ -19,6 +19,7 @@ endmacro()
 
 hackcad_find(OpenCASCADE 8.0 "Open CASCADE")
 hackcad_find(Eigen3 5.0 "Eigen")
+hackcad_find(unofficial-planegcs 26.3 "PlaneGCS")
 if(HACKCAD_BUILD_SHELL)
     hackcad_find(Qt6 6.8 "Qt" COMPONENTS Widgets Network)
     hackcad_find(Dawn 0 "Dawn") # its package carries no version
@@ -48,7 +49,7 @@ if(HACKCAD_MISSING)
         "Delete ${CMAKE_BINARY_DIR} before using that folder again.")
 endif()
 
-foreach(package IN ITEMS OpenCASCADE Eigen3 GTest Qt6 Dawn)
+foreach(package IN ITEMS OpenCASCADE Eigen3 unofficial-planegcs GTest Qt6 Dawn)
     if(${package}_FOUND)
         message(STATUS "${package} ${${package}_VERSION}: ${${package}_DIR}")
     endif()

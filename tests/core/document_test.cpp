@@ -188,8 +188,12 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
             const auto &part = *model->parts[below(model->parts.size())];
             const std::string part_arg = R"({"part":")" + part.id + "\"";
             const std::string name_arg = R"(,"name":"Name )" + std::to_string(below(1000)) + "\"}";
-            const auto choice = below(12);
-            if (choice == 10)
+            const auto choice = below(13);
+            const std::string length = std::to_string(1 + below(100));
+            if (choice == 12)
+                command = commands::make("add_sketch", part_arg + R"(,"entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[)" +
+                                                           length + R"(,3]}],"constraints":[{"id":"c-1","type":"horizontal","refs":[{"entity":"line-1"}]}]})");
+            else if (choice == 10)
                 command = commands::make("set_units", below(2) ? R"({"units":"mm"})" : R"({"units":"in_fractions"})");
             else if (choice == 11)
                 command = commands::make("set_type", below(2) ? R"({"type":"woodworking","basedOn":"woodworking","toolSets":[]})"
@@ -201,11 +205,13 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
             else if (choice < 5)
                 command = commands::extrude(part.id, 1 + 0.1 * static_cast<double>(below(1000)), 7, 3);
             else if (choice < 9 && !part.features.empty()) {
-                const auto &id = part.features[below(part.features.size())]->id;
-                const std::string feature_arg = R"({"feature":")" + id + "\"";
+                const auto &feature = *part.features[below(part.features.size())];
+                const std::string feature_arg = R"({"feature":")" + feature.id + "\"";
                 command = choice == 5   ? commands::make("delete_feature", feature_arg + "}")
                           : choice == 6 ? commands::make("rename_feature", feature_arg + name_arg)
-                                        : commands::distance(id, 1 + 0.001 * static_cast<double>(below(100000)));
+                          : feature.type == "sketch"
+                              ? commands::make("drag_sketch", feature_arg + R"(,"entity":"line-1","at":"end","to":[)" + length + ",7]}")
+                              : commands::distance(feature.id, 1 + 0.001 * static_cast<double>(below(100000)));
             }
         }
         types.insert(*json::parse(command)->member("type")->as<std::string>());

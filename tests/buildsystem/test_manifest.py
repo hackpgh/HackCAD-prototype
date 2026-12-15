@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 TRIPLETS = {"mac-arm64": "arm64-osx-dynamic", "linux-x64": "x64-linux-dynamic", "win-x64": "x64-windows"}
 PACKAGES = {"OpenCASCADE": "opencascade", "Eigen3": "eigen3", "GTest": "gtest", "Qt6": "qtbase",
-            "Dawn": "dawn"}
+            "Dawn": "dawn", "unofficial-planegcs": "planegcs"}
 TOOLS = {"Python3"}  # programs the build runs, not libraries it links
 
 
@@ -37,7 +37,7 @@ class Manifest(unittest.TestCase):
         wanted = set()
         for path in files:
             code = re.sub(r"#.*", "", path.read_text())
-            wanted |= set(re.findall(r"(?:find_package|hackcad_find)\(\s*(\w+)", code)) - TOOLS
+            wanted |= set(re.findall(r"(?:find_package|hackcad_find)\(\s*([\w-]+)", code)) - TOOLS
         self.assertIn("OpenCASCADE", wanted)
         for package in wanted:
             self.assertIn(PACKAGES.get(package, package), libraries, "find_package(%s) is not in vcpkg.json" % package)
