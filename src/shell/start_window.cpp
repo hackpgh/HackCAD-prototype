@@ -2,10 +2,13 @@
 
 #include "hackcad/hc_api.h"
 #include "project_name.h"
+#include "report_details.h"
+#include "report_dialog.h"
 #include "screen_part.h"
 #include "settings_dialog.h"
 #include "start_screen.h"
 #include "status_bar.h"
+#include "tester_reports.h"
 #include "viewport.h"
 #include "workspace_frame.h"
 
@@ -69,7 +72,7 @@ void StartWindow::makeMenus() {
     auto *view = addMenu(tr("&View"), "viewMenu");
     m_insert = addMenu(tr("&Insert"), "insertMenu");
     auto *projectMenu = addMenu(tr("&Project"), "projectMenu");
-    auto *help = addMenu(tr("&Help"), "helpMenu");
+    auto *help = m_help = addMenu(tr("&Help"), "helpMenu");
     for (auto *menu : {file, edit, view, projectMenu, help})
         menu->menuAction()->setEnabled(true);
 
@@ -124,12 +127,42 @@ void StartWindow::makeMenus() {
     connect(&m_tools, &ToolRegister::changed, this, &StartWindow::showTools);
 }
 
-void StartWindow::showSettings() { SettingsDialog(m_settings, m_types, this).exec(); }
+void StartWindow::showSettings() { SettingsDialog(m_settings, m_types, this, m_reports).exec(); }
 
 void StartWindow::showSetting(const QString &control) {
-    SettingsDialog dialog(m_settings, m_types, this);
+    SettingsDialog dialog(m_settings, m_types, this, m_reports);
     dialog.showSetting(control);
     dialog.exec();
+}
+
+void StartWindow::useTesterReports(TesterReports &reports) {
+    if (m_reports)
+        return;
+    m_reports = &reports;
+    reports.setDetails([this] {
+        const auto workspace = m_project.isClosed() ? tr("Start screen") : m_frame->workspaceName(m_frame->workspace());
+        return reportDetails(workspace, viewport().renderer().device());
+    });
+    auto *action = m_help->addAction(tr("&Report a problem…"));
+    action->setObjectName(QStringLiteral("helpReport"));
+    action->setMenuRole(QAction::NoRole);
+    action->setVisible(reports.isOn());
+    connect(action, &QAction::triggered, this, &StartWindow::reportProblem);
+    connect(&reports, &TesterReports::availabilityChanged, action, &QAction::setVisible); // without a restart (R-APP-014 C3)
+}
+
+void StartWindow::reportProblem() {
+    if (!m_reports)
+        return;
+    if (!m_report) {
+        m_report = new ReportDialog(*m_reports, this);
+        connect(m_report, &ReportDialog::settingsWanted, this,
+                [this] { showSetting(QStringLiteral("DLG-HELP-02.E3")); });
+    }
+    m_report->showDraft();
+    m_report->show();
+    m_report->raise();
+    m_report->activateWindow();
 }
 
 /** Shows the start screen or the workspaces, whichever belongs to the project. */

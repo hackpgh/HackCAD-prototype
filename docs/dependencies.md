@@ -65,7 +65,9 @@ hash in the workflow, because the owner of an action can move a tag to other cod
 
 - **Purpose:** The desktop app's windows, menus, docking panels, trees, tables, text input and accessibility on
   Windows, macOS and Linux, and Qt Test for testing them. Writing these for three systems would be far more work than
-  the rest of the app.
+  the rest of the app. Since issue 11 also Qt Network, for the one request the app makes on its own behalf: a tester's
+  problem report to GitHub (R-APP-013). HTTPS with certificate checks on three systems is genuinely hard to get right;
+  Qt Network hands it to each system's own TLS, so no TLS code of ours and none of a further library.
 - **Stability:** Developed by The Qt Company and the Qt Project, with a new minor version about every six
   months. 6.12 is a long-term version, released on 30 September 2026
   ([announcement](https://www.qt.io/blog/qt-6.12-released)); 6.12.1 followed on 23 November
@@ -74,14 +76,29 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   ([release policy](https://doc.qt.io/qt-6/qt-releases.html)). Security patches published after 6.12.1 cover
   `QXmlStreamReader` (CVE-2026-131915), so do not read untrusted XML with it before 6.12.2.
 - **Own dependencies:** From vcpkg: zlib, PCRE2, double-conversion, md4c, libb2, libpng, FreeType (with brotli and
-  bzip2) and HarfBuzz; on Linux also D-Bus, fontconfig, expat, libmount and libsystemd. FreeType, D-Bus and libcap
+  bzip2) and HarfBuzz; on Linux also D-Bus, fontconfig, expat, libmount and libsystemd, and OpenSSL for HTTPS (below).
+  HTTPS comes from a TLS plugin of Qt Network, one per system, chosen in `vcpkg.json` and by the app at its first
+  request (`src/shell/github_sink.cpp`):
+  - macOS: Secure Transport (`securetransport` feature), Apple's TLS in the Security framework, part of the system.
+    Apple calls it deprecated in favour of the Network framework, for which Qt 6.12 has no plugin; it still ships
+    and is updated with the system. The Qt 6.12.1 installed on the developer's Mac has the same plugin, beside an
+    OpenSSL one that finds no OpenSSL there; the app asks for Secure Transport by name.
+  - Windows: Schannel, Windows' own TLS, which Qt builds on Windows without a feature.
+  - Linux: OpenSSL 3.5 from vcpkg (`openssl` feature, `Apache-2.0`), as a shared library beside Qt, with the
+    system's certificate folders. Linux has no system TLS that Qt could use instead.
+
+  No backend means no reports: the app never falls back to Qt's `cert-only` plugin, which cannot make a connection,
+  nor to plain HTTP. What the automatic builds get is the same: vcpkg builds Qt with these features there. FreeType, D-Bus and libcap
   offer a choice of licence; we take FTL, AFL-2.1 and BSD-3-Clause, not the GPL. libmount and libsystemd are LGPL and
   shared. An installed Qt brings its own copies.
-- **Share used:** Core, Gui, Widgets and Test. Networking extras, SQL, ICU and OpenSSL are left out of the manifest.
+- **Share used:** Core, Gui, Widgets, Network and Test. Of Network only `QNetworkAccessManager` for HTTPS requests
+  to one host; its proxies, cookies, caches, Brotli, DNS lookups and servers are not used (Qt Test runs a fake
+  server written in Python, `tests/shell/fake_github.py`). SQL and ICU are left out of the manifest, and OpenSSL on
+  macOS and Windows. Qt D-Bus is not linked: the credential store on Linux is reached through libsecret (below).
   Other Qt modules are separate libraries and need their own entry; some are GPL only.
 - **Licence:** `LGPL-3.0-only`, the choice we take from Qt's
   [licences](https://doc.qt.io/qt-6/licensing.html); the bill of materials shipped with 6.12.1 offers it for Core, Gui,
-  Widgets and Test. Must be a shared library. Used by the desktop app only, never by the core.
+  Widgets, Network and Test. Must be a shared library. Used by the desktop app only, never by the core.
 - **Version:** 6.12.1
   from vcpkg. A Qt found on the computer is used instead when there is one (6.8 or newer).
 
@@ -107,6 +124,54 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   never by the core.
 - **Version:** 20261203.214319, the vcpkg port. Building both its debug and its release form takes about 25 minutes of processor time,
   2 to 3 minutes on a fast Mac; after that it comes from vcpkg's cache.
+
+## Libraries of the systems, not in the manifest
+
+Not built by vcpkg and not shipped with HackCAD; each system brings its own. Written here because the app depends on
+them, and the check of the manifest does not see them.
+
+### The credential stores (R-APP-014)
+
+A tester's GitHub token is kept only in the system's credential store, never in a file of ours: lab computers are
+shared, and a token in a file would be open to anyone who uses the computer. `src/shell/credential_store*.cpp`
+implement one small interface (has, read, store, remove), and the tests use a fake of it, so that no test reaches the
+real store. The token is read from the store only when a report is sent; whether one is stored is asked without
+reading it, so that macOS does not ask the member's permission each time the app starts.
+
+- **macOS:** the Keychain, through the Security framework of the system (`SecItemAdd`, `SecItemCopyMatching`,
+  `SecItemDelete`), a generic password of service "HackCAD tester reports". Part of macOS; Apple's terms.
+- **Windows:** the Credential Manager, through `CredWriteW`, `CredReadW` and `CredDeleteW` of `advapi32.dll`, a generic
+  credential of this user on this computer (`CRED_PERSIST_LOCAL_MACHINE`, so not copied to other computers). Part of
+  Windows.
+- **Linux:** the Secret Service (GNOME Keyring, KWallet and others), through libsecret, below. When no secret service
+  runs, as on many lab computers and in a desktop session without one, the token is not stored, the page says
+  "This computer has no safe place for the token, so reports are off", and Help has no "Report a problem". There is
+  no fallback to a file.
+
+## libsecret
+
+- **Purpose:** Reaches the Secret Service on Linux. Speaking its D-Bus protocol ourselves would mean sessions,
+  prompts for locked collections and the encoding of secrets: more code than the four calls we need.
+- **Stability:** Part of GNOME since 2012, in every desktop distribution; the simple password calls used here
+  (`secret_password_store_sync`, `secret_password_lookup_sync`, `secret_password_clear_sync`, `secret_password_free`)
+  have kept their form since version 0.18 (2014) ([reference](https://gnome.pages.gitlab.gnome.org/libsecret/)).
+- **Own dependencies:** GLib, from the system, of which `g_error_free` is called.
+- **Share used:** Four functions and the layout of `SecretSchema`.
+- **Licence:** `LGPL-2.1-or-later`. Never linked, neither statically nor at build time: the app opens
+  `libsecret-1.so.0` and `libglib-2.0.so.0` with `dlopen` when a token is saved or used, and without them the store
+  counts as missing. Not shipped.
+- **Version:** Not pinned: that of the distribution, 0.18 or newer.
+
+## openssl
+
+- **Purpose:** TLS for Qt Network on Linux, where the system has no TLS of its own that Qt can use (see qtbase).
+- **Stability:** The OpenSSL Project; 3.5 is a long-term version with support until April 2030
+  ([release strategy](https://openssl-library.org/policies/releasestrat/)).
+- **Own dependencies:** None.
+- **Share used:** TLS clients with the system's certificate folders. Pulled in by the `openssl` feature of qtbase on
+  Linux only; not used on macOS and Windows.
+- **Licence:** `Apache-2.0` ([LICENSE](https://github.com/openssl/openssl/blob/openssl-3.5.0/LICENSE.txt)).
+- **Version:** 3.5.10, the vcpkg port.
 
 ## gtest
 

@@ -1,6 +1,7 @@
 #include "settings_dialog.h"
 
 #include "screen_part.h"
+#include "tester_reports_page.h"
 
 #include <QCheckBox>
 #include <QDir>
@@ -50,7 +51,7 @@ private:
 
 } // namespace
 
-SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget *parent)
+SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget *parent, TesterReports *reports)
     : QDialog(parent), m_settings(settings), m_types(types), m_list(new QListWidget), m_pages(new QStackedWidget) {
     setObjectName(QStringLiteral("DLG-SHELL-03"));
     setWindowTitle(tr("Settings"));
@@ -61,6 +62,8 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
     addPage(QLatin1StringView("DLG-SHELL-03.E2"), tr("Navigation"), *navigationPage());
     addPage(QLatin1StringView("DLG-SHELL-03.E3"), tr("Learning"), *learningPage());
     addPage(QLatin1StringView("DLG-SHELL-03.E4"), tr("Files"), *filesPage());
+    if (reports)
+        addPage(QLatin1StringView("DLG-SHELL-03.E5"), tr("Tester reports"), *new TesterReportsPage(*reports));
     m_list->setCurrentRow(0);
 
     auto *scroll = new QScrollArea; // for large letters on a small screen

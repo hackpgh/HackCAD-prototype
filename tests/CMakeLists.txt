@@ -24,6 +24,11 @@ add_executable(scene_tests render/camera_test.cpp render/scene_test.cpp)
 target_link_libraries(scene_tests PRIVATE hackcad_scene hackcad_warnings)
 hackcad_add_core_tests(scene_tests)
 
+# The text of a problem report.
+add_executable(report_tests report/report_test.cpp)
+target_link_libraries(report_tests PRIVATE hackcad_report hackcad_warnings)
+hackcad_add_core_tests(report_tests)
+
 # --- shell: Qt Test
 if(HACKCAD_BUILD_SHELL)
     add_executable(start_window_test shell/start_window_test.cpp)
@@ -93,7 +98,18 @@ if(HACKCAD_BUILD_SHELL)
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
         shell.viewport_pick_test shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
-    add_executable(screens_test shell/screen_check.cpp shell/screen_check.h shell/screens_test.cpp)
+    # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
+    # Skipped where there is no openssl program; Git for Windows brings one.
+    find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
+    find_program(HACKCAD_OPENSSL_PROGRAM openssl HINTS "$ENV{ProgramFiles}/Git/usr/bin")
+    foreach(test github_sink_test tester_reports_test)
+        add_executable(${test} shell/fake_github.h shell/fake_reports.h shell/${test}.cpp)
+        target_compile_definitions(${test} PRIVATE "HACKCAD_PYTHON=\"${Python3_EXECUTABLE}\""
+            "HACKCAD_OPENSSL=\"${HACKCAD_OPENSSL_PROGRAM}\"" "HACKCAD_FAKE_GITHUB=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/fake_github.py\"")
+        target_link_libraries(${test} PRIVATE hackcad_shell hackcad_warnings)
+        hackcad_add_shell_test(${test})
+    endforeach()
+    add_executable(screens_test shell/fake_reports.h shell/screen_check.cpp shell/screen_check.h shell/screens_test.cpp)
     target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""
         "HACKCAD_PICTURES=\"${CMAKE_BINARY_DIR}/screens\"")
     target_link_libraries(screens_test PRIVATE hackcad_shell hackcad_warnings)

@@ -142,7 +142,7 @@ bool Renderer::Inside::start() {
                          : info.backendType == wgpu::BackendType::D3D12  ? System::direct3d12
                          : info.backendType == wgpu::BackendType::Vulkan ? System::vulkan
                                                                          : System::other,
-                         name, info.adapterType == wgpu::AdapterType::CPU};
+                         name, driver, info.adapterType == wgpu::AdapterType::CPU};
 
     if (!choose_format(adapter, name, driver))
         return false;

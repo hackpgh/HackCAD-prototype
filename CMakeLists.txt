@@ -38,6 +38,11 @@ add_library(hackcad_scene STATIC src/render/camera.cpp src/render/scene.cpp)
 target_include_directories(hackcad_scene PUBLIC include src/render) # of the core, only the C interface
 target_link_libraries(hackcad_scene PRIVATE hackcad_warnings)
 
+# The text of a tester's problem report (A-RPT-1 P1): a pure function, no Qt.
+add_library(hackcad_report STATIC src/report/report.cpp src/report/report.h)
+target_include_directories(hackcad_report PUBLIC src/report)
+target_link_libraries(hackcad_report PRIVATE hackcad_warnings)
+
 if(HACKCAD_BUILD_SHELL)
     # The renderer (A-REND-1), the only code that gets Dawn's headers.
     add_library(hackcad_renderer STATIC src/render/renderer.cpp src/render/renderer_pen.cpp src/render/render_support.cpp)
@@ -48,7 +53,10 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h
         src/shell/type_dialog.cpp src/shell/type_dialog.h src/shell/search_index.cpp src/shell/search_index.h
-        src/shell/command_search.cpp src/shell/command_search.h
+        src/shell/command_search.cpp src/shell/command_search.h src/shell/credential_store.h src/shell/feedback_sink.h
+        src/shell/github_sink.cpp src/shell/github_sink.h src/shell/report_details.cpp src/shell/report_details.h
+        src/shell/report_dialog.cpp src/shell/report_dialog.h src/shell/tester_reports.cpp src/shell/tester_reports.h
+        src/shell/tester_reports_page.cpp src/shell/tester_reports_page.h
         src/shell/project.cpp src/shell/project.h src/shell/project_files.cpp src/shell/project_files.h src/shell/project_name.cpp
         src/shell/project_name.h src/shell/project_types.cpp src/shell/project_types.h src/shell/restore_dialog.cpp
         src/shell/restore_dialog.h src/shell/screen_part.h src/shell/selection.cpp src/shell/selection.h src/shell/settings.cpp
@@ -59,14 +67,28 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/view_cube.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h)
     if(APPLE)
         enable_language(OBJCXX)
-        target_sources(hackcad_shell PRIVATE src/shell/native_window.mm)
-        target_link_libraries(hackcad_shell PRIVATE "-framework AppKit" "-framework QuartzCore")
+        target_sources(hackcad_shell PRIVATE src/shell/native_window.mm src/shell/credential_store_mac.cpp)
+        target_link_libraries(hackcad_shell PRIVATE "-framework AppKit" "-framework QuartzCore" "-framework Security"
+            "-framework CoreFoundation")
     else()
         target_sources(hackcad_shell PRIVATE src/shell/native_window.cpp)
     endif()
+    # The token of tester reports in the system's credential store (R-APP-014 C1); libsecret only through dlopen.
+    if(WIN32)
+        target_sources(hackcad_shell PRIVATE src/shell/credential_store_windows.cpp)
+        target_link_libraries(hackcad_shell PRIVATE advapi32)
+    elseif(NOT APPLE)
+        target_sources(hackcad_shell PRIVATE src/shell/credential_store_linux.cpp)
+        target_link_libraries(hackcad_shell PRIVATE ${CMAKE_DL_LIBS})
+    endif()
+    # The build number is that of the automatic build, which sets GITHUB_RUN_NUMBER; empty for one made by hand.
+    set(HACKCAD_BUILD_NUMBER "$ENV{GITHUB_RUN_NUMBER}" CACHE STRING "The build number that problem reports name")
+    set_source_files_properties(src/shell/report_details.cpp PROPERTIES COMPILE_DEFINITIONS
+        "HACKCAD_VERSION=\"${PROJECT_VERSION}\";HACKCAD_BUILD=\"${HACKCAD_BUILD_NUMBER}\"")
     set_target_properties(hackcad_shell PROPERTIES AUTOMOC ON)
     target_include_directories(hackcad_shell PUBLIC src/shell) # not src/: the core is private
-    target_link_libraries(hackcad_shell PUBLIC Qt6::Widgets hackcad_core hackcad_renderer PRIVATE hackcad_warnings)
+    target_link_libraries(hackcad_shell PUBLIC Qt6::Widgets Qt6::Network hackcad_core hackcad_renderer hackcad_report
+        PRIVATE hackcad_warnings)
 
     qt_add_executable(HackCAD src/shell/main.cpp)
     target_link_libraries(HackCAD PRIVATE hackcad_shell hackcad_warnings)

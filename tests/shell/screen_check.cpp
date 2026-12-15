@@ -11,11 +11,14 @@
 #include <QListWidget>
 #include <QMainWindow>
 #include <QMenu>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSet>
 #include <QStatusBar>
 #include <QTabBar>
+#include <QTextDocumentFragment>
+#include <QTextEdit>
 #include <QToolButton>
 #include <QtTest>
 
@@ -68,12 +71,22 @@ void addWords(const QWidget &widget, QStringList &words) {
         addMenu(button->menu(), words);
     if (const auto *button = qobject_cast<const QToolButton *>(&widget))
         addMenu(button->menu(), words);
-    if (const auto *label = qobject_cast<const QLabel *>(&widget))
-        words << (label->buddy() ? withoutMnemonic(label->text()) : label->text());
+    if (const auto *label = qobject_cast<const QLabel *>(&widget)) {
+        if (label->buddy())
+            words << withoutMnemonic(label->text());
+        else if (label->textFormat() == Qt::RichText || (label->textFormat() == Qt::AutoText && Qt::mightBeRichText(label->text())))
+            words << QTextDocumentFragment::fromHtml(label->text()).toPlainText(); // a link says its text
+        else
+            words << label->text();
+    }
     if (const auto *group = qobject_cast<const QGroupBox *>(&widget))
         words << withoutMnemonic(group->title());
     if (const auto *field = qobject_cast<const QLineEdit *>(&widget))
         words << field->placeholderText().section(u"   "_s, 0, 0); // a shortcut may follow
+    if (const auto *field = qobject_cast<const QPlainTextEdit *>(&widget))
+        words << field->placeholderText();
+    if (const auto *field = qobject_cast<const QTextEdit *>(&widget))
+        words << field->placeholderText();
     if (const auto *choice = qobject_cast<const QComboBox *>(&widget)) {
         for (int i = 0; i < choice->count(); ++i)
             words << choice->itemText(i);
@@ -99,6 +112,10 @@ QStringList wordsOf(const QObject &part) {
         addMenu(action->menu(), words);
     } else if (const auto *widget = qobject_cast<const QWidget *>(&part)) {
         addWords(*widget, words);
+        for (const auto *label : widget->window()->findChildren<QLabel *>()) { // a field says what its labels say
+            if (label->buddy() == widget && label->isVisibleTo(widget->window()))
+                addWords(*label, words);
+        }
         for (const auto *child : widget->findChildren<QWidget *>()) {
             if (child->isVisibleTo(widget))
                 addWords(*child, words);

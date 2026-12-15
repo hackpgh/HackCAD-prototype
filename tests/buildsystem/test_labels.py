@@ -34,7 +34,7 @@ class Labels(unittest.TestCase):
             self.assertEqual(qt_libraries(program), [], program)
 
     def test_title_test_is_googletest(self):
-        self.assertEqual([n for n in self.tests if "title" in n], ["title.names_the_app"])
+        self.assertEqual([n for n in self.tests if n.startswith("title.")], ["title.names_the_app"])
         for path in (ROOT / "tests" / "core").rglob("*"):
             if path.suffix in (".cpp", ".h"):
                 self.assertNotIn("QtTest", path.read_text(encoding="utf-8"), str(path))

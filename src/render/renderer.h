@@ -25,6 +25,7 @@ enum class System { metal, direct3d12, vulkan, other };
 struct Device {
     System system = System::other;
     std::string name;      ///< As the driver gives it, such as "Apple M4".
+    std::string driver;    ///< What the driver says about itself; may be empty.
     bool software = false; ///< The processor draws, because the computer has no graphics device.
 };
 

@@ -1,14 +1,17 @@
 // The windows of the app against the clauses of their screens (R-APP-915). A screen is added in three places: screens/built.json,
 // clauses.json (tools/screen_clauses.py writes it) and openScreen() below.
+#include "fake_reports.h"
 #include "graphics.h"
 #include "left_behind.h"
 #include "project.h"
+#include "report_dialog.h"
 #include "restore_dialog.h"
 #include "screen_check.h"
 #include "selection.h"
 #include "settings_dialog.h"
 #include "start_window.h"
 #include "status_bar.h"
+#include "tester_reports.h"
 #include "theme.h"
 #include "type_dialog.h"
 #include "viewport.h"
@@ -49,6 +52,9 @@ struct Opened {
     std::unique_ptr<Settings> settings = std::make_unique<Settings>();
     std::unique_ptr<ProjectTypes> types;
     std::unique_ptr<Selection> selection;
+    std::unique_ptr<FakeStore> store;            // tester reports: never the computer's own store
+    std::unique_ptr<RecordingSink> sink;         // nor GitHub
+    std::unique_ptr<TesterReports> reports;
     std::unique_ptr<QWidget> window;
     std::function<QWidget *()> popup; // opens what stands over the window, once that is shown
 };
@@ -104,10 +110,33 @@ Opened openScreen(const QString &screen, const QString &state) {
             opened.window = std::move(bar);
         }
     }
-    if (screen == u"DLG-SHELL-03" && QStringList{u""_s, u"page Learning"_s, u"page Files"_s}.contains(state)) {
+    if ((screen == u"DLG-SHELL-03" && QStringList{u""_s, u"page Learning"_s, u"page Files"_s, u"page Tester reports"_s}.contains(state)) ||
+        (screen == u"DLG-HELP-02" && state.isEmpty())) {
         opened.types = std::make_unique<ProjectTypes>(*opened.settings);
-        opened.window = std::make_unique<SettingsDialog>(*opened.settings, *opened.types);
-        opened.window->findChild<QListWidget *>(u"settingsPages"_s)->setCurrentRow(state.isEmpty() ? 0 : state == u"page Learning" ? 1 : 2);
+        opened.store = std::make_unique<FakeStore>();
+        opened.sink = std::make_unique<RecordingSink>();
+        opened.reports = std::make_unique<TesterReports>(*opened.settings, *opened.store, *opened.sink);
+        opened.window = std::make_unique<SettingsDialog>(*opened.settings, *opened.types, nullptr, opened.reports.get());
+        const int page = screen == u"DLG-HELP-02" || state == u"page Tester reports" ? 3 : state.isEmpty() ? 0 : state == u"page Learning" ? 1 : 2;
+        opened.window->findChild<QListWidget *>(u"settingsPages"_s)->setCurrentRow(page);
+        if (screen == u"DLG-HELP-02") { // as in the mockup: a token was just saved
+            opened.reports->saveToken(u"ghp_EXAMPLE"_s);
+            if (!QTest::qWaitFor([&] { return opened.reports->tokenState() == TesterReports::TokenState::Saved; }))
+                opened.window.reset();
+        }
+    }
+    if (screen == u"DLG-HELP-01" && state.isEmpty()) {
+        opened.store = std::make_unique<FakeStore>();
+        opened.store->saved = u"ghp_EXAMPLE"_s;
+        opened.sink = std::make_unique<RecordingSink>();
+        opened.reports = std::make_unique<TesterReports>(*opened.settings, *opened.store, *opened.sink);
+        opened.reports->setDetails([] { // those of the mockup
+            return report::Details{"0.1.0", "214", "Windows 11, x86_64", "Intel(R) UHD Graphics", "31.0.101", "Model"};
+        });
+        opened.reports->setDraft(u"Fillet fails on the lip of the phone stand"_s,
+                                 u"I picked the short edge at the front of the lip and typed 2 mm.\nI expected a round edge. "
+                                 "The fillet turned red and the edge stayed sharp."_s);
+        opened.window = std::make_unique<ReportDialog>(*opened.reports);
     }
     if (screen == u"DLG-SHELL-01" && state.isEmpty()) {
         opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {u"motion"_s}});

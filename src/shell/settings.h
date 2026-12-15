@@ -84,6 +84,11 @@ public:
     /** Remembers the window. */
     void setWindow(const QRect &place, bool maximized);
 
+    /** Where problem reports go, owner/name; hackpgh/HackCAD-prototype at first (R-APP-013 C2). */
+    QString reportRepository() const { return m_reportRepository; }
+    /** Sends them elsewhere; false, and nothing changes, when the name is not in the form owner/name (R-APP-014 C7). */
+    bool setReportRepository(const QString &repository);
+
     /** The size of a panel that the member gave it, or the other number. */
     int panelSize(const QString &panel, int otherwise) const { return m_panels.value(panel, otherwise).toInt(); }
     /** Remembers the size of a panel. */
@@ -102,6 +107,8 @@ signals:
     void spaceFolderChanged();
     /** recent() is different. */
     void recentChanged();
+    /** reportRepository() is different. */
+    void reportRepositoryChanged();
 
 private:
     void write(const QString &key, const QVariant &value);
@@ -110,6 +117,7 @@ private:
     ProfileStore m_profile;
     QStringList m_recentTools;
     QString m_spaceFolder;
+    QString m_reportRepository;
     QList<Recent> m_recent;
     QRect m_place;
     bool m_maximized = false;

@@ -1,4 +1,26 @@
 {
+  "DLG-HELP-01": {
+    "title": "Report a problem",
+    "clauses": {
+      "E1": "\"Title\" field | typed by the tester | one line; a counter shows from 200 of 256 characters",
+      "E2": "\"What happened?\" field | typed by the tester | several lines; placeholder \"What did you do, what did you expect, what happened instead?\"",
+      "E3": "\"This will be posted\" preview | the report | the complete text: title, notes, version and build, system, graphics card and driver, workspace, label and repository",
+      "E4": "\"Send report\" button | — | enabled once the title has text",
+      "E5": "\"Cancel\" button | — | —"
+    },
+    "not_in_mockup": []
+  },
+  "DLG-HELP-02": {
+    "title": "Tester reports settings",
+    "clauses": {
+      "E1": "Line \"For testers: send problem reports straight to the developers. You need a GitHub token for the repository with Issues: read and write\" | — | with a \"How to make a token\" link",
+      "E2": "\"Repository\" field | the configuration | `hackpgh/HackCAD-prototype` at first; owner/name",
+      "E3": "\"Token\" field | typed or pasted | shown as dots; empty when one is stored, with \"A token is saved on this computer\"",
+      "E4": "\"Save token\" button | — | tests the token, then stores it",
+      "E5": "\"Remove token\" button | the credential store | only when one is stored"
+    },
+    "not_in_mockup": []
+  },
   "DLG-SHELL-01": {
     "title": "Project type and tool sets",
     "clauses": {

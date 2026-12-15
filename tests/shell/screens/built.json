@@ -31,6 +31,9 @@
     },
     "E4": {
       "state": "page Files"
+    },
+    "E5": {
+      "state": "page Tester reports"
     }
   },
   "SCR-SHELL-01": {
@@ -97,7 +100,9 @@
         "Help": "not built yet: there are no help topics"
       }
     },
-    "E3": { "in": "E2" }
+    "E3": {
+      "in": "E2"
+    }
   },
   "SCR-SHELL-04": {
     "E1": {
@@ -138,5 +143,19 @@
         "Orthographic": "after a click on it; viewport_camera_test checks it"
       }
     }
+  },
+  "DLG-HELP-01": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {}
+  },
+  "DLG-HELP-02": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {}
   }
 }

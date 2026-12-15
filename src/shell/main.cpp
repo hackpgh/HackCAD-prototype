@@ -2,10 +2,13 @@
  * @file
  * Starts the desktop app.
  */
+#include "credential_store.h"
+#include "github_sink.h"
 #include "project.h"
 #include "restore_dialog.h"
 #include "settings.h"
 #include "start_window.h"
+#include "tester_reports.h"
 #include "theme.h"
 
 #include "hackcad/hc_api.h"
@@ -21,7 +24,15 @@ int main(int argc, char *argv[]) {
     Project project(Project::Recovery{QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) +
                                       QStringLiteral("/recovery")});
     Settings settings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + QStringLiteral("/settings.ini"));
+    // Problem reports of testers: the token in the system's store, the reports to GitHub, and only on the tester's click.
+    GitHubSink::tlsBackend(); // the system's TLS, chosen before anything else could start another
+    const auto store = CredentialStore::system();
+    GitHubSink::Options github;
+    github.repository = [&settings] { return settings.reportRepository(); };
+    GitHubSink sink(*store, github);
+    TesterReports reports(settings, *store, sink);
     StartWindow window(project, settings);
+    window.useTesterReports(reports);
     window.show();
     offerRecovery(project, &window);
     return app.exec();

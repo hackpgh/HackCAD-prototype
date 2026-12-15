@@ -15,13 +15,20 @@ class QLabel;
 class QLineEdit;
 class QListWidget;
 class QStackedWidget;
+class TesterReports;
 
-/** The settings, DLG-SHELL-03, of which the pages "Navigation", "Learning" and "Files" are built. A choice applies at once. */
+/**
+ * The settings, DLG-SHELL-03, of which the pages "Navigation", "Learning", "Files" and "Tester reports" are built. A choice applies
+ * at once.
+ */
 class SettingsDialog : public QDialog {
     Q_OBJECT
 public:
-    /** Shows the settings, and how reading the space folder went. Reads that folder again. Both must live longer. */
-    SettingsDialog(Settings &settings, ProjectTypes &types, QWidget *parent = nullptr);
+    /**
+     * Shows the settings, and how reading the space folder went. Reads that folder again. With the reports of testers, it has
+     * their page too. All must live longer.
+     */
+    SettingsDialog(Settings &settings, ProjectTypes &types, QWidget *parent = nullptr, TesterReports *reports = nullptr);
 
     /** Goes to the page of a control, by its object name, and gives it the focus. */
     void showSetting(const QString &control);

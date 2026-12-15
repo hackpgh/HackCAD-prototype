@@ -58,6 +58,8 @@ public:
     Workspace workspace() const { return m_workspace; }
     /** The 3D view. */
     Viewport &viewport() const { return *m_viewport; }
+    /** The name of a workspace on its tab. */
+    QString workspaceName(Workspace workspace) const;
     /** The chosen tool set; empty for "Model". */
     const QString &toolSet() const;
 
@@ -95,7 +97,6 @@ private:
     void showLibrary();
     void showSelection();
     void moveFocus(int by);
-    QString workspaceName(Workspace workspace) const;
 
     Project &m_project;
     Settings &m_choices;

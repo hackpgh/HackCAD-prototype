@@ -1,5 +1,7 @@
 #include "settings.h"
 
+#include "report.h"
+
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
@@ -16,6 +18,7 @@ constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
     PANELS("panels");
+constexpr QLatin1StringView REPORT_REPOSITORY("reports/repository"), DEFAULT_REPOSITORY("hackpgh/HackCAD-prototype");
 constexpr int RECENT_COUNT = 10, RECENT_TOOL_COUNT = 5;
 
 /** Whether two absolute paths are spellings of one file: where letter case makes no difference, the file system says so. */
@@ -29,7 +32,7 @@ bool sameFile(const QString &a, const QString &b) {
 } // namespace
 
 Settings::Settings(const QString &file, ProfileStore::Clock clock)
-    : m_profile(file.isEmpty() ? QString() : QFileInfo(file).absolutePath(), std::move(clock)) {
+    : m_profile(file.isEmpty() ? QString() : QFileInfo(file).absolutePath(), std::move(clock)), m_reportRepository(DEFAULT_REPOSITORY) {
     connect(&m_profile, &ProfileStore::changed, this, [this](const QString &name) {
         if (name == NAVIGATION)
             emit navigationChanged();
@@ -49,6 +52,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
     m_profile.setFolder(m_file->value(PROFILE_FOLDER).toString());
     m_recentTools = m_file->value(RECENT_TOOLS).toStringList();
     m_spaceFolder = m_file->value(SPACE_FOLDER).toString();
+    if (const auto repository = m_file->value(REPORT_REPOSITORY).toString(); report::isRepository(repository.toStdString()))
+        m_reportRepository = repository;
     const auto paths = m_file->value(RECENT).toStringList(), times = m_file->value(RECENT_TIMES).toStringList();
     for (qsizetype i = 0; i < std::min(paths.size(), times.size()); ++i)
         m_recent << Recent{paths[i], QDateTime::fromString(times[i], Qt::ISODate)};
@@ -105,6 +110,18 @@ void Settings::setSpaceFolder(const QString &folder) {
     m_spaceFolder = folder;
     write(SPACE_FOLDER, folder);
     emit spaceFolderChanged();
+}
+
+bool Settings::setReportRepository(const QString &repository) {
+    const auto name = repository.trimmed();
+    if (!report::isRepository(name.toStdString()))
+        return false;
+    if (name != m_reportRepository) {
+        m_reportRepository = name;
+        write(REPORT_REPOSITORY, name);
+        emit reportRepositoryChanged();
+    }
+    return true;
 }
 
 void Settings::addRecent(const QString &path, const QDateTime &when) {

@@ -58,7 +58,16 @@
             "freetype",
             "gui",
             "harfbuzz",
+            "network",
+            {
+              "name": "openssl",
+              "platform": "linux"
+            },
             "png",
+            {
+              "name": "securetransport",
+              "platform": "osx"
+            },
             "testlib",
             "thread",
             "widgets",

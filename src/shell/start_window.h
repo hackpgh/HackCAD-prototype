@@ -17,7 +17,9 @@ class QAction;
 class QMenu;
 class QStackedWidget;
 class StartScreen;
+class ReportDialog;
 class StatusBar;
+class TesterReports;
 class Viewport;
 class WorkspaceFrame;
 
@@ -46,11 +48,21 @@ public:
     /** The 3D view. */
     Viewport &viewport();
 
+    /**
+     * Adds Help ▸ Report a problem, there while a token is saved, and the page "Tester reports" to the settings. The reports
+     * must live longer than the window.
+     */
+    void useTesterReports(TesterReports &reports);
+    /** The form of Help ▸ Report a problem; null until it was opened. */
+    ReportDialog *reportDialog() { return m_report; }
+
 public slots:
     /** Opens the settings, DLG-SHELL-03. */
     void showSettings();
     /** Opens them at the page of a control, by its object name. */
     void showSetting(const QString &control);
+    /** Opens Help ▸ Report a problem, DLG-HELP-01. */
+    void reportProblem();
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -77,6 +89,9 @@ private:
     WorkspaceFrame *m_frame;
     StatusBar *m_status;
     QMenu *m_insert = nullptr;
+    QMenu *m_help = nullptr;
+    TesterReports *m_reports = nullptr;
+    ReportDialog *m_report = nullptr;
     QList<QAction *> m_toolKeys; ///< The tools of which the keys work now.
     QAction *m_undo = nullptr, *m_redo = nullptr;
     QList<QAction *> m_projectActions; ///< Those that need an open project.
