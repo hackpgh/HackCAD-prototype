@@ -38,7 +38,7 @@ flowchart TD
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
 | `src/shell/view_corner.h` | `ViewCorner`: the place in the corner, which of the two widgets is in it, and the row of buttons under it |
 | `src/shell/view_row.h` | `ViewRow`: the four icon buttons under the widget, their place, look, names and tooltips, SCR-SHELL-06.E11; `ViewButton`: one of them |
-| `src/shell/view_pictures.h` | The pictures on the buttons: the cube, the hand, the turning arrows and the two boxes |
+| `src/shell/view_pictures.h` | The pictures on the buttons: the cube, the hand, the turning arrows and the two floor grids of the projection button |
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
 | `src/shell/axis_widget.h` | `AxisWidget`: the ring with the balls, SCR-SHELL-06.E7 |
 | `src/shell/picture_button.h` | `PictureButton`: a button with a drawn picture beside its words, for "Finish sketch" |
@@ -167,8 +167,11 @@ but what a click does: `ViewCorner` connects the switch, `ViewModes` takes Pan a
   `release()`, `cancel()` and `showToolTipAt()`. A press in a gap between two buttons does nothing; it does not select behind them.
 - **Seen over the model.** A button has no background until it is pointed at, has the focus or is on. `ViewButton` therefore draws its picture with a
   thin halo in the colour of the view, which keeps the contrast of 3:1 over any face or edge.
+- **The projection picture.** A floor grid with four lines each way (`drawFloorGrid()`, `drawFlatGrid()`): narrowing from 14 to 7 px wide in perspective,
+  a flat 14 by 10 px grid in orthographic. At 16 px the lines are 1 px thin and lie on the middle of pixels, sideways ones included, so that four lines within
+  7 px stay apart; the slanting ones are softer. Its halo is 0.45 px (`GRID_HALO`) instead of 1.3 px, which would fill the gaps between lines.
 - **Tooltips.** Qt places a tooltip by the height of the pointer, which differs between systems, and it covered the row. `showToolTip()` moves it to
-  6 px under the row, or above it where the screen ends. Tab shows them too. They go when the row is hidden, a button is clicked or its words change.
+  6 px under the row, or above it where the screen ends. Tab shows them too. They go when the row is hidden, a button is clicked or its words change. The projection's are two lines (a break after the first sentence), so that they fit the screen at 200 %.
 - **Keys in tooltips.** `setProjectionKey()` takes the key O away from the projection, and out of its tooltip, while a sketch is open, where it belongs to Offset.
 
 A further button, such as the display mode of R-VIEW-007, needs one `add()` in `ViewRow`, a `setLook()` with its picture, name and tooltip, and what it
