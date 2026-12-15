@@ -56,8 +56,11 @@ public:
 
     /** Adds a tool that is in no project type; it belongs to the group "Model" and comes last. */
     void add(const QString &id, const QString &name, Uses uses);
-    /** Makes a tool work: `start` runs when it is chosen, `end` when it ends without a result, as with Esc. */
-    void build(const QString &id, std::function<void()> start, std::function<void()> end);
+    /**
+     * Makes a tool work: `start` runs when it is chosen, `end` when it ends without a result, as with Esc. When they
+     * use an `owner`, the tool is no longer built once that is deleted.
+     */
+    void build(const QString &id, std::function<void()> start, std::function<void()> end, const QObject *owner = nullptr);
 
     /** All tools of a group, in the order of the project type: a tool set, or "Model" when that is empty. */
     QStringList tools(const QString &set) const;
@@ -99,6 +102,7 @@ private:
         std::function<void()> start, end;
     };
 
+    void forget(const QString &id);
     void readTypes();
     void readSelection();
     void showTool(const QString &id);

@@ -61,8 +61,8 @@ public:
         std::function<bool(const QPointF &at)> click;
         std::function<void(const std::optional<QPointF> &at)> hover; ///< The pointer is at a place, or on nothing.
     };
-    /** Lets somebody work in the view, until another guest comes. */
-    void setGuest(Guest guest) { m_guest = std::move(guest); }
+    /** Lets somebody work in the view, until another guest comes or `owner`, which the functions use, is deleted. */
+    void setGuest(const QObject &owner, Guest guest);
 
     /** The buttons "Pan" and "Orbit". */
     ViewModes &modes() const { return *m_modes; }
@@ -189,6 +189,7 @@ private:
     std::optional<render::Item> m_hovered;
     std::optional<render::Hit> m_hit, m_clicked;
     Guest m_guest;
+    QMetaObject::Connection m_guestLeaves;
 
     QList<QAction *> m_actions;
     QAction *m_perspective = nullptr;

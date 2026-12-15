@@ -86,6 +86,12 @@ Viewport::~Viewport() {
     m_renderer.on_lost({});
 }
 
+void Viewport::setGuest(const QObject &owner, Guest guest) {
+    disconnect(m_guestLeaves);
+    m_guest = std::move(guest);
+    m_guestLeaves = connect(&owner, &QObject::destroyed, this, [this] { m_guest = {}; });
+}
+
 /** Makes the corner, the buttons under it, the message for when nothing can be drawn, and the actions. */
 void Viewport::makeControls() {
     struct Entry {

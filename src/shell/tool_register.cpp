@@ -114,13 +114,27 @@ void ToolRegister::add(const QString &id, const QString &name, Uses uses) {
     emit changed();
 }
 
-void ToolRegister::build(const QString &id, std::function<void()> start, std::function<void()> end) {
+void ToolRegister::build(const QString &id, std::function<void()> start, std::function<void()> end, const QObject *owner) {
     const auto found = m_tools.find(id);
     Q_ASSERT(found != m_tools.end() && start);
     found->start = std::move(start);
     found->end = std::move(end);
+    if (owner)
+        connect(owner, &QObject::destroyed, this, [this, id] { forget(id); });
     showTool(id);
     emit changed();
+}
+
+/** The owner of a tool is gone, and often a whole window with it. So this tells nobody: they may be half deleted. */
+void ToolRegister::forget(const QString &id) {
+    auto &tool = m_tools[id];
+    tool.start = tool.end = {};
+    if (m_active == id)
+        m_active.clear();
+    m_held.clear(); // what held the tools was its mode
+    const QSignalBlocker quiet(tool.action);
+    tool.action->setChecked(false);
+    showTool(id);
 }
 
 void ToolRegister::hold(const QString &why) {

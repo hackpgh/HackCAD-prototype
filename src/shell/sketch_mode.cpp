@@ -83,10 +83,10 @@ bool SketchMode::Target::operator==(const Target &other) const {
 
 SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &tools, Viewport &viewport)
     : m_project(project), m_selection(selection), m_tools(tools), m_viewport(viewport), m_enter(new QAction(&viewport)) {
-    viewport.setGuest({.draw = [this](render::View &view) { draw(view); },
-                       .click = [this](const QPointF &at) { return click(at); },
-                       .hover = [this](const std::optional<QPointF> &at) { hover(at); }});
-    tools.build(QStringLiteral("sketch"), [this] { begin(); }, [this] { end(); });
+    viewport.setGuest(*this, {.draw = [this](render::View &view) { draw(view); },
+                              .click = [this](const QPointF &at) { return click(at); },
+                              .hover = [this](const std::optional<QPointF> &at) { hover(at); }});
+    tools.build(QStringLiteral("sketch"), [this] { begin(); }, [this] { end(); }, this);
     m_enter->setObjectName(QStringLiteral("finishSketch"));
     m_enter->setShortcuts({QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)});
     m_enter->setShortcutContext(Qt::WidgetShortcut); // a button or a field takes it first
@@ -94,12 +94,11 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     viewport.addAction(m_enter);
     connect(m_enter, &QAction::triggered, this, &SketchMode::finish);
     connect(&project, &Project::changed, this, &SketchMode::read);
-}
-
-SketchMode::~SketchMode() {
-    m_viewport.setGuest({});
-    if (m_offer)
-        disconnect(m_offer, nullptr, this, nullptr);
+    connect(&viewport, &QObject::destroyed, this, [this, &project] { // a window deletes its children in any order
+        disconnect(&project, nullptr, this, nullptr);
+        m_sketch.reset();
+        m_picking = Picking::nothing;
+    });
 }
 
 QString SketchMode::hint() const {

@@ -26,9 +26,11 @@ class QAction;
 class SketchMode : public QObject {
     Q_OBJECT
 public:
-    /** Works in a view, whose guest it is. All must live longer. */
+    /**
+     * Works in a view, whose guest it is. The four may be deleted before it or after it, but nothing can be opened once one of
+     * them is gone.
+     */
     SketchMode(Project &project, Selection &selection, ToolRegister &tools, Viewport &viewport);
-    ~SketchMode() override;
 
     /** The sketch that is open, as it is now. */
     const std::optional<SketchState> &sketch() const { return m_sketch; }
