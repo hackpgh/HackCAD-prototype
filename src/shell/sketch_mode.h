@@ -1,0 +1,103 @@
+/**
+ * @file
+ * Starting, opening and leaving a sketch.
+ */
+#pragma once
+
+#include "project.h"
+#include "selection.h"
+#include "sketch_canvas.h"
+#include "sketch_offer.h"
+#include "tool_register.h"
+#include "viewport.h"
+
+#include <QObject>
+#include <QPointer>
+
+#include <memory>
+#include <optional>
+
+class QAction;
+
+/**
+ * The sketch mode of the Model workspace, SCR-SKETCH-01: the tool Sketch, which attaches a new sketch to a face or a plane
+ * (FL-SKETCH-01), and the sketch that is open in the 3D view.
+ */
+class SketchMode : public QObject {
+    Q_OBJECT
+public:
+    /** Works in a view, whose guest it is. All must live longer. */
+    SketchMode(Project &project, Selection &selection, ToolRegister &tools, Viewport &viewport);
+    ~SketchMode() override;
+
+    /** The sketch that is open, as it is now. */
+    const std::optional<SketchState> &sketch() const { return m_sketch; }
+    /** Whether the next click in the view says where a sketch lies. */
+    bool isPicking() const { return m_picking != Picking::nothing; }
+    /** What the hint bar says now; empty when neither of both is going on. */
+    QString hint() const;
+    /** Whether the hint is for everybody, as it says how to go on. */
+    bool hintIsNeeded() const { return isPicking(); }
+    /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */
+    QString whereItLies() const;
+    /** The part that gets the next sketch; nothing happens for an unknown one. */
+    void setPart(const QString &part) { m_part = part; }
+
+public slots:
+    /** Opens a sketch, SCR-SKETCH-01.I1, and looks straight at it. */
+    void open(const QString &sketch);
+    /** Ends the open sketch and looks at the model as before. */
+    void finish();
+    /** Ends everything where it is, because another project is shown. */
+    void leave();
+    /** Lets the member click another face for the open sketch, SCR-SKETCH-01.S7. */
+    void pickFace();
+    /** One step of Esc, SCR-SKETCH-01.I2. */
+    void escape();
+
+signals:
+    /** Another sketch, another state of it, or another hint. */
+    void changed();
+
+private:
+    enum class Picking { nothing, create, attach };
+    /** Something in the view that a sketch can lie on. */
+    struct Target {
+        std::optional<render::Hit> face;
+        QString plane; ///< One of the origin planes, when it is no face.
+        bool operator==(const Target &other) const;
+    };
+
+    void begin();
+    void end();
+    void read();
+    void look();
+    void pick(const Target &target);
+    void take(const render::Hit &face);
+    void create(const QJsonObject &attachment, const QJsonObject &onto, const std::optional<render::Vec3> &at = {});
+    void attach(const QJsonObject &attachment);
+    void offer(const QString &fit, const QList<SketchOffer> &offers, const render::Vec3 &point);
+    void closeOffer();
+    void say(const QString &note);
+    std::optional<Target> targetAt(const QPointF &at) const;
+    std::optional<render::Vec3> pointOf(const render::Item &face) const;
+    void draw(render::View &view);
+    bool click(const QPointF &at);
+    void hover(const std::optional<QPointF> &at);
+    QString partForNew() const;
+
+    Project &m_project;
+    Selection &m_selection;
+    ToolRegister &m_tools;
+    Viewport &m_viewport;
+    SketchCanvas m_canvas;
+    std::optional<SketchState> m_sketch;
+    std::optional<Viewport::Place> m_before; ///< Where the view was when the sketch was opened.
+    std::optional<render::Vec3> m_clicked; ///< The point that the plane of the open sketch was put through, so that it is in sight.
+    Picking m_picking = Picking::nothing;
+    std::optional<Target> m_target; ///< What the pointer is on while picking.
+    std::shared_ptr<const render::Body> m_lit; ///< The origin plane that the pointer is on.
+    QString m_note, m_part;
+    QPointer<SketchOfferPopup> m_offer;
+    QAction *m_enter;
+};

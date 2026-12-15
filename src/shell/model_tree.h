@@ -9,7 +9,9 @@
 
 #include <QHash>
 #include <QScrollArea>
+#include <QSet>
 #include <QString>
+#include <QStringList>
 #include <QTabWidget>
 
 class QHBoxLayout;
@@ -25,15 +27,29 @@ public:
     /** A tree of a project that shows and changes the selection; both must live longer. */
     ModelTree(Project &project, Selection &selection, QWidget *parent = nullptr);
 
+    /** Marks the sketch that is open; none for an empty ID. */
+    void showOpen(const QString &sketch);
+
+signals:
+    /** A sketch was double-clicked. */
+    void openWanted(const QString &sketch);
+    /** A part or something in it was chosen here. */
+    void partChosen(const QString &part);
+
 private:
     void showParts();
+    void showSketches();
     void showSelection();
+    void openRow(const QTreeWidgetItem *row);
     void select();
 
     Project &m_project;
     Selection &m_selection;
     QTreeWidget *m_tree;
     QLabel *m_empty;
+    QTreeWidget *m_sketches;
+    QLabel *m_noSketches;
+    QString m_open;
     QHash<QString, QTreeWidgetItem *> m_rows; ///< By the ID of the feature.
     bool m_showing = false;
 };
@@ -44,6 +60,18 @@ class Timeline : public QWidget {
 public:
     /** A timeline of a project that shows and changes the selection; both must live longer. */
     Timeline(Project &project, Selection &selection, QWidget *parent = nullptr);
+
+    /** Marks the sketch that is open; none for an empty ID. */
+    void showOpen(const QString &sketch);
+
+signals:
+    /** A sketch was double-clicked. */
+    void openWanted(const QString &sketch);
+    /** A step of this part was chosen here. */
+    void partChosen(const QString &part);
+
+protected:
+    bool eventFilter(QObject *object, QEvent *event) override;
 
 private:
     void showSteps();
@@ -56,4 +84,6 @@ private:
     QWidget *m_bar;
     QHash<QString, QToolButton *> m_steps;
     QStringList m_shown;
+    QSet<QString> m_sketches;
+    QString m_open;
 };

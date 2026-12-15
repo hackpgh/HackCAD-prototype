@@ -251,6 +251,8 @@ void ToolStrip::fillMenu(qsizetype fit) {
     colourMenus();
 }
 
+int toolBarHeight(const QFontMetrics &letters) { return rowHeight(letters) + 2 * scaled(AROUND); }
+
 ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tools, QWidget *parent)
     : QWidget(parent), m_project(project), m_types(types), m_tools(tools), m_switcher(new QWidget), m_group(new QButtonGroup(this)),
       m_strip(new ToolStrip), m_none(new QLabel) {
@@ -290,7 +292,7 @@ void ToolBar::useFont() {
     auto font = m_strip->font();
     font.setPointSizeF(this->font().pointSizeF());
     m_strip->setFont(font);
-    setFixedHeight(rowHeight(fontMetrics()) + 2 * scaled(AROUND));
+    setFixedHeight(toolBarHeight(fontMetrics()));
 }
 
 void ToolBar::setWorkspace(const QString &name, bool hasTools) {

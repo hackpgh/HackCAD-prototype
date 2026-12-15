@@ -170,9 +170,13 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
 
 /**
  * Reads a view of the open document. Nothing changes by it: no command is logged, no event is queued and the revision
- * stays. There are two views, and neither takes arguments:
+ * stays. The views:
  * - `project`: what hc_get_project() gives without profiles, with the name of the project and its tool sets.
  * - `outline`: what hc_get_outline() gives.
+ * - `parameters`: the parameters with their values and what uses them.
+ * - `expression`: what a formula that somebody is typing comes to.
+ * - `sketch`: a sketch with the plane it lies on now, or that it lost its face.
+ * - `sketch_face`: whether a sketch can start on a face, and the planes to offer when it cannot.
  *
  * In the schema, `query:<view>` is what a view takes and `view:<view>` what it gives. A new view does not change the
  * version of the schema; another shape of a view that was there before does.

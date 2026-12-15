@@ -1,0 +1,77 @@
+#include "core/attach/views.h"
+
+#include "core/attach/offers.h"
+#include "core/bodies.h"
+
+#include <cmath>
+#include <cstdint>
+#include <string>
+#include <utility>
+
+namespace core::attach {
+namespace {
+
+json::Value problem(std::string text) { return {json::Object{{"problem", {std::move(text)}}}}; }
+
+/** A text argument; the schema has made sure that it is there. */
+const std::string &text(const json::Value &args, std::string_view name) { return *args.member(name)->as<std::string>(); }
+
+} // namespace
+
+json::Value read_sketch(const Session &session, const json::Value &args) {
+    const auto model = session.document().snapshot();
+    const auto &id = text(args, "sketch");
+    for (const auto &part : model->parts)
+        for (const auto &feature : part->features) {
+            if (feature->id != id || feature->type != "sketch")
+                continue;
+            const auto place = place_of(*model, *feature);
+            json::Object result{{"id", {feature->id}},
+                                {"name", {feature->name}},
+                                {"part", {part->id}},
+                                {"status", {std::string(place.lost ? "face lost" : "ok")}},
+                                {"place", to_json(place.face.plane)},
+                                {"width", {place.face.width}},
+                                {"height", {place.face.height}}};
+            for (const char *name : {"entities", "constraints", "attachment", "onto"})
+                if (const auto found = feature->params.find(name); found != feature->params.end())
+                    result.emplace(name, found->second);
+            return {std::move(result)};
+        }
+    return problem("There is no sketch " + id + ".");
+}
+
+json::Value read_sketch_face(const Session &session, const json::Value &args) {
+    const auto model = session.document().snapshot();
+    const auto &body = text(args, "body");
+    const auto at = vector_from(args.member("at")), viewer = vector_from(args.member("viewer"));
+    if (!at || !viewer)
+        return problem("`at` and `viewer` must be three numbers each.");
+    const auto made = shape(*model, body);
+    if (!made)
+        return problem("There is no body " + body + ".");
+    if (!*made)
+        return problem(made->failure().reason);
+    const double number = *args.member("face")->as<double>();
+    const auto measures = kernel::measure(**made);
+    if (!measures || number != std::floor(number) || number > measures->faces)
+        return problem("The body has no such face.");
+    const auto face = static_cast<std::uint32_t>(number);
+    const auto name = name_of(**made, body, face);
+    if (!name)
+        return problem("HackCAD cannot keep track of this face yet.");
+    // Every body comes from the features of the project until library parts can be inserted.
+    const auto found = offers(**made, face, *name, Made::here, *at, *viewer);
+    if (!found)
+        return problem(found.failure().reason);
+    json::Array list;
+    for (const auto &offer : found->list) {
+        json::Object one{{"kind", {offer.kind}}, {"attachment", {offer.attachment}}, {"place", to_json(offer.plane)}};
+        if (offer.onto)
+            one.emplace("onto", to_json(*offer.onto));
+        list.push_back({std::move(one)});
+    }
+    return {json::Object{{"fit", {std::string(name_of(found->fit))}}, {"offers", {std::move(list)}}}};
+}
+
+} // namespace core::attach

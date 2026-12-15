@@ -6,6 +6,7 @@
 
 #include "tool_register.h"
 
+#include <QFontMetrics>
 #include <QList>
 #include <QString>
 #include <QWidget>
@@ -78,6 +79,9 @@ private:
     ToolButton *m_more;
     QMenu *m_menu;
 };
+
+/** How high a toolbar is with these letters. */
+int toolBarHeight(const QFontMetrics &letters);
 
 /** The context toolbar, SCR-SHELL-05: the switcher of the tool sets, and the tools that can use the selection. */
 class ToolBar : public QWidget {

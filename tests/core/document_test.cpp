@@ -174,6 +174,17 @@ TEST(document, undo_and_redo_give_events_too) {
     EXPECT_EQ(*events[9].member("revision")->as<double>(), 9);
 }
 
+namespace {
+// The upper face of the first body as an attachment, or a plane when there is none.
+std::string top_of_a_body(const core::Model &model) {
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features)
+            if (feature->type == "extrude")
+                return R"({"face":{"feature":")" + feature->id + R"(","path":")" + feature->id + R"(/profile/end"}})";
+    return R"({"plane":"front","offset":12})";
+}
+} // namespace
+
 // R-APP-002 TC-1
 TEST(document, five_hundred_mixed_changes_there_and_back) {
     std::mt19937 random(1);
@@ -217,6 +228,8 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
             else if (choice == 11)
                 command = commands::make("set_type", below(2) ? R"({"type":"woodworking","basedOn":"woodworking","toolSets":[]})"
                                                               : R"({"type":"print3d","basedOn":"print3d","toolSets":["motion"]})");
+            else if (choice == 9)
+                command = commands::make("add_plane", part_arg + R"(,"base":"right","offset":)" + length + "}");
             else if (choice == 0)
                 command = commands::make("delete_part", part_arg + "}");
             else if (choice == 1)
@@ -227,7 +240,10 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                 const auto &feature = *part.features[below(part.features.size())];
                 const std::string feature_arg = R"({"feature":")" + feature.id + "\"";
                 command = choice == 5   ? commands::make("delete_feature", feature_arg + "}")
-                          : choice == 6 ? commands::make("rename_feature", feature_arg + name_arg)
+                          : choice == 6 || feature.type == "plane" ? commands::make("rename_feature", feature_arg + name_arg)
+                          : feature.type == "sketch" && choice == 7
+                              // On a body that later commands change or delete, if there is one (R-SKT-006 C3).
+                              ? commands::make("attach_sketch", feature_arg + R"(,"attachment":)" + top_of_a_body(*model) + "}")
                           : feature.type == "sketch"
                               ? commands::make("drag_sketch", feature_arg + R"(,"entity":"line-1","at":"end","to":[)" + length + ",7]}")
                               : commands::distance(feature.id, 1 + 0.001 * static_cast<double>(below(100000)));

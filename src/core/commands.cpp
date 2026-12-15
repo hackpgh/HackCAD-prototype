@@ -1,5 +1,7 @@
 #include "core/commands.h"
 
+#include "core/attach/attachment.h"
+#include "core/bodies.h"
 #include "core/params/commands.h"
 #include "core/schema.h"
 #include "core/sketch/solver.h"
@@ -143,6 +145,38 @@ Outcome delete_feature(const Model &before, const json::Value &args) {
     });
 }
 
+/** What is wrong with what a sketch is to be attached to, in the arguments of a command. */
+std::optional<Refusal> attachment_problem(const Model &model, const json::Value &args) {
+    const auto refused = [](const char *name, const std::string &why) {
+        return Refusal{std::string("`args.") + name + "` cannot carry a sketch: " + why};
+    };
+    if (const auto *attachment = args.member("attachment")) {
+        const auto place = attach::resolve(model, *attachment);
+        if (const auto *why = std::get_if<std::string>(&place))
+            return refused("attachment", *why);
+    }
+    if (const auto *onto = args.member("onto")) {
+        const auto &name = *onto->member("feature")->as<std::string>();
+        const auto body = shape(model, name);
+        if (!body || !*body || !attach::find(**body, {name, *onto->member("path")->as<std::string>()}))
+            return refused("onto", "There is no such face.");
+    }
+    return {};
+}
+
+/** Adds a datum plane to a part. */
+Outcome add_plane(const Model &before, const json::Value &args) {
+    return with_part(before, args, [&](Applied &result, std::size_t i) {
+        const auto number = next_number(result.model, "plane");
+        Feature feature{"plane-" + number, "plane", "Plane " + number, {}};
+        result.name = feature.name;
+        take_params(feature.params, args, "part");
+        replace(result.model.parts[i], [&](Part &part) {
+            part.features.push_back(std::make_shared<const Feature>(std::move(feature)));
+        });
+    });
+}
+
 /** Adds a sketch to a part, solved; refused when its constraints do not fit its entities. */
 Outcome add_sketch(const Model &before, const json::Value &args) {
     json::Object params;
@@ -153,14 +187,34 @@ Outcome add_sketch(const Model &before, const json::Value &args) {
     const auto &drawn = std::get<sketch::Sketch>(read);
     if (auto found = sketch::problem(drawn))
         return Refusal{"The sketch cannot be solved: " + *found};
+    if (auto refused = attachment_problem(before, args))
+        return *refused;
     const auto solved = sketch::solve(drawn);
     return with_part(before, args, [&](Applied &result, std::size_t i) {
         const auto number = next_number(result.model, "sketch");
         Feature feature{"sketch-" + number, "sketch", "Sketch " + number,
                         sketch::to_json(solved.status == sketch::Status::solved ? solved.sketch : drawn)};
+        for (const char *name : {"attachment", "onto"})
+            if (const auto *value = args.member(name))
+                feature.params.emplace(name, *value);
         result.name = feature.name;
         replace(result.model.parts[i], [&](Part &part) {
             part.features.push_back(std::make_shared<const Feature>(std::move(feature)));
+        });
+    });
+}
+
+/** Puts a sketch on another plane or face. Its entities and constraints stay as they are (R-SKT-006 C5). */
+Outcome attach_sketch(const Model &before, const json::Value &args) {
+    const auto sketch = attach::feature_of(before, text(args, "feature"));
+    if (sketch && sketch->type != "sketch")
+        return Refusal{"`args.feature` is not a sketch: " + sketch->id};
+    if (auto refused = attachment_problem(before, args))
+        return *refused;
+    return with_feature(before, args, [&](Applied &, auto &features, std::size_t i) {
+        replace(features[i], [&](Feature &feature) {
+            feature.params.erase("lastPlane");
+            feature.params.insert_or_assign("attachment", *args.member("attachment"));
         });
     });
 }
@@ -237,7 +291,9 @@ const Registry &builtin_commands() {
                                           {"rename_part", &rename_part},
                                           {"delete_part", &delete_part},
                                           {"add_extrude", &add_extrude},
+                                          {"add_plane", &add_plane},
                                           {"add_sketch", &add_sketch},
+                                          {"attach_sketch", &attach_sketch},
                                           {"drag_sketch", &drag_sketch},
                                           {"edit_extrude", &edit_extrude},
                                           {"rename_feature", &rename_feature},

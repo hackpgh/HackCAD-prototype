@@ -40,6 +40,11 @@ public:
     };
     Q_DECLARE_FLAGS(Uses, Use)
 
+    /** Keeps every tool from starting, for a reason that people are told; with an empty one they can start again. */
+    void hold(const QString &why);
+    /** Why no tool can start now; empty when they can. */
+    const QString &held() const { return m_held; }
+
     /** Tools of one craft. */
     struct Group {
         QString name;
@@ -106,6 +111,7 @@ private:
     Selection &m_selection;
     QHash<QString, Tool> m_tools;
     QStringList m_added;
+    QString m_held;
     Uses m_selected = Nothing; ///< Everything that is selected, or Nothing.
     QString m_active;
 };

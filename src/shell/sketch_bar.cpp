@@ -1,0 +1,129 @@
+#include "sketch_bar.h"
+
+#include "interface_scale.h"
+#include "picture_button.h"
+#include "screen_part.h"
+#include "tool_bar.h"
+
+#include <QAction>
+#include <QEvent>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPainter>
+#include <QPushButton>
+
+#include <iterator>
+
+namespace {
+
+/** The tools in their order, by the ID that names them in the app. */
+struct Tool {
+    const char *id, *name;
+};
+const Tool TOOLS[] = {
+    {"line", QT_TRANSLATE_NOOP("SketchBar", "Line")},
+    {"rectangle", QT_TRANSLATE_NOOP("SketchBar", "Rectangle")},
+    {"circle", QT_TRANSLATE_NOOP("SketchBar", "Circle")},
+    {"arc", QT_TRANSLATE_NOOP("SketchBar", "Arc")},
+    {"slot", QT_TRANSLATE_NOOP("SketchBar", "Slot")},
+    {"polygon", QT_TRANSLATE_NOOP("SketchBar", "Polygon")},
+    {"ellipse", QT_TRANSLATE_NOOP("SketchBar", "Ellipse")},
+    {"spline", QT_TRANSLATE_NOOP("SketchBar", "Spline")},
+    {"text", QT_TRANSLATE_NOOP("SketchBar", "Text")},
+    {"project", QT_TRANSLATE_NOOP("SketchBar", "Project")},
+    {"offset", QT_TRANSLATE_NOOP("SketchBar", "Offset")},
+    {"trim", QT_TRANSLATE_NOOP("SketchBar", "Trim")},
+    {"fillet", QT_TRANSLATE_NOOP("SketchBar", "Fillet")},
+    {"mirror", QT_TRANSLATE_NOOP("SketchBar", "Mirror")},
+    {"pattern", QT_TRANSLATE_NOOP("SketchBar", "Sketch pattern")},
+    {"construction", QT_TRANSLATE_NOOP("SketchBar", "Construction")},
+    {"dimension", QT_TRANSLATE_NOOP("SketchBar", "Dimension")},
+    {"constrain", QT_TRANSLATE_NOOP("SketchBar", "Constrain")},
+};
+
+/** The button that ends a sketch: with a check mark, and a green border that only adds to it. */
+class FinishButton : public PictureButton {
+public:
+    explicit FinishButton(const QString &text) : PictureButton(text, &FinishButton::drawCheck, nullptr) {}
+
+protected:
+    void paintEvent(QPaintEvent *event) override {
+        PictureButton::paintEvent(event);
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(QPen(green(palette()), scaled(2.0)));
+        const double inside = scaled(1.0);
+        painter.drawRoundedRect(QRectF(rect()).adjusted(inside, inside, -inside, -inside), scaled(3.0), scaled(3.0));
+    }
+
+private:
+    static QColor green(const QPalette &palette) { return QColor(palette.window().color().lightness() < 128 ? 0x6fd08c : 0x2e7d32); }
+    static void drawCheck(QPainter &painter, const QPalette &palette) {
+        painter.setPen(QPen(green(palette), 2.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.drawPolyline(QPolygonF{{4, 10.5}, {8.4, 15}, {16, 5.5}});
+    }
+};
+
+} // namespace
+
+SketchBar::SketchBar(QWidget *parent) : QWidget(parent), m_strip(new ToolStrip), m_finish(new FinishButton(tr("Finish sketch"))) {
+    setObjectName(QStringLiteral("sketchBar"));
+    nameScreenPart(*m_strip, QLatin1StringView("SCR-SKETCH-01.E1"), tr("Sketch toolbar"));
+    nameScreenPart(*m_finish, QLatin1StringView("SCR-SKETCH-01.E2"), tr("Finish sketch"));
+    m_finish->setToolTip(tr("Goes back to the model. Enter and Esc in the view do the same."));
+    ToolStrip::Section all;
+    for (const auto &tool : TOOLS) {
+        const auto name = tr(tool.name);
+        auto *action = new QAction(QLatin1String(tool.id) == QLatin1String("constrain") ? tr("%1 ▾").arg(name) : name, this);
+        action->setObjectName(QLatin1String("sketch-") + QLatin1String(tool.id));
+        action->setToolTip(tr("%1 comes in a later version").arg(name));
+        action->setEnabled(false);
+        all.actions << action;
+    }
+    m_strip->setTools({all}, nullptr);
+    auto *layout = new QHBoxLayout(this);
+    setScaledMargins(*layout, 6, 0, 6, 0);
+    setScaledSpacing(*layout, 8);
+    layout->addWidget(m_strip, 1);
+    layout->addWidget(m_finish);
+    connect(m_finish, &QPushButton::clicked, this, &SketchBar::finishWanted);
+    whenScaled(*this, [this] { useFont(); });
+}
+
+void SketchBar::changeEvent(QEvent *event) {
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::FontChange)
+        useFont();
+}
+
+/** Has the letters and the height of the Model toolbar, so that the view stays where it is when one replaces the other. */
+void SketchBar::useFont() {
+    auto font = m_strip->font();
+    font.setPointSizeF(this->font().pointSizeF());
+    m_strip->setFont(font);
+    setFixedHeight(toolBarHeight(fontMetrics()));
+}
+
+LostFaceBanner::LostFaceBanner(QWidget *parent) : QFrame(parent) {
+    setObjectName(QStringLiteral("lostFaceBanner")); // SCR-SKETCH-01.S7
+    setAccessibleName(tr("This sketch lost its face"));
+    setFrameShape(QFrame::StyledPanel);
+    setBackgroundRole(QPalette::Base);
+    setAutoFillBackground(true);
+    auto *text = new QLabel(tr("This sketch lost its face"));
+    text->setObjectName(QStringLiteral("lostFace"));
+    text->setWordWrap(true);
+    auto bold = text->font();
+    bold.setBold(true);
+    text->setFont(bold);
+    auto *pick = new QPushButton(tr("Pick a new face"));
+    pick->setObjectName(QStringLiteral("pickNewFace"));
+    pick->setFocusPolicy(Qt::TabFocus);
+    pick->setToolTip(tr("Then click a flat face. The sketch moves there as it is."));
+    auto *layout = new QHBoxLayout(this);
+    setScaledMargins(*layout, 8, 4, 8, 4);
+    setScaledSpacing(*layout, 8);
+    layout->addWidget(text, 1);
+    layout->addWidget(pick);
+    connect(pick, &QPushButton::clicked, this, &LostFaceBanner::pickWanted);
+}

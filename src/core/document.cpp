@@ -1,5 +1,6 @@
 #include "core/document.h"
 
+#include "core/attach/attachment.h"
 #include "core/schema.h"
 
 #include <algorithm>
@@ -45,6 +46,7 @@ std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view com
     if (auto *refusal = std::get_if<Refusal>(&outcome))
         return std::move(*refusal);
     auto &applied = std::get<Applied>(outcome);
+    attach::settle(*model_, applied.model);
     const auto *group = value->member("group");
     return Prepared{{id, json::write(*value)},
                     type,

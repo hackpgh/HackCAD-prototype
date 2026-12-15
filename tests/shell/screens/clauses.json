@@ -65,6 +65,17 @@
     },
     "not_in_mockup": []
   },
+  "DLG-SKETCH-01": {
+    "title": "Sketch on a plane through this",
+    "clauses": {
+      "E1": "Reason line | \"This face is too narrow to sketch on\", \"This face points away from you\" or \"This face is curved\" | one line at the top of the pop-over, beside the clicked point",
+      "E2": "Plane choices | Top plane, Front plane, Right plane, each moved to pass through the clicked point | hovering a choice shows the plane as a ghost; a click starts the sketch there; the plane closest to facing the member is first",
+      "E3": "Tangent plane here | shown for a curved face | starts the sketch on the plane that touches the face at the clicked point",
+      "E4": "Projected sketch | shown for a curved face | starts a flat sketch whose shapes are projected onto the curved face by the feature that uses it",
+      "E5": "Use this face anyway | shown for a flat face | starts the sketch on the face itself"
+    },
+    "not_in_mockup": []
+  },
   "SCR-PARAM-02": {
     "title": "Value field",
     "clauses": {
@@ -157,6 +168,23 @@
       "E9": "\"Pan\" button with a hand | the navigation mode | under E8, beside E10; checked while on",
       "E10": "\"Orbit\" button with turning arrows | the navigation mode | beside E9; checked while on",
       "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-SKETCH-01": {
+    "title": "Sketch mode",
+    "clauses": {
+      "E1": "Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted",
+      "E2": "Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch",
+      "E3": "Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection",
+      "E4": "Value field at the cursor | the sizes of the shape being drawn | typing replaces the value; Tab moves to the next; Enter accepts",
+      "E5": "Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule",
+      "E6": "Show all / Show dimensions / Show none | three-way toggle in the hint bar | filters glyphs and dimension labels in the canvas, never the rules themselves",
+      "E7": "Free-motion arrows | the remaining directions of the selected item | appear on selecting blue geometry; they are not handles",
+      "E8": "Status bar text | \"2 things free: height, position\", \"Fully defined\" or \"Two rules disagree\" | click highlights the free items",
+      "E9": "Projected geometry | copied edges | dashed blue with a link mark; snaps and takes rules, cannot be dragged",
+      "E10": "Region shading | closed regions | light fill; hovering one thickens its outline",
+      "E11": "Hint bar | one sentence for the active tool | for example \"Click the centre, then drag the long axis\""
     },
     "not_in_mockup": []
   }

@@ -74,6 +74,17 @@ struct Area {
     Colour colour;
 };
 
+/** Surfaces and lines that help with the work on a model and are no part of it, such as the grid of a sketch. */
+struct Layer {
+    std::shared_ptr<const Body> body; ///< Kept on the device for as long as the same one is drawn.
+    Colour fill, line;                ///< A fill that is fully transparent is left out.
+    double width = 1;                 ///< Of the lines, in units of the desktop.
+    bool over = false;                ///< The lines can be seen through the model.
+};
+
+/** How many layers a view can have; more are left out. */
+inline constexpr std::size_t LAYERS = 8;
+
 /** How a scene is shown. */
 struct View {
     Camera camera;
@@ -83,6 +94,7 @@ struct View {
     std::optional<Item> hovered;
     std::vector<Item> selected;
     bool origin_planes = false;
+    std::vector<Layer> layers; ///< Later ones over earlier ones.
     std::vector<Area> areas;
     std::vector<Label> labels; ///< Over the areas.
 };

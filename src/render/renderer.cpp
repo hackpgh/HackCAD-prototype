@@ -272,7 +272,8 @@ void Renderer::Inside::make_pipelines() {
     target.blend = &blend;
 
     const auto make = [&](const char *points, const char *colour, const wgpu::PipelineLayout &layout, bool per_instance,
-                          std::span<const wgpu::VertexAttribute> attributes, std::uint64_t stride, bool writes_depth, int push_back) {
+                          std::span<const wgpu::VertexAttribute> attributes, std::uint64_t stride, bool writes_depth, int push_back,
+                          wgpu::CompareFunction shown = wgpu::CompareFunction::GreaterEqual) { // 1 is near, 0 far
         wgpu::VertexBufferLayout buffer_layout;
         buffer_layout.stepMode = per_instance ? wgpu::VertexStepMode::Instance : wgpu::VertexStepMode::Vertex;
         buffer_layout.arrayStride = stride;
@@ -286,7 +287,7 @@ void Renderer::Inside::make_pipelines() {
         wgpu::DepthStencilState depth;
         depth.format = DEPTH;
         depth.depthWriteEnabled = writes_depth ? wgpu::OptionalBool::True : wgpu::OptionalBool::False;
-        depth.depthCompare = wgpu::CompareFunction::GreaterEqual; // 1 is near, 0 far
+        depth.depthCompare = shown;
         depth.depthBias = -push_back;
         depth.depthBiasSlopeScale = static_cast<float>(-push_back);
         wgpu::RenderPipelineDescriptor settings;
@@ -313,6 +314,7 @@ void Renderer::Inside::make_pipelines() {
     surfaces = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), true, 1);
     glass = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), false, 1);
     lines = make("line_points", "line_colour", plain, true, two_points, sizeof(Body::Segment), false, 0);
+    over = make("line_points", "line_colour", plain, true, two_points, sizeof(Body::Segment), false, 0, wgpu::CompareFunction::Always);
     flats = make("flat_points", "flat_colour", with_image, true, two_fours, sizeof(FlatData), false, 0);
 
     make_buffers(paint_layout);
@@ -327,7 +329,7 @@ void Renderer::Inside::make_buffers(const wgpu::BindGroupLayout &paint_layout) {
         return device.CreateBuffer(&settings);
     };
     view_buffer = room(sizeof(ViewData));
-    paint_buffer = room(sizeof(PaintData) * PAINTS);
+    paint_buffer = room(sizeof(PaintData) * (PAINTS + 2 * LAYERS));
     std::array<wgpu::BindGroupEntry, 2> bound;
     bound[0].binding = 0;
     bound[0].buffer = view_buffer;
@@ -442,7 +444,7 @@ void Renderer::Inside::resize_canvas(std::uint32_t width, std::uint32_t height) 
 void Renderer::Inside::write_tables(const Scene &scene, const View &view) {
     const ViewData data = view_data(scene, view);
     queue.WriteBuffer(view_buffer, 0, &data, sizeof data);
-    const std::array<PaintData, PAINTS> paint = paint_table(view);
+    const auto paint = paint_table(view);
     queue.WriteBuffer(paint_buffer, 0, paint.data(), sizeof paint);
 }
 
@@ -470,6 +472,7 @@ void Renderer::Inside::record_pass(const wgpu::TextureView &target, const Scene 
     const Pen pen{*this, pass, scene, view, marked};
     pen.faces();
     pen.edges();
+    pen.layers();
     pen.dots(dots);
     pen.flats(flats);
     pass.End();

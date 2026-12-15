@@ -10,6 +10,8 @@
 #include "screen_check.h"
 #include "selection.h"
 #include "settings_dialog.h"
+#include "sketch_mode.h"
+#include "sketch_offer.h"
 #include "start_window.h"
 #include "status_bar.h"
 #include "tester_reports.h"
@@ -104,6 +106,59 @@ void openValueFields(Opened &opened) {
                     part->setObjectName(QString());
         return fields[0]->findChild<QListWidget *>();
     };
+}
+
+// A window in which a sketch is open: an empty one on a face, one with shapes, or one whose face is gone.
+void openSketch(Opened &opened, const QString &state) {
+    auto &project = *opened.project;
+    project.create(Project::Start{u"print3d"_s, u"pocket arcade"_s, {}, {}});
+    runCommand(project, "create_part", R"({"name":"Case"})");
+    runCommand(project, "add_extrude", R"({"part":"part-1","width":120,"depth":80,"distance":20})");
+    runCommand(project, "add_extrude", R"({"part":"part-1","width":40,"depth":40,"distance":40})");
+    const QByteArray shapes = R"({"id":"line-1","kind":"line","start":[-60,-40],"end":[60,-40]},{"id":"line-2","kind":"line","start":[60,-40],"end":[60,40]},
+        {"id":"line-3","kind":"line","start":[60,40],"end":[-60,40]},{"id":"line-4","kind":"line","start":[-60,40],"end":[-60,-40]},
+        {"id":"circle-1","kind":"circle","center":[-35,16],"radius":8})";
+    const bool lost = state == u"face lost";
+    const QByteArray feature = lost ? "extrude-2" : "extrude-1";
+    const bool made = runCommand(project, "add_sketch", R"({"part":"part-1","entities":[)" + (state.isEmpty() ? QByteArray() : shapes) +
+                                          R"(],"constraints":[],"attachment":{"face":{"feature":")" + feature + R"(","path":")" + feature +
+                                          R"(/profile/end"}}})");
+    if (!made || (lost && !runCommand(project, "delete_feature", R"({"feature":"extrude-2"})")))
+        return;
+    auto window = std::make_unique<StartWindow>(project, *opened.settings);
+    window->resize(1440, 900); // the view fits the sketch to its size
+    window->frame().sketchMode().open(u"sketch-1"_s);
+    if (QTest::qWaitFor([&] { return !window->viewport().isMoving(); }))
+        opened.window = std::move(window);
+}
+
+// The pop-over that offers planes; "in the view" opens it from a narrow face in a window.
+void openSketchOffer(Opened &opened, const QString &state) {
+    if (state == u"in the view") {
+        auto &project = *opened.project;
+        project.create(Project::Start{u"woodworking"_s, u"mill stand"_s, {}, {}});
+        runCommand(project, "create_part", R"({"name":"Cabinet"})");
+        runCommand(project, "add_extrude", R"({"part":"part-1","width":600,"depth":40,"distance":300})");
+        auto window = std::make_unique<StartWindow>(project, *opened.settings);
+        opened.popup = [&project, at = window.get()]() -> QWidget * {
+            at->viewport().setCamera({{300, 20, 150}, 30, 30, 700, false});
+            for (std::uint32_t face = 1; face <= 6; ++face)
+                if (const auto size = project.measureFace(u"extrude-1"_s, face); size && std::abs(size->area - 600 * 40) < 1)
+                    at->selection().set({{"extrude-1", render::Kind::face, face}});
+            at->tools().start(u"sketch"_s);
+            return QApplication::activePopupWidget();
+        };
+        opened.window = std::move(window);
+        return;
+    }
+    const auto plane = [](const QString &id) { return SketchOffer{u"plane"_s, QJsonObject{{u"plane"_s, id}}, {}, {}}; };
+    QList<SketchOffer> offers{plane(u"front"_s), plane(u"top"_s), plane(u"right"_s)};
+    if (state.isEmpty())
+        offers << SketchOffer{u"face"_s, {}, {}, {}};
+    else
+        offers = QList<SketchOffer>{{u"tangent"_s, {}, {}, {}}, {u"projected"_s, {}, {}, {}}} + offers;
+    opened.window = std::make_unique<SketchOfferPopup>(state.isEmpty() ? u"narrow"_s : u"curved"_s, offers, nullptr);
+    opened.window->setAttribute(Qt::WA_DeleteOnClose, false); // it belongs to the one who opened it here
 }
 
 } // namespace
@@ -213,6 +268,10 @@ Opened openScreen(const QString &screen, const QString &state) {
         };
         opened.window = std::move(window);
     }
+    if (screen == u"SCR-SKETCH-01" && (state.isEmpty() || state == u"face lost" || state == u"with shapes"))
+        openSketch(opened, state);
+    if (screen == u"DLG-SKETCH-01" && (state.isEmpty() || state == u"curved" || state == u"in the view"))
+        openSketchOffer(opened, state);
     if (screen == u"SCR-PARAM-02" && state.isEmpty())
         openValueFields(opened);
     if (screen == u"DLG-PARAM-02" && (state.isEmpty() || state == u"places open" || state == u"no other")) {

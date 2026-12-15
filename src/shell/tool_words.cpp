@@ -23,7 +23,7 @@ constexpr auto EDGE = ToolRegister::Edge;
 // The other names are searched for and never shown. A translation may have more or fewer of them.
 const Entry ENTRIES[] = {
     {"sketch", QT_TRANSLATE_NOOP("ToolWords", "Draw lines and shapes on a plane or a flat face"),
-     QT_TRANSLATE_NOOP("ToolWords", "draw, 2D, profile, outline"), Qt::Key_S, "tool-sketch", NOTHING | FLAT},
+     QT_TRANSLATE_NOOP("ToolWords", "draw, 2D, profile, outline"), Qt::Key_S, "tool-sketch", NOTHING | FACE},
     {"extrude", QT_TRANSLATE_NOOP("ToolWords", "Give a sketch or a flat face a height"),
      QT_TRANSLATE_NOOP("ToolWords", "push, pull, push-pull, pad, boss, thicken, raise"), Qt::Key_E, "tool-extrude", NOTHING | FLAT},
     {"revolve", QT_TRANSLATE_NOOP("ToolWords", "Turn a sketch around an axis"),

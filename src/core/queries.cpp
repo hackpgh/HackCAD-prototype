@@ -1,5 +1,6 @@
 #include "core/queries.h"
 
+#include "core/attach/views.h"
 #include "core/params/views.h"
 #include "core/schema.h"
 
@@ -40,7 +41,8 @@ const std::map<std::string, View, std::less<>> &views() {
     static const std::map<std::string, View, std::less<>> all = [] {
         std::map<std::string, View, std::less<>> result;
         for (const auto &[name, read] : {std::pair{"project", &read_project}, {"outline", &read_outline},
-                                        {"parameters", &params::read_parameters}, {"expression", &params::read_expression}})
+                                        {"parameters", &params::read_parameters}, {"expression", &params::read_expression},
+                                        {"sketch", &attach::read_sketch}, {"sketch_face", &attach::read_sketch_face}})
             result.emplace(name, View{schema::definition(std::string("query:") + name), read});
         return result;
     }();

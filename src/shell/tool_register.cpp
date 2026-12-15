@@ -100,9 +100,9 @@ void ToolRegister::showTool(const QString &id) {
     auto name = id == QLatin1String("extrude") && m_selected == FlatFace ? tr("Push-pull") : tool.name;
     tool.action->setIconText(name);
     tool.action->setText(name.replace(QLatin1Char('&'), QLatin1String("&&")));
-    tool.action->setEnabled(tool.start && (canUse(tool) || id == m_active));
+    tool.action->setEnabled(tool.start && m_held.isEmpty() && (canUse(tool) || id == m_active));
     tool.action->setToolTip(!tool.start      ? tr("%1 comes in a later version").arg(tool.action->iconText())
-                            : canUse(tool) ? (needs(id).isEmpty() ? tool.action->iconText() : needs(id))
+                            : m_held.isEmpty() && canUse(tool) ? (needs(id).isEmpty() ? tool.action->iconText() : needs(id))
                                            : whyNot(id));
 }
 
@@ -120,6 +120,16 @@ void ToolRegister::build(const QString &id, std::function<void()> start, std::fu
     found->start = std::move(start);
     found->end = std::move(end);
     showTool(id);
+    emit changed();
+}
+
+void ToolRegister::hold(const QString &why) {
+    if (why == m_held)
+        return;
+    if (!why.isEmpty())
+        endActive();
+    m_held = why;
+    readSelection();
     emit changed();
 }
 
@@ -154,9 +164,11 @@ QAction *ToolRegister::action(const QString &id) const {
 
 QString ToolRegister::whyNot(const QString &id) const {
     const auto found = m_tools.constFind(id);
-    if (found == m_tools.cend() || canUse(*found))
+    if (found == m_tools.cend())
         return {};
-    return askFor(found->uses);
+    if (!m_held.isEmpty())
+        return m_held;
+    return canUse(*found) ? QString() : askFor(found->uses);
 }
 
 QString ToolRegister::needs(const QString &id) const {
@@ -172,7 +184,7 @@ bool ToolRegister::isBuilt(const QString &id) const {
 }
 
 void ToolRegister::start(const QString &id) {
-    if (!isBuilt(id))
+    if (!isBuilt(id) || !m_held.isEmpty())
         return;
     if (!whyNot(id).isEmpty())
         m_selection.clear();

@@ -405,7 +405,7 @@ void CommandSearch::choose(QListWidgetItem *item) {
     switch (item->data(Kind).toInt()) {
     case BrowseRow: showAllTools(); break;
     case SearchEntry::Tool:
-        if (m_tools.isBuilt(id)) { // otherwise the row says that it is not
+        if (m_tools.isBuilt(id) && m_tools.held().isEmpty()) { // otherwise the row says why not
             hide();
             emit toolWanted(id);
         }

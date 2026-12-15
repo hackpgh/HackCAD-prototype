@@ -68,7 +68,7 @@ struct Renderer::Inside {
     wgpu::Buffer view_buffer, paint_buffer, extra_buffer, flat_buffer;
     wgpu::BindGroup paints;
     wgpu::BindGroupLayout image_layout;
-    wgpu::RenderPipeline surfaces, glass, lines, flats;
+    wgpu::RenderPipeline surfaces, glass, lines, over, flats;
     std::map<const Body *, Uploaded> bodies;
     std::map<const Image *, Pasted> images;
     std::shared_ptr<const Image> white = std::make_shared<Image>(Image{1, 1, {255, 255, 255, 255}});
@@ -88,7 +88,7 @@ struct Renderer::Inside {
             surface.Unconfigure();
         bodies.clear();
         images.clear();
-        surfaces = glass = lines = flats = nullptr;
+        surfaces = glass = lines = over = flats = nullptr;
         paints = nullptr;
         image_layout = nullptr;
         view_buffer = paint_buffer = extra_buffer = flat_buffer = nullptr;
@@ -129,7 +129,7 @@ struct Renderer::Inside::Pen {
     const View &view;
     const std::vector<Marked> &marked;
 
-    void use(Paint which) const {
+    void use(std::size_t which) const {
         const auto offset = static_cast<std::uint32_t>(which * sizeof(PaintData));
         pass.SetBindGroup(0, in.paints, 1, &offset);
     }
@@ -151,6 +151,7 @@ struct Renderer::Inside::Pen {
 
     void faces() const;
     void edges() const;
+    void layers() const;
     void dots(const Dots &found) const;
     void flats(std::size_t count) const;
 };

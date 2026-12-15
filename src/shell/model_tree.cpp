@@ -3,10 +3,13 @@
 #include "interface_scale.h"
 #include "screen_part.h"
 
+#include <QEvent>
 #include <QHBoxLayout>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QScopedValueRollback>
 #include <QScrollBar>
+#include <QSet>
 #include <QSignalBlocker>
 #include <QTimer>
 #include <QToolButton>
@@ -21,7 +24,9 @@ namespace {
 /** The whole body that a feature made. */
 render::Item bodyOf(const QString &feature) { return {feature.toStdString(), render::Kind::body, 0}; }
 
-constexpr int FEATURE = Qt::UserRole; ///< The ID of the feature in its row.
+constexpr int FEATURE = Qt::UserRole;  ///< The ID of the feature in its row.
+constexpr int TYPE = Qt::UserRole + 1; ///< What it is.
+constexpr int PART = Qt::UserRole + 2; ///< The part that it is in.
 
 /** A text for a place that is empty. */
 QLabel *emptyText(const QString &text) {
@@ -38,7 +43,8 @@ QLabel *emptyText(const QString &text) {
 } // namespace
 
 ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
-    : QTabWidget(parent), m_project(project), m_selection(selection), m_tree(new QTreeWidget), m_empty(emptyText(tr("No parts yet"))) {
+    : QTabWidget(parent), m_project(project), m_selection(selection), m_tree(new QTreeWidget), m_empty(emptyText(tr("No parts yet"))),
+      m_sketches(new QTreeWidget), m_noSketches(emptyText(tr("No sketches yet"))) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E5"), tr("Model tree"));
     m_tree->setObjectName(QStringLiteral("parts"));
     m_tree->setAccessibleName(tr("Parts"));
@@ -52,7 +58,21 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
     layout->addWidget(m_tree);
     layout->addWidget(m_empty);
     addTab(parts, tr("Parts"));
-    addTab(emptyText(tr("No sketches yet")), tr("Sketches"));
+    m_sketches->setObjectName(QStringLiteral("sketches"));
+    m_sketches->setAccessibleName(tr("Sketches"));
+    m_sketches->setHeaderHidden(true);
+    m_sketches->setRootIsDecorated(false);
+    m_sketches->setFrameShape(QFrame::NoFrame);
+    auto *sketches = new QWidget;
+    auto *sketchesLayout = new QVBoxLayout(sketches);
+    sketchesLayout->setContentsMargins(0, 0, 0, 0);
+    sketchesLayout->addWidget(m_sketches);
+    sketchesLayout->addWidget(m_noSketches);
+    addTab(sketches, tr("Sketches"));
+    for (auto *list : {m_tree, m_sketches}) {
+        connect(list, &QTreeWidget::itemDoubleClicked, this, [this](const QTreeWidgetItem *row) { openRow(row); });
+        connect(list, &QTreeWidget::itemActivated, this, [this](const QTreeWidgetItem *row) { openRow(row); }); // Enter
+    }
     connect(&project, &Project::changed, this, &ModelTree::showParts);
     connect(&selection, &Selection::changed, this, &ModelTree::showSelection);
     connect(m_tree, &QTreeWidget::itemSelectionChanged, this, &ModelTree::select);
@@ -73,11 +93,14 @@ void ModelTree::showParts() {
         for (const auto &part : m_project.parts()) {
             auto *row = new QTreeWidgetItem(m_tree, {part.name});
             row->setData(0, FEATURE, part.id);
+            row->setData(0, PART, part.id);
             if (part.id == current)
                 m_tree->setCurrentItem(row, 0, QItemSelectionModel::NoUpdate);
             for (const auto &feature : part.features) {
                 auto *step = new QTreeWidgetItem(row, {feature.name});
                 step->setData(0, FEATURE, feature.id);
+                step->setData(0, TYPE, feature.type);
+                step->setData(0, PART, part.id);
                 m_rows[feature.id] = step;
                 if (feature.id == current)
                     m_tree->setCurrentItem(step, 0, QItemSelectionModel::NoUpdate);
@@ -87,7 +110,49 @@ void ModelTree::showParts() {
     }
     m_tree->setVisible(m_tree->topLevelItemCount() > 0);
     m_empty->setVisible(m_tree->topLevelItemCount() == 0);
+    showSketches();
     showSelection();
+}
+
+/** Lists the sketches of all parts, and marks the open one in both lists. */
+void ModelTree::showSketches() {
+    const auto mark = [this](QTreeWidgetItem *row, const QString &id, const QString &name) {
+        const bool open = !m_open.isEmpty() && id == m_open;
+        auto letters = font();
+        letters.setBold(open);
+        row->setFont(0, letters);
+        row->setText(0, open ? tr("%1 (open)").arg(name) : name);
+    };
+    const auto current = m_sketches->currentItem() ? m_sketches->currentItem()->data(0, FEATURE).toString() : QString();
+    m_sketches->clear();
+    for (const auto &part : m_project.parts())
+        for (const auto &feature : part.features) {
+            if (feature.type != QLatin1String("sketch"))
+                continue;
+            if (auto *step = m_rows.value(feature.id))
+                mark(step, feature.id, feature.name);
+            auto *row = new QTreeWidgetItem(m_sketches);
+            row->setData(0, FEATURE, feature.id);
+            row->setData(0, TYPE, feature.type);
+            row->setToolTip(0, tr("%1 in %2").arg(feature.name, part.name));
+            mark(row, feature.id, feature.name);
+            if (feature.id == current)
+                m_sketches->setCurrentItem(row);
+        }
+    m_sketches->setVisible(m_sketches->topLevelItemCount() > 0);
+    m_noSketches->setVisible(m_sketches->topLevelItemCount() == 0);
+}
+
+void ModelTree::showOpen(const QString &sketch) {
+    if (sketch == m_open)
+        return;
+    m_open = sketch;
+    showSketches();
+}
+
+void ModelTree::openRow(const QTreeWidgetItem *row) {
+    if (row->data(0, TYPE).toString() == QLatin1String("sketch"))
+        QTimer::singleShot(0, this, [this, id = row->data(0, FEATURE).toString()] { emit openWanted(id); }); // not while the list works with the row
 }
 
 /** Marks the features of which something is selected. */
@@ -115,6 +180,7 @@ void ModelTree::select() {
             items.push_back(item);
     };
     for (const auto *row : m_tree->selectedItems()) {
+        emit partChosen(row->data(0, PART).toString());
         if (row->parent())
             take(row);
         for (int i = 0; i < row->childCount(); ++i)
@@ -165,6 +231,7 @@ void Timeline::showSteps() {
     if (shown == m_shown)
         return;
     m_shown = shown;
+    m_sketches.clear();
     for (auto *step : std::exchange(m_steps, {})) {
         step->hide();
         step->setParent(nullptr);
@@ -180,7 +247,12 @@ void Timeline::showSteps() {
             step->setAutoRaise(true);
             step->setCheckable(true);
             whenScaled(*step, [step] { step->setMinimumHeight(scaled(24)); });
-            connect(step, &QToolButton::clicked, this, [this, id = feature.id] {
+            if (feature.type == QLatin1String("sketch")) {
+                m_sketches << feature.id;
+                step->installEventFilter(this);
+            }
+            connect(step, &QToolButton::clicked, this, [this, id = feature.id, in = part.id] {
+                emit partChosen(in);
                 m_selection.set({bodyOf(id)});
                 showSelection(); // a second click unchecks the button but changes no selection
             });
@@ -193,5 +265,22 @@ void Timeline::showSteps() {
 
 void Timeline::showSelection() {
     for (auto it = m_steps.cbegin(); it != m_steps.cend(); ++it)
-        it.value()->setChecked(m_selection.contains(bodyOf(it.key())));
+        it.value()->setChecked(it.key() == m_open || m_selection.contains(bodyOf(it.key())));
+}
+
+void Timeline::showOpen(const QString &sketch) {
+    m_open = sketch;
+    showSelection();
+}
+
+/** Opens a sketch that is double-clicked. Enter does so as well, because Space chooses a step. */
+bool Timeline::eventFilter(QObject *object, QEvent *event) {
+    const bool twice = event->type() == QEvent::MouseButtonDblClick;
+    const bool enter = event->type() == QEvent::KeyPress
+                       && (static_cast<QKeyEvent *>(event)->key() == Qt::Key_Return || static_cast<QKeyEvent *>(event)->key() == Qt::Key_Enter);
+    if (!twice && !enter)
+        return QWidget::eventFilter(object, event);
+    const auto id = object->objectName().mid(int(qstrlen("step-")));
+    QTimer::singleShot(0, this, [this, id] { emit openWanted(id); });
+    return true;
 }

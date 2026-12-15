@@ -21,12 +21,13 @@ include(cmake/HackCADData.cmake)
 include(cmake/HackCADSmoke.cmake)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
-add_library(hackcad_kernel OBJECT src/core/kernel/extrude.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp)
+add_library(hackcad_kernel OBJECT src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp)
 target_include_directories(hackcad_kernel PRIVATE src)
 target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh TKPrim TKTopAlgo)
 
 # The core: no Qt. Shells see include/ only.
-add_library(hackcad_core STATIC src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
+add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/offers.cpp
+    src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
     src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/freedom.cpp
     src/core/sketch/sketch.cpp src/core/sketch/solver.cpp src/core/sketch/steps.cpp src/core/title.cpp src/core/units.cpp src/core/zip.cpp
@@ -39,7 +40,7 @@ include(cmake/HackCADLibraryList.cmake)
 hackcad_write_library_list(hackcad_core hackcad_kernel)
 
 # The part of the 3D view that needs no graphics device: the camera, and what is under the pointer. No Qt either.
-add_library(hackcad_scene STATIC src/render/camera.cpp src/render/scene.cpp)
+add_library(hackcad_scene STATIC src/render/camera.cpp src/render/drawing.cpp src/render/scene.cpp)
 target_include_directories(hackcad_scene PUBLIC include src/render) # of the core, only the C interface
 target_link_libraries(hackcad_scene PRIVATE hackcad_warnings)
 
@@ -72,7 +73,9 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/side_panel.h src/shell/start_screen.cpp src/shell/start_screen.h src/shell/start_window.cpp
         src/shell/start_window.h src/shell/short_label.cpp src/shell/short_label.h src/shell/status_bar.cpp src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h
         src/shell/tool_bar.cpp src/shell/tool_bar.h src/shell/tool_button.cpp src/shell/tool_button.h
-        src/shell/tool_register.cpp src/shell/tool_register.h src/shell/axis_widget.cpp
+        src/shell/tool_register.cpp src/shell/tool_register.h src/shell/sketch_bar.cpp src/shell/sketch_bar.h
+        src/shell/sketch_canvas.cpp src/shell/sketch_canvas.h src/shell/sketch_mode.cpp src/shell/sketch_mode.h
+        src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/axis_widget.cpp
         src/shell/axis_widget.h src/shell/camera_turn.cpp src/shell/camera_turn.h src/shell/picture_button.cpp src/shell/picture_button.h
         src/shell/view_corner.cpp src/shell/view_corner.h src/shell/view_cube.cpp src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h)
     if(APPLE)

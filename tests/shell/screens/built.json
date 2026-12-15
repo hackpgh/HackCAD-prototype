@@ -198,5 +198,25 @@
     "E3": {},
     "E4": {},
     "E5": {}
+  },
+  "SCR-SKETCH-01": {
+    "E1": {},
+    "E2": {}
+  },
+  "DLG-SKETCH-01": {
+    "E1": {
+      "except": {
+        "This face points away from you": "for a face seen from its side; viewport_sketch_test checks it",
+        "This face is curved": "in the state curved"
+      }
+    },
+    "E2": {},
+    "E3": {
+      "state": "curved"
+    },
+    "E4": {
+      "state": "curved"
+    },
+    "E5": {}
   }
 }

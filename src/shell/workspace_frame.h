@@ -19,6 +19,8 @@
 #include <optional>
 
 class CommandSearch;
+class LostFaceBanner;
+class ModelTree;
 class PanelArea;
 class QLabel;
 class QListWidget;
@@ -26,6 +28,8 @@ class QMenu;
 class QToolButton;
 class SearchField;
 class ShortLabel;
+class SketchBar;
+class SketchMode;
 class Timeline;
 class ToolBar;
 
@@ -58,6 +62,8 @@ public:
     Workspace workspace() const { return m_workspace; }
     /** The 3D view. */
     Viewport &viewport() const { return *m_viewport; }
+    /** The sketch that is open in the Model workspace. */
+    SketchMode &sketchMode() const { return *m_sketch; }
     /** The name of a workspace on its tab. */
     QString workspaceName(Workspace workspace) const;
     /** The chosen tool set; empty for "Model". */
@@ -95,6 +101,8 @@ private:
     void showProject();
     void showType();
     void showLibrary();
+    void connectSketch();
+    void showSketch();
     void showSelection();
     void moveFocus(int by);
 
@@ -111,14 +119,18 @@ private:
     QMenu *m_typeMenu;
     QAction *m_allTools = nullptr;
     ToolBar *m_toolBar;
+    SketchBar *m_sketchBar;
+    LostFaceBanner *m_lostFace;
     SearchField *m_searchField;
     CommandSearch *m_search;
     PanelArea *m_area;
+    ModelTree *m_tree;
     QListWidget *m_library;
     Viewport *m_viewport;
     ShortLabel *m_hint;
     QLabel *m_what, *m_settings;
     Timeline *m_timeline;
+    SketchMode *m_sketch;
     QList<QAction *> m_actions, m_keys;
     QAction *m_escape = nullptr;
 };

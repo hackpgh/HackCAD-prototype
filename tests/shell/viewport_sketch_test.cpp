@@ -1,0 +1,416 @@
+// Attaching a sketch to a plane or a face in the 3D view, and the mode in which it is open (R-SKT-005 to R-SKT-007,
+// SCR-SKETCH-01, DLG-SKETCH-01, FL-SKETCH-01).
+#include "model.h"
+#include "sketch_bar.h"
+#include "sketch_mode.h"
+#include "theme.h"
+#include "tool_bar.h"
+#include "viewport_fixture.h"
+#include "workspace_frame.h"
+
+#include <QJsonDocument>
+#include <QLabel>
+#include <QPushButton>
+#include <QRegularExpression>
+#include <QToolButton>
+#include <QTreeWidget>
+
+using namespace Qt::StringLiterals;
+
+namespace {
+
+struct Sketching : Opened {
+    // A key reaches a tool only in the active window.
+    explicit Sketching(const QByteArray &sizes = R"("width":40,"depth":20,"distance":10)") : Opened(sizes) {
+        if (!QTest::qWaitForWindowActive(&window))
+            qWarning("the window did not become active");
+    }
+    using Opened::look;
+
+    SketchMode &mode() { return window.findChild<WorkspaceFrame *>()->sketchMode(); }
+    void press(Qt::Key key) { QTest::keyClick(&window, key); }
+    QString hint() const { return window.findChild<QLabel *>(u"hint"_s)->text(); }
+    bool shows(const QString &name) const {
+        const auto *widget = window.findChild<QWidget *>(name);
+        return widget && widget->isVisibleTo(&window);
+    }
+    void look(double azimuth, double elevation, const Vec3 &centre, double height, bool perspective = false) {
+        view.setCamera({centre, azimuth, elevation, height, perspective});
+        window.selection().clear();
+    }
+    bool arrives() {
+        return QTest::qWaitFor([this] { return !view.isMoving(); });
+    }
+    // Whether the view looks straight at the open sketch, with its x axis level, and sees its origin.
+    bool looksStraight() {
+        const auto &place = mode().sketch()->place;
+        const auto &camera = view.camera();
+        const auto at = seen(place.origin);
+        return degrees(camera.back(), place.normal) < 0.01 && camera.is_upright() && view.rect().contains(at.toPoint());
+    }
+    int sketches() const {
+        int count = 0;
+        for (const auto &part : project.parts())
+            for (const auto &feature : part.features)
+                count += feature.type == u"sketch";
+        return count;
+    }
+};
+
+QStringList buttons(const QWidget *popup) {
+    QStringList texts;
+    for (const auto *button : popup->findChildren<QPushButton *>())
+        texts << button->text();
+    return texts;
+}
+
+bool near(const Vec3 &a, const Vec3 &b, double most = 0.01) { return length(a - b) < most; }
+
+} // namespace
+
+class ViewportSketchTest : public QObject {
+    Q_OBJECT
+private slots:
+    void initTestCase();
+    void startsOnAPlane();
+    void startsOnAFace();
+    void pointsAtWhatIsThere();
+    void aLostFaceIsReplaced();
+    void aNarrowFaceOffersPlanes();
+    void aFaceTurnedAwaySaysSo();
+    void aTiltedModelComesBack();
+    void toolsWaitForTheSketch();
+    void opensFromTheLists();
+    void followsTheProject();
+    void drawsTheSketch();
+};
+
+VIEWPORT_INIT_TEST_CASE(ViewportSketchTest)
+
+// FL-SKETCH-01, SCR-SKETCH-01.I1, I2: without a model, the first part comes with the sketch, as one step.
+void ViewportSketchTest::startsOnAPlane() {
+    Sketching on("");
+    const auto before = on.view.camera();
+    on.press(Qt::Key_S);
+    QVERIFY(on.mode().isPicking());
+    QVERIFY2(on.hint().startsWith(u"Click a flat face or a plane"_s), qPrintable(on.hint()));
+    on.settings.setGuided(false);
+    QVERIFY(!on.hint().isEmpty()); // it says how to go on, so everybody sees it
+    on.settings.setGuided(true);
+    on.press(Qt::Key_Escape);
+    QVERIFY(!on.mode().isPicking());
+    QCOMPARE(on.sketches(), 0);
+
+    on.press(Qt::Key_S);
+    on.look(StandardView::top, {}, 300);
+    on.click(on.seen({20, 20, 0}));
+    QVERIFY(on.mode().sketch());
+    QCOMPARE(on.sketches(), 1);
+    QCOMPARE(on.project.parts().size(), 1);
+    QVERIFY(on.arrives());
+    QVERIFY(on.looksStraight());
+    QCOMPARE(on.mode().whereItLies(), u"On the Top plane"_s);
+    QVERIFY(on.shows(u"SCR-SKETCH-01.E1"_s));
+    QVERIFY(!on.shows(u"SCR-SHELL-02.E4"_s));
+    on.view.setPlace({before, false});
+    on.press(Qt::Key_Escape); // nothing is selected, so it ends the sketch
+    QVERIFY(!on.mode().sketch());
+    QVERIFY(!on.shows(u"SCR-SKETCH-01.E1"_s));
+    QCOMPARE(on.sketches(), 1);
+    on.project.undo();
+    QCOMPARE(on.project.parts().size(), 0);
+    on.project.redo();
+    QCOMPARE(on.sketches(), 1);
+}
+
+// R-SKT-005 C1, SCR-SKETCH-01.I1: with a face selected, the sketch is there at once.
+void ViewportSketchTest::startsOnAFace() {
+    Sketching on;
+    on.look(StandardView::top, {20, 10, 5}, 60, false);
+    on.click(on.seen({5, 5, 10}));
+    QCOMPARE(on.selected().size(), std::size_t(1));
+    on.press(Qt::Key_S);
+    QVERIFY(on.mode().sketch());
+    QVERIFY(near(on.mode().sketch()->place.origin, {20, 10, 10}));
+    QCOMPARE(on.mode().whereItLies(), u"On a face of Extrude 1"_s);
+    QCOMPARE(on.window.findChild<QLabel *>(u"propertiesOf"_s)->text(), u"Sketch 1"_s);
+    QCOMPARE(on.window.findChild<QLabel *>(u"propertiesText"_s)->text(), u"On a face of Extrude 1"_s);
+    QVERIFY(on.arrives());
+    QVERIFY(on.looksStraight());
+    on.press(Qt::Key_Return);
+    QVERIFY(!on.mode().sketch());
+
+    // An edge is nothing to sketch on: the button says so, and the search starts it without the edge.
+    on.window.selection().set({edgeOf(on.project, "extrude-1", 40)});
+    QVERIFY(!on.window.tools().action(u"sketch"_s)->isEnabled());
+    QVERIFY(!on.window.tools().whyNot(u"sketch"_s).isEmpty());
+    on.window.tools().start(u"sketch"_s);
+    QVERIFY(on.mode().isPicking());
+    QVERIFY(on.selected().empty());
+}
+
+// While it asks, a click takes what is nearest, and one beside everything explains what is needed.
+void ViewportSketchTest::pointsAtWhatIsThere() {
+    Sketching on;
+    on.look(0, 30, {0, 0, 0}, 200);
+    on.press(Qt::Key_S);
+    on.click(QPointF(4, 4));
+    QVERIFY(on.mode().isPicking());
+    QVERIFY2(on.hint().startsWith(u"Nothing flat is there"_s), qPrintable(on.hint()));
+    on.click(on.seen({20, 10, 10})); // the block's top, through the plane in front of it
+    QVERIFY(on.mode().sketch());
+    QCOMPARE(on.mode().whereItLies(), u"On a face of Extrude 1"_s);
+    on.mode().finish();
+    QVERIFY(on.arrives());
+
+    on.look(StandardView::top, {0, 0, 0}, 200, false);
+    on.press(Qt::Key_S);
+    on.click(on.seen({-30, -30, 0}));
+    QVERIFY(on.mode().sketch());
+    QCOMPARE(on.mode().whereItLies(), u"On the Top plane"_s);
+}
+
+// R-SKT-006 TC-3
+void ViewportSketchTest::aLostFaceIsReplaced() {
+    Sketching on;
+    QVERIFY(runCommand(on.project, "add_extrude", R"({"part":"part-1","width":12,"depth":12,"distance":20})")); // the boss
+    QVERIFY(runCommand(on.project, "add_sketch", R"({"part":"part-1","entities":[
+        {"id":"line-1","kind":"line","start":[-5,-5],"end":[5,-5]},{"id":"line-2","kind":"line","start":[5,-5],"end":[5,5]},
+        {"id":"line-3","kind":"line","start":[5,5],"end":[-5,5]},{"id":"line-4","kind":"line","start":[-5,5],"end":[-5,-5]}],
+        "constraints":[
+        {"id":"constraint-1","type":"horizontal","refs":[{"entity":"line-1"}]},{"id":"constraint-2","type":"vertical","refs":[{"entity":"line-2"}]},
+        {"id":"constraint-3","type":"horizontal","refs":[{"entity":"line-3"}]},{"id":"constraint-4","type":"vertical","refs":[{"entity":"line-4"}]},
+        {"id":"constraint-5","type":"parallel","refs":[{"entity":"line-1"},{"entity":"line-3"}]},{"id":"constraint-6","type":"parallel","refs":[{"entity":"line-2"},{"entity":"line-4"}]}],
+        "attachment":{"face":{"feature":"extrude-2","path":"extrude-2/profile/end"}}})"));
+    QVERIFY(runCommand(on.project, "delete_feature", R"({"feature":"extrude-2"})"));
+    on.mode().open(u"sketch-1"_s);
+    QVERIFY(on.mode().sketch());
+    QVERIFY(on.shows(u"lostFaceBanner"_s));
+    QVERIFY(near(on.mode().sketch()->place.origin, {6, 6, 20})); // where the face was
+    QCOMPARE(on.mode().sketch()->entities.size(), 4);
+    QVERIFY(on.arrives());
+
+    auto *pick = on.window.findChild<QPushButton *>(u"pickNewFace"_s);
+    pick->click();
+    QVERIFY(on.mode().isPicking());
+    on.press(Qt::Key_Escape); // the sketch stays as it is
+    QVERIFY(on.mode().sketch() && !on.mode().isPicking());
+    QVERIFY(on.shows(u"lostFaceBanner"_s));
+    pick->click();
+    on.look(0, 60, {20, 10, 10}, 60);
+    on.click(on.seen({30, 8, 10}));
+    QVERIFY(!on.shows(u"lostFaceBanner"_s));
+    QVERIFY(near(on.mode().sketch()->place.origin, {20, 10, 10}));
+    QCOMPARE(on.mode().sketch()->entities.size(), 4);
+    QVERIFY(on.arrives());
+    QVERIFY(on.looksStraight());
+    on.project.undo();
+    QVERIFY(on.shows(u"lostFaceBanner"_s));
+    QVERIFY(on.mode().sketch()->lostFace);
+}
+
+// R-SKT-007 TC-2
+void ViewportSketchTest::aNarrowFaceOffersPlanes() {
+    Sketching on(R"("width":51,"depth":533,"distance":700)");
+    on.look(80, 20, {25, 250, 700}, 250); // from the right and slightly above, near enough to hit the strip and not its edges
+    const Vec3 point{30, 250, 700};
+    const auto strip = on.seen(point);
+    on.click(strip);
+    QCOMPARE(on.selected().size(), std::size_t(1));
+    on.press(Qt::Key_S);
+    auto *popup = QApplication::activePopupWidget();
+    QVERIFY(popup);
+    QCOMPARE(popup->objectName(), u"DLG-SKETCH-01"_s);
+    QCOMPARE(popup->findChild<QLabel *>()->text(), u"This face is too narrow to sketch on"_s);
+    const auto names = buttons(popup);
+    QCOMPARE(names.size(), 4);
+    QCOMPARE(names.first(), u"Right plane"_s);
+    QCOMPARE(names.last(), u"Use this face anyway"_s);
+    const auto *first = popup->findChildren<QPushButton *>().first();
+    QTRY_VERIFY(first->hasFocus() || popup->focusWidget() == first);
+    const auto all = popup->findChildren<QPushButton *>();
+    QTest::keyClick(popup->focusWidget(), Qt::Key_Down);
+    QCOMPARE(popup->focusWidget(), all[1]);
+    QTest::keyClick(popup->focusWidget(), Qt::Key_Up);
+    QTest::keyClick(popup->focusWidget(), Qt::Key_Up); // round to the last
+    QCOMPARE(popup->focusWidget(), all.last());
+    QTest::keyClick(popup->focusWidget(), Qt::Key_Escape);
+    QTRY_VERIFY(!QApplication::activePopupWidget());
+    QCOMPARE(on.sketches(), 0);
+    QVERIFY(on.window.tools().active().isEmpty());
+    QCOMPARE(on.selected().size(), std::size_t(1));
+
+    on.press(Qt::Key_S);
+    popup = QApplication::activePopupWidget();
+    QVERIFY(popup);
+    popup->findChildren<QPushButton *>().first()->click();
+    QCOMPARE(on.sketches(), 1);
+    QVERIFY(on.mode().sketch());
+    const auto &place = on.mode().sketch()->place;
+    QVERIFY(near(place.normal, {1, 0, 0}));
+    QVERIFY2(std::abs(dot(point - place.origin, place.normal)) < 2, "the plane goes through the point that was clicked");
+    QCOMPARE(on.mode().whereItLies(), u"On a plane parallel to the Right plane"_s);
+    QVERIFY(on.arrives());
+    QVERIFY2(on.view.rect().contains(on.seen(point).toPoint()), "the view shows where the member clicked");
+    QVERIFY(on.looksStraight());
+}
+
+// R-SKT-007 TC-3
+void ViewportSketchTest::aFaceTurnedAwaySaysSo() {
+    Sketching on(R"("width":40,"depth":40,"distance":40)");
+    const Vec3 middle{40, 20, 20};
+    on.look(5, 0, {20, 20, 20}, 100); // the normal of the side goes 85 degrees away from the viewer
+    on.click(on.seen(middle));
+    on.press(Qt::Key_S);
+    auto *popup = QApplication::activePopupWidget();
+    QVERIFY(popup);
+    QCOMPARE(popup->findChild<QLabel *>()->text(), u"This face points away from you"_s);
+    QCOMPARE(buttons(popup).first(), u"Front plane"_s);
+    popup->close();
+    QCOMPARE(on.sketches(), 0);
+
+    on.look(30, 0, {20, 20, 20}, 100); // 60 degrees
+    on.click(on.seen(middle));
+    on.press(Qt::Key_S);
+    QVERIFY(!QApplication::activePopupWidget());
+    QVERIFY(on.mode().sketch());
+    QVERIFY(near(on.mode().sketch()->place.origin, middle));
+}
+
+// E3: straight on, also when the model was turned freely before, which comes back afterwards.
+void ViewportSketchTest::aTiltedModelComesBack() {
+    Sketching on;
+    auto camera = on.view.camera();
+    camera.centre = {20, 10, 5};
+    camera.azimuth = 30;
+    camera.elevation = 40;
+    camera.tilt = 25;
+    on.view.setCamera(camera);
+    QVERIFY(!on.view.camera().is_upright());
+    on.click(on.seen({20, 10, 10}));
+    on.press(Qt::Key_S);
+    QVERIFY(on.mode().sketch());
+    QVERIFY(on.arrives());
+    QVERIFY(on.looksStraight());
+    on.wheel(on.seen(on.mode().sketch()->place.origin), 2); // zooming and orbiting go on
+    on.drag(Qt::MiddleButton, {300, 300}, {340, 320});
+    QVERIFY(on.mode().sketch());
+    on.window.findChild<QPushButton *>(u"SCR-SKETCH-01.E2"_s)->click();
+    QVERIFY(on.arrives());
+    QCOMPARE(on.view.camera().tilt, 25.0);
+    QCOMPARE(on.view.camera().azimuth, 30.0);
+    QVERIFY(near(on.view.camera().centre, {20, 10, 5}));
+}
+
+// A tool of the model cannot start while a sketch is open, and says why.
+void ViewportSketchTest::toolsWaitForTheSketch() {
+    Sketching on;
+    QVERIFY(runCommand(on.project, "add_sketch", R"({"part":"part-1","entities":[],"constraints":[]})"));
+    on.mode().open(u"sketch-1"_s);
+    auto &tools = on.window.tools();
+    QCOMPARE(tools.whyNot(u"sketch"_s), u"Finish the sketch first"_s);
+    QVERIFY(!tools.action(u"sketch"_s)->isEnabled());
+    on.press(Qt::Key_S);
+    tools.start(u"sketch"_s);
+    QVERIFY(!on.mode().isPicking());
+    for (const auto *action : on.window.findChild<SketchBar *>()->findChildren<QAction *>(QRegularExpression(u"^sketch-"_s))) {
+        QVERIFY(!action->isEnabled());
+        QVERIFY2(action->toolTip().endsWith(u"comes in a later version"_s), qPrintable(action->toolTip()));
+    }
+    // Esc clears the selection before it ends the sketch.
+    on.window.selection().set({faceOf(on.project, "extrude-1", 800)});
+    on.press(Qt::Key_Escape);
+    QVERIFY(on.mode().sketch());
+    QVERIFY(on.selected().empty());
+    on.press(Qt::Key_Escape);
+    QVERIFY(!on.mode().sketch());
+    QVERIFY(tools.action(u"sketch"_s)->isEnabled());
+    QVERIFY(tools.whyNot(u"sketch"_s).isEmpty());
+}
+
+// SCR-SKETCH-01.I1: a double-click in the tree or the timeline opens a sketch, also from another workspace.
+void ViewportSketchTest::opensFromTheLists() {
+    Sketching on;
+    QVERIFY(runCommand(on.project, "add_sketch", R"({"part":"part-1","entities":[],"constraints":[]})"));
+    auto *frame = on.window.findChild<WorkspaceFrame *>();
+    frame->setWorkspace(WorkspaceFrame::Assembly);
+    auto *step = on.window.findChild<QToolButton *>(u"step-sketch-1"_s);
+    QTest::mouseDClick(step, Qt::LeftButton);
+    QTRY_VERIFY(on.mode().sketch());
+    QCOMPARE(frame->workspace(), WorkspaceFrame::Model);
+    QVERIFY(step->isChecked());
+    auto *list = on.window.findChild<QTreeWidget *>(u"sketches"_s);
+    QCOMPARE(list->topLevelItemCount(), 1);
+    QCOMPARE(list->topLevelItem(0)->text(0), u"Sketch 1 (open)"_s);
+    frame->setWorkspace(WorkspaceFrame::Assembly); // which ends it
+    QVERIFY(!on.mode().sketch());
+    QCOMPARE(list->topLevelItem(0)->text(0), u"Sketch 1"_s);
+    emit list->itemDoubleClicked(list->topLevelItem(0), 0);
+    QTRY_VERIFY(on.mode().sketch());
+    on.mode().finish();
+    auto *parts = on.window.findChild<QTreeWidget *>(u"parts"_s);
+    emit parts->itemDoubleClicked(parts->topLevelItem(0)->child(0), 0); // the block is no sketch
+    QTest::qWait(20);
+    QVERIFY(!on.mode().sketch());
+
+    // The next one goes into the part that was chosen in the tree.
+    QVERIFY(runCommand(on.project, "create_part", R"({"name":"Other"})"));
+    parts->topLevelItem(0)->setSelected(true);
+    on.window.selection().clear();
+    on.press(Qt::Key_S);
+    QVERIFY2(on.hint().contains(u"in Block"_s), qPrintable(on.hint()));
+    on.look(StandardView::top, {0, 0, 0}, 200, false);
+    on.click(on.seen({-30, -30, 0}));
+    QVERIFY(on.mode().sketch());
+    QCOMPARE(on.mode().sketch()->part, u"part-1"_s);
+}
+
+// A sketch follows its face, ends when it is gone, and never stays over into another project.
+void ViewportSketchTest::followsTheProject() {
+    Sketching on;
+    QVERIFY(runCommand(on.project, "add_sketch",
+                       R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/profile/end"}}})"));
+    on.mode().open(u"sketch-1"_s);
+    QVERIFY(runCommand(on.project, "edit_extrude", R"({"feature":"extrude-1","distance":60})"));
+    QVERIFY(near(on.mode().sketch()->place.origin, {20, 10, 60}));
+    QVERIFY(on.arrives());
+    QVERIFY(on.looksStraight());
+    on.project.undo();
+    QVERIFY(near(on.mode().sketch()->place.origin, {20, 10, 10}));
+    on.project.undo(); // the sketch itself
+    QVERIFY(!on.mode().sketch());
+    QVERIFY(on.window.tools().held().isEmpty());
+
+    on.project.redo();
+    on.mode().open(u"sketch-1"_s);
+    QVERIFY(on.mode().sketch());
+    QVERIFY(on.project.create(u"print3d"_s));
+    QVERIFY(!on.mode().sketch());
+    QVERIFY(on.shows(u"SCR-SHELL-02.E4"_s));
+}
+
+// E3 and the shapes: the grid, the origin and the lines are in the picture.
+void ViewportSketchTest::drawsTheSketch() {
+    Sketching on;
+    QVERIFY(runCommand(on.project, "add_sketch", R"({"part":"part-1","entities":[
+        {"id":"line-1","kind":"line","start":[60,20],"end":[90,20]}],"constraints":[]})"));
+    on.look(StandardView::top, {20, 10, 5}, 200, false);
+    const auto without = mainColours(on.view.offScreen(), 0.01);
+    on.mode().open(u"sketch-1"_s);
+    QVERIFY(on.arrives());
+    const auto picture = on.view.offScreen();
+    const double ratio = double(picture.width()) / on.view.width();
+    const auto colours = viewColours(on.view.palette());
+    QVERIFY(hasColour(picture, on.seen({75, 20, 0}) * ratio, colours.edge, 3, 60));
+    int grid = 0;
+    for (int x = 0; x < picture.width(); ++x)
+        grid += difference(picture.pixel(x, int(picture.height() * 0.9)), colours.grid.rgb()) <= 6;
+    QVERIFY2(grid > 10, qPrintable(u"%1 pixels of the grid in a line of %2"_s.arg(grid).arg(picture.width())));
+    on.mode().finish();
+    QVERIFY(on.arrives());
+    const auto after = mainColours(on.view.offScreen(), 0.01);
+    QCOMPARE(after.size(), without.size());
+}
+
+QTEST_MAIN(ViewportSketchTest)
+#include "viewport_sketch_test.moc"

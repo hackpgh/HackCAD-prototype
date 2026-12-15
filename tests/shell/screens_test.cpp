@@ -17,6 +17,7 @@
 #include <QDir>
 #include <QFile>
 #include <QLabel>
+#include <QMap>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
@@ -83,7 +84,7 @@ void ScreensTest::everyScreenMatchesItsClauses() {
     for (const auto &screen : screens) {
         for (const auto &state : screen.states()) {
             const auto name = state.isEmpty() ? screen.id : screen.id + u' ' + state;
-            if (!noGraphics.isEmpty() && QStringList{u"SCR-SHELL-02"_s, u"SCR-SHELL-03"_s, u"SCR-SHELL-05"_s, u"SCR-SHELL-06"_s}.contains(screen.id)) {
+            if (!noGraphics.isEmpty() && QStringList{u"SCR-SHELL-02"_s, u"SCR-SHELL-03"_s, u"SCR-SHELL-05"_s, u"SCR-SHELL-06"_s, u"SCR-SKETCH-01"_s}.contains(screen.id)) {
                 all.report << name + u" not checked, because it shows the model: "_s + noGraphics;
                 continue;
             }
@@ -129,6 +130,18 @@ void ScreensTest::everyScreenMatchesItsClauses() {
                     groups.settings->setShrunkGroups(shrunk);
                     pictureOf(groups, {1280, 720}).save(pictures.filePath(name + what + u".png"_s));
                 }
+            }
+            const QMap<QString, QStringList> others{{u"SCR-SKETCH-01"_s, {u"face lost"_s, u"with shapes"_s}}, {u"DLG-SKETCH-01"_s, {u"in the view"_s}}};
+            for (const auto &other : state.isEmpty() ? others.value(screen.id) : QStringList()) { // in which no clause of its own has a control
+                const auto path = [&](const QString &what) { return pictures.filePath(screen.id + u' ' + other + what + u".png"_s); };
+                for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
+                    useTheme(theme);
+                    pictureOf(openScreen(screen.id, other)).save(path(theme == Theme::Light ? u""_s : theme == Theme::Dark ? u" dark"_s : u" high contrast"_s));
+                }
+                useTheme(Theme::Light);
+                setInterfaceScale(200);
+                pictureOf(openScreen(screen.id, other), {1280, 800}).save(path(u" at 200 %"_s));
+                setInterfaceScale(100);
             }
             if (screen.id == u"SCR-SHELL-06") { // with a button on, which no clause of its own describes
                 for (const auto theme : {Theme::Light, Theme::Dark}) {

@@ -11,7 +11,9 @@
       "oneOf": [
         { "$ref": "#/$defs/command:add_extrude" },
         { "$ref": "#/$defs/command:add_parameter" },
+        { "$ref": "#/$defs/command:add_plane" },
         { "$ref": "#/$defs/command:add_sketch" },
+        { "$ref": "#/$defs/command:attach_sketch" },
         { "$ref": "#/$defs/command:create_part" },
         { "$ref": "#/$defs/command:delete_feature" },
         { "$ref": "#/$defs/command:delete_parameter" },
@@ -96,8 +98,24 @@
         }
       }
     },
+    "command:add_plane": {
+      "description": "Adds a datum plane to a part: the Top, Front or Right plane, moved. Its ID is plane-1, plane-2 and so on.",
+      "properties": {
+        "type": { "const": "add_plane" },
+        "args": {
+          "type": "object",
+          "required": ["part", "base", "offset"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "base": { "$ref": "#/$defs/origin_plane" },
+            "offset": { "$ref": "#/$defs/offset" }
+          }
+        }
+      }
+    },
     "command:add_sketch": {
-      "description": "Adds a sketch to a part, solved (R-SKT-001). Its ID is sketch-1, sketch-2 and so on. Refused, naming the constraint and the types it got, when a constraint does not fit its entities; kept as drawn when it has no solution.",
+      "description": "Adds a sketch to a part, solved (R-SKT-001). Its ID is sketch-1, sketch-2 and so on. Refused, naming the constraint and the types it got, when a constraint does not fit its entities; kept as drawn when it has no solution. Without an attachment it lies on the Top plane.",
       "properties": {
         "type": { "const": "add_sketch" },
         "args": {
@@ -107,7 +125,24 @@
           "properties": {
             "part": { "$ref": "#/$defs/id" },
             "entities": { "$ref": "#/$defs/sketch_entities" },
-            "constraints": { "$ref": "#/$defs/sketch_constraints" }
+            "constraints": { "$ref": "#/$defs/sketch_constraints" },
+            "attachment": { "$ref": "#/$defs/attachment" },
+            "onto": { "description": "Makes it a projected sketch: the curved face that its shapes are for.", "$ref": "#/$defs/face_name" }
+          }
+        }
+      }
+    },
+    "command:attach_sketch": {
+      "description": "Puts a sketch on another plane or face; its entities and constraints stay as they are (R-SKT-006).",
+      "properties": {
+        "type": { "const": "attach_sketch" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "attachment"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "attachment": { "$ref": "#/$defs/attachment" }
           }
         }
       }
@@ -418,9 +453,65 @@
           "required": ["entities", "constraints"],
           "properties": {
             "entities": { "$ref": "#/$defs/sketch_entities" },
-            "constraints": { "$ref": "#/$defs/sketch_constraints" }
+            "constraints": { "$ref": "#/$defs/sketch_constraints" },
+            "attachment": { "$ref": "#/$defs/attachment" },
+            "onto": { "$ref": "#/$defs/face_name" },
+            "lastPlane": { "description": "Where it was when its face was lost; only while it is.", "$ref": "#/$defs/place" }
           }
         }
+      }
+    },
+    "feature:plane": {
+      "properties": {
+        "type": { "const": "plane" },
+        "params": {
+          "type": "object",
+          "required": ["base", "offset"],
+          "properties": { "base": { "$ref": "#/$defs/origin_plane" }, "offset": { "$ref": "#/$defs/offset" } }
+        }
+      }
+    },
+    "attachment": {
+      "description": "What a sketch lies on: an origin plane, moved by `offset` mm along its normal; a datum plane; or a flat face. With `at`, the plane that touches the face at the point closest to there.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["plane"],
+          "additionalProperties": false,
+          "properties": { "plane": { "$ref": "#/$defs/origin_plane" }, "offset": { "$ref": "#/$defs/offset" } }
+        },
+        {
+          "type": "object",
+          "required": ["datum"],
+          "additionalProperties": false,
+          "properties": { "datum": { "$ref": "#/$defs/id" } }
+        },
+        {
+          "type": "object",
+          "required": ["face"],
+          "additionalProperties": false,
+          "properties": { "face": { "$ref": "#/$defs/face_name" }, "at": { "$ref": "#/$defs/coordinates" } }
+        }
+      ]
+    },
+    "face_name": {
+      "description": "A face by the step that made it and its path, such as extrude-1/line-2/side (R-HIST-004).",
+      "type": "object",
+      "required": ["feature", "path"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" }, "path": { "$ref": "#/$defs/id" } }
+    },
+    "origin_plane": { "enum": ["top", "front", "right"] },
+    "offset": { "type": "number", "minimum": -1000000, "maximum": 1000000 },
+    "place": {
+      "description": "A plane in the project: x, y and z of its origin, of its x axis and of the side it is seen from.",
+      "type": "object",
+      "required": ["origin", "x", "normal"],
+      "additionalProperties": false,
+      "properties": {
+        "origin": { "$ref": "#/$defs/coordinates" },
+        "x": { "$ref": "#/$defs/coordinates" },
+        "normal": { "$ref": "#/$defs/coordinates" }
       }
     },
     "sketch_entities": {
@@ -487,6 +578,67 @@
         "formula": { "type": "string" },
         "kind": { "description": "What the field takes; any when missing.", "$ref": "#/$defs/kind" },
         "parameter": { "description": "The parameter that gets the formula, to find loops.", "$ref": "#/$defs/id" }
+      }
+    },
+    "query:sketch": {
+      "description": "The arguments of the view `sketch` of hc_query().",
+      "type": "object",
+      "required": ["sketch"],
+      "additionalProperties": false,
+      "properties": { "sketch": { "$ref": "#/$defs/id" } }
+    },
+    "query:sketch_face": {
+      "description": "The arguments of the view `sketch_face` of hc_query(): a face, the point that was clicked, and the direction from there to who looks at it.",
+      "type": "object",
+      "required": ["body", "face", "at", "viewer"],
+      "additionalProperties": false,
+      "properties": {
+        "body": { "$ref": "#/$defs/id" },
+        "face": { "description": "Its number in the mesh, from 1.", "type": "number", "minimum": 1 },
+        "at": { "$ref": "#/$defs/coordinates" },
+        "viewer": { "$ref": "#/$defs/coordinates" }
+      }
+    },
+    "view:sketch": {
+      "description": "What hc_query() gives for `sketch`: the sketch and the plane it lies on now, or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "part": { "description": "The part that has it.", "$ref": "#/$defs/id" },
+        "status": { "enum": ["ok", "face lost"] },
+        "place": { "$ref": "#/$defs/place" },
+        "width": { "description": "Of the face along x, in mm; 0 when it lies on no flat face.", "type": "number" },
+        "height": { "type": "number" },
+        "attachment": { "$ref": "#/$defs/attachment" },
+        "onto": { "$ref": "#/$defs/face_name" },
+        "entities": { "$ref": "#/$defs/sketch_entities" },
+        "constraints": { "$ref": "#/$defs/sketch_constraints" }
+      }
+    },
+    "view:sketch_face": {
+      "description": "What hc_query() gives for `sketch_face`: whether a sketch can start there, and what to offer, best first; or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "fit": { "enum": ["suitable", "narrow", "turned away", "curved"] },
+        "offers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "attachment", "place"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["face", "plane", "tangent", "projected"] },
+              "attachment": { "$ref": "#/$defs/attachment" },
+              "onto": { "$ref": "#/$defs/face_name" },
+              "place": { "$ref": "#/$defs/place" }
+            }
+          }
+        }
       }
     },
     "no_arguments": { "type": "object", "additionalProperties": false },

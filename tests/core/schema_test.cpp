@@ -20,6 +20,8 @@ const std::pair<std::string, std::string> EXAMPLES[] = {
     {"create_part", R"({"name":"Box"})"},
     {"add_extrude", R"({"part":"part-1","width":40,"depth":20,"distance":10})"},
     {"add_sketch", R"({"part":"part-1","entities":[{"id":"point-1","kind":"point","position":[0,0]}],"constraints":[]})"},
+    {"add_plane", R"({"part":"part-1","base":"top","offset":25})"},
+    {"attach_sketch", R"({"feature":"sketch-1","attachment":{"face":{"feature":"extrude-1","path":"extrude-1/profile/end"}}})"},
     {"drag_sketch", R"({"feature":"sketch-1","entity":"point-1","to":[1,2]})"},
     {"edit_extrude", R"({"feature":"extrude-1","distance":12})"},
     {"add_parameter", R"({"name":"wall","formula":"2 mm"})"},

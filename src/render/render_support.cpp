@@ -47,6 +47,8 @@ ViewData view_data(const Scene &scene, const View &view) {
         boxes.push_back(body->bounds);
     if (view.origin_planes)
         boxes.push_back(ORIGIN_PLANES);
+    for (const Layer &layer : view.layers)
+        boxes.push_back(layer.body->bounds);
     const auto [closest, farthest] = depths(view.camera, boxes);
     const Camera &camera = view.camera;
     ViewData data{};
@@ -60,9 +62,9 @@ ViewData view_data(const Scene &scene, const View &view) {
     return data;
 }
 
-std::array<PaintData, PAINTS> paint_table(const View &view) {
-    std::array<PaintData, PAINTS> paint{};
-    const auto mix = [&](Paint which, const Colour &c, double line_width, double towards_eye, bool lit) {
+std::array<PaintData, PAINTS + 2 * LAYERS> paint_table(const View &view) {
+    std::array<PaintData, PAINTS + 2 * LAYERS> paint{};
+    const auto mix = [&](std::size_t which, const Colour &c, double line_width, double towards_eye, bool lit) {
         paint[which] = {{c.red, c.green, c.blue, c.alpha},
                         {static_cast<float>(line_width * view.scale), static_cast<float>(towards_eye * view.scale), lit ? 1.0F : 0.0F, 0}};
     };
@@ -77,6 +79,11 @@ std::array<PaintData, PAINTS> paint_table(const View &view) {
     mix(SELECTED_DOT, style.selected_edge, 9, 3, false);
     mix(PLANE, style.plane, 0, 0, false);
     mix(PLANE_EDGE, style.plane_edge, 1.3, 0, false);
+    for (std::size_t i = 0; i < std::min(view.layers.size(), LAYERS); ++i) {
+        const Layer &layer = view.layers[i];
+        mix(PAINTS + 2 * i, layer.fill, 0, 0, false);
+        mix(PAINTS + 2 * i + 1, layer.line, layer.width, 1.5, false); // over a face that they lie in
+    }
     return paint;
 }
 

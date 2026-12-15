@@ -1,0 +1,72 @@
+/**
+ * @file
+ * What a sketch lies on (R-SKT-005, R-SKT-006). The settings of a sketch have it as `attachment`, in one of three forms:
+ *
+ *     {"plane": "top", "offset": 25}                                      an origin plane, moved along its normal
+ *     {"datum": "plane-1"}                                                a datum plane
+ *     {"face": {"feature": "extrude-1", "path": "extrude-1/profile/end"}} a flat face of any body
+ *
+ * A face may have `"at": [x, y, z]`: then the sketch lies on the plane that touches it at the point closest to there, as
+ * on a round face. A sketch without an attachment lies on the Top plane.
+ */
+#pragma once
+
+#include "core/kernel/face.h"
+#include "core/model.h"
+
+#include <cstdint>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <variant>
+
+namespace core::attach {
+
+/** A face by what made it (R-HIST-004 C1). Holds no number of the kernel and no coordinate. */
+struct FaceName {
+    std::string feature; ///< The ID of the step that made it, which is that of its body, such as `extrude-1`.
+    std::string path;    ///< Such as `extrude-1/profile/end` or `extrude-1/line-2/side`.
+};
+
+/** As files have it. */
+json::Value to_json(const FaceName &name);
+
+/** The name of a face of an extruded rectangle; nothing for any other face. */
+std::optional<FaceName> name_of(const kernel::Shape &shape, const std::string &body, std::uint32_t face);
+
+/** The number of the face with a name; nothing when the shape has none, or more than one. Never a guess. */
+std::optional<std::uint32_t> find(const kernel::Shape &shape, const FaceName &name);
+
+/** The Top, Front or Right plane (`top`, `front`, `right`), moved by `offset` mm along its normal. */
+kernel::Plane origin_plane(std::string_view name, double offset = 0);
+
+/** A point or direction as three numbers. */
+json::Value to_json(const kernel::Vec3 &v);
+/** Reads them; nothing when there are not three. */
+std::optional<kernel::Vec3> vector_from(const json::Value *value);
+
+/** A plane as the settings of a lost sketch and the views have it: `origin`, `x` and `normal`. */
+json::Value to_json(const kernel::Plane &plane);
+
+/** Where an attachment is, or why it is nowhere. */
+std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const json::Value &attachment);
+
+/** Where a sketch lies. */
+struct Place {
+    kernel::FlatFace face; ///< Width and height are 0 when it lies on no flat face.
+    bool lost = false;     ///< What it was attached to is gone; the plane is the last one it had (R-SKT-006 C3).
+};
+
+/** Where a sketch of the model lies now; worked out anew from what it is attached to (R-SKT-006 C1). */
+Place place_of(const Model &model, const Feature &sketch);
+
+/** The feature with an ID, in any part; null when there is none. */
+std::shared_ptr<const Feature> feature_of(const Model &model, std::string_view id);
+
+/**
+ * To be called after every command. A sketch that has just lost what it was attached to gets the plane it had
+ * (`lastPlane` in its settings); one that has found it again forgets that plane.
+ */
+void settle(const Model &before, Model &after);
+
+} // namespace core::attach

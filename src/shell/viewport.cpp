@@ -245,6 +245,8 @@ void Viewport::bodiesChanged(bool wasEmpty) {
         m_hovered.reset();
         emit hoverChanged();
     }
+    m_hit.reset(); // where it was may be gone
+    m_clicked.reset();
     if (wasEmpty && !m_scene.bodies().empty())
         m_untouched = true;
     if (m_untouched)
@@ -359,6 +361,11 @@ void Viewport::turnTo(const render::Direction &direction) {
     m_turn.goTo(to, m_camera.is_upright() ? std::nullopt : std::optional(modelCentre()));
 }
 
+void Viewport::goTo(const Place &place) {
+    m_untouched = place.untouched;
+    m_turn.goTo(place.camera, m_camera.is_upright() && place.camera.is_upright() ? std::nullopt : std::optional(modelCentre()));
+}
+
 /** Brings the controls and the picture in line with the camera. */
 void Viewport::cameraMoved() {
     m_corner->setCamera(m_camera);
@@ -379,11 +386,11 @@ bool Viewport::isOnCorner(const QPointF &at) const { return m_corner->isVisibleT
 void Viewport::hoverAt(const std::optional<QPointF> &at) {
     m_corner->hover(at ? std::optional(m_corner->mapFromParent(*at)) : std::nullopt);
     showPointer();
-    std::optional<Item> now;
-    if (at && !isOnCorner(*at) && !m_modes->isOn()) {
-        if (const auto hit = m_scene.pick(m_camera, viewSize(), vec(*at), scaled(render::Scene::REACH)))
-            now = hit->item;
-    }
+    const auto place = at && !isOnCorner(*at) && !m_modes->isOn() ? at : std::nullopt;
+    m_hit = place ? m_scene.pick(m_camera, viewSize(), vec(*place), scaled(render::Scene::REACH)) : std::nullopt;
+    if (m_guest.hover)
+        m_guest.hover(place);
+    const auto now = m_hit ? std::optional(m_hit->item) : std::nullopt;
     if (now == m_hovered)
         return;
     m_hovered = now;
@@ -511,7 +518,8 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
         else
             m_selection.set(items);
     };
-    if (drag == Drag::Click) {
+    if (drag == Drag::Click && !(m_guest.click && m_guest.click(m_pressed))) {
+        m_clicked = m_hit;
         if (m_hovered)
             select({*m_hovered});
         else if (!shift)
@@ -621,12 +629,17 @@ void Viewport::keyPressEvent(QKeyEvent *event) {
         return QWidget::keyPressEvent(event);
     if (m_modes->isOn()) {
         m_modes->set(ViewMode::Select);
-    } else if (m_drag == Drag::Box || m_drag == Drag::Click || m_drag == Drag::Ball) {
-        m_drag = Drag::None;
-        update();
-    } else {
+    } else if (!cancelDrag()) {
         m_selection.clear();
     }
+}
+
+bool Viewport::cancelDrag() {
+    if (m_drag != Drag::Box && m_drag != Drag::Click && m_drag != Drag::Ball)
+        return false;
+    m_drag = Drag::None;
+    update();
+    return true;
 }
 
 void Viewport::changeEvent(QEvent *event) {
@@ -712,6 +725,8 @@ render::View Viewport::view() {
     view.hovered = m_hovered;
     view.selected = m_selection.items();
     view.origin_planes = m_scene.bodies().empty();
+    if (m_guest.draw)
+        m_guest.draw(view);
     if (m_drag == Drag::Box)
         addBox(view);
     if (!drawsIntoWindow())

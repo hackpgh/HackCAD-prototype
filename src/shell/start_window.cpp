@@ -278,16 +278,13 @@ void StartWindow::showSteps() {
     const auto name = [](const Project::Step &step) {
         auto what = step.name;
         what.replace(QLatin1Char('&'), QLatin1String("&&")); // a single one would underline the next letter
-        if (step.command.startsWith(QLatin1String("create_")))
-            return tr("Create %1").arg(what);
-        if (step.command.startsWith(QLatin1String("edit_")))
-            return tr("Edit %1").arg(what);
-        if (step.command.startsWith(QLatin1String("rename_")))
-            return tr("Rename %1").arg(what);
-        if (step.command.startsWith(QLatin1String("delete_")))
-            return tr("Delete %1").arg(what);
-        if (step.command.startsWith(QLatin1String("set_")))
-            return tr("Change %1").arg(what);
+        const std::pair<QLatin1StringView, QString> words[] = {
+            {QLatin1StringView("create_"), tr("Create %1")}, {QLatin1StringView("edit_"), tr("Edit %1")},
+            {QLatin1StringView("rename_"), tr("Rename %1")}, {QLatin1StringView("delete_"), tr("Delete %1")},
+            {QLatin1StringView("set_"), tr("Change %1")},    {QLatin1StringView("attach_"), tr("Attach %1")}};
+        for (const auto &[begin, text] : words)
+            if (step.command.startsWith(begin))
+                return text.arg(what);
         return what;
     };
     const auto &undo = m_project.undoStep(), &redo = m_project.redoStep();

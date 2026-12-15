@@ -50,8 +50,8 @@ struct Dots {
 /** The View of the shaders for a view of a scene. */
 ViewData view_data(const Scene &scene, const View &view);
 
-/** All Paints of a style, at a scale. */
-std::array<PaintData, PAINTS> paint_table(const View &view);
+/** All Paints of a style, at a scale, and after them two for each layer: its fill and its lines. */
+std::array<PaintData, PAINTS + 2 * LAYERS> paint_table(const View &view);
 
 /** What is marked, hovered before selected. */
 std::vector<Marked> marked_items(const Scene &scene, const View &view);

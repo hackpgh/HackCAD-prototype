@@ -6,7 +6,7 @@ add_executable(crash_child core/crash_child.cpp)
 target_include_directories(crash_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
-add_executable(core_tests core/document_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
+add_executable(core_tests core/attach_test.cpp core/document_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp
     core/model_test.cpp core/params_deep_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
     core/profiles_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
@@ -31,7 +31,7 @@ hackcad_program_options(sketch_benchmark)
 gtest_discover_tests(sketch_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
-add_executable(scene_tests render/camera_test.cpp render/scene_test.cpp)
+add_executable(scene_tests render/camera_test.cpp render/drawing_test.cpp render/scene_test.cpp)
 target_link_libraries(scene_tests PRIVATE hackcad_scene hackcad_warnings)
 hackcad_add_core_tests(scene_tests)
 
@@ -109,6 +109,9 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(viewport_buttons_test shell/graphics.h shell/viewport_fixture.h shell/viewport_buttons_test.cpp)
     target_link_libraries(viewport_buttons_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_buttons_test)
+    add_executable(viewport_sketch_test shell/graphics.h shell/model.h shell/viewport_fixture.h shell/viewport_sketch_test.cpp)
+    target_link_libraries(viewport_sketch_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_sketch_test)
     add_executable(viewport_axes_test shell/graphics.h shell/viewport_fixture.h shell/viewport_axes_test.cpp)
     target_link_libraries(viewport_axes_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_axes_test)
@@ -125,7 +128,7 @@ if(HACKCAD_BUILD_SHELL)
     endif()
     hackcad_set_shell_environment(shell.viewport_window_test "QT_QPA_PLATFORM=${platform}")
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
-        shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_axes_test shell.viewport_window_test PROPERTIES
+        shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_sketch_test shell.viewport_axes_test shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
     # Skipped only where there is no openssl program (Git for Windows brings one); a server that does not start where

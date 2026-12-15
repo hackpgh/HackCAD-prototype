@@ -18,7 +18,9 @@
 #include <QImage>
 #include <QWidget>
 
+#include <functional>
 #include <optional>
+#include <utility>
 
 class QAction;
 class QLabel;
@@ -52,6 +54,16 @@ public:
     /** Which mouse buttons move the camera. */
     Navigation navigation() const { return m_navigation; }
 
+    /** What works in the view as well, such as a sketch. A function that is empty does nothing. */
+    struct Guest {
+        std::function<void(render::View &view)> draw; ///< Adds to every picture, or changes it.
+        /** A click at a place, before it selects something; true when it was for the guest. */
+        std::function<bool(const QPointF &at)> click;
+        std::function<void(const std::optional<QPointF> &at)> hover; ///< The pointer is at a place, or on nothing.
+    };
+    /** Lets somebody work in the view, until another guest comes. */
+    void setGuest(Guest guest) { m_guest = std::move(guest); }
+
     /** The buttons "Pan" and "Orbit". */
     ViewModes &modes() const { return *m_modes; }
 
@@ -74,10 +86,16 @@ public:
     Place place() const { return {m_turn.target(), m_untouched}; }
     /** Goes there at once. */
     void setPlace(const Place &place);
+    /** Turns and moves there. */
+    void goTo(const Place &place);
     /** Whether the view is still turning. */
     bool isMoving() const { return m_turn.isRunning(); }
     /** What the pointer is on. */
     const std::optional<render::Item> &hovered() const { return m_hovered; }
+    /** What was clicked last, with the point of it; nothing after the bodies have changed. */
+    const std::optional<render::Hit> &clicked() const { return m_clicked; }
+    /** Ends a box or a click that has begun; false when there was none. */
+    bool cancelDrag();
     /** The bodies in the view. */
     const render::Scene &scene() const { return m_scene; }
     /** What draws the view. */
@@ -169,6 +187,8 @@ private:
     bool m_scrollEnded = true;
     std::optional<render::Vec3> m_scrollPivot;
     std::optional<render::Item> m_hovered;
+    std::optional<render::Hit> m_hit, m_clicked;
+    Guest m_guest;
 
     QList<QAction *> m_actions;
     QAction *m_perspective = nullptr;

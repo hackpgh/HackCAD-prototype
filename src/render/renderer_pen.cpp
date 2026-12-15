@@ -1,5 +1,7 @@
 #include "renderer_inside.h"
 
+#include <algorithm>
+
 namespace render {
 
 void Renderer::Inside::Pen::faces() const {
@@ -42,6 +44,26 @@ void Renderer::Inside::Pen::edges() const {
             for (const std::uint32_t edge : body->face_edges[item->number])
                 segments(in.upload(body), body->edges[edge]);
     }
+}
+
+void Renderer::Inside::Pen::layers() const {
+    for (const bool over : {false, true}) {
+        for (std::size_t i = 0; i < std::min(view.layers.size(), LAYERS); ++i) {
+            const Layer &layer = view.layers[i];
+            if (layer.over != over)
+                continue;
+            const Uploaded &mine = in.upload(layer.body);
+            if (layer.fill.alpha > 0) {
+                pass.SetPipeline(in.glass);
+                use(PAINTS + 2 * i);
+                triangles(mine, all_triangles(*layer.body));
+            }
+            pass.SetPipeline(over ? in.over : in.lines);
+            use(PAINTS + 2 * i + 1);
+            segments(mine, all_segments(*layer.body));
+        }
+    }
+    pass.SetPipeline(in.lines);
 }
 
 void Renderer::Inside::Pen::dots(const Dots &found) const {
