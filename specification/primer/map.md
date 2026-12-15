@@ -383,7 +383,7 @@ R-TYPE-004 | requirements | active | 0.2.0 r0 | REQ.TYPE | Main window with fixe
 R-TYPE-005 | requirements | active | 0.2.0 r0 | REQ.TYPE | Workspace tabs keep everything
 R-TYPE-006 | requirements | active | 0.4.5 r1 | REQ.TYPE | Toolbar: tool sets and selection
 R-TYPE-007 | requirements | active | 0.2.0 r0 | REQ.TYPE | Change the type, add tool sets, show all tools
-R-TYPE-008 | requirements | active | 0.2.0 r0 | REQ.TYPE | Command search
+R-TYPE-008 | requirements | active | 0.7.1 r1 | REQ.TYPE | Command search
 R-TYPE-009 | requirements | active | 0.2.0 r0 | REQ.TYPE | Guided mode belongs to the member
 R-TYPE-010 | requirements | active | 0.2.0 r0 | REQ.TYPE | When the Print tab appears
 R-TYPE-011 | requirements | active | 0.2.0 r0 | REQ.TYPE | Show or hide toolbar pictures
