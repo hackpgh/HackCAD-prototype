@@ -50,7 +50,7 @@ flowchart LR
 | The 3D view shows bodies, shaded with edges | Also sketches, previews, toolpaths and display modes (A-REND-1) |
 | No sketching | The components listed in the specification |
 
-Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), the [3D view](viewport.md), the [window](window.md) the [check of screens against their mockups](screens.md) and the [tutorial steps as tests](acceptance.md), of which step 1 of S2, S7 and S8 exists.
+Stage S0 of the [implementation plan](../../definition/implementation-plan.md) makes these changes first. Built so far: the build system, the [automatic builds](ci.md) with the [smoke builds for iPadOS and WebAssembly](smoke-builds.md), the [kernel adapter](kernel.md), the [document store](document.md), [project files and recovery](files.md), [units and project types](units-and-types.md), the [3D view](viewport.md), the [window](window.md) the [check of screens against their mockups](screens.md) and the [tutorial steps as tests](acceptance.md), of which step 1 of S2, S7 and S8 exists.
 
 ## How these pages grow
 

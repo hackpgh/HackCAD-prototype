@@ -110,6 +110,7 @@ nav:
       - Screens and mockups: implementation/architecture/screens.md
       - Tutorial steps as tests: implementation/architecture/acceptance.md
       - Automatic builds: implementation/architecture/ci.md
+      - Smoke builds for iPadOS and WebAssembly: implementation/architecture/smoke-builds.md
       - Requirements status: implementation/requirements-status.md
   - User Guide:
       - Home: implementation/guide/index.md

@@ -14,6 +14,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Screens and mockups](architecture/screens.md)
 - [Tutorial steps as tests](architecture/acceptance.md)
 - [Automatic builds](architecture/ci.md)
+- [Smoke builds for iPadOS and WebAssembly](architecture/smoke-builds.md)
 
 ## Build and run
 

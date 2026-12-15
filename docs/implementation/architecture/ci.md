@@ -32,6 +32,9 @@ flowchart TD
 | `sanitizers` | `ubuntu-26.04` | Runs the tests labelled `core` with `HACKCAD_SANITIZE` |
 | `reports` | `ubuntu-26.04` | Writes the two reports. A low number does not fail it; a failing test or a broken build does |
 
+Two more jobs, `ios` and `wasm`, build only the core for the iPad simulator and for WebAssembly and may fail without
+failing the run; see [Smoke builds for iPadOS and WebAssembly](smoke-builds.md).
+
 The branches `docs` and `issues` do not contain the workflow, so a push to them starts none of this.
 
 | File | What it does |

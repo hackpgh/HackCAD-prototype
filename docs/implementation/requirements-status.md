@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (7)
+## Changes pending (8)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -15,20 +15,21 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-008 | Crash recovery by replay | 0.2.0 | 0.4.2 | 2026-12-14 | #5 |
 | R-APP-906 | Tutorial steps run as scripts in the real window | 0.5.0 | 0.6.1 | 2026-12-14 | #10 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.5.0 | 0.6.0 | 2026-12-14 | #149 |
+| R-VIEW-002 | Move the camera | 0.4.3 | 0.7.0 | 2026-12-14 | #7 |
 
 ## Partly implemented (7)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
+| R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-14 | #12 |
 | R-TYPE-004 | Main window with fixed regions | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
-| R-VIEW-002 | Move the camera | 0.4.3 | 0.4.3 | 2026-12-14 | #7 |
 
-## Not started (343)
+## Not started (346)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -45,7 +46,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-025 | Everything from the keyboard, announced to screen readers | — | 0.2.0 |  |  |
 | R-APP-026 | Scale, themes, contrast and motion | — | 0.2.0 |  |  |
 | R-APP-027 | All wording can be translated | — | 0.2.0 |  |  |
-| R-APP-908 | The core also builds for iPadOS and WebAssembly | — | 0.2.0 |  |  |
 | R-APP-909 | Speed is measured on every change | — | 0.2.0 |  |  |
 | R-APP-910 | Early releases are unsigned builds with an install note | — | 0.2.0 |  |  |
 | R-APP-911 | Fast start on the slowest supported computer | — | 0.2.0 |  |  |
@@ -334,6 +334,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-012 | One picture per tool | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
+| R-TYPE-015 | Shrink groups of the Show all tools bar | — | 0.7.0 |  |  |
+| R-TYPE-016 | Readable toolbar text | — | 0.7.0 |  |  |
 | R-VIEW-004 | Labelled bottom view | — | 0.2.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
 | R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |
@@ -343,6 +345,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 | R-VIEW-011 | Exact measurements between picked geometry | — | 0.3.0 |  |  |
 | R-VIEW-012 | Measure tool | — | 0.3.0 |  |  |
+| R-VIEW-013 | Pan and Orbit buttons | — | 0.7.0 |  |  |
+| R-VIEW-014 | Axis widget and free rotation | — | 0.7.0 |  |  |
 | R-WOOD-001 | Lumber and sheet stock with true sizes | — | 0.2.0 |  |  |
 | R-WOOD-002 | Use a stock in a project | — | 0.2.0 |  |  |
 | R-WOOD-003 | Cut a part from stock | — | 0.2.0 |  |  |
