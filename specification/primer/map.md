@@ -338,10 +338,10 @@ R-SKT-004 | requirements | active | 0.8.6 r3 | REQ.SKT | A 200-entity sketch sol
 R-SKT-005 | requirements | active | 0.8.11 r1 | REQ.SKT | A sketch attaches to a plane or to any flat face
 R-SKT-006 | requirements | active | 0.8.11 r1 | REQ.SKT | A sketch follows its face and survives losing it
 R-SKT-007 | requirements | active | 0.2.0 r0 | REQ.SKT | Unsuitable faces lead to an offer, not a refusal
-R-SKT-008 | requirements | active | 0.2.0 r0 | REQ.SKT | Draw lines, arcs, circles and rectangles
-R-SKT-009 | requirements | active | 0.2.0 r0 | REQ.SKT | Draw slots, polygons and ellipses
-R-SKT-010 | requirements | active | 0.2.0 r0 | REQ.SKT | Obvious rules are added while drawing
-R-SKT-011 | requirements | active | 0.2.0 r0 | REQ.SKT | Closed outlines become regions
+R-SKT-008 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw lines, arcs, circles and rectangles
+R-SKT-009 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw slots, polygons and ellipses
+R-SKT-010 | requirements | active | 0.8.12 r1 | REQ.SKT | Obvious rules are added while drawing
+R-SKT-011 | requirements | active | 0.8.12 r1 | REQ.SKT | Closed outlines become regions
 R-SKT-012 | requirements | active | 0.2.0 r0 | REQ.SKT | Splines and rounded sketch corners
 R-SKT-013 | requirements | active | 0.2.0 r0 | REQ.SKT | Offset, trim and extend
 R-SKT-014 | requirements | active | 0.2.0 r0 | REQ.SKT | Mirrored and patterned shapes follow the original

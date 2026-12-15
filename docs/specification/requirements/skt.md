@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.8.11
+spec_version: 0.8.12
 status: draft
 updated: 2026-12-15
 page_id: REQ.SKT
@@ -155,11 +155,13 @@ The limits of 3 mm, one eighth and 80° are assumed. The one-eighth rule leaves 
 
 **Requires:** R-SKT-001
 
-**Requirement.** Lines are drawn from click to click and joined at their ends; a double-click or Esc stops. Dragging from the end of a line gives an arc that continues it smoothly. An arc can be drawn from three points or from centre, start and end; a circle from its centre and a point on it. A rectangle is drawn from two corners, or from the centre while Ctrl is held. It is four joined lines that stay level and upright, and a centred one stays centred.
+**Requirement.** Lines are drawn from click to click and joined at their ends; a double-click, Esc or Enter stops, and so does a click on the first point, which closes the outline. Dragging from the end of a line gives an arc that continues it smoothly. An arc can be drawn from three points or from centre, start and end; a circle from its centre and a point on it. A rectangle is drawn from two corners, or from the centre while Ctrl is held or "From the centre" is ticked. It is four joined lines that stay level and upright, and a centred one stays centred.
 
 While a shape is drawn, its sizes appear as fields. Typing replaces the mouse's value, and Tab moves to the next. A typed size becomes a dimension; a size set by the mouse stays free. A click that would give a shape of zero size makes nothing.
 
-Any item can be turned into a dashed construction helper, which guides other geometry but makes no region. Each finished shape is one undo step.
+Any item can be turned into a dashed construction helper, which guides other geometry but makes no region. Each finished shape is one undo step; in a chain, each line is one.
+
+The view can be moved, turned and zoomed in the middle of a shape, also with Pan and Orbit, and the shape is still there. Choosing another tool drops only what is not finished. After an undo in the middle of a chain the next line starts at the end that is left. When the sketch is seen from its side, a click would land far away, so nothing is placed and the hint bar says to turn the view.
 
 **Rationale.** Typed sizes become dimensions because the member has said what the size must be. Sizes set by the mouse stay free, and are shown as free, so that the member decides which ones matter.
 
@@ -171,6 +173,12 @@ Any item can be turned into a dashed construction helper, which guides other geo
 - TC-4 (GoogleTest): No size, no shape.
 - TC-5 (GoogleTest): Construction.
 - TC-6 (GoogleTest): Undo takes back a whole shape.
+- TC-7 (Qt Test): Moving the view in the middle of a shape.
+- TC-8 (Qt Test): Keys and other tools in the middle of a shape.
+- TC-9 (Qt Test): Undo in the middle of a chain.
+- TC-10 (Qt Test): Closing a chain.
+- TC-11 (Qt Test): A slot whose centres are placed with a drag.
+- TC-12 (Qt Test): A sketch seen from its side.
 
 ---
 
@@ -178,7 +186,7 @@ Any item can be turned into a dashed construction helper, which guides other geo
 
 **Requires:** R-SKT-008
 
-**Requirement.** A slot is drawn by clicking its two centres and then setting its width. It is two straight sides and two round ends around a centre line, and its length (overall) and width are dimensioned automatically. A polygon is drawn from its centre to a corner, with 3 to 64 sides (6 to begin with; the range and the starting number are assumed). Its sides always stay equal. An ellipse is drawn from its centre by dragging out the long axis and then the short one, and each axis can be typed as its full length.
+**Requirement.** A slot is drawn by clicking its two centres and then setting its width. It is two straight sides and two round ends around a centre line, and its length (overall) and width are dimensioned automatically. A polygon is drawn from its centre to a corner, with 3 to 64 sides (6 to begin with; the range and the starting number are assumed). Its sides always stay equal. An ellipse is drawn from its centre by dragging out the long axis and then the short one, and each axis can be typed as its full length. If the second axis comes out longer, it is the long one; nothing is refused for that.
 
 A number of sides outside the range, or a slot shorter than it is wide, is refused with the reason beside the field.
 
@@ -190,6 +198,7 @@ A number of sides outside the range, or a slot shorter than it is wide, is refus
 - TC-2 (GoogleTest): A hexagon.
 - TC-3 (Qt Test): The toaster window.
 - TC-4 (Qt Test): Values out of range.
+- TC-5 (GoogleTest): The second axis is longer.
 
 ---
 
@@ -201,10 +210,14 @@ A number of sides outside the range, or a slot shorter than it is wide, is refus
 
 - A line within 3° of level or upright becomes horizontal or vertical.
 - A point within 8 pixels of another point joins it. Failing that, it takes the middle of a line, or lies on a curve.
+- A point near the origin is locked there, unless another point is already near.
+- A circle or an arc drawn through a point stays on it.
 - An arc that continues a line becomes tangent to it.
 - A line that meets another within 3° of parallel or square takes that rule, if it is not already level or upright.
 
-Each rule's mark shows faintly during the drawing. Holding Alt turns all this off, except for the joins that hold the new shape together. A rule that is already implied, or that would clash, is never added. The 3° and the 8 pixels are assumed values; the sources say "drawn nearly flat".
+Each rule's mark shows faintly during the drawing. Holding Alt turns all this off, except for the joins that hold the new shape and a chain of lines together. A rule that is already implied, or that would clash, is never added. What was there before stays where it is, unless the rule needs it to give way a little, such as when the last side of a hand-drawn outline closes it. At an interface scale of 200 % the 8 pixels are 16.
+
+The 3° and the 8 pixels are assumed values; the sources say "drawn nearly flat".
 
 **Rationale.** Most rules in a good sketch are the obvious ones. Adding them automatically, and visibly, removes work without hiding anything.
 
@@ -215,6 +228,11 @@ Each rule's mark shows faintly during the drawing. Holding Alt turns all this of
 - TC-3 (GoogleTest): Order of preference.
 - TC-4 (GoogleTest): Tangent and square.
 - TC-5 (GoogleTest): Nothing redundant.
+- TC-6 (GoogleTest): The origin.
+- TC-7 (GoogleTest): Through a point.
+- TC-8 (GoogleTest): The last side of an outline.
+- TC-9 (Qt Test): The reach at 200 %.
+- TC-10 (GoogleTest): A typed size comes first.
 
 ---
 
@@ -222,9 +240,9 @@ Each rule's mark shows faintly during the drawing. Holding Alt turns all this of
 
 **Requires:** R-SKT-008
 
-**Requirement.** Whenever lines and curves close up, the enclosed area shades to show that it can be pushed or pulled into a solid. The ends must meet exactly (within 1e-6 mm, an assumed tolerance), which joined ends always do. The smallest closed areas count: a line across a rectangle gives two. A shape inside another is a hole in the outer one and a region of its own. Construction lines never bound a region.
+**Requirement.** Whenever lines and curves close up, the enclosed area shades to show that it can be pushed or pulled into a solid. The ends must meet exactly (within 1e-6 mm, an assumed tolerance), which joined ends always do. The smallest closed areas count: a line across a rectangle gives two, and two circles that cut each other give three. A shape inside another is a hole in the outer one and a region of its own. Construction lines never bound a region.
 
-A region's name comes from the items around it, so a solid made from it still finds it after sizes change. An outline that crosses itself gives no region. The crossing is circled, and the hint bar says "This outline crosses itself here".
+A region's name comes from the items around it, so a solid made from it still finds it after sizes change. An outline that crosses itself gives no region. The crossing is circled, and the hint bar says "This outline crosses itself here" as soon as no shape is being drawn. The areas follow from the curves of the sketch alone, so the sketch solver finds them, without the geometry kernel.
 
 **Rationale.** Shading is the member's only sign that a shape is closed. Saying where an outline crosses itself replaces the usual guesswork about why the extrude will not work.
 
@@ -234,6 +252,7 @@ A region's name comes from the items around it, so a solid made from it still fi
 - TC-2 (GoogleTest): Names are stable.
 - TC-3 (Qt Test): Shading follows the outline.
 - TC-4 (Qt Test): A bow tie.
+- TC-5 (GoogleTest): Curves that cut each other.
 
 ---
 
@@ -960,11 +979,13 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.12 | 2026-12-15 | as built (#15): what moving the view, keys, undo, drags and closing do in the middle of a shape; the origin and existing points as snaps; regions found by the sketch solver |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-1 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-1 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |

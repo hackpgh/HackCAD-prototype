@@ -3,3 +3,5 @@ Sketch mode is a mode of the Model workspace, not a separate window. It keeps th
 SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc and Enter both finish a sketch, as the sources say, once no tool is active.
 
 With nothing selected, the tool asks instead of refusing: what lies under the pointer lights up, and the hint bar says what to click. While a sketch is open the tools of the Model toolbar are unavailable and say "Finish the sketch first". Choosing another workspace finishes the sketch.
+
+Every region is shaded, also one inside a circle or a slot, which the mockup leaves plain. The crossing's message is shown to everybody, with or without guidance, because it is a fact about the sketch and no instruction.

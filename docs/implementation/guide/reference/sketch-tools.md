@@ -5,10 +5,10 @@ title: "Sketch tools"
 
 | Tool | Key | How | Notes |
 |---|---|---|---|
-| Line | L | Click point to point; double-click to stop | Drag from an endpoint to start a tangent arc |
+| Line | L | Click point to point; double-click, Enter or Esc to stop, or click the first point | Drag from an endpoint to start a tangent arc |
 | Rectangle | R | Two corners, or centre then corner (hold Ctrl) | Opens the Corners panel when selected |
-| Circle | C | Centre, then radius | Dimensioned as Ø by default |
-| Arc | A | Three points, or centre-start-end | Tangent arc from a line's end with Line |
+| Circle | C | Centre, then radius | A typed diameter becomes a dimension |
+| Arc | A | Three points, or centre-start-end (From the centre, or hold Ctrl) | Tangent arc from a line's end with Line |
 | Slot | — | Two centres, then width | Width and length dimension automatically |
 | Polygon | — | Centre, corner; type sides | Equal sides constrained for you |
 | Spline | — | Click through points | For organic curves; Blender remains better for sculpted shapes |

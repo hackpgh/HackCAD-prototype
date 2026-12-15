@@ -1,0 +1,126 @@
+---
+title: Drawing in a sketch
+---
+
+# Drawing in a sketch
+
+How the drawing tools make a shape out of clicks and typed sizes, how the rules are found that a shape gets by itself, and how closed outlines become
+regions. It realizes part of A-SOLV-1, A-DOC-1 and A-UI-1, implements R-SKT-008, R-SKT-009, R-SKT-010 and R-SKT-011, and builds the toolbar, the value
+fields, the marks of automatic rules, the shading and the crossing of SCR-SKETCH-01. How a sketch is opened is on
+[Sketches on planes and faces](sketches.md), how it is solved on [Sketch solver](sketch-solver.md).
+
+## From a click to a shape
+
+```mermaid
+flowchart TD
+  view["Viewport<br/><small>clicks, drags, keys</small>"] --> mode["SketchMode"]
+  mode -->|"a tool is on"| tools["SketchTools<br/><small>the shape being drawn</small>"]
+  mode -->|"no tool"| picks["SketchPicks<br/><small>select and drag</small>"]
+  tools -->|"every move: view sketch_shape"| draw["sketch::draw()<br/><small>shapes.cpp, suggest.cpp</small>"]
+  tools -->|"last point: command draw_shape"| draw
+  draw -->|"geometry, rules, sizes<br/>or the reason why not"| tools
+  tools --> values["SketchValues<br/><small>the fields</small>"]
+  tools --> glyphs["Marks of the rules"]
+```
+
+The view `sketch_shape` and the command `draw_shape` take the same arguments and run the same function. So what is shown before the last click is what that
+click adds, its rules included, and a shape that cannot be is refused with the sentence that already stood below the fields.
+
+| File | What it does |
+|---|---|
+| `src/core/sketch/shapes.h` | `draw()`: the entities, rules and dimensions of each shape; what cannot be, with the reason |
+| `src/core/sketch/suggest.h` | `Suggest`: the rules that the member most likely means |
+| `src/core/sketch/regions.h` | `regions()`: the closed areas with their names, holes and areas, and where outlines cross themselves |
+| `src/core/sketch/curves.h` | Lines, circles, arcs and ellipses as one kind of curve: points, nearest point, intersections |
+| `src/core/sketch/commands.h`, `views.h` | The commands `draw_shape`, `set_construction`, `drag_sketch` and the views `sketch_shape`, `sketch_state` |
+| `src/shell/sketch_tools.h` | `SketchTools`: the active tool, its points, keys and hints |
+| `src/shell/sketch_shape.h` | Which points and sizes each tool needs |
+| `src/shell/sketch_values.h` | The fields beside the pointer |
+| `src/shell/sketch_glyphs.h` | The signs of the rules |
+| `src/shell/sketch_picks.h` | Selecting and dragging what is drawn, without a tool |
+| `src/shell/sketch_geometry.h` | `SketchSight`: from a place in the view to a point of the sketch and back, for any camera |
+
+## Shapes
+
+| Tool | Points | Sizes | What it adds |
+|---|---|---|---|
+| Line | From click to click | Length | One line, joined to the one before |
+| Line, dragged from an end | The end, the new end | Radius | An arc tangent there |
+| Arc | Start, on the way, end; or centre, start, end | Radius | One arc |
+| Circle | Centre, on it | Diameter | One circle |
+| Rectangle | Two corners, or centre and corner | Width, height | Four joined lines, two horizontal, two vertical; with a centre point and a symmetric rule when centred |
+| Slot | Two centres, the width | Length over all, width | Two lines, two arcs, a construction centre line, both dimensions |
+| Polygon | Centre, corner | Corner to corner, sides | 3 to 64 equal lines on a construction circle |
+| Ellipse | Centre, end of one axis, the other | Both full axes | One ellipse; the longer axis is the long one, whichever came first |
+
+- A typed size becomes a dimension. A size from the mouse does not, except for a slot, which always gets both.
+- "From the centre" in the corner of the view, or Ctrl, draws a rectangle from its centre and an arc from centre, start and end.
+- Each shape is one command and one undo step; each line of a chain is one too.
+
+## Rules that are added by themselves
+
+`Suggest` tries one rule after the other on a copy of the sketch, in this order, and keeps those that hold:
+
+1. Joins: each new point with an existing point, else the origin, else the middle of a line, else a curve within reach.
+2. Horizontal or vertical, within 3°.
+3. Tangent for an arc that goes on from a line or arc; parallel or square to the line it meets, only where 2 gave nothing.
+
+A rule is kept only if it takes away a freedom, adds no conflict, and moves what was drawn by no more than the reach and the 3° allow. So no rule is added
+twice or against the others. Geometry that was there before stays where it is when that is possible; when the last side closes an outline drawn by hand, it may
+give way a little. Only what hangs together with the new shape is solved, so a large sketch does not slow the pointer.
+
+The reach is 8 pixels, times the [interface scale](window.md#interface-scale). The view turns it into millimetres at the pointer. Positions do not scale.
+
+- With Alt, nothing is added but the joins inside the shape and those of a chain.
+- With a typed size, the end goes where the size puts it and is not pulled to a point.
+- Where two curves are joined, the distance that PlaneGCS measures for a tangent is at its extreme and gives no direction to solve in. `gcs_rules.cpp` compares the directions at the joint instead.
+
+## Regions
+
+`regions()` cuts the curves where they meet and walks round the smallest areas. Construction and reference geometry does not count. Ends must be within 1e-6 mm along x and y.
+A name is made of the IDs of the entities around the area and stays the same when sizes change. An outline that crosses itself gives no region but the place and its two
+entities; two separate outlines that cut each other give the areas between them. The view `sketch` gives `regions` and `crossings`. None of this needs the geometry kernel.
+
+## In the middle of a shape
+
+| What happens | What it does |
+|---|---|
+| Pan, Orbit, zoom, scroll, the view cube | The shape stays, and its points too. The next point is where the pointer is on the plane |
+| Esc | One thing at a time: the typed value, the shape, the tool, the selection, the sketch |
+| Enter | Accepts the shape at the pointer; ends a chain in which nothing is typed |
+| Another tool | Drops what is not finished. Lines of a chain that are drawn stay |
+| The same tool | Turns it off |
+| Undo in a chain | Takes back its last line; the next one starts at the end that is left |
+| A click on the chain's first point | Closes the outline and ends the chain |
+| The sketch is seen from its side | Nothing is placed, and the hint bar says to turn the view |
+| Finish sketch, another workspace | Drops what is not finished |
+
+Alt and a press belong to the view when they become a drag, as [Navigation styles](viewport.md) say; a click with Alt places a point.
+
+## Without a tool
+
+A click selects the point or curve under the pointer, Shift adds to it, and a drag moves it within its rules as one undo step. Esc during the drag puts it back. What the rules
+hold does not move, and the hint bar says so. Construction (X) turns the selected entities into dashed helpers and back.
+
+## Tests
+
+| Test | What it checks |
+|---|---|
+| `SketchShapes.*` | Every shape: coordinates, rules, dimensions, areas, refusals (R-SKT-008, R-SKT-009) |
+| `SketchSuggest.*` | Which rules are found, their order, none twice, the origin, closing an outline (R-SKT-010) |
+| `SketchRegions.*` | Holes, names, cuts, crossings, ends that nearly meet (R-SKT-011) |
+| `sketch_commands.*` | The same through `hc_execute` and `hc_query`; undo; a large sketch |
+| `viewport_drawing_test` | All of it in the window with clicks and keys: tools, fields, moving the view, undo, the reach at 200 %. Needs a graphics device, no display |
+| `screens_test`, `appearance_test` | SCR-SKETCH-01 while a rectangle is drawn, with a shape that cannot be, and with a crossing, at every scale and in every theme |
+
+## Known limits
+
+- **Tools:** Spline, Text, Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Dimension and Constrain are shown disabled and say that they come later. The drawing tools are not
+  in the command search.
+- **Marks of rules** are shown for the shape being drawn and for the last one. They cannot be pointed at, clicked or filtered, and the list of rules is missing (issue 17). So a rule that was
+  added by itself can be taken back only with its shape, by an undo.
+- **Deleting:** nothing deletes a single entity. A shape goes away with an undo.
+- **IDs of entities** are the highest number plus one. Deleting the last one would give its ID out again, so a command that deletes has to change that first.
+- **Colours and handles** for free, defined and conflicting geometry come with issue 16, the count of what is free with issue 18.
+- A line that goes on from an arc gets no tangent rule.
+- A region cannot be selected, only pointed at; no feature uses one yet (issue 29).

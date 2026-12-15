@@ -33,7 +33,7 @@ flowchart TD
 | `src/render/renderer.h`, `shaders.h` | `Renderer`: draws a scene into a window or a picture |
 | `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
 | `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |
-| `src/render/drawing.h` | `Plane` and `Drawing`: lines and shapes on a plane; the grid of a sketch |
+| `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
 | `src/shell/view_corner.h` | `ViewCorner`: the place in the corner, which of the two widgets is in it, and the button that swaps them, SCR-SHELL-06.E8 |
@@ -65,7 +65,7 @@ everything that Qt paints, therefore:
 
 - The view cube or the axis widget, and the selection box, are drawn by the renderer; the first two as a picture that Qt made, with the mark of a ball that has the focus.
 - The outline of the selection box lies on whole pixels. Between two it would have half its colour on both.
-- The buttons "Show axes", "Pan", "Orbit" and "Perspective" the banner of a [sketch that lost its face](sketches.md) and the message have windows of their own, and so has a side panel that [opens over the view](window.md). Any other control over the view needs the same.
+- The buttons "Show axes", "Pan", "Orbit" and "Perspective", the fields and the option of the [drawing tools](sketch-drawing.md), the banner of a [sketch that lost its face](sketches.md) and the message have windows of their own, and so has a side panel that [opens over the view](window.md). Any other control over the view needs the same.
 - `main.cpp` sets `AA_DontCreateNativeWidgetSiblings`, without which every other widget of the window would get one too.
 
 On other platforms, which means Wayland and tests without a display, the renderer makes a picture and the widget paints it.
@@ -194,6 +194,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_render_test`, `viewport_camera_test`, `viewport_pick_test` | A graphics device, no display. They share `tests/shell/viewport_fixture.h`; `viewport_render_test` runs a second time at 200 % scale as `shell.viewport_render_test_at_200_percent` |
 | `viewport_buttons_test` | A graphics device, no display. Pan and Orbit in the whole window: moving, the ways out, names and keys, small windows with large letters |
 | `viewport_axes_test` | A graphics device, no display. The axis widget in the whole window: the choice, places and colours, free rotation, back to upright, names and keys |
+| `viewport_drawing_test` | A graphics device, no display. [Drawing in a sketch](sketch-drawing.md) in the whole window |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 

@@ -8,14 +8,16 @@ How a sketch is solved, what is still free in it, and how a point is dragged. It
 R-SKT-001, R-SKT-002, R-SKT-003 and, in part, R-SKT-004. The commands that use it are on
 [Document store and C interface](document.md); where PlaneGCS comes from is on [Build and libraries](build.md).
 
-Nothing draws a sketch yet: the solver is reached through the commands `add_sketch` and `drag_sketch` and the tests.
+The solver is reached through the commands that [draw](sketch-drawing.md), add and drag, and the tests.
 
 ## Files
 
 | File | What it does |
 |---|---|
 | `src/core/sketch/sketch.h`, `sketch.cpp` | A sketch as plain values: points, lines, circles, arcs and ellipses, constraints and dimensions, reference and construction geometry. Reads and writes the `params` of a `sketch` feature, and `problem()` refuses what cannot be solved before PlaneGCS sees it. |
-| `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. The only file that sees PlaneGCS types (A-SOLV-1 K4). |
+| `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. Only this file and the next see PlaneGCS types (A-SOLV-1 K4). |
+| `src/core/sketch/gcs_rules.h`, `gcs_rules.cpp` | Rules that PlaneGCS has no constraint for, or whose own one is singular where curves are joined |
+| `shapes`, `suggest`, `regions`, `curves`, `commands`, `views` | [Drawing in a sketch](sketch-drawing.md) |
 | `src/core/sketch/freedom.h`, `freedom.cpp` | Turns the free motions of an entity's numbers into directions: a move along a unit vector, a rotation about a point, or a change of size. |
 | `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra of a drag step: the least change that meets the rules, and a step towards the pointer along them. |
 | `ports/planegcs/` | The vcpkg port that builds PlaneGCS alone as a shared library. |
@@ -97,4 +99,4 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
   CI does not run the comparison yet. Issue S3-13 adds both.
 - The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
 - The iPadOS and WebAssembly smoke builds have not been tried with PlaneGCS; there it would be static.
-- The app [opens and shows sketches](sketches.md), but no tool draws or edits one yet.
+- No tool of the app adds a rule or dimension to geometry that is already drawn (issues 16, 17 and 19).

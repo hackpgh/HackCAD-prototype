@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.8.12 | 2026-12-15 | `REQ.SKT` | As built (#15): drawing, automatic rules and regions of sketches |
 | 0.8.11 | 2026-12-15 | `ARCH.2`, `REQ.SKT` | as built (#14): sketches on planes and faces |
 | 0.8.10 | 2026-12-15 | `REQ.TYPE` | As built (#157): the side panels become rails below 1440 px times the interface scale |
 | 0.8.9 | 2026-12-15 | `REQ.TYPE` | Toolbar headers that shrink and open the groups of Show all tools (#156) |

@@ -903,6 +903,8 @@ SRC-18 names R for Rectangle while SRC-16 and SRC-20 name Q; both keys work. Esc
 
 With nothing selected, the tool asks instead of refusing: what lies under the pointer lights up, and the hint bar says what to click. While a sketch is open the tools of the Model toolbar are unavailable and say "Finish the sketch first". Choosing another workspace finishes the sketch.
 
+Every region is shaded, also one inside a circle or a slot, which the mockup leaves plain. The crossing's message is shown to everybody, with or without guidance, because it is a fact about the sketch and no instruction.
+
 **Mockup.**
 
 ```mockitdown
@@ -959,7 +961,7 @@ SketchWindow() tools: {
 - state free or defined: while editing → free geometry is blue with open handles, fully defined geometry is ink with solid handles
 - state fully defined: nothing can move → all geometry is ink and the status bar reads "Fully defined"
 - state conflict: rules disagree → the items involved are red with a warning triangle, and DLG-SKETCH-03 is open
-- state crossing: an outline crosses itself → no shading, the crossing is circled, and the hint bar reads "This outline crosses itself here"
+- state crossing: an outline crosses itself → no shading, the crossing is circled, and the hint bar reads "This outline crosses itself here" once no shape is being drawn
 - state source lost: a projected edge's source is gone → the edge is grey dashed with a broken-link mark; the hint bar reads "1 projected edge lost its source"
 - state face lost: the sketch's face is gone → banner "This sketch lost its face" with the button Pick a new face; the sketch stays editable
 - state solving failed: the solver finds no solution → the last good geometry stays, and the hint bar reads "That move isn't possible with the rules you have"
@@ -973,7 +975,7 @@ SketchWindow() tools: {
 | Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted |
 | Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch |
 | Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection |
-| Value field at the cursor | the sizes of the shape being drawn | typing replaces the value; Tab moves to the next; Enter accepts |
+| Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas |
 | Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule |
 | Show all / Show dimensions / Show none | three-way toggle in the hint bar | filters glyphs and dimension labels in the canvas, never the rules themselves |
 | Free-motion arrows | the remaining directions of the selected item | appear on selecting blue geometry; they are not handles |
@@ -981,20 +983,24 @@ SketchWindow() tools: {
 | Projected geometry | copied edges | dashed blue with a link mark; snaps and takes rules, cannot be dragged |
 | Region shading | closed regions | light fill; hovering one thickens its outline |
 | Hint bar | one sentence for the active tool | for example "Click the centre, then drag the long axis" |
+| From the centre | checkbox in the upper left corner of the canvas, only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same |
 
 </div>
 
 **Entry and exit.**
 
 - entry: S, or Sketch with a face or plane selected; or double-click a sketch in the history or the model tree
-- exit: Finish sketch, or Enter when no tool or field is active; Esc first cancels the tool, then clears the selection, and with neither active finishes the sketch
+- exit: Finish sketch, or Enter when no tool or field is active; Esc undoes one thing at a time: the typed value, the unfinished shape, the tool, the selection, and then it finishes the sketch; Enter ends a chain of lines, accepts an unfinished shape where the pointer is, or ends the tool, before it finishes the sketch
 - drawing keys: L Line, R or Q Rectangle, C Circle, A Arc, O Offset, hold T Trim, X Construction, D Dimension
-- Line: click point to point and double-click to stop; drag from an endpoint for a tangent arc
+- Line: click point to point, and stop with a double-click, Enter, Esc or a click on the first point; drag from the end of a line or arc for a tangent arc
 - hold Alt while drawing to add no automatic rules; a faint glyph shows each one as it is added
 - right-click the sketch ▸ Lock position: pins it to the origin, or to a selected projected point
 - rectangle: two corners, or hold Ctrl for centre then corner; selecting the finished rectangle opens SCR-SKETCH-03
 - hold T and drag across pieces to remove them; hold Shift as well to extend instead
 - S or Sketch with nothing selected: the three planes are shown, and the next click on a flat face or a plane starts the sketch there; a face in front of or behind a plane is taken before the plane; Esc ends picking
+- the next point is placed by a click, or where a drag from the last one ends
+- panning, orbiting, zooming and scrolling keep the unfinished shape, also in Pan and Orbit mode; another tool drops it and keeps what is finished
+- undo in a chain of lines takes back its last line, and the chain goes on from the end that is left
 
 ### SCR-SKETCH-02 Constraints list { #scr-sketch-02 }
 

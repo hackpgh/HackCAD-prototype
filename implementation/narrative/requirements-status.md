@@ -36,7 +36,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-002 | Move the camera | 0.8.7 | 0.8.7 | 2026-12-15 | #153 |
 | R-VIEW-014 | Axis widget and free rotation | 0.8.8 | 0.8.8 | 2026-12-15 | #154 |
 
-## Not started (330)
+## Not started (326)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -286,10 +286,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
 | R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
-| R-SKT-008 | Draw lines, arcs, circles and rectangles | — | 0.2.0 |  |  |
-| R-SKT-009 | Draw slots, polygons and ellipses | — | 0.2.0 |  |  |
-| R-SKT-010 | Obvious rules are added while drawing | — | 0.2.0 |  |  |
-| R-SKT-011 | Closed outlines become regions | — | 0.2.0 |  |  |
 | R-SKT-012 | Splines and rounded sketch corners | — | 0.2.0 |  |  |
 | R-SKT-013 | Offset, trim and extend | — | 0.2.0 |  |  |
 | R-SKT-014 | Mirrored and patterned shapes follow the original | — | 0.2.0 |  |  |
@@ -371,7 +367,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (31)
+## Implemented (35)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -398,6 +394,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-006 | A sketch follows its face and survives losing it | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
 | R-SKT-007 | Unsuitable faces lead to an offer, not a refusal | 0.2.0 | 0.2.0 | 2026-12-15 | #14 |
+| R-SKT-008 | Draw lines, arcs, circles and rectangles | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
+| R-SKT-009 | Draw slots, polygons and ellipses | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
+| R-SKT-010 | Obvious rules are added while drawing | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
+| R-SKT-011 | Closed outlines become regions | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |

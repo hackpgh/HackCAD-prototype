@@ -2,10 +2,14 @@
 
 - A line within 3° of level or upright becomes horizontal or vertical.
 - A point within 8 pixels of another point joins it. Failing that, it takes the middle of a line, or lies on a curve.
+- A point near the origin is locked there, unless another point is already near.
+- A circle or an arc drawn through a point stays on it.
 - An arc that continues a line becomes tangent to it.
 - A line that meets another within 3° of parallel or square takes that rule, if it is not already level or upright.
 
-Each rule's mark shows faintly during the drawing. Holding Alt turns all this off, except for the joins that hold the new shape together. A rule that is already implied, or that would clash, is never added. The 3° and the 8 pixels are assumed values; the sources say "drawn nearly flat".
+Each rule's mark shows faintly during the drawing. Holding Alt turns all this off, except for the joins that hold the new shape and a chain of lines together. A rule that is already implied, or that would clash, is never added. What was there before stays where it is, unless the rule needs it to give way a little, such as when the last side of a hand-drawn outline closes it. At an interface scale of 200 % the 8 pixels are 16.
+
+The 3° and the 8 pixels are assumed values; the sources say "drawn nearly flat".
 
 **Rationale.** Most rules in a good sketch are the obvious ones. Adding them automatically, and visibly, removes work without hiding anything.
 
@@ -16,3 +20,8 @@ Each rule's mark shows faintly during the drawing. Holding Alt turns all this of
 - TC-3 (GoogleTest): Order of preference.
 - TC-4 (GoogleTest): Tangent and square.
 - TC-5 (GoogleTest): Nothing redundant.
+- TC-6 (GoogleTest): The origin.
+- TC-7 (GoogleTest): Through a point.
+- TC-8 (GoogleTest): The last side of an outline.
+- TC-9 (Qt Test): The reach at 200 %.
+- TC-10 (GoogleTest): A typed size comes first.

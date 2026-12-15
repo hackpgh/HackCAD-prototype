@@ -33,6 +33,7 @@ flowchart TD
 | `src/core/schema.h` | Checks a JSON value against the schema |
 | `src/core/json.h` | Reads and writes JSON |
 | `src/core/attach/` | Where [a sketch lies](sketches.md), worked out again after every command, and the views `sketch` and `sketch_face` |
+| `src/core/sketch/` | [Drawing](sketch-drawing.md) and [solving](sketch-solver.md) sketches, with their commands and views |
 | `src/core/bodies.h` | From a feature to its shape, for meshes |
 | `src/core/session.h` | `Session`: the document with its file and its [recovery data](files.md) |
 | `src/core/context.h` | What is behind an `hc_context` |
@@ -53,7 +54,9 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `outline` | `{}` | What `hc_get_outline()` gives: the name, the tool sets, the parts and their features |
 | `parameters` | `{}` | All parameters in their order: formula, kind, value as shown, and where each is used |
 | `expression` | `formula`; optional `kind`, `parameter` | What a formula that is being typed comes to, or the reason and the position of the mistake |
-| `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), and its plane |
+| `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), its plane, its `constraints`, its closed `regions` and the `crossings` of outlines |
+| `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
+| `sketch_state` | `sketch` | Whether something can still move (`free`), nothing can (`defined`) or rules disagree (`conflict`); slow in a large sketch |
 | `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
@@ -100,6 +103,8 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `attach_sketch` | `feature`, `attachment`: [what the sketch lies on](sketches.md#what-the-file-says) | Undo Sketch 1 |
 | `add_sketch` | `part`, `entities`, `constraints`; optional `attachment`, and `onto` for a projected sketch; solved before it is kept, refused when it cannot be ([Sketch solver](sketch-solver.md)) | Undo Sketch 1 |
 | `drag_sketch` | `feature`, `entity`, `at` (`start`, `end` or `center`; none for a point), `to` as x and y in mm; one step of a drag | Undo Sketch 1 |
+| `draw_shape` | `feature`, `shape`, `points`; optional `values`, `sides`, `clockwise`, `from`, `automatic`, `reach` ([Drawing in a sketch](sketch-drawing.md)) | Undo Sketch 1 |
+| `set_construction` | `feature`, `entities`, `construction` | Undo Sketch 1 |
 
 - IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
   document, so the ID of something deleted is not given out again. After an undo it is, because the document is then
@@ -144,9 +149,9 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Six views.** `hc_query` reads only `project`, `outline`, `parameters`, `expression`, `sketch` and `sketch_face`. History, constraints, warnings, tables, toolpaths and
+- **Eight views.** `hc_query` reads only `project`, `outline`, `parameters`, `expression`, `sketch`, `sketch_shape`, `sketch_state` and `sketch_face`. History, constraints, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
-- **Few commands in the app.** Only the units, the project type and Sketch send one; Sketch also makes the first part. The tests send the others.
+- **Few commands in the app.** Only the units, the project type, Sketch and the tools of a sketch send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.
