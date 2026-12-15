@@ -10,7 +10,7 @@ serves: [F-APP-5, F-TYPE-3, F-VIEW-7 (C2)]
 satisfies: [F-APP-5.AC4]
 source: [SRC-16#p34, SRC-16#p35, SRC-15#p35, SRC-18#p18, SRC-18#p19, SRC-18#p28, SRC-32]
 hash: 0a3d9d368eac
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.4.0, design@0.5.0]
 ---
 
 C1: Single-letter keys MUST work whenever the viewport has the focus and MUST NOT act while a value field is being typed in.

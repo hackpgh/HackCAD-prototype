@@ -9,7 +9,7 @@ area: SHELL
 realizes: [UC-SHELL-04]
 source: [SRC-18#p28, SRC-20#p13]
 hash: d08a031fcaff
-pins: [definition@0.2.0]
+pins: [definition@0.4.0, design@0.6.0]
 ---
 
 N1: start "Something is not in view" → N2

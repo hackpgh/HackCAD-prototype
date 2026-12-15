@@ -1,3 +1,7 @@
 The toolbar changes with the selection and the tool set, so it must always say which group is showing. The switcher sits before the first tool for that reason. Print is never a segment: it is a workspace tab, with its own plates and exports.
 
 The same picture is used here, in command search, on hover cards and in right-click menus. The History timeline follows the same Show pictures setting.
+
+**Shrinking groups (SRC-34).** With tool sets on, the switcher (E1) already shows one set at a time, so the bar only overflows by set when "Show all tools" puts every group side by side. There each group's title becomes a header (E7) that shrinks the group to its name and the number of its tools, so a member keeps the group they work with in full and the rest take a few words each. Shrunk groups are not put into "More ▾": the menu is for open tools that did not fit, and a shrunk group opens with one click on its header. Option + click is the shortcut for "only this group". The choice belongs to the member, not the project, because "Show all tools" itself is the member's (SCR-SHELL-02.I4) and the crafts a person cares about follow them from project to project; a per-project choice would make every new project overflow again.
+
+**Readable tool names (SRC-34).** The tool names are the standard 13 pt control text on a Mac, but most of them showed in the pale grey of disabled buttons when nothing was selected, which is hard to read on a laptop. A4 holds them to the sizes and the contrast of UXR-SHELL-004.

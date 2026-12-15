@@ -6,7 +6,7 @@ F-APP-1 | requirements | active | 0.2.0 r0 | FEAT.APP | Projects and .hackcad do
 F-APP-2 | requirements | active | 0.2.0 r0 | FEAT.APP | Undo, autosave and crash recovery
 F-APP-3 | requirements | active | 0.2.0 r0 | FEAT.APP | Problem reports from inside the app
 F-APP-4 | requirements | active | 0.2.0 r0 | FEAT.APP | Hints, error coach and built-in tutorial
-F-APP-5 | requirements | active | 0.2.0 r0 | FEAT.APP | Installers, offline use, accessibility, localisation
+F-APP-5 | requirements | active | 0.4.0 r1 | FEAT.APP | Installers, offline use, accessibility, localisation
 F-ASM-1 | requirements | active | 0.2.0 r0 | FEAT.ASM | Instances and sub-assemblies
 F-ASM-2 | requirements | active | 0.2.0 r0 | FEAT.ASM | Joints
 F-ASM-3 | requirements | active | 0.2.0 r0 | FEAT.ASM | Explode, interference, BOM by process and printed BOM
@@ -81,10 +81,10 @@ F-SKT-8 | requirements | active | 0.2.0 r0 | FEAT.SKT | Dimensions and dimension
 F-SKT-9 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch text
 F-TYPE-1 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Project type at creation, switchable, Show all tools
 F-TYPE-2 | requirements | active | 0.3.1 r1 | FEAT.TYPE | Type profiles as data files
-F-TYPE-3 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Workspace tabs and tool sets
+F-TYPE-3 | requirements | active | 0.4.0 r1 | FEAT.TYPE | Workspace tabs and tool sets
 F-TYPE-4 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Guided mode
 F-TYPE-5 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Picture toolbar
-F-VIEW-1 | requirements | active | 0.2.0 r0 | FEAT.VIEW | 3D viewport, view cube, standard views
+F-VIEW-1 | requirements | active | 0.4.0 r1 | FEAT.VIEW | 3D viewport, view cube, standard views
 F-VIEW-2 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Display modes
 F-VIEW-3 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Section view
 F-VIEW-4 | requirements | active | 0.2.0 r0 | FEAT.VIEW | See-through occluders

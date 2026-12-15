@@ -1,6 +1,6 @@
 ---
 title: "Features: Project types and workspaces"
-def_version: 0.3.1
+def_version: 0.4.0
 status: draft
 updated: 2026-12-14
 page_id: FEAT.TYPE
@@ -63,6 +63,8 @@ There is no editing screen for profiles. Members see their effect when they crea
 **Change.** A project has one window and a few workspaces: Model, Assembly, Drawing and CAM. Print joins them in 3D print projects, or in any project once a body is to be printed. Moving between workspaces never loses the selection, undo history or unsaved work. Tool sets such as Motion and Electronics add groups of tools. It is always visible which group is showing, and changing it does not change the workspace. Only tools that apply to the current selection are offered, and anything else can be found by typing its name.
 
 **Done when.** Four workspaces appear in a machining project and Print joins once a body is to be printed; selection and undo survive a change of workspace; a face offers sketch, push-pull, fillet and hole; and typing "gear" finds the gear pair tool in any project.
+
+**Shrinking groups (SRC-34).** When every tool shows, grouped by craft, the bar overflows on a laptop. A member can shrink the groups they are not using down to their names and keep the one they care about in full; the choice follows the member.
 
 **F-TYPE-3.UC-1 — Move between modelling and making**
 
@@ -136,6 +138,8 @@ There is no editing screen for profiles. Members see their effect when they crea
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): groups of tools shown side by side can be shrunk to their names, kept per member (C6, AC6) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -24,12 +24,22 @@ ZStack(alignment: .topLeading) {
   } viewport: {
     ZStack(alignment: .topLeading) {
       Image("SCR-SHELL-06/viewport.svg").resizable().frame(width: 904, height: 682).id("E5").ref("F-VIEW-1.AC2")
+      At(x: 20, y: 520) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Axes chosen (S4): drag the ring to turn freely").font(.caption)
+          HStack(spacing: 8) { Image("SCR-SHELL-06/axes.svg").resizable().frame(width: 84, height: 84).id("E7").ref("F-VIEW-1.AC5"); Callout(7) }
+          PushButton("Show view cube")
+        }
+        .padding(8).background(.surface).border(.separator).cornerRadius(4)
+      }
       At(x: 356, y: 14) {
         HStack(spacing: 8) { Text("Bottom (flipped on X)").bold().padding(5).background(.surface).border(.blue).cornerRadius(3).id("E4").ref("F-VIEW-1.AC3"); Callout(4) }
       }
       At(x: 716, y: 12) {
         VStack(alignment: .trailing, spacing: 8) {
           HStack(spacing: 8) { Callout(1); Image("SCR-SHELL-06/cube.svg").resizable().frame(width: 78, height: 73).id("E1").ref("F-VIEW-1.AC1") }
+          HStack(spacing: 8) { Callout(8); PushButton("Show axes").id("E8").ref("F-VIEW-1.AC8") }
+          HStack(spacing: 4) { Callout(9); ToolButton("✋ Pan").id("E9").ref("F-VIEW-1.AC7"); ToolButton("⟳ Orbit").id("E10"); Callout(10) }
           HStack(spacing: 8) { Callout(2); PushButton("Orthographic").id("E2") }
           HStack(spacing: 8) { Callout(3); PushButton("Shaded with edges ▾").id("E3").ref("F-VIEW-2.AC2") }
         }

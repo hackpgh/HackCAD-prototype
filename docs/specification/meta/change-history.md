@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.7.0 | 2026-12-14 | `REQ.TYPE`, `REQ.VIEW` | SRC-34: scroll zooms with Option (Alt) to orbit and Control to pan, Option + left drag as the middle button (R-VIEW-002); Pan and Orbit buttons (R-VIEW-013); axis widget and free rotation (R-VIEW-014); shrink groups of the Show all tools bar (R-TYPE-015); readable toolbar text (R-TYPE-016) |
 | 0.6.1 | 2026-12-14 | `REQ.APP` | as built (#10): acceptance harness; window pictures also fail on 64 differing pixels in one 32 x 32 square, and a baseline taken another way is not comparable |
 | 0.6.0 | 2026-12-14 | `REQ.APP` | R-APP-916 as built (#149): the project view of hc_query also gives the type in use and the precision |
 | 0.5.0 | 2026-12-14 | `ARCH.1`, `REQ.APP` | Audit 1 (#146): hc_query owned by new R-APP-916, built interface functions listed in A-API-1, R-APP-003 prose as built |

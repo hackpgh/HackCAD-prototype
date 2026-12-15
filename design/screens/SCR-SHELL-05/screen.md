@@ -2,17 +2,17 @@
 id: SCR-SHELL-05
 title: "Toolbar: tool-set switcher and pictures"
 status: active
-version: 0.4.0
-rev: 1
+version: 0.5.0
+rev: 2
 maturity: draft
 area: SHELL
-serves: [F-TYPE-3 (E1 E2 I2 I3), F-TYPE-5 (E3 E4 E5 E6 S2 S3 I4 I5)]
-satisfies: [F-TYPE-3.AC2, F-TYPE-3.AC4, F-TYPE-5.AC1, F-TYPE-5.AC2, F-TYPE-5.AC3]
+serves: [F-TYPE-3 (E1 E2 E7 S4 S5 I2 I3 I6 I7 A3), F-TYPE-5 (E3 E4 E5 E6 S2 S3 I4 I5), F-APP-5 (A4)]
+satisfies: [F-TYPE-3.AC2, F-TYPE-3.AC4, F-TYPE-3.AC6, F-TYPE-5.AC1, F-TYPE-5.AC2, F-TYPE-5.AC3, F-APP-5.AC7]
 over: SCR-SHELL-02
-source: [SRC-16#p33, SRC-16#p8, SRC-28#p21, SRC-28#p22, SRC-15#p23, SRC-15#p33]
-hash: bc2d32905a75
-pins: [definition@0.3.0]
-refs: [SCR-SHELL-02]
+source: [SRC-16#p33, SRC-16#p8, SRC-28#p21, SRC-28#p22, SRC-15#p23, SRC-15#p33, SRC-34]
+hash: ab77a3153fbe
+pins: [definition@0.4.0]
+refs: [SCR-SHELL-02, UXR-SHELL-004]
 ---
 
 E1: Tool-set switcher, such as "Model · Motion · Electronics" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled
@@ -21,14 +21,20 @@ E3: Picture card | the tool's picture, name and description | before-and-after p
 E4: Compact button | the tool's icon and name | used when pictures are hidden
 E5: "Show pictures" / "Hide pictures" toggle | the member's setting | at the right end of the toolbar, left of "Finish sketch" in a sketch
 E6: Offer "You know these tools now. Hide the pictures to see more of your model?" with "Hide pictures" and "Keep them" | the member's tool use | a strip under the toolbar, not a dialog
+E7: Group header, such as "▾ Electronics" | a group of the toolbar while "Show all tools" is on (SCR-SHELL-02.I4) | before the group's first tool, where the grey group title was; "▾ ‹group›" while the group is open, "▸ ‹group› · ‹n›" with the number of its tools while it is shrunk; the same text size as the tool names
 S1: state no tool sets: → E1 is not shown
 S2: state guided mode on and no choice made: → pictures are shown
 S3: state offer due: every tool on the bar has been used 20 times and the offer was never made → E6 shows once
-S4: state too many tools for the width: → the last group moves into a "More ▾" menu at the right
+S4: state too many tools for the width: → the tools of open groups that do not fit move into a "More ▾" menu at the right, last group first, in a submenu per group; headers of shrunk groups and an active tool never move into it
+S5: state group shrunk: → only its E7 shows, with the count; its tools are neither on the bar nor in "More ▾", except an active tool, which shows right after the header until it ends
 I1: entry: always visible in SCR-SHELL-02
 I2: clicking a segment of E1 swaps the tools and the library shelves; the workspace tab does not change
 I3: a change of selection changes E2; an active tool stays visible until it ends
 I4: pausing for half a second on E4 shows E3 as a card beside the button, with the shortcut
 I5: "Keep them" ends the offer for good; E5 still works at any time
+I6: clicking E7 shrinks or opens its group; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
+I7: Option (Alt) + click on E7 opens that group and shrinks every other; doing it again on the same header opens them all
 A1: the switcher is a radio group; each tool is announced with its name, description and shortcut
 A2: hit targets are at least 24 × 24 px
+A3: E7 is a button announced with the group, its state and its number of tools, such as "Electronics tools, shrunk, 8 tools"; Space or Enter toggles it
+A4: tool names on E2, E4 and E7 and the names and descriptions on E3 follow the text sizes of UXR-SHELL-004.C1; the name of a tool that cannot be used with the selection follows UXR-SHELL-004.C7

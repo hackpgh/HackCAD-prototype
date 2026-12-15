@@ -10,6 +10,7 @@ order: 3
 source: [SRC-17#p8, SRC-29#p8, SRC-29#p9, SRC-17#p12]
 requires: [F-TYPE-3]
 hash: 1170e2024116
+pins: [definition@0.4.0]
 ---
 
 G1: A tester at HackPGH can report a problem in under a minute, and the report reaches the issue list the same day.

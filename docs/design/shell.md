@@ -119,7 +119,7 @@
 |---|---|---|---|---|
 | All personas | — | — | [SCR-SHELL-06](#scr-shell-06), [SCR-SHELL-07](#scr-shell-07) | [FL-SHELL-04](#fl-shell-04) |
 
-**Serves.** [F-VIEW-1](../definition/features/view.md#f-view-1-3d-viewport-view-cube-standard-views), [F-VIEW-2](../definition/features/view.md#f-view-2-display-modes), [F-VIEW-3](../definition/features/view.md#f-view-3-section-view) · **Satisfies.** F-VIEW-1.AC1, F-VIEW-1.AC3, F-VIEW-2.AC1, F-VIEW-3.AC2
+**Serves.** [F-VIEW-1](../definition/features/view.md#f-view-1-3d-viewport-view-cube-standard-views), [F-VIEW-2](../definition/features/view.md#f-view-2-display-modes), [F-VIEW-3](../definition/features/view.md#f-view-3-section-view) · **Satisfies.** F-VIEW-1.AC1, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC7, F-VIEW-2.AC1, F-VIEW-3.AC2
 
 **Goal.** See and select the right place, outside, underneath or inside.
 
@@ -141,6 +141,8 @@
 
 - **4a** the plane misses the model → the panel says so and the model stays whole
 - **4b** the picked face is curved → the panel asks for a flat one
+- **1a** the part has features on many sides → the member shows the axis widget with the switch under the cube, drags it to turn the part over or tilt it, and clicks an axis ball to go back to an upright view (SCR-SHELL-06.I10, SCR-SHELL-06.I11)
+- **1b** no middle button, such as on a trackpad → the member scrolls with Option (Alt) to orbit and with Control to pan, drags with Option (Alt), or turns on "Orbit" or "Pan" and drags (SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I13)
 
 **Postconditions and record.** The wanted geometry is selected or has been inspected; the model and its history are unchanged.
 
@@ -840,7 +842,11 @@ VBoxLayout(spacing: 14) {
 
 **Kind:** — · **Use cases:** [UC-SHELL-08](#uc-shell-08) · **Status:** draft
 
-**Purpose.** One place for choices that follow the member (appearance, navigation, learning) or the computer (folders, network). A command search result for a setting opens its page with the control focused.
+**Purpose.**
+
+One place for choices that follow the member (appearance, navigation, learning) or the computer (folders, network). A command search result for a setting opens its page with the control focused.
+
+The Navigation page also tells members what scrolling does with each modifier, because the modifiers cannot be discovered by looking at the viewport, and warns Mac users about the one system setting that can take Control + scroll away from the app (SRC-34).
 
 **Mockup.**
 
@@ -889,7 +895,7 @@ HStack(alignment: .top, spacing: 16) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" | the member's settings | a change shows at once |
-| Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings | a picture shows the mouse buttons for each |
+| Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings | a picture shows the mouse buttons for each; below them, a table "Scroll and trackpad" lists what plain scrolling, Option (Alt) + scrolling, Control + scrolling, a pinch and Option (Alt) + left drag do (SCR-SHELL-06.I8, SCR-SHELL-06.I9), the same in both styles; on macOS a last line says "If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in System Settings › Accessibility › Zoom, or pan with the Pan button." |
 | Page "Learning": "Guided mode" switch, "Show pictures on the toolbar" switch, "Reset hints" button | the member's settings | — |
 | Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live |
 | Page "Tester reports" | DLG-HELP-02 | — |
@@ -1117,7 +1123,7 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
 | Model tree | parts, bodies and features | left panel; each body has a process chip; drag to reorder, right-click for actions; a "Sketches" tab sits beside it |
 | Library rail | shelves of the type profile and tool sets | left, below the tree; drag an item into the viewport or onto a face |
 | Viewport | the model | centre; hover highlights, click selects, drag manipulates; dimensions are edited in place |
-| View cube | the camera | upper right of the viewport; detailed in SCR-SHELL-06 |
+| View cube, or the axis widget by the member's choice, with the Pan and Orbit buttons under it | the camera | upper right of the viewport; detailed in SCR-SHELL-06 |
 | Properties panel | the active tool or the selection | right; step card (SCR-HELP-02) above the fields; "OK" and "Cancel" always at the bottom |
 | Hint bar | the active tool and selection | bottom of the viewport; detailed in SCR-HELP-01 |
 | History timeline | the features in order | below the hint bar; rollback bar; failed features red with a link to the error coach |
@@ -1307,6 +1313,10 @@ The toolbar changes with the selection and the tool set, so it must always say w
 
 The same picture is used here, in command search, on hover cards and in right-click menus. The History timeline follows the same Show pictures setting.
 
+**Shrinking groups (SRC-34).** With tool sets on, the switcher (E1) already shows one set at a time, so the bar only overflows by set when "Show all tools" puts every group side by side. There each group's title becomes a header (E7) that shrinks the group to its name and the number of its tools, so a member keeps the group they work with in full and the rest take a few words each. Shrunk groups are not put into "More ▾": the menu is for open tools that did not fit, and a shrunk group opens with one click on its header. Option + click is the shortcut for "only this group". The choice belongs to the member, not the project, because "Show all tools" itself is the member's (SCR-SHELL-02.I4) and the crafts a person cares about follow them from project to project; a per-project choice would make every new project overflow again.
+
+**Readable tool names (SRC-34).** The tool names are the standard 13 pt control text on a Mac, but most of them showed in the pale grey of disabled buttons when nothing was selected, which is hard to read on a laptop. A4 holds them to the sizes and the contrast of UXR-SHELL-004.
+
 **Mockup.**
 
 ```mockitdown
@@ -1363,6 +1373,21 @@ VStack(alignment: .leading, spacing: 8) {
     PushButton("Hide pictures")
   }
   .frame(maxWidth: .infinity)
+  Separator()
+  Text("Show all tools: Woodworking and Motion shrunk to their headers, Electronics kept open").bold()
+  ToolBar {
+    ToolButton("▾ All crafts").id("E7").ref("F-TYPE-3.AC6"); Callout(7)
+    HStack(spacing: 4) { ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole") }
+    Separator()
+    ToolButton("▸ Woodworking · 6")
+    Separator()
+    ToolButton("▾ Electronics")
+    HStack(spacing: 4) { ToolButton("Board"); ToolButton("Cutout"); ToolButton("Wire"); ToolButton("Jumper"); ToolButton("Connector"); ToolButton("Design check") }
+    Separator()
+    ToolButton("▸ Motion · 5")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity)
   HStack(spacing: 10) {
     Text("You know these tools now. Hide the pictures to see more of your model?"); PushButton("Hide pictures"); PushButton("Keep them"); Callout(6); Spacer()
   }
@@ -1376,7 +1401,8 @@ VStack(alignment: .leading, spacing: 8) {
 - state no tool sets: → E1 is not shown
 - state guided mode on and no choice made: → pictures are shown
 - state offer due: every tool on the bar has been used 20 times and the offer was never made → E6 shows once
-- state too many tools for the width: → the last group moves into a "More ▾" menu at the right
+- state too many tools for the width: → the tools of open groups that do not fit move into a "More ▾" menu at the right, last group first, in a submenu per group; headers of shrunk groups and an active tool never move into it
+- state group shrunk: → only its E7 shows, with the count; its tools are neither on the bar nor in "More ▾", except an active tool, which shows right after the header until it ends
 
 **Elements.**
 
@@ -1390,6 +1416,7 @@ VStack(alignment: .leading, spacing: 8) {
 | Compact button | the tool's icon and name | used when pictures are hidden |
 | "Show pictures" / "Hide pictures" toggle | the member's setting | at the right end of the toolbar, left of "Finish sketch" in a sketch |
 | Offer "You know these tools now. Hide the pictures to see more of your model?" with "Hide pictures" and "Keep them" | the member's tool use | a strip under the toolbar, not a dialog |
+| Group header, such as "▾ Electronics" | a group of the toolbar while "Show all tools" is on (SCR-SHELL-02.I4) | before the group's first tool, where the grey group title was; "▾ ‹group›" while the group is open, "▸ ‹group› · ‹n›" with the number of its tools while it is shrunk; the same text size as the tool names |
 
 </div>
 
@@ -1400,6 +1427,8 @@ VStack(alignment: .leading, spacing: 8) {
 - a change of selection changes E2; an active tool stays visible until it ends
 - pausing for half a second on E4 shows E3 as a card beside the button, with the shortcut
 - "Keep them" ends the offer for good; E5 still works at any time
+- clicking E7 shrinks or opens its group; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
+- Option (Alt) + click on E7 opens that group and shrinks every other; doing it again on the same header opens them all
 
 ### SCR-SHELL-06 View controls { #scr-shell-06 }
 
@@ -1410,6 +1439,14 @@ VStack(alignment: .leading, spacing: 8) {
 Everything that changes how the model is seen, without changing the model. The bottom view gets special care, because members otherwise mirror a recess by mistake.
 
 The sources give 1 to 7 for "front, top, right, iso…" and leave the rest open; the order 5 back, 6 bottom, 7 left is assumed. So is Shift+Z for "Zoom to fit": no source names a key for it. Mouse navigation is an open UX question (SRC-16#p35). SketchUp-style is assumed as the default, with Fusion-style as a setting.
+
+**Free rotation, scrolling and navigation without a middle button (SRC-34).** The view cube and the axis widget are two pictures of the same camera, and one shows at a time (the developer's choice): the cube for members who think in named views, the axes for members who think in X, Y and Z, as in Blender. Only a drag on the axis widget rotates freely, with the horizon tilting and the model turning over, because a complex part sometimes has to be looked at that way; every other orbit keeps the model upright, as before, and the first one after a free rotation turns it upright again, so nobody is left lost upside down.
+
+Scrolling zooms, as in nearly every other application; Option (Alt) turns scrolling into orbiting and Control into panning, on a wheel and on a trackpad alike. On 14 December 2026 we looked at Fusion: on a Mac trackpad it pans with a two-finger drag, orbits with Shift and two fingers, and zooms with Control and two fingers or a pinch; with a mouse it pans with the middle button, orbits with Shift and the middle button, and zooms with the wheel. Its users ask on the Autodesk forum for one default plus modifier keys, because every trackpad gesture is a two-finger one, which is what this design does with zoom as the default. Shift is left out of the scroll mapping because macOS turns Shift + wheel into a sideways scroll and because Shift already means "add to the selection".
+
+macOS has no middle click on a trackpad, and many mice have none either. Two ways replace it. The Pan and Orbit buttons are visible and need no knowledge: while one is on, a left drag pans or orbits, so selection and box selection never clash with them, and Esc ends it. Option + left drag is the fast way, as Blender's "Emulate 3 Button Mouse" does with Alt: it behaves exactly like the middle button, so both navigation styles carry over. Control + click was not used because macOS treats it as a right click, and Shift + drag already adds to a box selection. On some Linux desktops the window manager takes Alt + drag to move windows; there the Pan and Orbit buttons still work.
+
+If macOS Accessibility zoom is set to use Control with scroll (it is off by default), macOS takes that gesture before HackCAD sees it; the Navigation page in Settings says so, and the Pan button, or Option + left drag in its panning form, still pans.
 
 **Mockup.**
 
@@ -1440,12 +1477,22 @@ ZStack(alignment: .topLeading) {
   } viewport: {
     ZStack(alignment: .topLeading) {
       Image("SCR-SHELL-06/viewport.svg").resizable().frame(width: 904, height: 682).id("E5").ref("F-VIEW-1.AC2")
+      At(x: 20, y: 520) {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("Axes chosen (S4): drag the ring to turn freely").font(.caption)
+          HStack(spacing: 8) { Image("SCR-SHELL-06/axes.svg").resizable().frame(width: 84, height: 84).id("E7").ref("F-VIEW-1.AC5"); Callout(7) }
+          PushButton("Show view cube")
+        }
+        .padding(8).background(.surface).border(.separator).cornerRadius(4)
+      }
       At(x: 356, y: 14) {
         HStack(spacing: 8) { Text("Bottom (flipped on X)").bold().padding(5).background(.surface).border(.blue).cornerRadius(3).id("E4").ref("F-VIEW-1.AC3"); Callout(4) }
       }
       At(x: 716, y: 12) {
         VStack(alignment: .trailing, spacing: 8) {
           HStack(spacing: 8) { Callout(1); Image("SCR-SHELL-06/cube.svg").resizable().frame(width: 78, height: 73).id("E1").ref("F-VIEW-1.AC1") }
+          HStack(spacing: 8) { Callout(8); PushButton("Show axes").id("E8").ref("F-VIEW-1.AC8") }
+          HStack(spacing: 4) { Callout(9); ToolButton("✋ Pan").id("E9").ref("F-VIEW-1.AC7"); ToolButton("⟳ Orbit").id("E10"); Callout(10) }
           HStack(spacing: 8) { Callout(2); PushButton("Orthographic").id("E2") }
           HStack(spacing: 8) { Callout(3); PushButton("Shaded with edges ▾").id("E3").ref("F-VIEW-2.AC2") }
         }
@@ -1480,6 +1527,9 @@ ZStack(alignment: .topLeading) {
 - state bottom view: → E4 and E5 show, the top's features are faint ghosts, and slots hidden below the surface are dashed
 - state empty project: → only the origin planes show; "Zoom to fit" frames them
 - state reduced motion: the system asks for less motion → the view cuts to the new direction instead of turning
+- state axes chosen: → E7 shows in place of E1, and E8 shows the cube's picture
+- state tilted: a drag on E7 left the model's up direction off the vertical of the screen, or turned the model over → E7 shows the tilt; a standard view, a ball or cube click, or the next orbit of any other kind (I2, I8, I9, E10) first turns the model upright again
+- state Pan or Orbit on: E9 or E10 is checked → the pointer over the viewport is an open hand or turning arrows; a left drag pans or orbits; a left click selects nothing; the hint bar says "Drag to pan · Esc to stop" or "Drag to orbit · Esc to stop"
 
 **Elements.**
 
@@ -1487,11 +1537,15 @@ ZStack(alignment: .topLeading) {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | turns with the model; a click on a face or corner turns the view to it |
-| Projection button "Perspective" / "Orthographic" | the camera | below the cube |
+| View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice |
+| Projection button "Perspective" / "Orthographic" | the camera | below E9 and E10 |
 | Display mode button | the view | shows the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray" |
 | View label "Bottom (flipped on X)" | the camera | top centre of the viewport, only in the bottom view |
 | Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, only in the bottom view |
+| Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others |
+| Corner widget switch, a small button under E1 or E7 showing the other one's picture, "Show axes" or "Show view cube" | the member's setting | one of E1 and E7 shows at a time; the choice follows the member to every project |
+| "Pan" button with a hand | the navigation mode | under E8, beside E10; checked while on |
+| "Orbit" button with turning arrows | the navigation mode | beside E9; checked while on |
 | View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked |
 
 </div>
@@ -1499,12 +1553,18 @@ ZStack(alignment: .topLeading) {
 **Entry and exit.**
 
 - entry: always visible in the viewport
-- middle-drag orbits, Shift+middle-drag pans, the wheel zooms at the pointer; "Navigation" in DLG-SHELL-03 offers Fusion-style instead
+- middle-drag orbits, Shift+middle-drag pans; "Navigation" in DLG-SHELL-03 offers Fusion style instead, where middle-drag pans and Shift+middle-drag orbits
 - 1 front, 2 top, 3 right, 4 isometric, 5 back, 6 bottom, 7 left
 - O switches perspective and orthographic; in a sketch O is the Offset tool
 - hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; dragging left to right selects what is inside the box, and right to left also what it crosses
 - choosing a display mode or look keeps the camera and the selection
 - Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, or the whole model when nothing is selected; the menu also lists the seven views and "Perspective"
+- scrolling, the same in both styles: a plain wheel or a two-finger drag zooms at the pointer; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
+- Option (Alt) + left-drag acts as the middle button: it orbits in SketchUp style and pans in Fusion style, and with Shift as well it does the other; Option + left click without a drag selects as a plain click does
+- dragging the ring of E7, or anywhere inside it but a ball, turns the model freely like a ball in the hand, about the point in the middle of the view: any direction, the horizon may tilt and the model may turn over (S5)
+- clicking a ball of E7 turns to the view from that side, upright, as the cube faces do: X right, −X left, −Y front, Y back, Z top, −Z bottom
+- clicking E8 swaps E1 and E7; the choice is saved for the member at once
+- clicking E9 or E10 turns its mode on and the other off (S6); clicking it again, Esc, or starting a tool ends it
 
 ### SCR-SHELL-07 Section view panel { #scr-shell-07 }
 
@@ -1921,15 +1981,18 @@ The sources give some letters two meanings: M is Joint in the UX design and Meas
 
 These sizes apply to every screen in every area.
 
+Sizes are in points, relative to the system's own fonts, so that 13 pt on a Retina laptop is the same physical size as every other Mac app's buttons; device pixels would make the text shrink on dense screens. The interface scale (DLG-SHELL-03.E1) only ever enlarges from here. A tool that cannot be used yet is not faded to a pale grey that is hard to read (SRC-34): it uses the theme's secondary grey, has no hover, and says why on a pause.
+
 | | Statement |
 |---|---|
-| C1 | The app MUST use the system font at 13 px for body text, 11.5 px for secondary text and 15 px for panel titles, with tabular figures for numbers, at 100 % scale. |
+| C1 | The app MUST use the system font, with tabular figures for numbers, at these sizes at 100 % scale, given in points and never in device pixels so that they hold at any display density: body text and the names on buttons and tools at the system's standard control size (13 pt on macOS, the desktop's default on Windows and Linux) and never smaller; secondary text, such as a tool's description, 1.5 pt smaller than body text and never smaller than 11 pt on macOS or 8 pt on Windows and Linux; panel titles 2 pt larger than body text. |
 | C2 | Viewport dimensions MUST be 12 px text on a halo. |
 | C3 | The smallest supported window MUST be 1280 × 800, and side panels MUST collapse to icon rails below 1440 px. |
 | C4 | Hit targets MUST be at least 24 × 24 px. |
 | C5 | Every focused control MUST show a visible focus ring. |
 | C6 | When the system asks for reduced motion, camera moves MUST cut and playback MUST step. |
-| V1 | Layout tests at 1280 × 800, at 100 % and 200 %, in each theme, find nothing cut off or overlapping. |
+| C7 | The name of a tool or control that cannot be used at the moment MUST keep a text contrast of at least 4.5:1, the secondary grey of the theme, and MUST be told apart by more than its colour: it has no hover highlight and pausing on it gives the reason. |
+| V1 | Layout tests at 1280 × 800, at 100 % and 200 %, in each theme, find nothing cut off or overlapping, and font checks at device pixel ratio 1 and 2 find the same point sizes. |
 
 ### UXR-SHELL-005 Units and values in fields { #uxr-shell-005 }
 

@@ -51,6 +51,21 @@ VStack(alignment: .leading, spacing: 8) {
     PushButton("Hide pictures")
   }
   .frame(maxWidth: .infinity)
+  Separator()
+  Text("Show all tools: Woodworking and Motion shrunk to their headers, Electronics kept open").bold()
+  ToolBar {
+    ToolButton("▾ All crafts").id("E7").ref("F-TYPE-3.AC6"); Callout(7)
+    HStack(spacing: 4) { ToolButton("Sketch"); ToolButton("Extrude"); ToolButton("Fillet"); ToolButton("Hole") }
+    Separator()
+    ToolButton("▸ Woodworking · 6")
+    Separator()
+    ToolButton("▾ Electronics")
+    HStack(spacing: 4) { ToolButton("Board"); ToolButton("Cutout"); ToolButton("Wire"); ToolButton("Jumper"); ToolButton("Connector"); ToolButton("Design check") }
+    Separator()
+    ToolButton("▸ Motion · 5")
+    Spacer()
+  }
+  .frame(maxWidth: .infinity)
   HStack(spacing: 10) {
     Text("You know these tools now. Hide the pictures to see more of your model?"); PushButton("Hide pictures"); PushButton("Keep them"); Callout(6); Spacer()
   }

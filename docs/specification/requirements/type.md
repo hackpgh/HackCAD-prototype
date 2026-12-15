@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.4.5
+spec_version: 0.7.0
 status: draft
 updated: 2026-12-14
 page_id: REQ.TYPE
@@ -199,12 +199,40 @@ How the card shrinks with experience is R-TYPE-014.
 
 **Verification.** GoogleTest on the counting, Qt Test on one tool.
 
+---
+
+### R-TYPE-015 — Shrink groups of the Show all tools bar
+
+**Requires:** R-TYPE-007, R-TYPE-009
+
+**Requirement.** While "Show all tools" shows every tool grouped by craft, each group's title is a header that shrinks the group to its name and its number of tools, or opens it again. Option (Alt) + click keeps only that group open. Shrunk groups take no tools onto the bar or into "More ▾", which only collects open tools that did not fit, so a member keeps the group they work with in full. An active tool of a shrunk group still shows after its header. The shrunk groups belong to the member and hold in every project.
+
+With tool sets on and "Show all tools" off, the switcher already shows one set at a time (R-TYPE-006), so nothing shrinks there.
+
+**Rationale.** With several crafts showing, the bar overflows on a laptop and the wanted tools land in "More ▾" (SRC-34). The choice is the member's, as "Show all tools" is.
+
+**Verification.** Qt Test with the shipped tools in a narrow window.
+
+---
+
+### R-TYPE-016 — Readable toolbar text
+
+**Requires:** R-TYPE-006
+
+**Requirement.** Tool names on the toolbar use the system's standard control text, 13 pt on a Mac, never anything smaller, and sizes are set in points so that a Retina screen shows them at the same physical size as other apps. Descriptions are 1.5 pt smaller but not below the system's small text. A tool that cannot be used with the selection keeps a readable name in the theme's secondary grey and gets no hover, instead of the pale disabled grey. The bar grows with its font.
+
+**Cause found (SRC-34).** The tool names were already the 13 pt system font, the same as the tool-set segments, at device pixel ratio 2: there was no scaling fault. With nothing selected most tools cannot be used, and Qt drew their names in the disabled grey #a0a0a0 on the #efefef toolbar, a contrast of about 2.3:1, on flat buttons without a frame, which reads as small, faint text on a laptop. The interface scale that would let a member enlarge everything (R-APP-026.C1) is not built yet. The secondary grey is #6b6b6b in the light theme and #9c9c9c in the dark one, both above 4.5:1. The toolbar's fixed 34 px height would cut off larger text.
+
+**Verification.** Qt Test reading fonts and palette colours at device pixel ratio 1 and 2.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7.0 | 2026-12-14 | New R-TYPE-016: Readable toolbar text; New R-TYPE-015: Shrink groups of the Show all tools bar |
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |

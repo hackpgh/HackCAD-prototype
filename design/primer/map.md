@@ -42,7 +42,7 @@ DLG-PARAM-04 | screens | active | 0.4.0 r1 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.4.0 r1 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
 DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
-DLG-SHELL-03 | screens | active | 0.4.4 r2 | - | Settings
+DLG-SHELL-03 | screens | active | 0.5.0 r3 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.4.0 r1 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.4.0 r1 | - | Conflict card
@@ -144,11 +144,11 @@ SCR-PARAM-04 | screens | active | 0.4.0 r1 | - | Condition row
 SCR-PRINT-01 | screens | active | 0.4.0 r1 | - | Print tab
 SCR-PRINT-02 | screens | active | 0.4.0 r1 | - | Compare orientations
 SCR-SHELL-01 | screens | active | 0.4.6 r2 | - | Start screen
-SCR-SHELL-02 | screens | active | 0.4.7 r4 | - | Main window
+SCR-SHELL-02 | screens | active | 0.6.0 r5 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.4.6 r2 | - | Status bar
-SCR-SHELL-05 | screens | active | 0.4.0 r1 | - | Toolbar: tool-set switcher and pictures
-SCR-SHELL-06 | screens | active | 0.4.3 r3 | - | View controls
+SCR-SHELL-05 | screens | active | 0.5.0 r2 | - | Toolbar: tool-set switcher and pictures
+SCR-SHELL-06 | screens | active | 0.5.0 r4 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
@@ -236,7 +236,7 @@ UC-PRINT-02 | usecases | active | 0.1.0 r0 | - | Choose a printer and keep the p
 UC-SHELL-01 | usecases | active | 0.1.0 r0 | - | Start a project for my craft
 UC-SHELL-02 | usecases | active | 0.1.0 r0 | - | Get work back after a crash
 UC-SHELL-03 | usecases | active | 0.1.0 r0 | - | Find a tool, switch workspace or change the type
-UC-SHELL-04 | usecases | active | 0.1.0 r0 | - | Look around and inside a model
+UC-SHELL-04 | usecases | active | 0.6.0 r1 | - | Look around and inside a model
 UC-SHELL-05 | usecases | active | 0.1.0 r0 | - | Keep the working part visible in an assembly
 UC-SHELL-06 | usecases | active | 0.1.0 r0 | - | Learn the toolbar from its pictures
 UC-SHELL-07 | usecases | active | 0.1.0 r0 | - | Preview a finish
@@ -284,7 +284,7 @@ UXR-PRINT-001 | requirements | active | 0.1.0 r0 | - | Gaps are shown with a num
 UXR-SHELL-001 | requirements | active | 0.1.0 r0 | - | One cycle for every tool
 UXR-SHELL-002 | requirements | active | 0.1.0 r0 | - | Colour roles, never colour alone
 UXR-SHELL-003 | requirements | active | 0.2.0 r1 | - | Keyboard map
-UXR-SHELL-004 | requirements | active | 0.1.0 r0 | - | Size, density and motion
+UXR-SHELL-004 | requirements | active | 0.5.0 r1 | - | Size, density and motion
 UXR-SHELL-005 | requirements | active | 0.1.0 r0 | - | Units and values in fields
 UXR-SHELL-006 | requirements | active | 0.1.0 r0 | - | Empty panels and recommendations explain themselves
 UXR-SHELL-007 | requirements | active | 0.1.0 r0 | - | The lower-right corner holds overlays

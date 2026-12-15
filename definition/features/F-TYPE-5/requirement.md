@@ -10,6 +10,7 @@ order: 5
 source: [SRC-15#p33, SRC-16#p8, SRC-16#p11, SRC-16#p33, SRC-28#p21, SRC-28#p22, SRC-29#p10]
 requires: [F-TYPE-3]
 hash: eb074771bdc8
+pins: [definition@0.4.0]
 ---
 
 G1: A newcomer can tell what a tool does before trying it.

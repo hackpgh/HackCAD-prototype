@@ -2,21 +2,22 @@
 id: UXR-SHELL-004
 title: Size, density and motion
 status: active
-version: 0.1.0
-rev: 0
+version: 0.5.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-APP-5]
-satisfies: [F-APP-5.AC5]
-source: [SRC-16#p10, SRC-16#p35]
-hash: 94f73e1f140f
-pins: [definition@0.2.0]
+satisfies: [F-APP-5.AC5, F-APP-5.AC7]
+source: [SRC-16#p10, SRC-16#p35, SRC-34]
+hash: d83b05a0981d
+pins: [definition@0.4.0]
 ---
 
-C1: The app MUST use the system font at 13 px for body text, 11.5 px for secondary text and 15 px for panel titles, with tabular figures for numbers, at 100 % scale.
+C1: The app MUST use the system font, with tabular figures for numbers, at these sizes at 100 % scale, given in points and never in device pixels so that they hold at any display density: body text and the names on buttons and tools at the system's standard control size (13 pt on macOS, the desktop's default on Windows and Linux) and never smaller; secondary text, such as a tool's description, 1.5 pt smaller than body text and never smaller than 11 pt on macOS or 8 pt on Windows and Linux; panel titles 2 pt larger than body text.
 C2: Viewport dimensions MUST be 12 px text on a halo.
 C3: The smallest supported window MUST be 1280 × 800, and side panels MUST collapse to icon rails below 1440 px.
 C4: Hit targets MUST be at least 24 × 24 px.
 C5: Every focused control MUST show a visible focus ring.
 C6: When the system asks for reduced motion, camera moves MUST cut and playback MUST step.
-V1: Layout tests at 1280 × 800, at 100 % and 200 %, in each theme, find nothing cut off or overlapping.
+C7: The name of a tool or control that cannot be used at the moment MUST keep a text contrast of at least 4.5:1, the secondary grey of the theme, and MUST be told apart by more than its colour: it has no hover highlight and pausing on it gives the reason.
+V1: Layout tests at 1280 × 800, at 100 % and 200 %, in each theme, find nothing cut off or overlapping, and font checks at device pixel ratio 1 and 2 find the same point sizes.

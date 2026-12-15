@@ -390,8 +390,10 @@ R-TYPE-011 | requirements | active | 0.2.0 r0 | REQ.TYPE | Show or hide toolbar 
 R-TYPE-012 | requirements | active | 0.2.0 r0 | REQ.TYPE | One picture per tool
 R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
+R-TYPE-015 | requirements | active | 0.7.0 r0 | REQ.TYPE | Shrink groups of the Show all tools bar
+R-TYPE-016 | requirements | active | 0.7.0 r0 | REQ.TYPE | Readable toolbar text
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
-R-VIEW-002 | requirements | active | 0.4.3 r1 | REQ.VIEW | Move the camera
+R-VIEW-002 | requirements | active | 0.7.0 r2 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.4.3 r1 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.2.0 r0 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | 0.2.0 r0 | REQ.VIEW | Status block
@@ -402,6 +404,8 @@ R-VIEW-009 | requirements | active | 0.2.0 r0 | REQ.VIEW | Appearance materials
 R-VIEW-010 | requirements | active | 0.2.0 r0 | REQ.VIEW | Show print colours or materials
 R-VIEW-011 | requirements | active | 0.3.0 r0 | REQ.VIEW | Exact measurements between picked geometry
 R-VIEW-012 | requirements | active | 0.3.0 r0 | REQ.VIEW | Measure tool
+R-VIEW-013 | requirements | active | 0.7.0 r0 | REQ.VIEW | Pan and Orbit buttons
+R-VIEW-014 | requirements | active | 0.7.0 r0 | REQ.VIEW | Axis widget and free rotation
 R-WOOD-001 | requirements | active | 0.2.0 r0 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | 0.2.0 r0 | REQ.WOOD | Use a stock in a project
 R-WOOD-003 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut a part from stock

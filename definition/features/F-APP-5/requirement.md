@@ -2,14 +2,15 @@
 id: F-APP-5
 title: Installers, offline use, accessibility, localisation
 status: active
-version: 0.2.0
-rev: 0
+version: 0.4.0
+rev: 1
 page: FEAT.APP
 slot: features
 order: 5
-source: [SRC-15#p57, SRC-15#p58, SRC-17#p10, SRC-16#p8, SRC-16#p10, SRC-16#p34, SRC-16#p35]
+source: [SRC-15#p57, SRC-15#p58, SRC-17#p10, SRC-16#p8, SRC-16#p10, SRC-16#p34, SRC-16#p35, SRC-34]
 requires: [F-APP-1]
-hash: 6e2b57eb93c0
+hash: aa3763fd2047
+refs: [UC-1, UC-2, UC-3]
 ---
 
 G1: Any member or makerspace can install HackCAD for free and use it fully, whatever their computer, network, language or abilities.
@@ -20,10 +21,12 @@ C4: Every action can be done from the keyboard, and panels and values are announ
 C5: The interface scales from 100 to 200 %, has light, dark and high-contrast themes, and never uses colour alone to carry meaning. Must.
 C6: All wording can be translated; English ships first. Must.
 C7: Library and update packages are signed, and templates hold data only, never scripts. Must.
+C8: Text is readable on any display, including high-density laptop screens, without changing the scale: never smaller than the system's own standard sizes, and clear even on tools that cannot be used at the moment. Must.
 AC1: On a clean computer with each supported system, the installer runs without a security warning and a project can be created (UC-1).
 AC2: With the network disconnected, all nine tutorial scenarios can be completed except sending a problem report (UC-1).
 AC3: On the hardware floor the app shows an empty project in under 3 seconds, and a model of 500,000 triangles turns at 60 frames per second (UC-1).
 AC4: A member can create a project, draw, push-pull and save using only the keyboard (UC-2).
 AC5: At 200 % scale no control is cut off or unreachable (UC-2).
 AC6: A changed or unsigned library or update package is refused with a reason (UC-3).
+AC7: On a high-density laptop screen at 100 % scale, the tool names above the viewport are at least the size of the system's standard control text, and the names of tools that cannot be used yet keep a contrast of at least 4.5:1 (SRC-34) (UC-2).
 N1: Releases 0.1 to 0.3 are unsigned test builds; signing starts with the beta.

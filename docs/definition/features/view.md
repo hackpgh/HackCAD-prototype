@@ -1,6 +1,6 @@
 ---
 title: "Features: Viewport and display"
-def_version: 0.3.2
+def_version: 0.4.0
 status: draft
 updated: 2026-12-14
 page_id: FEAT.VIEW
@@ -18,6 +18,8 @@ page_id: FEAT.VIEW
 
 **Done when.** Each standard view is one action away; the highlighted thing is the thing selected; the bottom view carries its label, marker and ghosts; and orbiting a typical part runs at 60 frames per second on the hardware floor.
 
+**Free rotation and navigation without a middle button (SRC-34).** The standard views and the upright orbit suit most work, but a complex part sometimes has to be turned over like an object in the hand. A free-rotation widget lets the member tilt and turn the model to any orientation, and one action brings back an upright standard view. Scrolling zooms, as members expect from other applications; a modifier key turns scrolling into orbiting or panning, so a trackpad or a mouse without a middle button can do everything a three-button mouse can.
+
 **F-VIEW-1.UC-1 — Look around a part and pick a face**
 
 **Actor:** Member. **Precondition:** A project with a body is open.
@@ -33,6 +35,14 @@ page_id: FEAT.VIEW
 **Goal:** Place the recess in line with the opening above without mirroring it by mistake.
 
 **Outcome:** The underside is in view, its orientation is clear, and the top's features can be lined up with.
+
+**F-VIEW-1.UC-3 — Inspect a complex part from an odd angle**
+
+**Actor:** Member working on a part with features on many sides, such as an enclosure with bosses inside and clips underneath. **Precondition:** A project with such a body is open.
+
+**Goal:** Look at the part from a direction no standard view gives, tilting or turning it over as if holding it in the hand, then go back to working upright.
+
+**Outcome:** The member has seen the hidden features from the angle they needed, and the view is upright again on a standard view.
 
 ### F-VIEW-2 — Display modes
 
@@ -164,10 +174,12 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): free rotation to any orientation (C5, AC5, AC8, UC-3), scroll zooms with modifiers to orbit and pan (C6, AC6), navigation without a middle button (C7, AC7) |
 | 0.3.2 | 2026-12-14 | original wording restored: the audit's measure could not be met by an ordinary image, or was weaker than the intent (#146) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.3.0 | 2026-12-14 | New F-VIEW-7: Measure |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.2 | 2026-12-14 | original wording restored: the audit's measure could not be met by an ordinary image, or was weaker than the intent (#146) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.3.0 | 2026-12-14 | New F-VIEW-7: Measure |
 | 0.2.0 | 2026-12-14 | Page created |

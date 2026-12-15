@@ -10,6 +10,7 @@ order: 1
 source: [SRC-15#p10, SRC-15#p14, SRC-15#p23, SRC-15#p45, SRC-16#p12, SRC-18#p19, SRC-20#p6, SRC-23#p8, SRC-27#p6, SRC-27#p8]
 requires: [F-APP-1, F-VIEW-1]
 hash: 1a0377113ba5
+pins: [definition@0.4.0]
 ---
 
 G1: A member can start drawing on any flat part of the model without building a plane first, and the drawing stays with that face when the model changes.

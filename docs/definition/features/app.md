@@ -1,6 +1,6 @@
 ---
 title: "Features: App and documents"
-def_version: 0.2.0
+def_version: 0.4.0
 status: draft
 updated: 2026-12-14
 page_id: FEAT.APP
@@ -142,6 +142,8 @@ Releases 0.1 to 0.3 are unsigned test builds. Signed installers come with the be
 
 **Done when.** Each installer runs on a clean computer without a warning; the tutorials work offline; the app starts in under 3 seconds and turns a 500,000-triangle model at 60 frames per second on the hardware floor; a part can be made with the keyboard alone; nothing is cut off at 200 %; and a tampered package is refused.
 
+**Readable text (SRC-34).** Text sizes follow the system's own fonts, measured in points, so they hold on a high-density laptop screen as on a desktop monitor, and the interface scale only ever makes them larger. A tool that cannot be used yet still has a readable name; it is told apart by more than faint grey.
+
 **F-APP-5.UC-1 — Install on a lab computer**
 
 **Actor:** Space admin. **Precondition:** A five-year-old computer with 8 GB of memory, possibly offline.
@@ -170,4 +172,6 @@ Releases 0.1 to 0.3 are unsigned test builds. Signed installers come with the be
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): text readable on high-density screens at 100 %, never below the system's standard sizes, unusable tools still legible (C8, AC7) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

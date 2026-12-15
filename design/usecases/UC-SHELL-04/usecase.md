@@ -2,19 +2,20 @@
 id: UC-SHELL-04
 title: Look around and inside a model
 status: active
-version: 0.1.0
-rev: 0
+version: 0.6.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1, F-VIEW-2, F-VIEW-3]
-realizes: [F-VIEW-1.UC-1, F-VIEW-1.UC-2, F-VIEW-2.UC-1, F-VIEW-3.UC-1]
-satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC3, F-VIEW-2.AC1, F-VIEW-3.AC2]
+realizes: [F-VIEW-1.UC-1, F-VIEW-1.UC-2, F-VIEW-2.UC-1, F-VIEW-3.UC-1, F-VIEW-1.UC-3]
+satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC7, F-VIEW-2.AC1, F-VIEW-3.AC2]
 persona: [all]
 screens: [SCR-SHELL-06, SCR-SHELL-07]
 flow: FL-SHELL-04
-source: [SRC-20#p13, SRC-18#p28, SRC-16#p34]
-hash: d101da13fa73
-pins: [definition@0.3.0, design@0.4.8]
+source: [SRC-20#p13, SRC-18#p28, SRC-16#p34, SRC-34]
+hash: f8dc2437f2c9
+pins: [definition@0.4.0]
+refs: [SCR-SHELL-06, SCR-SHELL-07]
 ---
 
 G1: See and select the right place, outside, underneath or inside.
@@ -27,4 +28,6 @@ S4: For a wall or gap, the member chooses View ▸ Section and drags the plane i
 S5: The member points at the wanted face until it lights up, and clicks it.
 X1: S4 — the plane misses the model → the panel says so and the model stays whole
 X2: S4 — the picked face is curved → the panel asks for a flat one
+X3: S1 — the part has features on many sides → the member shows the axis widget with the switch under the cube, drags it to turn the part over or tilt it, and clicks an axis ball to go back to an upright view (SCR-SHELL-06.I10, SCR-SHELL-06.I11)
+X4: S1 — no middle button, such as on a trackpad → the member scrolls with Option (Alt) to orbit and with Control to pan, drags with Option (Alt), or turns on "Orbit" or "Pan" and drags (SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I13)
 O1: The wanted geometry is selected or has been inspected; the model and its history are unchanged.

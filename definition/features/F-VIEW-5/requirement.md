@@ -10,6 +10,7 @@ order: 5
 source: [SRC-15#p33, SRC-16#p7, SRC-28#p20, SRC-28#p21]
 requires: [F-VIEW-1]
 hash: 2eef2c840200
+pins: [definition@0.4.0]
 ---
 
 G1: A member can always tell what extra things the view is showing, in one place that never covers the model.

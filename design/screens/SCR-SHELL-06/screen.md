@@ -2,34 +2,48 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.4.3
-rev: 3
+version: 0.5.0
+rev: 4
 maturity: draft
 area: SHELL
-serves: [F-VIEW-1 (E1 E2 E4 E5 S1 I2 I3 I4 I5), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
-satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-2.AC2, F-VIEW-6.AC3]
+serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 S1 S4 S5 S6 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 A3), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
+satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
-source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16]
-hash: b65fe6b898f1
-pins: [definition@0.3.2, design@0.4.8]
+source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34]
+hash: 2721393763f2
+pins: [definition@0.4.0]
 refs: [DLG-SHELL-03]
 ---
 
-E1: View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | turns with the model; a click on a face or corner turns the view to it
-E2: Projection button "Perspective" / "Orthographic" | the camera | below the cube
+E1: View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice
+E2: Projection button "Perspective" / "Orthographic" | the camera | below E9 and E10
 E3: Display mode button | the view | shows the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray"
 E4: View label "Bottom (flipped on X)" | the camera | top centre of the viewport, only in the bottom view
 E5: Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, only in the bottom view
+E7: Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others
+E8: Corner widget switch, a small button under E1 or E7 showing the other one's picture, "Show axes" or "Show view cube" | the member's setting | one of E1 and E7 shows at a time; the choice follows the member to every project
+E9: "Pan" button with a hand | the navigation mode | under E8, beside E10; checked while on
+E10: "Orbit" button with turning arrows | the navigation mode | beside E9; checked while on
 E6: View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked
 S1: state bottom view: → E4 and E5 show, the top's features are faint ghosts, and slots hidden below the surface are dashed
 S2: state empty project: → only the origin planes show; "Zoom to fit" frames them
 S3: state reduced motion: the system asks for less motion → the view cuts to the new direction instead of turning
+S4: state axes chosen: → E7 shows in place of E1, and E8 shows the cube's picture
+S5: state tilted: a drag on E7 left the model's up direction off the vertical of the screen, or turned the model over → E7 shows the tilt; a standard view, a ball or cube click, or the next orbit of any other kind (I2, I8, I9, E10) first turns the model upright again
+S6: state Pan or Orbit on: E9 or E10 is checked → the pointer over the viewport is an open hand or turning arrows; a left drag pans or orbits; a left click selects nothing; the hint bar says "Drag to pan · Esc to stop" or "Drag to orbit · Esc to stop"
 I1: entry: always visible in the viewport
-I2: middle-drag orbits, Shift+middle-drag pans, the wheel zooms at the pointer; "Navigation" in DLG-SHELL-03 offers Fusion-style instead
+I2: middle-drag orbits, Shift+middle-drag pans; "Navigation" in DLG-SHELL-03 offers Fusion style instead, where middle-drag pans and Shift+middle-drag orbits
 I3: 1 front, 2 top, 3 right, 4 isometric, 5 back, 6 bottom, 7 left
 I4: O switches perspective and orthographic; in a sketch O is the Offset tool
 I5: hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; dragging left to right selects what is inside the box, and right to left also what it crosses
 I6: choosing a display mode or look keeps the camera and the selection
 I7: Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, or the whole model when nothing is selected; the menu also lists the seven views and "Perspective"
+I8: scrolling, the same in both styles: a plain wheel or a two-finger drag zooms at the pointer; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
+I9: Option (Alt) + left-drag acts as the middle button: it orbits in SketchUp style and pans in Fusion style, and with Shift as well it does the other; Option + left click without a drag selects as a plain click does
+I10: dragging the ring of E7, or anywhere inside it but a ball, turns the model freely like a ball in the hand, about the point in the middle of the view: any direction, the horizon may tilt and the model may turn over (S5)
+I11: clicking a ball of E7 turns to the view from that side, upright, as the cube faces do: X right, −X left, −Y front, Y back, Z top, −Z bottom
+I12: clicking E8 swaps E1 and E7; the choice is saved for the member at once
+I13: clicking E9 or E10 turns its mode on and the other off (S6); clicking it again, Esc, or starting a tool ends it
 A1: arrow keys step through the faces and edges of the hovered body, and each is announced, such as "Top face of Extrude 1"
 A2: the direction is announced after a standard view, such as "Top view"
+A3: each ball of E7 is a button announced with its view, such as "X: Right view"; E8, E9 and E10 come after E1 or E7 in the tab order and are announced with their names and whether E9 or E10 is on

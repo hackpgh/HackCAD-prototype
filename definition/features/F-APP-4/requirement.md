@@ -10,6 +10,7 @@ order: 4
 source: [SRC-15#p2, SRC-15#p18, SRC-15#p24, SRC-15#p25, SRC-16#p5, SRC-16#p10, SRC-16#p11, SRC-16#p14]
 requires: [F-TYPE-3, F-HIST-1]
 hash: b1e7423bf31d
+pins: [definition@0.4.0]
 ---
 
 G1: A first-time member finishes a simple part for their craft within 15 minutes of a 10-minute tutorial, and is never left stuck.

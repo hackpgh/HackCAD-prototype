@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 design: [SCR-SHELL-06.E4, SCR-SHELL-06.E5, SCR-SHELL-06.S1]
 requires: [R-VIEW-002]
 hash: 128e46346991
-pins: [specification@0.5.0]
+pins: [specification@0.7.0]
 ---
 
 C1: A-UI-1 MUST show the label "Bottom (flipped on X)" while the view looks along the model's up direction from below, within 1°.

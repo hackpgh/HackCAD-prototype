@@ -2,21 +2,21 @@
 id: DLG-SHELL-03
 title: Settings
 status: active
-version: 0.4.4
-rev: 2
+version: 0.5.0
+rev: 3
 maturity: draft
 area: SHELL
 serves: [F-APP-5, F-TYPE-4 (E3), F-VIEW-1 (E2), F-APP-3 (E5)]
-satisfies: [F-APP-5.AC5, F-TYPE-4.AC3]
+satisfies: [F-APP-5.AC5, F-TYPE-4.AC3, F-VIEW-1.AC6]
 over: SCR-SHELL-02
-source: [SRC-16#p3, SRC-16#p10, SRC-16#p11, SRC-16#p35, SRC-15#p58]
-hash: 4f8ecff6e6ea
-pins: [definition@0.3.0]
-refs: [DLG-HELP-02]
+source: [SRC-16#p3, SRC-16#p10, SRC-16#p11, SRC-16#p35, SRC-15#p58, SRC-34]
+hash: 99c58365aa92
+pins: [definition@0.4.0]
+refs: [DLG-HELP-02, SCR-SHELL-06]
 ---
 
 E1: Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" | the member's settings | a change shows at once
-E2: Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings | a picture shows the mouse buttons for each
+E2: Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings | a picture shows the mouse buttons for each; below them, a table "Scroll and trackpad" lists what plain scrolling, Option (Alt) + scrolling, Control + scrolling, a pinch and Option (Alt) + left drag do (SCR-SHELL-06.I8, SCR-SHELL-06.I9), the same in both styles; on macOS a last line says "If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in System Settings › Accessibility › Zoom, or pan with the Pan button."
 E3: Page "Learning": "Guided mode" switch, "Show pictures on the toolbar" switch, "Reset hints" button | the member's settings | —
 E4: Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live
 E5: Page "Tester reports" | DLG-HELP-02 | —

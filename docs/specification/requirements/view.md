@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.4.3
+spec_version: 0.7.0
 status: draft
 updated: 2026-12-14
 page_id: REQ.VIEW
@@ -26,11 +26,13 @@ On Linux the renderer draws into X11 windows. Under Wayland, where drawing into 
 
 **Requires:** R-VIEW-001
 
-**Requirement.** The middle mouse button orbits, with Shift it pans, and the wheel zooms towards the pointer. A setting offers Fusion style instead, where the middle button pans and Shift with it orbits. On a trackpad, two fingers orbit, Shift and two fingers pan, and a pinch zooms. The view turns around what is under the pointer and keeps "up" upright. The keys 1 to 7 go to front, top, right, isometric, back, bottom and left, and so does the view cube. O switches between perspective and orthographic without a jump in size. A jump is animated for at most 0.3 seconds. "Zoom to fit" frames the selection or the whole model. A model that the member has not looked at from elsewhere yet stays framed by itself, so a first body is always in view whatever its size.
+**Requirement.** The middle mouse button orbits, with Shift it pans, and the wheel zooms towards the pointer. A setting offers Fusion style instead, where the middle button pans and Shift with it orbits. Scrolling zooms in both styles, on a wheel and on a trackpad alike: holding Option (Alt on Windows and Linux) turns scrolling into orbiting, and holding Control turns it into panning; a pinch zooms. A wheel notch with Option turns the view by 15° about the vertical, and with Control moves it by a tenth of the viewport's height. A left drag with Option behaves exactly like the middle button, so a trackpad or a two-button mouse can do everything. Settings › Navigation lists all of this. The view turns around what is under the pointer and keeps "up" upright. The keys 1 to 7 go to front, top, right, isometric, back, bottom and left, and so does the view cube. O switches between perspective and orthographic without a jump in size. A jump is animated for at most 0.3 seconds. "Zoom to fit" frames the selection or the whole model. A model that the member has not looked at from elsewhere yet stays framed by itself, so a first body is always in view whatever its size.
 
-Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p35); the order of keys 5 to 7; the trackpad gestures; and the 0.3 seconds. Support for a 3D mouse is also an open question and is not included.
+Qt on macOS reports the Command key as Control and the Control key as Meta, so C11 names the modifiers Qt reports. Windows and Linux turn Alt + wheel into a sideways step, which is why C10 takes the step from either axis. macOS turns Shift + wheel sideways too, which the zoom already allows for.
 
-**Rationale.** Members arrive from both SketchUp and Fusion, and navigation is the first thing that feels wrong.
+Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p35); the order of keys 5 to 7; the 0.3 seconds; 15° and a tenth of the height per wheel notch. The scroll mapping is the developer's (SRC-34). Support for a 3D mouse is also an open question and is not included.
+
+**Rationale.** Members arrive from both SketchUp and Fusion, and navigation is the first thing that feels wrong. Scrolling means zooming in nearly every application, and many laptops and mice have no middle button (SRC-34).
 
 **Verification.** Qt Test with simulated input, reading the camera.
 
@@ -171,12 +173,40 @@ Values use the project's units and decimals and can be copied. If the model chan
 
 **Verification.** Qt Test drives the picks and checks the label, the clipboard and the unsaved-change mark.
 
+---
+
+### R-VIEW-013 — Pan and Orbit buttons
+
+**Requires:** R-VIEW-002
+
+**Requirement.** Two buttons under the corner widget, "Pan" with a hand and "Orbit" with turning arrows, make the left button move the camera: while one is on, a left drag pans or orbits exactly as the middle button would, nothing is selected or highlighted, the pointer shows the mode, and the hint bar says how to stop. A second click, Esc, starting a tool or changing workspace ends it; that Esc keeps the selection. The middle button, the wheel and the trackpad still work as always.
+
+**Rationale.** The developer asked for a pan tool (SRC-34): a visible control any member finds, which needs no middle button and no modifier knowledge, and which never clashes with selection because selection is off while it is on. Option + left drag (R-VIEW-002.C12) is the fast way for those who know it.
+
+**Verification.** Qt Test with simulated input, reading the camera, the selection, the cursor and the hint bar.
+
+---
+
+### R-VIEW-014 — Axis widget and free rotation
+
+**Requires:** R-VIEW-002, R-TYPE-009
+
+**Requirement.** The corner shows the view cube or the axis widget, one at a time, by the member's choice; a small button under it swaps them, and the choice follows the member to every project. The axis widget is a ring with coloured balls, X red, Y green and Z blue, larger and lettered on the positive ends. Dragging it turns the model freely like a ball in the hand: the horizon may tilt and the model may turn over. A click on a ball goes to that side's standard view, upright. Any other orbit first turns the model upright again and then orbits as usual, so only the widget ever tilts the view.
+
+Upright means the model's up direction, +Z, points up on the screen; a view straight down or up keeps its own turn about the view direction from the standard views. The camera, which today holds only an azimuth and an elevation, needs a full orientation for C4.
+
+**Rationale.** The developer asked for free rotation with a Blender-style widget for complex parts (SRC-34), and decided that it is the only way to tilt the view, so members cannot get lost upside down by accident.
+
+**Verification.** Qt Test with simulated input, reading the camera and the member's settings.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7.0 | 2026-12-14 | New R-VIEW-013: Pan and Orbit buttons; New R-VIEW-014: Axis widget and free rotation; SRC-34 (developer prompt 2026-12-14): scroll and two-finger drag zoom, Option (Alt) orbits, Control pans (C3, C10, C11); Option (Alt) + left drag as the middle button (C12); Navigation page lists the gestures (C13); TC-2 changed, TC-5 and TC-6 added |
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
 | 0.2.0 | 2026-12-14 | Page created |
