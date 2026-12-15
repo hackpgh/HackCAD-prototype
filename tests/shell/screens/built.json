@@ -28,7 +28,9 @@
     "E5": {}
   },
   "DLG-SHELL-03": {
+    "E1": {},
     "E2": {
+      "state": "page Navigation",
       "except": {
         "If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in System Settings › Accessibility › Zoom, or pan with the Pan button.": "on macOS only; theGesturesAreListed in settings_test.cpp checks it"
       }

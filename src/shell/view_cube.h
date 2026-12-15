@@ -16,7 +16,7 @@ class ViewCube : public QWidget {
 public:
     explicit ViewCube(QWidget *parent = nullptr);
 
-    QSize sizeHint() const override { return {78, 78}; }
+    QSize sizeHint() const override { return minimumSize(); } // which is fixed, and follows the interface scale
 
     /** Turns the cube as a camera sees it. */
     void setCamera(const render::Camera &camera);

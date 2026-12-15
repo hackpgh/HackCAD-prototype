@@ -1,5 +1,9 @@
 #include "theme.h"
 
+#include "interface_scale.h"
+#include "interface_style.h"
+#include "settings.h"
+
 #include <QApplication>
 #include <QStyleHints>
 
@@ -8,26 +12,40 @@
 QPalette themePalette(Theme theme) {
     struct Colours {
         QPalette::ColorRole role;
-        QRgb light, dark;
+        QRgb light, dark, strong;
     };
     static constexpr Colours ALWAYS[] = {
-        {QPalette::Window, 0xefefef, 0x323232},        {QPalette::WindowText, 0x000000, 0xf0f0f0},
-        {QPalette::Base, 0xffffff, 0x242424},          {QPalette::Text, 0x000000, 0xf0f0f0},
-        {QPalette::AlternateBase, 0xf7f7f7, 0x2b2b2b}, {QPalette::PlaceholderText, 0x6b6b6b, 0x9c9c9c},
-        {QPalette::Button, 0xefefef, 0x323232},        {QPalette::ButtonText, 0x000000, 0xf0f0f0},
-        {QPalette::Highlight, 0x2a7cb0, 0x2a7cb0},     {QPalette::HighlightedText, 0xffffff, 0xffffff},
-        {QPalette::Accent, 0x2a7cb0, 0x2a7cb0},        {QPalette::BrightText, 0xffffff, 0xffffff},
-        {QPalette::Link, 0x0000ff, 0x4ea6dc},          {QPalette::LinkVisited, 0x7a2a9c, 0xc39ae0},
-        {QPalette::ToolTipBase, 0xffffdc, 0xffffdc},   {QPalette::ToolTipText, 0x000000, 0x000000},
-        {QPalette::Light, 0xffffff, 0x4b4b4b},         {QPalette::Midlight, 0xf7f7f7, 0x3e3e3e},
-        {QPalette::Mid, 0xb8b8b8, 0x262626},           {QPalette::Dark, 0xa0a0a0, 0x212121},
-        {QPalette::Shadow, 0x767676, 0x141414},
+        {QPalette::Window, 0xefefef, 0x323232, 0x000000},
+        {QPalette::WindowText, 0x000000, 0xf0f0f0, 0xffffff},
+        {QPalette::Base, 0xffffff, 0x242424, 0x000000},
+        {QPalette::Text, 0x000000, 0xf0f0f0, 0xffffff},
+        {QPalette::AlternateBase, 0xf7f7f7, 0x2b2b2b, 0x1c1c1c},
+        {QPalette::PlaceholderText, 0x6b6b6b, 0x9c9c9c, 0xd6d6d6},
+        {QPalette::Button, 0xefefef, 0x323232, 0x000000},
+        {QPalette::ButtonText, 0x000000, 0xf0f0f0, 0xffffff},
+        {QPalette::Highlight, 0x2a7cb0, 0x2a7cb0, 0xffe14d},
+        {QPalette::HighlightedText, 0xffffff, 0xffffff, 0x000000},
+        {QPalette::Accent, 0x2a7cb0, 0x2a7cb0, 0xffe14d},
+        {QPalette::BrightText, 0xffffff, 0xffffff, 0xffffff},
+        {QPalette::Link, 0x0000ff, 0x4ea6dc, 0x7fd4ff},
+        {QPalette::LinkVisited, 0x7a2a9c, 0xc39ae0, 0xe0b3ff},
+        {QPalette::ToolTipBase, 0xffffdc, 0xffffdc, 0x000000},
+        {QPalette::ToolTipText, 0x000000, 0x000000, 0xffffff},
+        {QPalette::Light, 0xffffff, 0x4b4b4b, 0xffffff},
+        {QPalette::Midlight, 0xf7f7f7, 0x3e3e3e, 0xd6d6d6},
+        {QPalette::Mid, 0xb8b8b8, 0x262626, 0xb0b0b0},
+        {QPalette::Dark, 0xa0a0a0, 0x212121, 0xb0b0b0},
+        {QPalette::Shadow, 0x767676, 0x141414, 0xffffff},
     };
     static constexpr Colours DISABLED[] = {
-        {QPalette::WindowText, 0xa0a0a0, 0x828282}, {QPalette::Text, 0xa0a0a0, 0x828282},
-        {QPalette::ButtonText, 0xa0a0a0, 0x828282}, {QPalette::Highlight, 0xb8b8b8, 0x4b4b4b},
+        {QPalette::WindowText, 0xa0a0a0, 0x828282, 0xa6a6a6},
+        {QPalette::Text, 0xa0a0a0, 0x828282, 0xa6a6a6},
+        {QPalette::ButtonText, 0xa0a0a0, 0x828282, 0xa6a6a6},
+        {QPalette::Highlight, 0xb8b8b8, 0x4b4b4b, 0x4b4b4b},
     };
-    const auto pick = [theme](const Colours &colours) { return QColor(theme == Theme::Dark ? colours.dark : colours.light); };
+    const auto pick = [theme](const Colours &colours) {
+        return QColor(theme == Theme::Light ? colours.light : theme == Theme::Dark ? colours.dark : colours.strong);
+    };
     QPalette palette;
     for (const auto &colours : ALWAYS)
         palette.setColor(colours.role, pick(colours));
@@ -40,17 +58,24 @@ double smallestText() {
 #ifdef Q_OS_MACOS
     // Not where Qt draws without the system's own fonts, as in the tests: its text is 9 pt there, as on the other systems.
     if (QGuiApplication::platformName() == QLatin1String("cocoa"))
-        return 11;
+        return scaled(11.0);
 #endif
-    return 8;
+    return scaled(8.0);
 }
 
 QFont smallFont(QFont font, double smallest) {
-    font.setPointSizeF(std::max(font.pointSizeF() - 1.5, smallest));
+    font.setPointSizeF(std::max(font.pointSizeF() - scaled(1.5), smallest));
     return font;
 }
 
 ViewColours viewColours(const QPalette &palette) {
+    if (palette.window().color() == Qt::black) // high contrast, where every line is light and every ground nearly black
+        return {.background = QColor(Qt::black), .face = QColor(0x3a3a3a), .edge = QColor(0xffffff),
+                .hoverFace = QColor(0x1f5a7a), .hoverEdge = QColor(0x7fd4ff), .accentFace = QColor(0x5c4d00), .accent = QColor(0xffe14d),
+                .plane = QColor(255, 255, 255, 24), .planeEdge = QColor(0xc8c8c8), .cube = QColor(0x2a2a2a), .cubeCurrent = QColor(0x1f5a7a),
+                .cubeEdge = QColor(0xffffff), .cubeText = QColor(0xffffff), .corner = QColor(Qt::black),
+                .axes = {{{QColor(0xff8f8f), QColor(0x8f3f45)}, {QColor(0x7cf08f), QColor(0x33804a)}, {QColor(0x8fd0ff), QColor(0x3a70a8)}}},
+                .axisLetter = QColor(Qt::black)};
     if (palette.window().color().lightness() < 128)
         return {.background = QColor(0x26292d), .face = QColor(0x5a626b), .edge = QColor(0xe4e8ec),
                 .hoverFace = QColor(0x55788f), .hoverEdge = QColor(0x9ad4f7), .accentFace = QColor(0x2c5f9e), .accent = QColor(0x6fb4ff),
@@ -66,16 +91,49 @@ ViewColours viewColours(const QPalette &palette) {
             .axisLetter = QColor(0xffffff)};
 }
 
-void useTheme(Theme theme) {
-    QApplication::setStyle(QStringLiteral("fusion"));
-    QApplication::setPalette(themePalette(theme)); // also replaces the colours macOS gives to single sorts of controls
+namespace {
+
+Theme &themeNow() {
+    static Theme theme = Theme::Light;
+    return theme;
 }
 
-void followSystemTheme() {
-    const auto follow = [] {
-        useTheme(QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark ? Theme::Dark : Theme::Light);
+Theme systemTheme() {
+    return QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark ? Theme::Dark : Theme::Light;
+}
+
+} // namespace
+
+Theme currentTheme() { return themeNow(); }
+
+void useTheme(Theme theme) {
+    themeNow() = theme;
+    if (interfaceScale() == 1 && theme != Theme::HighContrast)
+        QApplication::setStyle(QStringLiteral("fusion"));
+    else
+        QApplication::setStyle(new InterfaceStyle(theme == Theme::HighContrast)); // the app owns it
+    QApplication::setPalette(themePalette(theme)); // also replaces the colours macOS gives to single sorts of controls
+    applyInterfaceFonts();                         // a change of the system's colours also gives macOS's fonts back
+}
+
+void followAppearance(Settings &settings) {
+    const auto showTheme = [&settings] {
+        const auto choice = settings.theme();
+        auto *hints = QGuiApplication::styleHints();
+        // So that what the system draws, such as the title bar, goes with it.
+        if (choice == ThemeChoice::System)
+            hints->unsetColorScheme();
+        else
+            hints->setColorScheme(choice == ThemeChoice::Light ? Qt::ColorScheme::Light : Qt::ColorScheme::Dark);
+        useTheme(choice == ThemeChoice::System  ? systemTheme()
+                 : choice == ThemeChoice::Light ? Theme::Light
+                 : choice == ThemeChoice::Dark  ? Theme::Dark
+                                                : Theme::HighContrast);
     };
-    follow();
-    // Queued: Qt first gives the app the system's own colours, and these have to come after them.
-    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, qApp, follow, Qt::QueuedConnection);
+    setInterfaceScale(settings.scale());
+    showTheme();
+    // Queued: a choice comes from a control that is still being clicked, and Qt gives the app the system's colours first.
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, &settings, showTheme, Qt::QueuedConnection);
+    QObject::connect(&settings, &Settings::themeChanged, &settings, showTheme, Qt::QueuedConnection);
+    QObject::connect(&settings, &Settings::scaleChanged, &settings, [&settings] { setInterfaceScale(settings.scale()); }, Qt::QueuedConnection);
 }

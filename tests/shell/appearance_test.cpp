@@ -1,0 +1,413 @@
+// The interface scale, the themes and less motion (R-APP-026), on every screen that is built, in the smallest window there is.
+#include "camera_turn.h"
+#include "graphics.h"
+#include "interface_scale.h"
+#include "screen_check.h"
+#include "screen_states.h"
+#include "settings_dialog.h"
+#include "short_label.h"
+#include "start_window.h"
+#include "theme.h"
+#include "viewport.h"
+
+#include <QAbstractButton>
+#include <QAbstractScrollArea>
+#include <QAbstractSpinBox>
+#include <QAction>
+#include <QApplication>
+#include <QComboBox>
+#include <QDir>
+#include <QFile>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QRadioButton>
+#include <QScreen>
+#include <QScrollArea>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTimer>
+#include <QtTest>
+
+#include <algorithm>
+#include <cmath>
+#include <initializer_list>
+#include <iterator>
+#include <utility>
+
+namespace {
+
+using Qt::StringLiterals::operator""_s;
+
+constexpr QSize SMALLEST{1280, 800}; // UXR-SHELL-004 C3
+constexpr int SCALES[] = {100, 125, 150, 175, 200};
+
+QString nameOf(const QWidget &part) {
+    QString text;
+    if (const auto *button = qobject_cast<const QAbstractButton *>(&part))
+        text = button->text();
+    if (const auto *label = qobject_cast<const QLabel *>(&part))
+        text = label->text();
+    return QLatin1StringView(part.metaObject()->className()) + u" \""_s + (part.objectName().isEmpty() ? text : part.objectName()) + u'"';
+}
+
+bool isControl(const QWidget &part) {
+    return qobject_cast<const QAbstractButton *>(&part) || qobject_cast<const QComboBox *>(&part) || qobject_cast<const QLineEdit *>(&part)
+           || qobject_cast<const QAbstractSpinBox *>(&part);
+}
+
+/** The area that scrolls a part into view, or nothing. */
+const QWidget *scrollsIn(const QWidget &part) {
+    for (const auto *above = part.parentWidget(); above && !part.isWindow(); above = above->parentWidget()) {
+        if (const auto *area = qobject_cast<const QAbstractScrollArea *>(above); area && area->viewport()->isAncestorOf(&part))
+            return area;
+        if (above->isWindow())
+            break;
+    }
+    return nullptr;
+}
+
+QRect placeIn(const QWidget &part, const QWidget &window) { return {part.mapTo(&window, QPoint()), part.size()}; }
+
+/** The parts that can be seen, or scrolled to. What stands in a window of its own over this one is not among them. */
+QList<QWidget *> partsOf(const QWidget &window) {
+    auto parts = window.findChildren<QWidget *>();
+    parts.removeIf([&](const QWidget *part) { return !part->isVisible() || part->window() != &window; });
+    return parts;
+}
+
+/** What is cut off, outside the window, or on top of something else. */
+QStringList problemsOf(const QWidget &window) {
+    QStringList problems;
+    const auto parts = partsOf(window);
+    for (const auto *part : parts) {
+        const auto needed = part->sizeHint();
+        if (const auto *label = qobject_cast<const QLabel *>(part); label && !label->text().isEmpty()) {
+            if (qobject_cast<const ShortLabel *>(label)) {
+                const auto shown = label->fontMetrics().horizontalAdvance(label->text()) <= label->contentsRect().width();
+                if (!shown && label->toolTip().isEmpty())
+                    problems << nameOf(*part) + u" is shortened and does not say the rest"_s;
+            } else if (label->wordWrap() ? label->heightForWidth(label->width()) > label->height()
+                                         : needed.width() > label->width() || needed.height() > label->height()) {
+                problems << nameOf(*part) + u" has no room for its text, %1x%2 of %3x%4"_s.arg(part->width()).arg(part->height()).arg(needed.width()).arg(needed.height());
+            }
+        }
+        if (const auto *button = qobject_cast<const QAbstractButton *>(part); button && !button->text().isEmpty()) {
+            const auto letters = button->fontMetrics().size(Qt::TextShowMnemonic, button->text());
+            if ((needed.width() > button->width() && !button->toolTip().contains(button->accessibleName())) || letters.height() > button->height())
+                problems << nameOf(*part) + u" has no room for its text, %1x%2 of %3x%4"_s.arg(part->width()).arg(part->height()).arg(needed.width()).arg(needed.height());
+        }
+        if (!isControl(*part) && !qobject_cast<const QLabel *>(part))
+            continue;
+        const auto *area = scrollsIn(*part);
+        const auto place = placeIn(area ? *area : *part, window);
+        if (!window.rect().contains(place))
+            problems << nameOf(*part) + u" is not inside the window"_s;
+        if (const auto *scroll = qobject_cast<const QScrollArea *>(area)) {
+            if (!scroll->widget()->rect().contains(placeIn(*part, *scroll->widget())))
+                problems << nameOf(*part) + u" cannot be scrolled to"_s;
+        }
+    }
+    QList<const QWidget *> solid;
+    std::copy_if(parts.begin(), parts.end(), std::back_inserter(solid), [](const QWidget *part) {
+        const auto *label = qobject_cast<const QLabel *>(part);
+        return (isControl(*part) && !part->parentWidget()->inherits("AxisWidget")) || (label && !label->text().isEmpty()); // its balls pass each other
+    });
+    for (qsizetype i = 0; i < solid.size(); ++i)
+        for (qsizetype j = i + 1; j < solid.size(); ++j) {
+            const auto &a = *solid[i], &b = *solid[j];
+            if (a.isAncestorOf(&b) || b.isAncestorOf(&a) || scrollsIn(a) != scrollsIn(b))
+                continue;
+            if (placeIn(a, window).intersects(placeIn(b, window)))
+                problems << nameOf(a) + u" is on top of "_s + nameOf(b);
+        }
+    return problems;
+}
+
+/** A part of a window: what it is, where, and how large its letters are. */
+struct Place {
+    QString name;
+    QRect at;
+    double letters;
+};
+
+/** Where everything is, to compare a window that changed with one that was opened so. */
+QList<Place> placesIn(const QWidget &window) {
+    QList<Place> places;
+    for (const auto *part : partsOf(window)) {
+        if (part->inherits("QScrollBar") || part->objectName().startsWith(u"qt_scrollarea_"))
+            continue; // a text that just fits may get one or not
+        const bool random = part->inherits("ShortLabel") && part->objectName().isEmpty(); // the path of a test's own folder
+        places << Place{random ? QString() : nameOf(*part), placeIn(*part, window), part->font().pointSizeF()};
+    }
+    return places;
+}
+
+/** Where two windows differ by more than a line of text may move what is below it. */
+QStringList differences(const QList<Place> &now, const QList<Place> &wanted) {
+    if (now.size() != wanted.size())
+        return {u"%1 parts and not %2"_s.arg(now.size()).arg(wanted.size())};
+    QStringList found;
+    const int near = scaled(24);
+    for (qsizetype i = 0; i < now.size(); ++i) {
+        const auto &a = now[i], &b = wanted[i];
+        const auto corners = [&](QPoint by) { return std::max(std::abs(by.x()), std::abs(by.y())) <= near; };
+        if (a.name != b.name || std::abs(a.letters - b.letters) > 0.01 || !corners(a.at.topLeft() - b.at.topLeft())
+            || !corners(a.at.bottomRight() - b.at.bottomRight()))
+            found << u"%1 at %2,%3 size %4x%5 letters %6, and not %7 at %8,%9"_s.arg(a.name).arg(a.at.x()).arg(a.at.y()).arg(a.at.width())
+                             .arg(a.at.height()).arg(a.letters).arg(b.name).arg(b.at.x()).arg(b.at.y())
+                         + u" size %1x%2 letters %3"_s.arg(b.at.width()).arg(b.at.height()).arg(b.letters);
+    }
+    return found;
+}
+
+void settle() {
+    for (int i = 0; i < 5; ++i)
+        QApplication::processEvents();
+}
+
+/** A screen in the smallest window. Dialogs take the size they need. */
+Opened openSmall(const QString &screen, const QString &state) {
+    auto opened = openScreen(screen, state);
+    if (opened.window)
+        takePicture(*opened.window, SMALLEST);
+    settle();
+    return opened;
+}
+
+} // namespace
+
+class AppearanceTest : public QObject {
+    Q_OBJECT
+private slots:
+    void init() {
+        setInterfaceScale(100);
+        useTheme(Theme::Light);
+    }
+    void cleanupTestCase() { setInterfaceScale(100); }
+
+    void everyScreen_data();
+    void everyScreen();
+    void theChoicesAreKept();
+    void oldAndDamagedSettings();
+    void theDialogWorksAtOnce();
+    void aScaleThatIsTooLargeCanBeUndone();
+    void highContrast();
+    void lessMotion();
+};
+
+void AppearanceTest::everyScreen_data() {
+    QTest::addColumn<QString>("screen");
+    QTest::addColumn<QString>("state");
+    QStringList mistakes;
+    for (const auto &screen : readScreens(QStringLiteral(HACKCAD_SCREENS), mistakes))
+        for (const auto &state : screen.states())
+            QTest::newRow(qPrintable(screen.id + u' ' + state)) << screen.id << state;
+    QCOMPARE(mistakes, QStringList());
+}
+
+// R-APP-026 TC-1
+void AppearanceTest::everyScreen() {
+    QFETCH(const QString, screen);
+    QFETCH(const QString, state);
+    if (const auto missing = missingGraphics(); !missing.isEmpty() && screen.startsWith(u"SCR-SHELL-0") && screen != u"SCR-SHELL-01" && screen != u"SCR-SHELL-04") {
+        QVERIFY2(!graphicsRequired(), qPrintable(missing));
+        QSKIP(qPrintable(missing));
+    }
+    const bool isScreen = screen != u"SCR-PARAM-02"; // which is a row of fields that the test puts beside each other
+    const auto opened = openSmall(screen, state);
+    QVERIFY(opened.window);
+    auto &window = *opened.window;
+    const auto atFirst = placesIn(window);
+    for (const auto *part : partsOf(window))
+        if (screen.startsWith(u"DLG") && isControl(*part) && !isControl(*part->parentWidget()))
+            QVERIFY2(part->width() >= 24 && part->height() >= 24, qPrintable(nameOf(*part) + u" is %1x%2"_s.arg(part->width()).arg(part->height())));
+    for (const int percent : SCALES) {
+        setInterfaceScale(percent);
+        settle();
+        const auto problems = problemsOf(window);
+        QVERIFY2(problems.isEmpty(), qPrintable(u"At %1 %:\n   "_s.arg(percent) + problems.join(u"\n   "_s)));
+        if (!isScreen)
+            continue;
+        QVERIFY2(window.width() <= window.screen()->size().width() && window.height() <= window.screen()->size().height(),
+                 qPrintable(u"At %1 %: %2x%3"_s.arg(percent).arg(window.width()).arg(window.height())));
+        const auto fresh = openSmall(screen, state);
+        const auto others = differences(placesIn(window), placesIn(*fresh.window));
+        QVERIFY2(others.isEmpty(), qPrintable(u"Changed to %1 % and opened so:\n   "_s.arg(percent) + others.join(u"\n   "_s)));
+    }
+    setInterfaceScale(100);
+    settle();
+    const auto others = differences(placesIn(window), atFirst);
+    QVERIFY2(others.isEmpty() || !isScreen, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
+}
+
+void AppearanceTest::theChoicesAreKept() {
+    QTemporaryDir folder;
+    const auto file = folder.filePath(u"settings.ini"_s);
+    {
+        Settings settings(file);
+        QCOMPARE(settings.scale(), 100);
+        QCOMPARE(settings.theme(), ThemeChoice::System);
+        QSignalSpy scale(&settings, &Settings::scaleChanged), theme(&settings, &Settings::themeChanged);
+        settings.setScale(175);
+        settings.setScale(175);
+        settings.setTheme(ThemeChoice::HighContrast);
+        QCOMPARE(scale.count(), 1);
+        QCOMPARE(theme.count(), 1);
+        QCOMPARE(interfaceScale(), 1); // nobody follows these settings
+    }
+    Settings again(file);
+    QCOMPARE(again.scale(), 175);
+    QCOMPARE(again.theme(), ThemeChoice::HighContrast);
+    followAppearance(again);
+    QCOMPARE(interfaceScale(), 1.75);
+    QCOMPARE(currentTheme(), Theme::HighContrast);
+}
+
+// Settings from before there was a scale, and ones that a program or a person has spoiled.
+void AppearanceTest::oldAndDamagedSettings() {
+    const std::pair<const char *, int> files[] = {{"180", 175}, {"9000", 200}, {"-3", 100}, {"\"large\"", 100}, {"null", 100}, {nullptr, 100}};
+    for (const auto &[value, scale] : files) {
+        QTemporaryDir folder;
+        const auto ini = folder.filePath(u"settings.ini"_s);
+        {
+            Settings settings(ini, [] { return 1000; }); // a time that does not have the number in it
+            settings.setNavigation(Navigation::Fusion);
+            if (value) {
+                settings.setScale(175);
+                settings.setTheme(ThemeChoice::Dark);
+            }
+        }
+        const auto written = QDir(folder.path()).entryInfoList({u"*.json"_s}, QDir::Files);
+        QCOMPARE(written.size(), 1);
+        QFile file(written.first().filePath());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        auto text = file.readAll();
+        file.close();
+        QCOMPARE(text.contains("interfaceScale"), value != nullptr);
+        text.replace("175", value).replace("\"dark\"", "\"pink\"");
+        QVERIFY(file.open(QIODevice::WriteOnly) && file.write(text) == text.size());
+        file.close();
+        Settings settings(ini);
+        QCOMPARE(settings.navigation(), Navigation::Fusion);
+        QCOMPARE(settings.scale(), scale);
+        QCOMPARE(settings.theme(), ThemeChoice::System);
+    }
+}
+
+// DLG-SHELL-03.E1 and I2
+void AppearanceTest::theDialogWorksAtOnce() {
+    Settings settings;
+    followAppearance(settings);
+    ProjectTypes types(settings);
+    SettingsDialog dialog(settings, types);
+    dialog.show();
+    auto *scale = dialog.findChild<QComboBox *>(u"interfaceScale"_s);
+    QStringList steps;
+    for (int i = 0; i < scale->count(); ++i)
+        steps << scale->itemText(i);
+    QCOMPARE(steps, (QStringList{u"100 %"_s, u"125 %"_s, u"150 %"_s, u"175 %"_s, u"200 %"_s}));
+    const auto letters = scale->font().pointSizeF();
+    const auto height = scale->height();
+    for (int i = 1; i < scale->count(); ++i) {
+        QTest::keyClick(scale, Qt::Key_Down);
+        QTRY_COMPARE(interfaceScale(), SCALES[i] / 100.0);
+        QCOMPARE(settings.scale(), SCALES[i]);
+        QTRY_COMPARE(scale->font().pointSizeF(), letters * SCALES[i] / 100);
+    }
+    QVERIFY(scale->height() > 1.5 * height);
+
+    const std::pair<const char *, Theme> themes[] = {{"themeDark", Theme::Dark}, {"themeHighContrast", Theme::HighContrast}, {"themeLight", Theme::Light}};
+    QList<QRgb> grounds;
+    for (const auto &[button, theme] : themes) {
+        dialog.findChild<QRadioButton *>(QLatin1StringView(button))->click();
+        QTRY_COMPARE(currentTheme(), theme);
+        QCOMPARE(QApplication::palette().window(), themePalette(theme).window());
+        grounds << takePicture(dialog, dialog.size()).pixel(2, 2);
+        QCOMPARE(interfaceScale(), 2); // and stays
+    }
+    QVERIFY(grounds[0] != grounds[1] && grounds[1] != grounds[2] && grounds[0] != grounds[2]);
+
+    const auto *language = dialog.findChild<QComboBox *>(u"language"_s);
+    QVERIFY(!language->isEnabled() && !language->toolTip().isEmpty()); // says why
+}
+
+// The way back, for a member whose screen is too small for what they chose: by the menu, and by the search.
+void AppearanceTest::aScaleThatIsTooLargeCanBeUndone() {
+    Project project;
+    Settings settings;
+    settings.setScale(200);
+    followAppearance(settings);
+    QCOMPARE(interfaceScale(), 2);
+    StartWindow window(project, settings);
+    window.resize(SMALLEST);
+    window.show();
+    int ways = 0;
+    const auto undo = [&] {
+        auto *dialog = qobject_cast<SettingsDialog *>(QApplication::activeModalWidget());
+        if (!dialog)
+            return;
+        settle();
+        auto *scale = dialog->findChild<QComboBox *>(u"interfaceScale"_s);
+        if (window.screen()->availableGeometry().contains(dialog->geometry()) && problemsOf(*dialog).isEmpty() && scale->isVisible()) {
+            QTest::keyClick(scale, Qt::Key_Home);
+            settle();
+            ways += settings.scale() == 100;
+        }
+        dialog->close();
+    };
+    QTimer::singleShot(0, &window, undo);
+    window.findChild<QAction *>(u"fileSettings"_s)->trigger();
+    QCOMPARE(ways, 1);
+    QTRY_COMPARE(interfaceScale(), 1);
+
+    settings.setScale(200);
+    QTRY_COMPARE(interfaceScale(), 2);
+    QTimer::singleShot(0, &window, undo);
+    window.showSetting(u"interfaceScale"_s); // what the search does with it
+    QCOMPARE(ways, 2);
+    const auto entries = SettingsDialog::searchEntries();
+    QVERIFY(std::any_of(entries.begin(), entries.end(), [](const auto &entry) { return entry.id == u"interfaceScale"; }));
+}
+
+// R-APP-026 TC-2; the texts and lines of the themes are compared in screens_test and viewport_render_test.
+void AppearanceTest::highContrast() {
+    const auto palette = themePalette(Theme::HighContrast);
+    for (const auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
+        QVERIFY(contrast(palette.color(QPalette::Disabled, role), palette.color(QPalette::Disabled, QPalette::Window)) >= 4.5);
+    Settings settings;
+    settings.setTheme(ThemeChoice::HighContrast);
+    followAppearance(settings);
+    const auto opened = openSmall(u"DLG-SHELL-03"_s, {});
+    QVERIFY(opened.window);
+    QCOMPARE(problemsOf(*opened.window), QStringList());
+}
+
+// R-APP-026 TC-4
+void AppearanceTest::lessMotion() {
+    for (const bool less : {false, true}) {
+        render::Camera camera{{0, 0, 0}, 0, 0, 100};
+        QWidget view;
+        view.show();
+        CameraTurn turn(camera, view, [less] { return less; });
+        QList<double> seen;
+        connect(&turn, &CameraTurn::moved, &view, [&] { seen << camera.azimuth; });
+        const auto start = camera;
+        auto wanted = camera;
+        wanted.azimuth = 90;
+        bool between = false;
+        for (int round = 0; round < 10 && !between; ++round) { // a busy computer may miss all steps of one turn
+            camera = start;
+            seen.clear();
+            turn.goTo(wanted);
+            QTRY_VERIFY(!turn.isRunning());
+            QCOMPARE(camera.azimuth, 90);
+            QVERIFY(!seen.isEmpty());
+            between = std::any_of(seen.begin(), seen.end(), [](double azimuth) { return azimuth > 0 && azimuth < 90; });
+        }
+        QCOMPARE(between, !less);
+    }
+}
+
+QTEST_MAIN(AppearanceTest)
+#include "appearance_test.moc"

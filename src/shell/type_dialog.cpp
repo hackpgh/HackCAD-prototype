@@ -1,6 +1,7 @@
 #include "type_dialog.h"
 
 #include "cards.h"
+#include "interface_scale.h"
 #include "pictures.h"
 #include "screen_part.h"
 #include "short_label.h"
@@ -31,12 +32,13 @@ constexpr int CARDS_IN_A_ROW = 4;
 /** A padlock in the colour of the text beside it. */
 class Lock : public QWidget {
 public:
-    Lock() { setFixedSize(12, 14); }
+    Lock() { setScaledFixedSize(*this, {12, 14}); }
 
 protected:
     void paintEvent(QPaintEvent *) override {
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
+        painter.scale(interfaceScale(), interfaceScale());
         const auto colour = palette().color(QPalette::PlaceholderText);
         painter.setPen(QPen(colour, 1.5));
         painter.drawArc(QRectF(3, 1, 6, 8), 0, 180 * 16);
@@ -84,13 +86,13 @@ TypeDialog::TypeDialog(Project &project, const ProjectTypes &types, QWidget *par
     auto *content = new QWidget;
     auto *parts = new QVBoxLayout(content);
     parts->setContentsMargins(0, 0, 0, 0);
-    parts->setSpacing(12);
+    setScaledSpacing(*parts, 12);
     const auto add = [parts](QLatin1StringView clause, const QString &title, QWidget *rows) {
         auto *part = new QWidget;
         nameScreenPart(*part, clause, title);
         auto *layout = new QVBoxLayout(part);
         layout->setContentsMargins(0, 0, 0, 0);
-        layout->setSpacing(12);
+        setScaledSpacing(*layout, 12);
         layout->addWidget(boldLabel(title));
         layout->addWidget(rows);
         parts->addWidget(part);
@@ -99,6 +101,7 @@ TypeDialog::TypeDialog(Project &project, const ProjectTypes &types, QWidget *par
     add(QLatin1StringView("DLG-SHELL-01.E1"), tr("Project type"), cards);
     add(QLatin1StringView("DLG-SHELL-01.E2"), tr("Tool sets"), makeToolSets());
     parts->addStretch();
+    makeRoomToHit(*content); // before anything asks how large it is
 
     auto *scroll = new QScrollArea; // for many types, or large letters on a small screen
     scroll->setFrameShape(QFrame::NoFrame);
@@ -123,8 +126,8 @@ TypeDialog::TypeDialog(Project &project, const ProjectTypes &types, QWidget *par
     bottom->addWidget(stays, 1);
     bottom->addWidget(buttons);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(16, 16, 16, 16);
-    layout->setSpacing(12);
+    setScaledMargins(*layout, 16);
+    setScaledSpacing(*layout, 12);
     layout->addWidget(scroll, 1);
     layout->addLayout(bottom);
 
@@ -140,8 +143,12 @@ TypeDialog::TypeDialog(Project &project, const ProjectTypes &types, QWidget *par
     showRows();
     if (auto *current = cards->findChild<QWidget *>(QStringLiteral("type-") + m_type))
         current->setFocus();
-    const auto wanted = content->sizeHint().expandedTo({734, 0}) + QSize(34, bottom->sizeHint().height() + 46);
-    resize(wanted.boundedTo(screen()->availableSize() - QSize(0, 40))); // with room for the title bar
+    const auto wanted = [content, bottom] {
+        return content->sizeHint().expandedTo({scaled(734), 0}) + QSize(scaled(34), bottom->sizeHint().height() + scaled(46));
+    };
+    makeRoomToHit(*this);
+    fitToScreen(*this, wanted());
+    fitWhenScaled(*this, wanted);
 }
 
 /** A card for each type; the one of the project is chosen and has the focus. */
@@ -149,7 +156,7 @@ QWidget *TypeDialog::makeTypes() {
     auto *cards = new QWidget;
     auto *grid = new QGridLayout(cards);
     grid->setContentsMargins(0, 0, 0, 0);
-    grid->setSpacing(10);
+    setScaledSpacing(*grid, 10);
     int i = 0;
     for (const auto &type : m_types.types()) {
         auto *card = new TypeCard(TypeCard::Small, pictureOfType(type.basedOn), type.name, type.summary);
@@ -172,12 +179,11 @@ QWidget *TypeDialog::makeToolSets() {
     auto *list = new QFrame;
     list->setFrameShape(QFrame::StyledPanel);
     auto *layout = new QVBoxLayout(list);
-    layout->setContentsMargins(1, 1, 1, 1);
+    setScaledMargins(*layout, 1);
     layout->setSpacing(0);
     auto sets = m_types.toolSets();
     const auto *type = m_types.type(m_type);
     std::stable_partition(sets.begin(), sets.end(), [&](const auto &set) { return type && type->toolSets.contains(set.id); });
-    int names = 110;
     for (const auto &set : std::as_const(sets)) {
         Row row{set.id, set.summary, new QWidget, new QCheckBox(set.name), new ShortLabel(ShortLabel::Takes), new Lock, quietLabel({}),
                 new Separator};
@@ -185,16 +191,15 @@ QWidget *TypeDialog::makeToolSets() {
         auto bold = row.choice->font();
         bold.setBold(true);
         row.choice->setFont(bold);
-        names = std::max(names, row.choice->sizeHint().width());
         row.text->setForegroundRole(QPalette::PlaceholderText);
         auto *line = new QHBoxLayout(row.widget);
-        line->setContentsMargins(8, 7, 8, 7);
-        line->setSpacing(10);
+        setScaledMargins(*line, 8, 7, 8, 7);
+        setScaledSpacing(*line, 10);
         line->addWidget(row.choice);
         line->addWidget(row.text, 1);
         line->addWidget(row.lock);
         line->addWidget(row.locked);
-        row.line->setFixedHeight(1);
+        whenScaled(*row.line, [line = row.line] { line->setFixedHeight(scaled(1)); });
         connect(row.choice, &QCheckBox::toggled, this, [this, id = set.id](bool on) {
             m_sets.removeAll(id);
             if (on)
@@ -211,8 +216,13 @@ QWidget *TypeDialog::makeToolSets() {
         layout->addWidget(row.widget);
         m_rows << row;
     }
-    for (const auto &row : std::as_const(m_rows))
-        row.choice->setMinimumWidth(names);
+    whenScaled(*this, [this] {
+        int names = scaled(110);
+        for (const auto &row : std::as_const(m_rows))
+            names = std::max(names, row.choice->sizeHint().width());
+        for (const auto &row : std::as_const(m_rows))
+            row.choice->setMinimumWidth(names);
+    });
     return list;
 }
 

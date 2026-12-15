@@ -13,6 +13,8 @@
 #include <QString>
 
 class QButtonGroup;
+class QBoxLayout;
+class QGridLayout;
 class QGroupBox;
 class QHBoxLayout;
 class QLabel;
@@ -46,12 +48,16 @@ signals:
     /** The member chose one of the last projects. */
     void recentWanted(const QString &path);
 
+protected:
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
     QWidget *makeTypes();
     QLayout *makeChoices();
     QLayout *makeRecent();
     QLayout *makeTemplates();
     QLayout *makeTutorial();
+    void arrange();
     void showTypes();
     void showType();
     void showToolSets();
@@ -67,7 +73,9 @@ private:
     QStringList m_toolSets;
     bool m_unitsChosen = false;
     QList<TypeCard *> m_cards;
-    QHBoxLayout *m_cardRow, *m_setRow, *m_templateRow;
+    QGridLayout *m_cardGrid;
+    QBoxLayout *m_choiceRow, *m_columns; ///< Below each other when the letters are large for the window.
+    QHBoxLayout *m_setRow, *m_templateRow;
     QVBoxLayout *m_recentList;
     QLineEdit *m_name;
     QLabel *m_nameProblem, *m_openProblem;

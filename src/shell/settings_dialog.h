@@ -18,7 +18,7 @@ class QStackedWidget;
 class TesterReports;
 
 /**
- * The settings, DLG-SHELL-03, of which the pages "Navigation", "Learning", "Files" and "Tester reports" are built. A choice applies
+ * The settings, DLG-SHELL-03, of which the pages "Appearance", "Navigation", "Learning", "Files" and "Tester reports" are built. A choice applies
  * at once.
  */
 class SettingsDialog : public QDialog {
@@ -43,6 +43,7 @@ private:
     };
 
     void addPage(QLatin1StringView clause, const QString &title, QWidget &page);
+    QWidget *appearancePage();
     QWidget *navigationPage();
     QWidget *learningPage();
     QWidget *filesPage();

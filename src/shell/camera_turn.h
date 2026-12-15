@@ -9,6 +9,7 @@
 #include <QObject>
 #include <QVariantAnimation>
 
+#include <functional>
 #include <optional>
 
 /**
@@ -18,8 +19,14 @@
 class CameraTurn : public QObject {
     Q_OBJECT
 public:
-    /** Moves a camera, which must live longer, while the widget that shows it is visible. */
-    CameraTurn(render::Camera &camera, QWidget &view);
+    /**
+     * Moves a camera, which must live longer, while the widget that shows it is visible. Tests can say themselves whether less
+     * motion is wanted (R-APP-026 C6).
+     */
+    CameraTurn(render::Camera &camera, QWidget &view, std::function<bool()> wantsNoMotion = systemWantsNoMotion);
+
+    /** Whether the system asks for less motion. */
+    static bool systemWantsNoMotion();
 
     /** Whether the camera is on its way. */
     bool isRunning() const { return m_steps.state() == QAbstractAnimation::Running; }
@@ -43,6 +50,7 @@ private:
     render::Camera &m_camera;
     QWidget &m_view;
     render::Camera m_from, m_to;
+    std::function<bool()> m_wantsNoMotion;
     std::optional<render::Vec3> m_around;
     QVariantAnimation m_steps;
 };

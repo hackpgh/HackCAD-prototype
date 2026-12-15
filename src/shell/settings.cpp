@@ -1,5 +1,6 @@
 #include "settings.h"
 
+#include "interface_scale.h"
 #include "report.h"
 
 #include <QDebug>
@@ -15,11 +16,17 @@
 namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
-    ALL_TOOLS("allTools"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"); // of the member
+    ALL_TOOLS("allTools"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"),
+    THEME("theme"), SCALE("interfaceScale"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
     PANELS("panels");
 constexpr QLatin1StringView REPORT_REPOSITORY("reports/repository"), DEFAULT_REPOSITORY("hackpgh/HackCAD-prototype");
+/** The themes by the names they have in the profile. */
+constexpr std::pair<ThemeChoice, QLatin1StringView> THEMES[] = {{ThemeChoice::System, QLatin1StringView("system")},
+                                                               {ThemeChoice::Light, QLatin1StringView("light")},
+                                                               {ThemeChoice::Dark, QLatin1StringView("dark")},
+                                                               {ThemeChoice::HighContrast, QLatin1StringView("highContrast")}};
 constexpr int RECENT_COUNT = 10, RECENT_TOOL_COUNT = 5;
 
 /** Whether two absolute paths are spellings of one file: where letter case makes no difference, the file system says so. */
@@ -45,6 +52,10 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit shrunkGroupsChanged();
         else if (name == CORNER)
             emit cornerWidgetChanged();
+        else if (name == THEME)
+            emit themeChanged();
+        else if (name == SCALE)
+            emit scaleChanged();
     });
     connect(&m_profile, &ProfileStore::reachChanged, this, &Settings::profileFolderChanged);
     if (file.isEmpty())
@@ -129,6 +140,29 @@ CornerWidget Settings::cornerWidget() const {
 void Settings::setCornerWidget(CornerWidget widget) {
     if (widget != cornerWidget())
         m_profile.set(CORNER, QString(widget == CornerWidget::Axes ? AXES : CUBE));
+}
+
+ThemeChoice Settings::theme() const {
+    const auto chosen = m_profile.value(THEME, QString()).toString();
+    for (const auto &[theme, name] : THEMES)
+        if (chosen == name)
+            return theme;
+    return ThemeChoice::System; // also for a name of a later version
+}
+
+void Settings::setTheme(ThemeChoice theme) {
+    if (theme == this->theme())
+        return;
+    for (const auto &[choice, name] : THEMES)
+        if (choice == theme)
+            m_profile.set(THEME, QString(name));
+}
+
+int Settings::scale() const { return nearestScale(m_profile.value(SCALE, SMALLEST_SCALE).toInt(SMALLEST_SCALE)); }
+
+void Settings::setScale(int percent) {
+    if (const int nearest = nearestScale(percent); nearest != scale())
+        m_profile.set(SCALE, nearest);
 }
 
 void Settings::setSpaceFolder(const QString &folder) {

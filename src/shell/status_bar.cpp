@@ -1,5 +1,6 @@
 #include "status_bar.h"
 
+#include "interface_scale.h"
 #include "screen_part.h"
 
 #include <QAccessible>
@@ -58,8 +59,8 @@ StatusBar::StatusBar(Project &project, const Selection *selection, QWidget *pare
     m_warning->setFont(bold);
 
     auto *layout = new QHBoxLayout(m_save);
-    layout->setContentsMargins(6, 2, 6, 2);
-    layout->setSpacing(4);
+    setScaledMargins(*layout, 6, 2, 6, 2);
+    setScaledSpacing(*layout, 4);
     for (auto *label : {m_warning, m_state, m_copy})
         layout->addWidget(label);
     addWidget(m_save);

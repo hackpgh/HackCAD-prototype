@@ -1,5 +1,6 @@
 #include "view_cube.h"
 
+#include "interface_scale.h"
 #include "theme.h"
 
 #include <QPainter>
@@ -13,7 +14,7 @@ namespace {
 using render::StandardView;
 using render::Vec3;
 
-constexpr double CORNER = 4.5; // radius in pixels; a click a little beside it counts too
+constexpr double CORNER = 4.5; // radius in pixels at 100 %; a click a little beside it counts too
 
 /** A side of the cube: outward, and the two directions in which its name is written. */
 struct Side {
@@ -55,7 +56,7 @@ render::Direction directionOf(int part) {
 
 } // namespace
 
-ViewCube::ViewCube(QWidget *parent) : QWidget(parent) { setFixedSize(sizeHint()); }
+ViewCube::ViewCube(QWidget *parent) : QWidget(parent) { setScaledFixedSize(*this, {78, 78}); }
 
 void ViewCube::setCamera(const render::Camera &camera) {
     if (camera.azimuth == m_camera.azimuth && camera.elevation == m_camera.elevation && camera.tilt == m_camera.tilt)
@@ -65,14 +66,14 @@ void ViewCube::setCamera(const render::Camera &camera) {
 }
 
 QPointF ViewCube::place(const Vec3 &point) const {
-    const double scale = (width() / 2.0 - CORNER - 1) / std::sqrt(3.0); // a corner can point straight at the side
+    const double scale = (width() / 2.0 - scaled(CORNER + 1)) / std::sqrt(3.0); // a corner can point straight at the side
     return {width() / 2.0 + dot(point, m_camera.right()) * scale, height() / 2.0 - dot(point, m_camera.up()) * scale};
 }
 
 int ViewCube::partAt(const QPointF &at) const {
     const Vec3 back = m_camera.back();
     for (int part = int(SIDES.size()); part < PARTS; ++part) {
-        if (isSeen(part, back) && QLineF(place(cornerOf(part)), at).length() <= CORNER + 1.5)
+        if (isSeen(part, back) && QLineF(place(cornerOf(part)), at).length() <= scaled(CORNER + 1.5))
             return part;
     }
     for (int part = 0; part < int(SIDES.size()); ++part) {
@@ -127,7 +128,7 @@ void ViewCube::paintEvent(QPaintEvent *) {
         auto ground = part == m_hovered ? colours.hoverFace : current ? colours.cubeCurrent : colours.cube;
         if (part != m_hovered && !current)
             ground = ground.darker(int(100 + 22 * (1 - facing)));
-        painter.setPen(current ? QPen(colours.accent, 2) : QPen(colours.cubeEdge, 1));
+        painter.setPen(current ? QPen(colours.accent, scaled(2.0)) : QPen(colours.cubeEdge, scaled(1.0)));
         painter.setBrush(ground);
         painter.drawPolygon(QPolygonF{{place(side.outward - side.right - side.up), place(side.outward + side.right - side.up),
                                        place(side.outward + side.right + side.up), place(side.outward - side.right + side.up)}});
@@ -136,10 +137,10 @@ void ViewCube::paintEvent(QPaintEvent *) {
         painter.save();
         const QPointF middle = place(side.outward), right = place(side.outward + side.right) - middle,
                       up = place(side.outward + side.up) - middle;
-        const double scale = (width() / 2.0 - CORNER - 1) / std::sqrt(3.0);
+        const double scale = (width() / 2.0 - scaled(CORNER + 1)) / std::sqrt(3.0);
         painter.setTransform(QTransform(right.x() / scale, right.y() / scale, -up.x() / scale, -up.y() / scale, middle.x(), middle.y()), true);
         auto font = painter.font();
-        font.setPixelSize(11);
+        font.setPixelSize(scaled(11));
         painter.setFont(font);
         painter.setPen(colours.cubeText);
         painter.drawText(QRectF(-scale, -scale, 2 * scale, 2 * scale), Qt::AlignCenter, tr(side.name));
@@ -149,8 +150,9 @@ void ViewCube::paintEvent(QPaintEvent *) {
         if (!isSeen(part, back))
             continue;
         const bool hovered = part == m_hovered;
-        painter.setPen(QPen(hovered ? colours.accent : colours.cubeEdge, 1));
+        painter.setPen(QPen(hovered ? colours.accent : colours.cubeEdge, scaled(1.0)));
         painter.setBrush(hovered ? colours.hoverFace : colours.corner);
-        painter.drawEllipse(place(cornerOf(part)), hovered ? CORNER : CORNER - 1.3, hovered ? CORNER : CORNER - 1.3);
+        const double radius = scaled(hovered ? CORNER : CORNER - 1.3);
+        painter.drawEllipse(place(cornerOf(part)), radius, radius);
     }
 }

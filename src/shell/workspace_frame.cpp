@@ -1,6 +1,7 @@
 #include "workspace_frame.h"
 
 #include "command_search.h"
+#include "interface_scale.h"
 #include "model_tree.h"
 #include "screen_part.h"
 #include "short_label.h"
@@ -27,7 +28,7 @@
 
 namespace {
 
-constexpr int NARROW = 1440; ///< A window less wide has rails instead of side panels.
+constexpr int NARROW = 1440; ///< A window less wide, at 100 %, has rails instead of side panels.
 
 /** A label whose text may be cut, so that it never makes the window wider. */
 QLabel *smallLabel(const char *name) {
@@ -43,7 +44,7 @@ QLabel *smallLabel(const char *name) {
 QSize WorkspaceTabs::tabSizeHint(int index) const {
     auto bold = font();
     bold.setBold(true); // always, so that the tabs stay where they are when another one gets bold
-    return {QFontMetrics(bold).horizontalAdvance(tabText(index)) + 24, 30};
+    return {QFontMetrics(bold).horizontalAdvance(tabText(index)) + std::min(scaled(24), 32), scaled(30)}; // with large letters little around them
 }
 
 void WorkspaceTabs::paintEvent(QPaintEvent *) {
@@ -57,11 +58,11 @@ void WorkspaceTabs::paintEvent(QPaintEvent *) {
         painter.setPen(palette().color(QPalette::WindowText));
         painter.drawText(place, Qt::AlignCenter, tabText(i));
         if (current) {
-            painter.fillRect(QRect(place.left() + 6, place.bottom() - 2, place.width() - 12, 3), palette().highlight());
+            painter.fillRect(QRect(place.left() + scaled(6), place.bottom() + 1 - scaled(3), place.width() - scaled(12), scaled(3)), palette().highlight());
             if (hasFocus()) {
                 QStyleOptionFocusRect focus;
                 focus.initFrom(this);
-                focus.rect = place.adjusted(3, 3, -3, -5);
+                focus.rect = place.adjusted(scaled(3), scaled(3), -scaled(3), -scaled(5));
                 style()->drawPrimitive(QStyle::PE_FrameFocusRect, &focus, &painter, this);
             }
         }
@@ -98,7 +99,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     auto *hint = new QWidget;
     nameScreenPart(*hint, QLatin1StringView("SCR-SHELL-02.E10"), tr("Hint bar"));
     auto *hintRow = new QHBoxLayout(hint);
-    hintRow->setContentsMargins(6, 6, 6, 6);
+    setScaledMargins(*hintRow, 6);
     m_hint = new ShortLabel(ShortLabel::Takes);
     m_hint->setObjectName(QStringLiteral("hint"));
     hintRow->addWidget(m_hint, 1);
@@ -143,6 +144,10 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     });
     showProject();
     start();
+    whenScaled(*this, [this] {
+        if (testAttribute(Qt::WA_Resized)) // a hidden window hears nothing else
+            m_area->setNarrow(width() < scaled(NARROW));
+    });
 }
 
 const QString &WorkspaceFrame::toolSet() const { return m_toolBar->set(); }
@@ -151,8 +156,8 @@ const QString &WorkspaceFrame::toolSet() const { return m_toolBar->set(); }
 QWidget *WorkspaceFrame::makeTop() {
     auto *top = new QWidget;
     auto *row = new QHBoxLayout(top);
-    row->setContentsMargins(6, 2, 6, 2);
-    row->setSpacing(8);
+    setScaledMargins(*row, 6, 2, 6, 2);
+    setScaledSpacing(*row, 8);
     m_tabs = new WorkspaceTabs;
     nameScreenPart(*m_tabs, QLatin1StringView("SCR-SHELL-02.E1"), tr("Workspace tabs"));
     for (const auto workspace : {Model, Assembly, Drawing, Cam, Print}) {
@@ -175,8 +180,10 @@ QWidget *WorkspaceFrame::makeTop() {
     nameScreenPart(*m_type, QLatin1StringView("SCR-SHELL-02.E2"), tr("Project type"));
     m_type->setAutoRaise(true);
     m_type->setPopupMode(QToolButton::InstantPopup);
-    m_type->setStyleSheet(QStringLiteral("QToolButton::menu-indicator { image: none; }"));
-    m_type->setMinimumHeight(26);
+    whenScaled(*m_type, [this] {
+        m_type->setStyleSheet(QStringLiteral("QToolButton::menu-indicator { image: none; }")); // again, as it keeps the letters it was set with
+        m_type->setMinimumHeight(scaled(26));
+    });
     m_type->setFocusPolicy(Qt::TabFocus);
     m_typeMenu = new QMenu(m_type);
     m_typeMenu->setToolTipsVisible(true);
@@ -186,10 +193,10 @@ QWidget *WorkspaceFrame::makeTop() {
 
     m_searchField = new SearchField;
     nameScreenPart(*m_searchField, QLatin1StringView("SCR-SHELL-02.E3"), tr("Command search"));
-    m_searchField->setPlaceholderText(tr("Search tools, parts, settings, help   %1")
-                                   .arg(QKeySequence(Qt::CTRL | Qt::Key_K).toString(QKeySequence::NativeText)));
-    m_searchField->setMaximumWidth(330);
-    m_searchField->setMinimumWidth(120);
+    m_searchField->setWords(tr("Search tools, parts, settings, help"), QKeySequence(Qt::CTRL | Qt::Key_K).toString(QKeySequence::NativeText),
+                            tr("Search"));
+    setScaledMaximumWidth(*m_searchField, 330);
+    whenScaled(*m_searchField, [this] { m_searchField->setMinimumWidth(std::min(scaled(120), 160)); }); // "Search" in large letters
     connect(m_searchField, &SearchField::searchWanted, this, &WorkspaceFrame::searchFor);
     row->addWidget(m_searchField, 4);
     row->addStretch(1);
@@ -202,8 +209,8 @@ QWidget *WorkspaceFrame::makeProperties() {
     properties->setFrameShape(QFrame::StyledPanel);
     properties->setFocusPolicy(Qt::TabFocus); // a region that F6 reaches, though it has no fields yet
     auto *layout = new QVBoxLayout(properties);
-    layout->setContentsMargins(8, 8, 8, 8);
-    layout->setSpacing(6);
+    setScaledMargins(*layout, 8);
+    setScaledSpacing(*layout, 6);
     m_what = smallLabel("propertiesOf");
     auto bold = m_what->font();
     bold.setBold(true);
@@ -416,5 +423,5 @@ void WorkspaceFrame::showSelection() {
 
 void WorkspaceFrame::resizeEvent(QResizeEvent *event) {
     QWidget::resizeEvent(event);
-    m_area->setNarrow(event->size().width() < NARROW);
+    m_area->setNarrow(event->size().width() < scaled(NARROW));
 }

@@ -1,5 +1,6 @@
 #include "view_corner.h"
 
+#include "interface_scale.h"
 #include "picture_button.h"
 #include "screen_part.h"
 
@@ -27,9 +28,12 @@ ViewCorner::ViewCorner(QWidget &view, const QList<QAction *> &faces)
     setAttribute(Qt::WA_TransparentForMouseEvents); // the view passes the pointer on
     m_cube->addActions(faces);                      // for screen readers
     // As large as the larger one, so that the button stays under the pointer when it swaps them.
-    setFixedSize(m_cube->sizeHint().expandedTo(m_axes->sizeHint()));
-    m_cube->move(width() - m_cube->width(), 0);
-    m_axes->move(width() - m_axes->width(), 0);
+    whenScaled(*this, [this] {
+        setFixedSize(m_cube->sizeHint().expandedTo(m_axes->sizeHint()));
+        m_cube->move(width() - m_cube->width(), 0);
+        m_axes->move(width() - m_axes->width(), 0);
+        m_picture.reset();
+    });
     connect(m_axes, &AxisWidget::changed, this, &ViewCorner::forgetPicture);
     connect(m_button, &QPushButton::clicked, this, [this] {
         show(m_shown == CornerWidget::Cube ? CornerWidget::Axes : CornerWidget::Cube);

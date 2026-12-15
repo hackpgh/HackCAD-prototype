@@ -1,5 +1,6 @@
 #include "delete_parameter_dialog.h"
 
+#include "interface_scale.h"
 #include "screen_part.h"
 #include "selection.h"
 
@@ -82,7 +83,7 @@ DeleteParameterDialog::DeleteParameterDialog(Project &project, Selection &select
     for (const auto &other : replacementsOf(m_parameter, readParameters(project)))
         m_others->addItem(other.name + QStringLiteral("   ") + other.result.shown, other.id);
     m_others->setCurrentIndex(-1);
-    m_others->setMinimumWidth(180);
+    setScaledMinimumWidth(*m_others, 180);
     m_others->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     m_others->setMinimumContentsLength(16);
     m_others->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon); // a long name ends in "…"
@@ -100,7 +101,7 @@ DeleteParameterDialog::DeleteParameterDialog(Project &project, Selection &select
         auto *row = new QWidget;
         auto *line = new QHBoxLayout(row);
         line->setContentsMargins(0, 0, 0, 0);
-        line->setSpacing(8);
+        setScaledSpacing(*line, 8);
         line->addWidget(button);
         line->addWidget(beside, stretch);
         line->addStretch(1);
@@ -109,7 +110,7 @@ DeleteParameterDialog::DeleteParameterDialog(Project &project, Selection &select
         return row;
     };
     auto *rows = new QVBoxLayout;
-    rows->setSpacing(10);
+    setScaledSpacing(*rows, 10);
     rows->addWidget(choice(m_value, value, QLatin1StringView("DLG-PARAM-02.E2"), 0));
     auto *another = choice(m_another, m_others, QLatin1StringView("DLG-PARAM-02.E3"), 2);
     another->setEnabled(any);
@@ -129,7 +130,9 @@ DeleteParameterDialog::DeleteParameterDialog(Project &project, Selection &select
         item->setData(Qt::UserRole, use.parameter ? QString() : use.id);
     }
     constexpr int MOST = 6;
-    m_uses->setFixedHeight(m_uses->sizeHintForRow(0) * int(std::min<qsizetype>(std::max<qsizetype>(count, 1), MOST)) + 2 * m_uses->frameWidth());
+    whenScaled(*m_uses, [this, rows = int(std::clamp<qsizetype>(count, 1, MOST))] {
+        m_uses->setFixedHeight(m_uses->sizeHintForRow(0) * rows + 2 * m_uses->frameWidth());
+    });
 
     m_problem->setObjectName(QStringLiteral("deleteProblem"));
     m_problem->hide();
@@ -146,15 +149,17 @@ DeleteParameterDialog::DeleteParameterDialog(Project &project, Selection &select
     nameScreenPart(*buttons, QLatin1StringView("DLG-PARAM-02.E5"), tr("Replace and delete, or cancel"));
 
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(16, 16, 16, 16);
-    layout->setSpacing(14);
+    setScaledMargins(*layout, 16);
+    setScaledSpacing(*layout, 14);
     layout->addWidget(question);
     layout->addLayout(rows);
     layout->addWidget(m_places, 0, Qt::AlignLeft);
     layout->addWidget(m_uses);
     layout->addWidget(m_problem);
     layout->addWidget(buttons);
-    setMinimumWidth(480);
+    setScaledMinimumWidth(*this, 480);
+    makeRoomToHit(*this);
+    fitWhenScaled(*this, [this] { return naturalSize(*this); });
 
     showPlaces(false);
     m_value->setChecked(true);

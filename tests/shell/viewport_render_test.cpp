@@ -190,7 +190,7 @@ void ViewportRenderTest::saysWhenThereAreNoGraphics() {
 
 // SCR-SHELL-06.I5, UXR-SHELL-002.C2: colour and outline both change.
 void ViewportRenderTest::showsHoverAndSelection() {
-    for (const auto theme : {Theme::Light, Theme::Dark}) {
+    for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
         useTheme(theme);
         Opened opened(R"("width":40,"depth":40,"distance":40)");
         auto &view = opened.view;
@@ -225,10 +225,13 @@ void ViewportRenderTest::showsHoverAndSelection() {
     }
 }
 
-// UXR-SHELL-002.C3 and V1
+// UXR-SHELL-002.C3 and V1; R-APP-026 TC-2
 void ViewportRenderTest::coloursCanBeToldApart() {
-    for (const auto theme : {Theme::Light, Theme::Dark}) {
+    QList<QRgb> grounds;
+    for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
         const auto colours = viewColours(themePalette(theme));
+        QVERIFY(!grounds.contains(colours.background.rgb()));
+        grounds << colours.background.rgb();
         const auto check = [&](const char *what, const QColor &a, const QColor &b, double least) {
             QVERIFY2(contrast(a, b) >= least, qPrintable(QStringLiteral("%1 in theme %2: %3").arg(QLatin1String(what)).arg(int(theme)).arg(contrast(a, b))));
         };

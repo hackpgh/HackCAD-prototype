@@ -1,5 +1,6 @@
 #include "value_field.h"
 
+#include "interface_scale.h"
 #include "screen_part.h"
 
 #include <QAccessible>
@@ -83,8 +84,8 @@ protected:
         if (!m_wrong)
             return;
         QPainter painter(this);
-        painter.setPen(QPen(wrongColour(palette()), 2));
-        painter.drawRect(rect().adjusted(1, 1, -1, -1));
+        painter.setPen(QPen(wrongColour(palette()), scaled(2)));
+        painter.drawRect(rect().adjusted(scaled(1), scaled(1), -scaled(1), -scaled(1)));
     }
 
 private:
@@ -117,7 +118,7 @@ ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
       m_hover(new QFrame(this)), m_other(new QLabel), m_uses(new QLabel) {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(6);
+    setScaledSpacing(*layout, 6);
     layout->addWidget(m_line);
     layout->addWidget(m_below);
     setFocusProxy(m_line);
@@ -146,8 +147,8 @@ ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
     m_hover->setFrameShape(QFrame::StyledPanel);
     m_hover->setAutoFillBackground(true);
     auto *lines = new QVBoxLayout(m_hover);
-    lines->setContentsMargins(10, 8, 10, 8);
-    lines->setSpacing(6);
+    setScaledMargins(*lines, 10, 8, 10, 8);
+    setScaledSpacing(*lines, 6);
     for (auto *label : {m_other, m_uses}) {
         label->setTextFormat(Qt::PlainText);
         label->setWordWrap(true);
@@ -428,7 +429,7 @@ void ValueField::showHover() {
     m_uses->setVisible(!uses.isEmpty());
     if (others.isEmpty() && uses.isEmpty())
         return;
-    m_hover->setFixedWidth(std::max(m_line->width(), 150));
+    m_hover->setFixedWidth(std::max(m_line->width(), scaled(150)));
     m_hover->adjustSize();
     place(*m_hover);
 }

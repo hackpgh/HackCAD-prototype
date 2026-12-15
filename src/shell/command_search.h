@@ -14,6 +14,7 @@
 #include <QLineEdit>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 class QListWidget;
 class QListWidgetItem;
@@ -25,6 +26,9 @@ public:
     /** A field that looks like one to type into. */
     explicit SearchField(QWidget *parent = nullptr);
 
+    /** Says what can be searched and with which keys; with larger letters as much of it as fits, and at least `brief`. */
+    void setWords(const QString &words, const QString &keys, const QString &brief);
+
 signals:
     /** Somebody clicked the field or typed this text into it, which is empty for a click or Enter. */
     void searchWanted(const QString &text);
@@ -33,6 +37,12 @@ protected:
     bool event(QEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
+
+private:
+    void showWords();
+
+    QStringList m_words; // the longest first
 };
 
 /**

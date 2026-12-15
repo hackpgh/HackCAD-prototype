@@ -1,5 +1,6 @@
 #include "report_dialog.h"
 
+#include "interface_scale.h"
 #include "screen_part.h"
 
 #include <QAccessible>
@@ -15,6 +16,8 @@
 #include <QTextCursor>
 #include <QTextEdit>
 #include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace {
 
@@ -37,18 +40,15 @@ ReportDialog::ReportDialog(TesterReports &reports, QWidget *parent)
     };
     nameScreenPart(*m_title, QLatin1StringView("DLG-HELP-01.E1"), tr("Title"));
     m_title->setMaxLength(static_cast<int>(report::maxTitle));
-    m_title->setMinimumWidth(m_title->fontMetrics().averageCharWidth() * 66); // a title reads on one line
     m_count->setObjectName(QStringLiteral("reportTitleCount"));
     m_count->setForegroundRole(QPalette::PlaceholderText);
     nameScreenPart(*m_notes, QLatin1StringView("DLG-HELP-01.E2"), tr("What happened?"));
     m_notes->setPlaceholderText(tr("What did you do, what did you expect, what happened instead?"));
     m_notes->setTabChangesFocus(true);
-    m_notes->setFixedHeight(m_notes->fontMetrics().lineSpacing() * 4 + 14);
     nameScreenPart(*m_preview, QLatin1StringView("DLG-HELP-01.E3"), tr("This will be posted"));
     m_preview->setReadOnly(true);
     m_preview->setAcceptRichText(false);
     m_preview->setTabChangesFocus(true);
-    m_preview->setMinimumHeight(m_preview->fontMetrics().lineSpacing() * 14);
     nameScreenPart(*m_send, QLatin1StringView("DLG-HELP-01.E4"), tr("Send report"));
     m_send->setDefault(true);
     nameScreenPart(*m_cancel, QLatin1StringView("DLG-HELP-01.E5"), tr("Cancel"));
@@ -72,8 +72,8 @@ ReportDialog::ReportDialog(TesterReports &reports, QWidget *parent)
     buttons->addWidget(m_cancel);
     buttons->addWidget(m_send);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(16, 16, 16, 16);
-    layout->setSpacing(10);
+    setScaledMargins(*layout, 16);
+    setScaledSpacing(*layout, 10);
     layout->addLayout(titleRow);
     layout->addWidget(m_title);
     layout->addWidget(heading(tr("&What happened?"), m_notes));
@@ -82,7 +82,17 @@ ReportDialog::ReportDialog(TesterReports &reports, QWidget *parent)
     layout->addWidget(m_preview, 1);
     layout->addWidget(m_message);
     layout->addLayout(buttons);
-    adjustSize();
+    whenScaled(*this, [this] {
+        const auto room = roomFor(*this);
+        m_title->setMinimumWidth(std::min(m_title->fontMetrics().averageCharWidth() * 66, room.width() - scaled(32))); // a title reads on one line
+    });
+    const auto wanted = [this] {
+        fitHeights();
+        return naturalSize(*this);
+    };
+    makeRoomToHit(*this);
+    fitToScreen(*this, wanted());
+    fitWhenScaled(*this, wanted);
 
     connect(m_title, &QLineEdit::textEdited, this, &ReportDialog::typed);
     connect(m_notes, &QPlainTextEdit::textChanged, this, [this] {
@@ -102,6 +112,23 @@ ReportDialog::ReportDialog(TesterReports &reports, QWidget *parent)
     connect(&m_reports, &TesterReports::sent, this, &ReportDialog::showResult);
     connect(&m_reports.settings(), &Settings::reportRepositoryChanged, this, &ReportDialog::showPreview);
     showDraft();
+}
+
+/** Shows as many lines of the notes and of the preview as the screen has room for, also with a message; both can be scrolled. */
+void ReportDialog::fitHeights() {
+    const int line = m_preview->fontMetrics().lineSpacing(), noteLine = m_notes->fontMetrics().lineSpacing();
+    m_notes->setFixedHeight(noteLine * 4 + scaled(14));
+    m_preview->setMinimumHeight(line * 14);
+    layout()->invalidate();
+    int over = layout()->totalMinimumSize().height() - roomFor(*this).height();
+    if (m_message->isHidden())
+        over += m_send->sizeHint().height() + layout()->spacing();
+    const int lines = std::clamp((m_preview->minimumHeight() - over) / line, 2, 14);
+    over -= m_preview->minimumHeight() - line * lines;
+    m_preview->setMinimumHeight(line * lines);
+    if (over > 0)
+        m_notes->setFixedHeight(std::max(noteLine * 2 + scaled(14), m_notes->height() - over));
+    layout()->activate(); // so that the window's least height is not that of before
 }
 
 void ReportDialog::showDraft() {

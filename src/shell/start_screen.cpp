@@ -1,6 +1,7 @@
 #include "start_screen.h"
 
 #include "cards.h"
+#include "interface_scale.h"
 #include "pictures.h"
 #include "project_name.h"
 #include "screen_part.h"
@@ -10,6 +11,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFrame>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -21,6 +23,9 @@
 #include <algorithm>
 
 namespace {
+
+constexpr int AROUND = 24, CARD_GAP = 18, NARROW_CARD = 250;
+constexpr int FULL_WIDTH = 1280; ///< The smallest window at 100 %, where all is beside each other.
 
 /** Empties a layout. Later, because one of its buttons may be what asked for it. */
 void empty(QLayout &layout) {
@@ -79,21 +84,21 @@ StartScreen::StartScreen(ProjectTypes &types, Settings &settings, QWidget *paren
     setFocusPolicy(Qt::NoFocus); // its controls take the focus, and scroll into sight
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
-    layout->setContentsMargins(24, 24, 24, 24);
-    layout->setSpacing(14);
+    setScaledMargins(*layout, AROUND);
+    setScaledSpacing(*layout, 14);
     layout->addWidget(makeTypes());
     layout->addLayout(makeChoices());
     auto *line = new QFrame;
     line->setFrameShape(QFrame::HLine);
     line->setFrameShadow(QFrame::Sunken);
     layout->addWidget(line);
-    auto *columns = new QHBoxLayout;
-    columns->setSpacing(24);
-    columns->addLayout(makeRecent(), 1);
-    columns->addLayout(makeTemplates());
-    columns->addLayout(makeTutorial());
-    columns->addStretch(0);
-    layout->addLayout(columns);
+    m_columns = new QHBoxLayout;
+    setScaledSpacing(*m_columns, 24);
+    m_columns->addLayout(makeRecent(), 1);
+    m_columns->addLayout(makeTemplates());
+    m_columns->addLayout(makeTutorial());
+    m_columns->addStretch(0);
+    layout->addLayout(m_columns);
     layout->addStretch();
     setWidget(page); // Tab goes through the controls in the order in which they were made, which is that of the design
 
@@ -101,6 +106,7 @@ StartScreen::StartScreen(ProjectTypes &types, Settings &settings, QWidget *paren
     connect(&settings, &Settings::recentChanged, this, &StartScreen::showRecent);
     showTypes();
     showRecent();
+    whenScaled(*this, [this] { arrange(); });
 }
 
 /** Makes the heading with the cards. */
@@ -109,20 +115,21 @@ QWidget *StartScreen::makeTypes() {
     nameScreenPart(*part, QLatin1StringView("SCR-SHELL-01.E1"), tr("What are you making?"));
     auto *layout = new QVBoxLayout(part);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(10);
+    setScaledSpacing(*layout, 10);
     layout->addWidget(boldLabel(tr("What are you making?"), 9));
-    m_cardRow = new QHBoxLayout;
-    m_cardRow->setSpacing(18);
-    layout->addLayout(m_cardRow);
+    m_cardGrid = new QGridLayout;
+    setScaledSpacing(*m_cardGrid, CARD_GAP);
+    layout->addLayout(m_cardGrid);
     return part;
 }
 
 /** Makes the line with the name, the units, the tool sets and "Create". */
 QLayout *StartScreen::makeChoices() {
     auto *layout = new QVBoxLayout;
-    layout->setSpacing(4);
+    setScaledSpacing(*layout, 4);
     auto *row = new QHBoxLayout;
-    row->setSpacing(12);
+    m_choiceRow = row;
+    setScaledSpacing(*row, 12);
     layout->addLayout(row);
 
     m_name = new QLineEdit;
@@ -130,13 +137,13 @@ QLayout *StartScreen::makeChoices() {
     m_name->setAccessibleName(tr("Project name"));
     m_name->setPlaceholderText(nameOr({}));
     m_name->setMaxLength(100);
-    m_name->setMinimumWidth(150);
-    m_name->setMaximumWidth(240);
+    setScaledMinimumWidth(*m_name, 150);
+    setScaledMaximumWidth(*m_name, 240);
     auto *name = new QWidget;
     nameScreenPart(*name, QLatin1StringView("SCR-SHELL-01.E2"), tr("Project name"));
     auto *nameRow = new QHBoxLayout(name);
     nameRow->setContentsMargins(0, 0, 0, 0);
-    nameRow->setSpacing(12);
+    setScaledSpacing(*nameRow, 12);
     nameRow->addWidget(new QLabel(tr("Project name")));
     nameRow->addWidget(m_name, 1);
     row->addWidget(name, 2);
@@ -148,7 +155,7 @@ QLayout *StartScreen::makeChoices() {
     nameScreenPart(*units, QLatin1StringView("SCR-SHELL-01.E3"), tr("Units"));
     auto *unitRow = new QHBoxLayout(units);
     unitRow->setContentsMargins(0, 0, 0, 0);
-    unitRow->setSpacing(10);
+    setScaledSpacing(*unitRow, 10);
     unitRow->addWidget(new QLabel(tr("Units")));
     m_millimetres = new QRadioButton(tr("Millimetres"));
     m_inches = new QRadioButton(tr("Inches"));
@@ -165,13 +172,13 @@ QLayout *StartScreen::makeChoices() {
     nameScreenPart(*sets, QLatin1StringView("SCR-SHELL-01.E4"), tr("Add tool sets"));
     m_setRow = new QHBoxLayout(sets);
     m_setRow->setContentsMargins(0, 0, 0, 0);
-    m_setRow->setSpacing(6);
+    setScaledSpacing(*m_setRow, 6);
     row->addWidget(sets);
     row->addStretch(1);
 
     m_create = new QPushButton(tr("Create"));
     nameScreenPart(*m_create, QLatin1StringView("SCR-SHELL-01.E5"), tr("Create"));
-    m_create->setMinimumWidth(110);
+    setScaledMinimumWidth(*m_create, 110);
     m_create->setDefault(true);
     connect(m_create, &QPushButton::clicked, this, &StartScreen::create);
     row->addWidget(m_create);
@@ -189,12 +196,12 @@ QLayout *StartScreen::makeRecent() {
     auto *column = new QVBoxLayout;
     auto *part = new QWidget;
     nameScreenPart(*part, QLatin1StringView("SCR-SHELL-01.E6"), tr("Recent"));
-    part->setMaximumWidth(560);
+    setScaledMaximumWidth(*part, 560);
     column->addWidget(part);
     column->addStretch();
     auto *layout = new QVBoxLayout(part);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(8);
+    setScaledSpacing(*layout, 8);
     auto *head = new QHBoxLayout;
     head->addWidget(boldLabel(tr("Recent"), 1));
     head->addStretch();
@@ -213,9 +220,9 @@ QLayout *StartScreen::makeRecent() {
     layout->addWidget(m_openProblem);
 
     auto *list = surface();
-    list->setMinimumSize(380, 420);
+    setScaledMinimumSize(*list, {380, 420});
     m_recentList = new QVBoxLayout(list);
-    m_recentList->setContentsMargins(1, 1, 1, 1);
+    setScaledMargins(*m_recentList, 1);
     m_recentList->setSpacing(0);
     layout->addWidget(list);
     setTabOrder(list, open); // the rows come before "Open…"
@@ -225,24 +232,24 @@ QLayout *StartScreen::makeRecent() {
 /** Makes the templates and the samples. */
 QLayout *StartScreen::makeTemplates() {
     auto *layout = new QVBoxLayout;
-    layout->setSpacing(8);
+    setScaledSpacing(*layout, 8);
     auto *templates = new QWidget;
     nameScreenPart(*templates, QLatin1StringView("SCR-SHELL-01.E8"), tr("Templates"));
-    templates->setMinimumWidth(510); // as wide as four cards, so that nothing beside them moves when the type changes
+    setScaledMinimumWidth(*templates, 510); // as wide as four cards, so that nothing beside them moves when the type changes
     auto *inside = new QVBoxLayout(templates);
     inside->setContentsMargins(0, 0, 0, 0);
-    inside->setSpacing(8);
+    setScaledSpacing(*inside, 8);
     inside->addWidget(boldLabel(tr("Templates"), 1));
     m_templateRow = new QHBoxLayout;
-    m_templateRow->setSpacing(10);
+    setScaledSpacing(*m_templateRow, 10);
     inside->addLayout(m_templateRow);
     layout->addWidget(templates);
-    layout->addSpacing(8);
+    addScaledSpace(*layout, 8);
     auto *samples = new QWidget;
     nameScreenPart(*samples, QLatin1StringView("SCR-SHELL-01.E9"), tr("Samples"));
     auto *rows = new QVBoxLayout(samples);
     rows->setContentsMargins(0, 0, 0, 0);
-    rows->setSpacing(8);
+    setScaledSpacing(*rows, 8);
     rows->addWidget(boldLabel(tr("Samples"), 1));
     rows->addWidget(quietLabel(tr("The space library isn't connected"))); // until there is one, with its samples
     layout->addWidget(samples);
@@ -253,14 +260,14 @@ QLayout *StartScreen::makeTemplates() {
 /** Makes the card of the tutorial. */
 QLayout *StartScreen::makeTutorial() {
     auto *layout = new QVBoxLayout;
-    layout->setSpacing(8);
+    setScaledSpacing(*layout, 8);
     layout->addWidget(boldLabel(tr("New here?"), 1));
     auto *card = surface();
     nameScreenPart(*card, QLatin1StringView("SCR-SHELL-01.E10"), tr("10-minute tutorial"));
-    card->setFixedWidth(218);
+    setScaledFixedWidth(*card, 218);
     auto *inside = new QVBoxLayout(card);
-    inside->setContentsMargins(10, 10, 10, 10);
-    inside->setSpacing(8);
+    setScaledMargins(*inside, 10);
+    setScaledSpacing(*inside, 8);
     inside->addWidget(new Picture(QStringLiteral("part-stand"), {196, 126}));
     inside->addWidget(boldLabel(tr("10-minute tutorial")));
     inside->addWidget(quietLabel(tr("Make a phone stand")));
@@ -274,11 +281,37 @@ QLayout *StartScreen::makeTutorial() {
     return layout;
 }
 
+void StartScreen::resizeEvent(QResizeEvent *event) {
+    QScrollArea::resizeEvent(event);
+    arrange();
+}
+
+/** Puts the cards and the columns beside each other, or below each other when the interface is too large for the window. */
+void StartScreen::arrange() {
+    const int room = viewport()->width() - 2 * scaled(AROUND);
+    const bool stacked = interfaceScale() > 1 && room < scaled(FULL_WIDTH) - 2 * scaled(AROUND);
+    const auto direction = stacked ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
+    for (auto *row : {m_choiceRow, m_columns})
+        if (row->direction() != direction)
+            row->setDirection(direction);
+    const int gap = scaled(CARD_GAP), wide = m_cards.isEmpty() ? 0 : m_cards.first()->sizeHint().width();
+    const int count = std::max(int(m_cards.size()), 1);
+    const int fit = std::max((room + gap) / (wide + gap), room >= scaled(2 * NARROW_CARD) + gap ? 2 : 1); // rather two narrow ones than one
+    const int across = stacked ? std::min(fit, count) : count;
+    for (int column = 0; column < m_cardGrid->columnCount(); ++column)
+        m_cardGrid->setColumnStretch(column, 0);
+    while (auto *item = m_cardGrid->takeAt(0))
+        delete item; // the card stays
+    for (int i = 0; i < m_cards.size(); ++i)
+        m_cardGrid->addWidget(m_cards[i], i / across, i % across);
+    m_cardGrid->setColumnStretch(across, 1); // an empty one
+}
+
 /** Shows a card for each type, also after the space folder was read, and keeps the choice. */
 void StartScreen::showTypes() {
     QWidget *before = m_name; // the cards come first with the Tab key as well
     const bool focused = std::any_of(m_cards.begin(), m_cards.end(), [](const auto *card) { return card->hasFocus(); });
-    empty(*m_cardRow);
+    empty(*m_cardGrid);
     m_cards.clear();
     if (!m_types.type(m_type))
         m_type.clear();
@@ -294,12 +327,11 @@ void StartScreen::showTypes() {
         });
         connect(card, &TypeCard::picked, this, [this] { m_name->setFocus(); });
         connect(card, &TypeCard::doubleClicked, this, &StartScreen::create);
-        m_cardRow->addWidget(card);
-        if (!m_cards.isEmpty())
-            setTabOrder(m_cards.last(), card);
         m_cards << card;
     }
-    m_cardRow->addStretch(0);
+    arrange();
+    for (int i = 1; i < m_cards.size(); ++i)
+        setTabOrder(m_cards[i - 1], m_cards[i]); // now that they are in the same window
     if (!m_cards.isEmpty()) {
         setTabOrder(m_cards.last(), before);
         if (focused)
@@ -376,7 +408,7 @@ void StartScreen::showTemplates() {
         auto *card = pictureCard(pictureOfTemplate(one.id), one.name);
         card->setObjectName(QStringLiteral("template-") + one.id);
         card->setEnabled(false);
-        card->setToolTip(later(tr("Templates")));
+        card->setToolTip(tr("%1: %2").arg(one.name, later(tr("Templates")))); // the mouse does not see what is on the card
         m_templateRow->addWidget(card);
     }
     m_templateRow->addStretch();
@@ -388,7 +420,7 @@ void StartScreen::showRecent() {
     if (m_settings.recent().isEmpty()) {
         auto *nothing = quietLabel(tr("No projects yet · Choose what you're making to start one"));
         nothing->setObjectName(QStringLiteral("noProjects"));
-        nothing->setContentsMargins(10, 10, 10, 10);
+        setScaledMargins(*nothing, 10);
         nothing->setWordWrap(true);
         m_recentList->addWidget(nothing);
     }

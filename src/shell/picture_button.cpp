@@ -1,5 +1,7 @@
 #include "picture_button.h"
 
+#include "interface_scale.h"
+
 #include <QEvent>
 #include <QPainter>
 #include <QStyleOptionButton>
@@ -11,7 +13,7 @@ PictureButton::PictureButton(const QString &text, Draw draw, QWidget *parent) : 
     setFocusPolicy(Qt::TabFocus); // a click leaves the keys with the viewport
     setAutoFillBackground(true);
     setCursor(Qt::ArrowCursor); // not that of the view
-    fitIcon();
+    whenScaled(*this, [this] { fitIcon(); });
 }
 
 void PictureButton::setPicture(Draw draw) {
@@ -48,7 +50,7 @@ void PictureButton::changeEvent(QEvent *event) {
 }
 
 void PictureButton::fitIcon() {
-    const int side = std::max(16, fontMetrics().height());
+    const int side = std::max(scaled(16), fontMetrics().height());
     setIconSize({side, side});
     setIcon(picture(palette(), side)); // for its room; initStyleOption() gives it the colour of the letters
 }

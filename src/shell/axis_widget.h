@@ -22,10 +22,10 @@ class AxisWidget : public QWidget {
 public:
     explicit AxisWidget(QWidget *parent = nullptr);
 
-    static constexpr int SIDE = 84;      ///< Of the square that it fills.
+    static constexpr int SIDE = 84;      ///< Of the square that it fills, at 100 % as all here.
     static constexpr double RADIUS = 38; ///< Of the ring. Its width turns the model by half a turn.
 
-    QSize sizeHint() const override { return {SIDE, SIDE}; }
+    QSize sizeHint() const override { return minimumSize(); } // which is fixed, and follows the interface scale
 
     /** Turns the axes as a camera sees them. */
     void setCamera(const render::Camera &camera);
@@ -60,6 +60,7 @@ protected:
 private:
     int endAt(const QPointF &at) const;
     QPointF place(int end) const;
+    void placeBalls();
     std::array<int, 6> farFirst() const;
 
     render::Camera m_camera;

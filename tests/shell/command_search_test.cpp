@@ -14,7 +14,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
-#include <QThread>
+#include <QScopeGuard>
 #include <QThread>
 #include <QToolButton>
 #include <QtTest>
@@ -305,16 +305,22 @@ void CommandSearchTest::shelvesAndSettings() {
         app.open(setting.name);
         QCOMPARE(app.list()->currentItem()->text(), setting.name);
         QVERIFY(app.current().contains(setting.place));
+        if (!setting.reason.isEmpty()) { // one that cannot be changed yet says so, and opens nothing
+            QVERIFY2(app.current().endsWith(setting.reason), qPrintable(app.current()));
+            app.press(Qt::Key_Return);
+            QVERIFY(app.popup()->isVisible());
+            continue;
+        }
         bool found = false;
         QTimer::singleShot(0, &app.window, [&] {
             auto *dialog = qobject_cast<SettingsDialog *>(QApplication::activeModalWidget());
             QVERIFY(dialog);
+            const auto closing = qScopeGuard([dialog] { dialog->close(); }); // also after a failure, or the test waits forever
             const auto *control = dialog->findChild<QWidget *>(setting.id);
             QVERIFY(control);
             QVERIFY(control->isVisible());
             QCOMPARE(dialog->focusWidget(), control);
             found = true;
-            dialog->close();
         });
         app.press(Qt::Key_Return);
         QVERIFY2(found, qPrintable(setting.name));

@@ -23,6 +23,14 @@ enum class Navigation {
     Fusion,   ///< The other way round.
 };
 
+/** Which colours the member wants. */
+enum class ThemeChoice {
+    System, ///< Light or dark, as the system is set to.
+    Light,
+    Dark,
+    HighContrast,
+};
+
 /** What shows from where the model is seen, in the corner of the 3D view. */
 enum class CornerWidget {
     Cube, ///< The view cube.
@@ -82,6 +90,15 @@ public:
     /** Chooses what is in the corner of the 3D view. */
     void setCornerWidget(CornerWidget widget);
 
+    /** The colours of the app. */
+    ThemeChoice theme() const;
+    /** Chooses the colours of the app. */
+    void setTheme(ThemeChoice theme);
+    /** How large the interface is, in percent: one of the scales there are (R-APP-026 C1). */
+    int scale() const;
+    /** Chooses how large the interface is; takes the nearest scale there is. */
+    void setScale(int percent);
+
     /** The folder that the computers of a space share; empty when there is none. */
     const QString &spaceFolder() const { return m_spaceFolder; }
     /** Chooses the shared folder; empty for none. */
@@ -122,6 +139,10 @@ signals:
     void navigationChanged();
     /** cornerWidget() is different. */
     void cornerWidgetChanged();
+    /** theme() is different. */
+    void themeChanged();
+    /** scale() is different. */
+    void scaleChanged();
     /** spaceFolder() is different. */
     void spaceFolderChanged();
     /** recent() is different. */

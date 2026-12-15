@@ -1,6 +1,7 @@
 #include "command_search.h"
 
 #include "cards.h"
+#include "interface_scale.h"
 #include "pictures.h"
 #include "screen_part.h"
 #include "settings_dialog.h"
@@ -46,10 +47,10 @@ public:
         if (!index.data(Line).toString().isEmpty())
             height += small.height();
         if (!index.data(PictureName).toString().isEmpty())
-            height = std::max(height, PICTURE.height());
+            height = std::max(height, scaled(PICTURE).height());
         if (!index.data(Reason).toString().isEmpty())
             height += letters.height() + 2;
-        return {0, height + 2 * PADDING};
+        return {0, height + 2 * scaled(PADDING)};
     }
 
     void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override {
@@ -63,44 +64,44 @@ public:
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing);
         const auto name = index.data(Qt::DisplayRole).toString();
-        auto room = option.rect.adjusted(PADDING, PADDING, -PADDING, -PADDING);
+        auto room = option.rect.adjusted(scaled(PADDING), scaled(PADDING), -scaled(PADDING), -scaled(PADDING));
         if (index.data(Kind).toInt() == HeadingRow) {
             if (index.row() > 0)
-                painter->fillRect(QRect(option.rect.left(), option.rect.top(), option.rect.width(), 1), separatorColour(palette));
+                painter->fillRect(QRect(option.rect.left(), option.rect.top(), option.rect.width(), scaled(1)), separatorColour(palette));
             text(room, bold(option.font), QPalette::Text, name);
             painter->restore();
             return;
         }
         if (option.state & QStyle::State_Selected) {
-            painter->setPen(QPen(palette.color(QPalette::Active, QPalette::Highlight), 2));
+            painter->setPen(QPen(palette.color(QPalette::Active, QPalette::Highlight), scaled(2.0)));
             painter->setBrush(Qt::NoBrush);
-            painter->drawRoundedRect(QRectF(option.rect).adjusted(1, 1, -1, -1), 3, 3);
+            painter->drawRoundedRect(QRectF(option.rect).adjusted(scaled(1.0), scaled(1.0), -scaled(1.0), -scaled(1.0)), scaled(3.0), scaled(3.0));
         }
         const QFontMetrics letters(option.font);
         const auto reason = index.data(Reason).toString();
         const bool tool = index.data(Kind).toInt() == SearchEntry::Tool;
-        const int indent = tool ? PICTURE.width() + 2 * PADDING + 1 : 0;
+        const int indent = tool ? scaled(PICTURE).width() + 2 * scaled(PADDING) + scaled(1) : 0;
         if (!reason.isEmpty()) {
             text(QRect(room.left() + indent, room.bottom() - letters.height() + 1, room.width() - indent, letters.height()), option.font,
                  QPalette::Text, reason);
-            room.setBottom(room.bottom() - letters.height() - 2);
+            room.setBottom(room.bottom() - letters.height() - scaled(2));
         }
         if (const auto picture = index.data(PictureName).toString(); !picture.isEmpty())
-            drawPicture(*painter, QRectF(QPointF(room.left(), room.center().y() + 0.5 - PICTURE.height() / 2.0), PICTURE), picture);
+            drawPicture(*painter, QRectF(QPointF(room.left(), room.center().y() + 0.5 - scaled(PICTURE).height() / 2.0), scaled(PICTURE)), picture);
         room.setLeft(room.left() + indent);
         if (const auto key = index.data(Key).toString(); !key.isEmpty()) {
-            const int width = std::max(letters.horizontalAdvance(key) + 12, 22), height = std::min(letters.height() + 4, room.height());
+            const int width = std::max(letters.horizontalAdvance(key) + scaled(12), scaled(22)), height = std::min(letters.height() + scaled(4), room.height());
             const QRect cap(room.right() - width, room.center().y() - height / 2, width, height);
             painter->setPen(QPen(palette.color(QPalette::Mid), 1));
             painter->setBrush(palette.color(QPalette::Window));
-            painter->drawRoundedRect(QRectF(cap).adjusted(0.5, 0.5, -0.5, -0.5), 3, 3);
+            painter->drawRoundedRect(QRectF(cap).adjusted(0.5, 0.5, -0.5, -0.5), scaled(3.0), scaled(3.0));
             text(cap, option.font, QPalette::Text, key, Qt::AlignHCenter);
-            room.setRight(cap.left() - GAP);
+            room.setRight(cap.left() - scaled(GAP));
         }
         if (const auto place = index.data(Place).toString(); !place.isEmpty()) {
-            const int width = std::min(letters.horizontalAdvance(place) + 2, room.width() / 2);
+            const int width = std::min(letters.horizontalAdvance(place) + scaled(2), room.width() / 2);
             text(QRect(room.right() - width, room.top(), width, room.height()), option.font, QPalette::PlaceholderText, place, Qt::AlignRight);
-            room.setRight(room.right() - width - GAP);
+            room.setRight(room.right() - width - scaled(GAP));
         }
         const auto line = index.data(Line).toString();
         const auto small = smallFont(option.font);
@@ -123,6 +124,28 @@ SearchField::SearchField(QWidget *parent) : QLineEdit(parent) {
     setFocusPolicy(Qt::TabFocus); // a click opens the search, and the focus goes back to where it was
     setContextMenuPolicy(Qt::NoContextMenu);
     setCursor(Qt::PointingHandCursor);
+    whenScaled(*this, [this] { showWords(); });
+}
+
+void SearchField::setWords(const QString &words, const QString &keys, const QString &brief) {
+    m_words = {words + QStringLiteral("   ") + keys, words, brief + QStringLiteral("   ") + keys, brief};
+    setToolTip(words);
+    showWords();
+}
+
+void SearchField::resizeEvent(QResizeEvent *event) {
+    QLineEdit::resizeEvent(event);
+    showWords();
+}
+
+void SearchField::showWords() {
+    if (m_words.isEmpty())
+        return;
+    const int room = width() - scaled(12); // within the border, with the place of the text cursor
+    const auto fits = [&](const QString &words) { return interfaceScale() == 1 || fontMetrics().horizontalAdvance(words) <= room; };
+    const auto found = std::find_if(m_words.cbegin(), m_words.cend() - 1, fits);
+    if (placeholderText() != *found)
+        setPlaceholderText(*found);
 }
 
 /** Whether a key types a letter. */
@@ -161,8 +184,8 @@ CommandSearch::CommandSearch(Project &project, const ProjectTypes &types, Settin
     setBackgroundRole(QPalette::Base);
     setAutoFillBackground(true);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(AROUND, AROUND, AROUND, AROUND);
-    layout->setSpacing(6);
+    setScaledMargins(*layout, AROUND);
+    setScaledSpacing(*layout, 6);
     nameScreenPart(*m_field, QLatin1StringView("SCR-SHELL-03.E1"), tr("Search tools, parts, settings, help"));
     m_field->setPlaceholderText(m_field->accessibleName());
     m_field->installEventFilter(this);
@@ -189,11 +212,11 @@ CommandSearch::CommandSearch(Project &project, const ProjectTypes &types, Settin
 void CommandSearch::openOver(const QWidget &field, const QString &toolsAt, const QString &text) {
     m_toolsAt = toolsAt;
     const auto &window = *field.window();
-    const auto wide = std::max(WIDTH, fontMetrics().averageCharWidth() * 66); // for large letters
-    const int width = std::min(wide, window.width() - 2 * AROUND);
+    const auto wide = std::max(scaled(WIDTH), fontMetrics().averageCharWidth() * 66); // for large letters
+    const int width = std::min(wide, window.width() - 2 * scaled(AROUND));
     const auto middle = field.mapTo(&window, field.rect().center());
-    m_top = field.mapTo(&window, QPoint(0, 0)).y() - AROUND;
-    const int left = std::clamp(middle.x() - width / 2, AROUND, window.width() - AROUND - width);
+    m_top = field.mapTo(&window, QPoint(0, 0)).y() - scaled(AROUND);
+    const int left = std::clamp(middle.x() - width / 2, scaled(AROUND), window.width() - scaled(AROUND) - width);
     setFixedWidth(width);
     move(window.mapToGlobal(QPoint(left, m_top)));
     m_entries = allEntries();
@@ -320,7 +343,7 @@ void CommandSearch::addHeading(const QString &text) {
     auto *item = new QListWidgetItem(text, m_list);
     item->setData(Kind, HeadingRow);
     item->setFlags(Qt::ItemIsEnabled); // which Up and Down pass over
-    item->setToolTip(QFontMetrics(bold(font())).horizontalAdvance(text) > width() - 2 * AROUND - 2 * PADDING ? text : QString());
+    item->setToolTip(QFontMetrics(bold(font())).horizontalAdvance(text) > width() - 2 * scaled(AROUND) - 2 * scaled(PADDING) ? text : QString());
 }
 
 void CommandSearch::addRow(const SearchEntry &entry) {
@@ -350,10 +373,10 @@ void CommandSearch::finishRows(const QString &announcement) {
             break;
         }
     m_list->scrollToTop();
-    const int least = 2 * AROUND + m_field->sizeHint().height();
-    const int room = std::max(window()->parentWidget()->window()->height() - m_top - 3 * AROUND, least);
+    const int least = 2 * scaled(AROUND) + m_field->sizeHint().height();
+    const int room = std::max(window()->parentWidget()->window()->height() - m_top - 3 * scaled(AROUND), least);
     m_list->setVisible(rows > 0);
-    setFixedHeight(std::min(least + (rows > 0 ? 6 + rows + 2 : 2), room));
+    setFixedHeight(std::min(least + (rows > 0 ? scaled(6) + rows + scaled(2) : scaled(2)), room));
     announce();
 }
 
@@ -388,8 +411,10 @@ void CommandSearch::choose(QListWidgetItem *item) {
         }
         break;
     case SearchEntry::Setting:
-        hide();
-        emit settingWanted(id);
+        if (item->data(Reason).toString().isEmpty()) { // otherwise the row says why it cannot be changed
+            hide();
+            emit settingWanted(id);
+        }
         break;
     default: break;
     }

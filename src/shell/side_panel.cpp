@@ -1,5 +1,6 @@
 #include "side_panel.h"
 
+#include "interface_scale.h"
 #include "native_window.h"
 
 #include <QIcon>
@@ -10,6 +11,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <utility>
 
@@ -17,7 +19,7 @@ namespace {
 
 constexpr int RAIL = 38, EDGE = 5, NARROWEST = 180, CENTRE = 400;
 constexpr const char *NAMES[] = {"left", "right"};
-constexpr int WIDTHS[] = {250, 270};
+constexpr int WIDTHS[] = {250, 270}; // all at 100 %, as the widths that are kept
 
 /** The edge of a panel, which moves with the mouse. */
 class Edge : public QWidget {
@@ -43,11 +45,13 @@ private:
 
 /** Draws the icon of a part on the rail: a tree, books on a shelf, or lines with knobs. */
 QIcon railIcon(const QString &name, const QColor &colour) {
-    QPixmap picture(40, 40);
+    const int side = 2 * scaled(20);
+    QPixmap picture(side, side);
     picture.setDevicePixelRatio(2);
     picture.fill(Qt::transparent);
     QPainter painter(&picture);
     painter.setRenderHint(QPainter::Antialiasing);
+    painter.scale(side / 40.0, side / 40.0);
     painter.setPen(QPen(colour, 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     if (name == QLatin1String("tree")) {
         painter.drawRect(QRectF(3, 3, 5, 4));
@@ -77,11 +81,13 @@ public:
     RailButton(QString icon, const QString &name) : m_icon(std::move(icon)) {
         setAutoRaise(true);
         setCheckable(true);
-        setFixedSize(30, 30);
-        setIconSize({20, 20});
         setToolTip(name);
         setAccessibleName(name);
-        setIcon(railIcon(m_icon, palette().color(QPalette::ButtonText)));
+        whenScaled(*this, [this] {
+            setFixedSize(scaled(QSize(30, 30)));
+            setIconSize(scaled(QSize(20, 20)));
+            setIcon(railIcon(m_icon, palette().color(QPalette::ButtonText)));
+        });
     }
 
 protected:
@@ -106,8 +112,8 @@ PanelArea::PanelArea(Settings &settings, QWidget *parent) : QWidget(parent), m_s
         part.panel->setObjectName(name + QStringLiteral("Panel"));
         part.panel->setAutoFillBackground(true);
         part.inside = new QVBoxLayout(part.panel);
-        part.inside->setContentsMargins(4, 4, 4, 4);
-        part.inside->setSpacing(4);
+        setScaledMargins(*part.inside, 4);
+        setScaledSpacing(*part.inside, 4);
         if (hasNativeWindows()) { // the viewport has a window of its own, so what covers it needs one as well
             part.panel->setAttribute(Qt::WA_DontCreateNativeAncestors);
             part.panel->setAttribute(Qt::WA_NativeWindow);
@@ -115,13 +121,14 @@ PanelArea::PanelArea(Settings &settings, QWidget *parent) : QWidget(parent), m_s
         part.rail = new QWidget(this);
         part.rail->setObjectName(name + QStringLiteral("Rail"));
         part.icons = new QVBoxLayout(part.rail);
-        part.icons->setContentsMargins(4, 4, 4, 4);
-        part.icons->setSpacing(4);
+        setScaledMargins(*part.icons, 4);
+        setScaledSpacing(*part.icons, 4);
         part.icons->addStretch();
         part.edge = new Edge(this, [this, side](int x) { drag(side, x); },
                              [this, side, name] { m_settings.setPanelSize(name, m_sides[side].width); });
         part.edge->setObjectName(name + QStringLiteral("Edge"));
     }
+    whenScaled(*this, [this] { arrange(); });
 }
 
 void PanelArea::addPart(Side side, const QString &name, const QString &icon, QWidget *part, int stretch) {
@@ -179,9 +186,10 @@ void PanelArea::resizeEvent(QResizeEvent *) { arrange(); }
 
 /** Makes a panel so wide that its edge is at x, as long as the viewport keeps its least width. */
 void PanelArea::drag(Side side, int x) {
-    const int wanted = side == Left ? x : width() - x - EDGE;
-    const int other = m_sides[side == Left ? Right : Left].width;
-    m_sides[side].width = std::clamp(wanted, NARROWEST, std::max(NARROWEST, width() - other - 2 * EDGE - CENTRE));
+    const int wanted = side == Left ? x : width() - x - scaled(EDGE);
+    const int other = scaled(m_sides[side == Left ? Right : Left].width);
+    const int most = std::max(scaled(NARROWEST), width() - other - 2 * scaled(EDGE) - scaled(CENTRE));
+    m_sides[side].width = int(std::lround(std::clamp(wanted, scaled(NARROWEST), most) / interfaceScale()));
     arrange();
 }
 
@@ -192,23 +200,23 @@ void PanelArea::arrange() {
     for (const auto side : {Left, Right}) {
         auto &part = m_sides[side];
         const bool left = side == Left;
-        const int wide = std::clamp(part.width, NARROWEST, std::max(NARROWEST, width() - RAIL - 2 * EDGE));
+        const int wide = std::clamp(scaled(part.width), scaled(NARROWEST), std::max(scaled(NARROWEST), width() - scaled(RAIL) - 2 * scaled(EDGE)));
         part.rail->setVisible(m_narrow);
         part.edge->setVisible(!m_narrow);
         part.panel->setVisible(!m_narrow || part.open);
         for (auto *button : part.rail->findChildren<QToolButton *>())
             button->setChecked(part.open);
         if (m_narrow) {
-            part.rail->setGeometry(left ? 0 : width() - RAIL, 0, RAIL, high);
-            part.panel->setGeometry(left ? RAIL : width() - RAIL - wide, 0, wide, high);
-            (left ? from : to) += left ? RAIL : -RAIL;
+            part.rail->setGeometry(left ? 0 : width() - scaled(RAIL), 0, scaled(RAIL), high);
+            part.panel->setGeometry(left ? scaled(RAIL) : width() - scaled(RAIL) - wide, 0, wide, high);
+            (left ? from : to) += left ? scaled(RAIL) : -scaled(RAIL);
         } else {
             // Panels that were wide in a larger window share what the viewport leaves them.
-            const int most = std::max(NARROWEST, (width() - CENTRE) / 2 - EDGE);
-            const int shown = std::min(wide, std::max(most, width() - CENTRE - 2 * EDGE - m_sides[left ? Right : Left].width));
+            const int most = std::max(scaled(NARROWEST), (width() - scaled(CENTRE)) / 2 - scaled(EDGE));
+            const int shown = std::min(wide, std::max(most, width() - scaled(CENTRE) - 2 * scaled(EDGE) - scaled(m_sides[left ? Right : Left].width)));
             part.panel->setGeometry(left ? 0 : width() - shown, 0, shown, high);
-            part.edge->setGeometry(left ? shown : width() - shown - EDGE, 0, EDGE, high);
-            (left ? from : to) += left ? shown + EDGE : -shown - EDGE;
+            part.edge->setGeometry(left ? shown : width() - shown - scaled(EDGE), 0, scaled(EDGE), high);
+            (left ? from : to) += left ? shown + scaled(EDGE) : -shown - scaled(EDGE);
         }
     }
     m_centre->setGeometry(from, 0, std::max(0, to - from), high);

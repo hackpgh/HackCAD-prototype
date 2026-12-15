@@ -20,10 +20,10 @@ int main(int argc, char *argv[]) {
     QApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings); // only the 3D view has a window of its own
     QApplication app(argc, argv);
     QApplication::setApplicationName(QString::fromUtf8(hc_app_name())); // also names the folder for its data
-    followSystemTheme();
     Project project(Project::Recovery{QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) +
                                       QStringLiteral("/recovery")});
     Settings settings(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) + QStringLiteral("/settings.ini"));
+    followAppearance(settings);
     // Problem reports of testers: the token in the system's store, the reports to GitHub, and only on the tester's click.
     GitHubSink::tlsBackend(); // the system's TLS, chosen before anything else could start another
     const auto store = CredentialStore::system();

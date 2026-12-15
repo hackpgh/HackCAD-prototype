@@ -1,5 +1,6 @@
 #include "tool_bar.h"
 
+#include "interface_scale.h"
 #include "screen_part.h"
 #include "tool_button.h"
 
@@ -21,7 +22,7 @@ constexpr int GAP = 4, SECTION_GAP = 11; ///< After each button, and added betwe
 constexpr int AROUND = 4; ///< Above and below the buttons of the toolbar.
 
 /** The height of a button with text in this font: room for the letters, and never too small to hit. */
-int rowHeight(const QFontMetrics &letters) { return std::max(26, letters.height() + 10); }
+int rowHeight(const QFontMetrics &letters) { return std::max(scaled(26), letters.height() + scaled(10)); }
 
 /** Fills the segment that is chosen. */
 void fill(QPushButton &segment) {
@@ -43,6 +44,10 @@ ToolStrip::ToolStrip(QWidget *parent) : QWidget(parent), m_more(new ToolButton(t
     m_more->setPopupMode(QToolButton::InstantPopup);
     m_menu->setToolTipsVisible(true);
     m_more->setMenu(m_menu);
+    whenScaled(*this, [this] {
+        updateGeometry();
+        arrange();
+    });
 }
 
 void ToolStrip::setTools(const QList<Section> &sections, QAction *active, const QList<QAction *> &marked) {
@@ -123,7 +128,7 @@ int ToolStrip::widthOfTools(qsizetype fit) const {
     for (const auto &tool : m_tools) {
         const bool fits = isOpen(tool) && fit-- > 0;
         if (fits || tool.action == m_active)
-            sum += tool.button->sizeHint().width() + GAP;
+            sum += tool.button->sizeHint().width() + scaled(GAP);
     }
     return sum;
 }
@@ -133,7 +138,7 @@ int ToolStrip::widthOfHeaders(int open, int shrunk) const {
     int sum = 0;
     for (const auto *header : m_headers)
         if (header)
-            sum += std::min(header->isShrunk() ? shrunk : open, header->fullWidth()) + GAP + (sum > 0 ? SECTION_GAP : 0);
+            sum += std::min(header->isShrunk() ? shrunk : open, header->fullWidth()) + scaled(GAP) + (sum > 0 ? scaled(SECTION_GAP) : 0);
     return sum;
 }
 
@@ -162,7 +167,7 @@ void ToolStrip::changeEvent(QEvent *event) {
 void ToolStrip::paintEvent(QPaintEvent *) {
     QPainter painter(this);
     for (const int x : std::as_const(m_lines))
-        painter.fillRect(x, 4, 1, height() - 8, palette().mid());
+        painter.fillRect(x, scaled(4), scaled(1), height() - 2 * scaled(4), palette().mid());
 }
 
 /** Puts the headers, the active tool and as many others as fit beside each other, and the rest into the menu. */
@@ -174,7 +179,7 @@ void ToolStrip::arrange() {
     // The names of shrunk groups get shorter, though not beyond recognition, before a tool of an open group has to go.
     const int least = widthOfHeaders(QWIDGETSIZE_MAX, readable);
     qsizetype fit = std::count_if(m_tools.begin(), m_tools.end(), [this](const Tool &tool) { return isOpen(tool); });
-    if (least + widthOfTools(fit) - GAP > width()) {
+    if (least + widthOfTools(fit) - scaled(GAP) > width()) {
         while (fit > 0 && least + widthOfTools(fit) + more > width())
             --fit;
     }
@@ -184,8 +189,8 @@ void ToolStrip::arrange() {
 
     // They get no shorter than they have to. In a very narrow row this goes for all headers, and below the smallest width
     // of the row also for the active tool.
-    const int end = hasMore ? width() - more - GAP : width();
-    const int room = end + GAP - widthOfTools(fit);
+    const int end = hasMore ? width() - more - scaled(GAP) : width();
+    const int room = end + scaled(GAP) - widthOfTools(fit);
     const bool onlyShrunk = least <= room;
     int limit = headers;
     if (headers > room) {
@@ -202,14 +207,14 @@ void ToolStrip::arrange() {
     for (qsizetype i = 0; i < m_sections.size(); ++i) {
         if (auto *header = m_headers[i]) {
             if (x > 0) {
-                m_lines << x + (SECTION_GAP - GAP) / 2;
-                x += SECTION_GAP;
+                m_lines << x + (scaled(SECTION_GAP) - scaled(GAP)) / 2;
+                x += scaled(SECTION_GAP);
             }
             const int wide = std::min(onlyShrunk && !header->isShrunk() ? headers : limit, header->fullWidth());
             header->fitInto(wide);
             header->setGeometry(x, 0, wide, height());
             header->show();
-            x += wide + GAP;
+            x += wide + scaled(GAP);
         }
         for (; tool != m_tools.cend() && tool->section == i; ++tool) {
             const bool fits = isOpen(*tool) && fit-- > 0;
@@ -217,7 +222,7 @@ void ToolStrip::arrange() {
             if (shown) {
                 const int wide = std::min(tool->button->sizeHint().width(), std::max(0, end - x));
                 tool->button->setGeometry(x, 0, wide, height());
-                x += wide + GAP;
+                x += wide + scaled(GAP);
             }
             tool->button->setVisible(shown);
         }
@@ -255,15 +260,15 @@ ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tool
     m_none->setObjectName(QStringLiteral("noTools"));
     m_none->setForegroundRole(QPalette::PlaceholderText);
     auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(6, AROUND, 6, AROUND);
-    layout->setSpacing(8);
+    setScaledMargins(*layout, 6, AROUND, 6, AROUND);
+    setScaledSpacing(*layout, 8);
     m_segments = new QHBoxLayout(m_switcher);
     m_segments->setContentsMargins(0, 0, 0, 0);
-    m_segments->setSpacing(2);
+    setScaledSpacing(*m_segments, 2);
     layout->addWidget(m_switcher);
     layout->addWidget(m_strip, 1);
     layout->addWidget(m_none, 1);
-    useFont();
+    whenScaled(*this, [this] { useFont(); });
     connect(&tools, &ToolRegister::changed, this, [this] { // also for another project, type or selection
         showSets();
         showTools();
@@ -285,7 +290,7 @@ void ToolBar::useFont() {
     auto font = m_strip->font();
     font.setPointSizeF(this->font().pointSizeF());
     m_strip->setFont(font);
-    setFixedHeight(rowHeight(fontMetrics()) + 2 * AROUND);
+    setFixedHeight(rowHeight(fontMetrics()) + 2 * scaled(AROUND));
 }
 
 void ToolBar::setWorkspace(const QString &name, bool hasTools) {

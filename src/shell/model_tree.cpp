@@ -1,5 +1,6 @@
 #include "model_tree.h"
 
+#include "interface_scale.h"
 #include "screen_part.h"
 
 #include <QHBoxLayout>
@@ -27,7 +28,7 @@ QLabel *emptyText(const QString &text) {
     auto *label = new QLabel(text);
     label->setWordWrap(true);
     label->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-    label->setContentsMargins(8, 8, 8, 8);
+    setScaledMargins(*label, 8);
     label->setForegroundRole(QPalette::PlaceholderText);
     label->setBackgroundRole(QPalette::Base);
     label->setAutoFillBackground(true);
@@ -126,7 +127,7 @@ Timeline::Timeline(Project &project, Selection &selection, QWidget *parent)
     : QWidget(parent), m_project(project), m_selection(selection), m_view(new QScrollArea), m_bar(new QWidget) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E11"), tr("History timeline"));
     auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(8, 2, 8, 2);
+    setScaledMargins(*layout, 8, 2, 8, 2);
     auto *heading = new QLabel(tr("History"));
     auto bold = heading->font();
     bold.setBold(true);
@@ -140,17 +141,17 @@ Timeline::Timeline(Project &project, Selection &selection, QWidget *parent)
     auto *steps = new QWidget;
     m_row = new QHBoxLayout(steps);
     m_row->setContentsMargins(0, 0, 0, 0);
-    m_row->setSpacing(4);
+    setScaledSpacing(*m_row, 4);
     m_bar->setObjectName(QStringLiteral("rollbackBar"));
-    m_bar->setFixedSize(4, 22);
+    setScaledFixedSize(*m_bar, {4, 22});
     m_bar->setBackgroundRole(QPalette::Highlight);
     m_bar->setAutoFillBackground(true);
-    m_row->addSpacing(8);
+    addScaledSpace(*m_row, 8);
     m_row->addWidget(m_bar);
     m_row->addStretch();
     m_view->setWidget(steps);
     layout->addWidget(m_view, 1);
-    setFixedHeight(36);
+    whenScaled(*this, [this] { setFixedHeight(scaled(36)); });
     connect(&project, &Project::changed, this, &Timeline::showSteps);
     connect(&selection, &Selection::changed, this, &Timeline::showSelection);
     showSteps();
@@ -178,7 +179,7 @@ void Timeline::showSteps() {
             step->setToolTip(tr("%1 in %2").arg(feature.name, part.name));
             step->setAutoRaise(true);
             step->setCheckable(true);
-            step->setMinimumHeight(24);
+            whenScaled(*step, [step] { step->setMinimumHeight(scaled(24)); });
             connect(step, &QToolButton::clicked, this, [this, id = feature.id] {
                 m_selection.set({bodyOf(id)});
                 showSelection(); // a second click unchecks the button but changes no selection

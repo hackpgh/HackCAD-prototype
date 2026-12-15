@@ -1,5 +1,7 @@
 #include "pictures.h"
 
+#include "interface_scale.h"
+
 #include <QPainter>
 #include <QPainterPath>
 
@@ -199,9 +201,14 @@ void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
 
 Picture::Picture(QString name, QSize size, QWidget *parent) : QWidget(parent), m_name(std::move(name)), m_size(size) {
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
-    setMinimumWidth(size.width() / 2);
+    whenScaled(*this, [this] {
+        setMinimumWidth(scaled(m_size.width() / 2));
+        updateGeometry();
+    });
     setAttribute(Qt::WA_TransparentForMouseEvents);
 }
+
+QSize Picture::sizeHint() const { return scaled(m_size); }
 
 void Picture::paintEvent(QPaintEvent *) {
     QPainter painter(this);

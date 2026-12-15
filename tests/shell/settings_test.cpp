@@ -156,6 +156,7 @@ void SettingsTest::theGesturesAreListed() {
     for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
         settings.setNavigation(navigation);
         SettingsDialog dialog(settings, types);
+        dialog.showSetting(u"navigationSketchUp"_s);
         dialog.show();
         QStringList texts;
         const auto *table = dialog.findChild<QWidget *>(u"scrollTable"_s);
@@ -263,7 +264,7 @@ void SettingsTest::theMenuOpensIt() {
         dialog->close();
     });
     action->trigger();
-    QCOMPARE(pages, (QStringList{u"Navigation"_s, u"Learning"_s, u"Files"_s}));
+    QCOMPARE(pages, (QStringList{u"Appearance"_s, u"Navigation"_s, u"Learning"_s, u"Files"_s}));
 }
 
 QTEST_MAIN(SettingsTest)

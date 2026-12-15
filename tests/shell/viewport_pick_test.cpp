@@ -1,5 +1,6 @@
 // The 3D view without a display, picking: lit item, add and clear, drag boxes, the selection following the model (R-VIEW-003).
 #include "viewport_fixture.h"
+#include "interface_scale.h"
 #include "left_behind.h"
 #include "theme.h"
 #include "view_cube.h"
@@ -15,11 +16,17 @@ class ViewportPickTest : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase();
-    void init() { useTheme(Theme::Light); }
+    void init() {
+        setInterfaceScale(100);
+        useTheme(Theme::Light);
+    }
+    void cleanupTestCase() { setInterfaceScale(100); }
 
     void litIsPicked();
     void addClearChainBody();
     void dragBoxes();
+    void atEveryScale_data();
+    void atEveryScale();
     void selectionFollowsTheModel();
 };
 
@@ -150,6 +157,70 @@ void ViewportPickTest::dragBoxes() {
     QTest::keyClick(&view, Qt::Key_Escape);
     opened.mouse(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
     QCOMPARE(opened.selected(), std::vector<Item>{a});
+}
+
+void ViewportPickTest::atEveryScale_data() {
+    QTest::addColumn<int>("percent");
+    for (int percent = SMALLEST_SCALE; percent <= LARGEST_SCALE; percent += SCALE_STEP)
+        QTest::addRow("%d percent", percent) << percent;
+}
+
+// R-APP-026 C1: what the pointer is on stays what is lit, and only the reach beside a line grows with the interface.
+void ViewportPickTest::atEveryScale() {
+    QFETCH(const int, percent);
+    Opened opened("");
+    auto &view = opened.view;
+    const auto one = meshes::block(0, 0, 0, 40, 40, 40), other = meshes::block(60, 0, 0, 40, 40, 40);
+    const auto left = one.view(), right = other.view();
+    view.setBody(QStringLiteral("left"), &left);
+    view.setBody(QStringLiteral("right"), &right);
+    setInterfaceScale(percent); // with the window open
+    QCoreApplication::processEvents();
+    opened.look(StandardView::front, {50, 20, 20}, 160, false);
+
+    // Across an upright edge and beyond its reach, on both sides.
+    const QPointF edge = opened.seen({0, 0, 20});
+    const double reach = 6 * interfaceScale();
+    for (const double side : {-1.0, 1.0}) {
+        opened.move(edge + QPointF(side * (reach - 0.1), 0));
+        QVERIFY(view.hovered());
+        QCOMPARE(view.hovered()->kind, Kind::edge);
+        opened.move(edge + QPointF(side * (reach + 0.1), 0));
+        QCOMPARE(bool(view.hovered()), side > 0);
+        QVERIFY(!view.hovered() || view.hovered()->kind == Kind::face);
+    }
+    const QPointF middle = opened.seen({20, 0, 20});
+    opened.click(middle);
+    QCOMPARE(opened.selected().size(), 1);
+    QCOMPARE(opened.selected().front().body, std::string("left"));
+
+    // A hand may shake as far as the system says, however large the interface is.
+    const int still = QApplication::startDragDistance();
+    opened.drag(Qt::LeftButton, middle, middle + QPointF(still - 1, 0));
+    QCOMPARE(opened.selected().front().kind, Kind::face);
+    const Item a{"left", Kind::body, 0}, b{"right", Kind::body, 0};
+    const QPointF from = opened.seen({-5, 0, 45}), to = opened.seen({80, 0, -5});
+    opened.drag(Qt::LeftButton, from, to);
+    QCOMPARE(opened.selected(), std::vector<Item>{a});
+    opened.drag(Qt::LeftButton, to, from);
+    QCOMPARE(opened.selected(), (std::vector<Item>{a, b}));
+
+    // What is drawn is where it is picked, and a thicker line still has its full colour.
+    const auto colours = viewColours(view.palette());
+    const double pixels = view.devicePixelRatio();
+    const auto image = view.offScreen();
+    QCOMPARE(image.size(), view.size() * pixels);
+    QVERIFY(hasColour(image, opened.seen({0, 0, 20}) * pixels, colours.accent));
+    int thick = 0;
+    for (int x = int(edge.x() * pixels) - 20; x <= int(edge.x() * pixels) + 20; ++x)
+        thick += difference(image.pixel(x, int(edge.y() * pixels)), colours.accent.rgb()) < 40;
+    QVERIFY2(thick >= int(interfaceScale()) && thick <= 5 * interfaceScale(), qPrintable(QString::number(thick)));
+
+    // A pan takes the model as far as the pointer goes.
+    const QPointF place = opened.seen({20, 0, 20});
+    opened.drag(Qt::MiddleButton, place, place + QPointF(90, -40), Qt::ShiftModifier);
+    const auto after = opened.seen({20, 0, 20}) - place - QPointF(90, -40);
+    QVERIFY(std::hypot(after.x(), after.y()) < 1);
 }
 
 // R-VIEW-003 TC-4

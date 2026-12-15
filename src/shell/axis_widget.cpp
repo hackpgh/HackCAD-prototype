@@ -1,5 +1,6 @@
 #include "axis_widget.h"
 
+#include "interface_scale.h"
 #include "theme.h"
 
 #include <QAbstractButton>
@@ -52,29 +53,36 @@ protected:
 } // namespace
 
 AxisWidget::AxisWidget(QWidget *parent) : QWidget(parent) {
-    setFixedSize(sizeHint());
+    setScaledFixedSize(*this, {SIDE, SIDE});
     for (int end = 0; end < int(ENDS.size()); ++end) {
         auto *ball = m_balls[std::size_t(end)] = new Ball(tr(ENDS[std::size_t(end)].name), this);
-        const int side = int(2 * radiusOf(end));
         ball->setObjectName(QStringLiteral("axisBall%1").arg(end));
-        ball->resize(side, side);
         ball->installEventFilter(this);
         connect(ball, &QAbstractButton::clicked, this, [this, end] { emit chosen(ENDS[std::size_t(end)].view); });
     }
     setCamera(render::Camera{{}, 45, 30});
+    whenScaled(*this, [this] { placeBalls(); });
+}
+
+/** Puts the balls for the keyboard where they are drawn. */
+void AxisWidget::placeBalls() {
+    for (int end = 0; end < int(ENDS.size()); ++end) {
+        auto &ball = *m_balls[std::size_t(end)];
+        const int side = int(scaled(2 * radiusOf(end)));
+        ball.resize(side, side);
+        ball.move((place(end) * interfaceScale() - QPointF(side, side) / 2).toPoint());
+    }
 }
 
 void AxisWidget::setCamera(const render::Camera &camera) {
     if (camera.azimuth == m_camera.azimuth && camera.elevation == m_camera.elevation && camera.tilt == m_camera.tilt)
         return;
     m_camera = camera;
-    for (int end = 0; end < int(ENDS.size()); ++end) {
-        auto &ball = *m_balls[std::size_t(end)];
-        ball.move((place(end) - QPointF(ball.width(), ball.height()) / 2).toPoint());
-    }
+    placeBalls();
     update();
 }
 
+/** The middle of a ball, at 100 %, as all that is worked out here; only the places that come in and go out are scaled. */
 QPointF AxisWidget::place(int end) const {
     const Vec3 at = ENDS[std::size_t(end)].outward * LENGTH;
     return {MIDDLE + dot(at, m_camera.right()), MIDDLE - dot(at, m_camera.up())};
@@ -82,7 +90,7 @@ QPointF AxisWidget::place(int end) const {
 
 QPointF AxisWidget::placeOf(StandardView view) const {
     const auto end = std::find_if(ENDS.begin(), ENDS.end(), [view](const End &e) { return e.view == view; });
-    return end == ENDS.end() ? QPointF() : place(int(end - ENDS.begin()));
+    return end == ENDS.end() ? QPointF() : place(int(end - ENDS.begin())) * interfaceScale();
 }
 
 /** The numbers of the ends in the order in which they are drawn. */
@@ -98,7 +106,7 @@ std::array<int, 6> AxisWidget::farFirst() const {
 
 int AxisWidget::endAt(const QPointF &at) const {
     const auto order = farFirst();
-    const auto end = std::find_if(order.rbegin(), order.rend(), [&](int e) { return QLineF(place(e), at).length() <= radiusOf(e) + BESIDE; });
+    const auto end = std::find_if(order.rbegin(), order.rend(), [&](int e) { return QLineF(place(e), at / interfaceScale()).length() <= radiusOf(e) + BESIDE; });
     return end == order.rend() ? -1 : *end;
 }
 
@@ -109,7 +117,7 @@ std::optional<StandardView> AxisWidget::ballAt(const QPointF &at) const {
 
 bool AxisWidget::contains(const QPointF &at) const { return length(onBall(at)) * RADIUS <= RADIUS + 2; }
 
-render::Vec2 AxisWidget::onBall(const QPointF &at) { return {(at.x() - MIDDLE) / RADIUS, (MIDDLE - at.y()) / RADIUS}; }
+render::Vec2 AxisWidget::onBall(const QPointF &at) { return {(at.x() / interfaceScale() - MIDDLE) / RADIUS, (MIDDLE - at.y() / interfaceScale()) / RADIUS}; }
 
 bool AxisWidget::isRim(const QPointF &at) const { return length(onBall(at)) >= 0.8 && endAt(at) < 0; }
 
@@ -137,6 +145,7 @@ bool AxisWidget::eventFilter(QObject *object, QEvent *event) {
 void AxisWidget::paintEvent(QPaintEvent *) {
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
+    painter.scale(interfaceScale(), interfaceScale());
     const auto colours = viewColours(palette());
     const QPointF middle(MIDDLE, MIDDLE);
     auto ground = colours.cube;

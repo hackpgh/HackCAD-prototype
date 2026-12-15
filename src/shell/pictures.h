@@ -20,10 +20,10 @@ void drawPicture(QPainter &painter, const QRectF &into, const QString &name);
 /** Shows a picture. It says nothing to screen readers, because its name always stands beside it. */
 class Picture : public QWidget {
 public:
-    /** Shows a picture of drawPicture() at a size, of which the width may shrink when the window is narrow. */
+    /** Shows a picture of drawPicture() at a size, times the interface scale, of which the width may shrink when the window is narrow. */
     Picture(QString name, QSize size, QWidget *parent = nullptr);
 
-    QSize sizeHint() const override { return m_size; }
+    QSize sizeHint() const override;
 
 protected:
     void paintEvent(QPaintEvent *event) override;

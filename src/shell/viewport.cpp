@@ -1,5 +1,6 @@
 #include "viewport.h"
 
+#include "interface_scale.h"
 #include "native_window.h"
 #include "picture_button.h"
 #include "screen_part.h"
@@ -63,7 +64,10 @@ Viewport::Viewport(Project &project, Selection &selection, QWidget *parent, With
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
     makeControls();
-    placeControls();
+    whenScaled(*this, [this] {
+        placeControls();
+        update();
+    });
     connect(&m_turn, &CameraTurn::moved, this, &Viewport::cameraMoved);
     connect(&selection, &Selection::changed, this, qOverload<>(&QWidget::update));
     connect(&m_project, &Project::opened, this, [this] {
@@ -139,10 +143,12 @@ void Viewport::makeControls() {
     m_message->setAutoFillBackground(true);
     auto *title = new QLabel(tr("HackCAD can't use this computer's graphics"));
     title->setObjectName(QStringLiteral("graphicsTitle"));
-    auto large = title->font();
-    large.setPointSizeF(large.pointSizeF() * 1.4);
-    large.setBold(true);
-    title->setFont(large);
+    whenScaled(*title, [title] {
+        auto large = QApplication::font(title);
+        large.setPointSizeF(large.pointSizeF() * 1.4);
+        large.setBold(true);
+        title->setFont(large);
+    });
     m_reason = new QLabel;
     m_reason->setObjectName(QStringLiteral("graphicsReason"));
     m_reason->setWordWrap(true);
@@ -258,7 +264,7 @@ Vec3 Viewport::modelCentre() const {
 Vec3 Viewport::pivotAt(const QPointF &at) const {
     if (const auto point = m_scene.surface(m_camera, viewSize(), vec(at)))
         return *point;
-    if (const auto beside = m_scene.pick(m_camera, viewSize(), vec(at)))
+    if (const auto beside = m_scene.pick(m_camera, viewSize(), vec(at), scaled(render::Scene::REACH)))
         return m_camera.unproject(vec(at), beside->point, viewSize());
     return modelCentre();
 }
@@ -375,7 +381,7 @@ void Viewport::hoverAt(const std::optional<QPointF> &at) {
     showPointer();
     std::optional<Item> now;
     if (at && !isOnCorner(*at) && !m_modes->isOn()) {
-        if (const auto hit = m_scene.pick(m_camera, viewSize(), vec(*at)))
+        if (const auto hit = m_scene.pick(m_camera, viewSize(), vec(*at), scaled(render::Scene::REACH)))
             now = hit->item;
     }
     if (now == m_hovered)
@@ -634,23 +640,32 @@ void Viewport::changeEvent(QEvent *event) {
 void Viewport::placeControls() {
     const auto letters = m_projection->fontMetrics();
     const int longest = std::max(letters.horizontalAdvance(tr("Orthographic")), letters.horizontalAdvance(tr("Perspective")));
-    m_projection->resize(std::max(longest + 24, m_projection->sizeHint().width()), m_projection->sizeHint().height());
+    m_projection->resize(std::max(longest + scaled(24), m_projection->sizeHint().width()), m_projection->sizeHint().height());
     for (QPushButton *button : std::initializer_list<QPushButton *>{&m_corner->button(), &m_modes->pan(), &m_modes->orbit()})
         button->resize(button->sizeHint());
 
-    int top = MARGIN, widest = 0;
-    for (const auto &row : {QList<QWidget *>{m_corner}, {&m_corner->button()}, {&m_modes->pan(), &m_modes->orbit()}, {m_projection}}) {
-        int right = width() - MARGIN, height = 0;
+    QList<QList<QWidget *>> rows{{m_corner}, {&m_corner->button()}, {&m_modes->pan(), &m_modes->orbit()}, {m_projection}};
+    int all = 2 * scaled(MARGIN) - scaled(UNDER);
+    for (const auto &row : rows)
+        all += row.first()->height() + scaled(UNDER);
+    const bool low = interfaceScale() > 1 && all > height();
+    if (low) // large buttons in a low view: the last one goes beside those before it
+        rows[2].prepend(rows.takeLast().first());
+
+    int top = scaled(MARGIN), widest = 0;
+    for (const auto &row : std::as_const(rows)) {
+        int right = width() - scaled(MARGIN), height = 0;
         for (auto i = row.size(); i-- > 0;) {
             auto *control = row[i];
             control->move(right - control->width(), top);
-            right -= control->width() + BESIDE;
+            right -= control->width() + scaled(BESIDE);
             height = std::max(height, control->height());
         }
-        widest = std::max(widest, width() - MARGIN - right - BESIDE);
-        top += height + UNDER;
+        widest = std::max(widest, width() - scaled(MARGIN) - right - scaled(BESIDE));
+        top += height + scaled(UNDER);
     }
-    setMinimumSize(std::max(200, widest + 2 * MARGIN), std::max(150, top - UNDER + MARGIN));
+    const int least = top - scaled(UNDER) + scaled(MARGIN) - (interfaceScale() > 1 && !low ? m_projection->height() + scaled(UNDER) : 0);
+    setMinimumSize(std::max(scaled(200), widest + 2 * scaled(MARGIN)), std::max(scaled(150), least));
 }
 
 void Viewport::resizeEvent(QResizeEvent *) {
@@ -664,9 +679,9 @@ void Viewport::resizeEvent(QResizeEvent *) {
 
 /** The rectangle of a drag: with a solid line from left to right, dashed when it also takes what it crosses. */
 void Viewport::addBox(render::View &view) const {
-    const double scale = devicePixelRatio();
+    const double pixels = devicePixelRatio(), scale = pixels * interfaceScale();
     // On whole pixels: a line between two rows would come out in half its colour on both.
-    const auto whole = [scale](const QPointF &at) { return Vec2{std::round(at.x() * scale), std::round(at.y() * scale)}; };
+    const auto whole = [pixels](const QPointF &at) { return Vec2{std::round(at.x() * pixels), std::round(at.y() * pixels)}; };
     const Vec2 from = whole(m_pressed), to = whole(m_last);
     const double line_width = std::max(1.0, std::round(scale));
     const double left = std::min(from.x, to.x), right = std::max(from.x, to.x), top = std::min(from.y, to.y),
@@ -690,7 +705,7 @@ render::View Viewport::view() {
     render::View view;
     view.camera = m_camera;
     view.size = pixelSize();
-    view.scale = devicePixelRatio();
+    view.scale = devicePixelRatio() * interfaceScale(); // how thick lines are
     const auto colours = viewColours(palette());
     view.style = {colour(colours.background), colour(colours.face), colour(colours.edge), colour(colours.hoverFace),
                   colour(colours.hoverEdge), colour(colours.accentFace), colour(colours.accent), colour(colours.plane), colour(colours.planeEdge)};
@@ -701,7 +716,7 @@ render::View Viewport::view() {
         addBox(view);
     if (!drawsIntoWindow())
         return view; // Qt puts the corner over the picture
-    view.labels.push_back({vec(QPointF(m_corner->pos())) * view.scale, m_corner->picture()});
+    view.labels.push_back({vec(QPointF(m_corner->pos())) * devicePixelRatio(), m_corner->picture()});
     return view;
 }
 

@@ -1,36 +1,24 @@
 // The windows of the app against the clauses of their screens (R-APP-915). A screen is added in three places: screens/built.json,
-// clauses.json (tools/screen_clauses.py writes it) and openScreen() below.
-#include "delete_parameter_dialog.h"
-#include "fake_reports.h"
+// clauses.json (tools/screen_clauses.py writes it) and openScreen() in screen_states.cpp.
 #include "graphics.h"
-#include "left_behind.h"
+#include "interface_scale.h"
 #include "project.h"
-#include "report_dialog.h"
-#include "restore_dialog.h"
 #include "screen_check.h"
+#include "screen_states.h"
 #include "selection.h"
-#include "settings_dialog.h"
 #include "start_window.h"
-#include "status_bar.h"
-#include "tester_reports.h"
 #include "theme.h"
-#include "type_dialog.h"
-#include "value_field.h"
 #include "viewport.h"
 #include "workspace_frame.h"
 
+#include <QAbstractButton>
 #include <QApplication>
 #include <QBoxLayout>
 #include <QDir>
 #include <QFile>
-#include <QFrame>
-#include <QHelpEvent>
 #include <QLabel>
-#include <QLineEdit>
-#include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
-#include <QPainter>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QStyle>
@@ -39,8 +27,6 @@
 #include <QtTest>
 
 #include <algorithm>
-#include <cmath>
-#include <functional>
 #include <initializer_list>
 #include <memory>
 #include <utility>
@@ -48,236 +34,6 @@
 namespace {
 
 using Qt::StringLiterals::operator""_s;
-
-// A window and the project it shows.
-struct Opened {
-    std::unique_ptr<QTemporaryDir> folder; // for recovery data, when the screen shows some
-    std::unique_ptr<Project> project = std::make_unique<Project>();
-    std::unique_ptr<Settings> settings = std::make_unique<Settings>();
-    std::unique_ptr<ProjectTypes> types;
-    std::unique_ptr<Selection> selection;
-    std::unique_ptr<FakeStore> store;            // tester reports: never the computer's own store
-    std::unique_ptr<RecordingSink> sink;         // nor GitHub
-    std::unique_ptr<TesterReports> reports;
-    std::unique_ptr<QWidget> window;
-    std::function<QWidget *()> popup; // opens what stands over the window, once that is shown
-};
-
-bool addParameter(Project &project, const QByteArray &name, const QByteArray &formula) {
-    return runCommand(project, "add_parameter", R"({"name":")" + name + R"(","formula":")" + formula + R"(","kind":"length"})");
-}
-
-// The value field as in its mockup: while a name is typed, while a formula is, and while nobody edits it.
-void openValueFields(Opened &opened) {
-    auto &project = *opened.project;
-    for (const auto &[name, value] : {std::pair{"r_corner", "12"}, {"r_grip", "30"}, {"r_bend", "3"}, {"height", "105"}})
-        addParameter(project, name, value);
-    runCommand(project, "create_part", R"({"name":"Body"})");
-    for (int i = 0; i < 2; ++i) // in the place of the mockup's fillets
-        runCommand(project, "add_extrude", R"({"part":"part-1","width":"r_corner","depth":40,"distance":20})");
-
-    opened.window = std::make_unique<QWidget>();
-    auto *columns = new QHBoxLayout(opened.window.get());
-    columns->setContentsMargins(16, 16, 16, 16);
-    columns->setSpacing(28);
-    QList<ValueField *> fields;
-    const QString texts[][3] = {{u"While a name is typed"_s, u"Fillet"_s, u"Radius:"_s}, {u"While a formula is typed"_s, u"Extrude"_s, u"Distance:"_s},
-                                {u"When the field is not being edited"_s, u"Fillet"_s, u"Radius:"_s}};
-    for (const auto &[when, feature, label] : texts) {
-        auto *column = new QVBoxLayout;
-        column->setSpacing(10);
-        auto *grey = new QLabel(when);
-        grey->setForegroundRole(QPalette::PlaceholderText);
-        auto *title = new QLabel(feature);
-        auto bold = title->font();
-        bold.setBold(true);
-        title->setFont(bold);
-        column->addWidget(grey);
-        column->addWidget(title);
-        auto *row = new QHBoxLayout;
-        row->setSpacing(8);
-        auto *beside = new QLabel(label);
-        beside->setFixedWidth(60);
-        fields << new ValueField(project);
-        fields.last()->setFixedWidth(190);
-        beside->setBuddy(fields.last()->line());
-        row->addWidget(beside, 0, Qt::AlignTop);
-        row->addWidget(fields.last(), 0, Qt::AlignTop);
-        row->addStretch();
-        column->addLayout(row);
-        column->addStretch();
-        columns->addLayout(column);
-    }
-    fields[2]->setOwner(u"extrude-2"_s);
-    fields[2]->setFormula(u"r_corner"_s);
-    opened.window->setMinimumHeight(190); // for what stands over it
-    opened.popup = [fields]() -> QWidget * {
-        const auto type = [](ValueField *field, const QString &text) {
-            QFocusEvent focus(QEvent::FocusIn); // only one can have it, and the mockup shows two
-            QApplication::sendEvent(field->line(), &focus);
-            QTest::keyClicks(field->line(), text);
-        };
-        type(fields[1], u"height - 20"_s);
-        type(fields[0], u"=r_"_s);
-        QHelpEvent hover(QEvent::ToolTip, {5, 5}, fields[2]->line()->mapToGlobal(QPoint(5, 5)));
-        QApplication::sendEvent(fields[2]->line(), &hover);
-        for (int i = 0; i < fields.size(); ++i) // the same parts of the other fields
-            for (auto *part : fields[i]->findChildren<QWidget *>(QRegularExpression(u"^SCR-PARAM-02"_s)))
-                if (!part->isVisible() || (i == 1 && part == fields[i]->line()))
-                    part->setObjectName(QString());
-        return fields[0]->findChild<QListWidget *>();
-    };
-}
-
-// Opens a screen in a state that built.json names, or in that of its mockup. Without a window when nobody has said how.
-Opened openScreen(const QString &screen, const QString &state) {
-    Opened opened;
-    if (screen == u"SCR-SHELL-01" && state.isEmpty()) {
-        opened.folder = std::make_unique<QTemporaryDir>();
-        const auto now = QDateTime::currentDateTime();
-        const std::pair<QString, int> files[] = {{u"desk organizer"_s, 210}, {u"Glowforge tray"_s, 45}, {u"cam slider"_s, 12},
-                                                 {u"flying toaster"_s, 5}, {u"bit bins"_s, 3}, {u"bookshelf"_s, 1}, {u"phone stand"_s, 0}};
-        for (const auto &[name, days] : files) // the oldest first
-            opened.settings->addRecent(opened.folder->filePath(u"HackCAD/"_s + name + u".hackcad"_s), now.addDays(-days));
-        auto window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
-        window->findChild<QAbstractButton *>(u"type-print3d"_s)->click();
-        window->findChild<QAbstractButton *>(u"add-motion"_s)->click();
-        window->findChild<QLineEdit *>(u"projectName"_s)->setText(u"phone stand"_s);
-        opened.window = std::move(window);
-    }
-    if (screen == u"SCR-SHELL-05" && (state.isEmpty() || state == u"all tools")) {
-        if (!state.isEmpty()) {
-            opened.settings->setShowsAllTools(true);
-            opened.settings->setShrunkGroups({u"Woodworking"_s, u"Motion"_s});
-        }
-        opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {u"motion"_s, u"electronics"_s}});
-        runCommand(*opened.project, "create_part", R"({"name":"Body"})");
-        runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":80,"depth":50,"distance":40})");
-        opened.window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
-    }
-    if ((screen == u"SCR-SHELL-02" && state.isEmpty()) || (screen == u"SCR-SHELL-06" && (state.isEmpty() || state == u"axes chosen"))) {
-        if (!state.isEmpty())
-            opened.settings->setCornerWidget(CornerWidget::Axes);
-        opened.project->create(Project::Start{u"woodworking"_s, u"bookshelf"_s, {}, {}});
-        // Boards stand in for the mockups' models, which need sketches, joints and holes.
-        runCommand(*opened.project, "create_part", R"({"name":"Shelf"})");
-        runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":600,"depth":240,"distance":18})");
-        runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":18,"depth":240,"distance":300})");
-        opened.window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
-    }
-    if (screen == u"SCR-SHELL-04" && state.isEmpty()) {
-        opened.folder = std::make_unique<QTemporaryDir>();
-        auto now = std::make_shared<QDateTime>(QDate::currentDate(), QTime(14, 31));
-        opened.project = std::make_unique<Project>(Project::Recovery{opened.folder->path(), [now] { return *now; }});
-        runCommand(*opened.project, "create_part", R"({"name":"Cube"})");
-        runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":40,"depth":40,"distance":10})");
-        opened.selection = std::make_unique<Selection>();
-        *now = now->addSecs(60);
-        const auto copied = [&] {
-            opened.project->tick();
-            return opened.project->saveState().copied.isValid();
-        };
-        if (QTest::qWaitFor(copied)) {
-            auto bar = std::make_unique<StatusBar>(*opened.project, opened.selection.get());
-            bar->setMessage(u"2 things free: height, position"_s); // the sketcher will say it
-            for (std::uint32_t face = 1; face <= 6; ++face)
-                if (const auto size = opened.project->measureFace(u"extrude-1"_s, face); size && size->area > 1000)
-                    opened.selection->set({{"extrude-1", render::Kind::face, face}});
-            opened.window = std::move(bar);
-        }
-    }
-    if ((screen == u"DLG-SHELL-03" && QStringList{u""_s, u"page Learning"_s, u"page Files"_s, u"page Tester reports"_s}.contains(state)) ||
-        (screen == u"DLG-HELP-02" && state.isEmpty())) {
-        opened.types = std::make_unique<ProjectTypes>(*opened.settings);
-        opened.store = std::make_unique<FakeStore>();
-        opened.sink = std::make_unique<RecordingSink>();
-        opened.reports = std::make_unique<TesterReports>(*opened.settings, *opened.store, *opened.sink);
-        opened.window = std::make_unique<SettingsDialog>(*opened.settings, *opened.types, nullptr, opened.reports.get());
-        const int page = screen == u"DLG-HELP-02" || state == u"page Tester reports" ? 3 : state.isEmpty() ? 0 : state == u"page Learning" ? 1 : 2;
-        opened.window->findChild<QListWidget *>(u"settingsPages"_s)->setCurrentRow(page);
-        if (screen == u"DLG-HELP-02") { // as in the mockup: a token was just saved
-            opened.reports->saveToken(u"ghp_EXAMPLE"_s);
-            if (!QTest::qWaitFor([&] { return opened.reports->tokenState() == TesterReports::TokenState::Saved; }))
-                opened.window.reset();
-        }
-    }
-    if (screen == u"DLG-HELP-01" && state.isEmpty()) {
-        opened.store = std::make_unique<FakeStore>();
-        opened.store->saved = u"ghp_EXAMPLE"_s;
-        opened.sink = std::make_unique<RecordingSink>();
-        opened.reports = std::make_unique<TesterReports>(*opened.settings, *opened.store, *opened.sink);
-        opened.reports->setDetails([] { // those of the mockup
-            return report::Details{"0.1.0", "214", "Windows 11, x86_64", "Intel(R) UHD Graphics", "31.0.101", "Model"};
-        });
-        opened.reports->setDraft(u"Fillet fails on the lip of the phone stand"_s,
-                                 u"I picked the short edge at the front of the lip and typed 2 mm.\nI expected a round edge. "
-                                 "The fillet turned red and the edge stayed sharp."_s);
-        opened.window = std::make_unique<ReportDialog>(*opened.reports);
-    }
-    if (screen == u"DLG-SHELL-01" && state.isEmpty()) {
-        opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {u"motion"_s}});
-        opened.types = std::make_unique<ProjectTypes>(*opened.settings);
-        opened.window = std::make_unique<TypeDialog>(*opened.project, *opened.types);
-    }
-    if (screen == u"SCR-SHELL-03" && (state.isEmpty() || state == u"no match")) {
-        opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {}});
-        auto window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
-        window->tools().build(u"edges"_s, [] {}, [] {}); // a later issue will; the mockup has it
-        window->frame().setWorkspace(WorkspaceFrame::Drawing);
-        opened.popup = [&frame = window->frame(), state] {
-            frame.searchFor(state.isEmpty() ? u"fil"_s : u"qqq"_s);
-            return QApplication::activePopupWidget();
-        };
-        opened.window = std::move(window);
-    }
-    if (screen == u"SCR-PARAM-02" && state.isEmpty())
-        openValueFields(opened);
-    if (screen == u"DLG-PARAM-02" && (state.isEmpty() || state == u"places open" || state == u"no other")) {
-        addParameter(*opened.project, "wall", "2");
-        if (state != u"no other")
-            addParameter(*opened.project, "fit_slip", "0.2"), addParameter(*opened.project, "lid_h", "12");
-        runCommand(*opened.project, "create_part", R"({"name":"Body"})");
-        for (int i = 0; i < 5; ++i)
-            runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":"wall","depth":40,"distance":"wall"})");
-        opened.selection = std::make_unique<Selection>();
-        for (const auto &parameter : readParameters(*opened.project))
-            if (parameter.name == u"wall")
-                opened.window = std::make_unique<DeleteParameterDialog>(*opened.project, *opened.selection, parameter);
-        if (state == u"places open" && opened.window)
-            opened.window->findChild<QAbstractButton *>(u"DLG-PARAM-02.E4"_s)->click();
-    }
-    if (screen == u"DLG-SHELL-02" && state.isEmpty())
-        opened.window = std::make_unique<RestoreDialog>(*opened.project,
-            Project::Recoverable{u"id"_s, u"bookshelf"_s, u"bookshelf.hackcad"_s, 7, QDateTime(QDate::currentDate(), QTime(14, 32))});
-    return opened;
-}
-
-// The window with what stands over it. A popup is a window of its own, which is not in the picture of the one below.
-QImage pictureOf(const Opened &opened, QSize size = {1440, 900}) {
-    auto picture = takePicture(*opened.window, size);
-    if (opened.popup) {
-        auto *popup = opened.popup();
-        if (!popup || !QTest::qWaitForWindowExposed(popup))
-            return {};
-        picture = opened.window->grab().toImage(); // opening it may have changed what is below
-        QPainter painter(&picture);
-        painter.drawPixmap(opened.window->mapFromGlobal(popup->pos()), popup->grab());
-        for (auto *other : opened.window->findChildren<QWidget *>())
-            if (other != popup && other->isWindow() && other->isVisible())
-                painter.drawPixmap(opened.window->mapFromGlobal(other->pos()), other->grab());
-    }
-    return picture;
-}
-
-// The contrast of two colours as WCAG defines it, from 1 to 21.
-double contrast(const QColor &a, const QColor &b) {
-    const auto luminance = [](const QColor &colour) {
-        const auto linear = [](double part) { return part <= 0.04045 ? part / 12.92 : std::pow((part + 0.055) / 1.055, 2.4); };
-        return 0.2126 * linear(colour.redF()) + 0.7152 * linear(colour.greenF()) + 0.0722 * linear(colour.blueF());
-    };
-    const auto [dark, light] = std::minmax({luminance(a), luminance(b)});
-    return (light + 0.05) / (dark + 0.05);
-}
 
 // A screen that is in no design, with one clause of each sort.
 Screen trialScreen(const QJsonObject &built) {
@@ -333,7 +89,7 @@ void ScreensTest::everyScreenMatchesItsClauses() {
             }
             const auto opened = openScreen(screen.id, state);
             if (!opened.window) {
-                all.failures << name + u": openScreen() in screens_test.cpp does not know how to open it"_s;
+                all.failures << name + u": openScreen() in screen_states.cpp does not know how to open it"_s;
                 continue;
             }
             const auto image = pictureOf(opened);
@@ -350,7 +106,16 @@ void ScreensTest::everyScreenMatchesItsClauses() {
             useTheme(Theme::Dark); // only to be looked at
             if (const auto dark = openScreen(screen.id, state); dark.window)
                 pictureOf(dark).save(pictures.filePath(name + u" dark.png"_s));
+            useTheme(Theme::HighContrast);
+            if (const auto contrasting = openScreen(screen.id, state); contrasting.window)
+                pictureOf(contrasting).save(pictures.filePath(name + u" high contrast.png"_s));
             useTheme(Theme::Light);
+            for (const int percent : {125, 150, 200}) { // R-APP-026 C2: in the smallest window
+                setInterfaceScale(percent);
+                if (const auto large = openScreen(screen.id, state); large.window)
+                    pictureOf(large, {1280, 800}).save(pictures.filePath(name + u" at %1 %.png"_s.arg(percent)));
+            }
+            setInterfaceScale(100);
             if (const auto small = openScreen(screen.id, state); qobject_cast<StartWindow *>(small.window.get())) {
                 pictureOf(small, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
             }
@@ -441,7 +206,7 @@ void ScreensTest::fusionInLightAndDark() {
     QCOMPARE(QApplication::style()->name(), u"fusion"_s);
     QCOMPARE(takePicture(*std::make_unique<StartWindow>(project, settings)).pixelColor(720, 880), themePalette(Theme::Dark).window().color());
 
-    for (const auto theme : {Theme::Light, Theme::Dark}) {
+    for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
         const auto palette = themePalette(theme);
         for (const auto &[text, ground] : std::initializer_list<std::pair<QPalette::ColorRole, QPalette::ColorRole>>{
                  {QPalette::WindowText, QPalette::Window}, {QPalette::Text, QPalette::Base},
@@ -455,7 +220,8 @@ void ScreensTest::fusionInLightAndDark() {
 }
 
 void ScreensTest::followsTheSystem() {
-    followSystemTheme();
+    Settings settings; // which leaves the theme to the system
+    followAppearance(settings);
     const auto wanted = [] {
         return themePalette(QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark ? Theme::Dark : Theme::Light);
     };

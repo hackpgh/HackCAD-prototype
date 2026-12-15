@@ -280,7 +280,7 @@ QImage takePicture(QWidget &window, QSize size) {
         window.resize(size);
     else if (qobject_cast<QStatusBar *>(&window)) // as wide as the window it belongs to
         window.resize(size.width(), window.sizeHint().height());
-    else
+    else if (!window.testAttribute(Qt::WA_Resized)) // as QDialog does when it is shown
         window.adjustSize();
     window.show();
     if (!QTest::qWaitForWindowExposed(&window))

@@ -1,5 +1,6 @@
 #include "tester_reports_page.h"
 
+#include "interface_scale.h"
 #include "screen_part.h"
 
 #include <QEvent>
@@ -33,7 +34,7 @@ TesterReportsPage::TesterReportsPage(TesterReports &reports, QWidget *parent)
     nameScreenPart(*intro, QLatin1StringView("DLG-HELP-02.E1"), tr("About tester reports"));
     auto *introLayout = new QVBoxLayout(intro);
     introLayout->setContentsMargins(0, 0, 0, 0);
-    introLayout->setSpacing(5);
+    setScaledSpacing(*introLayout, 5);
     auto *line = new QLabel(tr("For testers: send problem reports straight to the developers. You need a GitHub token for the "
                                "repository with Issues: read and write"));
     line->setWordWrap(true);
@@ -91,7 +92,7 @@ TesterReportsPage::TesterReportsPage(TesterReports &reports, QWidget *parent)
 
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(12);
+    setScaledSpacing(*layout, 12);
     layout->addWidget(intro);
     layout->addLayout(form);
     layout->addLayout(buttons);

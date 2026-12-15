@@ -37,6 +37,7 @@ public slots:
     void reject() override;
 
 private:
+    void fitHeights();
     void typed();
     void showPreview();
     void showSending(bool sending);

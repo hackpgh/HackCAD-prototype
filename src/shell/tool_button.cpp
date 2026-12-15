@@ -1,5 +1,7 @@
 #include "tool_button.h"
 
+#include "interface_scale.h"
+
 #include <QAccessible>
 #include <QAccessibleWidget>
 #include <QFontMetrics>
@@ -115,7 +117,9 @@ int GroupHeader::fullWidth() const { return widthWith(fullText()); }
 
 int GroupHeader::readableWidth() const { return std::min(fullWidth(), widthWith(QStringLiteral("▸ Woodwo… · 4"))); }
 
-int GroupHeader::smallestWidth() const { return std::min(fullWidth(), widthWith(QStringLiteral("▾ M…"))); }
+int GroupHeader::smallestWidth() const {
+    return std::min(fullWidth(), widthWith(interfaceScale() > 1 ? QStringLiteral("M…") : QStringLiteral("▾ M…"))); // less, so that the window fits the screen
+}
 
 void GroupHeader::fitInto(int width) {
     const auto full = fullText();

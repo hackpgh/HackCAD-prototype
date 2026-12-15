@@ -140,11 +140,22 @@ if(HACKCAD_BUILD_SHELL)
         target_link_libraries(${test} PRIVATE hackcad_shell hackcad_warnings)
         hackcad_add_shell_test(${test})
     endforeach()
-    add_executable(screens_test shell/fake_reports.h shell/screen_check.cpp shell/screen_check.h shell/screens_test.cpp)
+    add_executable(screens_test shell/fake_reports.h shell/screen_check.cpp shell/screen_check.h shell/screen_states.cpp
+        shell/screen_states.h shell/screens_test.cpp)
     target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""
         "HACKCAD_PICTURES=\"${CMAKE_BINARY_DIR}/screens\"")
     target_link_libraries(screens_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(screens_test)
+    # On a screen as large as the smallest one the app is for. The path may not have a colon, so it is one from where the tests run.
+    configure_file(shell/screens/smallest_screen.json "${CMAKE_CURRENT_BINARY_DIR}/smallest_screen.json" COPYONLY)
+    hackcad_set_shell_environment(shell.screens_test "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json")
+    # The same screens at every interface scale, live.
+    add_executable(appearance_test shell/fake_reports.h shell/graphics.h shell/screen_check.cpp shell/screen_check.h shell/screen_states.cpp
+        shell/screen_states.h shell/appearance_test.cpp)
+    target_compile_definitions(appearance_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\"")
+    target_link_libraries(appearance_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(appearance_test)
+    hackcad_set_shell_environment(shell.appearance_test "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json")
 
     add_subdirectory(acceptance)
 endif()

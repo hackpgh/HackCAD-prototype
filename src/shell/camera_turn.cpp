@@ -4,6 +4,8 @@
 #include <QStyleHints>
 #include <QWidget>
 
+#include <utility>
+
 #if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
 #include <QAccessibilityHints>
 #endif
@@ -12,7 +14,9 @@ namespace {
 
 constexpr int TURN = 200; // milliseconds that a jump to a view takes; with the last picture less than 300
 
-bool wantsNoMotion() {
+} // namespace
+
+bool CameraTurn::systemWantsNoMotion() {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)
     return QGuiApplication::styleHints()->accessibility()->motionPreference() == Qt::MotionPreference::ReducedMotion;
 #else
@@ -20,9 +24,8 @@ bool wantsNoMotion() {
 #endif
 }
 
-} // namespace
-
-CameraTurn::CameraTurn(render::Camera &camera, QWidget &view) : QObject(&view), m_camera(camera), m_view(view) {
+CameraTurn::CameraTurn(render::Camera &camera, QWidget &view, std::function<bool()> wantsNoMotion)
+    : QObject(&view), m_camera(camera), m_view(view), m_wantsNoMotion(std::move(wantsNoMotion)) {
     m_steps.setDuration(TURN);
     m_steps.setStartValue(0.0);
     m_steps.setEndValue(1.0);
@@ -35,7 +38,7 @@ CameraTurn::CameraTurn(render::Camera &camera, QWidget &view) : QObject(&view), 
 
 void CameraTurn::goTo(const render::Camera &camera, const std::optional<render::Vec3> &around) {
     m_steps.stop();
-    if (wantsNoMotion() || !m_view.isVisible()) {
+    if (m_wantsNoMotion() || !m_view.isVisible()) {
         m_camera = camera;
         emit moved();
         return;

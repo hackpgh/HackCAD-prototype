@@ -1,10 +1,12 @@
 #include "settings_dialog.h"
 
 #include "camera_keys.h"
+#include "interface_scale.h"
 #include "screen_part.h"
 #include "tester_reports_page.h"
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFormLayout>
@@ -25,16 +27,22 @@
 
 namespace {
 
+constexpr int LIST_WIDTH = 186, AROUND = 16;
+
 /** A mouse whose middle button is marked, and a Shift key before it when that is held as well. */
 class MousePicture : public QWidget {
 public:
     /** A picture with the Shift key or without. */
-    explicit MousePicture(bool shift) : m_shift(shift) { setFixedSize(84, 48); }
+    explicit MousePicture(bool shift) : m_shift(shift) { setScaledFixedSize(*this, {84, 48}); }
 
 protected:
     void paintEvent(QPaintEvent *) override {
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
+        painter.scale(interfaceScale(), interfaceScale());
+        auto letters = font(); // which have their size already
+        letters.setPointSizeF(letters.pointSizeF() / interfaceScale());
+        painter.setFont(letters);
         painter.setPen(QPen(palette().color(QPalette::WindowText), 1.2));
         if (m_shift) {
             painter.setBrush(palette().base());
@@ -62,7 +70,11 @@ public:
         setFrameShape(QFrame::NoFrame);
         setWidgetResizable(true);
         setWidget(&pages);
-        setMinimumSize(446, 250);
+        whenScaled(*this, [this] { // beside the list, and no larger than the screen
+            const auto room = roomFor(*this) - scaled(QSize(LIST_WIDTH + 3 * AROUND, 2 * AROUND));
+            setMinimumSize(scaled(QSize(446, 250)).boundedTo(room));
+            updateGeometry();
+        });
     }
     QSize sizeHint() const override {
         const auto wanted = widget()->sizeHint().expandedTo(minimumSize());
@@ -78,8 +90,9 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
     setWindowTitle(tr("Settings"));
     m_list->setObjectName(QStringLiteral("settingsPages"));
     m_list->setAccessibleName(tr("Pages"));
-    m_list->setFixedWidth(186);
+    setScaledFixedWidth(*m_list, LIST_WIDTH);
     connect(m_list, &QListWidget::currentRowChanged, m_pages, &QStackedWidget::setCurrentIndex);
+    addPage(QLatin1StringView("DLG-SHELL-03.E1"), tr("Appearance"), *appearancePage());
     addPage(QLatin1StringView("DLG-SHELL-03.E2"), tr("Navigation"), *navigationPage());
     addPage(QLatin1StringView("DLG-SHELL-03.E3"), tr("Learning"), *learningPage());
     addPage(QLatin1StringView("DLG-SHELL-03.E4"), tr("Files"), *filesPage());
@@ -88,8 +101,8 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
     m_list->setCurrentRow(0);
 
     auto *layout = new QHBoxLayout(this);
-    layout->setContentsMargins(16, 16, 16, 16);
-    layout->setSpacing(16);
+    setScaledMargins(*layout, AROUND);
+    setScaledSpacing(*layout, AROUND);
     layout->addWidget(m_list);
     layout->addWidget(new PageArea(*m_pages), 1);
 
@@ -97,6 +110,9 @@ SettingsDialog::SettingsDialog(Settings &settings, ProjectTypes &types, QWidget 
     connect(&m_settings, &Settings::profileFolderChanged, this, &SettingsDialog::showProfileFolder);
     showFolder();
     showProfileFolder();
+    makeRoomToHit(*this);
+    fitToScreen(*this, sizeHint());
+    fitWhenScaled(*this, [this] { return sizeHint(); }); // so that a scale that is too large can be undone
     m_types.reload(); // a file may have been corrected, or the drive is back
 }
 
@@ -119,8 +135,13 @@ QList<SearchEntry> SettingsDialog::searchEntries() {
         setting.otherNames = otherNames.split(QStringLiteral(", "));
         return setting;
     };
+    auto language = entry("language", tr("Language"), tr("Appearance"), tr("translation, English, locale"));
+    language.reason = tr("Other languages come in a later version");
     //: The last texts are other names that people may search for, with commas between them
-    return {entry("navigationSketchUp", tr("SketchUp style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
+    return {entry("themeSystem", tr("Theme"), tr("Appearance"), tr("dark mode, light mode, high contrast, colours, colors, night, black, white")),
+            entry("interfaceScale", tr("Interface scale"), tr("Appearance"), tr("zoom, text size, font size, larger, bigger, smaller, letters, retina")),
+            language,
+            entry("navigationSketchUp", tr("SketchUp style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
             entry("navigationFusion", tr("Fusion style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
             entry("guidedMode", tr("Guided mode"), tr("Learning"), tr("hints, help, tutorial, beginner, step by step")),
             entry("spaceFolder", tr("Space folder"), tr("Files"), tr("shared folder, network drive, makerspace")),
@@ -137,12 +158,76 @@ void SettingsDialog::addPage(QLatin1StringView clause, const QString &title, QWi
     heading->setFont(bold);
     auto *layout = new QVBoxLayout(whole);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(14);
+    setScaledSpacing(*layout, 14);
     layout->addWidget(heading);
     layout->addWidget(&page);
     layout->addStretch();
     m_pages->addWidget(whole);
-    m_list->addItem(title);
+    auto *row = new QListWidgetItem(title, m_list);
+    whenScaled(*m_list, [row] { row->setSizeHint({0, scaled(24)}); }); // large enough to hit
+}
+
+/** The theme, how large the interface is, and the language. */
+QWidget *SettingsDialog::appearancePage() {
+    auto *page = new QWidget;
+    auto *form = new QFormLayout(page);
+    form->setContentsMargins(0, 0, 0, 0);
+    form->setRowWrapPolicy(QFormLayout::WrapLongRows); // large letters on a small screen
+    whenScaled(*form, [form] {
+        form->setHorizontalSpacing(scaled(12));
+        form->setVerticalSpacing(scaled(12));
+    });
+
+    auto *themes = new QWidget;
+    auto *row = new QHBoxLayout(themes);
+    row->setContentsMargins(0, 0, 0, 0);
+    setScaledSpacing(*row, 12);
+    auto *themeLabel = new QLabel(tr("Theme"));
+    const std::pair<ThemeChoice, std::pair<const char *, QString>> choices[] = {
+        {ThemeChoice::System, {"themeSystem", tr("System")}},
+        {ThemeChoice::Light, {"themeLight", tr("Light")}},
+        {ThemeChoice::Dark, {"themeDark", tr("Dark")}},
+        {ThemeChoice::HighContrast, {"themeHighContrast", tr("High contrast")}},
+    };
+    for (const auto &[theme, named] : choices) {
+        auto *button = new QRadioButton(named.second);
+        button->setObjectName(QLatin1StringView(named.first));
+        button->setAccessibleDescription(themeLabel->text());
+        row->addWidget(button);
+        const auto show = [this, button, theme = theme] { button->setChecked(m_settings.theme() == theme); };
+        connect(button, &QRadioButton::toggled, this, [this, theme = theme](bool on) {
+            if (on)
+                m_settings.setTheme(theme);
+        });
+        connect(&m_settings, &Settings::themeChanged, button, show);
+        show();
+    }
+    row->addStretch();
+    form->addRow(themeLabel, themes);
+
+    auto *scale = new QComboBox;
+    scale->setObjectName(QStringLiteral("interfaceScale"));
+    for (int percent = SMALLEST_SCALE; percent <= LARGEST_SCALE; percent += SCALE_STEP)
+        scale->addItem(tr("%1 %").arg(percent), percent);
+    setScaledMinimumWidth(*scale, 160);
+    scale->setAccessibleDescription(tr("Text, icons and controls grow together, on top of the scale of the system"));
+    const auto showScale = [this, scale] { scale->setCurrentIndex(scale->findData(m_settings.scale())); };
+    // Not while the list is open under the pointer: the window grows as soon as it has closed.
+    connect(scale, &QComboBox::activated, this, [this, scale](int at) { m_settings.setScale(scale->itemData(at).toInt()); },
+            Qt::QueuedConnection);
+    connect(&m_settings, &Settings::scaleChanged, scale, showScale);
+    showScale();
+    form->addRow(tr("&Interface scale"), scale);
+
+    auto *language = new QComboBox;
+    language->setObjectName(QStringLiteral("language"));
+    language->addItem(tr("English"));
+    setScaledMinimumWidth(*language, 220);
+    language->setEnabled(false);
+    language->setToolTip(tr("Other languages come in a later version"));
+    language->setAccessibleDescription(language->toolTip());
+    form->addRow(tr("Language"), language);
+    return page;
 }
 
 /** The two ways to move the camera, each with a picture. */
@@ -150,7 +235,7 @@ QWidget *SettingsDialog::navigationPage() {
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(8);
+    setScaledSpacing(*layout, 8);
     const auto add = [&](Navigation navigation, const QString &name, const char *objectName, bool shiftOrbits) {
         auto *choice = new QRadioButton(name);
         choice->setObjectName(QLatin1StringView(objectName));
@@ -163,12 +248,12 @@ QWidget *SettingsDialog::navigationPage() {
         });
         layout->addWidget(choice);
         auto *pictures = new QHBoxLayout;
-        pictures->setContentsMargins(24, 0, 0, 8);
-        pictures->setSpacing(10);
+        setScaledMargins(*pictures, 24, 0, 0, 8);
+        setScaledSpacing(*pictures, 10);
         for (const bool orbit : {true, false}) {
             pictures->addWidget(new QLabel(orbit ? tr("Orbit") : tr("Pan")));
             pictures->addWidget(new MousePicture(orbit == shiftOrbits));
-            pictures->addSpacing(16);
+            addScaledSpace(*pictures, 16);
         }
         pictures->addStretch();
         layout->addLayout(pictures);
@@ -184,9 +269,11 @@ QWidget *SettingsDialog::navigationPage() {
     auto *table = new QWidget;
     table->setObjectName(QStringLiteral("scrollTable"));
     auto *rows = new QGridLayout(table);
-    rows->setContentsMargins(24, 0, 0, 0);
-    rows->setHorizontalSpacing(24);
-    rows->setVerticalSpacing(4);
+    setScaledMargins(*rows, 24, 0, 0, 0);
+    whenScaled(*rows, [rows] {
+        rows->setHorizontalSpacing(scaled(24));
+        rows->setVerticalSpacing(scaled(4));
+    });
     rows->setColumnStretch(1, 1);
     const std::pair<QString, QString> gestures[] = {
         {tr("Scroll"), tr("Zoom at the pointer")},
@@ -216,7 +303,7 @@ QWidget *SettingsDialog::learningPage() {
     auto *page = new QWidget;
     auto *layout = new QVBoxLayout(page);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(4);
+    setScaledSpacing(*layout, 4);
     auto *guided = new QCheckBox(tr("Guided mode"));
     guided->setObjectName(QStringLiteral("guidedMode"));
     auto *line = new QLabel(tr("HackCAD says what to do next. The model is the same with and without it"));
@@ -258,7 +345,7 @@ SettingsDialog::FolderRow SettingsDialog::addFolder(QFormLayout &form, const QSt
     amber.setColor(QPalette::WindowText, Qt::black);
     problem->setPalette(amber);
     problem->setAutoFillBackground(true);
-    problem->setMargin(6);
+    whenScaled(*problem, [problem] { problem->setMargin(scaled(6)); });
     problem->setTextFormat(Qt::PlainText); // a file name may look like HTML
     problem->setWordWrap(true);
     problem->setTextInteractionFlags(Qt::TextSelectableByMouse);

@@ -1,5 +1,6 @@
 #include "restore_dialog.h"
 
+#include "interface_scale.h"
 #include "screen_part.h"
 
 #include <QHBoxLayout>
@@ -65,12 +66,14 @@ RestoreDialog::RestoreDialog(Project &project, Project::Recoverable found, QWidg
     buttons->addWidget(m_saved);
     buttons->addWidget(m_restore);
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(16, 16, 16, 16);
-    layout->setSpacing(14);
+    setScaledMargins(*layout, 16);
+    setScaledSpacing(*layout, 14);
     layout->addWidget(m_text);
     layout->addWidget(m_details);
     layout->addLayout(buttons);
-    setMinimumWidth(580);
+    setScaledMinimumWidth(*this, 580);
+    makeRoomToHit(*this);
+    fitWhenScaled(*this, [this] { return naturalSize(*this); });
 
     for (auto *button : {m_saved, m_later})
         button->setAutoDefault(false);

@@ -1,6 +1,6 @@
 /**
  * @file
- * What the app looks like: Qt's Fusion style on every system, in light or dark colours.
+ * What the app looks like: Qt's Fusion style on every system, in light, dark or high-contrast colours.
  */
 #pragma once
 
@@ -10,16 +10,16 @@
 
 #include <array>
 
-/** The two sets of colours. */
-enum class Theme { Light, Dark };
+/** The sets of colours. */
+enum class Theme { Light, Dark, HighContrast };
 
 /** The colours of a theme. They follow the mockups, with a selection colour dark enough to read white text on. */
 QPalette themePalette(Theme theme);
 
-/** The size in points of the smallest text of the system: 11 on macOS, 8 elsewhere (UXR-SHELL-004). */
+/** The size in points of the smallest text of the system: 11 on macOS, 8 elsewhere (UXR-SHELL-004), times the interface scale. */
 double smallestText();
 
-/** The font for what is less important, such as the description of a tool: 1.5 pt smaller, but not below `smallest`. */
+/** The font for what is less important, such as the description of a tool: 1.5 pt at 100 % smaller, but not below `smallest`. */
 QFont smallFont(QFont font, double smallest = smallestText());
 
 /** The colours of the 3D view. Blue is what is selected, light blue what the pointer is on (UXR-SHELL-002). */
@@ -37,11 +37,17 @@ struct ViewColours {
     QColor axisLetter;        ///< On the positive ends.
 };
 
-/** The colours of the 3D view that go with a palette: those of the light or of the dark theme. */
+/** The colours of the 3D view that go with a palette: those of the theme it is from. */
 ViewColours viewColours(const QPalette &palette);
 
-/** Draws the whole app in the Fusion style with the colours of a theme. */
+/** Draws the whole app in the Fusion style with the colours of a theme, at the interface scale there is. */
 void useTheme(Theme theme);
+/** The theme that was used last; the light one before that. */
+Theme currentTheme();
 
-/** Uses the theme the system is set to, now and whenever that changes. */
-void followSystemTheme();
+class Settings;
+/**
+ * Uses the theme and the interface scale that the member chose, now and whenever one of them changes, or that of the system while
+ * the member leaves the theme to it (R-APP-026 C1, C3). The settings must live as long as the app.
+ */
+void followAppearance(Settings &settings);
