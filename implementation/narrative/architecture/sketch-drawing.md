@@ -121,6 +121,6 @@ hold does not move, and the hint bar says so. Construction (X) turns the selecte
   added by itself can be taken back only with its shape, by an undo.
 - **Deleting:** nothing deletes a single entity. A shape goes away with an undo.
 - **IDs of entities** are the highest number plus one. Deleting the last one would give its ID out again, so a command that deletes has to change that first.
-- **Colours and handles** for free, defined and conflicting geometry come with issue 16, the count of what is free with issue 18.
+- **Colours and handles** for free, defined and conflicting geometry come with issue 17, the count of what is free with issue 18.
 - A line that goes on from an arc gets no tangent rule.
 - A region cannot be selected, only pointed at; no feature uses one yet (issue 29).
