@@ -101,6 +101,9 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(viewport_pick_test shell/graphics.h shell/viewport_fixture.h shell/viewport_pick_test.cpp)
     target_link_libraries(viewport_pick_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_pick_test)
+    add_executable(viewport_buttons_test shell/graphics.h shell/viewport_fixture.h shell/viewport_buttons_test.cpp)
+    target_link_libraries(viewport_buttons_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_buttons_test)
     # The same in a real window. Not together with others, because it measures times and shares the display.
     add_executable(viewport_window_test shell/graphics.h shell/viewport_window_test.cpp)
     target_link_libraries(viewport_window_test PRIVATE hackcad_shell hackcad_warnings)
@@ -114,7 +117,7 @@ if(HACKCAD_BUILD_SHELL)
     endif()
     hackcad_set_shell_environment(shell.viewport_window_test "QT_QPA_PLATFORM=${platform}")
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
-        shell.viewport_pick_test shell.viewport_window_test PROPERTIES
+        shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
     # Skipped only where there is no openssl program (Git for Windows brings one); a server that does not start where

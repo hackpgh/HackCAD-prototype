@@ -10,6 +10,7 @@
 #include "scene.h"
 #include "selection.h"
 #include "settings.h"
+#include "view_modes.h"
 
 #include <QElapsedTimer>
 #include <QImage>
@@ -50,6 +51,9 @@ public:
     void setNavigation(Navigation navigation) { m_navigation = navigation; }
     /** Which mouse buttons move the camera. */
     Navigation navigation() const { return m_navigation; }
+
+    /** The buttons "Pan" and "Orbit". */
+    ViewModes &modes() const { return *m_modes; }
 
     /** Shows a body that is in no project, or takes it away when the mesh is null. */
     void setBody(const QString &id, const hc_mesh *mesh);
@@ -120,6 +124,9 @@ private:
     enum class Drag { None, Orbit, Pan, Click, Box };
 
     void makeControls();
+    void placeControls();
+    void modeChanged();
+    void showPointer();
     void startGraphics(bool withoutDevice);
     void showProblem();
     void takeFeatures(const QStringList &changed, const QStringList &removed);
@@ -164,6 +171,7 @@ private:
     QWidget *m_cubeFrame = nullptr, *m_message = nullptr;
     QLabel *m_reason = nullptr;
     ViewCube *m_cube = nullptr;
+    ViewModes *m_modes = nullptr;
     QPushButton *m_projection = nullptr;
     std::shared_ptr<const render::Image> m_cubePicture; // for the renderer; empty when it has to be taken again
 };

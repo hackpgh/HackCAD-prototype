@@ -112,7 +112,12 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
         showLibrary();
         emit toolSetChanged();
     });
-    connect(&tools, &ToolRegister::activeChanged, this, &WorkspaceFrame::showSelection);
+    connect(&tools, &ToolRegister::activeChanged, this, [this] {
+        if (!m_tools.active().isEmpty())
+            m_viewport->modes().set(ViewMode::Select); // a tool needs the left button
+        showSelection();
+    });
+    connect(&m_viewport->modes(), &ViewModes::changed, this, &WorkspaceFrame::showSelection);
     connect(m_area, &PanelArea::panelsChanged, this, &WorkspaceFrame::showSelection);
     connect(&selection, &Selection::changed, this, &WorkspaceFrame::showSelection);
     connect(&tools, &ToolRegister::changed, this, &WorkspaceFrame::showSelection);
@@ -221,7 +226,9 @@ void WorkspaceFrame::makeKeys() {
     key("previousRegion", Qt::SHIFT | Qt::Key_F6, [this] { moveFocus(-1); });
     key("commandSearch", Qt::CTRL | Qt::Key_K, [this] { searchFor(); });
     m_escape = key("endTool", Qt::Key_Escape, [this] {
-        if (m_area->isPanelOpen())
+        if (m_viewport->modes().isOn())
+            m_viewport->modes().set(ViewMode::Select); // first, as this is what the hint bar says
+        else if (m_area->isPanelOpen())
             m_area->closePanels();
         else
             m_tools.endActive();
@@ -270,6 +277,7 @@ QString WorkspaceFrame::workspaceName(Workspace workspace) const {
 
 /** Begins a project: in the Model workspace, and framed anew. */
 void WorkspaceFrame::start() {
+    m_viewport->modes().set(ViewMode::Select);
     m_places = {};
     setWorkspace(Model);
     m_places = {}; // the place in the workspace that was left belongs to the other project
@@ -285,6 +293,7 @@ void WorkspaceFrame::setWorkspace(Workspace workspace) {
         return;
     if (workspace != m_workspace) {
         m_tools.endActive();
+        m_viewport->modes().set(ViewMode::Select);
         m_places[m_workspace] = m_viewport->place();
         m_workspace = workspace;
         Viewport::Place fresh;
@@ -376,7 +385,8 @@ void WorkspaceFrame::showLibrary() {
 void WorkspaceFrame::showSelection() {
     const auto &items = m_selection.items();
     const auto *tool = m_tools.action(m_tools.active());
-    m_escape->setEnabled(tool || m_area->isPanelOpen()); // otherwise the viewport takes Esc
+    const auto mode = m_viewport->modes().mode();
+    m_escape->setEnabled(mode != ViewMode::Select || tool || m_area->isPanelOpen()); // otherwise the viewport takes Esc
     const auto needed = m_tools.needs(m_tools.active());
     QString hint;
     if (tool)
@@ -384,7 +394,11 @@ void WorkspaceFrame::showSelection() {
                                 : tr("%1 · Esc ends %2").arg(needed, tool->iconText());
     else if (!m_project.features().isEmpty())
         hint = items.empty() ? tr("Click a face, an edge or a corner to select it") : tr("Shift-click selects more · Esc selects nothing");
-    m_hint->showText(m_choices.isGuided() ? hint : QString());
+    if (!m_choices.isGuided())
+        hint.clear();
+    if (mode != ViewMode::Select) // what is on and how to leave it is said to everybody
+        hint = mode == ViewMode::Pan ? tr("Drag to pan · Esc to stop") : tr("Drag to orbit · Esc to stop");
+    m_hint->showText(hint);
 
     QStringList names;
     for (const auto &part : m_project.parts())

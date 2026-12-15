@@ -348,6 +348,15 @@ void ScreensTest::everyScreenMatchesItsClauses() {
             if (const auto small = openScreen(screen.id, state); qobject_cast<StartWindow *>(small.window.get())) {
                 pictureOf(small, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
             }
+            if (screen.id == u"SCR-SHELL-06") { // with a button on, which no clause of its own describes
+                for (const auto theme : {Theme::Light, Theme::Dark}) {
+                    useTheme(theme);
+                    const auto panning = openScreen(screen.id, state);
+                    panning.window->findChild<QAbstractButton *>(u"SCR-SHELL-06.E9"_s)->click();
+                    pictureOf(panning).save(pictures.filePath(name + (theme == Theme::Light ? u" Pan on.png"_s : u" Pan on dark.png"_s)));
+                }
+                useTheme(Theme::Light);
+            }
         }
     }
     const auto text = all.report.join(u'\n') + u'\n';

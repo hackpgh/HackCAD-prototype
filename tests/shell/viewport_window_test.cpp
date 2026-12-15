@@ -97,11 +97,12 @@ void ViewportWindowTest::drawsIntoTheWindow() {
     QVERIFY2(different <= 0.005, qPrintable(QString::number(different)));
     QCOMPARE(QColor(in_window.pixel(5, 5)), viewColours(view.palette()).background);
     QVERIFY(QColor(in_window.pixel(in_window.rect().center())) != viewColours(view.palette()).background);
-    // The cube is in the picture, and the button has a window of its own over it.
+    // The cube is in the picture, and each button has a window of its own over it.
     const auto *cube = view.findChild<QWidget *>(QStringLiteral("SCR-SHELL-02.E8"));
     const auto middle = QPointF(cube->geometry().center()) * view.devicePixelRatio();
     QVERIFY(QColor(in_window.pixel(middle.toPoint())) != viewColours(view.palette()).background);
-    QVERIFY(view.findChild<QPushButton *>(QStringLiteral("SCR-SHELL-06.E2"))->internalWinId());
+    for (const auto *name : {"SCR-SHELL-06.E2", "SCR-SHELL-06.E9", "SCR-SHELL-06.E10"})
+        QVERIFY(view.findChild<QPushButton *>(QLatin1StringView(name))->internalWinId());
     QVERIFY(view.renderer().mistakes().empty());
 }
 

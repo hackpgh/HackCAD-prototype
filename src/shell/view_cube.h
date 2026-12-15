@@ -22,6 +22,8 @@ public:
     void setCamera(const render::Camera &camera);
     /** Marks the part under a place of the cube, or none. True when that is another part than before. */
     bool hover(const std::optional<QPointF> &at);
+    /** Whether a part is marked. */
+    bool isHovered() const { return m_hovered >= 0; }
     /** The direction that belongs to the face or corner at a place, from which the model is seen after a click. */
     std::optional<render::Direction> directionAt(const QPointF &at) const;
     /** The middle of a face, or of a corner, as it is on the cube now; nothing when it is on the far side. */

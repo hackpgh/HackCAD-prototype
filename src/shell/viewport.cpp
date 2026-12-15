@@ -41,7 +41,7 @@ constexpr double DEGREES = 0.4;       // per pixel of an orbit
 constexpr double ZOOM_PER_STEP = 1.2; // of the mouse wheel
 constexpr double TURN_PER_STEP = 15;  // degrees
 constexpr double PAN_PER_STEP = 0.1;  // of the height of the view
-constexpr int MARGIN = 12;
+constexpr int MARGIN = 12, UNDER = 8, BESIDE = 4; // around the controls, and between them
 
 Vec2 vec(const QPointF &p) { return {p.x(), p.y()}; }
 
@@ -74,8 +74,8 @@ Viewport::Viewport(Project &project, Selection &selection, QWidget *parent, With
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E7"), tr("Viewport"));
     setFocusPolicy(Qt::StrongFocus);
     setMouseTracking(true);
-    setMinimumSize(200, 150);
     makeControls();
+    placeControls();
     m_turn.setDuration(TURN);
     m_turn.setStartValue(0.0);
     m_turn.setEndValue(1.0);
@@ -102,7 +102,7 @@ Viewport::~Viewport() {
     m_turn.stop();
 }
 
-/** Makes the cube, the button under it, the message for when nothing can be drawn, and the actions. */
+/** Makes the cube, the buttons under it, the message for when nothing can be drawn, and the actions. */
 void Viewport::makeControls() {
     struct Entry {
         StandardView view;
@@ -147,10 +147,14 @@ void Viewport::makeControls() {
     }
     m_cubeFrame->setFixedSize(m_cube->size());
 
+    m_modes = new ViewModes(*this); // between the cube and the projection in the tab order
+    connect(m_modes, &ViewModes::changed, this, &Viewport::modeChanged);
+
     m_projection = new QPushButton(tr("Perspective"), this);
     nameScreenPart(*m_projection, QLatin1StringView("SCR-SHELL-06.E2"), tr("Projection"));
     m_projection->setFocusPolicy(Qt::TabFocus); // a click leaves the keys with the viewport
     m_projection->setAutoFillBackground(true);
+    m_projection->setCursor(Qt::ArrowCursor); // not that of the view
     connect(m_projection, &QPushButton::clicked, this, [this] { setPerspective(!m_camera.perspective); });
 
     m_message = new QWidget(this);
@@ -188,9 +192,9 @@ void Viewport::startGraphics(bool withoutDevice) {
         QMetaObject::invokeMethod(this, qOverload<>(&QWidget::update), Qt::QueuedConnection);
     });
     if (hasNativeWindows() && !withoutDevice) {
-        // The cube belongs to the picture that the renderer draws, so its own window stays unseen; the button has a real one.
+        // The cube belongs to the picture that the renderer draws, so its own window stays unseen; the buttons have real ones.
         m_cubeFrame->setAttribute(Qt::WA_DontShowOnScreen);
-        for (QWidget *widget : {static_cast<QWidget *>(this), m_cubeFrame, static_cast<QWidget *>(m_projection)}) {
+        for (QWidget *widget : std::initializer_list<QWidget *>{this, m_cubeFrame, &m_modes->pan(), &m_modes->orbit(), m_projection}) {
             widget->setAttribute(Qt::WA_DontCreateNativeAncestors);
             widget->setAttribute(Qt::WA_NativeWindow);
         }
@@ -213,8 +217,9 @@ void Viewport::showProblem() {
         setAttribute(Qt::WA_NoSystemBackground, false);
     }
     m_reason->setText(QString::fromStdString(problem.reason));
-    m_cubeFrame->hide();
-    m_projection->hide();
+    m_modes->set(ViewMode::Select);
+    for (QWidget *control : std::initializer_list<QWidget *>{m_cubeFrame, &m_modes->pan(), &m_modes->orbit(), m_projection})
+        control->hide();
     m_message->setGeometry(rect());
     m_message->show();
     m_message->raise();
@@ -403,8 +408,9 @@ void Viewport::hoverAt(const std::optional<QPointF> &at) {
         m_cubePicture.reset();
         update();
     }
+    showPointer();
     std::optional<Item> now;
-    if (at && !there) {
+    if (at && !there && !m_modes->isOn()) {
         if (const auto hit = m_scene.pick(m_camera, viewSize(), vec(*at)))
             now = hit->item;
     }
@@ -413,6 +419,26 @@ void Viewport::hoverAt(const std::optional<QPointF> &at) {
     m_hovered = now;
     emit hoverChanged();
     update();
+}
+
+/** Begins or ends what a button does: a drag that is going on stops, and nothing is lit. */
+void Viewport::modeChanged() {
+    if (std::exchange(m_drag, Drag::None) == Drag::Box)
+        update(); // without the box
+    hoverAt(std::nullopt);
+}
+
+/** Shows by the pointer what a drag from here does. */
+void Viewport::showPointer() {
+    const bool drags = m_drag == Drag::Pan || m_drag == Drag::Orbit;
+    if (!m_modes->isOn() || (!drags && m_cube->isHovered()))
+        return unsetCursor();
+    if (m_drag == Drag::Pan)
+        setCursor(Qt::ClosedHandCursor);
+    else if (m_drag == Drag::Orbit || m_modes->mode() == ViewMode::Orbit)
+        setCursor(ViewModes::orbitCursor());
+    else
+        setCursor(Qt::OpenHandCursor);
 }
 
 /** Starts what the pointer does from the place where the button was pressed. */
@@ -442,9 +468,12 @@ void Viewport::mousePressEvent(QMouseEvent *event) {
             }
             return turnTo(direction); // another corner
         }
+        const bool alt = event->modifiers().testFlag(Qt::AltModifier);
+        if (m_modes->isOn()) // there are no clicks then, so the drag begins at once
+            return startDrag(alt ? middle : m_modes->mode() == ViewMode::Pan ? Drag::Pan : Drag::Orbit);
         hoverAt(m_pressed); // so that what is selected is what is lit
         m_drag = Drag::Click;
-        m_clickBecomes = event->modifiers().testFlag(Qt::AltModifier) ? middle : Drag::Box;
+        m_clickBecomes = alt ? middle : Drag::Box;
     } else {
         QWidget::mousePressEvent(event);
     }
@@ -503,8 +532,8 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
 }
 
 void Viewport::mouseDoubleClickEvent(QMouseEvent *event) {
-    if (event->button() != Qt::LeftButton || onCube(event->position()))
-        return mousePressEvent(event); // quick clicks on the cube all count
+    if (event->button() != Qt::LeftButton || m_modes->isOn() || onCube(event->position()))
+        return mousePressEvent(event); // quick clicks on the cube all count, and so do quick drags
     m_drag = Drag::None; // the release that follows selects nothing
     hoverAt(event->position());
     if (!m_hovered)
@@ -582,13 +611,17 @@ bool Viewport::event(QEvent *event) {
             fitNativeWindow(m_window, *this);
         update();
     }
+    if (event->type() == QEvent::LayoutRequest) // a button needs other room, as with larger letters
+        placeControls();
     return QWidget::event(event);
 }
 
 void Viewport::keyPressEvent(QKeyEvent *event) {
     if (event->key() != Qt::Key_Escape)
         return QWidget::keyPressEvent(event);
-    if (m_drag == Drag::Box || m_drag == Drag::Click) {
+    if (m_modes->isOn()) {
+        m_modes->set(ViewMode::Select);
+    } else if (m_drag == Drag::Box || m_drag == Drag::Click) {
         m_drag = Drag::None;
         update();
     } else {
@@ -604,13 +637,31 @@ void Viewport::changeEvent(QEvent *event) {
     QWidget::changeEvent(event);
 }
 
+/** Puts the controls under each other in the upper right corner, and keeps the view large enough for them. */
+void Viewport::placeControls() {
+    const auto letters = m_projection->fontMetrics();
+    const int longest = std::max(letters.horizontalAdvance(tr("Orthographic")), letters.horizontalAdvance(tr("Perspective")));
+    m_projection->resize(std::max(longest + 24, m_projection->sizeHint().width()), m_projection->sizeHint().height());
+    for (auto *button : {&m_modes->pan(), &m_modes->orbit()})
+        button->resize(button->sizeHint());
+
+    int top = MARGIN, widest = 0;
+    for (const auto &row : {QList<QWidget *>{m_cubeFrame}, {&m_modes->pan(), &m_modes->orbit()}, {m_projection}}) {
+        int right = width() - MARGIN, height = 0;
+        for (auto i = row.size(); i-- > 0;) {
+            auto *control = row[i];
+            control->move(right - control->width(), top);
+            right -= control->width() + BESIDE;
+            height = std::max(height, control->height());
+        }
+        widest = std::max(widest, width() - MARGIN - right - BESIDE);
+        top += height + UNDER;
+    }
+    setMinimumSize(std::max(200, widest + 2 * MARGIN), std::max(150, top - UNDER + MARGIN));
+}
+
 void Viewport::resizeEvent(QResizeEvent *) {
-    m_projection->adjustSize();
-    const int longest = std::max(m_projection->fontMetrics().horizontalAdvance(tr("Orthographic")),
-                                 m_projection->fontMetrics().horizontalAdvance(tr("Perspective")));
-    m_projection->resize(longest + 24, m_projection->sizeHint().height());
-    m_cubeFrame->move(width() - MARGIN - m_cubeFrame->width(), MARGIN);
-    m_projection->move(width() - MARGIN - m_projection->width(), m_cubeFrame->geometry().bottom() + 9);
+    placeControls();
     m_message->setGeometry(rect());
     if (drawsIntoWindow())
         fitNativeWindow(m_window, *this);

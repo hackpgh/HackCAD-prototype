@@ -71,7 +71,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/side_panel.h src/shell/start_screen.cpp src/shell/start_screen.h src/shell/start_window.cpp
         src/shell/start_window.h src/shell/short_label.cpp src/shell/short_label.h src/shell/status_bar.cpp src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h
         src/shell/tool_bar.cpp src/shell/tool_bar.h src/shell/tool_register.cpp src/shell/tool_register.h src/shell/view_cube.cpp
-        src/shell/view_cube.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h)
+        src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h)
     if(APPLE)
         enable_language(OBJCXX)
         target_sources(hackcad_shell PRIVATE src/shell/native_window.mm src/shell/credential_store_mac.cpp)

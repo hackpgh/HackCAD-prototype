@@ -147,11 +147,13 @@
     "title": "View controls",
     "clauses": {
       "E1": "View cube with faces \"Front\", \"Back\", \"Left\", \"Right\", \"Top\", \"Bottom\" and clickable corners | the camera | turns with the model; a click on a face or corner turns the view to it",
-      "E2": "Projection button \"Perspective\" / \"Orthographic\" | the camera | below the cube",
+      "E2": "Projection button \"Perspective\" / \"Orthographic\" | the camera | below E9 and E10",
       "E3": "Display mode button | the view | shows the current mode's name; its menu lists \"Shaded\", \"Shaded with edges\", \"Wireframe\", \"X-ray\"",
       "E4": "View label \"Bottom (flipped on X)\" | the camera | top centre of the viewport, only in the bottom view",
       "E5": "Front/back marker | the model's front direction | \"FRONT\" and \"BACK\" at the matching edges of the part, only in the bottom view",
-      "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked"
+      "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked",
+      "E9": "\"Pan\" button with a hand | the navigation mode | under E8, beside E10; checked while on",
+      "E10": "\"Orbit\" button with turning arrows | the navigation mode | beside E9; checked while on"
     },
     "not_in_mockup": []
   }
