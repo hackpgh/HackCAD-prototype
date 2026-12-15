@@ -33,7 +33,7 @@ void settle_all(Model &model);
 /** The loop that the parameter with a name is in, as names, the first again at the end; nothing when there is none. */
 std::optional<std::vector<std::string>> loop_from(const Model &model, std::string_view name);
 
-/** The sentence for a loop: "This goes round in a circle: a → b → a". */
+/** The sentence for a loop: "This goes round in a circle: a → b → a"; one of more than 20 names leaves out those in the middle. */
 std::string loop_text(const std::vector<std::string> &names);
 
 /** One place where a parameter is used. */

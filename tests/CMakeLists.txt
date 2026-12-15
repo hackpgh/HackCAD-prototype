@@ -8,9 +8,10 @@ target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
 add_executable(core_tests core/document_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp
-    core/model_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp core/profiles_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
-    core/sketch_drag_test.cpp core/sketch_freedom_test.cpp core/sketch_solve_test.cpp core/title_test.cpp core/units_test.cpp
-    core/zip_test.cpp)
+    core/model_test.cpp core/params_deep_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
+    core/profiles_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
+    core/sketch_drag_test.cpp core/sketch_freedom_test.cpp core/sketch_solve_test.cpp core/small_stack.cpp core/title_test.cpp
+    core/units_test.cpp core/zip_test.cpp)
 add_dependencies(core_tests crash_child)
 target_compile_definitions(core_tests PRIVATE
     "HACKCAD_CRASH_CHILD=\"$<TARGET_FILE:crash_child>\""

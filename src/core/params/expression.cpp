@@ -10,6 +10,12 @@ namespace {
 
 constexpr double INCH = 25.4;
 
+/**
+ * The most brackets inside each other, and the most signs in a row. No real formula has so many; each bracket takes a
+ * piece of the stack, which is small on some systems and threads.
+ */
+constexpr std::size_t DEEPEST = 100;
+
 /** A formula as characters, with where each starts in the text, for positions that count characters. */
 struct Characters {
     std::u32string text;            ///< Simplified: other spaces, minus signs and quotes become the plain ones.
@@ -284,19 +290,29 @@ class Parser {
         return left;
     }
 
+    /** A value with any number of signs before it: a loop, so that signs take no stack. */
     Result unary() {
-        if (is(U'-') || is(U'+')) {
-            const auto &op = tokens_[at_++];
-            auto value = unary();
-            if (auto *quantity = std::get_if<Quantity>(&value)) {
-                if (quantity->kind == Kind::yes_no)
-                    return Problem{"This calculates with yes or no", op.first + 1};
-                if (op.op == U'-')
-                    quantity->value = -quantity->value;
-            }
-            return value;
+        const auto first = at_;
+        bool minus = false;
+        for (; is(U'-') || is(U'+'); ++at_) {
+            if (at_ - first == DEEPEST)
+                return too_many("signs in a row");
+            minus = minus != is(U'-');
         }
-        return primary();
+        const auto after = at_;
+        auto value = primary();
+        if (auto *quantity = std::get_if<Quantity>(&value); quantity && after > first) {
+            if (quantity->kind == Kind::yes_no)
+                return Problem{"This calculates with yes or no", tokens_[after - 1].first + 1};
+            if (minus)
+                quantity->value = -quantity->value;
+        }
+        return value;
+    }
+
+    /** The problem of a formula with more than DEEPEST of something, at the first one too many. */
+    Problem too_many(const std::string &what) const {
+        return {"This has more than " + std::to_string(DEEPEST) + " " + what, next().first + 1};
     }
 
     Result primary() {
@@ -323,12 +339,16 @@ class Parser {
             return *found;
         }
         if (is(U'(')) {
+            if (open_ == DEEPEST)
+                return too_many("brackets inside each other");
+            ++open_;
             ++at_;
             auto inside = sum();
             if (std::holds_alternative<Problem>(inside))
                 return inside;
             if (!is(U')'))
                 return not_understood(chars_, next().first);
+            --open_;
             ++at_;
             return inside;
         }
@@ -369,6 +389,7 @@ class Parser {
     const Characters &chars_;
     const std::vector<Token> &tokens_;
     std::size_t at_ = 0;
+    std::size_t open_ = 0; ///< Brackets around the next token.
     double unit_;
     const Lookup &lookup_;
 };

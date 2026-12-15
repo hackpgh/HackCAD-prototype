@@ -34,13 +34,16 @@ class Settler {
             index_.emplace(model.parameters[i]->name, i);
         values_.resize(model.parameters.size());
         state_.resize(model.parameters.size(), State::waiting);
+        names_.reserve(model.parameters.size());
+        for (const auto &parameter : model.parameters)
+            names_.push_back(names_in(parameter->formula));
     }
 
     /** Marks the parameters with these IDs and all that use them, directly or not. */
     void reach(const std::vector<std::string> &ids) {
         std::map<std::string, std::vector<std::size_t>, std::less<>> users;
         for (std::size_t i = 0; i < model_.parameters.size(); ++i)
-            for (const auto &name : names_in(model_.parameters[i]->formula))
+            for (const auto &name : names_[i])
                 users[name].push_back(i);
         std::deque<std::size_t> todo;
         for (std::size_t i = 0; i < model_.parameters.size(); ++i)
@@ -59,8 +62,8 @@ class Settler {
     /** Works out all that were reached. */
     void run() {
         for (std::size_t i = 0; i < model_.parameters.size(); ++i)
-            if (reached_.contains(i))
-                value(i);
+            if (reached_.contains(i) && state_[i] == State::waiting)
+                work_out(i);
     }
 
     const std::vector<std::string> &order() const { return order_; }
@@ -70,17 +73,34 @@ class Settler {
   private:
     enum class State { waiting, working, done };
 
-    Result value(std::size_t i) {
-        if (!reached_.contains(i))
-            return model_.parameters[i]->value;
-        if (state_[i] == State::done)
-            return *values_[i];
-        const auto &parameter = *model_.parameters[i];
-        if (state_[i] == State::working) {
-            const auto circle = loop_from(model_, parameter.name);
-            return Problem{circle ? loop_text(*circle) : "This goes round in a circle", 0};
+    /**
+     * Works out a parameter after all that it uses, directly or not. Those on the way are in a list and not on the stack,
+     * because a chain can have any length.
+     */
+    void work_out(std::size_t start) {
+        struct Step {
+            std::size_t parameter, next = 0; ///< `next` is the place in its names of the one to look at.
+        };
+        std::vector<Step> steps{{start}};
+        state_[start] = State::working;
+        while (!steps.empty()) {
+            auto &[i, next] = steps.back();
+            if (next == names_[i].size()) {
+                finish(i);
+                steps.pop_back();
+                continue;
+            }
+            const auto used = index_.find(names_[i][next++]);
+            if (used != index_.end() && reached_.contains(used->second) && state_[used->second] == State::waiting) {
+                state_[used->second] = State::working;
+                steps.push_back({used->second});
+            }
         }
-        state_[i] = State::working;
+    }
+
+    /** Works out a parameter when all that it uses are done, but for those that use it themselves. */
+    void finish(std::size_t i) {
+        const auto &parameter = *model_.parameters[i];
         auto result = evaluate(parameter.formula, parameter.typed, [&](std::string_view name) -> std::optional<Result> {
             const auto found = index_.find(name);
             if (found == index_.end())
@@ -90,15 +110,25 @@ class Settler {
         if (const auto *quantity = std::get_if<Quantity>(&result))
             result = as_kind(*quantity, parameter.kind);
         state_[i] = State::done;
-        values_[i] = result;
+        values_[i] = std::move(result);
         order_.push_back(parameter.name);
-        return result;
+    }
+
+    /** What a parameter is worth for one that uses it. */
+    Result value(std::size_t i) const {
+        if (!reached_.contains(i))
+            return model_.parameters[i]->value;
+        if (state_[i] == State::done)
+            return *values_[i];
+        const auto circle = loop_from(model_, model_.parameters[i]->name);
+        return Problem{circle ? loop_text(*circle) : "This goes round in a circle", 0};
     }
 
     const Model &model_;
     std::map<std::string, std::size_t, std::less<>> index_;
     std::vector<std::optional<Result>> values_;
     std::vector<State> state_;
+    std::vector<std::vector<std::string>> names_; ///< That each formula uses.
     std::set<std::size_t> reached_;
     std::vector<std::string> order_;
 };
@@ -193,9 +223,17 @@ std::optional<std::vector<std::string>> loop_from(const Model &model, std::strin
 }
 
 std::string loop_text(const std::vector<std::string> &names) {
+    // Every member of a loop keeps this text, so that a long one written in full would take the memory of its square.
+    constexpr std::size_t MOST = 21, FIRST = 10, LAST = 2;
+    const std::string arrow = " \xE2\x86\x92 ", dots = "\xE2\x80\xA6";
     std::string text = "This goes round in a circle: ";
-    for (std::size_t i = 0; i < names.size(); ++i)
-        text += (i ? " \xE2\x86\x92 " : "") + names[i];
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        if (names.size() > MOST && i == FIRST) {
+            i = names.size() - LAST;
+            text += arrow + dots + " " + std::to_string(i - FIRST) + " more " + dots;
+        }
+        text += (i ? arrow : "") + names[i];
+    }
     return text;
 }
 

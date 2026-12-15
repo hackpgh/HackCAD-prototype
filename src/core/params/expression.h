@@ -54,7 +54,8 @@ double unit_of(Units units);
 
 /**
  * Works out a formula, such as `= travel + 100` or `1 3/8"`. A plain number counts in the unit of `typed`.
- * A name whose value has a problem passes it on, at the place of the name.
+ * A name whose value has a problem passes it on, at the place of the name. More than 100 brackets inside each other, or
+ * signs in a row, are a problem too: a formula of any length is safe on a small stack.
  */
 Result evaluate(std::string_view formula, Units typed, const Lookup &lookup);
 
