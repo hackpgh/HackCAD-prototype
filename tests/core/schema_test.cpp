@@ -23,6 +23,8 @@ const std::pair<std::string, std::string> EXAMPLES[] = {
     {"add_plane", R"({"part":"part-1","base":"top","offset":25})"},
     {"attach_sketch", R"({"feature":"sketch-1","attachment":{"face":{"feature":"extrude-1","path":"extrude-1/profile/end"}}})"},
     {"drag_sketch", R"({"feature":"sketch-1","entity":"point-1","to":[1,2]})"},
+    {"draw_shape", R"({"feature":"sketch-1","shape":"line","points":[[5,5],[25,15]],"values":[null],"automatic":false,"reach":1})"},
+    {"set_construction", R"({"feature":"sketch-1","entities":["line-2"],"construction":true})"},
     {"edit_extrude", R"({"feature":"extrude-1","distance":12})"},
     {"add_parameter", R"({"name":"wall","formula":"2 mm"})"},
     {"edit_parameter", R"({"parameter":"parameter-1","formula":"3 mm"})"},
@@ -87,7 +89,11 @@ TEST(schema, every_command_fits_and_needs_its_fields) {
         expect_all_needed(command, "command", required(*schema::definition("envelope")));
         const auto *rule = schema::definition("command:" + type);
         ASSERT_TRUE(rule) << type;
-        expect_all_needed(command, "command", required(*rule->member("properties")->member("args")), "args");
+        const auto *arguments = rule->member("properties")->member("args");
+        if (const auto *shared = arguments->member("$ref")) // a view takes the same arguments
+            arguments = schema::definition(shared->as<std::string>()->substr(std::string("#/$defs/").size()));
+        ASSERT_TRUE(arguments) << type;
+        expect_all_needed(command, "command", required(*arguments), "args");
     }
     for (const auto &[type, command] : core::builtin_commands()) {
         registered.insert(type);
@@ -136,6 +142,7 @@ TEST(schema, checks_every_keyword) {
         const char *rule, *good, *bad;
     } cases[] = {
         {R"({"type":"object"})", "{}", "[]"},
+        {R"({"type":"null"})", "null", "0"},
         {R"({"type":"array"})", "[]", "{}"},
         {R"({"type":"string"})", R"("a")", "1"},
         {R"({"type":"number"})", "1.5", "true"},

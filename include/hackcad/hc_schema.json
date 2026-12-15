@@ -19,11 +19,13 @@
         { "$ref": "#/$defs/command:delete_parameter" },
         { "$ref": "#/$defs/command:delete_part" },
         { "$ref": "#/$defs/command:drag_sketch" },
+        { "$ref": "#/$defs/command:draw_shape" },
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:edit_parameter" },
         { "$ref": "#/$defs/command:rename_feature" },
         { "$ref": "#/$defs/command:rename_parameter" },
         { "$ref": "#/$defs/command:rename_part" },
+        { "$ref": "#/$defs/command:set_construction" },
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" }
       ]
@@ -160,6 +162,29 @@
             "entity": { "$ref": "#/$defs/id" },
             "at": { "description": "Which point of a line, circle, arc or ellipse; none for a point.", "enum": ["start", "end", "center"] },
             "to": { "description": "x and y in mm.", "$ref": "#/$defs/coordinates" }
+          }
+        }
+      }
+    },
+    "command:draw_shape": {
+      "description": "Adds a shape to a sketch, as a drawing tool does, with its own rules and those the member most likely means (R-SKT-008 to R-SKT-010). One command is one shape and one undo step. Refused with a sentence for the member when it has no size.",
+      "properties": {
+        "type": { "const": "draw_shape" },
+        "args": { "$ref": "#/$defs/shape" }
+      }
+    },
+    "command:set_construction": {
+      "description": "Makes entities of a sketch construction geometry, which makes no region, or ordinary geometry again (R-SKT-008).",
+      "properties": {
+        "type": { "const": "set_construction" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "entities", "construction"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "entities": { "$ref": "#/$defs/ids" },
+            "construction": { "type": "boolean" }
           }
         }
       }
@@ -566,6 +591,33 @@
     },
     "coordinates": { "type": "array", "items": { "type": "number" } },
 
+    "shape": {
+      "description": "A shape to draw in the sketch `feature`. `points` by shape: line start, end; arc start, on the way, end; centred_arc center, start, end; tangent_arc start, end; circle center, on it; rectangle two opposite corners; centred_rectangle center, corner; slot both centers, a point on a side; polygon center, corner; ellipse center, an end of one axis, a point as far out as the other. `values` are the typed sizes in mm, null for one that comes from the points: line length; arcs radius; circle diameter; rectangles width, height; slot whole length, width; polygon width from corner to corner; ellipse both full axes. Typed sizes become dimensions. `from` is the end that the first point is joined to; `automatic: false` adds no other rules; `reach` is how near a point must be to a place to be put there, in mm.",
+      "type": "object",
+      "required": ["feature", "shape", "points"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "shape": { "enum": ["line", "arc", "centred_arc", "tangent_arc", "circle", "rectangle", "centred_rectangle", "slot", "polygon", "ellipse"] },
+        "points": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+        "values": { "type": "array", "items": { "oneOf": [{ "type": "number" }, { "type": "null" }] } },
+        "sides": { "description": "Of a polygon, 3 to 64; 6 without it.", "type": "number" },
+        "clockwise": { "description": "The way round of a centred_arc.", "type": "boolean" },
+        "from": { "$ref": "#/$defs/sketch_end" },
+        "automatic": { "type": "boolean" },
+        "reach": { "type": "number", "minimum": 0 }
+      }
+    },
+    "sketch_end": {
+      "description": "An end of a line or arc.",
+      "type": "object",
+      "required": ["entity", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": { "$ref": "#/$defs/id" },
+        "at": { "enum": ["start", "end"] }
+      }
+    },
     "query:project": { "description": "The arguments of the view `project` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:outline": { "description": "The arguments of the view `outline` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
     "query:parameters": { "description": "The arguments of the view `parameters` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
@@ -599,6 +651,49 @@
         "viewer": { "$ref": "#/$defs/coordinates" }
       }
     },
+    "query:sketch_shape": {
+      "description": "The arguments of the view `sketch_shape` of hc_query(): those of the command draw_shape.",
+      "$ref": "#/$defs/shape"
+    },
+    "view:sketch_shape": {
+      "description": "What hc_query() gives for `sketch_shape`: what draw_shape would add, or only `problem`, why it cannot. `rules` are the automatic ones, each with the place of its mark; `sizes` are what the shape measures, in the order of `values`; `end` is where a line or arc ended, to go on from.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "entities": { "$ref": "#/$defs/sketch_entities" },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "at"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "type": "string", "minLength": 1 },
+              "at": { "$ref": "#/$defs/coordinates" }
+            }
+          }
+        },
+        "sizes": { "type": "array", "items": { "type": "number" } },
+        "end": { "$ref": "#/$defs/sketch_end" }
+      }
+    },
+    "query:sketch_state": {
+      "description": "The arguments of the view `sketch_state` of hc_query(): the ID of a sketch.",
+      "type": "object",
+      "required": ["sketch"],
+      "additionalProperties": false,
+      "properties": { "sketch": { "$ref": "#/$defs/id" } }
+    },
+    "view:sketch_state": {
+      "description": "What hc_query() gives for `sketch_state`, or only `problem`. Working it out takes long in a large sketch: not for every step of a drag.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "state": { "description": "Whether something can still move, nothing can, or rules disagree.", "enum": ["free", "defined", "conflict"] }
+      }
+    },
     "view:sketch": {
       "description": "What hc_query() gives for `sketch`: the sketch and the plane it lies on now, or only `problem`.",
       "type": "object",
@@ -615,7 +710,35 @@
         "attachment": { "$ref": "#/$defs/attachment" },
         "onto": { "$ref": "#/$defs/face_name" },
         "entities": { "$ref": "#/$defs/sketch_entities" },
-        "constraints": { "$ref": "#/$defs/sketch_constraints" }
+        "constraints": { "$ref": "#/$defs/sketch_constraints" },
+        "regions": {
+          "description": "The closed areas between the lines and curves that are neither construction nor reference (R-SKT-011). The name of one stays while the same entities go around it. `entities` go around it and its holes; `outlines` are corners to draw it with, the outline first and then the holes.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "area", "entities", "outlines"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "area": { "description": "In mm2, without the holes.", "type": "number" },
+              "entities": { "$ref": "#/$defs/ids" },
+              "outlines": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } }
+            }
+          }
+        },
+        "crossings": {
+          "description": "Where an outline crosses itself, so that it has no region, and the two entities that cross there.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["at", "entities"],
+            "additionalProperties": false,
+            "properties": {
+              "at": { "$ref": "#/$defs/coordinates" },
+              "entities": { "$ref": "#/$defs/ids" }
+            }
+          }
+        }
       }
     },
     "view:sketch_face": {

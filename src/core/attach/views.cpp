@@ -2,11 +2,14 @@
 
 #include "core/attach/offers.h"
 #include "core/bodies.h"
+#include "core/sketch/sketch.h"
+#include "core/sketch/views.h"
 
 #include <cmath>
 #include <cstdint>
 #include <string>
 #include <utility>
+#include <variant>
 
 namespace core::attach {
 namespace {
@@ -36,6 +39,8 @@ json::Value read_sketch(const Session &session, const json::Value &args) {
             for (const char *name : {"entities", "constraints", "attachment", "onto"})
                 if (const auto found = feature->params.find(name); found != feature->params.end())
                     result.emplace(name, found->second);
+            if (const auto drawn = sketch::from_json(feature->params); std::holds_alternative<sketch::Sketch>(drawn))
+                result.merge(sketch_views::facts_of(std::get<sketch::Sketch>(drawn)));
             return {std::move(result)};
         }
     return problem("There is no sketch " + id + ".");

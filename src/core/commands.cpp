@@ -4,6 +4,7 @@
 #include "core/bodies.h"
 #include "core/params/commands.h"
 #include "core/schema.h"
+#include "core/sketch/commands.h"
 #include "core/sketch/solver.h"
 
 #include <algorithm>
@@ -219,45 +220,6 @@ Outcome attach_sketch(const Model &before, const json::Value &args) {
     });
 }
 
-/** Where in an entity a drag takes hold: `start`, `end` or `center`, or the entity when it is a point. */
-sketch::Spot spot_named(const json::Value *at) {
-    const auto *name = at ? at->as<std::string>() : nullptr;
-    if (!name)
-        return sketch::Spot::whole;
-    return *name == "start" ? sketch::Spot::start : *name == "end" ? sketch::Spot::end : sketch::Spot::center;
-}
-
-/** One step of a drag of a point in a sketch; a drag sends its steps with one group, which is undone in one step. */
-Outcome drag_sketch(const Model &before, const json::Value &args) {
-    const sketch::Sketch *was = nullptr;
-    std::variant<sketch::Sketch, std::string> read = std::string();
-    for (const auto &part : before.parts)
-        for (const auto &feature : part->features)
-            if (feature->id == text(args, "feature")) {
-                if (feature->type != "sketch")
-                    return Refusal{"`args.feature` is not a sketch: " + feature->id};
-                read = sketch::from_json(feature->params);
-                if (const auto *why = std::get_if<std::string>(&read))
-                    return Refusal{"The sketch " + feature->id + " cannot be read: " + *why};
-                was = &std::get<sketch::Sketch>(read);
-            }
-    if (!was)
-        return unknown("feature", text(args, "feature"));
-    const auto &to = *args.member("to")->as<json::Array>();
-    if (to.size() != 2)
-        return Refusal{"`args.to` must be two numbers, x and y"};
-    sketch::Drag drag(*was, {text(args, "entity"), spot_named(args.member("at"))});
-    const auto step = drag.to(*to[0].as<double>(), *to[1].as<double>());
-    if (step.status != sketch::Status::solved)
-        return Refusal{"The point cannot go there: " + step.reason};
-    return with_feature(before, args, [&](Applied &, auto &features, std::size_t i) {
-        replace(features[i], [&](Feature &feature) {
-            for (auto &[name, value] : sketch::to_json(step.sketch))
-                feature.params[name] = value;
-        });
-    });
-}
-
 /** Shows lengths in other units. No length changes. */
 Outcome set_units(const Model &before, const json::Value &args) {
     Applied result{before, "Units"};
@@ -294,15 +256,15 @@ const Registry &builtin_commands() {
                                           {"add_plane", &add_plane},
                                           {"add_sketch", &add_sketch},
                                           {"attach_sketch", &attach_sketch},
-                                          {"drag_sketch", &drag_sketch},
                                           {"edit_extrude", &edit_extrude},
                                           {"rename_feature", &rename_feature},
                                           {"delete_feature", &delete_feature},
                                           {"set_type", &set_type},
                                           {"set_units", &set_units}})
             result.emplace(type, CommandType{schema::definition(std::string("command:") + type), apply});
-        for (const auto &[type, apply] : params::commands())
-            result.emplace(type, CommandType{schema::definition(std::string("command:") + type), apply});
+        for (const auto &more : {params::commands(), sketch_commands::commands()})
+            for (const auto &[type, apply] : more)
+                result.emplace(type, CommandType{schema::definition(std::string("command:") + type), apply});
         return result;
     }();
     return commands;

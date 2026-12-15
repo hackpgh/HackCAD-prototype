@@ -7,7 +7,10 @@
 #include "project.h"
 #include "selection.h"
 #include "sketch_canvas.h"
+#include "sketch_note.h"
 #include "sketch_offer.h"
+#include "sketch_picks.h"
+#include "sketch_tools.h"
 #include "tool_register.h"
 #include "viewport.h"
 
@@ -21,7 +24,7 @@ class QAction;
 
 /**
  * The sketch mode of the Model workspace, SCR-SKETCH-01: the tool Sketch, which attaches a new sketch to a face or a plane
- * (FL-SKETCH-01), and the sketch that is open in the 3D view.
+ * (FL-SKETCH-01), and the sketch that is open in the 3D view, with its drawing tools.
  */
 class SketchMode : public QObject {
     Q_OBJECT
@@ -38,8 +41,13 @@ public:
     bool isPicking() const { return m_picking != Picking::nothing; }
     /** What the hint bar says now; empty when neither of both is going on. */
     QString hint() const;
-    /** Whether the hint is for everybody, as it says how to go on. */
-    bool hintIsNeeded() const { return isPicking(); }
+    /** Whether the hint is for everybody, as it says how to go on or what is wrong. */
+    bool hintIsNeeded() const { return isPicking() || !m_note.text().isEmpty() || isCrossing(); }
+    /** The drawing tool that is on; empty for none. */
+    const QString &tool() const { return m_drawing->active(); }
+    /** The tools, and what is selected in the sketch. */
+    const SketchTools &drawing() const { return *m_drawing; }
+    const SketchPicks &picks() const { return *m_picks; }
     /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */
     QString whereItLies() const;
     /** The part that gets the next sketch; nothing happens for an unknown one. */
@@ -48,6 +56,10 @@ public:
 public slots:
     /** Opens a sketch, SCR-SKETCH-01.I1, and looks straight at it. */
     void open(const QString &sketch);
+    /** Switches to a drawing tool of the open sketch, or switches it off when it is on. */
+    void useTool(const QString &tool);
+    /** Makes the selected shapes construction, or normal again when all of them are construction (R-SKT-008 C10). */
+    void switchConstruction();
     /** Ends the open sketch and looks at the model as before. */
     void finish();
     /** Ends everything where it is, because another project is shown. */
@@ -58,7 +70,7 @@ public slots:
     void escape();
 
 signals:
-    /** Another sketch, another state of it, or another hint. */
+    /** Another sketch, another state of it, another tool or selection in it, or another hint. */
     void changed();
 
 private:
@@ -80,6 +92,9 @@ private:
     void attach(const QJsonObject &attachment);
     void offer(const QString &fit, const QList<SketchOffer> &offers, const render::Vec3 &point);
     void closeOffer();
+    void enter();
+    void share();
+    bool isCrossing() const;
     void say(const QString &note);
     std::optional<Target> targetAt(const QPointF &at) const;
     std::optional<render::Vec3> pointOf(const render::Item &face) const;
@@ -99,7 +114,10 @@ private:
     Picking m_picking = Picking::nothing;
     std::optional<Target> m_target; ///< What the pointer is on while picking.
     std::shared_ptr<const render::Body> m_lit; ///< The origin plane that the pointer is on.
-    QString m_note, m_part;
+    SketchNote m_note{this};
+    SketchTools *m_drawing;
+    SketchPicks *m_picks;
+    QString m_part;
     QPointer<SketchOfferPopup> m_offer;
     QAction *m_enter;
 };

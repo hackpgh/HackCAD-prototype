@@ -174,7 +174,8 @@ TEST(hc_query, every_view_is_in_the_schema) {
         if (name.starts_with("query:"))
             with_arguments.insert(name.substr(6));
     }
-    EXPECT_EQ(built, (std::set<std::string>{"expression", "outline", "parameters", "project", "sketch", "sketch_face"}));
+    EXPECT_EQ(built, (std::set<std::string>{"expression", "outline", "parameters", "project", "sketch", "sketch_face",
+                                             "sketch_shape", "sketch_state"}));
     EXPECT_EQ(described, built);
     EXPECT_EQ(with_arguments, built);
 }

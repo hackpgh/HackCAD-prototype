@@ -99,7 +99,7 @@ const std::vector<Type> &types() {
         {"perpendicular", "two lines", {"LL"}},
         {"tangent", "a line and a circle, arc or ellipse, or two circles or arcs", {"CL", "AL", "EL", "CC", "AC", "AA"}},
         {"equal", "two lines, or two circles or arcs", {"LL", "CC", "AC", "AA"}},
-        {"symmetric", "two points and a line", {"LPP"}},
+        {"symmetric", "two points and a line or a third point", {"LPP", "PPP"}},
         {"midpoint", "a point and a line", {"LP"}},
         {"concentric", "arcs or circles", {"CC", "AC", "AA"}},
         {"collinear", "two lines", {"LL"}},
@@ -112,6 +112,9 @@ const std::vector<Type> &types() {
         {"radius", "a circle or arc", {"C", "A"}, Value::positive},
         {"diameter", "a circle or arc", {"C", "A"}, Value::positive},
         {"angle", "two lines", {"LL"}, Value::any},
+        {"overall_length", "two arcs", {"AA"}, Value::positive},
+        {"major_diameter", "an ellipse", {"E"}, Value::positive},
+        {"minor_diameter", "an ellipse", {"E"}, Value::positive},
     };
     return all;
 }
@@ -180,6 +183,29 @@ std::optional<std::vector<double>> lockable(const Sketch &sketch, const Ref &ref
     if (!at)
         return {};
     return std::vector<double>{(*at)[0], (*at)[1]};
+}
+
+std::optional<std::pair<Spot, Spot>> joint(const Sketch &sketch, const std::string &first, const std::string &second) {
+    const auto ends = [&](const std::string &id) {
+        std::vector<Ref> list;
+        for (const auto spot : {Spot::start, Spot::end})
+            if (const Ref ref{id, spot}; shape_of(sketch, ref))
+                list.push_back(ref);
+        return list;
+    };
+    for (const auto &from : ends(first)) {
+        std::vector<Ref> same{from}; // every point that rules hold in this place
+        for (std::size_t i = 0; i < same.size(); ++i)
+            for (const auto &c : sketch.constraints)
+                if (c.type == "coincident" && c.driving && c.refs.size() == 2)
+                    for (const std::size_t k : {0U, 1U})
+                        if (c.refs[k] == same[i] && std::find(same.begin(), same.end(), c.refs[1 - k]) == same.end())
+                            same.push_back(c.refs[1 - k]);
+        for (const auto &to : ends(second))
+            if (std::find(same.begin(), same.end(), to) != same.end())
+                return std::pair{from.spot, to.spot};
+    }
+    return {};
 }
 
 Constraint lock(const Sketch &sketch, std::string id, const Ref &ref) {

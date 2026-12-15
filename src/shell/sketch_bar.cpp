@@ -8,26 +8,39 @@
 #include <QAction>
 #include <QEvent>
 #include <QHBoxLayout>
+#include <QKeySequence>
 #include <QLabel>
 #include <QPainter>
 #include <QPushButton>
+#include <QStringList>
 
+#include <algorithm>
 #include <iterator>
+#include <utility>
 
 namespace {
 
-/** The tools in their order, by the ID that names them in the app. */
+/** The tools in their order, by the ID that names them in the app. What has no use is not built yet. */
 struct Tool {
     const char *id, *name;
+    const char *use = nullptr;
+    QList<QKeySequence> keys = {};
 };
 const Tool TOOLS[] = {
-    {"line", QT_TRANSLATE_NOOP("SketchBar", "Line")},
-    {"rectangle", QT_TRANSLATE_NOOP("SketchBar", "Rectangle")},
-    {"circle", QT_TRANSLATE_NOOP("SketchBar", "Circle")},
-    {"arc", QT_TRANSLATE_NOOP("SketchBar", "Arc")},
-    {"slot", QT_TRANSLATE_NOOP("SketchBar", "Slot")},
-    {"polygon", QT_TRANSLATE_NOOP("SketchBar", "Polygon")},
-    {"ellipse", QT_TRANSLATE_NOOP("SketchBar", "Ellipse")},
+    {"line", QT_TRANSLATE_NOOP("SketchBar", "Line"),
+     QT_TRANSLATE_NOOP("SketchBar", "Draws lines one after the other. A drag from the end of one draws an arc."), {Qt::Key_L}},
+    {"rectangle", QT_TRANSLATE_NOOP("SketchBar", "Rectangle"),
+     QT_TRANSLATE_NOOP("SketchBar", "Draws a rectangle from two corners, or from its centre."), {Qt::Key_R, Qt::Key_Q}},
+    {"circle", QT_TRANSLATE_NOOP("SketchBar", "Circle"),
+     QT_TRANSLATE_NOOP("SketchBar", "Draws a circle from its centre."), {Qt::Key_C}},
+    {"arc", QT_TRANSLATE_NOOP("SketchBar", "Arc"),
+     QT_TRANSLATE_NOOP("SketchBar", "Draws an arc through three points, or from its centre."), {Qt::Key_A}},
+    {"slot", QT_TRANSLATE_NOOP("SketchBar", "Slot"),
+     QT_TRANSLATE_NOOP("SketchBar", "Draws a slot from the centres of its ends."), {}},
+    {"polygon", QT_TRANSLATE_NOOP("SketchBar", "Polygon"),
+     QT_TRANSLATE_NOOP("SketchBar", "Draws a shape with 3 to 64 equal sides."), {}},
+    {"ellipse", QT_TRANSLATE_NOOP("SketchBar", "Ellipse"),
+     QT_TRANSLATE_NOOP("SketchBar", "Draws an ellipse from its centre."), {}},
     {"spline", QT_TRANSLATE_NOOP("SketchBar", "Spline")},
     {"text", QT_TRANSLATE_NOOP("SketchBar", "Text")},
     {"project", QT_TRANSLATE_NOOP("SketchBar", "Project")},
@@ -36,7 +49,8 @@ const Tool TOOLS[] = {
     {"fillet", QT_TRANSLATE_NOOP("SketchBar", "Fillet")},
     {"mirror", QT_TRANSLATE_NOOP("SketchBar", "Mirror")},
     {"pattern", QT_TRANSLATE_NOOP("SketchBar", "Sketch pattern")},
-    {"construction", QT_TRANSLATE_NOOP("SketchBar", "Construction")},
+    {"construction", QT_TRANSLATE_NOOP("SketchBar", "Construction"),
+     QT_TRANSLATE_NOOP("SketchBar", "Makes the selected shapes dashed helpers that bound no area, or normal again."), {Qt::Key_X}},
     {"dimension", QT_TRANSLATE_NOOP("SketchBar", "Dimension")},
     {"constrain", QT_TRANSLATE_NOOP("SketchBar", "Constrain")},
 };
@@ -76,10 +90,30 @@ SketchBar::SketchBar(QWidget *parent) : QWidget(parent), m_strip(new ToolStrip),
         const auto name = tr(tool.name);
         auto *action = new QAction(QLatin1String(tool.id) == QLatin1String("constrain") ? tr("%1 ▾").arg(name) : name, this);
         action->setObjectName(QLatin1String("sketch-") + QLatin1String(tool.id));
-        action->setToolTip(tr("%1 comes in a later version").arg(name));
-        action->setEnabled(false);
         all.actions << action;
+        if (!tool.use) {
+            action->setToolTip(tr("%1 comes in a later version").arg(name));
+            action->setEnabled(false);
+            continue;
+        }
+        QStringList keys;
+        for (const auto &key : tool.keys)
+            keys << key.toString(QKeySequence::NativeText);
+        action->setToolTip(keys.isEmpty() ? tr("%1\n%2").arg(name, tr(tool.use))
+                                          : tr("%1 (%2)\n%3").arg(name, keys.join(tr(" or ")), tr(tool.use)));
+        action->setShortcuts(tool.keys);
+        addAction(action); // so that its keys work while the button is behind "More"
+        const auto id = QString(QLatin1String(tool.id));
+        if (id == QLatin1String("construction")) {
+            m_construction = action;
+            connect(action, &QAction::triggered, this, &SketchBar::constructionWanted);
+            continue;
+        }
+        action->setCheckable(true);
+        m_tools << action;
+        connect(action, &QAction::triggered, this, [this, id] { emit toolWanted(id); });
     }
+    showTool({}, false);
     m_strip->setTools({all}, nullptr);
     auto *layout = new QHBoxLayout(this);
     setScaledMargins(*layout, 6, 0, 6, 0);
@@ -88,6 +122,15 @@ SketchBar::SketchBar(QWidget *parent) : QWidget(parent), m_strip(new ToolStrip),
     layout->addWidget(m_finish);
     connect(m_finish, &QPushButton::clicked, this, &SketchBar::finishWanted);
     whenScaled(*this, [this] { useFont(); });
+}
+
+void SketchBar::showTool(const QString &tool, bool isSelected) {
+    for (auto *action : std::as_const(m_tools))
+        action->setChecked(action->objectName() == QLatin1String("sketch-") + tool);
+    const auto &use = *std::find_if(std::begin(TOOLS), std::end(TOOLS), [](const Tool &one) { return QLatin1String(one.id) == QLatin1String("construction"); });
+    m_construction->setEnabled(isSelected);
+    const auto key = use.keys.first().toString(QKeySequence::NativeText);
+    m_construction->setToolTip(tr("%1 (%2)\n%3").arg(tr(use.name), key, isSelected ? tr(use.use) : tr("Select lines or curves first")));
 }
 
 void SketchBar::changeEvent(QEvent *event) {

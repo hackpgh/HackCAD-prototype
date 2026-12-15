@@ -12,6 +12,7 @@
 #include <QJsonObject>
 #include <QString>
 
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -24,7 +25,13 @@ struct SketchState {
     bool lostFace = false; ///< Then the place is the last one that is known.
     render::Plane place;
     double width = 0, height = 0; ///< Of the face, along x and across; 0 on a plane.
-    QJsonArray entities;
+    QJsonArray entities, crossings;
+    /** A closed region, R-SKT-011. */
+    struct Region {
+        QString name;
+        std::vector<std::vector<render::Vec2>> outlines; ///< The outer one first, then those of its holes.
+    };
+    std::vector<Region> regions;
     QJsonObject attachment; ///< Empty for the Top plane.
 };
 
@@ -44,23 +51,29 @@ render::GridSteps gridSteps(const Project &project);
 render::Camera straightOn(const SketchState &sketch, const render::Camera &now, const render::Size &view,
                           const std::optional<render::Vec3> &also = {});
 
-/** Adds the grid, the origin and the shapes of a sketch to the view, SCR-SKETCH-01.E3, and a plane that is on offer. */
+/**
+ * Adds the grid, the origin, the regions and the shapes of a sketch to the view, SCR-SKETCH-01.E3 and E10, and a plane that is on
+ * offer. What is only there to help is dashed.
+ */
 class SketchCanvas {
 public:
     /** Shows a sketch, or none. */
     void show(std::optional<SketchState> sketch);
     /** Shows a piece of a plane around a point of it, or none. */
     void offer(std::optional<render::Plane> plane);
+    /** Draws the outline of a region thicker, as the pointer is in it, or none. */
+    void hover(std::optional<std::size_t> region);
     /** Adds them to a picture. */
     void draw(render::View &view, const ViewColours &colours, render::GridSteps steps);
 
 private:
     void drawGrid(render::View &view, const ViewColours &colours, render::GridSteps steps);
+    void drawCrossings(render::View &view, double pixel);
 
     std::optional<SketchState> m_sketch;
     std::optional<render::Plane> m_offer;
-    std::shared_ptr<const render::Body> m_grid, m_origin, m_shapes, m_offered;
-    double m_step = 0, m_originPixel = 0, m_offerPixel = 0;
+    std::shared_ptr<const render::Body> m_grid, m_origin, m_fills, m_shapes, m_outline, m_crossings, m_offered;
+    double m_step = 0, m_originPixel = 0, m_dashPixel = 0, m_crossingPixel = 0, m_offerPixel = 0;
     render::Vec2 m_middle;
     int m_lines = 0;
 };

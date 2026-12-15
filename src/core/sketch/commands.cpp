@@ -1,0 +1,152 @@
+#include "core/sketch/commands.h"
+
+#include "core/sketch/solver.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <memory>
+#include <optional>
+
+namespace core::sketch_commands {
+namespace {
+
+using Outcome = std::variant<Applied, Refusal>;
+
+/** A text argument; the schema has made sure that it is there. */
+const std::string &text(const json::Value &args, std::string_view name) {
+    return *args.member(name)->as<std::string>();
+}
+
+/** A spot by its name in the document; the whole entity without one. */
+sketch::Spot spot_named(const json::Value *at) {
+    const auto *name = at ? at->as<std::string>() : nullptr;
+    if (!name)
+        return sketch::Spot::whole;
+    return *name == "start" ? sketch::Spot::start : *name == "end" ? sketch::Spot::end : sketch::Spot::center;
+}
+
+/** Two numbers as a point; nothing when there are more or fewer. */
+std::optional<sketch::Vec> point_of(const json::Value &value) {
+    const auto &numbers = *value.as<json::Array>();
+    if (numbers.size() != 2)
+        return {};
+    return sketch::Vec{*numbers[0].as<double>(), *numbers[1].as<double>()};
+}
+
+/** Puts what `change` makes of the sketch that `args.feature` names in its place. */
+template <typename Change> Outcome with_sketch(const Model &before, const json::Value &args, Change change) {
+    const auto &id = text(args, "feature");
+    auto was = read(before, id);
+    if (auto *refused = std::get_if<Refusal>(&was))
+        return std::move(*refused);
+    auto made = change(std::get<sketch::Sketch>(was));
+    if (auto *refused = std::get_if<Refusal>(&made))
+        return std::move(*refused);
+    Applied result{before, {}};
+    for (auto &part : result.model.parts)
+        for (std::size_t i = 0; i < part->features.size(); ++i) {
+            if (part->features[i]->id != id)
+                continue;
+            auto feature = *part->features[i];
+            for (auto &[name, value] : sketch::to_json(std::get<sketch::Sketch>(made)))
+                feature.params.insert_or_assign(name, std::move(value));
+            result.name = feature.name;
+            auto changed = *part;
+            changed.features[i] = std::make_shared<const Feature>(std::move(feature));
+            part = std::make_shared<const Part>(std::move(changed));
+            return result;
+        }
+    return result;
+}
+using Changed = std::variant<sketch::Sketch, Refusal>;
+
+/** One step of a drag of a point in a sketch; a drag sends its steps with one group, which is undone in one step. */
+Outcome drag_sketch(const Model &before, const json::Value &args) {
+    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
+        const auto to = point_of(*args.member("to"));
+        if (!to)
+            return Refusal{"`args.to` must be two numbers, x and y"};
+        sketch::Drag drag(was, {text(args, "entity"), spot_named(args.member("at"))});
+        auto step = drag.to(to->x, to->y);
+        if (step.status != sketch::Status::solved)
+            return Refusal{"The point cannot go there: " + step.reason};
+        return std::move(step.sketch);
+    });
+}
+
+/** Adds a shape with its rules. */
+Outcome draw_shape(const Model &before, const json::Value &args) {
+    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
+        const auto request = request_of(args);
+        if (const auto *refused = std::get_if<Refusal>(&request))
+            return *refused;
+        auto drawn = sketch::draw(was, std::get<sketch::Request>(request));
+        if (const auto *why = std::get_if<std::string>(&drawn))
+            return Refusal{*why};
+        return std::move(std::get<sketch::Drawn>(drawn).sketch);
+    });
+}
+
+/** Makes entities construction geometry, or ordinary geometry again. */
+Outcome set_construction(const Model &before, const json::Value &args) {
+    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
+        auto changed = was;
+        for (const auto &value : *args.member("entities")->as<json::Array>()) {
+            const auto &id = *value.as<std::string>();
+            const auto entity = std::find_if(changed.entities.begin(), changed.entities.end(),
+                                             [&](const sketch::Entity &one) { return one.id == id; });
+            if (entity == changed.entities.end())
+                return Refusal{"`args.entities` names no entity of this sketch: " + id};
+            entity->construction = *args.member("construction")->as<bool>();
+        }
+        return changed;
+    });
+}
+
+} // namespace
+
+std::vector<Command> commands() {
+    return {{"drag_sketch", &drag_sketch}, {"draw_shape", &draw_shape}, {"set_construction", &set_construction}};
+}
+
+std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string &id) {
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features) {
+            if (feature->id != id)
+                continue;
+            if (feature->type != "sketch")
+                return Refusal{"`args.feature` is not a sketch: " + id};
+            auto sketch = sketch::from_json(feature->params);
+            if (const auto *why = std::get_if<std::string>(&sketch))
+                return Refusal{"The sketch " + id + " cannot be read: " + *why};
+            return std::get<sketch::Sketch>(std::move(sketch));
+        }
+    return Refusal{"`args.feature` names no feature in this document: " + id};
+}
+
+std::variant<sketch::Request, Refusal> request_of(const json::Value &args) {
+    sketch::Request request;
+    request.shape = text(args, "shape");
+    for (const auto &value : *args.member("points")->as<json::Array>()) {
+        const auto point = point_of(value);
+        if (!point)
+            return Refusal{"`args.points` must be pairs of numbers, x and y"};
+        request.points.push_back(*point);
+    }
+    if (const auto *values = args.member("values"))
+        for (const auto &value : *values->as<json::Array>())
+            request.values.push_back(value.as<double>() ? std::optional(*value.as<double>()) : std::nullopt);
+    if (const auto *sides = args.member("sides"))
+        request.sides = *sides->as<double>();
+    if (const auto *clockwise = args.member("clockwise"))
+        request.clockwise = *clockwise->as<bool>();
+    if (const auto *from = args.member("from"))
+        request.from = {text(*from, "entity"), spot_named(from->member("at"))};
+    if (const auto *automatic = args.member("automatic"))
+        request.automatic = *automatic->as<bool>();
+    if (const auto *reach = args.member("reach"))
+        request.reach = *reach->as<double>();
+    return request;
+}
+
+} // namespace core::sketch_commands

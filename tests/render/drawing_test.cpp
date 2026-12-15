@@ -4,8 +4,11 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <numbers>
+#include <vector>
 
 namespace {
 
@@ -60,6 +63,57 @@ TEST(drawing, an_arc_goes_counter_clockwise_from_its_start) {
     EXPECT_NEAR(first.from[1], 0, 1e-5);
     EXPECT_NEAR(last.to[0], 0, 1e-5);
     EXPECT_NEAR(last.to[1], 4, 1e-5);
+}
+
+TEST(drawing, a_line_can_be_dashed) {
+    Drawing drawing(Plane{});
+    drawing.dashed({{0, 0}, {10, 0}, {10, 10}}, 3); // 3 drawn, 2 left out, also round the corner
+    const auto body = drawing.body();
+    ASSERT_TRUE(body);
+    double drawn = 0;
+    for (const auto &part : body->segments)
+        drawn += std::hypot(part.to[0] - part.from[0], part.to[1] - part.from[1]);
+    EXPECT_NEAR(drawn, 12, 1e-4);
+    EXPECT_TRUE(body->triangles.empty());
+}
+
+TEST(drawing, a_surface_fills_an_outline_with_corners_that_go_in) {
+    const std::vector<Vec2> outline{{0, 0}, {10, 0}, {10, 10}, {5, 2}, {0, 10}, {0, 0}};
+    for (const bool is_turned : {false, true}) { // whichever way round it goes
+        Drawing drawing(RIGHT);
+        auto points = outline;
+        if (is_turned)
+            std::reverse(points.begin(), points.end());
+        drawing.fill(points);
+        EXPECT_FALSE(drawing.empty());
+        const auto body = drawing.body();
+        ASSERT_TRUE(body);
+        double area = 0;
+        for (std::size_t i = 0; i + 2 < body->triangles.size(); i += 3) {
+            const auto corner = [&](std::size_t of) {
+                const auto &at = body->vertices[body->triangles[i + of]].position;
+                return RIGHT.from({at[0], at[1], at[2]});
+            };
+            const auto a = corner(0), b = corner(1), c = corner(2);
+            area += std::abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2;
+        }
+        EXPECT_NEAR(area, 60, 1e-3);
+    }
+}
+
+TEST(drawing, nothing_is_filled_without_three_corners) {
+    Drawing drawing(Plane{});
+    drawing.fill({{0, 0}, {10, 0}, {0, 0}});
+    EXPECT_TRUE(drawing.empty());
+}
+
+TEST(drawing, the_points_of_an_arc_are_on_it) {
+    const auto points = render::arc_points({1, 2}, {3, 0}, 3, 0, -std::numbers::pi); // clockwise
+    ASSERT_GE(points.size(), 8U);
+    for (const auto &point : points)
+        EXPECT_NEAR(std::hypot(point.x - 1, point.y - 2), 3, 1e-9);
+    EXPECT_NEAR(points.back().x, -2, 1e-9);
+    EXPECT_LT(points[points.size() / 2].y, 0);
 }
 
 TEST(drawing, a_rectangle_is_filled) {

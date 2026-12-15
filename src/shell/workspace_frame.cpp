@@ -262,6 +262,8 @@ void WorkspaceFrame::connectSketch() {
     };
     connect(m_sketch, &SketchMode::changed, this, &WorkspaceFrame::showSketch);
     connect(m_sketchBar, &SketchBar::finishWanted, m_sketch, &SketchMode::finish);
+    connect(m_sketchBar, &SketchBar::toolWanted, m_sketch, &SketchMode::useTool);
+    connect(m_sketchBar, &SketchBar::constructionWanted, m_sketch, &SketchMode::switchConstruction);
     connect(m_lostFace, &LostFaceBanner::pickWanted, m_sketch, &SketchMode::pickFace);
     connect(m_tree, &ModelTree::openWanted, this, open);
     connect(m_tree, &ModelTree::partChosen, m_sketch, &SketchMode::setPart);
@@ -277,6 +279,7 @@ void WorkspaceFrame::showSketch() {
     auto *other = sketch ? static_cast<QWidget *>(m_toolBar) : m_sketchBar;
     other->hide(); // first, as there is room for one
     bar->show();
+    m_sketchBar->showTool(m_sketch->tool(), !m_sketch->picks().selected().isEmpty());
     m_lostFace->setVisible(sketch && sketch->lostFace);
     m_tree->showOpen(sketch ? sketch->id : QString());
     m_timeline->showOpen(sketch ? sketch->id : QString());

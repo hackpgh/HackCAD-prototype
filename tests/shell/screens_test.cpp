@@ -131,7 +131,7 @@ void ScreensTest::everyScreenMatchesItsClauses() {
                     pictureOf(groups, {1280, 720}).save(pictures.filePath(name + what + u".png"_s));
                 }
             }
-            const QMap<QString, QStringList> others{{u"SCR-SKETCH-01"_s, {u"face lost"_s, u"with shapes"_s}}, {u"DLG-SKETCH-01"_s, {u"in the view"_s}}};
+            const QMap<QString, QStringList> others{{u"SCR-SKETCH-01"_s, {u"face lost"_s, u"with shapes"_s, u"drawing a rectangle"_s, u"drawing what cannot be"_s, u"drawing with a crossing"_s}}, {u"DLG-SKETCH-01"_s, {u"in the view"_s}}};
             for (const auto &other : state.isEmpty() ? others.value(screen.id) : QStringList()) { // in which no clause of its own has a control
                 const auto path = [&](const QString &what) { return pictures.filePath(screen.id + u' ' + other + what + u".png"_s); };
                 for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {

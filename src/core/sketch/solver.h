@@ -1,7 +1,7 @@
 /**
  * @file
  * The sketch solver (A-SOLV-1): solving, what is still free, and dragging (R-SKT-001 to R-SKT-004). PlaneGCS does the
- * work; none of its types leave solver.cpp (A-SOLV-1 K4).
+ * work; none of its types leave solver.cpp and gcs_rules.cpp (A-SOLV-1 K4).
  */
 #pragma once
 

@@ -112,6 +112,8 @@ public:
 
     QPaintEngine *paintEngine() const override;
     QSize sizeHint() const override { return {904, 682}; }
+    /** Whether a place is on the view cube or the axis widget, which take its clicks. */
+    bool isOnCorner(const QPointF &at) const;
 
 public slots:
     /** Turns to a standard view. */
@@ -163,7 +165,6 @@ private:
     void zoomAt(const QPointF &at, double factor);
     void hoverAt(const std::optional<QPointF> &at);
     bool pressCorner(const QPointF &at);
-    bool isOnCorner(const QPointF &at) const;
     render::View view();
     void addBox(render::View &view) const;
     void announce(const QString &text);

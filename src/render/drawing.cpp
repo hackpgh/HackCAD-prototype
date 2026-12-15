@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <numbers>
+#include <numeric>
 
 namespace render {
 
@@ -26,10 +28,10 @@ void Drawing::line(const std::vector<Vec2> &points) {
     starts_.push_back(static_cast<std::uint32_t>(lines_.size() / 3));
 }
 
-void Drawing::arc(const Vec2 &middle, const Vec2 &long_half, double short_half, double from, double by) {
+std::vector<Vec2> arc_points(const Vec2 &middle, const Vec2 &long_half, double short_half, double from, double by) {
     const double size = length(long_half);
     if (!(size > 0))
-        return;
+        return {};
     const Vec2 across = Vec2{-long_half.y, long_half.x} * (short_half / size);
     const int pieces = std::max(2, static_cast<int>(std::ceil(std::abs(by) / std::numbers::pi * 48))); // the corners cannot be seen
     std::vector<Vec2> points;
@@ -37,7 +39,94 @@ void Drawing::arc(const Vec2 &middle, const Vec2 &long_half, double short_half, 
         const double angle = from + by * i / pieces;
         points.push_back(middle + long_half * std::cos(angle) + across * std::sin(angle));
     }
-    line(points);
+    return points;
+}
+
+void Drawing::arc(const Vec2 &middle, const Vec2 &long_half, double short_half, double from, double by) {
+    line(arc_points(middle, long_half, short_half, from, by));
+}
+
+void Drawing::dashed(const std::vector<Vec2> &points, double dash) {
+    const double step = dash * 5 / 3;
+    if (points.size() < 2 || !(dash > 0))
+        return;
+    double all = 0;
+    for (std::size_t i = 0; i + 1 < points.size(); ++i)
+        all += length(points[i + 1] - points[i]);
+    if (all / step > 2000) // so small on the screen that nobody sees a gap, or so large that most of it is out of sight
+        return line(points);
+    std::vector<Vec2> piece{points[0]};
+    double left = dash;
+    bool on = true;
+    for (std::size_t i = 0; i + 1 < points.size(); ++i) {
+        const double size = length(points[i + 1] - points[i]);
+        double done = 0;
+        while (size - done > left) {
+            done += left;
+            const auto at = points[i] + (points[i + 1] - points[i]) * (done / size);
+            if (on) {
+                piece.push_back(at);
+                line(piece);
+            }
+            piece = {at};
+            on = !on;
+            left = on ? dash : step - dash;
+        }
+        left -= size - done;
+        if (on)
+            piece.push_back(points[i + 1]);
+    }
+    if (on)
+        line(piece);
+}
+
+void Drawing::fill(const std::vector<Vec2> &outline) {
+    std::vector<Vec2> corners;
+    for (const auto &point : outline)
+        if (corners.empty() || length(point - corners.back()) > 1e-9)
+            corners.push_back(point);
+    while (corners.size() > 1 && length(corners.front() - corners.back()) <= 1e-9)
+        corners.pop_back();
+    if (corners.size() < 3)
+        return;
+    const auto turn = [](const Vec2 &a, const Vec2 &b, const Vec2 &c) { return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x); };
+    double area = 0;
+    for (std::size_t i = 0; i < corners.size(); ++i)
+        area += turn({}, corners[i], corners[(i + 1) % corners.size()]);
+    if (area < 0)
+        std::reverse(corners.begin(), corners.end());
+
+    const auto first = static_cast<std::uint32_t>(positions_.size() / 3);
+    for (const auto &corner : corners) {
+        add(positions_, plane_.at(corner));
+        add(normals_, plane_.normal);
+    }
+    const std::uint32_t face = faces_.empty() ? 1 : faces_.back() + 1;
+    std::vector<std::uint32_t> left(corners.size());
+    std::iota(left.begin(), left.end(), 0U);
+    // Cuts off one corner after the other whose triangle has no other corner in it.
+    for (std::size_t at = 0, tried = 0; left.size() >= 3;) {
+        const std::size_t n = left.size();
+        at %= n;
+        const auto i = left[(at + n - 1) % n], j = left[at], k = left[(at + 1) % n];
+        const auto &a = corners[i], &b = corners[j], &c = corners[k];
+        const double size = turn(a, b, c);
+        const bool free = size > 0 && std::none_of(left.begin(), left.end(), [&](std::uint32_t other) {
+            const auto &p = corners[other];
+            return other != i && other != j && other != k && turn(a, b, p) > 0 && turn(b, c, p) > 0 && turn(c, a, p) > 0;
+        });
+        if (!free && size != 0 && ++tried <= n) { // after a whole round only rounding is in the way
+            ++at;
+            continue;
+        }
+        if (size > 0) {
+            for (const std::uint32_t corner : {i, j, k})
+                triangles_.push_back(first + corner);
+            faces_.push_back(face);
+        }
+        left.erase(left.begin() + static_cast<std::ptrdiff_t>(at));
+        tried = 0;
+    }
 }
 
 void Drawing::rectangle(const Vec2 &low, const Vec2 &high) {

@@ -12,6 +12,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -53,9 +54,11 @@ struct Ref {
 /**
  * A rule. Types: `coincident`, `horizontal`, `vertical`, `parallel`, `perpendicular`, `tangent`, `equal`, `symmetric`,
  * `midpoint`, `concentric`, `collinear`, `on`, `lock`, and with a value `length`, `horizontal_distance`,
- * `vertical_distance`, `distance`, `radius`, `diameter` and `angle`. The distances along an axis are signed: the second
- * point less the first, or the end of a line less its start. An angle is from the first line to the second,
- * counter-clockwise.
+ * `vertical_distance`, `distance`, `radius`, `diameter`, `angle`, `overall_length`, `major_diameter` and
+ * `minor_diameter`. The distances along an axis are signed: the second point less the first, or the end of a line less
+ * its start. An angle is from the first line to the second, counter-clockwise. `symmetric` is about its line, or else
+ * about the last of its three points. `overall_length` is from the far side of one arc to that of the other, the length
+ * of a slot; the two diameters are the full axes of an ellipse.
  */
 struct Constraint {
     std::string id;
@@ -86,6 +89,12 @@ std::optional<std::array<double, 2>> position(const Sketch &sketch, const Ref &r
 
 /** The numbers that a lock of a reference holds; nothing when the reference names nothing. */
 std::optional<std::vector<double>> lockable(const Sketch &sketch, const Ref &ref);
+
+/**
+ * The ends at which two entities that have some are joined, also through a third one: an end of the first and an end of the
+ * second. Nothing when they are not.
+ */
+std::optional<std::pair<Spot, Spot>> joint(const Sketch &sketch, const std::string &first, const std::string &second);
 
 /** A lock of a reference where it is now. */
 Constraint lock(const Sketch &sketch, std::string id, const Ref &ref);

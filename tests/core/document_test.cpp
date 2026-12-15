@@ -244,6 +244,11 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                           : feature.type == "sketch" && choice == 7
                               // On a body that later commands change or delete, if there is one (R-SKT-006 C3).
                               ? commands::make("attach_sketch", feature_arg + R"(,"attachment":)" + top_of_a_body(*model) + "}")
+                          : feature.type == "sketch" && below(3) == 0
+                              ? commands::make("draw_shape", feature_arg + R"(,"shape":"circle","points":[[0,0],[)" + length + ",7]]}")
+                          : feature.type == "sketch" && below(2) == 0
+                              ? commands::make("set_construction", feature_arg + R"(,"entities":["line-1"],"construction":)" +
+                                                                       (below(2) ? "true}" : "false}"))
                           : feature.type == "sketch"
                               ? commands::make("drag_sketch", feature_arg + R"(,"entity":"line-1","at":"end","to":[)" + length + ",7]}")
                               : commands::distance(feature.id, 1 + 0.001 * static_cast<double>(below(100000)));

@@ -238,6 +238,10 @@ inline double miss(const Sketch &s, const Constraint &c) {
         return kind(0) == sketch::Shape::line
                    ? std::abs(norm(direction(entity(s, r[0]))) - norm(direction(entity(s, r[1]))))
                    : std::abs(radius(0) - radius(1));
+    if (c.type == "symmetric" && is_point(2)) {
+        const XY a = at(s, r[0]), b = at(s, r[1]);
+        return norm(XY{(a.x + b.x) / 2, (a.y + b.y) / 2} - at(s, r[2]));
+    }
     if (c.type == "symmetric") {
         const auto &l = entity(s, r[2]);
         const XY a = at(s, r[0]), b = at(s, r[1]), mid{(a.x + b.x) / 2, (a.y + b.y) / 2};
@@ -293,6 +297,14 @@ inline double miss(const Sketch &s, const Constraint &c) {
         return std::abs(radius(0) - v);
     if (c.type == "diameter")
         return std::abs(2 * radius(0) - v);
+    if (c.type == "overall_length")
+        return std::abs(norm(centre(0) - centre(1)) + radius(0) + radius(1) - v);
+    if (c.type == "minor_diameter")
+        return std::abs(2 * entity(s, r[0]).numbers[4] - v);
+    if (c.type == "major_diameter") {
+        const auto &e = entity(s, r[0]).numbers;
+        return std::abs(2 * std::hypot(e[4], e[2] - e[0], e[3] - e[1]) - v);
+    }
     if (c.type == "angle")
         return std::abs(std::remainder(
             angle_between(direction(entity(s, r[0])), direction(entity(s, r[1]))) - v, 2 * std::numbers::pi));

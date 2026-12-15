@@ -31,6 +31,9 @@ struct Plane {
 /** Where a line meets a plane, also behind the beginning of the line; nothing when they run beside each other. */
 std::optional<Vec3> meet(const Ray &ray, const Plane &plane);
 
+/** Points along a part of an ellipse, as Drawing::arc() takes it, so close that no corner can be seen. */
+std::vector<Vec2> arc_points(const Vec2 &middle, const Vec2 &long_half, double short_half, double from, double by);
+
 /** Collects lines and surfaces in a plane. */
 class Drawing {
 public:
@@ -39,13 +42,17 @@ public:
 
     /** Adds lines from each point to the next one. */
     void line(const std::vector<Vec2> &points);
+    /** Adds the same line as dashes of a length, with gaps that are two thirds as long. */
+    void dashed(const std::vector<Vec2> &points, double dash);
+    /** Adds the surface inside an outline that does not cross itself, whose last point may be the first one again. */
+    void fill(const std::vector<Vec2> &outline);
     /** Adds a part of an ellipse: `long_half` goes from the middle to one end; the angles are in radians, counter-clockwise. */
     void arc(const Vec2 &middle, const Vec2 &long_half, double short_half, double from, double by);
     /** Adds a filled rectangle, with its outline. */
     void rectangle(const Vec2 &low, const Vec2 &high);
 
     /** Whether nothing was added. */
-    bool empty() const { return starts_.size() == 1; }
+    bool empty() const { return starts_.size() == 1 && triangles_.empty(); }
     /** What was added, for a Layer; null when the drawing is empty. */
     std::shared_ptr<const Body> body() const;
 

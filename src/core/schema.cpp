@@ -27,7 +27,8 @@ bool is_type(const json::Value &value, const std::string &type) {
     const auto *number = value.as<double>();
     return (type == "object" && value.as<json::Object>()) || (type == "array" && value.as<json::Array>()) ||
            (type == "string" && value.as<std::string>()) || (type == "boolean" && value.as<bool>()) || (type == "number" && number) ||
-           (type == "integer" && number && std::trunc(*number) == *number);
+           (type == "integer" && number && std::trunc(*number) == *number) ||
+           (type == "null" && std::holds_alternative<std::monostate>(value.content));
 }
 
 /** Whether two texts or two numbers are the same. */

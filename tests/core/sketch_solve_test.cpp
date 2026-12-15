@@ -225,3 +225,25 @@ TEST(sketch_solve, meets_distances_and_leaves_measures_alone) {
     EXPECT_LE(worst_miss(result.sketch), tolerance);
     EXPECT_EQ(result.sketch.find("line-1")->numbers[2], 50);
 }
+
+// The rules that slots, ellipses, centred rectangles and arcs at a joint need (R-SKT-008, R-SKT-009).
+TEST(sketch_solve, meets_the_rules_of_the_drawn_shapes) {
+    Sketch s;
+    s.entities = {arc("arc-1", 0, 0, 4, 1, 2),          arc("arc-2", 20, 5, 4, 1, 2), ellipse("ellipse-3", 50, 0, 60, 3, 8),
+                  line("line-4", 100, 0, 130, 2),       point("point-5", 112, 3),     line("line-6", 200, 0, 230, 0),
+                  arc("arc-7", 231, 11, 10, -1.4, 0.5), arc("arc-8", 240, 24, 9, -2, 1)};
+    rule(s, "overall_length", {whole("arc-1"), whole("arc-2")}, 30);
+    rule(s, "major_diameter", {whole("ellipse-3")}, 40);
+    rule(s, "minor_diameter", {whole("ellipse-3")}, 20);
+    rule(s, "symmetric", {start("line-4"), end("line-4"), whole("point-5")});
+    rule(s, "coincident", {end("line-6"), start("arc-7")});
+    rule(s, "tangent", {whole("line-6"), whole("arc-7")});
+    rule(s, "coincident", {end("arc-7"), start("arc-8")});
+    rule(s, "tangent", {whole("arc-8"), whole("arc-7")});
+    const auto before = sketch::analyse(s);
+    EXPECT_TRUE(before.redundant.empty());
+    EXPECT_EQ(before.freedoms, 5 * 4 + 5 + 4 + 2 + 4 - 11);
+    const auto solved = sketch::solve(s);
+    ASSERT_EQ(solved.status, sketch::Status::solved) << solved.reason;
+    EXPECT_LE(worst_miss(solved.sketch), tolerance);
+}

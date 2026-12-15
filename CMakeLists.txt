@@ -29,8 +29,10 @@ target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh
 add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/offers.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
-    src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/freedom.cpp
-    src/core/sketch/sketch.cpp src/core/sketch/solver.cpp src/core/sketch/steps.cpp src/core/title.cpp src/core/units.cpp src/core/zip.cpp
+    src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
+    src/core/sketch/freedom.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/regions.cpp
+    src/core/sketch/shapes.cpp src/core/sketch/sketch.cpp src/core/sketch/solver.cpp src/core/sketch/steps.cpp src/core/sketch/suggest.cpp src/core/sketch/views.cpp
+    src/core/title.cpp src/core/units.cpp src/core/zip.cpp
     src/core/params/commands.cpp src/core/params/expression.cpp src/core/params/parameters.cpp
     src/core/params/views.cpp)
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
@@ -76,7 +78,10 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/tool_bar.cpp src/shell/tool_bar.h src/shell/tool_button.cpp src/shell/tool_button.h
         src/shell/tool_register.cpp src/shell/tool_register.h src/shell/sketch_bar.cpp src/shell/sketch_bar.h
         src/shell/sketch_canvas.cpp src/shell/sketch_canvas.h src/shell/sketch_mode.cpp src/shell/sketch_mode.h
-        src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/axis_widget.cpp
+        src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/sketch_command.cpp src/shell/sketch_command.h
+        src/shell/sketch_geometry.cpp src/shell/sketch_geometry.h src/shell/sketch_glyphs.cpp src/shell/sketch_glyphs.h
+        src/shell/sketch_note.h src/shell/sketch_picks.cpp src/shell/sketch_picks.h src/shell/sketch_shape.cpp src/shell/sketch_shape.h
+        src/shell/sketch_tools.cpp src/shell/sketch_tools.h src/shell/sketch_values.cpp src/shell/sketch_values.h src/shell/axis_widget.cpp
         src/shell/axis_widget.h src/shell/camera_turn.cpp src/shell/camera_turn.h src/shell/picture_button.cpp src/shell/picture_button.h
         src/shell/view_corner.cpp src/shell/view_corner.h src/shell/view_cube.cpp src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h)
     if(APPLE)

@@ -1,13 +1,14 @@
 #include "sketch_mode.h"
 
+#include "sketch_command.h"
 #include "theme.h"
 
 #include <QAction>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSet>
-#include <QUuid>
 
 #include <algorithm>
 #include <cmath>
@@ -47,17 +48,6 @@ QJsonArray numbers(const render::Vec3 &vector) { return {vector.x, vector.y, vec
 
 render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), c.alphaF()}; }
 
-QString newId() { return QUuid::createUuid().toString(QUuid::WithoutBraces); }
-
-QByteArray command(const QString &type, const QJsonObject &args, const QString &group) {
-    return QJsonDocument(QJsonObject{{QStringLiteral("schema"), 1},
-                                     {QStringLiteral("id"), newId()},
-                                     {QStringLiteral("type"), type},
-                                     {QStringLiteral("args"), args},
-                                     {QStringLiteral("group"), group}})
-        .toJson();
-}
-
 QSet<QString> sketches(const Project &project) {
     QSet<QString> ids;
     for (const auto &part : project.parts())
@@ -82,7 +72,8 @@ bool SketchMode::Target::operator==(const Target &other) const {
 }
 
 SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &tools, Viewport &viewport)
-    : m_project(project), m_selection(selection), m_tools(tools), m_viewport(viewport), m_enter(new QAction(&viewport)) {
+    : m_project(project), m_selection(selection), m_tools(tools), m_viewport(viewport), m_drawing(new SketchTools(project, viewport, this)),
+      m_picks(new SketchPicks(project, viewport, this)), m_enter(new QAction(&viewport)) {
     viewport.setGuest(*this, {.draw = [this](render::View &view) { draw(view); },
                               .click = [this](const QPointF &at) { return click(at); },
                               .hover = [this](const std::optional<QPointF> &at) { hover(at); }});
@@ -92,7 +83,20 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     m_enter->setShortcutContext(Qt::WidgetShortcut); // a button or a field takes it first
     m_enter->setEnabled(false);
     viewport.addAction(m_enter);
-    connect(m_enter, &QAction::triggered, this, &SketchMode::finish);
+    connect(m_enter, &QAction::triggered, this, &SketchMode::enter);
+    connect(&m_note, &SketchNote::changed, this, &SketchMode::changed);
+    connect(m_drawing, &SketchTools::said, this, &SketchMode::say);
+    connect(m_drawing, &SketchTools::changed, this, [this] {
+        share();
+        m_note.moveOn();
+        emit changed();
+    });
+    connect(m_picks, &SketchPicks::said, this, &SketchMode::say);
+    connect(m_picks, &SketchPicks::selectedAlone, &selection, [&selection] { selection.clear(); });
+    connect(m_picks, &SketchPicks::changed, this, [this] {
+        m_note.moveOn();
+        emit changed();
+    });
     connect(&project, &Project::changed, this, &SketchMode::read);
     connect(&viewport, &QObject::destroyed, this, [this, &project] { // a window deletes its children in any order
         disconnect(&project, nullptr, this, nullptr);
@@ -102,8 +106,8 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
 }
 
 QString SketchMode::hint() const {
-    if (!m_note.isEmpty())
-        return m_note;
+    if (!m_note.text().isEmpty())
+        return m_note.text();
     if (m_picking == Picking::attach)
         return tr("Click a flat face or a plane for the sketch · Esc keeps it where it is");
     if (m_picking == Picking::create) {
@@ -116,8 +120,52 @@ QString SketchMode::hint() const {
     }
     if (!m_sketch)
         return {};
-    return m_sketch->entities.isEmpty() ? tr("The drawing tools come in a later version · Enter finishes the sketch")
-                                        : tr("Enter or Esc finishes the sketch");
+    if (isCrossing())
+        return tr("This outline crosses itself here");
+    if (!m_drawing->active().isEmpty())
+        return m_drawing->hint();
+    return m_sketch->entities.isEmpty() ? tr("Pick a tool and draw your first shape")
+                                        : tr("Click selects, a drag moves what the rules let move · Enter or Esc finishes the sketch");
+}
+
+/** Whether an outline crosses itself and nobody is in the middle of the next shape. */
+bool SketchMode::isCrossing() const { return m_sketch && !m_sketch->crossings.isEmpty() && !m_drawing->isDrawing(); }
+
+void SketchMode::useTool(const QString &tool) {
+    if (!m_sketch)
+        return;
+    if (m_picking == Picking::attach)
+        escape();
+    m_picks->cancelDrag();
+    m_picks->clear();
+    m_drawing->use(tool);
+}
+
+void SketchMode::switchConstruction() {
+    if (!m_sketch || m_picks->selected().isEmpty())
+        return;
+    QJsonArray ids;
+    bool all = true;
+    for (const auto &value : std::as_const(m_sketch->entities))
+        if (const auto id = value[QLatin1String("id")].toString(); m_picks->selected().contains(id)) {
+            ids << id;
+            all = all && value[QLatin1String("construction")].toBool();
+        }
+    const QJsonObject args{{QStringLiteral("feature"), m_sketch->id}, {QStringLiteral("entities"), ids}, {QStringLiteral("construction"), !all}};
+    if (!m_project.execute(commandText(QStringLiteral("set_construction"), args, newId())))
+        say(m_project.problem());
+}
+
+/** Enter in the view, SCR-SKETCH-01.I2: first for what is being drawn. */
+void SketchMode::enter() {
+    if (isPicking() || !m_drawing->enter())
+        finish();
+}
+
+/** Gives the tools and the picks the sketch as it is now, and the pointer to one of them. */
+void SketchMode::share() {
+    m_picks->setSketch(m_sketch);
+    m_picks->setActive(m_sketch && !isPicking() && m_drawing->active().isEmpty());
 }
 
 QString SketchMode::whereItLies() const {
@@ -220,6 +268,11 @@ std::optional<SketchMode::Target> SketchMode::targetAt(const QPointF &at) const 
 }
 
 void SketchMode::hover(const std::optional<QPointF> &at) {
+    if (m_sketch && !isPicking()) {
+        m_drawing->hover(at);
+        m_picks->hover(at);
+        m_canvas.hover(m_picks->region());
+    }
     if (!isPicking() || m_offer)
         return;
     const auto target = at ? targetAt(*at) : std::nullopt;
@@ -236,8 +289,15 @@ void SketchMode::hover(const std::optional<QPointF> &at) {
 }
 
 bool SketchMode::click(const QPointF &at) {
-    if (!isPicking())
+    if (!isPicking() && !m_drawing->active().isEmpty()) {
+        m_drawing->click(at);
+        return true;
+    }
+    if (!isPicking()) {
+        if (!QGuiApplication::keyboardModifiers().testFlag(Qt::ShiftModifier))
+            m_picks->clear(); // the click is on no shape
         return false;
+    }
     if (const auto target = targetAt(at))
         pick(*target);
     else
@@ -314,8 +374,7 @@ void SketchMode::closeOffer() {
 }
 
 void SketchMode::say(const QString &note) {
-    m_note = note;
-    emit changed();
+    m_note.say(note);
 }
 
 /** Makes a sketch as one step, with a part for it when there is none, and opens it. */
@@ -325,7 +384,7 @@ void SketchMode::create(const QJsonObject &attachment, const QJsonObject &onto, 
     const bool withPart = part.isEmpty();
     const auto before = sketches(m_project);
     if (withPart) {
-        if (!m_project.execute(command(QStringLiteral("create_part"), {{QStringLiteral("name"), tr("Part 1")}}, group)))
+        if (!m_project.execute(commandText(QStringLiteral("create_part"), {{QStringLiteral("name"), tr("Part 1")}}, group)))
             return say(m_project.problem());
         part = partForNew();
     }
@@ -335,7 +394,7 @@ void SketchMode::create(const QJsonObject &attachment, const QJsonObject &onto, 
                      {QStringLiteral("attachment"), attachment}};
     if (!onto.isEmpty())
         args.insert(QStringLiteral("onto"), onto);
-    if (!m_project.execute(command(QStringLiteral("add_sketch"), args, group))) {
+    if (!m_project.execute(commandText(QStringLiteral("add_sketch"), args, group))) {
         const auto why = m_project.problem();
         if (withPart)
             m_project.undo(); // an empty part is nothing anybody asked for
@@ -354,7 +413,7 @@ void SketchMode::attach(const QJsonObject &attachment) {
     m_note.clear();
     m_picking = Picking::nothing; // before the project changes, so that nobody asks for a face any more
     m_target.reset();
-    if (!m_project.execute(command(QStringLiteral("attach_sketch"), args, newId()))) {
+    if (!m_project.execute(commandText(QStringLiteral("attach_sketch"), args, newId()))) {
         m_picking = Picking::attach;
         return say(m_project.problem());
     }
@@ -377,6 +436,8 @@ void SketchMode::open(const QString &sketch) {
     m_selection.clear();
     m_viewport.modes().set(ViewMode::Select);
     m_canvas.show(m_sketch);
+    m_drawing->setSketch(m_sketch);
+    share();
     m_enter->setEnabled(true);
     m_viewport.setFocus();
     look();
@@ -408,6 +469,9 @@ void SketchMode::leave() {
     m_clicked.reset();
     m_sketch.reset();
     closeOffer();
+    m_drawing->setSketch({});
+    m_picks->clear();
+    share();
     m_canvas.show({});
     m_enter->setEnabled(false);
     m_tools.hold({});
@@ -420,8 +484,10 @@ void SketchMode::leave() {
 void SketchMode::pickFace() {
     if (!m_sketch)
         return;
+    m_drawing->use({});
     m_picking = Picking::attach;
     m_note.clear();
+    share();
     m_viewport.modes().set(ViewMode::Select);
     m_viewport.setFocus();
     m_viewport.update();
@@ -433,11 +499,12 @@ void SketchMode::escape() {
         m_picking = Picking::nothing;
         m_target.reset();
         m_note.clear();
+        share();
         m_viewport.update();
         emit changed();
     } else if (!m_sketch) {
         m_tools.endActive();
-    } else if (!m_viewport.cancelDrag()) {
+    } else if (!m_picks->cancelDrag() && !m_viewport.cancelDrag() && !m_drawing->escape() && !m_picks->clear()) {
         if (m_selection.items().empty())
             finish();
         else
@@ -455,6 +522,8 @@ void SketchMode::read() {
     const bool moved = now->place != m_sketch->place;
     m_sketch = std::move(now);
     m_canvas.show(m_sketch);
+    m_drawing->setSketch(m_sketch);
+    share();
     if (moved)
         look();
     m_viewport.update();
@@ -472,4 +541,10 @@ void SketchMode::draw(render::View &view) {
             view.layers.push_back({.body = m_lit, .fill = colour(colours.plane), .line = colour(colours.hoverEdge), .width = 3});
     }
     m_canvas.draw(view, colours, gridSteps(m_project));
+    if (!m_sketch || isPicking())
+        return;
+    if (!m_drawing->active().isEmpty())
+        view.hovered.reset(); // a click draws there
+    m_picks->draw(view, colours);
+    m_drawing->draw(view, colours);
 }

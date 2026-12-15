@@ -1,8 +1,9 @@
-// The only file that sees PlaneGCS (A-SOLV-1 K4). PlaneGCS works on pointers to numbers: a Model keeps every number in
+// With gcs_rules.cpp the only file that sees PlaneGCS (A-SOLV-1 K4). PlaneGCS works on pointers to numbers: a Model keeps every number in
 // one vector whose room is set aside first, so that none of them moves while PlaneGCS holds it.
 #include "core/sketch/solver.h"
 
 #include "core/sketch/freedom.h"
+#include "core/sketch/gcs_rules.h"
 #include "core/sketch/steps.h"
 
 #include <Sketcher/App/planegcs/GCS.h>
@@ -384,11 +385,6 @@ class Model {
         equal(a.y, b.y, tag);
     }
 
-    /** Which side of a line a point is on: true on the left, seen from start to end. */
-    static bool left_of(const GCS::Line &l, const GCS::Point &p) {
-        return (*l.p2.x - *l.p1.x) * (*p.y - *l.p1.y) - (*l.p2.y - *l.p1.y) * (*p.x - *l.p1.x) >= 0;
-    }
-
     void add_rule(const Constraint &c, int tag) {
         // The references, sorted the way problem() reads them: points, then lines, circles, arcs and ellipses.
         std::vector<Ref> refs = c.refs;
@@ -414,15 +410,11 @@ class Model {
         } else if (t == "tangent") {
             if (shape(0) == Shape::line && shape(1) == Shape::ellipse) {
                 add(new GCS::ConstraintEllipseTangentLine(line(refs[0]), ellipse(refs[1])), tag);
-            } else if (shape(0) == Shape::line) {
-                auto &l = line(refs[0]);
-                auto &o = circle(refs[1]);
-                add(new GCS::ConstraintP2LDistance(o.center, l, o.rad, left_of(l, o.center)), tag);
             } else {
-                auto &a = circle(refs[0]);
-                auto &b = circle(refs[1]);
-                const double d = std::hypot(*b.center.x - *a.center.x, *b.center.y - *a.center.y);
-                add(new GCS::ConstraintTangentCircumf(a.center, b.center, a.rad, b.rad, d < *a.rad || d < *b.rad), tag);
+                const auto joined = joint(sketch_, refs[0].entity, refs[1].entity);
+                const auto at = joined ? std::optional(point_of({refs[0].entity, joined->first})) : std::nullopt;
+                add(shape(0) == Shape::line ? gcs::tangent(line(refs[0]), circle(refs[1]), at)
+                                            : gcs::tangent(circle(refs[0]), circle(refs[1]), at), tag);
             }
         } else if (t == "equal") {
             if (shape(0) == Shape::line)
@@ -432,9 +424,14 @@ class Model {
         } else if (t == "symmetric") {
             auto a = point_of(refs[0]);
             auto b = point_of(refs[1]);
-            auto &l = line(refs[2]);
-            add(new GCS::ConstraintPerpendicular(a, b, l.p1, l.p2), tag);
-            add(new GCS::ConstraintMidpointOnLine(a, b, l.p1, l.p2), tag);
+            if (shape(2) == Shape::point) {
+                for (auto *rule : gcs::halfway(a, b, point_of(refs[2])))
+                    add(rule, tag);
+            } else {
+                auto &l = line(refs[2]);
+                add(new GCS::ConstraintPerpendicular(a, b, l.p1, l.p2), tag);
+                add(new GCS::ConstraintMidpointOnLine(a, b, l.p1, l.p2), tag);
+            }
         } else if (t == "midpoint") {
             auto p = point_of(refs[0]);
             add(new GCS::ConstraintPointOnPerpBisector(p, line(refs[1])), tag);
@@ -492,7 +489,7 @@ class Model {
                 if (*value == 0)
                     add(new GCS::ConstraintPointOnLine(p, l), tag);
                 else
-                    add(new GCS::ConstraintP2LDistance(p, l, value, left_of(l, p)), tag);
+                    add(new GCS::ConstraintP2LDistance(p, l, value, gcs::left_of(l, p)), tag);
             } else if (*value == 0) {
                 add(new GCS::ConstraintP2PDistance(p, circle(refs[1]).center, circle(refs[1]).rad), tag);
             } else {
@@ -504,6 +501,12 @@ class Model {
             equal(circle(refs[0]).rad, value, tag, 0.5);
         } else if (t == "angle") {
             add(new GCS::ConstraintL2LAngle(line(c.refs[0]), line(c.refs[1]), value), tag); // from the first to the second
+        } else if (t == "overall_length") {
+            add(gcs::overall_length(circle(refs[0]), circle(refs[1]), value), tag);
+        } else if (t == "major_diameter") {
+            add(gcs::major_diameter(ellipse(refs[0]), value), tag);
+        } else if (t == "minor_diameter") {
+            equal(ellipse(refs[0]).radmin, value, tag, 0.5);
         }
     }
 

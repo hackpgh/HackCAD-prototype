@@ -3,6 +3,7 @@
 #include "core/attach/views.h"
 #include "core/params/views.h"
 #include "core/schema.h"
+#include "core/sketch/views.h"
 
 #include <utility>
 
@@ -42,7 +43,9 @@ const std::map<std::string, View, std::less<>> &views() {
         std::map<std::string, View, std::less<>> result;
         for (const auto &[name, read] : {std::pair{"project", &read_project}, {"outline", &read_outline},
                                         {"parameters", &params::read_parameters}, {"expression", &params::read_expression},
-                                        {"sketch", &attach::read_sketch}, {"sketch_face", &attach::read_sketch_face}})
+                                        {"sketch", &attach::read_sketch}, {"sketch_face", &attach::read_sketch_face},
+                                        {"sketch_shape", &sketch_views::read_shape},
+                                        {"sketch_state", &sketch_views::read_state}})
             result.emplace(name, View{schema::definition(std::string("query:") + name), read});
         return result;
     }();
