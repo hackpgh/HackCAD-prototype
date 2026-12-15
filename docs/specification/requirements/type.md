@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.7.1
+spec_version: 0.8.3
 status: draft
-updated: 2026-12-14
+updated: 2026-12-15
 page_id: REQ.TYPE
 ---
 
@@ -221,20 +221,22 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 **Requirement.** Tool names on the toolbar use the system's standard control text, 13 pt on a Mac, never anything smaller, and sizes are set in points so that a Retina screen shows them at the same physical size as other apps. Descriptions are 1.5 pt smaller but not below the system's small text. A tool that cannot be used with the selection keeps a readable name in the theme's secondary grey and gets no hover, instead of the pale disabled grey. The bar grows with its font.
 
-**Cause found (SRC-34).** The tool names were already the 13 pt system font, the same as the tool-set segments, at device pixel ratio 2: there was no scaling fault. With nothing selected most tools cannot be used, and Qt drew their names in the disabled grey #a0a0a0 on the #efefef toolbar, a contrast of about 2.3:1, on flat buttons without a frame, which reads as small, faint text on a laptop. The interface scale that would let a member enlarge everything (R-APP-026.C1) is not built yet. The secondary grey is #6b6b6b in the light theme and #9c9c9c in the dark one, both above 4.5:1. The toolbar's fixed 34 px height would cut off larger text.
+**Cause found (SRC-34).** There were two causes, and neither is a fault in scaling. First, Qt gives tool buttons a font of their own on macOS, the small system font of 10 pt, while the tool-set segments beside them use 13 pt (Qt 6.12.1, measured while building). The toolbar therefore sets the size of the app's font on its tools. Second, with nothing selected most tools cannot be used, and Qt drew their names in the disabled grey #a0a0a0 on the #efefef toolbar, a contrast of about 2.3:1, on flat buttons without a frame. The secondary grey is #6b6b6b in the light theme and #9c9c9c in the dark one, both above 4.5:1 (4.6:1 and 4.7:1). The toolbar's fixed height of 34 px would have cut off larger text; it is still 34 px at the usual font. The interface scale that lets a member enlarge everything is R-APP-026.
 
-**Verification.** Qt Test reading fonts and palette colours at device pixel ratio 1 and 2.
+**Verification.** Qt Test at device pixel ratio 1 and 2, reading the fonts, and the colours from pictures of the toolbar in both themes. One test gives tool buttons a smaller font on purpose, as macOS does.
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.3 | 2026-12-15 | as built (#155): the cause was also a 10 pt font that macOS gives to tool buttons; how the test measures |
 | 0.7.1 | 2026-12-14 | as built (#150): TC-1 says how the 100 ms of C2 is measured: window and search shown first, best of three times per text, times logged, a deliberately slowed search noticed |
-| 0.7.0 | 2026-12-14 | New R-TYPE-016: Readable toolbar text; New R-TYPE-015: Shrink groups of the Show all tools bar |
+| 0.7.0 | 2026-12-14 | New R-TYPE-015: Shrink groups of the Show all tools bar |
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
-| 0.7.0 | 2026-12-14 | New R-TYPE-016: Readable toolbar text; New R-TYPE-015: Shrink groups of the Show all tools bar |
+| 0.7.1 | 2026-12-14 | as built (#150): TC-1 says how the 100 ms of C2 is measured: window and search shown first, best of three times per text, times logged, a deliberately slowed search noticed |
+| 0.7.0 | 2026-12-14 | New R-TYPE-015: Shrink groups of the Show all tools bar |
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |

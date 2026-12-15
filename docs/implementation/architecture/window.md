@@ -5,7 +5,7 @@ title: Window and projects
 # Window and projects
 
 What the window shows, how a project is created, opened, saved and closed without losing work, and where an issue puts its tools and
-panels. It realizes part of A-UI-1 and implements R-APP-011, R-TYPE-003 to R-TYPE-006 and R-TYPE-008.
+panels. It realizes part of A-UI-1 and implements R-APP-011, R-TYPE-003 to R-TYPE-006, R-TYPE-008 and R-TYPE-016.
 
 ## Who does what
 
@@ -108,6 +108,15 @@ does not fit is in a menu for each craft under "More ▾". The choice belongs to
 
 The active tool keeps its place however narrow the toolbar is: the smallest width of `ToolStrip` has room for it and for "More ▾".
 
+### Text on the toolbar
+
+- **Size:** `ToolBar::useFont()` gives the tools the size of the app's font, because macOS has a font of 10 pt for every `QToolButton`. The bar's height
+  comes from the font too: 34 px at 13 pt, more when the text is larger. It follows `QApplication::setFont()`, so never set a size or a style sheet on
+  one of its buttons: a style sheet keeps the old font.
+- **A tool that cannot be used** is drawn by `ToolButton` in the palette's `PlaceholderText`, without a reaction to the pointer; its tooltip says why. This is so for
+  disabled actions, and with "Show all tools" on also for tools that start but first ask for a selection. The menus under "More ▾" use the same grey.
+- **Smaller text**, such as a description, takes `smallFont()` from `theme.h`: 1.5 pt smaller, not below 11 pt on macOS or 8 pt elsewhere.
+
 To fill a region, put the content into it in `WorkspaceFrame`. Until then it shows its name or its empty text (R-TYPE-004.C6).
 
 ## Command search
@@ -137,7 +146,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `project_files_test` | Saving, closing, opening, every Cancel, failing saves, read-only and newer files, restored projects |
 | `start_screen_test` | Step 1 of the tutorials, units, names, keyboard, the last projects |
 | `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline |
-| `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾" |
+| `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
 | `status_bar_test` | What is selected, areas and lengths, the time of a rebuild, shortened texts |
 
@@ -157,6 +166,6 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 - **Regions with little in them:** the command search has no help topics and no library items, the library names the shelves of the type or tool set and has nothing on them,
   the properties name only what is selected, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
   and no dragging; the timeline has no rollback bar.
-- **Toolbar:** icons and names only. Pictures and their switch come with issue 38.
+- **Toolbar:** icons and names only. Pictures, their switch and the hover card with the description (R-TYPE-016.C3) come with issue 38; a tooltip gives the name or the reason.
 - **Printer and bed check** (SCR-SHELL-04.E5) is missing, since there are no printers yet.
 - **Most tools cannot be used yet.** Each comes with its own issue, so "Show all tools" is mostly a list of what is coming.

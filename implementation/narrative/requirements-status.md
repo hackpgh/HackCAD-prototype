@@ -18,7 +18,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-002 | The solver reports what is still free | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.2.0 | 0.8.0 | 2026-12-15 | #13 |
 
-## Partly implemented (10)
+## Partly implemented (11)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -30,10 +30,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
+| R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #155 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.8.2 | 0.8.2 | 2026-12-15 | #152 |
 
-## Not started (338)
+## Not started (337)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -331,7 +332,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | — | 0.7.0 |  |  |
-| R-TYPE-016 | Readable toolbar text | — | 0.7.0 |  |  |
 | R-VIEW-004 | Labelled bottom view | — | 0.2.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
 | R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |

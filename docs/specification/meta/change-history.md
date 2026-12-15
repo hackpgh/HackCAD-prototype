@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.8.3 | 2026-12-15 | `REQ.TYPE` | Readable toolbar text, as built: macOS gives tool buttons a font of 10 pt, so the toolbar sets the app's size (#155) |
 | 0.8.2 | 2026-12-15 | `REQ.VIEW` | Move the camera, as built: directions of the wheel with Option and Control, one two-finger drag keeps its move, Alt after scrolling does not open the menu bar (#152) |
 | 0.8.1 | 2026-12-15 | `REQ.PRM` | Formulas and chains of parameters of any length on a small stack; at most 100 nested brackets or signs in a row; long loops named in short (#159) |
 | 0.8.0 | 2026-12-15 | `ARCH.1`, `REQ.SKT` | As built by #13: the sketch solver's drag methods and PlaneGCS stand-ins (A-SOLV-1), changes of size among the free directions (R-SKT-002 C3), the benchmark comparison as a Python build test (R-SKT-004) |

@@ -2,8 +2,8 @@
 id: R-TYPE-016
 title: Readable toolbar text
 status: active
-version: 0.7.0
-rev: 0
+version: 0.8.3
+rev: 1
 page: REQ.TYPE
 slot: reqs
 order: 16
@@ -11,7 +11,8 @@ source: [F-APP-5.AC7, F-APP-5.C8, SRC-34]
 constrained_by: [A-UI-1]
 design: [UXR-SHELL-004.C1, UXR-SHELL-004.C7, SCR-SHELL-05.A4]
 requires: [R-TYPE-006]
-hash: dd2280898315
+hash: 9968ff6decad
+refs: [A-UI-1]
 ---
 
 C1: A-UI-1 MUST draw the names on the toolbar's tool buttons, tool-set segments, group headers and "More ▾" at the application's standard font size, the system's standard control size, or larger, at every device pixel ratio.
