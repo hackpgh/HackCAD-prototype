@@ -85,7 +85,9 @@ hash in the workflow, because the owner of an action can move a tag to other cod
 - **Licence:** `LGPL-2.1-or-later` (the SPDX line of each file; FreeCAD's
   [LICENSE](https://github.com/FreeCAD/FreeCAD/blob/26.3/LICENSE)). Built as its own shared library on the desktop
   (A-BLD-1 K3, A-SOLV-1 K4), so that it can be replaced: `libplanegcs.dylib`, `libplanegcs.so`, `planegcs.dll`. The
-  smoke builds for iPadOS and WebAssembly link it statically, like Open CASCADE; nothing of them is shipped. The
+  smoke builds for iPadOS and WebAssembly link it statically, like Open CASCADE (their triplets build static libraries),
+  but as a library of its own: the iPadOS pack holds it in `planegcs.xcframework`, not in the core's library;
+  nothing of them is shipped. The
   port downloads the upstream files unchanged except for one line: `Geo.h` includes a Boost header for `<cmath>`,
   and includes `<cmath>` itself instead, which the port says in the installed copyright file.
 - **Version:** 26.3, FreeCAD commit `bdfd04f951df2520c80ef7229a83e37b1d89d4a2`, each file checked by its SHA-512 in

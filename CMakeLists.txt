@@ -35,6 +35,8 @@ add_library(hackcad_core STATIC src/core/bodies.cpp src/core/commands.cpp src/co
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen unofficial::planegcs::planegcs)
+include(cmake/HackCADLibraryList.cmake)
+hackcad_write_library_list(hackcad_core hackcad_kernel)
 
 # The part of the 3D view that needs no graphics device: the camera, and what is under the pointer. No Qt either.
 add_library(hackcad_scene STATIC src/render/camera.cpp src/render/scene.cpp)
