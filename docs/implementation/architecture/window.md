@@ -5,7 +5,7 @@ title: Window and projects
 # Window and projects
 
 What the window shows, how a project is created, opened, saved and closed without losing work, and where an issue puts its tools and
-panels. It realizes part of A-UI-1 and implements R-APP-011, R-TYPE-003 to R-TYPE-006, R-TYPE-008 and R-TYPE-016.
+panels. It realizes part of A-UI-1 and implements R-APP-011, R-TYPE-003 to R-TYPE-006, R-TYPE-008, R-TYPE-015 and R-TYPE-016.
 
 ## Who does what
 
@@ -38,6 +38,7 @@ flowchart TD
 | `side_panel.h` | `PanelArea`: the panels, their widths, and the rails below 1440 px |
 | `model_tree.h` | The model tree and the history timeline. Both show and change the selection |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
+| `tool_button.h` | A button for a tool, and the header of a group |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
 | `command_search.h`, `search_index.h` | The command search, and what it finds in which order |
 | `type_dialog.h` | Project type and tool sets, DLG-SHELL-01 |
@@ -108,6 +109,31 @@ does not fit is in a menu for each craft under "More ▾". The choice belongs to
 
 The active tool keeps its place however narrow the toolbar is: the smallest width of `ToolStrip` has room for it and for "More ▾".
 
+### Groups that shrink
+
+With "Show all tools" on, each craft begins with a `GroupHeader`, "▾ Motion" or "▸ Motion · 4". A click, Space or Enter asks for the other state; with Option (Alt)
+it asks for this group alone.
+
+```mermaid
+flowchart LR
+  header["GroupHeader<br/><small>toggled(alone)</small>"] --> strip["ToolStrip<br/><small>toggled(title, alone)</small>"]
+  strip --> bar["ToolBar::toggle()<br/><small>shrunkWanted(names)</small>"]
+  bar --> settings["Settings::setShrunkGroups()<br/><small>the member's profile</small>"]
+  settings -->|shrunkGroupsChanged| set["ToolBar::setShrunk()"]
+  set --> strip
+```
+
+`ToolStrip::arrange()` gives out the width in this order:
+
+1. Every header, the active tool and "More ▾" if it is needed.
+2. The tools of open groups from the left. The rest goes into the menu, so the last group's tools go first.
+3. The names of shrunk groups in full. Before a tool goes into the menu they get shorter, to about six letters (`readableWidth()`), and only as far as it helps.
+4. In a row narrower than that, all headers get shorter by one common limit, down to `smallestWidth()`.
+
+- `makeButtons()` makes new buttons only when the tools differ. A header that is used must stay the same widget, or it loses the focus.
+- Names that no group has stay in the list of shrunk groups: another version of the app, or a space, may have them.
+- The tool-set switcher shows one set at a time, so nothing has a header there. `ToolStrip::Section` would take one: it needs only a title.
+
 ### Text on the toolbar
 
 - **Size:** `ToolBar::useFont()` gives the tools the size of the app's font, because macOS has a font of 10 pt for every `QToolButton`. The bar's height
@@ -146,6 +172,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `project_files_test` | Saving, closing, opening, every Cancel, failing saves, read-only and newer files, restored projects |
 | `start_screen_test` | Step 1 of the tutorials, units, names, keyboard, the last projects |
 | `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline |
+| `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice. Runs a second time at 200% |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
 | `status_bar_test` | What is selected, areas and lengths, the time of a rebuild, shortened texts |

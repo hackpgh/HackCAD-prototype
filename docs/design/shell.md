@@ -1315,7 +1315,9 @@ The same picture is used here, in command search, on hover cards and in right-cl
 
 **Shrinking groups (SRC-34).** With tool sets on, the switcher (E1) already shows one set at a time, so the bar only overflows by set when "Show all tools" puts every group side by side. There each group's title becomes a header (E7) that shrinks the group to its name and the number of its tools, so a member keeps the group they work with in full and the rest take a few words each. Shrunk groups are not put into "More ▾": the menu is for open tools that did not fit, and a shrunk group opens with one click on its header. Option + click is the shortcut for "only this group". The choice belongs to the member, not the project, because "Show all tools" itself is the member's (SCR-SHELL-02.I4) and the crafts a person cares about follow them from project to project; a per-project choice would make every new project overflow again.
 
-**Readable tool names (SRC-34).** The tool names are the standard 13 pt control text on a Mac, but most of them showed in the pale grey of disabled buttons when nothing was selected, which is hard to read on a laptop. A4 holds them to the sizes and the contrast of UXR-SHELL-004.
+The headers of open groups also stay on the bar when none of their tools fits, because that is where such a group is shrunk. The app has eight groups, more than the mockup shows, so their headers fill most of a 1280 px window; the names of shrunk groups give way before the tools of an open one do.
+
+**Readable tool names (SRC-34).** The tool names were too small and too pale: macOS gives tool buttons a font of 10 pt, not the standard 13 pt of other controls, and most names showed in the pale grey of disabled buttons when nothing was selected, which is hard to read on a laptop. A4 holds them to the sizes and the contrast of UXR-SHELL-004.
 
 **Mockup.**
 
@@ -1401,7 +1403,7 @@ VStack(alignment: .leading, spacing: 8) {
 - state no tool sets: → E1 is not shown
 - state guided mode on and no choice made: → pictures are shown
 - state offer due: every tool on the bar has been used 20 times and the offer was never made → E6 shows once
-- state too many tools for the width: → the tools of open groups that do not fit move into a "More ▾" menu at the right, last group first, in a submenu per group; headers of shrunk groups and an active tool never move into it
+- state too many tools for the width: → the tools of open groups that do not fit move into a "More ▾" menu at the right, last group first, in a submenu per group; the names of shrunk groups get shorter first, with "…" and the number kept; no header and no active tool ever moves into it
 - state group shrunk: → only its E7 shows, with the count; its tools are neither on the bar nor in "More ▾", except an active tool, which shows right after the header until it ends
 
 **Elements.**
@@ -1416,7 +1418,7 @@ VStack(alignment: .leading, spacing: 8) {
 | Compact button | the tool's icon and name | used when pictures are hidden |
 | "Show pictures" / "Hide pictures" toggle | the member's setting | at the right end of the toolbar, left of "Finish sketch" in a sketch |
 | Offer "You know these tools now. Hide the pictures to see more of your model?" with "Hide pictures" and "Keep them" | the member's tool use | a strip under the toolbar, not a dialog |
-| Group header, such as "▾ Electronics" | a group of the toolbar while "Show all tools" is on (SCR-SHELL-02.I4) | before the group's first tool, where the grey group title was; "▾ ‹group›" while the group is open, "▸ ‹group› · ‹n›" with the number of its tools while it is shrunk; the same text size as the tool names |
+| Group header, such as "▾ Electronics" | a group of the toolbar while "Show all tools" is on (SCR-SHELL-02.I4) | before the group's first tool, where the grey group title was; "▾ ‹group›" while the group is open, "▸ ‹group› · ‹n›" with the number of its tools while it is shrunk; the same text size as the tool names; the tooltip has the whole name, the number and what a click does |
 
 </div>
 
@@ -1428,7 +1430,7 @@ VStack(alignment: .leading, spacing: 8) {
 - pausing for half a second on E4 shows E3 as a card beside the button, with the shortcut
 - "Keep them" ends the offer for good; E5 still works at any time
 - clicking E7 shrinks or opens its group; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
-- Option (Alt) + click on E7 opens that group and shrinks every other; doing it again on the same header opens them all
+- Option (Alt) + click on E7 opens that group and shrinks every other; doing it again on the same header opens them all; Option (Alt) + Enter does the same
 
 ### SCR-SHELL-06 View controls { #scr-shell-06 }
 

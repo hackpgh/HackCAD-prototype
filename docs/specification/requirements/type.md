@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.8.6
+spec_version: 0.8.9
 status: draft
 updated: 2026-12-15
 page_id: REQ.TYPE
@@ -205,13 +205,15 @@ How the card shrinks with experience is R-TYPE-014.
 
 **Requires:** R-TYPE-007, R-TYPE-009
 
-**Requirement.** While "Show all tools" shows every tool grouped by craft, each group's title is a header that shrinks the group to its name and its number of tools, or opens it again. Option (Alt) + click keeps only that group open. Shrunk groups take no tools onto the bar or into "More ▾", which only collects open tools that did not fit, so a member keeps the group they work with in full. An active tool of a shrunk group still shows after its header. The shrunk groups belong to the member and hold in every project.
+**Requirement.** While "Show all tools" shows every tool grouped by craft, each group's title is a header that shrinks the group to its name and its number of tools, or opens it again. Option (Alt) + click keeps only that group open. Where room is short, the names of shrunk groups are shortened first, so that the open group gets it. Shrunk groups take no tools onto the bar or into "More ▾", which only collects open tools that did not fit, so a member keeps the group they work with in full. An active tool of a shrunk group still shows after its header. The shrunk groups belong to the member and hold in every project.
 
 With tool sets on and "Show all tools" off, the switcher already shows one set at a time (R-TYPE-006), so nothing shrinks there.
 
 **Rationale.** With several crafts showing, the bar overflows on a laptop and the wanted tools land in "More ▾" (SRC-34). The choice is the member's, as "Show all tools" is.
 
-**Verification.** Qt Test with the shipped tools in a narrow window.
+**As built.** "Show all tools" shows eight groups, whichever tool sets are on. Their headers alone take about 840 px of a window of 1280 px, so shrinking three groups is not enough to show all of Electronics there, as TC-1 first asked: 3D print comes before it. Option + click on Electronics shows it in full, also with the letters of a Mac, because the names "Woodworking" and "CNC toolpaths" get shorter.
+
+**Verification.** Qt Test with the shipped tools in a narrow window, in every width with usual and large text.
 
 ---
 
@@ -229,16 +231,16 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.9 | 2026-12-15 | as built (#156): headers of all groups stay on the bar and shrunk names get shorter before a tool goes into More, Option (Alt) + Enter; TC-1 checks every Electronics tool after the Option-click, since eight headers leave no room for it before; tool names on a Mac were 10 pt, not 13 pt |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-2 does not judge the time in the simulator |
 | 0.8.3 | 2026-12-15 | as built (#155): the cause was also a 10 pt font that macOS gives to tool buttons; how the test measures |
 | 0.7.1 | 2026-12-14 | as built (#150): TC-1 says how the 100 ms of C2 is measured: window and search shown first, best of three times per text, times logged, a deliberately slowed search noticed |
-| 0.7.0 | 2026-12-14 | New R-TYPE-015: Shrink groups of the Show all tools bar |
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.6 | 2026-12-15 | as built (#161): TC-2 does not judge the time in the simulator |
 | 0.8.3 | 2026-12-15 | as built (#155): the cause was also a 10 pt font that macOS gives to tool buttons; how the test measures |
 | 0.7.1 | 2026-12-14 | as built (#150): TC-1 says how the 100 ms of C2 is measured: window and search shown first, best of three times per text, times logged, a deliberately slowed search noticed |
-| 0.7.0 | 2026-12-14 | New R-TYPE-015: Shrink groups of the Show all tools bar |
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
