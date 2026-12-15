@@ -54,6 +54,7 @@ def main():
 
     import http.server
     import socket
+    import socketserver
     import ssl
     stage("imported http.server and ssl " + ssl.OPENSSL_VERSION)
     if options.hang_for_test:
@@ -101,6 +102,12 @@ def main():
 
     class Server(http.server.ThreadingHTTPServer):
         daemon_threads = True
+
+        def server_bind(self):
+            # The inherited one calls socket.getfqdn, a reverse name lookup that can hang for over 30 s on GitHub's Mac (#151).
+            socketserver.TCPServer.server_bind(self)
+            self.server_name = "127.0.0.1"
+            self.server_port = self.server_address[1]
 
         def handle_error(self, request, address):  # a client that did not trust us, or went away
             pass
