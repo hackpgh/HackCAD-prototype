@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.4.2 | 2026-12-15 | `FEAT.VIEW` | Definition audit (#168): F-VIEW-1 view controls stated as capability |
 | 0.4.1 | 2026-12-15 | `FEAT.APP`, `FEAT.HIST`, `FEAT.VIEW` | Definition audit (#168): F-VIEW-1 icon row and SRC-35/36, measurable bars in F-VIEW-1, F-APP-5, F-HIST-5 |
 | 0.4.0 | 2026-12-14 | `FEAT.APP`, `FEAT.TYPE`, `FEAT.VIEW` | SRC-34: free rotation and navigation without a middle button (F-VIEW-1), shrinkable tool groups (F-TYPE-3), readable text on high-density screens (F-APP-5) |
 | 0.3.2 | 2026-12-14 | `FEAT.CAM`, `FEAT.VIEW` | F-CAM-7 and F-VIEW-6: original wording restored: the audit's measure could not be met by an ordinary image, or was weaker than the intent (#146) |

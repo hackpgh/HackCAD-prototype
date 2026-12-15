@@ -10,7 +10,7 @@ order: 7
 source: [SRC-32, SRC-18#p28]
 requires: [F-VIEW-1]
 hash: dce49fed345f
-pins: [definition@0.4.1]
+pins: [definition@0.4.2]
 ---
 
 G1: A member can check a size in the model at any time, without drawing or changing anything.

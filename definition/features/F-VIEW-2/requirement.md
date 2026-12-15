@@ -10,7 +10,7 @@ order: 2
 source: [SRC-15#p18]
 requires: [F-VIEW-1]
 hash: d731ffb480d3
-pins: [definition@0.4.1]
+pins: [definition@0.4.2]
 ---
 
 G1: A member can choose how solid the model looks, depending on what they need to see.

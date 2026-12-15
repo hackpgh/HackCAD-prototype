@@ -10,7 +10,7 @@ order: 1
 source: [SRC-15#p6, SRC-15#p7, SRC-15#p9, SRC-15#p18, SRC-15#p52, SRC-15#p59, SRC-16#p18]
 requires: [F-FEAT-1, F-VIEW-1]
 hash: 3fbe54a4a649
-pins: [definition@0.4.1]
+pins: [definition@0.4.2]
 ---
 
 G1: A member gets a mesh file that any slicer opens without repairs, at the right size.
