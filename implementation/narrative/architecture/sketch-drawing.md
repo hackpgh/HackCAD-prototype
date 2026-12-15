@@ -26,6 +26,11 @@ flowchart TD
 The view `sketch_shape` and the command `draw_shape` take the same arguments and run the same function. So what is shown before the last click is what that
 click adds, its rules included, and a shape that cannot be is refused with the sentence that already stood below the fields.
 
+**Where the fields go.** At one of the four corners of the pointer, the first one where they cover nothing that can be pressed: the checkbox at the top
+left, the corner widget with its row of buttons, a panel over the view. If they would cover something at all four, `SketchValues` also tries the places at the
+edges of what is in the way, and takes the free one nearest to the pointer. If the view is too small for a free place, they go where they cover least. They
+always stay inside the view, and never lie under the pointer while there is another place (#163).
+
 | File | What it does |
 |---|---|
 | `src/core/sketch/shapes.h` | `draw()`: the entities, rules and dimensions of each shape; what cannot be, with the reason |
