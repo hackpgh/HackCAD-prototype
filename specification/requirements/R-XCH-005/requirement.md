@@ -12,6 +12,7 @@ constrained_by: [A-XCH-1, A-UI-1, M-PRT-1]
 design: [DLG-EXPORT-01.E8, DLG-EXPORT-01.E9, DLG-EXPORT-01.S6, UC-EXPORT-03]
 requires: [R-XCH-004]
 hash: c2ed9868297f
+pins: [specification@0.10.1]
 ---
 
 C1: A-XCH-1 MUST place each body at its position and orientation on its plate when the project has plates, and side by side without overlap when it has none.

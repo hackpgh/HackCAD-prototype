@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-002, R-SKT-015]
 design: [SCR-SKETCH-01.S2, SCR-SKETCH-01.S3, SCR-SKETCH-01.S4, SCR-SKETCH-01.A1, UXR-SKETCH-001]
 hash: 059ca5793bb4
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-REND-1 MUST draw free entities in blue with open handles, and fully defined ones in ink (black or white by theme) with solid handles.

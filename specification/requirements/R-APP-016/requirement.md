@@ -12,6 +12,7 @@ constrained_by: [A-HELP-1, A-UI-1]
 design: [SCR-HELP-01, UXR-SHELL-006, UXR-SHELL-001.C2]
 requires: [R-TYPE-004]
 hash: a654cebc8c24
+pins: [specification@0.10.1]
 ---
 
 C1: A-HELP-1 MUST give exactly one hint for the active tool, its state and the selection: one sentence that names the next action, with its shortcut when it has one.

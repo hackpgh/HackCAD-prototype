@@ -12,7 +12,7 @@ constrained_by: [A-ASM-1, A-DOC-1, A-EVAL-1, A-UI-1]
 requires: [R-SKT-011]
 design: [SCR-SKETCH-08]
 hash: 94d05708eca9
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-ASM-1 MUST own the interface sketch, on the plane where the joint's two parts meet, and delete it together with the joint.

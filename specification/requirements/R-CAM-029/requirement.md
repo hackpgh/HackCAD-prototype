@@ -13,6 +13,7 @@ design: [DLG-CAM-04.E1, DLG-CAM-04.E2, DLG-CAM-04.E3, DLG-CAM-04.E4, DLG-CAM-04.
 requires: [R-CAM-004, R-CAM-026]
 hash: ca9ef4d1110d
 refs: [A-PROF-1, A-UI-1]
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST ask in this order for a starting template or a machine to copy, travel in X, Y and Z, units and maximum feeds, the spindle's range and who starts the spindle, the way bits are changed and Z is measured again, and probe support.

@@ -12,7 +12,7 @@ constrained_by: [A-UI-1]
 design: [SCR-SHELL-08, UXR-SHELL-007, FL-SHELL-05]
 requires: [R-VIEW-001, R-TYPE-009]
 hash: 991e67b5fec6
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST show a pill in the viewport's lower-right corner with one count per kind of item reported, such as "2 REF · 2 free", leaving out counts of zero.

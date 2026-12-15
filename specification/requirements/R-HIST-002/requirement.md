@@ -11,7 +11,7 @@ requires: [R-HIST-001]
 source: [F-HIST-1.AC6, F-HIST-5.AC2, F-HIST-2.AC7]
 constrained_by: [A-EVAL-1, A-API-1, A-UI-1, ADR-2, ADR-6]
 hash: 64f870b61691
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-EVAL-1 MUST run every evaluation on a worker thread, never on the thread that calls the C interface.

@@ -12,7 +12,7 @@ source: [F-FEAT-4.AC2, F-FEAT-4.AC3]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, M-BODY-1]
 design: [SCR-MODEL-07.E4, SCR-MODEL-07.A1]
 hash: b0fec1a55a84
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-EVAL-1 MUST make, with two layers, an outer wall, a gap and an inner liner of the given sizes, each measured at right angles to the surface.

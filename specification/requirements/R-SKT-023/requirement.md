@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-001, R-SKT-017]
 design: [DLG-SKETCH-03.E1, DLG-SKETCH-03.E2, DLG-SKETCH-03.S1, SCR-SKETCH-01.S4]
 hash: 47b723c80854
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-SOLV-1 MUST detect, before applying a new or changed constraint, that it cannot hold together with the existing ones.

@@ -12,7 +12,7 @@ source: [F-LIB-3.AC4, F-LIB-3.C3]
 constrained_by: [A-LIB-1, A-FILE-1, A-UI-1, A-DOC-1]
 design: [DLG-LIB-02, SCR-LIB-03.E1, SCR-LIB-03.E2, SCR-LIB-03.E3, SCR-LIB-03.S1, SCR-LIB-03.S2, SCR-LIB-03.I1, SCR-LIB-03.I2]
 hash: 5224d735f211
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-LIB-1 MUST store a sample as a complete copy of the project with title, description, owner, picture and project type, in the member's own gallery or the space's.

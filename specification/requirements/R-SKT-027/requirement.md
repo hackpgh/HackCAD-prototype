@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-UI-1]
 requires: [R-SKT-026]
 design: [SCR-SKETCH-01.S6]
 hash: 0583f088ceb6
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-DOC-1 MUST keep projected geometry whose source edge can no longer be found, at its last position and with the status `source lost`.

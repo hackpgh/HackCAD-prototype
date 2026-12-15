@@ -11,6 +11,7 @@ requires: [R-HIST-005]
 source: [F-HIST-2.AC2]
 constrained_by: [A-TEST-1, A-NAME-1, A-EVAL-1, A-BLD-1]
 hash: 3e10cb111700
+pins: [specification@0.10.1]
 ---
 
 C1: A-TEST-1 MUST hold a corpus in which each tutorial model is saved after every step that the current stage supports.

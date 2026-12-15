@@ -12,6 +12,7 @@ constrained_by: [A-HELP-1, A-UI-1]
 design: [SCR-HELP-02, UC-HELP-01]
 requires: [R-TYPE-009, R-APP-016]
 hash: f98293a992b0
+pins: [specification@0.10.1]
 ---
 
 C1: A-HELP-1 MUST hold, for every tool with more than one step, an ordered step list in which each step has a text and a condition on the tool's state.

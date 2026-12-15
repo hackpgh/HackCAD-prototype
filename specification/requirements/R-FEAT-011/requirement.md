@@ -12,7 +12,7 @@ source: [F-FEAT-3.AC4]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, M-FEAT-1]
 design: [SCR-MODEL-06.E7, SCR-MODEL-06.E8, SCR-MODEL-06.I3]
 hash: 7e505142f5f2
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-EVAL-1 MUST bevel the edges of each group by Equal distance, Two distances, or Distance + angle, with groups, chains and references as in R-FEAT-010.

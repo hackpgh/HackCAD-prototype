@@ -4,4 +4,6 @@
 
 C9 is there because buttons without a background may have the model behind them: a thin outline in the background's colour around the picture is one way to meet it. The display mode button of R-VIEW-007 joins the row when it is built.
 
+C11 is the size of the row as built: four buttons of 24 px with 2 px between them are 102 × 24 px at 100 %. Below 1440 px the side panels become rails, so the 3D view of a 1280 × 800 window is about 1200 px wide and the row takes about 8.5 % of it; its height is a little over 3 % of the view.
+
 **Verification.** Qt Test reads positions, sizes, names and tooltips, and the contrast from a rendered picture.

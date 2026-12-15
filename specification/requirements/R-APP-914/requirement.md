@@ -11,6 +11,7 @@ source: [F-LIB-3, A-TEST-1.P1, SRC-27#p27, SRC-15#p18]
 constrained_by: [A-LIB-1, A-BLD-1, A-EVAL-1]
 requires: [R-APP-913]
 hash: 57c66769365d
+pins: [specification@0.10.1]
 ---
 
 C1: A-BLD-1 MUST package the nine projects saved by the `full` cases of the same version as built-in samples, each under 20 MB

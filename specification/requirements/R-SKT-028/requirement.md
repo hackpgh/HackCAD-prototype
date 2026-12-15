@@ -12,6 +12,7 @@ constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-019, R-PRM-006]
 design: [SCR-SKETCH-04.E1, SCR-SKETCH-04.E3, SCR-SKETCH-04.S5, SCR-SKETCH-04.I1, SCR-SKETCH-04.I2]
 hash: 7081699c09ef
+pins: [specification@0.10.1]
 ---
 
 C1: A-SOLV-1 MUST choose the dimension from the picked items and the mouse position: a line gives its length, or its horizontal or vertical extent when the mouse is above or below, or left or right, of its bounding box; 2 points give their horizontal, vertical or direct distance by the same rule.

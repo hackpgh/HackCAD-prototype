@@ -12,7 +12,7 @@ source: [F-FEAT-3.AC1, F-FEAT-3.AC2, F-FEAT-3.AC5]
 constrained_by: [A-EVAL-1, A-KERN-1, A-NAME-1, A-UI-1, A-PRM-1, M-FEAT-1, A-DOC-1]
 design: [SCR-MODEL-06.E1, SCR-MODEL-06.E2, SCR-MODEL-06.E3, SCR-MODEL-06.E4, SCR-MODEL-06.E5, SCR-MODEL-06.E9, SCR-MODEL-06.S1, SCR-MODEL-06.S4, SCR-MODEL-06.I1, SCR-MODEL-06.I2]
 hash: 683155a59a42
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-DOC-1 MUST store in one fillet step any number of groups, each with a letter, a set of edges and one radius.

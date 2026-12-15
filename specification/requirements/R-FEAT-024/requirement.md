@@ -12,7 +12,7 @@ source: [F-FEAT-8.AC1, F-FEAT-8.AC5, F-FEAT-8.C3]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, M-FEAT-1]
 design: [SCR-MODEL-05.E7]
 hash: 7b29acff4100
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-EVAL-1 MUST cut a pocket with the outline of the picked part where it crosses the picked face, enlarged by the fit on every side, to the given depth.

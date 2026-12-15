@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.8.0
+spec_version: 0.10.1
 status: draft
 updated: 2026-12-15
 page_id: ARCH.1
@@ -311,16 +311,19 @@ The component is stateless: a sketch and a drag target go in, positions and a re
 
 Solving a whole sketch and finding what is free or in conflict are PlaneGCS's own. A drag step is not: PlaneGCS with a temporary drag rule solves densely and is too slow for a frame. A drag first meets the rules with the point pinned where the pointer is, using a sparse least-change Newton step over PlaneGCS's own rule errors and gradients; where the pointer is out of reach, it moves the point as near to the pointer as the rules allow, by steps along the rules followed by the same Newton step back onto them; only where both fail does it fall back to PlaneGCS with a temporary drag rule.
 
+**As built.** The solver is in `src/core/sketch`: `solver.cpp` (solve, free directions, drag), `gcs_model.h` and `gcs_rules.*` (the only places that know PlaneGCS), and `freedom.cpp`. The same folder holds what a sketch needs besides solving: drawing of shapes, suggestions while drawing, the editing commands (fillet, offset, trim, mirror, spline points), regions and the saved form. Conflicts are listed by PlaneGCS as the rules that disagree or repeat; explaining them with fixes, and the placement of parts, wait for their stages.
+
 **Level.** component · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-4, F-SKT-5, F-SKT-6, F-SKT-7, F-SKT-8, F-ASM-4
 
 | | Statement |
 |---|---|
-| P1 | provides: `solve(sketch, drag)` — new positions, or the reason there is no solution |
+| P1 | provides: `solve(sketch)` and a `Drag` that is stepped to the pointer — new positions, or the reason there is no solution |
 | P2 | provides: degrees of freedom — the count, and each free direction with the geometry it moves |
-| P3 | provides: conflict report — the constraints that disagree, the redundant ones, and the fixes that would resolve it |
-| P4 | provides: valid constraints for a selection, and auto-constraint suggestions while drawing |
-| P5 | provides: rigid 2D placement — parts as bodies with constraints, and their free directions |
-| K1 | A solve of a sketch with 200 entities SHOULD finish in under 16 ms |
+| P3 | provides: conflict report — the constraints that disagree and the redundant ones (the fixes that would resolve it are not built yet) |
+| P4 | provides: refusal of a constraint that does not fit its entities, and auto-constraint suggestions while drawing |
+| P5 | provides: rigid 2D placement — parts as bodies with constraints, and their free directions (not built yet) |
+| P6 | provides: the sketch editing that needs the solver — fillet, offset, trim and extend, mirror and splines |
+| K1 | A drag step of a sketch with 200 entities SHOULD finish in under 16 ms at the 95th percentile |
 | K2 | When no solution exists the solver MUST return the original positions unchanged |
 | K3 | The same sketch and drag MUST give the same result within 1e-6 mm |
 | K4 | PlaneGCS MUST be built as a separate shared library on the desktop, and its types MUST NOT leave this element |
@@ -753,15 +756,17 @@ It draws shaded faces and edge lines, ghost previews, sketch overlays, section c
 
 Large models are kept smooth by drawing repeated parts once with many transforms and by switching distant parts to lighter meshes.
 
+**As built.** `src/render` holds the camera, the scene with its picking (neither knows WebGPU), the flat drawings of grids and sketches (`drawing.*`), and `renderer.cpp`, the only file that knows WebGPU and Dawn. A view is a camera, a size, an interface scale, a style, the hovered and selected items, up to eight layers, and areas and pictures over the model; the shell draws its view cube, axis widget and other labels as such pictures and areas. Shaded faces and edges are drawn; sections, see-through parts, materials, instancing, lighter meshes for distant parts and the other display modes wait for their stages.
+
 **Level.** container · **Realizes.** F-VIEW-1, F-VIEW-2, F-VIEW-3, F-VIEW-4, F-VIEW-6, F-HIST-3, F-HIST-5, F-FEAT-2, F-CAM-4
 
 | | Statement |
 |---|---|
 | P1 | provides: `start(window)` and `draw(scene, view)` — draw into a window the shell owns, at the size and scale given with each view |
-| P2 | provides: scene — bodies, ghosts, sketches, dimensions, toolpaths and height fields, each with its display mode |
-| P3 | provides: camera — orbit, pan, zoom, standard views, perspective and orthographic, linked cameras |
-| P4 | provides: `pick(camera, size, point)` of the scene — the face, edge, sketch item or part under the pointer, by name |
-| P5 | provides: `picture(scene, view)` — off-screen pictures for history steps, thumbnails and tests |
+| P2 | provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts, toolpaths, height fields and display modes are not built yet |
+| P3 | provides: camera — orbit, pan, zoom, trackball turning and tilt, standard views, perspective and orthographic; linked cameras are not built yet |
+| P4 | provides: `pick(camera, size, point)` of the scene — the vertex, edge or face under the pointer by name, the point of a face, and the bodies inside a rectangle |
+| P5 | provides: `picture(scene, view)` — off-screen pictures, used by tests and where there is no display window; history step pictures and thumbnails are not built yet |
 | U1 | uses A-API-1 — meshes, edge polylines, overlays and simulation frames |
 | K1 | The renderer MUST only use the WebGPU interface; no direct Direct3D, Metal, Vulkan or OpenGL calls |
 | K2 | The view MUST run at 60 frames per second with 500,000 triangles on the hardware floor, using lighter meshes beyond that |
@@ -779,6 +784,8 @@ The shell is thin on purpose. Every rule lives in the core, so that an iPad app 
 
 Things that belong to the operating system also live here: file dialogs, the credential store, the network connection used to send a problem report, key bindings, and display scaling. All text the user reads goes through Qt's translation system, and every control has an object name, which the acceptance scripts use to find it.
 
+**As built.** The shell is the folder `src/shell`, one Qt class or a small group of them per part of the screen: the window and its workspace frame, the toolbar and its groups, the model tree, the side panels and rails, the parameters panel, the status bar, the start screen, the viewport with its corner (view cube, axis widget and the row of icon buttons), the sketch bar, tools and edits, the settings and type dialogs, the command search, and the tester reports with the report dialog. Under 1440 px (at 100 %) the side panels become rails. The viewport draws through A-REND-1 into its own window, or into a picture where there is no display (as in most tests and under Wayland). Its mouse and key handling is shared by several helper objects that watch the view, such as the sketch tools, the sketch edits, the camera keys and the corner; the queued refactors change how they are attached, not what they do. Screens carry the names of the clauses of their design as object names (R-APP-915). The library rail lists the shelves of the project's type; the history timeline stands in the model tree; the properties of most features are not built yet.
+
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
 
 | | Statement |
@@ -787,6 +794,9 @@ Things that belong to the operating system also live here: file dialogs, the cre
 | P2 | provides: tools as interaction — select, preview, commit; each turned into commands |
 | P3 | provides: platform services — credential store, HTTPS transport, file dialogs and shortcuts |
 | P4 | provides: stable object names for every control, for tests and screen readers |
+| P5 | provides: 3D view controls — the view cube or axis widget with the row of icon buttons under it (switch, Pan, Orbit, projection), keys and gestures for the camera, and selection by click and box |
+| P6 | provides: sketch drawing and editing — the sketch bar, tools, typed sizes, hint bar messages and the lost-face banner, turned into sketch commands |
+| P7 | provides: parameters panel and `=name` value fields, settings (theme, interface scale, units, repository of tester reports) and the report form with its token handling |
 | U1 | uses A-API-1 — commands, events and queries |
 | U2 | uses A-REND-1 — the viewport and off-screen pictures |
 | K1 | The shell MUST reach the core only through the C interface; it MUST NOT include a core or kernel header |
@@ -879,15 +889,18 @@ After each step the script captures the window. The first capture a person accep
 
 Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas and counts with expected numbers, and exported files are read back and measured. Benchmarks watch the time budgets.
 
+**As built.** The harness is `tests/acceptance` (driver, steps, pictures and the tutorial scripts); baselines are in `tests/acceptance/baselines/<os>`, written only by `tools/baselines.py`. Apart from the tutorials, the Qt Test programs of `tests/shell` open single screens and widgets, and `screens_test` checks each built screen against the element clauses of its design (R-APP-915). Core tests use GoogleTest; build and tool scripts are tested in `tests/buildsystem`. Coverage and comment reports (`tools/coverage_report.py`, `tools/comment_report.py`) are run on request and never fail a build.
+
 **Level.** component · **Realizes.** F-APP-5
 
 | | Statement |
 |---|---|
-| P1 | provides: step scripts — one test per tutorial step, named after the tutorial and step |
+| P1 | provides: step scripts — one test per tutorial step, named after the tutorial and step (so far the tutorials S2, S7 and S8 and a sample) |
 | P2 | provides: window driver — finds controls by object name, sends real mouse and key events, waits for a rebuild to finish |
 | P3 | provides: state checks — model, parameters and history read through the C interface |
-| P4 | provides: capture and compare — window pictures with the viewport included, baselines per operating system, and a difference picture |
-| P5 | provides: benchmark runner and comparison with the previous version |
+| P4 | provides: capture and compare — window pictures with the viewport included, baselines per operating system, a difference picture, and `tools/baselines.py` to accept them |
+| P5 | provides: benchmark runner, and `tools/benchmarks.py` to compare medians with recorded baselines |
+| P6 | provides: screen checks — every built screen is compared with the clauses of its design (`tests/shell/screens`, `tools/screen_clauses.py`), and the shell tests drive single widgets with real events |
 | U1 | uses A-UI-1 — the window it drives |
 | U2 | uses A-API-1 — the state it checks |
 | U3 | uses A-REND-1 — viewport pixels for captures |
@@ -901,6 +914,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
 | 0.4.3 | 2026-12-14 | as built (#6): the names of the functions for drawing, picking and pictures |
@@ -910,6 +924,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
 | 0.4.3 | 2026-12-14 | as built (#6): the names of the functions for drawing, picking and pictures |
 | 0.4.2 | 2026-12-14 | as built (#5): functions for newer files, recovery data and the save state; as built (#5): a newer file is saved with its version kept, as R-APP-006 C5 says; no shape cache yet |

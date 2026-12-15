@@ -22,11 +22,11 @@ A-NAME-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Parameter engine
 A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
-A-REND-1 | architecture | active | 0.4.3 r1 | ARCH.1 | Viewport renderer
+A-REND-1 | architecture | active | 0.10.1 r2 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
-A-SOLV-1 | architecture | active | 0.8.0 r1 | ARCH.1 | Sketch solver
-A-TEST-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Acceptance test harness
-A-UI-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Qt desktop shell
+A-SOLV-1 | architecture | active | 0.10.1 r2 | ARCH.1 | Sketch solver
+A-TEST-1 | architecture | active | 0.10.1 r1 | ARCH.1 | Acceptance test harness
+A-UI-1 | architecture | active | 0.10.1 r1 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
 A-XCH-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
@@ -53,7 +53,7 @@ M-PART-1 | model | active | 0.2.0 r0 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.2.0 r0 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.2.0 r0 | ARCH.2 | Printer profile and plate
-M-SKT-1 | model | active | 0.8.11 r1 | ARCH.2 | Sketch
+M-SKT-1 | model | active | 0.10.1 r2 | ARCH.2 | Sketch
 M-STOCK-1 | model | active | 0.2.0 r0 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
@@ -342,7 +342,7 @@ R-SKT-008 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw lines, arcs, circ
 R-SKT-009 | requirements | active | 0.8.12 r1 | REQ.SKT | Draw slots, polygons and ellipses
 R-SKT-010 | requirements | active | 0.8.12 r1 | REQ.SKT | Obvious rules are added while drawing
 R-SKT-011 | requirements | active | 0.8.12 r1 | REQ.SKT | Closed outlines become regions
-R-SKT-012 | requirements | active | 0.9.3 r1 | REQ.SKT | Splines and rounded sketch corners
+R-SKT-012 | requirements | active | 0.10.1 r2 | REQ.SKT | Splines and rounded sketch corners
 R-SKT-013 | requirements | active | 0.9.3 r1 | REQ.SKT | Offset, trim and extend
 R-SKT-014 | requirements | active | 0.9.3 r1 | REQ.SKT | Mirrored and patterned shapes follow the original
 R-SKT-015 | requirements | active | 0.2.0 r0 | REQ.SKT | Enter and leave sketch mode
@@ -406,7 +406,7 @@ R-VIEW-011 | requirements | active | 0.3.0 r0 | REQ.VIEW | Exact measurements be
 R-VIEW-012 | requirements | active | 0.3.0 r0 | REQ.VIEW | Measure tool
 R-VIEW-013 | requirements | active | 0.9.0 r2 | REQ.VIEW | Pan and Orbit buttons
 R-VIEW-014 | requirements | active | 0.9.0 r2 | REQ.VIEW | Axis widget and free rotation
-R-VIEW-015 | requirements | active | 0.10.0 r2 | REQ.VIEW | Icon buttons under the corner widget
+R-VIEW-015 | requirements | active | 0.10.1 r3 | REQ.VIEW | Icon buttons under the corner widget
 R-WOOD-001 | requirements | active | 0.2.0 r0 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | 0.2.0 r0 | REQ.WOOD | Use a stock in a project
 R-WOOD-003 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut a part from stock

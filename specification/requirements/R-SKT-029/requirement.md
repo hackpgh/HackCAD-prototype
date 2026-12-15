@@ -12,6 +12,7 @@ constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-028]
 design: [SCR-SKETCH-04.E2, SCR-SKETCH-04.E7]
 hash: 433e12ed73e3
+pins: [specification@0.10.1]
 ---
 
 C1: A-SOLV-1 MUST return four candidates for two lines that meet, or would meet if extended: the inside angle α of the corner, the outside angle 360° − α, and the angle 180° − α on either side.

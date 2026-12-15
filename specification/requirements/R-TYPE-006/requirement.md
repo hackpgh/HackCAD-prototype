@@ -13,6 +13,7 @@ design: [SCR-SHELL-05.E1, SCR-SHELL-05.E2, SCR-SHELL-05.S1, SCR-SHELL-05.S4, SCR
 requires: [R-TYPE-004, R-TYPE-001]
 hash: cb9d41cd01d9
 refs: [A-UI-1]
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST show, at the left of the Model toolbar, a switcher with "Model" and one segment per tool set that is on, and no switcher when none is on.

@@ -12,6 +12,7 @@ constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-009, R-SKT-028]
 design: [SCR-SKETCH-04.I3]
 hash: 87bf82d71b38
+pins: [specification@0.10.1]
 ---
 
 C1: A-SOLV-1 MUST measure a distance between a slot and another item from the slot's centre line, when the slot is picked as a shape.

@@ -12,7 +12,7 @@ source: [F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC5]
 constrained_by: [A-REND-1, A-EVAL-1, A-NAME-1, A-UI-1]
 design: [SCR-MODEL-02.E2, SCR-MODEL-02.E7, SCR-MODEL-02.S3, SCR-MODEL-02.S4, SCR-MODEL-02.S7, UXR-MODEL-003.C1, UXR-MODEL-003.C3]
 hash: 00c672f70612
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-REND-1 MUST draw each step off-screen at 160 × 110 px (times the display scale), from the front-right-top 3/4 direction, using the cached shape of that step.

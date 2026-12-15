@@ -12,6 +12,7 @@ source: [F-HIST-5.AC4]
 constrained_by: [A-UI-1, A-EVAL-1, A-HELP-1]
 design: [SCR-MODEL-04.S4, SCR-MODEL-04.I3]
 hash: a8664cf64ade
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST measure the time from the request to the published result for every rebuild caused by the open sketch.

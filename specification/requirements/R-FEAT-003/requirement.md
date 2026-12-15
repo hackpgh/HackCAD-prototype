@@ -12,7 +12,7 @@ source: [F-FEAT-1.AC2, F-FEAT-1.AC8]
 constrained_by: [A-EVAL-1, A-KERN-1, A-DOC-1, A-UI-1, M-FEAT-1]
 design: [SCR-MODEL-05.E8, SCR-MODEL-05.I1, SCR-MODEL-05.I4]
 hash: 12a9ee3eaec6
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-EVAL-1 MUST move one or more picked faces along their outward normal by a signed distance, so that neighbouring faces extend or shrink to meet them.

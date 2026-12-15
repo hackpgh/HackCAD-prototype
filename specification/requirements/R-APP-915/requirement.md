@@ -13,6 +13,7 @@ design: [UXR-GEN-001]
 requires: [R-APP-026]
 hash: 1f794bb1b74f
 refs: [A-TEST-1, A-UI-1, SCR-SHELL-02, UXR-GEN-001]
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST use Qt's Fusion style on every system, with a light and a dark palette, and follow the system when it changes between the two.

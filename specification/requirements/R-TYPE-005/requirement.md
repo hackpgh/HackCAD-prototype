@@ -12,6 +12,7 @@ constrained_by: [A-UI-1]
 design: [SCR-SHELL-02.E1, SCR-SHELL-02.I2, SCR-SHELL-02.I3]
 requires: [R-TYPE-004]
 hash: b9c6e2c36d20
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST show the tabs Model, Assembly, Drawing and CAM, in this order, in every project, and Print as the fifth in 3D print projects.

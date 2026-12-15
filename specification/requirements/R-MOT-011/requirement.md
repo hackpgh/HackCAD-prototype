@@ -12,6 +12,7 @@ constrained_by: [A-MOT-1, A-SOLV-1]
 design: [DLG-MOTION-03.E1, DLG-MOTION-03.E2, DLG-MOTION-03.E4, DLG-MOTION-03.S1, DLG-MOTION-03.S2, DLG-MOTION-03.S3, DLG-MOTION-03.A1]
 requires: [R-MOT-008]
 hash: cba75ab84ddd
+pins: [specification@0.10.1]
 ---
 
 C1: A-MOT-1 MUST make a linkage from two picked pivots with crank, coupler, rocker and ground lengths, each a dimension that accepts parameters, with ground following the pivots.

@@ -12,6 +12,7 @@ requires: [R-ELEC-001, R-ELEC-014]
 constrained_by: [A-ELEC-1, A-LIB-1, A-UI-1]
 design: [SCR-ELEC-03.E2, SCR-ELEC-03.E3, SCR-ELEC-03.E6, SCR-ELEC-03.S1, SCR-ELEC-03.S2, SCR-ELEC-03.I1, SCR-ELEC-03.I4]
 hash: 918f2668a711
+pins: [specification@0.10.1]
 ---
 
 C1: A-ELEC-1 MUST produce a schematic from the netlist with one symbol per part and every net drawn as lines or as net labels, without storing any connection in the schematic.

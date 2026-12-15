@@ -13,6 +13,7 @@ design: [SCR-SHELL-04, SCR-SHELL-02.S6, SCR-SHELL-02.S7, UC-SHELL-10]
 requires: [R-APP-005, R-APP-009]
 hash: 9091d28de5ca
 refs: [A-UI-1]
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST show in the status bar, at all times, the save state ("Saved", "Unsaved changes" or "Saving…") and the units with their precision.

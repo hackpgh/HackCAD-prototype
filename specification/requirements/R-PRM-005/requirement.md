@@ -12,6 +12,7 @@ constrained_by: [A-UI-1]
 requires: [R-PRM-003, R-PRM-004]
 design: [SCR-PARAM-01]
 hash: dadeff789d24
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST open the panel from Parameters on the toolbar, and from the command search.

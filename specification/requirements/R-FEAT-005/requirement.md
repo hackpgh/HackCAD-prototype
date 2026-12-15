@@ -12,7 +12,7 @@ source: [F-FEAT-1.AC5, F-FEAT-1.AC8]
 constrained_by: [A-KERN-1, A-EVAL-1, A-UI-1]
 design: [SCR-MODEL-13.E1, SCR-MODEL-13.E2, SCR-MODEL-13.E3, SCR-MODEL-13.E9, SCR-MODEL-13.S1, SCR-MODEL-13.S2]
 hash: a0e0c1cf061d
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-EVAL-1 MUST revolve one or more closed regions around a sketch line, a straight edge or an axis by more than 0° and up to 360°.

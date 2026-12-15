@@ -12,7 +12,7 @@ requires: [R-ELEC-012, R-ELEC-041]
 constrained_by: [A-ELEC-2, A-REND-1, A-UI-1]
 design: [SCR-ELEC-02.S5, SCR-ELEC-02.I6, SCR-ELEC-02.I7]
 hash: 97dcfea2f586
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-REND-1 MUST stretch the traces of a dragged part with it as straight lines in every frame, and keep a faint ghost at the part's old place until the drag ends.

@@ -13,6 +13,7 @@ design: [SCR-SHELL-04.S1, SCR-SHELL-04.S2]
 requires: [R-APP-005]
 hash: 46f7efbece6f
 refs: [A-DOC-1, A-UI-1]
+pins: [specification@0.10.1]
 ---
 
 C1: A-DOC-1 MUST write a recovery copy of every open document that has unsaved changes, 60 s after the first change since the last copy, and repeat this while changes continue; after a failure it tries again 60 s later.

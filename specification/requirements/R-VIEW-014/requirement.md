@@ -13,6 +13,7 @@ design: [SCR-SHELL-06.E1, SCR-SHELL-06.E7, SCR-SHELL-06.E8, SCR-SHELL-06.S4, SCR
 requires: [R-VIEW-002, R-TYPE-009]
 hash: 584851bdc4d1
 refs: [A-REND-1, A-UI-1, R-TYPE-009, R-VIEW-002, R-VIEW-004, R-VIEW-015]
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST show in the viewport's upper-right corner either the view cube or the axis widget, by the member's setting, the view cube when none is stored.

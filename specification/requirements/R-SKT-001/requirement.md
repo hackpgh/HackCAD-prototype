@@ -10,6 +10,7 @@ order: 1
 source: [F-SKT-3.C1, F-SKT-2.AC1]
 constrained_by: [A-SOLV-1]
 hash: 69eb9e5e495b
+pins: [specification@0.10.1]
 ---
 
 C1: A-SOLV-1 MUST represent points, lines, circular arcs, circles and ellipses as sketch entities with permanent IDs that do not change when the sketch is solved, saved or reopened.

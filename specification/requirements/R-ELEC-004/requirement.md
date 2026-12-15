@@ -12,7 +12,7 @@ requires: [R-ELEC-003]
 constrained_by: [A-ELEC-1, A-REND-1, A-UI-1]
 design: [SCR-ELEC-01.E3, SCR-ELEC-01.E4, SCR-ELEC-01.E6, SCR-ELEC-01.E7, SCR-ELEC-01.S1, SCR-ELEC-01.I2, SCR-ELEC-01.I3, SCR-ELEC-01.A1, UXR-ELEC-002, UXR-ELEC-003]
 hash: 8677db4ae310
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-ELEC-1 MUST snap a part being placed so that its first pin is on the nearest hole, and report for each pin the hole it lands in and whether that hole is good.

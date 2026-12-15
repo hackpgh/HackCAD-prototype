@@ -12,6 +12,7 @@ requires: [R-ELEC-025]
 constrained_by: [A-UI-1, A-ELEC-1]
 design: [DLG-ELEC-07.E5, DLG-ELEC-07.E6, DLG-ELEC-07.E7, DLG-ELEC-07.E8, DLG-ELEC-07.S2, DLG-ELEC-07.S3, DLG-ELEC-07.I3]
 hash: 5a77af0b90c9
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST open JPEG and PNG photos, and HEIC where the operating system can read it, turned upright by their own orientation mark.

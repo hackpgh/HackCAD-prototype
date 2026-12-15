@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-REND-1, A-CAM-1]
 design: [DLG-CAM-02.E2, DLG-CAM-02.E4, DLG-CAM-02.E5, DLG-CAM-02.A1, SCR-CAM-04.E4]
 requires: [R-CAM-017]
 hash: 18d29700b4b6
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-REND-1 MUST show the blank turning about the chosen axis in 1 to 2 s with its front edge marked.

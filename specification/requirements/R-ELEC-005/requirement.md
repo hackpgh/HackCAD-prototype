@@ -12,7 +12,7 @@ requires: [R-ELEC-004]
 constrained_by: [A-ELEC-1, A-REND-1, A-UI-1]
 design: [SCR-ELEC-01.E5, SCR-ELEC-01.A1]
 hash: 1011e192f6bd
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-ELEC-1 MUST return for any hole all holes joined to it by the board itself, by solder bridges and by uncut strip, without following wires.

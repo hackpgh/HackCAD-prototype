@@ -12,6 +12,7 @@ constrained_by: [A-UI-1, M-BODY-1]
 design: [SCR-SHELL-02.E1]
 requires: [R-TYPE-005]
 hash: ab6c98d4ab32
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST show the Print tab in a project of any type as soon as one body has the process print.

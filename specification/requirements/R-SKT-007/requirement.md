@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-KERN-1, A-UI-1]
 requires: [R-SKT-005]
 design: [DLG-SKETCH-01, FL-SKETCH-01]
 hash: d0ffa2fdba18
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-KERN-1 MUST classify a picked face as `narrow` when the shorter side of its bounding rectangle is under 3 mm, or, on a body made in the project, under one eighth of the longer side.

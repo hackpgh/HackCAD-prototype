@@ -13,3 +13,4 @@ Fillet rounds one corner where two lines or arcs meet, with a typed radius that 
 - TC-5 (Qt Test): Too large.
 - TC-6 (GoogleTest): A length goes to the corner.
 - TC-7 (Qt Test): A closed spline.
+- TC-8 (GoogleTest): A spline that meets a line becomes tangent by itself.

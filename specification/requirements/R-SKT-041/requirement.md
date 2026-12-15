@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-EVAL-1, A-KERN-1, A-REND-1, A-SOLV-1, A-UI-1, A-XCH-
 requires: [R-SKT-040, R-SKT-026]
 design: [SCR-SKETCH-01, UXR-SKETCH-001.C1, UXR-SKETCH-001.C2]
 hash: 4dafe4eedee7
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-REND-1 MUST draw a reference overlay in violet dashes with a REF label, and use that violet for no other line.

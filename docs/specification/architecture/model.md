@@ -1,6 +1,6 @@
 ---
 title: "Data model"
-spec_version: 0.9.1
+spec_version: 0.10.1
 status: draft
 updated: 2026-12-15
 page_id: ARCH.2
@@ -205,6 +205,8 @@ erDiagram
     list_SketchUse_ overlays
     Plane lastPlane
     FaceReference onto
+    int lastEntity
+    int lastConstraint
   }
   Stockmaterial {
     string id PK
@@ -367,6 +369,8 @@ A sketch can be used again elsewhere in three ways: as a Copy, which is independ
 
 The attachment says what the sketch lies on, never where that is. While its face is lost, the sketch also keeps the plane it lay on last, so that it can be shown and found again. A projected sketch keeps the curved face it is meant for; the features that wrap or project the drawing use it.
 
+The highest numbers ever given to an entity and to a constraint are saved when they are higher than any that is left, so that a number that was freed by a deletion is never given out again, also after the file is opened.
+
 **Level.** entity · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-7, F-SKT-10, F-SKT-11
 
 | | Statement |
@@ -380,12 +384,15 @@ The attachment says what the sketch lies on, never where that is. While its face
 | F7 | overlays: list<SketchUse> · optional — other sketches shown as violet reference lines |
 | F8 | lastPlane: Plane · optional — where the sketch lay last; present only while its face is lost |
 | F9 | onto: FaceReference · optional — the curved face a projected sketch is meant for |
+| F10 | lastEntity: int · optional — the highest number of an entity ever given in this sketch, kept only when it is higher than the highest number present, so that the number of a removed entity is not given out again |
+| F11 | lastConstraint: int · optional — the same for constraints |
 | R1 | source: → M-SKT-1 (0..1) — the sketch a linked or reference use follows |
 | R2 | ownerJoint: → M-ASM-2 (0..1) — set on an interface sketch |
 | I1 | When the attached face moves the sketch MUST follow it; when the face is gone the sketch MUST be flagged, not deleted |
 | I2 | Reference geometry and overlays MUST NOT form regions or be exported |
 | I3 | Links between sketches MUST NOT form a cycle |
 | I4 | A corner group MUST be stored as equal constraints plus one radius dimension |
+| I5 | The ID of a removed entity or constraint MUST NOT be given to another one, also after saving and opening |
 
 ---
 
@@ -725,12 +732,14 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.1 | 2026-12-15 | as built (#23): the printer is kept as a copy of its values; a part value can be exposed to other parts |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.4.5 | 2026-12-14 | as built (#8): a file's name is the name of its project |
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.9.1 | 2026-12-15 | as built (#23): the printer is kept as a copy of its values; a part value can be exposed to other parts |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.4.5 | 2026-12-14 | as built (#8): a file's name is the name of its project |
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |

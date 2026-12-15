@@ -12,6 +12,7 @@ constrained_by: [A-UI-1]
 requires: [R-SKT-034, R-SKT-033]
 design: [SCR-SKETCH-03]
 hash: 4242dbc36dbc
+pins: [specification@0.10.1]
 ---
 
 C1: A-UI-1 MUST show the Corners panel when a closed sketch shape with at least three corners is selected, and "Close this outline to set its corners" for an open outline.

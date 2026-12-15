@@ -12,6 +12,7 @@ requires: [R-ELEC-017, R-ELEC-019]
 constrained_by: [A-ELEC-2, A-SOLV-1, A-UI-1]
 design: [SCR-ELEC-02.E10, SCR-ELEC-05.E4, SCR-ELEC-05.E5, SCR-ELEC-05.E9, SCR-ELEC-05.S1, SCR-ELEC-05.S4, SCR-ELEC-05.S5, SCR-ELEC-05.S6, SCR-ELEC-05.I1]
 hash: 9a4c10a8f3b6
+pins: [specification@0.10.1]
 ---
 
 C1: A-ELEC-2 MUST start placement from the current positions, which after a promotion are those of the breadboard arrangement, and use the method and weights recorded by R-ELEC-019.

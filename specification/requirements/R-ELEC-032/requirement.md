@@ -12,6 +12,7 @@ requires: [R-ELEC-031]
 constrained_by: [A-ELEC-1, A-LIB-1, A-UI-1]
 design: [SCR-ELEC-06.E2, SCR-ELEC-06.S2, SCR-ELEC-07.E1, SCR-ELEC-07.E2, SCR-ELEC-07.E3, SCR-ELEC-07.E4, SCR-ELEC-07.S1, SCR-ELEC-07.S2, SCR-ELEC-07.S3, SCR-ELEC-07.S4, SCR-ELEC-07.I1, SCR-ELEC-07.I2, SCR-ELEC-07.I3, SCR-ELEC-07.A1]
 hash: 3322babd75b5
+pins: [specification@0.10.1]
 ---
 
 C1: A-ELEC-1 MUST show for each pin of the chosen controller what it can do (digital in, digital out, analog in, I²C, PWM, input only), taken from the library part, and what it is connected to.

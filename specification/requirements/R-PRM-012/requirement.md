@@ -11,7 +11,7 @@ source: [F-PRM-4.C1, F-PRM-4.AC1, F-PRM-4.AC3]
 constrained_by: [A-DOC-1, A-EVAL-1, A-PRM-1]
 requires: [R-PRM-003]
 hash: 7c3fb8774115
-pins: [specification@0.5.0]
+pins: [specification@0.10.0]
 ---
 
 C1: A-DOC-1 MUST store on any feature an optional condition made of a yes/no parameter and the wanted value yes or no.

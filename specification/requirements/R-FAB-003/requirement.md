@@ -12,6 +12,7 @@ constrained_by: [A-XCH-1, A-UI-1, M-BODY-1]
 design: [SCR-WOOD-09.E4, SCR-WOOD-09.S3, SCR-WOOD-09.I3]
 requires: [R-FAB-002]
 hash: 96138dee43f1
+pins: [specification@0.10.1]
 ---
 
 C1: A-XCH-1 MUST group the bodies to be made by process, in the order cut, laser, print, cnc, cast, and add a group Electronics when the project has a wiring list or a board.

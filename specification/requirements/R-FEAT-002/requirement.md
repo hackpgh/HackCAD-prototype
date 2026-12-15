@@ -12,7 +12,7 @@ source: [F-FEAT-1.AC1, F-FEAT-1.AC3, F-FEAT-1.AC4, F-FEAT-1.AC8]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, A-PRM-1, M-FEAT-1, M-BODY-1]
 design: [SCR-MODEL-05.E1, SCR-MODEL-05.E2, SCR-MODEL-05.E3, SCR-MODEL-05.E4, SCR-MODEL-05.E5, SCR-MODEL-05.E6, SCR-MODEL-05.S1, SCR-MODEL-05.S6]
 hash: b7163f3a1020
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-EVAL-1 MUST extrude one or more closed regions of a sketch, or flat faces, in one step.

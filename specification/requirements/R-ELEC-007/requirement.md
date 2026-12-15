@@ -12,7 +12,7 @@ requires: [R-ELEC-006]
 constrained_by: [A-ELEC-1, A-REND-1, A-UI-1]
 design: [SCR-ELEC-01.E8, SCR-ELEC-01.E11, SCR-ELEC-01.E14, SCR-ELEC-01.S3, SCR-ELEC-01.I4]
 hash: 41fa54f74a47
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-ELEC-1 MUST count the unmade connections of a layout, per net, as the number of separate joined groups that hold the net's placed pins or a rail given to that net, minus one, and never below 0.

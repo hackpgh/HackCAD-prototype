@@ -12,7 +12,7 @@ source: [F-HIST-2.AC4, F-HIST-2.AC7, F-HIST-1.AC5]
 constrained_by: [A-EVAL-1, A-KERN-1, M-FEAT-1, M-PART-1, A-UI-1]
 design: [SCR-MODEL-01.E5, SCR-MODEL-01.S3, SCR-MODEL-02.S3, SCR-MODEL-02.S4]
 hash: 887ddf5faa60
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-EVAL-1 MUST give every step one state: built, check, failed, not built or suppressed.

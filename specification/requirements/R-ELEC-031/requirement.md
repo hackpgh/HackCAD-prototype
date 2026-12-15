@@ -12,7 +12,7 @@ requires: [R-ELEC-001]
 constrained_by: [A-ELEC-1, A-ASM-1, A-REND-1, A-UI-1]
 design: [SCR-ELEC-06.E1, SCR-ELEC-06.E4, SCR-ELEC-06.E5, SCR-ELEC-06.E7, SCR-ELEC-06.S1, SCR-ELEC-06.I1, SCR-ELEC-06.I2, SCR-ELEC-06.I3, SCR-ELEC-06.I4, SCR-ELEC-06.A1]
 hash: 0b46309b23bb
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-ELEC-1 MUST list every connection between two separate parts of the model that is not made on a board or proto board, with both pins, the net and the length.

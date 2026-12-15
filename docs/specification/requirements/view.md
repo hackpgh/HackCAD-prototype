@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.10.0
+spec_version: 0.10.1
 status: draft
 updated: 2026-12-15
 page_id: REQ.VIEW
@@ -213,12 +213,15 @@ Upright means the model's up direction, +Z, points up on the screen; a view stra
 
 C9 is there because buttons without a background may have the model behind them: a thin outline in the background's colour around the picture is one way to meet it. The display mode button of R-VIEW-007 joins the row when it is built.
 
+C11 is the size of the row as built: four buttons of 24 px with 2 px between them are 102 × 24 px at 100 %. Below 1440 px the side panels become rails, so the 3D view of a 1280 × 800 window is about 1200 px wide and the row takes about 8.5 % of it; its height is a little over 3 % of the view.
+
 **Verification.** Qt Test reads positions, sizes, names and tooltips, and the contrast from a rendered picture.
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.10.0 | 2026-12-15 | the projection icon is a floor grid, with plainer tooltips (SRC-36, #165) |
 | 0.9.2 | 2026-12-15 | as built (#163): tooltips keep off the row and go when what they say is no longer true |
 | 0.9.0 | 2026-12-15 | view buttons as one row of icons under the corner widget, with tooltips (SRC-35, #163) |
@@ -230,6 +233,7 @@ C9 is there because buttons without a background may have the model behind them:
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.0 | 2026-12-15 | the projection icon is a floor grid, with plainer tooltips (SRC-36, #165) |
 | 0.9.2 | 2026-12-15 | as built (#163): tooltips keep off the row and go when what they say is no longer true |
 | 0.9.0 | 2026-12-15 | view buttons as one row of icons under the corner widget, with tooltips (SRC-35, #163) |
 | 0.8.8 | 2026-12-15 | as built (#154): a drag that begins on a ball of the axis widget rotates too, after 4 px; along the ring only the horizon tilts |

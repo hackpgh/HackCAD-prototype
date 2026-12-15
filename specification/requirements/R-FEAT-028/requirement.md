@@ -12,7 +12,7 @@ source: [F-FEAT-11.AC1, F-FEAT-11.AC2, F-FEAT-11.C2]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, A-NAME-1, A-FILE-1]
 design: [SCR-MODEL-14.E2, SCR-MODEL-14.E4, SCR-MODEL-14.S3, SCR-MODEL-14.I2, SCR-MODEL-14.A1]
 hash: 70e8358e8d2b
-pins: [specification@0.5.0]
+pins: [specification@0.10.1]
 ---
 
 C1: A-EVAL-1 MUST raise or sink closed outlines from text, a drawing or a sketch by a height or depth measured at right angles to the face.

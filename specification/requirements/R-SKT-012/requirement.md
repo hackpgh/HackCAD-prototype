@@ -2,8 +2,8 @@
 id: R-SKT-012
 title: Splines and rounded sketch corners
 status: active
-version: 0.9.3
-rev: 1
+version: 0.10.1
+rev: 2
 page: REQ.SKT
 slot: reqs
 order: 12
@@ -11,7 +11,7 @@ source: [F-SKT-2.C1, F-SKT-2.C2]
 constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-008, R-SKT-011]
 design: [SCR-SKETCH-01.E1]
-hash: 5a63a446432d
+hash: 1367682a59e8
 pins: [specification@0.5.0]
 refs: [A-DOC-1, A-SOLV-1, A-UI-1]
 ---
