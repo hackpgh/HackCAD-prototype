@@ -157,9 +157,12 @@ TEST(params_order, five_hundred_are_quick) {
     }
     std::sort(times.begin(), times.end());
     std::printf("500 parameters: median %.3f ms, p95 %.3f ms\n", times[50], times[95]);
-#ifdef NDEBUG
-    if (!std::getenv("HACKCAD_UNTIMED"))
-        EXPECT_LT(times[95], 5);
+#if defined(NDEBUG) && !defined(__SANITIZE_ADDRESS__)
+#if !defined(__has_feature)
+    EXPECT_LT(times[95], 5);
+#elif !__has_feature(address_sanitizer) && !__has_feature(undefined_behavior_sanitizer)
+    EXPECT_LT(times[95], 5);
+#endif
 #endif
 }
 
