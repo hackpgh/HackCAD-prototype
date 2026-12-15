@@ -36,6 +36,16 @@ class Workflow(unittest.TestCase):
         for part in ("if: ${{ !cancelled() }}", "junit.xml", "ctest.log", "retention-days: 14"):
             self.assertIn(part, step)
 
+    def test_pictures_of_the_acceptance_steps_are_listed_and_offered(self):  # R-APP-907 C4, C5
+        build = job(self.text, "build")
+        listing = build.split("- name: List the acceptance steps")[1].split("- name:")[0]
+        for part in ("if: ${{ !cancelled() }}", 'python3 tools/baselines.py report "build/$PRESET/acceptance"', "GITHUB_STEP_SUMMARY"):
+            self.assertIn(part, listing)
+        step = build.split("- name: Keep the pictures of the acceptance steps")[1].split("- name:")[0]
+        for part in ("if: ${{ !cancelled() }}", "name: acceptance-${{ matrix.preset }}",
+                     "path: build/${{ matrix.preset }}/acceptance", "retention-days: 14"):
+            self.assertIn(part, step)
+
     def test_pictures_of_the_screens_are_offered(self):
         step = job(self.text, "build").split("- name: Keep the pictures of the screens")[1].split("- name:")[0]
         for part in ("if: ${{ !cancelled() }}", "name: screens-${{ matrix.preset }}",

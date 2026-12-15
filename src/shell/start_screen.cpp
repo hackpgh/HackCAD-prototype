@@ -390,10 +390,11 @@ void StartScreen::showRecent() {
         nothing->setWordWrap(true);
         m_recentList->addWidget(nothing);
     }
-    for (const auto &recent : m_settings.recent()) {
+    for (int number = 1; const auto &recent : m_settings.recent()) {
         const QFileInfo file(recent.path);
         auto *row = recentRow(QStringLiteral("part-box"), file.completeBaseName(), folderName(file.path(), QDir::homePath()),
                               whenItWas(recent.opened, now));
+        row->setObjectName(QStringLiteral("recent-%1").arg(number++)); // the last one opened is recent-1
         row->setToolTip(QDir::toNativeSeparators(recent.path));
         connect(row, &QPushButton::clicked, this, [this, path = recent.path] { emit recentWanted(path); }, Qt::QueuedConnection);
         m_recentList->addWidget(row);

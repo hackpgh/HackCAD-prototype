@@ -177,6 +177,14 @@ public:
     /** An area in square millimetres, as text with its unit. */
     QString showArea(double area) const;
 
+    /**
+     * Reads a view of the project with hc_query(), such as `project` or `outline`, as JSON. This is the only way to the
+     * core that tests of the window get (R-APP-906 C7), and it changes nothing: no command, no event, no revision.
+     * @param arguments a JSON object; `{}` for the views that take none
+     * @return the view, or nothing when the core refused it; then `reason` says why
+     */
+    std::optional<QByteArray> query(const QString &view, const QByteArray &arguments = "{}", QString *reason = nullptr) const;
+
 public slots:
     /** Takes back the last step. */
     void undo();

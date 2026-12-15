@@ -184,6 +184,7 @@ void StatusBar::addUnits() {
         auto *action = group->addAction(menu->addAction(text));
         action->setCheckable(true);
         action->setData(QString::fromLatin1(id));
+        action->setObjectName(QStringLiteral("units-") + QString::fromLatin1(id));
     }
     connect(group, &QActionGroup::triggered, this, [this](const QAction *action) {
         const auto units = action->data().toString();

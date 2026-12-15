@@ -55,6 +55,12 @@ ctest --test-dir build
 
 **Qt.** If Qt 6.8 or newer is installed, name its folder in `CMAKE_PREFIX_PATH` (for example `export CMAKE_PREFIX_PATH=$HOME/Qt/6.12.1/macos`) and it is used; otherwise vcpkg builds Qt too. `-DHACKCAD_BUILD_SHELL=OFF` builds the core and its tests without Qt.
 
+**Tutorial steps.** `ctest --preset mac-arm64 -L acceptance` runs the scripted tutorial steps (`acceptance.S7.01` and so on) in the real window. Each step saves a picture of the window in `build/<preset>/acceptance` and compares it with the accepted picture of the same system in `tests/acceptance/baselines/<os>/`. A step without one is listed as not accepted and does not fail; a step whose picture differs fails and leaves `<step>.new.png`, `<step>.baseline.png` and `<step>.diff.png`. CI offers the folder of each system as the download `acceptance-<preset>`. After looking at the pictures, accept them, then commit the baseline with the change that caused it:
+
+```sh
+python3 tools/baselines.py accept S7.01 --os linux --from <folder>   # one step; "all" for every step of the folder
+```
+
 Why each library was chosen, and under which licence, is in [docs/dependencies.md](docs/dependencies.md).
 
 | | |

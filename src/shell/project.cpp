@@ -179,6 +179,16 @@ QString Project::showArea(double area) const {
     return QString::fromUtf8(text);
 }
 
+std::optional<QByteArray> Project::query(const QString &view, const QByteArray &arguments, QString *reason) const {
+    const char *text = nullptr;
+    if (hc_query(m_context, view.toUtf8().constData(), arguments.constData(), &text) != HC_OK) {
+        if (reason)
+            *reason = QString::fromUtf8(hc_last_error());
+        return std::nullopt;
+    }
+    return QByteArray(text);
+}
+
 /** The type that the project has, and the one it is shown as. */
 std::pair<QString, QString> Project::typeIn(const hc_profiles *profiles) const {
     hc_project project;
