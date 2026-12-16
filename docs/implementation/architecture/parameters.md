@@ -186,7 +186,7 @@ only keeps that place out of the list of other uses; the host then calls `setFor
 - **No history with a cache.** Features without a changed value are kept as they are, but there is no evaluator that rebuilds from the
   first changed feature on (R-PRM-003 C5). TC-3 therefore checks which features are replaced, not a cache.
 - **A preview of the model** while somebody types is there only for a shape that is being drawn (R-PRM-006 C3).
-- **Going to a use** selects the body of an extrude. Its field can be shown when there is a dialog for it (#27, R-PRM-008 C3).
+- **Going to a use** selects the body of an extrude. Its field can be shown when there is a dialog for it (#29, R-PRM-008 C3).
 - **Offset with a formula.** The copy goes to the side that a positive number means; a formula that comes to less than 0 is refused.
 - **Remove group** means taking its parameters out of it; none is deleted.
 - **Two ways to write inches.** The field gives the other system in decimals, `0.75 in`; `LengthField` and the status bar still give
