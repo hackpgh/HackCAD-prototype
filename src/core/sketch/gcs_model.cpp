@@ -1,0 +1,438 @@
+// A sketch as PlaneGCS works on it: solving, dragging and the checks of a result. What a constraint becomes is in gcs_rules.cpp.
+#include "core/sketch/gcs_model.h"
+
+#include "core/sketch/gcs_rules.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <memory>
+#include <numbers>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+namespace sketch::gcs {
+
+Model::Model(const Sketch &sketch, std::size_t extra) : sketch_(sketch) {
+    std::size_t room = extra;
+    for (const auto &e : sketch.entities)
+        room += e.numbers.size() + (e.kind == Kind::arc ? 4 : 0);
+    room += 6 * sketch.constraints.size();
+    values_.reserve(room);
+    offsets_.reserve(sketch.entities.size());
+    shapes_.reserve(sketch.entities.size());
+    for (const auto &e : sketch.entities)
+        add_entity(e);
+    for (std::size_t i = 0; i < sketch.constraints.size(); ++i)
+        if (sketch.constraints[i].driving)
+            add_rules(*this, sketch.constraints[i], static_cast<int>(i) + 1);
+    system_.maxIter = most_iterations;
+    system_.sketchSizeMultiplier = false;
+    system_.debugMode = GCS::NoDebug;
+    system_.dogLegGaussStep = GCS::LeastNormLdlt; // the smallest change that meets the rules, and fast
+}
+
+bool Model::start() {
+    if (unknowns_.empty())
+        return false;
+    system_.declareUnknowns(unknowns_);
+    system_.initSolution(GCS::DogLeg);
+    revert();
+    return true;
+}
+
+
+bool Model::solve(const Sketch *before) {
+    if (unknowns_.empty())
+        return met();
+    system_.solve(GCS::DogLeg);
+    system_.applySolution();
+    revert();
+    if (met() && arcs_hold(before))
+        return true;
+    system_.undoSolution();
+    revert();
+    return false;
+}
+
+
+bool Model::newton(const Sketch *before) {
+    return iterate(before, [&](const Eigen::SparseMatrix<double> &jacobian, const Eigen::VectorXd &residual,
+                               Eigen::VectorXd &change) {
+        if (residual.lpNorm<Eigen::Infinity>() <= newton_tolerance)
+            return true;
+        if (auto least = detail::least_change(jacobian, residual))
+            change = std::move(*least);
+        return false;
+    });
+}
+
+
+bool Model::closest(const Sketch *before, double *x, double *y, double to_x, double to_y) {
+    const auto px = column_of(x), py = column_of(y);
+    if (px < 0 || py < 0)
+        return false;
+    const auto now = [&] {
+        std::vector<double> out(unknowns_.size());
+        for (std::size_t j = 0; j < unknowns_.size(); ++j)
+            out[j] = *unknowns_[j];
+        return out;
+    };
+    const auto put = [&](const std::vector<double> &values) {
+        for (std::size_t j = 0; j < unknowns_.size(); ++j)
+            *unknowns_[j] = values[j];
+    };
+    const auto was = now();
+    auto kept = was;
+    double far = std::hypot(to_x - *x, to_y - *y), share = 1;
+    Eigen::SparseMatrix<double> jacobian;
+    Eigen::VectorXd residual; // not used: each round starts where the constraints are met
+    for (int round = 0; round < closest_rounds && share >= 1e-3 && far > 0; ++round) {
+        linearise(jacobian, residual);
+        const auto pulled = detail::pull_along(jacobian, px, py, share * (to_x - *x), share * (to_y - *y));
+        if (!pulled)
+            break;
+        const Eigen::VectorXd &change = *pulled;
+        const auto n = change.size();
+        if (!change.allFinite() || change.norm() <= 1e-12)
+            break;
+        for (Eigen::Index j = 0; j < n; ++j)
+            *unknowns_[static_cast<std::size_t>(j)] += change(j);
+        const double nearer = newton(before) ? std::hypot(to_x - *x, to_y - *y) : far;
+        if (nearer < far) {
+            const bool little = far - nearer <= 1e-9 * (1 + far);
+            far = nearer;
+            kept = now();
+            share = std::min(1.0, 2 * share);
+            if (little)
+                break;
+        } else {
+            put(kept);
+            share /= 2;
+        }
+    }
+    put(kept);
+    if (met() && arcs_hold(before)) // also where the point cannot come nearer at all
+        return true;
+    put(was);
+    return false;
+}
+
+
+void Model::restart() {
+    if (!unknowns_.empty())
+        system_.initSolution(GCS::DogLeg);
+    revert();
+}
+
+
+GCS::Point Model::point_of(const Ref &ref) {
+    const auto i = index_of(ref.entity);
+    auto &s = shapes_[i];
+    switch (sketch_.entities[i].kind) {
+    case Kind::point:
+        return s.point;
+    case Kind::line:
+        return ref.spot == Spot::end ? s.line.p2 : s.line.p1;
+    case Kind::circle:
+        return s.circle.center;
+    case Kind::arc:
+        return ref.spot == Spot::start ? s.arc.start : ref.spot == Spot::end ? s.arc.end : s.arc.center;
+    case Kind::ellipse:
+        return s.ellipse.center;
+    case Kind::spline: // it has no points of its own
+        break;
+    }
+    return {};
+}
+
+
+void Model::add(GCS::Constraint *rule, int tag) {
+    rule->setTag(tag);
+    const auto params = rule->params();
+    if (std::none_of(params.begin(), params.end(), [&](double *p) { return unknown_.contains(p); })) {
+        fixed_.emplace_back(rule); // between reference geometry only: PlaneGCS gets nothing to solve
+        return;
+    }
+    rules_.push_back(rule);
+    system_.addConstraint(rule);
+}
+
+
+Sketch Model::result() const {
+    Sketch out = sketch_;
+    for (std::size_t i = 0; i < out.entities.size(); ++i) {
+        auto &n = out.entities[i].numbers;
+        std::copy_n(values_.begin() + static_cast<std::ptrdiff_t>(offsets_[i]), n.size(), n.begin());
+        if (out.entities[i].kind == Kind::arc) {
+            const double turns = std::floor((n[3] + std::numbers::pi) / two_pi);
+            n[3] -= turns * two_pi;
+            n[4] -= turns * two_pi;
+        }
+    }
+    return out;
+}
+
+
+void Model::take(const Sketch &now) {
+    for (std::size_t i = 0; i < now.entities.size(); ++i)
+        std::copy(now.entities[i].numbers.begin(), now.entities[i].numbers.end(),
+                  values_.begin() + static_cast<std::ptrdiff_t>(offsets_[i]));
+}
+
+
+std::string Model::why_not() const {
+    GCS::VEC_I tags;
+    system_.getConflicting(tags);
+    const auto ids = ids_of(tags);
+    if (ids.empty())
+        return "no solution within " + std::to_string(most_iterations) + " iterations";
+    std::string text;
+    for (const auto &id : ids)
+        text += (text.empty() ? "" : ", ") + id;
+    return "these constraints disagree: " + text;
+}
+
+
+std::vector<std::string> Model::ids_of(GCS::VEC_I tags) const {
+    std::sort(tags.begin(), tags.end());
+    std::vector<std::string> ids;
+    for (int tag : tags)
+        if (tag >= 1 && static_cast<std::size_t>(tag) <= sketch_.constraints.size() &&
+            (ids.empty() || ids.back() != sketch_.constraints[static_cast<std::size_t>(tag) - 1].id))
+            ids.push_back(sketch_.constraints[static_cast<std::size_t>(tag) - 1].id);
+    return ids;
+}
+
+
+std::vector<std::string> Model::conflicting() const {
+    GCS::VEC_I tags;
+    system_.getConflicting(tags);
+    return ids_of(tags);
+}
+
+
+std::vector<std::string> Model::redundant() const {
+    GCS::VEC_I tags;
+    system_.getRedundant(tags);
+    return ids_of(tags);
+}
+
+
+Eigen::MatrixXd Model::motions() {
+    const auto columns = static_cast<Eigen::Index>(unknowns_.size());
+    std::unordered_map<const double *, Eigen::Index> column;
+    for (Eigen::Index j = 0; j < columns; ++j)
+        column.emplace(unknowns_[static_cast<std::size_t>(j)], j);
+    std::vector<GCS::Constraint *> rows;
+    for (auto *rule : rules_)
+        if (rule->getTag() >= 0)
+            rows.push_back(rule);
+    if (rows.empty())
+        return Eigen::MatrixXd::Identity(columns, columns);
+    Eigen::MatrixXd transposed = Eigen::MatrixXd::Zero(columns, static_cast<Eigen::Index>(rows.size()));
+    for (std::size_t r = 0; r < rows.size(); ++r)
+        for (double *param : rows[r]->params()) {
+            const auto found = column.find(param);
+            if (found != column.end())
+                transposed(found->second, static_cast<Eigen::Index>(r)) = rows[r]->grad(param);
+        }
+    Eigen::ColPivHouseholderQR<Eigen::MatrixXd> qr(transposed);
+    qr.setThreshold(1e-9);
+    const Eigen::Index rank = qr.rank();
+    const Eigen::MatrixXd q = qr.householderQ();
+    return q.rightCols(columns - rank);
+}
+
+
+std::optional<Eigen::MatrixXd> Model::motions_of(std::size_t i, const Eigen::MatrixXd &all) const {
+    if (sketch_.entities[i].reference)
+        return {};
+    const auto first = static_cast<Eigen::Index>(first_unknown_[i]);
+    return all.middleRows(first, static_cast<Eigen::Index>(sketch_.entities[i].numbers.size()));
+}
+
+
+std::size_t Model::index_of(const std::string &id) const {
+    for (std::size_t i = 0; i < sketch_.entities.size(); ++i)
+        if (sketch_.entities[i].id == id)
+            return i;
+    throw std::logic_error("sketch solver: no entity " + id);
+}
+
+
+void Model::add_entity(const Entity &e) {
+    offsets_.push_back(values_.size());
+    first_unknown_.push_back(unknowns_.size());
+    double *n = values_.data() + values_.size();
+    for (double v : e.numbers)
+        constant(v);
+    Shape2 s;
+    switch (e.kind) {
+    case Kind::point:
+        s.point = {n, n + 1};
+        break;
+    case Kind::line:
+        s.line.p1 = {n, n + 1};
+        s.line.p2 = {n + 2, n + 3};
+        break;
+    case Kind::circle:
+        s.circle.center = {n, n + 1};
+        s.circle.rad = n + 2;
+        break;
+    case Kind::arc: {
+        s.arc.center = {n, n + 1};
+        s.arc.rad = n + 2;
+        s.arc.startAngle = n + 3;
+        s.arc.endAngle = n + 4;
+        double *ends = constant(n[0] + n[2] * std::cos(n[3]));
+        constant(n[1] + n[2] * std::sin(n[3]));
+        constant(n[0] + n[2] * std::cos(n[4]));
+        constant(n[1] + n[2] * std::sin(n[4]));
+        s.arc.start = {ends, ends + 1};
+        s.arc.end = {ends + 2, ends + 3};
+        break;
+    }
+    case Kind::ellipse:
+        s.ellipse.center = {n, n + 1};
+        s.ellipse.focus1 = {n + 2, n + 3};
+        s.ellipse.radmin = n + 4;
+        break;
+    case Kind::spline: // nothing to solve: it follows its points
+        break;
+    }
+    shapes_.push_back(s);
+    if (e.reference)
+        return;
+    for (std::size_t k = 0; k < e.numbers.size(); ++k)
+        unknowns_.push_back(n + k);
+    unknown_.insert(unknowns_.end() - static_cast<std::ptrdiff_t>(e.numbers.size()), unknowns_.end());
+    if (e.kind == Kind::arc) {
+        auto &arc = shapes_.back().arc;
+        for (double *p : {arc.start.x, arc.start.y, arc.end.x, arc.end.y})
+            unknowns_.push_back(p);
+        unknown_.insert(unknowns_.end() - 4, unknowns_.end());
+        add(new GCS::ConstraintCurveValue(arc.start, arc.start.x, arc, arc.startAngle), arc_rules);
+        add(new GCS::ConstraintCurveValue(arc.start, arc.start.y, arc, arc.startAngle), arc_rules);
+        add(new GCS::ConstraintCurveValue(arc.end, arc.end.x, arc, arc.endAngle), arc_rules);
+        add(new GCS::ConstraintCurveValue(arc.end, arc.end.y, arc, arc.endAngle), arc_rules);
+    }
+}
+
+
+void Model::revert() {
+    for (auto *rule : rules_)
+        rule->revertParams();
+}
+
+
+bool Model::met() const {
+    if (!std::all_of(values_.begin(), values_.end(), [](double v) { return std::isfinite(v); }))
+        return false;
+    for (auto *rule : rules_)
+        if (rule->getTag() >= 0 && !(std::abs(rule->error()) <= tolerance))
+            return false;
+    for (const auto &rule : fixed_)
+        if (!(std::abs(rule->error()) <= tolerance))
+            return false;
+    for (std::size_t i = 0; i < sketch_.entities.size(); ++i) {
+        const double *n = values_.data() + offsets_[i];
+        switch (sketch_.entities[i].kind) {
+        case Kind::circle:
+        case Kind::arc:
+            if (!(n[2] > 0))
+                return false;
+            break;
+        case Kind::ellipse:
+            if (!(n[4] > 0) || (n[0] == n[2] && n[1] == n[3]))
+                return false;
+            break;
+        default:
+            break;
+        }
+    }
+    return true;
+}
+
+
+bool Model::arcs_hold(const Sketch *before) const {
+    for (std::size_t i = 0; i < sketch_.entities.size(); ++i) {
+        if (sketch_.entities[i].kind != Kind::arc)
+            continue;
+        const double *n = values_.data() + offsets_[i];
+        const double sweep = n[4] - n[3];
+        if (!(sweep > 0 && sweep < two_pi))
+            return false;
+        if (before) {
+            const auto &was = before->entities[i].numbers;
+            if (!(std::abs(sweep - (was[4] - was[3])) < std::numbers::pi / 2))
+                return false;
+        }
+    }
+    return true;
+}
+
+
+Eigen::Index Model::column_of(const double *param) {
+    if (column_.empty())
+        for (std::size_t j = 0; j < unknowns_.size(); ++j)
+            column_.emplace(unknowns_[j], static_cast<Eigen::Index>(j));
+    const auto found = column_.find(param);
+    return found == column_.end() ? -1 : found->second;
+}
+
+
+void Model::linearise(Eigen::SparseMatrix<double> &jacobian, Eigen::VectorXd &residual) {
+    std::vector<GCS::Constraint *> rows;
+    for (auto *rule : rules_)
+        if (rule->getTag() >= 0)
+            rows.push_back(rule);
+    const auto m = static_cast<Eigen::Index>(rows.size());
+    jacobian.resize(m, static_cast<Eigen::Index>(unknowns_.size()));
+    residual.resize(m);
+    std::vector<Eigen::Triplet<double>> entries;
+    for (Eigen::Index r = 0; r < m; ++r) {
+        auto *rule = rows[static_cast<std::size_t>(r)];
+        residual(r) = rule->error();
+        for (double *param : rule->params())
+            if (const auto j = column_of(param); j >= 0)
+                entries.emplace_back(r, j, rule->grad(param));
+    }
+    jacobian.setFromTriplets(entries.begin(), entries.end()); // sums a number that a rule names twice
+}
+
+
+template <typename Next> bool Model::iterate(const Sketch *before, Next next) {
+    const auto n = static_cast<Eigen::Index>(unknowns_.size());
+    std::vector<double> was(unknowns_.size());
+    for (std::size_t j = 0; j < unknowns_.size(); ++j)
+        was[j] = *unknowns_[j];
+    Eigen::SparseMatrix<double> jacobian;
+    Eigen::VectorXd residual, change(n);
+    bool done = false;
+    for (int step = 0; step <= newton_steps && !done; ++step) {
+        linearise(jacobian, residual);
+        if (!residual.allFinite())
+            break;
+        change.setZero();
+        done = next(jacobian, residual, change);
+        if (!done && (step == newton_steps || !change.allFinite() || change.isZero(0)))
+            break;
+        for (Eigen::Index j = 0; j < n && !done; ++j)
+            *unknowns_[static_cast<std::size_t>(j)] += change(j);
+    }
+    if (done)
+        for (const auto &[number, value] : pinned_)
+            *number = value; // within the tolerance already; exactly, so that what is held never creeps
+    if (done && met() && arcs_hold(before))
+        return true;
+    for (std::size_t j = 0; j < unknowns_.size(); ++j)
+        *unknowns_[j] = was[j];
+    return false;
+}
+
+} // namespace sketch::gcs

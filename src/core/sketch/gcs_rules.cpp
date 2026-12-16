@@ -1,8 +1,17 @@
 #include "core/sketch/gcs_rules.h"
 
+#include "core/sketch/gcs_model.h"
+
+#include <algorithm>
+#include <array>
+#include <iterator>
 #include <cmath>
 #include <cstddef>
 #include <functional>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -126,6 +135,278 @@ GCS::Constraint *mirrored_way(double *a, double *b, const GCS::Line &line) {
             slopes = {steep, steep, -2 * steep * y / size, 2 * steep * x / size, 2 * steep * y / size, -2 * steep * x / size};
         return std::sin(apart);
     });
+}
+
+namespace {
+
+/**
+ * Every constraint type that a sketch holds (the names are those of sketch.cpp's types()). Adding one: an enumerator here,
+ * its name in `names`, and a `case` in Translation::add() with its own member function. A type left out of the `switch`
+ * does not compile (-Wswitch, an error in this project), and `names` must be as long as the enumeration.
+ */
+enum class Type {
+    coincident, horizontal, vertical, parallel, perpendicular, tangent, equal, symmetric, midpoint, concentric,
+    collinear, on, lock, length, horizontal_distance, vertical_distance, distance, radius, diameter, angle,
+    overall_length, major_diameter, minor_diameter, offset,
+    last_ // not a type: the count
+};
+
+struct TypeName {
+    std::string_view name;
+    Type type;
+};
+
+constexpr TypeName names[]{
+    {"coincident", Type::coincident}, {"horizontal", Type::horizontal}, {"vertical", Type::vertical},
+    {"parallel", Type::parallel}, {"perpendicular", Type::perpendicular}, {"tangent", Type::tangent},
+    {"equal", Type::equal}, {"symmetric", Type::symmetric}, {"midpoint", Type::midpoint},
+    {"concentric", Type::concentric}, {"collinear", Type::collinear}, {"on", Type::on}, {"lock", Type::lock},
+    {"length", Type::length}, {"horizontal_distance", Type::horizontal_distance},
+    {"vertical_distance", Type::vertical_distance}, {"distance", Type::distance}, {"radius", Type::radius},
+    {"diameter", Type::diameter}, {"angle", Type::angle}, {"overall_length", Type::overall_length},
+    {"major_diameter", Type::major_diameter}, {"minor_diameter", Type::minor_diameter}, {"offset", Type::offset},
+};
+static_assert(std::size(names) == static_cast<std::size_t>(Type::last_), "every constraint type has a name");
+
+/** One constraint on its way into a Model: its references sorted, its value placed, its rules added with its tag. */
+class Translation {
+  public:
+    Translation(Model &model, const Constraint &c, int tag) : m_(model), c_(c), tag_(tag), refs_(c.refs) {
+        // The references, sorted the way problem() reads them: points, then lines, circles, arcs and ellipses.
+        if (c.type != "offset")
+            std::stable_sort(refs_.begin(), refs_.end(), [&](const Ref &a, const Ref &b) {
+                return *shape_of(m_.sketch(), a) < *shape_of(m_.sketch(), b);
+            });
+    }
+
+    void add(Type type) {
+        if (type != Type::offset && c_.value)
+            value_ = m_.constant(*c_.value);
+        switch (type) {
+        case Type::coincident: same_point(m_.point_of(refs_[0]), m_.point_of(refs_[1])); break;
+        case Type::horizontal: aligned(true); break;
+        case Type::vertical: aligned(false); break;
+        case Type::parallel: rule(new GCS::ConstraintParallel(m_.line(refs_[0]), m_.line(refs_[1]))); break;
+        case Type::perpendicular: rule(new GCS::ConstraintPerpendicular(m_.line(refs_[0]), m_.line(refs_[1]))); break;
+        case Type::tangent: tangent_rule(); break;
+        case Type::equal: equal_rule(); break;
+        case Type::symmetric: symmetric(); break;
+        case Type::midpoint: midpoint(); break;
+        case Type::concentric: same_point(m_.circle(refs_[0]).center, m_.circle(refs_[1]).center); break;
+        case Type::collinear: collinear(); break;
+        case Type::on: on(); break;
+        case Type::lock: lock(); break;
+        case Type::length: {
+            auto &l = m_.line(refs_[0]);
+            rule(new GCS::ConstraintP2PDistance(l.p1, l.p2, value_));
+            break;
+        }
+        case Type::horizontal_distance: signed_distance(true); break;
+        case Type::vertical_distance: signed_distance(false); break;
+        case Type::distance: distance(); break;
+        case Type::radius: equal(m_.circle(refs_[0]).rad, value_); break;
+        case Type::diameter: equal(m_.circle(refs_[0]).rad, value_, 0.5); break;
+        case Type::angle: // from the first to the second
+            rule(new GCS::ConstraintL2LAngle(m_.line(c_.refs[0]), m_.line(c_.refs[1]), value_));
+            break;
+        case Type::overall_length: rule(overall_length(m_.circle(refs_[0]), m_.circle(refs_[1]), value_)); break;
+        case Type::major_diameter: rule(major_diameter(m_.ellipse(refs_[0]), value_)); break;
+        case Type::minor_diameter: equal(m_.ellipse(refs_[0]).radmin, value_, 0.5); break;
+        case Type::offset: offset(); break;
+        case Type::last_: break;
+        }
+    }
+
+  private:
+    Shape shape(std::size_t i) const { return *shape_of(m_.sketch(), refs_[i]); }
+    void rule(GCS::Constraint *r) { m_.add(r, tag_); }
+    void equal(double *a, double *b, double ratio = 1) { rule(new GCS::ConstraintEqual(a, b, ratio)); }
+    void same_point(GCS::Point a, GCS::Point b) {
+        equal(a.x, b.x);
+        equal(a.y, b.y);
+    }
+
+    void aligned(bool horizontal) {
+        auto a = refs_.size() == 1 ? m_.line(refs_[0]).p1 : m_.point_of(refs_[0]);
+        auto b = refs_.size() == 1 ? m_.line(refs_[0]).p2 : m_.point_of(refs_[1]);
+        if (horizontal)
+            equal(a.y, b.y);
+        else
+            equal(a.x, b.x);
+    }
+
+    void tangent_rule() {
+        if (shape(1) == Shape::spline) {
+            // the curve takes the direction by itself: see spline.h
+        } else if (shape(0) == Shape::line && shape(1) == Shape::ellipse) {
+            rule(new GCS::ConstraintEllipseTangentLine(m_.line(refs_[0]), m_.ellipse(refs_[1])));
+        } else {
+            const auto joined = joint(m_.sketch(), refs_[0].entity, refs_[1].entity);
+            const auto at = joined ? std::optional(m_.point_of({refs_[0].entity, joined->first})) : std::nullopt;
+            rule(shape(0) == Shape::line ? tangent(m_.line(refs_[0]), m_.circle(refs_[1]), at)
+                                         : tangent(m_.circle(refs_[0]), m_.circle(refs_[1]), at));
+        }
+    }
+
+    void equal_rule() {
+        if (shape(0) == Shape::line)
+            rule(new GCS::ConstraintEqualLineLength(m_.line(refs_[0]), m_.line(refs_[1])));
+        else
+            equal(m_.circle(refs_[0]).rad, m_.circle(refs_[1]).rad);
+    }
+
+    void symmetric() {
+        if (refs_.size() == 3 && shape(0) == Shape::line) { // the line comes first, then its two shapes
+            mirrored(m_.line(refs_[0]), refs_[1], refs_[2]);
+            return;
+        }
+        auto a = m_.point_of(refs_[0]);
+        auto b = m_.point_of(refs_[1]);
+        if (shape(2) == Shape::point) {
+            for (auto *r : halfway(a, b, m_.point_of(refs_[2])))
+                rule(r);
+        } else {
+            mirror_point(a, b, m_.line(refs_[2]));
+        }
+    }
+
+    void midpoint() {
+        auto p = m_.point_of(refs_[0]);
+        rule(new GCS::ConstraintPointOnPerpBisector(p, m_.line(refs_[1])));
+        rule(new GCS::ConstraintPointOnLine(p, m_.line(refs_[1])));
+    }
+
+    void collinear() {
+        auto &a = m_.line(refs_[0]);
+        auto &b = m_.line(refs_[1]);
+        rule(new GCS::ConstraintPointOnLine(b.p1, a));
+        rule(new GCS::ConstraintPointOnLine(b.p2, a));
+    }
+
+    void on() {
+        auto p = m_.point_of(refs_[0]);
+        if (shape(1) == Shape::line)
+            rule(new GCS::ConstraintPointOnLine(p, m_.line(refs_[1])));
+        else if (shape(1) == Shape::ellipse)
+            rule(new GCS::ConstraintPointOnEllipse(p, m_.ellipse(refs_[1])));
+        else
+            rule(new GCS::ConstraintP2PDistance(p, m_.circle(refs_[1]).center, m_.circle(refs_[1]).rad));
+    }
+
+    void lock() {
+        std::vector<double *> held;
+        if (refs_[0].spot == Spot::whole) {
+            held = m_.numbers_of(refs_[0]);
+        } else {
+            auto p = m_.point_of(refs_[0]);
+            held = {p.x, p.y};
+        }
+        for (std::size_t k = 0; k < held.size(); ++k) {
+            equal(held[k], m_.constant(c_.locked[k]));
+            if (tag_ >= 0)
+                m_.pin(held[k], c_.locked[k]);
+        }
+    }
+
+    /** Along x or along y between two points or the ends of a line, signed: the given order is kept. */
+    void signed_distance(bool horizontal) {
+        auto a = refs_.size() == 1 ? m_.line(refs_[0]).p1 : m_.point_of(c_.refs[0]);
+        auto b = refs_.size() == 1 ? m_.line(refs_[0]).p2 : m_.point_of(c_.refs[1]);
+        if (horizontal)
+            rule(new GCS::ConstraintDifference(a.x, b.x, value_));
+        else
+            rule(new GCS::ConstraintDifference(a.y, b.y, value_));
+    }
+
+    void distance() {
+        auto p = m_.point_of(refs_[0]);
+        if (shape(1) == Shape::point) {
+            auto q = m_.point_of(refs_[1]);
+            if (*value_ == 0)
+                same_point(p, q);
+            else
+                rule(new GCS::ConstraintP2PDistance(p, q, value_));
+        } else if (shape(1) == Shape::line) {
+            auto &l = m_.line(refs_[1]);
+            if (*value_ == 0)
+                rule(new GCS::ConstraintPointOnLine(p, l));
+            else
+                rule(new GCS::ConstraintP2LDistance(p, l, value_, left_of(l, p)));
+        } else if (*value_ == 0) {
+            rule(new GCS::ConstraintP2PDistance(p, m_.circle(refs_[1]).center, m_.circle(refs_[1]).rad));
+        } else {
+            rule(new GCS::ConstraintP2CDistance(p, m_.circle(refs_[1]), value_));
+        }
+    }
+
+    /** Copies that stay at a distance: with a value above 0 the second of a pair is on the left of the first, or larger. */
+    void offset() {
+        double *value = m_.constant(*c_.value);
+        for (std::size_t i = 0; i + 1 < c_.refs.size(); i += 2) {
+            const auto &from = c_.refs[i], &copy = c_.refs[i + 1];
+            const bool straight = m_.sketch().find(from.entity)->kind == Kind::line;
+            if (from.spot != Spot::whole) { // an end, which stays beside the other one's
+                auto &l = m_.line(from);
+                auto a = m_.point_of(from), b = m_.point_of(copy);
+                if (straight)
+                    rule(across(l, a, b));
+                else
+                    rule(same_way(m_.angle(from), m_.angle(copy)));
+            } else if (straight) {
+                auto &l = m_.line(from);
+                auto &other = m_.line(copy);
+                rule(to_left(l, other.p1, value));
+                rule(to_left(l, other.p2, value));
+            } else {
+                auto &a = m_.circle(from);
+                auto &b = m_.circle(copy);
+                same_point(a.center, b.center);
+                rule(new GCS::ConstraintDifference(a.rad, b.rad, value));
+            }
+        }
+    }
+
+    /** A point and its mirror image. */
+    void mirror_point(GCS::Point a, GCS::Point b, GCS::Line &axis) {
+        rule(across(axis, a, b));
+        rule(new GCS::ConstraintMidpointOnLine(a, b, axis.p1, axis.p2));
+    }
+
+    /** A circle, arc or ellipse and its mirror image. */
+    void mirrored(GCS::Line &axis, const Ref &from, const Ref &copy) {
+        const auto kind = m_.sketch().find(from.entity)->kind;
+        if (kind == Kind::ellipse) {
+            auto &a = m_.ellipse(from);
+            auto &b = m_.ellipse(copy);
+            mirror_point(a.center, b.center, axis);
+            mirror_point(a.focus1, b.focus1, axis);
+            equal(a.radmin, b.radmin);
+            return;
+        }
+        mirror_point(m_.circle(from).center, m_.circle(copy).center, axis);
+        equal(m_.circle(from).rad, m_.circle(copy).rad);
+        if (kind == Kind::arc) { // which runs the other way
+            auto &a = m_.arc(from);
+            auto &b = m_.arc(copy);
+            rule(mirrored_way(a.startAngle, b.endAngle, axis));
+            rule(mirrored_way(a.endAngle, b.startAngle, axis));
+        }
+    }
+
+    Model &m_;
+    const Constraint &c_;
+    int tag_;
+    std::vector<Ref> refs_;
+    double *value_ = nullptr;
+};
+
+} // namespace
+
+void add_rules(Model &model, const Constraint &c, int tag) {
+    const auto found = std::find_if(std::begin(names), std::end(names), [&](const TypeName &n) { return n.name == c.type; });
+    if (found == std::end(names))
+        throw std::logic_error("sketch solver: no rules for the constraint type " + c.type);
+    Translation(model, c, tag).add(found->type);
 }
 
 } // namespace sketch::gcs

@@ -1,9 +1,11 @@
 /**
  * @file
- * Rules that PlaneGCS does not have in the form that a sketch needs. For gcs_model.h only: PlaneGCS's types stay in these
- * files and solver.cpp (A-SOLV-1 K4).
+ * What a constraint becomes in PlaneGCS (add_rules), with the rules that PlaneGCS does not have in the form that a sketch
+ * needs. For gcs_model.* only: PlaneGCS's types stay in these files and solver.cpp (A-SOLV-1 K4).
  */
 #pragma once
+
+#include "core/sketch/sketch.h"
 
 #include <Sketcher/App/planegcs/GCS.h>
 
@@ -11,6 +13,15 @@
 #include <optional>
 
 namespace sketch::gcs {
+
+class Model;
+
+/**
+ * Adds the rules of one driving constraint to `model`, all with `tag` (its place in the sketch plus 1, or below 0 for a
+ * wish). The one place where a constraint type is translated: a type it does not know throws std::logic_error, since
+ * problem() has refused such a sketch before a Model is built.
+ */
+void add_rules(Model &model, const Constraint &c, int tag);
 
 /** Which side of a line a point is on: true on the left, seen from start to end. */
 bool left_of(const GCS::Line &line, const GCS::Point &point);

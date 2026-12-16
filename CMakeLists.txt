@@ -31,7 +31,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/o
     src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
     src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
     src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
-    src/core/sketch/freedom.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/regions.cpp
+    src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/regions.cpp
     src/core/sketch/shapes.cpp src/core/sketch/sketch.cpp
     src/core/sketch/sketch_json.cpp src/core/sketch/solver.cpp src/core/sketch/spline.cpp src/core/sketch/steps.cpp src/core/sketch/suggest.cpp src/core/sketch/views.cpp
     src/core/title.cpp src/core/units.cpp src/core/zip.cpp
