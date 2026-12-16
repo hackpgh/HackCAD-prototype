@@ -46,7 +46,7 @@ Offer offer(const Sketch &s, const Pointing &pointing) {
     return std::get<Offer>(std::move(made));
 }
 Offer offer(const Sketch &s, const std::vector<Ref> &refs, Vec at) {
-    Pointing pointing{.at = at};
+    Pointing pointing{.picks = {}, .at = at};
     for (const auto &ref : refs)
         pointing.picks.push_back({ref});
     return offer(s, pointing);
@@ -252,7 +252,7 @@ TEST(sketch_dimension, an_angle_keeps_its_side) {
     auto kept = std::get<sketch::Ruled>(sketch::add_rule(s, {.type = "angle", .items = {one.items[0].ref, one.items[1].ref}, .value = one.rule.value}, plain)).sketch;
     const auto id = kept.constraints.back().id;
     for (const double angle : {120.0, 179.0, 181.0, 270.0, 350.0, 200.0, 90.0, 10.0}) {
-        kept = std::get<sketch::Ruled>(sketch::add_rule(kept, {.value = angle * PI / 180, .rule = id}, plain)).sketch;
+        kept = std::get<sketch::Ruled>(sketch::add_rule(kept, {.type = {}, .items = {}, .value = angle * PI / 180, .rule = id}, plain)).sketch;
         const auto &at = kept.find("line-2")->numbers;
         EXPECT_NEAR(std::remainder(degrees(std::atan2(at[3] - at[1], at[2] - at[0])) - angle, 360), 0, 1e-6) << angle;
     }
@@ -381,7 +381,7 @@ TEST(sketch_dimension, what_measures_becomes_what_holds) {
     rule(s, "length", {whole("line-1")}, 60);
     s.constraints.back().driving = false;
     const auto id = s.constraints.back().id, half = s.constraints[s.constraints.size() - 2].id;
-    const auto again = [&](const Sketch &of) { return std::get<sketch::Ruled>(sketch::add_rule(of, {.value = 60, .rule = id}, plain)); };
+    const auto again = [&](const Sketch &of) { return std::get<sketch::Ruled>(sketch::add_rule(of, {.type = {}, .items = {}, .value = 60, .rule = id}, plain)); };
     const auto first = again(s);
     EXPECT_FALSE(first.sketch.constraints.back().driving);
     auto other = s;
