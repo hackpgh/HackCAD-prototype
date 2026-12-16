@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (20)
+## Partly implemented (18)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -17,7 +17,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-SKT-005 | A sketch attaches to a plane or to any flat face | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
-| R-SKT-012 | Splines and rounded sketch corners | 0.10.1 | 0.10.1 | 2026-12-15 | #168 |
 | R-SKT-013 | Offset, trim and extend | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
 | R-SKT-014 | Mirrored and patterned shapes follow the original | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -27,7 +26,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
-| R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #168 |
 
 ## Not started (320)
 
@@ -354,7 +352,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (44)
+## Implemented (46)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -393,6 +391,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-009 | Draw slots, polygons and ellipses | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-010 | Obvious rules are added while drawing | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-011 | Closed outlines become regions | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
+| R-SKT-012 | Splines and rounded sketch corners | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
@@ -402,3 +401,4 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.8.9 | 0.8.9 | 2026-12-15 | #156 |
 | R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
+| R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |

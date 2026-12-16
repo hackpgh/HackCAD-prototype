@@ -121,7 +121,7 @@ A double-click on a spline adds a point there. Delete or Backspace takes selecte
 | Test | What it checks |
 |---|---|
 | `SketchShapes.*` | Every shape: coordinates, rules, dimensions, areas, refusals (R-SKT-008, R-SKT-009) |
-| `SketchSuggest.*` | Which rules are found, their order, none twice, the origin, closing an outline (R-SKT-010) |
+| `SketchSuggest.*` | Which rules are found, their order, none twice, the origin, closing an outline (R-SKT-010); a spline within 3° of a line becomes tangent to it, one 5° off does not (R-SKT-012 TC-8) |
 | `sketch_spline.*` | Points, curvature, tangent ends, adding and removing points, closing, dividing an area (R-SKT-012) |
 | `SketchRegions.*` | Holes, names, cuts, crossings, ends that nearly meet (R-SKT-011) |
 | `sketch_commands.*` | The same through `hc_execute` and `hc_query`; undo; a large sketch |

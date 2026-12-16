@@ -29,8 +29,6 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - Test: `ctest --test-dir build`
 - Test with a preset: `ctest --preset mac-arm64` (also `linux-x64`, `win-x64`). The presets need Ninja and `VCPKG_ROOT`.
 - Qt 6.8 or newer that is installed is used when its folder is in `CMAKE_PREFIX_PATH`; otherwise vcpkg builds Qt too.
-- Followed on a Mac on 15 December 2026 in a fresh build folder (`cmake -S . -B build/audit168 -G Ninja`, `VCPKG_ROOT` set, Qt 6.12.1 in
-  `CMAKE_PREFIX_PATH`): configure, a build of 333 steps, and `ctest` with 401 tests, of which 398 passed, 2 were skipped and 1 failed. `build.comment_report` is skipped
-  without Doxygen and the drag benchmark is skipped in a build without optimisation. The failed one is `screen_clauses`: the design of SCR-PARAM-01,
-  SCR-SHELL-06 and SCR-SKETCH-01 changed in the audit of #168, and the copy in `tests/shell/screens/clauses.json` has to be made again with
-  `python3 tools/screen_clauses.py` (see [Screens and mockups](architecture/screens.md)).
+- Followed on a Mac on 15 December 2026 (`cmake --preset mac-arm64`, `VCPKG_ROOT` set, Qt 6.12.1 in `CMAKE_PREFIX_PATH`): `ctest` with all tests passed except
+  `build.comment_report`, which is skipped without Doxygen. The copy of the design in `tests/shell/screens/clauses.json` was made again with
+  `python3 tools/screen_clauses.py` after the audit of #168 (see [Screens and mockups](architecture/screens.md)).
