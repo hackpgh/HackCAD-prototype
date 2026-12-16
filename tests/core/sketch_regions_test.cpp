@@ -119,8 +119,8 @@ TEST(SketchRegions, curves_that_cut_each_other_make_the_smallest_areas) {
     split.entities.back().construction = true;
     EXPECT_EQ(regions(split).list.size(), 1u);
     split.entities.back().construction = false;
-    split.entities.back().reference = true;
-    EXPECT_EQ(regions(split).list.size(), 1u);
+    split.entities.back().reference = true; // an edge from elsewhere bounds like a drawn one (R-SKT-026 C6)
+    EXPECT_EQ(regions(split).list.size(), 2u);
 }
 
 TEST(SketchRegions, ends_must_meet) {

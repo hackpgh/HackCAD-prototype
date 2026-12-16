@@ -2,6 +2,7 @@
 
 #include "drawing.h"
 #include "sketch_geometry.h"
+#include "sketch_project.h"
 #include "sketch_rule_kinds.h"
 #include "sketch_targets.h"
 #include "theme.h"
@@ -125,6 +126,22 @@ bool SketchConstrain::release(const QMouseEvent &event) {
     lock->setEnabled(place == SelectionPlace::loose);
     if (place == SelectionPlace::placed)
         lock->setText(tr("Lock position · Already in place"));
+    QStringList selected;
+    for (const auto &item : m_picks.items())
+        selected << item.entity;
+    const auto links = m_sketch && !selected.isEmpty() ? linksOf(*m_sketch, selected) : QList<SketchLink>();
+    if (!links.isEmpty()) {
+        menu->addSeparator();
+        auto *pick = menu->addAction(tr("Pick a new source"), this, [this, id = links.first().entity] { emit sourceWanted(id); });
+        pick->setObjectName(QStringLiteral("pickSource"));
+        pick->setEnabled(links.size() == 1);
+        QStringList ids;
+        for (const auto &link : links)
+            ids << link.entity;
+        auto *end = menu->addAction(links.size() == 1 ? tr("Break link") : tr("Break %n links", nullptr, int(links.size())), this,
+                                    [this, ids] { emit breakWanted(ids); });
+        end->setObjectName(QStringLiteral("breakLink"));
+    }
     menu->popup(point);
     return true;
 }

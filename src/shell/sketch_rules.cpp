@@ -18,10 +18,11 @@ QStringList strings(const QJsonValue &array) {
 }
 
 ShapeState stateNamed(const QString &name) {
-    return name == QLatin1String("defined")     ? ShapeState::Defined
-           : name == QLatin1String("conflict")  ? ShapeState::Conflict
-           : name == QLatin1String("projected") ? ShapeState::Projected
-                                                : ShapeState::Free;
+    return name == QLatin1String("defined")       ? ShapeState::Defined
+           : name == QLatin1String("conflict")    ? ShapeState::Conflict
+           : name == QLatin1String("projected")   ? ShapeState::Projected
+           : name == QLatin1String("source lost") ? ShapeState::Lost
+                                                  : ShapeState::Free;
 }
 
 QList<SketchDirection> directions(const QJsonValue &array) {

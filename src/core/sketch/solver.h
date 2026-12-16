@@ -69,6 +69,12 @@ struct Analysis {
 /** Analyses a sketch. Reference geometry is fixed, and construction geometry counts as any other (R-SKT-002 C5). */
 Analysis analyse(const Sketch &sketch);
 
+/**
+ * The IDs of the driving constraints that the geometry does not meet where it is. None after a solve; a source of projected
+ * geometry can move to where the constraints cannot follow, which analyse() does not tell (R-SKT-026 C4).
+ */
+std::vector<std::string> unmet(const Sketch &sketch);
+
 /** What a member would fix to define a shape, in the order in which the sentence names it (R-SKT-021 C1). */
 enum class Quantity { width, height, length, diameter, radius, angle, position, horizontal_position, vertical_position };
 

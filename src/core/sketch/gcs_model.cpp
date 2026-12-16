@@ -216,6 +216,20 @@ std::vector<std::string> Model::conflicting() const {
 }
 
 
+std::vector<std::string> Model::unmet() const {
+    GCS::VEC_I tags;
+    const auto look = [&](GCS::Constraint *rule) {
+        if (rule->getTag() > arc_rules && !(std::abs(rule->error()) <= seen_miss))
+            tags.push_back(rule->getTag());
+    };
+    for (auto *rule : rules_)
+        look(rule);
+    for (const auto &rule : fixed_)
+        look(rule.get());
+    return ids_of(tags);
+}
+
+
 std::vector<std::string> Model::redundant() const {
     GCS::VEC_I tags;
     system_.getRedundant(tags);

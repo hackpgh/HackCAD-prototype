@@ -81,6 +81,7 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     connect(&m_note, &SketchNote::changed, this, &SketchMode::changed);
     connect(&m_helpers->drawing, &SketchTools::said, this, &SketchMode::say);
     connect(&m_helpers->edits, &SketchEdits::said, this, &SketchMode::say);
+    connect(&m_helpers->projecting, &SketchProject::said, this, &SketchMode::say);
     const auto next = [this] {
         share();
         m_note.moveOn();
@@ -88,6 +89,7 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     };
     connect(&m_helpers->drawing, &SketchTools::changed, this, next);
     connect(&m_helpers->edits, &SketchEdits::changed, this, next);
+    connect(&m_helpers->projecting, &SketchProject::changed, this, next);
     connect(&m_helpers->picks, &SketchPicks::said, this, &SketchMode::say);
     connect(&m_helpers->picks, &SketchPicks::selectedAlone, &selection, [&selection] { selection.clear(); });
     connect(&m_helpers->picks, &SketchPicks::changed, this, [this] {
@@ -114,6 +116,11 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     });
     connect(&m_helpers->constrain, &SketchConstrain::said, this, &SketchMode::say);
     connect(&m_helpers->constrain, &SketchConstrain::constructionWanted, this, &SketchMode::switchConstruction);
+    connect(&m_helpers->constrain, &SketchConstrain::breakWanted, &m_helpers->projecting, &SketchProject::breakLinks);
+    connect(&m_helpers->constrain, &SketchConstrain::sourceWanted, this, [this](const QString &entity) {
+        m_helpers->picks.clear();
+        m_helpers->projecting.pickSource(entity, m_rules->nameOf(entity));
+    });
     connect(&m_helpers->constrain, &SketchConstrain::repeatWanted, this, [this] {
         if (m_last.isEmpty())
             say(tr("Space repeats the last tool. Pick one first, or select shapes to see which rules fit"));
@@ -138,7 +145,10 @@ SketchMode::~SketchMode() {
 QString SketchMode::tool() const {
     if (!m_helpers)
         return {};
-    return m_helpers->edits.active().isEmpty() ? m_helpers->drawing.active() : m_helpers->edits.active();
+    for (const auto &tool : {m_helpers->edits.active(), m_helpers->drawing.active()})
+        if (!tool.isEmpty())
+            return tool;
+    return m_helpers->projecting.active();
 }
 
 QString SketchMode::hint() const {
@@ -164,22 +174,53 @@ QString SketchMode::hint() const {
         return m_helpers->edits.hint();
     if (!m_helpers->drawing.active().isEmpty())
         return m_helpers->drawing.hint();
+    if (!m_helpers->projecting.active().isEmpty())
+        return m_helpers->projecting.hint();
     if (m_helpers->picks.hasSpline())
         return tr("Double-click a spline to add a point · Delete takes the selected points away");
     if (!m_rules->chosen().isEmpty())
         return tr("Delete removes this rule · The eye in the list hides its mark · Esc selects nothing");
+    if (const auto link = linkHint(); !link.isEmpty())
+        return link;
     if (const auto freedom = sayFreedom(*m_rules, m_helpers->picks.items()); !freedom.isEmpty())
         return tr("%1 · Space shows the rules that fit").arg(freedom);
     if (!m_helpers->picks.items().isEmpty())
         return tr("Space shows the rules that fit · Shift-click selects more · Esc selects nothing");
     if (const auto conflict = m_rules->conflict(); !conflict.isEmpty())
         return conflict;
+    if (const auto lost = lostHint(); !lost.isEmpty())
+        return lost;
     return m_sketch->entities.isEmpty() ? tr("Pick a tool and draw your first shape")
                                         : tr("Click selects, a drag moves what the rules let move · Enter or Esc finishes the sketch");
 }
 
 /** Whether an outline crosses itself and nobody is in the middle of the next shape. */
 bool SketchMode::isCrossing() const { return m_sketch && !m_sketch->crossings.isEmpty() && !m_helpers->drawing.isDrawing() && !m_helpers->edits.hasBegun(); }
+
+/** Says how many projected edges lost their source, SCR-SKETCH-01.S6, while nothing else is going on; empty when none did. */
+QString SketchMode::lostHint() const {
+    if (!m_sketch || !tool().isEmpty() || !m_helpers->picks.items().isEmpty() || !m_rules->chosen().isEmpty())
+        return {};
+    const auto links = linksOf(*m_sketch);
+    const auto lost = std::count_if(links.begin(), links.end(), [](const SketchLink &link) { return link.isLost; });
+    if (lost == 0)
+        return {};
+    return lost == 1 ? tr("1 projected edge lost its source · Right-click it to pick a new one, or to break the link")
+                     : tr("%1 projected edges lost their source · Right-click one to pick a new one, or to break the link").arg(lost);
+}
+
+/** Says what a projected shape is and what can be done with it, when one is all that is selected. */
+QString SketchMode::linkHint() const {
+    const auto &items = m_helpers->picks.items();
+    const auto links = items.size() == 1 ? linksOf(*m_sketch, {items[0].entity}) : QList<SketchLink>();
+    if (links.isEmpty())
+        return {};
+    auto name = m_rules->nameOf(links[0].entity);
+    if (!name.isEmpty())
+        name[0] = name[0].toUpper();
+    return links[0].isLost ? tr("%1 lost its source · Right-click it to pick a new one, or to break the link").arg(name)
+                           : tr("%1 follows the part · Space shows the rules that fit · Right-click breaks the link").arg(name);
+}
 
 void SketchMode::useTool(const QString &tool) {
     if (!m_sketch)
@@ -190,6 +231,9 @@ void SketchMode::useTool(const QString &tool) {
     m_rules->keepOld();
     if (!tool.isEmpty())
         m_last = tool;
+    const bool isProject = SketchProject::has(tool);
+    if (!isProject)
+        m_helpers->projecting.use(false);
     if (SketchEdits::has(tool)) {
         const auto whole = m_helpers->picks.selected();
         QStringList selected; // as the sketch has them
@@ -201,7 +245,11 @@ void SketchMode::useTool(const QString &tool) {
         m_helpers->edits.use(tool, selected);
     } else {
         m_helpers->edits.use({});
-        m_helpers->drawing.use(tool);
+        m_helpers->drawing.use(isProject ? QString() : tool);
+        if (isProject) {
+            m_helpers->picks.clear();
+            m_helpers->projecting.use(true);
+        }
     }
 }
 
@@ -245,7 +293,7 @@ void SketchMode::showStates() {
 
 /** Enter in the view, SCR-SKETCH-01.I2: first for what is being drawn. */
 void SketchMode::enter() {
-    if (isPicking() || !(m_helpers->clash.enter() || m_helpers->edits.enter() || m_helpers->drawing.enter()))
+    if (isPicking() || !(m_helpers->clash.enter() || m_helpers->edits.enter() || m_helpers->drawing.enter() || m_helpers->projecting.escape()))
         finish();
 }
 
@@ -255,6 +303,7 @@ void SketchMode::share() {
     m_helpers->picks.setShown(isOpen);
     m_helpers->drawing.setShown(isOpen && m_helpers->edits.active().isEmpty());
     m_helpers->edits.setShown(isOpen);
+    m_helpers->projecting.setShown(isOpen && m_helpers->edits.active().isEmpty());
     m_helpers->picks.setSketch(m_sketch);
     m_helpers->marks.setShown(isOpen);
     m_helpers->marks.setSketch(m_sketch);
@@ -544,6 +593,7 @@ void SketchMode::open(const QString &sketch) {
     m_canvas.show(m_sketch);
     m_helpers->drawing.setSketch(m_sketch);
     m_helpers->edits.setSketch(m_sketch);
+    m_helpers->projecting.setSketch(m_sketch);
     share();
     m_helpers->enter.setEnabled(true);
     m_helpers->view.setFocus();
@@ -594,6 +644,7 @@ void SketchMode::leave() {
     closeOffer();
     m_helpers->drawing.setSketch({});
     m_helpers->edits.setSketch({});
+    m_helpers->projecting.setSketch({});
     m_helpers->picks.clear();
     m_rules->read({});
     share();
@@ -612,6 +663,7 @@ void SketchMode::pickFace() {
     m_rules->keepOld();
     m_helpers->drawing.use({});
     m_helpers->edits.use({});
+    m_helpers->projecting.use(false);
     m_picking = Picking::attach;
     m_note.clear();
     share();
@@ -631,7 +683,8 @@ void SketchMode::escape() {
         emit changed();
     } else if (!m_sketch) {
         m_tools.endActive();
-    } else if (!m_helpers->picks.cancelDrag() && !m_helpers->view.cancelDrag() && !m_rules->keepOld() && !m_helpers->edits.escape() && !m_helpers->drawing.escape()) {
+    } else if (!m_helpers->picks.cancelDrag() && !m_helpers->view.cancelDrag() && !m_rules->keepOld() && !m_helpers->edits.escape() && !m_helpers->drawing.escape() &&
+               !m_helpers->projecting.escape()) {
         if (!m_rules->chosen().isEmpty())
             return m_rules->choose({});
         if (m_helpers->picks.clear())
@@ -657,6 +710,7 @@ void SketchMode::read() {
     m_canvas.show(m_sketch);
     m_helpers->drawing.setSketch(m_sketch);
     m_helpers->edits.setSketch(m_sketch);
+    m_helpers->projecting.setSketch(m_sketch);
     share();
     if (moved)
         look();

@@ -63,9 +63,16 @@ Place place_of(const Model &model, const Feature &sketch);
 /** The feature with an ID, in any part; null when there is none. */
 std::shared_ptr<const Feature> feature_of(const Model &model, std::string_view id);
 
+/** Whether a feature may have another shape than before, or is gone, or new. */
+bool has_changed(const Model &before, const Model &after, const std::string &feature);
+
+/** Whether a sketch may lie on another plane than before. */
+bool may_have_moved(const Model &before, const Feature &was, const Model &after, const Feature &is);
+
 /**
  * To be called after every command. A sketch that has just lost what it was attached to gets the plane it had
- * (`lastPlane` in its settings); one that has found it again forgets that plane.
+ * (`lastPlane` in its settings); one that has found it again forgets that plane. Then the projected edges follow their
+ * sources (projection.h).
  */
 void settle(const Model &before, Model &after);
 

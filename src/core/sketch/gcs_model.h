@@ -31,6 +31,7 @@
 namespace sketch::gcs {
 
 inline constexpr double tolerance = 1e-6; // mm and rad (R-SKT-001 C3)
+inline constexpr double seen_miss = 1e-4;  // mm and rad: a constraint that misses by more is not met, however the numbers were rounded
 inline constexpr int most_iterations = 100; // R-SKT-001 C4
 inline constexpr int newton_steps = 8;             // of Model::newton()
 inline constexpr int closest_rounds = 40;          // of Model::closest()
@@ -102,6 +103,8 @@ class Model {
     /** Constraint IDs for PlaneGCS tags, in the order of the sketch. */
     std::vector<std::string> ids_of(GCS::VEC_I tags) const;
     std::vector<std::string> conflicting() const;
+    /** The constraints that the numbers do not meet as they are: after a source moved to where they cannot follow. */
+    std::vector<std::string> unmet() const;
     std::vector<std::string> redundant() const;
 
     /**

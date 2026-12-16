@@ -145,8 +145,8 @@ void SketchMarks::layOut(render::View &view) {
         const auto state = m_rules.stateOf(entity[QLatin1String("id")].toString());
         if (state == ShapeState::Conflict)
             warn(middleOf(entity), {});
-        else if (state == ShapeState::Projected)
-            m_marks.push_back({{}, {QStringLiteral("link"), sight.seen(middleOf(entity))}, {}});
+        else if (isLinked(state))
+            m_marks.push_back({{}, {state == ShapeState::Lost ? QStringLiteral("broken link") : QStringLiteral("link"), sight.seen(middleOf(entity))}, {}});
     }
     std::vector<SketchSign> signs;
     signs.reserve(m_marks.size());

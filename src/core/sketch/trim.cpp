@@ -39,8 +39,6 @@ std::variant<Target, Refused> target(const Sketch &sketch, const Ask &ask, const
     }
     if (!found || (ask.entities.empty() && least > std::max(ask.reach, SAME)))
         return Refused{none};
-    if (found->entity->reference)
-        return Refused{"This comes from outside the sketch and can't be changed here"};
     return *found;
 }
 
@@ -150,6 +148,8 @@ Edit trim(const Sketch &sketch, const Ask &ask) {
         return *no;
     const auto &at = std::get<Target>(found);
     const auto &entity = *at.entity;
+    if (entity.reference) // it follows its source, so a piece of it cannot go, but all of it can
+        return without(sketch, entity);
     if (entity.kind == Kind::spline) {
         std::size_t count = 0;
         for (const auto &curve : curves_of(sketch, entity))
@@ -237,6 +237,8 @@ Edit extend(const Sketch &sketch, const Ask &ask) {
     const auto found = target(sketch, ask, "Point at the end to make longer");
     if (const auto *no = std::get_if<Refused>(&found))
         return *no;
+    if (std::get<Target>(found).entity->reference)
+        return Refused{"This comes from outside the sketch and can't be changed here"};
     const auto &at = std::get<Target>(found);
     const auto &entity = *at.entity;
     const auto &curve = at.curve;

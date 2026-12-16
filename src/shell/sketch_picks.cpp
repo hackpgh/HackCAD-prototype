@@ -279,6 +279,8 @@ void SketchPicks::drag(const QPointF &at) {
     if (m_drag->group.isEmpty()) {
         if (QLineF(m_drag->pressed, at).length() < QApplication::startDragDistance())
             return;
+        if (entityOf(m_sketch->entities, m_drag->pick.entity).contains(QLatin1String("source")))
+            return emit said(tr("A projected shape follows its part and cannot be dragged. Right-click it to break the link"));
         m_drag->group = newId();
     }
     const auto to = sight().under(at);

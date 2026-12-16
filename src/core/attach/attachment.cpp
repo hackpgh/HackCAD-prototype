@@ -1,5 +1,6 @@
 #include "core/attach/attachment.h"
 
+#include "core/attach/projection.h"
 #include "core/bodies.h"
 
 #include <algorithm>
@@ -79,12 +80,6 @@ std::string source_of(const json::Value &attachment) {
         if (const auto *feature = text(*face, "feature"))
             return *feature;
     return "";
-}
-
-/** Whether a feature may have another shape than before. */
-bool moved(const Model &before, const Model &after, const std::string &id) {
-    const auto was = feature_of(before, id), is = feature_of(after, id);
-    return was != is || (is && !is->formulas.empty() && before.parameters != after.parameters);
 }
 
 } // namespace
@@ -192,6 +187,21 @@ Place place_of(const Model &model, const Feature &sketch) {
     return {{plane.value_or(origin_plane("top")), 0, 0}, true};
 }
 
+bool has_changed(const Model &before, const Model &after, const std::string &feature) {
+    const auto was = feature_of(before, feature), is = feature_of(after, feature);
+    return was != is || (is && !is->formulas.empty() && before.parameters != after.parameters);
+}
+
+bool may_have_moved(const Model &before, const Feature &was, const Model &after, const Feature &is) {
+    const auto a = was.params.find("attachment"), b = is.params.find("attachment");
+    if ((a == was.params.end()) != (b == is.params.end()))
+        return true;
+    if (b == is.params.end())
+        return false;
+    const auto source = source_of(b->second);
+    return json::write(a->second) != json::write(b->second) || (!source.empty() && has_changed(before, after, source));
+}
+
 void settle(const Model &before, Model &after) {
     for (auto &part : after.parts) {
         std::shared_ptr<Part> changed; // a copy, made for the first sketch that needs it
@@ -201,7 +211,7 @@ void settle(const Model &before, Model &after) {
             if (sketch->type != "sketch" || attachment == sketch->params.end())
                 continue;
             const auto source = source_of(attachment->second);
-            if (source.empty() || !moved(before, after, source))
+            if (source.empty() || !has_changed(before, after, source))
                 continue;
             const bool lost = std::holds_alternative<std::string>(resolve(after, attachment->second));
             const bool knows = sketch->params.contains("lastPlane");
@@ -224,6 +234,7 @@ void settle(const Model &before, Model &after) {
         if (changed)
             part = std::move(changed);
     }
+    follow_sources(before, after);
 }
 
 } // namespace core::attach

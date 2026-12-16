@@ -38,6 +38,8 @@ Solution solve_quick(const Sketch &sketch) {
     return {Status::solved, model.result(), {}};
 }
 
+std::vector<std::string> unmet(const Sketch &sketch) { return problem(sketch) ? std::vector<std::string>{} : Model(sketch, 0).unmet(); }
+
 Analysis analyse(const Sketch &sketch) { return analyse(sketch, {}).analysis; }
 
 Report analyse(const Sketch &sketch, const std::vector<Figure> &figures) {

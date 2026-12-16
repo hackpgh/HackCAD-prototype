@@ -32,6 +32,20 @@ std::size_t size_of(Kind kind);
 /** `point`, `line`, `circle`, `arc`, `ellipse` or `spline`. */
 const char *name_of(Kind kind);
 
+/** The edge of a body that a projected entity follows (R-SKT-026 C3). Holds no number of the kernel and no coordinate. */
+struct Source {
+    std::string feature; ///< The ID of the step that made the body, such as `extrude-1`.
+    std::string path;    ///< The names of the two faces that meet in the edge, sorted and joined with `+` (R-HIST-004 C5).
+    bool hole = false;   ///< Whether it is the edge of a hole, which has a name of its own.
+    bool lost = false;   ///< Nothing has that name now; the entity stays where it was (R-SKT-027 C1).
+    /** What the part is called. Files have it only of a lost source, whose part may be gone; otherwise who reads a sketch of a
+     * model fills it in. */
+    std::string part = {};
+
+    /** Whether both mean the same edge. */
+    bool same(const Source &other) const { return feature == other.feature && path == other.path; }
+};
+
 /** One piece of geometry. */
 struct Entity {
     std::string id; ///< Given once and never changed, such as `line-3`.
@@ -41,6 +55,8 @@ struct Entity {
     bool reference = false;      ///< Projected from elsewhere: it is never moved, and has no freedom.
     /** Of a spline: the IDs of its points in their order; the first one again at the end when it is closed (R-SKT-012). */
     std::vector<std::string> through = {};
+    /** Of reference geometry, what it follows. The points of a projected spline have none: the spline has it. */
+    std::optional<Source> source = {};
 };
 
 /** Which part of an entity a constraint or a drag means. */

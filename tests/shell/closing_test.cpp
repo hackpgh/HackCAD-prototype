@@ -79,12 +79,17 @@ struct Parts {
 // Opens the sketch and begins something in it, where the test is about that.
 void work(SketchMode &mode, Viewport &view, const QString &doing) {
     if (doing != u"a sketch is open" && doing != u"an edit has begun" && doing != u"T is held" && doing != u"T cuts" &&
-        doing != u"the card is open")
+        doing != u"the card is open" && doing != u"edges are projected")
         return;
     mode.open(u"sketch-1"_s);
     if (doing == u"an edit has begun") {
         mode.useTool(u"fillet"_s);
         QCOMPARE(mode.tool(), u"fillet"_s);
+    }
+    if (doing == u"edges are projected") {
+        mode.useTool(u"project"_s);
+        QCOMPARE(mode.tool(), u"project"_s);
+        QTest::mousePress(&view, Qt::LeftButton, {}, {100, 100});
     }
     if (doing == u"T is held" || doing == u"T cuts") {
         QTest::keyPress(&view, Qt::Key_T);
@@ -156,7 +161,7 @@ private slots:
 
 void ClosingTest::theViewGoesFirst_data() {
     QTest::addColumn<QString>("doing");
-    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the card is open", "the tool Sketch is on"})
+    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the card is open", "edges are projected", "the tool Sketch is on"})
         QTest::newRow(doing) << QString::fromLatin1(doing);
 }
 
@@ -338,7 +343,7 @@ void ClosingTest::theParametersAndTheView() {
 
 void ClosingTest::theWindowCloses_data() {
     QTest::addColumn<QString>("doing");
-    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the card is open", "the tool Sketch is on", "planes are offered", "something is selected", "the parameters are open", "a sketch waits to open"})
+    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the card is open", "edges are projected", "the tool Sketch is on", "planes are offered", "something is selected", "the parameters are open", "a sketch waits to open"})
         QTest::newRow(doing) << QString::fromLatin1(doing);
 }
 

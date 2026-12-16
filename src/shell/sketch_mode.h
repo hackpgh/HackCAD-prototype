@@ -43,7 +43,7 @@ public:
     /** What the hint bar says now; empty when neither of both is going on. */
     QString hint() const;
     /** Whether the hint is for everybody, as it says how to go on or what is wrong. */
-    bool hintIsNeeded() const { return isPicking() || !m_note.text().isEmpty() || m_rules->question() || isCrossing(); }
+    bool hintIsNeeded() const { return isPicking() || !m_note.text().isEmpty() || m_rules->question() || isCrossing() || !lostHint().isEmpty(); }
     /** The drawing tool that is on; empty for none. */
     QString tool() const;
     /** The tools, and what is selected in the sketch. These and the marks are there as long as the view is. */
@@ -52,6 +52,7 @@ public:
     const SketchPicks &picks() const { return m_helpers->picks; }
     /** The rules of the open sketch, their marks in the view, and the ways to more of them. */
     SketchRules &rules() const { return *m_rules; }
+    const SketchProject &projecting() const { return m_helpers->projecting; }
     SketchMarks &marks() const { return m_helpers->marks; }
     SketchConstrain &constrain() const { return m_helpers->constrain; }
     /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */
@@ -115,6 +116,8 @@ private:
     void showStates();
     void removeUnused(const QString &sketch);
     bool isCrossing() const;
+    QString lostHint() const;
+    QString linkHint() const;
     void say(const QString &note);
     std::optional<Target> targetAt(const QPointF &at) const;
     std::optional<render::Vec3> pointOf(const render::Item &face) const;

@@ -15,6 +15,7 @@
         { "$ref": "#/$defs/command:add_rule" },
         { "$ref": "#/$defs/command:add_sketch" },
         { "$ref": "#/$defs/command:attach_sketch" },
+        { "$ref": "#/$defs/command:break_link" },
         { "$ref": "#/$defs/command:change_rule" },
         { "$ref": "#/$defs/command:create_part" },
         { "$ref": "#/$defs/command:delete_feature" },
@@ -29,6 +30,8 @@
         { "$ref": "#/$defs/command:lock_position" },
         { "$ref": "#/$defs/command:move_parameter" },
         { "$ref": "#/$defs/command:paste_parameters" },
+        { "$ref": "#/$defs/command:project_edges" },
+        { "$ref": "#/$defs/command:relink_edge" },
         { "$ref": "#/$defs/command:remove_rules" },
         { "$ref": "#/$defs/command:rename_feature" },
         { "$ref": "#/$defs/command:rename_parameter" },
@@ -231,6 +234,52 @@
           "properties": {
             "feature": { "$ref": "#/$defs/id" },
             "items": { "$ref": "#/$defs/sketch_items" }
+          }
+        }
+      }
+    },
+    "command:project_edges": {
+      "description": "Adds edges of bodies to a sketch, projected at right angles on its plane and linked to the edge, which they follow at every rebuild (R-SKT-026). An edge that the sketch has already is left out. It is refused when no edge is left, when one depends on the sketch itself, and when one cannot be found.",
+      "properties": {
+        "type": { "const": "project_edges" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "edges"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "edges": { "$ref": "#/$defs/edge_names" }
+          }
+        }
+      }
+    },
+    "command:relink_edge": {
+      "description": "Gives a projected edge another source, with its rules and sizes kept (R-SKT-027). It is refused when the new one has another form, and when the rules cannot hold on it.",
+      "properties": {
+        "type": { "const": "relink_edge" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "entity", "edge"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "entity": { "$ref": "#/$defs/id" },
+            "edge": { "$ref": "#/$defs/edge_name" }
+          }
+        }
+      }
+    },
+    "command:break_link": {
+      "description": "Makes projected edges ordinary shapes, locked where they are; their rules and sizes stay (R-SKT-027).",
+      "properties": {
+        "type": { "const": "break_link" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "entities"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "entities": { "$ref": "#/$defs/ids" }
           }
         }
       }
@@ -704,6 +753,14 @@
       "additionalProperties": false,
       "properties": { "feature": { "$ref": "#/$defs/id" }, "path": { "$ref": "#/$defs/id" } }
     },
+    "edge_name": {
+      "description": "An edge by the step that made it and the paths of the two faces that meet in it, sorted and joined with +, such as extrude-1/line-2/side+extrude-1/profile/end (R-HIST-004).",
+      "type": "object",
+      "required": ["feature", "path"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" }, "path": { "$ref": "#/$defs/id" } }
+    },
+    "edge_names": { "type": "array", "items": { "$ref": "#/$defs/edge_name" } },
     "origin_plane": { "enum": ["top", "front", "right"] },
     "offset": { "type": "number", "minimum": -1000000, "maximum": 1000000 },
     "place": {
@@ -718,7 +775,7 @@
       }
     },
     "sketch_entities": {
-      "description": "Points, lines, circles, arcs and ellipses, each with an ID and a `kind`: point has `position`; line `start` and `end`; circle `center` and `radius`; arc also `startAngle` and `endAngle` in radians, counterclockwise; ellipse `center`, `focus` and `minorRadius`; spline `points`, the IDs of the points that it goes through, the first one again at the end when it is closed. `construction` and `reference` are true or left out.",
+      "description": "Points, lines, circles, arcs and ellipses, each with an ID and a `kind`: point has `position`; line `start` and `end`; circle `center` and `radius`; arc also `startAngle` and `endAngle` in radians, counterclockwise; ellipse `center`, `focus` and `minorRadius`; spline `points`, the IDs of the points that it goes through, the first one again at the end when it is closed. `construction` and `reference` are true or left out; `source` is the edge that projected geometry follows.",
       "type": "array",
       "items": {
         "type": "object",
@@ -738,7 +795,20 @@
           "startAngle": { "type": "number" },
           "endAngle": { "type": "number" },
           "construction": { "type": "boolean" },
-          "reference": { "type": "boolean" }
+          "reference": { "type": "boolean" },
+          "source": {
+            "description": "The edge, as in `edge_name`. `hole` when it goes around a hole; `lost` while it cannot be found, with `part`, the name of the part it was on.",
+            "type": "object",
+            "required": ["feature", "path"],
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" },
+              "path": { "$ref": "#/$defs/id" },
+              "hole": { "type": "boolean" },
+              "lost": { "type": "boolean" },
+              "part": { "type": "string" }
+            }
+          }
         }
       }
     },
@@ -1000,7 +1070,7 @@
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "name": { "description": "Such as `Line 2`, or `top edge` of a rectangle.", "type": "string" },
-              "state": { "description": "`projected` is geometry from elsewhere; `conflict` is tied by rules that disagree.", "enum": ["free", "defined", "conflict", "projected"] },
+              "state": { "description": "`projected` is geometry from elsewhere; `source lost` is projected from an edge that cannot be found any longer (R-SKT-027); `conflict` is tied by rules that disagree.", "enum": ["free", "defined", "conflict", "projected", "source lost"] },
               "directions": { "description": "Only of what is free.", "$ref": "#/$defs/sketch_directions" }
             }
           }
@@ -1127,7 +1197,7 @@
         "entities": { "$ref": "#/$defs/sketch_entities" },
         "constraints": { "$ref": "#/$defs/sketch_constraints" },
         "regions": {
-          "description": "The closed areas between the lines and curves that are neither construction nor reference (R-SKT-011). The name of one stays while the same entities go around it. `entities` go around it and its holes; `outlines` are corners to draw it with, the outline first and then the holes.",
+          "description": "The closed areas between the lines and curves that are not construction, projected ones too (R-SKT-011, R-SKT-026). The name of one stays while the same entities go around it. `entities` go around it and its holes; `outlines` are corners to draw it with, the outline first and then the holes.",
           "type": "array",
           "items": {
             "type": "object",
@@ -1177,6 +1247,28 @@
             }
           }
         }
+      }
+    },
+    "query:sketch_projection": {
+      "description": "The arguments of the view `sketch_projection` of hc_query(): a sketch, and an edge or a face of a body, by its number in the mesh, from 1.",
+      "type": "object",
+      "required": ["feature", "body"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "body": { "$ref": "#/$defs/id" },
+        "edge": { "type": "number", "minimum": 1 },
+        "face": { "type": "number", "minimum": 1 }
+      }
+    },
+    "view:sketch_projection": {
+      "description": "What hc_query() gives for `sketch_projection`: the names of the edges for project_edges and relink_edge, and what project_edges would add, or `problem`, why it cannot.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "edges": { "$ref": "#/$defs/edge_names" },
+        "entities": { "$ref": "#/$defs/sketch_entities" }
       }
     },
     "no_arguments": { "type": "object", "additionalProperties": false },

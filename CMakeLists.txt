@@ -24,12 +24,13 @@ include(cmake/HackCADData.cmake)
 include(cmake/HackCADSmoke.cmake)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
-add_library(hackcad_kernel OBJECT src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp)
+add_library(hackcad_kernel OBJECT src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/project.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp)
 target_include_directories(hackcad_kernel PRIVATE src)
 target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh TKPrim TKTopAlgo)
 
 # The core: no Qt. Shells see include/ only.
 add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/offers.cpp
+    src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
     src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
@@ -89,7 +90,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/sketch_clash.cpp src/shell/sketch_clash.h src/shell/sketch_clash_card.cpp src/shell/sketch_clash_card.h src/shell/place_beside.cpp src/shell/place_beside.h
         src/shell/sketch_command.cpp src/shell/sketch_command.h
         src/shell/sketch_edits.cpp src/shell/sketch_edits.h src/shell/sketch_geometry.cpp src/shell/sketch_geometry.h src/shell/sketch_glyphs.cpp src/shell/sketch_glyphs.h src/shell/sketch_helpers.cpp src/shell/sketch_helpers.h
-        src/shell/sketch_note.h src/shell/sketch_picks.cpp src/shell/sketch_picks.h src/shell/sketch_shape.cpp src/shell/sketch_shape.h
+        src/shell/sketch_note.h src/shell/sketch_picks.cpp src/shell/sketch_picks.h src/shell/sketch_project.cpp src/shell/sketch_project.h src/shell/sketch_shape.cpp src/shell/sketch_shape.h
         src/shell/mark_toggle.cpp src/shell/mark_toggle.h src/shell/rule_list.cpp src/shell/rule_list.h
         src/shell/rule_picker.cpp src/shell/rule_picker.h src/shell/sketch_constrain.cpp src/shell/sketch_constrain.h
         src/shell/sketch_marks.cpp src/shell/sketch_marks.h src/shell/sketch_rule_kinds.cpp src/shell/sketch_rule_kinds.h

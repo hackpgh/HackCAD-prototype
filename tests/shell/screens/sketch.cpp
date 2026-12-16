@@ -18,28 +18,59 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-// Clicks through a sketch: what is drawn there already, a rectangle in the middle of it, or an outline that crosses itself.
-void drawIn(StartWindow &window, const QString &state) {
-    window.show(); // in its size, which says where the places are
-    auto &view = window.viewport();
-    auto &mode = window.frame().sketchMode();
-    const auto moveTo = [&](const QPointF &at) {
+// A mouse over the view of a sketch, in the coordinates of the sketch.
+struct Pointer {
+    Viewport &view;
+    SketchMode &mode;
+
+    void to(const QPointF &at) const {
         QMouseEvent event(QEvent::MouseMove, at, view.mapToGlobal(at), Qt::NoButton, Qt::NoButton, {});
         QApplication::sendEvent(&view, &event);
-    };
-    const auto move = [&](double x, double y) {
+    }
+    QPointF move(double x, double y) const {
         const auto seen = view.camera().project(mode.sketch()->place.at({x, y}), {double(view.width()), double(view.height())}).at;
-        const QPointF at(seen.x, seen.y);
-        moveTo(at);
-        return at;
-    };
-    const auto click = [&](double x, double y) {
+        to({seen.x, seen.y});
+        return {seen.x, seen.y};
+    }
+    void click(double x, double y) const {
         const auto at = move(x, y);
         for (const auto type : {QEvent::MouseButtonPress, QEvent::MouseButtonRelease}) {
             QMouseEvent event(type, at, view.mapToGlobal(at), Qt::LeftButton, type == QEvent::MouseButtonPress ? Qt::LeftButton : Qt::NoButton, {});
             QApplication::sendEvent(&view, &event);
         }
-    };
+    }
+};
+
+// Projects the upper side of a motor that stands in the case, beside a drawn rectangle (R-SKT-026, R-SKT-027).
+void projectIn(StartWindow &window, Project &project, const QString &state) {
+    window.show();
+    auto &mode = window.frame().sketchMode();
+    const Pointer pointer{window.viewport(), mode};
+    mode.useTool(u"rectangle"_s);
+    pointer.click(10, 0);
+    pointer.click(45, 25);
+    mode.escape();
+    mode.useTool(u"project"_s);
+    if (state == u"projecting a face")
+        return pointer.move(-25, -25), void();
+    pointer.click(-25, -25);
+    mode.escape();
+    if (state == u"projecting lost")
+        runCommand(project, "delete_part", R"({"part":"part-2"})");
+    else
+        pointer.click(-30, -10);
+    pointer.to({5, 5});
+}
+
+// Clicks through a sketch: what is drawn there already, a rectangle in the middle of it, or an outline that crosses itself.
+void drawIn(StartWindow &window, const QString &state) {
+    window.show(); // in its size, which says where the places are
+    auto &view = window.viewport();
+    auto &mode = window.frame().sketchMode();
+    const Pointer pointer{view, mode};
+    const auto moveTo = [&](const QPointF &at) { pointer.to(at); };
+    const auto move = [&](double x, double y) { return pointer.move(x, y); };
+    const auto click = [&](double x, double y) { pointer.click(x, y); };
     if (state == u"drawing with a crossing") {
         mode.useTool(u"line"_s);
         for (const auto &[x, y] : {std::pair(-40.0, -20.0), {40.0, 25.0}, {42.0, -20.0}, {-45.0, 22.0}, {-40.0, -20.0}})
@@ -105,8 +136,14 @@ void openSketch(Opened &opened, const QString &state) {
     project.create(Project::Start{u"print3d"_s, u"pocket arcade"_s, {}, {}});
     runCommand(project, "create_part", R"({"name":"Case"})");
     runCommand(project, "add_extrude", R"({"part":"part-1","width":120,"depth":80,"distance":20})");
-    runCommand(project, "add_extrude", R"({"part":"part-1","width":40,"depth":40,"distance":40})");
-    const bool drawing = state.startsWith(u"drawing") || state.startsWith(u"changing");
+    const bool projecting = state.startsWith(u"projecting");
+    if (projecting) {
+        runCommand(project, "create_part", R"({"name":"Motor"})");
+        runCommand(project, "add_extrude", R"({"part":"part-2","width":50,"depth":30,"distance":30})");
+    } else {
+        runCommand(project, "add_extrude", R"({"part":"part-1","width":40,"depth":40,"distance":40})");
+    }
+    const bool drawing = projecting || state.startsWith(u"drawing") || state.startsWith(u"changing");
     const QByteArray shapes = R"({"id":"line-1","kind":"line","start":[-60,-40],"end":[60,-40]},{"id":"line-2","kind":"line","start":[60,-40],"end":[60,40]},
         {"id":"line-3","kind":"line","start":[60,40],"end":[-60,40]},{"id":"line-4","kind":"line","start":[-60,40],"end":[-60,-40]},
         {"id":"circle-1","kind":"circle","center":[-35,16],"radius":8})";
@@ -122,7 +159,9 @@ void openSketch(Opened &opened, const QString &state) {
     window->frame().sketchMode().open(u"sketch-1"_s);
     if (!QTest::qWaitFor([&] { return !window->viewport().isMoving(); }))
         return;
-    if (drawing)
+    if (projecting)
+        projectIn(*window, project, state);
+    else if (drawing)
         drawIn(*window, state);
     opened.window = std::move(window);
 }
@@ -132,8 +171,8 @@ const ScreenRegistration registration([] {
     screen.id = u"SCR-SKETCH-01"_s;
     screen.needsGraphics = true;
     screen.states = QStringList{u"face lost"_s, u"with shapes"_s};
-    screen.statePrefixes = QStringList{u"drawing"_s, u"changing"_s};
-    screen.pictureStates = QStringList{u"face lost"_s, u"with shapes"_s, u"drawing a rectangle"_s, u"drawing what cannot be"_s, u"drawing with a crossing"_s, u"changing a corner"_s, u"changing by an offset"_s, u"changing by a trim"_s};
+    screen.statePrefixes = QStringList{u"drawing"_s, u"changing"_s, u"projecting"_s};
+    screen.pictureStates = QStringList{u"face lost"_s, u"with shapes"_s, u"drawing a rectangle"_s, u"drawing what cannot be"_s, u"drawing with a crossing"_s, u"changing a corner"_s, u"changing by an offset"_s, u"changing by a trim"_s, u"projecting a face"_s, u"projecting done"_s, u"projecting lost"_s};
     screen.open = openSketch;
     return screen;
 }());

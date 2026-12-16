@@ -20,7 +20,7 @@ constexpr double together = 1.5e-6; // mm: ends that a rule joins are this near 
 constexpr int steps = 96;           // of a whole turn, when a region is drawn
 
 /** One entity with the places where it is cut. */
-struct Source {
+struct Drawn {
     const Entity *entity;
     Curve curve;
     std::vector<double> cuts; ///< Values of t, also the ends of a curve that has some.
@@ -100,7 +100,7 @@ double seen(const Curve &c, double a, double b, Vec from, int depth = 0) {
 }
 
 /** Removes the outlines that cross themselves, and says where. */
-std::vector<Crossing> take_crossed(std::vector<Source> &sources) {
+std::vector<Crossing> take_crossed(std::vector<Drawn> &sources) {
     Corners joints;
     std::map<std::size_t, int> ends;
     Groups groups(sources.size());
@@ -134,7 +134,7 @@ std::vector<Crossing> take_crossed(std::vector<Source> &sources) {
                 crossed.insert(groups.of(i));
             }
         }
-    std::vector<Source> left;
+    std::vector<Drawn> left;
     for (std::size_t i = 0; i < sources.size(); ++i)
         if (!crossed.contains(groups.of(i)))
             left.push_back(std::move(sources[i]));
@@ -143,7 +143,7 @@ std::vector<Crossing> take_crossed(std::vector<Source> &sources) {
 }
 
 /** Cuts the curves where they meet, and where an end of one is on another. */
-std::vector<Edge> cut(std::vector<Source> &sources) {
+std::vector<Edge> cut(std::vector<Drawn> &sources) {
     for (std::size_t i = 0; i < sources.size(); ++i)
         for (std::size_t j = i + 1; j < sources.size(); ++j) {
             auto &a = sources[i], &b = sources[j];
@@ -151,7 +151,7 @@ std::vector<Edge> cut(std::vector<Source> &sources) {
                 a.cuts.push_back(meeting.a);
                 b.cuts.push_back(meeting.b);
             }
-            const auto ends = [](const Source &of, Source &on) {
+            const auto ends = [](const Drawn &of, Drawn &on) {
                 if (of.curve.closed())
                     return;
                 for (const double t : {of.curve.from, of.curve.to}) {
@@ -208,7 +208,7 @@ std::vector<Edge> cut(std::vector<Source> &sources) {
 /** The edges as the faces see them: number 2e walks edge e, 2e + 1 walks it back. */
 class Walk {
   public:
-    Walk(const std::vector<Source> &sources, std::vector<Edge> &edges) : sources_(sources), edges_(edges) {
+    Walk(const std::vector<Drawn> &sources, std::vector<Edge> &edges) : sources_(sources), edges_(edges) {
         for (;;) {
             find();
             bool bridged = false; // an edge with the same face on both sides encloses nothing
@@ -288,7 +288,7 @@ class Walk {
         }
     }
 
-    const std::vector<Source> &sources_;
+    const std::vector<Drawn> &sources_;
     std::vector<Edge> &edges_;
     std::vector<std::vector<std::size_t>> faces_;
     std::vector<std::size_t> face_; // of each half
@@ -338,9 +338,9 @@ void name_entities(std::vector<std::string> &to, const Walk &walk, const std::ve
 
 Regions regions(const Sketch &sketch) {
     Regions out;
-    std::vector<Source> sources;
+    std::vector<Drawn> sources;
     for (const auto &entity : sketch.entities)
-        if (entity.kind != Kind::point && !entity.construction && !entity.reference)
+        if (entity.kind != Kind::point && !entity.construction)
             for (const auto &curve : curves_of(sketch, entity))
                 if (!curve.straight || length(curve.along) > together)
                     sources.push_back({&entity, curve, {}});

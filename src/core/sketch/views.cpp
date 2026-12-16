@@ -47,6 +47,16 @@ const char *name_of(sketch::State state) {
     return "conflict";
 }
 
+/** What a sketch is to a member: also in conflict when the rules could not follow an edge that they are tied to. */
+sketch::Report seen(const sketch::Sketch &sketch, const std::vector<sketch::Figure> &figures) {
+    auto report = sketch::analyse(sketch, figures);
+    if (report.analysis.conflicting.empty())
+        report.analysis.conflicting = sketch::unmet(sketch);
+    if (!report.analysis.conflicting.empty())
+        report.analysis.state = sketch::State::conflict;
+    return report;
+}
+
 /** How something can move: along a way, about a point, or by its size. */
 json::Value directions(const std::vector<sketch::Freedom> &all) {
     json::Array out;
@@ -186,7 +196,7 @@ json::Value read_state(const Session &session, const json::Value &args) {
     const auto sketch = sketch_commands::read(*session.document().snapshot(), *args.member("sketch")->as<std::string>());
     if (const auto *refused = std::get_if<Refusal>(&sketch))
         return problem(refused->reason);
-    return {json::Object{{"state", {std::string(name_of(sketch::analyse(std::get<sketch::Sketch>(sketch)).state))}}}};
+    return {json::Object{{"state", {std::string(name_of(seen(std::get<sketch::Sketch>(sketch), {}).analysis.state))}}}};
 }
 
 json::Value read_rules(const Session &session, const json::Value &args) {
@@ -196,7 +206,7 @@ json::Value read_rules(const Session &session, const json::Value &args) {
         return problem(refused->reason);
     const auto &sketch = std::get<sketch::Sketch>(read);
     const auto figures = sketch::figures(sketch);
-    const auto report = sketch::analyse(sketch, figures);
+    const auto report = seen(sketch, figures);
     const auto &state = report.analysis;
     const sketch::Names names(sketch);
     const std::set<std::string> against(state.conflicting.begin(), state.conflicting.end());
@@ -217,10 +227,16 @@ json::Value read_rules(const Session &session, const json::Value &args) {
             out.emplace("driving", false);
         rows.push_back({std::move(out)});
     }
+    std::set<std::string> lost;
+    for (const auto &entity : sketch.entities)
+        if (entity.source && entity.source->lost) {
+            lost.insert(entity.id);
+            lost.insert(entity.through.begin(), entity.through.end());
+        }
     for (std::size_t i = 0; i < sketch.entities.size(); ++i) {
         const auto &entity = sketch.entities[i];
         const bool free = i < state.entities.size() && state.entities[i].free;
-        const char *is = entity.reference ? "projected" : torn.count(entity.id) ? "conflict" : free ? "free" : "defined";
+        const char *is = lost.count(entity.id) ? "source lost" : entity.reference ? "projected" : torn.count(entity.id) ? "conflict" : free ? "free" : "defined";
         json::Object one{{"id", {entity.id}}, {"name", {names.of(entity.id)}}, {"state", {std::string(is)}}};
         if (i < state.entities.size() && !state.entities[i].directions.empty())
             one.emplace("directions", directions(state.entities[i].directions));

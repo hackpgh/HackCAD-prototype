@@ -63,6 +63,9 @@ signals:
     void constructionWanted();
     /** Space with nothing selected. */
     void repeatWanted();
+    /** The edge that a projected shape follows is to be another one, or the links of shapes are to end (R-SKT-027). */
+    void sourceWanted(const QString &entity);
+    void breakWanted(const QStringList &entities);
     void said(const QString &note);
 
 private:

@@ -78,6 +78,10 @@ void drawRule(QPainter &painter, const QString &rule) {
     } else if (is("link")) {
         painter.drawRoundedRect(QRectF(2.5, 6.5, 7.5, 5), 2.5, 2.5);
         painter.drawRoundedRect(QRectF(8, 6.5, 7.5, 5), 2.5, 2.5);
+    } else if (is("broken link")) { // its halves apart, with a stroke through the gap
+        painter.drawArc(QRectF(2, 6.5, 6, 5), 90 * 16, 180 * 16);
+        painter.drawArc(QRectF(10, 6.5, 6, 5), -90 * 16, 180 * 16);
+        painter.drawLine(QLineF(11, 3.5, 7, 14.5));
     } else if (is("coincident")) { // two ends in one place
         dot({9, 9}, 3.2);
     } else { // a size, between two arrows

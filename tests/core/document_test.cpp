@@ -1,9 +1,11 @@
 // The document store: commands, log, undo and events (R-APP-001, R-APP-002).
 #include "core/document.h"
 
+#include "core/attach/projection.h"
 #include "core/files.h"
 #include "core/params/parameters.h"
 
+#include <algorithm>
 #include <random>
 #include <set>
 
@@ -206,6 +208,29 @@ std::string change_of_rule(const core::Feature &sketch, bool remove) {
     return commands::make("add_rule", feature + R"(,"type":"horizontal","items":[{"entity":"line-1"}]})");
 }
 
+// Projects an edge of the first body into a sketch; with one in it already, gives that another source or breaks its link.
+std::string change_of_projection(const core::Model &model, const core::Feature &sketch, bool breaks) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    const auto drawn = std::get<sketch::Sketch>(sketch::from_json(sketch.params));
+    const auto linked = std::find_if(drawn.entities.begin(), drawn.entities.end(), [](const auto &entity) { return entity.source.has_value(); });
+    if (linked != drawn.entities.end() && breaks)
+        return commands::make("break_link", feature + R"(,"entities":[")" + linked->id + "\"]}");
+    const auto plane = core::attach::place_of(model, sketch).face.plane;
+    const auto bodies = core::attach::bodies_of(model);
+    for (const auto &part : model.parts)
+        for (const auto &body : part->features)
+            if (body->type == "extrude")
+                for (const char *side : {"line-1", "line-2", "line-3", "line-4"}) {
+                    const core::attach::Edge edge{body->id, body->id + "/" + side + "/side+" + body->id + "/profile/end"};
+                    const auto named = R"({"feature":")" + edge.feature + R"(","path":")" + edge.path + "\"}";
+                    if (linked == drawn.entities.end() && core::attach::project(drawn, plane, {edge}, bodies).index() == 0)
+                        return commands::make("project_edges", feature + R"(,"edges":[)" + named + "]}");
+                    if (linked != drawn.entities.end() && core::attach::relink(drawn, plane, linked->id, edge, bodies).index() == 0)
+                        return commands::make("relink_edge", feature + R"(,"entity":")" + linked->id + R"(","edge":)" + named + "}");
+                }
+    return commands::make("rename_feature", feature + R"(,"name":"Nothing to project"})");
+}
+
 std::string change_of_sketch(const core::Feature &sketch, std::size_t choice, const std::string &length, bool either, const std::string &top) {
     const auto feature = R"({"feature":")" + sketch.id + "\"";
     switch (choice) {
@@ -228,6 +253,7 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
     std::vector<std::string> texts{text(document)};
     std::set<std::string> types;
     std::size_t turn = 0; // the changes of sketches take turns: there are too few to leave each kind to chance
+    std::vector<std::string> projecting{"project_edges", "relink_edge", "break_link"}; // what is still to come
     while (texts.size() <= 500) {
         const auto model = document.snapshot();
         std::string command = commands::part("Part " + std::to_string(texts.size()));
@@ -300,6 +326,18 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                     command = commands::distance(feature.id, 1 + 0.001 * static_cast<double>(below(100000)));
             }
         }
+        // The first sketch that can be gets an edge, then that another source, and then its link is broken.
+        if (const std::string wanted = projecting.empty() ? "" : projecting.front();
+            !wanted.empty() && texts.size() > 300 && types.count(*json::parse(command)->member("type")->as<std::string>()))
+            for (const auto &part : model->parts)
+                for (const auto &feature : part->features)
+                    if (feature->type == "sketch" && !projecting.empty() && projecting.front() == wanted) {
+                        const auto next = change_of_projection(*model, *feature, wanted == "break_link");
+                        if (*json::parse(next)->member("type")->as<std::string>() == wanted) {
+                            command = next;
+                            projecting.erase(projecting.begin());
+                        }
+                    }
         types.insert(*json::parse(command)->member("type")->as<std::string>());
         run(document, command);
         texts.push_back(text(document));

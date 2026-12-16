@@ -36,7 +36,7 @@ struct Regions {
     std::vector<Crossing> crossings;
 };
 
-/** Finds the regions between the entities that are neither points, construction nor reference geometry. */
+/** Finds the regions between the entities that are neither points nor construction geometry; projected edges count too (R-SKT-026 C6). */
 Regions regions(const Sketch &sketch);
 
 /** Whether a point is inside a region, and in none of its holes. */

@@ -65,6 +65,17 @@ json::Object to_json(const Entity &e) {
         o["construction"] = {true};
     if (e.reference)
         o["reference"] = {true};
+    if (e.source) {
+        json::Object source{{"feature", {e.source->feature}}, {"path", {e.source->path}}};
+        if (e.source->hole)
+            source["hole"] = {true};
+        if (e.source->lost) {
+            source["lost"] = {true};
+            if (!e.source->part.empty())
+                source["part"] = {e.source->part};
+        }
+        o["source"] = {std::move(source)};
+    }
     return o;
 }
 
@@ -186,7 +197,17 @@ std::variant<Entity, std::string> entity_from(const json::Object &o, const std::
         r.texts("points", e.through);
         break;
     }
-    r.flag("construction", e.construction) && r.flag("reference", e.reference);
+    if (r.flag("construction", e.construction) && r.flag("reference", e.reference) && r.get("source")) {
+        const auto *from = r.get("source")->as<json::Object>();
+        if (!from)
+            return "`" + where + ".source` must be an object";
+        Reader read{*from, where + ".source", {}};
+        Source source;
+        if (!read.text("feature", source.feature) || !read.text("path", source.path) || !read.flag("hole", source.hole) ||
+            !read.flag("lost", source.lost) || (read.get("part") && !read.text("part", source.part)))
+            return read.error;
+        e.source = std::move(source);
+    }
     if (!r.error.empty())
         return r.error;
     return e;

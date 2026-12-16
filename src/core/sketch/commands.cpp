@@ -1,5 +1,6 @@
 #include "core/sketch/commands.h"
 
+#include "core/attach/projection.h"
 #include "core/sketch/lock_position.h"
 #include "core/sketch/measure.h"
 #include "core/sketch/solver.h"
@@ -56,34 +57,6 @@ std::variant<std::vector<sketch::Vec>, Refusal> points_of(const json::Value &arg
     return points;
 }
 
-/** Puts what `change` makes of the sketch that `args.feature` names in its place. */
-template <typename Change> Outcome with_sketch(const Model &before, const json::Value &args, Change change) {
-    const auto &id = text(args, "feature");
-    auto was = read(before, id);
-    if (auto *refused = std::get_if<Refusal>(&was))
-        return std::move(*refused);
-    auto made = change(std::get<sketch::Sketch>(was));
-    if (auto *refused = std::get_if<Refusal>(&made))
-        return std::move(*refused);
-    sketch::measure(std::get<sketch::Sketch>(made)); // what only measures follows every change
-    Applied result{before, {}};
-    for (auto &part : result.model.parts)
-        for (std::size_t i = 0; i < part->features.size(); ++i) {
-            if (part->features[i]->id != id)
-                continue;
-            auto feature = *part->features[i];
-            for (const char *only_sometimes : {"lastEntity", "lastConstraint"})
-                feature.params.erase(only_sometimes);
-            for (auto &[name, value] : sketch::to_json(std::get<sketch::Sketch>(made)))
-                feature.params.insert_or_assign(name, std::move(value));
-            result.name = feature.name;
-            auto changed = *part;
-            changed.features[i] = std::make_shared<const Feature>(std::move(feature));
-            part = std::make_shared<const Part>(std::move(changed));
-            return result;
-        }
-    return result;
-}
 using Changed = std::variant<sketch::Sketch, Refusal>;
 
 /** One step of a drag of a point in a sketch; a drag sends its steps with one group, which is undone in one step. */
@@ -191,6 +164,38 @@ Outcome hide_rules(const Model &before, const json::Value &args) {
 
 } // namespace
 
+Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing) {
+    auto changed = feature;
+    for (const char *only_sometimes : {"lastEntity", "lastConstraint"})
+        changed.params.erase(only_sometimes);
+    for (auto &[name, value] : sketch::to_json(drawing))
+        changed.params.insert_or_assign(name, std::move(value));
+    return changed;
+}
+
+Outcome with_sketch(const Model &before, const json::Value &args, const std::function<Changed(const sketch::Sketch &)> &change) {
+    const auto &id = text(args, "feature");
+    auto was = read(before, id);
+    if (auto *refused = std::get_if<Refusal>(&was))
+        return std::move(*refused);
+    auto made = change(std::get<sketch::Sketch>(was));
+    if (auto *refused = std::get_if<Refusal>(&made))
+        return std::move(*refused);
+    sketch::measure(std::get<sketch::Sketch>(made)); // what only measures follows every change
+    Applied result{before, {}};
+    for (auto &part : result.model.parts)
+        for (std::size_t i = 0; i < part->features.size(); ++i) {
+            if (part->features[i]->id != id)
+                continue;
+            auto changed = *part;
+            changed.features[i] = std::make_shared<const Feature>(with_drawing(*part->features[i], std::get<sketch::Sketch>(made)));
+            result.name = changed.features[i]->name;
+            part = std::make_shared<const Part>(std::move(changed));
+            return result;
+        }
+    return result;
+}
+
 sketch::Length length_of(const Model &model) {
     return [display = display_of(model)](double size) { return show_length(size, display).text + (display.units == Units::mm ? " mm" : " in"); };
 }
@@ -241,6 +246,7 @@ std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string
             auto sketch = sketch::from_json(feature->params);
             if (const auto *why = std::get_if<std::string>(&sketch))
                 return Refusal{"The sketch " + id + " cannot be read: " + *why};
+            attach::name_parts(model, std::get<sketch::Sketch>(sketch));
             return std::get<sketch::Sketch>(std::move(sketch));
         }
     return Refusal{"`args.feature` names no feature in this document: " + id};

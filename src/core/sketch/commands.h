@@ -9,6 +9,7 @@
 #include "core/sketch/fits.h"
 #include "core/sketch/shapes.h"
 
+#include <functional>
 #include <string>
 #include <utility>
 #include <variant>
@@ -24,6 +25,13 @@ std::vector<Command> commands();
 
 /** The sketch with an ID; the refusal when there is none, or it cannot be read. */
 std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string &id);
+
+/** A sketch feature with another drawing. */
+Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing);
+
+/** Puts what `change` makes of the sketch that `args.feature` names in its place. */
+std::variant<Applied, Refusal> with_sketch(const Model &before, const json::Value &args,
+                                           const std::function<std::variant<sketch::Sketch, Refusal>(const sketch::Sketch &)> &change);
 
 /** What `draw_shape` and the view `sketch_shape` are to draw, from their arguments, which follow the schema. */
 std::variant<sketch::Request, Refusal> request_of(const json::Value &args);

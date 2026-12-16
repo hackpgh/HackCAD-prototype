@@ -1,6 +1,7 @@
 #include "core/commands.h"
 
 #include "core/attach/attachment.h"
+#include "core/attach/projection_commands.h"
 #include "core/bodies.h"
 #include "core/params/commands.h"
 #include "core/schema.h"
@@ -272,7 +273,7 @@ const Registry &builtin_commands() {
                                           {"set_type", &set_type},
                                           {"set_units", &set_units}})
             result.emplace(type, CommandType{schema::definition(std::string("command:") + type), apply});
-        for (const auto &more : {params::commands(), sketch_commands::commands()})
+        for (const auto &more : {params::commands(), sketch_commands::commands(), attach::projection_commands()})
             for (const auto &[type, apply] : more)
                 result.emplace(type, CommandType{schema::definition(std::string("command:") + type), apply});
         return result;

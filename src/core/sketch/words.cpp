@@ -126,6 +126,13 @@ const Words &english() {
         {"ellipse", "Ellipse {n}"},
         {"spline", "Spline {n}"},
         {"spline.point", "point {n} of {a}"},
+        {"projected", "projected edge of {a}"},
+        {"projected.many", "projected edge {n} of {a}"},
+        {"projected.point", "projected point of {a}"},
+        {"projected.point.many", "projected point {n} of {a}"},
+        {"projected.hole", "{a} hole {n}"},
+        {"projected.circle", "{a} circle {n}"},
+        {"elsewhere", "another part"},
         {"start", "the start of {a}"},
         {"end", "the end of {a}"},
         {"center", "the centre of {a}"},
@@ -223,10 +230,13 @@ const Words &english() {
 
 Names::Names(const Sketch &sketch, const Words &words) : words_(words) {
     find_rectangles(sketch);
+    name_projected(sketch);
     std::map<Kind, int> numbers;
     for (const auto &entity : sketch.entities)
         if (entity.kind == Kind::spline) {
-            const auto name = names_[entity.id] = fill(words_, "spline", {{"n", std::to_string(++numbers[Kind::spline])}});
+            auto &name = names_[entity.id];
+            if (!entity.source)
+                name = fill(words_, "spline", {{"n", std::to_string(++numbers[Kind::spline])}});
             for (std::size_t i = 0; i < entity.through.size(); ++i)
                 if (splines_.emplace(entity.through[i], entity.id).second)
                     names_[entity.through[i]] = fill(words_, "spline.point", {{"n", std::to_string(i + 1)}, {"a", name}});
@@ -234,6 +244,26 @@ Names::Names(const Sketch &sketch, const Words &words) : words_(words) {
     for (const auto &entity : sketch.entities)
         if (!names_.count(entity.id))
             names_[entity.id] = fill(words_, name_of(entity.kind), {{"n", std::to_string(++numbers[entity.kind])}});
+}
+
+void Names::name_projected(const Sketch &sketch) {
+    const auto key_of = [](const Entity &entity) -> std::string {
+        if (entity.kind == Kind::circle)
+            return entity.source->hole ? "projected.hole" : "projected.circle";
+        return entity.kind == Kind::point ? "projected.point" : "projected";
+    };
+    const auto part_of = [&](const Entity &entity) { return entity.source->part.empty() ? fill(words_, "elsewhere", {}) : entity.source->part; };
+    std::map<std::pair<std::string, std::string>, int> all, numbers;
+    for (const auto &entity : sketch.entities)
+        if (entity.source)
+            ++all[{key_of(entity), part_of(entity)}];
+    for (const auto &entity : sketch.entities) {
+        if (!entity.source)
+            continue;
+        const std::pair kind(key_of(entity), part_of(entity));
+        const bool counted = entity.kind != Kind::circle && all[kind] > 1;
+        names_[entity.id] = fill(words_, kind.first + (counted ? ".many" : ""), {{"a", kind.second}, {"n", std::to_string(++numbers[kind])}});
+    }
 }
 
 void Names::find_rectangles(const Sketch &sketch) {

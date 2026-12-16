@@ -137,7 +137,7 @@ render::Camera straightOn(const SketchState &sketch, const render::Camera &now, 
 
 std::vector<SketchHandle> handlesOf(const SketchState &sketch, const std::function<ShapeState(const QString &)> &stateOf) {
     const auto weight = [](ShapeState state) {
-        return state == ShapeState::Conflict ? 3 : state == ShapeState::Defined ? 2 : state == ShapeState::Projected ? 1 : 0;
+        return state == ShapeState::Conflict ? 3 : state == ShapeState::Defined ? 2 : isLinked(state) ? 1 : 0;
     };
     std::vector<SketchHandle> handles;
     QHash<std::pair<qint64, qint64>, std::size_t> known; // by the place in thousandths of a millimetre
@@ -233,7 +233,7 @@ void SketchCanvas::draw(render::View &view, const ViewColours &colours, render::
 
 /** Adds the shapes by how they are held, R-SKT-016, and the handles over them. */
 void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, double pixel) {
-    constexpr ShapeState STATES[] = {ShapeState::Projected, ShapeState::Free, ShapeState::Defined, ShapeState::Conflict};
+    constexpr ShapeState STATES[] = {ShapeState::Lost, ShapeState::Projected, ShapeState::Free, ShapeState::Defined, ShapeState::Conflict};
     if (m_shapes.empty() || pixel != m_shapesPixel) { // dashes are as long at every zoom
         m_shapesPixel = pixel;
         m_shapes.clear();
@@ -247,7 +247,7 @@ void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, do
                 for (const auto &value : std::as_const(m_sketch->entities)) {
                     const auto entity = value.toObject();
                     if (entity[QLatin1String("construction")].toBool() == isThin && m_stateOf(entity[QLatin1String("id")].toString()) == state)
-                        add(drawing, entity, isThin ? DASH * pixel : state == ShapeState::Projected ? 2 * DASH * pixel : 0);
+                        add(drawing, entity, isThin ? DASH * pixel : isLinked(state) ? 2 * DASH * pixel : 0);
                 }
                 keep(state, isThin, false, drawing);
             }
@@ -263,12 +263,13 @@ void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, do
     for (const auto &shapes : m_shapes) {
         const auto line = colour(shapes.state == ShapeState::Defined    ? colours.sketchDefined
                                  : shapes.state == ShapeState::Conflict ? colours.sketchConflict
+                                 : shapes.state == ShapeState::Lost     ? colours.planeEdge
                                                                         : colours.sketchFree);
         const auto layer = [&](const render::Colour &of, double width) {
             view.layers.push_back({.body = shapes.body, .fill = {}, .line = of, .width = width, .over = true});
         };
         layer(line, shapes.isHandles ? HANDLE : shapes.isThin ? 1.25 : 2);
-        if (shapes.isHandles && (shapes.state == ShapeState::Free || shapes.state == ShapeState::Projected))
+        if (shapes.isHandles && (shapes.state == ShapeState::Free || isLinked(shapes.state)))
             layer(colour(colours.background), HANDLE - 3); // which makes it a ring
     }
 }

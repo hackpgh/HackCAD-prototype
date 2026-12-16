@@ -47,6 +47,7 @@ class Names {
 
   private:
     void find_rectangles(const Sketch &sketch);
+    void name_projected(const Sketch &sketch);
 
     const Words &words_;
     std::map<std::string, std::string, std::less<>> names_, splines_;

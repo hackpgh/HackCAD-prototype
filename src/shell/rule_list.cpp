@@ -324,7 +324,12 @@ void RuleList::read() {
             m_lines << Line{{}, row};
     }
     m_title->setText(tr("Constraints (%1)").arg(count));
-    m_empty->setText(m_shapes.isEmpty() ? tr("No rules yet · Draw a shape and obvious rules are added for you") : tr("Nothing holds this yet"));
+    const auto isFollowing = [&](const QString &shape) { return m_rules.stateOf(shape) == ShapeState::Projected; };
+    const auto isLost = [&](const QString &shape) { return m_rules.stateOf(shape) == ShapeState::Lost; };
+    m_empty->setText(m_shapes.isEmpty()                                           ? tr("No rules yet · Draw a shape and obvious rules are added for you")
+                     : std::all_of(m_shapes.cbegin(), m_shapes.cend(), isFollowing) ? tr("No rules · The edge of the part says where this is")
+                     : std::all_of(m_shapes.cbegin(), m_shapes.cend(), isLost)      ? tr("No rules · This stays where its lost edge was")
+                                                                                   : tr("Nothing holds this yet"));
     m_empty->setVisible(count == 0);
     m_fitting->setVisible(count == 0 && !m_shapes.isEmpty());
     m_area->setVisible(count > 0);

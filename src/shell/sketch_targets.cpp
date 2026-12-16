@@ -102,7 +102,7 @@ QString sayFreedom(const SketchRules &rules, const QList<SketchItem> &items) {
     const auto isState = [&](ShapeState state) {
         return std::any_of(target.entities.begin(), target.entities.end(), [&](const QString &entity) { return rules.stateOf(entity) == state; });
     };
-    if (isState(ShapeState::Conflict) || isState(ShapeState::Projected))
+    if (isState(ShapeState::Conflict) || isState(ShapeState::Projected) || isState(ShapeState::Lost))
         return {};
     if (!target.isFree)
         return tr("%1 is fully defined").arg(target.name);

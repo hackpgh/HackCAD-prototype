@@ -10,6 +10,7 @@
 #include "sketch_edits.h"
 #include "sketch_marks.h"
 #include "sketch_picks.h"
+#include "sketch_project.h"
 #include "sketch_tools.h"
 #include "sketch_values.h"
 #include "viewport.h"
@@ -42,5 +43,6 @@ public:
     SketchArrows arrows;
     SketchConstrain constrain;
     SketchEdits edits;
+    SketchProject projecting; ///< Edges of the model, and the links to them.
     QAction enter; ///< Enter in the view.
 };

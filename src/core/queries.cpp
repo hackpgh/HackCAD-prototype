@@ -46,6 +46,7 @@ const std::map<std::string, View, std::less<>> &views() {
                                         {"parameters", &params::read_parameters}, {"expression", &params::read_expression},
                                         {"parameter_set", &params::read_set}, {"parameter_paste", &params::read_paste},
                                         {"sketch", &attach::read_sketch}, {"sketch_face", &attach::read_sketch_face},
+                                        {"sketch_projection", &attach::read_projection},
                                         {"sketch_shape", &sketch_views::read_shape},
                                         {"sketch_edit", &sketch_views::read_edit},
                                         {"sketch_state", &sketch_views::read_state},
