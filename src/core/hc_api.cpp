@@ -87,7 +87,7 @@ bool names_replaced(const eval::Worker &worker, const json::Value &args) {
 /** Whether a command, by its type and arguments, reads faces or edges of bodies. */
 bool needs_bodies(const std::string &type, const json::Value &args) {
     const auto *attachment = args.member("attachment");
-    return type == "project_edges" || type == "relink_edge" || args.member("onto") || (attachment && attachment->member("face"));
+    return type == "project_edges" || type == "relink_edge" || args.member("onto") || args.member("across") || (attachment && attachment->member("face"));
 }
 
 constexpr const char *BUSY = "The model is still being rebuilt. Try again when that is done.";

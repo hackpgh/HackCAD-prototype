@@ -2,6 +2,8 @@
 
 #include "core/params/views.h"
 #include "core/sketch/commands.h"
+#include "core/sketch/dimension_commands.h"
+#include "core/sketch/dimensions.h"
 #include "core/sketch/regions.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/spline.h"
@@ -144,7 +146,7 @@ json::Value read_shape(const Session &session, const json::Value &given) {
     const auto was = sketch_commands::read(model, *args.member("feature")->as<std::string>());
     if (const auto *refused = std::get_if<Refusal>(&was))
         return problem(refused->reason);
-    const auto request = sketch_commands::request_of(args);
+    const auto request = sketch_commands::request_of(model, args);
     if (const auto *refused = std::get_if<Refusal>(&request))
         return problem(refused->reason);
     const auto result = sketch::draw(std::get<sketch::Sketch>(was), std::get<sketch::Request>(request));
@@ -262,6 +264,8 @@ json::Value read_rules(const Session &session, const json::Value &args) {
                 out.emplace("written", params::written_size(*model, quantity));
                 if (const auto formula = formulas.find(rule->id); formula != formulas.end())
                     out.emplace("formula", params::shown_formula(*model, formula->second, owner->id, quantity));
+                if (angle && !sketch::other_angles(sketch, *rule).empty())
+                    out.emplace("flips", flips_of(sketch, *rule));
             }
         }
         rows.push_back({std::move(out)});
@@ -304,8 +308,9 @@ json::Value read_rule(const Session &session, const json::Value &given) {
     const auto read = sketch_commands::read(model, *args.member("feature")->as<std::string>());
     if (const auto *refused = std::get_if<Refusal>(&read))
         return problem(refused->reason);
-    const auto &was = std::get<sketch::Sketch>(read);
-    const auto made = sketch::add_rule(was, sketch_commands::wish_of(args), sketch_commands::length_of(model));
+    auto was = std::get<sketch::Sketch>(read);
+    const auto wish = sketch_commands::wish_of(args, was);
+    const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(model));
     if (const auto *clash = std::get_if<sketch::Clash>(&made)) {
         json::Object out{{"problem", {clash->why}}};
         if (!clash->rules.empty())
@@ -325,8 +330,9 @@ json::Value read_clash(const Session &session, const json::Value &given) {
     const auto read = sketch_commands::read(model, *args.member("feature")->as<std::string>());
     if (const auto *refused = std::get_if<Refusal>(&read))
         return problem(refused->reason);
-    const auto &was = std::get<sketch::Sketch>(read);
-    const auto made = sketch::add_rule(was, sketch_commands::wish_of(args), sketch_commands::length_of(model));
+    auto was = std::get<sketch::Sketch>(read);
+    const auto wish = sketch_commands::wish_of(args, was);
+    const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(model));
     const auto *clash = std::get_if<sketch::Clash>(&made);
     if (!clash)
         return {json::Object{}};
@@ -356,7 +362,7 @@ json::Value read_clash(const Session &session, const json::Value &given) {
     return {std::move(out)};
 }
 
-json::Object facts_of(const sketch::Sketch &sketch) {
+json::Object facts_of(const Model &model, const sketch::Sketch &sketch) {
     const auto found = sketch::regions(sketch);
     json::Array regions, crossings;
     for (const auto &region : found.list) {
@@ -373,7 +379,8 @@ json::Object facts_of(const sketch::Sketch &sketch) {
         crossings.push_back({json::Object{{"at", pair(crossing.at)},
                                           {"entities", ids({crossing.entities.first, crossing.entities.second})}}});
     return {{"regions", {std::move(regions)}},
-            {"crossings", {std::move(crossings)}}};
+            {"crossings", {std::move(crossings)}},
+            {"dimensions", dimensions_of(model, sketch)}};
 }
 
 } // namespace core::sketch_views

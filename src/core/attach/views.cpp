@@ -42,7 +42,7 @@ json::Value read_sketch(const Session &session, const json::Value &args) {
             if (const auto read = sketch::from_json(feature->params); std::holds_alternative<sketch::Sketch>(read)) {
                 const auto &sketch = std::get<sketch::Sketch>(read);
                 result.insert_or_assign("entities", sketch_views::drawn(sketch, nullptr));
-                result.merge(sketch_views::facts_of(sketch));
+                result.merge(sketch_views::facts_of(*model, sketch));
             }
             return {std::move(result)};
         }

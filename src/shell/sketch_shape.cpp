@@ -39,6 +39,8 @@ QList<SketchShape::Size> SketchShape::sizes() const {
         return {{tr("Length")}};
     if (is(tool, "circle"))
         return {{tr("Diameter")}};
+    if (is(tool, "rectangle") && across)
+        return {{tr("Width")}, {tr("From the edge to the middle")}};
     if (is(tool, "rectangle"))
         return {{tr("Width")}, {tr("Height")}};
     if (is(tool, "slot"))
@@ -75,6 +77,8 @@ QString SketchShape::hint(bool isGoingOn) const {
         return isGoingOn    ? tr("Click the next point, or drag from the last one for an arc · Double-click or Esc ends the lines")
                : stage == 0 ? tr("Click where the line starts, or drag from the end of a line for an arc")
                             : tr("Click where the line ends, or type its length");
+    if (is(tool, "rectangle") && across && stage > 0)
+        return tr("A slot right across the face: click, or type its width, then how far its middle is from the edge");
     if (is(tool, "rectangle"))
         return stage == 0 && centred ? tr("Click the centre")
                : stage == 0          ? tr("Click a corner, or hold %1 and click the centre").arg(control)

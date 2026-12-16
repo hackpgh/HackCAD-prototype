@@ -52,6 +52,7 @@ SketchRow readRow(const QJsonValue &value) {
     row.written = value[QLatin1String("written")].toString();
     row.label = value[QLatin1String("label")].toString();
     row.formula = value[QLatin1String("formula")].toString();
+    row.flips = strings(value[QLatin1String("flips")]);
     return row;
 }
 
@@ -199,6 +200,61 @@ QString SketchRules::change(const QString &rule, const QString &formula, const Q
     return why;
 }
 
+QString SketchRules::addOffered(const QJsonObject &offer, const QString &formula, const QList<NewParameter> &create) {
+    QJsonObject args;
+    for (const auto *name : {"type", "items", "turned", "label"})
+        if (const auto value = offer[QLatin1String(name)]; !value.isUndefined())
+            args.insert(QLatin1String(name), value);
+    if (!formula.isEmpty())
+        args.insert(QStringLiteral("value"), formula);
+    if (!create.isEmpty())
+        args.insert(QStringLiteral("create"), createArgument(create));
+    const auto before = m_places;
+    m_drawn = offer[QLatin1String("drawn")].toObject();
+    QString why;
+    if (ask(QStringLiteral("add_rule"), std::move(args), why))
+        for (const auto &row : std::as_const(m_rows))
+            if (!before.contains(row.id()) && row.isDimension())
+                sayMeasures(row.id());
+    m_drawn = {};
+    return why;
+}
+
+/** Says why a size that was to hold only measures, when it does. */
+void SketchRules::sayMeasures(const QString &rule) {
+    if (const auto *one = row(rule); one && !one->driving)
+        emit said(tr("The other sizes give %1 already, so it only measures").arg(one->size));
+}
+
+void SketchRules::drive(const SketchRow &row, bool driving) {
+    QJsonObject args{{QStringLiteral("rule"), row.id()}};
+    if (driving)
+        args.insert(QStringLiteral("value"), row.written);
+    else
+        args.insert(QStringLiteral("measure"), true);
+    const auto rule = row.id();
+    if (!driving)
+        doAloud(QStringLiteral("change_rule"), args);
+    else if (askAloud(QStringLiteral("change_rule"), args))
+        sayMeasures(rule);
+}
+
+void SketchRules::switchRound(const SketchRow &row) {
+    const bool isRadius = row.type == QLatin1String("radius");
+    doAloud(QStringLiteral("restate_rule"), {{QStringLiteral("rule"), row.id()}, {QStringLiteral("type"), isRadius ? QStringLiteral("diameter") : QStringLiteral("radius")}});
+}
+
+void SketchRules::flip(const SketchRow &row, qsizetype flip) {
+    doAloud(QStringLiteral("restate_rule"), {{QStringLiteral("rule"), row.id()}, {QStringLiteral("flip"), double(flip)}});
+}
+
+void SketchRules::placeLabel(const QString &rule, const std::optional<render::Vec2> &at) {
+    QJsonObject args{{QStringLiteral("rule"), rule}};
+    if (at)
+        args.insert(QStringLiteral("at"), writePoint(*at));
+    doAloud(QStringLiteral("place_label"), args);
+}
+
 QJsonArray SketchRules::placesOf(const QList<SketchRow> &sizes) const {
     QJsonArray places;
     for (const auto &row : sizes)
@@ -220,6 +276,14 @@ QString SketchRules::useParameter(const QList<SketchRow> &sizes, const QString &
     else
         args.insert(QStringLiteral("parameter"), parameter);
     return m_project.execute(commandText(QStringLiteral("use_parameter"), args, newId())) ? QString() : m_project.problem();
+}
+
+/** Does a command that no rule can fight with, and says aloud why it can't be. */
+void SketchRules::doAloud(const QString &command, QJsonObject args) {
+    keepOld();
+    args.insert(QStringLiteral("feature"), m_sketch);
+    if (!m_project.execute(commandText(command, args, newId())))
+        emit said(m_project.problem());
 }
 
 /** Asks, and says aloud why it can't be. */
@@ -257,6 +321,7 @@ bool SketchRules::ask(const QString &command, QJsonObject args, QString &why) {
     question.old = json[QLatin1String("old")].toString();
     question.measure = json[QLatin1String("measure")].toString();
     question.added = readRow(json[QLatin1String("added")]);
+    question.drawn = m_drawn;
     question.changes = args.value(QLatin1String("rule")).toString();
     const auto tear = [this](const SketchRow &row) {
         for (const auto &item : row.items)

@@ -100,7 +100,7 @@ TEST(params_sizes, a_refused_size_makes_no_parameter) {
     EXPECT_NE(bench.resize(hole, R"("grid * lip")", GRID), "");
     EXPECT_FALSE(bench.has("grid"));
     EXPECT_EQ(bench.resize(hole, R"("grid")", R"([{"name":"2x","formula":"4"}])").empty(), false);
-    EXPECT_EQ(bench.resize(hole, R"("0 * grid")", GRID), "The size must be more than 0.001 mm and at most 1 km");
+    EXPECT_EQ(bench.resize(hole, R"("0 * grid")", GRID), "This size must be more than 0");
     EXPECT_FALSE(bench.has("grid"));
     EXPECT_EQ(bench.size("diameter"), 10);
     ASSERT_EQ(bench.resize(hole, R"("base_h + lip_h")", R"([{"name":"base_h","formula":"8"},{"name":"lip_h","formula":"base_h / 2"}])"), "")

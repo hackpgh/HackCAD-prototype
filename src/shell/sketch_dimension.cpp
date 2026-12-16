@@ -1,0 +1,441 @@
+#include "sketch_dimension.h"
+
+#include "drawing.h"
+#include "interface_scale.h"
+#include "project.h"
+#include "sketch_geometry.h"
+#include "sketch_glyphs.h"
+#include "sketch_marks.h"
+#include "sketch_picks.h"
+#include "theme.h"
+#include "value_in_place.h"
+#include "view_modes.h"
+#include "viewport.h"
+
+#include <QApplication>
+#include <QJsonDocument>
+#include <QKeyEvent>
+#include <QLineF>
+#include <QMouseEvent>
+
+#include <cmath>
+#include <utility>
+#include <vector>
+
+using render::Vec2;
+
+namespace {
+
+constexpr double EDGE = 4; ///< How near the edge of a slot itself has to be, in pixels at 100 % (R-SKT-030 C3).
+
+render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), c.alphaF()}; }
+
+} // namespace
+
+SketchDimension::SketchDimension(Project &project, SketchRules &rules, SketchMarks &marks, SketchPicks &picks, ValueInPlace &field, Viewport &viewport, QObject *parent)
+    : QObject(parent), m_project(project), m_rules(rules), m_marks(marks), m_under(picks), m_field(field), m_viewport(viewport) {
+    viewport.addLayer(*this, Rank::SketchTools);
+    connect(&viewport.modes(), &ViewModes::changed, this, [this] { m_pressed.reset(); });
+    connect(&field, &ValueInPlace::closed, this, [this](bool used) {
+        if (!m_place)
+            return; // it was about a size that is there
+        m_place.reset();
+        if (used)
+            clear(); // the next one
+        else
+            look();
+        emit changed();
+    });
+}
+
+void SketchDimension::setSketch(const std::optional<SketchState> &sketch) {
+    const bool isOther = !sketch || !m_sketch || sketch->id != m_sketch->id;
+    m_sketch = sketch;
+    if (!m_on)
+        return;
+    if (isOther)
+        return end();
+    const auto isGone = [&](const Pick &pick) { return entityOf(m_sketch->entities, pick.item.entity).isEmpty(); };
+    if (std::any_of(m_picks.begin(), m_picks.end(), isGone))
+        clear();
+    look();
+    if (m_place && m_offer.isEmpty()) { // such as after an undo
+        m_place.reset();
+        m_field.escape();
+        clear();
+    }
+}
+
+void SketchDimension::use(bool wanted, const QList<SketchItem> &selected) {
+    if (!m_on && !wanted)
+        return;
+    const bool isNext = wanted && !m_on && m_sketch;
+    end();
+    if (!isNext)
+        return;
+    m_on = true;
+    for (const auto &item : selected) // which were clicked as edges, as no slot was asked about then
+        m_picks << Pick{item, true};
+    if (!m_picks.isEmpty()) {
+        look();
+        if (m_offer.isEmpty() && !(m_picks.size() == 1 && isPoint(m_picks[0].item)))
+            clear(); // they have nothing in common
+    }
+    m_viewport.modes().set(ViewMode::Select);
+    m_viewport.setFocus();
+    emit changed();
+}
+
+void SketchDimension::clear() {
+    m_picks.clear();
+    m_want.clear();
+    m_other = false;
+    m_pressed.reset();
+    m_place.reset();
+    look();
+}
+
+void SketchDimension::end() {
+    if (std::exchange(m_place, {}))
+        m_field.escape();
+    const bool was = std::exchange(m_on, false);
+    clear();
+    if (was)
+        emit changed();
+}
+
+bool SketchDimension::escape() {
+    if (!m_on)
+        return false;
+    if (m_place)
+        return m_field.escape(); // which says that it is closed
+    if (m_picks.isEmpty()) {
+        end();
+        return true;
+    }
+    clear();
+    emit changed();
+    return true;
+}
+
+bool SketchDimension::enter() {
+    if (m_field.isOpen()) {
+        m_field.finish();
+        return true;
+    }
+    if (!m_on)
+        return false;
+    if (m_picks.isEmpty())
+        end();
+    else if (!m_offer.isEmpty())
+        place();
+    return true;
+}
+
+bool SketchDimension::isPoint(const SketchItem &item) const {
+    return !item.at.isEmpty() || entityOf(m_sketch->entities, item.entity)[QLatin1String("type")] == QLatin1String("point");
+}
+
+bool SketchDimension::isRound() const {
+    const auto type = m_offer[QLatin1String("type")].toString();
+    return type == QLatin1String("radius") || type == QLatin1String("diameter");
+}
+
+/** The size that would come, in words. */
+QString SketchDimension::name() const {
+    const auto type = m_offer[QLatin1String("type")].toString();
+    return type == QLatin1String("radius")                ? tr("Radius")
+           : type == QLatin1String("diameter")            ? tr("Diameter")
+           : type == QLatin1String("angle")               ? tr("Angle")
+           : type == QLatin1String("arc_length")          ? tr("Length of the arc")
+           : type == QLatin1String("horizontal_distance") ? tr("Width, left to right")
+           : type == QLatin1String("vertical_distance")   ? tr("Height, up and down")
+           : type == QLatin1String("major_diameter")      ? tr("Long diameter")
+           : type == QLatin1String("minor_diameter")      ? tr("Short diameter")
+           : type == QLatin1String("length")              ? tr("Length")
+                                                          : tr("Distance");
+}
+
+/** The kind of the first shape that was clicked. */
+QString SketchDimension::kind() const { return m_picks.isEmpty() ? QString() : entityOf(m_sketch->entities, m_picks[0].item.entity)[QLatin1String("kind")].toString(); }
+
+QString SketchDimension::hint() const {
+    if (m_place)
+        return tr("Type the size or a name, then Enter · Enter alone keeps %1 · Esc goes back").arg(m_offer[QLatin1String("said")].toString());
+    if (m_picks.isEmpty())
+        return m_over && m_offer.isEmpty() && !m_hint.isEmpty() && !isPoint(m_over->item) ? m_hint : tr("Click a line, a circle, or two points · Esc ends the tool");
+    if (m_offer.isEmpty())
+        return m_hint;
+    QStringList all{tr("%1 %2: click where it should go").arg(name(), m_offer[QLatin1String("said")].toString())};
+    if (m_offer.contains(QLatin1String("turns")))
+        all = {tr("Angle %1: move into the corner that you mean, and click").arg(m_offer[QLatin1String("said")].toString())};
+    if (isRound())
+        all << (m_offer[QLatin1String("type")] == QLatin1String("radius") ? tr("Right-click for the diameter") : tr("Right-click for the radius"));
+    if (m_picks.size() == 1 && m_want.isEmpty() && !m_over) {
+        if (kind() == QLatin1String("line") && !isPoint(m_picks[0].item))
+            all << tr("A for its angle");
+        if (kind() == QLatin1String("arc") && !isPoint(m_picks[0].item))
+            all << tr("L for the length of the arc");
+        all << tr("or click a second shape");
+    }
+    return all.join(QStringLiteral(" · "));
+}
+
+SketchSight SketchDimension::sight() const {
+    return {m_viewport.camera(), {double(m_viewport.width()), double(m_viewport.height())}, m_sketch->place};
+}
+
+std::optional<SketchDimension::Pick> SketchDimension::pickAt(const QPointF &at, bool withEdge) const {
+    const auto item = m_under.itemAt(at);
+    if (!item)
+        return {};
+    bool isEdge = false;
+    if (const auto point = withEdge ? sight().under(at) : std::nullopt)
+        isEdge = distanceTo(outlineOf(entityOf(m_sketch->entities, item->entity)), *point) <= scaled(EDGE) * sight().pixel(*point);
+    return Pick{*item, isEdge};
+}
+
+/** Asks the core what these give with the label at the pointer, or where it was placed. */
+QJsonObject SketchDimension::ask(const QList<Pick> &picks) const {
+    const auto seen = sight();
+    auto at = m_place ? m_place : seen.under(m_pointer.value_or(QRectF(m_viewport.rect()).center()));
+    if (!at)
+        return {{QStringLiteral("hint"), tr("The sketch is seen from the side. Turn the view to measure in it")}};
+    QJsonArray items;
+    for (const auto &pick : picks) {
+        QJsonObject one{{QStringLiteral("entity"), pick.item.entity}};
+        if (!pick.item.at.isEmpty())
+            one.insert(QStringLiteral("at"), pick.item.at);
+        if (pick.isEdge)
+            one.insert(QStringLiteral("edge"), true);
+        items << one;
+    }
+    QJsonObject args{{QStringLiteral("feature"), m_sketch->id}, {QStringLiteral("items"), items}, {QStringLiteral("at"), writePoint(*at)}};
+    if (m_other)
+        args.insert(QStringLiteral("other"), true);
+    if (!m_want.isEmpty())
+        args.insert(QStringLiteral("want"), m_want);
+    QString reason;
+    const auto text = m_project.query(QStringLiteral("sketch_dimension"), QJsonDocument(args).toJson(), &reason);
+    auto answer = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
+    if (!text)
+        answer.insert(QStringLiteral("hint"), reason);
+    else if (answer.contains(QLatin1String("problem")))
+        answer.insert(QStringLiteral("hint"), answer[QLatin1String("problem")]);
+    return answer;
+}
+
+/** Finds what the pointer is on and what a dimension would be with it. */
+void SketchDimension::look() {
+    const auto before = hint();
+    m_offer = {};
+    m_hint.clear();
+    if (!m_on || !m_sketch) {
+        m_over.reset();
+        m_viewport.update();
+        return;
+    }
+    if (m_place)
+        m_over.reset();
+    else
+        m_over = m_pointer && !(m_picks.isEmpty() && m_marks.covers(*m_pointer)) ? pickAt(*m_pointer, m_withEdge) : std::nullopt;
+    const auto use = [&](const QJsonObject &answer) {
+        const bool isGood = !answer.contains(QLatin1String("hint"));
+        m_offer = isGood ? answer : QJsonObject();
+        m_hint = isGood ? QString() : answer[QLatin1String("hint")].toString();
+        return isGood;
+    };
+    auto picks = m_picks;
+    // With one clicked shape the other one goes with it; on its own points, or after a key said what is wanted, a click is for the place.
+    const bool takesMore = m_over && (m_picks.isEmpty() || (m_picks.size() == 1 && m_want.isEmpty() && m_over->item != m_picks[0].item));
+    const bool isOwn = takesMore && !m_picks.isEmpty() && m_over->item.entity == m_picks[0].item.entity && !isPoint(m_picks[0].item);
+    if (takesMore && !isOwn) {
+        picks << *m_over;
+        use(ask(picks));
+    } else {
+        m_over.reset();
+        if (!picks.isEmpty())
+            use(ask(picks));
+    }
+    m_viewport.update();
+    if (before != hint())
+        emit changed();
+}
+
+void SketchDimension::hover(const std::optional<QPointF> &at) {
+    if (!m_on || !isShown() || m_place)
+        return;
+    if (at || m_picks.isEmpty()) // the ghost stays where it was when the pointer goes to the hint or a button
+        m_pointer = at;
+    look();
+}
+
+bool SketchDimension::press(const QMouseEvent &event, bool) {
+    const auto at = event.position();
+    const bool isLeft = event.button() == Qt::LeftButton;
+    if (!m_on || !isShown() || m_rules.question() || event.modifiers().testFlag(Qt::AltModifier) || m_viewport.modes().isOn() || m_viewport.isOnCorner(at))
+        return false;
+    if (!isLeft && (event.button() != Qt::RightButton || m_place || !isRound() || m_picks.isEmpty()))
+        return false;
+    if (isLeft && m_picks.isEmpty() && m_marks.covers(at))
+        return false; // a size that is there can be changed at once
+    if (m_place && !m_field.finish())
+        return true; // the field says what is wrong with it
+    if (m_rules.question())
+        return true; // the size that was typed fights others
+    m_viewport.setFocus();
+    m_pressed = at;
+    m_button = event.button();
+    m_withEdge = event.modifiers().testFlag(Qt::ControlModifier);
+    return true;
+}
+
+bool SketchDimension::release(const QMouseEvent &event) {
+    const auto pressed = std::exchange(m_pressed, {});
+    if (!pressed || !m_on || !m_sketch || QLineF(*pressed, event.position()).length() >= QApplication::startDragDistance())
+        return true;
+    m_pointer = event.position();
+    if (m_button == Qt::RightButton)
+        m_other = !m_other;
+    look();
+    if (m_button == Qt::LeftButton)
+        act();
+    return true;
+}
+
+/** A click: takes the shape that it is on, or places the dimension. */
+void SketchDimension::act() {
+    if (m_over)
+        return take(*m_over);
+    if (m_picks.isEmpty()) {
+        const auto answer = ask({});
+        return emit said(answer[QLatin1String("hint")].toString());
+    }
+    if (m_offer.isEmpty())
+        return emit said(m_hint);
+    place();
+}
+
+/** Takes a shape, unless it has no size, or nothing in common with the other one (R-SKT-028 C7). */
+void SketchDimension::take(const Pick &pick) {
+    if (m_offer.isEmpty() && (!m_picks.isEmpty() || !isPoint(pick.item)))
+        return emit said(m_hint);
+    m_picks << pick;
+    m_over.reset();
+    m_other = false;
+    look();
+    emit changed();
+}
+
+/** Where the label is in the view. */
+QRect SketchDimension::labelBox() const {
+    const auto at = sight().seen(m_place.value_or(Vec2{}));
+    return QRectF(at - QPointF(1, 1), QSizeF(2, 2)).toAlignedRect();
+}
+
+/** Puts the label down and asks for the size. */
+void SketchDimension::place() {
+    m_place = sight().under(m_pointer.value_or(QRectF(m_viewport.rect()).center()));
+    if (!m_place)
+        return;
+    ValueToChange value;
+    value.title = name();
+    value.formula = m_offer[QLatin1String("said")].toString();
+    value.kind = m_offer[QLatin1String("type")] == QLatin1String("angle") ? QStringLiteral("angle") : QStringLiteral("length");
+    value.owner = m_rules.sketch();
+    value.apply = [this](const QString &formula, const QList<NewParameter> &create) {
+        const auto offer = m_offer; // it is another one as soon as the sketch is
+        const auto place = std::exchange(m_place, {});
+        const auto picks = std::exchange(m_picks, {});
+        const auto why = m_rules.addOffered(offer, bare(formula), create);
+        if (!why.isEmpty()) { // still there, for another size
+            m_place = place;
+            m_picks = picks;
+            m_offer = offer;
+        } else {
+            clear();
+            emit changed();
+        }
+        return why;
+    };
+    m_field.ask(value, labelBox(), true);
+    emit changed();
+}
+
+bool SketchDimension::key(QKeyEvent &event) {
+    if (!m_on || !isShown())
+        return false;
+    if (m_field.isOpen())
+        return m_field.take(event);
+    const bool isLine = kind() == QLatin1String("line"), isArc = kind() == QLatin1String("arc");
+    const bool asks = m_picks.size() == 1 && !isPoint(m_picks[0].item) && !event.modifiers() && ((isLine && event.key() == Qt::Key_A) || (isArc && event.key() == Qt::Key_L));
+    if (!asks || event.type() == QEvent::KeyRelease)
+        return false;
+    event.accept(); // instead of the tools that have these letters
+    if (event.type() == QEvent::KeyPress && !event.isAutoRepeat()) {
+        const auto want = isLine ? QStringLiteral("angle") : QStringLiteral("arc_length");
+        m_want = m_want == want ? QString() : want;
+        look();
+        emit changed();
+    }
+    return true;
+}
+
+void SketchDimension::draw(render::View &view, const ViewColours &colours) {
+    m_signs.clear();
+    if (!m_on || !m_sketch)
+        return;
+    if (m_place)
+        m_field.follow(labelBox());
+    const auto shapes = [&](const QList<Pick> &picks, const QColor &ink) {
+        render::Drawing lines(m_sketch->place);
+        for (const auto &pick : picks)
+            if (pick.item.at.isEmpty())
+                lines.line(outlineOf(entityOf(m_sketch->entities, pick.item.entity)));
+        if (!lines.empty())
+            view.layers.push_back({.body = lines.body(), .fill = {}, .line = colour(ink), .width = 3.5, .over = true});
+    };
+    if (m_over)
+        shapes({*m_over}, colours.hoverEdge);
+    shapes(m_picks, colours.accent);
+    const auto seen = sight();
+    auto points = m_picks;
+    if (m_over)
+        points << *m_over;
+    render::Drawing spots(m_sketch->place);
+    for (const auto &pick : points)
+        if (const auto at = pick.item.at.isEmpty() ? std::nullopt : placeOf(m_sketch->entities, pick.item.entity, pick.item.at)) {
+            const double half = scaled(4.0) * seen.pixel(*at);
+            spots.fill({{at->x - half, at->y - half}, {at->x + half, at->y - half}, {at->x + half, at->y + half}, {at->x - half, at->y + half}});
+        }
+    const auto accent = colour(colours.accent);
+    if (!spots.empty())
+        view.layers.push_back({.body = spots.body(), .fill = accent, .line = accent, .width = 1, .over = true});
+    if (m_offer.isEmpty())
+        return;
+    render::Drawing lines(m_sketch->place);
+    for (const auto &middle : m_offer[QLatin1String("middles")].toArray()) {
+        const auto ends = middle.toArray();
+        lines.dashed({{ends[0].toDouble(), ends[1].toDouble()}, {ends[2].toDouble(), ends[3].toDouble()}}, scaled(6.0) * seen.pixel({ends[0].toDouble(), ends[1].toDouble()}));
+    }
+    const auto add = [&](const QJsonValue &drawn, SketchSign::Tone tone) {
+        const auto shape = readDimension(drawn);
+        const auto at = shape.at.value_or(Vec2{});
+        if (tone == SketchSign::Tone::ghost)
+            drawDimension(lines, shape, at, seen, true);
+        m_signs.push_back({.rule = {}, .at = seen.seen(at), .text = shape.text, .tone = tone, .centred = true});
+    };
+    add(m_offer[QLatin1String("drawn")], SketchSign::Tone::ghost);
+    if (!m_place) {
+        const auto mine = readDimension(m_offer[QLatin1String("drawn")]);
+        for (const auto &turn : m_offer[QLatin1String("turns")].toArray()) {
+            const auto shape = readDimension(turn);
+            const bool isMine = std::abs(std::remainder(shape.start - mine.start, 2 * 3.14159265358979)) < 1e-6 && std::abs(shape.sweep - mine.sweep) < 1e-6;
+            if (!isMine)
+                add(turn, SketchSign::Tone::quiet);
+        }
+    }
+    if (!lines.empty())
+        view.layers.push_back({.body = lines.body(), .fill = accent, .line = accent, .width = 1.5, .over = true});
+    addSigns(view, m_signs, m_viewport.devicePixelRatio());
+}

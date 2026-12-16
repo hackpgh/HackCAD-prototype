@@ -76,7 +76,7 @@ struct Ref {
 /**
  * A rule. Types: `coincident`, `horizontal`, `vertical`, `parallel`, `perpendicular`, `tangent`, `equal`, `symmetric`,
  * `midpoint`, `concentric`, `collinear`, `on`, `lock`, and with a value `length`, `horizontal_distance`,
- * `vertical_distance`, `distance`, `radius`, `diameter`, `angle`, `overall_length`, `major_diameter` and
+ * `vertical_distance`, `distance`, `radius`, `diameter`, `angle`, `arc_length`, `overall_length`, `major_diameter` and
  * `minor_diameter`, and `offset`. The distances along an axis are signed: the second point less the first, or the end of a line less
  * its start; of one point alone they are its place from the sketch's origin. An angle is from the first line to the second,
  * counter-clockwise; of one line, of an ellipse's long axis, or from one point to another it is from the x axis. `symmetric` is about its line, or else
@@ -97,6 +97,17 @@ struct Constraint {
     bool hidden = false;         ///< Whether its mark is hidden; the rule holds all the same (R-SKT-018 C5).
     /** Of the rules that Lock position added in one action: the ID of the first. They are one rule to a member (R-SKT-022 C6). */
     std::string position = {};
+    /**
+     * Of an `angle` at one or two lines: which of them are taken from their end to their start, 1 for the first, 2 for the second
+     * and 3 for both. This is what tells the four angles at two lines apart (R-SKT-029).
+     */
+    int turned = 0;
+    /**
+     * Of a dimension: where its label stands, in mm from the middle of what it measures; of a circle or arc from the centre, and
+     * of an angle from its corner. A straight dimension has it along its line and across that, so that the label goes with it.
+     * Without one, whoever draws it finds a place.
+     */
+    std::optional<std::array<double, 2>> label = {};
 };
 
 /** Entities and constraints. */

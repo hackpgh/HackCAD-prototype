@@ -9,6 +9,7 @@
 #include "core/sketch/sketch.h"
 #include "core/sketch/words.h"
 
+#include <array>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -48,6 +49,8 @@ struct Wish {
     std::string rule = {};                ///< Instead of the type and the items: the dimension whose size changes.
     std::vector<std::string> remove = {}; ///< IDs of rules that go for it.
     bool measure = false;                 ///< The dimension only measures and holds nothing.
+    int turned = 0;                       ///< Of a new angle: as Constraint has it.
+    std::optional<std::array<double, 2>> label = {}; ///< Of a new dimension: where its label stands.
     bool single = false;                  ///< Only whether it can be; a clash is not explained.
 };
 

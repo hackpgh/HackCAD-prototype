@@ -39,6 +39,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/o
     src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
     src/core/eval/plan.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
     src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
+    src/core/sketch/dimension_commands.cpp src/core/sketch/dimensions.cpp
     src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
     src/core/sketch/clash.cpp src/core/sketch/fits.cpp src/core/sketch/measure.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp
     src/core/sketch/shapes.cpp src/core/sketch/sizes.cpp src/core/sketch/sketch.cpp
@@ -71,10 +72,11 @@ if(HACKCAD_BUILD_SHELL)
     # The app without its main(), so that tests can open the same windows.
     add_library(hackcad_shell STATIC src/shell/bottom_view.cpp src/shell/bottom_view.h src/shell/cards.cpp src/shell/cards.h src/shell/length_field.cpp src/shell/length_field.h
         src/shell/interface_scale.cpp src/shell/interface_scale.h src/shell/interface_style.cpp src/shell/interface_style.h
-        src/shell/value_field.cpp src/shell/value_field.h src/shell/parameters.cpp src/shell/parameters.h
+        src/shell/value_field.cpp src/shell/value_field.h src/shell/value_in_place.cpp src/shell/value_in_place.h
+        src/shell/sketch_dimension.cpp src/shell/sketch_dimension.h src/shell/parameters.cpp src/shell/parameters.h
         src/shell/name_list.cpp src/shell/name_list.h src/shell/popups.cpp src/shell/popups.h src/shell/uses_popup.cpp src/shell/uses_popup.h
         src/shell/new_parameter_dialog.cpp src/shell/new_parameter_dialog.h src/shell/value_dialog.cpp src/shell/value_dialog.h
-        src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h
+        src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h src/shell/dimension_lines.cpp src/shell/dimension_lines.h
         src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
         src/shell/parameters_tree.cpp src/shell/parameters_tree.h src/shell/parameters_editor.cpp src/shell/parameters_editor.h
         src/shell/choice_button.cpp src/shell/choice_button.h

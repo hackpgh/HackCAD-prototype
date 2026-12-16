@@ -45,7 +45,7 @@ std::variant<Worked, Refusal> worked(const Model &before, const json::Value &arg
             return;
         auto taken = params::take(out.model, part, *formula, kind);
         if (auto *why = std::get_if<Refusal>(&taken)) {
-            refused = why->reason.starts_with("must be") ? Refusal{"The size " + why->reason} : std::move(*why);
+            refused = why->reason.starts_with("must be") ? Refusal{"This size " + why->reason} : std::move(*why);
             return;
         }
         auto &[kept, size] = std::get<params::Taken>(taken);

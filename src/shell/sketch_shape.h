@@ -28,6 +28,7 @@ public:
     std::vector<render::Vec2> points;
     bool centred = false; ///< A rectangle or an arc whose first point is its centre.
     bool tangent = false; ///< The line became an arc from the end of something.
+    bool across = false;  ///< A rectangle that reaches from one edge of its face to the opposite one, as a slot (R-SKT-030 C5).
 
     /** Whether the tool offers to begin at the centre. */
     bool canBeCentred() const { return tool == QLatin1String("rectangle") || tool == QLatin1String("arc"); }

@@ -10,6 +10,7 @@
 #include <QString>
 
 #include <functional>
+#include <optional>
 
 class Project;
 class QDialog;
@@ -34,6 +35,8 @@ struct ValueToChange {
  */
 void askForValue(Project &project, const ValueToChange &value, QWidget &parent, const QRect &place);
 
+/** The parameter with this ID as a value to change; nothing when it is gone. */
+std::optional<ValueToChange> parameterToChange(Project &project, const QString &id);
 /** The same for a parameter that a formula of `owner` uses under this name: all its uses change. */
 void changeParameter(Project &project, const QString &name, const QString &owner, QWidget &beside);
 /** The same for the parameter with this ID. */

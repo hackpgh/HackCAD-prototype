@@ -7,8 +7,10 @@
 
 #include "core/attach/attachment.h"
 #include "core/kernel/project.h"
+#include "core/sketch/curves.h"
 #include "core/sketch/sketch.h"
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -60,6 +62,13 @@ struct Projected {
  */
 std::variant<Projected, std::string> project(const sketch::Sketch &sketch, const kernel::Plane &plane, const std::vector<Edge> &edges,
                                              const Bodies &bodies);
+
+/**
+ * Projects the edge of the face that a sketch lies on which runs along a side of it, given by its ends; the longest one when
+ * it is in pieces. The reason when it cannot be.
+ */
+std::variant<sketch::Sketch, std::string> project_side(const Model &model, const std::string &feature, const sketch::Sketch &sketch,
+                                                       const std::array<sketch::Vec, 2> &side);
 
 /**
  * Puts the projected edges where their sources are now, for those whose feature `stale` says, and lets what is drawn follow

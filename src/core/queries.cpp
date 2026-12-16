@@ -5,6 +5,7 @@
 #include "core/params/sets.h"
 #include "core/params/views.h"
 #include "core/schema.h"
+#include "core/sketch/dimension_commands.h"
 #include "core/sketch/views.h"
 
 #include <utility>
@@ -55,7 +56,8 @@ const std::map<std::string, View, std::less<>> &views() {
                                         {"sketch_rules", &sketch_views::read_rules},
                                         {"sketch_fits", &sketch_views::read_fits},
                                         {"sketch_rule", &sketch_views::read_rule},
-                                        {"sketch_clash", &sketch_views::read_clash}})
+                                        {"sketch_clash", &sketch_views::read_clash},
+                                        {"sketch_dimension", &sketch_views::read_dimension}})
             result.emplace(name, View{schema::definition(std::string("query:") + name), read});
         return result;
     }();

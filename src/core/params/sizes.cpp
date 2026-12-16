@@ -115,7 +115,7 @@ std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std
         return Refusal{problem->reason};
     const auto &value = std::get<Quantity>(result);
     if (!fits(value))
-        return Refusal{field == Kind::angle ? "must be more than 0\xC2\xB0" : OUT_OF_RANGE};
+        return Refusal{field == Kind::angle ? "must be more than 0\xC2\xB0" : value.value <= 0 ? NOT_POSITIVE : OUT_OF_RANGE};
     return Taken{std::move(kept), value.value};
 }
 

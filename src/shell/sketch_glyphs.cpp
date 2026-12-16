@@ -95,19 +95,21 @@ namespace {
 
 /** A picture of a sign in its box, as many pixels high as the box is. */
 std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixels) {
-    using Key = std::tuple<QString, QString, int, bool, int>;
+    using Key = std::tuple<QString, QString, int, bool, bool, int>;
     static std::map<Key, std::shared_ptr<const render::Image>> made;
     const int side = int(std::ceil(scaled(SIZE) * pixels));
     if (made.size() > 2000) // sizes that were typed, and no longer are
         made.clear();
-    auto &known = made[{sign.rule, sign.text, int(sign.tone), sign.named, side}];
+    auto &known = made[{sign.rule, sign.text, int(sign.tone), sign.named, sign.measured, side}];
     if (known)
         return known;
     auto font = QGuiApplication::font();
-    font.setPixelSize(11);
-    font.setBold(!sign.rule.isEmpty());
-    const double before = sign.rule.isEmpty() ? 5 : SIZE - 2;
-    const double units = sign.text.isEmpty() ? SIZE : std::ceil(before + QFontMetricsF(font).horizontalAdvance(sign.text) + 5);
+    const bool isSize = sign.rule.isEmpty();
+    font.setPixelSize(isSize ? 12 : 11);
+    const bool isGhost = sign.tone == SketchSign::Tone::ghost;
+    font.setBold(!isSize || isGhost);
+    const double before = isSize ? 7 : SIZE - 2;
+    const double units = sign.text.isEmpty() ? SIZE : std::ceil(before + QFontMetricsF(font).horizontalAdvance(sign.text) + (isSize ? before : 5));
     const int width = int(std::ceil(side * units / SIZE));
     QImage box(width, side, QImage::Format_RGBA8888_Premultiplied);
     box.fill(Qt::transparent);
@@ -116,13 +118,21 @@ std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixe
     painter.scale(side / SIZE, side / SIZE);
     // On white in every theme, as it lies over the model; what is lit has the colours the other way round.
     const QColor ink = sign.tone == SketchSign::Tone::wrong ? QColor(0xc62828)
+                       : isGhost                            ? QColor(0x1a5fb4)
+                       : sign.tone == SketchSign::Tone::quiet ? QColor(0x5f6670)
                        : sign.named                         ? QColor(0x7a2a9c)
-                       : sign.rule.isEmpty()                ? QColor(0x26292d)
+                       : sign.measured                      ? QColor(0x5f6670)
+                       : isSize                             ? QColor(0x26292d)
                                                             : QColor(0x1a5fb4);
     const bool isLit = sign.tone == SketchSign::Tone::lit;
-    painter.setPen(QPen(isLit ? QColor(Qt::white) : ink, 1));
-    painter.setBrush(isLit ? ink : QColor(Qt::white));
-    painter.drawRoundedRect(QRectF(0.5, 0.5, units - 1, SIZE - 1), 3.5, 3.5);
+    painter.setPen(QPen(isLit ? QColor(Qt::white) : isSize && sign.tone == SketchSign::Tone::plain && !sign.named ? QColor(0x8a929a) : ink, 1));
+    painter.setBrush(isLit ? ink : isGhost ? QColor(0xeef5ff) : QColor(Qt::white));
+    if (isGhost) {
+        auto dashes = painter.pen();
+        dashes.setDashPattern({4, 2});
+        painter.setPen(dashes);
+    }
+    painter.drawRoundedRect(QRectF(0.5, 0.5, units - 1, SIZE - 1), isSize ? 8.5 : 3.5, isSize ? 8.5 : 3.5);
     painter.setBrush(Qt::NoBrush);
     painter.setPen(QPen(isLit ? QColor(Qt::white) : ink, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     if (!sign.rule.isEmpty())
@@ -141,6 +151,11 @@ std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixe
 
 } // namespace
 
+QSizeF sizeOf(const SketchSign &sign, double pixels) {
+    const auto image = picture(sign, pixels);
+    return {image->width / pixels, image->height / pixels};
+}
+
 std::vector<QRectF> addSigns(render::View &view, const std::vector<SketchSign> &signs, double pixels) {
     std::vector<QRectF> taken;
     const double size = scaled(SIZE), beside = scaled(BESIDE);
@@ -153,7 +168,9 @@ std::vector<QRectF> addSigns(render::View &view, const std::vector<SketchSign> &
     for (const auto &sign : signs) {
         const auto image = picture(sign, pixels);
         QRectF box(sign.at + QPointF(beside, -beside - size), QSizeF(image->width / pixels, size));
-        for (bool isFree = false; !isFree;) { // next to those that are there already
+        if (sign.centred)
+            box.moveCenter(sign.at);
+        for (bool isFree = sign.centred; !isFree;) { // next to those that are there already
             isFree = true;
             inCells(box, [&](const std::vector<std::size_t> &others) {
                 for (const auto other : others)

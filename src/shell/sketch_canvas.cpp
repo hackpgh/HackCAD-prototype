@@ -79,6 +79,7 @@ std::optional<SketchState> readSketch(const Project &project, const QString &id)
     sketch.entities = json[QLatin1String("entities")].toArray();
     sketch.constraints = json[QLatin1String("constraints")].toArray();
     sketch.crossings = json[QLatin1String("crossings")].toArray();
+    sketch.dimensions = json[QLatin1String("dimensions")].toArray();
     for (const auto &value : json[QLatin1String("regions")].toArray()) {
         SketchState::Region region{value[QLatin1String("name")].toString(), {}};
         for (const auto &outline : value[QLatin1String("outlines")].toArray()) {

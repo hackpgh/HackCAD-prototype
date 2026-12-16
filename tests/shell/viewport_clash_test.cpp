@@ -43,7 +43,7 @@ struct Asked : Drawn {
     QPushButton *measure() { return button(u"DLG-SKETCH-03.E5"_s); }
     QMenu *menu() { return card().findChild<QMenu *>(); }
     QString why() { return card().findChild<QLabel *>(u"DLG-SKETCH-03.E2"_s)->accessibleName(); }
-    // As the field of the Dimension tool will: that tool is #24.
+    // What the field of the Dimension tool does, without the tool.
     bool width(double size) { return all().add(u"length"_s, {{u"line-1"_s, {}}}, size); }
     const std::vector<SketchMarks::Mark> &marks() {
         view.offScreen();
@@ -123,7 +123,10 @@ void ViewportClashTest::aWidthAgainstItsHalves() {
     Asked on;
     on.openWith(HALVES, LEVEL + PARTS);
     const auto before = on.saved();
-    QVERIFY(!on.width(50));
+    on.press(Qt::Key_D);
+    on.pick(10, -15);
+    on.pick(0, -35);
+    on.answer(u"50"_s);
     QVERIFY(on.card().isVisible());
     QCOMPARE(on.why(), u"Width is 50, but the two halves are 30 + 30 = 60"_s);
     QCOMPARE(on.keepNew()->text(), u"Keep 50 · removes: right half is 30"_s);

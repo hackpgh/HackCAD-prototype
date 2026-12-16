@@ -38,6 +38,9 @@ GCS::Constraint *tangent(GCS::Circle &a, GCS::Circle &b, std::optional<GCS::Poin
 /** `middle` in the middle between two points: one rule along x and one along y. */
 std::array<GCS::Constraint *, 2> halfway(const GCS::Point &a, const GCS::Point &b, const GCS::Point &middle);
 
+/** The length along an arc, from its start to its end. */
+GCS::Constraint *arc_length(const GCS::Arc &arc, double *value);
+
 /** The distance of the centres with both radii, which is the length of a slot. */
 GCS::Constraint *overall_length(const GCS::Circle &a, const GCS::Circle &b, double *value);
 

@@ -50,6 +50,8 @@ public:
     bool hasSpline() const;
     /** Selects what is at a place, unless it is selected already; false when nothing is there. */
     bool selectAt(const QPointF &at);
+    /** What a click at a place would select; nothing when no shape is in reach. It is there also while the picks are not active. */
+    std::optional<SketchItem> itemAt(const QPointF &at) const;
     /** Whether a drag has moved something and is still going on. */
     bool isDragging() const { return m_drag && m_drag->isStep; }
     /** Something that lies over the sketch, so that nothing under it is lit. */

@@ -246,7 +246,7 @@
   "SCR-SKETCH-01": {
     "title": "Sketch mode",
     "clauses": {
-      "E1": "Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text, Sketch pattern and Dimension are greyed and say \"‹tool› comes in a later version\"; every other tool has a tooltip with its name, its key and what it does",
+      "E1": "Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text and Sketch pattern are greyed and say \"‹tool› comes in a later version\"; every other tool has a tooltip with its name, its key and what it does",
       "E2": "Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch",
       "E3": "Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection",
       "E4": "Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas",
@@ -272,6 +272,19 @@
       "E4": "Eye button | per row | hides or shows the rule's glyph; the rule stays in force",
       "E5": "Bin button | per row | removes the rule; the freed geometry turns blue",
       "E6": "Reference row | a measured value in grey brackets, such as \"Rear height (4.96)\" | listed last in its group"
+    },
+    "not_in_mockup": []
+  },
+  "SCR-SKETCH-04": {
+    "title": "Dimension tool and labels",
+    "clauses": {
+      "E1": "Ghost dimension | follows the mouse after the first click | dashed lines, arrows and label of the kind it would place, with its present value; the hint bar names the kind and what else can be clicked",
+      "E2": "Four angle labels | the four candidate angles between two lines | the one under the mouse is bold; a click places it",
+      "E3": "Value field | opens on the placed label (SCR-PARAM-02) | accepts a number, a name or a formula",
+      "E4": "Dimension label | Guided: a pill such as \"r_corner = R12\"; Standard: plain text \"R12\" | double-click edits; drag moves the label, also away from its line; its place beside the dimension is saved in the project",
+      "E5": "= A tag | on the other members of an equal group, Guided only | hovering it highlights the group's dimension and all its tags, and the other way round",
+      "E6": "Dimensions switch | Guided · Standard, at the bottom left of the viewport | changes every label at once; saved for this member",
+      "E7": "Context menu on a label | Make parameter…, Use one parameter ▸, Change r_corner…, Change size…, Show uses ▸, Flip to 75°, Flip to 255°, Switch R / Ø, Make reference or Make driving, Remove | Flip, Switch and Change r_corner only where they apply; another entry that cannot be used is greyed and says why; each is one undo step"
     },
     "not_in_mockup": []
   }

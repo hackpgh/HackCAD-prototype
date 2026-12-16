@@ -5,6 +5,8 @@
 #include "sketch_bar.h"
 #include "sketch_mode.h"
 #include "viewport_fixture.h"
+#include "value_field.h"
+#include "value_in_place.h"
 #include "workspace_frame.h"
 
 #include <QAction>
@@ -68,6 +70,25 @@ struct Drawn : Opened {
             if (field->isVisible())
                 found << field;
         return found;
+    }
+    // The field on the label of a size, and its line; none while nobody is asked.
+    ValueInPlace *inPlace() const {
+        auto *field = view.findChild<ValueInPlace *>();
+        return field->isOpen() ? field : nullptr;
+    }
+    QLineEdit *line() const {
+        if (const auto *open = inPlace())
+            for (const auto *field : open->findChildren<ValueField *>(u"value"_s))
+                if (field->isVisible())
+                    return field->line();
+        return nullptr;
+    }
+    // Types over what that line has, and Enter; the keys go to where they are, as on a keyboard.
+    void answer(const QString &text) {
+        QVERIFY(line());
+        QCOMPARE(window.focusWidget(), line());
+        type(text);
+        press(Qt::Key_Return);
     }
     QString reason() const {
         const auto *label = view.findChild<QLabel *>(u"sketchReason"_s);

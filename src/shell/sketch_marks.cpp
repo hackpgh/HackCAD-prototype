@@ -1,6 +1,7 @@
 #include "sketch_marks.h"
 
 #include "drawing.h"
+#include "interface_scale.h"
 #include "sketch_geometry.h"
 #include "theme.h"
 #include "view_modes.h"
@@ -9,6 +10,7 @@
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QMouseEvent>
+#include <QRegularExpression>
 
 #include <algorithm>
 #include <cmath>
@@ -42,16 +44,21 @@ Vec2 meetingOf(const QJsonObject &a, const QJsonObject &b) {
     return *std::min_element(points.begin(), points.end(), [&](const Vec2 &p, const Vec2 &q) { return distanceTo(other, p) < distanceTo(other, q); });
 }
 
-/** The text of a size, with the formula that gives it (SCR-SKETCH-04.S2). A long one is cut; resting on it shows all. */
-QString textOf(const SketchRow &row) {
-    constexpr qsizetype MOST = 28;
-    if (row.formula.isEmpty() || isNumber(row.formula))
-        return row.size;
-    const auto formula = row.formula.size() > MOST ? row.formula.first(MOST - 1).trimmed() + QChar(0x2026) : row.formula;
-    return formula + QStringLiteral(" = ") + row.size;
+/** `45 mm` as the labels have it, which leave the unit out; `45°` stays. */
+QString withoutUnit(const QString &size) {
+    static const QRegularExpression unit(QStringLiteral(" [a-z]+(?=\\)?$)"));
+    return QString(size).remove(unit);
 }
 
 } // namespace
+
+QString sizeText(const SketchRow &row, const QString &now) {
+    constexpr qsizetype MOST = 28; // letters of a formula; resting on it shows all
+    if (!row.driving || row.formula.isEmpty() || isNumber(row.formula))
+        return now; // in brackets already when it is only measured
+    const auto formula = row.formula.size() > MOST ? row.formula.first(MOST - 1).trimmed() + QChar(0x2026) : row.formula;
+    return formula + QStringLiteral(" = ") + row.size;
+}
 
 SketchMarks::SketchMarks(SketchRules &rules, Viewport &viewport, QObject *parent) : QObject(parent), m_rules(rules), m_viewport(viewport) {
     viewport.addLayer(*this, Rank::SketchMarks);
@@ -109,6 +116,7 @@ void SketchMarks::draw(render::View &view, const ViewColours &colours) {
     for (const auto &value : std::as_const(m_sketch->entities))
         if (const auto entity = value.toObject(); m_rules.isLit(entity[QLatin1String("id")].toString()))
             lit.line(outlineOf(entity));
+    drawSizes(view, colours);
     if (auto body = lit.empty() ? nullptr : lit.body())
         view.layers.push_back({.body = std::move(body), .fill = {}, .line = colour(colours.hoverEdge), .width = 3.5, .over = true});
 }
@@ -120,9 +128,11 @@ void SketchMarks::layOut() {
 
 void SketchMarks::layOut(render::View &view) {
     m_marks.clear();
+    m_sizes.clear();
     if (!m_sketch)
         return;
-    const SketchSight sight(m_viewport.camera(), {double(m_viewport.width()), double(m_viewport.height())}, m_sketch->place);
+    const auto sight = this->sight();
+    addSizes(sight);
     std::vector<Vec2> warned;
     const auto warn = [&](const Vec2 &at, const QString &rule) {
         if (std::any_of(warned.begin(), warned.end(), [&](const Vec2 &other) { return std::hypot(at.x - other.x, at.y - other.y) < 1e-6; }))
@@ -131,16 +141,15 @@ void SketchMarks::layOut(render::View &view) {
         m_marks.push_back({rule, {QStringLiteral("warning"), sight.seen(at), {}, SketchSign::Tone::wrong}, {}});
     };
     const auto show = [&](const SketchRow &row) {
-        const bool isWrong = m_rules.isWrong(row);
-        const bool isWanted = m_filter == MarkFilter::All || (m_filter == MarkFilter::Dimensions && row.isDimension());
-        if (!isWrong && (row.hidden || !isWanted))
+        const bool hasLines = std::any_of(m_marks.begin(), m_marks.end(), [&](const Mark &mark) { return mark.isSize && mark.rule == row.id(); });
+        if (hasLines || !isShown(row))
             return;
-        const bool isLit = row.id() == m_rules.lit() || m_rules.isChosen(row.id());
-        const auto tone = isWrong ? SketchSign::Tone::wrong : isLit ? SketchSign::Tone::lit : SketchSign::Tone::plain;
+        const auto tone = toneOf(row);
+        const bool isWrong = tone == SketchSign::Tone::wrong;
         for (const auto &at : placesOf(row)) {
             if (isWrong)
                 warn(at, row.id());
-            m_marks.push_back({row.id(), {row.isDimension() ? QString() : row.type, sight.seen(at), row.isDimension() ? textOf(row) : row.letter, tone, !row.names.isEmpty()}, {}});
+            m_marks.push_back({row.id(), {row.isDimension() ? QString() : row.type, sight.seen(at), row.isDimension() ? sizeText(row, row.size) : row.letter, tone, !row.names.isEmpty()}, {}});
         }
     };
     const auto &question = m_rules.question();
@@ -164,6 +173,96 @@ void SketchMarks::layOut(render::View &view) {
     const auto boxes = addSigns(view, signs, m_viewport.devicePixelRatio());
     for (std::size_t i = 0; i < boxes.size(); ++i)
         m_marks[i].box = boxes[i];
+}
+
+SketchSign::Tone SketchMarks::toneOf(const SketchRow &row) const {
+    return m_rules.isWrong(row)                                              ? SketchSign::Tone::wrong
+           : row.id() == m_rules.lit() || m_rules.isChosen(row.id()) ? SketchSign::Tone::lit
+                                                                             : SketchSign::Tone::plain;
+}
+
+/** Whether the filter wants it. What is wrong always shows. */
+bool SketchMarks::isShown(const SketchRow &row) const {
+    const bool isWanted = m_filter == MarkFilter::All || (m_filter == MarkFilter::Dimensions && row.isDimension());
+    return m_rules.isWrong(row) || (isWanted && !row.hidden);
+}
+
+/** Adds the labels of all dimensions: first those that have a place, then the others, the shortest one nearest to the shapes. */
+void SketchMarks::addSizes(const SketchSight &sight) {
+    struct One {
+        const SketchRow *row;
+        DimensionShape shape;
+        double length;
+    };
+    std::vector<One> all;
+    const auto &question = m_rules.question();
+    const auto use = [&](const SketchRow *row, DimensionShape shape) {
+        if (!row || !isShown(*row))
+            return;
+        if (!m_dragged.isEmpty() && shape.rule == m_dragged)
+            shape.at = m_place;
+        const double length = shape.form == DimensionShape::Form::Straight ? std::abs(dot(shape.to - shape.from, shape.way)) : 0;
+        all.push_back({row, std::move(shape), shape.at ? -1 : length});
+    };
+    for (const auto &drawn : std::as_const(m_sketch->dimensions)) {
+        auto shape = readDimension(drawn);
+        const bool isAsked = question && shape.rule == question->changes;
+        if (isAsked)
+            shape.text = withoutUnit(question->added.size);
+        use(isAsked ? &question->added : m_rules.row(shape.rule), std::move(shape));
+    }
+    if (question && !question->drawn.isEmpty()) {
+        auto shape = readDimension(question->drawn);
+        shape.text = withoutUnit(question->added.size);
+        use(&question->added, std::move(shape));
+    }
+    if (all.empty())
+        return;
+    std::stable_sort(all.begin(), all.end(), [](const One &a, const One &b) { return a.length < b.length; });
+    DimensionRoom room(m_sketch->entities, sight);
+    for (const auto &one : all)
+        addSize(*one.row, one.shape, sight, room);
+}
+
+void SketchMarks::addSize(const SketchRow &row, const DimensionShape &shape, const SketchSight &sight, DimensionRoom &room) {
+    SketchSign sign{.rule = {}, .at = {}, .text = sizeText(row, shape.text), .tone = toneOf(row), .named = !row.names.isEmpty(), .measured = !row.driving, .centred = true};
+    const auto size = sizeOf(sign, m_viewport.devicePixelRatio());
+    const auto at = labelPlace(shape, size, sight, room);
+    sign.at = sight.seen(at);
+    m_sizes.push_back({shape, at, sign.tone});
+    const bool isWrong = sign.tone == SketchSign::Tone::wrong;
+    m_marks.push_back({.rule = row.id(), .sign = std::move(sign), .box = {}, .isSize = true});
+    if (isWrong) { // with a triangle right beside it
+        const auto side = scaled(18.0);
+        const SketchSign triangle{.rule = QStringLiteral("warning"), .at = sight.seen(at) + QPointF(size.width() / 2 + scaled(2.0) + side / 2, 0), .tone = SketchSign::Tone::wrong, .centred = true};
+        m_marks.push_back({.rule = row.id(), .sign = triangle, .box = {}});
+    }
+}
+
+/** Adds the lines and arrows of the dimensions, in the colour of their labels when they are not just there. */
+void SketchMarks::drawSizes(render::View &view, const ViewColours &colours) const {
+    const auto sight = this->sight();
+    for (const auto tone : {SketchSign::Tone::plain, SketchSign::Tone::lit, SketchSign::Tone::wrong}) {
+        render::Drawing lines(m_sketch->place);
+        for (const auto &size : m_sizes)
+            if (size.tone == tone)
+                drawDimension(lines, size.shape, size.at, sight);
+        auto quiet = colours.sketchDefined;
+        quiet.setAlphaF(0.7F);
+        const auto ink = colour(tone == SketchSign::Tone::plain ? quiet : tone == SketchSign::Tone::lit ? colours.accent : colours.sketchConflict);
+        if (auto body = lines.empty() ? nullptr : lines.body())
+            view.layers.push_back({.body = std::move(body), .fill = ink, .line = ink, .width = 1, .over = true});
+    }
+}
+
+void SketchMarks::drag(const QString &rule, const Vec2 &at) {
+    m_dragged = rule;
+    m_place = at;
+    m_viewport.update();
+}
+
+SketchSight SketchMarks::sight() const {
+    return {m_viewport.camera(), {double(m_viewport.width()), double(m_viewport.height())}, m_sketch->place};
 }
 
 const SketchMarks::Mark *SketchMarks::find(const QPointF &at) const {

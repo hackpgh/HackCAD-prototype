@@ -3,9 +3,10 @@
 #include <QKeySequence>
 
 SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &viewport, QObject *parent)
-    : QObject(parent), view(viewport), values(project, viewport, viewport.drawsIntoWindow()), drawing(project, viewport, values, this),
+    : QObject(parent), view(viewport), values(project, viewport, viewport.drawsIntoWindow()), field(project, viewport, viewport.drawsIntoWindow()), drawing(project, viewport, values, this),
       picks(project, viewport, this), marks(rules, viewport, this), clash(rules, marks, viewport, this), arrows(rules, picks, marks, viewport, this),
-      constrain(project, rules, picks, viewport, this), sizes(project, rules, marks, picks, viewport, this), edits(project, viewport, values, this), projecting(project, viewport, this),
+      constrain(project, rules, picks, viewport, this), sizes(project, rules, marks, picks, field, viewport, this),
+      measuring(project, rules, marks, picks, field, viewport, this), edits(project, viewport, values, this), projecting(project, viewport, this),
       enter(&viewport) {
     picks.setCover([this](const QPointF &at) { return marks.covers(at); });
     enter.setObjectName(QStringLiteral("finishSketch"));

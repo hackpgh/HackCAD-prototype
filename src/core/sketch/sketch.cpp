@@ -122,6 +122,7 @@ const std::vector<Type> &types() {
         {"radius", "a circle or arc", {"C", "A"}, Value::positive},
         {"diameter", "a circle or arc", {"C", "A"}, Value::positive},
         {"angle", "one or two lines, two points or an ellipse", {"LL", "L", "PP", "E"}, Value::any},
+        {"arc_length", "an arc", {"A"}, Value::positive},
         {"overall_length", "two arcs", {"AA"}, Value::positive},
         {"major_diameter", "an ellipse", {"E"}, Value::positive},
         {"minor_diameter", "an ellipse", {"E"}, Value::positive},
@@ -347,6 +348,10 @@ std::optional<std::string> problem(const Sketch &sketch, const Constraint &c) {
             return "lock: needs the " + std::to_string(held->size()) + " numbers of what it holds";
     } else if (!c.locked.empty())
         return c.type + ": holds no numbers";
+    if (c.turned < 0 || c.turned > 3 || (c.turned && (c.type != "angle" || shapes[0] != Shape::line || (c.turned > 1 && shapes.size() == 1))))
+        return c.type + ": has no line to turn round";
+    if (c.label && (!c.value || !std::isfinite((*c.label)[0]) || !std::isfinite((*c.label)[1])))
+        return c.type + ": has no such label";
     if (c.type == "tangent" && c.driving)
         for (const std::size_t k : {0U, 1U})
             if (const auto &e = *sketch.find(c.refs[k].entity); e.kind == Kind::spline)

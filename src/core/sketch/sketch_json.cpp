@@ -105,6 +105,10 @@ json::Object to_json(const Constraint &c) {
         o["hidden"] = {true};
     if (!c.position.empty())
         o["position"] = {c.position};
+    if (c.turned)
+        o["turned"] = {double(c.turned)};
+    if (c.label)
+        o["label"] = number_list({(*c.label)[0], (*c.label)[1]});
     return o;
 }
 
@@ -249,6 +253,20 @@ std::variant<Constraint, std::string> constraint_from(const json::Object &o, con
         if (!value->as<double>())
             return "`" + where + ".value` must be a number";
         c.value = *value->as<double>();
+    }
+    if (r.get("turned")) {
+        std::vector<double> lines;
+        if (!r.number("turned", lines))
+            return r.error;
+        if (lines[0] != 1 && lines[0] != 2 && lines[0] != 3)
+            return "`" + where + ".turned` must be 1, 2 or 3";
+        c.turned = static_cast<int>(lines[0]);
+    }
+    if (r.get("label")) {
+        std::vector<double> at;
+        if (!r.pair("label", at))
+            return r.error;
+        c.label = {at[0], at[1]};
     }
     if (const auto *locked = r.get("locked")) {
         if (!locked->as<json::Array>())

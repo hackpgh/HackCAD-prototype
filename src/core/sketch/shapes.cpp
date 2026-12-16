@@ -1,5 +1,6 @@
 #include "core/sketch/shapes.h"
 
+#include "core/sketch/dimensions.h"
 #include "core/sketch/spline.h"
 #include "core/sketch/suggest.h"
 
@@ -255,17 +256,70 @@ class Draft {
             rule("coincident", {end_of(lines[i]), start_of(lines[(i + 1) % 4])});
         for (std::size_t i = 0; i < 4; ++i)
             rule(i % 2 ? "vertical" : "horizontal", {whole(lines[i])});
-        size(0, std::abs(width), "length", whole(lines[0]));
-        size(1, std::abs(height), "length", whole(lines[1]));
+    }
+    /** Four lines as box(), with the sizes that were typed. */
+    void sized_box(Vec corner, double width, double height) {
+        box(corner, width, height);
+        size(0, std::abs(width), "length", whole(drawn_.entities[0]));
+        size(1, std::abs(height), "length", whole(drawn_.entities[1]));
     }
     /** A typed size on the side where the point is, or else how far the point is. */
     double towards(std::size_t i, double measured, double times = 1) const {
         return typed(i) ? std::copysign(*typed(i), measured) : times * measured;
     }
 
+    /** The line in the sketch that lies along an edge of the face; empty when there is none. */
+    std::string line_along(Vec a, Vec b) const {
+        const auto way = unit(b - a);
+        for (const auto &one : drawn_.sketch.entities) {
+            const auto off = [&](std::size_t i) { return std::abs(cross(way, Vec{one.numbers[i], one.numbers[i + 1]} - a)); };
+            if (one.kind == Kind::line && one.source && !one.source->lost && off(0) < 1e-6 && off(2) < 1e-6)
+                return one.id;
+        }
+        return {};
+    }
+
+    /** A slot from one edge of the face to the opposite one. */
+    void across() {
+        need(asked_.face.x > 0 && asked_.face.y > 0, "Only a slot on a face can reach from edge to edge");
+        const auto half = asked_.face * 0.5;
+        const auto short_of = [&](double at, double edge) { return std::abs(std::abs(at) - edge); };
+        const bool upright = short_of(points_[0].y, half.y) + short_of(points_[1].y, half.y) <= short_of(points_[0].x, half.x) + short_of(points_[1].x, half.x);
+        // Seen along the slot: `a` and `b` are its long sides, and `end` is where it begins.
+        const auto turned = [&](Vec v) { return upright ? v : Vec{v.y, v.x}; };
+        const auto first = turned(points_[0]), last = turned(points_[1]), room = turned(half);
+        const double width = towards(0, last.x - first.x), end = std::copysign(room.y, first.y);
+        need(std::abs(width) > LEAST, "A slot needs a width");
+        double middle = first.x + width / 2;
+        const double side = middle < 0 ? -room.x : room.x;
+        if (typed(1))
+            middle = side + std::copysign(*typed(1), -side);
+        const auto corner = turned({middle - width / 2, end}), size_ = turned({width, -2 * end});
+        box(corner, size_.x, size_.y);
+        const auto lines = drawn_.entities;
+        stands(0, start_of(lines[0]));
+        stands(1, start_of(lines[2]));
+        size(0, std::abs(width), "length", whole(lines[upright ? 0 : 1]));
+        drawn_.sizes.push_back(std::abs(side - middle));
+        drawn_.dimensions.emplace_back();
+        if (!typed(1))
+            return;
+        const auto a = turned({side, -room.y}), b = turned({side, room.y});
+        const auto edge = line_along(a, b);
+        if (edge.empty()) {
+            drawn_.missing = {a, b};
+            return;
+        }
+        drawn_.entities.push_back(add_middle(drawn_.sketch, lines[upright ? 1 : 0]));
+        rule("distance", {whole(edge), start_of(drawn_.entities.back())}, drawn_.sizes[1]);
+        drawn_.dimensions[1] = drawn_.sketch.constraints.back().id;
+    }
+
     void rectangle() {
+        if (asked_.across)
+            return across();
         const auto way = points_[1] - points_[0];
-        box(points_[0], towards(0, way.x), towards(1, way.y));
+        sized_box(points_[0], towards(0, way.x), towards(1, way.y));
         stands(0, start_of(drawn_.entities[0]));
         stands(1, start_of(drawn_.entities[2]));
     }
@@ -274,7 +328,7 @@ class Draft {
         const auto way = points_[1] - points_[0];
         const double width = towards(0, way.x, 2), height = towards(1, way.y, 2);
         const auto corner = points_[0] - Vec{width, height} * 0.5;
-        box(corner, width, height);
+        sized_box(corner, width, height);
         const auto first = drawn_.entities[0], third = drawn_.entities[2];
         const auto middle = entity(Kind::point, {points_[0].x, points_[0].y});
         rule("symmetric", {start_of(first), start_of(third), whole(middle)});
@@ -411,6 +465,8 @@ std::variant<Drawn, std::string> draw(const Sketch &sketch, const Request &reque
         return "There is no end " + request.from->entity + " to go on from";
     if (auto found = problem(sketch))
         return *found;
+    if (request.across && request.shape != "rectangle")
+        return "Only a rectangle can reach across its face";
     for (const auto &value : request.values)
         if (value && !(*value > 0))
             return "A size has to be more than 0";

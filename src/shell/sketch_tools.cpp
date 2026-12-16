@@ -187,7 +187,27 @@ bool SketchTools::isCentred() const {
 SketchShape SketchTools::shape() const {
     auto shape = m_shape;
     shape.centred = isCentred();
+    shape.across = m_across && !shape.centred;
     return shape;
+}
+
+/** Whether a rectangle reaches from one edge of its face to the opposite one. What is typed keeps its meaning. */
+void SketchTools::seeAcross() {
+    if (m_values.isTyped() && isDrawing())
+        return;
+    const bool was = std::exchange(m_across, false);
+    if (active() == QLatin1String("rectangle") && isDrawing() && m_sketch && m_pointer && m_sketch->width > 0 && m_sketch->height > 0) {
+        const auto &from = m_shape.points.front(), &to = *m_pointer;
+        const auto isAcross = [&](double a, double b, double size) {
+            return a * b < 0 && std::abs(std::abs(a) - size / 2) <= reach(from) && std::abs(std::abs(b) - size / 2) <= reach(to);
+        };
+        m_across = isAcross(from.x, to.x, m_sketch->width) || isAcross(from.y, to.y, m_sketch->height);
+        // From corner to corner it is the whole face, and no slot.
+        if (isAcross(from.x, to.x, m_sketch->width) && isAcross(from.y, to.y, m_sketch->height))
+            m_across = false;
+    }
+    if (m_across != was)
+        emit changed(); // the hint is another one
 }
 
 SketchSight SketchTools::sight() const {
@@ -342,6 +362,7 @@ void SketchTools::place(const Vec2 &point) {
         m_swept = 0;
         return showStage();
     }
+    seeAcross();
     auto points = m_shape.points;
     points.push_back(point);
     commit(points);
@@ -368,6 +389,8 @@ QJsonObject SketchTools::arguments(const std::vector<Vec2> &points) const {
     if (const auto create = m_values.created(); !create.isEmpty())
         args.insert(QStringLiteral("create"), create);
     args.insert(QStringLiteral("values"), values);
+    if (shape.across)
+        args.insert(QStringLiteral("across"), true);
     if (shape.name() == QLatin1String("centred_arc"))
         args.insert(QStringLiteral("clockwise"), m_swept < 0);
     const End *from = m_from ? &*m_from : nullptr;
@@ -483,6 +506,7 @@ void SketchTools::hover(const std::optional<QPointF> &at) {
 
 /** Asks the core what the shape would be with the pointer where it is, and shows that. */
 void SketchTools::refresh() {
+    seeAcross();
     showValues();
     m_viewport.update();
     m_preview = {};

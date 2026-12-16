@@ -91,6 +91,8 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     connect(&m_helpers->drawing, &SketchTools::changed, this, next);
     connect(&m_helpers->edits, &SketchEdits::changed, this, next);
     connect(&m_helpers->projecting, &SketchProject::changed, this, next);
+    connect(&m_helpers->measuring, &SketchDimension::changed, this, next);
+    connect(&m_helpers->measuring, &SketchDimension::said, this, &SketchMode::say);
     connect(&m_helpers->picks, &SketchPicks::said, this, &SketchMode::say);
     connect(&m_helpers->picks, &SketchPicks::selectedAlone, &selection, [&selection] { selection.clear(); });
     connect(&m_helpers->picks, &SketchPicks::changed, this, [this] {
@@ -147,7 +149,7 @@ SketchMode::~SketchMode() {
 QString SketchMode::tool() const {
     if (!m_helpers)
         return {};
-    for (const auto &tool : {m_helpers->edits.active(), m_helpers->drawing.active()})
+    for (const auto &tool : {m_helpers->edits.active(), m_helpers->drawing.active(), m_helpers->measuring.active()})
         if (!tool.isEmpty())
             return tool;
     return m_helpers->projecting.active();
@@ -178,6 +180,8 @@ QString SketchMode::hint() const {
         return m_helpers->drawing.hint();
     if (!m_helpers->projecting.active().isEmpty())
         return m_helpers->projecting.hint();
+    if (!m_helpers->measuring.active().isEmpty())
+        return m_helpers->measuring.hint();
     if (m_helpers->picks.hasSpline())
         return tr("Double-click a spline to add a point · Delete takes the selected points away");
     if (!m_rules->chosen().isEmpty())
@@ -230,12 +234,17 @@ void SketchMode::useTool(const QString &tool) {
     if (m_picking == Picking::attach)
         escape();
     m_helpers->picks.cancelDrag();
+    if (!m_helpers->field.finish()) // what was typed is for the size that it was typed for, unless it is none
+        m_helpers->field.escape();
     m_rules->keepOld();
     if (!tool.isEmpty())
         m_last = tool;
     const bool isProject = SketchProject::has(tool);
     if (!isProject)
         m_helpers->projecting.use(false);
+    const auto items = m_helpers->picks.items();
+    if (!SketchDimension::has(tool))
+        m_helpers->measuring.use(false);
     if (SketchEdits::has(tool)) {
         const auto whole = m_helpers->picks.selected();
         QStringList selected; // as the sketch has them
@@ -247,10 +256,14 @@ void SketchMode::useTool(const QString &tool) {
         m_helpers->edits.use(tool, selected);
     } else {
         m_helpers->edits.use({});
-        m_helpers->drawing.use(isProject ? QString() : tool);
+        m_helpers->drawing.use(isProject || SketchDimension::has(tool) ? QString() : tool);
         if (isProject) {
             m_helpers->picks.clear();
             m_helpers->projecting.use(true);
+        }
+        if (SketchDimension::has(tool)) {
+            m_helpers->picks.clear(); // the tool has them now
+            m_helpers->measuring.use(true, items);
         }
     }
 }
@@ -300,7 +313,7 @@ void SketchMode::showStates() {
 void SketchMode::enter() {
     if (QApplication::activeModalWidget())
         return;
-    if (isPicking() || !(m_helpers->clash.enter() || m_helpers->edits.enter() || m_helpers->drawing.enter() || m_helpers->projecting.escape()))
+    if (isPicking() || !(m_helpers->clash.enter() || m_helpers->edits.enter() || m_helpers->drawing.enter() || m_helpers->measuring.enter() || m_helpers->projecting.escape()))
         finish();
 }
 
@@ -311,6 +324,7 @@ void SketchMode::share() {
     m_helpers->drawing.setShown(isOpen && m_helpers->edits.active().isEmpty());
     m_helpers->edits.setShown(isOpen);
     m_helpers->projecting.setShown(isOpen && m_helpers->edits.active().isEmpty());
+    m_helpers->measuring.setShown(isOpen && m_helpers->edits.active().isEmpty());
     m_helpers->picks.setSketch(m_sketch);
     m_helpers->marks.setShown(isOpen);
     m_helpers->marks.setSketch(m_sketch);
@@ -327,11 +341,13 @@ void SketchMode::share() {
 
 /** Gives the pointer and the keys to the shapes and the marks, unless a tool is on or the card has a question. */
 void SketchMode::shareKeys() {
-    const bool isFree = m_sketch && !isPicking() && tool().isEmpty() && !m_rules->question();
+    const bool isAsked = !m_sketch || isPicking() || m_rules->question();
+    const bool isFree = !isAsked && tool().isEmpty();
+    const bool hasSizes = isFree || (!isAsked && SketchDimension::has(tool()) && !m_helpers->measuring.hasBegun()); // they can be changed in between
     m_helpers->picks.setActive(isFree);
-    m_helpers->marks.setActive(isFree);
+    m_helpers->marks.setActive(hasSizes);
     m_helpers->constrain.setActive(isFree);
-    m_helpers->sizes.setActive(isFree);
+    m_helpers->sizes.setActive(hasSizes);
 }
 
 QString SketchMode::whereItLies() const {
@@ -603,6 +619,7 @@ void SketchMode::open(const QString &sketch) {
     m_helpers->drawing.setSketch(m_sketch);
     m_helpers->edits.setSketch(m_sketch);
     m_helpers->projecting.setSketch(m_sketch);
+    m_helpers->measuring.setSketch(m_sketch);
     share();
     m_helpers->enter.setEnabled(true);
     m_helpers->view.setFocus();
@@ -654,6 +671,7 @@ void SketchMode::leave() {
     m_helpers->drawing.setSketch({});
     m_helpers->edits.setSketch({});
     m_helpers->projecting.setSketch({});
+    m_helpers->measuring.setSketch({});
     m_helpers->picks.clear();
     m_rules->read({});
     share();
@@ -673,6 +691,7 @@ void SketchMode::pickFace() {
     m_helpers->drawing.use({});
     m_helpers->edits.use({});
     m_helpers->projecting.use(false);
+    m_helpers->measuring.use(false);
     m_picking = Picking::attach;
     m_note.clear();
     share();
@@ -692,8 +711,9 @@ void SketchMode::escape() {
         emit changed();
     } else if (!m_sketch) {
         m_tools.endActive();
-    } else if (!m_helpers->picks.cancelDrag() && !m_helpers->view.cancelDrag() && !m_rules->keepOld() && !m_helpers->edits.escape() && !m_helpers->drawing.escape() &&
-               !m_helpers->projecting.escape()) {
+    } else if (!m_helpers->picks.cancelDrag() && !m_helpers->sizes.cancelDrag() && !m_helpers->field.escape() &&
+               !m_helpers->view.cancelDrag() && !m_rules->keepOld() && !m_helpers->edits.escape() && !m_helpers->drawing.escape() &&
+               !m_helpers->measuring.escape() && !m_helpers->projecting.escape()) {
         if (!m_rules->chosen().isEmpty())
             return m_rules->choose({});
         if (m_helpers->picks.clear())
@@ -720,6 +740,7 @@ void SketchMode::read() {
     m_helpers->drawing.setSketch(m_sketch);
     m_helpers->edits.setSketch(m_sketch);
     m_helpers->projecting.setSketch(m_sketch);
+    m_helpers->measuring.setSketch(m_sketch);
     share();
     if (moved)
         look();

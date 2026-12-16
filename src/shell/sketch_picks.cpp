@@ -70,6 +70,11 @@ bool SketchPicks::selectAt(const QPointF &at) {
     return pick.has_value();
 }
 
+std::optional<SketchItem> SketchPicks::itemAt(const QPointF &at) const {
+    const auto pick = m_sketch ? pickAt(at) : std::nullopt;
+    return pick ? std::optional(pick->item()) : std::nullopt;
+}
+
 void SketchPicks::selectAll(const QStringList &entities) {
     QList<SketchItem> items;
     for (const auto &entity : entities)

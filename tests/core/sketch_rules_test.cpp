@@ -141,6 +141,7 @@ TEST(sketch_rules, every_type_reaches_the_solver) {
         {"diameter", {{spot("circle-5")}, 16}},
         {"angle", {{spot("line-1"), spot("line-2")}, 1}},
         {"overall_length", {{spot("arc-6"), spot("arc-7")}, 46}},
+        {"arc_length", {{spot("arc-6")}, 16}},
         {"major_diameter", {{spot("ellipse-8")}, 12}},
         {"minor_diameter", {{spot("ellipse-8")}, 8}},
         {"offset", {{spot("line-1"), spot("line-10")}, -5}},

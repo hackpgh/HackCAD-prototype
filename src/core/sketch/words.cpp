@@ -172,6 +172,7 @@ const Words &english() {
         {"diameter", "{A} has a diameter of {size}"},
         {"angle", "{A} and {b} are at {size}"},
         {"angle.one", "{A} is at {size}"},
+        {"arc_length", "{A} is {size} long along its curve"},
         {"overall_length", "{A} and {b} are {size} long over both"},
         {"major_diameter", "{A} is {size} long"},
         {"minor_diameter", "{A} is {size} wide"},
@@ -227,6 +228,12 @@ const Words &english() {
         {"in_place", "Already in place"},
         {"already.all", "Everything is held in place already"},
         {"gone", "The drawing has changed, so this can't be done any longer"},
+        {"dimension.first", "Click a line, a circle, or two points"},
+        {"dimension.second", "Click another point, a line or a circle to measure the distance to it"},
+        {"dimension.none", "These have no size that can be shown. Click a line, a circle, or two points"},
+        {"dimension.same", "These are in the same place, so there is no distance between them"},
+        {"size.zero", "This size must be more than 0"},
+        {"angle.range", "An angle here must be more than 0° and less than 360°"},
         {"unfit", "This rule doesn't fit what is selected"},
     };
     return words;
@@ -357,7 +364,7 @@ std::map<std::string, Label, std::less<>> labels(const Sketch &sketch, const Wor
             return names.is_corner(rule.refs.front().entity) ? "size.corner" : "size.radius";
         if (rule.type == "diameter" || rule.type == "angle" || rule.type == "offset")
             return "size." + rule.type;
-        if (rule.type == "overall_length" || rule.type == "major_diameter")
+        if (rule.type == "overall_length" || rule.type == "major_diameter" || rule.type == "arc_length")
             return "size.length";
         if (rule.type == "minor_diameter")
             return "width";

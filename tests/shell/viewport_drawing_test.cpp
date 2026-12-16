@@ -408,9 +408,9 @@ void ViewportDrawingTest::toolsAndTheirKeys() {
     on.press(Qt::Key_Q);
     QCOMPARE(on.mode().tool(), u"rectangle"_s);
     QVERIFY(!on.tool(u"arc"_s)->isChecked());
-    for (const auto *name : {"slot", "polygon", "ellipse", "spline", "project", "trim", "fillet", "mirror"})
+    for (const auto *name : {"slot", "polygon", "ellipse", "spline", "project", "trim", "fillet", "mirror", "dimension"})
         QVERIFY2(on.tool(QLatin1String(name))->isEnabled(), name);
-    for (const auto *name : {"text", "pattern", "dimension"}) {
+    for (const auto *name : {"text", "pattern"}) {
         const auto *action = on.tool(QLatin1String(name));
         QVERIFY2(action, name);
         QVERIFY(!action->isEnabled());

@@ -29,6 +29,7 @@ struct SketchState {
     render::Plane place;
     double width = 0, height = 0; ///< Of the face, along x and across; 0 on a plane.
     QJsonArray entities, constraints, crossings;
+    QJsonArray dimensions; ///< Where each size measures, for dimension_lines.h.
     /** A closed region, R-SKT-011. */
     struct Region {
         QString name;

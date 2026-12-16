@@ -4,8 +4,10 @@
  */
 #pragma once
 
+#include "dimension_lines.h"
 #include "settings.h"
 #include "sketch_canvas.h"
+#include "sketch_geometry.h"
 #include "sketch_glyphs.h"
 #include "sketch_rules.h"
 #include "viewport.h"
@@ -22,6 +24,9 @@
 class QKeyEvent;
 class QMouseEvent;
 
+/** What the label of a dimension says (R-SKT-031 C3). `now` is its size as the sketch has it now. */
+QString sizeText(const SketchRow &row, const QString &now);
+
 /**
  * Shows each rule of the open sketch at its geometry, SCR-SKETCH-01.E5: a sign, or the size of a dimension, and a triangle beside what
  * fights others. The pointer on one lights all that it ties, a click chooses it, and Delete removes the chosen one (R-SKT-018).
@@ -34,6 +39,8 @@ public:
 
     /** Shows the rules of a sketch as it is now, or nothing. */
     void setSketch(const std::optional<SketchState> &sketch) { m_sketch = sketch; }
+    /** Shows the label of a dimension somewhere else while it is dragged, or where it belongs for an empty rule. */
+    void drag(const QString &rule, const render::Vec2 &at);
     /** Whether the pointer and the keys are for this now. */
     void setActive(bool active);
     /** Which marks there are. Those of rules that fight others are always there (R-SKT-018 C7). */
@@ -44,11 +51,14 @@ public:
         QString rule; ///< Names the row; empty for what only says something about a shape.
         SketchSign sign;
         QRectF box; ///< In the view, since it was drawn.
+        bool isSize = false; ///< The label of a dimension, with lines of its own.
     };
     /** Those that were drawn last. */
     const std::vector<Mark> &marks() const { return m_marks; }
     /** Puts the marks where the next picture has them, for what must know it before. */
     void layOut();
+    /** How the sketch is seen now. Only while there is one. */
+    SketchSight sight() const;
     /** Whether a mark is at a place. */
     bool covers(const QPointF &at) const { return m_active && find(at); }
     /** The mark of a rule at a place; null when there is none. */
@@ -66,6 +76,11 @@ signals:
 
 private:
     void layOut(render::View &view);
+    void addSizes(const SketchSight &sight);
+    void addSize(const SketchRow &row, const DimensionShape &shape, const SketchSight &sight, DimensionRoom &room);
+    void drawSizes(render::View &view, const ViewColours &colours) const;
+    SketchSign::Tone toneOf(const SketchRow &row) const;
+    bool isShown(const SketchRow &row) const;
     /** Where in the sketch the marks of a row stand. */
     std::vector<render::Vec2> placesOf(const SketchRow &row) const;
 
@@ -74,6 +89,15 @@ private:
     std::optional<SketchState> m_sketch;
     MarkFilter m_filter = MarkFilter::All;
     std::vector<Mark> m_marks;
+    /** A dimension as it is drawn. */
+    struct Size {
+        DimensionShape shape;
+        render::Vec2 at;
+        SketchSign::Tone tone;
+    };
+    std::vector<Size> m_sizes;
+    QString m_dragged; ///< The dimension whose label is being dragged,
+    render::Vec2 m_place; ///< and where that is.
     QString m_pressed;
     bool m_active = false;
 };

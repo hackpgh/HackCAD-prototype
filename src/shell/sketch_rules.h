@@ -74,6 +74,7 @@ struct SketchRow {
     QString label = {};     ///< Of a dimension: what people call it, such as "width".
     QString formula = {};   ///< What gives it its size; empty when that is a plain number.
     QStringList names = {}; ///< The parameters in the formula.
+    QStringList flips = {}; ///< Of an angle: the other values that it could have, such as `75°` (R-SKT-029 C5).
 
     /** What names it as long as it is there. */
     QString id() const { return rules.value(0); }
@@ -103,6 +104,7 @@ struct SketchQuestion {
     QString old;     ///< Says what stays otherwise, such as "Keep 60".
     QString measure; ///< Says that the new size would only measure; empty when the rule is no dimension.
     SketchRow added; ///< The new rule as the list would have it, without an ID.
+    QJsonObject drawn; ///< Where it measures, when it is a dimension that was placed with the tool.
     QString changes; ///< The dimension that would have another size; empty for a new rule.
 };
 
@@ -166,6 +168,18 @@ public:
      * @return why not, instead of said(); empty when it was done, or when question() has the ways out
      */
     QString change(const QString &rule, const QString &formula, const QList<NewParameter> &create);
+    /**
+     * Adds the dimension that the view `sketch_dimension` offers, with a formula for its size and new names. Returns like the last one.
+     */
+    QString addOffered(const QJsonObject &offer, const QString &formula, const QList<NewParameter> &create);
+    /** Lets a dimension give its size from now on, the one that it has; or only measure (R-SKT-031 C5). */
+    void drive(const SketchRow &row, bool driving);
+    /** Shows a radius as a diameter, or the other way round (R-SKT-028 C4). Nothing moves. */
+    void switchRound(const SketchRow &row);
+    /** Shows another one of the values of an angle, as its row names them. Nothing moves (R-SKT-029 C6). */
+    void flip(const SketchRow &row, qsizetype flip);
+    /** Keeps the label of a dimension in a place of the sketch, or lets it find one. */
+    void placeLabel(const QString &rule, const std::optional<render::Vec2> &at);
     /** Lets one parameter give the sizes of these rows (R-PRM-007): a new one with a name, or the one with an ID. Says why not. */
     QString useParameter(const QList<SketchRow> &sizes, const QString &name, const QString &parameter);
     /** Why one parameter can't give these sizes; empty when it can. */
@@ -199,6 +213,8 @@ signals:
 
 private:
     bool ask(const QString &command, QJsonObject args, QString &why);
+    void sayMeasures(const QString &rule);
+    void doAloud(const QString &command, QJsonObject args);
     bool askAloud(const QString &command, const QJsonObject &args);
     QJsonArray placesOf(const QList<SketchRow> &sizes) const;
     void answer(const QString &name, const QJsonValue &value);
@@ -217,6 +233,6 @@ private:
     QStringList m_others; ///< Those that are chosen besides.
     std::optional<SketchQuestion> m_question;
     QString m_command; ///< What adds the rule in question, with these arguments.
-    QJsonObject m_args;
+    QJsonObject m_args, m_drawn;
     QSet<QString> m_clash, m_torn; ///< The first rules of the rows that it fights, and the shapes of all that.
 };

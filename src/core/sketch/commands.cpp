@@ -1,6 +1,8 @@
 #include "core/sketch/commands.h"
 
 #include "core/attach/projection.h"
+#include "core/sketch/dimension_commands.h"
+#include "core/sketch/dimensions.h"
 #include "core/sketch/lock_position.h"
 #include "core/sketch/measure.h"
 #include "core/sketch/solver.h"
@@ -81,10 +83,17 @@ Outcome draw_shape(const Model &before, const json::Value &args) {
     const auto &work = std::get<Worked>(ready);
     Kept kept;
     return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) -> Changed {
-        const auto request = request_of(work.args);
+        const auto request = request_of(work.model, work.args);
         if (const auto *refused = std::get_if<Refusal>(&request))
             return *refused;
         auto drawn = sketch::draw(was, std::get<sketch::Request>(request));
+        const auto *first = std::get_if<sketch::Drawn>(&drawn);
+        if (first && first->missing) { // the edge that a typed distance is measured from
+            const auto with = attach::project_side(work.model, text(work.args, "feature"), was, *first->missing);
+            if (const auto *why = std::get_if<std::string>(&with))
+                return Refusal{*why};
+            drawn = sketch::draw(std::get<sketch::Sketch>(with), std::get<sketch::Request>(request));
+        }
         if (const auto *why = std::get_if<std::string>(&drawn))
             return Refusal{*why};
         kept = work.kept(std::get<sketch::Drawn>(drawn));
@@ -135,8 +144,9 @@ Outcome add_rule(const Model &before, const json::Value &args) {
     const auto &work = std::get<Worked>(ready);
     Kept kept;
     return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) -> Changed {
-        const auto wish = wish_of(work.args);
-        auto made = sketch::add_rule(was, wish, length_of(before));
+        auto with = was;
+        const auto wish = wish_of(work.args, with);
+        auto made = sketch::add_rule(with, wish, length_of(before));
         if (auto *clash = std::get_if<sketch::Clash>(&made))
             return Refusal{std::move(clash->why)};
         kept = work.kept(std::get<sketch::Ruled>(made), wish);
@@ -229,13 +239,23 @@ std::vector<sketch::Ref> items_of(const json::Value &args) {
     return items;
 }
 
-sketch::Wish wish_of(const json::Value &args) {
+sketch::Wish wish_of(const json::Value &args, sketch::Sketch &sketch) {
     sketch::Wish wish;
     if (const auto *rule = args.member("rule")) {
         wish.rule = *rule->as<std::string>();
     } else {
         wish.type = text(args, "type");
         wish.items = items_of(args);
+        std::vector<sketch::Item> items;
+        const auto &given = *args.member("items")->as<json::Array>();
+        for (std::size_t i = 0; i < given.size(); ++i) {
+            const auto *centre = given[i].member("centre");
+            items.push_back({wish.items[i], centre && *centre->as<bool>()});
+        }
+        if (auto found = sketch::with_middles(sketch, items))
+            wish.items = std::move(*found);
+        else
+            wish.type.clear(); // there is no such centre line, so nothing fits
     }
     if (const auto *value = args.member("value"))
         wish.value = *value->as<double>();
@@ -243,6 +263,11 @@ sketch::Wish wish_of(const json::Value &args) {
         wish.remove = names_in(args, "remove");
     if (const auto *measure = args.member("measure"))
         wish.measure = *measure->as<bool>();
+    if (const auto *turned = args.member("turned"))
+        wish.turned = static_cast<int>(*turned->as<double>());
+    if (const auto *label = args.member("label"))
+        if (const auto at = point_of(*label))
+            wish.label = {at->x, at->y};
     return wish;
 }
 
@@ -254,7 +279,9 @@ std::vector<Command> commands() {
             {"edit_sketch", &edit_sketch},
             {"hide_rules", &hide_rules},
             {"lock_position", &lock_position},
+            {"place_label", &place_label},
             {"remove_rules", &remove_rules},
+            {"restate_rule", &restate_rule},
             {"set_construction", &set_construction}};
 }
 
@@ -274,7 +301,7 @@ std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string
     return Refusal{"`args.feature` names no feature in this document: " + id};
 }
 
-std::variant<sketch::Request, Refusal> request_of(const json::Value &args) {
+std::variant<sketch::Request, Refusal> request_of(const Model &model, const json::Value &args) {
     sketch::Request request;
     request.shape = text(args, "shape");
     auto points = points_of(args);
@@ -294,6 +321,13 @@ std::variant<sketch::Request, Refusal> request_of(const json::Value &args) {
         request.automatic = *automatic->as<bool>();
     if (const auto *reach = args.member("reach"))
         request.reach = *reach->as<double>();
+    if (const auto *across = args.member("across"); across && *across->as<bool>()) {
+        request.across = true;
+        if (const auto feature = attach::feature_of(model, text(args, "feature"))) {
+            const auto face = attach::place_of(model, *feature).face;
+            request.face = {face.width, face.height};
+        }
+    }
     return request;
 }
 

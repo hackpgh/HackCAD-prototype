@@ -96,6 +96,7 @@ private:
     void modifiersAre(Qt::KeyboardModifiers modifiers);
     void drop();
     void refresh();
+    void seeAcross();
     void showOption();
     void showValues();
     void showStage();
@@ -115,6 +116,7 @@ private:
     SketchShape m_shape;
     std::vector<End> m_chain;       ///< Where the lines started, and where each of them ended.
     std::optional<End> m_from;      ///< What the arc that is drawn with a drag goes on from.
+    bool m_across = false;          ///< The rectangle is a slot from one edge of its face to the opposite one.
     bool m_latched = false;         ///< Ctrl was down at the first click.
     double m_sides = 6;             ///< Of the next polygon.
     double m_swept = 0;             ///< How far the pointer went around the centre of an arc, counter-clockwise.

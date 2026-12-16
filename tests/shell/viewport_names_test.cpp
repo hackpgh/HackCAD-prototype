@@ -13,9 +13,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
-#include <QScopeGuard>
 #include <QStringList>
-#include <QTimer>
 
 #include <cmath>
 
@@ -130,6 +128,7 @@ private slots:
     void escKeepsTheText();
     void aNameNeedsEnter();
     void aFilletTakesAFormula();
+    void aDimensionTakesAFormula();
     void sidesAreNumbers();
     void aNewNameForASize();
     void oneParameterForSeveral();
@@ -138,8 +137,8 @@ private slots:
     void aDoubleClickChangesTheParameter();
     void aFormulaChangesAlone();
     void aClashOpensTheCard();
-    void keysBeforeTheDialogHasThem_data();
-    void keysBeforeTheDialogHasThem();
+    void keysRightAfterADoubleClick_data();
+    void keysRightAfterADoubleClick();
     void whatOnlyMeasures();
     void aUseIsShown();
 };
@@ -275,6 +274,25 @@ void ViewportNamesTest::aFilletTakesAFormula() {
     QCOMPARE(named(on.project, u"round"_s).result.shown, u"3 mm"_s);
 }
 
+// R-PRM-006 TC-3 for a dimension of a sketch, and what is typed there while it is wrong
+void ViewportNamesTest::aDimensionTakesAFormula() {
+    Drawn on;
+    QVERIFY(add(on.project, "wall", "2 mm"));
+    on.have("rectangle", "[0,0],[40,20]", "");
+    on.press(Qt::Key_D);
+    on.pick(40, 10);
+    on.pick(55, 10);
+    on.type(u"=wall * 2"_s);
+    QLabel *result = nullptr;
+    for (auto *label : on.inPlace()->findChildren<QLabel *>())
+        if (label->isVisible() && label->text() == u"= 4 mm"_s)
+            result = label;
+    QVERIFY(result);
+    on.press(Qt::Key_Return);
+    QCOMPARE(formulas(on), QStringList{u"wall * 2"_s});
+    QVERIFY(std::abs(measured(on).height() - 4) < 1e-6);
+}
+
 // The number of sides takes no name yet, and says so instead of taking the number only.
 void ViewportNamesTest::sidesAreNumbers() {
     Drawn on;
@@ -301,23 +319,20 @@ void ViewportNamesTest::aNewNameForASize() {
     Drawn on;
     on.have("rectangle", "[0,0],[42,20]", "42,20");
     const auto width = sizeOf(on, u"width"_s);
-    QCOMPARE(textOf(on, width), u"42 mm"_s);
-    inTheDialog([](QDialog &dialog) {
-        QCOMPARE(dialog.windowTitle(), u"Width"_s);
-        auto *line = fieldsIn(dialog)[0]->line();
-        QCOMPARE(line->text(), u"42"_s);
-        inTheDialog([](QDialog &question) { answer(question, u"45"_s); });
-        line->selectAll();
-        QTest::keyClicks(line, u"=grid"_s);
-        QTest::keyClick(line, Qt::Key_Return);
-    });
+    QCOMPARE(textOf(on, width), u"42"_s);
     on.doubleClick(markOf(on, width));
+    QVERIFY(on.line());
+    QCOMPARE(on.inPlace()->accessibleName(), u"Width"_s);
+    QCOMPARE(on.line()->text(), u"42"_s);
+    inTheDialog([](QDialog &question) { answer(question, u"45"_s); });
+    on.answer(u"=grid"_s);
     QTRY_COMPARE(formulas(on), QStringList{u"grid"_s});
     QCOMPARE(textOf(on, width), u"grid = 45 mm"_s);
     QCOMPARE(named(on.project, u"grid"_s).result.shown, u"45 mm"_s);
     QVERIFY(std::abs(measured(on).width() - 45) < 1e-6);
+    QVERIFY(!on.inPlace());
     on.project.undo();
-    QCOMPARE(textOf(on, width), u"42 mm"_s);
+    QCOMPARE(textOf(on, width), u"42"_s);
     QVERIFY(named(on.project, u"grid"_s).id.isEmpty());
 }
 
@@ -420,20 +435,19 @@ void ViewportNamesTest::aDoubleClickChangesTheParameter() {
     Drawn on;
     haveWall(on);
     const auto width = [&] { return sizeOf(on, u"width"_s); };
-    inTheDialog([](QDialog &dialog) {
-        QCOMPARE(dialog.windowTitle(), u"wall"_s);
-        answer(dialog, u"30"_s);
-    });
     on.doubleClick(markOf(on, width()));
+    QVERIFY(on.line());
+    QCOMPARE(on.inPlace()->accessibleName(), u"wall"_s);
+    on.answer(u"30"_s);
     QTRY_COMPARE(named(on.project, u"wall"_s).result.shown, u"30 mm"_s);
     QCOMPARE(textOf(on, width()), u"wall = 30 mm"_s);
     QCOMPARE(named(on.project, u"wall"_s).uses.size(), 3);
     auto *menu = menuOf(on, width());
-    inTheDialog([](QDialog &dialog) { answer(dialog, u"24"_s); });
     QVERIFY(entry(menu, u"changeSize"_s)->isEnabled());
     QCOMPARE(entry(menu, u"changeSize"_s)->text(), u"Change only this size…"_s);
     entry(menu, u"changeSize"_s)->trigger();
-    QCOMPARE(textOf(on, width()), u"24 mm"_s);
+    on.answer(u"24"_s);
+    QCOMPARE(textOf(on, width()), u"24"_s);
     QCOMPARE(named(on.project, u"wall"_s).result.shown, u"30 mm"_s);
     QCOMPARE(named(on.project, u"wall"_s).uses.size(), 2);
 }
@@ -448,8 +462,8 @@ void ViewportNamesTest::aFormulaChangesAlone() {
     on.move(markOf(on, width()));
     QTRY_VERIFY(on.view.findChild<UsesPopup *>()->isVisible());
     QVERIFY(uses(on).join(u'\n').contains(u"width / 2 + 0 + 0 + 0 + 0 + 0 + 0 + 0 = 20 mm"_s));
-    inTheDialog([](QDialog &dialog) { answer(dialog, u"width / 4"_s); });
     on.doubleClick(markOf(on, width()));
+    on.answer(u"width / 4"_s);
     QTRY_COMPARE(textOf(on, width()), u"width / 4 = 10 mm"_s);
     QCOMPARE(named(on.project, u"width"_s).result.shown, u"40 mm"_s);
     auto *menu = menuOf(on, width());
@@ -474,52 +488,40 @@ void ViewportNamesTest::aClashOpensTheCard() {
                    {"id":"p-2","type":"lock","refs":[{"entity":"line-1","at":"end"}],"locked":[20,0]})");
     auto &rules = on.mode().rules();
     const auto before = rules.rows();
-    inTheDialog([](QDialog &dialog) { answer(dialog, u"wall"_s); });
     on.doubleClick(markOf(on, before.first()));
+    on.answer(u"wall"_s);
     QTRY_VERIFY(rules.question());
     QCOMPARE(rules.rows(), before); // nothing has changed yet
 }
 
-// Who types on at once, while the dialog of a size is there but does not have the keys yet, does nothing to the sketch behind it.
-void ViewportNamesTest::keysBeforeTheDialogHasThem_data() {
+// Who types on at once after a double-click types into the field of the size, and does nothing to the sketch.
+void ViewportNamesTest::keysRightAfterADoubleClick_data() {
     QTest::addColumn<Qt::Key>("key");
     QTest::addColumn<Qt::KeyboardModifiers>("held");
-    QTest::newRow("finish") << Qt::Key_Return << Qt::KeyboardModifiers();
-    QTest::newRow("finish with the keypad") << Qt::Key_Enter << Qt::KeyboardModifiers(Qt::KeypadModifier);
-    QTest::newRow("remove the size") << Qt::Key_Delete << Qt::KeyboardModifiers();
-    QTest::newRow("a tool") << Qt::Key_L << Qt::KeyboardModifiers();
-    QTest::newRow("undo") << Qt::Key_Z << Qt::KeyboardModifiers(Qt::ControlModifier);
+    QTest::addColumn<bool>("isOpen");
+    QTest::newRow("enter") << Qt::Key_Return << Qt::KeyboardModifiers() << false;
+    QTest::newRow("enter of the keypad") << Qt::Key_Enter << Qt::KeyboardModifiers(Qt::KeypadModifier) << false;
+    QTest::newRow("remove the size") << Qt::Key_Delete << Qt::KeyboardModifiers() << true;
+    QTest::newRow("a tool") << Qt::Key_L << Qt::KeyboardModifiers() << true;
+    QTest::newRow("undo") << Qt::Key_Z << Qt::KeyboardModifiers(Qt::ControlModifier) << true;
 }
 
-void ViewportNamesTest::keysBeforeTheDialogHasThem() {
+void ViewportNamesTest::keysRightAfterADoubleClick() {
     QFETCH(const Qt::Key, key);
     QFETCH(const Qt::KeyboardModifiers, held);
+    QFETCH(const bool, isOpen);
     Drawn on;
     on.have("rectangle", "[0,0],[42,20]", "42,20");
-    const auto tool = on.mode().drawing().active();
-    bool isPressed = false;
-    QTimer soon; // each turn of the event loop, as the dialog has the keys a moment after it is there
-    connect(&soon, &QTimer::timeout, &soon, [&] {
-        auto *dialog = QApplication::activeModalWidget();
-        if (!dialog)
-            return;
-        soon.stop();
-        isPressed = true;
-        const auto closing = qScopeGuard([dialog] { dialog->close(); }); // also after a failure, or the test waits forever
-        QTest::keyClick(on.window.windowHandle(), key, held); // to the window, as the system does it, and not to a widget
-        QVERIFY(dialog->isVisible());
-    });
-    soon.start(0);
+    const auto tool = on.mode().tool();
     on.doubleClick(markOf(on, sizeOf(on, u"width"_s)));
-    QTRY_VERIFY(isPressed);
+    QTest::keyClick(on.window.windowHandle(), key, held); // to the window, as the system does it, and not to a widget
     QVERIFY(on.mode().sketch());
-    QCOMPARE(on.mode().drawing().active(), tool);
-    QCOMPARE(textOf(on, sizeOf(on, u"width"_s)), u"42 mm"_s);
-    on.window.activateWindow();
-    QVERIFY(QTest::qWaitForWindowActive(&on.window));
+    QCOMPARE(on.mode().tool(), tool);
+    QCOMPARE(textOf(on, sizeOf(on, u"width"_s)), u"42"_s);
+    QCOMPARE(on.inPlace() != nullptr, isOpen);
     if (key != Qt::Key_Return)
         return;
-    QTest::keyClick(on.window.windowHandle(), key, held); // the same key, when nothing is in front
+    QTest::keyClick(on.window.windowHandle(), key, held); // the same key, when nobody is asked
     QVERIFY(!on.mode().sketch());
 }
 

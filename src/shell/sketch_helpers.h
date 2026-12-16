@@ -7,6 +7,7 @@
 #include "sketch_arrows.h"
 #include "sketch_clash.h"
 #include "sketch_constrain.h"
+#include "sketch_dimension.h"
 #include "sketch_edits.h"
 #include "sketch_marks.h"
 #include "sketch_picks.h"
@@ -14,6 +15,7 @@
 #include "sketch_sizes.h"
 #include "sketch_tools.h"
 #include "sketch_values.h"
+#include "value_in_place.h"
 #include "viewport.h"
 
 #include <QAction>
@@ -37,6 +39,7 @@ public:
 
     Viewport &view;
     SketchValues values; ///< The fields at the pointer, for the tools that draw and for those that change.
+    ValueInPlace field;  ///< The field on the label of a size.
     SketchTools drawing;
     SketchPicks picks;
     SketchMarks marks;
@@ -44,6 +47,7 @@ public:
     SketchArrows arrows;
     SketchConstrain constrain;
     SketchSizes sizes; ///< The menu of a size, and where else its value is used.
+    SketchDimension measuring;
     SketchEdits edits;
     SketchProject projecting; ///< Edges of the model, and the links to them.
     QAction enter; ///< Enter in the view.

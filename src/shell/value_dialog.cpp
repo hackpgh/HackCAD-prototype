@@ -118,11 +118,11 @@ void askForValue(Project &project, const ValueToChange &value, QWidget &parent, 
     dialog.exec();
 }
 
-void changeParameter(Project &project, const QString &id, QWidget &parent, const QRect &place) {
+std::optional<ValueToChange> parameterToChange(Project &project, const QString &id) {
     const auto all = readParameters(project);
     const auto found = std::find_if(all.begin(), all.end(), [&](const auto &one) { return one.id == id; });
     if (found == all.end())
-        return;
+        return {};
     const auto count = found->uses.size();
     ValueToChange value;
     value.title = found->name;
@@ -136,7 +136,12 @@ void changeParameter(Project &project, const QString &id, QWidget &parent, const
             arguments[QStringLiteral("create")] = createArgument(create);
         return project.execute(commandText(QStringLiteral("edit_parameter"), arguments, {})) ? QString() : project.problem();
     };
-    askForValue(project, value, parent, place);
+    return value;
+}
+
+void changeParameter(Project &project, const QString &id, QWidget &parent, const QRect &place) {
+    if (const auto value = parameterToChange(project, id))
+        askForValue(project, *value, parent, place);
 }
 
 void changeParameter(Project &project, const QString &name, const QString &owner, QWidget &beside) {

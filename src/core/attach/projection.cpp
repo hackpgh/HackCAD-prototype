@@ -341,6 +341,46 @@ std::variant<Projected, std::string> project(const sketch::Sketch &sketch, const
     return out;
 }
 
+std::variant<sketch::Sketch, std::string> project_side(const Model &model, const std::string &feature, const sketch::Sketch &sketch,
+                                                       const std::array<sketch::Vec, 2> &side) {
+    constexpr const char *NONE = "The distance can't be measured, because the edge of this face has no name. Draw the slot without it";
+    const auto settings = feature_of(model, feature);
+    if (!settings)
+        return NONE;
+    const auto attachment = settings->params.find("attachment");
+    const auto *face = attachment == settings->params.end() ? nullptr : attachment->second.member("face");
+    const auto *owner = face ? face->member("feature") : nullptr;
+    if (!owner)
+        return NONE;
+    const auto bodies = bodies_of(model);
+    const auto &body = *owner->as<std::string>();
+    const auto shape = bodies(body);
+    if (!shape)
+        return NONE;
+    const auto plane = place_of(model, *settings).face.plane;
+    const auto way = sketch::unit(side[1] - side[0]);
+    std::string best;
+    double longest = 0;
+    for (const auto &[path, numbers] : shape->edges) {
+        const auto shadow = shadow_of(shape.get(), path, plane);
+        const auto *line = std::get_if<Shadow>(&shadow);
+        if (!line || line->form != Shadow::Form::line)
+            continue;
+        const auto a = at(line->numbers, 0), b = at(line->numbers, 1);
+        const auto is_beside = [&](Vec point) { return std::abs(sketch::cross(way, point - side[0])) > 1e-6; };
+        if (is_beside(a) || is_beside(b) || sketch::length(b - a) <= longest + 1e-9)
+            continue;
+        longest = sketch::length(b - a);
+        best = path;
+    }
+    if (best.empty())
+        return NONE;
+    auto made = project(sketch, plane, {{body, best}}, bodies);
+    if (auto *why = std::get_if<std::string>(&made))
+        return std::move(*why);
+    return std::move(std::get<Projected>(made).sketch);
+}
+
 bool refresh(sketch::Sketch &sketch, const kernel::Plane &plane, const Bodies &bodies, const std::function<bool(const std::string &)> &stale) {
     const auto was = sketch;
     std::map<std::string, std::vector<std::string>> by_feature;

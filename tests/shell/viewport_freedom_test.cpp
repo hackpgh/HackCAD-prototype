@@ -147,10 +147,16 @@ void ViewportFreedomTest::onlyTheEdgeThatCanMove() {
     QVERIFY(isUpright(arrows[0]));
     QCOMPARE(arrows[0].entities, QStringList{u"line-3"_s});
 
-    // Once the height is held, they are gone, and the same is still selected. (A typed height comes with the Dimension tool.)
-    QVERIFY2(runCommand(on.project, "add_rule", R"({"feature":"sketch-2","type":"lock","items":[]})"),
-             qPrintable(on.project.problem()));
-    QCOMPARE(on.mode().picks().items().size(), 4);
+    // Once the height is typed, nothing is left that could move.
+    on.press(Qt::Key_D);
+    on.pick(25, 5);
+    on.pick(45, 5);
+    on.answer(u"30"_s);
+    on.press(Qt::Key_Escape);
+    QVERIFY(on.mode().tool().isEmpty());
+    QCOMPARE(on.mode().rules().rows().size(), 11);
+    on.deselect();
+    on.pickRectangle();
     QVERIFY(on.arrows().empty());
 }
 

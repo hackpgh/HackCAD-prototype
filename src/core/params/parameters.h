@@ -22,6 +22,7 @@ inline constexpr double SHORTEST = 0.001, LONGEST = 1e6;
 
 /** Why a setting cannot have such a length. */
 inline constexpr const char *OUT_OF_RANGE = "must be more than 0.001 mm and at most 1 km";
+inline constexpr const char *NOT_POSITIVE = "must be more than 0";
 
 /** The unit that a project's plain numbers are typed in: inches in both inch units. */
 Units typed_in(const Model &model);

@@ -309,7 +309,7 @@ inline double miss(const Sketch &s, const Constraint &c) {
     }
     if (c.type == "angle")
         return std::abs(std::remainder(
-            angle_between(direction(entity(s, r[0])), direction(entity(s, r[1]))) - v, 2 * std::numbers::pi));
+            angle_between(direction(entity(s, r[0])), direction(entity(s, r[1]))) - v + (c.turned % 3 ? std::numbers::pi : 0), 2 * std::numbers::pi));
     return std::nan("");
 }
 

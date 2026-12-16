@@ -348,7 +348,7 @@ std::optional<Refusal> take_formulas(Model &model, std::string_view part, Featur
         }
         auto taken = take(model, part, *formula, Kind::length);
         if (const auto *refused = std::get_if<Refusal>(&taken))
-            return Refusal{"`args." + name + "`" + (refused->reason == OUT_OF_RANGE ? " " : ": ") + refused->reason};
+            return Refusal{"`args." + name + "`" + (refused->reason.starts_with("must be") ? " " : ": ") + refused->reason};
         auto &[kept, length] = std::get<Taken>(taken);
         feature.params[name] = json::Value{length};
         feature.formulas[name] = std::move(kept);

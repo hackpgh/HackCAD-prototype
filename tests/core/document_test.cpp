@@ -201,6 +201,8 @@ std::string change_of_rule(const core::Feature &sketch, bool remove) {
             if (*rule.member("type")->as<std::string>() == "horizontal") {
                 const auto named = feature + R"(,"rules":[)" + json::write(*rule.member("id")) + "]";
                 return remove ? commands::make("remove_rules", named + "}") : commands::make("hide_rules", named + R"(,"hidden":true})");
+            } else if (*rule.member("type")->as<std::string>() == "length" && remove) {
+                return commands::make("place_label", feature + R"(,"rule":)" + json::write(*rule.member("id")) + R"(,"at":[3,-8]})");
             } else if (*rule.member("type")->as<std::string>() == "length") {
                 return commands::make("change_rule", feature + R"(,"rule":)" + json::write(*rule.member("id")) + R"(,"measure":true})");
             }
@@ -231,6 +233,16 @@ std::string change_of_projection(const core::Model &model, const core::Feature &
     return commands::make("rename_feature", feature + R"(,"name":"Nothing to project"})");
 }
 
+// Says the size of the last circle as its radius or its diameter; draws one when there is none.
+std::string change_of_circle(const core::Feature &sketch, const std::string &length) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    if (const auto rules = sketch.params.find("constraints"); rules != sketch.params.end())
+        for (const auto &rule : *rules->second.as<json::Array>())
+            if (const auto type = *rule.member("type")->as<std::string>(); type == "diameter" || type == "radius")
+                return commands::make("restate_rule", feature + R"(,"rule":)" + json::write(*rule.member("id")) + R"(,"type":")" + (type == "radius" ? "diameter" : "radius") + "\"}");
+    return commands::make("draw_shape", feature + R"(,"shape":"circle","points":[[0,0],[9,7]],"values":[)" + length + "]}");
+}
+
 std::string change_of_sketch(const core::Feature &sketch, std::size_t choice, const std::string &length, bool either, const std::string &top) {
     const auto feature = R"({"feature":")" + sketch.id + "\"";
     switch (choice) {
@@ -240,6 +252,7 @@ std::string change_of_sketch(const core::Feature &sketch, std::size_t choice, co
     case 3: return commands::make("set_construction", feature + R"(,"entities":["line-1"],"construction":)" + (either ? "true}" : "false}"));
     case 4: return commands::make("drag_sketch", feature + R"(,"entity":"line-1","at":"end","to":[)" + length + ",7]}");
     case 5: return commands::make("lock_position", feature + R"(,"items":[{"entity":"line-1"}]})");
+    case 6: return change_of_circle(sketch, length);
     default: return change_of_rule(sketch, either);
     }
 }
@@ -334,6 +347,11 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                 for (const auto &feature : part->features)
                     if (feature->type == "sketch")
                         command = change_of_rule(*feature, texts.size() % 2 == 0);
+        } else if (texts.size() % 25 == 3) {
+            for (const auto &part : model->parts)
+                for (const auto &feature : part->features)
+                    if (feature->type == "sketch")
+                        command = change_of_circle(*feature, "12");
         } else if (texts.size() % 50 == 45)
             for (const auto &part : model->parts)
                 for (const auto &feature : part->features)

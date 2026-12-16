@@ -15,6 +15,9 @@ const QByteArray TWO_LINES = R"({"id":"line-1","kind":"line","start":[-40,0],"en
 struct WithLines : Drawn {
     WithLines() { openWith(TWO_LINES); }
     QJsonObject line(const char *id) { return entityOf(sketch().entities, QLatin1StringView(id)); }
+    bool hasBegun() {
+        return mode().drawing().isDrawing() || mode().edits().hasBegun() || mode().findChild<SketchHelpers *>()->measuring.hasBegun();
+    }
     void hold(Qt::Key key) { QTest::keyPress(&view, key); }
     void let(Qt::Key key) { QTest::keyRelease(&view, key); }
     void down(const QPointF &at, Qt::MouseButton button, Qt::MouseButtons all) { mouse(QEvent::MouseButtonPress, at, button, all); }
@@ -35,6 +38,7 @@ private slots:
     void changingComesBeforeDrawing();
     void changingComesBeforePicking();
     void drawingComesBeforePicking();
+    void measuringComesBeforePicking();
     void aMarkComesBeforePicking();
     void theCameraGetsTheRest_data();
     void theCameraGetsTheRest();
@@ -84,6 +88,20 @@ void ViewportOrderTest::drawingComesBeforePicking() {
     QCOMPARE(on.mode().picks().selected(), QSet<QString>{u"line-1"_s});
 }
 
+void ViewportOrderTest::measuringComesBeforePicking() {
+    WithLines on;
+    on.press(Qt::Key_D);
+    QCOMPARE(on.mode().tool(), u"dimension"_s);
+    on.pick(20, 0); // on a line
+    QVERIFY(on.mode().findChild<SketchHelpers *>()->measuring.hasBegun());
+    QVERIFY(on.mode().picks().selected().isEmpty());
+    on.press(Qt::Key_Escape);
+    on.press(Qt::Key_Escape);
+    QVERIFY(on.mode().tool().isEmpty());
+    on.pick(20, 0);
+    QCOMPARE(on.mode().picks().selected(), QSet<QString>{u"line-1"_s});
+}
+
 // A mark lies on the shape that it is for: a click on it is for the rule, except while a tool draws.
 void ViewportOrderTest::aMarkComesBeforePicking() {
     WithLines on;
@@ -106,6 +124,7 @@ void ViewportOrderTest::theCameraGetsTheRest_data() {
     QTest::newRow("no tool") << QString() << false;
     QTest::newRow("a tool that draws") << u"circle"_s << false;
     QTest::newRow("a tool that changes") << u"fillet"_s << false;
+    QTest::newRow("the tool that measures") << u"dimension"_s << false;
     QTest::newRow("T held") << QString() << true;
 }
 
@@ -127,7 +146,7 @@ void ViewportOrderTest::theCameraGetsTheRest() {
         doing();
         QVERIFY2(!isSame(was, on.view.camera()), what);
         QVERIFY2(on.sketch().entities == shapes, what);
-        QVERIFY2(!on.mode().drawing().isDrawing() && !on.mode().edits().hasBegun(), what);
+        QVERIFY2(!on.hasBegun(), what);
         QVERIFY2(on.mode().picks().selected().isEmpty(), what);
         QVERIFY2(on.mode().tool() == before, what);
     };
@@ -144,7 +163,7 @@ void ViewportOrderTest::theCameraGetsTheRest() {
     const auto cube = QPointF(on.view.corner().pos()) + QPointF(on.view.corner().width() / 2.0, on.view.corner().width() / 2.0);
     QVERIFY(on.view.isOnCorner(cube));
     on.click(cube);
-    QVERIFY(!on.mode().drawing().isDrawing() && !on.mode().edits().hasBegun());
+    QVERIFY(!on.hasBegun());
     QCOMPARE(on.mode().tool(), before);
 }
 

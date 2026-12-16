@@ -59,7 +59,8 @@ const Tool TOOLS[] = {
     {"pattern", QT_TRANSLATE_NOOP("SketchBar", "Sketch pattern")},
     {"construction", QT_TRANSLATE_NOOP("SketchBar", "Construction"),
      QT_TRANSLATE_NOOP("SketchBar", "Makes the selected shapes dashed helpers that bound no area, or normal again."), {Qt::Key_X}},
-    {"dimension", QT_TRANSLATE_NOOP("SketchBar", "Dimension")},
+    {"dimension", QT_TRANSLATE_NOOP("SketchBar", "Dimension"),
+     QT_TRANSLATE_NOOP("SketchBar", "Gives what you click its size: a line, a circle, or the distance or angle between two shapes."), {Qt::Key_D}},
     {"constrain", QT_TRANSLATE_NOOP("SketchBar", "Constrain"),
      QT_TRANSLATE_NOOP("SketchBar", "Gives the selected shapes a rule that they keep, such as Parallel. Space in the view lists those that fit."), {}},
 };

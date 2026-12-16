@@ -31,12 +31,14 @@
         { "$ref": "#/$defs/command:lock_position" },
         { "$ref": "#/$defs/command:move_parameter" },
         { "$ref": "#/$defs/command:paste_parameters" },
+        { "$ref": "#/$defs/command:place_label" },
         { "$ref": "#/$defs/command:project_edges" },
         { "$ref": "#/$defs/command:relink_edge" },
         { "$ref": "#/$defs/command:remove_rules" },
         { "$ref": "#/$defs/command:rename_feature" },
         { "$ref": "#/$defs/command:rename_parameter" },
         { "$ref": "#/$defs/command:rename_part" },
+        { "$ref": "#/$defs/command:restate_rule" },
         { "$ref": "#/$defs/command:set_construction" },
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
@@ -315,6 +317,52 @@
             "rules": { "$ref": "#/$defs/ids" },
             "hidden": { "type": "boolean" }
           }
+        }
+      }
+    },
+    "command:place_label": {
+      "description": "Puts the label of a dimension at a place of the sketch, in mm; without `at` back where it stands by itself. It keeps that place beside the dimension, and nothing else changes (R-SKT-030, R-SKT-031).",
+      "properties": {
+        "type": { "const": "place_label" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "rule"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "rule": { "$ref": "#/$defs/id" },
+            "at": { "$ref": "#/$defs/coordinates" }
+          }
+        }
+      }
+    },
+    "command:restate_rule": {
+      "description": "Says the same size in another way, so that nothing moves: with `type` the radius as the diameter or the other way round (R-SKT-028), with `flip` an angle as another one at the same lines, counted from 0 as in `flips` of the view `sketch_rules` (R-SKT-029). A formula is changed with it.",
+      "properties": {
+        "type": { "const": "restate_rule" },
+        "args": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["feature", "rule", "type"],
+              "additionalProperties": false,
+              "properties": {
+                "feature": { "$ref": "#/$defs/id" },
+                "rule": { "$ref": "#/$defs/id" },
+                "type": { "enum": ["radius", "diameter"] }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["feature", "rule", "flip"],
+              "additionalProperties": false,
+              "properties": {
+                "feature": { "$ref": "#/$defs/id" },
+                "rule": { "$ref": "#/$defs/id" },
+                "flip": { "type": "number", "minimum": 0 }
+              }
+            }
+          ]
         }
       }
     },
@@ -956,7 +1004,7 @@
       }
     },
     "sketch_constraints": {
-      "description": "Constraints and dimensions, each with an ID, a `type` and `refs`: the entities, or with `at` a point of one. Dimensions have a `value` in mm or radians; `driving: false` makes one a reference dimension; a lock has `locked`, the numbers it holds; `hidden: true` hides the mark; the constraints that one Lock position made share `position`, the ID of the first of them.",
+      "description": "Constraints and dimensions, each with an ID, a `type` and `refs`: the entities, or with `at` a point of one. Dimensions have a `value` in mm or radians; `driving: false` makes one a reference dimension; a lock has `locked`, the numbers it holds; `hidden: true` hides the mark; the constraints that one Lock position made share `position`, the ID of the first of them. An angle at two lines counts counter-clockwise from the first to the second, each in the way in which it is drawn; `turned` says which of them counts the other way: 1 the first, 2 the second, 3 both. `label` is where its label was put: from the middle of what is measured along and across the dimension line, or from the centre or corner in x and y, in mm.",
       "type": "array",
       "items": {
         "type": "object",
@@ -969,7 +1017,9 @@
           "driving": { "type": "boolean" },
           "hidden": { "type": "boolean" },
           "locked": { "type": "array", "items": { "type": "number" } },
-          "position": { "$ref": "#/$defs/id" }
+          "position": { "$ref": "#/$defs/id" },
+          "turned": { "enum": [1, 2, 3] },
+          "label": { "$ref": "#/$defs/coordinates" }
         }
       }
     },
@@ -999,17 +1049,33 @@
         }
       }
     },
+    "measured_items": {
+      "description": "As `sketch_items`; `centre` as in `member_rule`.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entity"],
+        "additionalProperties": false,
+        "properties": {
+          "entity": { "$ref": "#/$defs/id" },
+          "at": { "enum": ["start", "end", "center"] },
+          "centre": { "type": "boolean" }
+        }
+      }
+    },
     "member_rule": {
-      "description": "A rule for items of the sketch `feature`. For `symmetric` the line comes last; `lock` without items holds everything that can still move; `equal` takes two or more. The types from `length` on are dimensions: `value` is their size, what they measure now without one; a distance above 0 stays on the side on which it is. With `measure` a dimension only shows its size. `remove` takes other rules out for it.",
+      "description": "A rule for items of the sketch `feature`. For `symmetric` the line comes last; `lock` without items holds everything that can still move; `equal` takes two or more. The types from `length` on are dimensions: `value` is their size, what they measure now without one; a distance above 0 stays on the side on which it is. With `measure` a dimension only shows its size. `remove` takes other rules out for it. An item with `centre` is the centre line of the slot that the named side is part of, which is drawn when it is missing. `turned` is as in `sketch_constraints`, and so is `label`; the view `sketch_dimension` gives both.",
       "type": "object",
       "required": ["feature", "type", "items"],
       "additionalProperties": false,
       "properties": {
         "feature": { "$ref": "#/$defs/id" },
         "type": { "enum": ["coincident", "horizontal", "vertical", "parallel", "perpendicular", "tangent", "equal", "symmetric", "midpoint", "concentric", "collinear", "on", "lock",
-          "length", "horizontal_distance", "vertical_distance", "distance", "radius", "diameter", "angle", "overall_length", "major_diameter", "minor_diameter"] },
-        "items": { "$ref": "#/$defs/sketch_items" },
+          "length", "horizontal_distance", "vertical_distance", "distance", "radius", "diameter", "angle", "overall_length", "major_diameter", "minor_diameter", "arc_length"] },
+        "items": { "$ref": "#/$defs/measured_items" },
         "value": { "$ref": "#/$defs/number_or_formula" },
+        "turned": { "enum": [1, 2, 3] },
+        "label": { "$ref": "#/$defs/coordinates" },
         "measure": { "type": "boolean" },
         "remove": { "$ref": "#/$defs/ids" },
         "create": { "$ref": "#/$defs/create" }
@@ -1046,6 +1112,7 @@
         "from": { "$ref": "#/$defs/sketch_end" },
         "automatic": { "type": "boolean" },
         "reach": { "type": "number", "minimum": 0 },
+        "across": { "description": "A rectangle that is a slot right across the face of the sketch: it reaches from the edge near its first point to the opposite one, and its `values` are its width and the distance from the nearest edge along it to its centre line. That edge is projected when the distance is typed (R-SKT-030).", "type": "boolean" },
         "create": { "$ref": "#/$defs/create" }
       }
     },
@@ -1267,12 +1334,72 @@
               "written": { "description": "The same as somebody would type it in the present units, with all its places.", "type": "string" },
               "label": { "description": "What a dimension is the size of, such as `width` or `corner radius`.", "type": "string" },
               "formula": { "description": "Of a dimension that a formula gives, as a field shows it.", "$ref": "#/$defs/formula" },
+              "flips": { "description": "The other values that an angle at two lines could have, as `restate_rule` counts them (R-SKT-029).", "type": "array", "items": { "type": "string" } },
               "hidden": { "type": "boolean" },
               "conflict": { "type": "boolean" },
               "driving": { "type": "boolean" }
             }
           }
         }
+      }
+    },
+    "drawn_dimension": {
+      "description": "How a dimension is drawn. By `form`: straight from `from` to `to`, its line along `way`; otherwise about `middle`: radius, diameter and arc at `radius`, and of an arc and an angle from `start` over `sweep`, counter-clockwise in radians. `sides` are how far from the corner the two lines of an angle begin and end. `text` is the label without the unit, and `at` its place when it was put there.",
+      "type": "object",
+      "required": ["form", "text"],
+      "properties": {
+        "form": { "enum": ["straight", "radius", "diameter", "angle", "arc"] },
+        "from": { "$ref": "#/$defs/coordinates" },
+        "to": { "$ref": "#/$defs/coordinates" },
+        "way": { "$ref": "#/$defs/coordinates" },
+        "middle": { "$ref": "#/$defs/coordinates" },
+        "radius": { "type": "number" },
+        "start": { "type": "number" },
+        "sweep": { "type": "number" },
+        "sides": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+        "text": { "type": "string" },
+        "at": { "$ref": "#/$defs/coordinates" }
+      }
+    },
+    "query:sketch_dimension": {
+      "description": "The arguments of the view `sketch_dimension` of hc_query(): what somebody has pointed at in the sketch `feature`, and where the pointer `at` is. An item with `edge` is that edge itself and not the centre line of its slot. `other` asks for the radius of a circle or the diameter of an arc; `want` for the angle of one line to the horizontal or the length of an arc.",
+      "type": "object",
+      "required": ["feature", "items", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["entity"],
+            "additionalProperties": false,
+            "properties": {
+              "entity": { "$ref": "#/$defs/id" },
+              "at": { "enum": ["start", "end", "center"] },
+              "edge": { "type": "boolean" }
+            }
+          }
+        },
+        "at": { "$ref": "#/$defs/coordinates" },
+        "other": { "type": "boolean" },
+        "want": { "enum": ["angle", "arc_length"] }
+      }
+    },
+    "view:sketch_dimension": {
+      "description": "What hc_query() gives for `sketch_dimension`: the dimension that would be made there, with `type`, `items`, `turned` and `label` as add_rule takes them; or only a `hint` that says what to point at, or only `problem`.",
+      "type": "object",
+      "properties": {
+        "problem": { "type": "string" },
+        "hint": { "type": "string" },
+        "type": { "type": "string" },
+        "items": { "$ref": "#/$defs/measured_items" },
+        "turned": { "enum": [1, 2, 3] },
+        "label": { "$ref": "#/$defs/coordinates" },
+        "said": { "description": "The size with its unit.", "type": "string" },
+        "drawn": { "description": "Beside the pointer.", "$ref": "#/$defs/drawn_dimension" },
+        "turns": { "description": "All four angles at two lines.", "type": "array", "items": { "$ref": "#/$defs/drawn_dimension" } },
+        "middles": { "description": "The centre lines of slots that it measures to: x and y of both ends.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
       }
     },
     "query:sketch_fits": {
@@ -1386,6 +1513,18 @@
               "area": { "description": "In mm2, without the holes.", "type": "number" },
               "entities": { "$ref": "#/$defs/ids" },
               "outlines": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } } }
+            }
+          }
+        },
+        "dimensions": {
+          "description": "Every size, `driving: false` when it only measures, as `drawn_dimension` says it (R-SKT-031).",
+          "type": "array",
+          "items": {
+            "allOf": [{ "$ref": "#/$defs/drawn_dimension" }],
+            "required": ["rule"],
+            "properties": {
+              "rule": { "$ref": "#/$defs/id" },
+              "driving": { "type": "boolean" }
             }
           }
         },

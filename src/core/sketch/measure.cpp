@@ -18,6 +18,11 @@ Vec end_of(const Entity &line) { return {line.numbers[2], line.numbers[3]}; }
 /** The larger half axis of an ellipse, from its focus and its smaller one. */
 double long_half(const Entity &oval) { return std::hypot(oval.numbers[4], length(Vec{oval.numbers[2], oval.numbers[3]} - middle(oval))); }
 
+/** Between two lines it is from 0 to a whole turn; one that a file has below 0 stays there. */
+bool is_open(const Sketch &sketch, const Constraint &rule) {
+    return rule.refs.size() == 2 && shape_of(sketch, rule.refs[0]) == Shape::line && rule.value.value_or(0) >= 0;
+}
+
 /** An angle of a way, in the turn in which it is nearest to the one that it had. */
 double near(double angle, double was) { return angle + full_turn * std::round((was - angle) / full_turn); }
 
@@ -29,11 +34,11 @@ double angle_of(const Sketch &sketch, const Constraint &rule) {
     const auto &first = *sketch.find(refs[0].entity);
     if (first.kind == Kind::ellipse)
         return turn(Vec{first.numbers[2], first.numbers[3]} - middle(first));
-    const double from = turn(end_of(first) - start_of(first));
+    const double from = turn((end_of(first) - start_of(first)) * (rule.turned & 1 ? -1 : 1));
     if (refs.size() == 1)
         return from;
     const auto &second = *sketch.find(refs[1].entity);
-    return turn(end_of(second) - start_of(second)) - from;
+    return turn((end_of(second) - start_of(second)) * (rule.turned & 2 ? -1 : 1)) - from;
 }
 
 } // namespace
@@ -74,6 +79,10 @@ std::optional<double> measured(const Sketch &sketch, const Constraint &rule) {
         const auto way = ends->second - ends->first;
         return rule.type == "horizontal_distance" ? way.x : rule.type == "vertical_distance" ? way.y : length(way);
     }
+    if (rule.type == "angle" && is_open(sketch, rule)) {
+        const double angle = angle_of(sketch, rule);
+        return angle - full_turn * std::floor(angle / full_turn);
+    }
     if (rule.type == "angle")
         return near(angle_of(sketch, rule), rule.value.value_or(0));
     const auto *first = rule.refs.empty() ? nullptr : sketch.find(rule.refs[0].entity);
@@ -83,6 +92,8 @@ std::optional<double> measured(const Sketch &sketch, const Constraint &rule) {
         return first->numbers[2];
     if (rule.type == "diameter")
         return 2 * first->numbers[2];
+    if (rule.type == "arc_length")
+        return first->numbers[2] * (first->numbers[4] - first->numbers[3]);
     if (rule.type == "major_diameter")
         return 2 * long_half(*first);
     if (rule.type == "minor_diameter")

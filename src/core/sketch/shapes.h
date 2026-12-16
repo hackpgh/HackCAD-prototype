@@ -8,6 +8,7 @@
 
 #include "core/sketch/curves.h"
 
+#include <array>
 #include <cstddef>
 #include <optional>
 #include <string>
@@ -41,6 +42,12 @@ struct Request {
     std::optional<Ref> from;                   ///< The end that the first point is joined to whatever else holds.
     bool automatic = true;                     ///< Whether to add the rules the member most likely means.
     double reach = 0;                          ///< How near a point has to be to a place to be put there, in mm.
+    /**
+     * Whether a `rectangle` is a slot right across its face, from the edge near its first point to the opposite one. Its
+     * sizes are then its width, and how far its centre line is from the nearest edge along it (R-SKT-030 C5).
+     */
+    bool across = false;
+    Vec face = {}; ///< The width and height of the face that the sketch lies on, around its origin; 0 without one.
 };
 
 /** How many points and typed sizes a shape takes, a spline that many points or more; nothing for a name that is none. */
@@ -62,6 +69,8 @@ struct Drawn {
     std::vector<Added> rules;
     std::vector<double> sizes; ///< What the shape measures, in the order of `values`.
     std::vector<std::string> dimensions = {}; ///< The IDs of the rules that keep those sizes; empty for one that was not typed.
+    /** An edge of the face, by its ends, that a typed distance is measured from and that has no line in the sketch yet. */
+    std::optional<std::array<Vec, 2>> missing = {};
 };
 
 /** Draws a shape; the reason, in a sentence for the member, when it cannot be drawn. */

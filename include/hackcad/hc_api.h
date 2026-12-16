@@ -184,6 +184,7 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `sketch_face`: whether a sketch can start on a face, and the planes to offer when it cannot.
  * - `sketch_rules`: the rules of a sketch as sentences, with the names and the state of what is drawn and
  *   what is still free of it.
+ * - `sketch_dimension`: the dimension that the Dimension tool would make for what somebody points at, or what to point at.
  * - `sketch_fits`: the rules that can be given to some shapes and points, the likeliest first.
  * - `sketch_rule`: what a rule would move, or why it cannot be given.
  * - `sketch_projection`: what an edge or a face of a body becomes in a sketch.

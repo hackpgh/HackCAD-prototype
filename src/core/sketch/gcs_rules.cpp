@@ -4,10 +4,11 @@
 
 #include <algorithm>
 #include <array>
-#include <iterator>
 #include <cmath>
 #include <cstddef>
 #include <functional>
+#include <iterator>
+#include <numbers>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -92,6 +93,13 @@ GCS::Constraint *major_diameter(const GCS::Ellipse &ellipse, double *value) {
                     });
 }
 
+GCS::Constraint *arc_length(const GCS::Arc &arc, double *value) {
+    return new Rule({arc.rad, arc.startAngle, arc.endAngle, value}, [](const std::vector<double> &n, std::vector<double> &slopes) {
+        slopes = {n[2] - n[1], -n[0], n[0], -1};
+        return n[0] * (n[2] - n[1]) - n[3];
+    });
+}
+
 GCS::Constraint *to_left(const GCS::Line &line, const GCS::Point &point, double *value) {
     return new Rule({line.p1.x, line.p1.y, line.p2.x, line.p2.y, point.x, point.y, value},
                     [](const std::vector<double> &n, std::vector<double> &slopes) {
@@ -147,7 +155,7 @@ namespace {
 enum class Type {
     coincident, horizontal, vertical, parallel, perpendicular, tangent, equal, symmetric, midpoint, concentric,
     collinear, on, lock, length, horizontal_distance, vertical_distance, distance, radius, diameter, angle,
-    overall_length, major_diameter, minor_diameter, offset,
+    overall_length, major_diameter, minor_diameter, offset, arc_length,
     last_ // not a type: the count
 };
 
@@ -165,6 +173,7 @@ constexpr TypeName names[]{
     {"vertical_distance", Type::vertical_distance}, {"distance", Type::distance}, {"radius", Type::radius},
     {"diameter", Type::diameter}, {"angle", Type::angle}, {"overall_length", Type::overall_length},
     {"major_diameter", Type::major_diameter}, {"minor_diameter", Type::minor_diameter}, {"offset", Type::offset},
+    {"arc_length", Type::arc_length},
 };
 static_assert(std::size(names) == static_cast<std::size_t>(Type::last_), "every constraint type has a name");
 
@@ -210,6 +219,7 @@ class Translation {
         case Type::overall_length: rule(overall_length(m_.circle(refs_[0]), m_.circle(refs_[1]), value_)); break;
         case Type::major_diameter: rule(major_diameter(m_.ellipse(refs_[0]), value_)); break;
         case Type::minor_diameter: equal(m_.ellipse(refs_[0]).radmin, value_, 0.5); break;
+        case Type::arc_length: rule(arc_length(m_.arc(refs_[0]), value_)); break;
         case Type::offset: offset(); break;
         case Type::last_: break;
         }
@@ -308,6 +318,8 @@ class Translation {
 
     /** From the first to the second, or of one line or long axis from the x axis. */
     void angle() {
+        if (c_.turned == 1 || c_.turned == 2) // one way is turned round
+            value_ = m_.constant(*c_.value + std::numbers::pi);
         if (shape(0) == Shape::point) {
             auto from = m_.point_of(c_.refs[0]), to = m_.point_of(c_.refs[1]);
             rule(new GCS::ConstraintP2PAngle(from, to, value_));

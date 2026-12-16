@@ -228,7 +228,15 @@ struct Asked {
     Rules rules;                    ///< Empty when the items do not fit. New ones have no ID yet.
     std::optional<std::size_t> at;  ///< The place of the dimension whose size changes.
     std::optional<double> was;      ///< The size that a dimension has or had.
+    const char *why = "unfit";      ///< Which words say why there are no rules.
 };
+
+/** Which words say why a typed size cannot be one; null when it can. */
+const char *refused(const Sketch &sketch, const Constraint &rule, double size) {
+    if (rule.type == "angle")
+        return rule.refs.size() == 2 && shape_of(sketch, rule.refs[0]) == Shape::line && !(size > 0 && size < full_turn) ? "angle.range" : nullptr;
+    return size > 0 || rule.type == "offset" ? nullptr : "size.zero";
+}
 
 Asked asked_for(const Sketch &sketch, const Wish &wish) {
     Asked out;
@@ -240,20 +248,29 @@ Asked asked_for(const Sketch &sketch, const Wish &wish) {
         out.at = static_cast<std::size_t>(known - sketch.constraints.begin());
         out.was = known->value;
         rule = *known;
+        rule.driving = true; // until the others turn out to say it already
     } else {
         const Items items(sketch, wish.items);
         out.rules = build(sketch, wish.type, items);
         if (!out.rules.empty() || wish.items.empty())
             return out;
         rule = {{}, wish.type, wish.items, 1.0, {}, true};
+        rule.turned = wish.turned;
+        rule.label = wish.label;
         if (problem(sketch, rule)) // no dimension either, or not of these items
             return out;
         out.was = measured(sketch, rule);
         if (!out.was)
             return out;
     }
+    if (wish.value)
+        if (const auto *why = refused(sketch, rule, *wish.value)) {
+            out.why = why;
+            return out;
+        }
     rule.value = wish.value.value_or(*out.was);
-    if ((rule.type == "horizontal_distance" || rule.type == "vertical_distance") && *rule.value > 0)
+    const bool sided = rule.type == "horizontal_distance" || rule.type == "vertical_distance" || (rule.type == "angle" && rule.refs.size() == 1);
+    if (wish.value && sided && *rule.value > 0)
         rule.value = std::copysign(*rule.value, *out.was); // a typed size says how far, and not to which side
     if (!problem(sketch, rule))
         out.rules = {rule};
@@ -306,7 +323,7 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
         return Clash{fill(words, "gone", {})};
     auto asked = asked_for(all, wish);
     if (asked.rules.empty())
-        return Clash{fill(words, "unfit", {})};
+        return Clash{fill(words, asked.why, {})};
     auto &place = all.constraints;
     if (asked.at) // a changed size is tried like a new one, and gets its old place back
         place.erase(place.begin() + static_cast<std::ptrdiff_t>(*asked.at));

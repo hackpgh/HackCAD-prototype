@@ -174,6 +174,10 @@ void SketchValues::offer(const QList<SketchShape::Size> &sizes) {
         field->setAccessibleName(size.name);
         field->setFixedWidth(widthFor(*field));
         m_form->insertRow(m_form->rowCount() - 1, size.name, field);
+        if (isVisible()) { // or they take no room until the next turn of the event loop, and no keys
+            m_form->labelForField(field)->show();
+            field->show();
+        }
         connect(field, &SizeField::typed, this, [this] {
             read();
             emit changed();

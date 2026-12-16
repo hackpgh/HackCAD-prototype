@@ -613,6 +613,54 @@ TEST(projection, rules_that_cannot_follow_stay) {
     EXPECT_LT(fixtures::worst_miss(work.sketch()), 1e-6);
 }
 
+// R-SKT-030 C5: a rectangle right across its face is a slot, placed by its width and by its middle from the nearest edge.
+TEST(projection, a_slot_across_a_face_is_measured_from_the_edge) {
+    Work work;
+    work.good(commands::part("Table"));
+    work.good(commands::extrude("part-1", 508, 355.6, 19)); // 20 x 14 in
+    work.good(add_sketch(top_of("extrude-1")));
+    const auto face = std::get<Sketch>(core::sketch_commands::read(work.model(), "sketch-1"));
+    EXPECT_TRUE(face.entities.empty());
+    const auto slot = [](const std::string &points, const std::string &values) {
+        return commands::make("draw_shape", R"({"feature":"sketch-1","shape":"rectangle","across":true,"reach":2,"points":)" + points + R"(,"values":)" + values + "}");
+    };
+    work.good(slot("[[-200,-177],[-199,178.5]]", "[19.05,63.5]"));
+    const auto made = work.sketch();
+    const auto source = std::find_if(made.entities.begin(), made.entities.end(), [](const auto &one) { return one.source.has_value(); });
+    ASSERT_NE(source, made.entities.end());
+    EXPECT_NEAR(source->numbers[0], -254, 1e-6);
+    const auto distance = std::find_if(made.constraints.begin(), made.constraints.end(), [](const auto &one) { return one.type == "distance"; });
+    ASSERT_NE(distance, made.constraints.end());
+    EXPECT_NEAR(*distance->value, 63.5, 1e-9);
+    const auto *middle = made.find(distance->refs[1].entity);
+    ASSERT_TRUE(middle);
+    EXPECT_TRUE(middle->construction);
+    EXPECT_NEAR(middle->numbers[0], -190.5, 1e-6);
+    std::vector<double> sides;
+    for (const auto &one : made.entities)
+        if (one.kind == Kind::line && !one.source && !one.construction && std::abs(one.numbers[0] - one.numbers[2]) < 1e-6) {
+            sides.push_back((one.numbers[0] + 254) / 25.4);
+            EXPECT_NEAR(std::abs(one.numbers[1] - one.numbers[3]), 355.6, 1e-6);
+        }
+    std::sort(sides.begin(), sides.end());
+    ASSERT_EQ(sides.size(), 2U);
+    EXPECT_NEAR(sides[0], 2.125, 1e-6);
+    EXPECT_NEAR(sides[1], 2.875, 1e-6);
+
+    const auto edges = [&] {
+        const auto now = work.sketch();
+        return std::count_if(now.entities.begin(), now.entities.end(), [](const auto &one) { return one.source.has_value(); });
+    };
+    // The same edge again, and a slot the other way; without a typed distance nothing is projected.
+    work.good(slot("[[-100,-177],[-90,178]]", "[null,160]"));
+    EXPECT_EQ(edges(), 1);
+    work.good(slot("[[254,100],[-253,120]]", "[]"));
+    EXPECT_EQ(edges(), 1);
+    work.good(slot("[[254,100],[-253,120]]", "[10,30]"));
+    EXPECT_NEAR(*work.sketch().constraints.back().value, 30, 1e-9);
+    EXPECT_EQ(work.run(commands::make("draw_shape", R"({"feature":"sketch-1","shape":"line","across":true,"points":[[0,0],[9,9]]})")), "Only a rectangle can reach across its face");
+}
+
 // A projected edge goes as a whole, and cannot be made longer.
 TEST(projection, trims_away_whole) {
     Work work;

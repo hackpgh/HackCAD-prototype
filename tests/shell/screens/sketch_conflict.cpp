@@ -52,7 +52,7 @@ void openConflict(Opened &opened, const QString &state) {
     else if (state == u"a rule was dropped")
         mode.rules().add(u"horizontal"_s, {{u"line-1"_s, {}}});
     else
-        mode.rules().add(u"length"_s, {{u"line-1"_s, {}}}, 50); // the Dimension tool will
+        mode.rules().add(u"length"_s, {{u"line-1"_s, {}}}, 50);
     if (state == u"a way out is shown") {
         auto *button = view.findChild<QPushButton *>(u"DLG-SKETCH-03.E3"_s);
         QEnterEvent enter({5, 5}, {5, 5}, button->mapToGlobal(QPointF(5, 5)));

@@ -36,13 +36,16 @@ std::variant<Applied, Refusal> with_sketch(const Model &before, const json::Valu
                                            const Kept *kept = nullptr);
 
 /** What `draw_shape` and the view `sketch_shape` are to draw, from their arguments, which follow the schema. */
-std::variant<sketch::Request, Refusal> request_of(const json::Value &args);
+std::variant<sketch::Request, Refusal> request_of(const Model &model, const json::Value &args);
 
 /** What `edit_sketch` and the view `sketch_edit` are to change, likewise. */
 std::variant<sketch::Ask, Refusal> ask_of(const json::Value &args);
 
-/** The rule that `add_rule`, `change_rule` and the views `sketch_rule` and `sketch_clash` are about. */
-sketch::Wish wish_of(const json::Value &args);
+/**
+ * The rule that `add_rule`, `change_rule` and the views `sketch_rule` and `sketch_clash` are about. The sketch gets the centre
+ * lines of slots that the rule measures to.
+ */
+sketch::Wish wish_of(const json::Value &args, sketch::Sketch &sketch);
 
 /** The items that those and the view `sketch_fits` are about. */
 std::vector<sketch::Ref> items_of(const json::Value &args);

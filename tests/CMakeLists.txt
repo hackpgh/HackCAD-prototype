@@ -12,7 +12,7 @@ add_executable(core_tests core/attach_test.cpp core/document_test.cpp
     core/model_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
     core/profiles_test.cpp core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
-    core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
+    core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
     core/sketch_commands_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_test.cpp
@@ -171,6 +171,15 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_clash_test)
     add_test(NAME shell.viewport_clash_test_at_200_percent COMMAND viewport_clash_test aWidthAgainstItsHalves keepNewIsPreviewedAndOneStep besideWhatItIsAbout)
     hackcad_set_shell_environment(shell.viewport_clash_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_dimension_test shell/graphics.h shell/model.h shell/viewport_fixture.h shell/drawn_fixture.h shell/dimension_fixture.h shell/value_form.h shell/viewport_dimension_test.cpp)
+    target_link_libraries(viewport_dimension_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_dimension_test)
+    add_test(NAME shell.viewport_dimension_test_at_200_percent COMMAND viewport_dimension_test aCircleByRadiusOrDiameter fourAngles aSlotFromItsCentreLine fiveLooks aLabelIsDragged labelsKeepApart)
+    hackcad_set_shell_environment(shell.viewport_dimension_test_at_200_percent "QT_SCALE_FACTOR=2")
+    # No test: pictures of the tool for people, in the folder that HACKCAD_DIMENSION_PICTURES names.
+    add_executable(dimension_pictures shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/dimension_fixture.h shell/value_form.h shell/dimension_pictures.cpp)
+    target_link_libraries(dimension_pictures PRIVATE hackcad_shell hackcad_warnings Qt6::Test)
+    set_target_properties(dimension_pictures PROPERTIES AUTOMOC ON)
     add_executable(viewport_names_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/value_form.h shell/viewport_names_test.cpp)
     target_link_libraries(viewport_names_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_names_test)
