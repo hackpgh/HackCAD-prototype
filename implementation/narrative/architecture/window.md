@@ -234,6 +234,8 @@ destructor deletes.
 **Lifetime.** A mode that is deleted leaves the list and announces the change, so the toolbar, the hint and the menus come back without it. A frame that is
 deleted first nulls the back pointer of each mode in its list (`~WorkspaceModes`), so a mode that outlives it has nothing dangling.
 
+**Tab order (R-APP-025.C2).** `WorkspaceFrame::arrangeFocus()` sets it after the modes are built and whenever they or the panels change: the toolbar or the bar of the open mode, the tree, what is above the view, the view, what a mode put after the hint (the mark filter), the properties and what a mode put into them (the rule list), what lies over the view (the parameters panel), the timeline. It goes by the layout each part was built into, so a mode does nothing for its place; inside a part the order is its own. `focus_order_test` walks it.
+
 **To add a mode** (such as #18, #24, the history timeline, extrude or measure): write its class in files of its own, override what it has to say, and add
 `new XMode(host);` to `buildModes()` in `workspace_modes.cpp`. The order there is the order in which modes win. Neither `workspace_frame.cpp` nor
 `start_window.cpp` changes. `workspace_modes_test` shows a mode of the kind with fakes; `frame_texts_test` fixes what the three places say in each state.
@@ -265,6 +267,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `project_files_test` | Saving, closing, opening, every Cancel, failing saves, read-only and newer files, restored projects |
 | `start_screen_test` | Step 1 of the tutorials, units, names, keyboard, the last projects |
 | `frame_texts_test` | What the hint bar, the properties and the bars say in each state, with the guided setting on and off, and which of tool, selection, sketch and view mode wins |
+| `focus_order_test` | The order of Tab through the regions with no sketch, with a sketch, with the parameters panel, and after rules or groups of tools are added |
 | `workspace_modes_test` | The registered modes: who wins, Esc, menu items, and what is left of a mode or of the list when the other is deleted first |
 | `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline |
 | `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice. Runs a second time at 200% |
