@@ -17,14 +17,14 @@ The solver is reached through the commands that [draw](sketch-drawing.md), [chan
 | `src/core/sketch/sketch.h`, `sketch.cpp` | A sketch as plain values: points, lines, circles, arcs, ellipses and splines, constraints and dimensions, reference and construction geometry. Reads and writes the `params` of a `sketch` feature, and `problem()` refuses what cannot be solved before PlaneGCS sees it. |
 | `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. PlaneGCS types stay in this file and the `gcs_*` files, and Eigen in those, `freedom`, `missing` and `steps` (A-SOLV-1 K4). |
 | `src/core/sketch/sketch_json.cpp` | A sketch as JSON, and back: the form in the saved file and in the views |
-| `src/core/sketch/gcs_model.h`, `gcs_model.cpp` | `Model`: a sketch as PlaneGCS works on it. The header declares the class, and what the rules of `gcs_rules.cpp` read (`point_of`, `line`, `circle`, `ellipse`, `arc`, `angle`, `numbers_of`, `pin`, `constant`, `add`); the file holds solving (`solve`, `newton`, `closest`), the checks of a result (`met`, `arcs_hold`), the Jacobian and the free motions. Included by `solver.cpp`, `gcs_rules.cpp` and itself alone |
+| `src/core/sketch/gcs_model.h`, `gcs_model.cpp` | `Model`: a sketch as PlaneGCS works on it. The header declares the class, and what the rules of `gcs_rules.cpp` read (`point_of`, `line`, `circle`, `ellipse`, `arc`, `angle`, `numbers_of`, `pin`, `constant`, `add`); the file holds solving (`solve`, `newton`, `patient`, `closest`), the checks of a result (`met`, `arcs_hold`), the Jacobian and the free motions. Included by `solver.cpp`, `gcs_rules.cpp` and itself alone |
 | `src/core/sketch/gcs_rules.h`, `gcs_rules.cpp` | `add_rules()`: what each constraint type becomes in PlaneGCS (see below), and the rules that PlaneGCS has no constraint for, or whose own one is singular where curves are joined: tangents at a joint, how far a point is to the left of a line (`to_left`), and two points that nothing separates along a line (`across`) |
 | `shapes`, `suggest`, `regions`, `curves`, `spline`, `commands`, `views` | [Drawing in a sketch](sketch-drawing.md) |
 | `src/core/sketch/missing.h`, `missing.cpp` | What is free of each [figure](sketch-rules.md#what-is-still-free): its moves and turn as a whole, and the sizes and places that are missing |
 | `words`, `fits`, `clash`, `measure`, `part`, `figures`, `outlines`, `standing`, `lock_position` | [Rules of a sketch](sketch-rules.md) |
 | `edit`, `fillet`, `offset`, `trim`, `mirror`, `spline_points` | [Changing a sketch](sketch-editing.md); they call `solve()` through `settle()` |
 | `src/core/sketch/freedom.h`, `freedom.cpp` | Turns the free motions of an entity's numbers into directions: a move along a unit vector, a rotation about a point, or a change of size. |
-| `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra: for a drag step the least change that meets the rules and a step towards the pointer along them, for a clash the rows that no step can meet. |
+| `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra: for a drag step the least change that meets the rules and a step towards the pointer along them, the damped step of `solve_patiently()`, for a clash the rows that no step can meet. |
 | `ports/planegcs/` | The vcpkg port that builds PlaneGCS alone as a shared library. |
 
 ## What A-SOLV-1 says, and what is built
@@ -63,7 +63,7 @@ flowchart TD
 
 ## Which rules contradict
 
-PlaneGCS works with dense matrices, so the time of `solve()` and `analyse()` grows with the cube of the sketch. The search for a [clash](sketch-rules.md#when-a-rule-clashes) therefore avoids both for a large sketch:
+PlaneGCS works with dense matrices, so the time of `solve()` and `analyse()` grows with the cube of the sketch, and before its first step it looks for redundant rules, which takes about 3 s for the frame of 544 rules in `clash_wishes.h`. The search for a [clash](sketch-rules.md#when-a-rule-clashes) therefore avoids both for a large sketch:
 
 ```mermaid
 flowchart TD
@@ -71,10 +71,14 @@ flowchart TD
   near -->|"holds"| quick["The whole part that hangs on the new rule:<br/>solve_quick()"]
   quick -->|"solved"| fits["The rule is added"]
   quick -->|"not solved"| sparse["contradicting()<br/><small>one sparse factorization</small>"]
-  sparse -->|"blames rules"| few["Only those rules and their entities,<br/><small>solved thoroughly, at most 50 entities</small>"]
-  sparse -->|"blames none"| whole["The whole part: solve()"]
-  few -->|"cannot hold"| clash
-  few -->|"hold, or have more than 50 entities"| whole
+  sparse -->|"its rules alone, at most 50 entities, cannot hold"| clash
+  sparse -->|"else"| patient["solve_patiently()<br/><small>from a little out of place</small>"]
+  patient -->|"solved"| fits
+  patient -->|"rules still in error, at most 50 entities, cannot hold"| clash
+  patient -->|"else: not sure"| search["The search for the fewest rules"]
+  search --> proof["Their part, at most 100 entities,<br/>solved thoroughly"]
+  proof -->|"cannot hold"| clash
+  proof -->|"holds, or larger"| whole["The whole part: solve()"]
   whole -->|"solved"| fits
   whole -->|"not solved"| clash
 ```
@@ -82,6 +86,8 @@ flowchart TD
 - `contradicting()` takes the errors of all rules and the Jacobian J at the current positions. The part of the errors that no step of the geometry can take away (`out_of_reach()` in `steps.cpp`) is a sum of rows that contradict each other, and the rules of those rows are blamed.
 - It is a guess. It sees first derivatives only, so it may blame a rule that has no part in the clash, or none. That is why the blamed rules are solved before they count.
 - [Projected edges](projected-edges.md) are no unknowns: they have no column in J, as they are constant in `solve()`. A rule between projected edges only has no row in J either, so its error is checked directly.
+- `solve_patiently()` is `Model::patient()`: Levenberg-Marquardt steps of the sparse Jacobian (`damped_change()` in `steps.cpp`) that always lessen the errors, at most 100 of them, with a Newton step whenever the errors fell to a tenth. Without a solution, the rules that are still in error are those that fight there. A solution in which a line or circle shrank to nothing counts as none.
+- A part of the sketch is a relaxation: everything in it may move. A small part that the solver cannot solve therefore does not prove a clash when it was started far away; the 22 rules of one wish in `clash_wishes.h` (3/15) held in the whole sketch although 50 entities of them failed alone. That is why a fight seen while the search halves the rules counts only after a thorough solve, and the whole part is solved when it does not.
 - `effort()` counts the solves of a thread and the largest sketch that was solved thoroughly. Unlike a time, it is the same on every machine, and the tests limit it.
 
 ## Adding a kind of constraint
@@ -129,6 +135,7 @@ of a Boost header whose constants it does not use. Eigen is its only other depen
 | `sketch_freedom.*` | Freedom counts and directions, conflicts and redundant constraints (R-SKT-002) |
 | `sketch_drag.*`, `fixture/sketch_drags.keep_the_rules_and_the_shapes/0` to `/19` | Drags keep the rules and the shapes; twenty random fixtures of 5 to 200 entities with 500 random drags each, 10,000 in all (R-SKT-003) |
 | `sketch_benchmark.a_drag_step_of_200_entities_fits_in_a_frame` | 300 drag steps of `sketch-200`, in up to 3 batches, each printed; the best 95th percentile (and its median) is recorded and fails above 16 ms (R-SKT-004 C1). Skipped in builds with sanitizers or without optimisation; in the simulator printed and [not judged](smoke-builds.md) |
+| `clash_wishes.patient_solver` | `solve_patiently()` from far away, and the rules it names when there is no solution |
 | `build.benchmarks` | `tools/benchmarks.py compare` fails a median more than 10% over its baseline and names the benchmark (R-SKT-004 C2) |
 
 The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own program, so nothing runs beside it; it writes
@@ -147,5 +154,5 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
 - R-SKT-004 C2 is met only in part: `tools/benchmarks.py` compares a run with a baseline, but no baseline is recorded and
   CI does not run the comparison yet. Issue S3-13 adds both.
 - The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
-- The search for the ways out of a clash can take seconds in a large, almost fully defined sketch: #177.
+- A clash in a large, almost fully defined sketch can still take more than 0.5 s, and the window waits meanwhile: 21 of 261 clashes of `clash_wishes.h`, the worst 4.7 s, which is the whole `solve()` of the frame. #177 stays open for it.
 - In the iPadOS and WebAssembly [smoke builds](smoke-builds.md) PlaneGCS is a static library. The tests of the solver pass under Node.

@@ -158,14 +158,26 @@ flowchart TD
 | `change_rule` | Gives a dimension that is there another size |
 | `remove: [IDs]` in either | Takes those rules out in the same step. This is Keep new |
 | `measure: true` in either | The dimension only measures. This is Make reference. Such a size follows the geometry after every change |
+| The view `sketch_rule`, and `add_rule` of the command line when it refuses | Only why, and the rules that clash: no ways out are looked for, which takes the longest |
 | The view `sketch_clash`, with the same arguments | `{}` when it fits; `problem` for another reason; else the sentence in pieces (`said`), `rules`, the waiting row (`added`), the `ways` with what each removes and where the shapes would go, the size that stays (`old`), and `measure` if it can be a reference |
 
 - **The fewest rules.** `explained()` uses QuickXplain: it halves the rules until no smaller set still clashes. If several sets clash, it names one of them. The sentence names up to three rules, then counts the rest.
-- **A way out** is one line of the list that goes, so an equal set goes as one. If no single line makes room, the fewest that were found go together, and the button names each. The rule added last comes first; the others are behind `Remove another rule instead`. At most 12 are tried. Each way is solved before it is offered, so none can fail when it is chosen.
-- **Blame in a large sketch.** A large sketch is first judged by what lies near the new rule, then by the rest. Among more than a few rules, `contradicting()` names those that its [sparse equations](sketch-solver.md#which-rules-contradict) blame. That is a guess, so those rules alone are solved. If they cannot hold, QuickXplain searches only them; if they can, it searches all.
+- **A way out** is one line of the list that goes, so an equal set goes as one. If no single line makes room, the fewest that were found go together, and the button names each. The rule added last comes first; the others are behind `Remove another rule instead`. At most 12 are tried. Each way is solved before it is offered, so none can fail when it is chosen. For a line that does not make room alone, `room()` keeps all other lines from the oldest to the newest that hold beside the new rule and those kept before, finding by halving the first one that does not; it goes, and so on, at most four. Where that finds nothing new, the rules that still fight are taken away one at a time, the newest first, as before #177. What the search learnt of which lines hold and which fight is remembered for the whole card, but not by that last search: the solver may answer a little differently for a few more lines than for a few less, and the answers before would make it find fewer ways.
+- **Blame in a large sketch.** A large sketch is first judged by what lies near the new rule, then by the rest. Among more than a few rules, `contradicting()` names those that its [sparse equations](sketch-solver.md#which-rules-contradict) blame. That is a guess, so those rules alone are solved. If they cannot hold, QuickXplain searches only them; if they can, it searches all. When neither the blame nor `solve_patiently()` makes sure that the rule clashes, the search runs first, and its result counts only if the part of the fewest rules, shrunk to at most 100 entities, cannot hold in a thorough solve; else the whole part is solved, and a solution adds the rule after all ([Sketch solver](sketch-solver.md#which-rules-contradict)).
 - **Projected edges** are fixed in this search as in every solve. A clash names the rules that tie a drawn shape to them, and no way out moves them.
-- **Time.** With 200 shapes, in a release build on an Apple M-series Mac, the answer took 6 ms for a size, 35 ms for a rule without one, and 52 ms for a size that reaches through half of the sketch. `sketch_clash.quick_with_200_shapes` fails above 1 s, when more solves are needed than now, and when more than 50 entities are solved thoroughly at once.
-- **The worst case is much slower.** In sketches of about 200 shapes that are almost fully defined, some random rules took several seconds, the worst 12.5 s. The time goes into the search for the ways out, not into the blame, and the app stands still meanwhile. Issue #177 is to change that.
+- **Time.** With 200 shapes, in a release build on an Apple M-series Mac, the answer took 7 ms for a size, 50 ms for a rule without one, and 51 ms for a size that reaches through half of the sketch. `sketch_clash.quick_with_200_shapes` fails above 1 s, when more solves are needed than now, and when more than 50 entities are solved thoroughly at once.
+- **Random rules in almost fully defined sketches** (#177). `tests/core/clash_wishes.h` asks 40 rules or sizes at random in each of 11 sketches of 200 shapes: seven chains of rectangles, a random fixture, plates, holes and a frame of 544 rules. The numbers come from SplitMix64, so the wishes are the same on every system. `sketch_clash_wishes` runs all 440 one after the other and prints each; in a release build on an Apple M-series Mac:
+
+  | | Before #177 | Now |
+  |---|---|---|
+  | Clashes | 262 | 261 |
+  | Time of all clashes | 285 s | 44 s |
+  | Over 0.5 s, 1 s, 3 s | 65, 47, 32 | 21, 7, 1 |
+  | The slowest | 22.3 s, 18,037 solves | 4.7 s, 1,576 solves |
+  | Solves in all | 216,282 | 32,164 |
+  | Ways out | 1,366 | 1,541 |
+
+  No clash offers fewer ways than before. One wish was refused before although it fits: the whole `solve()` had given up on a far start, and `solve_patiently()` finds its solution. The slowest left are the frame, whose whole `solve()` takes 3 s by itself, and clashes of 80 rules, where QuickXplain needs many halvings. The window waits meanwhile; showing the card at once and looking for more ways beside the window's work is not built.
 - **Place.** `placeBeside()` keeps the card off controls first, then off the shapes and marks that it talks about, as near to them as it can. If no place is free, it takes the one that covers least. At 200 % in a window of 1280 x 800 no place is free.
 - **Keyboard.** The focus goes to Keep old, so Enter by mistake changes nothing. Tab stays in the card. Esc keeps the old. When the card goes, the focus goes to the view, where the tools and the selection are.
 - **Pointer.** The camera stays free. A click beside the card does nothing to the drawing and does not close the card. Pointing at a way, or having the focus on Keep new, draws the shapes where they would go.
@@ -208,6 +220,7 @@ when it is asked for. `RuleList` gives 60 lines their widgets and makes more whe
 | Test | What it checks |
 |---|---|
 | `sketch_clash.*` in `tests/core/sketch_clash_test.cpp` | The fewest rules, the sentence, every way out, references, one undo, the time with 200 shapes |
+| `clash_wishes.*` in `tests/core/sketch_clash_wishes_test.cpp` | The first four random wishes of ten sketches, and the two slowest before #177: fits or clash, no fewer ways than before, solves, and generous limits in ms. The same card twice, without ways for a refusal, and `solve_patiently()`. About 7 s; the frame and the other 400 wishes only with `sketch_clash_wishes` (about 45 s) |
 | `viewport_clash_test`, also at 200 % | The card in the window: the three choices, Esc, focus and Tab, its place, the note of a repeated rule and how long it stays. Needs a graphics device, no display |
 | `sketch_rules.*` in `tests/core/sketch_rules_test.cpp` | Names, sentences, sets, what fits and in which order, clashes, locking, undo, the time with 200 shapes |
 | `viewport_rules_test` | All of it in the window: states and contrast in each theme, the list, the marks, the filters, the keys, the menu, the picker. Needs a graphics device, no display |
