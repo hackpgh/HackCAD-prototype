@@ -6,7 +6,7 @@ title: Drawing in a sketch
 
 How the drawing tools make a shape out of clicks and typed sizes, how the rules are found that a shape gets by itself, and how closed outlines become
 regions. It realizes part of A-SOLV-1, A-DOC-1 and A-UI-1, implements R-SKT-008 to R-SKT-011 and the spline of R-SKT-012, and builds the toolbar, the value
-fields, the marks of automatic rules, the shading and the crossing of SCR-SKETCH-01. The tools that change what is drawn are on [Changing a sketch](sketch-editing.md). How a sketch is opened is on
+fields, the marks of automatic rules, the shading and the crossing of SCR-SKETCH-01. The tools that change what is drawn are on [Changing a sketch](sketch-editing.md). What holds the shapes, and its marks, are on [Rules of a sketch](sketch-rules.md). How a sketch is opened is on
 [Sketches on planes and faces](sketches.md), how it is solved on [Sketch solver](sketch-solver.md).
 
 ## From a click to a shape
@@ -114,7 +114,7 @@ Alt and a press belong to the view when they become a drag, as [Navigation style
 A click selects the point or curve under the pointer, Shift adds to it, and a drag moves it within its rules as one undo step. Esc during the drag puts it back. What the rules
 hold does not move, and the hint bar says so. Construction (X) turns the selected entities into dashed helpers and back.
 
-A double-click on a spline adds a point there. Delete or Backspace takes selected points away from their splines, all or none, down to two. With anything else selected it only says to hold T.
+A double-click on a spline adds a point there. Delete or Backspace takes selected points away from their splines, all or none, down to two. With anything else selected it only says to hold T. With a chosen [rule](sketch-rules.md#marks) it removes that one.
 
 ## Tests
 
@@ -130,12 +130,10 @@ A double-click on a spline adds a point there. Delete or Backspace takes selecte
 
 ## Known limits
 
-- **Tools:** Text, Project, Sketch pattern, Dimension and Constrain are shown disabled and say that they come later. The drawing tools are not
+- **Tools:** Text, Project, Sketch pattern and Dimension are shown disabled and say that they come later. The drawing tools are not
   in the command search.
-- **Marks of rules** are shown for the shape being drawn and for the last one. They cannot be pointed at, clicked or filtered, and the list of rules is missing (issue 17). So a rule that was
-  added by itself can be taken back only with its shape, by an undo.
 - **Deleting:** a shape goes away with Trim, when nothing crosses it. There is no Delete for selected shapes.
 - The shape that an undo took away did not exist for the document, so its number may be given to the next one.
-- **Colours and handles** for free, defined and conflicting geometry come with issue 17, the count of what is free with issue 18.
+- The count of what is free comes with issue 18.
 - A line that goes on from an arc gets no tangent rule.
 - A region cannot be selected, only pointed at; no feature uses one yet (issue 29).

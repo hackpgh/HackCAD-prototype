@@ -2,15 +2,15 @@
 id: SCR-SKETCH-02
 title: Constraints list
 status: active
-version: 0.4.0
-rev: 1
+version: 0.8.2
+rev: 2
 area: SKETCH
 serves: [F-SKT-3]
 satisfies: [F-SKT-3.AC2, F-SKT-3.AC3, F-SKT-3.AC6]
 source: [SRC-15#p40, SRC-18#p7]
 maturity: draft
-hash: 1777d18b280c
-pins: [definition@0.3.0]
+hash: 2427f25ca960
+pins: [definition@0.4.3]
 refs: [DLG-SKETCH-02, DLG-SKETCH-03]
 ---
 
@@ -26,4 +26,4 @@ S3: state conflict: a row clashes → the row is red with a warning triangle and
 S4: state derived: an automatic or corner rule → the row names its source, such as "Corners A (top) equal · R = r_corner", and its bin asks in the Corners panel instead
 I1: selecting geometry in the canvas filters the list; clicking a row selects in the canvas
 I2: Delete removes the selected rule; undo brings it back
-A1: rows are a list with the sentence as the accessible name; the eye and bin read "Hide mark" and "Remove rule"
+A1: rows are a list with the sentence as the accessible name, and "fights another rule" after it in a conflict; the eye reads "Hide mark" or "Show mark" and the bin "Remove rule"; the arrow keys move through the list, Enter chooses a row and Delete removes its rule

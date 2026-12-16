@@ -39,7 +39,7 @@ A further tool needs a function beside these, its name in `edit()` and in the sc
 | Fillet | A corner, then a click or a typed radius | An arc tangent to both sides with a radius dimension. The corner stays as a construction point that lies on both sides |
 | Offset (O) | A shape or the selection, then a click or a typed distance | A copy beside the chain, tied by one rule and one dimension for the whole of it |
 | Trim (hold T) | A click on a piece, or a drag across several | The piece goes, up to the nearest crossing on each side |
-| Trim with Shift | The same, near an end | The end goes on to the next curve |
+| Trim with Shift | The same, near an end | The end goes on to the next curve. Press T first: Shift and then T is [Tangent](sketch-rules.md#ways-to-a-rule) |
 | Mirror | A selection or clicks and Enter, then a line | Copies tied by symmetric rules. With the original fully defined, nothing of the copy is free |
 
 - **Offset:** a click takes all that is joined to the shape, and an outline can also be [reference geometry](sketches.md). Above 0 is outside an outline; for an open chain it is the side of the pointer.
@@ -79,6 +79,6 @@ When trim or fillet changes which entities are around an area, its region gets a
 
 - **Sketch pattern** is not built (R-SKT-014.C2 to C8). It stays disabled and says so.
 - **Splines and ellipses** cannot be offset, and not trimmed where something crosses them; the tool says so (R-SKT-013.C1 and C5). Only lines and arcs can be extended.
-- **Changing a distance or radius later** needs the dimensions that can be clicked (issue 17). The numbers are ordinary dimensions in the sketch already.
+- **Changing a distance or radius later** needs the dimensions that can be clicked (issue 24). The numbers are ordinary dimensions in the sketch already.
 - Where a line and an arc are tangent and the original of an offset changes so that they no longer are, the copy can open at that joint.
 - The tools are not in the command search.

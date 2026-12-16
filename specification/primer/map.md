@@ -346,7 +346,7 @@ R-SKT-012 | requirements | active | 0.10.1 r2 | REQ.SKT | Splines and rounded sk
 R-SKT-013 | requirements | active | 0.9.3 r1 | REQ.SKT | Offset, trim and extend
 R-SKT-014 | requirements | active | 0.9.3 r1 | REQ.SKT | Mirrored and patterned shapes follow the original
 R-SKT-015 | requirements | active | 0.2.0 r0 | REQ.SKT | Enter and leave sketch mode
-R-SKT-016 | requirements | active | 0.2.0 r0 | REQ.SKT | The sketch shows free, defined and in conflict
+R-SKT-016 | requirements | active | 0.10.4 r1 | REQ.SKT | The sketch shows free, defined and in conflict
 R-SKT-017 | requirements | active | 0.2.0 r0 | REQ.SKT | Every rule is listed in plain words
 R-SKT-018 | requirements | active | 0.2.0 r0 | REQ.SKT | Rule marks beside the geometry can be filtered and hidden
 R-SKT-019 | requirements | active | 0.2.0 r0 | REQ.SKT | Only the rules that fit the selection are offered

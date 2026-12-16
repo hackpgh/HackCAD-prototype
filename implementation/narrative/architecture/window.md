@@ -44,8 +44,9 @@ flowchart TD
 | `tool_button.h` | A button for a tool, and the header of a group |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
 | `sketch_tools.h`, `sketch_shape.h`, `sketch_values.h`, `sketch_glyphs.h`, `sketch_picks.h` | [Drawing in a sketch](sketch-drawing.md): the tools, the fields, the signs of rules, selecting and dragging |
+| `sketch_rules.h`, `sketch_rule_kinds.h`, `sketch_marks.h`, `sketch_constrain.h`, `rule_list.h`, `rule_picker.h`, `mark_toggle.h` | [Rules of a sketch](sketch-rules.md): the list, the marks and their filter, the picker |
 | `sketch_mode.h`, `sketch_canvas.h`, `sketch_bar.h`, `sketch_offer.h` | [Sketches](sketches.md): choosing a place, the open sketch, its toolbar, the pop-over |
-| `command_search.h`, `search_index.h` | The command search, and what it finds in which order |
+| `command_search.h`, `search_index.h` | The command search, and what it finds in which order. `setMore()` adds what is no tool of the project, such as the rules while a sketch is open |
 | `type_dialog.h` | Project type and tool sets, DLG-SHELL-01 |
 | `parameters_panel.h`, `paste_parameters_dialog.h`, `lock.h` | The [Parameters panel](parameters.md#the-panel), the dialog that adds a set, and the padlock of both |
 | `status_bar.h` | Save state, units, what is selected, one message |

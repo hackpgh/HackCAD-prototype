@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.10.1
+spec_version: 0.10.4
 status: draft
 updated: 2026-12-15
 page_id: REQ.SKT
@@ -352,7 +352,7 @@ Letter keys have their sketch meaning only while a sketch is open: C is Circle h
 
 **Requires:** R-SKT-002, R-SKT-015
 
-**Requirement.** Lines that can still move are blue with open handles. Lines that cannot are black (white on a dark background) with solid handles. Items in a clash are red with a warning triangle. Geometry projected from other parts is drawn in dashed blue with a link mark, and construction lines in thin dashes. The picture changes as soon as the sketch is solved.
+**Requirement.** Lines that can still move are blue with open handles. Lines that cannot are black (white on a dark background) with solid handles. Items in a clash are red with a warning triangle. Geometry projected from other parts is drawn in dashed blue with a link mark, and construction lines in thin dashes. The picture changes as soon as the sketch is solved. While rules clash, the hint bar names them and asks to remove one.
 
 Every state has a shape as well as a colour, and the colours keep a contrast of at least 3:1 in every theme, so the sketch also reads in greyscale or for someone who is colour-blind.
 
@@ -364,6 +364,7 @@ Every state has a shape as well as a colour, and the colours keep a contrast of 
 - TC-2 (Qt Test): Taking a rule away.
 - TC-3 (Qt Test): Conflict and projected styles.
 - TC-4 (GoogleTest): Contrast in every theme.
+- TC-5 (Qt Test): The hint names the rules that fight.
 - TC-M1 (manual): Readable without colour.
 
 ---
@@ -988,6 +989,7 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.4 | 2026-12-15 | as built (#17): Constrain works, the filter keeps the marks of a conflict, the hint bar names the rules that fight, and the words of the list and the picker |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.3 | 2026-12-15 | as built (#16): closing and adding tangents to splines, sizes that go to the corner of a fillet, what a trim leaves, IDs never used again, one undo step for each change, points on the mirror line, and how the five tools are used |
 | 0.8.12 | 2026-12-15 | as built (#15): what moving the view, keys, undo, drags and closing do in the middle of a shape; the origin and existing points as snaps; regions found by the sketch solver |
@@ -996,6 +998,7 @@ If one side cannot be built, for example because the cut would break through, th
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.3 | 2026-12-15 | as built (#16): closing and adding tangents to splines, sizes that go to the corner of a fillet, what a trim leaves, IDs never used again, one undo step for each change, points on the mirror line, and how the five tools are used |
 | 0.8.12 | 2026-12-15 | as built (#15): what moving the view, keys, undo, drags and closing do in the middle of a shape; the origin and existing points as snaps; regions found by the sketch solver |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |

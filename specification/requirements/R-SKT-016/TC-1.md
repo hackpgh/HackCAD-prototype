@@ -8,6 +8,6 @@ Framework: Qt Test.
 
 **Given** a rectangle drawn with the mouse.
 
-**When** its width and height are typed, and Lock position is applied.
+**When** its width and height are typed, and the whole sketch is locked with Shift+K.
 
 **Then** the four edges have the state `free` with open handles before, and `defined` with solid handles in the first frame after the last solve; the solver was called once per edit.

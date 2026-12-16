@@ -8,7 +8,7 @@ How a sketch is solved, what is still free in it, and how a point is dragged. It
 R-SKT-001, R-SKT-002, R-SKT-003 and, in part, R-SKT-004. The commands that use it are on
 [Document store and C interface](document.md); where PlaneGCS comes from is on [Build and libraries](build.md).
 
-The solver is reached through the commands that [draw](sketch-drawing.md), add and drag, and the tests.
+The solver is reached through the commands that [draw](sketch-drawing.md), [change](sketch-editing.md), [add rules](sketch-rules.md) and drag, and the tests.
 
 ## Files
 
@@ -20,6 +20,7 @@ The solver is reached through the commands that [draw](sketch-drawing.md), add a
 | `src/core/sketch/gcs_model.h`, `gcs_model.cpp` | `Model`: a sketch as PlaneGCS works on it. The header declares the class, and what the rules of `gcs_rules.cpp` read (`point_of`, `line`, `circle`, `ellipse`, `arc`, `angle`, `numbers_of`, `pin`, `constant`, `add`); the file holds solving (`solve`, `newton`, `closest`), the checks of a result (`met`, `arcs_hold`), the Jacobian and the free motions. Included by `solver.cpp`, `gcs_rules.cpp` and itself alone |
 | `src/core/sketch/gcs_rules.h`, `gcs_rules.cpp` | `add_rules()`: what each constraint type becomes in PlaneGCS (see below), and the rules that PlaneGCS has no constraint for, or whose own one is singular where curves are joined: tangents at a joint, how far a point is to the left of a line (`to_left`), and two points that nothing separates along a line (`across`) |
 | `shapes`, `suggest`, `regions`, `curves`, `spline`, `commands`, `views` | [Drawing in a sketch](sketch-drawing.md) |
+| `words`, `fits`, `part` | [Rules of a sketch](sketch-rules.md) |
 | `edit`, `fillet`, `offset`, `trim`, `mirror`, `spline_points` | [Changing a sketch](sketch-editing.md); they call `solve()` through `settle()` |
 | `src/core/sketch/freedom.h`, `freedom.cpp` | Turns the free motions of an entity's numbers into directions: a move along a unit vector, a rotation about a point, or a change of size. |
 | `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra of a drag step: the least change that meets the rules, and a step towards the pointer along them. |
@@ -28,8 +29,8 @@ The solver is reached through the commands that [draw](sketch-drawing.md), add a
 ## What A-SOLV-1 says, and what is built
 
 - P1: `solve(sketch)` and a `Drag` that is stepped to the pointer.
-- P3: `analyse()` names the rules that disagree and the ones that repeat. Explaining them with the fixes that would resolve them is not built.
-- P4: `problem()` refuses a rule that does not fit its entities, and `Suggest` adds rules while drawing. Offering the valid rules for a selection is not built.
+- P3: `analyse()` names the rules that disagree and the ones that repeat. `add_rule()` names the rules that a new one would fight. Offering the fixes is not built.
+- P4: `problem()` refuses a rule that does not fit its entities, and `Suggest` adds rules while drawing. `fits()` offers the [valid rules for a selection](sketch-rules.md#adding-a-rule).
 - P5: placing parts on boards is not built.
 - P6: the editing tools of [Changing a sketch](sketch-editing.md) use the solver.
 - K1 is measured for a drag step, not for a whole solve.
@@ -60,10 +61,10 @@ flowchart TD
 
 One place: `gcs_rules.cpp`. A type is an enumerator of `Type`, its name in `names` (a `static_assert` holds the two the same
 length) and a `case` in `Translation::add()`, whose switch has no `default`: a type left out is a compile error
-(`-Wswitch`). The type must also be in `types()` of `sketch.cpp`, which `problem()` reads; `add_rules()` throws
+(`-Wswitch`). The type must also be in `types()` of `sketch.cpp`, which `problem()` reads; the compiler does not see that, the test `sketch_rules.every_type_reaches_the_solver` does. `add_rules()` throws
 `std::logic_error` for a name it does not know, which `problem()` has refused before a `Model` is built. A rule PlaneGCS
-lacks is a function of `gcs_rules.h` beside the others. Nothing of `Model` changes. This is where the constraint and
-dimension stages (issues 17 and 24) add theirs.
+lacks is a function of `gcs_rules.h` beside the others. Nothing of `Model` changes. Words, signs and menus are on
+[Rules of a sketch](sketch-rules.md#to-add-a-kind-of-rule).
 
 ## Dragging
 
@@ -120,4 +121,4 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
   CI does not run the comparison yet. Issue S3-13 adds both.
 - The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
 - The iPadOS and WebAssembly smoke builds have not been tried with PlaneGCS; there it would be static.
-- No tool of the app adds a rule or dimension to geometry that is already drawn (issues 17 and 24).
+- No tool of the app adds a dimension to geometry that is already drawn (issue 24).

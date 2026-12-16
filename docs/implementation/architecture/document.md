@@ -60,6 +60,9 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
 | `sketch_edit` | The same as the command `edit_sketch` | [What that command would change](sketch-editing.md), or why it cannot |
 | `sketch_state` | `sketch` | Whether something can still move (`free`), nothing can (`defined`) or rules disagree (`conflict`); slow in a large sketch |
+| `sketch_rules` | `sketch` | [The rules in words](sketch-rules.md#words), and the name and state of every shape; as slow as `sketch_state` |
+| `sketch_fits` | `feature`, `items` | Which rules can be given to these shapes and points (`fitting`), and which hold `already` |
+| `sketch_rule` | The same as the command `add_rule` | [Where the shapes would go](sketch-rules.md#adding-a-rule), or why it cannot and which `rules` it would fight |
 | `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
@@ -113,6 +116,9 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `draw_shape` | `feature`, `shape`, `points`; optional `values`, `sides`, `clockwise`, `from`, `automatic`, `reach` ([Drawing in a sketch](sketch-drawing.md)) | Undo Sketch 1 |
 | `edit_sketch` | `feature`, `tool`; as the tool needs them `entities`, `points`, `size`, `reach` ([Changing a sketch](sketch-editing.md)) | Undo Sketch 1 |
 | `set_construction` | `feature`, `entities`, `construction` | Undo Sketch 1 |
+| `add_rule` | `feature`, `type`, `items`: shapes, or with `at` a point of one ([Rules of a sketch](sketch-rules.md)) | Undo Sketch 1 |
+| `remove_rules` | `feature`, `rules` | Undo Sketch 1 |
+| `hide_rules` | `feature`, `rules`, `hidden`; only their marks | Undo Sketch 1 |
 
 - IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
   document, so the ID of something deleted is not given out again. After an undo it is, because the document is then
@@ -157,7 +163,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Eleven views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state` and `sketch_face`. History, constraints, warnings, tables, toolpaths and
+- **Fourteen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule` and `sketch_face`. History, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
 - **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel (move, paste, delete) send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.

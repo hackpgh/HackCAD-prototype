@@ -44,7 +44,7 @@ DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
 DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
 DLG-SHELL-03 | screens | active | 0.5.0 r3 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
-DLG-SKETCH-02 | screens | active | 0.4.0 r1 | - | Constraints that fit the selection
+DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.4.0 r1 | - | Conflict card
 DLG-SKETCH-04 | screens | active | 0.4.0 r1 | - | Project from part
 DLG-SKETCH-05 | screens | active | 0.4.0 r1 | - | Add or reference chooser
@@ -153,8 +153,8 @@ SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.4.0 r1 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.8.1 r5 | - | Sketch mode
-SCR-SKETCH-02 | screens | active | 0.4.0 r1 | - | Constraints list
+SCR-SKETCH-01 | screens | active | 0.8.2 r6 | - | Sketch mode
+SCR-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.4.0 r1 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.4.0 r1 | - | Dimension tool and labels
 SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel

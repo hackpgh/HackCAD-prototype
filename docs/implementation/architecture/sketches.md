@@ -5,7 +5,7 @@ title: Sketches on planes and faces
 # Sketches on planes and faces
 
 How a sketch gets its place, how it keeps it when the model changes, and how it is opened. It realizes part of A-DOC-1, A-KERN-1 and A-NAME-1, implements
-R-SKT-005, R-SKT-006 and R-SKT-007, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md).
+R-SKT-005, R-SKT-006 and R-SKT-007, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
 
 ## From a click to a sketch
 
@@ -110,14 +110,14 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 
 ## The open sketch
 
-`SketchMode` is the lowest [layer of the 3D view](viewport.md#layers); `SketchPicks`, `SketchTools` and `SketchEdits` lie above it. Each is asked by the view itself.
+`SketchMode` is the lowest [layer of the 3D view](viewport.md#layers); `SketchPicks`, `SketchMarks` with `SketchConstrain`, `SketchTools` and `SketchEdits` lie above it. Each is asked by the view itself.
 `SketchMode::share()` says which of them are shown: none while a place is picked, and not the drawing tool while T is held.
 
 - **Camera.** It turns until the plane is seen straight on, also from a [tilted](viewport.md#free-rotation) view, with the clicked place in sight. Afterwards the former view comes back, with its tilt.
   Meanwhile zoom, pan, orbit, the view cube and the axis widget work as always. With reduced motion it cuts.
 - **Drawing.** The grid, the mark of the origin and the shapes lie on the plane. The origin and the shapes show through the model, the grid does not. Widths follow the [interface scale](window.md#interface-scale), positions of the mouse do not.
 - **Tools.** The sketch has its own toolbar. The tools of the model are held with `ToolRegister::hold(why)`: disabled, and each says "Finish the sketch first". The tools that work are on [Drawing in a sketch](sketch-drawing.md); the others are disabled and say that they come later.
-- **Ways out.** Finish sketch, another workspace, and Enter or Esc when there is [nothing else for them to end](sketch-drawing.md#in-the-middle-of-a-shape). Another project ends it too. Each finished shape is already in the document, so leaving loses none of them.
+- **Ways out.** Finish sketch, another workspace, and Enter or Esc when there is [nothing else for them to end](sketch-drawing.md#in-the-middle-of-a-shape). Another project ends it too. Each finished shape is already in the document, so leaving loses none of them. A sketch in which nothing was drawn goes away again: by an undo when making it was the last step, else with `delete_feature`.
 - **Ways in.** A double click on a sketch in the model tree or the timeline, or Enter there. Both mark the open one.
 
 Undo works while a sketch is open. When the sketch itself is undone, the mode ends.
@@ -141,6 +141,7 @@ A [layer](viewport.md#layers) takes itself off the view when it is deleted, and 
 
 - **R-SKT-005.C1:** library parts cannot be inserted yet, so no sketch lies on one. Datum planes have the command `add_plane` and no control in the window.
 - **R-SKT-007, curved faces:** no command makes one yet. The core's tests use cylinders, and the pop-over is tested with made answers.
-- **SCR-SKETCH-01:** Show and the rules come with issue 17, the count of what is free with issue 18.
+- **SCR-SKETCH-01:** the count of what is free comes with issue 18.
+- **R-SKT-015.C8:** C is Circle in a sketch. Chamfer, its meaning outside, is not built, so only half of the shared key can be seen.
 - A finished sketch is not drawn in the model, only named in the tree and the timeline.
 - The grid does not label its distances.
