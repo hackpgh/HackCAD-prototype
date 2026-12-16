@@ -13,7 +13,7 @@ if(EMSCRIPTEN)
 endif()
 
 # The core as the module a web app would load: every function of the C interface and nothing else, so that its size
-# is the size of the core with Open CASCADE (R-APP-908 C5).
+# is the size of the core with Open CASCADE (R-APP-908 C5). -g0: the debug information is nine tenths of the file.
 if(EMSCRIPTEN)
     file(STRINGS "${PROJECT_SOURCE_DIR}/include/hackcad/hc_api.h" declarations REGEX "^[a-z].*[ *]hc_[a-z_]+\\(")
     set(exports "")
@@ -26,5 +26,5 @@ if(EMSCRIPTEN)
     file(CONFIGURE OUTPUT "${PROJECT_BINARY_DIR}/generated/module.cpp" CONTENT "// The core, linked alone.\n")
     add_executable(hackcad_core_module "${PROJECT_BINARY_DIR}/generated/module.cpp")
     target_link_libraries(hackcad_core_module PRIVATE hackcad_core)
-    target_link_options(hackcad_core_module PRIVATE --no-entry "-sEXPORTED_FUNCTIONS=${exports}")
+    target_link_options(hackcad_core_module PRIVATE -g0 --no-entry "-sEXPORTED_FUNCTIONS=${exports}")
 endif()

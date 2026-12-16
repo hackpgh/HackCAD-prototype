@@ -13,6 +13,7 @@
 #include <fstream>
 #include <locale>
 #include <thread>
+#include <utility>
 
 #include <gtest/gtest.h>
 
@@ -357,7 +358,7 @@ TEST(files, unknown_data_is_kept) {
 // R-APP-005 TC-4
 TEST(files, a_failed_save_harms_nothing) {
     Temporary folder;
-    const auto path = folder.path("bracket.hackcad"), report = folder.path("report");
+    const auto path = folder.path("bracket.hackcad");
     FailingDisk disk;
     core::Recovery settings;
     settings.disk = &disk;
@@ -379,13 +380,24 @@ TEST(files, a_failed_save_harms_nothing) {
             EXPECT_TRUE(session.state().unsaved);
         }
     }
-    if (Process::supported()) { // the half-saved file of a killed program
-        Process child(HACKCAD_CRASH_CHILD, {"save", path, report});
-        for (int i = 0; i < 600 && bytes_of(report).empty(); ++i)
-            std::this_thread::sleep_for(std::chrono::milliseconds(50));
-        EXPECT_EQ(bytes_of(report), "half\n");
-        child.kill();
-    }
+    EXPECT_EQ(zip::crc32(bytes_of(path)), before);
+    EXPECT_EQ(reason(core::open(path)), "");
+}
+
+// R-APP-005 TC-4, the half-saved file of a killed program
+TEST(files, a_killed_save_harms_nothing) {
+    if (!Process::supported())
+        GTEST_SKIP() << "no second program can run here";
+    Temporary folder;
+    const auto path = folder.path("bracket.hackcad"), report = folder.path("report");
+    Session project;
+    save(project, path);
+    const auto before = zip::crc32(bytes_of(path));
+    Process child(HACKCAD_CRASH_CHILD, {"save", path, report});
+    for (int i = 0; i < 600 && bytes_of(report).empty(); ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    EXPECT_EQ(bytes_of(report), "half\n");
+    child.kill();
     EXPECT_EQ(zip::crc32(bytes_of(path)), before);
     EXPECT_EQ(reason(core::open(path)), "");
 }
@@ -410,6 +422,21 @@ TEST(files, a_file_that_cannot_be_written_stays) {
     EXPECT_EQ(folder.names().size(), 1u);
     save(session, path);
     EXPECT_NE(bytes_of(path), before);
+}
+
+// R-APP-908: not every system does this by itself; what is open and what was left behind depends on it (R-APP-008)
+TEST(files, a_lock_is_held_once) {
+    Temporary folder;
+    const auto path = disk::native(folder.path("lock")), other = disk::native(folder.path("other"));
+    EXPECT_FALSE(disk::Lock::take(path, false)) << "there is no file";
+    auto first = disk::Lock::take(path, true);
+    ASSERT_TRUE(first);
+    EXPECT_FALSE(disk::Lock::take(path, true));
+    EXPECT_TRUE(disk::Lock::take(other, true));
+    auto moved = std::move(first);
+    EXPECT_FALSE(disk::Lock::take(path, false));
+    moved.reset();
+    EXPECT_TRUE(disk::Lock::take(path, false));
 }
 
 #ifdef _WIN32

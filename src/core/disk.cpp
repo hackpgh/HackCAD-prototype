@@ -19,8 +19,51 @@
 #include <unistd.h>
 #endif
 
+#ifdef __EMSCRIPTEN__
+#include <map>
+#include <mutex>
+
+#include <sys/stat.h>
+#endif
+
 namespace disk {
 namespace {
+
+#ifdef __EMSCRIPTEN__
+/**
+ * What this module holds. Emscripten's flock says yes to everybody and holds nothing, so a project that is open would
+ * count as left behind. This knows nothing of a second module, such as another tab with the same files.
+ */
+struct Held {
+    std::mutex guard;
+    std::map<int, std::pair<dev_t, ino_t>> files; ///< By descriptor.
+};
+
+Held &held() {
+    static Held held;
+    return held;
+}
+#endif
+
+#ifndef _WIN32
+/** Holds an open file, unless it is held already. Closing it lets go. */
+bool hold(int file) {
+#ifdef __EMSCRIPTEN__
+    struct stat about {};
+    if (fstat(file, &about))
+        return false;
+    const std::pair key(about.st_dev, about.st_ino);
+    const std::scoped_lock guard(held().guard);
+    for (const auto &[other, its_key] : held().files)
+        if (its_key == key)
+            return false;
+    held().files.emplace(file, key);
+    return true;
+#else
+    return !flock(file, LOCK_EX | LOCK_NB);
+#endif
+}
+#endif
 
 /** What the last function of the C library that failed said. Never "no error". */
 std::error_code last_error() {
@@ -191,7 +234,7 @@ std::optional<Lock> Lock::take(const std::filesystem::path &path, bool make) {
     const int file = ::open(path.c_str(), O_RDWR | O_CLOEXEC | (make ? O_CREAT : 0), 0600);
     if (file < 0)
         return std::nullopt;
-    if (flock(file, LOCK_EX | LOCK_NB)) {
+    if (!hold(file)) {
         ::close(file);
         return std::nullopt;
     }
@@ -212,7 +255,12 @@ Lock::~Lock() {
 #ifdef _WIN32
     CloseHandle(reinterpret_cast<HANDLE>(handle_));
 #else
-    ::close(static_cast<int>(handle_));
+    const int file = static_cast<int>(handle_);
+#ifdef __EMSCRIPTEN__
+    const std::scoped_lock guard(held().guard);
+    held().files.erase(file);
+#endif
+    ::close(file);
 #endif
 }
 

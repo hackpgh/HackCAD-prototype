@@ -57,7 +57,7 @@ std::string face(std::string_view path) {
         return "Face without a name";
     const auto parts = steps_of(path);
     const auto &role = parts.back();
-    const auto *const known = std::find_if(ROLES.begin(), ROLES.end(), [&](const auto &one) { return one.first == role; });
+    const auto known = std::find_if(ROLES.begin(), ROLES.end(), [&](const auto &one) { return one.first == role; });
     auto text = known == ROLES.end() ? capital(role) : std::string(known->second);
     // Only a side is one of several as a rule; what it was drawn with tells it from the others.
     if (role == "side" && parts.size() > 1)

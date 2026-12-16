@@ -43,6 +43,11 @@ hash in the workflow, because the owner of an action can move a tag to other cod
 - **Version:** 8.0.1, vcpkg port version 1.
   8.0.2, which improves fillets, lofts and meshing, was not in vcpkg yet;
   take it when the baseline next moves.
+- **Patched for WebAssembly:** two files of 8.0.1 use `std::mutex` and `std::lock_guard` without `#include <mutex>`. The
+  other systems' standard libraries bring it in by accident; Emscripten's does not. `cmake/ports-wasm/opencascade` is the
+  port of the pinned vcpkg commit plus `0006-include-mutex.patch`, which adds the two lines. Only the preset `wasm` uses it,
+  so the libraries of the other systems and their caches stay as they are. When the baseline moves: delete the folder
+  and its line in `CMakePresets.json` if the new version compiles, else copy the new port and add the patch again.
 
 ## eigen3
 

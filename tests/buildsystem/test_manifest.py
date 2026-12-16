@@ -60,6 +60,15 @@ class Manifest(unittest.TestCase):
         self.assertEqual(configure["ios-arm64"]["cacheVariables"]["CMAKE_OSX_SYSROOT"], "iphonesimulator")
         self.assertIn("Emscripten.cmake", configure["wasm"]["cacheVariables"]["VCPKG_CHAINLOAD_TOOLCHAIN_FILE"])
 
+    def test_patched_port_is_for_webassembly_only(self):  # R-APP-908; another system would build its libraries again
+        port = "cmake/ports-wasm"
+        using = [p["name"] for p in self.presets["configurePresets"] if port in json.dumps(p)]
+        self.assertEqual(using, ["wasm"])
+        self.assertNotIn(port, self.text)
+        self.assertEqual([p.name for p in (ROOT / port).iterdir() if p.is_dir()], ["opencascade"])
+        ours = re.findall(r"^\+(?!\+\+)(.+)", (ROOT / port / "opencascade" / "0006-include-mutex.patch").read_text(), re.M)
+        self.assertEqual(ours, ["#include <mutex>"] * 2)
+
     def test_cmake_accepts_the_presets(self):
         done = subprocess.run([os.environ["CMAKE"], "--list-presets=all"], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)

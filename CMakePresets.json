@@ -85,6 +85,7 @@
         "HACKCAD_BUILD_SHELL": "OFF",
         "VCPKG_TARGET_TRIPLET": "wasm32-emscripten-threads",
         "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets",
+        "VCPKG_OVERLAY_PORTS": "${sourceDir}/cmake/ports-wasm",
         "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake"
       }
     }

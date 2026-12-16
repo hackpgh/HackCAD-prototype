@@ -6,7 +6,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-JUNIT = '<?xml version="1.0"?>\n<testsuite name="Linux" tests="5" failures="1" errors="0" skipped="2"></testsuite>\n'
+JUNIT = '''<?xml version="1.0"?>
+<testsuite name="Linux" tests="5" failures="1" errors="0" skipped="2">
+<testcase name="files.good" status="run"/>
+<testcase name="files.bad" status="fail"><failure message=""/></testcase>
+<testcase name="session.killed" status="notrun"><skipped message="SKIP_REGULAR_EXPRESSION_MATCHED"/></testcase>
+</testsuite>
+'''
 
 
 def summary(*arguments):
@@ -24,6 +30,8 @@ class SmokeSummary(unittest.TestCase):
             text = summary(str(build), "--module", str(build / "core.wasm"))
         self.assertIn("### wasm", text)
         self.assertIn("Tests labelled `core`: 5, of which 2 passed, 1 failed and 2 skipped", text)
+        self.assertIn("- Failed: `files.bad`\n- Skipped: `session.killed`\n", text)
+        self.assertNotIn("files.good", text)
         self.assertIn("`core.wasm`: 2.5 MB", text)
 
     def test_a_build_that_ran_nothing_says_so(self):
