@@ -72,12 +72,19 @@ QFont larger(QFont font) {
 
 /** Makes all widgets and layouts ask again how much room they need. Some keep a size from between the change of the style and of the letters. */
 void forgetSizes() {
-    for (auto *widget : QApplication::allWidgets()) {
+    const auto widgets = QApplication::allWidgets(); // in no order that can be relied on
+    for (auto *widget : widgets) {
         QEvent event(QEvent::StyleChange);
         QCoreApplication::sendEvent(widget, &event);
+    }
+    // Only now, as some widgets measure others on that event, and then keep sizes of those that have not had it yet.
+    for (auto *widget : widgets) {
         widget->updateGeometry();
-        if (auto *layout = widget->layout())
-            layout->invalidate(); // also on a page that is not shown
+        if (auto *layout = widget->layout()) { // also on a page that is not shown
+            for (auto *inner : layout->findChildren<QLayout *>())
+                inner->invalidate(); // the widgets in it only tell the outermost one
+            layout->invalidate();
+        }
     }
     QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
 }

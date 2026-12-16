@@ -200,7 +200,8 @@ hackcad_add_shell_test(focus_order_test)
     target_link_libraries(appearance_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(appearance_test)
     hackcad_set_shell_environment(shell.appearance_test "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json")
-    add_test(NAME shell.appearance_test_with_wide_letters COMMAND appearance_test everyScreen theSameWhicheverWay)
+    add_test(NAME shell.appearance_test_with_wide_letters COMMAND appearance_test everyScreen theSameWhicheverWay
+        noSizeIsLeftFromTheScaleBefore)
     hackcad_set_shell_environment(shell.appearance_test_with_wide_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
         "HACKCAD_TEST_LETTERS=130")
 

@@ -212,6 +212,8 @@ private slots:
     void startScreenIsNotOfTheClock();
     void theSameWhicheverWay_data();
     void theSameWhicheverWay();
+    void noSizeIsLeftFromTheScaleBefore_data();
+    void noSizeIsLeftFromTheScaleBefore();
     void theChoicesAreKept();
     void oldAndDamagedSettings();
     void theDialogWorksAtOnce();
@@ -289,6 +291,41 @@ void AppearanceTest::startScreenIsNotOfTheClock() {
             ++dates;
     }
     QVERIFY2(dates > 0, "the recent projects show their fixed old dates");
+}
+
+void AppearanceTest::noSizeIsLeftFromTheScaleBefore_data() {
+    QTest::addColumn<int>("page");
+    QTest::newRow("the tester page is hidden") << 0;
+    QTest::newRow("the tester page shows") << 4;
+}
+
+// From any scale to any other in one step, the settings are as large as when they open so. With a token saved, the form of the
+// tester page is wider at a large scale than any page at a small one, and it lies in a layout inside another (#167).
+void AppearanceTest::noSizeIsLeftFromTheScaleBefore() {
+    QFETCH(const int, page);
+    const auto openPage = [page] {
+        auto opened = openSmall(u"DLG-HELP-02"_s, {});
+        if (opened.window)
+            opened.window->findChild<QListWidget *>(u"settingsPages"_s)->setCurrentRow(page);
+        settle();
+        return opened;
+    };
+    for (const int before : SCALES)
+        for (const int after : SCALES) {
+            if (before == after)
+                continue;
+            setInterfaceScale(before);
+            const auto opened = openPage();
+            QVERIFY(opened.window);
+            setInterfaceScale(after);
+            settle();
+            const auto fresh = openPage();
+            QVERIFY(fresh.window);
+            const auto way = u"From %1 % to %2 %: "_s.arg(before).arg(after);
+            QCOMPARE(way + sizesOf(*opened.window), way + sizesOf(*fresh.window));
+            const auto others = differences(placesIn(*opened.window), placesIn(*fresh.window), 0);
+            QVERIFY2(others.isEmpty(), qPrintable(way + u"\n   "_s + others.join(u"\n   "_s)));
+        }
 }
 
 void AppearanceTest::theSameWhicheverWay_data() {
