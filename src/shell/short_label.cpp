@@ -26,13 +26,10 @@ void ShortLabel::paintEvent(QPaintEvent *) {
 
 void ShortLabel::resizeEvent(QResizeEvent *event) {
     QLabel::resizeEvent(event);
-    showRest();
+    showTip();
 }
 
 void ShortLabel::showText(const QString &text) {
     setText(text);
-    showRest();
+    showTip();
 }
-
-/** Gives the label a tooltip with the whole text, if it is cut. */
-void ShortLabel::showRest() { setToolTip(shownText() == text() ? QString() : text()); }

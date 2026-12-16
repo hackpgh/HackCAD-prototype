@@ -1,6 +1,7 @@
 #include "sketch_mode.h"
 
 #include "sketch_command.h"
+#include "sketch_targets.h"
 #include "sketch_values.h"
 #include "theme.h"
 
@@ -75,6 +76,7 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     : m_project(project), m_selection(selection), m_tools(tools), m_viewport(viewport),
       m_values(new SketchValues(project, viewport, viewport.drawsIntoWindow())), m_drawing(new SketchTools(project, viewport, *m_values, this)),
       m_rules(new SketchRules(project, this)), m_picks(new SketchPicks(project, viewport, this)), m_marks(new SketchMarks(*m_rules, viewport, this)),
+      m_arrows(new SketchArrows(*m_rules, *m_picks, *m_marks, viewport, this)),
       m_constrain(new SketchConstrain(project, *m_rules, *m_picks, viewport, this)), m_edits(new SketchEdits(project, viewport, *m_values, this)), m_enter(new QAction(&viewport)) {
     viewport.addLayer(*this, Rank::Sketch);
     tools.build(QStringLiteral("sketch"), [this] { begin(); }, [this] { end(); }, this);
@@ -158,6 +160,8 @@ QString SketchMode::hint() const {
         return tr("Double-click a spline to add a point · Delete takes the selected points away");
     if (!m_rules->chosen().isEmpty())
         return tr("Delete removes this rule · The eye in the list hides its mark · Esc selects nothing");
+    if (const auto freedom = sayFreedom(*m_rules, m_picks->items()); !freedom.isEmpty())
+        return tr("%1 · Space shows the rules that fit").arg(freedom);
     if (!m_picks->items().isEmpty())
         return tr("Space shows the rules that fit · Shift-click selects more · Esc selects nothing");
     if (const auto conflict = m_rules->conflict(); !conflict.isEmpty())
@@ -216,6 +220,15 @@ void SketchMode::useRule(const QString &rule) {
         m_constrain->use(rule);
 }
 
+void SketchMode::selectFree() {
+    if (!m_sketch || isPicking())
+        return;
+    const auto free = m_rules->freeEntities();
+    useTool({});
+    m_picks->selectAll(free);
+    m_viewport.setFocus();
+}
+
 /** Draws the shapes as they are held now. */
 void SketchMode::showStates() {
     m_canvas.setStates([this](const QString &shape) { return m_rules->stateOf(shape); });
@@ -237,6 +250,8 @@ void SketchMode::share() {
     m_picks->setSketch(m_sketch);
     m_marks->setShown(isOpen);
     m_marks->setSketch(m_sketch);
+    m_arrows->setShown(isOpen);
+    m_arrows->setSketch(m_sketch);
     m_constrain->setShown(isOpen);
     m_constrain->setSketch(m_sketch);
     const bool isFree = isOpen && tool().isEmpty();
@@ -598,7 +613,8 @@ void SketchMode::escape() {
     } else if (!m_sketch) {
         m_tools.endActive();
     } else if (!m_picks->cancelDrag() && !m_viewport.cancelDrag() && !m_edits->escape() && !m_drawing->escape()) {
-        m_rules->clearClash();
+        if (m_rules->clearClash())
+            emit changed(); // the status bar has another sentence
         if (!m_rules->chosen().isEmpty())
             return m_rules->choose({});
         if (m_picks->clear())

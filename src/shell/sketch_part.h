@@ -32,6 +32,8 @@ public:
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override;
+    std::optional<ModeStatus> status() const override;
+    void useStatus() override;
     std::optional<QString> name() const override;
     std::optional<QString> properties() const override;
     QWidget *bar() const override;

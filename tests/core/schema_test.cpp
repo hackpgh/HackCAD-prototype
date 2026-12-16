@@ -25,6 +25,7 @@ const std::pair<std::string, std::string> EXAMPLES[] = {
     {"drag_sketch", R"({"feature":"sketch-1","entity":"point-1","to":[1,2]})"},
     {"draw_shape", R"({"feature":"sketch-1","shape":"line","points":[[5,5],[25,15]],"values":[null],"automatic":false,"reach":1})"},
     {"add_rule", R"({"feature":"sketch-1","type":"horizontal","items":[{"entity":"line-2"}]})"},
+    {"lock_position", R"({"feature":"sketch-1","items":[{"entity":"line-2"}]})"},
     {"hide_rules", R"({"feature":"sketch-1","rules":["c-1"],"hidden":true})"},
     {"remove_rules", R"({"feature":"sketch-1","rules":["c-1"]})"},
     {"set_construction", R"({"feature":"sketch-1","entities":["line-2"],"construction":true})"},

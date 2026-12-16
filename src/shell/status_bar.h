@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "click_label.h"
 #include "project.h"
 #include "selection.h"
 #include "short_label.h"
@@ -23,8 +24,15 @@ public:
     /** A status bar for a project and what is selected in it, which must live longer. Tests that are not about it leave the selection out. */
     explicit StatusBar(Project &project, const Selection *selection = nullptr, QWidget *parent = nullptr);
 
-    /** Shows the message of the active workspace, such as "2 things free: height, position"; empty for none. */
-    void setMessage(const QString &message);
+    /**
+     * Shows the message of the active workspace, such as "2 things free: height, position"; empty for none. With a use, which its
+     * tooltip tells, it can be clicked.
+     */
+    void setMessage(const QString &message, const QString &use = {});
+
+signals:
+    /** The message of the workspace was clicked, or chosen with the keys. */
+    void messageUsed();
 
 private:
     QFrame *addLine();
@@ -39,9 +47,10 @@ private:
     QWidget *m_save;
     QLabel *m_warning, *m_state, *m_copy;
     QToolButton *m_units;
-    ShortLabel *m_selected, *m_message;
+    ShortLabel *m_selected;
+    ClickLabel *m_message;
     QFrame *m_selectedLine, *m_messageLine; ///< Before the two, and only there when those say something.
     const Selection *m_selection;
     QTimer m_rebuilt{this}; ///< Runs while the time of the last rebuild is shown.
-    QString m_said, m_workspaceMessage, m_rebuiltText;
+    QString m_said, m_workspaceMessage, m_use, m_rebuiltText, m_announced;
 };

@@ -5,8 +5,10 @@
  */
 #pragma once
 
+#include "core/sketch/figures.h"
 #include "core/sketch/sketch.h"
 
+#include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
@@ -63,6 +65,31 @@ struct Analysis {
 
 /** Analyses a sketch. Reference geometry is fixed, and construction geometry counts as any other (R-SKT-002 C5). */
 Analysis analyse(const Sketch &sketch);
+
+/** What a member would fix to define a shape, in the order in which the sentence names it (R-SKT-021 C1). */
+enum class Quantity { width, height, length, diameter, radius, angle, position, horizontal_position, vertical_position };
+
+/** A quantity that is free: fixing it, after those before it in the list, would leave fewer freedoms. */
+struct Missing {
+    Quantity what = Quantity::position;
+    std::size_t figure = 0; ///< Its place in the list of figures.
+    std::string entity;     ///< The one whose quantity it is; empty for the figure's own.
+};
+
+/** How a shape can move as a whole. */
+struct FigureFreedom {
+    std::vector<Freedom> directions; ///< Moves and turns only; empty when it is in place, even when its sizes are free.
+};
+
+/** An analysis with what is free of the shapes of the sketch. */
+struct Report {
+    Analysis analysis;
+    std::vector<FigureFreedom> figures; ///< In the order that was given.
+    std::vector<Missing> missing;       ///< Position last.
+};
+
+/** Analyses a sketch with its figures(); the report says what the status text and the arrows need (R-SKT-020, R-SKT-021). */
+Report analyse(const Sketch &sketch, const std::vector<Figure> &figures);
 
 /**
  * One drag of a point, from press to release: each step moves the point as close to where it is asked to be as the

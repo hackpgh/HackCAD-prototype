@@ -3,6 +3,7 @@
 #include "drawing.h"
 #include "sketch_geometry.h"
 #include "sketch_rule_kinds.h"
+#include "sketch_targets.h"
 #include "theme.h"
 #include "view_modes.h"
 
@@ -112,6 +113,12 @@ bool SketchConstrain::release(const QMouseEvent &event) {
     const auto construction = QStringLiteral("construction");
     auto *helper = menu->addAction(ruleKind(construction).name, this, &SketchConstrain::constructionWanted);
     helper->setEnabled(kinds.contains(construction));
+    auto *lock = menu->addAction(tr("Lock position"), this, [this] { m_rules.lockPosition(m_picks.items()); });
+    lock->setObjectName(QStringLiteral("lockPosition"));
+    const auto place = placeOfSelection(m_rules, m_picks.items());
+    lock->setEnabled(place == SelectionPlace::loose);
+    if (place == SelectionPlace::placed)
+        lock->setText(tr("Lock position · Already in place"));
     menu->popup(point);
     return true;
 }

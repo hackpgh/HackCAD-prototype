@@ -1,5 +1,6 @@
 #include "core/sketch/commands.h"
 
+#include "core/sketch/lock_position.h"
 #include "core/sketch/solver.h"
 #include "core/units.h"
 
@@ -149,6 +150,19 @@ Outcome add_rule(const Model &before, const json::Value &args) {
     });
 }
 
+/** Puts shapes in place where they are (R-SKT-022). */
+Outcome lock_position(const Model &before, const json::Value &args) {
+    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
+        for (const auto &item : items_of(args))
+            if (!was.find(item.entity))
+                return Refusal{"`args.items` names no entity of this sketch: " + item.entity};
+        auto made = sketch::lock_position(was, items_of(args));
+        if (auto *why = std::get_if<std::string>(&made))
+            return Refusal{std::move(*why)};
+        return std::move(std::get<sketch::Sketch>(made));
+    });
+}
+
 /** Takes rules out. */
 Outcome remove_rules(const Model &before, const json::Value &args) {
     return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
@@ -192,6 +206,7 @@ std::vector<Command> commands() {
             {"draw_shape", &draw_shape},
             {"edit_sketch", &edit_sketch},
             {"hide_rules", &hide_rules},
+            {"lock_position", &lock_position},
             {"remove_rules", &remove_rules},
             {"set_construction", &set_construction}};
 }

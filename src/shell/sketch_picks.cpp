@@ -71,6 +71,17 @@ bool SketchPicks::selectAt(const QPointF &at) {
     return pick.has_value();
 }
 
+void SketchPicks::selectAll(const QStringList &entities) {
+    QList<SketchItem> items;
+    for (const auto &entity : entities)
+        items << SketchItem{entity, {}};
+    if (std::exchange(m_items, items) == items)
+        return;
+    m_viewport.update();
+    emit selectedAlone();
+    emit changed();
+}
+
 bool SketchPicks::clear() {
     if (m_items.isEmpty())
         return false;

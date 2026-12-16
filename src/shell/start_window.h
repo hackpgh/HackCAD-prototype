@@ -79,6 +79,7 @@ private:
     void showSteps();
     void showTools();
     void showModeMenus();
+    void showStatus();
     QList<QAction *> modeItems(const QString &menu) const;
     void showOpeningProblem(const QString &message);
 

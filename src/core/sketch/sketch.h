@@ -62,7 +62,8 @@ struct Ref {
  * `midpoint`, `concentric`, `collinear`, `on`, `lock`, and with a value `length`, `horizontal_distance`,
  * `vertical_distance`, `distance`, `radius`, `diameter`, `angle`, `overall_length`, `major_diameter` and
  * `minor_diameter`, and `offset`. The distances along an axis are signed: the second point less the first, or the end of a line less
- * its start. An angle is from the first line to the second, counter-clockwise. `symmetric` is about its line, or else
+ * its start; of one point alone they are its place from the sketch's origin. An angle is from the first line to the second,
+ * counter-clockwise; of one line, of an ellipse's long axis, or from one point to another it is from the x axis. `symmetric` is about its line, or else
  * about the last of its three points. `overall_length` is from the far side of one arc to that of the other, the length
  * of a slot; the two diameters are the full axes of an ellipse. `symmetric` also takes two circles, two arcs or two ellipses
  * and the line. `offset` names pairs of a line, circle or arc and its copy, at the value's distance (R-SKT-013):
@@ -78,6 +79,8 @@ struct Constraint {
     std::vector<double> locked;  ///< Of `lock`: the numbers of what it holds, as they were when it was locked.
     bool driving = true;         ///< False for a dimension that only measures.
     bool hidden = false;         ///< Whether its mark is hidden; the rule holds all the same (R-SKT-018 C5).
+    /** Of the rules that Lock position added in one action: the ID of the first. They are one rule to a member (R-SKT-022 C6). */
+    std::string position = {};
 };
 
 /** Entities and constraints. */

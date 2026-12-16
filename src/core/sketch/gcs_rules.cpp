@@ -206,9 +206,7 @@ class Translation {
         case Type::distance: distance(); break;
         case Type::radius: equal(m_.circle(refs_[0]).rad, value_); break;
         case Type::diameter: equal(m_.circle(refs_[0]).rad, value_, 0.5); break;
-        case Type::angle: // from the first to the second
-            rule(new GCS::ConstraintL2LAngle(m_.line(c_.refs[0]), m_.line(c_.refs[1]), value_));
-            break;
+        case Type::angle: angle(); break;
         case Type::overall_length: rule(overall_length(m_.circle(refs_[0]), m_.circle(refs_[1]), value_)); break;
         case Type::major_diameter: rule(major_diameter(m_.ellipse(refs_[0]), value_)); break;
         case Type::minor_diameter: equal(m_.ellipse(refs_[0]).radmin, value_, 0.5); break;
@@ -308,8 +306,26 @@ class Translation {
         }
     }
 
-    /** Along x or along y between two points or the ends of a line, signed: the given order is kept. */
+    /** From the first to the second, or of one line or long axis from the x axis. */
+    void angle() {
+        if (shape(0) == Shape::point) {
+            auto from = m_.point_of(c_.refs[0]), to = m_.point_of(c_.refs[1]);
+            rule(new GCS::ConstraintP2PAngle(from, to, value_));
+        } else if (shape(0) == Shape::ellipse)
+            rule(new GCS::ConstraintP2PAngle(m_.ellipse(refs_[0]).center, m_.ellipse(refs_[0]).focus1, value_));
+        else if (refs_.size() == 1)
+            rule(new GCS::ConstraintP2PAngle(m_.line(refs_[0]).p1, m_.line(refs_[0]).p2, value_));
+        else
+            rule(new GCS::ConstraintL2LAngle(m_.line(c_.refs[0]), m_.line(c_.refs[1]), value_));
+    }
+
+    /** Along x or along y between two points or the ends of a line, or from the origin, signed: the given order is kept. */
     void signed_distance(bool horizontal) {
+        if (refs_.size() == 1 && shape(0) == Shape::point) {
+            const auto p = m_.point_of(refs_[0]);
+            equal(horizontal ? p.x : p.y, value_);
+            return;
+        }
         auto a = refs_.size() == 1 ? m_.line(refs_[0]).p1 : m_.point_of(c_.refs[0]);
         auto b = refs_.size() == 1 ? m_.line(refs_[0]).p2 : m_.point_of(c_.refs[1]);
         if (horizontal)

@@ -426,7 +426,11 @@ std::optional<std::string> remove_rules(Sketch &sketch, const std::vector<std::s
     for (const auto &id : ids)
         if (std::none_of(sketch.constraints.begin(), sketch.constraints.end(), [&](const Constraint &rule) { return rule.id == id; }))
             return id;
-    std::erase_if(sketch.constraints, [&](const Constraint &rule) { return std::find(ids.begin(), ids.end(), rule.id) != ids.end(); });
+    std::set<std::string> positions; // a Lock position goes as a whole
+    for (const auto &rule : sketch.constraints)
+        if (!rule.position.empty() && std::find(ids.begin(), ids.end(), rule.id) != ids.end())
+            positions.insert(rule.position);
+    std::erase_if(sketch.constraints, [&](const Constraint &rule) { return positions.count(rule.position) > 0 || std::find(ids.begin(), ids.end(), rule.id) != ids.end(); });
     // What stood on them, such as the tangent of a spline that is joined no longer.
     for (bool more = true; more;) {
         const auto all = sketch;

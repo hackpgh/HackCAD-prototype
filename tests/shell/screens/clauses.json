@@ -174,7 +174,7 @@
       "E1": "Save state | the document | \"Saved\", \"Unsaved changes\" or \"Saving…\"",
       "E2": "Units and precision, such as \"mm · 0.01\" or \"in · 1/32\" | the document | a click opens a menu: \"Millimetres\", \"Inches (fractions)\", \"Inches (decimals)\"",
       "E3": "Selection summary | the selection | such as \"1 face · 1,600 mm²\", \"3 bodies\"; blank with no selection",
-      "E4": "Message area | the active workspace | what is still free in a sketch (\"2 things free: height, position\"), or the time of the last rebuild",
+      "E4": "Message area | the active workspace | what is still free in a sketch (\"2 things free: height, position\"), and for a few seconds the time of the last rebuild, after it or alone; where a click does something the text is underlined and its tooltip says what",
       "E5": "Printer and bed check | the chosen printer profile | such as \"Prusa MK4 · fits\"; only in projects with a printer"
     },
     "not_in_mockup": []
@@ -218,11 +218,11 @@
       "E4": "Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas",
       "E5": "Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule",
       "E6": "Show all / Show dimensions / Show none | three-way toggle in the hint bar, the chosen one with a bar at its foot | filters glyphs and dimension labels in the canvas, never the rules themselves; the marks of rules that fight stay",
-      "E7": "Free-motion arrows | the remaining directions of the selected item | appear on selecting blue geometry; they are not handles",
-      "E8": "Status bar text | \"2 things free: height, position\", \"Fully defined\" or \"Two rules disagree\" | click highlights the free items",
+      "E7": "Free-motion arrows | the remaining directions of the selected item, one arrow with two heads for each and a curved one for a turn, and none for a size | appear on selecting blue geometry, at most 12 at once with the last selected first; they are not handles and stand clear of marks and size labels",
+      "E8": "Status bar text | \"2 things free: height, position\", \"Fully defined\" or \"Two rules disagree\" | underlined while something is free; click selects and highlights the free items",
       "E9": "Projected geometry | copied edges | dashed blue with a link mark; snaps and takes rules, cannot be dragged",
       "E10": "Region shading | closed regions | light fill; hovering one thickens its outline",
-      "E11": "Hint bar | one sentence for the active tool | for example \"Click the centre, then drag the long axis\"",
+      "E11": "Hint bar | one sentence for the active tool, or how the one selected shape can still move and what of it is not set yet | for example \"Click the centre, then drag the long axis\"",
       "E12": "From the centre | checkbox in the upper left corner of the canvas, only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same"
     },
     "not_in_mockup": [

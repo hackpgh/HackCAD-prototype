@@ -113,6 +113,9 @@ class Model {
     /** The rows of `motions` that belong to the numbers of entity i; none for reference geometry. */
     std::optional<Eigen::MatrixXd> motions_of(std::size_t i, const Eigen::MatrixXd &all) const;
 
+    /** The row of the first number of entity i in motions(); an arc's rows are its numbers and then its two ends, x and y. */
+    Eigen::Index row_of(std::size_t i) const { return static_cast<Eigen::Index>(first_unknown_[i]); }
+
     const Sketch &sketch() const { return sketch_; }
 
     /** Whether an entity can move at all. */

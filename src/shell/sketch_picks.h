@@ -15,6 +15,7 @@
 #include <QPointF>
 #include <QSet>
 #include <QString>
+#include <QStringList>
 
 #include <cstddef>
 #include <functional>
@@ -53,6 +54,8 @@ public:
     bool isDragging() const { return m_drag && m_drag->isStep; }
     /** Something that lies over the sketch, so that nothing under it is lit. */
     void setCover(std::function<bool(const QPointF &)> covers) { m_covers = std::move(covers); }
+    /** Selects these shapes and nothing else. */
+    void selectAll(const QStringList &entities);
     /** Selects nothing; false when nothing was. */
     bool clear();
     /** Ends a drag and puts everything back; false when there is none. */

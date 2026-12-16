@@ -82,6 +82,15 @@ std::optional<QString> SketchPart::hint() const {
 
 bool SketchPart::hintIsNeeded() const { return m_mode->hintIsNeeded(); }
 
+std::optional<ModeStatus> SketchPart::status() const {
+    if (!m_mode->sketch())
+        return {};
+    const bool isUseful = !m_mode->isPicking() && !m_mode->rules().freeEntities().isEmpty();
+    return ModeStatus{m_mode->rules().sentence(), isUseful ? tr("Click to select what is free") : QString()};
+}
+
+void SketchPart::useStatus() { m_mode->selectFree(); }
+
 std::optional<QString> SketchPart::name() const {
     if (m_mode->sketch())
         return m_mode->sketch()->name;

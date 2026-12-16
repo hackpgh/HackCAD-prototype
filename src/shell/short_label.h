@@ -26,10 +26,12 @@ public:
 protected:
     void paintEvent(QPaintEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    /** The tooltip: all of the text when it is cut, or else nothing. */
+    virtual QString tip() const { return shownText() == text() ? QString() : text(); }
+    /** Shows tip() as it is now. */
+    void showTip() { setToolTip(tip()); }
 
 private:
-    void showRest();
-
     Room m_room;
     Qt::TextElideMode m_leftOut;
 };

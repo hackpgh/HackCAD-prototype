@@ -205,6 +205,7 @@ std::string change_of_sketch(const core::Feature &sketch, std::size_t choice, co
     case 2: return commands::make("edit_sketch", feature + R"(,"tool":"offset","entities":["line-1"],"size":)" + length + "}");
     case 3: return commands::make("set_construction", feature + R"(,"entities":["line-1"],"construction":)" + (either ? "true}" : "false}"));
     case 4: return commands::make("drag_sketch", feature + R"(,"entity":"line-1","at":"end","to":[)" + length + ",7]}");
+    case 5: return commands::make("lock_position", feature + R"(,"items":[{"entity":"line-1"}]})");
     default: return change_of_rule(sketch, either);
     }
 }
@@ -286,7 +287,7 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                 else if (choice == 6 || feature.type == "plane")
                     command = commands::make("rename_feature", feature_arg + name_arg);
                 else if (feature.type == "sketch")
-                    command = change_of_sketch(feature, turn++ % 7, length, below(2) == 0, top_of_a_body(*model));
+                    command = change_of_sketch(feature, turn++ % 8, length, below(2) == 0, top_of_a_body(*model));
                 else
                     command = commands::distance(feature.id, 1 + 0.001 * static_cast<double>(below(100000)));
             }

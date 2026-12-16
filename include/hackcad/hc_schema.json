@@ -25,6 +25,7 @@
         { "$ref": "#/$defs/command:edit_parameter" },
         { "$ref": "#/$defs/command:edit_sketch" },
         { "$ref": "#/$defs/command:hide_rules" },
+        { "$ref": "#/$defs/command:lock_position" },
         { "$ref": "#/$defs/command:move_parameter" },
         { "$ref": "#/$defs/command:paste_parameters" },
         { "$ref": "#/$defs/command:remove_rules" },
@@ -209,6 +210,21 @@
       "properties": {
         "type": { "const": "add_rule" },
         "args": { "$ref": "#/$defs/member_rule" }
+      }
+    },
+    "command:lock_position": {
+      "description": "Puts the shapes that the items belong to in place where they are, with one line in the list of rules (R-SKT-022). Their sizes stay free. With projected geometry among the items the shapes keep their place to it, otherwise to the origin of the sketch. No items: every shape. It is refused when nothing of them can move.",
+      "properties": {
+        "type": { "const": "lock_position" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "items"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "items": { "$ref": "#/$defs/sketch_items" }
+          }
+        }
       }
     },
     "command:remove_rules": {
@@ -719,7 +735,7 @@
       }
     },
     "sketch_constraints": {
-      "description": "Constraints and dimensions, each with an ID, a `type` and `refs`: the entities, or with `at` a point of one. Dimensions have a `value` in mm or radians; `driving: false` makes one a reference dimension; a lock has `locked`, the numbers it holds; `hidden: true` hides the mark.",
+      "description": "Constraints and dimensions, each with an ID, a `type` and `refs`: the entities, or with `at` a point of one. Dimensions have a `value` in mm or radians; `driving: false` makes one a reference dimension; a lock has `locked`, the numbers it holds; `hidden: true` hides the mark; the constraints that one Lock position made share `position`, the ID of the first of them.",
       "type": "array",
       "items": {
         "type": "object",
@@ -731,7 +747,21 @@
           "value": { "type": "number" },
           "driving": { "type": "boolean" },
           "hidden": { "type": "boolean" },
-          "locked": { "type": "array", "items": { "type": "number" } }
+          "locked": { "type": "array", "items": { "type": "number" } },
+          "position": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "sketch_directions": {
+      "description": "The ways in which something can still change: `move` along the way `at`, both to and fro; `turn` about the point `at`; `size`.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": { "enum": ["move", "turn", "size"] },
+          "at": { "$ref": "#/$defs/coordinates" }
         }
       }
     },
@@ -918,6 +948,24 @@
       "properties": {
         "problem": { "type": "string" },
         "state": { "description": "As in `sketch_state`.", "enum": ["free", "defined", "conflict"] },
+        "sentence": { "description": "What is still free, in words (R-SKT-021); empty for an empty sketch.", "type": "string" },
+        "shapes": {
+          "description": "What is drawn as a member sees it: a rectangle is one, with its helpers.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "entities", "edges", "directions", "missing", "placed"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "description": "Such as `Rectangle 1`.", "type": "string" },
+              "entities": { "$ref": "#/$defs/ids" },
+              "edges": { "description": "Those of the entities that are seen as the shape.", "$ref": "#/$defs/ids" },
+              "directions": { "description": "How it can move as a whole; no sizes.", "$ref": "#/$defs/sketch_directions" },
+              "missing": { "description": "What is free, each word once.", "type": "array", "items": { "type": "string" } },
+              "placed": { "description": "Whether it cannot move as a whole, so that Lock position has nothing to do.", "type": "boolean" }
+            }
+          }
+        },
         "entities": {
           "type": "array",
           "items": {
@@ -927,7 +975,8 @@
             "properties": {
               "id": { "$ref": "#/$defs/id" },
               "name": { "description": "Such as `Line 2`, or `top edge` of a rectangle.", "type": "string" },
-              "state": { "description": "`projected` is geometry from elsewhere; `conflict` is tied by rules that disagree.", "enum": ["free", "defined", "conflict", "projected"] }
+              "state": { "description": "`projected` is geometry from elsewhere; `conflict` is tied by rules that disagree.", "enum": ["free", "defined", "conflict", "projected"] },
+              "directions": { "description": "Only of what is free.", "$ref": "#/$defs/sketch_directions" }
             }
           }
         },
@@ -938,7 +987,7 @@
             "required": ["rules", "type", "text", "items", "groups"],
             "additionalProperties": false,
             "properties": {
-              "rules": { "description": "More than one only for a set of equal things.", "$ref": "#/$defs/ids" },
+              "rules": { "description": "More than one only for a set of equal things and for a Lock position, whose `type` is `lock`.", "$ref": "#/$defs/ids" },
               "type": { "type": "string" },
               "text": { "description": "A sentence.", "type": "string" },
               "items": { "$ref": "#/$defs/sketch_items" },

@@ -53,7 +53,7 @@ class Names {
     std::set<std::string, std::less<>> corners_;
 };
 
-/** One line of the list of rules. The equal rules of one set make one line together. */
+/** One line of the list of rules. The equal rules of one set make one line together, and so do the rules of one Lock position. */
 struct Row {
     std::vector<std::string> rules; ///< IDs.
     std::string type;

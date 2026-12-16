@@ -6,6 +6,7 @@
 
 #include "project.h"
 #include "selection.h"
+#include "sketch_arrows.h"
 #include "sketch_canvas.h"
 #include "sketch_constrain.h"
 #include "sketch_edits.h"
@@ -77,6 +78,8 @@ public slots:
     void useTool(const QString &tool);
     /** Makes the selected shapes construction, or normal again when all of them are construction (R-SKT-008 C10). */
     void switchConstruction();
+    /** Ends the tool and selects all that can still change (R-SKT-021 C6). */
+    void selectFree();
     /** Gives what is selected a rule, by its ID, or says what it needs (R-SKT-019 C5). */
     void useRule(const QString &rule);
     /** Ends the open sketch and looks at the model as before. One with nothing in it goes away (R-SKT-015 C7). */
@@ -138,6 +141,7 @@ private:
     SketchRules *m_rules;
     SketchPicks *m_picks;
     SketchMarks *m_marks;
+    SketchArrows *m_arrows;
     SketchConstrain *m_constrain;
     SketchEdits *m_edits;
     QString m_part;

@@ -3,6 +3,7 @@
 
 #include "core/sketch/freedom.h"
 #include "core/sketch/gcs_model.h"
+#include "core/sketch/missing.h"
 
 #include <Eigen/Core>
 
@@ -28,11 +29,15 @@ Solution solve(const Sketch &sketch) {
     return {Status::solved, model.result(), {}};
 }
 
-Analysis analyse(const Sketch &sketch) {
-    Analysis out;
+Analysis analyse(const Sketch &sketch) { return analyse(sketch, {}).analysis; }
+
+Report analyse(const Sketch &sketch, const std::vector<Figure> &figures) {
+    Report report;
+    Analysis &out = report.analysis;
+    report.figures.resize(figures.size());
     if (auto found = problem(sketch)) {
         out.reason = *found;
-        return out;
+        return report;
     }
     Model model(sketch, 0);
     const bool moves = model.start();
@@ -58,7 +63,9 @@ Analysis analyse(const Sketch &sketch) {
                 if (point.entity == id && point.free)
                     out.entities[i].free = true;
     out.state = !out.conflicting.empty() ? State::conflict : out.freedoms == 0 ? State::defined : State::free;
-    return out;
+    if (!figures.empty() && all.cols() > 0)
+        detail::describe(report, model, all, figures);
+    return report;
 }
 
 /**

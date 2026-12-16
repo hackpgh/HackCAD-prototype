@@ -44,6 +44,40 @@ Eigen::Vector2d anchor(Kind kind, const std::vector<double> &n) {
 
 } // namespace
 
+std::vector<Freedom> rigid(const Outside &outside, const Shifts &shift, const Eigen::VectorXd &about_origin, const Eigen::Vector2d &near, Eigen::Index most) {
+    std::vector<Freedom> found;
+    // Moves: the combinations a x + b y of the two shifts that are allowed.
+    Eigen::MatrixXd shifts(shift.x.size(), 2);
+    shifts.col(0) = outside(shift.x);
+    shifts.col(1) = outside(shift.y);
+    const Eigen::JacobiSVD<Eigen::MatrixXd> moves(shifts, Eigen::ComputeFullV);
+    const auto &spread = moves.singularValues();
+    if (spread(0) <= negligible) {
+        found.push_back({Freedom::Kind::move, 1, 0});
+        found.push_back({Freedom::Kind::move, 0, 1});
+        shifts.setZero(); // what rounding left would send the point of the turn far away
+    } else if (spread(1) <= negligible) {
+        Eigen::Vector2d way = moves.matrixV().col(1).normalized();
+        if (std::abs(way.x()) >= std::abs(way.y()) ? way.x() < 0 : way.y() < 0)
+            way = -way;
+        found.push_back({Freedom::Kind::move, way.x(), way.y()});
+        shifts -= shifts * way * way.transpose();
+    }
+
+    // A turn about a point c: turn about the origin plus the shift (c.y, -c.x). The point nearest the anchor that works.
+    if (about_origin.size() > 0 && most > static_cast<Eigen::Index>(found.size())) {
+        Eigen::MatrixXd a(shift.x.size(), 2); // columns: what c.x and c.y add
+        a.col(0) = -shifts.col(1);
+        a.col(1) = shifts.col(0);
+        const Eigen::VectorXd b = -outside(about_origin);
+        const Eigen::Vector2d c = near + a.completeOrthogonalDecomposition().solve(b - a * near);
+        const Eigen::VectorXd whole = about_origin + c.y() * shift.x - c.x() * shift.y;
+        if (whole.norm() > 1e-6 && (a * c - b).norm() <= 1e-6 * std::max(1.0, whole.norm())) // a circle does not change when it turns
+            found.push_back({Freedom::Kind::rotate, c.x(), c.y()});
+    }
+    return found;
+}
+
 std::vector<Freedom> directions(Kind kind, const std::vector<double> &numbers, const Eigen::MatrixXd &motions) {
     std::vector<Freedom> found;
     if (motions.cols() == 0)
@@ -56,38 +90,9 @@ std::vector<Freedom> directions(Kind kind, const std::vector<double> &numbers, c
     if (rank == 0)
         return found;
     const Eigen::MatrixXd basis = svd.matrixU().leftCols(rank);
-    const auto outside = [&](const Eigen::VectorXd &v) -> Eigen::VectorXd { return v - basis * (basis.transpose() * v); };
-
-    // Moves: the combinations a x + b y of the two shifts that are allowed.
-    Eigen::MatrixXd shifts(basis.rows(), 2);
-    shifts.col(0) = outside(shift(kind, false));
-    shifts.col(1) = outside(shift(kind, true));
-    const Eigen::JacobiSVD<Eigen::MatrixXd> moves(shifts, Eigen::ComputeFullV);
-    const auto &spread = moves.singularValues();
-    if (spread(0) <= negligible) {
-        found.push_back({Freedom::Kind::move, 1, 0});
-        found.push_back({Freedom::Kind::move, 0, 1});
-    } else if (spread(1) <= negligible) {
-        Eigen::Vector2d way = moves.matrixV().col(1).normalized();
-        if (std::abs(way.x()) >= std::abs(way.y()) ? way.x() < 0 : way.y() < 0)
-            way = -way;
-        found.push_back({Freedom::Kind::move, way.x(), way.y()});
-    }
-
-    // A turn about a point c: turn about the origin plus the shift (c.y, -c.x). The point nearest the anchor that works.
-    if ((kind == Kind::line || kind == Kind::arc || kind == Kind::ellipse) && rank > static_cast<Eigen::Index>(found.size())) {
-        const Eigen::VectorXd about_origin = turn(kind, numbers);
-        Eigen::MatrixXd a(basis.rows(), 2); // columns: what c.x and c.y add
-        a.col(0) = -shifts.col(1);
-        a.col(1) = shifts.col(0);
-        const Eigen::VectorXd b = -outside(about_origin);
-        const Eigen::Vector2d near = anchor(kind, numbers);
-        const Eigen::Vector2d c = near + a.completeOrthogonalDecomposition().solve(b - a * near);
-        const Eigen::VectorXd whole = about_origin + c.y() * shift(kind, false) - c.x() * shift(kind, true);
-        if ((a * c - b).norm() <= 1e-6 * std::max(1.0, whole.norm()))
-            found.push_back({Freedom::Kind::rotate, c.x(), c.y()});
-    }
-
+    const bool turns = kind == Kind::line || kind == Kind::arc || kind == Kind::ellipse;
+    found = rigid([&](const Eigen::VectorXd &v) -> Eigen::VectorXd { return v - basis * (basis.transpose() * v); }, {shift(kind, false), shift(kind, true)},
+                  turns ? turn(kind, numbers) : Eigen::VectorXd(), anchor(kind, numbers), rank);
     for (auto left = rank - static_cast<Eigen::Index>(found.size()); left > 0; --left)
         found.push_back({Freedom::Kind::resize, 0, 0});
     return found;

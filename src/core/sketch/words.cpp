@@ -1,6 +1,6 @@
 #include "core/sketch/words.h"
 
-#include "core/sketch/curves.h"
+#include "core/sketch/outlines.h"
 
 #include <algorithm>
 #include <cmath>
@@ -24,27 +24,6 @@ std::string capital(std::string text) {
     return text;
 }
 
-std::string key_of(const Ref &ref) { return ref.entity + "." + name_of(ref.spot); }
-
-/** Sets that grow together. */
-class Sets {
-  public:
-    std::string root(const std::string &one) {
-        auto at = one;
-        for (auto up = above_.find(at); up != above_.end(); up = above_.find(at))
-            at = up->second;
-        return at;
-    }
-    void join(const std::string &a, const std::string &b) {
-        const auto from = root(a), to = root(b);
-        if (from != to)
-            above_[from] = to;
-    }
-
-  private:
-    std::map<std::string, std::string> above_;
-};
-
 /** A, B, ... Z, AA, AB, ... */
 std::string letters(std::size_t index) {
     std::string out;
@@ -52,88 +31,6 @@ std::string letters(std::size_t index) {
         out.insert(out.begin(), static_cast<char>('A' + (left - 1) % 26));
     return out;
 }
-
-/** An end from which a walk around an outline goes on. */
-struct Step {
-    const Entity *entity;
-    bool turned; ///< Walked from its end to its start.
-};
-
-/** Looks for four edges in a square arrangement, with or without arcs between them. */
-class Outlines {
-  public:
-    explicit Outlines(const Sketch &sketch) {
-        Sets places;
-        for (const auto &rule : sketch.constraints)
-            if (rule.type == "coincident" && rule.driving && rule.refs.size() == 2)
-                places.join(key_of(rule.refs[0]), key_of(rule.refs[1]));
-        for (const auto &entity : sketch.entities)
-            if (entity.kind == Kind::line || entity.kind == Kind::arc)
-                for (const bool at_end : {false, true}) {
-                    auto &place = at_[{&entity, at_end}] = places.root(key_of({entity.id, at_end ? Spot::end : Spot::start}));
-                    ends_[place].push_back({&entity, at_end});
-                }
-    }
-
-    /** The outline of a rectangle that begins with a line; empty when there is none. */
-    std::vector<Step> from(const Entity &line) {
-        walk_ = {{&line, false}};
-        return go_on(0, 1) ? walk_ : std::vector<Step>{};
-    }
-
-  private:
-    static Vec way(const Step &step) {
-        const auto &n = step.entity->numbers;
-        const Vec along{n[2] - n[0], n[3] - n[1]};
-        return unit(step.turned ? along * -1 : along);
-    }
-
-    /** Goes on from the last step; `sense` is the side on which the corners turn, 0 before the first one. */
-    bool go_on(int sense, int lines) {
-        const auto last = walk_.back();
-        const auto place = at_.at({last.entity, !last.turned});
-        if (lines == 4 && place == at_.at({walk_.front().entity, false}))
-            return turns(walk_[last_line()], walk_.front()) == sense;
-        for (const auto &next : ends_.at(place)) {
-            if (next.entity == last.entity || next.entity->construction != walk_.front().entity->construction ||
-                std::any_of(walk_.begin(), walk_.end(), [&](const Step &one) { return one.entity == next.entity; }))
-                continue;
-            const bool round = next.entity->kind == Kind::arc;
-            if (round && last.entity->kind == Kind::arc)
-                continue;
-            walk_.push_back(next);
-            if (round) {
-                if (go_on(sense, lines))
-                    return true;
-            } else if (lines < 4) {
-                const int turn = turns(walk_[last_line(1)], next);
-                if (turn != 0 && (sense == 0 || turn == sense) && go_on(turn, lines + 1))
-                    return true;
-            }
-            walk_.pop_back();
-        }
-        return false;
-    }
-
-    std::size_t last_line(std::size_t before = 0) const {
-        auto i = walk_.size() - 1 - before;
-        while (walk_[i].entity->kind == Kind::arc)
-            --i;
-        return i;
-    }
-
-    /** 1 or -1 for a corner that is about square, by its side; 0 for any other. */
-    static int turns(const Step &a, const Step &b) {
-        const double side = cross(way(a), way(b));
-        return std::abs(side) < std::cos(15 * std::numbers::pi / 180) ? 0 : side > 0 ? 1 : -1;
-    }
-
-    std::map<std::pair<const Entity *, bool>, std::string> at_;
-    std::map<std::string, std::vector<Step>> ends_;
-    std::vector<Step> walk_;
-};
-
-Vec middle_of(const Entity &line) { return {(line.numbers[0] + line.numbers[2]) / 2, (line.numbers[1] + line.numbers[3]) / 2}; }
 
 std::string degrees(double radians) {
     std::ostringstream text;
@@ -163,6 +60,10 @@ std::string template_of(const Constraint &rule, const Sketch &sketch, const std:
     if (rule.type == "lock" && rule.locked == std::vector<double>{0, 0} && shape_of(sketch, refs[0]) == Shape::point)
         return "lock.origin";
     const bool one = refs.size() == 1;
+    if (rule.type == "angle" && one)
+        return "angle.one";
+    if ((rule.type == "horizontal_distance" || rule.type == "vertical_distance") && one && shape_of(sketch, refs[0]) == Shape::point)
+        return rule.type + ".origin";
     if (rule.type == "horizontal" || rule.type == "vertical" || rule.type == "horizontal_distance" || rule.type == "vertical_distance")
         return rule.type + (one ? "" : ".points");
     return rule.type;
@@ -255,12 +156,15 @@ const Words &english() {
         {"length", "{A} is {size} long"},
         {"horizontal_distance", "{A} is {size} wide"},
         {"horizontal_distance.points", "{A} and {b} are {size} apart sideways"},
+        {"horizontal_distance.origin", "{A} is {size} from the origin sideways"},
         {"vertical_distance", "{A} is {size} high"},
+        {"vertical_distance.origin", "{A} is {size} from the origin in height"},
         {"vertical_distance.points", "{A} and {b} are {size} apart in height"},
         {"distance", "{A} and {b} are {size} apart"},
         {"radius", "{A} has a radius of {size}"},
         {"diameter", "{A} has a diameter of {size}"},
         {"angle", "{A} and {b} are at {size}"},
+        {"angle.one", "{A} is at {size}"},
         {"overall_length", "{A} and {b} are {size} long over both"},
         {"major_diameter", "{A} is {size} long"},
         {"minor_diameter", "{A} is {size} wide"},
@@ -272,6 +176,25 @@ const Words &english() {
         {"clash", "{A}, but {b}"},
         {"clash.unknown", "{A}, but the rest of the drawing can't follow"},
         {"already", "{A} already, so this rule wasn't added"},
+        {"rectangle", "Rectangle {n}"},
+        {"shape", "Shape {n}"},
+        {"width", "width"},
+        {"height", "height"},
+        {"size.length", "length"},
+        {"size.diameter", "diameter"},
+        {"size.radius", "radius"},
+        {"size.angle", "angle"},
+        {"position", "position"},
+        {"position.horizontal", "horizontal position"},
+        {"position.vertical", "vertical position"},
+        {"of_item", "{a} {b}"},
+        {"free.one", "1 thing free: {a}"},
+        {"free.many", "{n} things free: {a}"},
+        {"defined", "Fully defined"},
+        {"disagree", "Two rules disagree"},
+        {"lock.position", "{A} is locked to the origin"},
+        {"lock.position.to", "{A} is locked to {b}"},
+        {"in_place", "Already in place"},
         {"already.all", "Everything is held in place already"},
         {"unfit", "This rule doesn't fit what is selected"},
     };
@@ -294,48 +217,25 @@ Names::Names(const Sketch &sketch, const Words &words) : words_(words) {
 }
 
 void Names::find_rectangles(const Sketch &sketch) {
-    Outlines outlines(sketch);
-    std::vector<std::vector<std::pair<std::string, std::string>>> all; // of each, the IDs with the keys of their names
-    for (const auto &line : sketch.entities) {
-        if (line.kind != Kind::line || names_.count(line.id))
-            continue;
-        const auto outline = outlines.from(line);
-        if (outline.empty())
-            continue;
-        std::vector<const Entity *> edges;
-        for (const auto &step : outline)
-            if (step.entity->kind == Kind::line)
-                edges.push_back(step.entity);
-        if (std::any_of(edges.begin(), edges.end(), [&](const Entity *edge) { return names_.count(edge->id) > 0; }))
-            continue;
-        // The top is the edge whose middle is highest, of two at the same height the one that comes first.
-        std::size_t top = 0;
-        for (std::size_t i = 1; i < 4; ++i)
-            if (middle_of(*edges[i]).y > middle_of(*edges[top]).y + 1e-6)
-                top = i;
-        const auto &one = edges[(top + 1) % 4], &other = edges[(top + 3) % 4];
-        const bool left_first = middle_of(*one).x < middle_of(*other).x;
-        const std::map<const Entity *, std::string> sides{{edges[top], "top"}, {edges[(top + 2) % 4], "bottom"}, {one, left_first ? "left" : "right"}, {other, left_first ? "right" : "left"}};
-        auto &names = all.emplace_back();
-        for (std::size_t i = 0; i < outline.size(); ++i) {
-            const auto *entity = outline[i].entity;
+    const auto all = rectangles(sketch);
+    for (std::size_t i = 0; i < all.size(); ++i) {
+        const auto &outline = all[i].outline;
+        for (std::size_t k = 0; k < outline.size(); ++k) {
+            const auto *entity = outline[k].entity;
+            std::string key;
             if (entity->kind == Kind::line) {
-                names.emplace_back(entity->id, "edge." + sides.at(entity));
+                key = std::string("edge.") + all[i].side_of(entity);
             } else {
-                auto a = sides.at(outline[i - 1].entity), b = sides.at(outline[(i + 1) % outline.size()].entity);
+                std::string a = all[i].side_of(outline[k - 1].entity), b = all[i].side_of(outline[(k + 1) % outline.size()].entity);
                 if (b == "top" || b == "bottom")
                     std::swap(a, b);
-                names.emplace_back(entity->id, "corner." + a + "_" + b);
+                key = "corner." + a + "_" + b;
                 corners_.insert(entity->id);
             }
-            names_[entity->id]; // taken
+            const auto name = fill(words_, key, {});
+            names_[entity->id] = all.size() == 1 ? name : fill(words_, "of_rectangle", {{"a", name}, {"n", std::to_string(i + 1)}});
         }
     }
-    for (std::size_t i = 0; i < all.size(); ++i)
-        for (const auto &[id, key] : all[i]) {
-            const auto name = fill(words_, key, {});
-            names_[id] = all.size() == 1 ? name : fill(words_, "of_rectangle", {{"a", name}, {"n", std::to_string(i + 1)}});
-        }
 }
 
 std::string Names::of(const std::string &entity) const {
@@ -353,7 +253,24 @@ std::string Names::spline_of(const std::string &point) const {
     return found == splines_.end() ? std::string() : found->second;
 }
 
+namespace {
+
+/** The sentence of the rules of one Lock position: they say together what they are for. */
+std::string position_text(const std::string &position, const Sketch &sketch, const Names &names, const Words &words, Place place) {
+    Values values{{"a", fill(words, "position", {})}};
+    for (const auto &rule : sketch.constraints)
+        if (rule.position == position)
+            for (const auto &ref : rule.refs)
+                if (const auto *entity = sketch.find(ref.entity); entity && entity->reference)
+                    values["b"] = names.of(ref.entity);
+    return fill(words, values.count("b") ? "lock.position.to" : "lock.position", values, place);
+}
+
+} // namespace
+
 std::string sentence(const Constraint &rule, const Sketch &sketch, const Names &names, const Length &length, const Words &words, Place place) {
+    if (!rule.position.empty())
+        return position_text(rule.position, sketch, names, words, place);
     const auto refs = in_order(rule, sketch);
     if (refs.empty())
         return rule.type;
@@ -377,22 +294,25 @@ std::vector<Row> rows(const Sketch &sketch, const Names &names, const Length &le
     for (const auto &rule : sketch.constraints)
         if (is_equal(rule))
             equal.join(rule.refs[0].entity, rule.refs[1].entity);
-    std::map<std::string, std::size_t> sets; // the row of an equal set
+    std::map<std::string, std::size_t> sets; // the row of an equal set, or of the rules of one Lock position
+    std::size_t letter = 0;
     std::vector<Row> out;
     out.reserve(sketch.constraints.size());
     for (const auto &rule : sketch.constraints) {
-        const auto set = is_equal(rule) ? equal.root(rule.refs[0].entity) : std::string();
+        const bool locks = !rule.position.empty();
+        const auto set = locks ? rule.position : is_equal(rule) ? equal.root(rule.refs[0].entity) : std::string();
         const auto known = set.empty() ? sets.end() : sets.find(set);
         auto &row = known == sets.end() ? out.emplace_back() : out[known->second];
         if (known == sets.end() && !set.empty()) {
-            row.letter = letters(sets.size());
+            if (!locks)
+                row.letter = letters(letter++);
             sets.emplace(set, out.size() - 1);
         }
         row.hidden = row.rules.empty() ? rule.hidden : row.hidden && rule.hidden;
         row.rules.push_back(rule.id);
-        row.type = rule.type;
+        row.type = locks ? "lock" : rule.type;
         row.driving = rule.driving;
-        if (rule.value) {
+        if (rule.value && !locks) {
             const auto size = rule.type == "angle" ? degrees(*rule.value) : length(std::abs(*rule.value));
             const auto shown = rule.type == "diameter" ? "Ø" + size : rule.type == "radius" ? "R" + size : size;
             row.size = rule.driving ? shown : fill(words, "reference", {{"size", shown}});
@@ -405,11 +325,12 @@ std::vector<Row> rows(const Sketch &sketch, const Names &names, const Length &le
             if (std::find(row.groups.begin(), row.groups.end(), group) == row.groups.end())
                 row.groups.push_back(group);
         }
-        if (set.empty())
+        if (set.empty() || locks)
             row.text = sentence(rule, sketch, names, length, words);
     }
     for (const auto &[set, index] : sets)
-        out[index].text = equal_text(out[index].items, out[index].letter, sketch, names, words);
+        if (!out[index].letter.empty())
+            out[index].text = equal_text(out[index].items, out[index].letter, sketch, names, words);
     return out;
 }
 

@@ -32,6 +32,12 @@ struct ModeMenuItem {
     QAction *action;
 };
 
+/** What a mode says in the status bar. */
+struct ModeStatus {
+    QString text;
+    QString use; ///< What a click on it does, for its tooltip; empty when it does nothing.
+};
+
 /**
  * A mode of the workspace, such as the open sketch: it says what the hint bar and the properties panel show while it works, which
  * bar it has, which keys it wants and what it adds to the search and the menus. The frame and the window ask every registered mode
@@ -53,6 +59,10 @@ public:
     virtual std::optional<QString> hint() const { return {}; }
     /** Whether the hint is for everybody, also when the guided setting is off. Asked of all modes. */
     virtual bool hintIsNeeded() const { return false; }
+    /** What the status bar says about the work of this mode; the first registered mode that says something wins. */
+    virtual std::optional<ModeStatus> status() const { return {}; }
+    /** The text of status() was clicked. Asked only when it has a use. */
+    virtual void useStatus() {}
     /** What the properties panel names, instead of the selection (a tool still wins over it). */
     virtual std::optional<QString> name() const { return {}; }
     /** What the properties panel says under the name, instead of the standard text. */

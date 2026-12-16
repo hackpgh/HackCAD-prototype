@@ -47,7 +47,7 @@ void announce(QWidget *from, const QString &text) {
 StatusBar::StatusBar(Project &project, const Selection *selection, QWidget *parent)
     : QStatusBar(parent), m_project(project), m_save(new QWidget), m_warning(new QLabel(QStringLiteral("!"))),
       m_state(new QLabel), m_copy(new QLabel), m_units(new UnitsButton),
-      m_selected(new ShortLabel(ShortLabel::Asks)), m_message(new ShortLabel(ShortLabel::Takes)), m_selection(selection) {
+      m_selected(new ShortLabel(ShortLabel::Asks)), m_message(new ClickLabel(ShortLabel::Takes)), m_selection(selection) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E12"), tr("Status bar"));
     nameScreenPart(*m_save, QLatin1StringView("SCR-SHELL-04.E1"), tr("Save state"));
     m_save->setAutoFillBackground(true);
@@ -74,6 +74,7 @@ StatusBar::StatusBar(Project &project, const Selection *selection, QWidget *pare
     m_messageLine = addLine();
     nameScreenPart(*m_message, QLatin1StringView("SCR-SHELL-04.E4"), tr("Message"));
     addWidget(m_message, 1);
+    connect(m_message, &ClickLabel::used, this, &StatusBar::messageUsed);
     if (selection)
         connect(selection, &Selection::changed, this, &StatusBar::showSelection);
     connect(&project, &Project::changed, this, &StatusBar::showSelection); // another size, or other units
@@ -99,8 +100,9 @@ QFrame *StatusBar::addLine() {
     return line;
 }
 
-void StatusBar::setMessage(const QString &message) {
+void StatusBar::setMessage(const QString &message, const QString &use) {
     m_workspaceMessage = message;
+    m_use = use;
     showMessage();
 }
 
@@ -112,16 +114,20 @@ void StatusBar::showRebuilt(qint64 milliseconds) {
     showMessage();
 }
 
-/** Shows the time of the last rebuild, or else the message of the workspace. */
+/** Shows the message of the workspace, and after it the time of the last rebuild: that is the one that gives way where there is no room. */
 void StatusBar::showMessage() {
-    const auto text = m_rebuilt.isActive() ? m_rebuiltText : m_workspaceMessage;
+    const auto time = m_rebuilt.isActive() ? m_rebuiltText : QString();
+    const auto text = time.isEmpty() || m_workspaceMessage.isEmpty() ? m_workspaceMessage + time : tr("%1 · %2").arg(m_workspaceMessage, time);
+    m_message->setUse(m_use);
     if (text == m_message->text())
         return;
     m_message->showText(text); // stays there when it is empty: it takes the room that is left
     m_messageLine->setVisible(!text.isEmpty());
     m_message->setAccessibleDescription(text);
-    if (!text.isEmpty())
-        announce(m_message, text);
+    const auto news = m_workspaceMessage.isEmpty() ? time : m_workspaceMessage;
+    if (!news.isEmpty() && news != m_announced) // the time after a message is not worth to say it again
+        announce(m_message, news);
+    m_announced = news;
 }
 
 /** Counts what is selected, with its size where every item has one. */

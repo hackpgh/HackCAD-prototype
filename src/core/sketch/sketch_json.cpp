@@ -92,6 +92,8 @@ json::Object to_json(const Constraint &c) {
         o["driving"] = {false};
     if (c.hidden)
         o["hidden"] = {true};
+    if (!c.position.empty())
+        o["position"] = {c.position};
     return o;
 }
 
@@ -210,7 +212,8 @@ std::optional<std::string> read_ref(const json::Value &value, const std::string 
 std::variant<Constraint, std::string> constraint_from(const json::Object &o, const std::string &where) {
     Reader r{o, where, {}};
     Constraint c;
-    if (!r.text("id", c.id) || !r.text("type", c.type) || !r.flag("driving", c.driving) || !r.flag("hidden", c.hidden))
+    if (!r.text("id", c.id) || !r.text("type", c.type) || !r.flag("driving", c.driving) || !r.flag("hidden", c.hidden) ||
+        (r.get("position") && !r.text("position", c.position)))
         return r.error;
     const auto *refs = r.get("refs");
     if (!refs || !refs->as<json::Array>())

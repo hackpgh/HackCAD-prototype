@@ -135,6 +135,12 @@ void StartWindow::makeMenus() {
     connect(m_frame, &WorkspaceFrame::modesChanged, this, [this] {
         showModeMenus();
         showTools(); // the Insert menu has the items of the modes after the tools
+        showStatus();
+    });
+    connect(m_status, &StatusBar::messageUsed, this, [this] {
+        for (auto *mode : m_frame->modes().all())
+            if (mode->status())
+                return mode->useStatus();
     });
     showModeMenus();
 }
@@ -257,6 +263,14 @@ void StartWindow::showModeMenus() {
         if (!items.isEmpty())
             menu->menuAction()->setEnabled(true);
     }
+}
+
+/** Shows what the first mode that has something to say tells about its work. */
+void StartWindow::showStatus() {
+    for (const auto *mode : m_frame->modes().all())
+        if (const auto status = mode->status())
+            return m_status->setMessage(status->text, status->use);
+    m_status->setMessage({});
 }
 
 /** Says why a file was not opened: on the start screen, or over the project that stays open. */

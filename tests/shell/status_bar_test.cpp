@@ -80,15 +80,15 @@ void StatusBarTest::theTimeOfARebuild() {
     m_bar->setMessage(message);
     timer->stop();
     emit m_project->rebuilt(400);
-    QCOMPARE(text(u"E4"_s), u"Rebuilt in 0.4 s"_s);
+    QCOMPARE(text(u"E4"_s), message + u" · Rebuilt in 0.4 s"_s);
     QVERIFY(timer->isActive());
-    m_bar->setMessage(u"1 thing free: height"_s); // waits for its turn
+    m_bar->setMessage({});
     QCOMPARE(text(u"E4"_s), u"Rebuilt in 0.4 s"_s);
     m_bar->setMessage(message);
     timer->setInterval(1);
     QTRY_COMPARE(text(u"E4"_s), message);
     emit m_project->rebuilt(3);
-    QCOMPARE(text(u"E4"_s), u"Rebuilt in under 0.1 s"_s);
+    QCOMPARE(text(u"E4"_s), message + u" · Rebuilt in under 0.1 s"_s);
     QVERIFY(m_project->create(u"print3d"_s)); // another project says nothing about the one before
     QCOMPARE(text(u"E4"_s), message);
 }

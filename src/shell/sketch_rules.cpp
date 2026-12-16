@@ -1,6 +1,7 @@
 #include "sketch_rules.h"
 
 #include "sketch_command.h"
+#include "sketch_geometry.h"
 
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -23,6 +24,17 @@ ShapeState stateNamed(const QString &name) {
                                                 : ShapeState::Free;
 }
 
+QList<SketchDirection> directions(const QJsonValue &array) {
+    using Kind = SketchDirection::Kind;
+    QList<SketchDirection> out;
+    for (const auto &value : array.toArray()) {
+        const auto kind = value[QLatin1String("kind")].toString();
+        out << SketchDirection{kind == QLatin1String("move") ? Kind::Move : kind == QLatin1String("turn") ? Kind::Turn : Kind::Size,
+                               readPoint(value[QLatin1String("at")])};
+    }
+    return out;
+}
+
 } // namespace
 
 QJsonArray writeItems(const QList<SketchItem> &items) {
@@ -43,6 +55,10 @@ void SketchRules::read(const QString &sketch) {
     m_places.clear();
     m_names.clear();
     m_states.clear();
+    m_directions.clear();
+    m_shapes.clear();
+    m_free.clear();
+    m_sentence.clear();
     m_clash.clear();
     m_torn.clear();
     if (sketch.isEmpty()) {
@@ -57,8 +73,20 @@ void SketchRules::read(const QString &sketch) {
     for (const auto &entity : json[QLatin1String("entities")].toArray()) {
         const auto id = entity[QLatin1String("id")].toString();
         m_names.insert(id, entity[QLatin1String("name")].toString());
-        m_states.insert(id, stateNamed(entity[QLatin1String("state")].toString()));
+        const auto state = stateNamed(entity[QLatin1String("state")].toString());
+        m_states.insert(id, state);
+        if (state == ShapeState::Free)
+            m_free << id;
+        if (const auto ways = directions(entity[QLatin1String("directions")]); !ways.isEmpty())
+            m_directions.insert(id, ways);
     }
+    m_sentence = json[QLatin1String("sentence")].toString();
+    for (const auto &shape : json[QLatin1String("shapes")].toArray())
+        m_shapes << SketchFigure{shape[QLatin1String("name")].toString(), strings(shape[QLatin1String("entities")]), strings(shape[QLatin1String("edges")]),
+                                strings(shape[QLatin1String("missing")]), directions(shape[QLatin1String("directions")]),
+                                shape[QLatin1String("placed")].toBool()};
+    if (json[QLatin1String("state")].toString() == QLatin1String("conflict"))
+        m_free.clear(); // nobody knows what is free then
     for (const auto &value : json[QLatin1String("rows")].toArray()) {
         SketchRow row;
         row.rules = strings(value[QLatin1String("rules")]);
@@ -143,6 +171,15 @@ QString SketchRules::conflict() const {
     const auto named = QStringList(texts.mid(0, 2)).join(QStringLiteral(" · "));
     return more > 0 ? tr("Remove one of the rules in red, they fight: %1 · and %2 more").arg(named).arg(more)
                     : tr("Remove one of the rules in red, they fight: %1").arg(named);
+}
+
+QStringList SketchRules::freeEntities() const { return m_clash.isEmpty() ? m_free : QStringList(); }
+
+void SketchRules::lockPosition(const QList<SketchItem> &items) {
+    clearClash();
+    const QJsonObject args{{QStringLiteral("feature"), m_sketch}, {QStringLiteral("items"), writeItems(items)}};
+    if (!m_project.execute(commandText(QStringLiteral("lock_position"), args, newId())))
+        emit said(m_project.problem());
 }
 
 void SketchRules::remove(const SketchRow &row) {

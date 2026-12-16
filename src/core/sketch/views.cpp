@@ -4,6 +4,7 @@
 #include "core/sketch/regions.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/spline.h"
+#include "core/sketch/standing.h"
 
 #include <algorithm>
 #include <cmath>
@@ -44,6 +45,39 @@ const char *name_of(sketch::State state) {
         break;
     }
     return "conflict";
+}
+
+/** How something can move: along a way, about a point, or by its size. */
+json::Value directions(const std::vector<sketch::Freedom> &all) {
+    json::Array out;
+    for (const auto &one : all) {
+        const char *kind = one.kind == sketch::Freedom::Kind::move ? "move" : one.kind == sketch::Freedom::Kind::rotate ? "turn" : "size";
+        json::Object way{{"kind", {std::string(kind)}}};
+        if (one.kind != sketch::Freedom::Kind::resize)
+            way.emplace("at", pair({one.x, one.y}));
+        out.push_back({std::move(way)});
+    }
+    return {std::move(out)};
+}
+
+/** The shapes with what is free of each. */
+json::Value shapes(const sketch::Report &report, const std::vector<sketch::Figure> &figures) {
+    json::Array out;
+    for (std::size_t i = 0; i < figures.size(); ++i) {
+        std::vector<std::string> missing;
+        for (const auto &one : report.missing)
+            if (one.figure == i)
+                if (auto word = sketch::word_of(one.what); std::find(missing.begin(), missing.end(), word) == missing.end())
+                    missing.push_back(std::move(word));
+        const auto &ways = report.figures[i].directions;
+        out.push_back({json::Object{{"name", {figures[i].name}},
+                                    {"entities", ids(figures[i].entities)},
+                                    {"edges", ids(figures[i].edges)},
+                                    {"directions", directions(ways)},
+                                    {"missing", ids(missing)},
+                                    {"placed", {ways.empty() && report.analysis.state != sketch::State::conflict}}}});
+    }
+    return {std::move(out)};
 }
 
 } // namespace
@@ -131,7 +165,9 @@ json::Value read_rules(const Session &session, const json::Value &args) {
     if (const auto *refused = std::get_if<Refusal>(&read))
         return problem(refused->reason);
     const auto &sketch = std::get<sketch::Sketch>(read);
-    const auto state = sketch::analyse(sketch);
+    const auto figures = sketch::figures(sketch);
+    const auto report = sketch::analyse(sketch, figures);
+    const auto &state = report.analysis;
     const sketch::Names names(sketch);
     const std::set<std::string> against(state.conflicting.begin(), state.conflicting.end());
     std::set<std::string> torn; // the entities that those rules tie
@@ -164,9 +200,15 @@ json::Value read_rules(const Session &session, const json::Value &args) {
         const auto &entity = sketch.entities[i];
         const bool free = i < state.entities.size() && state.entities[i].free;
         const char *is = entity.reference ? "projected" : torn.count(entity.id) ? "conflict" : free ? "free" : "defined";
-        entities.push_back({json::Object{{"id", {entity.id}}, {"name", {names.of(entity.id)}}, {"state", {std::string(is)}}}});
+        json::Object one{{"id", {entity.id}}, {"name", {names.of(entity.id)}}, {"state", {std::string(is)}}};
+        if (i < state.entities.size() && !state.entities[i].directions.empty())
+            one.emplace("directions", directions(state.entities[i].directions));
+        entities.push_back({std::move(one)});
     }
-    return {json::Object{{"state", {std::string(name_of(state.state))}}, {"entities", {std::move(entities)}}, {"rows", {std::move(rows)}}}};
+    return {json::Object{{"state", {std::string(name_of(state.state))}},
+                         {"sentence", {sketch::standing(report, figures, names)}},
+                         {"shapes", shapes(report, figures)},
+                         {"entities", {std::move(entities)}}, {"rows", {std::move(rows)}}}};
 }
 
 json::Value read_fits(const Session &session, const json::Value &args) {
