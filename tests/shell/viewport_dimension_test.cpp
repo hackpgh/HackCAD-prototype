@@ -12,6 +12,9 @@ class ViewportDimensionTest : public QObject {
 private slots:
     void initTestCase();
     void cleanup() { setInterfaceScale(100); }
+    void theUnitIsLeftOut_data();
+    void theUnitIsLeftOut();
+    void everySizeHasItsLines();
     void byItsKeyAndOffAgain();
     void theKeysForAnAngleAndAnArc();
     void aCircleByRadiusOrDiameter();
@@ -39,6 +42,43 @@ private slots:
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportDimensionTest)
+
+// R-SKT-031 C3
+void ViewportDimensionTest::theUnitIsLeftOut_data() {
+    QTest::addColumn<QString>("size");
+    QTest::addColumn<QString>("label");
+    QTest::newRow("a length") << u"30 mm"_s << u"30"_s;
+    QTest::newRow("places") << u"15.71 mm"_s << u"15.71"_s;
+    QTest::newRow("a radius") << u"R12 mm"_s << u"R12"_s;
+    QTest::newRow("a diameter") << u"Ø20 mm"_s << u"Ø20"_s;
+    QTest::newRow("a fraction") << u"2 1/2 in"_s << u"2 1/2"_s;
+    QTest::newRow("a reference") << u"(4.964 in)"_s << u"(4.964)"_s;
+    QTest::newRow("an angle") << u"105°"_s << u"105°"_s;
+    QTest::newRow("no unit") << u"42"_s << u"42"_s;
+    QTest::newRow("a fraction without a unit") << u"2 1/2"_s << u"2 1/2"_s;
+}
+
+void ViewportDimensionTest::theUnitIsLeftOut() {
+    QFETCH(QString, size);
+    QFETCH(QString, label);
+    const auto now = withoutUnit(size);
+    QVERIFY2(now == label, qPrintable(u"\"%1\" became \"%2\" and not \"%3\""_s.arg(size, now, label)));
+}
+
+// A size whose lines are not found gets a plain label instead, with its unit. This says so before the texts differ.
+void ViewportDimensionTest::everySizeHasItsLines() {
+    Measuring on;
+    on.have("rectangle", "[-60,-20],[60,60]", "120,80");
+    const auto drawn = on.mode().sketch()->dimensions;
+    QCOMPARE(drawn.size(), 2);
+    for (const auto &one : drawn) {
+        const auto rule = one.toObject()["rule"_L1].toString();
+        const auto *row = on.mode().rules().row(rule);
+        QVERIFY2(row, qPrintable(u"no row for the dimension \"%1\""_s.arg(rule)));
+        const auto mark = on.markOf(rule);
+        QVERIFY2(mark.isSize, qPrintable(u"\"%1\" (%2) has a label without lines: \"%3\""_s.arg(rule, row->size, mark.sign.text)));
+    }
+}
 
 void ViewportDimensionTest::byItsKeyAndOffAgain() {
     Measuring on;

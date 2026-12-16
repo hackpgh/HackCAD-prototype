@@ -44,13 +44,12 @@ Vec2 meetingOf(const QJsonObject &a, const QJsonObject &b) {
     return *std::min_element(points.begin(), points.end(), [&](const Vec2 &p, const Vec2 &q) { return distanceTo(other, p) < distanceTo(other, q); });
 }
 
-/** `45 mm` as the labels have it, which leave the unit out; `45°` stays. */
+} // namespace
+
 QString withoutUnit(const QString &size) {
     static const QRegularExpression unit(QStringLiteral(" [a-z]+(?=\\)?$)"));
     return QString(size).remove(unit);
 }
-
-} // namespace
 
 QString sizeText(const SketchRow &row, const QString &now) {
     constexpr qsizetype MOST = 28; // letters of a formula; resting on it shows all
@@ -201,15 +200,16 @@ void SketchMarks::addSizes(const SketchSight &sight) {
             return;
         if (!m_dragged.isEmpty() && shape.rule == m_dragged)
             shape.at = m_place;
-        const double length = shape.form == DimensionShape::Form::Straight ? std::abs(dot(shape.to - shape.from, shape.way)) : 0;
-        all.push_back({row, std::move(shape), shape.at ? -1 : length});
+        const double length = shape.at ? -1 : shape.form == DimensionShape::Form::Straight ? std::abs(dot(shape.to - shape.from, shape.way)) : 0;
+        all.push_back({row, std::move(shape), length});
     };
     for (const auto &drawn : std::as_const(m_sketch->dimensions)) {
         auto shape = readDimension(drawn);
         const bool isAsked = question && shape.rule == question->changes;
         if (isAsked)
             shape.text = withoutUnit(question->added.size);
-        use(isAsked ? &question->added : m_rules.row(shape.rule), std::move(shape));
+        const auto *row = isAsked ? &question->added : m_rules.row(shape.rule); // not in the call: Windows moves the shape first
+        use(row, std::move(shape));
     }
     if (question && !question->drawn.isEmpty()) {
         auto shape = readDimension(question->drawn);

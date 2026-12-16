@@ -26,6 +26,8 @@ class QMouseEvent;
 
 /** What the label of a dimension says (R-SKT-031 C3). `now` is its size as the sketch has it now. */
 QString sizeText(const SketchRow &row, const QString &now);
+/** `45 mm` as the labels have it, which leave the unit out; `45°` stays. */
+QString withoutUnit(const QString &size);
 
 /**
  * Shows each rule of the open sketch at its geometry, SCR-SKETCH-01.E5: a sign, or the size of a dimension, and a triangle beside what
