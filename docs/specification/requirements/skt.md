@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.10.4
+spec_version: 0.10.8
 status: draft
-updated: 2026-12-15
+updated: 2026-12-16
 page_id: REQ.SKT
 ---
 
@@ -509,11 +509,11 @@ This is one row in the rule list ("Position is locked to the origin") and one un
 
 **Requires:** R-SKT-001, R-SKT-017
 
-**Requirement.** When a new size or rule cannot hold together with the ones already there, HackCAD finds the smallest group that disagrees and says so in one sentence with both values: "Width is 50, but the two halves are 30 + 30 = 60". For rules without a chain of lengths it reads, for example, "Line 1 is horizontal, but Line 1 is perpendicular to Line 2 and Line 2 is horizontal".
+**Requirement.** When a new size or rule cannot hold together with the ones already there, HackCAD finds the smallest group that disagrees and says so in one sentence with both values: "Width is 50, but the two halves are 30 + 30 = 60". For rules without a chain of lengths it reads, for example, "Line 1 is horizontal, but Line 1 and Line 2 are perpendicular and Line 2 is horizontal".
 
 Nothing in the sketch has changed at this point. The items are marked red, a card opens beside them, and the new rule waits. The view can still be turned and zoomed. Esc is the same as keeping the old value, and saving the project leaves the waiting rule out.
 
-**Rationale.** SRC-15 states it plainly: "HackCAD never blocks silently" and "Nothing changes until one is chosen". The smallest group matters, because a list of every rule in the sketch explains nothing.
+**Rationale.** SRC-15 states it plainly: "HackCAD never blocks silently" and "Nothing changes until one is chosen". The smallest group matters, because a list of every rule in the sketch explains nothing. Sometimes no single rule makes room, for example when an upright side of a rectangle is to be level; then the sentence names what stands against the new rule, and the card names everything that has to go.
 
 **Verification.** The document's hash is the same before the clash and while the card is open.
 
@@ -530,7 +530,7 @@ Nothing in the sketch has changed at this point. The items are marked red, a car
 
 **Requirement.** The card offers up to three ways out, and each button says what it does:
 
-- **Keep new** adds the new value and removes one clashing rule, which is named: "Keep 50 · removes: right half is 30". The most recent rule is proposed, and another can be picked.
+- **Keep new** adds the new value and removes one clashing rule, which is named: "Keep 50 · removes: right half is 30". The most recent rule is proposed, and another can be picked. Where no single rule makes room, the button names each one that goes.
 - **Keep old** drops the new value, or puts the former one back.
 - **Make it a reference** keeps the number on show in grey brackets, such as (60), but enforces nothing. It is offered for sizes only.
 
@@ -552,7 +552,7 @@ Hovering a button previews the result. The choice is one undo step, back to the 
 
 **Requires:** R-SKT-023
 
-**Requirement.** A rule that is already true because of the others, such as a second horizontal rule on a level line, is not added. A note in the hint bar says so for at least 4 seconds (an assumed time): "Already horizontal, so this rule wasn't added". There is nothing to undo, because nothing changed.
+**Requirement.** A rule that is already true because of the others, such as a second horizontal rule on a level line, is not added. A note in the hint bar says so for at least 4 seconds (an assumed time): "Line 1 is horizontal already, so this rule wasn't added". There is nothing to undo, because nothing changed.
 
 A size that the others already fix is kept as a reference in grey brackets, because the member evidently wants to see it.
 
@@ -989,6 +989,7 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.4 | 2026-12-15 | as built (#17): Constrain works, the filter keeps the marks of a conflict, the hint bar names the rules that fight, and the words of the list and the picker |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.3 | 2026-12-15 | as built (#16): closing and adding tangents to splines, sizes that go to the corner of a fillet, what a trim leaves, IDs never used again, one undo step for each change, points on the mirror line, and how the five tools are used |
@@ -998,6 +999,7 @@ If one side cannot be built, for example because the cut would break through, th
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.4 | 2026-12-15 | as built (#17): Constrain works, the filter keeps the marks of a conflict, the hint bar names the rules that fight, and the words of the list and the picker |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.3 | 2026-12-15 | as built (#16): closing and adding tangents to splines, sizes that go to the corner of a fillet, what a trim leaves, IDs never used again, one undo step for each change, points on the mirror line, and how the five tools are used |
 | 0.8.12 | 2026-12-15 | as built (#15): what moving the view, keys, undo, drags and closing do in the middle of a shape; the origin and existing points as snaps; regions found by the sketch solver |

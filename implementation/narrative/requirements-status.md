@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (23)
+## Partly implemented (24)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -24,6 +24,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
 | R-SKT-022 | Lock position in one step | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
+| R-SKT-024 | Three ways out of a clash | 0.10.8 | 0.10.8 | 2026-12-16 | #19 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -32,7 +33,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (312)
+## Not started (309)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -279,9 +280,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
 | R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
-| R-SKT-023 | A clash is explained before anything changes | — | 0.2.0 |  |  |
-| R-SKT-024 | Three ways out of a clash | — | 0.2.0 |  |  |
-| R-SKT-025 | Rules that are already implied are dropped | — | 0.2.0 |  |  |
 | R-SKT-026 | Project edges and faces into a sketch, linked | — | 0.2.0 |  |  |
 | R-SKT-027 | Projected geometry outlives its source | — | 0.2.0 |  |  |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | — | 0.2.0 |  |  |
@@ -349,7 +347,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (49)
+## Implemented (51)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -392,6 +390,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-018 | Rule marks beside the geometry can be filtered and hidden | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-019 | Only the rules that fit the selection are offered | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-020 | Arrows show how free geometry can move | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
+| R-SKT-023 | A clash is explained before anything changes | 0.10.8 | 0.10.8 | 2026-12-16 | #19 |
+| R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.8 | 2026-12-16 | #19 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |

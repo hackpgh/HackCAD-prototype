@@ -5,7 +5,7 @@ title: Rules of a sketch
 # Rules of a sketch
 
 How a sketch says what is still free, how its rules are read out in words and marked in the view, and how a member adds and removes them. It realizes part of A-SOLV-1,
-A-DOC-1 and A-UI-1, implements R-SKT-015 to R-SKT-022 (R-SKT-015 together with [Sketches on planes and faces](sketches.md)), and builds SCR-SKETCH-02, DLG-SKETCH-02 and E5 to E8 and I6 of SCR-SKETCH-01.
+A-DOC-1 and A-UI-1, implements R-SKT-015 to R-SKT-025 (R-SKT-015 together with [Sketches on planes and faces](sketches.md)), and builds SCR-SKETCH-02, DLG-SKETCH-02, DLG-SKETCH-03 and E5 to E8 and I6 of SCR-SKETCH-01.
 The rules that a shape gets while it is drawn are on [Drawing in a sketch](sketch-drawing.md#rules-that-are-added-by-themselves).
 
 ## Everything goes through SketchRules
@@ -21,7 +21,9 @@ flowchart TD
   picks["SketchPicks<br/><small>what is selected</small>"] --> constrain["SketchConstrain<br/><small>Space, right-click, menu, keys</small>"]
   constrain -->|"sketch_fits, on demand"| picker["RulePicker<br/><small>DLG-SKETCH-02</small>"]
   constrain --> rules
-  rules -->|"add_rule, remove_rules, hide_rules, lock_position"| document["Document"]
+  rules <-->|"the question, the answer"| clash["SketchClash<br/><small>DLG-SKETCH-03</small>"]
+  rules -->|"sketch_clash, when a rule is refused"| why["hc_query"]
+  rules -->|"add_rule, change_rule, remove_rules, hide_rules, lock_position"| document["Document"]
 ```
 
 The marks and the list do not know each other. Both light and choose a row in `SketchRules`, and both are told when it is another one. So what is pointed at in one is lit in the other.
@@ -30,6 +32,8 @@ The marks and the list do not know each other. Both light and choose a row in `S
 |---|---|
 | `src/core/sketch/words.h` | `Names` of the shapes, `rows()` of the list, and the sentence of every rule, from a table of templates |
 | `src/core/sketch/fits.h` | `fits()`: the rules for a selection, the likeliest first. `add_rule()`, `remove_rules()` |
+| `src/core/sketch/clash.h` | `explained()`: the fewest rules that a new one fights, the sentence about them, and each way to make room. `fight_nearby()`: the quick look before a large sketch is solved |
+| `src/core/sketch/measure.h` | `measured()`: the size that a dimension has now; `measure()` brings those that only measure up to date |
 | `src/core/sketch/part.h` | `hanging_on()`: the part of a sketch that a change concerns |
 | `src/core/sketch/outlines.h`, `figures.h` | `rectangles()`, and `figures()`: the shapes as a member sees them, so a rectangle is one thing and not four lines |
 | `src/core/sketch/missing.h` | What of each figure is free. Inside the solver only, called by `analyse(sketch, figures)` |
@@ -41,6 +45,9 @@ The marks and the list do not know each other. Both light and choose a row in `S
 | `src/shell/sketch_marks.h` | `SketchMarks`: their marks in the 3D view |
 | `src/shell/rule_list.h` | `RuleList`: the list in the Properties panel |
 | `src/shell/sketch_constrain.h`, `rule_picker.h` | The ways to a new rule, and the list that Space opens |
+| `src/shell/sketch_clash.h` | `SketchClash`: shows the card while a rule waits, finds its place, keeps the pointer off the shapes, draws where they would go |
+| `src/shell/sketch_clash_card.h` | `SketchClashCard`: the card itself, DLG-SKETCH-03 |
+| `src/shell/place_beside.h` | `placeBeside()`: where a frame over the view covers nothing. For the card and for the fields of `SketchValues` |
 | `src/shell/sketch_rule_kinds.h` | The table of rules for menu, picker, keys and hints |
 | `src/shell/mark_toggle.h` | Show all, Show dimensions, Show none |
 
@@ -104,15 +111,44 @@ These rules are one undo step and one row, `Position is locked to the origin`. E
 |---|---|
 | It holds and takes a freedom | One undo step |
 | The others say it already | Refused with "… already, so this rule wasn't added". No undo step |
-| It cannot hold beside the others | Refused. The sketch stays exactly as it was; the rules that it would fight turn red until the next change, selection or Esc, and the hint bar names them |
+| It cannot hold beside the others | [The card](#when-a-rule-clashes). The sketch stays exactly as it was until a member chooses |
 
-- **Which rules fight** is found by trying: those that cannot hold beside the new one even alone, else those of which each one gone makes room. At most a fixed number of the nearest is tried.
 - **A result that is no solution.** The solver can meet a rule by shrinking a line to a point. `add_rule()` refuses that.
 - **Exactly upright lines.** From a start that is equally far from both solutions the solver finds no direction. If the first try fails, the same is solved from a start that is a little off.
 - **Lock** with nothing selected holds whatever can still move in the whole sketch. With points selected it holds those.
 - **Order.** `fits()` puts the rule first that the geometry is nearest to: two lines that are almost parallel offer Parallel first. Lock and Construction fit always and come last.
 
-The conflict card with its choices (R-SKT-023, R-SKT-024) will take the place of the refusal. `sketch_rule` already gives the rules that fight, as `rules`.
+## When a rule clashes
+
+A rule that cannot hold waits in `SketchRules::question()`, and nothing in the document has changed. This is the only answer to a clash: there is no refusal beside it.
+
+```mermaid
+flowchart TD
+  add["SketchRules::add() or change()"] --> tried{"add_rule, change_rule"}
+  tried -->|"holds"| step["One undo step"]
+  tried -->|"said already"| note["A note in the hint bar, for 4 s"]
+  tried -->|"cannot hold"| view["hc_query: sketch_clash<br/><small>the same arguments</small>"]
+  view --> card["The card<br/><small>its rules turn red, its row waits in the list</small>"]
+  card -->|"Keep new"| new["The same command with remove<br/><small>one undo step</small>"]
+  card -->|"Make reference"| reference["The same command with measure<br/><small>one undo step</small>"]
+  card -->|"Keep old, Esc, the close button"| nothing["Nothing has changed"]
+```
+
+| In the core | What it does |
+|---|---|
+| `add_rule`, with `value` for a dimension | Adds it |
+| `change_rule` | Gives a dimension that is there another size |
+| `remove: [IDs]` in either | Takes those rules out in the same step. This is Keep new |
+| `measure: true` in either | The dimension only measures. This is Make reference. Such a size follows the geometry after every change |
+| The view `sketch_clash`, with the same arguments | `{}` when it fits; `problem` for another reason; else the sentence in pieces (`said`), `rules`, the waiting row (`added`), the `ways` with what each removes and where the shapes would go, the size that stays (`old`), and `measure` if it can be a reference |
+
+- **The fewest rules.** `explained()` uses QuickXplain: it halves the rules until no smaller set still clashes. If several sets clash, it names one of them. The sentence names up to three rules, then counts the rest.
+- **A way out** is one line of the list that goes, so an equal set goes as one. If no single line makes room, the fewest that were found go together, and the button names each. The rule added last comes first; the others are behind `Remove another rule instead`. At most 12 are tried. Each way is solved before it is offered, so none can fail when it is chosen.
+- **Time.** A large sketch is first judged by what lies near the new rule, then by the rest. With 200 shapes, in a release build on an Apple M-series Mac, the answer took 6 ms for a size and 34 ms for a rule without one; the worst that was found took 337 ms. `sketch_clash.*` fails above 1 s.
+- **Place.** `placeBeside()` keeps the card off controls first, then off the shapes and marks that it talks about, as near to them as it can. If no place is free, it takes the one that covers least. At 200 % in a window of 1280 x 800 no place is free.
+- **Keyboard.** The focus goes to Keep old, so Enter by mistake changes nothing. Tab stays in the card. Esc keeps the old. When the card goes, the focus goes to the view, where the tools and the selection are.
+- **Pointer.** The camera stays free. A click beside the card does nothing to the drawing and does not close the card. Pointing at a way, or having the focus on Keep new, draws the shapes where they would go.
+- **What ends the question.** An answer, or any other change of the sketch, such as an undo or a removal in the list.
 
 ## Ways to a rule
 
@@ -150,18 +186,21 @@ when it is asked for. `RuleList` gives 60 lines their widgets and makes more whe
 
 | Test | What it checks |
 |---|---|
+| `sketch_clash.*` in `tests/core/sketch_clash_test.cpp` | The fewest rules, the sentence, every way out, references, one undo, the time with 200 shapes |
+| `viewport_clash_test`, also at 200 % | The card in the window: the three choices, Esc, focus and Tab, its place, the note of a repeated rule and how long it stays. Needs a graphics device, no display |
 | `sketch_rules.*` in `tests/core/sketch_rules_test.cpp` | Names, sentences, sets, what fits and in which order, clashes, locking, undo, the time with 200 shapes |
 | `viewport_rules_test` | All of it in the window: states and contrast in each theme, the list, the marks, the filters, the keys, the menu, the picker. Needs a graphics device, no display |
 | `sketch_free.*`, `sketch_lock_position.*` in `tests/core/sketch_free_test.cpp` | The sentence from free to defined, several shapes, directions as a whole, Lock position with each kind of shape, undo, the saved form, the time with 200 shapes |
 | `viewport_freedom_test` | Arrows, sentence, hint and Lock position in the window: marks, sides of the view, 200 %, a drag, the cap, keys, one undo, the time. Needs a graphics device, no display |
 | `viewport_sketch_test` | Entering and leaving, also from Pan, Orbit and a tilted view; an empty sketch |
-| `screens_test`, `appearance_test` | SCR-SKETCH-02 and DLG-SKETCH-02 in all their states, at every scale and in every theme |
+| `screens_test`, `appearance_test` | SCR-SKETCH-02, DLG-SKETCH-02 and DLG-SKETCH-03 in all their states, at every scale and in every theme |
 
 ## Known limits
 
-- **No card for a clash** (DLG-SKETCH-03): the new rule is refused, so the choice between the old and the new one is the member's to make by removing one.
+- **A sketch that disagrees already**, for example one from a file: its rules are red and named, but a click on a red row does not open the card (SCR-SKETCH-02.S3). Removing one of them in the list makes peace.
+- **The fewest rules** are the fewest of the set that was found. Another set of the same clash can be smaller.
 - **Rules that follow from others** (SCR-SKETCH-02.S4) are not listed, as they are never added.
-- **Dimensions** can be read, marked and removed, not made or changed. Rows of reference dimensions work, and no tool makes one yet (issue 24).
+- **Dimensions** can be read, marked and removed. `SketchRules::add()` with a value and `change()` make and change them, with the card; no tool calls these yet (issue 24). An offset cannot become a reference, as nothing measures it.
 - **Projected names:** nothing is projected yet, so the row of a Lock position to projected geometry names it by kind and order, and not `Motor hole 1` (R-SKT-022.C6).
 - **Features of a free sketch** (R-SKT-021.C7): a free sketch has its regions and finishes without a question, but no feature can use a region yet (issue 29).
 - **Renamed shapes:** shapes have no names that a member can give, so R-SKT-017.C2 is met for the automatic ones.

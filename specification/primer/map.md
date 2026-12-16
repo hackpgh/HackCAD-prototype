@@ -24,7 +24,7 @@ A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.10.1 r2 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
-A-SOLV-1 | architecture | active | 0.10.6 r4 | ARCH.1 | Sketch solver
+A-SOLV-1 | architecture | active | 0.10.8 r5 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.10.7 r2 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | 0.10.5 r3 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
@@ -353,9 +353,9 @@ R-SKT-019 | requirements | active | 0.2.0 r0 | REQ.SKT | Only the rules that fit
 R-SKT-020 | requirements | active | 0.2.0 r0 | REQ.SKT | Arrows show how free geometry can move
 R-SKT-021 | requirements | active | 0.2.0 r0 | REQ.SKT | The status bar names what is missing
 R-SKT-022 | requirements | active | 0.2.0 r0 | REQ.SKT | Lock position in one step
-R-SKT-023 | requirements | active | 0.2.0 r0 | REQ.SKT | A clash is explained before anything changes
-R-SKT-024 | requirements | active | 0.2.0 r0 | REQ.SKT | Three ways out of a clash
-R-SKT-025 | requirements | active | 0.2.0 r0 | REQ.SKT | Rules that are already implied are dropped
+R-SKT-023 | requirements | active | 0.10.8 r1 | REQ.SKT | A clash is explained before anything changes
+R-SKT-024 | requirements | active | 0.10.8 r1 | REQ.SKT | Three ways out of a clash
+R-SKT-025 | requirements | active | 0.10.8 r1 | REQ.SKT | Rules that are already implied are dropped
 R-SKT-026 | requirements | active | 0.2.0 r0 | REQ.SKT | Project edges and faces into a sketch, linked
 R-SKT-027 | requirements | active | 0.2.0 r0 | REQ.SKT | Projected geometry outlives its source
 R-SKT-028 | requirements | active | 0.2.0 r0 | REQ.SKT | One Dimension tool picks the kind from the clicks

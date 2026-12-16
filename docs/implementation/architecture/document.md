@@ -63,6 +63,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sketch_rules` | `sketch` | [The rules in words](sketch-rules.md#words), and the name and state of every shape; as slow as `sketch_state` |
 | `sketch_fits` | `feature`, `items` | Which rules can be given to these shapes and points (`fitting`), and which hold `already` |
 | `sketch_rule` | The same as the command `add_rule` | [Where the shapes would go](sketch-rules.md#adding-a-rule), or why it cannot and which `rules` it would fight |
+| `sketch_clash` | The same as the command `add_rule` or `change_rule` | [Which rules it fights](sketch-rules.md#when-a-rule-clashes), in words, and what each way out would do |
 | `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
@@ -163,7 +164,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Fourteen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule` and `sketch_face`. History, warnings, tables, toolpaths and
+- **Fifteen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash` and `sketch_face`. History, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
 - **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel (move, paste, delete) send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.

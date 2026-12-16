@@ -1,6 +1,6 @@
 **Requirement.** The card offers up to three ways out, and each button says what it does:
 
-- **Keep new** adds the new value and removes one clashing rule, which is named: "Keep 50 · removes: right half is 30". The most recent rule is proposed, and another can be picked.
+- **Keep new** adds the new value and removes one clashing rule, which is named: "Keep 50 · removes: right half is 30". The most recent rule is proposed, and another can be picked. Where no single rule makes room, the button names each one that goes.
 - **Keep old** drops the new value, or puts the former one back.
 - **Make it a reference** keeps the number on show in grey brackets, such as (60), but enforces nothing. It is offered for sizes only.
 

@@ -10,4 +10,4 @@ Framework: GoogleTest.
 
 **When** a horizontal rule is added to Line 1.
 
-**Then** the set holds the two existing rules, and the sentence is "Line 1 is horizontal, but Line 1 is perpendicular to Line 2 and Line 2 is horizontal".
+**Then** the set holds the two existing rules, and the sentence is "Line 1 is horizontal, but Line 1 and Line 2 are perpendicular and Line 2 is horizontal".

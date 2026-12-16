@@ -647,7 +647,11 @@ SketchWindow() tools: {
 
 **Kind:** — · **Use cases:** [UC-SKETCH-03](#uc-sketch-03) · **Status:** draft
 
-**Purpose.** The card is a small panel beside the red items, not a window in the middle of the screen. The member can still turn, zoom and read the sketch before choosing.
+**Purpose.**
+
+The card is a small panel beside the red items, not a window in the middle of the screen. The member can still turn, zoom and read the sketch before choosing.
+
+It keeps clear of the red items and of the buttons over the canvas as far as there is room, follows them when the view moves, and stays inside the canvas. The rule in question stands in red in the rule list, without an eye or a bin, and is not counted.
 
 **Mockup.**
 
@@ -669,6 +673,7 @@ SketchWindow() tools: {
       HStack(spacing: 6) { Text("⚠ These rules disagree").bold().foregroundStyle(.red).id("E1"); Callout(1) }
       HStack(spacing: 6) { Text("Width is 50, but the two halves are 30 + 30 = 60").id("E2"); Callout(2) }
       HStack(spacing: 6) { PushButton("Keep 50 · removes: right half is 30").frame(maxWidth: .infinity).id("E3"); Callout(3) }
+      HStack(spacing: 6) { PushButton("Remove another rule instead ▾").frame(maxWidth: .infinity).id("E6"); Callout(6) }
       HStack(spacing: 6) { PushButton("Keep 60").frame(maxWidth: .infinity).id("E4"); Callout(4) }
       HStack(spacing: 6) { PushButton("Show (60), don't enforce it").frame(maxWidth: .infinity).id("E5"); Callout(5) }
     }
@@ -696,7 +701,7 @@ SketchWindow() tools: {
 **States.**
 
 - state open: a clash exists → the items are red and the geometry has not moved
-- state several ways out: more than one old rule could go → Keep new offers a menu of the single rules whose removal settles it, the most recent first
+- state several ways out: more than one old rule could go → Keep new proposes the most recent rule whose removal settles it, and the menu of E6 has the others, the most recent first; pointing at one previews it
 
 **Elements.**
 
@@ -706,16 +711,17 @@ SketchWindow() tools: {
 |---|---|---|
 | Title | "These rules disagree" with a warning triangle | fixed |
 | Explanation | the rules and values in words: "Width is 50, but the two halves are 30 + 30 = 60" | hovering a named rule highlights it in the canvas |
-| Keep new button | "Keep 50 · removes: right half is 30" | names every rule it would remove |
-| Keep old button | "Keep 60" | discards the new rule |
+| Keep new button | "Keep 50 · removes: right half is 30" | names every rule it would remove; for a rule without a size "Keep the new rule · removes: ‹rules›" |
+| Keep old button | "Keep 60" | discards the new rule; has the focus when the card opens, so that Enter changes nothing; "Keep the drawing as it is" for a rule without a size |
 | Make it a reference button | "Show (60), don't enforce it" | shown when the new rule is a dimension |
+| Another rule button | "Remove another rule instead" | opens a menu of the other ways to make room; shown when there are any |
 
 </div>
 
 **Entry and exit.**
 
 - hovering a button previews its result in the canvas
-- Esc is the same as Keep old
+- Esc is the same as Keep old; a click in the canvas and Delete do nothing while the card is open, and turning, moving and zooming the view still work
 - undo after a choice restores the sketch and does not reopen the card
 
 ### DLG-SKETCH-04 Project from part { #dlg-sketch-04 }
@@ -1660,7 +1666,7 @@ The 4 seconds are assumed; the sources say only "a brief note".
 | C1 | A rule added, dropped or refused by HackCAD MUST be shown: a glyph when added, a note in the hint bar when dropped, a card when it clashes. |
 | C2 | A note in the hint bar MUST stay for at least 4 seconds or until the next action, whichever is later. |
 | C3 | A sketch MUST NOT change while a question about it is open. |
-| V1 | Adding a redundant horizontal rule shows the note "Already horizontal, so this rule wasn't added" and leaves the rule count unchanged. |
+| V1 | Adding a redundant horizontal rule shows the note "Line 1 is horizontal already, so this rule wasn't added" and leaves the rule count unchanged. |
 
 ### UXR-SKETCH-004 Plain names for sketch items and rules { #uxr-sketch-004 }
 

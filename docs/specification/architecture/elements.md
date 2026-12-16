@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.7
+spec_version: 0.10.8
 status: draft
 updated: 2026-12-16
 page_id: ARCH.1
@@ -319,7 +319,7 @@ Solving a whole sketch and finding what is free or in conflict are PlaneGCS's ow
 |---|---|
 | P1 | provides: `solve(sketch)` and a `Drag` that is stepped to the pointer — new positions, or the reason there is no solution |
 | P2 | provides: degrees of freedom — the count, each free direction with the geometry it moves, how each shape can move as a whole, and the sizes and places that are still missing |
-| P3 | provides: conflict report — the constraints that disagree and the redundant ones (the fixes that would resolve it are not built yet) |
+| P3 | provides: conflict report — the constraints that disagree, the redundant ones, and for a new or changed constraint the fixes that would resolve it, each with the geometry it leads to |
 | P4 | provides: refusal of a constraint that does not fit its entities, and auto-constraint suggestions while drawing |
 | P5 | provides: rigid 2D placement — parts as bodies with constraints, and their free directions (not built yet) |
 | P6 | provides: the sketch editing that needs the solver — fillet, offset, trim and extend, mirror and splines |
@@ -917,6 +917,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.7 | 2026-12-16 | as built: how a screen is opened by the tests that look at all screens is registered in one file per screen (#171) |
 | 0.10.6 | 2026-12-16 | as built (#18): the arrows (one for each direction, at most 12, none for a size), the words in the hint bar, Lock position on a shape or an empty place, the rebuild time after the message of the status bar, and what the solver says of whole shapes |
 | 0.10.5 | 2026-12-16 | as built (#172): the modes of the workspace say for themselves what the hint bar, the properties panel, the bars, Esc, the search and the menus show; the window asks them and names none |
@@ -932,6 +933,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.7 | 2026-12-16 | as built: how a screen is opened by the tests that look at all screens is registered in one file per screen (#171) |
 | 0.10.6 | 2026-12-16 | as built (#18): the arrows (one for each direction, at most 12, none for a size), the words in the hint bar, Lock position on a shape or an empty place, the rebuild time after the message of the status bar, and what the solver says of whole shapes |
 | 0.10.5 | 2026-12-16 | as built (#172): the modes of the workspace say for themselves what the hint bar, the properties panel, the bars, Esc, the search and the menus show; the window asks them and names none |
 | 0.10.3 | 2026-12-15 | as built (#170): the solver's files are solver.cpp, gcs_model.h/.cpp, gcs_rules.*; one place for the rules of a constraint type |

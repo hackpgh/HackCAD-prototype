@@ -195,7 +195,7 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 
 | Rank, the highest first | Layer | What it takes |
 |---|---|---|
-| `SketchEdits` | Changing shapes | The left button while one of its tools is on or T is held; T, and the keys of a typed size |
+| `SketchEdits` | Changing shapes, and above it [the card of a clash](sketch-rules.md#when-a-rule-clashes) | The left button while one of its tools is on or T is held; T, and the keys of a typed size. While the card is open, it takes every press that is not for the camera |
 | `SketchTools` | Drawing shapes | The left button while a drawing tool is on; the keys of a typed size |
 | `SketchMarks` | [Marks of rules](sketch-rules.md#marks), the [arrows](sketch-rules.md#arrows), which take nothing, and the picker of rules | The left button on a mark, the right button on a shape, Space and Delete, while no tool is on |
 | `SketchPicks` | Selecting and dragging shapes | The left button on a shape while no tool is on; Delete for points of splines |

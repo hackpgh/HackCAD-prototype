@@ -21,7 +21,7 @@ The solver is reached through the commands that [draw](sketch-drawing.md), [chan
 | `src/core/sketch/gcs_rules.h`, `gcs_rules.cpp` | `add_rules()`: what each constraint type becomes in PlaneGCS (see below), and the rules that PlaneGCS has no constraint for, or whose own one is singular where curves are joined: tangents at a joint, how far a point is to the left of a line (`to_left`), and two points that nothing separates along a line (`across`) |
 | `shapes`, `suggest`, `regions`, `curves`, `spline`, `commands`, `views` | [Drawing in a sketch](sketch-drawing.md) |
 | `src/core/sketch/missing.h`, `missing.cpp` | What is free of each [figure](sketch-rules.md#what-is-still-free): its moves and turn as a whole, and the sizes and places that are missing |
-| `words`, `fits`, `part`, `figures`, `outlines`, `standing`, `lock_position` | [Rules of a sketch](sketch-rules.md) |
+| `words`, `fits`, `clash`, `measure`, `part`, `figures`, `outlines`, `standing`, `lock_position` | [Rules of a sketch](sketch-rules.md) |
 | `edit`, `fillet`, `offset`, `trim`, `mirror`, `spline_points` | [Changing a sketch](sketch-editing.md); they call `solve()` through `settle()` |
 | `src/core/sketch/freedom.h`, `freedom.cpp` | Turns the free motions of an entity's numbers into directions: a move along a unit vector, a rotation about a point, or a change of size. |
 | `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra of a drag step: the least change that meets the rules, and a step towards the pointer along them. |
@@ -30,7 +30,7 @@ The solver is reached through the commands that [draw](sketch-drawing.md), [chan
 ## What A-SOLV-1 says, and what is built
 
 - P1: `solve(sketch)` and a `Drag` that is stepped to the pointer.
-- P3: `analyse()` names the rules that disagree and the ones that repeat. `add_rule()` names the rules that a new one would fight. Offering the fixes is not built.
+- P3: `analyse()` names the rules that disagree and the ones that repeat. `explained()` names the fewest rules that a new one fights and offers the fixes: [When a rule clashes](sketch-rules.md#when-a-rule-clashes).
 - P4: `problem()` refuses a rule that does not fit its entities, and `Suggest` adds rules while drawing. `fits()` offers the [valid rules for a selection](sketch-rules.md#adding-a-rule).
 - P5: placing parts on boards is not built.
 - P6: the editing tools of [Changing a sketch](sketch-editing.md) use the solver.
@@ -54,6 +54,8 @@ flowchart TD
   `sketch_solve` checks it.
 - PlaneGCS's `initSolution` drops constraints that conflict before it solves. `solve()` therefore checks every driving
   constraint itself afterwards, and reports `failed` when one is not met.
+- `solve_quick()` tries the sparse Newton step alone, without DogLeg. The search for a clash solves many small variants with it, since DogLeg is slow to give up on rules that cannot hold.
+- A solution in which a line has shrunk to a point counts as none. PlaneGCS likes to shrink a line where it would have to turn it, so the search tries once more from a start that is turned a little.
 - `analyse()` measures at the current positions. Reference geometry is held fixed; construction geometry counts like any
   other (R-SKT-002 C5). The free directions of an entity come from the null space of the constraint Jacobian,
   restricted to that entity's numbers.

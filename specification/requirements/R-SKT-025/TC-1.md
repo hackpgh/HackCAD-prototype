@@ -10,4 +10,4 @@ Framework: Qt Test.
 
 **When** Shift+H is pressed with the line selected.
 
-**Then** the constraint count and the undo stack are unchanged, and the hint bar shows "Already horizontal, so this rule wasn't added" for at least 4 seconds.
+**Then** the constraint count and the undo stack are unchanged, and the hint bar shows "Line 1 is horizontal already, so this rule wasn't added" for at least 4 seconds.

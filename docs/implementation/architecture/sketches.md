@@ -134,6 +134,7 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 | `SketchTools` | The project, the view, `SketchValues`; its option is a widget in the view, which it deletes |
 | `SketchPicks` | The project, the view |
 | `SketchMarks` | The rules, the view |
+| `SketchClash` | The rules, `SketchMarks`, the view; its card is a widget in the view, which it deletes |
 | `SketchArrows` | The rules, `SketchPicks`, `SketchMarks`, the view |
 | `SketchConstrain` | The project, the rules, `SketchPicks`, the view; its list of rules is a widget in the view, which it deletes |
 | `SketchEdits` | The project, the view, `SketchValues` |

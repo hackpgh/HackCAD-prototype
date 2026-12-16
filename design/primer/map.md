@@ -45,7 +45,7 @@ DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
 DLG-SHELL-03 | screens | active | 0.5.0 r3 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
-DLG-SKETCH-03 | screens | active | 0.4.0 r1 | - | Conflict card
+DLG-SKETCH-03 | screens | active | 0.8.4 r2 | - | Conflict card
 DLG-SKETCH-04 | screens | active | 0.4.0 r1 | - | Project from part
 DLG-SKETCH-05 | screens | active | 0.4.0 r1 | - | Add or reference chooser
 DLG-WOOD-01 | screens | active | 0.4.0 r1 | - | Cabinet and Drawers
@@ -290,7 +290,7 @@ UXR-SHELL-006 | requirements | active | 0.1.0 r0 | - | Empty panels and recommen
 UXR-SHELL-007 | requirements | active | 0.1.0 r0 | - | The lower-right corner holds overlays
 UXR-SKETCH-001 | requirements | active | 0.1.0 r0 | - | Sketch states never rely on colour
 UXR-SKETCH-002 | requirements | active | 0.1.0 r0 | - | Keys inside sketch mode
-UXR-SKETCH-003 | requirements | active | 0.1.0 r0 | - | Nothing in a sketch changes silently
+UXR-SKETCH-003 | requirements | active | 0.8.4 r1 | - | Nothing in a sketch changes silently
 UXR-SKETCH-004 | requirements | active | 0.1.0 r0 | - | Plain names for sketch items and rules
 UXR-SKETCH-005 | requirements | active | 0.1.0 r0 | - | Linked values light up together
 UXR-WOOD-001 | requirements | active | 0.1.0 r0 | - | Shop words, true sizes

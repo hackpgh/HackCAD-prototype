@@ -1,4 +1,4 @@
-**Requirement.** A rule that is already true because of the others, such as a second horizontal rule on a level line, is not added. A note in the hint bar says so for at least 4 seconds (an assumed time): "Already horizontal, so this rule wasn't added". There is nothing to undo, because nothing changed.
+**Requirement.** A rule that is already true because of the others, such as a second horizontal rule on a level line, is not added. A note in the hint bar says so for at least 4 seconds (an assumed time): "Line 1 is horizontal already, so this rule wasn't added". There is nothing to undo, because nothing changed.
 
 A size that the others already fix is kept as a reference in grey brackets, because the member evidently wants to see it.
 
