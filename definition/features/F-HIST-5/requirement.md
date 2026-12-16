@@ -2,14 +2,14 @@
 id: F-HIST-5
 title: Final result while sketching
 status: active
-version: 0.4.1
-rev: 1
+version: 0.4.4
+rev: 2
 page: FEAT.HIST
 slot: features
 order: 5
 requires: [F-HIST-4, F-FEAT-2]
 source: [SRC-15#p30, SRC-15#p62, SRC-16#p7, SRC-16#p29, SRC-18#p21, SRC-24#p4, SRC-28#p7, SRC-28#p8, SRC-29#p10]
-hash: b88c7a91847e
+hash: 53eb211e2b00
 refs: [UC-1]
 ---
 
@@ -23,3 +23,5 @@ AC2: After a drag pauses for about 150 ms, or a value is typed, the finished par
 AC3: The outline of the faces that changed stays visible, dashed, until the sketch is finished (UC-1).
 AC4: When a rebuild takes longer than about one second, rebuilding waits until the member lets go, and a hint says why (UC-1).
 AC5: If the change makes a later step impossible, the last good solid stays visible and the sketch stays editable (UC-1).
+AC6: Fifty edits made in quick succession give one finished solid, and a result that is out of date by the time it is ready is never shown (UC-1).
+AC7: While the solid is rebuilt, the sketch, the keyboard and the pointer keep answering; nothing in the window waits for the rebuild (UC-1).

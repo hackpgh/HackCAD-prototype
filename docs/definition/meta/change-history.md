@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.4.4 | 2026-12-16 | `FEAT.HIST`, `FEAT.SKT` | definition audit: measurable bars for built features (#178) |
 | 0.4.3 | 2026-12-15 | `FEAT.VIEW` | AC13 measures the buttons for the view, not the cube or the axis widget (#168) |
 | 0.4.2 | 2026-12-15 | `FEAT.VIEW` | Definition audit (#168): F-VIEW-1 view controls stated as capability |
 | 0.4.1 | 2026-12-15 | `FEAT.APP`, `FEAT.HIST`, `FEAT.VIEW` | Definition audit (#168): F-VIEW-1 icon row and SRC-35/36, measurable bars in F-VIEW-1, F-APP-5, F-HIST-5 |

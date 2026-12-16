@@ -10,6 +10,7 @@ order: 7
 requires: [F-FEAT-2, F-FEAT-5, F-HIST-2]
 source: [SRC-15#p7, SRC-15#p19, SRC-16#p21, SRC-18#p25, SRC-24#p12]
 hash: bc37875bd609
+pins: [definition@0.4.4]
 ---
 
 G1: A member cuts a part into pieces that can be printed and put together again accurately.

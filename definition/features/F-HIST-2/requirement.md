@@ -2,14 +2,15 @@
 id: F-HIST-2
 title: Edits keep downstream references; failed rebuild recovery
 status: active
-version: 0.2.0
-rev: 0
+version: 0.4.4
+rev: 1
 page: FEAT.HIST
 slot: features
 order: 2
 requires: [F-HIST-1]
 source: [SRC-15#p3, SRC-15#p9, SRC-15#p17, SRC-15#p45, SRC-15#p57, SRC-15#p58, SRC-15#p60, SRC-15#p61, SRC-16#p6, SRC-16#p11, SRC-16#p13, SRC-16#p14, SRC-25#p5, SRC-25#p8, SRC-28#p5, SRC-29#p7, SRC-29#p9]
-hash: 53771300cce2
+hash: 3807c6181c20
+refs: [UC-1, UC-10, UC-2, UC-3]
 ---
 
 G1: A change early in a design does not silently break, or silently move, the steps that come after it; when a step really cannot be rebuilt, the member can see why and repair it.
@@ -26,4 +27,5 @@ AC4: When the edge a fillet used no longer exists, the fillet shows as failed an
 AC5: Picking a replacement rebuilds the failed step and everything after it in one action that can be undone (UC-2).
 AC6: A fillet that is too large for its edge says so in one sentence and offers a size that works, a way to edit it and a way to suppress it (UC-3) (SRC-16#p11).
 AC7: No failure of a step closes the application, loses a setting of any step, or stops the member from editing, saving or undoing (UC-3) (SRC-15#p57).
+AC8: A part that looks about as much like the old one as another does is not chosen: the step shows the old place and the candidates with how alike each is, and changes nothing until the member accepts one, picks another or keeps the shape; each of these is one undo step (UC-2).
 N1: This is the highest technical risk of the project (SRC-15#p60). The corpus is built from the tutorial models from the first modelling stage onward, and its failures are fixed before features are added (SRC-29#p9).

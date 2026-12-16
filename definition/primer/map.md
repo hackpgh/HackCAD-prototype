@@ -45,10 +45,10 @@ F-FEAT-7 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Split a body
 F-FEAT-8 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Fits and sockets on features
 F-FEAT-9 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Edge profile
 F-HIST-1 | requirements | active | 0.2.0 r0 | FEAT.HIST | Editable history timeline
-F-HIST-2 | requirements | active | 0.2.0 r0 | FEAT.HIST | Edits keep downstream references; failed rebuild recovery
+F-HIST-2 | requirements | active | 0.4.4 r1 | FEAT.HIST | Edits keep downstream references; failed rebuild recovery
 F-HIST-3 | requirements | active | 0.2.0 r0 | FEAT.HIST | Step pictures and Split view
 F-HIST-4 | requirements | active | 0.2.0 r0 | FEAT.HIST | Editing an earlier step
-F-HIST-5 | requirements | active | 0.4.1 r1 | FEAT.HIST | Final result while sketching
+F-HIST-5 | requirements | active | 0.4.4 r2 | FEAT.HIST | Final result while sketching
 F-LIB-1 | requirements | active | 0.2.0 r0 | FEAT.LIB | Built-in library and templates
 F-LIB-2 | requirements | active | 0.2.0 r0 | FEAT.LIB | Insert as Reference, Part or Footprint
 F-LIB-3 | requirements | active | 0.2.0 r0 | FEAT.LIB | Publishing, sample gallery, space library
@@ -74,10 +74,10 @@ F-SKT-11 | requirements | active | 0.2.0 r0 | FEAT.SKT | Linked and interface sk
 F-SKT-2 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch tools
 F-SKT-3 | requirements | active | 0.2.0 r0 | FEAT.SKT | Constraints in plain words
 F-SKT-4 | requirements | active | 0.2.0 r0 | FEAT.SKT | Degrees of freedom shown
-F-SKT-5 | requirements | active | 0.2.0 r0 | FEAT.SKT | Conflict card
-F-SKT-6 | requirements | active | 0.2.0 r0 | FEAT.SKT | Project model edges and part features
+F-SKT-5 | requirements | active | 0.4.4 r1 | FEAT.SKT | Conflict card
+F-SKT-6 | requirements | active | 0.4.4 r1 | FEAT.SKT | Project model edges and part features
 F-SKT-7 | requirements | active | 0.2.0 r0 | FEAT.SKT | Corners panel
-F-SKT-8 | requirements | active | 0.2.0 r0 | FEAT.SKT | Dimensions and dimension styles
+F-SKT-8 | requirements | active | 0.4.4 r1 | FEAT.SKT | Dimensions and dimension styles
 F-SKT-9 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch text
 F-TYPE-1 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Project type at creation, switchable, Show all tools
 F-TYPE-2 | requirements | active | 0.3.1 r1 | FEAT.TYPE | Type profiles as data files

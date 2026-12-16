@@ -10,6 +10,7 @@ order: 6
 requires: [F-FEAT-2, F-HIST-2, F-PRM-1]
 source: [SRC-15#p16, SRC-15#p24, SRC-15#p26, SRC-18#p25, SRC-25#p6, SRC-25#p11, SRC-27#p9, SRC-27#p17]
 hash: 4f348d92259b
+pins: [definition@0.4.4]
 ---
 
 G1: A member draws something once and repeats, mirrors or combines it, and the copies follow the original.

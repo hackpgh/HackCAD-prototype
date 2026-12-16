@@ -10,6 +10,7 @@ order: 4
 requires: [F-HIST-1, F-HIST-2, F-HIST-3]
 source: [SRC-15#p30, SRC-16#p7, SRC-16#p28, SRC-16#p29, SRC-18#p2, SRC-18#p21, SRC-28#p5, SRC-28#p6]
 hash: 9bf7d5687da2
+pins: [definition@0.4.4]
 ---
 
 G1: A member who edits something in the past always knows that they are in the past, what depends on it, and how to get back.

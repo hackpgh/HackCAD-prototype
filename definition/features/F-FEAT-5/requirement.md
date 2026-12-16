@@ -10,6 +10,7 @@ order: 5
 requires: [F-FEAT-2, F-HIST-2, F-PRM-2]
 source: [SRC-15#p16, SRC-18#p25, SRC-20#p10, SRC-20#p11, SRC-22#p8, SRC-27#p16, SRC-27#p17]
 hash: ee729b0bbecf
+pins: [definition@0.4.4]
 ---
 
 G1: A member makes the right hole for a screw or an insert by naming the screw, not by looking up diameters.

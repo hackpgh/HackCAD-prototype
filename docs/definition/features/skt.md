@@ -1,8 +1,8 @@
 ---
 title: "Features: Sketching"
-def_version: 0.2.0
+def_version: 0.4.4
 status: draft
-updated: 2026-12-14
+updated: 2026-12-16
 page_id: FEAT.SKT
 ---
 
@@ -140,7 +140,7 @@ A rule that only repeats what is already true is dropped with a brief note.
 
 ### F-SKT-6 — Project model edges and part features
 
-**Requires:** F-SKT-1, F-SKT-3
+**Requires:** F-SKT-1, F-SKT-3, F-HIST-2
 
 **Problem.** Parts must fit bought parts. Measuring a motor's hole pattern and typing it again is slow, and the copy is wrong the moment the motor changes.
 
@@ -302,4 +302,6 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

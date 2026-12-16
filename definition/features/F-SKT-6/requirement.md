@@ -2,14 +2,15 @@
 id: F-SKT-6
 title: Project model edges and part features
 status: active
-version: 0.2.0
-rev: 0
+version: 0.4.4
+rev: 1
 page: FEAT.SKT
 slot: features
 order: 6
 source: [SRC-15#p14, SRC-15#p15, SRC-15#p26, SRC-18#p18, SRC-18#p32, SRC-22#p6, SRC-27#p6, SRC-27#p8]
-requires: [F-SKT-1, F-SKT-3]
-hash: 36abddd1a038
+requires: [F-SKT-1, F-SKT-3, F-HIST-2]
+hash: dc576d04ce63
+refs: [UC-1, UC-2]
 ---
 
 G1: New geometry lines up with real parts because it is taken from them, not measured.

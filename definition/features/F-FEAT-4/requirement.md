@@ -10,6 +10,7 @@ order: 4
 requires: [F-FEAT-2, F-FEAT-7, F-HIST-2]
 source: [SRC-15#p16, SRC-15#p28, SRC-18#p25, SRC-18#p33, SRC-19#p15, SRC-22#p10, SRC-24#p7, SRC-24#p8, SRC-25#p8]
 hash: 280e7ba3c9c7
+pins: [definition@0.4.4]
 ---
 
 G1: A member hollows a solid to an even wall, or gets a complete two-part case, without knowing the right order of tools.

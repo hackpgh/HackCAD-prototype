@@ -1,8 +1,8 @@
 ---
 title: "Features: History and rebuild"
-def_version: 0.4.1
+def_version: 0.4.4
 status: draft
-updated: 2026-12-15
+updated: 2026-12-16
 page_id: FEAT.HIST
 ---
 
@@ -156,6 +156,8 @@ A step that fails for any other reason behaves in the same way: the problem is o
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
 | 0.4.1 | 2026-12-15 | audit (#168): F-VIEW-1 cites SRC-35 and SRC-36, gains the icon row (C8, AC9-AC12) as built; smoothness and typical part replaced by 60 fps at 500,000 triangles; F-APP-5 AC5 gets the 1280 x 800 window; F-HIST-5 C2 and C4 get 150 ms and 1 second |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.1 | 2026-12-15 | audit (#168): F-VIEW-1 cites SRC-35 and SRC-36, gains the icon row (C8, AC9-AC12) as built; smoothness and typical part replaced by 60 fps at 500,000 triangles; F-APP-5 AC5 gets the 1280 x 800 window; F-HIST-5 C2 and C4 get 150 ms and 1 second |
 | 0.2.0 | 2026-12-14 | Page created |

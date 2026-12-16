@@ -10,6 +10,7 @@ order: 2
 source: [SRC-15#p8, SRC-15#p20, SRC-16#p24, SRC-22#p8, SRC-22#p15]
 requires: [F-SKT-8, F-FEAT-5]
 hash: fc0013f0c1e2
+pins: [definition@0.4.4]
 ---
 
 G1: "22 mm" does not say whether a bearing must slide in or be pressed in; the shop needs the allowed range.

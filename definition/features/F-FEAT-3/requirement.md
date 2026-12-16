@@ -10,6 +10,7 @@ order: 3
 requires: [F-FEAT-2, F-HIST-2]
 source: [SRC-15#p16, SRC-15#p40, SRC-15#p61, SRC-16#p11, SRC-18#p24, SRC-18#p33, SRC-19#p14, SRC-22#p8, SRC-24#p6, SRC-25#p10]
 hash: 0d5ce4711522
+pins: [definition@0.4.4]
 ---
 
 G1: A member rounds or bevels many edges in one step, with a few named sizes, and gets clean corners.
