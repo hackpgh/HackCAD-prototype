@@ -7,9 +7,13 @@
 namespace sketch::detail {
 
 std::optional<Eigen::VectorXd> least_change(const Eigen::SparseMatrix<double> &jacobian, const Eigen::VectorXd &residual) {
+    return damped_change(jacobian, residual, 1e-12); // rules that say the same thing again make J J^T singular
+}
+
+std::optional<Eigen::VectorXd> damped_change(const Eigen::SparseMatrix<double> &jacobian, const Eigen::VectorXd &residual, double damping) {
     Eigen::SparseMatrix<double> normal = jacobian * jacobian.transpose();
     for (Eigen::Index r = 0; r < normal.rows(); ++r)
-        normal.coeffRef(r, r) += 1e-12; // rules that say the same thing again make J J^T singular
+        normal.coeffRef(r, r) += damping;
     Eigen::SimplicialLDLT<Eigen::SparseMatrix<double>> ldlt(normal);
     if (ldlt.info() != Eigen::Success)
         return std::nullopt;

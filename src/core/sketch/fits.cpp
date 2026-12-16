@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <functional>
 #include <iterator>
 #include <numbers>
 #include <set>
@@ -347,8 +348,12 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
         const auto part = hanging_on(out.sketch, entities_of(added));
         const bool large = part.entities.size() > LARGE, nearby = large && fight_nearby(out.sketch, added);
         auto done = nearby ? std::nullopt : solved(part, added[0], false);
-        if (!done && large && !nearby && !wish.single && !contradicted(part, added[0]))
-            done = solved(part, added[0], true);
+        bool sure = !large || nearby || wish.single;
+        if (!done && !sure) {
+            auto verdict = judged(part, added[0]);
+            done = std::move(verdict.done);
+            sure = verdict.sure;
+        }
         if (!done) {
             if (wish.single)
                 return Clash{};
@@ -359,7 +364,9 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
                 auto made = add_rule(sketch, other, length, words);
                 return std::holds_alternative<Ruled>(made) ? std::optional(std::move(std::get<Ruled>(made).sketch)) : std::nullopt;
             };
-            return explained(before, added, asked.was, without, length, words);
+            const auto whole = [&] { return (done = solved(part, added[0], true)).has_value(); };
+            if (auto clash = explained(before, added, asked.was, wish.ways ? without : Without{}, sure ? std::function<bool()>{} : whole, length, words))
+                return std::move(*clash);
         }
         put_back(out.sketch, *done);
     }

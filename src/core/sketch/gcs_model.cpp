@@ -25,8 +25,10 @@ Model::Model(const Sketch &sketch, std::size_t extra) : sketch_(sketch) {
     values_.reserve(room);
     offsets_.reserve(sketch.entities.size());
     shapes_.reserve(sketch.entities.size());
-    for (const auto &e : sketch.entities)
+    for (const auto &e : sketch_.entities) {
+        places_.emplace(e.id, places_.size());
         add_entity(e);
+    }
     for (std::size_t i = 0; i < sketch.constraints.size(); ++i)
         if (sketch.constraints[i].driving)
             add_rules(*this, sketch.constraints[i], static_cast<int>(i) + 1);
@@ -69,6 +71,61 @@ bool Model::newton(const Sketch *before) {
             change = std::move(*least);
         return false;
     });
+}
+
+
+bool Model::patient(std::vector<std::string> &fighting) {
+    const auto now = [&] {
+        Eigen::VectorXd out(static_cast<Eigen::Index>(unknowns_.size()));
+        for (std::size_t j = 0; j < unknowns_.size(); ++j)
+            out(static_cast<Eigen::Index>(j)) = *unknowns_[j];
+        return out;
+    };
+    const auto put = [&](const Eigen::VectorXd &values) {
+        for (std::size_t j = 0; j < unknowns_.size(); ++j)
+            *unknowns_[j] = values(static_cast<Eigen::Index>(j));
+    };
+    const Eigen::VectorXd was = now();
+    Eigen::VectorXd kept = was, residual, next;
+    Eigen::SparseMatrix<double> jacobian, ahead;
+    linearise(jacobian, residual);
+    double damping = 1e-3, tried = INFINITY;
+    int still = 0;
+    for (int step = 0; step < patient_steps && still < 3 && residual.size() > 0 && residual.allFinite(); ++step) {
+        if (const double most = residual.lpNorm<Eigen::Infinity>(); most < 0.1 * tried) {
+            if (newton(nullptr))
+                return true;
+            tried = most;
+        }
+        const double far = residual.squaredNorm();
+        bool nearer = false;
+        while (!nearer && damping < 1e9) {
+            const auto change = detail::damped_change(jacobian, residual, damping);
+            if (!change || !change->allFinite())
+                break;
+            put(kept + *change);
+            linearise(ahead, next);
+            nearer = next.allFinite() && next.squaredNorm() < far;
+            damping *= nearer ? 0.2 : 8;
+        }
+        if (!nearer)
+            break;
+        kept = now();
+        still = next.squaredNorm() > (1 - 1e-6) * far ? still + 1 : 0;
+        std::swap(residual, next);
+        std::swap(jacobian, ahead);
+    }
+    if (residual.size() > 0 && residual.allFinite()) {
+        GCS::VEC_I tags;
+        const double least = 1e-3 * residual.lpNorm<Eigen::Infinity>();
+        Eigen::Index row = 0;
+        for (auto *rule : rules_)
+            if (rule->getTag() >= 0 && std::abs(residual(row++)) > least)
+                tags.push_back(rule->getTag());
+        fighting = ids_of(std::move(tags));
+    }
+    put(was);
+    return false;
 }
 
 
@@ -291,9 +348,8 @@ std::optional<Eigen::MatrixXd> Model::motions_of(std::size_t i, const Eigen::Mat
 
 
 std::size_t Model::index_of(const std::string &id) const {
-    for (std::size_t i = 0; i < sketch_.entities.size(); ++i)
-        if (sketch_.entities[i].id == id)
-            return i;
+    if (const auto found = places_.find(id); found != places_.end())
+        return found->second;
     throw std::logic_error("sketch solver: no entity " + id);
 }
 

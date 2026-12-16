@@ -27,6 +27,7 @@ struct Solution {
     Status status = Status::failed;
     Sketch sketch;      ///< The new positions, or the old ones when it did not solve.
     std::string reason; ///< Why not, when it did not.
+    std::vector<std::string> fighting = {}; ///< Of solve_patiently(), when it did not: IDs of the constraints that contradict each other.
 };
 
 /** Solves a sketch. The same sketch gives the same numbers, to the bit. */
@@ -34,6 +35,9 @@ Solution solve(const Sketch &sketch);
 
 /** The same much faster for a large sketch, but from further away it finds a solution less often. */
 Solution solve_quick(const Sketch &sketch);
+
+/** Like solve_quick(), but from further away and with more steps. */
+Solution solve_patiently(const Sketch &sketch);
 
 /**
  * IDs of the constraints that contradict each other where the geometry is now. Much sooner known than Analysis::conflicting, but only

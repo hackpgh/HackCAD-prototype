@@ -145,7 +145,8 @@ Outcome add_rule(const Model &before, const json::Value &args) {
     Kept kept;
     return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) -> Changed {
         auto with = was;
-        const auto wish = wish_of(work.args, with);
+        auto wish = wish_of(work.args, with);
+        wish.ways = false; // a refusal says only why
         auto made = sketch::add_rule(with, wish, length_of(before));
         if (auto *clash = std::get_if<sketch::Clash>(&made))
             return Refusal{std::move(clash->why)};

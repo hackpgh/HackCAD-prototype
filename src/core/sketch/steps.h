@@ -18,6 +18,9 @@ namespace sketch::detail {
  */
 std::optional<Eigen::VectorXd> least_change(const Eigen::SparseMatrix<double> &jacobian, const Eigen::VectorXd &residual);
 
+/** The same with steps that are the shorter the larger `damping` is (Levenberg and Marquardt). */
+std::optional<Eigen::VectorXd> damped_change(const Eigen::SparseMatrix<double> &jacobian, const Eigen::VectorXd &residual, double damping);
+
 /**
  * A change that moves the numbers in columns `x` and `y` by (dx, dy) as far as the constraints allow to first order
  * (J d = 0), everything else as little as it may: min |d_x - dx|^2 + |d_y - dy|^2 + e |d|^2, from its quasi-definite KKT

@@ -43,6 +43,14 @@ double size_of(const Entity &one) {
                                                                : 1;
 }
 
+/** Whether something of a sketch has been solved away. */
+bool shrunk(const Sketch &before, const Sketch &after) {
+    for (std::size_t i = 0; i < before.entities.size(); ++i)
+        if (size_of(after.entities[i]) < GONE * size_of(before.entities[i]))
+            return true;
+    return false;
+}
+
 /**
  * The same a little out of place. From a line that is exactly upright the solver finds no way to lay it down: to either
  * side is as good as to the other.
@@ -138,6 +146,27 @@ class Fight {
                 reach(id);
     }
 
+    /**
+     * Whether the thorough solver says too that the new rules fight with some of the lines looked at so far. Of a large sketch that is
+     * much sooner known than by solving all of it.
+     */
+    bool proven() const {
+        if (fought_.empty())
+            return false;
+        const auto count = [](const Set &one) { return std::count(one.begin(), one.end(), true); };
+        const auto &smallest = *std::min_element(fought_.begin(), fought_.end(), [&](const Set &a, const Set &b) { return count(a) < count(b); });
+        Lines few;
+        for (std::size_t i = 0; i < smallest.size(); ++i)
+            if (smallest[i])
+                few.push_back(&lines_[i]);
+        auto part = made_of(few);
+        if (part.entities.size() > 2 * LARGE) { // the joints are all in it still
+            few = least({}, few);
+            part = made_of(few);
+        }
+        return part.entities.size() <= 2 * LARGE && !solved(part, added_[0], true);
+    }
+
     /** A set of lines that cannot all hold beside the new rules, of which each one gone makes the others hold; without those in `gone`. */
     Lines against(const std::vector<std::string> &gone) const {
         for (std::size_t count = NEAR;; count *= 2) {
@@ -152,7 +181,8 @@ class Fight {
                 continue;
             }
             if (sizes.size() + others.size() + joints.size() > MANY) {
-                const auto blamed = contradicting(made_of(joined(joined(joints, others), sizes)));
+                const auto all = made_of(joined(joined(joints, others), sizes));
+                const auto blamed = contradicting(all);
                 const auto only = [&](const Lines &from) {
                     Lines out;
                     std::copy_if(from.begin(), from.end(), std::back_inserter(out), [&](const Row *line) {
@@ -182,6 +212,31 @@ class Fight {
                 return least(joints, candidates);
             return hold({}) ? least({}, joined(candidates, joints)) : Lines{};
         }
+    }
+
+    /**
+     * What has to go with a line to make room for the new rules; empty when it is more than `most`. Of the lines from the oldest to the
+     * newest all are kept that hold beside those kept before them.
+     */
+    Lines room(const Row &line, std::size_t most) const {
+        Lines kept, going{&line};
+        for (const auto &one : lines_)
+            if (one.driving && &one != &line)
+                kept.push_back(&one);
+        while (!hold(kept)) {
+            if (going.size() == most)
+                return {};
+            std::size_t holds = 0, fights = kept.size(); // so many of them do
+            while (fights - holds > 1) {
+                const auto half = (holds + fights) / 2;
+                (hold(Lines(kept.begin(), kept.begin() + static_cast<std::ptrdiff_t>(half))) ? holds : fights) = half;
+            }
+            if (fights == 0)
+                return {};
+            going.push_back(kept[fights - 1]);
+            kept.erase(kept.begin() + static_cast<std::ptrdiff_t>(fights - 1));
+        }
+        return going;
     }
 
   private:
@@ -222,8 +277,45 @@ class Fight {
         return out;
     }
 
-    /** Whether the new rules can hold beside some lines with nothing else there. */
-    bool hold(const Lines &lines) const { return solved(made_of(lines), added_[0], false).has_value(); }
+    /**
+     * Whether the new rules can hold beside some lines with nothing else there. What holds still does with fewer lines, and what does
+     * not hold does not with more, so most answers are known from those before.
+     */
+    bool hold(const Lines &lines) const {
+        const auto set = set_of(lines);
+        if (std::any_of(held_.begin(), held_.end(), [&](const Set &one) { return within(set, one); }))
+            return true;
+        if (std::any_of(fought_.begin(), fought_.end(), [&](const Set &one) { return within(one, set); }))
+            return false;
+        const auto part = made_of(lines);
+        const bool holds = solved(part, added_[0], false).has_value();
+        if (holds) {
+            held_.push_back(set);
+        } else {
+            std::set<std::string_view> in; // only what hangs on the new rules is in the fight
+            for (const auto &rule : part.constraints)
+                in.insert(rule.id);
+            Lines some;
+            std::copy_if(lines.begin(), lines.end(), std::back_inserter(some), [&](const Row *line) { return in.count(line->rules[0]) > 0; });
+            fought_.push_back(set_of(some));
+        }
+        return holds;
+    }
+
+    /** Some lines by their places in the list, a bit for each. */
+    using Set = std::vector<bool>;
+    Set set_of(const Lines &lines) const {
+        Set set(lines_.size());
+        for (const auto *line : lines)
+            set[static_cast<std::size_t>(line - lines_.data())] = true;
+        return set;
+    }
+    static bool within(const Set &few, const Set &many) {
+        for (std::size_t i = 0; i < few.size(); ++i)
+            if (few[i] && !many[i])
+                return false;
+        return true;
+    }
 
     /** What hangs on the new rules through some lines. */
     Sketch made_of(const Lines &lines) const {
@@ -258,6 +350,7 @@ class Fight {
     const Rules &added_;
     const std::vector<Row> &lines_;
     std::map<std::string, const Constraint *> rules_;
+    mutable std::vector<Set> held_, fought_; ///< Lines of which it is known whether they hold.
     std::vector<std::string> reached_; ///< What hangs together with the new rules, outwards from them.
 };
 
@@ -371,12 +464,7 @@ std::optional<Sketch> solved(const Sketch &part, const Constraint &added, bool t
     const bool large = part.entities.size() > LARGE;
     const auto tried = [&](const Sketch &from, bool quick) -> std::optional<Sketch> {
         auto result = quick ? solve_quick(from) : solve(from);
-        if (result.status != Status::solved)
-            return {};
-        for (std::size_t i = 0; i < part.entities.size(); ++i)
-            if (size_of(result.sketch.entities[i]) < GONE * size_of(part.entities[i]))
-                return {};
-        return std::move(result.sketch);
+        return result.status == Status::solved && !shrunk(part, result.sketch) ? std::optional(std::move(result.sketch)) : std::nullopt;
     };
     if (const auto other = turned(part, added))
         if (auto done = tried(*other, large))
@@ -386,6 +474,27 @@ std::optional<Sketch> solved(const Sketch &part, const Constraint &added, bool t
     if (auto done = tried(nudged(part), large))
         return done;
     return large && thorough ? tried(part, false) : std::nullopt;
+}
+
+Verdict judged(const Sketch &part, const Constraint &added) {
+    const auto fight = [&](const std::vector<std::string> &blamed) {
+        if (blamed.empty())
+            return false;
+        auto some = part;
+        std::erase_if(some.constraints, [&](const Constraint &rule) { return rule.id != added.id && !has(blamed, rule.id); });
+        std::erase_if(some.constraints, [&, before = some](const Constraint &rule) { return problem(before, rule).has_value(); });
+        const auto few = hanging_on(some, entities_of({added}));
+        return few.entities.size() <= LARGE && !solved(few, added, false);
+    };
+    if (fight(contradicting(part)))
+        return {{}, true};
+    auto result = solve_patiently(nudged(part));
+    if (result.status != Status::solved) {
+        return {{}, fight(result.fighting)};
+    }
+    if (shrunk(part, result.sketch))
+        return {{}, true};
+    return {std::move(result.sketch), true};
 }
 
 bool fight_nearby(const Sketch &sketch, const Rules &added) {
@@ -407,17 +516,6 @@ bool fight_nearby(const Sketch &sketch, const Rules &added) {
     return !solved(hanging_on(some, ids), added[0], false);
 }
 
-bool contradicted(const Sketch &part, const Constraint &added) {
-    const auto blamed = contradicting(part);
-    if (blamed.empty())
-        return false;
-    auto some = part;
-    std::erase_if(some.constraints, [&](const Constraint &rule) { return rule.id != added.id && !has(blamed, rule.id); });
-    std::erase_if(some.constraints, [&, before = some](const Constraint &rule) { return problem(before, rule).has_value(); });
-    const auto few = hanging_on(some, entities_of({added}));
-    return few.entities.size() <= LARGE && !solved(few, added, false);
-}
-
 std::vector<std::string> entities_of(const Rules &rules) {
     std::vector<std::string> ids;
     for (const auto &rule : rules)
@@ -427,11 +525,14 @@ std::vector<std::string> entities_of(const Rules &rules) {
     return ids;
 }
 
-Clash explained(const Sketch &sketch, const Rules &added, std::optional<double> was, const Without &without, const Length &length, const Words &words) {
+std::optional<Clash> explained(const Sketch &sketch, const Rules &added, std::optional<double> was, const Without &without,
+                               const std::function<bool()> &holds, const Length &length, const Words &words) {
     const Names names(sketch, words);
     const auto lines = rows(sketch, names, length, words);
     const Fight fight(sketch, added, lines);
     const auto against = fight.against({});
+    if (holds && !fight.proven() && holds())
+        return {};
     const auto said = sentence(added[0], sketch, names, length, words);
     Clash out;
     auto full = sketch;
@@ -489,20 +590,42 @@ Clash explained(const Sketch &sketch, const Rules &added, std::optional<double> 
     }
     for (const auto &piece : out.said)
         out.why += piece.text;
+    if (!without)
+        return out;
 
-    // Each line alone makes room, unless the new rule fights somewhere else too: then more has to go.
+    // Each line alone makes room, unless the new rule fights somewhere else too: then more has to go. What was added last goes first.
+    auto order = against;
+    std::sort(order.begin(), order.end(), std::greater<>()); // the lines are in the order in which they were added
     std::set<std::vector<std::string>> known;
-    for (const auto *line : against) {
+    std::optional<Fight> fresh;
+    for (const auto *line : order) {
         if (out.ways.size() == WAYS)
             break;
         Lines going{line};
         auto ids = line->rules;
         auto then = without(ids);
+        if (!then) {
+            going = fight.room(*line, GOING);
+            ids.clear();
+            for (const auto *one : going)
+                ids.insert(ids.end(), one->rules.begin(), one->rules.end());
+            if (!ids.empty())
+                then = without(ids);
+            auto sorted = ids;
+            std::sort(sorted.begin(), sorted.end());
+            if (!then || known.count(sorted)) {
+                going = {line};
+                ids = line->rules;
+                then.reset();
+            }
+        }
+        if (!then && !fresh) // what was learnt from room is not asked again: the solver answers a little differently from other places
+            fresh.emplace(sketch, added, lines);
         while (!then && going.size() < GOING) {
-            const auto more = fight.against(ids);
+            const auto more = fresh->against(ids);
             if (more.empty())
                 break;
-            going.push_back(*std::max_element(more.begin(), more.end())); // the lines are in the order in which they were added
+            going.push_back(*std::max_element(more.begin(), more.end()));
             ids.insert(ids.end(), going.back()->rules.begin(), going.back()->rules.end());
             then = without(ids);
         }
@@ -516,14 +639,6 @@ Clash explained(const Sketch &sketch, const Rules &added, std::optional<double> 
             texts.push_back(inside(*one));
         out.ways.push_back({std::move(ids), list(texts, texts.size()), std::move(*then)});
     }
-    const auto last = [&](const Way &way) {
-        std::size_t place = 0;
-        for (std::size_t i = 0; i < sketch.constraints.size(); ++i)
-            if (has(way.rules, sketch.constraints[i].id))
-                place = i;
-        return place;
-    };
-    std::stable_sort(out.ways.begin(), out.ways.end(), [&](const Way &a, const Way &b) { return last(a) > last(b); });
     return out;
 }
 

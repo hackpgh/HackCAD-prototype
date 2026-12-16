@@ -309,7 +309,8 @@ json::Value read_rule(const Session &session, const json::Value &given) {
     if (const auto *refused = std::get_if<Refusal>(&read))
         return problem(refused->reason);
     auto was = std::get<sketch::Sketch>(read);
-    const auto wish = sketch_commands::wish_of(args, was);
+    auto wish = sketch_commands::wish_of(args, was);
+    wish.ways = false; // only why
     const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(model));
     if (const auto *clash = std::get_if<sketch::Clash>(&made)) {
         json::Object out{{"problem", {clash->why}}};

@@ -51,11 +51,12 @@ std::optional<Sketch> solved(const Sketch &part, const Constraint &added, bool t
 /** Whether the new rules, which the sketch has already, fight with what is close by. Much sooner known than for a whole large sketch. */
 bool fight_nearby(const Sketch &sketch, const std::vector<Constraint> &added);
 
-/**
- * Whether the new rule, which the part has already, contradicts a few others of the part that hang together. Like fight_nearby(), but
- * however far apart they are; false when it is not sure.
- */
-bool contradicted(const Sketch &part, const Constraint &added);
+/** What is known of a large part that solved() has no quick solution for. */
+struct Verdict {
+    std::optional<Sketch> done; ///< The solution, when there is one after all.
+    bool sure;                  ///< Whether the rest of it needs no other look.
+};
+Verdict judged(const Sketch &part, const Constraint &added);
 
 /** The entities that some rules name, each once. */
 std::vector<std::string> entities_of(const std::vector<Constraint> &rules);
@@ -64,9 +65,11 @@ std::vector<std::string> entities_of(const std::vector<Constraint> &rules);
 using Without = std::function<std::optional<Sketch>(const std::vector<std::string> &)>;
 
 /**
- * Explains why `added` cannot hold in `sketch`, which is without them. `was` is the size that the first one had or has now.
+ * Explains why `added` cannot hold in `sketch`, which is without them. `was` is the size that the first one had or has now. Without
+ * `without` no ways out are looked for. When `holds` is given, a fight is not yet sure: unless the thorough solver shows it in a part,
+ * `holds` is asked, and when it finds a solution of the whole after all there is no clash.
  */
-Clash explained(const Sketch &sketch, const std::vector<Constraint> &added, std::optional<double> was, const Without &without, const Length &length,
-                const Words &words);
+std::optional<Clash> explained(const Sketch &sketch, const std::vector<Constraint> &added, std::optional<double> was, const Without &without,
+                               const std::function<bool()> &holds, const Length &length, const Words &words);
 
 } // namespace sketch

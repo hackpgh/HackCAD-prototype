@@ -56,6 +56,17 @@ Solution solve_quick(const Sketch &sketch) {
     return {Status::solved, model.result(), {}};
 }
 
+Solution solve_patiently(const Sketch &sketch) {
+    count(sketch, false);
+    if (auto found = problem(sketch))
+        return {Status::rejected, sketch, *found};
+    Model model(sketch, 0);
+    std::vector<std::string> fighting;
+    if (!model.patient(fighting))
+        return {Status::failed, sketch, {}, std::move(fighting)};
+    return {Status::solved, model.result(), {}};
+}
+
 std::vector<std::string> unmet(const Sketch &sketch) { return problem(sketch) ? std::vector<std::string>{} : Model(sketch, 0).unmet(); }
 
 std::vector<std::string> contradicting(const Sketch &sketch) {

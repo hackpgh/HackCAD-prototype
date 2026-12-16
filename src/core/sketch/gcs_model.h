@@ -33,6 +33,8 @@ namespace sketch::gcs {
 inline constexpr double tolerance = 1e-6; // mm and rad (R-SKT-001 C3)
 inline constexpr double seen_miss = 1e-4;  // mm and rad: a constraint that misses by more is not met, however the numbers were rounded
 inline constexpr int most_iterations = 100; // R-SKT-001 C4
+/** So many damped steps Model::patient() takes at the most. */
+inline constexpr int patient_steps = 100;
 inline constexpr int newton_steps = 8;             // of Model::newton()
 inline constexpr int closest_rounds = 40;          // of Model::closest()
 inline constexpr double newton_tolerance = 1e-10; // of each rule's error, as PlaneGCS's DogLeg
@@ -76,6 +78,10 @@ class Model {
      * PlaneGCS's dense DogLeg on a large sketch (R-SKT-004). Keeps the result when it holds, as solve() does.
      */
     bool newton(const Sketch *before);
+
+    /** Solves from further away than newton() does, with damped steps that always lessen the errors, until they lessen no more. Then
+     * `fighting` gets the constraints that are still in error, which are those that contradict each other there. */
+    bool patient(std::vector<std::string> &fighting);
 
     /**
      * Brings the point (x, y) as close to (to_x, to_y) as the constraints allow (R-SKT-003 C1), by gradient projection:
@@ -182,6 +188,7 @@ class Model {
     template <typename Next> bool iterate(const Sketch *before, Next next);
 
     Sketch sketch_;
+    std::unordered_map<std::string_view, std::size_t> places_; // of the entities, by their IDs in sketch_
     std::vector<double> values_;
     std::vector<std::size_t> offsets_;
     std::vector<std::size_t> first_unknown_;

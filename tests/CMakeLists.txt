@@ -13,6 +13,7 @@ add_executable(core_tests core/attach_test.cpp core/document_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
     core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
+    core/clash_wishes.h core/sketch_clash_wishes_test.cpp
     core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
     core/sketch_commands_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_test.cpp
@@ -33,6 +34,11 @@ target_compile_definitions(naming_tests PRIVATE "HACKCAD_CORPUS=\"${CMAKE_CURREN
 target_include_directories(naming_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(naming_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(naming_tests)
+
+# All 440 random wishes of core/clash_wishes.h with how long each takes (#177); built with the tests, run by hand: about 45 s.
+add_executable(sketch_clash_wishes core/sketch_clash_wishes.cpp core/clash_wishes.h)
+target_include_directories(sketch_clash_wishes PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(sketch_clash_wishes PRIVATE hackcad_core hackcad_warnings)
 
 # How long a drag step of a 200-entity sketch takes (R-SKT-004); a build with sanitizers runs it but does not time it.
 # tools/benchmarks.py compares what it writes with a recorded baseline.

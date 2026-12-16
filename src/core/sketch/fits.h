@@ -52,6 +52,7 @@ struct Wish {
     int turned = 0;                       ///< Of a new angle: as Constraint has it.
     std::optional<std::array<double, 2>> label = {}; ///< Of a new dimension: where its label stands.
     bool single = false;                  ///< Only whether it can be; a clash is not explained.
+    bool ways = true;                     ///< Whether a clash says what makes room for it, which takes the longest.
 };
 
 /**
