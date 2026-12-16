@@ -126,7 +126,7 @@ A new palette reaches open windows only while the event loop runs. A test that c
   still empty. SCR-SHELL-03 is drawn with a tool that no issue has built yet; the test builds a stand-in.
 - The screens with the 3D view are not checked on a computer without a graphics device; the report says so. Their picture shows two boards
   instead of the mockup's model, which no command can make yet.
-- The mockup of SCR-SHELL-06 shows the bottom view, which is not built as drawn there.
+- The mockup of SCR-SHELL-06 shows the bottom view of a plate with a slot. The state `bottom view` of the check has two boards instead.
 - Greyed-out words that Qt draws, such as those of a disabled button, have less than 4.5:1 in the light and the dark theme.
 - The states preview and error of a face have no look yet, because nothing shows them (R-APP-026.C5).
 - The change of theme is tested only on a computer with a display.

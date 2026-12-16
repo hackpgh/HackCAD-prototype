@@ -2,19 +2,19 @@
 id: A-REND-1
 title: Viewport renderer
 status: active
-version: 0.10.1
-rev: 2
+version: 0.10.12
+rev: 3
 page: ARCH.1
 slot: elements
 order: 22
 level: container
 realizes: [F-VIEW-1, F-VIEW-2, F-VIEW-3, F-VIEW-4, F-VIEW-6, F-HIST-3, F-HIST-5, F-FEAT-2, F-CAM-4]
-hash: d5762e1887b1
+hash: 9ea7fc4d8e00
 refs: [A-API-1]
 ---
 
 P1: provides: `start(window)` and `draw(scene, view)` — draw into a window the shell owns, at the size and scale given with each view
-P2: provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts, toolpaths, height fields and display modes are not built yet
+P2: provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; ghost previews, toolpaths, height fields and display modes are not built yet
 P3: provides: camera — orbit, pan, zoom, trackball turning and tilt, standard views, perspective and orthographic; linked cameras are not built yet
 P4: provides: `pick(camera, size, point)` of the scene — the vertex, edge or face under the pointer by name, the point of a face, and the bodies inside a rectangle
 P5: provides: `picture(scene, view)` — off-screen pictures, used by tests and where there is no display window; history step pictures and thumbnails are not built yet

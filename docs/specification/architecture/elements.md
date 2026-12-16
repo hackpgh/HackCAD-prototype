@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.11
+spec_version: 0.10.12
 status: draft
 updated: 2026-12-16
 page_id: ARCH.1
@@ -757,14 +757,14 @@ It draws shaded faces and edge lines, ghost previews, sketch overlays, section c
 
 Large models are kept smooth by drawing repeated parts once with many transforms and by switching distant parts to lighter meshes.
 
-**As built.** `src/render` holds the camera, the scene with its picking (neither knows WebGPU), the flat drawings of grids and sketches (`drawing.*`), and `renderer.cpp`, the only file that knows WebGPU and Dawn. A view is a camera, a size, an interface scale, a style, the hovered and selected items, up to eight layers, and areas and pictures over the model; the shell draws its view cube, axis widget and other labels as such pictures and areas. Shaded faces and edges are drawn; sections, see-through parts, materials, instancing, lighter meshes for distant parts and the other display modes wait for their stages.
+**As built.** `src/render` holds the camera, the scene with its picking (neither knows WebGPU), the flat drawings of grids and sketches (`drawing.*`), the search for the edges that the bottom view shows as ghosts (`ghosts.*`), which reads the meshes only, and `renderer.cpp`, the only file that knows WebGPU and Dawn. A view is a camera, a size, an interface scale, a style, the hovered and selected items, up to 24 layers, and areas and pictures over the model; the shell draws its view cube, axis widget and other labels as such pictures and areas. Shaded faces and edges are drawn; sections, see-through parts, materials, instancing, lighter meshes for distant parts and the other display modes wait for their stages.
 
 **Level.** container · **Realizes.** F-VIEW-1, F-VIEW-2, F-VIEW-3, F-VIEW-4, F-VIEW-6, F-HIST-3, F-HIST-5, F-FEAT-2, F-CAM-4
 
 | | Statement |
 |---|---|
 | P1 | provides: `start(window)` and `draw(scene, view)` — draw into a window the shell owns, at the size and scale given with each view |
-| P2 | provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts, toolpaths, height fields and display modes are not built yet |
+| P2 | provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; ghost previews, toolpaths, height fields and display modes are not built yet |
 | P3 | provides: camera — orbit, pan, zoom, trackball turning and tilt, standard views, perspective and orthographic; linked cameras are not built yet |
 | P4 | provides: `pick(camera, size, point)` of the scene — the vertex, edge or face under the pointer by name, the point of a face, and the bodies inside a rectangle |
 | P5 | provides: `picture(scene, view)` — off-screen pictures, used by tests and where there is no display window; history step pictures and thumbnails are not built yet |
@@ -918,6 +918,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.7 | 2026-12-16 | as built: how a screen is opened by the tests that look at all screens is registered in one file per screen (#171) |
@@ -935,6 +936,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.7 | 2026-12-16 | as built: how a screen is opened by the tests that look at all screens is registered in one file per screen (#171) |
 | 0.10.6 | 2026-12-16 | as built (#18): the arrows (one for each direction, at most 12, none for a size), the words in the hint bar, Lock position on a shape or an empty place, the rebuild time after the message of the status bar, and what the solver says of whole shapes |

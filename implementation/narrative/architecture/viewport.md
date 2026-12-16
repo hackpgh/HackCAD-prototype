@@ -5,7 +5,7 @@ title: 3D view
 # 3D view
 
 How the model gets onto the screen, how the camera moves and how something is selected. It realizes A-REND-1 and part of A-UI-1
-as far as they are built, and implements R-VIEW-001, R-VIEW-002, R-VIEW-003, R-VIEW-013, R-VIEW-014 and R-VIEW-015.
+as far as they are built, and implements R-VIEW-001 to R-VIEW-004, R-VIEW-013, R-VIEW-014 and R-VIEW-015.
 
 On 14 December 2026 every test of the 3D view passed on GitHub's Mac, Windows and Linux computers (run 49374607812) and on a Mac here.
 GitHub's Windows and Linux computers have no graphics hardware and draw with the processor: 500,000 triangles take 144 ms a picture on
@@ -35,8 +35,10 @@ flowchart TD
 | `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |
 | `src/render/vec.h` | `Vec2` and `Vec3`: points and directions in millimetres or pixels |
 | `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch |
+| `src/render/ghosts.h` | `find_ghosts()`: the edges of the top that the model hides from below; `dashes()`: lines cut into dashes |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/view_layer.h` | `ViewLayer` and `ViewLayers`: what works in the view on top of the camera, [in which order](#layers) |
+| `src/shell/bottom_view.h` | `BottomView`: the label, the marks and the ghosts of the [view from below](#the-view-from-below), SCR-SHELL-06.E4, E5 and S1 |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
 | `src/shell/view_corner.h` | `ViewCorner`: the place in the corner, which of the two widgets is in it, and the row of buttons under it |
 | `src/shell/view_row.h` | `ViewRow`: the four icon buttons under the widget, their place, look, names and tooltips, SCR-SHELL-06.E11; `ViewButton`: one of them |
@@ -54,7 +56,7 @@ Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the
 ## What A-REND-1 and A-UI-1 say, and what is built
 
 The functions of A-REND-1 are `Renderer::start(window)` and `draw(scene, view)` (P1), `Scene::pick(camera, size, point)` (P4) and `Renderer::picture(scene, view)` (P5).
-The scene (P2) holds bodies with the hovered and selected items, the origin planes and layers; ghosts, toolpaths, height fields and display modes are not
+The scene (P2) holds bodies with the hovered and selected items, the origin planes, layers and the ghosts of the view from below; ghost previews, toolpaths, height fields and display modes are not
 built. The camera (P3) orbits, pans, zooms, turns like a trackball and tilts, has the standard views and both projections; linked cameras are not built.
 `picture()` serves the tests and a window without a display; history step pictures and thumbnails are not built. In the shell (A-UI-1 P5) the corner,
 its row of buttons, the keys and gestures and the selection by click and box are on this page.
@@ -68,7 +70,7 @@ its row of buttons, the keys and gestures and the selection by click and box are
 - Colours come from `viewColours()` in `theme.h`. Tests measure their contrast (UXR-SHELL-002.C3).
 - A project without bodies shows the three origin planes, 100 mm wide, in grey. While [Sketch](sketches.md) asks for a place they are shown in every project, and the one under the pointer lights up.
 - A `Layer` is a body that is not part of the model, such as the grid and the shapes of an open sketch: not found by `pick()`, with its own colour and width, and on top of
-  everything if it has to be. `drawing.h` makes them. A picture has at most eight.
+  everything if it has to be. `drawing.h` makes them. A picture has at most 24 (`render::LAYERS`).
 
 ### Window or picture
 
@@ -155,6 +157,33 @@ with a left drag work as before.
 The viewport owns the mode. `WorkspaceFrame` ends it when a tool starts, the workspace changes or another project opens. Esc ends the mode first, then a
 panel over the view, then the tool. The hint bar says so with guided mode off too, because the left button does something unusual.
 
+### The view from below
+
+From straight below, the part is turned over about its X axis: left stays left, and the front is at the top of the picture. `BottomView` then shows
+"Bottom (flipped on X)", FRONT and BACK at the edges of the model, and the features of the top as ghosts (R-VIEW-004). `BottomView::isFlipped()` says
+when: upright, within 1° of straight below, and with an azimuth within 1° of 0. The azimuth has to be asked too, because [straight below a roll is an
+orbit](#free-rotation) and `is_upright()` stays true. It is asked for every picture, so no way out of the view can be forgotten.
+
+| Ghost | Line | What it is |
+|---|---|---|
+| Pocket | Dashes of 5 with gaps of 4, 0.8 of the colour of an edge | The floor and the rim of what goes into the top |
+| Outline | Dots of 1.5 with gaps of 3.5, 0.6 of that colour | What stands on the top, and steps in it |
+
+- **Which edges.** Those beside a face that looks up, where the model hides them from straight below. The rim of a straight through hole is not hidden. Of edges right above
+  each other only the lowest is there. A channel across the whole part counts as steps, so it has dots. `find_ghosts()` knows only the meshes.
+- **Only to look at.** They are a `Layer`, which `pick()` does not know, and sketches have no hold on them (C5). To line up with a hidden edge, project it
+  from the top view; the sketch then snaps to it from below too.
+- **In their true place.** In perspective a ghost on the top is therefore a little nearer to the middle than straight above.
+- **On a thread of its own.** `BottomView` gives a copy of the scene to a thread; the bodies in it never change and are shared. A result is taken only
+  when the scene still has the same bodies; otherwise it is thrown away and the search begins again. Between a change and the new result there are no
+  ghosts. While the core [rebuilds](rebuilding.md), the old model keeps its ghosts, because it is what is shown.
+- **The same length on the screen.** Zooming cuts the known lines into new dashes when they would be a sixth of a doubling off, on that thread too.
+- **The texts** are pictures that the renderer draws, so they need no windows of their own. Invisible labels in the same places serve screen readers and
+  tests, and the label is announced when it appears. They follow after the picture, never while it is painted.
+- **Making way.** `arrange()` looks for a place free of the corner, the card of a sketch and the other texts: for the label top centre, left of the corner,
+  then at the bottom, and then the same in two lines; for a mark outside of its edge, inside of it, or as near as the view has room. What finds no place
+  is left out. The hint line and the banner are not in the view.
+
 ### The view cube and the axis widget
 
 `ViewCorner` shows one of them, as `Settings::cornerWidget()` says; the setting belongs to the member's [profile](units-and-types.md). Both have the same
@@ -200,6 +229,7 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 | `SketchMarks` | [Marks of rules](sketch-rules.md#marks), the [arrows](sketch-rules.md#arrows), which take nothing, and the picker of rules | The left button on a mark, the right button on a shape, Space and Delete, while no tool is on |
 | `SketchPicks` | Selecting and dragging shapes | The left button on a shape while no tool is on; Delete for points of splines |
 | `Sketch` | `SketchMode` | A click that says where a sketch lies |
+| `BottomView` | [The view from below](#the-view-from-below) | Nothing; it is the lowest, so a sketch is drawn over its ghosts |
 | | The view itself | Everything else: the corner, the camera, and selecting in the model |
 
 `Viewport::event()` gives an event to `ViewLayers::take()` before it looks at it itself. The table says who is first; this is what happens with each event:
@@ -242,6 +272,9 @@ On an Apple M5 Pro with macOS 27.2, a release build:
 | Finding what is under the pointer, 200 points on a block | 50 ms | 0.01 ms at most |
 | The same on 500,000 triangles | 50 ms | 38 ms the first time, then under 0.001 ms |
 | A jump to a view | 300 ms | 210 ms |
+| Finding the ghosts of 100 blind holes, on their own thread | - | 9.8 ms |
+| The same in 500,000 triangles, the first time | - | 40 ms |
+| What the label, marks and ghosts add to a picture on the thread of the window | - | 0.001 ms |
 | A lost device, until the model is drawn again | 2 s | 10 ms |
 | 501,264 triangles in a window of 3840 × 2110 pixels | 60 pictures per second | 114, about as fast as the screen |
 
@@ -256,6 +289,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_buttons_test` | A graphics device, no display. Pan and Orbit in the whole window: moving, the ways out, names and keys; the size of the row at 1280 x 800 with the cube and with the axes (R-VIEW-015 TC-3) |
 | `viewport_row_test` | A graphics device, no display. The row of buttons: place, size, frames, pictures, contrast over the model in three themes, tooltips, names and tab order; a second time at 200 % as `shell.viewport_row_test_at_200_percent` |
 | `viewport_axes_test` | A graphics device, no display. The axis widget in the whole window: the choice, places and colours, free rotation, back to upright, names and keys |
+| `viewport_bottom_test` | A graphics device, no display. The view from below in the whole window: every way in and out, the marks, the ghosts in three themes, a sketch on the bottom, rebuilds, and that no control is covered; parts of it a second time at 200 % as `shell.viewport_bottom_test_at_200_percent`. With `HACKCAD_BOTTOM_PICTURES` set to a folder, `pictures` saves pictures there |
 | `viewport_drawing_test` | A graphics device, no display. [Drawing in a sketch](sketch-drawing.md) in the whole window |
 | `viewport_edit_test` | A graphics device, no display. [Changing a sketch](sketch-editing.md) in the whole window |
 | `viewport_order_test` | A graphics device, no display. Who gets the pointer and the keys while a sketch is open, and that the camera gets the rest |
@@ -264,7 +298,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
 Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
-[Automatic builds](ci.md). Bodies that no command can make yet come from `tests/render/meshes.h`.
+[Automatic builds](ci.md). Bodies that no command can make yet come from `tests/render/meshes.h`, or from the kernel by `tests/render/solids.h`.
 
 ## Known limits
 
@@ -274,11 +308,12 @@ Without a device the programs that need one are reported as skipped, with the re
 - Scrolling with keys was tested with made events only, not yet with a real trackpad or wheel on any system.
 - The buttons of the row were tested with made events; their names were not yet heard with a screen reader.
 - On macOS Tab reaches the buttons, and so shows their tooltips, only with "Keyboard navigation" on in the system's settings. Qt follows that setting.
-- R-VIEW-014.C8: the label and the markers of the bottom view are not built (R-VIEW-004). `is_upright()` is what they have to ask.
+- R-VIEW-004: no command makes holes or slots yet, so their ghosts were tested with shapes that the kernel makes for the test. A sketch was tested with a block on the top.
+- R-VIEW-004.C5: a hidden edge cannot be clicked from below; it has to be projected from another view.
 - The axis widget was tested with made events; its names were not yet heard with a screen reader.
 - A drawing shows no selection yet, because there are no drawings.
 - A-REND-1.K2: no lighter meshes for large models.
 - A-UI-1.K2: meshes are made on the [thread of the core](rebuilding.md), but copied and given to the graphics card on that of the window. A very large body still holds it up for that long.
 - The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. Names for every face come with the kernel's history of faces (issue 28).
 - Two bodies with a common face flicker or show either one, because nothing joins them.
-- Not built: the bottom view's label and marker, display modes, and stepping through faces with the arrow keys (SCR-SHELL-06.E3 to E6 and A1).
+- Not built: display modes, looks, and stepping through faces with the arrow keys (SCR-SHELL-06.E3, E6 and A1).

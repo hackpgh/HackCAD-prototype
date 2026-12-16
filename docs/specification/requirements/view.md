@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.10.1
+spec_version: 0.10.12
 status: draft
-updated: 2026-12-15
+updated: 2026-12-16
 page_id: REQ.VIEW
 ---
 
@@ -58,9 +58,11 @@ Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p
 
 **Requirement.** Looking from below shows the label "Bottom (flipped on X)". The part is turned over about its X axis: left stays left, and front and back change places. "FRONT" and "BACK" mark the matching edges. The outlines of features on the top show as faint ghosts and hidden pockets as dashed lines, so something underneath can be lined up with them. The ghosts are only for looking; a sketch lines up with them by projecting the wanted edge. All of it disappears when the view turns away.
 
+A view from straight below can be turned about the vertical, and then front and back are no longer at the top and bottom of the picture; therefore the front has to be at the upper side too. A ghost is an edge beside a face that looks up and that the model hides from below. Dashes are for what goes into the top (pockets, slots, blind holes), dots for what stands on it and for steps. The rim of a through hole can be seen through the hole, so it needs no ghost. An edge that is hidden from below cannot be clicked there: it is projected from the top view, and the sketch then snaps to it from below too. Label and marks give way to the controls of the view; in a view too small for them they are left out.
+
 **Rationale.** Recessing the underside of the router table (SRC-20#p13, step 11) is where members mirrored their work by mistake (UF-25).
 
-**Verification.** Qt Test on the router table top.
+**Verification.** Qt Test on a plate as in step 11 of the router table top, made with the kernel because no command makes holes or slots yet.
 
 ---
 
@@ -221,6 +223,7 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.10.0 | 2026-12-15 | the projection icon is a floor grid, with plainer tooltips (SRC-36, #165) |
 | 0.9.2 | 2026-12-15 | as built (#163): tooltips keep off the row and go when what they say is no longer true |
@@ -233,6 +236,7 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.3.0 | 2026-12-14 | New R-VIEW-012: Measure tool; New R-VIEW-011: Exact measurements between picked geometry |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.10.0 | 2026-12-15 | the projection icon is a floor grid, with plainer tooltips (SRC-36, #165) |
 | 0.9.2 | 2026-12-15 | as built (#163): tooltips keep off the row and go when what they say is no longer true |
 | 0.9.0 | 2026-12-15 | view buttons as one row of icons under the corner widget, with tooltips (SRC-35, #163) |

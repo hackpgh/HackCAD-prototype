@@ -1529,7 +1529,7 @@ ZStack(alignment: .topLeading) {
 
 **States.**
 
-- state bottom view: → E4 and E5 show, the top's features are faint ghosts, and slots hidden below the surface are dashed
+- state bottom view: → E4 and E5 show, the outlines of the top's features are faint dotted ghosts, and slots hidden below the surface are dashed; a view turned, tilted or rolled by more than 1° has none of them
 - state empty project: → only the origin planes show; "Zoom to fit" frames them
 - state reduced motion: the system asks for less motion → the view cuts to the new direction instead of turning
 - state axes chosen: → E7 shows in place of E1, and E8 shows the cube's picture
@@ -1545,8 +1545,8 @@ ZStack(alignment: .topLeading) {
 | View cube with faces "Front", "Back", "Left", "Right", "Top", "Bottom" and clickable corners | the camera | upper right of the viewport; turns with the model; a click on a face or corner turns the view to it; shown when the member chose the cube, which is the first choice |
 | Projection button, a floor grid whose lines run together in the distance while the view is in perspective, or a flat, even grid while it is orthographic | the camera | fourth in E11; tooltip "Perspective: far things look smaller. Click for a flat view (O)" or "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)" |
 | Display mode button, a box drawn in the current mode | the view | fifth and last in E11 once display modes exist; tooltip with the current mode's name; its menu lists "Shaded", "Shaded with edges", "Wireframe", "X-ray", the current one checked |
-| View label "Bottom (flipped on X)" | the camera | top centre of the viewport, only in the bottom view |
-| Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, only in the bottom view |
+| View label "Bottom (flipped on X)" | the camera | top centre of the viewport, beside the corner widget or at the bottom where there is no room, only in the bottom view |
+| Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, small letters without a box, only in the bottom view |
 | Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others |
 | Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip "Show axes: drag them to turn the model freely" or "Show view cube: click a side to look at it"; one of E1 and E7 shows at a time; the choice follows the member to every project |
 | Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Control + scroll)" |

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.12 | 2026-12-16 | `ARCH.1`, `REQ.VIEW` | as built (#36): the labelled bottom view, with the front at its upper side, dotted outlines, dashed pockets, and no ghosts of an outdated model |
 | 0.10.11 | 2026-12-16 | `ARCH.1`, `REQ.HIST`, `REQ.TYPE` | As built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.10.10 | 2026-12-16 | `REQ.PRM` | As built (#22), item by item. R-PRM-005: what is being typed stays when the panel closes or the project changes (C11, TC-5). R-PRM-006: leaving a field with an unknown name makes no parameter (C10, TC-6) |
 | 0.10.9 | 2026-12-16 | `REQ.SKT` | as built (#20): projected edges, their links and what happens when a source is lost |

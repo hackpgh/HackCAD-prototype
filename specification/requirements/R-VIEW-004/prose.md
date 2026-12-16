@@ -1,5 +1,7 @@
 **Requirement.** Looking from below shows the label "Bottom (flipped on X)". The part is turned over about its X axis: left stays left, and front and back change places. "FRONT" and "BACK" mark the matching edges. The outlines of features on the top show as faint ghosts and hidden pockets as dashed lines, so something underneath can be lined up with them. The ghosts are only for looking; a sketch lines up with them by projecting the wanted edge. All of it disappears when the view turns away.
 
+A view from straight below can be turned about the vertical, and then front and back are no longer at the top and bottom of the picture; therefore the front has to be at the upper side too. A ghost is an edge beside a face that looks up and that the model hides from below. Dashes are for what goes into the top (pockets, slots, blind holes), dots for what stands on it and for steps. The rim of a through hole can be seen through the hole, so it needs no ghost. An edge that is hidden from below cannot be clicked there: it is projected from the top view, and the sketch then snaps to it from below too. Label and marks give way to the controls of the view; in a view too small for them they are left out.
+
 **Rationale.** Recessing the underside of the router table (SRC-20#p13, step 11) is where members mirrored their work by mistake (UF-25).
 
-**Verification.** Qt Test on the router table top.
+**Verification.** Qt Test on a plate as in step 11 of the router table top, made with the kernel because no command makes holes or slots yet.

@@ -22,7 +22,7 @@ A-NAME-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Parameter engine
 A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
-A-REND-1 | architecture | active | 0.10.1 r2 | ARCH.1 | Viewport renderer
+A-REND-1 | architecture | active | 0.10.12 r3 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.8 r5 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.10.7 r2 | ARCH.1 | Acceptance test harness
@@ -395,7 +395,7 @@ R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.9.0 r5 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.4.3 r1 | REQ.VIEW | Highlight and select
-R-VIEW-004 | requirements | active | 0.2.0 r0 | REQ.VIEW | Labelled bottom view
+R-VIEW-004 | requirements | active | 0.10.12 r1 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | 0.2.0 r0 | REQ.VIEW | Status block
 R-VIEW-006 | requirements | active | 0.2.0 r0 | REQ.VIEW | Section view in the viewport
 R-VIEW-007 | requirements | active | 0.9.0 r1 | REQ.VIEW | Display modes
