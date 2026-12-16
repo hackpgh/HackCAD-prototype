@@ -12,6 +12,7 @@
 #include "tool_register.h"
 
 #include <QMainWindow>
+#include <QPointer>
 
 class QAction;
 class QMenu;
@@ -77,6 +78,8 @@ private:
     void showTitle();
     void showSteps();
     void showTools();
+    void showModeMenus();
+    QList<QAction *> modeItems(const QString &menu) const;
     void showOpeningProblem(const QString &message);
 
     Project &m_project;
@@ -95,6 +98,7 @@ private:
     TesterReports *m_reports = nullptr;
     ReportDialog *m_report = nullptr;
     QList<QAction *> m_toolKeys; ///< The tools of which the keys work now.
+    QList<QPointer<QAction>> m_modeItems; ///< What the modes added to the menus, other than Insert.
     QAction *m_undo = nullptr, *m_redo = nullptr;
     QList<QAction *> m_projectActions; ///< Those that need an open project.
 };

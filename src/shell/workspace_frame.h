@@ -10,6 +10,7 @@
 #include "settings.h"
 #include "tool_register.h"
 #include "viewport.h"
+#include "workspace_mode.h"
 
 #include <QList>
 #include <QTabBar>
@@ -19,19 +20,15 @@
 #include <optional>
 
 class CommandSearch;
-class LostFaceBanner;
 class ModelTree;
-class ParametersPanel;
 class PanelArea;
+class QBoxLayout;
 class QLabel;
 class QListWidget;
 class QMenu;
 class QToolButton;
-class MarkToggle;
-class RuleList;
 class SearchField;
 class ShortLabel;
-class SketchBar;
 class SketchMode;
 class Timeline;
 class ToolBar;
@@ -66,7 +63,9 @@ public:
     /** The 3D view. */
     Viewport &viewport() const { return *m_viewport; }
     /** The sketch that is open in the Model workspace. */
-    SketchMode &sketchMode() const { return *m_sketch; }
+    SketchMode &sketchMode() const;
+    /** The modes of the window, which say what its hint, properties and bars show. */
+    WorkspaceModes &modes() const { return m_modes; }
     /** The name of a workspace on its tab. */
     QString workspaceName(Workspace workspace) const;
     /** The chosen tool set; empty for "Model". */
@@ -92,6 +91,8 @@ signals:
     void workspaceChanged();
     /** Another tool set is chosen. */
     void toolSetChanged();
+    /** A mode joined or left the list, or said that something about it changed. */
+    void modesChanged();
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -104,9 +105,9 @@ private:
     void showProject();
     void showType();
     void showLibrary();
-    void makeParameters();
-    void connectSketch();
-    void showSketch();
+    void showModes();
+    void showBars();
+    QWidget *shownBar() const;
     void showSelection();
     void moveFocus(int by);
 
@@ -123,21 +124,17 @@ private:
     QMenu *m_typeMenu;
     QAction *m_allTools = nullptr;
     ToolBar *m_toolBar;
-    SketchBar *m_sketchBar;
-    LostFaceBanner *m_lostFace;
+    QBoxLayout *m_bars;
     SearchField *m_searchField;
     CommandSearch *m_search;
     PanelArea *m_area;
     ModelTree *m_tree;
     QListWidget *m_library;
     Viewport *m_viewport;
-    ParametersPanel *m_parameters;
     ShortLabel *m_hint;
-    MarkToggle *m_marks;
-    RuleList *m_rules;
     QLabel *m_what, *m_settings;
     Timeline *m_timeline;
-    SketchMode *m_sketch;
+    mutable WorkspaceModes m_modes; ///< Asked through const accessors. Goes before the modes, which are its children, and they go on without it.
     QList<QAction *> m_actions, m_keys;
     QAction *m_escape = nullptr;
 };

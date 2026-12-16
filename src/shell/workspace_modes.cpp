@@ -1,0 +1,13 @@
+// The modes of the window: the one place that lists them. A mode that an issue adds is built here, with one line, and brings its
+// own files; WorkspaceFrame and StartWindow ask the list (workspace_mode.h) and are not changed for it.
+#include "parameters_mode.h"
+#include "sketch_mode.h"
+#include "sketch_part.h"
+#include "workspace_frame.h"
+
+void buildModes(const ModeHost &host) {
+    new SketchPart(host);
+    new ParametersMode(host);
+}
+
+SketchMode &WorkspaceFrame::sketchMode() const { return modes().find<SketchPart>()->mode(); }

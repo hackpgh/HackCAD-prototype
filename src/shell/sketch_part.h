@@ -1,0 +1,58 @@
+/**
+ * @file
+ * The sketch as a mode of the workspace: its bar, its rules, its marks and what it says in the hint bar and the properties.
+ */
+#pragma once
+
+#include "workspace_mode.h"
+
+#include <QObject>
+#include <QPointer>
+
+class LostFaceBanner;
+class MarkToggle;
+class RuleList;
+class SketchBar;
+class SketchMode;
+
+/**
+ * Puts a SketchMode into the window, SCR-SKETCH-01: the sketch toolbar in place of the toolbar, the banner for a lost face, the
+ * toggle of the marks, the list of rules, and the tree and the timeline showing which sketch is open. It deletes what it put
+ * into the window when it is deleted.
+ */
+class SketchPart : public QObject, public WorkspaceMode {
+    Q_OBJECT
+public:
+    /** Builds the mode and joins the list of the host. */
+    explicit SketchPart(const ModeHost &host);
+    ~SketchPart() override;
+
+    /** The sketch mode, which lives as long as this. */
+    SketchMode &mode() const { return *m_mode; }
+
+    std::optional<QString> hint() const override;
+    bool hintIsNeeded() const override;
+    std::optional<QString> name() const override;
+    std::optional<QString> properties() const override;
+    QWidget *bar() const override;
+    bool isOpen() const override;
+    bool wantsEscape() const override;
+    void escape() override;
+    QList<SearchEntry> searchEntries() const override;
+    bool useEntry(const QString &id) override;
+    void projectStarted() override;
+    void workspaceLeft() override;
+
+private:
+    void refresh();
+
+    SketchMode *m_mode;
+    QPointer<SketchBar> m_bar;
+    QPointer<LostFaceBanner> m_lostFace;
+    QPointer<MarkToggle> m_marks;
+    QPointer<RuleList> m_rules;
+    ToolRegister &m_tools;
+    ModelTree &m_tree;
+    Timeline &m_timeline;
+    Viewport &m_viewport;
+};

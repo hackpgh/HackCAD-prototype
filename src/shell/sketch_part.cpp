@@ -1,0 +1,117 @@
+#include "sketch_part.h"
+
+#include "mark_toggle.h"
+#include "model_tree.h"
+#include "rule_list.h"
+#include "settings.h"
+#include "sketch_bar.h"
+#include "sketch_mode.h"
+#include "tool_register.h"
+#include "viewport.h"
+
+#include <QBoxLayout>
+#include <QStringList>
+
+SketchPart::SketchPart(const ModeHost &host)
+    : m_mode(new SketchMode(host.project, host.selection, host.tools, host.viewport)), m_tools(host.tools), m_tree(host.tree), m_timeline(host.timeline),
+      m_viewport(host.viewport) {
+    m_mode->setParent(this);
+    setParent(&host.owner);
+    m_bar = new SketchBar;
+    host.bars.addWidget(m_bar);
+    m_lostFace = new LostFaceBanner;
+    host.aboveView.insertWidget(0, m_lostFace);
+    m_marks = new MarkToggle(host.settings);
+    host.hintRow.addWidget(m_marks);
+    m_rules = new RuleList(m_mode->rules(), host.properties.parentWidget());
+    host.properties.insertWidget(host.properties.count() - 1, m_rules, 1); // above the free space
+
+    const auto open = [this, show = host.showModel](const QString &sketch) {
+        show();
+        m_mode->open(sketch);
+    };
+    connect(m_mode, &SketchMode::changed, this, &SketchPart::refresh);
+    connect(m_bar, &SketchBar::finishWanted, m_mode, &SketchMode::finish);
+    connect(m_bar, &SketchBar::toolWanted, m_mode, &SketchMode::useTool);
+    connect(m_bar, &SketchBar::constructionWanted, m_mode, &SketchMode::switchConstruction);
+    connect(m_rules, &RuleList::fittingWanted, &m_mode->constrain(), &SketchConstrain::pickAt);
+    connect(m_bar, &SketchBar::ruleWanted, m_mode, &SketchMode::useRule);
+    connect(m_bar, &SketchBar::menuOpens, this, [this] { m_bar->showFitting(m_mode->constrain().fits().rules); });
+    const auto filter = [this, &settings = host.settings] { m_mode->marks().setFilter(settings.markFilter()); };
+    connect(&host.settings, &Settings::markFilterChanged, this, filter);
+    filter();
+    connect(m_lostFace, &LostFaceBanner::pickWanted, m_mode, &SketchMode::pickFace);
+    connect(&host.tree, &ModelTree::openWanted, this, open);
+    connect(&host.tree, &ModelTree::partChosen, m_mode, &SketchMode::setPart);
+    connect(&host.timeline, &Timeline::openWanted, this, open);
+    connect(&host.timeline, &Timeline::partChosen, m_mode, &SketchMode::setPart);
+    refresh();
+    join(host.modes);
+}
+
+SketchPart::~SketchPart() {
+    delete m_bar.data(); // the window may be deleting them already
+    delete m_lostFace.data();
+    delete m_marks.data();
+    delete m_rules.data();
+}
+
+/** Shows the controls of the open sketch, or of none, and says so to the window. */
+void SketchPart::refresh() {
+    const auto &sketch = m_mode->sketch();
+    m_bar->showTool(m_mode->tool(), !m_mode->picks().selected().isEmpty());
+    m_viewport.setProjectionKey(!sketch); // in a sketch O is the tool Offset (SCR-SHELL-06.I4)
+    m_lostFace->setVisible(sketch && sketch->lostFace);
+    m_marks->setVisible(sketch.has_value());
+    m_rules->setVisible(sketch.has_value());
+    QStringList shapes;
+    for (const auto &item : m_mode->picks().items())
+        if (!shapes.contains(item.entity))
+            shapes << item.entity;
+    m_rules->setSelection(shapes);
+    m_tree.showOpen(sketch ? sketch->id : QString());
+    m_timeline.showOpen(sketch ? sketch->id : QString());
+    announce();
+}
+
+std::optional<QString> SketchPart::hint() const {
+    if (m_mode->sketch() || m_mode->isPicking())
+        return m_mode->hint();
+    return {};
+}
+
+bool SketchPart::hintIsNeeded() const { return m_mode->hintIsNeeded(); }
+
+std::optional<QString> SketchPart::name() const {
+    if (m_mode->sketch())
+        return m_mode->sketch()->name;
+    return {};
+}
+
+std::optional<QString> SketchPart::properties() const {
+    if (m_mode->sketch())
+        return m_mode->whereItLies();
+    return {};
+}
+
+QWidget *SketchPart::bar() const { return m_bar; }
+
+bool SketchPart::isOpen() const { return m_mode->sketch().has_value(); }
+
+// Also the tool Sketch and the other tools end here, when nothing else of the sketch has the key.
+bool SketchPart::wantsEscape() const { return m_mode->sketch() || !m_tools.active().isEmpty(); }
+
+void SketchPart::escape() { m_mode->escape(); }
+
+QList<SearchEntry> SketchPart::searchEntries() const { return m_bar->searchEntries(m_mode->sketch().has_value()); }
+
+bool SketchPart::useEntry(const QString &id) {
+    if (!id.startsWith(QLatin1String("sketch-")) && !id.startsWith(QLatin1String("constrain-")))
+        return false;
+    m_bar->use(id);
+    return true;
+}
+
+void SketchPart::projectStarted() { m_mode->leave(); }
+
+void SketchPart::workspaceLeft() { m_mode->finish(); }

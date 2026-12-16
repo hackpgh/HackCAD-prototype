@@ -12,11 +12,13 @@
 #include "viewport.h"
 #include "view_corner.h"
 #include "workspace_frame.h"
+#include "workspace_mode.h"
 
 #include <QAction>
 #include <QCloseEvent>
 #include <QGuiApplication>
 #include <QMenuBar>
+#include <QMenu>
 #include <QMessageBox>
 #include <QScreen>
 #include <QStackedWidget>
@@ -130,6 +132,11 @@ void StartWindow::makeMenus() {
     connect(m_frame, &WorkspaceFrame::toolSetChanged, this, &StartWindow::showTools);
     connect(m_frame, &WorkspaceFrame::workspaceChanged, this, &StartWindow::showTools);
     connect(&m_tools, &ToolRegister::changed, this, &StartWindow::showTools);
+    connect(m_frame, &WorkspaceFrame::modesChanged, this, [this] {
+        showModeMenus();
+        showTools(); // the Insert menu has the items of the modes after the tools
+    });
+    showModeMenus();
 }
 
 void StartWindow::showSettings() { SettingsDialog(m_settings, m_types, this, m_reports).exec(); }
@@ -214,12 +221,42 @@ void StartWindow::showTools() {
             removeAction(action);
         addActions(all);
     }
+    actions << modeItems(QStringLiteral("insertMenu"));
     if (actions != m_insert->actions()) {
         for (auto *action : m_insert->actions())
             m_insert->removeAction(action); // clear() would delete those that belong to the menu, and these do not
         m_insert->addActions(actions);
     }
     m_insert->menuAction()->setEnabled(!actions.isEmpty());
+}
+
+/** The items that the modes add to a menu, by its object name. */
+QList<QAction *> StartWindow::modeItems(const QString &menu) const {
+    QList<QAction *> items;
+    for (const auto *mode : m_frame->modes().all())
+        for (const auto &item : mode->menuItems())
+            if (item.menu == menu && item.action)
+                items << item.action;
+    return items;
+}
+
+/** Puts the items that the modes add into the menus, other than Insert, which showTools() fills. */
+void StartWindow::showModeMenus() {
+    for (const auto &action : std::exchange(m_modeItems, {}))
+        if (action)
+            for (auto *menu : menuBar()->findChildren<QMenu *>())
+                menu->removeAction(action);
+    for (auto *menu : menuBar()->findChildren<QMenu *>(Qt::FindDirectChildrenOnly)) {
+        if (menu == m_insert)
+            continue;
+        const auto items = modeItems(menu->objectName());
+        for (auto *action : items) {
+            menu->addAction(action);
+            m_modeItems << action;
+        }
+        if (!items.isEmpty())
+            menu->menuAction()->setEnabled(true);
+    }
 }
 
 /** Says why a file was not opened: on the start screen, or over the project that stays open. */

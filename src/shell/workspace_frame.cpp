@@ -2,15 +2,10 @@
 
 #include "command_search.h"
 #include "interface_scale.h"
-#include "mark_toggle.h"
 #include "model_tree.h"
-#include "parameters_panel.h"
-#include "rule_list.h"
 #include "screen_part.h"
 #include "short_label.h"
 #include "side_panel.h"
-#include "sketch_bar.h"
-#include "sketch_mode.h"
 #include "tool_bar.h"
 #include "type_dialog.h"
 
@@ -82,13 +77,26 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(makeTop());
+    m_bars = new QVBoxLayout; // the toolbar, and the bar of each mode that is open instead of it
+    m_bars->setContentsMargins(0, 0, 0, 0);
+    m_bars->setSpacing(0);
+    layout->addLayout(m_bars);
     m_toolBar = new ToolBar(project, types, tools);
     m_toolBar->setShrunk(settings.shrunkGroups());
     m_toolBar->setAll(settings.showsAllTools());
-    layout->addWidget(m_toolBar);
-    m_sketchBar = new SketchBar;
-    layout->addWidget(m_sketchBar);
+    m_bars->addWidget(m_toolBar);
     m_search = new CommandSearch(project, types, settings, tools, this);
+    m_search->setMore([this] {
+        QList<SearchEntry> entries;
+        for (const auto *mode : m_modes.all())
+            entries << mode->searchEntries();
+        return entries;
+    });
+    connect(m_search, &CommandSearch::moreWanted, this, [this](const QString &id) {
+        for (auto *mode : m_modes.all())
+            if (mode->useEntry(id))
+                return;
+    });
 
     m_area = new PanelArea(settings, this);
     layout->addWidget(m_area, 1);
@@ -102,8 +110,6 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     m_area->addPart(PanelArea::Left, tr("Library"), QStringLiteral("library"), m_library, 1);
     m_viewport = new Viewport(project, selection, m_area->centre()); // at its final place, as its window cannot move to another one
     m_area->centre()->setFocusProxy(m_viewport);
-    m_lostFace = new LostFaceBanner;
-    middle->addWidget(m_lostFace);
     middle->addWidget(m_viewport, 1);
     auto *hint = new QWidget;
     nameScreenPart(*hint, QLatin1StringView("SCR-SHELL-02.E10"), tr("Hint bar"));
@@ -112,19 +118,17 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     m_hint = new ShortLabel(ShortLabel::Takes);
     m_hint->setObjectName(QStringLiteral("hint"));
     hintRow->addWidget(m_hint, 1);
-    m_marks = new MarkToggle(settings);
-    hintRow->addWidget(m_marks);
     middle->addWidget(hint);
-    m_area->addPart(PanelArea::Right, tr("Properties"), QStringLiteral("properties"), makeProperties(), 1);
+    auto *properties = makeProperties();
+    m_area->addPart(PanelArea::Right, tr("Properties"), QStringLiteral("properties"), properties, 1);
 
     m_timeline = new Timeline(project, selection);
     layout->addWidget(m_timeline);
-    m_sketch = new SketchMode(project, selection, tools, *m_viewport);
-    m_sketch->setParent(this);
 
-    makeParameters();
     makeKeys();
-    connectSketch();
+    buildModes({project, settings, selection, tools, *m_viewport, *m_tree, *m_timeline, m_modes, *this, *m_bars, *middle, *hintRow,
+                *static_cast<QBoxLayout *>(properties->layout()), [this] { setWorkspace(Model); }});
+    m_modes.onChange([this] { showModes(); });
     connect(m_toolBar, &ToolBar::setChanged, this, [this] {
         showLibrary();
         emit toolSetChanged();
@@ -157,6 +161,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
         m_typeMenu->clear(); // a type may have another name now
         showProject();
     });
+    showBars();
     showProject();
     start();
     whenScaled(*this, [this] {
@@ -256,69 +261,35 @@ void WorkspaceFrame::makeKeys() {
         else if (m_area->isPanelOpen())
             m_area->closePanels();
         else
-            m_sketch->escape();
+            for (auto *mode : m_modes.all())
+                if (mode->wantsEscape())
+                    return mode->escape();
     });
 }
 
-/** Makes the panel with the parameters, which is open for as long as its tool is on. */
-void WorkspaceFrame::makeParameters() {
-    const auto id = QStringLiteral("parameters");
-    m_parameters = new ParametersPanel(m_project, m_selection, *m_viewport, m_viewport->drawsIntoWindow());
-    if (!m_tools.action(id))
-        m_tools.add(id, tr("Parameters"), ToolRegister::Nothing | ToolRegister::Face | ToolRegister::Edge | ToolRegister::Vertex | ToolRegister::Body);
-    m_tools.build(id, [this] { m_parameters->open(); }, [this] { m_parameters->close(); }, m_parameters);
-    connect(m_parameters, &ParametersPanel::doneWanted, &m_tools, &ToolRegister::endActive);
-}
-
-/** Lets the bars, the tree and the timeline work with the open sketch. */
-void WorkspaceFrame::connectSketch() {
-    const auto open = [this](const QString &sketch) {
-        setWorkspace(Model);
-        m_sketch->open(sketch);
-    };
-    connect(m_sketch, &SketchMode::changed, this, &WorkspaceFrame::showSketch);
-    connect(m_sketchBar, &SketchBar::finishWanted, m_sketch, &SketchMode::finish);
-    connect(m_sketchBar, &SketchBar::toolWanted, m_sketch, &SketchMode::useTool);
-    connect(m_sketchBar, &SketchBar::constructionWanted, m_sketch, &SketchMode::switchConstruction);
-    m_rules = new RuleList(m_sketch->rules(), m_settings->parentWidget());
-    static_cast<QVBoxLayout *>(m_settings->parentWidget()->layout())->insertWidget(2, m_rules, 1);
-    auto &constrain = m_sketch->constrain();
-    connect(m_rules, &RuleList::fittingWanted, &constrain, &SketchConstrain::pickAt);
-    connect(m_sketchBar, &SketchBar::ruleWanted, m_sketch, &SketchMode::useRule);
-    connect(m_sketchBar, &SketchBar::menuOpens, this, [this] { m_sketchBar->showFitting(m_sketch->constrain().fits().rules); });
-    m_search->setMore([this] { return m_sketchBar->searchEntries(m_sketch->sketch().has_value()); });
-    connect(m_search, &CommandSearch::moreWanted, m_sketchBar, &SketchBar::use);
-    const auto filter = [this] { m_sketch->marks().setFilter(m_choices.markFilter()); };
-    connect(&m_choices, &Settings::markFilterChanged, this, filter);
-    filter();
-    connect(m_lostFace, &LostFaceBanner::pickWanted, m_sketch, &SketchMode::pickFace);
-    connect(m_tree, &ModelTree::openWanted, this, open);
-    connect(m_tree, &ModelTree::partChosen, m_sketch, &SketchMode::setPart);
-    connect(m_timeline, &Timeline::openWanted, this, open);
-    connect(m_timeline, &Timeline::partChosen, m_sketch, &SketchMode::setPart);
-    showSketch();
-}
-
-/** Shows the controls of the open sketch, or those of the model. */
-void WorkspaceFrame::showSketch() {
-    const auto &sketch = m_sketch->sketch();
-    auto *bar = sketch ? static_cast<QWidget *>(m_sketchBar) : m_toolBar;
-    auto *other = sketch ? static_cast<QWidget *>(m_toolBar) : m_sketchBar;
-    other->hide(); // first, as there is room for one
-    bar->show();
-    m_sketchBar->showTool(m_sketch->tool(), !m_sketch->picks().selected().isEmpty());
-    m_viewport->setProjectionKey(!sketch); // in a sketch O is the tool Offset (SCR-SHELL-06.I4)
-    m_lostFace->setVisible(sketch && sketch->lostFace);
-    m_marks->setVisible(sketch.has_value());
-    m_rules->setVisible(sketch.has_value());
-    QStringList shapes;
-    for (const auto &item : m_sketch->picks().items())
-        if (!shapes.contains(item.entity))
-            shapes << item.entity;
-    m_rules->setSelection(shapes);
-    m_tree->showOpen(sketch ? sketch->id : QString());
-    m_timeline->showOpen(sketch ? sketch->id : QString());
+/** Shows the bar of the mode that is open, or the toolbar, and what the modes say. */
+void WorkspaceFrame::showModes() {
+    showBars();
     showSelection();
+    emit modesChanged();
+}
+
+/** The bar that is shown: that of the first open mode, or the toolbar. */
+QWidget *WorkspaceFrame::shownBar() const {
+    for (const auto *mode : m_modes.all())
+        if (mode->isOpen() && mode->bar())
+            return mode->bar();
+    return m_toolBar;
+}
+
+void WorkspaceFrame::showBars() {
+    auto *shown = shownBar();
+    for (const auto *mode : m_modes.all())
+        if (mode->bar() && mode->bar() != shown)
+            mode->bar()->hide(); // first, as there is room for one
+    if (shown != m_toolBar)
+        m_toolBar->hide();
+    shown->show();
 }
 
 /** Puts the focus into the next region, or the one before. */
@@ -332,7 +303,7 @@ void WorkspaceFrame::moveFocus(int by) {
         return inside(m_area->panel(side)) || inside(rail);
     };
     const int count = 5;
-    auto *bar = m_sketch->sketch() ? static_cast<QWidget *>(m_sketchBar) : m_toolBar;
+    auto *bar = shownBar();
     const bool has[count] = {inside(bar), sideHasFocus(PanelArea::Left), inside(m_viewport), sideHasFocus(PanelArea::Right),
                              inside(m_timeline)};
     const int now = int(std::find(std::begin(has), std::end(has), true) - std::begin(has));
@@ -346,10 +317,10 @@ void WorkspaceFrame::moveFocus(int by) {
     case 0: into(bar); break;
     case 1: m_area->focusSide(PanelArea::Left); break;
     case 2:
-        if (m_parameters->isVisible()) // it lies over the view
-            into(m_parameters);
-        else
-            m_viewport->setFocus(Qt::TabFocusReason);
+        for (const auto *mode : m_modes.all())
+            if (auto *over = mode->overView(); over && over->isVisible()) // it lies over the view
+                return into(over);
+        m_viewport->setFocus(Qt::TabFocusReason);
         break;
     case 3: m_area->focusSide(PanelArea::Right); break;
     default: into(m_timeline); break;
@@ -369,7 +340,8 @@ QString WorkspaceFrame::workspaceName(Workspace workspace) const {
 
 /** Begins a project: in the Model workspace, and framed anew. */
 void WorkspaceFrame::start() {
-    m_sketch->leave();
+    for (auto *mode : m_modes.all())
+        mode->projectStarted();
     m_viewport->modes().set(ViewMode::Select);
     m_places = {};
     setWorkspace(Model);
@@ -385,7 +357,8 @@ void WorkspaceFrame::setWorkspace(Workspace workspace) {
     if (!m_tabs->isTabVisible(workspace))
         return;
     if (workspace != m_workspace) {
-        m_sketch->finish();
+        for (auto *mode : m_modes.all())
+            mode->workspaceLeft();
         m_tools.endActive();
         m_viewport->modes().set(ViewMode::Select);
         m_places[m_workspace] = m_viewport->place();
@@ -475,23 +448,34 @@ void WorkspaceFrame::showLibrary() {
     }
 }
 
-/** Writes what the hint bar and the properties say about the active tool or the selection. */
+/** Writes what the hint bar and the properties say about the active tool or the selection, or what a mode says instead. */
 void WorkspaceFrame::showSelection() {
     const auto &items = m_selection.items();
     const auto *tool = m_tools.action(m_tools.active());
     const auto mode = m_viewport->modes().mode();
-    const auto &sketch = m_sketch->sketch();
-    m_escape->setEnabled(mode != ViewMode::Select || tool || sketch || m_area->isPanelOpen()); // otherwise the viewport takes Esc
-    const auto needed = m_tools.needs(m_tools.active());
+    std::optional<QString> said, named, described; // the first mode that has a say wins
+    bool needed = false, escapes = false;
+    for (const auto *each : m_modes.all()) {
+        needed = needed || each->hintIsNeeded();
+        escapes = escapes || each->wantsEscape();
+        if (!said)
+            said = each->hint();
+        if (!named)
+            named = each->name();
+        if (!described)
+            described = each->properties();
+    }
+    m_escape->setEnabled(mode != ViewMode::Select || tool || escapes || m_area->isPanelOpen()); // otherwise the viewport takes Esc
+    const auto needs = m_tools.needs(m_tools.active());
     QString hint;
     if (tool)
-        hint = needed.isEmpty() ? tr("%1 is on · Esc ends it").arg(tool->iconText())
-                                : tr("%1 · Esc ends %2").arg(needed, tool->iconText());
+        hint = needs.isEmpty() ? tr("%1 is on · Esc ends it").arg(tool->iconText())
+                               : tr("%1 · Esc ends %2").arg(needs, tool->iconText());
     else if (!m_project.features().isEmpty())
         hint = items.empty() ? tr("Click a face, an edge or a corner to select it") : tr("Shift-click selects more · Esc selects nothing");
-    if (sketch || m_sketch->isPicking())
-        hint = m_sketch->hint();
-    if (!m_choices.isGuided() && !m_sketch->hintIsNeeded())
+    if (said)
+        hint = *said;
+    if (!m_choices.isGuided() && !needed)
         hint.clear();
     if (mode != ViewMode::Select) // what is on and how to leave it is said to everybody
         hint = mode == ViewMode::Pan ? tr("Drag to pan · Esc to stop") : tr("Drag to orbit · Esc to stop");
@@ -503,13 +487,13 @@ void WorkspaceFrame::showSelection() {
             for (const auto &item : items)
                 if (feature.id == QString::fromStdString(item.body) && !names.contains(feature.name))
                     names << feature.name;
-    if (sketch)
-        names = {sketch->name};
+    if (named)
+        names = {*named};
     m_what->setText(tool ? tool->iconText() : names.join(QStringLiteral(", ")));
     m_what->setVisible(!m_what->text().isEmpty());
     m_settings->setText(m_what->text().isEmpty() ? tr("Select something to see its settings") : tr("No settings to change here yet"));
-    if (sketch)
-        m_settings->setText(m_sketch->whereItLies());
+    if (described)
+        m_settings->setText(*described);
 }
 
 void WorkspaceFrame::resizeEvent(QResizeEvent *event) {
