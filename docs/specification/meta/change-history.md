@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.5 | 2026-12-16 | `ARCH.1` | as built (#172): the modes of the workspace describe their own hint, properties, bars, Esc, search entries and menu items (A-UI-1) |
 | 0.10.4 | 2026-12-15 | `REQ.SKT` | The hint bar names the rules that fight (R-SKT-016.C7), as built (#17) |
 | 0.10.3 | 2026-12-15 | `ARCH.1` | as built (#170): the solver's source files |
 | 0.10.2 | 2026-12-15 | `ARCH.1` | A-UI-1 as built: what works in the 3D view is a layer of it, in one fixed order (#169) |

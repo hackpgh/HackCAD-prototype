@@ -1,8 +1,8 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.3
+spec_version: 0.10.5
 status: draft
-updated: 2026-12-15
+updated: 2026-12-16
 page_id: ARCH.1
 ---
 
@@ -786,6 +786,8 @@ Things that belong to the operating system also live here: file dialogs, the cre
 
 **As built.** The shell is the folder `src/shell`, one Qt class or a small group of them per part of the screen: the window and its workspace frame, the toolbar and its groups, the model tree, the side panels and rails, the parameters panel, the status bar, the start screen, the viewport with its corner (view cube, axis widget and the row of icon buttons), the sketch bar, tools and edits, the settings and type dialogs, the command search, and the tester reports with the report dialog. Under 1440 px (at 100 %) the side panels become rails. The viewport draws through A-REND-1 into its own window, or into a picture where there is no display (as in most tests and under Wayland). What works in it on top of the camera, so far the open sketch, its selecting, its drawing tools and its edits, is a layer of the view: the view asks its layers in one fixed order about a press, a key and a click, draws them in the opposite order, and does itself what none of them takes. A press belongs to the layer that took it until the button is up, and a layer that is deleted is taken off the view. The corner and the camera keys belong to the view itself. Screens carry the names of the clauses of their design as object names (R-APP-915). The library rail lists the shelves of the project's type; the history timeline stands in the model tree; the properties of most features are not built yet.
 
+What a feature adds to the window is a mode: one class that answers what the hint bar and the properties panel say while it works, which bar it brings, what Esc does for it and what it adds to the search and the menus, and one line where the window builds its modes. The window and its frame ask whichever modes are registered, and a mode that goes away takes itself off the window, so a new feature changes none of the window's own code.
+
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
 
 | | Statement |
@@ -797,6 +799,7 @@ Things that belong to the operating system also live here: file dialogs, the cre
 | P5 | provides: 3D view controls — the view cube or axis widget with the row of icon buttons under it (switch, Pan, Orbit, projection), keys and gestures for the camera, and selection by click and box |
 | P6 | provides: sketch drawing and editing — the sketch bar, tools, typed sizes, hint bar messages and the lost-face banner, turned into sketch commands |
 | P7 | provides: parameters panel and `=name` value fields, settings (theme, interface scale, units, repository of tester reports) and the report form with its token handling |
+| P8 | provides: modes of the workspace — each mode (the open sketch, the parameters panel, and those that later issues add) says for itself what the hint bar and the properties panel show, which bar it has, what Esc does for it and what it adds to the search and the menus; the window asks the registered modes and names none of them |
 | U1 | uses A-API-1 — commands, events and queries |
 | U2 | uses A-REND-1 — the viewport and off-screen pictures |
 | K1 | The shell MUST reach the core only through the C interface; it MUST NOT include a core or kernel header |
@@ -914,6 +917,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.5 | 2026-12-16 | as built (#172): the modes of the workspace say for themselves what the hint bar, the properties panel, the bars, Esc, the search and the menus show; the window asks them and names none |
 | 0.10.3 | 2026-12-15 | as built (#170): the solver's files are solver.cpp, gcs_model.h/.cpp, gcs_rules.*; one place for the rules of a constraint type |
 | 0.10.2 | 2026-12-15 | as built (#169): what works in the 3D view is a layer of it, asked in one fixed order |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
@@ -926,6 +930,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.3 | 2026-12-15 | as built (#170): the solver's files are solver.cpp, gcs_model.h/.cpp, gcs_rules.*; one place for the rules of a constraint type |
 | 0.10.2 | 2026-12-15 | as built (#169): what works in the 3D view is a layer of it, asked in one fixed order |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |

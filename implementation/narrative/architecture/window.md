@@ -38,6 +38,9 @@ flowchart TD
 | `project_files.h` | `ProjectFiles`: everything that replaces or closes the open project, with its questions |
 | `project_name.h` | Which names a project may have |
 | `workspace_frame.h` | `WorkspaceFrame`: the tabs, the regions, and the shortcuts between them |
+| `workspace_mode.h`, `workspace_mode.cpp` | `WorkspaceMode`, the [interface of a mode](#modes), and `WorkspaceModes`, the list that the frame and the window ask |
+| `workspace_modes.cpp` | `buildModes()`: the one place that lists the modes of the window, one line each |
+| `sketch_part.h`, `parameters_mode.h` | The modes that exist: the sketch (with its bar, banner, marks and rule list) and the parameters panel |
 | `side_panel.h` | `PanelArea`: the panels, their widths, and the rails below 1440 px |
 | `model_tree.h` | The model tree and the history timeline. Both show and change the selection |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
@@ -206,6 +209,35 @@ flowchart LR
 High contrast also needs `InterfaceStyle`, because the lines of Fusion are only a little darker than the ground and cannot be seen on black. "System"
 follows light and dark, not the system's setting for more contrast.
 
+## Modes
+
+What the open sketch says in the hint bar, what the properties panel names, which bar takes the place of the toolbar, what Esc ends and what the
+search and the menus gain is not known by `WorkspaceFrame` or `StartWindow`. Each is the answer of a `WorkspaceMode`, and the frame asks every
+registered one when anything changes (`showModes()`).
+
+| A mode answers | What the frame does with it |
+|---|---|
+| `hint()`, `hintIsNeeded()` | The first mode with a hint wins over the tool and the selection; a view mode (Pan, Orbit) still wins over all. `hintIsNeeded()` is for hints that show also when the guided setting is off |
+| `name()`, `properties()` | The first answer replaces the names of the selection, and the standard text; the name of a tool still wins over a mode's |
+| `bar()`, `isOpen()` | The bar of the first open mode is shown instead of the toolbar; all other bars are hidden |
+| `overView()` | A widget over the 3D view; it takes the place of the view in the order of F6 while it shows |
+| `wantsEscape()`, `escape()` | The last step of Esc, after the view modes and the panels: the first mode that wants it. The key is enabled while any does |
+| `searchEntries()`, `useEntry()` | Entries added to the [command search](#command-search), and what a chosen one does |
+| `menuItems()` | Items for the menus named by object name, such as `editMenu`; `StartWindow` puts them there and takes them back |
+| `projectStarted()`, `workspaceLeft()` | A project begins; another workspace is chosen |
+
+Every answer has a default of "nothing to say", so a mode overrides only what it has. A mode is a `QObject` listed before `WorkspaceMode`, and its
+last act in the constructor is `join(host.modes)`. `ModeHost` gives it the project, the settings, the selection, the tools, the 3D view, the tree and the
+timeline, and the layouts to build into (`bars`, `aboveView`, `hintRow`, `properties`). It adds its widgets there and keeps them in `QPointer`s that its
+destructor deletes.
+
+**Lifetime.** A mode that is deleted leaves the list and announces the change, so the toolbar, the hint and the menus come back without it. A frame that is
+deleted first nulls the back pointer of each mode in its list (`~WorkspaceModes`), so a mode that outlives it has nothing dangling.
+
+**To add a mode** (such as #18, #24, the history timeline, extrude or measure): write its class in files of its own, override what it has to say, and add
+`new XMode(host);` to `buildModes()` in `workspace_modes.cpp`. The order there is the order in which modes win. Neither `workspace_frame.cpp` nor
+`start_window.cpp` changes. `workspace_modes_test` shows a mode of the kind with fakes; `frame_texts_test` fixes what the three places say in each state.
+
 ## Command search
 
 Ctrl+K, ⌘K on macOS, or the field at the top opens it. The field in the window is only a button that looks like one: the search has its own field in a popup
@@ -232,6 +264,8 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 |---|---|
 | `project_files_test` | Saving, closing, opening, every Cancel, failing saves, read-only and newer files, restored projects |
 | `start_screen_test` | Step 1 of the tutorials, units, names, keyboard, the last projects |
+| `frame_texts_test` | What the hint bar, the properties and the bars say in each state, with the guided setting on and off, and which of tool, selection, sketch and view mode wins |
+| `workspace_modes_test` | The registered modes: who wins, Esc, menu items, and what is left of a mode or of the list when the other is deleted first |
 | `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline |
 | `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice. Runs a second time at 200% |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
