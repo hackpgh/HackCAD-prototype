@@ -57,6 +57,8 @@ public:
     /** The regions of a project; everything given must live longer. */
     WorkspaceFrame(Project &project, Settings &settings, const ProjectTypes &types, Selection &selection, ToolRegister &tools,
                    QWidget *parent = nullptr);
+    /** Deletes its own modes first, while all that they refer to is here. */
+    ~WorkspaceFrame() override;
 
     /** The workspace that is shown. */
     Workspace workspace() const { return m_workspace; }
@@ -136,7 +138,7 @@ private:
     ShortLabel *m_hint;
     QLabel *m_what, *m_settings;
     Timeline *m_timeline;
-    mutable WorkspaceModes m_modes; ///< Asked through const accessors. Goes before the modes, which are its children, and they go on without it.
+    mutable WorkspaceModes m_modes; ///< Asked through const accessors.
     QList<QAction *> m_actions, m_keys;
     QAction *m_escape = nullptr;
 };

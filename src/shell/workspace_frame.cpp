@@ -174,6 +174,14 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     });
 }
 
+WorkspaceFrame::~WorkspaceFrame() {
+    m_modes.onChange({}); // nobody looks any more
+    const auto modes = m_modes.all();
+    for (auto mode = modes.rbegin(); mode != modes.rend(); ++mode)
+        if (const auto *object = dynamic_cast<QObject *>(*mode); object && object->parent() == this) // others have another owner
+            delete *mode; // which takes itself off the list
+}
+
 const QString &WorkspaceFrame::toolSet() const { return m_toolBar->set(); }
 
 /** Makes the line with the tabs, the type and the command search. */

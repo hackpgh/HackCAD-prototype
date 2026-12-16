@@ -6,16 +6,11 @@
 
 #include "project.h"
 #include "selection.h"
-#include "sketch_arrows.h"
 #include "sketch_canvas.h"
-#include "sketch_constrain.h"
-#include "sketch_edits.h"
-#include "sketch_marks.h"
+#include "sketch_helpers.h"
 #include "sketch_note.h"
 #include "sketch_offer.h"
-#include "sketch_picks.h"
 #include "sketch_rules.h"
-#include "sketch_tools.h"
 #include "tool_register.h"
 #include "viewport.h"
 #include "view_layer.h"
@@ -26,8 +21,6 @@
 #include <memory>
 #include <optional>
 
-class QAction;
-
 /**
  * The sketch mode of the Model workspace, SCR-SKETCH-01: the tool Sketch, which attaches a new sketch to a face or a plane
  * (FL-SKETCH-01), and the sketch that is open in the 3D view, with its drawing tools.
@@ -36,10 +29,12 @@ class SketchMode : public QObject, public ViewLayer {
     Q_OBJECT
 public:
     /**
-     * Works in a view, as its lowest layer. The four may be deleted before it or after it, but nothing can be opened once one of
-     * them is gone.
+     * Works in a view, as its lowest layer. The others must live longer, but the view may be deleted first: the sketch is left
+     * then, and nothing can be opened any more.
      */
     SketchMode(Project &project, Selection &selection, ToolRegister &tools, Viewport &viewport);
+    /** Takes its helpers out of the view, while the rules that they refer to are still here. */
+    ~SketchMode() override;
 
     /** The sketch that is open, as it is now. */
     const std::optional<SketchState> &sketch() const { return m_sketch; }
@@ -50,15 +45,15 @@ public:
     /** Whether the hint is for everybody, as it says how to go on or what is wrong. */
     bool hintIsNeeded() const { return isPicking() || !m_note.text().isEmpty() || isCrossing(); }
     /** The drawing tool that is on; empty for none. */
-    const QString &tool() const { return m_edits->active().isEmpty() ? m_drawing->active() : m_edits->active(); }
-    /** The tools, and what is selected in the sketch. */
-    const SketchTools &drawing() const { return *m_drawing; }
-    const SketchEdits &edits() const { return *m_edits; }
-    const SketchPicks &picks() const { return *m_picks; }
+    QString tool() const;
+    /** The tools, and what is selected in the sketch. These and the marks are there as long as the view is. */
+    const SketchTools &drawing() const { return m_helpers->drawing; }
+    const SketchEdits &edits() const { return m_helpers->edits; }
+    const SketchPicks &picks() const { return m_helpers->picks; }
     /** The rules of the open sketch, their marks in the view, and the ways to more of them. */
     SketchRules &rules() const { return *m_rules; }
-    SketchMarks &marks() const { return *m_marks; }
-    SketchConstrain &constrain() const { return *m_constrain; }
+    SketchMarks &marks() const { return m_helpers->marks; }
+    SketchConstrain &constrain() const { return m_helpers->constrain; }
     /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */
     QString whereItLies() const;
     /** The part that gets the next sketch; nothing happens for an unknown one. */
@@ -127,7 +122,6 @@ private:
     Project &m_project;
     Selection &m_selection;
     ToolRegister &m_tools;
-    Viewport &m_viewport;
     SketchCanvas m_canvas;
     std::optional<SketchState> m_sketch;
     std::optional<Viewport::Place> m_before; ///< Where the view was when the sketch was opened.
@@ -136,14 +130,8 @@ private:
     std::optional<Target> m_target; ///< What the pointer is on while picking.
     std::shared_ptr<const render::Body> m_lit; ///< The origin plane that the pointer is on.
     SketchNote m_note{this};
-    SketchValues *m_values; ///< The fields at the pointer, for the tools that draw and for those that change.
-    SketchTools *m_drawing;
     SketchRules *m_rules;
-    SketchPicks *m_picks;
-    SketchMarks *m_marks;
-    SketchArrows *m_arrows;
-    SketchConstrain *m_constrain;
-    SketchEdits *m_edits;
+    QPointer<SketchHelpers> m_helpers; ///< The only way to the view. Null once that is gone, and then no sketch is open.
     QString m_part;
     QString m_last; ///< The tool that was on last, for Space.
     /** The sketch that was made last, and what undo said then. */
@@ -151,5 +139,4 @@ private:
         QString sketch, command, name;
     } m_made;
     QPointer<SketchOfferPopup> m_offer;
-    QAction *m_enter;
 };

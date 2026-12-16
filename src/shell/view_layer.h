@@ -24,7 +24,8 @@ class ViewLayers;
 
 /**
  * Something that works in the 3D view on top of the camera, such as a tool: it adds to the picture and may take the pointer and the
- * keys. Viewport::addLayer() puts it into the view; it is taken off when it is deleted, and either may be deleted first.
+ * keys. Viewport::addLayer() puts it into the view; it is taken off when it is deleted, and either may be deleted first. A layer that
+ * keeps a reference to the view must not outlive it: see Viewport::keep().
  *
  * What a layer does not take goes to the next one below, and at last to the view itself, which selects and moves the camera. Every
  * function does nothing here, so a layer has only those that it needs.

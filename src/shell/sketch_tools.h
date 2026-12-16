@@ -37,6 +37,8 @@ class SketchTools : public QObject, public ViewLayer {
 public:
     /** Tools for a view, which deletes the controls that they put into it; `values` are the fields at the pointer, shared with others. */
     SketchTools(Project &project, Viewport &viewport, SketchValues &values, QObject *parent);
+    /** Takes its option out of the view. */
+    ~SketchTools() override;
 
     /** Works in a sketch as it is now; nothing ends the tool. */
     void setSketch(const std::optional<SketchState> &sketch);

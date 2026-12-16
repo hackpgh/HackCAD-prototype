@@ -17,6 +17,8 @@
 
 #include <QElapsedTimer>
 #include <QImage>
+#include <QList>
+#include <QPointer>
 #include <QWidget>
 
 #include <optional>
@@ -55,6 +57,11 @@ public:
 
     /** Lets something work in the view, above what the view does itself, until either of them is deleted. */
     void addLayer(ViewLayer &layer, ViewLayer::Rank rank) { m_layers.add(layer, rank); }
+    /**
+     * Lets a helper go with the view. **Whatever keeps a reference to the view, or to something in it, is given here or is a member of
+     * what is given here**: the view deletes it before anything of its own, unless its owner has done so already.
+     */
+    void keep(QObject &helper) { m_helpers << &helper; }
 
     /** The buttons "Pan" and "Orbit". */
     ViewModes &modes() const { return *m_modes; }
@@ -185,6 +192,7 @@ private:
     std::optional<render::Item> m_hovered;
     std::optional<render::Hit> m_hit, m_clicked;
     ViewLayers m_layers;
+    QList<QPointer<QObject>> m_helpers; ///< What goes with the view, the last one first.
 
     QList<QAction *> m_actions;
     QAction *m_perspective = nullptr;

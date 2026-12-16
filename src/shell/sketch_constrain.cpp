@@ -22,6 +22,12 @@ SketchConstrain::SketchConstrain(Project &project, SketchRules &rules, SketchPic
     viewport.addLayer(*this, Rank::SketchMarks);
 }
 
+SketchConstrain::~SketchConstrain() {
+    if (m_picker)
+        disconnect(m_picker, nullptr, this, nullptr);
+    delete m_picker.data();
+}
+
 void SketchConstrain::setSketch(const std::optional<SketchState> &sketch) {
     m_sketch = sketch;
     m_ghost.reset();

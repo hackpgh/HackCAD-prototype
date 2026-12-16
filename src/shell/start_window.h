@@ -33,8 +33,11 @@ class StartWindow : public QMainWindow {
 public:
     /** A window for a project. This and the settings must live longer than the window. */
     StartWindow(Project &project, Settings &settings, QWidget *parent = nullptr);
-    /** Leaves the screen first: whoever hears that the focus goes still finds all parts of the window. */
-    ~StartWindow() override { hide(); }
+    /**
+     * Leaves the screen first: whoever hears that the focus goes still finds all parts of the window. Then the frame goes, before the
+     * selection and the tools that everything in it refers to.
+     */
+    ~StartWindow() override;
 
     /** The project types with those of the space folder. */
     ProjectTypes &types() { return m_types; }

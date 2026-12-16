@@ -1,0 +1,16 @@
+#include "sketch_helpers.h"
+
+#include <QKeySequence>
+
+SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &viewport, QObject *parent)
+    : QObject(parent), view(viewport), values(project, viewport, viewport.drawsIntoWindow()), drawing(project, viewport, values, this),
+      picks(project, viewport, this), marks(rules, viewport, this), arrows(rules, picks, marks, viewport, this),
+      constrain(project, rules, picks, viewport, this), edits(project, viewport, values, this), enter(&viewport) {
+    picks.setCover([this](const QPointF &at) { return marks.covers(at); });
+    enter.setObjectName(QStringLiteral("finishSketch"));
+    enter.setShortcuts({QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)});
+    enter.setShortcutContext(Qt::WidgetShortcut); // a button or a field takes it first
+    enter.setEnabled(false);
+    viewport.addAction(&enter);
+    viewport.keep(*this);
+}

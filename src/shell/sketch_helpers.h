@@ -1,0 +1,44 @@
+/**
+ * @file
+ * What a sketch mode keeps in the 3D view.
+ */
+#pragma once
+
+#include "sketch_arrows.h"
+#include "sketch_constrain.h"
+#include "sketch_edits.h"
+#include "sketch_marks.h"
+#include "sketch_picks.h"
+#include "sketch_tools.h"
+#include "sketch_values.h"
+#include "viewport.h"
+
+#include <QAction>
+#include <QObject>
+
+class Project;
+class SketchRules;
+
+/**
+ * All that works in the view for a SketchMode, as one piece: it goes with the mode or with the view (Viewport::keep()), whichever is
+ * deleted first.
+ *
+ * **The rule: whatever refers to the view, or to something in it, is a member here, below everything that it refers to itself.** C++
+ * deletes members from the last to the first, so nothing here can outlive what it uses, and nobody has to ask whether it is still there.
+ */
+class SketchHelpers : public QObject {
+    Q_OBJECT
+public:
+    /** The project and the rules must live longer; the view deletes this when it goes first. */
+    SketchHelpers(Project &project, SketchRules &rules, Viewport &view, QObject *parent);
+
+    Viewport &view;
+    SketchValues values; ///< The fields at the pointer, for the tools that draw and for those that change.
+    SketchTools drawing;
+    SketchPicks picks;
+    SketchMarks marks;
+    SketchArrows arrows;
+    SketchConstrain constrain;
+    SketchEdits edits;
+    QAction enter; ///< Enter in the view.
+};

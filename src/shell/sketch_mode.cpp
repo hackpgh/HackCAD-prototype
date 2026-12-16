@@ -73,66 +73,69 @@ bool SketchMode::Target::operator==(const Target &other) const {
 }
 
 SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &tools, Viewport &viewport)
-    : m_project(project), m_selection(selection), m_tools(tools), m_viewport(viewport),
-      m_values(new SketchValues(project, viewport, viewport.drawsIntoWindow())), m_drawing(new SketchTools(project, viewport, *m_values, this)),
-      m_rules(new SketchRules(project, this)), m_picks(new SketchPicks(project, viewport, this)), m_marks(new SketchMarks(*m_rules, viewport, this)),
-      m_arrows(new SketchArrows(*m_rules, *m_picks, *m_marks, viewport, this)),
-      m_constrain(new SketchConstrain(project, *m_rules, *m_picks, viewport, this)), m_edits(new SketchEdits(project, viewport, *m_values, this)), m_enter(new QAction(&viewport)) {
+    : m_project(project), m_selection(selection), m_tools(tools), m_rules(new SketchRules(project, this)),
+      m_helpers(new SketchHelpers(project, *m_rules, viewport, this)) {
     viewport.addLayer(*this, Rank::Sketch);
-    tools.build(QStringLiteral("sketch"), [this] { begin(); }, [this] { end(); }, this);
-    m_enter->setObjectName(QStringLiteral("finishSketch"));
-    m_enter->setShortcuts({QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)});
-    m_enter->setShortcutContext(Qt::WidgetShortcut); // a button or a field takes it first
-    m_enter->setEnabled(false);
-    viewport.addAction(m_enter);
-    connect(m_enter, &QAction::triggered, this, &SketchMode::enter);
+    tools.build(QStringLiteral("sketch"), [this] { begin(); }, [this] { end(); }, m_helpers); // which go when the view or this does
+    connect(&m_helpers->enter, &QAction::triggered, this, &SketchMode::enter);
     connect(&m_note, &SketchNote::changed, this, &SketchMode::changed);
-    connect(m_drawing, &SketchTools::said, this, &SketchMode::say);
-    connect(m_edits, &SketchEdits::said, this, &SketchMode::say);
+    connect(&m_helpers->drawing, &SketchTools::said, this, &SketchMode::say);
+    connect(&m_helpers->edits, &SketchEdits::said, this, &SketchMode::say);
     const auto next = [this] {
         share();
         m_note.moveOn();
         emit changed();
     };
-    connect(m_drawing, &SketchTools::changed, this, next);
-    connect(m_edits, &SketchEdits::changed, this, next);
-    connect(m_picks, &SketchPicks::said, this, &SketchMode::say);
-    connect(m_picks, &SketchPicks::selectedAlone, &selection, [&selection] { selection.clear(); });
-    connect(m_picks, &SketchPicks::changed, this, [this] {
-        if (!m_picks->items().isEmpty()) {
+    connect(&m_helpers->drawing, &SketchTools::changed, this, next);
+    connect(&m_helpers->edits, &SketchEdits::changed, this, next);
+    connect(&m_helpers->picks, &SketchPicks::said, this, &SketchMode::say);
+    connect(&m_helpers->picks, &SketchPicks::selectedAlone, &selection, [&selection] { selection.clear(); });
+    connect(&m_helpers->picks, &SketchPicks::changed, this, [this] {
+        if (!m_helpers->picks.items().isEmpty()) {
             m_rules->choose({});
             m_rules->clearClash();
         }
         m_note.moveOn();
         emit changed();
     });
-    connect(m_picks, &SketchPicks::dropped, this, &SketchMode::read);
-    m_picks->setCover([this](const QPointF &at) { return m_marks->covers(at); });
+    connect(&m_helpers->picks, &SketchPicks::dropped, this, &SketchMode::read);
     connect(m_rules, &SketchRules::said, this, &SketchMode::say);
-    connect(m_rules, &SketchRules::changed, this, &SketchMode::showStates);
-    connect(m_rules, &SketchRules::marked, this, [this] {
-        m_viewport.update();
+    connect(m_rules, &SketchRules::changed, m_helpers, [this] { showStates(); }); // these two end with the helpers, as they need the view
+    connect(m_rules, &SketchRules::marked, m_helpers, [this] {
+        m_helpers->view.update();
         emit changed();
     });
-    connect(m_marks, &SketchMarks::clicked, this, [this](const QString &rule) {
-        m_picks->clear(); // so that the list has all rules, and this one among them
+    connect(&m_helpers->marks, &SketchMarks::clicked, this, [this](const QString &rule) {
+        m_helpers->picks.clear(); // so that the list has all rules, and this one among them
         m_rules->choose(rule);
     });
-    connect(m_constrain, &SketchConstrain::said, this, &SketchMode::say);
-    connect(m_constrain, &SketchConstrain::constructionWanted, this, &SketchMode::switchConstruction);
-    connect(m_constrain, &SketchConstrain::repeatWanted, this, [this] {
+    connect(&m_helpers->constrain, &SketchConstrain::said, this, &SketchMode::say);
+    connect(&m_helpers->constrain, &SketchConstrain::constructionWanted, this, &SketchMode::switchConstruction);
+    connect(&m_helpers->constrain, &SketchConstrain::repeatWanted, this, [this] {
         if (m_last.isEmpty())
             say(tr("Space repeats the last tool. Pick one first, or select shapes to see which rules fit"));
         else
             useTool(m_last);
     });
     connect(&project, &Project::changed, this, &SketchMode::read);
-    connect(&viewport, &QObject::destroyed, this, [this, &project] { // a window deletes its children in any order
-        disconnect(&project, nullptr, this, nullptr);
+    connect(m_helpers, &QObject::destroyed, this, [this] { // the view is going; nobody is told, as a whole window may go with it
         m_sketch.reset();
         m_picking = Picking::nothing;
     });
     share();
+}
+
+SketchMode::~SketchMode() {
+    if (m_helpers)
+        disconnect(m_helpers, nullptr, this, nullptr);
+    delete m_offer.data();
+    delete m_helpers.data();
+}
+
+QString SketchMode::tool() const {
+    if (!m_helpers)
+        return {};
+    return m_helpers->edits.active().isEmpty() ? m_helpers->drawing.active() : m_helpers->edits.active();
 }
 
 QString SketchMode::hint() const {
@@ -152,17 +155,17 @@ QString SketchMode::hint() const {
         return {};
     if (isCrossing())
         return tr("This outline crosses itself here");
-    if (!m_edits->active().isEmpty())
-        return m_edits->hint();
-    if (!m_drawing->active().isEmpty())
-        return m_drawing->hint();
-    if (m_picks->hasSpline())
+    if (!m_helpers->edits.active().isEmpty())
+        return m_helpers->edits.hint();
+    if (!m_helpers->drawing.active().isEmpty())
+        return m_helpers->drawing.hint();
+    if (m_helpers->picks.hasSpline())
         return tr("Double-click a spline to add a point · Delete takes the selected points away");
     if (!m_rules->chosen().isEmpty())
         return tr("Delete removes this rule · The eye in the list hides its mark · Esc selects nothing");
-    if (const auto freedom = sayFreedom(*m_rules, m_picks->items()); !freedom.isEmpty())
+    if (const auto freedom = sayFreedom(*m_rules, m_helpers->picks.items()); !freedom.isEmpty())
         return tr("%1 · Space shows the rules that fit").arg(freedom);
-    if (!m_picks->items().isEmpty())
+    if (!m_helpers->picks.items().isEmpty())
         return tr("Space shows the rules that fit · Shift-click selects more · Esc selects nothing");
     if (const auto conflict = m_rules->conflict(); !conflict.isEmpty())
         return conflict;
@@ -171,36 +174,36 @@ QString SketchMode::hint() const {
 }
 
 /** Whether an outline crosses itself and nobody is in the middle of the next shape. */
-bool SketchMode::isCrossing() const { return m_sketch && !m_sketch->crossings.isEmpty() && !m_drawing->isDrawing() && !m_edits->hasBegun(); }
+bool SketchMode::isCrossing() const { return m_sketch && !m_sketch->crossings.isEmpty() && !m_helpers->drawing.isDrawing() && !m_helpers->edits.hasBegun(); }
 
 void SketchMode::useTool(const QString &tool) {
     if (!m_sketch)
         return;
     if (m_picking == Picking::attach)
         escape();
-    m_picks->cancelDrag();
+    m_helpers->picks.cancelDrag();
     m_rules->clearClash();
     if (!tool.isEmpty())
         m_last = tool;
     if (SketchEdits::has(tool)) {
-        const auto whole = m_picks->selected();
+        const auto whole = m_helpers->picks.selected();
         QStringList selected; // as the sketch has them
         for (const auto &value : std::as_const(m_sketch->entities))
             if (const auto id = value[QLatin1String("id")].toString(); whole.contains(id))
                 selected << id;
-        m_picks->clear(); // the tool has them now
-        m_drawing->use({});
-        m_edits->use(tool, selected);
+        m_helpers->picks.clear(); // the tool has them now
+        m_helpers->drawing.use({});
+        m_helpers->edits.use(tool, selected);
     } else {
-        m_edits->use({});
-        m_drawing->use(tool);
+        m_helpers->edits.use({});
+        m_helpers->drawing.use(tool);
     }
 }
 
 void SketchMode::switchConstruction() {
     if (!m_sketch)
         return;
-    const auto whole = m_picks->selected();
+    const auto whole = m_helpers->picks.selected();
     if (whole.isEmpty())
         return say(tr("Construction needs a line or a curve"));
     QJsonArray ids;
@@ -217,7 +220,7 @@ void SketchMode::switchConstruction() {
 
 void SketchMode::useRule(const QString &rule) {
     if (m_sketch && !isPicking())
-        m_constrain->use(rule);
+        m_helpers->constrain.use(rule);
 }
 
 void SketchMode::selectFree() {
@@ -225,41 +228,41 @@ void SketchMode::selectFree() {
         return;
     const auto free = m_rules->freeEntities();
     useTool({});
-    m_picks->selectAll(free);
-    m_viewport.setFocus();
+    m_helpers->picks.selectAll(free);
+    m_helpers->view.setFocus();
 }
 
 /** Draws the shapes as they are held now. */
 void SketchMode::showStates() {
     m_canvas.setStates([this](const QString &shape) { return m_rules->stateOf(shape); });
-    m_viewport.update();
+    m_helpers->view.update();
 }
 
 /** Enter in the view, SCR-SKETCH-01.I2: first for what is being drawn. */
 void SketchMode::enter() {
-    if (isPicking() || !(m_edits->enter() || m_drawing->enter()))
+    if (isPicking() || !(m_helpers->edits.enter() || m_helpers->drawing.enter()))
         finish();
 }
 
 /** Gives the tools and the picks the sketch as it is now, and the pointer to one of them. Trim with T hides the tool below it. */
 void SketchMode::share() {
     const bool isOpen = m_sketch && !isPicking();
-    m_picks->setShown(isOpen);
-    m_drawing->setShown(isOpen && m_edits->active().isEmpty());
-    m_edits->setShown(isOpen);
-    m_picks->setSketch(m_sketch);
-    m_marks->setShown(isOpen);
-    m_marks->setSketch(m_sketch);
-    m_arrows->setShown(isOpen);
-    m_arrows->setSketch(m_sketch);
-    m_constrain->setShown(isOpen);
-    m_constrain->setSketch(m_sketch);
+    m_helpers->picks.setShown(isOpen);
+    m_helpers->drawing.setShown(isOpen && m_helpers->edits.active().isEmpty());
+    m_helpers->edits.setShown(isOpen);
+    m_helpers->picks.setSketch(m_sketch);
+    m_helpers->marks.setShown(isOpen);
+    m_helpers->marks.setSketch(m_sketch);
+    m_helpers->arrows.setShown(isOpen);
+    m_helpers->arrows.setSketch(m_sketch);
+    m_helpers->constrain.setShown(isOpen);
+    m_helpers->constrain.setSketch(m_sketch);
     const bool isFree = isOpen && tool().isEmpty();
-    m_picks->setActive(isFree);
-    m_marks->setActive(isFree);
-    m_constrain->setActive(isFree);
-    m_canvas.hover(m_picks->region());
-    m_edits->allowHold(!isPicking() && !m_drawing->isDrawing());
+    m_helpers->picks.setActive(isFree);
+    m_helpers->marks.setActive(isFree);
+    m_helpers->constrain.setActive(isFree);
+    m_canvas.hover(m_helpers->picks.region());
+    m_helpers->edits.allowHold(!isPicking() && !m_helpers->drawing.isDrawing());
 }
 
 QString SketchMode::whereItLies() const {
@@ -293,12 +296,12 @@ void SketchMode::begin() {
     m_note.clear();
     const auto &items = m_selection.items();
     if (items.size() == 1 && items[0].kind == render::Kind::face) {
-        const auto &clicked = m_viewport.clicked();
+        const auto &clicked = m_helpers->view.clicked();
         const auto point = clicked && clicked->item == items[0] ? std::optional(clicked->point) : pointOf(items[0]);
         if (point)
             take({items[0], *point});
     }
-    m_viewport.update();
+    m_helpers->view.update();
     emit changed();
 }
 
@@ -310,13 +313,13 @@ void SketchMode::end() {
     m_target.reset();
     m_note.clear();
     closeOffer();
-    m_viewport.update();
+    m_helpers->view.update();
     emit changed();
 }
 
 /** The middle of the largest triangle, which is on the face whatever its outline is. */
 std::optional<render::Vec3> SketchMode::pointOf(const render::Item &face) const {
-    const auto *body = m_viewport.scene().find(face.body);
+    const auto *body = m_helpers->view.scene().find(face.body);
     if (!body || face.number >= body->faces.size())
         return {};
     std::optional<render::Vec3> best;
@@ -339,11 +342,11 @@ std::optional<render::Vec3> SketchMode::pointOf(const render::Item &face) const 
 
 /** What is under a place: a face of the model, or else the nearest origin plane. A plane lets the model show through, so it takes no click from it. */
 std::optional<SketchMode::Target> SketchMode::targetAt(const QPointF &at) const {
-    const auto &camera = m_viewport.camera();
-    const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
+    const auto &camera = m_helpers->view.camera();
+    const render::Size size{double(m_helpers->view.width()), double(m_helpers->view.height())};
     const render::Vec2 place{at.x(), at.y()};
     const auto ray = camera.ray(place, size);
-    if (auto hit = m_viewport.scene().pick(camera, size, place, 0); hit && hit->item.kind == render::Kind::face)
+    if (auto hit = m_helpers->view.scene().pick(camera, size, place, 0); hit && hit->item.kind == render::Kind::face)
         return Target{std::move(hit), {}};
     std::optional<Target> found;
     double nearest = 0;
@@ -363,7 +366,7 @@ std::optional<SketchMode::Target> SketchMode::targetAt(const QPointF &at) const 
 
 void SketchMode::hover(const std::optional<QPointF> &at) {
     if (m_sketch && !isPicking())
-        m_canvas.hover(m_picks->region()); // which heard it before, as all layers above this one
+        m_canvas.hover(m_helpers->picks.region()); // which heard it before, as all layers above this one
     if (!isPicking() || m_offer)
         return;
     const auto target = at ? targetAt(*at) : std::nullopt;
@@ -376,7 +379,7 @@ void SketchMode::hover(const std::optional<QPointF> &at) {
         plane.rectangle({-PLANE, -PLANE}, {PLANE, PLANE});
         m_lit = plane.body();
     }
-    m_viewport.update();
+    m_helpers->view.update();
 }
 
 bool SketchMode::click(const QPointF &at) {
@@ -401,7 +404,7 @@ void SketchMode::pick(const Target &target) {
 
 /** Attaches to a face, or offers what there is instead (R-SKT-007). */
 void SketchMode::take(const render::Hit &face) {
-    const auto &camera = m_viewport.camera();
+    const auto &camera = m_helpers->view.camera();
     const auto viewer = camera.perspective ? camera.eye() - face.point : camera.back();
     const QJsonObject args{{QStringLiteral("body"), QString::fromStdString(face.item.body)},
                            {QStringLiteral("face"), double(face.item.number)},
@@ -435,17 +438,17 @@ void SketchMode::take(const render::Hit &face) {
 void SketchMode::offer(const QString &fit, const QList<SketchOffer> &offers, const render::Vec3 &point) {
     closeOffer();
     m_target.reset();
-    m_offer = new SketchOfferPopup(fit, offers, &m_viewport);
+    m_offer = new SketchOfferPopup(fit, offers, &m_helpers->view);
     connect(m_offer, &SketchOfferPopup::previewed, this, [this, point](const SketchOffer &one) {
         auto around = one.place; // the sketch's origin may be far from where the member looks
         around.origin = one.place.at(one.place.from(point));
         m_canvas.offer(around);
-        m_viewport.update();
+        m_helpers->view.update();
     });
     connect(m_offer, &SketchOfferPopup::chosen, this, [this, point](const SketchOffer &one) { create(one.attachment, one.onto, point); });
     connect(m_offer, &SketchOfferPopup::cancelled, this, [this] { m_tools.endActive(); });
-    const auto at = m_viewport.camera().project(point, {double(m_viewport.width()), double(m_viewport.height())}).at;
-    m_offer->openAt(m_viewport.mapToGlobal(QPointF(at.x, at.y).toPoint()));
+    const auto at = m_helpers->view.camera().project(point, {double(m_helpers->view.width()), double(m_helpers->view.height())}).at;
+    m_offer->openAt(m_helpers->view.mapToGlobal(QPointF(at.x, at.y).toPoint()));
 }
 
 void SketchMode::closeOffer() {
@@ -505,11 +508,13 @@ void SketchMode::attach(const QJsonObject &attachment) {
         return say(m_project.problem());
     }
     share();
-    m_viewport.setFocus();
+    m_helpers->view.setFocus();
     emit changed();
 }
 
 void SketchMode::open(const QString &sketch) {
+    if (!m_helpers)
+        return;
     auto found = readSketch(m_project, sketch);
     if (!found || (m_sketch && m_sketch->id == sketch))
         return;
@@ -518,28 +523,28 @@ void SketchMode::open(const QString &sketch) {
     m_note.clear();
     closeOffer();
     if (!m_before)
-        m_before = m_viewport.place();
+        m_before = m_helpers->view.place();
     m_sketch = std::move(found);
     m_last.clear();
     m_rules->read(sketch);
     m_tools.hold(tr("Finish the sketch first")); // which ends the active one
     m_selection.clear();
-    m_viewport.modes().set(ViewMode::Select);
+    m_helpers->view.modes().set(ViewMode::Select);
     m_canvas.show(m_sketch);
-    m_drawing->setSketch(m_sketch);
-    m_edits->setSketch(m_sketch);
+    m_helpers->drawing.setSketch(m_sketch);
+    m_helpers->edits.setSketch(m_sketch);
     share();
-    m_enter->setEnabled(true);
-    m_viewport.setFocus();
+    m_helpers->enter.setEnabled(true);
+    m_helpers->view.setFocus();
     look();
     emit changed();
 }
 
 /** Looks straight at the sketch. */
 void SketchMode::look() {
-    const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
-    m_viewport.goTo({straightOn(*m_sketch, m_viewport.camera(), size, m_clicked), false});
-    m_viewport.update();
+    const render::Size size{double(m_helpers->view.width()), double(m_helpers->view.height())};
+    m_helpers->view.goTo({straightOn(*m_sketch, m_helpers->view.camera(), size, m_clicked), false});
+    m_helpers->view.update();
 }
 
 void SketchMode::finish() {
@@ -551,7 +556,7 @@ void SketchMode::finish() {
     if (!unused.isEmpty())
         removeUnused(unused);
     if (before)
-        m_viewport.goTo(*before);
+        m_helpers->view.goTo(*before);
 }
 
 /** Takes a sketch away in which nothing was drawn. When making it was the last step, the project is as if nothing had happened. */
@@ -566,6 +571,8 @@ void SketchMode::removeUnused(const QString &sketch) {
 }
 
 void SketchMode::leave() {
+    if (!m_helpers)
+        return; // it was left when the view went
     const bool was = m_sketch || isPicking();
     m_picking = Picking::nothing;
     m_target.reset();
@@ -574,16 +581,16 @@ void SketchMode::leave() {
     m_clicked.reset();
     m_sketch.reset();
     closeOffer();
-    m_drawing->setSketch({});
-    m_edits->setSketch({});
-    m_picks->clear();
+    m_helpers->drawing.setSketch({});
+    m_helpers->edits.setSketch({});
+    m_helpers->picks.clear();
     m_rules->read({});
     share();
     m_canvas.show({});
-    m_enter->setEnabled(false);
+    m_helpers->enter.setEnabled(false);
     m_tools.hold({});
     m_tools.endActive();
-    m_viewport.update();
+    m_helpers->view.update();
     if (was)
         emit changed();
 }
@@ -591,14 +598,14 @@ void SketchMode::leave() {
 void SketchMode::pickFace() {
     if (!m_sketch)
         return;
-    m_drawing->use({});
-    m_edits->use({});
+    m_helpers->drawing.use({});
+    m_helpers->edits.use({});
     m_picking = Picking::attach;
     m_note.clear();
     share();
-    m_viewport.modes().set(ViewMode::Select);
-    m_viewport.setFocus();
-    m_viewport.update();
+    m_helpers->view.modes().set(ViewMode::Select);
+    m_helpers->view.setFocus();
+    m_helpers->view.update();
     emit changed();
 }
 
@@ -608,16 +615,16 @@ void SketchMode::escape() {
         m_target.reset();
         m_note.clear();
         share();
-        m_viewport.update();
+        m_helpers->view.update();
         emit changed();
     } else if (!m_sketch) {
         m_tools.endActive();
-    } else if (!m_picks->cancelDrag() && !m_viewport.cancelDrag() && !m_edits->escape() && !m_drawing->escape()) {
+    } else if (!m_helpers->picks.cancelDrag() && !m_helpers->view.cancelDrag() && !m_helpers->edits.escape() && !m_helpers->drawing.escape()) {
         if (m_rules->clearClash())
             emit changed(); // the status bar has another sentence
         if (!m_rules->chosen().isEmpty())
             return m_rules->choose({});
-        if (m_picks->clear())
+        if (m_helpers->picks.clear())
             return;
         if (m_selection.items().empty())
             finish();
@@ -635,15 +642,15 @@ void SketchMode::read() {
         return finish();
     const bool moved = now->place != m_sketch->place;
     m_sketch = std::move(now);
-    if (!m_picks->isDragging()) // which changes no rule; it is read when that is over
+    if (!m_helpers->picks.isDragging()) // which changes no rule; it is read when that is over
         m_rules->read(m_sketch->id);
     m_canvas.show(m_sketch);
-    m_drawing->setSketch(m_sketch);
-    m_edits->setSketch(m_sketch);
+    m_helpers->drawing.setSketch(m_sketch);
+    m_helpers->edits.setSketch(m_sketch);
     share();
     if (moved)
         look();
-    m_viewport.update();
+    m_helpers->view.update();
     emit changed();
 }
 

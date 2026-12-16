@@ -34,6 +34,8 @@ class SketchConstrain : public QObject, public ViewLayer {
 public:
     /** Works in a view, for what is selected there. The rules and the picks must live longer. */
     SketchConstrain(Project &project, SketchRules &rules, SketchPicks &picks, Viewport &viewport, QObject *parent);
+    /** Takes the list away with it. */
+    ~SketchConstrain() override;
 
     void setSketch(const std::optional<SketchState> &sketch);
     /** Whether Space and the right button are for this now. */

@@ -84,7 +84,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/tool_register.cpp src/shell/tool_register.h src/shell/sketch_bar.cpp src/shell/sketch_bar.h
         src/shell/sketch_arrows.cpp src/shell/sketch_arrows.h src/shell/sketch_canvas.cpp src/shell/sketch_canvas.h src/shell/sketch_mode.cpp src/shell/sketch_mode.h
         src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/sketch_command.cpp src/shell/sketch_command.h
-        src/shell/sketch_edits.cpp src/shell/sketch_edits.h src/shell/sketch_geometry.cpp src/shell/sketch_geometry.h src/shell/sketch_glyphs.cpp src/shell/sketch_glyphs.h
+        src/shell/sketch_edits.cpp src/shell/sketch_edits.h src/shell/sketch_geometry.cpp src/shell/sketch_geometry.h src/shell/sketch_glyphs.cpp src/shell/sketch_glyphs.h src/shell/sketch_helpers.cpp src/shell/sketch_helpers.h
         src/shell/sketch_note.h src/shell/sketch_picks.cpp src/shell/sketch_picks.h src/shell/sketch_shape.cpp src/shell/sketch_shape.h
         src/shell/mark_toggle.cpp src/shell/mark_toggle.h src/shell/rule_list.cpp src/shell/rule_list.h
         src/shell/rule_picker.cpp src/shell/rule_picker.h src/shell/sketch_constrain.cpp src/shell/sketch_constrain.h

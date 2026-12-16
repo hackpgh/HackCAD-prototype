@@ -63,6 +63,11 @@ StartWindow::StartWindow(Project &project, Settings &settings, QWidget *parent)
     restorePlace();
 }
 
+StartWindow::~StartWindow() {
+    hide();
+    delete m_frame;
+}
+
 Viewport &StartWindow::viewport() { return m_frame->viewport(); }
 
 void StartWindow::makeMenus() {

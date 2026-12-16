@@ -84,6 +84,8 @@ SketchTools::SketchTools(Project &project, Viewport &viewport, SketchValues &val
     viewport.addLayer(*this, Rank::SketchTools);
 }
 
+SketchTools::~SketchTools() { delete m_option; }
+
 void SketchTools::setSketch(const std::optional<SketchState> &sketch) {
     m_sketch = sketch;
     if (m_busy || active().isEmpty())

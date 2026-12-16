@@ -100,8 +100,8 @@ private:
 };
 
 /**
- * The modes of one window, in the order they joined. Whoever owns it must outlive no mode that it lists: deleting the list first
- * only lets the modes go on without it.
+ * The modes of one window, in the order they joined. A window deletes the modes that are its children before
+ * the list; a mode with another owner goes on without the list.
  */
 class WorkspaceModes {
 public:
@@ -136,7 +136,10 @@ private:
     std::function<void()> m_changed;
 };
 
-/** The places of the window that a mode builds into, and what it works with. Everything lives longer than the modes. */
+/**
+ * The places of the window that a mode builds into, and what it works with. The frame deletes its modes first, so everything here lives
+ * longer than they do.
+ */
 struct ModeHost {
     Project &project;
     Settings &settings;

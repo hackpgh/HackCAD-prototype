@@ -81,6 +81,8 @@ Viewport::Viewport(Project &project, Selection &selection, QWidget *parent, With
 }
 
 Viewport::~Viewport() {
+    while (!m_helpers.isEmpty())
+        delete m_helpers.takeLast().data(); // while all that they refer to is here
     m_renderer.on_lost({});
 }
 
