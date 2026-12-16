@@ -24,7 +24,7 @@ HBoxLayout(alignment: .top, spacing: 28) {
       Label("").frame(width: 84)
       Popup(width: 310, edge: .blue) {
         HStack(spacing: 8) { Label("Name:").frame(width: 46); LineEdit("corner_radius").state(.focused).frame(width: 150).id("E3"); Callout(3) }
-        HStack(spacing: 8) { Label("Value:").frame(width: 46); LineEdit("6 mm").frame(width: 150) }
+        HStack(spacing: 8) { Label("Value:").frame(width: 46); Text("6 mm") }
         HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Create", default: true) }
       }
     }

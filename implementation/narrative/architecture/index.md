@@ -42,7 +42,7 @@ flowchart LR
 
 | Today | Target in the specification |
 |---|---|
-| The C interface has 32 commands, one event type, a published schema, sixteen views of `hc_query` (`project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_face`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection`), meshes, project types and lengths | Also the other views of `hc_query`, import and export, and the commands of every module (A-API-1) |
+| The C interface has 34 commands, one event type, a published schema, seventeen views of `hc_query` (`project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_face`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection`), meshes, project types and lengths | Also the other views of `hc_query`, import and export, and the commands of every module (A-API-1) |
 | The kernel adapter makes boxes, extrudes, joins, cuts, intersects, measures and meshes | Also revolve, fillet, shell, STEP and the history of faces (A-KERN-1) |
 | The document holds its type, its units, parameters, parts, sketches and extruded blocks, with log, undo and events | Also the graph of references (A-DOC-1) |
 | A `.hackcad` file holds the manifest and the document | Also library parts, drawings, a thumbnail and the shape cache (A-FILE-1) |

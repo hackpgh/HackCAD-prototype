@@ -12,7 +12,7 @@ A parameter is a named number you can use anywhere you'd type a number. Set `wal
 | Way | How | Best for |
 |---|---|---|
 | From scratch | Parameters on the toolbar ▸ + Add, type a name and value | Planning the main sizes before you draw |
-| From a value you typed | Type `=r_corner` in any field instead of a number. If the name is new, HackCAD asks for its value and creates it | Naming as you go |
+| From a value you typed | Type `=r_corner` in any field instead of a number. Press Enter: if the name is new, HackCAD asks for its value and creates it | Naming as you go |
 | From an existing dimension | Right-click a dimension ▸ Make parameter | Something you notice you'll reuse |
 | Promote a value | Select several dimensions with the same value ▸ Use one parameter | Tidying up after the fact |
 

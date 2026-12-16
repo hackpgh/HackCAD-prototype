@@ -35,7 +35,7 @@ DLG-MOTION-03 | screens | active | 0.4.0 r1 | - | Linkage
 DLG-MOTION-04 | screens | active | 0.4.0 r1 | - | Make links
 DLG-MOTION-05 | screens | active | 0.4.0 r1 | - | Mirror mechanism
 DLG-MOTION-06 | screens | active | 0.4.0 r1 | - | Lift mechanism
-DLG-PARAM-01 | screens | active | 0.4.0 r1 | - | New parameter
+DLG-PARAM-01 | screens | active | 0.8.6 r2 | - | New parameter
 DLG-PARAM-02 | screens | active | 0.6.1 r2 | - | Delete a parameter in use
 DLG-PARAM-03 | screens | active | 0.7.1 r2 | - | Paste a parameter set
 DLG-PARAM-04 | screens | active | 0.4.0 r1 | - | Batch export
@@ -137,8 +137,8 @@ SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | 0.4.0 r1 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
 SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
-SCR-PARAM-01 | screens | active | 0.8.1 r3 | - | Parameters panel
-SCR-PARAM-02 | screens | active | 0.4.0 r1 | - | Value field
+SCR-PARAM-01 | screens | active | 0.8.6 r4 | - | Parameters panel
+SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
 SCR-PARAM-03 | screens | active | 0.4.0 r1 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.4.0 r1 | - | Condition row
 SCR-PRINT-01 | screens | active | 0.4.0 r1 | - | Print tab
@@ -156,7 +156,7 @@ SCR-SHELL-10 | screens | active | 0.4.0 r1 | - | Measure panel
 SCR-SKETCH-01 | screens | active | 0.8.5 r8 | - | Sketch mode
 SCR-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.4.0 r1 | - | Corners panel
-SCR-SKETCH-04 | screens | active | 0.4.0 r1 | - | Dimension tool and labels
+SCR-SKETCH-04 | screens | active | 0.8.6 r2 | - | Dimension tool and labels
 SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
 SCR-SKETCH-06 | screens | active | 0.4.0 r1 | - | Sketches panel
 SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner

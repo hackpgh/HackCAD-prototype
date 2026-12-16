@@ -47,11 +47,13 @@ flowchart TD
 | `tool_button.h` | A button for a tool, and the header of a group |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
 | `sketch_tools.h`, `sketch_shape.h`, `sketch_values.h`, `sketch_glyphs.h`, `sketch_picks.h` | [Drawing in a sketch](sketch-drawing.md): the tools, the fields, the signs of rules, selecting and dragging |
-| `sketch_rules.h`, `sketch_rule_kinds.h`, `sketch_marks.h`, `sketch_constrain.h`, `rule_list.h`, `rule_picker.h`, `mark_toggle.h` | [Rules of a sketch](sketch-rules.md): the list, the marks and their filter, the picker |
+| `sketch_rules.h`, `sketch_rule_kinds.h`, `sketch_marks.h`, `sketch_sizes.h`, `sketch_constrain.h`, `rule_list.h`, `rule_picker.h`, `mark_toggle.h` | [Rules of a sketch](sketch-rules.md): the list, the marks and their filter, the picker |
 | `sketch_mode.h`, `sketch_canvas.h`, `sketch_bar.h`, `sketch_offer.h` | [Sketches](sketches.md): choosing a place, the open sketch, its toolbar, the pop-over |
 | `command_search.h`, `search_index.h` | The command search, and what it finds in which order. `setMore()` adds what is no tool of the project, such as the rules while a sketch is open |
 | `type_dialog.h` | Project type and tool sets, DLG-SHELL-01 |
-| `parameters_panel.h`, `paste_parameters_dialog.h`, `lock.h` | The [Parameters panel](parameters.md#the-panel), the dialog that adds a set, and the padlock of both |
+| `parameters_panel.h`, `parameters_tree.h`, `parameters_editor.h`, `paste_parameters_dialog.h`, `lock.h` | The [Parameters panel](parameters.md#the-panel), its list and the fields in it, the dialog that adds a set, and the padlock |
+| `value_field.h`, `value_dialog.h`, `new_parameter_dialog.h`, `uses_popup.h`, `name_list.h`, `popups.h` | [The field for a value](#a-field-for-a-value) and all that belongs to it |
+| `choice_button.h` | `ChoiceButton`: one of a few buttons of which one is on, with a bar along its foot and not only another colour |
 | `status_bar.h`, `click_label.h` | Save state, units, what is selected, one message: that of the mode, then for 5 s the time of a rebuild. `ClickLabel` is the text that can be clicked, also with the keyboard |
 | `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
 | `sketch_command.h` | `newId()` and `commandText()`: the text of a command and the ID that groups a drag or a tool's commands into one undo step |
@@ -241,6 +243,37 @@ without it. A mode with another owner, as in a test, may outlive the window: the
 **To add a mode** (such as #18, #24, the history timeline, extrude or measure): write its class in files of its own, override what it has to say, and add
 `new XMode(host);` to `buildModes()` in `workspace_modes.cpp`. The order there is the order in which modes win. Neither `workspace_frame.cpp` nor
 `start_window.cpp` changes. `workspace_modes_test` shows a mode of the kind with fakes; `frame_texts_test` fixes what the three places say in each state.
+
+## A field for a value
+
+Every number that a formula may give is typed in a `ValueField`; what it does is on [Parameters and formulas](parameters.md#the-value-field). A dialog of a
+feature gets one like this:
+
+```cpp
+auto *field = new ValueField(project, u"length"_s); // or number, angle, yes_no
+field->setOwner(feature, u"distance"_s);            // whose value it is: not counted among its other uses
+field->setLabel(tr("Distance"));                    // for screen readers, and for the name that Make parameter suggests
+auto *label = new QLabel(tr("&Distance:"));
+label->setBuddy(field->line());
+field->setFormula(formulaNow);
+
+connect(field, &ValueField::formulaChanged, this, [=, this](const QString &formula) {
+    // ONE command, with the new parameters in it, so that one undo takes back both
+    const auto refused = change(formula, createArgument(field->create()));
+    if (!refused.isEmpty())
+        field->refuse(refused); // the text stays, the reason stands below, the former formula is in use again
+});
+closeOnEscape(*this, *field);
+```
+
+- `change()` stands for whatever sends the command of the feature; it gives the reason of a refusal, or an empty text.
+- OK calls `enter()` first. It is false for a text that has no value, and then the dialog stays open. `entered()` comes after Enter.
+- Align the label and the field at their tops: the field grows by a line for a result or a reason. Let the dialog grow with it.
+- After a change from elsewhere, such as an undo, call `setFormula()` again, but not while `isEdited()`: that would take away what somebody types.
+- The size of a sketch goes through `SketchRules::add()` or `change()`, so that a [clash opens the card](sketch-rules.md#when-a-rule-clashes).
+- For a single value without a place of its own call `askForValue()` with a `ValueToChange`. It is the whole dialog, with all of the above.
+
+Do not check names, ask for values or make parameters in the dialog: the field does it, the same way everywhere.
 
 ## Command search
 

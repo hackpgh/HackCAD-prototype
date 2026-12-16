@@ -262,7 +262,7 @@ HBoxLayout(alignment: .top, spacing: 28) {
       Label("").frame(width: 84)
       Popup(width: 310, edge: .blue) {
         HStack(spacing: 8) { Label("Name:").frame(width: 46); LineEdit("corner_radius").state(.focused).frame(width: 150).id("E3"); Callout(3) }
-        HStack(spacing: 8) { Label("Value:").frame(width: 46); LineEdit("6 mm").frame(width: 150) }
+        HStack(spacing: 8) { Label("Value:").frame(width: 46); Text("6 mm") }
         HStack(spacing: 8) { Spacer(); PushButton("Cancel"); PushButton("Create", default: true) }
       }
     }
@@ -274,8 +274,8 @@ HBoxLayout(alignment: .top, spacing: 28) {
 
 **States.**
 
-- state name taken: → "wall exists already (2 mm)", with Use it and Pick another name
-- state name not allowed: → "Names start with a letter and use letters, numbers and _", with a suggestion
+- state name taken: → "wall exists already (2 mm)", with Use it and Pick another name; Use it is disabled with the reason when that is another kind of value
+- state name not allowed: → what is wrong, with a suggestion: "A name starts with a letter A to Z. You could use walls"
 - state several new names: the formula has more than one → one row per name
 
 **Elements.**
@@ -285,9 +285,9 @@ HBoxLayout(alignment: .top, spacing: 28) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Question | "r_side is new. Value?" | directly under the value field |
-| Value field | pre-filled with the size the field had before | accepts a number, a unit or a formula |
+| Value field | pre-filled with the size the field had before | accepts a number, a unit or a formula; for Make parameter it is a text, because the size does not change, with "3 sizes will use it" below it when there are several |
 | Name field | shown for Make parameter: the suggested name, such as corner_radius from "Corner radius" | editable |
-| Create and Cancel | fixed labels | Create is the default; Cancel returns to the field |
+| Create and Cancel | fixed labels | Create is the default; Cancel returns to the field; without a value or a name it says "Give r_side a value first" or "Give it a name first" |
 
 </div>
 
@@ -485,7 +485,9 @@ VBoxLayout(alignment: .leading, spacing: 12) {
 
 The table of every named value the project can use, with the ones it owns at the top.
 
-As built so far (#23): the list, the headings, moving, copying, pasting and deleting. Adding and editing in the panel, the Yes / No switch, work on groups, the search, the Variants tab and the list of uses to click follow with issue 22. Until then + Add and Rename are disabled and say so, the empty panel says only "No named values yet", and the uses are a hover text. The link to the profile or the stock is disabled until those have a place of their own (issues 48 and 73).
+Built so far (#22, #23): everything but the Variants tab, which is disabled and says that variants come in a later version, and the link to the profile or the stock, which is disabled until those have a place of their own (issues 48 and 73).
+
+A row with a wrong formula says why on Enter or on leaving it, not at every key, so a beginner is not told off in the middle of a word.
 
 **Mockup.**
 
@@ -575,6 +577,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - state error: a formula cannot be worked out → the row is red, with the reason in a line below it; the last good value stays in force
 - state read-only: printer or material → grey field with a lock; the hover text names where to change it
 - state shadowed: a part's value hides a project value of the same name → a line below the row says "Used in Back shell instead of the project's 10"
+- state unfinished: the panel closes, or the project changes, while a row is typed → the text is kept and is there when the panel opens again; when the row itself is gone, a line below the list says "The row is gone. You were typing: wall * 2"
 
 **Elements.**
 
@@ -582,16 +585,16 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| + Add button | fixed label | opens an empty row in the selected group with the name field focused |
-| Parameter row | name, value field (SCR-PARAM-02), result in project units, and the number of features that use it | Enter accepts and opens the next row; Tab moves between fields |
+| + Add button | fixed label | opens an empty row in the selected group with the name field focused; its hover text is "Type a name, Enter, a value, Enter" |
+| Parameter row | name, value field (SCR-PARAM-02), result in project units, and the number of features that use it | Enter in a new row goes from the name to the value, then accepts and opens the next empty row; Enter in another row accepts; Tab goes to the next field or row; only one row has fields at a time, and the field covers Value and Result |
 | Yes/no row | a name and a Yes / No switch | created by typing yes or no as the value |
 | Scope headings | Project first, then each part that has its own by its name, Printer, Material and Library parts; below the last two a heading per part | only scopes that have values; collapsible; read-only scopes show a lock |
-| Group headings | named by the member, such as System and Bin | drag a row to another group; a group's menu has Rename, Copy set and Remove group |
+| Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group |
 | Where it lives link | on printer and material rows: "From Prusa MK4" | opens the printer profile or the stock |
-| Search field | "Find a parameter" | filters by name |
-| Variants tab | beside Values | opens SCR-PARAM-03 |
+| Search field | "Find a parameter" | filters by name; with no hit the list says: No name has "rale" in it |
+| Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants |
 | Done button | fixed label | closes the panel |
-| Uses list | on hover or on the count: "Width of Sketch 1, Extrude 2 distance" | a click goes to that use |
+| Uses list | after half a second on the count, or Show uses in the menu: "Width of Sketch 1, Extrude 2 distance" | a click goes to that use |
 | More button | "More ▾" | the menu of I2 for the chosen rows |
 | Paste set button | "Paste set…" | opens DLG-PARAM-03 with the set on the clipboard; when there is none, a red line below the list says "This isn't a set of parameters" |
 
@@ -600,16 +603,21 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **Entry and exit.**
 
 - entry: Parameters on the toolbar, or command search
-- right-click a row, the Menu key or Shift+F10: Rename, Move to ▸ project or a part, Copy set (Ctrl/⌘+C), Paste set (Ctrl/⌘+V), Delete; an entry that cannot be used is disabled and says why
-- a change takes effect on Enter or when the field loses focus; one undo reverses it
+- right-click a row, the Menu key or Shift+F10: Rename (F2), Move up, Move down, Show uses ▸, Copy set (Ctrl/⌘+C), Paste set… (Ctrl/⌘+V), Move to ▸ project or a part, Put in group ▸, Add a group…, Remove group, Delete… (Del); an entry that cannot be used is disabled and says why
+- a change takes effect on Enter or when the field loses focus; one undo reverses it; Esc first closes the suggestions, then leaves the row as it was
 - the panel lies over the upper left of the 3D view and never covers the view's own controls; Done, Esc, another tool or a sketch closes it
-- several rows can be chosen for Copy set; a heading stands for the rows below it; the other entries need one row
+- several rows can be chosen for Copy set; a heading stands for the rows below it; Move up, Move down and Put in group take several rows too; the other entries need one row
+- Put in group ▸ offers the groups, No group and New group…; New group… and Add a group… open a new heading with its name being typed; a group with nothing in it stands only in the list, until another project opens
 
 ### SCR-PARAM-02 Value field { #scr-param-02 }
 
 **Kind:** — · **Use cases:** [UC-PARAM-01](#uc-param-01), [UC-PARAM-02](#uc-param-02) · **Status:** draft
 
-**Purpose.** The one control for numbers, used in every panel, label and table of the app.
+**Purpose.**
+
+The one control for numbers, used in every panel, label and table of the app.
+
+Built so far (#22): the fields of the Parameters panel, the fields at the pointer in a sketch, the small dialog that changes a size, and the question for a new name. The extrude, the fillet and the other features have no dialog yet; they get this field with theirs. Until then only the drawing previews a value while it is typed, not the model.
 
 **Mockup.**
 
@@ -662,8 +670,8 @@ HBoxLayout(alignment: .top, spacing: 28) {
 
 **States.**
 
-- state valid: → the result is shown and the model previews it
-- state new name: → DLG-PARAM-01
+- state valid: → the result is shown; the drawing of a sketch previews it
+- state new name: → Enter opens DLG-PARAM-01; leaving the field makes nothing: red border, "r_side is not a parameter yet. Press Enter to make it, or pick another name"
 - state loop: → red border, "This goes round in a circle: a → b → a"
 - state wrong kind: → red border, for example "This needs a length, but the formula gives an angle"
 - state cannot read: → red border with the place marked, "I don't understand this after 'wall *'"
@@ -676,17 +684,17 @@ HBoxLayout(alignment: .top, spacing: 28) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Text | a number, a number with a unit, or a formula; a leading = is optional when a formula is typed | the typed text is kept and shown again when the field is opened |
-| Suggestion list | matching parameters with their values, such as "wall 2 mm" | opens on = or the first letter; ↑ ↓ choose, Tab or Enter inserts |
+| Suggestion list | matching parameters with their values, such as "wall 2 mm" | opens on = or the first letter; names that begin with the letters come first, then those that contain them; ↑ ↓ choose, Tab or Enter inserts; one that only contains the letters has to be chosen with ↓ first; the list moves with the field and never covers it |
 | Result | the worked-out value after a formula, such as "= 85 mm" | updates while typing |
-| Purple value | name = value for a single parameter; the formula with its value otherwise | shown when the field is not being edited; hover shows the parameter's other uses |
+| Purple value | name = value for a single parameter; the formula with its value otherwise | shown when the field is not being edited; half a second of hovering shows the parameter's other uses, and a click on one goes there; a double-click changes the parameter |
 | Other unit | the value in the other unit system | on hover |
 
 </div>
 
 **Entry and exit.**
 
-- Enter accepts; Esc restores the former text; Tab accepts and moves to the next field
-- right-click: Make parameter, Use one parameter, Show uses
+- Enter accepts; Esc closes the list, then restores the former text; Tab accepts and moves to the next field; a refused text stays, and its reason shows on Enter or on leaving
+- right-click, the Menu key or Shift+F10: Make parameter…, Change r_corner… (all its uses), Show uses ▸; an entry that cannot be used is disabled and says why; Use one parameter is on the sizes of a sketch (SCR-SKETCH-04.E7)
 
 ### SCR-PARAM-03 Variant table { #scr-param-03 }
 

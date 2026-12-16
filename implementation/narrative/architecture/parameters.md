@@ -5,10 +5,9 @@ title: Parameters and formulas
 # Parameters and formulas
 
 How a value gets a name and a formula, what a name means where, how changes spread, how values go from project to project, and the
-windows for it. It realizes the project and part scopes of A-PRM-1 and implements R-PRM-001, R-PRM-002, R-PRM-004, R-PRM-011 and, in
-part, R-PRM-003, R-PRM-009 and R-PRM-010, with the screens SCR-PARAM-01 (in part), SCR-PARAM-02, DLG-PARAM-02 and DLG-PARAM-03.
-
-No panel of the app uses the value field yet: values cannot be typed in the Parameters panel so far.
+windows for it. It realizes the project and part scopes of A-PRM-1 and implements R-PRM-001, R-PRM-002, R-PRM-005, R-PRM-007, R-PRM-011
+and, in part, R-PRM-003, R-PRM-004, R-PRM-006 and R-PRM-008 to R-PRM-010, with the screens SCR-PARAM-01 (without the Variants tab),
+SCR-PARAM-02, DLG-PARAM-01, DLG-PARAM-02 and DLG-PARAM-03.
 
 ## Files
 
@@ -20,11 +19,21 @@ No panel of the app uses the value field yet: values cannot be typed in the Para
 | `src/core/params/commands.h` | The commands for parameters, the printer and the stock, and formulas in the settings of features |
 | `src/core/params/edits.h` | What these commands share: names that are allowed, rewriting formulas, and finding places that a change would misread |
 | `src/core/params/sets.h` | Sets as text: writing, looking at and adding them |
+| `src/core/params/sizes.h` | Which fields of a feature a formula can give, what people call them, and a feature with new sizes |
+| `src/core/params/reuse.h` | One parameter for sizes that exist, and the order and groups of parameters |
+| `src/core/sketch/sizes.h` | Formulas in the arguments of the commands and views of a sketch |
 | `src/core/params/views.h` | The views `parameters` and `expression` of `hc_query`, with values in the project's units |
 | `src/shell/parameters.h` | Reads both views for the windows |
-| `src/shell/value_field.h` | `ValueField`, SCR-PARAM-02 |
+| `src/shell/value_field.h` | `ValueField`, SCR-PARAM-02: [the one field for values](#the-value-field) |
+| `src/shell/name_list.h` | `NameList`: the names offered while one is typed. Any text line can have it |
+| `src/shell/uses_popup.h`, `popups.h` | `UsesPopup`: the other unit and the other uses of a value, as a popup or a menu; and popups that leave the keys to the field |
+| `src/shell/new_parameter_dialog.h` | `askForNames()` for new names in a formula, `askForName()` for Make parameter: DLG-PARAM-01 |
+| `src/shell/value_dialog.h` | `askForValue()` and `changeParameter()`: a small dialog with one value field, where a value has no field of its own |
+| `src/shell/sketch_sizes.h` | `SketchSizes`: popup, menu and double-click of the [sizes in a sketch](sketch-rules.md#sizes-with-names) |
 | `src/shell/delete_parameter_dialog.h` | `DeleteParameterDialog`, DLG-PARAM-02, and `deleteParameter()`, which asks only when it has to |
-| `src/shell/parameters_panel.h` | `ParametersPanel`, SCR-PARAM-01 |
+| `src/shell/parameters_panel.h` | `ParametersPanel`, SCR-PARAM-01: its buttons, menus, search and messages |
+| `src/shell/parameters_tree.h` | `ParametersTree`: the rows and headings. It changes nothing in the project |
+| `src/shell/parameters_editor.h` | `ParametersEditor`: the fields in the rows, and the commands they send |
 | `src/shell/paste_parameters_dialog.h` | `PasteParametersDialog`, DLG-PARAM-03, and `pasteParameters()` |
 | `src/shell/lock.h` | The padlock beside values that cannot be changed here |
 
@@ -35,7 +44,9 @@ flowchart TD
   field["ValueField"] -->|"each key: view expression"| read["read_expression()"]
   read -->|"value, or reason and place"| field
   field -->|formulaChanged| host["The panel around it"]
-  host -->|"edit_parameter, edit_extrude"| command["params::commands()"]
+  field -->|"a new name, after Enter"| ask["askForNames()"]
+  ask -->|"names with values, or nothing"| field
+  host -->|"one command, with create"| command["params::commands()"]
   command -->|"wrong name, kind, loop"| refused["refused, nothing changed"]
   command --> settle["settle(): what depends on it, in order"]
   settle --> model["New Model<br/><small>shares all that stayed</small>"]
@@ -57,6 +68,15 @@ flowchart TD
 - **A long loop** is named in short, the first ten and the last of more than 20 names, because each of its members keeps the text.
 - **A value that no body can have** stays. The feature keeps its formula and its shape is an error with the reason, until the value
   fits again.
+- **New names in one step.** The view `expression` gives the names that stand for nothing as `unknown`. Each command that takes a formula
+  takes `create` too: parameters, with name, formula and kind, that it makes first. Both are one undo step, and when the command is
+  refused none of them exists. The shell makes a parameter in no other way from a field.
+- **Sizes of a sketch.** `Feature::formulas` holds the formula of a dimension under the ID of its rule. The commands `add_rule`, `change_rule`,
+  `draw_shape` and `edit_sketch` take a formula wherever they take a number. When a parameter changes, the sketch is solved with the new
+  sizes. A drawing that cannot follow keeps its shape beside the new sizes, and its sketch says that they conflict. A dimension that goes away or only measures loses its formula.
+- **One parameter for sizes that exist.** `use_parameter` lets a new or an existing parameter give several sizes. They must be of one kind and equal;
+  the view `shared_size` says beforehand why they cannot share one, in the same words.
+- **Order and groups.** `arrange_parameters` puts parameters of one scope in a group, before another one, or both. Order never changes a value.
 - **Deleting with a replacement** puts the value with its unit (`2 mm`), or another name, into every formula, in one undo step.
 
 ## What a name means
@@ -104,18 +124,43 @@ another name. All goes into the project scope, in one group and one undo step.
 ## The panel
 
 `ParametersPanel` lies over the 3D view at its left edge and keeps off the buttons at the right. The button Parameters in the tool bar
-opens and closes it; another tool or a sketch closes it. It can copy, paste, move and delete. **+ Add** and **Rename** are disabled and
-say why. It is a child of the view, and the view deletes it.
+opens and closes it; another tool or a sketch closes it. It is a child of the view, and the view deletes it.
+
+- **One row at a time has fields.** They stand over the cells and are not in them, because the list is made anew whenever the project
+  changes, and what is being typed has to outlive that. `ParametersEditor` puts them where the row is after each change.
+- **What is typed is never lost** (R-PRM-005 C11). A text without a value stays in its row with the reason, and no other row opens until it
+  is corrected or left with Esc. It also stays when the panel closes and opens again, and when the project changes in another way.
+  When its parameter is deleted, or another project opens, the message below the list gives the text.
+- **Keys.** Enter in a new row goes from the name to the value, then makes the parameter and opens the next empty row. Tab goes to the next field or
+  row. The first Esc leaves the row, the next one closes the panel. F2 renames, Alt with ↑ or ↓ moves a row; all of it is in the menu too.
+- **Yes and no** typed as a value gives a row with a switch.
+- **Groups** with nothing in them exist only in the list while the panel is open, because the project keeps a group as a word at each parameter.
+- **Going to a use.** `Project::showPlace()` asks for it, from a popup, a menu or the question before deleting, and `ParametersMode` answers: it shows
+  the row of a parameter, the rule of a sketch or the body of a feature. Over an open sketch it asks for a parameter's value in a small dialog, so the sketch stays open.
 
 ## The value field
 
-`ValueField` shows a number, or a formula in purple as `name = value`. While somebody types it offers the names that begin so
-(`=` offers all) and writes the result below. A text without a value stays in the field, which gets a red border, the place marked
-and the reason; the former formula stays in use. `formulaChanged` comes only for a formula that has a value of the right kind.
+`ValueField` is the only control for values: in the panel, at the pointer while somebody draws, and in the dialogs. [Window and
+projects](window.md#a-field-for-a-value) says how a new dialog gets one.
 
-The host sends the command, and calls `refuse()` with the reason when the project does not take it.
-`setOwner()` with the ID of a parameter makes the field follow that parameter. With the ID of a feature it only keeps that
-feature out of the list of other uses; the host then calls `setFormula()` itself.
+- **At rest** it shows a number, or `wall = 2 mm` for a value that comes from a parameter. The name and the equals sign say it; the purple
+  only repeats it. After half a second under the pointer a popup gives the size in the other unit and the other uses.
+- **While somebody types** it offers the names that begin with the word at the cursor, then those that have it anywhere (`=` offers all), and writes
+  the result below. ↓ and ↑ choose, Tab or Enter takes the chosen one, Esc closes the list. The list is a window of its own that never takes the keys, and
+  follows the line.
+- **A text without a value** stays, gets a red border, the place marked and the reason below; the former formula stays in use.
+- **A name that nobody has made** is a mistake like any other until Enter is pressed (R-PRM-006 C10). Then DLG-PARAM-01 asks for its value.
+  Leaving the field makes nothing. Where a new name cannot help, as with a wrong kind, nothing is asked.
+- **The menu** (right-click) has Make parameter, Change ‹name›, Show uses and the entries for text. Make parameter is disabled, with the
+  reason, while the value is a name already or the text is not in use yet. A double-click on `wall = 2 mm` changes `wall` everywhere and says in how many places.
+
+`formulaChanged` comes only for a formula that has a value of the right kind. The host sends the command and calls `refuse()` with the reason when
+the project does not take it. `setOwner()` with the ID of a parameter makes the field follow that parameter. With the ID of a feature it
+only keeps that place out of the list of other uses; the host then calls `setFormula()` itself.
+
+**Speed with 200 sizes that use one parameter**, optimised, on an Apple silicon Mac: the view `expression` for one key 0.01 ms, the view `parameters` 0.4 ms, a new value for all
+200 sizes of a sketch 2.7 ms, its rules in words 13.7 ms. In the panel, opening takes 12 ms, the slowest key 6 ms and Enter 34 ms. `manyValues` in
+`parameters_edit_test` prints the last three.
 
 ## Debugging
 
@@ -123,8 +168,9 @@ feature out of the list of other uses; the host then calls `setFormula()` itself
   `{"formula":"wall * 2","kind":"length"}` the view `expression` gives what a field would show.
 - `params_deep` runs on a thread with a stack of 512 KB (`tests/core/small_stack.h`), where recursion without a limit ends the
   program on every system. Use it for any new code that follows a formula or a chain.
-- Tests: `params_*` in `core_tests` (`params_scopes`, `params_sources` and `params_sets` for what is above), `value_field_test`,
-  `delete_parameter_test`, `parameters_panel_test`, `paste_parameters_test`, `closing_test` for the order of deletion, and the screens in
+- Tests: `params_*` in `core_tests` (`params_scopes`, `params_sources`, `params_sets` and `params_sizes` for what is above), `value_field_test`,
+  `new_parameter_test` (new names, Make parameter), `viewport_names_test` (names in a sketch, needs a graphics device),
+  `parameters_edit_test` (typing in the panel), `delete_parameter_test`, `parameters_panel_test`, `paste_parameters_test`, `closing_test` for the order of deletion, and the screens in
   `screens_test`.
 
 ## Known limits
@@ -132,16 +178,16 @@ feature out of the list of other uses; the host then calls `setFormula()` itself
 - **No template values and no variants.** They wait for parts made from templates (R-PRM-009 C1) and for the Variants tab.
 - **No printer or stock can be chosen in the app**, and the link from a locked value to where it is set is disabled (R-PRM-010 C7). See
   [Values from outside](#values-from-outside).
-- **The panel does not edit.** Adding, typing a value, renaming, searching, and making, renaming or ordering groups come with #22.
-- **Only the extrude takes formulas.** The test cases that name a shell (R-PRM-002 TC-3, R-PRM-003 TC-4, R-PRM-004 TC-1 and TC-2) run
+- **Only the extrude and the sizes of a sketch take formulas.** There are no dialogs for features yet, so a size of an extrude can be given a name
+  by a command only (R-PRM-006 TC-3). The number of sides of a polygon takes none. The test cases that name a shell (R-PRM-002 TC-3, R-PRM-003 TC-4, R-PRM-004 TC-1 and TC-2) run
   with extrudes until there are shells.
 - **One refusal more.** Deleting with "its value now" is refused, with the reason, when a plain number is used as a number in one place
   and as a length in other units in another: no single text would keep every size.
 - **No history with a cache.** Features without a changed value are kept as they are, but there is no evaluator that rebuilds from the
   first changed feature on (R-PRM-003 C5). TC-3 therefore checks which features are replaced, not a cache.
-- **ValueField** has no right-click menu (SCR-PARAM-02.I2), no measured values in brackets (S6), and does not open the question for a
-  new name (S2, DLG-PARAM-01): an unknown name is an error for now. The model does not preview a result while typing (S1).
-- **Places in the question.** A click highlights a feature. A use in another parameter highlights nothing: the panel does not
-  show its rows as places yet (R-PRM-004 C7).
+- **A preview of the model** while somebody types is there only for a shape that is being drawn (R-PRM-006 C3).
+- **Going to a use** selects the body of an extrude. Its field can be shown when there is a dialog for it (#27, R-PRM-008 C3).
+- **Offset with a formula.** The copy goes to the side that a positive number means; a formula that comes to less than 0 is refused.
+- **Remove group** means taking its parameters out of it; none is deleted.
 - **Two ways to write inches.** The field gives the other system in decimals, `0.75 in`; `LengthField` and the status bar still give
   fractions.

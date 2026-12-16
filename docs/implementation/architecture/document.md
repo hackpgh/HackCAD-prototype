@@ -55,7 +55,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `parameters` | `{}` | All parameters in their order: formula, kind, scope, value as shown, and where each is used; and the values from [outside](parameters.md#values-from-outside) |
 | `parameter_set` | `parameters`, `name` | These parameters [as text](parameters.md#sets), or why they cannot be copied |
 | `parameter_paste` | The same as the command `paste_parameters` | What that command would do with each name, or why it cannot |
-| `expression` | `formula`; optional `kind`, `parameter`, `owner` (whose scope counts) | What a formula that is being typed comes to, or the reason and the position of the mistake |
+| `expression` | `formula`; optional `kind`, `parameter`, `owner` (whose scope counts), `create` (parameters to count as made) | What a formula that is being typed comes to, or the reason, the position of the mistake and the names that are `unknown` |
+| `shared_size` | `places`: each a `feature` and a `field` | Why [one parameter cannot give these sizes](parameters.md#from-a-typed-text-to-a-body); nothing when it can |
 | `sketch` | `sketch` | The sketch with its shapes, its status (`ok` or `face lost`), its plane, its `constraints`, its closed `regions` and the `crossings` of outlines |
 | `sketch_shape` | The same as the command `draw_shape` | [What that command would add](sketch-drawing.md#from-a-click-to-a-shape), or why it cannot |
 | `sketch_edit` | The same as the command `edit_sketch` | [What that command would change](sketch-editing.md), or why it cannot |
@@ -105,7 +106,9 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `edit_parameter` | `parameter` and at least one of `formula`, `kind`, `group` | Undo Edit wall |
 | `rename_parameter` | `parameter`, `name`; changes every formula that uses it | Undo Rename wall |
 | `delete_parameter` | `parameter`; for one in use also `replacement`: `{"value":"now"}` or `{"parameter":"parameter-2"}` | Undo Delete wall |
-| `move_parameter` | `parameter`; `part`, or none for the project | Undo Move wall |
+| `move_parameter` | `parameter`; `part`, or none for the project | Undo wall |
+| `use_parameter` | `places`: each a `feature` and a `field`; `name` for a new parameter, or `parameter` | Undo wall, the name of the parameter |
+| `arrange_parameters` | `parameters`, and `group`, `before` or both | Undo wall, the name of the first one |
 | `paste_parameters` | `text`; optional `group`, `choices` by name | Undo Paste Fits |
 | `set_printer` | `printer` with `id`, `name`, `values`; none takes it away | Undo Change Printer |
 | `set_stock` | `part`, and `stock` as for a printer | Undo Change Stock |
@@ -119,6 +122,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `edit_sketch` | `feature`, `tool`; as the tool needs them `entities`, `points`, `size`, `reach` ([Changing a sketch](sketch-editing.md)) | Undo Sketch 1 |
 | `set_construction` | `feature`, `entities`, `construction` | Undo Sketch 1 |
 | `add_rule` | `feature`, `type`, `items`: shapes, or with `at` a point of one ([Rules of a sketch](sketch-rules.md)) | Undo Sketch 1 |
+| `change_rule` | `feature`, `rule`, and `value` for another size or `measure` to only show it; optional `remove`, the rules that give way | Undo Sketch 1 |
 | `remove_rules` | `feature`, `rules` | Undo Sketch 1 |
 | `hide_rules` | `feature`, `rules`, `hidden`; only their marks | Undo Sketch 1 |
 | `project_edges` | `feature`, `edges`: each the `feature` and the `path` of an edge ([Projected edges](projected-edges.md)) | Undo Sketch 1 |
@@ -130,7 +134,9 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
   exactly what it was.
 - `id` is the sender's choice. One that is already in the log is refused. After an undo it may be sent again.
 - Commands that follow each other with the same `group` are one undo step. Any other command, an undo or a redo ends it.
-- `width`, `depth` and `distance` of an extrude are millimetres as a number, or a formula as text: `"wall + 10"`.
+- `width`, `depth` and `distance` of an extrude are millimetres as a number, or a formula as text: `"wall + 10"`. So are the sizes in `add_rule`,
+  `change_rule`, `draw_shape` and `edit_sketch`, with degrees for an angle.
+- Each command that takes a formula takes `create` as well: parameters that it [makes first](parameters.md#from-a-typed-text-to-a-body), in the same undo step.
 - Width and depth stand in for a sketch until a feature can use one (issue 29).
 
 **To add a command:** describe it in `hc_schema.json` as `command:<type>` and name it in the list under `command`; write its
@@ -168,9 +174,9 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Sixteen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection` and `sketch_face`. History, warnings, tables, toolpaths and
+- **Seventeen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection` and `sketch_face`. History, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
-- **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel (move, paste, delete) send one; Sketch also makes the first part. The tests send the others.
+- **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.

@@ -31,6 +31,10 @@ left, the corner widget with its row of buttons, a panel over the view. If they 
 edges of what is in the way, and takes the free one nearest to the pointer. If the view is too small for a free place, they go where they cover least. They
 always stay inside the view, and never lie under the pointer while there is another place (#163).
 
+**Names and formulas.** The fields are [value fields](parameters.md#the-value-field). They take a formula, offer names, and ask for the value of a new one when Enter is pressed. The shape keeps
+the formula for its dimension, so it follows the parameter. Only the number of sides of a polygon is a plain number.
+While a question is open the points of the shape stay as they are.
+
 | File | What it does |
 |---|---|
 | `src/core/sketch/shapes.h` | `draw()`: the entities, rules and dimensions of each shape; what cannot be, with the reason |

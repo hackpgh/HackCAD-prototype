@@ -2,8 +2,8 @@
 id: R-PRM-005
 title: The Parameters panel
 status: active
-version: 0.2.0
-rev: 0
+version: 0.10.10
+rev: 1
 page: REQ.PRM
 slot: reqs
 order: 5
@@ -11,8 +11,9 @@ source: [F-PRM-1.C3, F-PRM-1.C7, F-PRM-1.AC2]
 constrained_by: [A-UI-1]
 requires: [R-PRM-003, R-PRM-004]
 design: [SCR-PARAM-01]
-hash: dadeff789d24
+hash: 41c70faddafe
 pins: [specification@0.10.1]
+refs: [A-UI-1]
 ---
 
 C1: A-UI-1 MUST open the panel from Parameters on the toolbar, and from the command search.
@@ -25,4 +26,5 @@ C7: A-UI-1 MUST show in red, with the reason, a row whose formula cannot be work
 C8: A-UI-1 MUST filter the rows by name while text is typed in the search field.
 C9: A-UI-1 MUST show "No named values yet · Add your main sizes first, like width or wall" in an empty project.
 C10: A-UI-1 MUST remove a group without removing its parameters, which move to the project's ungrouped ones.
+C11: A-UI-1 MUST keep a row that is being typed when the panel closes or the project changes, and show it again when the panel opens.
 V1: The ten Gridfinity values are typed with the keyboard alone, and the rows are read back.

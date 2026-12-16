@@ -141,8 +141,8 @@ A test makes `Settings` without a file name, or with one in a temporary folder.
 
 ## Known limits
 
-- **No screen of the app shows a length yet.** `LengthField` is finished and tested, and waits for the first panel with a dimension.
-- **No formulas** in `LengthField`. The field for values with formulas is `ValueField` ([Parameters and formulas](parameters.md)).
+- **`LengthField` is used by no screen.** Sizes of a model are typed in a `ValueField` ([Parameters and formulas](parameters.md#the-value-field)), which takes
+  formulas and gives the other unit under the pointer. `LengthField` is for lengths that are no part of a model.
 - **Things made with a tool set** cannot be opened for editing after the set is gone, because nothing can be made with one yet (R-TYPE-007.C5).
 - **The settings have five of six pages** (Tester reports is in [Tester reports](reports.md)). On the page Appearance the [scale](window.md#interface-scale) and the theme can be chosen; "Language" shows English and cannot be
   changed, because there is no translation yet; the command search finds it and says the same. Page Learning has only

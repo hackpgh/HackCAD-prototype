@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (22)
+## Partly implemented (24)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -12,7 +12,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-026 | Scale, themes, contrast and motion | 0.2.0 | 0.2.0 | 2026-12-15 | #157 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-14 | #12 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
-| R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
+| R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
+| R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #22 |
+| R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-009 | Project and part scopes | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
@@ -31,7 +33,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (307)
+## Not started (303)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -260,10 +262,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
 | R-MOT-014 | Cam, bevel and worm generators | — | 0.2.0 |  |  |
 | R-MOT-015 | Moving weight against the spring range | — | 0.2.0 |  |  |
-| R-PRM-005 | The Parameters panel | — | 0.2.0 |  |  |
-| R-PRM-006 | Type a name in any number field | — | 0.2.0 |  |  |
-| R-PRM-007 | Make a parameter from sizes that exist already | — | 0.2.0 |  |  |
-| R-PRM-008 | A named value shows its name, its number and its uses | — | 0.2.0 |  |  |
 | R-PRM-012 | A condition switches a feature on and off | — | 0.2.0 |  |  |
 | R-PRM-013 | The Condition row and the greyed step | — | 0.2.0 |  |  |
 | R-PRM-014 | A table of variants | — | 0.2.0 |  |  |
@@ -343,7 +341,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (55)
+## Implemented (57)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -372,6 +370,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-PRM-001 | Names, values and formulas | 0.8.1 | 0.8.1 | 2026-12-15 | #159 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
+| R-PRM-005 | The Parameters panel | 0.10.10 | 0.10.10 | 2026-12-16 | #22 |
+| R-PRM-007 | Make a parameter from sizes that exist already | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-011 | Copy a set of parameters between projects | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-002 | The solver reports what is still free | 0.8.0 | 0.8.0 | 2026-12-15 | #168 |

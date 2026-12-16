@@ -310,8 +310,8 @@ R-PRM-001 | requirements | active | 0.8.1 r1 | REQ.PRM | Names, values and formu
 R-PRM-002 | requirements | active | 0.2.0 r0 | REQ.PRM | Units mix freely
 R-PRM-003 | requirements | active | 0.8.6 r3 | REQ.PRM | Values follow each other, and loops are refused
 R-PRM-004 | requirements | active | 0.2.0 r0 | REQ.PRM | Rename and delete without breaking uses
-R-PRM-005 | requirements | active | 0.2.0 r0 | REQ.PRM | The Parameters panel
-R-PRM-006 | requirements | active | 0.2.0 r0 | REQ.PRM | Type a name in any number field
+R-PRM-005 | requirements | active | 0.10.10 r1 | REQ.PRM | The Parameters panel
+R-PRM-006 | requirements | active | 0.10.10 r1 | REQ.PRM | Type a name in any number field
 R-PRM-007 | requirements | active | 0.2.0 r0 | REQ.PRM | Make a parameter from sizes that exist already
 R-PRM-008 | requirements | active | 0.2.0 r0 | REQ.PRM | A named value shows its name, its number and its uses
 R-PRM-009 | requirements | active | 0.9.1 r1 | REQ.PRM | Project and part scopes

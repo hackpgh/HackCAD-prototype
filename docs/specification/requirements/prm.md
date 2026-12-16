@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Parameters and variants"
-spec_version: 0.9.1
+spec_version: 0.10.10
 status: draft
-updated: 2026-12-15
+updated: 2026-12-16
 page_id: REQ.PRM
 ---
 
@@ -102,7 +102,7 @@ If it is in use, HackCAD asks: "wall is used in 10 places. What should replace i
 
 **Requirement.** Parameters on the toolbar opens a table of all named values. Each row has the name, what was typed, the result with its unit, and how many places use it. + Add opens an empty row. Type a name, Tab, a value, Enter, and the next row is ready, so a list of sizes can be typed without the mouse.
 
-Typing yes or no as a value makes a switch. Parameters can be put in named groups, such as System and Bin, and dragged between them. Removing a group keeps its parameters. A change takes effect on Enter or on leaving the field, and the model rebuilds. A row that cannot be worked out is red with the reason. The search field filters by name, and an empty table says how to start.
+Typing yes or no as a value makes a switch. Parameters can be put in named groups, such as System and Bin, and dragged between them. Removing a group keeps its parameters. A change takes effect on Enter or on leaving the field, and the model rebuilds. A row that cannot be worked out is red with the reason. The search field filters by name, and an empty table says how to start. What is being typed is not lost when the panel closes or an undo changes the list: the row is still there when the panel opens again.
 
 **Rationale.** Every tutorial starts here. SRC-25 and SRC-24 enter ten and fifteen values in one go, so speed at the keyboard matters more than decoration.
 
@@ -112,6 +112,7 @@ Typing yes or no as a value makes a switch. Parameters can be put in named group
 - TC-2 (Qt Test): A formula row.
 - TC-3 (Qt Test): An error, and the search.
 - TC-4 (Qt Test): Empty, and removing a group.
+- TC-5 (Qt Test): What is typed stays.
 
 ---
 
@@ -121,7 +122,7 @@ Typing yes or no as a value makes a switch. Parameters can be put in named group
 
 **Requirement.** Every number field is the same field: a sketch size, an extrude distance, a fillet radius, a pattern count. Type a number, a number with a unit, or a formula; a = in front is allowed but not needed. While a name is typed, matching parameters appear with their values, those that begin with the typed letters first, and Tab, Enter or a click puts one in. The result shows as you type, and the model previews it.
 
-If the name does not exist yet, pressing Enter asks "r_corner is new. Value?" with the field's former value filled in. Give a value, and the parameter is created in the project and drives the field, as one undo step. Several new names are asked for one by one. Esc creates nothing. Text that is refused stays in the field with the reason below it.
+If the name does not exist yet, pressing Enter asks "r_corner is new. Value?" with the field's former value filled in. Give a value, and the parameter is created in the project and drives the field, as one undo step. Several new names are asked for one by one. Esc creates nothing, and neither does leaving the field without Enter: a mistyped name never becomes a parameter by itself. Text that is refused stays in the field with the reason below it.
 
 **Rationale.** SRC-18 calls this "naming as you go". Asking for the value right there keeps the member in the sketch instead of sending them to another panel.
 
@@ -132,6 +133,7 @@ If the name does not exist yet, pressing Enter asks "r_corner is new. Value?" wi
 - TC-3 (Qt Test): The same field everywhere.
 - TC-4 (Qt Test): Two new names, and Esc.
 - TC-5 (Qt Test): Refused text stays.
+- TC-6 (Qt Test): A name needs Enter.
 
 ---
 
@@ -357,11 +359,13 @@ Other parts of the project, such as the baseplate, can be ticked to go along onc
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.10 | 2026-12-16 | as built (#22): keys of a new row, order and groups in the menu, what stays when the panel closes; only Variants and the links to profiles still wait |
 | 0.9.1 | 2026-12-15 | as built (#23): scopes, outside values and sets of parameters, with the panel and the paste window |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-5 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.1 | 2026-12-15 | as built (#159): formulas and chains of any length on a small stack, at most 100 nested brackets or signs, long loops named in short |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.9.1 | 2026-12-15 | as built (#23): scopes, outside values and sets of parameters, with the panel and the paste window |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-5 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.1 | 2026-12-15 | as built (#159): formulas and chains of any length on a small stack, at most 100 nested brackets or signs, long loops named in short |

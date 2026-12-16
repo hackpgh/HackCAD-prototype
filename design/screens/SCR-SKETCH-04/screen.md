@@ -2,15 +2,15 @@
 id: SCR-SKETCH-04
 title: Dimension tool and labels
 status: active
-version: 0.4.0
-rev: 1
+version: 0.8.6
+rev: 2
 area: SKETCH
 serves: [F-SKT-8]
 satisfies: [F-SKT-8.AC1, F-SKT-8.AC2, F-SKT-8.AC3, F-SKT-8.AC5, F-SKT-8.AC6, F-SKT-8.AC7]
 source: [SRC-15#p40, SRC-15#p41, SRC-16#p33, SRC-18#p9, SRC-18#p10, SRC-18#p11, SRC-18#p12, SRC-18#p13, SRC-18#p33]
 maturity: draft
-hash: 0b33ced694c9
-pins: [definition@0.3.0]
+hash: 5764eb112ec0
+pins: [definition@0.4.3]
 refs: [DLG-SKETCH-03, SCR-PARAM-02]
 ---
 
