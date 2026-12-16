@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -87,7 +88,8 @@ private:
     };
     const Tree &tree() const;
     std::vector<End> ends;
-    mutable std::unique_ptr<Tree> tree_; // made when something is first looked for in this body
+    mutable std::unique_ptr<Tree> tree_; // made when something is first looked for in this body, by whichever thread does so
+    mutable std::once_flag tree_made_;
 };
 
 /** The bodies in the view. */
@@ -119,6 +121,8 @@ public:
     std::optional<Hit> pick(const Camera &camera, const Size &size, const Vec2 &at, double reach = REACH) const;
     /** The point of a face under a pixel. */
     std::optional<Vec3> surface(const Camera &camera, const Size &size, const Vec2 &at) const;
+    /** How far along a ray the first face is, when one is nearer than `limit`. Any thread may ask it of its own copy of the scene. */
+    std::optional<double> first_along(const Ray &ray, double limit) const;
     /** The bodies that are entirely in a rectangle or, with `crossed`, also those partly in it. */
     std::vector<Item> inside(const Camera &camera, const Size &size, const Rectangle &area, bool crossed) const;
     /** An edge and all that continue it without a corner, in the order of their numbers. */

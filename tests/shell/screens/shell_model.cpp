@@ -1,4 +1,5 @@
-// The model in its window: the corner widget as a cube (SCR-SHELL-02) and the buttons of the view (SCR-SHELL-06, also with axes chosen).
+// The model in its window: the corner widget as a cube (SCR-SHELL-02) and the buttons of the view (SCR-SHELL-06, also with axes chosen
+// and from below).
 #include "screen_states.h"
 
 #include "left_behind.h"
@@ -9,6 +10,7 @@
 #include "viewport.h"
 
 #include <QAbstractButton>
+#include <QApplication>
 
 #include <memory>
 
@@ -17,7 +19,7 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 
 void open(Opened &opened, const QString &state) {
-    if (!state.isEmpty())
+    if (state == u"axes chosen"_s)
         opened.settings->setCornerWidget(CornerWidget::Axes);
     opened.project->create(Project::Start{u"woodworking"_s, u"bookshelf"_s, {}, {}});
     // Boards stand in for the mockups' models, which need sketches, joints and holes.
@@ -25,6 +27,17 @@ void open(Opened &opened, const QString &state) {
     runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":600,"depth":240,"distance":18})");
     runCommand(*opened.project, "add_extrude", R"({"part":"part-1","width":18,"depth":240,"distance":300})");
     opened.window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
+    if (state == u"bottom view"_s) {
+        opened.window->resize(1440, 900);
+        auto &view = static_cast<StartWindow &>(*opened.window).viewport();
+        auto camera = view.camera();
+        const auto from = render::direction(render::StandardView::bottom);
+        camera.azimuth = from.azimuth;
+        camera.elevation = from.elevation;
+        view.setPlace({camera, true});
+        opened.window->grab(); // lays the window out; what the view says of itself follows its picture
+        QApplication::processEvents();
+    }
 }
 
 const ScreenRegistration cube([] {
@@ -39,9 +52,11 @@ const ScreenRegistration buttons([] {
     ScreenSetup screen;
     screen.id = u"SCR-SHELL-06"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{u"axes chosen"_s};
+    screen.states = QStringList{u"axes chosen"_s, u"bottom view"_s};
     screen.open = open;
     screen.morePictures = [](const QString &state, const QString &name, const QDir &pictures) {
+    if (state == u"bottom view"_s)
+        return;
     // with a button on, which no clause of its own describes
     for (const auto theme : {Theme::Light, Theme::Dark}) {
         useTheme(theme);

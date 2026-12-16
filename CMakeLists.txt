@@ -54,7 +54,7 @@ include(cmake/HackCADLibraryList.cmake)
 hackcad_write_library_list(hackcad_core hackcad_kernel)
 
 # The part of the 3D view that needs no graphics device: the camera, and what is under the pointer. No Qt either.
-add_library(hackcad_scene STATIC src/render/camera.cpp src/render/drawing.cpp src/render/scene.cpp)
+add_library(hackcad_scene STATIC src/render/camera.cpp src/render/drawing.cpp src/render/ghosts.cpp src/render/scene.cpp)
 target_include_directories(hackcad_scene PUBLIC include src/render) # of the core, only the C interface
 target_link_libraries(hackcad_scene PRIVATE hackcad_warnings)
 
@@ -69,7 +69,7 @@ if(HACKCAD_BUILD_SHELL)
     target_link_libraries(hackcad_renderer PUBLIC hackcad_scene PRIVATE hackcad_warnings dawn::webgpu_dawn)
 
     # The app without its main(), so that tests can open the same windows.
-    add_library(hackcad_shell STATIC src/shell/cards.cpp src/shell/cards.h src/shell/length_field.cpp src/shell/length_field.h
+    add_library(hackcad_shell STATIC src/shell/bottom_view.cpp src/shell/bottom_view.h src/shell/cards.cpp src/shell/cards.h src/shell/length_field.cpp src/shell/length_field.h
         src/shell/interface_scale.cpp src/shell/interface_scale.h src/shell/interface_style.cpp src/shell/interface_style.h
         src/shell/value_field.cpp src/shell/value_field.h src/shell/parameters.cpp src/shell/parameters.h
         src/shell/name_list.cpp src/shell/name_list.h src/shell/popups.cpp src/shell/popups.h src/shell/uses_popup.cpp src/shell/uses_popup.h

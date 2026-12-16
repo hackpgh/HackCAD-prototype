@@ -262,8 +262,7 @@ Body::Body(const hc_mesh &mesh) : bounds(NOTHING) {
 Body::~Body() = default;
 
 const Body::Tree &Body::tree() const {
-    if (!tree_)
-        tree_ = std::make_unique<Tree>(*this);
+    std::call_once(tree_made_, [this] { tree_ = std::make_unique<Tree>(*this); });
     return *tree_;
 }
 
@@ -366,6 +365,11 @@ static Found nearest(const std::map<std::string, std::shared_ptr<const Body>> &b
         }
     }
     return found;
+}
+
+std::optional<double> Scene::first_along(const Ray &ray, double limit) const {
+    const Found found = nearest(bodies_, ray, limit, [](const Body &b) -> const auto & { return b.tree(); });
+    return found.body ? std::optional(found.distance) : std::nullopt;
 }
 
 std::optional<Vec3> Scene::surface(const Camera &camera, const Size &size, const Vec2 &at) const {

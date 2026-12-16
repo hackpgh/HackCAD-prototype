@@ -283,6 +283,12 @@
         "Flat view (orthographic): parallel edges stay parallel. Click for perspective (O)": "after a click on it; viewport_row_test checks it"
       }
     },
+    "E4": {
+      "state": "bottom view"
+    },
+    "E5": {
+      "state": "bottom view"
+    },
     "E7": {
       "state": "axes chosen"
     },

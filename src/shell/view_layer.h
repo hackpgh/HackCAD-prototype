@@ -37,6 +37,7 @@ public:
      * same rank the one that was added later is the higher one.
      */
     enum class Rank {
+        BottomView,  ///< What is said and hinted at while the model is seen from below (BottomView).
         Sketch,      ///< The open sketch itself, and the question what a sketch lies on (SketchMode).
         SketchPicks, ///< Selecting and dragging shapes.
         SketchMarks, ///< The marks of the rules, which lie over the shapes.

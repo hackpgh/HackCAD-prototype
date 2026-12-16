@@ -44,8 +44,9 @@ hackcad_program_options(rebuild_benchmark)
 gtest_discover_tests(rebuild_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
-add_executable(scene_tests render/camera_test.cpp render/drawing_test.cpp render/scene_test.cpp)
-target_link_libraries(scene_tests PRIVATE hackcad_scene hackcad_warnings)
+add_executable(scene_tests render/camera_test.cpp render/drawing_test.cpp render/ghosts_test.cpp render/scene_test.cpp)
+target_include_directories(scene_tests PRIVATE "${PROJECT_SOURCE_DIR}/src") # ghosts_test makes its shapes with the kernel
+target_link_libraries(scene_tests PRIVATE hackcad_scene hackcad_core hackcad_warnings)
 hackcad_add_core_tests(scene_tests)
 
 # The text of a problem report.
@@ -185,6 +186,13 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(viewport_axes_test shell/graphics.h shell/viewport_fixture.h shell/viewport_axes_test.cpp)
     target_link_libraries(viewport_axes_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_axes_test)
+    add_executable(viewport_bottom_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h core/eval_fixtures.h render/solids.h
+        shell/viewport_bottom_test.cpp)
+    target_include_directories(viewport_bottom_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(viewport_bottom_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(viewport_bottom_test)
+    add_test(NAME shell.viewport_bottom_test_at_200_percent COMMAND viewport_bottom_test labelAndMarksOnlyFromBelow coversNoControl besideTheCard)
+    hackcad_set_shell_environment(shell.viewport_bottom_test_at_200_percent "QT_SCALE_FACTOR=2")
     # The same in a real window. Not together with others, because it measures times and shares the display.
     add_executable(viewport_window_test shell/graphics.h shell/viewport_window_test.cpp)
     target_link_libraries(viewport_window_test PRIVATE hackcad_shell hackcad_warnings)
@@ -202,6 +210,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
         shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_project_test
         shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
+        shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent
         shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
