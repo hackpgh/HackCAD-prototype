@@ -124,6 +124,10 @@ void RebuildTest::readsHowTheStepsStand() {
     QCOMPARE(state.advice, u"Make it smaller."_s);
     QVERIFY(state.showsLastGood);
     QCOMPARE(state.toCheck, 1);
+    QStringList toFix; // first what failed
+    for (const auto &step : state.toFix)
+        toFix << step.name;
+    QCOMPARE(toFix, (QStringList{u"Fillet 2"_s, u"Extrude 6"_s, u"Hole 2"_s}));
     QVERIFY(!state.marks.contains(u"s1"_s));
     QCOMPARE(state.marks[u"s2"_s], (StepMark{StepMark::Kind::Failed, u"Not built: The radius does not fit. Make it smaller."_s}));
     QCOMPARE(state.marks[u"s3"_s], (StepMark{StepMark::Kind::NotBuilt, u"Not built: waiting for Fillet 2"_s}));
@@ -157,7 +161,7 @@ void RebuildTest::theBannerComesAndGoes() {
     QVERIFY(app.project.bodies().contains(u"extrude-2"_s)); // still drawn
     QVERIFY(app.project.mesh(u"extrude-2"_s));
     const auto *fix = app.find<QPushButton>(u"fixStep"_s);
-    QVERIFY(!fix->isEnabled() && !fix->toolTip().isEmpty()); // it says why
+    QVERIFY(fix->isEnabled() && !fix->toolTip().isEmpty());
     // The step and its part are marked, the other part is not.
     QCOMPARE(app.row(1)->toolTip(0), u"Extrude 2 needs attention"_s);
     QVERIFY(!app.row(1)->icon(0).isNull());
@@ -309,7 +313,7 @@ void RebuildTest::nothingWaits() {
 
     // What needs the new shape is refused in words after a moment, and not waited for.
     QVERIFY(!sendCommand(app.project, "add_sketch", 
-                         R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/profile/end"}}})"));
+                         R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"}}})"));
     QVERIFY(!app.project.problem().isEmpty());
     hold.release();
     QVERIFY(app.project.waitForRebuild());

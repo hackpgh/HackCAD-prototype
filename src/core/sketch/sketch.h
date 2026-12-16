@@ -9,12 +9,17 @@
 
 #include <array>
 #include <cstddef>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
+
+namespace naming {
+struct Fingerprint;
+}
 
 namespace sketch {
 
@@ -41,9 +46,11 @@ struct Source {
     /** What the part is called. Files have it only of a lost source, whose part may be gone; otherwise who reads a sketch of a
      * model fills it in. */
     std::string part = {};
+    /** What the edge looked like when it was there last, for finding it again (R-HIST-005 C1); null when nobody noted it. */
+    std::shared_ptr<const naming::Fingerprint> seen = {};
 
-    /** Whether both mean the same edge. */
-    bool same(const Source &other) const { return feature == other.feature && path == other.path; }
+    /** Whether both mean the same edge. Two pieces of a divided one have one path and are told apart by what is around them. */
+    bool same(const Source &other) const;
 };
 
 /** One piece of geometry. */

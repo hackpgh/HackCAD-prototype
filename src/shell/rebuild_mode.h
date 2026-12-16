@@ -22,6 +22,11 @@ public:
     /** A hidden banner. */
     explicit LastGoodBanner(QWidget *parent = nullptr);
 
+signals:
+    /** "Fix…" was pressed. */
+    void fixWanted();
+
+public:
     /** Shows what a rebuild left to say, or hides when nothing failed. */
     void showState(const RebuildState &state);
 
@@ -65,7 +70,17 @@ public:
     explicit RebuildMode(const ModeHost &host);
     ~RebuildMode() override;
 
+    /** How the steps stand. */
+    const RebuildState &state() const { return m_state; }
+
     std::optional<ModeStatus> status() const override;
+    void useStatus() override { emit fixWanted(); }
+
+signals:
+    /** state() is different. */
+    void stateChanged();
+    /** Somebody wants to do something about the first of the steps that need it. */
+    void fixWanted();
 
 private:
     void read();

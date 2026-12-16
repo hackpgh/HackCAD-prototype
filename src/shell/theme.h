@@ -22,6 +22,9 @@ double smallestText();
 /** The colour of a text about what is wrong, readable on the window and in a field. */
 QColor wrongColour(const QPalette &palette);
 
+/** The colour of what is to be checked: amber, readable on the window, in a field and on the model. */
+QColor checkColour(const QPalette &palette);
+
 /** The font for what is less important, such as the description of a tool: 1.5 pt at 100 % smaller, but not below `smallest`. */
 QFont smallFont(QFont font, double smallest = smallestText());
 

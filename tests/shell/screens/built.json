@@ -405,5 +405,33 @@
   },
   "SCR-SKETCH-04": {
     "E3": {}
+  },
+  "DLG-MODEL-01": {
+    "E1": {
+      "except": {
+        "Fillet 2 could not be built": "no step takes edges yet; viewport_repair_test checks it with a failed extrude"
+      }
+    },
+    "E2": {
+      "except": {
+        "The radius 5 mm is larger than the 3 mm wall beside this edge.": "an example; there is no fillet yet"
+      }
+    },
+    "E4": {},
+    "E5": {},
+    "E6": {},
+    "E7": {
+      "state": "matched by likeness",
+      "except": {
+        "1 of 3": "only with several missing items; viewport_repair_test checks it",
+        "Edge between Top face and Side 3 · was made by Extrude 1": "an example; viewport_repair_test checks it",
+        "Closest match: Edge between Top face and Side 4 · 92 % alike": "an example; viewport_repair_test checks it",
+        "Use this one": "for a match that was not close enough; viewport_repair_test checks it"
+      }
+    },
+    "E9": {
+      "in": "E7",
+      "state": "matched by likeness"
+    }
   }
 }

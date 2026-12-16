@@ -21,6 +21,7 @@
 #include <array>
 #include <cmath>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -85,37 +86,49 @@ kernel::Vec3 kernel::level_axis(const Vec3 &normal) {
 }
 
 kernel::Result<kernel::FlatFace> kernel::flat_face(const Shape &shape, std::uint32_t number) {
+    return flat_face(shape, std::vector{number});
+}
+
+kernel::Result<kernel::FlatFace> kernel::flat_face(const Shape &shape, const std::vector<std::uint32_t> &numbers) {
     return guarded([&]() -> Result<FlatFace> {
-        const TopoDS_Face face = face_of(shape, number);
-        if (face.IsNull())
-            return no_face(number);
-        if (BRepAdaptor_Surface(face).GetType() != GeomAbs_Plane)
-            return Failure{Error::bad_input, "The face is not flat."};
+        std::vector<TopoDS_Face> faces;
+        for (const auto number : numbers) {
+            faces.push_back(face_of(shape, number));
+            if (faces.back().IsNull())
+                return no_face(number);
+            if (BRepAdaptor_Surface(faces.back()).GetType() != GeomAbs_Plane)
+                return Failure{Error::bad_input, "The face is not flat."};
+        }
+        if (faces.empty())
+            return no_face(0);
 
         FlatFace result;
         GProp_GProps surface;
-        BRepGProp::SurfaceProperties(face, surface);
+        for (const auto &face : faces)
+            BRepGProp::SurfaceProperties(face, surface); // adds to what is there
         result.plane.origin = vec(surface.CentreOfMass().XYZ());
         double u1 = 0, u2 = 0, v1 = 0, v2 = 0;
-        BRepTools::UVBounds(face, u1, u2, v1, v2);
-        const gp_XYZ normal = outward(face, (u1 + u2) / 2, (v1 + v2) / 2);
+        BRepTools::UVBounds(faces.front(), u1, u2, v1, v2);
+        const gp_XYZ normal = outward(faces.front(), (u1 + u2) / 2, (v1 + v2) / 2);
         result.plane.normal = {normal.X() + 0.0, normal.Y() + 0.0, normal.Z() + 0.0};
 
         double longest = 0;
         Vec3 along;
-        const auto edges = parts(face, TopAbs_EDGE);
-        for (int i = 1; i <= edges.Extent(); ++i) {
-            const TopoDS_Edge &edge = TopoDS::Edge(edges(i));
-            if (BRep_Tool::Degenerated(edge))
-                continue;
-            const BRepAdaptor_Curve curve(edge);
-            if (curve.GetType() != GeomAbs_Line)
-                continue;
-            const double length = std::abs(curve.LastParameter() - curve.FirstParameter());
-            const Vec3 direction = vec(curve.Line().Direction().XYZ());
-            if (length > longest + 1e-6 || (length > longest - 1e-6 && more_level(direction, along))) {
-                longest = std::max(length, longest);
-                along = direction;
+        for (const auto &face : faces) {
+            const auto edges = parts(face, TopAbs_EDGE);
+            for (int i = 1; i <= edges.Extent(); ++i) {
+                const TopoDS_Edge &edge = TopoDS::Edge(edges(i));
+                if (BRep_Tool::Degenerated(edge))
+                    continue;
+                const BRepAdaptor_Curve curve(edge);
+                if (curve.GetType() != GeomAbs_Line)
+                    continue;
+                const double length = std::abs(curve.LastParameter() - curve.FirstParameter());
+                const Vec3 direction = vec(curve.Line().Direction().XYZ());
+                if (length > longest + 1e-6 || (length > longest - 1e-6 && more_level(direction, along))) {
+                    longest = std::max(length, longest);
+                    along = direction;
+                }
             }
         }
         result.plane.x_axis = longest > 0 ? pointing_up(along) : level_axis(result.plane.normal);
@@ -124,7 +137,8 @@ kernel::Result<kernel::FlatFace> kernel::flat_face(const Shape &shape, std::uint
         onto_plane.SetTransformation(
             gp_Ax3(gp_Pnt(xyz(result.plane.origin)), gp_Dir(normal), gp_Dir(xyz(result.plane.x_axis))));
         Bnd_Box box;
-        BRepBndLib::AddOptimal(face.Moved(TopLoc_Location(onto_plane)), box, false, false);
+        for (const auto &face : faces)
+            BRepBndLib::AddOptimal(face.Moved(TopLoc_Location(onto_plane)), box, false, false);
         box.SetGap(0);
         double x1 = 0, y1 = 0, z1 = 0, x2 = 0, y2 = 0, z2 = 0;
         box.Get(x1, y1, z1, x2, y2, z2);

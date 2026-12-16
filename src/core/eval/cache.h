@@ -6,6 +6,7 @@
 
 #include "core/eval/key.h"
 #include "core/kernel/kernel.h"
+#include "core/naming/names.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -21,9 +22,10 @@ namespace eval {
 /** What a step makes. */
 struct Solid {
     kernel::Shape shape;
-    std::vector<std::string> faces; ///< The naming map: the path of each face from the first; empty for one without a name.
-    double tolerance = 0;           ///< The one the kernel needed, in mm; 0 for its standard one (R-HIST-003 C3).
-    std::string check = {};         ///< Why someone should look at it, in plain words; empty when all is certain.
+    naming::FaceNames faces = {}; ///< The naming map (R-HIST-004 C9). run() gives a weak name to what a step leaves out.
+    double tolerance = 0;         ///< The one the kernel needed, in mm; 0 for its standard one (R-HIST-003 C3).
+    std::string check = {};       ///< Why someone should look at it, in plain words; empty when all is certain.
+    std::size_t unnamed = 0;      ///< Faces that the step gave no name: a fault of HackCAD, which the log has.
 };
 
 /** A result: a solid, the triangles of one, or why there is none. Nothing in it changes. */

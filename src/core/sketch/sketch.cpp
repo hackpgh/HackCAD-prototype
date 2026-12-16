@@ -1,5 +1,7 @@
 #include "core/sketch/sketch.h"
 
+#include "core/naming/reference.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -8,6 +10,11 @@
 #include <set>
 
 namespace sketch {
+
+bool Source::same(const Source &other) const {
+    const bool are_pieces = seen && other.seen && seen->twins > 1 && other.seen->twins > 1;
+    return feature == other.feature && path == other.path && !(are_pieces && seen->neighbours != other.seen->neighbours);
+}
 
 std::size_t size_of(Kind kind) {
     switch (kind) {

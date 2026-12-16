@@ -7,6 +7,7 @@
 #include "core/kernel/kernel.h"
 
 #include <cstdint>
+#include <vector>
 
 namespace kernel {
 
@@ -19,6 +20,9 @@ struct FlatFace {
 
 /** The plane of a flat face, from 1 to Measures::faces; `bad_input` for a face that is not flat. */
 Result<FlatFace> flat_face(const Shape &shape, std::uint32_t face);
+
+/** The same of several faces that lie in one plane, such as the pieces of a divided one, as if they were one face. */
+Result<FlatFace> flat_face(const Shape &shape, const std::vector<std::uint32_t> &faces);
 
 /** The plane that touches a face at its point closest to `at`, which becomes the origin. */
 Result<Plane> tangent_plane(const Shape &shape, std::uint32_t face, const Vec3 &at);

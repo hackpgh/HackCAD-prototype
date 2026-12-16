@@ -4,7 +4,6 @@
  */
 #include "core/eval/steps.h"
 
-#include "core/attach/attachment.h"
 #include "core/features/extrude.h"
 
 #include <exception>
@@ -25,21 +24,18 @@ kernel::Result<Solid> extrude(const Inputs &inputs) {
     const double width = values.at("width"), depth = values.at("depth");
     const kernel::Outline outline{Line{{0, 0}, {width, 0}}, Line{{width, 0}, {width, depth}},
                                   Line{{width, depth}, {0, depth}}, Line{{0, depth}, {0, 0}}};
-    auto shape = features::evaluate({{outline, {}, {}}}, {values.at("distance")});
-    if (!shape)
-        return shape.failure();
-    Solid made{*shape, {}};
-    for (std::uint32_t i = 1, faces = kernel::face_count(*shape); i <= faces; ++i) {
-        auto name = core::attach::name_of(*shape, inputs.step.id, i);
-        made.faces.push_back(name ? std::move(name->path) : std::string());
-    }
-    return made;
+    auto made = features::evaluate({{outline, {}, {}}}, {values.at("distance")});
+    if (!made)
+        return made.failure();
+    // Its caps are called after the region that was chosen in the sketch, its sides after the pieces of the outline.
+    static const std::vector<std::vector<std::string>> pieces{{"line-1", "line-2", "line-3", "line-4"}};
+    return Solid{made->shape, features::names(*made, inputs.step.id, naming::region(pieces.front()), pieces)};
 }
 
 } // namespace
 
 const Registry &registry() {
-    static const Registry types{{"extrude", {1, &extrude}}};
+    static const Registry types{{"extrude", {2, &extrude}}};
     return types;
 }
 
@@ -52,7 +48,15 @@ kernel::Result<Solid> run(const StepType &type, const Inputs &inputs, bool *prob
                 return std::move(*failure);
         if (probed)
             *probed = false;
-        return type.evaluate(inputs);
+        auto made = type.evaluate(inputs);
+        if (!made)
+            return made;
+        auto solid = *made;
+        const auto unnamed = naming::complete(solid.shape, inputs.step.id, solid.faces);
+        if (!unnamed)
+            return unnamed.failure();
+        solid.unnamed = *unnamed;
+        return solid;
     } catch (const std::exception &problem) {
         return kernel::Failure{kernel::Error::kernel_failure, std::string("The step stopped: ") + problem.what()};
     } catch (...) {

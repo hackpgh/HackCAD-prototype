@@ -13,6 +13,6 @@ namespace eval {
 json::Value to_json(const Event &event);
 
 /** The view `rebuild`: how every step of the model on the screen stands, and whether a newer one is being made. */
-json::Value read_rebuild(const Worker &worker);
+json::Value read_rebuild(const Worker &worker, json::Value sketches);
 
 } // namespace eval

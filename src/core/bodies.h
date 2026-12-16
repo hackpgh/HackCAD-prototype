@@ -4,9 +4,11 @@
  */
 #pragma once
 
+#include "core/eval/cache.h"
 #include "core/kernel/kernel.h"
 #include "core/model.h"
 
+#include <memory>
 #include <optional>
 #include <string_view>
 
@@ -19,5 +21,8 @@ namespace core {
  * is computed now, and the rebuild finds it there.
  */
 std::optional<kernel::Result<kernel::Shape>> shape(const Model &model, std::string_view body);
+
+/** The same with the names of its faces. */
+std::optional<kernel::Result<std::shared_ptr<const eval::Solid>>> solid(const Model &model, std::string_view body);
 
 } // namespace core

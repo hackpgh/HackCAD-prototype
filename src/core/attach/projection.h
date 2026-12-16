@@ -6,6 +6,7 @@
 #pragma once
 
 #include "core/attach/attachment.h"
+#include "core/attach/body.h"
 #include "core/kernel/project.h"
 #include "core/sketch/curves.h"
 #include "core/sketch/sketch.h"
@@ -22,32 +23,8 @@
 
 namespace core::attach {
 
-/** A body with the names of its edges. */
-struct Body {
-    kernel::Shape shape;
-    std::string part;                                        ///< What its part is called.
-    std::vector<kernel::Meet> meets;                         ///< Its edges, but those that no name can tell apart from the rest.
-    std::map<std::string, std::vector<std::uint32_t>> edges; ///< The numbers of the edges with a name; several after a split.
-
-    /** The name of an edge; nothing when one of its faces has none, or when another edge has the same one. */
-    std::optional<std::string> name_of(std::uint32_t edge) const;
-    /** The only edge with a name. Never a guess. */
-    std::optional<std::uint32_t> find(const std::string &path) const;
-};
-
-/** A body whose faces have these names, the first of them face 1; an empty one is of a face that has none. */
-std::shared_ptr<const Body> named(const kernel::Shape &shape, std::string part, const std::vector<std::string> &faces);
-
-/** Gives the body that a feature made; null when there is none, or when it has no shape. */
-using Bodies = std::function<std::shared_ptr<const Body>(const std::string &feature)>;
-
-/** The bodies of a model, each worked out once, when it is first asked for. The model must outlive it. */
-Bodies bodies_of(const Model &model);
-
 /** An edge of a body to project. */
-struct Edge {
-    std::string feature, path; ///< As sketch::Source has them.
-};
+using Edge = PartName;
 
 /** A sketch with what was added to it. */
 struct Projected {
@@ -86,6 +63,9 @@ std::variant<sketch::Sketch, std::string> break_link(const sketch::Sketch &sketc
 
 /** To be called after every command, when the sketches have their planes: refresh() for every sketch that needs it. */
 void follow_sources(const Model &before, Model &after);
+
+/** To be called with a project that was just opened: marks the projected edges that do not find their source. */
+void mark_lost_sources(Model &model);
 
 /** Whether a feature is made from another one, also through others (R-SKT-026 C8). */
 bool depends_on(const Model &model, const std::string &feature, const std::string &other);

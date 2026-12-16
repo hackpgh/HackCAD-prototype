@@ -7,6 +7,7 @@
 #include <QByteArray>
 #include <QHash>
 #include <QIcon>
+#include <QList>
 #include <QString>
 #include <QStringList>
 #include <QToolButton>
@@ -24,6 +25,14 @@ struct StepMark {
 /** The marks by the IDs of the steps and parts that have one. */
 using StepMarks = QHash<QString, StepMark>;
 
+/** A step that asks for somebody: it could not be built, or it was and wants to be looked at. */
+struct StepToFix {
+    QString id, name;
+    bool failed = false;
+    QString reason, advice; ///< What is wrong, and what can be done about it, each in whole sentences; may be empty.
+    bool operator==(const StepToFix &) const = default;
+};
+
 /** What a rebuild left to say. */
 struct RebuildState {
     StepMarks marks;
@@ -31,6 +40,8 @@ struct RebuildState {
     QString reason, advice;    ///< Of the first of them: what is wrong, and what can be done about it.
     bool showsLastGood = true; ///< Whether something is on the screen of every body that could not be built.
     int toCheck = 0;           ///< How many steps were built but want to be looked at.
+    QList<StepToFix> toFix;    ///< All of these and the failed ones: first those that failed.
+    int unnamed = 0;           ///< How many faces no step could give a name of their own (R-HIST-004 C9).
     bool operator==(const RebuildState &) const = default;
 };
 

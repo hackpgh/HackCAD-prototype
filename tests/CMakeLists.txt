@@ -11,7 +11,7 @@ add_executable(core_tests core/attach_test.cpp core/document_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp
     core/model_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
-    core/profiles_test.cpp core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
+    core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
@@ -25,6 +25,14 @@ target_compile_definitions(core_tests PRIVATE
 target_include_directories(core_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(core_tests PRIVATE hackcad_core hackcad_warnings Eigen3::Eigen TKPrim TKTopAlgo)
 hackcad_add_core_tests(core_tests)
+
+# Names of faces and edges, with steps that HackCAD does not have yet, and the corpus of models that they are tried on
+# (R-HIST-004 to R-HIST-007). How to add a model: tests/naming/models.cpp.
+add_executable(naming_tests naming/corpus.cpp naming/corpus.h naming/corpus_test.cpp naming/models.cpp naming/names_test.cpp naming/resolver_test.cpp naming/steps.cpp naming/steps.h)
+target_compile_definitions(naming_tests PRIVATE "HACKCAD_CORPUS=\"${CMAKE_CURRENT_SOURCE_DIR}/naming\"")
+target_include_directories(naming_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(naming_tests PRIVATE hackcad_core hackcad_warnings)
+hackcad_add_core_tests(naming_tests)
 
 # How long a drag step of a 200-entity sketch takes (R-SKT-004); a build with sanitizers runs it but does not time it.
 # tools/benchmarks.py compares what it writes with a recorded baseline.
@@ -192,6 +200,14 @@ hackcad_add_shell_test(focus_order_test)
     target_include_directories(viewport_rebuild_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(viewport_rebuild_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
     hackcad_add_shell_test(viewport_rebuild_test)
+    add_executable(viewport_repair_test shell/graphics.h shell/viewport_fixture.h shell/broken_project.h core/broken_links.h core/temporary.h
+        shell/viewport_repair_test.cpp)
+    target_include_directories(viewport_repair_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(viewport_repair_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(viewport_repair_test)
+    add_test(NAME shell.viewport_repair_test_at_200_percent COMMAND viewport_repair_test aGuessIsAccepted aFaceIsPickedAgain anEdgeIsPickedAgain
+        theViewShowsWhereItWas aCandidateIsOutlined itFits)
+    hackcad_set_shell_environment(shell.viewport_repair_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_axes_test shell/graphics.h shell/viewport_fixture.h shell/viewport_axes_test.cpp)
     target_link_libraries(viewport_axes_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_axes_test)
@@ -220,6 +236,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_project_test
         shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent
+        shell.viewport_repair_test shell.viewport_repair_test_at_200_percent
         shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
@@ -241,8 +258,8 @@ hackcad_add_shell_test(focus_order_test)
     file(GLOB screen_files CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/shell/screens/*.cpp")
     add_library(hackcad_screens OBJECT shell/fake_reports.h shell/screen_check.cpp shell/screen_check.h shell/screen_states.cpp
         shell/screen_states.h ${screen_files})
-    target_include_directories(hackcad_screens PUBLIC shell)
-    target_link_libraries(hackcad_screens PUBLIC hackcad_shell hackcad_warnings Qt6::Test)
+    target_include_directories(hackcad_screens PUBLIC shell PRIVATE "${PROJECT_SOURCE_DIR}/src") # broken_project.h changes a file
+    target_link_libraries(hackcad_screens PUBLIC hackcad_shell hackcad_warnings Qt6::Test PRIVATE hackcad_core)
     add_executable(screens_test shell/screens_test.cpp)
     target_compile_definitions(screens_test PRIVATE "HACKCAD_SCREENS=\"${CMAKE_CURRENT_SOURCE_DIR}/shell/screens\""
         "HACKCAD_PICTURES=\"${CMAKE_BINARY_DIR}/screens\"")

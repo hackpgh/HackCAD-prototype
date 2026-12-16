@@ -18,7 +18,7 @@ Profile block(const Plane &plane) {
 TEST(extrude_feature, goes_along_the_normal_of_its_plane) {
     const auto shape = features::evaluate({block({{0, 0, 5}, {1, 0, 0}, {0, 0, -2}})}, {10});
     ASSERT_TRUE(shape);
-    const auto size = measure(*shape);
+    const auto size = measure(shape->shape);
     ASSERT_TRUE(size);
     EXPECT_NEAR(size->volume, 32000, 0.001);
     EXPECT_NEAR(size->low.z, -5, 1e-6);
@@ -30,8 +30,8 @@ TEST(extrude_feature, the_same_inputs_give_the_same_solid) {
     const auto first = features::evaluate(inputs, {10}), other = features::evaluate(inputs, {20}),
                second = features::evaluate(inputs, {10});
     ASSERT_TRUE(first && other && second);
-    EXPECT_EQ(measure(*first)->volume, measure(*second)->volume);
-    EXPECT_NEAR(measure(*other)->volume, 64000, 0.001);
+    EXPECT_EQ(measure(first->shape)->volume, measure(second->shape)->volume);
+    EXPECT_NEAR(measure(other->shape)->volume, 64000, 0.001);
 }
 
 TEST(extrude_feature, passes_on_why_it_failed) {

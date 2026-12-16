@@ -1,0 +1,9 @@
+chamfer: draw again
+extrude: draw again
+extrude: reorder
+extrude: suppress
+fillet: merge
+fillet: draw again
+hole: merge
+hole: draw again
+pattern: draw again

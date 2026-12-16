@@ -24,11 +24,10 @@ QString text(const char *words) { return QCoreApplication::translate("RebuildSta
 int weight(Kind kind) { return kind == Kind::Failed ? 3 : kind == Kind::NotBuilt ? 2 : kind == Kind::Check ? 1 : 0; }
 
 QColor colourOf(Kind kind, const QPalette &palette) {
-    const bool isDark = palette.window().color().lightness() < 128;
     if (kind == Kind::Failed)
         return wrongColour(palette);
     if (kind == Kind::Check)
-        return isDark ? QColor(0xffb74d) : QColor(0x9a5b00);
+        return checkColour(palette);
     return palette.color(QPalette::Active, QPalette::PlaceholderText);
 }
 
@@ -99,7 +98,16 @@ RebuildState readRebuildState(const QByteArray &view) {
         if (at == result.marks.constEnd() || weight(at->kind) < weight(kind))
             result.marks.insert(id, {kind, words});
     };
-    const auto bodies = QJsonDocument::fromJson(view).object()[QLatin1String("bodies")].toArray();
+    const auto sentence = [](const QString &words) { return words.isEmpty() || words.endsWith(u'.') ? words : words + u'.'; };
+    QList<StepToFix> toCheck;
+    const auto check = [&](const QString &part, const StepToFix &step) {
+        ++result.toCheck;
+        toCheck << step;
+        mark(step.id, Kind::Check, text("To check: %1").arg(step.reason));
+        mark(part, Kind::Check, text("%1 is to be checked").arg(step.name));
+    };
+    const auto all = QJsonDocument::fromJson(view).object();
+    const auto bodies = all[QLatin1String("bodies")].toArray();
     for (const auto &one : bodies) {
         const auto body = one.toObject();
         const auto part = body[QLatin1String("part")].toString();
@@ -108,28 +116,34 @@ RebuildState readRebuildState(const QByteArray &view) {
         for (const auto &entry : body[QLatin1String("steps")].toArray()) {
             const auto step = entry.toObject();
             const auto id = step[QLatin1String("id")].toString(), name = step[QLatin1String("name")].toString();
+            result.unnamed += step[QLatin1String("unnamed")].toInt();
             const auto state = step[QLatin1String("state")].toString(), reason = step[QLatin1String("reason")].toString();
             if (state == QLatin1String("failed")) {
                 const auto advice = step[QLatin1String("advice")].toString();
-                const auto why = reason.endsWith(u'.') ? reason : reason + u'.'; // the advice is a sentence of its own
+                const auto why = sentence(reason); // the advice is a sentence of its own
                 if (result.failed.isEmpty()) {
                     result.reason = why;
                     result.advice = advice;
                 }
                 result.failed << name;
+                result.toFix << StepToFix{.id = id, .name = name, .failed = true, .reason = why, .advice = advice};
                 mark(id, Kind::Failed, text("Not built: %1").arg(why) + u' ' + advice);
                 mark(part, Kind::Failed, text("%1 needs attention").arg(name));
             } else if (state == QLatin1String("not_built")) {
                 mark(id, Kind::NotBuilt, text("Not built: waiting for %1").arg(step[QLatin1String("waitsFor")].toString()));
             } else if (state == QLatin1String("check")) {
-                ++result.toCheck;
-                mark(id, Kind::Check, text("To check: %1").arg(reason));
-                mark(part, Kind::Check, text("%1 is to be checked").arg(name));
+                check(part, {.id = id, .name = name, .reason = sentence(reason), .advice = {}});
             } else if (state == QLatin1String("suppressed")) {
                 mark(id, Kind::Suppressed, text("Suppressed: the model is built without it"));
             }
         }
     }
+    for (const auto &entry : all[QLatin1String("sketches")].toArray()) { // they have no body, and go on with what they knew last
+        const auto sketch = entry.toObject();
+        check(sketch[QLatin1String("part")].toString(), {.id = sketch[QLatin1String("id")].toString(), .name = sketch[QLatin1String("name")].toString(),
+                                                         .reason = sentence(sketch[QLatin1String("reason")].toString()), .advice = {}});
+    }
+    result.toFix += toCheck;
     return result;
 }
 

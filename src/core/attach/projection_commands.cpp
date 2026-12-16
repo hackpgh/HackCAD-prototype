@@ -21,7 +21,7 @@ json::Value problem(std::string text) { return {json::Object{{"problem", {std::m
 /** A text argument; the schema has made sure that it is there. */
 const std::string &text(const json::Value &args, std::string_view name) { return *args.member(name)->as<std::string>(); }
 
-Edge edge_of(const json::Value &value) { return {text(value, "feature"), text(value, "path")}; }
+Edge edge_of(const json::Value &value) { return *part_name_from(&value); }
 
 kernel::Plane plane_of(const Model &model, const std::string &sketch) { return place_of(model, *feature_of(model, sketch)).face.plane; }
 
@@ -89,18 +89,21 @@ json::Value read_projection(const Session &session, const json::Value &args) {
         return problem("Name an edge or a face.");
     const auto number = *(edge ? edge : face)->as<double>();
     std::vector<Edge> edges;
-    for (const auto &meet : body->meets)
-        if (edge ? meet.edge == number : meet.first == number || meet.second == number) {
-            auto path = body->name_of(meet.edge);
-            if (!path)
-                return problem(edge ? "HackCAD cannot keep track of this edge yet" : "HackCAD cannot keep track of the edges of this face yet");
-            edges.push_back({name, std::move(*path)});
-        }
+    const auto &all = body->index.anatomy().edges;
+    for (std::uint32_t i = 1; i <= all.size(); ++i) {
+        const auto &one = all[i - 1];
+        if (body->index.is_seam(i) || (edge ? i != number : one.first != number && one.second != number))
+            continue;
+        auto path = body->name_of(kernel::Part::edge, i, name);
+        if (!path)
+            return problem(edge ? "HackCAD cannot keep track of this edge yet" : "HackCAD cannot keep track of the edges of this face yet");
+        edges.push_back(std::move(*path));
+    }
     if (edges.empty())
         return problem(edge ? "This line only closes a round face. Pick an edge between two faces" : "This face has no edges between two faces");
     json::Array sources;
     for (const auto &one : edges)
-        sources.push_back({json::Object{{"feature", {one.feature}}, {"path", {one.path}}}});
+        sources.push_back(to_json(one));
     json::Object out{{"edges", {std::move(sources)}}};
     const auto made = project(std::get<sketch::Sketch>(was), plane_of(*model, id), edges, bodies);
     if (const auto *why = std::get_if<std::string>(&made)) {

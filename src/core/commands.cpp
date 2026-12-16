@@ -168,9 +168,9 @@ std::optional<Refusal> attachment_problem(const Model &model, const json::Value 
             return refused("attachment", *why);
     }
     if (const auto *onto = args.member("onto")) {
-        const auto &name = *onto->member("feature")->as<std::string>();
-        const auto body = shape(model, name);
-        if (!body || !*body || !attach::find(**body, {name, *onto->member("path")->as<std::string>()}))
+        const auto name = attach::part_name_from(onto);
+        const auto body = name ? attach::bodies_of(model)(name->feature) : nullptr;
+        if (!body || body->find(kernel::Part::face, *name).state != naming::Outcome::State::found)
             return refused("onto", "There is no such face.");
     }
     return {};

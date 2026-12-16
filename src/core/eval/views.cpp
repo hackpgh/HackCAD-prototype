@@ -4,6 +4,7 @@
  */
 #include "core/eval/views.h"
 
+#include "core/naming/words.h"
 #include "core/schema.h"
 
 #include <utility>
@@ -35,6 +36,24 @@ json::Value to_json(const StepReport &step) {
         result.emplace("reason", json::Value{step.check});
     if (!step.waits_for.empty())
         result.emplace("waitsFor", json::Value{step.waits_for});
+    json::Array parts;
+    for (const auto &pick : step.picks) {
+        json::Array candidates;
+        for (const auto &one : pick.outcome.candidates)
+            candidates.push_back({json::Object{{"path", {one.path}}, {"what", {naming::words(pick.reference.part, one.path)}}, {"score", {one.score}}}});
+        json::Object part{{"kind", {std::string(naming::name(pick.reference.part))}},
+                          {"path", {pick.reference.path}},
+                          {"what", {naming::words(pick.reference.part, pick.reference.path)}},
+                          {"state", {std::string(naming::name(pick.outcome.state))}},
+                          {"candidates", {std::move(candidates)}}};
+        if (!pick.outcome.reason.empty())
+            part.emplace("reason", pick.outcome.reason);
+        parts.push_back({std::move(part)});
+    }
+    if (!parts.empty())
+        result.emplace("references", json::Value{std::move(parts)});
+    if (step.unnamed > 0)
+        result.emplace("unnamed", json::Value{static_cast<double>(step.unnamed)});
     if (step.tolerance > 0)
         result.emplace("tolerance", json::Value{step.tolerance});
     return {std::move(result)};
@@ -67,7 +86,7 @@ json::Value to_json(const Event &event) {
     return {std::move(result)};
 }
 
-json::Value read_rebuild(const Worker &worker) {
+json::Value read_rebuild(const Worker &worker, json::Value sketches) {
     const auto &shown = *worker.shown();
     json::Array bodies;
     for (const auto &body : shown.bodies) {
@@ -81,7 +100,7 @@ json::Value read_rebuild(const Worker &worker) {
         bodies.push_back({std::move(one)});
     }
     return {json::Object{{"running", {worker.busy()}}, {"job", number(shown.job)}, {"revision", number(shown.revision)},
-                         {"bodies", {std::move(bodies)}}}};
+                         {"bodies", {std::move(bodies)}}, {"sketches", std::move(sketches)}}};
 }
 
 } // namespace eval

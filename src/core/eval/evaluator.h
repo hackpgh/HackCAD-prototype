@@ -31,6 +31,14 @@ enum class State {
 /** The name of a state as the events and views have it, such as `not_built`. */
 const char *name(State state);
 
+/** What became of a part that a step works on. */
+struct Pick {
+    naming::Reference reference;
+    naming::Outcome outcome;
+    /** What it looks like now, when it was found and How::renew is set. To be stored once all is rebuilt, not before. */
+    std::optional<naming::Fingerprint> now = {};
+};
+
 /** What became of a step. */
 struct StepReport {
     std::string id, name;
@@ -39,6 +47,8 @@ struct StepReport {
     std::string waits_for = {};                  ///< Of one not built: the name of the step that failed.
     double tolerance = 0;                        ///< As in Solid.
     std::string check = {};                      ///< The same.
+    std::vector<Pick> picks = {};                ///< Of a step that works on parts of the body, unless it was not looked at.
+    std::size_t unnamed = 0;                     ///< As in Solid.
     std::map<std::string, double> values = {};   ///< What it was computed with.
 };
 
@@ -74,10 +84,14 @@ struct How {
     const Results *last_good = nullptr;      ///< Where the shape of a body comes from when it cannot be built now.
     const std::atomic<bool> *stop = nullptr; ///< Looked at before each step and before each mesh.
     std::function<void(const Body &, const StepReport &)> finished = {}; ///< Called after each step.
+    naming::Resolver resolve = &naming::resolve; ///< For the tests of the corpus, which must notice a wrong one.
+    bool renew = false;                          ///< Whether found picks get a new fingerprint.
 };
 
-/** The key of a step that gets these results: everything it depends on (R-HIST-001 C2). */
-Key key_of(const Step &step, const StepType &type, const std::optional<Key> &body, const std::vector<Key> &others);
+/** The key of a step that gets these results: everything it depends on (R-HIST-001 C2). Of a pick that is its path and
+ * the parts that were found; what it looked like does not change the result. */
+Key key_of(const Step &step, const StepType &type, const std::optional<Key> &body, const std::vector<Key> &others,
+           const std::vector<naming::Outcome> &picks = {});
 
 /** Computes a plan; nothing when it was stopped. What was finished until then stays in the cache. */
 std::optional<Results> evaluate(const Plan &plan, const How &how);

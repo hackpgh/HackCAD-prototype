@@ -4,6 +4,7 @@
  */
 #include "core/kernel/inside.h"
 #include "core/kernel/retry.h"
+#include "core/kernel/trace.h"
 
 #include <BOPAlgo_Operation.hxx>
 #include <BRepAdaptor_Surface.hxx>
@@ -24,6 +25,21 @@
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
 
+#include <atomic>
+#include <cstddef>
+
+namespace {
+
+/** The order that a test asked for. */
+std::atomic<kernel::Order> &order() {
+    static std::atomic<kernel::Order> set = kernel::Order::kernel;
+    return set;
+}
+
+} // namespace
+
+void kernel::set_order(Order given) { order() = given; }
+
 const char *kernel::name(Error error) {
     switch (error) {
     case Error::open_profile: return "open_profile";
@@ -34,6 +50,7 @@ const char *kernel::name(Error error) {
     case Error::bad_input: return "bad_input";
     case Error::empty_result: return "empty_result";
     case Error::out_of_memory: return "out_of_memory";
+    case Error::lost_reference: return "lost_reference";
     case Error::kernel_failure: break;
     }
     return "kernel_failure";
@@ -43,7 +60,15 @@ NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> kernel::parts(cons
                                                                            TopAbs_ShapeEnum kind) {
     NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> map;
     TopExp::MapShapes(shape, kind, map);
-    return map;
+    const auto how = order().load();
+    if (how == Order::kernel)
+        return map;
+    // Evenly mixed, the same for every shape with as many parts: each step is prime to all counts that tests have.
+    const auto count = static_cast<std::size_t>(map.Extent());
+    NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> other;
+    for (std::size_t i = 0; i < count; ++i)
+        other.Add(map(static_cast<int>(how == Order::reversed ? count - i : (i * 7919 + count / 2) % count + 1)));
+    return other;
 }
 
 kernel::Result<kernel::Shape> kernel::checked(const TopoDS_Shape &shape) {
@@ -63,7 +88,12 @@ kernel::Result<kernel::Shape> kernel::box(double width, double depth, double hei
 }
 
 kernel::Result<kernel::Shape> kernel::combine(Boolean operation, const Shape &first, const Shape &second, double *tolerance) {
-    const auto attempt = [&](double fuzzy) -> Result<Shape> {
+    const auto made = combine_traced(operation, first, second, tolerance);
+    return made ? Result<Shape>(made->shape) : made.failure();
+}
+
+kernel::Result<kernel::Made> kernel::combine_traced(Boolean operation, const Shape &first, const Shape &second, double *tolerance) {
+    const auto attempt = [&](double fuzzy) -> Result<Made> {
         NCollection_List<TopoDS_Shape> arguments, tools;
         arguments.Append(first.content().shape);
         tools.Append(second.content().shape);
@@ -87,7 +117,13 @@ kernel::Result<kernel::Shape> kernel::combine(Boolean operation, const Shape &fi
         if (solids.IsEmpty())
             return Failure{Error::empty_result, operation == Boolean::cut ? "The cut removes the whole shape."
                                                                           : "The two shapes have nothing in common."};
-        return checked(solids.Extent() == 1 ? solids(1) : work.Shape());
+        const auto good = checked(solids.Extent() == 1 ? solids(1) : work.Shape());
+        if (!good)
+            return good.failure();
+        Trace trace(good->content().shape);
+        trace.follow(work, first.content().shape, 0);
+        trace.follow(work, second.content().shape, 1);
+        return Made{*good, std::move(trace).faces()};
     };
     return with_tolerances([&](double fuzzy) { return guarded([&] { return attempt(fuzzy); }); }, tolerance);
 }

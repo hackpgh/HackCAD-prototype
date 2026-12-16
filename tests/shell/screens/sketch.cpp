@@ -151,7 +151,7 @@ void openSketch(Opened &opened, const QString &state) {
     const QByteArray feature = lost ? "extrude-2" : "extrude-1";
     const bool made = runCommand(project, "add_sketch", R"({"part":"part-1","entities":[)" + (state.isEmpty() || drawing ? QByteArray() : shapes) +
                                           R"(],"constraints":[],"attachment":{"face":{"feature":")" + feature + R"(","path":")" + feature +
-                                          R"(/profile/end"}}})");
+                                          R"(/region(line-1,line-2,line-3,line-4)/end"}}})");
     if (!made || (lost && !runCommand(project, "delete_feature", R"({"feature":"extrude-2"})")))
         return;
     auto window = std::make_unique<StartWindow>(project, *opened.settings);

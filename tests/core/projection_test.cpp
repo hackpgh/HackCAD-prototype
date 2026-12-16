@@ -73,18 +73,18 @@ struct Shelf {
     template <typename Wanted> std::vector<Edge> edges(const std::string &feature, const kernel::Plane &plane, const Wanted &wanted) const {
         std::vector<Edge> found;
         const auto &body = *bodies.at(feature);
-        for (const auto &meet : body.meets)
-            if (wanted(kernel::project(body.shape, {meet.edge}, plane)->front(), meet))
-                found.push_back({feature, body.name_of(meet.edge).value()});
+        for (std::uint32_t edge = 1; edge <= body.index.anatomy().edges.size(); ++edge)
+            if (!body.index.is_seam(edge) && wanted(kernel::project(body.shape(), {edge}, plane)->front(), edge))
+                found.push_back(body.name_of(kernel::Part::edge, edge, feature).value());
         return found;
     }
     // The circle of a radius at a height, by its middle.
     Edge circle(const std::string &feature, double x, double y, double radius, double height = 10) const {
         const auto &body = *bodies.at(feature);
         const kernel::Plane side{{0, 0, 0}, {1, 0, 0}, {0, -1, 0}};
-        const auto found = edges(feature, TOP, [&](const kernel::Shadow &is, const kernel::Meet &meet) {
+        const auto found = edges(feature, TOP, [&](const kernel::Shadow &is, std::uint32_t edge) {
             return is.form == kernel::Shadow::Form::circle && std::abs(is.numbers[0] - x) + std::abs(is.numbers[1] - y) + std::abs(is.numbers[2] - radius) < 1e-6 &&
-                   std::abs(kernel::project(body.shape, {meet.edge}, side)->front().numbers[1] - height) < 1e-6;
+                   std::abs(kernel::project(body.shape(), {edge}, side)->front().numbers[1] - height) < 1e-6;
         });
         EXPECT_EQ(found.size(), 1U);
         return found.at(0);
@@ -142,7 +142,7 @@ std::string add_sketch(const std::string &attachment, const Sketch &drawn = {}, 
                                             json::write(*shapes.member("constraints")) + R"(,"attachment":)" + attachment + "}");
 }
 
-std::string top_of(const std::string &feature) { return R"({"face":{"feature":")" + feature + R"(","path":")" + feature + R"(/profile/end"}})"; }
+std::string top_of(const std::string &feature) { return R"({"face":{"feature":")" + feature + R"(","path":")" + feature + R"(/region(line-1,line-2,line-3,line-4)/end"}})"; }
 
 // An edge of a box, as the two sides that meet in it.
 std::string box_edge(const std::string &feature, const std::string &a, const std::string &b) {
@@ -154,7 +154,7 @@ std::string box_edge(const std::string &feature, const std::string &a, const std
 std::string upper_edges(const std::string &feature) {
     std::string all;
     for (const char *side : {"line-1/side", "line-2/side", "line-3/side", "line-4/side"})
-        all += (all.empty() ? "[" : ",") + box_edge(feature, side, "profile/end");
+        all += (all.empty() ? "[" : ",") + box_edge(feature, side, "region(line-1,line-2,line-3,line-4)/end");
     return all + "]";
 }
 
@@ -258,7 +258,7 @@ TEST(projection, is_fixed_and_never_free) {
     work.good(commands::part("Box"));
     work.good(commands::extrude("part-1", 40, 20, 10));
     work.good(add_sketch(top_of("extrude-1")));
-    work.good(project_edges("[" + box_edge("extrude-1", "line-1/side", "profile/end") + "]"));
+    work.good(project_edges("[" + box_edge("extrude-1", "line-1/side", "region(line-1,line-2,line-3,line-4)/end") + "]"));
     const auto before = work.sketch();
     ASSERT_EQ(before.entities.size(), 1U);
     expect_numbers(before.entities[0], {-20, -10, 20, -10});
@@ -284,7 +284,7 @@ TEST(projection, never_twice_and_never_from_itself) {
     work.good(commands::extrude("part-1", 40, 20, 10));
     work.good(commands::extrude("part-1", 10, 10, 30));
     work.good(add_sketch(top_of("extrude-1")));
-    const auto edge = "[" + box_edge("extrude-1", "line-1/side", "profile/end") + "]";
+    const auto edge = "[" + box_edge("extrude-1", "line-1/side", "region(line-1,line-2,line-3,line-4)/end") + "]";
     work.good(project_edges(edge));
     EXPECT_EQ(work.run(project_edges(edge)), "This edge is projected already");
     EXPECT_EQ(work.sketch().entities.size(), 1U);
@@ -301,7 +301,7 @@ TEST(projection, never_twice_and_never_from_itself) {
     EXPECT_FALSE(attach::depends_on(model, "extrude-1", "sketch-1"));
     EXPECT_TRUE(attach::depends_on(model, "sketch-1", "extrude-1"));
     for (const auto &[type, command] : builtin_commands()) {
-        const auto built = box_edge("extrude-2", "line-1/side", "profile/end");
+        const auto built = box_edge("extrude-2", "line-1/side", "region(line-1,line-2,line-3,line-4)/end");
         const auto args = type == "project_edges" ? R"({"feature":"sketch-1","edges":[)" + built + "]}"
                           : type == "relink_edge" ? R"({"feature":"sketch-1","entity":"line-1","edge":)" + built + "}"
                                                   : "";
@@ -342,7 +342,7 @@ TEST(projection, other_forms) {
     const auto bar = kernel::extrude({round(0, 5, 3), {}, side}, {0, -1, 0}, 30);
     ASSERT_TRUE(bar);
     shelf.put("pipe", *kernel::combine(kernel::Boolean::join, solid({round(0, 0, 10), {}, {}}), *bar), "Pipe");
-    const auto curves = shelf.edges("pipe", TOP, [](const kernel::Shadow &is, const kernel::Meet &) { return is.form == kernel::Shadow::Form::curve; });
+    const auto curves = shelf.edges("pipe", TOP, [](const kernel::Shadow &is, std::uint32_t) { return is.form == kernel::Shadow::Form::curve; });
     ASSERT_FALSE(curves.empty());
     const auto with_curve = projected({}, {curves[0]}, shelf);
     {
@@ -357,7 +357,7 @@ TEST(projection, other_forms) {
         EXPECT_EQ(sketch::analyse(free).state, sketch::State::defined);
         EXPECT_TRUE(std::none_of(free.entities.begin(), free.entities.end(), [](const auto &entity) { return entity.reference || entity.source; }));
     }
-    EXPECT_FALSE(shelf.edges("pipe", side, [](const kernel::Shadow &is, const kernel::Meet &) { return is.form == kernel::Shadow::Form::circle; }).empty());
+    EXPECT_FALSE(shelf.edges("pipe", side, [](const kernel::Shadow &is, std::uint32_t) { return is.form == kernel::Shadow::Form::circle; }).empty());
 }
 
 // R-SKT-026 C1: an edge along the normal is a point; all edges of a face come at once, each place once.
@@ -372,8 +372,8 @@ TEST(projection, points_and_whole_faces) {
     EXPECT_EQ(sketch::Names(work.sketch()).of("point-1"), "projected point of Box");
 
     // Side 1 stands upright: two edges fall on one line, and two are its ends.
-    const std::string side = "[" + box_edge("extrude-1", "line-1/side", "profile/start") + "," + box_edge("extrude-1", "line-1/side", "line-2/side") + "," +
-                             box_edge("extrude-1", "line-1/side", "profile/end") + "," + box_edge("extrude-1", "line-4/side", "line-1/side") + "]";
+    const std::string side = "[" + box_edge("extrude-1", "line-1/side", "region(line-1,line-2,line-3,line-4)/start") + "," + box_edge("extrude-1", "line-1/side", "line-2/side") + "," +
+                             box_edge("extrude-1", "line-1/side", "region(line-1,line-2,line-3,line-4)/end") + "," + box_edge("extrude-1", "line-4/side", "line-1/side") + "]";
     work.good(project_edges(side));
     EXPECT_EQ(count(work.sketch(), Kind::line), 1);
     EXPECT_EQ(count(work.sketch(), Kind::point), 1);
@@ -448,7 +448,7 @@ TEST(projection, keeps_what_lost_its_source) {
     EXPECT_EQ(json::write(json::Value{sketch::to_json(std::get<Sketch>(sketch::from_json(params)))}), json::write(json::Value{sketch::to_json(lost)}));
     work.good(commands::make("edit_sketch", R"({"feature":"sketch-1","tool":"trim","entities":["line-8"],"points":[[-20,0]],"reach":1})"));
     EXPECT_FALSE(work.sketch().find("line-8"));
-    work.good(project_edges("[" + box_edge("extrude-1", "line-2/side", "profile/end") + "]"));
+    work.good(project_edges("[" + box_edge("extrude-1", "line-2/side", "region(line-1,line-2,line-3,line-4)/end") + "]"));
     EXPECT_TRUE(work.sketch().find("line-9"));
     for (int i = 0; i < 3; ++i)
         ASSERT_TRUE(work.document.undo());
@@ -472,16 +472,16 @@ TEST(projection, edges_that_are_renumbered_divided_or_of_another_form) {
     // Faces are named by where they look, so that the names are the same whatever the numbers are.
     const auto put = [&](const kernel::Shape &shape, double size, const std::string &right = "box/right") {
         std::vector<std::string> names;
-        for (std::uint32_t i = 1; i <= 6; ++i) {
+        for (std::uint32_t i = 1; i <= kernel::face_count(shape); ++i) {
             const auto at = kernel::flat_face(shape, i)->plane.origin;
-            names.push_back(at.z > 9 ? "box/top" : at.z < 1 ? "box/bottom" : at.x > size - 1 ? right : at.x < 1 ? "box/left" : at.y < 1 ? "box/front" : "box/back");
+            names.push_back(at.z > 9 ? "box/top" : at.z < 1 ? "box/bottom" : at.x > size - 1 ? right : at.x < 1 ? "box/left" : at.y < 1 ? "box/front" : at.y > size - 1 ? "box/back" : "");
         }
         shelf.bodies["box"] = attach::named(shape, "Box", names);
-        return *std::find_if(shelf.bodies["box"]->edges.begin(), shelf.bodies["box"]->edges.end(), [](const auto &one) { return one.first == "box/right+box/top"; });
+        return shelf.bodies["box"]->index.find(kernel::Part::edge, "box/right+box/top");
     };
-    const auto was = put(square(0, 20), 20).second;
+    const auto was = put(square(0, 20), 20);
     auto sketch = projected({}, {{"box", "box/right+box/top"}}, shelf);
-    const auto now = put(square(2, 30), 30).second;
+    const auto now = put(square(2, 30), 30);
     EXPECT_NE(was, now);
     EXPECT_TRUE(attach::refresh(sketch, TOP, shelf.all(), always));
     expect_numbers(sketch.entities[0], {30, 0, 30, 30});
@@ -489,9 +489,8 @@ TEST(projection, edges_that_are_renumbered_divided_or_of_another_form) {
     EXPECT_FALSE(attach::refresh(sketch, TOP, shelf.all(), always)) << "nothing has changed";
 
     // Two edges with the name: which one is meant cannot be known.
-    auto divided = std::make_shared<attach::Body>(*shelf.bodies["box"]);
-    divided->edges["box/right+box/top"].push_back(1);
-    shelf.bodies["box"] = divided;
+    const auto notch = kernel::extrude({{kernel::Line{{25, 10}, {31, 10}}, kernel::Line{{31, 10}, {31, 20}}, kernel::Line{{31, 20}, {25, 20}}, kernel::Line{{25, 20}, {25, 10}}}, {}, {{0, 0, 5}}}, {0, 0, 1}, 6);
+    EXPECT_EQ(put(*kernel::combine(kernel::Boolean::cut, square(0, 30), *notch), 30).size(), 2U);
     EXPECT_TRUE(attach::refresh(sketch, TOP, shelf.all(), always));
     EXPECT_TRUE(sketch.entities[0].source->lost);
     expect_numbers(sketch.entities[0], {30, 0, 30, 30});
@@ -544,7 +543,7 @@ TEST(projection, a_new_source_keeps_the_rules) {
     EXPECT_EQ(sketch::analyse(sketch).state, sketch::State::defined);
     EXPECT_EQ(sketch::Names(sketch).of("circle-2"), "Other motor circle 1");
 
-    const auto line = shelf.edges("other", TOP, [](const kernel::Shadow &is, const kernel::Meet &) { return is.form == kernel::Shadow::Form::line; });
+    const auto line = shelf.edges("other", TOP, [](const kernel::Shadow &is, std::uint32_t) { return is.form == kernel::Shadow::Form::line; });
     EXPECT_EQ(std::get<std::string>(attach::relink(lost, TOP, "circle-2", line[0], shelf.all())),
               "The lost edge was a whole circle and this one is a straight line here. Pick a whole circle");
     EXPECT_EQ(std::get<std::string>(attach::relink(lost, TOP, "circle-1", line[0], shelf.all())), "Only a projected edge can get a new source");
@@ -595,7 +594,7 @@ TEST(projection, rules_that_cannot_follow_stay) {
     drawn.entities = {fixtures::line("line-1", -20, -5, 20, 5)};
     rule(drawn, "length", {whole("line-1")}, std::hypot(40, 10));
     work.good(add_sketch(R"({"plane":"top","offset":0})", drawn));
-    work.good(project_edges("[" + box_edge("extrude-1", "line-4/side", "profile/end") + "," + box_edge("extrude-1", "line-2/side", "profile/end") + "]"));
+    work.good(project_edges("[" + box_edge("extrude-1", "line-4/side", "region(line-1,line-2,line-3,line-4)/end") + "," + box_edge("extrude-1", "line-2/side", "region(line-1,line-2,line-3,line-4)/end") + "]"));
     const auto on = [](const char *at, const char *line) {
         return commands::make("add_rule", std::string(R"({"feature":"sketch-1","type":"coincident","items":[{"entity":"line-1","at":")") + at + R"("},{"entity":")" + line + R"("}]})");
     };
@@ -692,9 +691,10 @@ TEST(projection, two_hundred_edges_stay_quick) {
     shelf.put("plate", plate(2), "Plate");
     std::map<std::uint32_t, std::vector<Edge>> around;
     const auto &body = *shelf.bodies["plate"];
-    for (const auto &meet : body.meets)
-        for (const auto face : {meet.first, meet.second})
-            around[face].push_back({"plate", body.name_of(meet.edge).value()});
+    for (std::uint32_t i = 1; i <= body.index.anatomy().edges.size(); ++i)
+        for (const auto face : {body.index.anatomy().edges[i - 1].first, body.index.anatomy().edges[i - 1].second})
+            if (!body.index.is_seam(i))
+                around[face].push_back(body.name_of(kernel::Part::edge, i, "plate").value());
     const auto edges = std::max_element(around.begin(), around.end(), [](const auto &a, const auto &b) { return a.second.size() < b.second.size(); })->second;
     ASSERT_EQ(edges.size(), 200U);
     const auto timed = [](const auto &work) {

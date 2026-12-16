@@ -269,7 +269,7 @@ void ViewportDimensionTest::aSlotWhileItIsDrawn() {
     Measuring on;
     QVERIFY(runCommand(on.project, "set_units", R"({"units":"in_fractions"})"));
     QVERIFY(runCommand(on.project, "add_extrude", R"({"part":"part-1","width":508,"depth":355.6,"distance":19})"));
-    QVERIFY2(runCommand(on.project, "add_sketch", R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/profile/end"}}})"),
+    QVERIFY2(runCommand(on.project, "add_sketch", R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"}}})"),
              qPrintable(on.project.problem()));
     on.mode().open(u"sketch-2"_s);
     QTRY_VERIFY(on.mode().sketch()->width > 0);

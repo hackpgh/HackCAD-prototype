@@ -31,6 +31,7 @@ enum class Error {
     bad_input,          ///< A size, a position or a tolerance that cannot be used.
     empty_result,       ///< Nothing is left of the shape.
     out_of_memory,      ///< There was not enough memory. The only failure that the same work need not meet again.
+    lost_reference,     ///< A face, an edge or a corner that it needs is not there any more.
     kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
 };
 
@@ -73,6 +74,7 @@ struct Point2 {
 /** A point or a direction in space. */
 struct Vec3 {
     double x = 0, y = 0, z = 0;
+    friend bool operator==(const Vec3 &, const Vec3 &) = default;
 };
 
 /** Where a profile lies: its origin, its x axis and the normal it is seen from. The default is the XY plane. */

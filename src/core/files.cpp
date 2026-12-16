@@ -88,10 +88,16 @@ Contents add_type(Contents contents) {
     return contents;
 }
 
+/** Version 2 names the parts of a body by other rules, and says by which. The names follow in open_bytes(). */
+Contents add_naming(Contents contents) {
+    contents.manifest.insert_or_assign("naming", json::Value{0.0});
+    return contents;
+}
+
 } // namespace
 
 const Format &current_format() {
-    static const Format format{{&add_type}};
+    static const Format format{{&add_type, &add_naming}};
     return format;
 }
 
@@ -152,9 +158,17 @@ std::variant<Project, Refusal, NewerFile> open_bytes(std::string_view bytes, con
         contents.manifest.insert_or_assign("formatVersion", json::Value{static_cast<double>(version + 1)});
     }
 
+    const auto naming = contents.manifest.find("naming");
+    json::Value document{std::move(contents.document)};
+    if (const auto scheme = naming::scheme_in(naming == contents.manifest.end() ? nullptr : &naming->second);
+        scheme < how.names->version()) {
+        naming::upgrade_names(document, scheme, *how.names);
+        contents.manifest.insert_or_assign("naming", json::Value{static_cast<double>(how.names->version())});
+    }
+
     if (const auto problem = schema::check({contents.manifest}, *schema::definition("manifest")))
         return refuse(std::string(MANIFEST) + " can't be used. " + *problem);
-    auto model = from_json({std::move(contents.document)});
+    auto model = from_json(document);
     if (const auto *refusal = std::get_if<Refusal>(&model))
         return refuse(std::string(DOCUMENT) + " can't be used. " + refusal->reason);
 
@@ -179,6 +193,7 @@ std::string pack(const Model &model, const Extras *extras, const Format &format)
     // A file from a newer HackCAD stays one: it keeps that version and what it has that is new.
     if (version_in(manifest).value_or(0) <= format.version()) {
         manifest.insert_or_assign("formatVersion", json::Value{static_cast<double>(format.version())});
+        manifest.insert_or_assign("naming", json::Value{static_cast<double>(naming::current_scheme().version())});
         manifest.insert_or_assign("appVersion", json::Value{version()});
     }
     manifest.insert_or_assign("units", json::Value{std::string(name_of(model.units))});

@@ -232,8 +232,8 @@ TEST(hc_rebuild, nothing_waits_for_it) {
     EXPECT_NE(std::string(view).find(R"("running":true)"), std::string::npos) << view;
 
     // Those about a face say that it is too early, and change nothing.
-    const auto project = commands::make("project_edges", R"({"feature":"sketch-1","edges":[{"feature":"extrude-1","path":"extrude-1/line-1/side+extrude-1/profile/end"}]})");
-    const auto onto = commands::make("add_sketch", R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/profile/end"}}})");
+    const auto project = commands::make("project_edges", R"({"feature":"sketch-1","edges":[{"feature":"extrude-1","path":"extrude-1/line-1/side+extrude-1/region(line-1,line-2,line-3,line-4)/end"}]})");
+    const auto onto = commands::make("add_sketch", R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"}}})");
     for (const auto &command : {project, onto}) {
         EXPECT_EQ(hc_execute(context.get(), command.c_str(), nullptr), HC_BUSY) << command;
         EXPECT_NE(std::string(hc_last_error()).find("rebuilt"), std::string::npos);
@@ -270,7 +270,7 @@ TEST(hc_rebuild, a_face_of_a_replaced_body_is_refused) {
     const auto context = three_blocks(206);
     const auto onto = [](const std::string &body) {
         return commands::make("add_sketch", R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":")" + body +
-                                                R"(","path":")" + body + R"(/profile/end"}}})");
+                                                R"(","path":")" + body + R"(/region(line-1,line-2,line-3,line-4)/end"}}})");
     };
     const auto face = [&](const std::string &body) {
         const char *view = "";

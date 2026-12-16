@@ -2,6 +2,7 @@
 
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "repair_card.h"
 #include "sketch_clash_card.h"
 #include "view_corner.h"
 #include "viewport.h"
@@ -256,9 +257,13 @@ BottomView::Places BottomView::arrange(const render::View &view) const {
         taken.push_back(wider(m_view.corner().geometry()));
         right = taken.back().left();
     }
-    for (const auto *card : m_view.findChildren<SketchClashCard *>())
-        if (card->isVisibleTo(&m_view))
-            taken.push_back(wider(card->geometry()));
+    const auto cards = [&]<typename Card>(const QList<Card *> &all) {
+        for (const auto *card : all)
+            if (card->isVisibleTo(&m_view))
+                taken.push_back(wider(card->geometry()));
+    };
+    cards(m_view.findChildren<SketchClashCard *>());
+    cards(m_view.findChildren<RepairCard *>());
 
     Places places;
     for (const bool two : {false, true}) {

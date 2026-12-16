@@ -99,7 +99,7 @@ TEST(eval, a_suppressed_step_passes_on_what_it_gets) {
 // R-HIST-001 TC-3
 TEST(eval, gives_the_same_with_a_small_cache) {
     const Plan plan{{evals::tower(50)}};
-    std::vector<std::string> names;
+    naming::FaceNames names;
     double volume = 0;
     for (const std::size_t limit : {std::size_t{512} << 20, std::size_t{1} << 20}) {
         Bench bench(limit);

@@ -262,7 +262,7 @@ void ViewportProjectTest::theMotorIsDeleted() {
         const auto n = QByteArray::number(i + 1);
         add(entities, R"({"id":"circle-)" + n + R"(","kind":"circle","reference":true,"radius":3,"center":[)" + QByteArray::number(places[i].first) + "," +
                           QByteArray::number(places[i].second) + R"(],"source":{"feature":"extrude-2","path":"extrude-2/hole-)" + n +
-                          R"(/side+extrude-2/profile/end"}})");
+                          R"(/side+extrude-2/region(line-1,line-2,line-3,line-4)/end"}})");
     }
     // The outline, 10 mm outside the holes.
     const int corners[4][2] = {{10, 5}, {90, 5}, {90, 55}, {10, 55}};

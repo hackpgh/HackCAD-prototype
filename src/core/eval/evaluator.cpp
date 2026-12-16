@@ -26,6 +26,7 @@ class Run {
     const Plan &plan_;
     const How &how_;
     Results results_;
+    std::map<std::string, std::string> off_; ///< Steps that gave nothing, by ID, with that in words.
 
     bool stopped() const { return how_.stop && how_.stop->load(); }
 
@@ -58,9 +59,64 @@ class Run {
         return others;
     }
 
+    /** Finds the parts that a step works on; why it cannot be computed when one is lost. */
+    std::optional<kernel::Failure> find_picks(const Step &step, const std::shared_ptr<const Solid> &body,
+                                              std::optional<naming::Index> &names, StepReport &now) const {
+        if (!body)
+            return kernel::Failure{kernel::Error::bad_input, "There is no body before it."};
+        auto index = naming::Index::of(body->shape, {body, &body->faces});
+        if (!index)
+            return index.failure();
+        names.emplace(std::move(*index));
+        std::size_t lost = 0, likely = 0;
+        std::string reason;
+        for (const auto &reference : step.picks) {
+            Pick pick{reference, {}};
+            if (auto maker = off(reference.path); !maker.first.empty()) {
+                pick.outcome.maker = std::move(maker.first);
+                pick.outcome.reason = std::move(maker.second);
+            } else {
+                auto outcome = how_.resolve(*names, reference);
+                if (!outcome)
+                    return outcome.failure();
+                pick.outcome = std::move(*outcome);
+            }
+            lost += pick.outcome.state == naming::Outcome::State::lost;
+            likely += pick.outcome.state == naming::Outcome::State::likely;
+            if (reason.empty())
+                reason = pick.outcome.reason;
+            if (how_.renew && pick.outcome.state == naming::Outcome::State::found) {
+                auto seen = naming::fingerprint(*names, reference.part, pick.outcome.numbers, reference.path);
+                if (!seen)
+                    return seen.failure();
+                pick.now = std::move(*seen);
+            }
+            now.picks.push_back(std::move(pick));
+        }
+        const std::string kind = naming::name(step.picks.front().part);
+        const auto some = [&](std::size_t count) {
+            return count == 1 ? (kind == "edge" ? "An " : "A ") + kind : std::to_string(count) + " " + kind + "s";
+        };
+        if (lost > 0) {
+            auto text = some(lost) + (lost == 1 ? " that it needs is" : " that it needs are") + " not there any longer";
+            return kernel::Failure{kernel::Error::lost_reference, text + (reason.empty() ? "." : ": " + reason + ".")};
+        }
+        if (likely > 0)
+            now.check = some(likely) + (likely == 1 ? " was" : " were") + " matched by likeness. Look whether it is right.";
+        return {};
+    }
+
+    /** The first step that made a part, or something that it was made from, and is not built: its ID, and that in words. */
+    std::pair<std::string, std::string> off(const std::string &path) const {
+        for (const auto &id : naming::ids_in(path))
+            if (const auto found = off_.find(id); found != off_.end())
+                return *found;
+        return {};
+    }
+
     /** The result of a step, from the cache or computed. */
     kernel::Result<std::shared_ptr<const Solid>> made(const Step &step, const std::shared_ptr<const Solid> &body,
-                                                      const std::optional<Key> &body_key, const Others &others, Key &key) {
+                                                      const std::optional<Key> &body_key, const Others &others, Key &key, StepReport &now) {
         if (step.problem)
             return *step.problem;
         if (others.unknown)
@@ -68,13 +124,21 @@ class Run {
         const auto type = how_.types.find(step.type);
         if (type == how_.types.end())
             return kernel::Failure{kernel::Error::bad_input, "This HackCAD does not know this kind of step."};
-        key = key_of(step, type->second, body_key, others.keys);
+        std::optional<naming::Index> names;
+        std::vector<naming::Outcome> picks;
+        if (!step.picks.empty()) {
+            if (auto problem = find_picks(step, body, names, now))
+                return std::move(*problem);
+            for (const auto &pick : now.picks)
+                picks.push_back(pick.outcome);
+        }
+        key = key_of(step, type->second, body_key, others.keys, picks);
         if (const auto known = how_.cache.find(key); known.solid)
             return known.solid;
         else if (known.failure)
             return *known.failure;
 
-        Inputs inputs{step, body.get(), {}};
+        Inputs inputs{step, body.get(), {}, std::move(picks), names ? &*names : nullptr};
         for (const auto &other : others.solids)
             inputs.others.push_back(other.get());
         ++results_.evaluated;
@@ -133,12 +197,14 @@ class Run {
                 now.waits_for = others.outdated;
             } else {
                 Key its;
-                const auto result = made(step, solid, key, others, its);
+                const auto result = made(step, solid, key, others, its, now);
                 if (result) {
                     solid = *result;
                     key = its;
                     now.tolerance = solid->tolerance;
-                    now.check = solid->check;
+                    if (now.check.empty())
+                        now.check = solid->check;
+                    now.unnamed = solid->unnamed;
                     now.state = now.check.empty() ? State::built : State::check;
                     if (!others.outdated.empty())
                         fail(others.outdated); // built, but from the last good shape of another body
@@ -149,6 +215,10 @@ class Run {
                     waiting = true;
                 }
             }
+            if (now.state == State::suppressed)
+                off_.emplace(step.id, step.name + " is suppressed");
+            else if (now.state == State::failed || now.state == State::not_built)
+                off_.emplace(step.id, step.name + " is not built");
             if (how_.finished)
                 how_.finished(body, now);
             report.steps.push_back(std::move(now));
@@ -200,7 +270,8 @@ const BodyReport *Results::body(std::string_view id) const {
     return nullptr;
 }
 
-Key key_of(const Step &step, const StepType &type, const std::optional<Key> &body, const std::vector<Key> &others) {
+Key key_of(const Step &step, const StepType &type, const std::optional<Key> &body, const std::vector<Key> &others,
+           const std::vector<naming::Outcome> &picks) {
     Hasher hasher;
     hasher.add("step").add(kernel::version()).add(step.type).add(static_cast<std::uint64_t>(type.version));
     hasher.add(step.id); // the names of its faces start with it
@@ -215,6 +286,13 @@ Key key_of(const Step &step, const StepType &type, const std::optional<Key> &bod
         hasher.add(*body);
     for (const auto &other : others)
         hasher.add(other);
+    hasher.add(static_cast<std::uint64_t>(picks.size()));
+    for (std::size_t i = 0; i < picks.size(); ++i) {
+        hasher.add(step.picks[i].path).add(static_cast<std::uint64_t>(step.picks[i].part));
+        hasher.add(static_cast<std::uint64_t>(picks[i].numbers.size()));
+        for (const auto number : picks[i].numbers)
+            hasher.add(static_cast<std::uint64_t>(number));
+    }
     return hasher.key();
 }
 
@@ -230,6 +308,7 @@ std::string advice(const kernel::Failure &failure) {
     case Error::direction_in_plane: return "Choose a direction that leaves the plane of the sketch.";
     case Error::bad_input: return "Change its sizes, or the parameters that they come from.";
     case Error::empty_result: return "Move it or change its size, so that something is left of the shape.";
+    case Error::lost_reference: return "Choose another one for it, or undo the last change.";
     case Error::out_of_memory: return "Close other projects or programs, then change a size.";
     case Error::kernel_failure: break;
     }

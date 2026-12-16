@@ -1,5 +1,6 @@
 #include "core/queries.h"
 
+#include "core/attach/repair.h"
 #include "core/attach/views.h"
 #include "core/params/reuse.h"
 #include "core/params/sets.h"
@@ -50,6 +51,7 @@ const std::map<std::string, View, std::less<>> &views() {
                                         {"shared_size", &params::read_shared_size},
                                         {"sketch", &attach::read_sketch}, {"sketch_face", &attach::read_sketch_face},
                                         {"sketch_projection", &attach::read_projection},
+                                        {"repair", &attach::read_repair},
                                         {"sketch_shape", &sketch_views::read_shape},
                                         {"sketch_edit", &sketch_views::read_edit},
                                         {"sketch_state", &sketch_views::read_state},

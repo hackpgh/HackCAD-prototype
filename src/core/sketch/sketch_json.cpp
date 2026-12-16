@@ -1,4 +1,5 @@
 // Sketches as JSON, and back.
+#include "core/naming/stored.h"
 #include "core/sketch/sketch.h"
 
 #include <algorithm>
@@ -6,6 +7,7 @@
 #include <cstdlib>
 #include <initializer_list>
 #include <iterator>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -74,6 +76,8 @@ json::Object to_json(const Entity &e) {
             if (!e.source->part.empty())
                 source["part"] = {e.source->part};
         }
+        if (e.source->seen)
+            source["seen"] = naming::to_json(*e.source->seen);
         o["source"] = {std::move(source)};
     }
     return o;
@@ -210,6 +214,12 @@ std::variant<Entity, std::string> entity_from(const json::Object &o, const std::
         if (!read.text("feature", source.feature) || !read.text("path", source.path) || !read.flag("hole", source.hole) ||
             !read.flag("lost", source.lost) || (read.get("part") && !read.text("part", source.part)))
             return read.error;
+        if (const auto *seen = read.get("seen")) {
+            auto known = naming::fingerprint_from(*seen);
+            if (!known)
+                return "`" + where + ".source.seen` does not say what an edge looks like";
+            source.seen = std::make_shared<const naming::Fingerprint>(std::move(*known));
+        }
         e.source = std::move(source);
     }
     if (!r.error.empty())

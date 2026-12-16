@@ -67,6 +67,10 @@ QColor wrongColour(const QPalette &palette) {
     return palette.window().color().lightness() < 128 ? QColor(0xff9a92) : QColor(0xb3261e);
 }
 
+QColor checkColour(const QPalette &palette) {
+    return palette.window().color().lightness() < 128 ? QColor(0xffb74d) : QColor(0x9a5b00);
+}
+
 QFont smallFont(QFont font, double smallest) {
     font.setPointSizeF(std::max(font.pointSizeF() - scaled(1.5), smallest));
     return font;

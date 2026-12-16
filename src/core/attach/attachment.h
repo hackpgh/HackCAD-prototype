@@ -2,15 +2,17 @@
  * @file
  * What a sketch lies on (R-SKT-005, R-SKT-006). The settings of a sketch have it as `attachment`, in one of three forms:
  *
- *     {"plane": "top", "offset": 25}                                      an origin plane, moved along its normal
- *     {"datum": "plane-1"}                                                a datum plane
- *     {"face": {"feature": "extrude-1", "path": "extrude-1/profile/end"}} a flat face of any body
+ *     {"plane": "top", "offset": 25}                                     an origin plane, moved along its normal
+ *     {"datum": "plane-1"}                                               a datum plane
+ *     {"face": {"feature": "extrude-1", "path": "extrude-1/line-2/side"}} a flat face of any body
  *
- * A face may have `"at": [x, y, z]`: then the sketch lies on the plane that touches it at the point closest to there, as
+ * The face has what it looked like last beside its path, as `seen` (naming/stored.h), once settle() has noted it. It may
+ * be in several pieces that lie in one plane. A face may have `"at": [x, y, z]`: then the sketch lies on the plane that touches it at the point closest to there, as
  * on a round face. A sketch without an attachment lies on the Top plane.
  */
 #pragma once
 
+#include "core/attach/body.h"
 #include "core/kernel/face.h"
 #include "core/model.h"
 
@@ -22,20 +24,15 @@
 
 namespace core::attach {
 
-/** A face by what made it (R-HIST-004 C1). Holds no number of the kernel and no coordinate. */
-struct FaceName {
-    std::string feature; ///< The ID of the step that made it, which is that of its body, such as `extrude-1`.
-    std::string path;    ///< Such as `extrude-1/profile/end` or `extrude-1/line-2/side`.
+/** What became of the face that an attachment names. */
+struct Found {
+    naming::Outcome outcome;
+    std::shared_ptr<const Body> body; ///< Where it was looked for; null when there is none.
+    std::string problem = {};         ///< Why there is no body.
 };
 
-/** As files have it. */
-json::Value to_json(const FaceName &name);
-
-/** The name of a face of an extruded rectangle; nothing for any other face. */
-std::optional<FaceName> name_of(const kernel::Shape &shape, const std::string &body, std::uint32_t face);
-
-/** The number of the face with a name; nothing when the shape has none, or more than one. Never a guess. */
-std::optional<std::uint32_t> find(const kernel::Shape &shape, const FaceName &name);
+/** Looks for the face of an attachment (not of an origin plane or a datum plane). A likely one is not a found one. */
+Found find_face(const Model &model, const json::Value &attachment);
 
 /** The Top, Front or Right plane (`top`, `front`, `right`), moved by `offset` mm along its normal. */
 kernel::Plane origin_plane(std::string_view name, double offset = 0);
@@ -71,9 +68,16 @@ bool may_have_moved(const Model &before, const Feature &was, const Model &after,
 
 /**
  * To be called after every command. A sketch that has just lost what it was attached to gets the plane it had
- * (`lastPlane` in its settings); one that has found it again forgets that plane. Then the projected edges follow their
- * sources (projection.h).
+ * (`lastPlane` in its settings); one that has found it again forgets that plane. What the face looks like is noted again
+ * while it is found, and never while it is lost (R-HIST-005 C10, C11). Then the projected edges follow their sources
+ * (projection.h).
  */
 void settle(const Model &before, Model &after);
+
+/**
+ * To be called with a project that was just opened. Another HackCAD may have made it, or a kernel that calls a part otherwise;
+ * then a sketch that does not find its face or its edges says so, as if it had lost them now, and stays where it was.
+ */
+void mark_lost(Model &model);
 
 } // namespace core::attach

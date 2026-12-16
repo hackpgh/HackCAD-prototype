@@ -183,7 +183,7 @@ std::string top_of_a_body(const core::Model &model) {
     for (const auto &part : model.parts)
         for (const auto &feature : part->features)
             if (feature->type == "extrude")
-                return R"({"face":{"feature":")" + feature->id + R"(","path":")" + feature->id + R"(/profile/end"}})";
+                return R"({"face":{"feature":")" + feature->id + R"(","path":")" + feature->id + R"(/region(line-1,line-2,line-3,line-4)/end"}})";
     return R"({"plane":"front","offset":12})";
 }
 
@@ -223,7 +223,7 @@ std::string change_of_projection(const core::Model &model, const core::Feature &
         for (const auto &body : part->features)
             if (body->type == "extrude")
                 for (const char *side : {"line-1", "line-2", "line-3", "line-4"}) {
-                    const core::attach::Edge edge{body->id, body->id + "/" + side + "/side+" + body->id + "/profile/end"};
+                    const core::attach::Edge edge{body->id, body->id + "/" + side + "/side+" + body->id + "/region(line-1,line-2,line-3,line-4)/end"};
                     const auto named = R"({"feature":")" + edge.feature + R"(","path":")" + edge.path + "\"}";
                     if (linked == drawn.entities.end() && core::attach::project(drawn, plane, {edge}, bodies).index() == 0)
                         return commands::make("project_edges", feature + R"(,"edges":[)" + named + "]}");

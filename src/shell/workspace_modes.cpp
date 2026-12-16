@@ -4,6 +4,7 @@
 #include "bottom_view.h"
 #include "parameters_mode.h"
 #include "rebuild_mode.h"
+#include "repair_mode.h"
 #include "sketch_mode.h"
 #include "sketch_part.h"
 #include "workspace_frame.h"
@@ -11,7 +12,7 @@
 void buildModes(const ModeHost &host) {
     new SketchPart(host);
     new ParametersMode(host);
-    new RebuildMode(host);
+    new RepairMode(host, *new RebuildMode(host));
     new BottomView(host.viewport);
 }
 

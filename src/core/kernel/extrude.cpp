@@ -3,6 +3,7 @@
  * From flat outlines to a solid.
  */
 #include "core/kernel/inside.h"
+#include "core/kernel/trace.h"
 
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepBuilderAPI_MakeEdge.hxx>
@@ -116,8 +117,14 @@ bool folds_back(const std::vector<TopoDS_Edge> &edges) {
     return false;
 }
 
-/** The outline as a closed wire that runs counter-clockwise seen from the normal. */
-Result<TopoDS_Wire> wire_of(const Outline &outline, const gp_Pln &plane) {
+/** An outline as the kernel has it. */
+struct Drawn {
+    TopoDS_Wire wire;               ///< Runs counter-clockwise seen from the normal.
+    std::vector<TopoDS_Edge> edges; ///< Its edges in the order of the outline.
+};
+
+/** The outline as a closed wire. */
+Result<Drawn> wire_of(const Outline &outline, const gp_Pln &plane) {
     if (outline.empty())
         return Failure{Error::open_profile, "The outline is empty."};
     if (auto failure = bad_number(outline))
@@ -172,20 +179,25 @@ Result<TopoDS_Wire> wire_of(const Outline &outline, const gp_Pln &plane) {
     const TopoDS_Face face = BRepBuilderAPI_MakeFace(plane, wire);
     if (corners_touch(wire) || folds_back(edges) || !BRepCheck_Analyzer(face).IsValid())
         return Failure{Error::self_crossing, "The outline crosses or touches itself."};
-    return TopoDS::Wire(TopExp_Explorer(face, TopAbs_WIRE).Current());
+    return Drawn{TopoDS::Wire(TopExp_Explorer(face, TopAbs_WIRE).Current()), std::move(edges)};
 }
 
-/** The flat area inside the outline and outside the holes. */
-Result<TopoDS_Face> face_of(const Profile &profile, const gp_Pln &plane) {
+/**
+ * The flat area inside the outline and outside the holes.
+ * @param pieces receives the edges of each outline, the outer one first
+ */
+Result<TopoDS_Face> face_of(const Profile &profile, const gp_Pln &plane, std::vector<std::vector<TopoDS_Edge>> &pieces) {
     const auto outer = wire_of(profile.outer, plane);
     if (!outer)
         return outer.failure();
-    BRepBuilderAPI_MakeFace face(plane, *outer);
+    pieces.push_back(outer->edges);
+    BRepBuilderAPI_MakeFace face(plane, outer->wire);
     for (const Outline &outline : profile.holes) {
         const auto hole = wire_of(outline, plane);
         if (!hole)
             return hole.failure();
-        face.Add(TopoDS::Wire(hole->Reversed()));
+        pieces.push_back(hole->edges);
+        face.Add(TopoDS::Wire(hole->wire.Reversed()));
     }
     if (corners_touch(face.Face()))
         return Failure{Error::self_crossing, "A hole touches the outline or another hole."};
@@ -202,7 +214,12 @@ Result<TopoDS_Face> face_of(const Profile &profile, const gp_Pln &plane) {
 } // namespace
 
 Result<Shape> extrude(const Profile &profile, const Vec3 &direction, double distance) {
-    return guarded([&]() -> Result<Shape> {
+    const auto made = extrude_traced(profile, direction, distance);
+    return made ? Result<Shape>(made->shape) : made.failure();
+}
+
+Result<Made> extrude_traced(const Profile &profile, const Vec3 &direction, double distance) {
+    return guarded([&]() -> Result<Made> {
         const auto plane = plane_of(profile.plane);
         if (!plane)
             return Failure{Error::bad_input, "The plane of the profile needs an x axis and a normal that differ."};
@@ -216,13 +233,25 @@ Result<Shape> extrude(const Profile &profile, const Vec3 &direction, double dist
         if (distance <= FLAT || distance * steepness <= FLAT)
             return Failure{Error::zero_distance, "The distance must make a solid thicker than 0.001 mm."};
 
-        const auto face = face_of(profile, *plane);
+        std::vector<std::vector<TopoDS_Edge>> pieces;
+        const auto face = face_of(profile, *plane, pieces);
         if (!face)
             return face.failure();
-        TopoDS_Shape prism = BRepPrimAPI_MakePrism(*face, gp_Vec(along) * distance).Shape();
-        TopoDS_Solid solid = TopoDS::Solid(prism);
+        BRepPrimAPI_MakePrism prism(*face, gp_Vec(along) * distance);
+        TopoDS_Solid solid = TopoDS::Solid(prism.Shape());
         BRepLib::OrientClosedSolid(solid); // inside out when the direction goes below the plane
-        return checked(solid);
+        const auto good = checked(solid);
+        if (!good)
+            return good.failure();
+
+        Trace trace(good->content().shape);
+        for (std::size_t outline = 0; outline < pieces.size(); ++outline)
+            for (std::size_t i = 0; i < pieces[outline].size(); ++i)
+                for (const auto &side : prism.Generated(pieces[outline][i]))
+                    trace.add(side, {From::What::piece, static_cast<std::uint32_t>(outline), static_cast<std::uint32_t>(i)});
+        trace.add(prism.FirstShape(), {From::What::start, 0, 0});
+        trace.add(prism.LastShape(), {From::What::end, 0, 0});
+        return Made{*good, std::move(trace).faces()};
     });
 }
 

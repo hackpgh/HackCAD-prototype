@@ -1,0 +1,261 @@
+// What parts are called: R-HIST-004 TC-1 to TC-6. Golden names are in corpus_test.cpp.
+#include "steps.h"
+
+#include "core/naming/scheme.h"
+#include "core/naming/words.h"
+
+#include <algorithm>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+using kernel::Part;
+using kernel::Vec3;
+using naming::Index;
+
+namespace {
+
+const std::string TOP = steps::cap("extrude-1", "end"), BOTTOM = steps::cap("extrude-1", "start");
+
+std::string side(int line, const std::string &step = "extrude-1") { return step + "/line-" + std::to_string(line) + "/side"; }
+
+eval::Step plate(double width = 80, double thickness = 10) { return steps::outline(1, steps::rectangle(0, 0, width, 40), 0, thickness); }
+
+// The centre of each face by all names of the face.
+std::map<std::string, Vec3> places(const Index &index) {
+    std::vector<std::uint32_t> numbers;
+    for (std::uint32_t i = 1; i <= index.count(Part::face); ++i)
+        numbers.push_back(i);
+    const auto looks = *kernel::looks(index.shape(), Part::face, numbers);
+    std::map<std::string, Vec3> all;
+    for (const auto i : numbers) {
+        std::string names;
+        for (const auto &name : index.faces()[i - 1])
+            names += (names.empty() ? "" : " | ") + name;
+        EXPECT_TRUE(all.emplace(names, looks[i - 1].centre).second) << names << " twice";
+    }
+    return all;
+}
+
+void expect_places(const std::map<std::string, Vec3> &is, const std::map<std::string, Vec3> &wanted) {
+    ASSERT_EQ(is.size(), wanted.size());
+    for (const auto &[name, place] : wanted) {
+        ASSERT_TRUE(is.contains(name)) << name;
+        EXPECT_NEAR(is.at(name).x, place.x, 1e-6) << name;
+        EXPECT_NEAR(is.at(name).y, place.y, 1e-6) << name;
+        EXPECT_NEAR(is.at(name).z, place.z, 1e-6) << name;
+    }
+}
+
+std::set<std::string> names_of(const Index &index, Part part) {
+    std::set<std::string> all;
+    for (std::uint32_t i = 1; i <= index.count(part); ++i)
+        all.insert(index.path(part, i));
+    return all;
+}
+
+Index built(const std::vector<eval::Step> &all) {
+    eval::Cache cache;
+    const auto body = steps::build(all, cache);
+    for (const auto &step : body.steps)
+        EXPECT_TRUE(step.state == eval::State::built || step.state == eval::State::suppressed)
+            << step.name << ": " << eval::name(step.state) << " " << (step.failure ? step.failure->reason : step.check);
+    return steps::index_of(body);
+}
+
+} // namespace
+
+// R-HIST-004 TC-1
+TEST(names, of_a_simple_part) {
+    const auto index = built({plate()});
+    expect_places(places(index), {{side(1), {40, 0, 5}}, {side(2), {80, 20, 5}}, {side(3), {40, 40, 5}}, {side(4), {0, 20, 5}},
+                                  {BOTTOM, {40, 20, 0}}, {TOP, {40, 20, 10}}});
+    const auto edges = names_of(index, Part::edge), corners = names_of(index, Part::corner);
+    EXPECT_EQ(edges.size(), 12u);
+    EXPECT_EQ(corners.size(), 8u);
+    for (const auto &edge : edges)
+        EXPECT_EQ(naming::split(edge).size(), 2u) << edge;
+    for (const auto &corner : corners)
+        EXPECT_EQ(naming::split(corner).size(), 3u) << corner;
+    EXPECT_TRUE(edges.contains(naming::join({TOP, side(3)})));
+    // The extrude that HackCAD has gives the same names to the same box.
+    const auto real = built({{"extrude-1", "Extrude 1", "extrude", {{"width", 80}, {"depth", 40}, {"distance", 10}}, {}}});
+    expect_places(places(real), places(index));
+}
+
+// R-HIST-004 TC-2
+TEST(names, survive_edits_renames_and_reordering) {
+    const auto vertical = naming::join({side(1), side(2)});
+    const auto round = naming::made_from("fillet-2", vertical, "round");
+    const auto part = [&](double width) {
+        return std::vector{plate(width), steps::picking("fillet", 2, {steps::edge(side(1), side(2))}, 2), steps::hole(3, 20, 20, 10, 3, 4)};
+    };
+    const auto first = places(built(part(80)));
+    ASSERT_EQ(first.size(), 9u);
+    ASSERT_TRUE(first.contains(round));
+    EXPECT_TRUE(first.contains("hole-3/point-1/bore"));
+    EXPECT_TRUE(first.contains("hole-3/point-1/bottom"));
+
+    const auto wide = places(built(part(120)));
+    ASSERT_EQ(wide.size(), first.size());
+    for (const auto &[name, place] : first)
+        ASSERT_TRUE(wide.contains(name)) << name;
+    EXPECT_NEAR(wide.at(side(2)).x, 120, 1e-6);
+    EXPECT_NEAR(wide.at(round).x - first.at(round).x, 40, 1e-6);
+    EXPECT_NEAR(wide.at("hole-3/point-1/bore").x, 20, 1e-6);
+
+    auto renamed = part(80);
+    renamed[0].name = "Base";
+    expect_places(places(built(renamed)), first);
+    auto moved = part(80);
+    std::swap(moved[1], moved[2]);
+    expect_places(places(built(moved)), first);
+    for (const auto order : {kernel::Order::reversed, kernel::Order::shuffled}) {
+        const steps::Reordered other(order);
+        expect_places(places(built(part(80))), first);
+        expect_places(places(built(moved)), first);
+    }
+}
+
+// R-HIST-004 TC-3 (a)
+TEST(names, of_a_divided_face) {
+    const auto index = built({plate(), steps::outline(2, steps::rectangle(30, -5, 10, 50), 5, 10, "cut")});
+    const auto pieces = index.find(Part::face, TOP);
+    ASSERT_EQ(pieces.size(), 2u);
+    const auto has = [&](std::uint32_t piece, const std::string &name) {
+        const auto around = index.neighbours(Part::face, piece);
+        return std::count(around.begin(), around.end(), name) > 0;
+    };
+    const auto left = has(pieces[0], side(4)) ? pieces[0] : pieces[1], right = pieces[0] + pieces[1] - left;
+    EXPECT_TRUE(has(left, side(4)) && !has(left, side(2)));
+    EXPECT_TRUE(has(right, side(2)) && !has(right, side(4)));
+    EXPECT_EQ(*index.full_path(Part::face, left), TOP) << "told apart without a number";
+    EXPECT_EQ(index.find(Part::face, steps::cap("extrude-2", "start")).size(), 1u) << "the floor of the slot, from the tool";
+}
+
+// R-HIST-004 TC-3 (b)
+TEST(names, of_merged_faces) {
+    const auto index = built({plate(), steps::outline(2, steps::rectangle(80, 0, 20, 30), 0, 15, "join")});
+    const auto by_first = index.find(Part::face, side(1)), by_second = index.find(Part::face, side(1, "extrude-2"));
+    ASSERT_EQ(by_first.size(), 1u);
+    EXPECT_EQ(by_first, by_second);
+    const auto edge = naming::join({side(1), BOTTOM}), same = naming::join({side(1, "extrude-2"), steps::cap("extrude-2", "start")});
+    ASSERT_EQ(index.find(Part::edge, edge).size(), 1u);
+    EXPECT_EQ(index.find(Part::edge, edge), index.find(Part::edge, same));
+}
+
+// R-HIST-004 C8 and C3: where two round holes meet are two edges between the same faces, with the same names around them.
+TEST(names, of_parts_that_nothing_tells_apart_have_a_number_by_place) {
+    const auto bore = [](int number, double x) { return steps::outline(number, steps::circle(x, 20, 8), -1, 12, "cut"); };
+    const auto edge = naming::join({"extrude-2/circle-1/side", "extrude-3/circle-1/side"});
+    for (const auto order : {kernel::Order::kernel, kernel::Order::reversed, kernel::Order::shuffled}) {
+        const steps::Reordered other(order);
+        const auto index = built({plate(), bore(2, 35), bore(3, 45)});
+        const auto both = index.find(Part::edge, edge);
+        ASSERT_EQ(both.size(), 2u);
+        for (const auto one : both) {
+            const bool front = kernel::looks(index.shape(), Part::edge, {one})->front().centre.y < 20;
+            EXPECT_EQ(*index.full_path(Part::edge, one), edge + (front ? "#1" : "#2"));
+        }
+        EXPECT_TRUE(index.find(Part::edge, edge + "#1").empty()) << "a number is never enough to find a part";
+        std::set<std::string> all;
+        for (std::uint32_t i = 1; i <= index.count(Part::corner); ++i)
+            EXPECT_TRUE(all.insert(*index.full_path(Part::corner, i)).second) << *index.full_path(Part::corner, i);
+    }
+}
+
+// R-HIST-004 TC-4
+TEST(names, of_copies) {
+    const auto row = [](double nx) { return built({plate(), steps::pattern(2, nx, 2, 100, 60)}); };
+    const auto three = places(row(3)), four = places(row(4));
+    EXPECT_EQ(three.size(), 36u);
+    EXPECT_EQ(four.size(), 48u);
+    const std::string copy = "pattern-2/2,1/";
+    for (const auto &name : {side(1), side(2), side(3), side(4), TOP, BOTTOM}) {
+        ASSERT_TRUE(three.contains(copy + name)) << name;
+        ASSERT_TRUE(four.contains(copy + name)) << name;
+        EXPECT_NEAR(three.at(copy + name).x - three.at(name).x, 100, 1e-6);
+        EXPECT_NEAR(three.at(copy + name).x, four.at(copy + name).x, 1e-6);
+    }
+}
+
+// R-HIST-004 TC-5. A new type of step needs its small part here.
+TEST(names, every_step_names_every_face) {
+    const auto round = steps::edge(side(1), side(2));
+    const std::map<std::string, std::vector<eval::Step>> parts{
+        {"extrude", {{"extrude-1", "Extrude 1", "extrude", {{"width", 80}, {"depth", 40}, {"distance", 10}}, {}}}},
+        {"outline", {plate(), steps::outline(2, steps::rounded(10, 10, 20, 20, 4), 5, 10, "join", {steps::circle(20, 20, 2)})}},
+        {"hole", {plate(), steps::hole(2, 20, 20, 10, 3, 4)}},
+        {"fillet", {plate(), steps::picking("fillet", 2, {round, steps::edge(side(1), TOP), steps::edge(side(2), TOP)}, 2)}},
+        {"chamfer", {plate(), steps::picking("chamfer", 2, {round, steps::edge(side(1), TOP), steps::edge(side(2), TOP)}, 2)}},
+        {"pattern", {plate(), steps::pattern(2, 2, 2, 80, 60)}},
+        {"user", {plate(), steps::picking("user", 2, {steps::face(TOP)})}},
+    };
+    for (const auto &[type, code] : steps::types()) {
+        if (type == "teststep")
+            continue;
+        ASSERT_TRUE(parts.contains(type)) << "Give the type " << type << " a small part in this test.";
+        eval::Cache cache;
+        const auto body = steps::build(parts.at(type), cache);
+        ASSERT_TRUE(body.up_to_date) << type << ": " << (body.steps.back().failure ? body.steps.back().failure->reason : "");
+        EXPECT_EQ(body.steps.back().unnamed, 0u) << type;
+        for (const auto &face : body.solid->faces) {
+            EXPECT_FALSE(face.empty()) << type;
+            for (const auto &name : face)
+                EXPECT_FALSE(naming::is_weak(name)) << type << " " << name;
+        }
+    }
+    // A step that forgets a face. The shell writes the count into the log (rebuild_test).
+    auto faulty = steps::picking("teststep", 1, {});
+    eval::Cache cache;
+    const auto body = steps::build({plate(), faulty}, cache);
+    ASSERT_TRUE(body.up_to_date);
+    EXPECT_EQ(body.steps.back().unnamed, 1u);
+    EXPECT_EQ(steps::index_of(body).find(Part::face, "teststep-1/unnamed#1").size(), 1u);
+}
+
+// A corner of three fillets, and names of names that do not grow without end.
+TEST(names, of_rounded_edges_and_corners) {
+    const auto three = built({plate(), steps::picking("fillet", 2, {steps::edge(side(1), side(2)), steps::edge(side(1), TOP), steps::edge(side(2), TOP)}, 2)});
+    const auto all = names_of(three, Part::face);
+    EXPECT_EQ(all.size(), 10u);
+    EXPECT_TRUE(all.contains("fillet-2/(" + naming::join({side(1), side(2), TOP}) + ")/corner"));
+    std::string name = TOP;
+    for (int i = 2; i < 40; ++i)
+        name = naming::made_from("fillet-" + std::to_string(i), naming::join({name, side(1)}), "round");
+    EXPECT_LT(name.size(), 400u);
+}
+
+// R-HIST-004 TC-6: a later rule, with a migration. The file is in files_test.cpp.
+TEST(names, stored_ones_follow_a_new_rule) {
+    auto scheme = naming::current_scheme();
+    const auto now = scheme.version();
+    scheme.upgrades.push_back([](const std::string &path) {
+        const auto at = path.rfind("/side");
+        return at == std::string::npos ? path : path.substr(0, at) + "/wall";
+    });
+    auto edge = *json::parse(R"({"list":[{"feature":"extrude-1","path":"extrude-1/line-2/side+extrude-1/line-3/side",
+        "seen":{"neighbours":["extrude-1/line-1/side"]}}],"path":"/a/side"})");
+    naming::upgrade_names(edge, now, scheme);
+    EXPECT_EQ(json::write(edge), json::write(*json::parse(R"({"list":[{"feature":"extrude-1",
+        "path":"extrude-1/line-2/wall+extrude-1/line-3/wall","seen":{"neighbours":["extrude-1/line-1/wall"]}}],"path":"/a/side"})")))
+        << "a path of a file is no name";
+    const auto same = json::write(edge);
+    naming::upgrade_names(edge, scheme.version(), scheme);
+    EXPECT_EQ(json::write(edge), same);
+}
+
+// R-HIST-006 C3
+TEST(names, in_words) {
+    EXPECT_EQ(naming::words(Part::face, TOP), "Top face");
+    EXPECT_EQ(naming::words(Part::face, side(3)), "Side 3");
+    EXPECT_EQ(naming::words(Part::edge, naming::join({side(3), TOP})), "Edge between Top face and Side 3");
+    EXPECT_EQ(naming::words(Part::corner, naming::join({side(3), side(4), TOP})), "Corner of Top face, Side 3 and Side 4");
+    EXPECT_EQ(naming::words(Part::face, "pattern-9/2,1/" + side(3)), "Side 3 of copy 2,1");
+    EXPECT_EQ(naming::words(Part::face, naming::made_from("fillet-2", naming::join({side(1), TOP}), "round")), "Rounded edge");
+    EXPECT_EQ(naming::words(Part::face, "extrude-1/unnamed#2"), "Face without a name");
+    EXPECT_EQ(naming::words_for_step("extrude-3"), "Extrude 3");
+}

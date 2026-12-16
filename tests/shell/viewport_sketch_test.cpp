@@ -190,7 +190,7 @@ void ViewportSketchTest::aLostFaceIsReplaced() {
         {"id":"constraint-1","type":"horizontal","refs":[{"entity":"line-1"}]},{"id":"constraint-2","type":"vertical","refs":[{"entity":"line-2"}]},
         {"id":"constraint-3","type":"horizontal","refs":[{"entity":"line-3"}]},{"id":"constraint-4","type":"vertical","refs":[{"entity":"line-4"}]},
         {"id":"constraint-5","type":"parallel","refs":[{"entity":"line-1"},{"entity":"line-3"}]},{"id":"constraint-6","type":"parallel","refs":[{"entity":"line-2"},{"entity":"line-4"}]}],
-        "attachment":{"face":{"feature":"extrude-2","path":"extrude-2/profile/end"}}})"));
+        "attachment":{"face":{"feature":"extrude-2","path":"extrude-2/region(line-1,line-2,line-3,line-4)/end"}}})"));
     QVERIFY(runCommand(on.project, "delete_feature", R"({"feature":"extrude-2"})"));
     on.mode().open(u"sketch-1"_s);
     QVERIFY(on.mode().sketch());
@@ -381,7 +381,7 @@ void ViewportSketchTest::opensFromTheLists() {
 void ViewportSketchTest::followsTheProject() {
     Sketching on;
     QVERIFY(runCommand(on.project, "add_sketch",
-                       R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/profile/end"}}})"));
+                       R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"}}})"));
     on.mode().open(u"sketch-1"_s);
     QVERIFY(runCommand(on.project, "edit_extrude", R"({"feature":"extrude-1","distance":60})"));
     QVERIFY(near(on.mode().sketch()->place.origin, {20, 10, 60}));

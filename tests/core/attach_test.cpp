@@ -112,7 +112,7 @@ TEST(attachment, lies_on_a_plate_with_its_origin_at_the_centroid) {
     Work work;
     work.good(commands::part("Plate"));
     work.good(commands::extrude("part-1", 508, 355.6, 19));
-    work.good(add_sketch("part-1", on_face("extrude-1", "profile/end")));
+    work.good(add_sketch("part-1", on_face("extrude-1", "region(line-1,line-2,line-3,line-4)/end")));
     const auto place = work.place("sketch-1");
     EXPECT_FALSE(place.lost);
     expect_plane(place.face.plane, {254, 177.8, 19}, {0, 0, 1}, {1, 0, 0});
@@ -127,7 +127,7 @@ TEST(attachment, gives_every_side_of_a_box_its_outward_normal_and_a_positive_x_a
         Vec3 origin, normal, x_axis;
     };
     for (const auto &[side, origin, normal, x_axis] :
-         {Want{"profile/start", {10, 20, 0}, {0, 0, -1}, {0, 1, 0}}, {"profile/end", {10, 20, 30}, {0, 0, 1}, {0, 1, 0}},
+         {Want{"region(line-1,line-2,line-3,line-4)/start", {10, 20, 0}, {0, 0, -1}, {0, 1, 0}}, {"region(line-1,line-2,line-3,line-4)/end", {10, 20, 30}, {0, 0, 1}, {0, 1, 0}},
           {"line-1/side", {10, 0, 15}, {0, -1, 0}, {0, 0, 1}}, {"line-2/side", {20, 20, 15}, {1, 0, 0}, {0, 1, 0}},
           {"line-3/side", {10, 40, 15}, {0, 1, 0}, {0, 0, 1}}, {"line-4/side", {0, 20, 15}, {-1, 0, 0}, {0, 1, 0}}}) {
         SCOPED_TRACE(side);
@@ -192,8 +192,12 @@ TEST(attachment, is_saved_as_the_name_of_the_face) {
     work.good(commands::extrude("part-1", 40, 20, 10));
     work.good(add_sketch("part-1", on_face("extrude-1", "line-2/side")));
     const auto &params = work.feature("sketch-1").params;
+    // What the face looks like is there to find something similar when the face is gone (R-HIST-005.C1), not to draw on.
     EXPECT_EQ(json::write(params.at("attachment")),
-              R"({"face":{"feature":"extrude-1","path":"extrude-1/line-2/side"}})");
+              R"({"face":{"feature":"extrude-1","path":"extrude-1/line-2/side","seen":{"centre":[40,10,5],)"
+              R"("diagonal":45.825757,"direction":[1,0,0],"form":"flat","neighbours":["extrude-1/line-1/side",)"
+              R"("extrude-1/line-3/side","extrude-1/region(line-1,line-2,line-3,line-4)/end",)"
+              R"("extrude-1/region(line-1,line-2,line-3,line-4)/start"],"size":200}}})");
     EXPECT_EQ(params.size(), 3U); // with entities and constraints: no plane anywhere
     auto again = core::read(core::write(work.model()));
     ASSERT_TRUE(std::holds_alternative<Model>(again)) << std::get<Refusal>(again).reason;
@@ -226,9 +230,9 @@ TEST(attachment, is_refused_when_there_is_no_such_face) {
     work.good(commands::part("Box"));
     work.good(commands::extrude("part-1", 40, 20, 10));
     for (const auto &attachment :
-         {on_face("extrude-2", "profile/end"), on_face("extrude-1", "line-5/side"), on_face("extrude-1", "3"),
+         {on_face("extrude-2", "region(line-1,line-2,line-3,line-4)/end"), on_face("extrude-1", "line-5/side"), on_face("extrude-1", "3"),
           std::string(R"({"datum":"plane-1"})"), std::string(R"({"datum":"extrude-1"})"),
-          std::string(R"({"face":{"feature":"extrude-1","path":"extrude-1/profile/end"},"at":[1,2]})")})
+          std::string(R"({"face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"},"at":[1,2]})")})
         EXPECT_NE(work.run(add_sketch("part-1", attachment)).find("cannot carry a sketch"), std::string::npos) << attachment;
     EXPECT_NE(work.run(add_sketch("part-1", R"({"plane":"left"})")), "ok");
     EXPECT_EQ(work.model().parts[0]->features.size(), 1U);
@@ -242,7 +246,7 @@ TEST(attachment, follows_its_face) {
     work.good(commands::extrude("part-1", 100, 60, 10));
     sketch::Sketch drawn;
     drawn.entities = {fixtures::circle("circle-1", 10, 5, 3)};
-    work.good(add_sketch("part-1", on_face("extrude-1", "profile/end"), drawn));
+    work.good(add_sketch("part-1", on_face("extrude-1", "region(line-1,line-2,line-3,line-4)/end"), drawn));
     expect_near(work.place("sketch-1").face.plane.origin, {50, 30, 10}, 1e-6);
 
     work.good(commands::make("edit_extrude", R"({"feature":"extrude-1","distance":20,"width":140})"));
@@ -261,7 +265,7 @@ TEST(attachment, stays_where_it_was_when_its_face_is_gone) {
     work.good(commands::part("Box"));
     work.good(commands::extrude("part-1", 100, 60, 10));
     work.good(commands::extrude("part-1", 30, 20, 25)); // the boss
-    work.good(add_sketch("part-1", on_face("extrude-2", "profile/end"), four_lines()));
+    work.good(add_sketch("part-1", on_face("extrude-2", "region(line-1,line-2,line-3,line-4)/end"), four_lines()));
     const auto before = work.place("sketch-1");
     ASSERT_FALSE(before.lost);
 
@@ -288,7 +292,7 @@ TEST(attachment, stays_where_it_was_when_its_face_is_gone) {
 
     // A new face in one step, with the same shapes (R-SKT-006 C5).
     const auto shapes = json::write(work.feature("sketch-1").params.at("entities"));
-    work.good(attach_to("sketch-1", on_face("extrude-1", "profile/end")));
+    work.good(attach_to("sketch-1", on_face("extrude-1", "region(line-1,line-2,line-3,line-4)/end")));
     EXPECT_FALSE(work.place("sketch-1").lost);
     expect_near(work.place("sketch-1").face.plane.origin, {50, 30, 10}, 1e-6);
     EXPECT_FALSE(work.feature("sketch-1").params.contains("lastPlane"));
@@ -305,7 +309,7 @@ TEST(attachment, is_lost_and_found_with_its_body) {
     work.good(commands::make("add_parameter", R"({"name":"tall","formula":"12","kind":"length"})"));
     work.good(commands::extrude("part-1", 100, 60, 10));
     work.good(commands::make("edit_extrude", R"({"feature":"extrude-1","distance":"tall"})"));
-    work.good(add_sketch("part-2", on_face("extrude-1", "profile/end"), four_lines()));
+    work.good(add_sketch("part-2", on_face("extrude-1", "region(line-1,line-2,line-3,line-4)/end"), four_lines()));
     expect_near(work.place("sketch-1").face.plane.origin, {50, 30, 12}, 1e-6);
     const auto tall = [](const std::string &formula) {
         return commands::make("edit_parameter", R"({"parameter":"parameter-1","formula":")" + formula + "\"}");
@@ -362,7 +366,7 @@ TEST(sketch_offers, sort_faces_by_where_they_look) {
 TEST(sketch_offers, begin_with_the_plane_that_faces_the_viewer) {
     const auto strip = kernel::box(51, 533, 720);
     const auto top = face_where(*strip, true);
-    const FaceName name{"extrude-1", "extrude-1/profile/end"};
+    const FaceName name{"extrude-1", "extrude-1/region(line-1,line-2,line-3,line-4)/end"};
     const auto found = attach::offers(*strip, top, name, Made::here, {20, 300, 720}, {0.9, -0.2, 0.3});
     ASSERT_TRUE(found);
     EXPECT_EQ(found->fit, Fit::narrow);
@@ -408,9 +412,9 @@ TEST(sketch_offers, are_kept_as_a_projected_sketch) {
         return commands::make("add_sketch", R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"plane":"top"},)"
                                             R"("onto":{"feature":"extrude-1","path":")" + path + R"("}})");
     };
-    work.good(sketch("extrude-1/profile/end"));
+    work.good(sketch("extrude-1/region(line-1,line-2,line-3,line-4)/end"));
     EXPECT_EQ(json::write(work.feature("sketch-1").params.at("onto")),
-              R"({"feature":"extrude-1","path":"extrude-1/profile/end"})");
+              R"({"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"})");
     EXPECT_NE(work.run(sketch("extrude-1/circle-1/side")), "ok");
 }
 

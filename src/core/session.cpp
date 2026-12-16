@@ -1,5 +1,7 @@
 #include "core/session.h"
 
+#include "core/attach/attachment.h"
+#include "core/naming/scheme.h"
 #include "core/title.h"
 
 #include <algorithm>
@@ -49,10 +51,27 @@ double number(const json::Value &value, const char *name) {
     return member && member->as<double>() ? *member->as<double>() : -1;
 }
 
+/** What each line says about the names in it: by which rules they were made. */
+std::pair<const std::string, json::Value> names_by() {
+    return {"naming", {static_cast<double>(naming::current_scheme().version())}};
+}
+
+/** A line whose names follow the rules of this HackCAD. */
+json::Value with_new_names(json::Value line) {
+    naming::upgrade_names(line, naming::scheme_in(line.member("naming")));
+    return line;
+}
+
+/** The model of a project, which says what its sketches do not find. */
+Model with_marks(Model model) {
+    attach::mark_lost(model);
+    return model;
+}
+
 } // namespace
 
 Session::Session(Project project, std::string path, Recovery recovery, const Registry &commands)
-    : document_(std::move(project.model), commands), extras_(std::move(project.extras)),
+    : document_(with_marks(std::move(project.model)), commands), extras_(std::move(project.extras)),
       name_(std::move(project.name)), path_(std::move(path)),
       saved_(document_.snapshot()), recovery_(std::move(recovery)) {}
 
@@ -111,12 +130,13 @@ void Session::note(json::Object line) {
     if (!keeper_)
         keeper_ = std::make_unique<Keeper>(recovery_, first_line());
     line.emplace("time", json::Value{static_cast<double>(now)});
+    line.insert(names_by());
     keeper_->add({std::move(line)});
 }
 
 /** What a journal begins with: the file that its changes are to be made to, or the new project itself. */
 json::Value Session::first_line() const {
-    json::Object line{{"appVersion", {version()}}, {"path", {path_}}, {"name", {name_}}};
+    json::Object line{{"appVersion", {version()}}, names_by(), {"path", {path_}}, {"name", {name_}}};
     if (file_)
         line.emplace("file", json::Value{json::Object{{"size", {static_cast<double>(file_->first)}},
                                                       {"crc32", {static_cast<double>(file_->second)}}}});
@@ -235,7 +255,7 @@ bool Session::replay(const json::Value &line) {
 /** Replays the lines from a place to the first that is not possible, and returns how many the document then has. */
 std::size_t Session::replay_all(const std::vector<Keeper::Line> &lines, std::size_t from) {
     document_.silence();
-    while (from < lines.size() && replay(lines[from].value))
+    while (from < lines.size() && replay(with_new_names(lines[from].value)))
         ++from;
     document_.reopen();
     return from;
@@ -245,7 +265,7 @@ std::variant<Session::Restored, Refusal> Session::restore(const std::string &id,
     auto keeper = Keeper::adopt(recovery, id);
     if (!keeper)
         return Refusal{"The recovery data is gone, or the project is open in another HackCAD."};
-    const auto &first = keeper->first();
+    const auto first = with_new_names(keeper->first());
     const auto path = text(first, "path");
     const auto lines = keeper->changes();
     Opening how;
@@ -299,7 +319,7 @@ std::variant<Session::Restored, Refusal> Session::restore(const std::string &id,
     result.last_change = static_cast<std::int64_t>(std::clamp(number(last, "time"), 0.0, 1e15));
     auto &session = *result.session;
     if (reached > lines.size()) { // the copy has changes that could not be written into the journal
-        keeper->add({json::Object{{"state", whole(*session.document_.snapshot())}, {"time", {number(last, "time")}}}});
+        keeper->add({json::Object{{"state", whole(*session.document_.snapshot())}, {"time", {number(last, "time")}}, names_by()}});
         keeper->drop_copies_after(keeper->count());
     }
     session.basis_ = session.document_.revision();

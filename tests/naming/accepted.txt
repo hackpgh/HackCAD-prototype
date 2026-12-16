@@ -1,0 +1,39 @@
+models: 51
+all: edits 249, rebuilt 247, right 1051, marked 1, lost 2, wrong 0
+shares: 99% of the edits rebuilt, 99% of the references right
+chamfer divide: edits 2, rebuilt 2, right 5, marked 0, lost 0, wrong 0
+chamfer merge: edits 2, rebuilt 2, right 5, marked 0, lost 0, wrong 0
+chamfer reorder: edits 1, rebuilt 1, right 6, marked 0, lost 0, wrong 0
+chamfer resize: edits 4, rebuilt 4, right 17, marked 0, lost 0, wrong 0
+chamfer suppress: edits 8, rebuilt 8, right 50, marked 0, lost 0, wrong 0
+extrude divide: edits 5, rebuilt 5, right 13, marked 0, lost 0, wrong 0
+extrude merge: edits 5, rebuilt 5, right 13, marked 0, lost 0, wrong 0
+extrude resize: edits 23, rebuilt 23, right 44, marked 0, lost 0, wrong 0
+fillet divide: edits 5, rebuilt 5, right 13, marked 0, lost 0, wrong 0
+fillet reorder: edits 5, rebuilt 5, right 19, marked 0, lost 0, wrong 0
+fillet resize: edits 5, rebuilt 5, right 13, marked 0, lost 0, wrong 0
+fillet suppress: edits 5, rebuilt 5, right 8, marked 0, lost 0, wrong 0
+hole divide: edits 5, rebuilt 5, right 7, marked 0, lost 0, wrong 0
+hole reorder: edits 3, rebuilt 3, right 10, marked 0, lost 0, wrong 0
+hole resize: edits 12, rebuilt 12, right 13, marked 0, lost 0, wrong 0
+hole suppress: edits 6, rebuilt 4, right 9, marked 0, lost 2, wrong 0
+outline divide: edits 8, rebuilt 8, right 24, marked 0, lost 0, wrong 0
+outline draw again: edits 13, rebuilt 13, right 21, marked 1, lost 0, wrong 0
+outline merge: edits 5, rebuilt 5, right 7, marked 0, lost 0, wrong 0
+outline reorder: edits 8, rebuilt 8, right 81, marked 0, lost 0, wrong 0
+outline resize: edits 92, rebuilt 92, right 521, marked 0, lost 0, wrong 0
+outline suppress: edits 3, rebuilt 3, right 5, marked 0, lost 0, wrong 0
+pattern divide: edits 2, rebuilt 2, right 5, marked 0, lost 0, wrong 0
+pattern merge: edits 3, rebuilt 3, right 6, marked 0, lost 0, wrong 0
+pattern reorder: edits 3, rebuilt 3, right 6, marked 0, lost 0, wrong 0
+pattern resize: edits 13, rebuilt 13, right 125, marked 0, lost 0, wrong 0
+pattern suppress: edits 3, rebuilt 3, right 5, marked 0, lost 0, wrong 0
+model ESP32 case: edits 37, rebuilt 37, right 18, marked 0, lost 0, wrong 0
+model Gridfinity bin: edits 41, rebuilt 41, right 671, marked 0, lost 0, wrong 0
+model drilled bracket: edits 32, rebuilt 32, right 64, marked 1, lost 0, wrong 0
+model phone stand: edits 30, rebuilt 30, right 68, marked 0, lost 0, wrong 0
+model plate: edits 59, rebuilt 57, right 149, marked 0, lost 2, wrong 0
+model row of blocks: edits 31, rebuilt 31, right 51, marked 0, lost 0, wrong 0
+model shelf: edits 19, rebuilt 19, right 30, marked 0, lost 0, wrong 0
+failed: plate after 5 steps, no hole: Chamfer 7
+failed: plate after 6 steps, no hole: Chamfer 7

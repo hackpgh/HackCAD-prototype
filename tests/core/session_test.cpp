@@ -489,6 +489,30 @@ TEST(session, a_damaged_journal_is_replayed_up_to_the_damage) {
     }
 }
 
+// R-HIST-004 C11: a journal that the version before left behind has the names of then, and says no version of them.
+TEST(session, a_journal_with_old_names_of_faces_is_replayed) {
+    Desk desk;
+    auto session = desk.open(desk.project("a.hackcad"));
+    run(*session, commands::extrude("part-1", 40, 20, 10));
+    run(*session, commands::make("add_sketch", R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":)"
+                                               R"({"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"}}})"));
+    const auto expected = text(*session);
+    crash(desk, std::move(session));
+    const auto journal = desk.kept("journal");
+    auto old = bytes_of(journal);
+    const auto replace = [&](const std::string &from, const std::string &to) {
+        ASSERT_NE(old.find(from), std::string::npos) << from;
+        for (auto at = old.find(from); at != std::string::npos; at = old.find(from, at + to.size()))
+            old.replace(at, from.size(), to);
+    };
+    replace("extrude-1/region(line-1,line-2,line-3,line-4)/end", "extrude-1/profile/end");
+    replace("\"naming\":1,", "");
+    put(journal, old);
+    const auto restored = desk.restore();
+    EXPECT_EQ(restored.left_out, 0u);
+    EXPECT_EQ(text(*restored.session), expected);
+}
+
 TEST(session, the_copy_helps_where_the_file_or_the_journal_does_not) {
     const auto left_behind = [](Desk &desk) {
         auto session = desk.open(desk.project("a.hackcad"));

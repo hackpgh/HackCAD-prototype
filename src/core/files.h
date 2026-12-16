@@ -6,6 +6,7 @@
 
 #include "core/disk.h"
 #include "core/model.h"
+#include "core/naming/scheme.h"
 #include "core/zip.h"
 
 #include <memory>
@@ -57,6 +58,7 @@ struct NewerFile {
 struct Opening {
     bool even_if_newer = false;
     const Format *format = &current_format();
+    const naming::Scheme *names = &naming::current_scheme();
     std::size_t limit = std::size_t{1} << 30; ///< For both JSON texts together, unpacked.
 };
 

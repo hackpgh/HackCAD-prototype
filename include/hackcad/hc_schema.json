@@ -732,12 +732,27 @@
     "view:rebuild": {
       "description": "What hc_query() gives for `rebuild`: the bodies that meshes and measures are of, in history order.",
       "type": "object",
-      "required": ["running", "job", "revision", "bodies"],
+      "required": ["running", "job", "revision", "bodies", "sketches"],
       "additionalProperties": false,
       "properties": {
         "running": { "description": "Whether a newer model is being made.", "type": "boolean" },
         "job": { "description": "0 before the first rebuild.", "type": "integer", "minimum": 0 },
         "revision": { "$ref": "#/$defs/rebuilt_revision" },
+        "sketches": {
+          "description": "The sketches that cannot find what they lie on or follow, as the document is now; `repair` says more.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "part", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "$ref": "#/$defs/name" },
+              "part": { "$ref": "#/$defs/id" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
         "bodies": {
           "type": "array",
           "items": {
@@ -765,6 +780,32 @@
                     "reason": { "description": "Why it failed, or should be looked at, in plain words.", "type": "string" },
                     "advice": { "description": "What to do about it.", "type": "string" },
                     "waitsFor": { "description": "The name of the step that failed and that this one needs.", "type": "string" },
+                    "references": {
+                      "description": "The faces, edges and corners that it works on, and what became of them (R-HIST-005).",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["kind", "path", "what", "state", "candidates"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": { "$ref": "#/$defs/part_kind" },
+                          "path": { "$ref": "#/$defs/id" },
+                          "what": { "description": "In words.", "$ref": "#/$defs/name" },
+                          "state": { "enum": ["found", "likely", "lost"] },
+                          "reason": { "type": "string" },
+                          "candidates": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "required": ["path", "what", "score"],
+                              "additionalProperties": false,
+                              "properties": { "path": { "type": "string" }, "what": { "type": "string" }, "score": { "type": "number" } }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "unnamed": { "description": "How many faces it made that have no lasting name.", "$ref": "#/$defs/count" },
                     "tolerance": { "description": "In mm, when the kernel needed a wider one than its own.", "type": "number" }
                   }
                 }
@@ -804,6 +845,7 @@
         "units": { "$ref": "#/$defs/units" },
         "projectType": { "description": "The ID of the project type; one that a space added may be missing on another computer.", "$ref": "#/$defs/id" },
         "basedOn": { "description": "The built-in type that one was made from, which is used in its place.", "$ref": "#/$defs/built_in" },
+        "naming": { "description": "The version of the rules by which the faces and edges in document.json are named (R-HIST-004). Missing in older files.", "type": "integer", "minimum": 0 },
         "toolSets": { "description": "The tool sets that were added to the type, in the order to show them. Missing when there are none.", "$ref": "#/$defs/ids" }
       }
     },
@@ -938,18 +980,34 @@
       ]
     },
     "face_name": {
-      "description": "A face by the step that made it and its path, such as extrude-1/line-2/side (R-HIST-004).",
+      "description": "A face by the step that made it and its path, such as extrude-1/line-2/side (R-HIST-004). `seen` comes with it in files, and from views where others have the same name.",
       "type": "object",
       "required": ["feature", "path"],
       "additionalProperties": false,
-      "properties": { "feature": { "$ref": "#/$defs/id" }, "path": { "$ref": "#/$defs/id" } }
+      "properties": { "feature": { "$ref": "#/$defs/id" }, "path": { "$ref": "#/$defs/id" }, "seen": { "$ref": "#/$defs/seen" } }
     },
     "edge_name": {
-      "description": "An edge by the step that made it and the paths of the two faces that meet in it, sorted and joined with +, such as extrude-1/line-2/side+extrude-1/profile/end (R-HIST-004).",
+      "description": "An edge by the step that made it and the paths of the two faces that meet in it, sorted and joined with +, such as extrude-1/line-2/side+extrude-1/line-3/side (R-HIST-004). `seen` as in `face_name`.",
       "type": "object",
       "required": ["feature", "path"],
       "additionalProperties": false,
-      "properties": { "feature": { "$ref": "#/$defs/id" }, "path": { "$ref": "#/$defs/id" } }
+      "properties": { "feature": { "$ref": "#/$defs/id" }, "path": { "$ref": "#/$defs/id" }, "seen": { "$ref": "#/$defs/seen" } }
+    },
+    "seen": {
+      "description": "What a face or an edge looked like when it was found last, to find what may be meant when its name is gone (R-HIST-005). Lengths in mm. `size` is the length of an edge or the area of a face; `diagonal` that of the box around the body; `pieces` how many parts it stood for and `twins` how many had the name, 1 when missing.",
+      "type": "object",
+      "required": ["form", "centre", "size", "neighbours", "diagonal"],
+      "additionalProperties": false,
+      "properties": {
+        "form": { "type": "string", "minLength": 1 },
+        "centre": { "$ref": "#/$defs/coordinates" },
+        "direction": { "$ref": "#/$defs/coordinates" },
+        "size": { "type": "number", "minimum": 0 },
+        "neighbours": { "$ref": "#/$defs/ids" },
+        "diagonal": { "type": "number", "minimum": 0 },
+        "pieces": { "$ref": "#/$defs/count" },
+        "twins": { "$ref": "#/$defs/count" }
+      }
     },
     "edge_names": { "type": "array", "items": { "$ref": "#/$defs/edge_name" } },
     "origin_plane": { "enum": ["top", "front", "right"] },
@@ -995,6 +1053,7 @@
             "properties": {
               "feature": { "$ref": "#/$defs/id" },
               "path": { "$ref": "#/$defs/id" },
+              "seen": { "$ref": "#/$defs/seen" },
               "hole": { "type": "boolean" },
               "lost": { "type": "boolean" },
               "part": { "type": "string" }
@@ -1586,6 +1645,58 @@
         "problem": { "type": "string" },
         "edges": { "$ref": "#/$defs/edge_names" },
         "entities": { "$ref": "#/$defs/sketch_entities" }
+      }
+    },
+    "part_kind": { "enum": ["face", "edge", "corner"] },
+    "query:repair": {
+      "description": "The arguments of the view `repair` of hc_query(): a sketch.",
+      "type": "object",
+      "required": ["feature"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" } }
+    },
+    "view:repair": {
+      "description": "What hc_query() gives for `repair`: the faces and edges that a sketch cannot find, with what may be meant, the most alike first (R-HIST-006); or only `problem`. `likely` has one candidate far ahead of the others. Nothing is changed before `attach_sketch` with the `attachment` of a candidate, or `relink_edge` with the `entity` and an `edge`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "feature": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "what", "maker", "state", "candidates"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "$ref": "#/$defs/part_kind" },
+              "entity": { "description": "What follows the edge; missing for the face that the sketch lies on.", "$ref": "#/$defs/id" },
+              "what": { "description": "In words, such as `Edge between Top face and Side 3`.", "type": "string" },
+              "maker": { "description": "What the step that made it is or was called.", "type": "string" },
+              "state": { "enum": ["likely", "lost"] },
+              "reason": { "description": "Why it is lost, when there is nothing to compare.", "type": "string" },
+              "place": { "description": "Its middle when it was there last.", "$ref": "#/$defs/coordinates" },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["body", "number", "what", "score", "place"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "body": { "$ref": "#/$defs/id" },
+                    "number": { "description": "Of the face or edge in the mesh, from 1.", "type": "integer", "minimum": 1 },
+                    "what": { "type": "string" },
+                    "score": { "description": "How alike, from 0 to 1.", "type": "number" },
+                    "place": { "$ref": "#/$defs/coordinates" },
+                    "attachment": { "$ref": "#/$defs/attachment" },
+                    "edge": { "$ref": "#/$defs/edge_name" }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "no_arguments": { "type": "object", "additionalProperties": false },

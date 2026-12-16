@@ -7,6 +7,7 @@
 #include "viewport.h"
 
 #include <QBoxLayout>
+#include <QDebug>
 #include <QEvent>
 #include <QLabel>
 #include <QPainter>
@@ -32,10 +33,8 @@ LastGoodBanner::LastGoodBanner(QWidget *parent) : QFrame(parent), m_sign(new QLa
     m_reason->setWordWrap(true);
     auto *fix = new QPushButton(tr("Fix…"));
     fix->setObjectName(QStringLiteral("fixStep"));
-    fix->setEnabled(false);
-    const auto why = tr("Not built yet: a window that repairs a step. Until then, change the step or undo.");
-    fix->setToolTip(why);
-    fix->setAccessibleDescription(why);
+    fix->setToolTip(tr("Shows what is wrong and what can be done about it"));
+    connect(fix, &QPushButton::clicked, this, &LastGoodBanner::fixWanted);
     auto *texts = new QVBoxLayout;
     setScaledSpacing(*texts, 2);
     texts->addWidget(m_title);
@@ -131,6 +130,8 @@ RebuildMode::RebuildMode(const ModeHost &host) : m_project(host.project), m_tree
     host.aboveView.insertWidget(0, m_banner);
     m_line = new RebuildLine(host.project, static_cast<QWidget &>(host.owner), *host.viewport.parentWidget());
     connect(&m_project, &Project::bodiesChanged, this, &RebuildMode::read); // after every rebuild, and when another project opens
+    connect(&m_project, &Project::featuresChanged, this, &RebuildMode::read); // what a sketch lies on can go and come without a rebuild
+    connect(m_banner, &LastGoodBanner::fixWanted, this, &RebuildMode::fixWanted);
     read();
     join(host.modes);
 }
@@ -145,15 +146,18 @@ void RebuildMode::read() {
     const auto state = readRebuildState(m_project.query(QStringLiteral("rebuild")).value_or(QByteArray()));
     if (state == m_state)
         return;
+    if (state.unnamed > m_state.unnamed) // it is a fault of the app, and those who report one should have it in the log
+        qWarning() << "Faces without a name of their own:" << state.unnamed;
     m_state = state;
     m_banner->showState(state);
     m_tree.showMarks(state.marks);
     m_timeline.showMarks(state.marks);
+    emit stateChanged();
     announce();
 }
 
 std::optional<ModeStatus> RebuildMode::status() const {
     if (m_state.toCheck == 0 || !m_state.failed.isEmpty())
         return {};
-    return ModeStatus{tr("%n step(s) to check", nullptr, m_state.toCheck), {}};
+    return ModeStatus{m_state.toCheck == 1 ? tr("1 step to check") : tr("%n steps to check", nullptr, m_state.toCheck), tr("Shows what changed and what can be done about it")};
 }

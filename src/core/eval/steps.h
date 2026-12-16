@@ -6,6 +6,7 @@
 
 #include "core/eval/cache.h"
 #include "core/kernel/kernel.h"
+#include "core/naming/reference.h"
 
 #include <functional>
 #include <map>
@@ -25,6 +26,8 @@ struct Step {
     std::map<std::string, std::string> references;  ///< What else is set: a name of a face, a choice.
     std::vector<std::string> uses = {};             ///< The bodies it takes shapes from, beside the one it changes.
     bool suppressed = false;                        ///< Passes on what it is given; also when its condition is off.
+    /** The parts of the body before it that it works on, such as the edges of a fillet. Found again before it is computed. */
+    std::vector<naming::Reference> picks = {};
     std::optional<kernel::Failure> problem = {};    ///< Why it cannot be computed, such as a formula without a value.
 
     friend bool operator==(const Step &, const Step &) = default;
@@ -35,6 +38,8 @@ struct Inputs {
     const Step &step;
     const Solid *body;                  ///< What the steps before it made; null for the first.
     std::vector<const Solid *> others;  ///< The shapes of `uses`, in its order.
+    std::vector<naming::Outcome> picks = {}; ///< What became of the `picks` of the step, in their order; none is lost.
+    const naming::Index *names = nullptr;    ///< Of the body; null when the step picks nothing.
 };
 
 /** How one type of step is computed. */
@@ -51,6 +56,7 @@ const Registry &registry();
 /**
  * Computes one step. Whatever is thrown, by the kernel or by HackCAD, becomes a failure. A fault that ends the program,
  * such as a wild pointer or a full stack in the kernel, does not.
+ * A face without a name gets a weak one, and is counted (R-HIST-004 C9).
  * @param probed receives whether the failure is one that a test asked for
  */
 kernel::Result<Solid> run(const StepType &type, const Inputs &inputs, bool *probed = nullptr);

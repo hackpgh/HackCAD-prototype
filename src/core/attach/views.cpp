@@ -61,11 +61,12 @@ json::Value read_sketch_face(const Session &session, const json::Value &args) {
     if (!*made)
         return problem(made->failure().reason);
     const double number = *args.member("face")->as<double>();
-    const auto measures = kernel::measure(**made);
-    if (!measures || number != std::floor(number) || number > measures->faces)
+    const auto faces = kernel::face_count(**made);
+    if (number != std::floor(number) || number < 1 || number > faces)
         return problem("The body has no such face.");
     const auto face = static_cast<std::uint32_t>(number);
-    const auto name = name_of(**made, body, face);
+    const auto named = bodies_of(*model)(body);
+    const auto name = named ? named->name_of(kernel::Part::face, face, body) : std::nullopt;
     if (!name)
         return problem("HackCAD cannot keep track of this face yet.");
     // Every body comes from the features of the project until library parts can be inserted.

@@ -25,7 +25,7 @@ inline kernel::Result<eval::Solid> solid(const kernel::Result<kernel::Shape> &sh
         return shape.failure();
     eval::Solid made{*shape, {}};
     for (std::uint32_t i = 1, faces = kernel::face_count(*shape); i <= faces; ++i)
-        made.faces.push_back(step.id + "/" + std::to_string(i));
+        made.faces.push_back({step.id + "/" + std::to_string(i)});
     return made;
 }
 

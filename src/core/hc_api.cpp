@@ -4,6 +4,7 @@
  */
 #include "hackcad/hc_api.h"
 
+#include "core/attach/repair.h"
 #include "core/bodies.h"
 #include "core/context.h"
 #include "core/eval/views.h"
@@ -320,7 +321,7 @@ hc_status hc_query(hc_context *context, const char *view, const char *arguments,
             const auto args = json::parse(arguments);
             if (!args || schema::check(*args, *schema::definition("query:rebuild"), "args"))
                 return fail(HC_BAD_ARGUMENT, "The arguments of the view `rebuild` are `{}`.");
-            context->view = json::write(eval::read_rebuild(context->worker));
+            context->view = json::write(eval::read_rebuild(context->worker, core::attach::sketches_to_check(*context->session->document().snapshot())));
             *result = context->view.c_str();
             return HC_OK;
         }
@@ -332,7 +333,7 @@ hc_status hc_query(hc_context *context, const char *view, const char *arguments,
             return fail(HC_BAD_ARGUMENT, "The arguments are not JSON.");
         if (const auto problem = schema::check(*args, *found->second.arguments, "args"))
             return fail(HC_BAD_ARGUMENT, problem->c_str());
-        if ((found->first == "sketch_face" || found->first == "sketch_projection") &&
+        if ((found->first == "sketch_face" || found->first == "sketch_projection" || found->first == "repair") &&
             (context->worker.busy() || names_replaced(context->worker, *args))) // no waiting: asked while a pointer moves
             return fail(HC_BUSY, BUSY);
         context->view = json::write(found->second.read(*context->session, *args));

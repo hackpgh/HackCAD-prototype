@@ -155,12 +155,30 @@ bool is_covered(const sketch::Sketch &sketch, const Shadow &shadow) {
     });
 }
 
+/** A source with the name of an edge. */
+sketch::Source source_of(const Edge &edge) {
+    sketch::Source source;
+    source.feature = edge.feature;
+    source.path = edge.path;
+    source.seen = edge.seen;
+    return source;
+}
+
+Edge edge_of(const sketch::Source &source) { return {source.feature, source.path, source.seen}; }
+
+/** What a source looks like in its body now; what is known of it when it is not there. */
+std::shared_ptr<const naming::Fingerprint> looks_of(const Body &body, const sketch::Source &source) {
+    const auto number = body.edge(edge_of(source));
+    auto seen = number ? body.looks(kernel::Part::edge, {*number}, source.path) : nullptr;
+    return !seen || (source.seen && *source.seen == *seen) ? source.seen : seen;
+}
+
 /** An edge on the plane, or why it cannot be there. */
-std::variant<Shadow, std::string> shadow_of(const Body *body, const std::string &path, const kernel::Plane &plane) {
-    const auto number = body ? body->find(path) : std::nullopt;
+std::variant<Shadow, std::string> shadow_of(const Body *body, const Edge &edge, const kernel::Plane &plane) {
+    const auto number = body ? body->edge(edge) : std::nullopt;
     if (!number)
         return GONE;
-    auto made = kernel::project(body->shape, {*number}, plane);
+    auto made = kernel::project(body->shape(), {*number}, plane);
     if (!made)
         return made.failure().reason;
     return made->front();
@@ -228,14 +246,6 @@ std::optional<sketch::Sketch> follow(const sketch::Sketch &was, const sketch::Sk
     return solved.status == sketch::Status::solved ? std::optional(std::move(solved.sketch)) : std::nullopt;
 }
 
-const Part *part_of(const Model &model, const std::string &feature) {
-    for (const auto &part : model.parts)
-        for (const auto &one : part->features)
-            if (one->id == feature)
-                return part.get();
-    return nullptr;
-}
-
 /** Whether a value has a text in it, at any depth. */
 bool mentions(const json::Value &value, const std::string &text) {
     if (const auto *is = value.as<std::string>())
@@ -262,72 +272,24 @@ std::set<std::string> sources_in(const Feature &sketch) {
 
 } // namespace
 
-std::optional<std::string> Body::name_of(std::uint32_t edge) const {
-    for (const auto &[name, numbers] : edges)
-        if (numbers.size() == 1 && numbers.front() == edge)
-            return name;
-    return {};
-}
-
-std::optional<std::uint32_t> Body::find(const std::string &path) const {
-    const auto found = edges.find(path);
-    return found == edges.end() || found->second.size() != 1 ? std::nullopt : std::optional(found->second.front());
-}
-
-std::shared_ptr<const Body> named(const kernel::Shape &shape, std::string part, const std::vector<std::string> &faces) {
-    const auto meets = kernel::meets(shape);
-    if (!meets)
-        return nullptr;
-    auto body = std::make_shared<Body>(Body{shape, std::move(part), *meets, {}});
-    const auto name = [&](std::uint32_t face) { return face <= faces.size() ? faces[face - 1] : std::string(); };
-    for (const auto &meet : body->meets) {
-        auto first = name(meet.first), second = name(meet.second);
-        if (first.empty() || second.empty())
-            continue;
-        if (second < first)
-            std::swap(first, second);
-        body->edges[first + "+" + second].push_back(meet.edge);
-    }
-    return body;
-}
-
-Bodies bodies_of(const Model &model) {
-    auto known = std::make_shared<std::map<std::string, std::shared_ptr<const Body>>>();
-    return [&model, known](const std::string &feature) -> std::shared_ptr<const Body> {
-        const auto [entry, is_new] = known->try_emplace(feature);
-        if (!is_new)
-            return entry->second;
-        const auto made = shape(model, feature);
-        if (!made || !*made)
-            return nullptr;
-        const auto size = kernel::measure(**made);
-        std::vector<std::string> faces;
-        for (std::uint32_t i = 1; size && i <= static_cast<std::uint32_t>(size->faces); ++i) {
-            const auto name = attach::name_of(**made, feature, i);
-            faces.push_back(name ? name->path : std::string());
-        }
-        entry->second = named(**made, part_of(model, feature)->name, faces);
-        return entry->second;
-    };
-}
-
 std::variant<Projected, std::string> project(const sketch::Sketch &sketch, const kernel::Plane &plane, const std::vector<Edge> &edges, const Bodies &bodies) {
     if (edges.empty())
         return "Pick an edge or a face to project";
     std::vector<std::pair<Shadow, sketch::Source>> shadows;
     for (const auto &edge : edges) {
-        sketch::Source source{edge.feature, edge.path};
+        auto source = source_of(edge);
         const auto knows = [&](const Entity &entity) { return entity.source && entity.source->same(source); };
         if (std::any_of(sketch.entities.begin(), sketch.entities.end(), knows) ||
             std::any_of(shadows.begin(), shadows.end(), [&](const auto &one) { return one.second.same(source); }))
             continue;
         const auto body = bodies(edge.feature);
-        auto shadow = shadow_of(body.get(), edge.path, plane);
+        auto shadow = shadow_of(body.get(), edge, plane);
         if (auto *why = std::get_if<std::string>(&shadow))
             return std::move(*why);
         auto &is = std::get<Shadow>(shadow);
         source.hole = is.hole;
         source.part = body->part;
+        source.seen = looks_of(*body, source);
         shadows.emplace_back(std::move(is), std::move(source));
     }
     if (edges.size() > 1) // the points last, as lines may end in them
@@ -359,23 +321,28 @@ std::variant<sketch::Sketch, std::string> project_side(const Model &model, const
         return NONE;
     const auto plane = place_of(model, *settings).face.plane;
     const auto way = sketch::unit(side[1] - side[0]);
-    std::string best;
+    std::uint32_t best = 0;
     double longest = 0;
-    for (const auto &[path, numbers] : shape->edges) {
-        const auto shadow = shadow_of(shape.get(), path, plane);
-        const auto *line = std::get_if<Shadow>(&shadow);
-        if (!line || line->form != Shadow::Form::line)
+    std::vector<std::uint32_t> edges;
+    for (std::uint32_t i = 1; i <= shape->index.count(kernel::Part::edge); ++i)
+        if (!shape->index.is_seam(i))
+            edges.push_back(i);
+    const auto shadows = kernel::project(shape->shape(), edges, plane);
+    for (std::size_t i = 0; shadows && i < edges.size(); ++i) {
+        const auto &line = (*shadows)[i];
+        if (line.form != Shadow::Form::line)
             continue;
-        const auto a = at(line->numbers, 0), b = at(line->numbers, 1);
+        const auto a = at(line.numbers, 0), b = at(line.numbers, 1);
         const auto is_beside = [&](Vec point) { return std::abs(sketch::cross(way, point - side[0])) > 1e-6; };
-        if (is_beside(a) || is_beside(b) || sketch::length(b - a) <= longest + 1e-9)
+        if (is_beside(a) || is_beside(b) || sketch::length(b - a) <= longest + 1e-9 || !shape->name_of(kernel::Part::edge, edges[i], body))
             continue;
         longest = sketch::length(b - a);
-        best = path;
+        best = edges[i];
     }
-    if (best.empty())
+    const auto edge = best == 0 ? std::nullopt : shape->name_of(kernel::Part::edge, best, body);
+    if (!edge)
         return NONE;
-    auto made = project(sketch, plane, {{body, best}}, bodies);
+    auto made = project(sketch, plane, {*edge}, bodies);
     if (auto *why = std::get_if<std::string>(&made))
         return std::move(*why);
     return std::move(std::get<Projected>(made).sketch);
@@ -398,7 +365,7 @@ bool refresh(sketch::Sketch &sketch, const kernel::Plane &plane, const Bodies &b
             source.lost = lost;
         };
         for (const auto &id : ids)
-            if (const auto number = body ? body->find(entity_of(sketch, id).source->path) : std::nullopt) {
+            if (const auto number = body ? body->edge(edge_of(*entity_of(sketch, id).source)) : std::nullopt) {
                 found.push_back(id);
                 numbers.push_back(*number);
             } else {
@@ -406,7 +373,7 @@ bool refresh(sketch::Sketch &sketch, const kernel::Plane &plane, const Bodies &b
             }
         if (found.empty())
             continue;
-        const auto shadows = kernel::project(body->shape, numbers, plane);
+        const auto shadows = kernel::project(body->shape(), numbers, plane);
         for (std::size_t i = 0; i < found.size(); ++i) {
             const bool is_there = shadows && fits(entity_of(sketch, found[i]), (*shadows)[i]);
             is_lost(found[i], !is_there);
@@ -416,6 +383,11 @@ bool refresh(sketch::Sketch &sketch, const kernel::Plane &plane, const Bodies &b
             source.part = body->part;
             changed = changed || source.hole != (*shadows)[i].hole;
             source.hole = (*shadows)[i].hole;
+            const auto seen = body->looks(kernel::Part::edge, {numbers[i]}, source.path);
+            if (seen && (!source.seen || *source.seen != *seen)) {
+                source.seen = seen;
+                changed = true;
+            }
             moved = place(sketch, found[i], (*shadows)[i]) || moved;
         }
     }
@@ -431,12 +403,12 @@ std::variant<sketch::Sketch, std::string> relink(const sketch::Sketch &sketch, c
     const auto *entity = sketch.find(id);
     if (!entity || !entity->source)
         return "Only a projected edge can get a new source";
-    sketch::Source source{edge.feature, edge.path};
+    auto source = source_of(edge);
     if (std::any_of(sketch.entities.begin(), sketch.entities.end(),
                     [&](const Entity &other) { return other.source && other.source->same(source) && !(other.id == id && other.source->lost); }))
         return "This edge is projected already";
     const auto body = bodies(edge.feature);
-    auto shadow = shadow_of(body.get(), edge.path, plane);
+    auto shadow = shadow_of(body.get(), edge, plane);
     if (auto *why = std::get_if<std::string>(&shadow))
         return std::move(*why);
     const auto &is = std::get<Shadow>(shadow);
@@ -459,6 +431,7 @@ std::variant<sketch::Sketch, std::string> relink(const sketch::Sketch &sketch, c
     auto made = sketch;
     source.hole = is.hole;
     source.part = body->part;
+    source.seen = looks_of(*body, source);
     entity_of(made, id).source = std::move(source);
     if (place(made, id, is)) {
         auto followed = follow(sketch, made);
@@ -519,13 +492,52 @@ void follow_sources(const Model &before, Model &after) {
             auto *sketch = std::get_if<sketch::Sketch>(&read);
             if (!sketch)
                 continue;
-            for (auto &entity : sketch->entities) // of a part that goes away now, the name is in the model before
-                if (entity.source && !entity.source->lost)
-                    if (const auto *owner = part_of(before, entity.source->feature))
-                        entity.source->part = owner->name;
+            std::optional<Bodies> old;
+            for (auto &entity : sketch->entities) { // what goes away now is in the model before
+                if (!entity.source || entity.source->lost)
+                    continue;
+                if (const auto *owner = part_of(before, entity.source->feature))
+                    entity.source->part = owner->name;
+                if (entity.source->seen || !stale(entity.source->feature))
+                    continue;
+                if (!old)
+                    old = bodies_of(before);
+                if (const auto body = (*old)(entity.source->feature))
+                    entity.source->seen = looks_of(*body, *entity.source);
+            }
             if (!bodies)
                 bodies = bodies_of(after);
             if (!refresh(*sketch, place_of(after, *feature).face.plane, *bodies, stale))
+                continue;
+            auto copy = *part;
+            copy.features[i] = std::make_shared<const Feature>(sketch_commands::with_drawing(*feature, *sketch));
+            part = std::make_shared<const Part>(std::move(copy));
+        }
+}
+
+void mark_lost_sources(Model &model) {
+    std::optional<Bodies> bodies;
+    for (auto &part : model.parts)
+        for (std::size_t i = 0; i < part->features.size(); ++i) {
+            const auto feature = part->features[i];
+            if (feature->type != "sketch" || sources_in(*feature).empty())
+                continue;
+            auto read = sketch::from_json(feature->params);
+            auto *sketch = std::get_if<sketch::Sketch>(&read);
+            if (!sketch)
+                continue;
+            if (!bodies)
+                bodies = bodies_of(model);
+            bool changed = false;
+            for (auto &entity : sketch->entities) {
+                if (!entity.source || entity.source->lost)
+                    continue;
+                const auto body = (*bodies)(entity.source->feature);
+                if (body && body->edge(edge_of(*entity.source)))
+                    continue;
+                entity.source->lost = changed = true;
+            }
+            if (!changed)
                 continue;
             auto copy = *part;
             copy.features[i] = std::make_shared<const Feature>(sketch_commands::with_drawing(*feature, *sketch));

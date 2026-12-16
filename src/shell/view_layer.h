@@ -43,6 +43,7 @@ public:
         SketchMarks, ///< The marks of the rules, which lie over the shapes.
         SketchTools, ///< Drawing shapes.
         SketchEdits, ///< Changing shapes: T works on top of every other tool.
+        Repair,      ///< What a step that needs somebody has lost, and picking another one (RepairMode).
     };
 
     ViewLayer() = default;

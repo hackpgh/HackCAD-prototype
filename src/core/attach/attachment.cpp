@@ -11,27 +11,6 @@
 namespace core::attach {
 namespace {
 
-/** A side of an extruded rectangle: the part of its name after the ID of the step, and where it faces. */
-struct Side {
-    const char *role;
-    kernel::Vec3 normal;
-};
-
-/**
- * The sides of what core::shape() makes, whose outline is drawn line by line from the corner at the origin. The normal
- * belongs to the definition, not to the kernel: each side has another one, whatever the sizes are.
- */
-constexpr std::array<Side, 6> SIDES{{{"profile/start", {0, 0, -1}},
-                                     {"profile/end", {0, 0, 1}},
-                                     {"line-1/side", {0, -1, 0}},
-                                     {"line-2/side", {1, 0, 0}},
-                                     {"line-3/side", {0, 1, 0}},
-                                     {"line-4/side", {-1, 0, 0}}}};
-
-bool same_way(const kernel::Vec3 &a, const kernel::Vec3 &b) {
-    return std::abs(a.x - b.x) < 1e-6 && std::abs(a.y - b.y) < 1e-6 && std::abs(a.z - b.z) < 1e-6;
-}
-
 const std::string *text(const json::Value &value, std::string_view name) {
     const auto *member = value.member(name);
     return member ? member->as<std::string>() : nullptr;
@@ -48,17 +27,14 @@ std::optional<kernel::Plane> plane_from(const json::Value *value) {
     return kernel::Plane{*origin, *x, *normal};
 }
 
-std::variant<kernel::FlatFace, std::string> on_face(const Model &model, const FaceName &name, const json::Value *at) {
-    const auto body = shape(model, name.feature);
-    if (!body)
-        return "There is no body " + name.feature + ".";
-    if (!*body)
-        return "The body " + name.feature + " has no shape: " + body->failure().reason;
-    const auto number = find(**body, name);
-    if (!number)
-        return "There is no face " + name.path + ".";
+/** Where a face is that was found. */
+std::variant<kernel::FlatFace, std::string> on_face(const Found &found, const json::Value *at) {
+    if (!found.problem.empty())
+        return found.problem;
+    if (found.outcome.state != naming::Outcome::State::found)
+        return "There is no such face.";
     if (!at) {
-        const auto face = kernel::flat_face(**body, *number);
+        const auto face = kernel::flat_face(found.body->shape(), found.outcome.numbers);
         if (!face)
             return face.failure().reason;
         return *face;
@@ -66,7 +42,7 @@ std::variant<kernel::FlatFace, std::string> on_face(const Model &model, const Fa
     const auto point = vector_from(at);
     if (!point)
         return "`at` must be three numbers.";
-    const auto plane = kernel::tangent_plane(**body, *number, *point);
+    const auto plane = kernel::tangent_plane(found.body->shape(), found.outcome.numbers.front(), *point);
     if (!plane)
         return plane.failure().reason;
     return kernel::FlatFace{*plane, 0, 0};
@@ -84,36 +60,21 @@ std::string source_of(const json::Value &attachment) {
 
 } // namespace
 
-json::Value to_json(const FaceName &name) { return {json::Object{{"feature", {name.feature}}, {"path", {name.path}}}}; }
-
-std::optional<FaceName> name_of(const kernel::Shape &shape, const std::string &body, std::uint32_t face) {
-    const auto flat = kernel::flat_face(shape, face);
-    if (!flat)
-        return {};
-    for (const auto &side : SIDES)
-        if (same_way(side.normal, flat->plane.normal)) {
-            FaceName name{body, body + "/" + side.role};
-            // Two faces with one name would be a shape that this does not know how to name.
-            return find(shape, name) == face ? std::optional(std::move(name)) : std::nullopt;
-        }
-    return {};
-}
-
-std::optional<std::uint32_t> find(const kernel::Shape &shape, const FaceName &name) {
-    const auto side = std::find_if(SIDES.begin(), SIDES.end(),
-                                   [&](const Side &s) { return name.path == name.feature + "/" + s.role; });
-    const auto size = kernel::measure(shape);
-    if (side == SIDES.end() || !size)
-        return {};
-    std::optional<std::uint32_t> found;
-    for (std::uint32_t i = 1; i <= static_cast<std::uint32_t>(size->faces); ++i) {
-        const auto flat = kernel::flat_face(shape, i);
-        if (!flat || !same_way(flat->plane.normal, side->normal))
-            continue;
-        if (found)
-            return {};
-        found = i;
+Found find_face(const Model &model, const json::Value &attachment) {
+    Found found;
+    const auto name = part_name_from(attachment.member("face"));
+    if (!name) {
+        found.problem = "It names no plane and no face.";
+        return found;
     }
+    found.body = bodies_of(model)(name->feature);
+    if (!found.body) {
+        const auto made = shape(model, name->feature);
+        found.problem = made && !*made ? "The body " + name->feature + " has no shape: " + made->failure().reason
+                                       : "There is no body " + name->feature + ".";
+        return found;
+    }
+    found.outcome = found.body->find(kernel::Part::face, *name, attachment.member("at") ? naming::Takes::one : naming::Takes::plane);
     return found;
 }
 
@@ -168,11 +129,7 @@ std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const js
         const json::Value settings{feature->params};
         return kernel::FlatFace{origin_plane(*text(settings, "base"), offset_of(settings)), 0, 0};
     }
-    const auto *face = attachment.member("face");
-    const auto *feature = face ? text(*face, "feature") : nullptr, *path = face ? text(*face, "path") : nullptr;
-    if (!feature || !path)
-        return "It names no plane and no face.";
-    return on_face(model, {*feature, *path}, attachment.member("at"));
+    return on_face(find_face(model, attachment), attachment.member("at"));
 }
 
 Place place_of(const Model &model, const Feature &sketch) {
@@ -202,38 +159,123 @@ bool may_have_moved(const Model &before, const Feature &was, const Model &after,
     return json::write(a->second) != json::write(b->second) || (!source.empty() && has_changed(before, after, source));
 }
 
-void settle(const Model &before, Model &after) {
-    for (auto &part : after.parts) {
-        std::shared_ptr<Part> changed; // a copy, made for the first sketch that needs it
-        for (std::size_t i = 0; i < part->features.size(); ++i) {
-            const auto &sketch = part->features[i];
-            const auto attachment = sketch->params.find("attachment");
-            if (sketch->type != "sketch" || attachment == sketch->params.end())
-                continue;
-            const auto source = source_of(attachment->second);
-            if (source.empty() || !has_changed(before, after, source))
-                continue;
-            const bool lost = std::holds_alternative<std::string>(resolve(after, attachment->second));
-            const bool knows = sketch->params.contains("lastPlane");
-            if (lost == knows)
-                continue;
-            Feature copy = *sketch;
-            if (lost) {
-                const auto was = resolve(before, attachment->second);
-                const auto *face = std::get_if<kernel::FlatFace>(&was);
-                if (!face)
-                    continue;
-                copy.params.insert_or_assign("lastPlane", to_json(face->plane));
-            } else {
-                copy.params.erase("lastPlane");
-            }
-            if (!changed)
-                changed = std::make_shared<Part>(*part);
-            changed->features[i] = std::make_shared<const Feature>(std::move(copy));
+namespace {
+
+/** An attachment with what its face looks like now; nothing when it says so already, or when the face is not found. */
+std::optional<json::Value> noted(const json::Value &attachment, const Found &found) {
+    if (!found.body || found.outcome.state != naming::Outcome::State::found)
+        return {};
+    auto name = part_name_from(attachment.member("face"));
+    const auto seen = found.body->looks(kernel::Part::face, found.outcome.numbers, name->path);
+    if (!seen || (name->seen && *name->seen == *seen))
+        return {};
+    name->seen = seen;
+    auto changed = *attachment.as<json::Object>();
+    changed.insert_or_assign("face", to_json(*name));
+    return json::Value{std::move(changed)};
+}
+
+/** A sketch after a change of the model; null when nothing in it changes. */
+std::shared_ptr<const Feature> settled(const Model &before, const Model &after, const std::shared_ptr<const Feature> &sketch) {
+    const auto attachment = sketch->params.find("attachment");
+    if (sketch->type != "sketch" || attachment == sketch->params.end())
+        return nullptr;
+    const auto source = source_of(attachment->second);
+    if (source.empty())
+        return nullptr;
+    const auto *face = attachment->second.member("face");
+    const bool is_new = face && !face->member("seen") && feature_of(before, sketch->id) != sketch;
+    if (!is_new && !has_changed(before, after, source))
+        return nullptr;
+    const auto found = face ? find_face(after, attachment->second) : Found{};
+    const auto now = face ? on_face(found, attachment->second.member("at")) : resolve(after, attachment->second);
+    const bool lost = std::holds_alternative<std::string>(now), knew = sketch->params.contains("lastPlane");
+    auto copy = std::make_shared<Feature>(*sketch);
+    bool changed = false;
+    if (lost && !knew) {
+        // What it looked like is that of the model before, when nobody has noted it yet.
+        const auto there = face ? find_face(before, attachment->second) : Found{};
+        const auto was = face ? on_face(there, attachment->second.member("at")) : resolve(before, attachment->second);
+        if (const auto *last = std::get_if<kernel::FlatFace>(&was)) {
+            copy->params.insert_or_assign("lastPlane", to_json(last->plane));
+            if (face && !face->member("seen"))
+                if (auto with = noted(attachment->second, there))
+                    copy->params.insert_or_assign("attachment", std::move(*with));
+            changed = true;
         }
-        if (changed)
-            part = std::move(changed);
+    } else if (!lost) {
+        changed = copy->params.erase("lastPlane") > 0;
+        if (auto with = face ? noted(attachment->second, found) : std::nullopt) {
+            copy->params.insert_or_assign("attachment", std::move(*with));
+            changed = true;
+        }
     }
+    return changed ? copy : nullptr;
+}
+
+} // namespace
+
+namespace {
+
+bool same_place(const kernel::Vec3 &a, const kernel::Vec3 &b) {
+    return std::abs(a.x - b.x) < 1e-6 && std::abs(a.y - b.y) < 1e-6 && std::abs(a.z - b.z) < 1e-6;
+}
+
+/** Where a face was that is not found, from what it looked like then; nothing when nobody has noted that. */
+std::optional<kernel::Plane> plane_then(const Found &found, const json::Value &attachment) {
+    const auto name = part_name_from(attachment.member("face"));
+    if (!name || !name->seen)
+        return {};
+    const auto &looks = name->seen->looks;
+    const auto *at = attachment.member("at");
+    for (const auto &one : found.outcome.candidates) { // one in the very same place has the plane to the last digit
+        const auto now = found.body->looks(kernel::Part::face, {one.number}, one.path);
+        if (!now || now->looks.form != looks.form || !same_place(now->looks.centre, looks.centre))
+            continue;
+        auto taken = found;
+        taken.outcome.state = naming::Outcome::State::found;
+        taken.outcome.numbers = {one.number};
+        if (const auto there = on_face(taken, at); const auto *face = std::get_if<kernel::FlatFace>(&there))
+            return face->plane;
+    }
+    if (looks.form != kernel::Form::flat || !looks.direction)
+        return {};
+    return kernel::Plane{vector_from(at).value_or(looks.centre), kernel::level_axis(*looks.direction), *looks.direction};
+}
+
+} // namespace
+
+void mark_lost(Model &model) {
+    for (auto &held : model.parts) {
+        std::shared_ptr<Part> part;
+        for (std::size_t i = 0; i < held->features.size(); ++i) {
+            const auto &sketch = *held->features[i];
+            const auto attachment = sketch.params.find("attachment");
+            if (sketch.type != "sketch" || attachment == sketch.params.end() || sketch.params.contains("lastPlane"))
+                continue;
+            if (!std::holds_alternative<std::string>(resolve(model, attachment->second)))
+                continue;
+            const auto found = attachment->second.member("face") ? find_face(model, attachment->second) : Found{};
+            auto copy = std::make_shared<Feature>(sketch);
+            copy->params.emplace("lastPlane", to_json(plane_then(found, attachment->second).value_or(origin_plane("top"))));
+            if (!part)
+                part = std::make_shared<Part>(*held);
+            part->features[i] = std::move(copy);
+        }
+        if (part)
+            held = std::move(part);
+    }
+    mark_lost_sources(model);
+}
+
+void settle(const Model &before, Model &after) {
+    for (std::size_t p = 0; p < after.parts.size(); ++p)
+        for (std::size_t i = 0; i < after.parts[p]->features.size(); ++i)
+            if (auto sketch = settled(before, after, after.parts[p]->features[i])) {
+                auto changed = std::make_shared<Part>(*after.parts[p]);
+                changed->features[i] = std::move(sketch);
+                after.parts[p] = std::move(changed);
+            }
     follow_sources(before, after);
 }
 

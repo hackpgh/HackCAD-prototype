@@ -1,7 +1,10 @@
 // The project file (R-APP-004, R-APP-005, R-APP-006).
 #include "core/files.h"
 
+#include "core/attach/attachment.h"
+#include "core/attach/repair.h"
 #include "core/bodies.h"
+#include "core/naming/scheme.h"
 #include "core/session.h"
 
 #include <chrono>
@@ -454,6 +457,54 @@ TEST(files, every_released_format_still_opens) {
         EXPECT_EQ(*json::parse(entry(name + ".hackcad", "manifest.json"))->member("formatVersion")->as<double>(), i);
     }
     EXPECT_EQ(text(*open_session(HACKCAD_SAMPLES "/rezipped.hackcad")), text(*open_session(HACKCAD_SAMPLES "/v0.hackcad")));
+}
+
+// The upgrade to version 2: the names of faces follow the rules of now (R-HIST-004.C11, TC-6). The sample was made by the
+// version before: sketches on faces, projected edges, and one sketch whose face was gone already.
+TEST(files, names_of_faces_from_before_there_were_versions_of_them) {
+    Temporary folder;
+    const auto path = folder.path("old.hackcad");
+    put(path, bytes_of(HACKCAD_SAMPLES "/v1-names.hackcad"));
+    ASSERT_NE(entry(path, "document.json").find("extrude-1/profile/end"), std::string::npos);
+    auto session = open_session(path);
+    EXPECT_FALSE(session->state().unsaved) << "opening is no change";
+    const auto check = [&] {
+        const auto model = session->document().snapshot();
+        const auto written = core::write(*model);
+        EXPECT_EQ(written.find("/profile/"), std::string::npos);
+        const auto face = [&](const std::string &sketch) { return core::attach::place_of(*model, *core::attach::feature_of(*model, sketch)); };
+        EXPECT_FALSE(face("sketch-1").lost);
+        EXPECT_NEAR(face("sketch-1").face.plane.origin.z, 10, 1e-9);
+        EXPECT_FALSE(face("sketch-2").lost);
+        EXPECT_NEAR(face("sketch-2").face.plane.origin.y, 40, 1e-9);
+        EXPECT_TRUE(face("sketch-3").lost) << "was lost before";
+        EXPECT_NEAR(face("sketch-3").face.plane.origin.z, 8, 1e-9);
+        EXPECT_FALSE(face("sketch-4").lost);
+    };
+    check();
+    const auto upgraded = text(*session);
+    const auto repair = core::attach::read_repair(*session, *json::parse(R"({"feature":"sketch-1"})"));
+    EXPECT_EQ(json::write(*repair.member("missing")), "[]") << "every projected edge has its source";
+    save(*session, path);
+    EXPECT_EQ(*json::parse(entry(path, "manifest.json"))->member("naming")->as<double>(), naming::current_scheme().version());
+    EXPECT_TRUE(std::filesystem::exists(disk::native(folder.path("old.v1.hackcad")))) << "the old file is kept";
+    session = open_session(path);
+    EXPECT_EQ(text(*session), upgraded);
+    check();
+}
+
+// Names of rules that come later are not understood, and never taken for something else.
+TEST(files, names_of_a_later_version_are_followed) {
+    auto later = naming::current_scheme();
+    later.upgrades.push_back([](const std::string &path) {
+        const auto at = path.rfind("/side");
+        return at == std::string::npos ? path : path.substr(0, at) + "/wall";
+    });
+    core::Opening how;
+    how.names = &later;
+    const auto session = open_session(HACKCAD_SAMPLES "/v2.hackcad", how);
+    EXPECT_NE(text(*session).find("extrude-1/line-3/wall"), std::string::npos);
+    EXPECT_EQ(text(*session).find("line-3/side"), std::string::npos);
 }
 
 // The upgrade to version 1: the one unit for inches becomes fractions, and the projects get a type.
