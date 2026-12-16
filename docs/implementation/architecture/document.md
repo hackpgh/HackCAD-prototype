@@ -34,7 +34,7 @@ flowchart TD
 | `src/core/json.h` | Reads and writes JSON |
 | `src/core/attach/` | Where [a sketch lies](sketches.md), worked out again after every command, and the views `sketch` and `sketch_face` |
 | `src/core/sketch/` | [Drawing](sketch-drawing.md) and [solving](sketch-solver.md) sketches, with their commands and views |
-| `src/core/bodies.h` | From a feature to its shape, for meshes |
+| `src/core/bodies.h` | The shape of one body, from the cache or computed |
 | `src/core/session.h` | `Session`: the document with its file and its [recovery data](files.md) |
 | `src/core/context.h` | What is behind an `hc_context` |
 | `src/shell/project.h` | `Project`: the app's side of the interface |
@@ -156,7 +156,8 @@ The file also describes the text of a document, which the core checks when it op
 
 ## Events
 
-There is one type, `document_changed`:
+Those of the document have one type, `document_changed`. The four of a rebuild, `rebuild_started`, `rebuild_step`, `rebuild_ended` and `rebuild_cancelled`, are on
+[Rebuilding the model](rebuilding.md). One of a document:
 
 `{"schema":1,"type":"document_changed","revision":5,"cause":"undo","added":[],"changed":[{"kind":"feature","id":"extrude-1"}],"removed":[],"undo":{"command":"add_extrude","name":"Extrude 1"},"redo":{"command":"edit_extrude","name":"Extrude 1"}}`
 
@@ -174,7 +175,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Seventeen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection` and `sketch_face`. History, warnings, tables, toolpaths and
+- **Eighteen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection`, `sketch_face` and `rebuild`. History, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
 - **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.

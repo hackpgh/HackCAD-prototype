@@ -2,8 +2,8 @@
 id: R-TYPE-004
 title: Main window with fixed regions
 status: active
-version: 0.8.10
-rev: 1
+version: 0.10.11
+rev: 2
 page: REQ.TYPE
 slot: reqs
 order: 4
@@ -11,7 +11,7 @@ source: [F-TYPE-3.C1, F-TYPE-3.C2, SRC-16#p3, SRC-16#p4, SRC-16#p5, SRC-16#p10]
 constrained_by: [A-UI-1]
 design: [SCR-SHELL-02]
 requires: [R-TYPE-003]
-hash: f233d435f71c
+hash: 152a29dca667
 refs: [A-UI-1]
 pins: [specification@0.10.1]
 ---

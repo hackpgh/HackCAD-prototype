@@ -1,0 +1,142 @@
+---
+title: Rebuilding the model
+---
+
+# Rebuilding the model
+
+How a change of the document becomes new shapes on the screen while the window goes on. It realizes A-EVAL-1 and implements
+R-HIST-001, R-HIST-002, R-HIST-003 and R-TYPE-004.C7. What the geometry itself does is on [Kernel adapter](kernel.md), how commands are kept on
+[Document store and C interface](document.md).
+
+```mermaid
+sequenceDiagram
+  participant W as Window (thread of the interface)
+  participant C as C interface (the same thread)
+  participant T as Thread of the core
+  W->>C: hc_execute, hc_undo, hc_open
+  C->>T: request(plan, revision)
+  C-->>W: at once
+  T-->>W: hc_wake: there is news
+  W->>C: hc_poll_events
+  C-->>W: rebuild_started, rebuild_step ...
+  T-->>W: hc_wake
+  W->>C: hc_poll_events
+  Note over C: takes the results over
+  C-->>W: rebuild_ended with the bodies that changed
+  W->>C: hc_fetch_mesh, hc_query("rebuild")
+```
+
+## Who owns what
+
+| State | Owner | Who else sees it |
+|---|---|---|
+| The document, undo, files | The thread that calls the C interface, one per `hc_context`. In the app that is the thread of the window | The thread of the core never sees the document. It gets a *plan*: a copy of the steps with every formula worked out, which nobody changes |
+| The job that runs, waits or has ended | `eval::Worker`, behind its lock | Only through its functions |
+| The results on the screen: shapes, meshes, how each step stands | `Worker::shown()`, which only the caller's thread reads and replaces | The last results also go to the next job, unchangeable, as the last good shapes |
+| The cache | `eval::shared_cache()`, one for the app, behind its own lock | Any thread. What is in it never changes; a result lives on while someone uses it, also after the cache dropped it |
+| The marks, the banner and the progress line | `RebuildMode` in the window | Everything it shows is read from the view `rebuild`; it keeps no knowledge of its own |
+
+## How a result reaches the window
+
+1. Every command, undo, redo and opened project ends in `request()`. It makes the plan and returns. A plan equal to the last one starts no job, so drawing
+   in a sketch that no body uses rebuilds nothing.
+2. The thread computes step by step and calls `hc_wake` for news. The window answers with one queued call of `hc_poll_events`; several wakes before that
+   become one.
+3. Only `hc_poll_events` and `hc_wait_rebuild` take the results over, all bodies at once. Between two such calls shapes, meshes, measures and the numbers of
+   faces stay as they are, whatever the thread has finished.
+4. `Project::bodiesChanged` tells the view, the tree and the banner. The mesh for the screen is made on the thread of the core, so the window only copies it.
+
+## How a newer job ends an older one
+
+`request()` marks the running job as stopped, drops the one that waits and any result that nobody took, and reports each as cancelled. The thread looks at the
+mark before each step and each mesh. **Open CASCADE cannot be interrupted:** an outdated job may run on until its current step is done, however long that
+is, and the newer job starts only then. Its result is dropped; the steps it finished stay in the cache, so nothing is lost when the member goes
+back. A report or result of a job that is no longer the running one is thrown away under the lock, so the order in which things end does not matter.
+
+Opening or closing a project cancels without waiting. Only `hc_destroy`, when the app ends, waits for the thread, so at most for one step. One thread serves one context: a
+slow step of a project that was closed also delays the first rebuild of the next one.
+
+## Who may wait
+
+| Who | What happens during a rebuild |
+|---|---|
+| Edits, undo, redo, save, open, close, most views | Go on. A save writes the document, which is complete at every moment, and never a result |
+| Commands that name a face or an edge: a sketch on a face, `project_edges`, `relink_edge` | Wait at most 100 ms, then `HC_BUSY` with "The model is still being rebuilt. Try again when that is done.". The same when the body was replaced since the caller last took results over, because its faces may have other numbers |
+| The views `sketch_face` and `sketch_projection` | `HC_BUSY` at once: they are asked while the pointer moves. The window tries again when the rebuild has ended |
+| Scripts, the command line, tests | `hc_wait_rebuild(context, ms)` waits for the newest job and takes it over; in the window's tests `Project::waitForRebuild` |
+
+No test sleeps. `evals::Gate` holds a step until the test opens it, and `set_probe` counts the steps that are really computed.
+
+## Steps, keys and the cache
+
+`plan_of()` turns the document into bodies and their steps. Today every extrude is a body with one step. `registry()` names the types of steps; each is a pure function with a
+version. To add one, write the function, register it, and let `plan_of()` put it in a body.
+
+The key of a step is a SHA-256 hash of: its type and the version of its code, the versions of the kernel adapter and of Open CASCADE, its ID (faces are named after it), all
+values in mm and degrees with every bit, its references, the key of what the steps before it made, and the keys of the other bodies it uses. Parameters are in it as their
+values and units as mm, so changing the units shown computes nothing. Names are not in it. **Raise the version of a type when the same inputs give another
+result.**
+
+The cache holds shapes, meshes and failures up to 512 MB and drops what was not used for the longest time. The bytes of meshes are exact, those of shapes an estimate from
+their faces and edges, as Open CASCADE does not tell them. What is on the screen is held by `shown()` as well, so an undersized cache costs time and never a shape. A failure for want of
+memory is not kept.
+
+## When a step fails
+
+A step is built, to check, failed, not built (it waits for a failed one) or suppressed. Every exception of Open CASCADE and of HackCAD's own code, and every shape that is empty or not
+closed, becomes a `Failure`. Joining, cutting and intersecting are tried again with 0.00001 and 0.0001 mm first. Then:
+
+- later steps of the same body wait, all other bodies go on, also those of the same part;
+- the body keeps the last shape that was built to the end, and so does every body that uses it; both are marked as not up to date with the name of the step that failed;
+- the document stays as the member made it;
+- the window shows a strip above the 3D view: "Showing the last good model · Extrude 1 needs attention", the reason, and what to do. The tree and the timeline mark the step.
+
+**Not contained:** a wild pointer, a full stack or a signal inside Open CASCADE ends the app, as it did before. The work is then offered from the
+[recovery copy](files.md). A thread on macOS has a stack of 512 KB, against 8 MB of the main thread, so deep recursion fails there sooner. A step that never ends cannot be stopped either: the
+window stays usable and can save, but no further shape appears, and ending the app waits for it.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `src/core/eval/key.h` | `Hasher` and SHA-256 |
+| `src/core/eval/cache.h` | `Solid`, `Kept` and the `Cache` |
+| `src/core/eval/steps.h` | `Step`, the registry of types, `run()`, which contains exceptions, and the probe for tests |
+| `src/core/eval/plan.h` | From a document to bodies and steps |
+| `src/core/eval/evaluator.h` | `evaluate()`: states, last good shapes, meshes, and `advice()` |
+| `src/core/eval/worker.h` | The thread, the jobs and their events |
+| `src/core/eval/views.h` | The events and the view `rebuild` as JSON |
+| `src/core/kernel/retry.h` | `with_tolerances()` |
+| `src/shell/rebuild_mode.h` | `RebuildMode`, `LastGoodBanner` (SCR-MODEL-01.E5), and `RebuildLine`, the line at the lower edge of the toolbar, which comes after 300 ms |
+| `src/shell/rebuild_state.h` | Reads the view `rebuild`; the marks and their icons, also for the tree and the timeline |
+
+## Tests and times
+
+| Test | What it checks |
+|---|---|
+| `tests/core/eval_test.cpp`, `eval_cache_test.cpp` | R-HIST-001, R-HIST-003: which steps are computed, keys, the limit of the cache, failures, retries |
+| `tests/core/eval_worker_test.cpp` | R-HIST-002: 50 quick edits, events, dropped results, refusals, closing during a step |
+| `tests/shell/rebuild_test.cpp` | The window during a held rebuild: clicks, saving, another project, closing; banner, marks, progress line |
+| `tests/shell/viewport_rebuild_test.cpp` | The old model stays in the picture until the new one, and after a failure |
+| `tests/benchmarks/rebuild_benchmark_test.cpp` | 50 steps that each join a block to one body. It checks how many steps are computed and gives the times to the [comparison of times](ci.md) |
+
+Measured on a MacBook Pro with an M5 Pro, optimised, median of 10: a change in the first of 50 steps 757 ms (50 steps computed), in the last one 37 ms (1 step), from an empty cache 755 ms. Of
+that, about 40 % is the joining, a third Open CASCADE's check of every result and a tenth the merging of flat faces; the time of each grows with the body. During a rebuild of 1.5 s with
+real joins the window stood still for 2 ms at the longest; a tab, a menu and a tree row react within 1 ms while a step is held. The tests of this page run clean under the thread
+sanitizer, which does not see into Open CASCADE, and under the address sanitizer.
+
+## iPadOS and WebAssembly
+
+Threads are assumed on both. The [smoke builds](smoke-builds.md) contain only the core. iPadOS has threads like the Mac, with the same 512 KB of stack. The `wasm` build is made with
+`-pthread`, so a browser needs shared memory for it (a page served with COOP and COEP headers), and a thread has a stack of 2 MB there. There is no way to compute without a thread; if one cannot be
+started, the steps fail with that reason. That build does not work at present for another reason (issue 158), so this was not tried there.
+
+## Known limits
+
+- **R-HIST-001.C8:** under 1 s for 50 steps holds on a fast Mac with little to spare. On the hardware floor it is probably not met; no such runner exists.
+- **Some shapes are still computed on the thread of the window** (R-HIST-002.C1): finding the plane of a sketch on a face, and following projected edges, ask for the one body they need. It comes from the
+  shared cache when it was built before. For blocks that is below a millisecond; with costly steps it will be felt, and belongs on the thread then.
+- **One step per body.** Nothing but an extrude makes a shape yet, so chains, waiting steps, suppressing and the state "to check" are tested with steps made for the tests. No command switches a step off.
+- **Fix is disabled.** The window that repairs a step (DLG-MODEL-01) does not exist, and the button says so.
+- **No previews** (A-EVAL-1 P2) and no shape cache in the project file (U6).
+- A mesh in another fineness than that of the screen is made on the thread of the caller.

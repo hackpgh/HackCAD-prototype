@@ -4,7 +4,7 @@ title: Repeatable with a small cache
 verifies: [C6, C7]
 ---
 
-GoogleTest.
+GoogleTest `eval.gives_the_same_with_a_small_cache`; `eval.the_order_of_rebuilds_does_not_matter` compares rebuilds in different orders.
 
 **Given** the 50-step benchmark part.
 

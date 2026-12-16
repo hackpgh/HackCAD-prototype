@@ -15,18 +15,16 @@ memory and leak checks on Linux.
 ```mermaid
 flowchart TD
   shell["Shell, in C"] -->|"hc_execute(JSON)"| document["core::Document<br/><small>checks and keeps the settings</small>"]
-  bodies["core::shape<br/><small>finds the feature of a body</small>"]
-  shell -->|"hc_fetch_mesh(body, chord, angle)"| bodies
-  document -->|snapshot| bodies
-  bodies -->|profile, distance| feature["features::evaluate<br/><small>pure function</small>"]
+  document -->|"plan: steps with their values"| worker["eval::Worker<br/><small>on a thread of its own, with a cache</small>"]
+  worker -->|profile, distance| feature["features::evaluate<br/><small>pure function</small>"]
   feature --> extrude["kernel::extrude"]
   extrude -->|kernel::Shape| tessellate["kernel::tessellate"]
-  tessellate -->|kernel::Mesh| packed["hc_mesh<br/><small>plain arrays</small>"]
-  packed --> shell
+  tessellate -->|kernel::Mesh| results["the results on the screen"]
+  results -->|"hc_fetch_mesh: hc_mesh, plain arrays"| shell
 ```
 
-`hc_execute` only keeps the settings. The geometry is computed when a mesh is fetched, in the calling thread and again
-for every fetch, because there is no cache yet (A-EVAL-1).
+`hc_execute` only keeps the settings and asks for a rebuild. The geometry is computed on a thread of the core and kept in a cache:
+[Rebuilding the model](rebuilding.md).
 
 | File in `src/core/` | What it does |
 |---|---|
@@ -37,8 +35,10 @@ for every fetch, because there is no cache yet (A-EVAL-1).
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
 | `kernel/project.cpp` | Which two faces meet in an edge, and what an edge becomes on a plane ([Projected edges](projected-edges.md)) |
 | `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types |
+| `kernel/retry.h` | Trying an operation again with a wider tolerance |
 | `features/extrude.h` | The extrude feature: inputs and settings in, solid or reason out |
-| `bodies.h` | From a feature in the document to its shape |
+| `bodies.h` | The shape of one body at once, from the cache or computed, for [sketches on faces](sketches.md) and [projected edges](projected-edges.md) |
+| `eval/` | The steps, the cache and the thread ([Rebuilding the model](rebuilding.md)) |
 | `hc_api.cpp` | The C interface: keeps exceptions in, packs meshes |
 
 ## The boundary
@@ -61,14 +61,15 @@ is not closed.
 | `direction_in_plane` | The direction runs along the profile |
 | `bad_input` | Not a finite number, beyond 1 km, a piece shorter than 0.00001 mm, an arc whose three points lie on a line, a tolerance below 0.0001 mm, an angle outside 1° to 90° |
 | `empty_result` | A cut or intersection leaves nothing |
-| `kernel_failure` | Open CASCADE failed or made a faulty shape |
+| `kernel_failure` | Open CASCADE failed or made a faulty shape, also with the wider tolerances |
+| `out_of_memory` | There was not enough memory |
 
 Open CASCADE's check accepts outlines that touch at a corner or run back over themselves, so `corners_touch()` and
 `folds_back()` look for those first.
 
 ## Threads
 
-A `Shape` never changes, so several threads may use the same one. Two things in Open CASCADE would break that, and the
+Which thread calls the adapter is on [Rebuilding the model](rebuilding.md#who-owns-what). A `Shape` never changes, so several threads may use the same one. Two things in Open CASCADE would break that, and the
 adapter avoids both: it keeps a mesh inside the shape, so `tessellate()` works on a copy, and a boolean may widen the
 tolerances of its inputs, so `combine()` forbids it with `SetNonDestructive`.
 
@@ -101,5 +102,5 @@ face, so a caller first finds the number that belongs to a name.
   cut each other, in 300 random pairs. The surface area uses the plain method and was not compared there.
 - **Speed.** An outline of 1,000 straight pieces takes 0.2 s to extrude, one of 4,000 takes 1.7 s (Apple silicon): the check
   for crossings compares every pair.
-- **Not there yet:** the history of faces through an operation (A-KERN-1 P6), and a retry with a wider tolerance.
+- **Not there yet:** the history of faces through an operation (A-KERN-1 P6).
 - The memory checks cover HackCAD's code, not the inside of Open CASCADE.

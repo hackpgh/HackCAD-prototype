@@ -183,8 +183,7 @@ only keeps that place out of the list of other uses; the host then calls `setFor
   with extrudes until there are shells.
 - **One refusal more.** Deleting with "its value now" is refused, with the reason, when a plain number is used as a number in one place
   and as a length in other units in another: no single text would keep every size.
-- **No history with a cache.** Features without a changed value are kept as they are, but there is no evaluator that rebuilds from the
-  first changed feature on (R-PRM-003 C5). TC-3 therefore checks which features are replaced, not a cache.
+- **From the first changed step on** (R-PRM-003.C5) is the work of the [evaluator](rebuilding.md): a changed parameter computes only the steps whose values it changes, and those after them. TC-3 checks both with extrudes.
 - **A preview of the model** while somebody types is there only for a shape that is being drawn (R-PRM-006 C3).
 - **Going to a use** selects the body of an extrude. Its field can be shown when there is a dialog for it (#29, R-PRM-008 C3).
 - **Offset with a formula.** The copy goes to the side that a positive number means; a formula that comes to less than 0 is refused.

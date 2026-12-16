@@ -1,8 +1,8 @@
 ---
 title: "Requirements: History and rebuild"
-spec_version: 0.2.0
+spec_version: 0.10.11
 status: draft
-updated: 2026-12-14
+updated: 2026-12-16
 page_id: REQ.HIST
 ---
 
@@ -10,11 +10,11 @@ page_id: REQ.HIST
 
 ### R-HIST-001 — Rebuild from the first changed step, reusing cached results
 
-**Requirement.** A part is rebuilt by running its steps in order. Each step is a pure function: it gets the shape so far, the faces and edges it refers to, and its parameter values, and returns a new shape together with the names of its faces. It reads nothing else. Each result is stored under a hash (at least 128 bits) of everything that went in: step type and version, values, references, the hashes of its inputs and the version of the kernel adapter. After an edit, only steps with a new hash are evaluated; the rest come from the cache, and other parts are not touched. A suppressed step, or one whose condition is off, hands its input on unchanged. The same document always gives the same names, counts and volume. The cache holds 512 MB by default (assumed) and drops the least recently used results first, which costs time but never changes a result. A part with 50 steps rebuilds completely in under 1 s on the hardware floor (8 GB RAM, integrated GPU).
+**Requirement.** A part is rebuilt by running the steps of each of its bodies in order. Until features can change a body, every extrude is a body of its own. Each step is a pure function: it gets the shape so far, the faces and edges it refers to, and its parameter values, and returns a new shape together with the names of its faces. It reads nothing else. Each result is stored under a hash (at least 128 bits) of everything that went in: step type and version, values, references, the hashes of its inputs and the versions of the kernel adapter and of the kernel. Values are in mm and degrees, so changing the units shown changes no hash; the name of a step is not part of it either. After an edit, only steps with a new hash are evaluated; the rest come from the cache, and other bodies are not touched. A failure is kept like a shape, so a step that cannot work is not tried again and again. A suppressed step, or one whose condition is off, hands its input on unchanged. The same document always gives the same names, counts and volume. One cache serves all projects of the app. It holds 512 MB by default (assumed; triangles are counted exactly, shapes are estimated) and drops the least recently used results first, which costs time but never changes a result. A part with 50 steps rebuilds completely in under 1 s on the hardware floor (8 GB RAM, integrated GPU).
 
 **Rationale.** Pure steps can be tested alone, cached safely and cancelled at any time (SRC-15#p44, SRC-15#p57). Naming depends on repeatable evaluation. Including the step version and the kernel version in the key prevents a file opened in a newer HackCAD from using results of an older one.
 
-**Verification.** A counter shows which steps ran after an edit; repeated evaluations are compared; the 50-step part is timed by the CI benchmarks.
+**Verification.** A counter shows which steps ran after an edit; repeated evaluations are compared; the 50-step part is timed by the CI benchmarks against their own earlier times. Whether it takes under 1 s on the hardware floor is not measured: no such runner exists. On a fast Mac, 50 joins to one growing body take about 0.76 s, a change in the last step 0.04 s.
 
 ---
 
@@ -22,11 +22,15 @@ page_id: REQ.HIST
 
 **Requires:** R-HIST-001
 
-**Requirement.** Rebuilding never runs on the thread that calls the core, so the window stays responsive. When a newer edit arrives, the running job for that document is stopped: before its next step, or within 100 ms if a step is in progress and the kernel allows it (assumed); a long kernel call finishes first, and its result is thrown away. Steps that were already finished stay in the cache. The shell is told when a job starts, when each step is done, and when the job ends or is cancelled, always with the job number and the document revision. A rebuild is published as a whole: the shell shows the old model until the complete new one is ready.
+**Requirement.** Rebuilding never runs on the thread that calls the core, so the window stays responsive. When a newer edit arrives, the running job for that document is stopped before its next step. The kernel cannot be interrupted, so a step in progress finishes first, however long it takes, and only then the newer job starts; what the outdated step made goes to the cache and nowhere else. Steps that were already finished stay in the cache. The shell is told when a job starts, when each step is done, and when the job ends or is cancelled, always with the job number and the document revision. A rebuild is published as a whole: the shell shows the old model until the complete new one is ready. An edit that changes no step, such as the name of a part or a sketch that nothing uses, starts no job.
+
+The results change only when the caller fetches the events or waits, so the numbers of faces and edges never change behind its back. A command that names a face or an edge, such as a sketch on a face or a projected edge, needs the bodies as they are now. It waits at most 100 ms for them (assumed) and is then refused with "The model is still being rebuilt. Try again when that is done."; it is also refused when the body has been replaced since the caller looked. Scripts, the command line and tests wait with one function.
+
+Saving, undoing, switching workspaces and closing need no rebuild. A save writes the document, which is complete at every moment. Closing the app waits for the step in progress, because a thread inside the kernel cannot be ended safely.
 
 **Rationale.** Dragging produces many edits a second. Only the last one matters, and showing half-finished results would look like a broken model (SRC-15#p42, SRC-15#p45).
 
-**Verification.** A test sends 50 edits in quick succession and looks at the events and the published models.
+**Verification.** A test sends 50 edits in quick succession and looks at the events and the published models. Steps are held by the test, not by a clock, so that slow machines give the same result.
 
 ---
 
@@ -34,9 +38,9 @@ page_id: REQ.HIST
 
 **Requires:** R-HIST-001
 
-**Requirement.** Each step is in one of five states: built; check (built, but a face or edge was matched by likeness); failed; not built, because an earlier step failed; or suppressed. Any exception from the kernel, and any result that is empty or not a valid closed solid, becomes an error with a code, the measured values and the faces or edges involved. Before giving up, booleans, fillets and shells are tried again with a tolerance of 1e-5 mm and then 1e-4 mm (assumed). A failed step stops its own part only: later steps of that part are marked not built and are not attempted, and other parts carry on. A part that uses the failed part keeps its last good input and is marked as not up to date. The screen keeps the last model that was built to the end, with the banner "Showing the last good model". Everything that reads the part, such as an exporter, is told that it is not up to date and which step failed. A failure never changes the document.
+**Requirement.** Each step is in one of five states: built; check (built, but a face or edge was matched by likeness); failed; not built, because an earlier step failed; or suppressed. Any exception from the kernel, and any result that is empty or not a valid closed solid, becomes an error with a code, the measured values and the faces or edges involved. Before giving up, booleans, fillets and shells are tried again with a tolerance of 1e-5 mm and then 1e-4 mm (assumed). A failed step stops its own body only: later steps of that body are marked not built and are not attempted, and other bodies carry on, also those of the same part. A body that uses the failed one keeps its last good shape and is marked as not up to date. The screen keeps the last model that was built to the end, with the banner "Showing the last good model", which names the first failed step, its reason and what to do. A body that never had a shape cannot be shown, so the banner then says only which step needs attention. Everything that reads the body, such as an exporter, is told that it is not up to date and which step failed. A failure never changes the document.
 
-**Rationale.** The sources ask for kernel errors to be caught per step and for the model to stay usable (SRC-15#p57, SRC-15#p61, SRC-16#p14). The "not up to date" flag matters because an old shape on screen must not be exported or milled as if it were the current one. A crash inside the kernel that cannot be caught is handled by replaying the command log after a restart (F-APP-2).
+**Rationale.** The sources ask for kernel errors to be caught per step and for the model to stay usable (SRC-15#p57, SRC-15#p61, SRC-16#p14). The "not up to date" flag matters because an old shape on screen must not be exported or milled as if it were the current one. Every exception is caught, also of HackCAD's own code and when memory runs out. A crash inside the kernel that raises none, such as a wild pointer or a full stack, ends the app and is handled by replaying the command log after a restart (F-APP-2).
 
 **Verification.** Faults are injected at each step; states, display shape and document are checked.
 
@@ -257,4 +261,6 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
+| 0.2.0 | 2026-12-14 | Page created |
 | 0.2.0 | 2026-12-14 | Page created |

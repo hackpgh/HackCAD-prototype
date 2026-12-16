@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.8.10
+spec_version: 0.10.11
 status: draft
-updated: 2026-12-15
+updated: 2026-12-16
 page_id: REQ.TYPE
 ---
 
@@ -231,6 +231,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.8.10 | 2026-12-15 | as built (#157): the width below which the side panels become rails grows with the interface scale |
 | 0.8.9 | 2026-12-15 | as built (#156): headers of all groups stay on the bar and shrunk names get shorter before a tool goes into More, Option (Alt) + Enter; TC-1 checks every Electronics tool after the Option-click, since eight headers leave no room for it before; tool names on a Mac were 10 pt, not 13 pt |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-2 does not judge the time in the simulator |
@@ -239,6 +240,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.10 | 2026-12-15 | as built (#157): the width below which the side panels become rails grows with the interface scale |
 | 0.8.9 | 2026-12-15 | as built (#156): headers of all groups stay on the bar and shrunk names get shorter before a tool goes into More, Option (Alt) + Enter; TC-1 checks every Electronics tool after the Option-click, since eight headers leave no room for it before; tool names on a Mac were 10 pt, not 13 pt |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-2 does not judge the time in the simulator |
 | 0.8.3 | 2026-12-15 | as built (#155): the cause was also a 10 pt font that macOS gives to tool buttons; how the test measures |

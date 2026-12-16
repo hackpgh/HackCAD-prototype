@@ -15,7 +15,7 @@ Windows and about 300 ms on Linux. Windows and Linux with graphics hardware have
 
 ```mermaid
 flowchart TD
-  core["hackcad_core"] -->|"events, hc_fetch_mesh"| project["Project<br/><small>featuresChanged()</small>"]
+  core["hackcad_core"] -->|"events, hc_fetch_mesh"| project["Project<br/><small>bodiesChanged()</small>"]
   project --> viewport["Viewport<br/><small>SCR-SHELL-02.E7</small>"]
   viewport --> scene["render::Scene<br/><small>bodies, search</small>"]
   viewport --> camera["render::Camera"]
@@ -278,7 +278,7 @@ Without a device the programs that need one are reported as skipped, with the re
 - The axis widget was tested with made events; its names were not yet heard with a screen reader.
 - A drawing shows no selection yet, because there are no drawings.
 - A-REND-1.K2: no lighter meshes for large models.
-- A-UI-1.K2: meshes are fetched on the thread of the user interface, because the core allows only one thread. A large body holds up the window.
+- A-UI-1.K2: meshes are made on the [thread of the core](rebuilding.md), but copied and given to the graphics card on that of the window. A very large body still holds it up for that long.
 - The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. Names for every face come with the kernel's history of faces (issue 28).
 - Two bodies with a common face flicker or show either one, because nothing joins them.
 - Not built: the bottom view's label and marker, display modes, and stepping through faces with the arrow keys (SCR-SHELL-06.E3 to E6 and A1).

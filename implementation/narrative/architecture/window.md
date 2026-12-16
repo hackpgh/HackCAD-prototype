@@ -57,6 +57,7 @@ flowchart TD
 | `status_bar.h`, `click_label.h` | Save state, units, what is selected, one message: that of the mode, then for 5 s the time of a rebuild. `ClickLabel` is the text that can be clicked, also with the keyboard |
 | `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
 | `sketch_command.h` | `newId()` and `commandText()`: the text of a command and the ID that groups a drag or a tool's commands into one undo step |
+| `rebuild_mode.h`, `rebuild_state.h` | [Rebuilding the model](rebuilding.md): the banner of the last good model, the progress line, and the marks in the tree and the timeline |
 | `sketch_note.h` | `SketchNote`: what the hint bar says for 4 s about something that just happened in a sketch (UXR-SKETCH-003 C2) |
 | `steady_scroll_area.h` | `SteadyScrollArea`, which dialogs use; see [Interface scale](#interface-scale) |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
@@ -309,6 +310,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
 | `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live, up and down, and opened so: nothing cut off or overlapping, dialogs the same to the pixel; what scrolls, made larger and smaller to the same size, over a range of widths; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion. Runs a second time with letters 30 % further apart, as other systems have wider ones |
+| `rebuild_test` | The window during a rebuild, and what it says of a step that failed |
 | `status_bar_test` | What is selected, areas and lengths, the message and the time of a rebuild, shortened texts |
 
 `tests/shell/answer.h` presses the buttons of questions and cancels one that nobody expected, so a test fails instead of waiting. The dialogs for
@@ -321,7 +323,6 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 
 ## Known limits
 
-- **R-TYPE-004.C7:** the core works on the thread of the window, so a long rebuild holds it up. A background core comes with issue 27.
 - **Start screen:** templates, samples and the tutorial are shown but cannot be used. The list of the last projects has one picture for all, and
   does not mark missing files. Dropping a file on the window does nothing. "Open last autosave" is not offered for a damaged file.
 - **Regions with little in them:** the command search has no help topics and no library items, the library names the shelves of the type or tool set and has nothing on them,

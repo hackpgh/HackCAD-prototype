@@ -40,7 +40,7 @@ flowchart TD
 | `manifest.json` | Format version, app version, units, the [project type](units-and-types.md) and the built-in type it is based on, the added tool sets (`toolSets`, only when there are any), title, author, licence |
 | `document.json` | Parts and features |
 | `library/` | An empty folder in a new file; what is in it is kept |
-| `cache/` | Dropped, since nothing reads or makes it yet |
+| `cache/` | Dropped. The [cache of shapes](rebuilding.md) is in memory only, so a file that is opened is built anew |
 | anything else, also `thumb.png` | Kept as it is in the archive |
 
 - **Equal projects give equal bytes.** JSON has one member per line in alphabetical order, with LF, and the archive has a fixed

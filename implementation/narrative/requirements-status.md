@@ -4,14 +4,16 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (24)
+## Partly implemented (26)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-APP-026 | Scale, themes, contrast and motion | 0.2.0 | 0.2.0 | 2026-12-15 | #157 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-14 | #12 |
-| R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
+| R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
+| R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
+| R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #22 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
@@ -33,7 +35,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (303)
+## Not started (300)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -202,9 +204,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-033 | Close an opening with a light diffuser | — | 0.2.0 |  |  |
 | R-FEAT-034 | Add a lip and groove to halves that are already split | — | 0.2.0 |  |  |
 | R-FEAT-035 | Combine bodies in a part | — | 0.2.0 |  |  |
-| R-HIST-001 | Rebuild from the first changed step, reusing cached results | — | 0.2.0 |  |  |
-| R-HIST-002 | Rebuild in the background and drop outdated jobs | — | 0.2.0 |  |  |
-| R-HIST-003 | Contain failures and keep the last good model | — | 0.2.0 |  |  |
 | R-HIST-004 | Name faces and edges by how they were made | — | 0.2.0 |  |  |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | — | 0.2.0 |  |  |
 | R-HIST-006 | Repair a lost or likely reference | — | 0.2.0 |  |  |
@@ -341,7 +340,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (57)
+## Implemented (58)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -370,6 +369,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-PRM-001 | Names, values and formulas | 0.8.1 | 0.8.1 | 2026-12-15 | #159 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
+| R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |
 | R-PRM-005 | The Parameters panel | 0.10.10 | 0.10.10 | 2026-12-16 | #22 |
 | R-PRM-007 | Make a parameter from sizes that exist already | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-011 | Copy a set of parameters between projects | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
@@ -395,7 +395,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
-| R-TYPE-004 | Main window with fixed regions | 0.8.10 | 0.8.10 | 2026-12-15 | #168 |
+| R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.8.9 | 0.8.9 | 2026-12-15 | #156 |

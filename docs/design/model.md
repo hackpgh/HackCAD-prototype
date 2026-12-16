@@ -731,7 +731,11 @@ WindowWithStates(title: "parts-tray — HackCAD") window: {
 
 **Kind:** — · **Use cases:** [UC-MODEL-02](#uc-model-02) · **Status:** draft
 
-**Purpose.** The Model workspace is the everyday view: tree on the left, viewport in the middle, properties on the right, history below. This item covers only what modelling adds to the common window frame.
+**Purpose.**
+
+The Model workspace is the everyday view: tree on the left, viewport in the middle, properties on the right, history below. This item covers only what modelling adds to the common window frame.
+
+The banner takes its own strip instead of covering the model, because the view is a native window that other controls cannot lie over. It speaks for every part of the project, not only an active one, so that no failure goes unseen.
 
 **Mockup.**
 
@@ -810,9 +814,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **States.**
 
 - empty part: the viewport shows the three origin planes and "Click a plane and press S to sketch, or drag in a part from the library".
-- rebuilding: a thin progress line under the toolbar after 300 ms; the model stays usable.
-- a step failed: E5; the tree marks the part with a warning triangle.
-- a step was matched by likeness: no banner; the tree marks the part with an amber exclamation circle and the status bar says "1 step to check".
+- rebuilding: a thin progress line at the lower edge of the toolbar after 300 ms, filled by the steps that are done; the model stays usable.
+- a step failed: E5; the tree marks the part and the step with a warning triangle, and the steps that wait for it with a dashed circle; the tooltips give the reason.
+- a step was matched by likeness: no banner; the tree marks the part with an amber exclamation circle and the status bar says "1 step to check"; while another step has failed it is not said.
 
 **Elements.**
 
@@ -824,7 +828,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Body row menu | right-click a body | Rename, Hide, Make a copy, Combine…, Split…, Delete. |
 | Toolbar | tools that fit the selection, in the order of the project type | with nothing selected it shows Sketch, Extrude, Revolve, Fillet, Hole, Shell, Pattern, Mirror, Insert part. |
 | Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds. |
-| Last good model banner | above the viewport while a step of the active part is not built | "Showing the last good model · Shell 1 needs attention", with Fix. |
+| Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | "Showing the last good model · Shell 1 needs attention", under it the reason and what to do, with Fix; for several failed steps "Shell 1 and 2 more need attention"; without a last good model only "Shell 1 needs attention". |
 | Properties panel | the active tool or the selected step | fields, then OK and Cancel. |
 
 </div>
@@ -833,7 +837,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 - entry: the Model tab, or Ctrl/Cmd+1.
 - selecting a face, a body or a step selects it everywhere: tree, viewport and History bar.
-- Fix in E5 opens DLG-MODEL-01 for the first failed step.
+- Fix in E5 opens DLG-MODEL-01 for the first failed step; until that dialog exists, Fix is disabled and its tooltip says so.
 
 ### SCR-MODEL-02 History bar { #scr-model-02 }
 

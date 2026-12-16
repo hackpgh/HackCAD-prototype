@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.8
+spec_version: 0.10.11
 status: draft
 updated: 2026-12-16
 page_id: ARCH.1
@@ -140,7 +140,7 @@ The only door into the core. Every shell (the Qt app now, the iPad slices and th
 
 The functions are declared in one header, `hackcad/hc_api.h`, and start with `hc_`. Commands, events and queries are UTF-8 JSON described by `hc_schema.json` beside the header in the code repository. That file is built into the core, which checks every command against it; meshes are plain binary arrays, because they are large. Lengths cross the interface in millimetres and angles in degrees (assumed: the sources do not fix the interface units); a value the user typed also travels as its original expression, such as `3 in + 5 mm`.
 
-Commands that only change intent return at once. Geometry is computed on the core's worker threads and announced later by events, so a shell polls events from its own loop and never waits inside a call. The contract tests call these functions directly and check every command and event against the schema (SRC-15#p59).
+Commands that only change intent return at once. Geometry is computed on the core's worker threads and announced later by events, so a shell polls events from its own loop, when the core has woken it, and never waits inside a call. Shapes, meshes and measures change for the caller only with those events. The contract tests call these functions directly and check every command and event against the schema (SRC-15#p59).
 
 **Level.** component · **Realizes.** F-APP-1, F-APP-2
 
@@ -183,11 +183,12 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | U18 | uses A-ELEC-2 — automatic layout and routing |
 | U19 | uses A-HELP-1 — hints, error coach and tutorial state |
 | U20 | uses A-RPT-1 — builds and sends problem reports |
+| P18 | provides: `hc_on_rebuild` and `hc_wait_rebuild` — wake the thread of a shell when a rebuild has news, and wait for a rebuild up to a given time, for callers without a window |
 | K1 | Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface |
 | K2 | A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message |
 | K3 | The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON |
 | K4 | Every command, event and query MUST validate against the published schema, and the schema version MUST change when a message changes shape |
-| K5 | `hc_execute` MUST NOT block on a geometry rebuild; the result is announced by an event |
+| K5 | `hc_execute` MUST NOT block on a geometry rebuild; the result is announced by an event. Only a command that names a face or an edge of a body waits for one, for at most 100 ms, and then returns `HC_BUSY` |
 | K6 | All functions for one context MUST be called from one thread; the core does its own threading behind them |
 
 ---
@@ -917,6 +918,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.7 | 2026-12-16 | as built: how a screen is opened by the tests that look at all screens is registered in one file per screen (#171) |
 | 0.10.6 | 2026-12-16 | as built (#18): the arrows (one for each direction, at most 12, none for a size), the words in the hint bar, Lock position on a shape or an empty place, the rebuild time after the message of the status bar, and what the solver says of whole shapes |
@@ -933,6 +935,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.7 | 2026-12-16 | as built: how a screen is opened by the tests that look at all screens is registered in one file per screen (#171) |
 | 0.10.6 | 2026-12-16 | as built (#18): the arrows (one for each direction, at most 12, none for a size), the words in the hint bar, Lock position on a shape or an empty place, the rebuild time after the message of the status bar, and what the solver says of whole shapes |
 | 0.10.5 | 2026-12-16 | as built (#172): the modes of the workspace say for themselves what the hint bar, the properties panel, the bars, Esc, the search and the menus show; the window asks them and names none |

@@ -56,6 +56,7 @@ These are refused, with the reason in the hint bar:
 | A face beside it has no name, or two edges have the same name | HackCAD cannot keep track of this edge yet |
 | The line where a round face closes on itself | This line only closes a round face. Pick an edge between two faces |
 | In the sketch already | This edge is projected already |
+| While the body is [being rebuilt](rebuilding.md#who-may-wait) | The model is still being rebuilt. Try again when that is done. |
 
 ## Following the source
 

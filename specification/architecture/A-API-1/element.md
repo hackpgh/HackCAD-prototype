@@ -2,14 +2,14 @@
 id: A-API-1
 title: C interface
 status: active
-version: 0.5.0
-rev: 5
+version: 0.10.11
+rev: 6
 page: ARCH.1
 slot: elements
 order: 1
 level: component
 realizes: [F-APP-1, F-APP-2]
-hash: 1a04b90251ec
+hash: 37a1fb5bf3fd
 refs: [A-ASM-1, A-CAM-1, A-CAM-2, A-CAM-3, A-DOC-1, A-DRW-1, A-ELEC-1, A-ELEC-2, A-EVAL-1, A-FILE-1, A-HELP-1, A-LIB-1, A-MOT-1, A-PRM-1, A-PROF-1, A-PRT-1, A-RPT-1, A-SOLV-1, A-WOOD-1, A-XCH-1]
 ---
 
@@ -50,9 +50,10 @@ U17: uses A-ELEC-1 — netlist, boards and wiring
 U18: uses A-ELEC-2 — automatic layout and routing
 U19: uses A-HELP-1 — hints, error coach and tutorial state
 U20: uses A-RPT-1 — builds and sends problem reports
+P18: provides: `hc_on_rebuild` and `hc_wait_rebuild` — wake the thread of a shell when a rebuild has news, and wait for a rebuild up to a given time, for callers without a window
 K1: Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface
 K2: A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message
 K3: The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON
 K4: Every command, event and query MUST validate against the published schema, and the schema version MUST change when a message changes shape
-K5: `hc_execute` MUST NOT block on a geometry rebuild; the result is announced by an event
+K5: `hc_execute` MUST NOT block on a geometry rebuild; the result is announced by an event. Only a command that names a face or an edge of a body waits for one, for at most 100 ms, and then returns `HC_BUSY`
 K6: All functions for one context MUST be called from one thread; the core does its own threading behind them

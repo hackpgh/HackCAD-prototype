@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.5.0 r5 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.10.11 r6 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -246,9 +246,9 @@ R-FEAT-032 | requirements | active | 0.2.0 r0 | REQ.FEAT | Print a zigzag spring
 R-FEAT-033 | requirements | active | 0.2.0 r0 | REQ.FEAT | Close an opening with a light diffuser
 R-FEAT-034 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add a lip and groove to halves that are already split
 R-FEAT-035 | requirements | active | 0.2.0 r0 | REQ.FEAT | Combine bodies in a part
-R-HIST-001 | requirements | active | 0.2.0 r0 | REQ.HIST | Rebuild from the first changed step, reusing cached results
-R-HIST-002 | requirements | active | 0.2.0 r0 | REQ.HIST | Rebuild in the background and drop outdated jobs
-R-HIST-003 | requirements | active | 0.2.0 r0 | REQ.HIST | Contain failures and keep the last good model
+R-HIST-001 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild from the first changed step, reusing cached results
+R-HIST-002 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild in the background and drop outdated jobs
+R-HIST-003 | requirements | active | 0.10.11 r1 | REQ.HIST | Contain failures and keep the last good model
 R-HIST-004 | requirements | active | 0.2.0 r0 | REQ.HIST | Name faces and edges by how they were made
 R-HIST-005 | requirements | active | 0.2.0 r0 | REQ.HIST | Find each reference again after a rebuild, or say that it is a guess
 R-HIST-006 | requirements | active | 0.2.0 r0 | REQ.HIST | Repair a lost or likely reference
@@ -379,7 +379,7 @@ R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch sh
 R-TYPE-001 | requirements | active | 0.4.4 r1 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
-R-TYPE-004 | requirements | active | 0.8.10 r1 | REQ.TYPE | Main window with fixed regions
+R-TYPE-004 | requirements | active | 0.10.11 r2 | REQ.TYPE | Main window with fixed regions
 R-TYPE-005 | requirements | active | 0.2.0 r0 | REQ.TYPE | Workspace tabs keep everything
 R-TYPE-006 | requirements | active | 0.4.5 r1 | REQ.TYPE | Toolbar: tool sets and selection
 R-TYPE-007 | requirements | active | 0.2.0 r0 | REQ.TYPE | Change the type, add tool sets, show all tools
