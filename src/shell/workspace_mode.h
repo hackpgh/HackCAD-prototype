@@ -137,7 +137,7 @@ struct ModeHost {
     Timeline &timeline;
     WorkspaceModes &modes;
     QObject &owner; ///< The modes are its children.
-    QBoxLayout &bars; ///< Under the toolbar; the frame shows one of them.
+    std::function<void(QWidget *)> addBar; ///< Puts the bar of a mode under the toolbar; the frame shows one of them.
     QBoxLayout &aboveView; ///< Banners over the view, at the top.
     QBoxLayout &hintRow; ///< After the hint.
     QBoxLayout &properties; ///< In the properties panel, above the free space.

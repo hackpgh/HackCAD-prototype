@@ -18,7 +18,7 @@ SketchPart::SketchPart(const ModeHost &host)
     m_mode->setParent(this);
     setParent(&host.owner);
     m_bar = new SketchBar;
-    host.bars.addWidget(m_bar);
+    host.addBar(m_bar);
     m_lostFace = new LostFaceBanner;
     host.aboveView.insertWidget(0, m_lostFace);
     m_marks = new MarkToggle(host.settings);

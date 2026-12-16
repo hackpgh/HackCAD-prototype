@@ -77,14 +77,10 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(makeTop());
-    m_bars = new QVBoxLayout; // the toolbar, and the bar of each mode that is open instead of it
-    m_bars->setContentsMargins(0, 0, 0, 0);
-    m_bars->setSpacing(0);
-    layout->addLayout(m_bars);
     m_toolBar = new ToolBar(project, types, tools);
     m_toolBar->setShrunk(settings.shrunkGroups());
     m_toolBar->setAll(settings.showsAllTools());
-    m_bars->addWidget(m_toolBar);
+    layout->addWidget(m_toolBar);
     m_search = new CommandSearch(project, types, settings, tools, this);
     m_search->setMore([this] {
         QList<SearchEntry> entries;
@@ -130,7 +126,9 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     m_hintRow = hintRow;
     m_propertiesFrame = properties;
     m_propertiesLayout = static_cast<QBoxLayout *>(properties->layout());
-    buildModes({project, settings, selection, tools, *m_viewport, *m_tree, *m_timeline, m_modes, *this, *m_bars, *middle, *hintRow,
+    // Beside the toolbar in this very layout: one inside it would keep an old smallest width when the letters or the tools change.
+    const auto addBar = [this, layout](QWidget *bar) { layout->insertWidget(layout->indexOf(m_area), bar); };
+    buildModes({project, settings, selection, tools, *m_viewport, *m_tree, *m_timeline, m_modes, *this, addBar, *middle, *hintRow,
                 *static_cast<QBoxLayout *>(properties->layout()), [this] { setWorkspace(Model); }});
     m_modes.onChange([this] { showModes(); });
     connect(m_toolBar, &ToolBar::setChanged, this, [this] {
@@ -298,7 +296,11 @@ void WorkspaceFrame::arrangeFocus() {
         return found;
     };
     QList<QWidget *> roots; // in the order of Tab; the deepest root that holds a widget is its region
-    roots << widgetsOf(m_bars) << m_tree << widgetsOf(m_aboveView, m_viewport);
+    roots << m_toolBar;
+    for (const auto *mode : m_modes.all())
+        if (auto *bar = mode->bar())
+            roots << bar;
+    roots << m_tree << widgetsOf(m_aboveView, m_viewport);
     roots << m_viewport;
     for (auto *widget : widgetsOf(m_hintRow))
         roots << widget;

@@ -4,6 +4,7 @@
 #include "theme.h"
 #include "tool_bar.h"
 #include "workspace_frame.h"
+#include "workspace_mode.h"
 
 #include <QAction>
 #include <QLabel>
@@ -132,6 +133,7 @@ private slots:
     void unbuiltToolsSaySo();
     void textIsAsLargeAsTheSystems();
     void theBarGrowsWithItsFont();
+    void theSmallestWidthIsNeverAnOldOne();
     void smallTextHasALimit();
     void unusableToolsAreReadable_data();
     void unusableToolsAreReadable();
@@ -352,6 +354,38 @@ void ToolBarTest::theBarGrowsWithItsFont() {
         app.showAll();
         QApplication::processEvents();
     }
+}
+
+// The smallest width of the window follows the letters in the first round of events, with any tools, and the bars of the modes
+// that are not open have no part in it (#172).
+void ToolBarTest::theSmallestWidthIsNeverAnOldOne() {
+    const AppFont font;
+    App app({u"motion"_s, u"electronics"_s});
+    const auto width = [&app] { return app.window.minimumSizeHint().width(); };
+    const auto settled = [&width] {
+        for (int i = 0; i < 5; ++i) // what one round of events asks for comes in the next
+            QApplication::processEvents();
+        return width();
+    };
+    for (const bool all : {true, false}) {
+        app.showAll(); // on, then off
+        settled();
+        for (const double points : {20.0, 13.0, 32.0, font.usual.pointSizeF(), 20.0, 32.0}) {
+            font.set(points);
+            const int soon = width(), later = settled();
+            QVERIFY2(soon == later, qPrintable(u"%1 pt, all tools %2: %3, then %4"_s.arg(points).arg(all).arg(soon).arg(later)));
+        }
+    }
+    const int before = settled();
+    int closed = 0;
+    for (const auto *mode : app.window.frame().modes().all())
+        if (auto *bar = mode->bar()) {
+            QVERIFY(!mode->isOpen());
+            bar->setMinimumWidth(5000);
+            ++closed;
+        }
+    QVERIFY(closed > 0);
+    QCOMPARE(settled(), before);
 }
 
 // R-TYPE-016 C3, the size that a hover card will use: 1.5 pt smaller, down to the small text of the system.
