@@ -10,12 +10,15 @@
 #include "sketch_mode.h"
 #include "theme.h"
 #include "workspace_frame.h"
+#include "wrapped_label.h"
 
 #include <QAbstractButton>
 #include <QDir>
 #include <QLabel>
 #include <QLayout>
 #include <QPushButton>
+#include <QScopeGuard>
+#include <QScrollArea>
 
 #include <functional>
 #include <utility>
@@ -38,6 +41,8 @@ private slots:
     void aCandidateIsOutlined();
     void itFits_data();
     void itFits();
+    void itKeepsClear_data();
+    void itKeepsClear();
     void itsColoursAreSeen();
     void pictures();
 };
@@ -339,6 +344,86 @@ void ViewportRepairTest::itFits() {
     }
 }
 
+void ViewportRepairTest::itKeepsClear_data() {
+    QTest::addColumn<QSize>("size");
+    QTest::addColumn<int>("scale");
+    QTest::addColumn<QString>("name");
+    const std::pair<const char *, QString> names[] = {
+        {"short names", {}},
+        {"long names", u"Holder for the left half of the upper lid with two hinges and a lock that closes by itself"_s},
+        {"names without spaces", u"Holder_for_the_left_half_of_the_upper_lid_with_two_hinges_and_a_lock_that_closes_by_itself"_s}};
+    for (const auto size : {QSize(1024, 640), QSize(1280, 800)})
+        for (const int scale : {100, 150, 200})
+            for (const auto &[what, name] : names)
+                QTest::addRow("%dx%d at %d, %s", size.width(), size.height(), scale, what) << size << scale << name;
+}
+
+// Whatever letters a system has and however long the names are: the card covers neither the widget in the corner nor its buttons, its own
+// buttons are whole, and each text is whole or says the rest in its tooltip and to a screen reader.
+void ViewportRepairTest::itKeepsClear() {
+    QFETCH(const QSize, size);
+    QFETCH(const int, scale);
+    QFETCH(const QString, name);
+    const auto usual = QApplication::font();
+    const auto back = qScopeGuard([&] { QApplication::setFont(usual); });
+    Broken on(doubtAnEdge, size);
+    if (!name.isEmpty())
+        for (const auto *step : {"sketch-1", "extrude-1"})
+            QVERIFY(runCommand(on.project, "rename_feature", R"({"feature":")" + QByteArray(step) + R"(","name":")" + name.toUtf8() + step + R"("})"));
+    setInterfaceScale(scale);
+    on.window.resize(size);
+    on.settle();
+    on.open();
+    auto &card = on.card();
+    for (int percent = 100; percent <= 220; percent += 40) {
+        auto letters = QApplication::font();
+        letters.setLetterSpacing(QFont::PercentageSpacing, percent);
+        QApplication::setFont(letters);
+        on.view.resize(on.view.size() - QSize(1, 0)); // the window has no reason to place the card again
+        for (int i = 0; i < 5; ++i)
+            QApplication::processEvents();
+        const auto place = card.geometry(), corner = on.view.corner().geometry();
+        const auto told = u"letters of %1 %: card %2,%3 %4x%5, corner %6,%7 %8x%9"_s.arg(percent).arg(place.x()).arg(place.y()).arg(place.width()).arg(place.height())
+                              .arg(corner.x()).arg(corner.y()).arg(corner.width()).arg(corner.height()) + u" in %1x%2: "_s.arg(on.view.width()).arg(on.view.height());
+        QVERIFY2(on.view.rect().contains(place), qPrintable(told));
+        QVERIFY2(!place.intersects(corner), qPrintable(told));
+        QList<std::pair<QRect, QString>> parts;
+        for (const auto *one : card.findChildren<QWidget *>()) {
+            const auto *label = qobject_cast<const QLabel *>(one);
+            const auto *button = qobject_cast<const QAbstractButton *>(one);
+            if (!one->isVisible() || !(label || button))
+                continue;
+            const auto text = label ? label->text() : button->text();
+            const auto *scroll = card.findChild<QScrollArea *>();
+            const bool scrolls = scroll && scroll->widget()->isAncestorOf(one);
+            const auto &within = scrolls ? *scroll->widget() : static_cast<const QWidget &>(card);
+            const QRect at(one->mapTo(&within, QPoint()), one->size());
+            QVERIFY2(within.rect().contains(at), qPrintable(told + text));
+            parts.append({scrolls ? at.translated(0, card.height()) : at, text + one->objectName()}); // what scrolls passes below the title
+            if (button && button->isEnabled()) { // the keyboard brings each of them into view
+                const_cast<QAbstractButton *>(button)->setFocus(Qt::TabFocusReason);
+                QVERIFY2(button->visibleRegion().boundingRect() == button->rect(), qPrintable(told + parts.last().second));
+            }
+            if (label && label->wordWrap())
+                QVERIFY2(label->height() >= label->heightForWidth(label->width()) && label->accessibleName() == text &&
+                             (label->toolTip().isEmpty() || label->toolTip() == text), qPrintable(told + text));
+            if (const auto *lines = qobject_cast<const WrappedLabel *>(one))
+                QVERIFY2((lines->shownText() == text) == lines->toolTip().isEmpty(), qPrintable(told + lines->shownText()));
+            if (const auto *sentence = qobject_cast<const SentenceButton *>(one)) {
+                QVERIFY2(sentence->height() >= sentence->heightForWidth(sentence->width()), qPrintable(told + text));
+                for (const auto &word : text.split(u' '))
+                    QVERIFY2(sentence->fontMetrics().horizontalAdvance(word) <= sentence->width(), qPrintable(told + text));
+            }
+        }
+        for (qsizetype i = 0; i < parts.size(); ++i)
+            for (qsizetype j = i + 1; j < parts.size(); ++j)
+                QVERIFY2(!parts[i].first.intersects(parts[j].first), qPrintable(told + parts[i].second + u" and "_s + parts[j].second));
+        if (name.isEmpty() && scale == 100 && percent == 100)
+            for (const auto *label : card.findChildren<QLabel *>())
+                QVERIFY2(label->toolTip().isEmpty(), qPrintable(told + label->text())); // nothing is shortened without need
+    }
+}
+
 void ViewportRepairTest::itsColoursAreSeen() {
     Broken on(doubtAnEdge);
     on.open();
@@ -373,6 +458,24 @@ void ViewportRepairTest::pictures() {
                 QApplication::processEvents();
                 QVERIFY(on.window.grab().save(folder.filePath(u"%1 %2 %3.png"_s.arg(QLatin1StringView(name), QLatin1StringView(look)).arg(scale))));
             }
+    const auto usual = QApplication::font();
+    const auto back = qScopeGuard([&] { QApplication::setFont(usual); });
+    useTheme(Theme::Light);
+    for (const auto size : {QSize(1024, 640), QSize(1280, 800)})
+        for (const int percent : {100, 150}) { // the smallest windows, long names, and letters as wide as those of another system
+            auto letters = usual;
+            letters.setLetterSpacing(QFont::PercentageSpacing, percent);
+            QApplication::setFont(letters);
+            Broken on(doubtAnEdge, size);
+            for (const auto *step : {"sketch-1", "extrude-1"})
+                QVERIFY(runCommand(on.project, "rename_feature",
+                                   R"({"feature":")" + QByteArray(step) + R"(","name":"Holder for the left half of the upper lid with )" + step + R"("})"));
+            on.window.resize(size);
+            on.open();
+            on.view.offScreen();
+            QApplication::processEvents();
+            QVERIFY(on.window.grab().save(folder.filePath(u"long names %1x%2 letters %3 200.png"_s.arg(size.width()).arg(size.height()).arg(percent))));
+        }
 }
 
 QTEST_MAIN(ViewportRepairTest)

@@ -7,16 +7,21 @@
 #include "repair_state.h"
 
 #include <QFrame>
+#include <QPointer>
 #include <QList>
 #include <QMouseEvent>
+#include <QRect>
 #include <QSize>
 #include <QString>
 
 class QAbstractButton;
+class QBoxLayout;
 class QLabel;
 class QPushButton;
 class QToolButton;
 class SentenceButton;
+class SteadyScrollArea;
+class WrappedLabel;
 
 /** "‹ 2 of 5 ›": goes through a few things, one at a time. Hidden when there is only one. */
 class Pager : public QWidget {
@@ -66,8 +71,11 @@ public:
     /** Says something about the last click, such as why nothing came of it, until something else happens. */
     void say(const QString &text);
 
-    /** How large it is in a view of a size, with all its texts in full. */
-    QSize sizeIn(const QSize &room);
+    /**
+     * How large it is at the lower left of a view, where it keeps clear of what stands in the upper right corner. Where the view is too small
+     * for all of its texts, the longest ones get fewer lines; where that is not enough, all below the title scrolls.
+     */
+    QSize sizeIn(const QSize &view, const QRect &corner = {});
     /** Takes the focus and says what it is about. */
     void enter();
     /** Whether the focus is in it, or comes back here when the window is active again. */
@@ -99,11 +107,19 @@ private:
     void colour();
     void step(int by);
     void announce(const QString &text);
+    void bringIntoView(QWidget *part);
+    void arrange(int lines, bool isNarrow);
+    int leastWidth() const;
+    int heightIn(int width) const;
     QList<QAbstractButton *> buttons() const;
 
     RepairState m_state;
-    QLabel *m_sign, *m_title, *m_cause, *m_what, *m_match, *m_said;
+    QLabel *m_sign;
+    WrappedLabel *m_title, *m_cause, *m_what, *m_match, *m_said;
     QToolButton *m_close;
+    SteadyScrollArea *m_area; ///< All below the title.
+    QPointer<QWidget> m_inView; ///< What was used or said last, which stays in view when the card gets another size.
+    QBoxLayout *m_ways = nullptr, *m_last = nullptr; ///< The two rows of buttons.
     QFrame *m_box; ///< About the missing part in front.
     Pager *m_parts, *m_candidates;
     SentenceButton *m_use, *m_pick, *m_letGo, *m_edit, *m_suppress, *m_undo;

@@ -3,7 +3,9 @@
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "sketch_clash_card.h"
+#include "steady_scroll_area.h"
 #include "theme.h"
+#include "wrapped_label.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -12,35 +14,36 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QPainter>
+#include <QScrollBar>
 #include <QPen>
 #include <QSignalBlocker>
 #include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 
 constexpr int WIDTH = 480; ///< Of the card, as in the mockup.
 constexpr int LEAST = 360; ///< Where the view is small: three buttons beside each other.
 
-/** A text in as many lines as it needs. The names of steps in it are typed by people. */
-QLabel *sentences(QLatin1StringView clause) {
-    auto *label = new QLabel;
-    label->setObjectName(clause);
-    label->setTextFormat(Qt::PlainText);
-    label->setWordWrap(true);
-    return label;
-}
+constexpr int EDGE = 8;                         ///< Between it and the edges of the view, and what stands in the corner.
+constexpr int ALL_LINES = 1000, MOST_LINES = 6; ///< Of each text: where there is room, and the first try where there is not.
+constexpr int SCROLLED_LINES = 2;               ///< Of each text, where not even one line of each has room and the card scrolls.
 
-void setWords(QLabel &label, const QString &text) {
-    label.setText(text);
-    label.setAccessibleName(text);
-    label.setHidden(text.isEmpty());
+/** A text in as many lines as it needs. The names of steps in it are typed by people. */
+WrappedLabel *sentences(QLatin1StringView clause, Qt::TextElideMode leftOut) {
+    auto *label = new WrappedLabel(leftOut);
+    label->setObjectName(clause);
+    return label;
 }
 
 SentenceButton *button(QLatin1StringView clause, const QString &text) {
     auto *result = new SentenceButton;
+    auto policy = result->sizePolicy(); // its height follows from the width it gets, and not from the one it had
+    policy.setVerticalPolicy(QSizePolicy::Preferred);
+    result->setSizePolicy(policy);
     result->setObjectName(clause);
     result->setText(text);
     return result;
@@ -100,10 +103,11 @@ void Pager::write() {
 QList<QAbstractButton *> Pager::buttons() const { return {m_previous, m_next}; }
 
 RepairCard::RepairCard(QWidget &view, bool needsWindow)
-    : QFrame(&view), m_sign(new QLabel), m_title(sentences(QLatin1StringView("DLG-MODEL-01.E1"))),
-      m_cause(sentences(QLatin1StringView("DLG-MODEL-01.E2"))), m_what(sentences(QLatin1StringView("missingPart"))),
-      m_match(sentences(QLatin1StringView("closestMatch"))), m_said(sentences(QLatin1StringView("repairSaid"))), m_close(new QToolButton),
-      m_box(new QFrame), m_parts(new Pager(tr("Previous missing part"), tr("Next missing part"))),
+    : QFrame(&view), m_sign(new QLabel), m_title(sentences(QLatin1StringView("DLG-MODEL-01.E1"), Qt::ElideMiddle)),
+      m_cause(sentences(QLatin1StringView("DLG-MODEL-01.E2"), Qt::ElideRight)), m_what(sentences(QLatin1StringView("missingPart"), Qt::ElideMiddle)),
+      m_match(sentences(QLatin1StringView("closestMatch"), Qt::ElideMiddle)),
+      m_said(sentences(QLatin1StringView("repairSaid"), Qt::ElideRight)), m_close(new QToolButton),
+      m_area(new SteadyScrollArea), m_box(new QFrame), m_parts(new Pager(tr("Previous missing part"), tr("Next missing part"))),
       m_candidates(new Pager(tr("More alike"), tr("Less alike"))), m_use(button(QLatin1StringView("useCandidate"), {})),
       m_pick(button(QLatin1StringView("pickAnother"), tr("Pick another"))), m_letGo(button(QLatin1StringView("followNothing"), tr("Keep its shape"))),
       m_edit(button(QLatin1StringView("DLG-MODEL-01.E4"), tr("Edit"))), m_suppress(button(QLatin1StringView("DLG-MODEL-01.E5"), tr("Suppress"))),
@@ -149,7 +153,20 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     top->addWidget(m_sign);
     top->addWidget(m_title, 1);
     top->addWidget(m_close);
-    layout->addWidget(m_cause);
+    layout->addWidget(m_area, 1);
+
+    // Only where the view is too small for a line of each text and the buttons, this part scrolls.
+    auto *rest = new QWidget;
+    auto *below = new QVBoxLayout(rest);
+    below->setContentsMargins({});
+    setScaledSpacing(*below, 8);
+    below->addWidget(m_cause);
+    m_area->setWidget(rest);
+    m_area->setFocusPolicy(Qt::NoFocus);
+    m_area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    for (auto *one : {rest, m_area->viewport()}) // the card has its colour
+        one->setAutoFillBackground(false);
+    rest->installEventFilter(this);
 
     m_box->setObjectName(QStringLiteral("DLG-MODEL-01.E7"));
     auto *about = new QVBoxLayout(m_box);
@@ -162,15 +179,15 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     match->addWidget(m_match, 1);
     match->addWidget(m_candidates);
     about->addWidget(m_said);
-    auto *ways = row(*about, 8);
+    m_ways = row(*about, 8);
     for (auto *one : {m_use, m_pick, m_letGo})
-        ways->addWidget(one);
+        m_ways->addWidget(one);
     m_box->installEventFilter(this); // which draws its frame
-    layout->addWidget(m_box);
+    below->addWidget(m_box);
 
-    auto *last = row(*layout, 8);
+    m_last = row(*below, 8);
     for (auto *one : {m_edit, m_suppress, m_undo})
-        last->addWidget(one);
+        m_last->addWidget(one);
     for (auto *one : findChildren<QAbstractButton *>())
         one->installEventFilter(this);
     makeRoomToHit(*this);
@@ -183,7 +200,7 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     connect(m_candidates, &Pager::moved, this, [this] {
         say({});
         if (const auto *one = candidate()) {
-            setWords(*m_match, tr("Closest match: %1 · %2\u00a0% alike").arg(one->what).arg(qRound(one->likeness * 100)));
+            m_match->showText(tr("Closest match: %1 · %2\u00a0% alike").arg(one->what).arg(qRound(one->likeness * 100)));
             announce(m_match->text());
         }
         emit moved();
@@ -212,7 +229,7 @@ void RepairCard::show(const RepairState &state, const QString &undo) {
     const bool isSame = before && m_state.step.id == state.step.id;
     m_state = state;
     const bool isSketch = !state.step.failed;
-    setWords(*m_title, isSketch ? tr("Check %1").arg(state.step.name) : tr("%1 could not be built").arg(state.step.name));
+    m_title->showText(isSketch ? tr("Check %1").arg(state.step.name) : tr("%1 could not be built").arg(state.step.name));
     setAccessibleName(m_title->text());
     allow(*m_edit, tr("Opens the sketch"), isSketch ? QString() : tr("Not built yet: changing a step after it was made. Undo takes the change back"));
     allow(*m_suppress, {}, tr("Not built yet: switching a step off"));
@@ -239,16 +256,16 @@ void RepairCard::writePart() {
     if (part && !part->reason.isEmpty())
         cause << tr("%1.").arg(part->reason);
     cause.removeAll(QString());
-    setWords(*m_cause, cause.join(u' '));
+    m_cause->showText(cause.join(u' '));
     if (!part)
         return;
-    setWords(*m_what, part->what == part->maker ? part->what : tr("%1 · was made by %2").arg(part->what, part->maker));
+    m_what->showText(part->what == part->maker ? part->what : tr("%1 · was made by %2").arg(part->what, part->maker));
     m_candidates->setCount(int(part->candidates.size()));
     if (const auto *one = candidate())
-        setWords(*m_match, tr("Closest match: %1 · %2\u00a0% alike").arg(one->what).arg(qRound(one->likeness * 100)));
+        m_match->showText(tr("Closest match: %1 · %2\u00a0% alike").arg(one->what).arg(qRound(one->likeness * 100)));
     else
-        setWords(*m_match, part->isFace ? tr("Nothing similar was found · click a flat face in the model")
-                                        : tr("Nothing similar was found · click an edge in the model"));
+        m_match->showText(part->isFace ? tr("Nothing similar was found · click a flat face in the model")
+                                      : tr("Nothing similar was found · click an edge in the model"));
     m_use->setHidden(part->candidates.isEmpty());
     m_use->setText(part->isLikely ? tr("Looks right") : tr("Use this one"));
     m_use->setToolTip(part->isFace ? tr("The sketch lies on this face from now on") : tr("The shape follows this edge from now on"));
@@ -266,9 +283,11 @@ void RepairCard::setPicking(bool on) {
 
 void RepairCard::say(const QString &text) {
     const bool isNews = !text.isEmpty() && text != m_said->text();
-    setWords(*m_said, text);
-    if (isNews)
+    m_said->showText(text);
+    if (isNews) {
         announce(text);
+        bringIntoView(m_said);
+    }
 }
 
 void RepairCard::announce(const QString &text) {
@@ -278,15 +297,73 @@ void RepairCard::announce(const QString &text) {
     QAccessible::updateAccessibility(&event);
 }
 
-QSize RepairCard::sizeIn(const QSize &room) {
-    const int most = std::max(1, room.width() - scaled(16));
-    // With large letters in a small window the model would hide behind it.
-    int width = std::min(std::clamp(room.width() / 2, scaled(LEAST), scaled(WIDTH)), most);
-    for (auto *one : findChildren<QLayout *>()) // nobody tells them of another font
+/** At once, and again when the card has its new size. */
+void RepairCard::bringIntoView(QWidget *part) {
+    m_inView = part;
+    m_area->ensureWidgetVisible(part, 0, scaled(EDGE));
+}
+
+/** `isNarrow`: the buttons are below each other, and not beside. */
+void RepairCard::arrange(int lines, bool isNarrow) {
+    for (auto *label : {m_title, m_cause, m_what, m_match, m_said})
+        label->setMostLines(lines);
+    for (auto *row : {m_ways, m_last})
+        row->setDirection(isNarrow ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight);
+    for (auto *one : findChildren<QWidget *>()) // the layouts keep the heights of another scale or font
+        one->updateGeometry();
+    for (auto *one : findChildren<QLayout *>())
         one->invalidate();
-    while (width < most && layout()->totalHeightForWidth(width) > room.height()) // wider, when the texts are long and the view is low
-        width = std::min(most, width + scaled(50));
-    return {width, std::min(layout()->totalHeightForWidth(width), room.height())};
+}
+
+int RepairCard::leastWidth() const {
+    const auto edges = layout()->contentsMargins();
+    return std::max(layout()->itemAt(0)->minimumSize().width(), m_area->widget()->layout()->totalMinimumSize().width()) + edges.left() + edges.right();
+}
+
+int RepairCard::heightIn(int width) const {
+    const auto edges = layout()->contentsMargins();
+    const int within = std::max(1, width - edges.left() - edges.right());
+    auto *top = layout()->itemAt(0);
+    const int title = std::max(top->minimumSize().height(), top->heightForWidth(within));
+    return edges.top() + title + layout()->spacing() + m_area->contentHeight(within) + edges.bottom();
+}
+
+QSize RepairCard::sizeIn(const QSize &view, const QRect &corner) {
+    const int edge = scaled(EDGE);
+    const QSize all = view - QSize(2 * edge, 2 * edge);
+    QList<QSize> rooms{all};
+    if (!corner.isEmpty()) // beside what stands there, or below it
+        rooms = {{corner.left() - 2 * edge, all.height()}, {all.width(), view.height() - corner.bottom() - 1 - 2 * edge}};
+    // With large letters in a small window the model would hide behind it.
+    const int usual = std::clamp(view.width() / 2, scaled(LEAST), scaled(WIDTH));
+    for (int lines = ALL_LINES; lines > 0; lines = std::min(lines, MOST_LINES + 1) - 1) {
+        arrange(lines, false);
+        const int least = leastWidth();
+        QSize best;
+        for (const auto &room : std::as_const(rooms)) {
+            int width = std::min(std::max(usual, least), room.width());
+            while (width < room.width() && heightIn(width) > room.height()) // wider, when the texts are long and the view is low
+                width = std::min(room.width(), width + scaled(50));
+            const QSize size(width, heightIn(width));
+            if (width >= least && size.height() <= room.height() && (best.isEmpty() || width < best.width()))
+                best = size;
+        }
+        if (!best.isEmpty())
+            return best;
+    }
+    const int bar = m_area->verticalScrollBar()->sizeHint().width();
+    const auto &beside = rooms.first();
+    for (const bool isNarrow : {false, true}) {
+        arrange(SCROLLED_LINES, isNarrow);
+        const int least = leastWidth() + bar;
+        if (least > beside.width())
+            continue;
+        const int width = std::min(std::max(scaled(WIDTH), least), beside.width());
+        return {width, std::min(heightIn(width), beside.height())};
+    }
+    // The view is hardly wider than what stands in its corner: there is no place beside it.
+    const int width = std::max(1, all.width());
+    return {width, std::clamp(heightIn(width), 1, std::max(1, all.height()))};
 }
 
 void RepairCard::enter() {
@@ -331,6 +408,15 @@ bool RepairCard::eventFilter(QObject *watched, QEvent *event) {
         painter.drawRect(QRectF(m_box->rect()).adjusted(wide / 2, wide / 2, -wide / 2, -wide / 2));
         return true;
     }
+    if (watched == m_area->widget()) {
+        if (event->type() == QEvent::Resize && m_inView)
+            QMetaObject::invokeMethod(this, [this] {
+                if (m_inView)
+                    m_area->ensureWidgetVisible(m_inView, 0, scaled(EDGE)); }, Qt::QueuedConnection);
+        return false;
+    }
+    if (event->type() == QEvent::FocusIn && m_area->widget()->isAncestorOf(static_cast<QWidget *>(watched)))
+        bringIntoView(static_cast<QWidget *>(watched));
     if (event->type() == QEvent::KeyPress) {
         const int key = static_cast<QKeyEvent *>(event)->key();
         if (key == Qt::Key_Left || key == Qt::Key_Right) {

@@ -9,6 +9,7 @@
 #include "start_window.h"
 #include "theme.h"
 #include "viewport.h"
+#include "wrapped_label.h"
 
 #include <QAbstractButton>
 #include <QAbstractScrollArea>
@@ -89,6 +90,9 @@ QStringList problemsOf(const QWidget &window) {
                 const auto shown = label->fontMetrics().horizontalAdvance(label->text()) <= label->contentsRect().width();
                 if (!shown && label->toolTip().isEmpty())
                     problems << nameOf(*part) + u" is shortened and does not say the rest"_s;
+            } else if (const auto *lines = qobject_cast<const WrappedLabel *>(label);
+                       lines && lines->shownText() != label->text() && (label->toolTip() != label->text() || label->accessibleName() != label->text())) {
+                problems << nameOf(*part) + u" is shortened and does not say the rest"_s;
             } else if (label->wordWrap() ? label->heightForWidth(label->width()) > label->height()
                                          : needed.width() > label->width() || needed.height() > label->height()) {
                 problems << nameOf(*part) + u" has no room for its text, %1x%2 of %3x%4"_s.arg(part->width()).arg(part->height()).arg(needed.width()).arg(needed.height());
@@ -119,9 +123,14 @@ QStringList problemsOf(const QWidget &window) {
     for (qsizetype i = 0; i < solid.size(); ++i)
         for (qsizetype j = i + 1; j < solid.size(); ++j) {
             const auto &a = *solid[i], &b = *solid[j];
-            if (a.isAncestorOf(&b) || b.isAncestorOf(&a) || scrollsIn(a) != scrollsIn(b))
+            if (a.isAncestorOf(&b) || b.isAncestorOf(&a))
                 continue;
-            if (placeIn(a, window).intersects(placeIn(b, window)))
+            const auto *inA = scrollsIn(a), *inB = scrollsIn(b);
+            // Of two that do not scroll together, only what their areas show can meet.
+            const auto seen = [&](const QWidget &part, const QWidget *area) {
+                return area && inA != inB ? placeIn(part, window) & placeIn(*area, window) : placeIn(part, window);
+            };
+            if (seen(a, inA).intersects(seen(b, inB)))
                 problems << nameOf(a) + u" is on top of "_s + nameOf(b);
         }
     return problems;

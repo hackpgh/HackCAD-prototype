@@ -284,6 +284,11 @@ hackcad_add_shell_test(focus_order_test)
         noSizeIsLeftFromTheScaleBefore)
     hackcad_set_shell_environment(shell.appearance_test_with_wide_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
         "HACKCAD_TEST_LETTERS=130")
+    # The card over the view holds names that people type, beside the widget of the view.
+    add_test(NAME shell.repair_card_with_wider_letters COMMAND appearance_test "everyScreen:DLG-MODEL-01 "
+        "everyScreen:DLG-MODEL-01 matched by likeness")
+    hackcad_set_shell_environment(shell.repair_card_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
+        "HACKCAD_TEST_LETTERS=165")
 
     add_subdirectory(acceptance)
 endif()

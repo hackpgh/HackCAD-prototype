@@ -41,6 +41,7 @@ RepairMode::RepairMode(const ModeHost &host, RebuildMode &steps)
     m_viewport.addLayer(*this, Rank::Repair);
     m_viewport.keep(*this);
     m_viewport.installEventFilter(this);
+    m_viewport.corner().installEventFilter(this);
     connect(&steps, &RebuildMode::fixWanted, this, [this] { open(); });
     connect(&steps, &RebuildMode::stateChanged, this, &RepairMode::refresh);
     connect(&host.project, &Project::bodiesChanged, this, &RepairMode::refresh); // the candidates are numbered as in the bodies that are shown
@@ -365,18 +366,19 @@ bool RepairMode::key(QKeyEvent &event) {
 }
 
 bool RepairMode::eventFilter(QObject *watched, QEvent *event) {
-    if (event->type() == QEvent::Resize)
+    const auto type = event->type();
+    if (type == QEvent::Resize || (watched == &m_viewport.corner() && (type == QEvent::Move || type == QEvent::ShowToParent || type == QEvent::HideToParent)))
         placeLater();
     return QObject::eventFilter(watched, event);
 }
 
-/** In the lower left corner, where the picture of the model seldom is and no button. */
+/** In the lower left corner, where the picture of the model seldom is, and clear of the widget and the buttons in the upper right one. */
 void RepairMode::place() {
     if (!isOpenNow())
         return;
     const int edge = scaled(8);
-    const QSize room = m_viewport.size() - QSize(0, 2 * edge);
-    const auto size = m_card.sizeIn(room);
+    const auto &corner = m_viewport.corner();
+    const auto size = m_card.sizeIn(m_viewport.size(), corner.isVisibleTo(&m_viewport) ? corner.geometry() : QRect());
     const QRect wanted(QPoint(edge, m_viewport.height() - edge - size.height()), size);
     if (wanted != m_card.geometry())
         m_card.setGeometry(wanted);
