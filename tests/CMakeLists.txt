@@ -11,7 +11,7 @@ add_executable(core_tests core/attach_test.cpp core/document_test.cpp core/extru
     core/model_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
     core/profiles_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
-    core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp
+    core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
     core/sketch_commands_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_test.cpp
@@ -151,6 +151,11 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(viewport_freedom_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_freedom_test.cpp)
     target_link_libraries(viewport_freedom_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_freedom_test)
+    add_executable(viewport_clash_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_clash_test.cpp)
+    target_link_libraries(viewport_clash_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_clash_test)
+    add_test(NAME shell.viewport_clash_test_at_200_percent COMMAND viewport_clash_test aWidthAgainstItsHalves keepNewIsPreviewedAndOneStep besideWhatItIsAbout)
+    hackcad_set_shell_environment(shell.viewport_clash_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_axes_test shell/graphics.h shell/viewport_fixture.h shell/viewport_axes_test.cpp)
     target_link_libraries(viewport_axes_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_axes_test)
@@ -169,7 +174,8 @@ hackcad_add_shell_test(focus_order_test)
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
-        shell.viewport_freedom_test shell.viewport_axes_test shell.viewport_window_test PROPERTIES
+        shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_axes_test
+        shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
     # Skipped only where there is no openssl program (Git for Windows brings one); a server that does not start where

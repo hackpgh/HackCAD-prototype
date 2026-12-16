@@ -319,5 +319,21 @@
     "E2": {
       "state": "the menu"
     }
+  },
+  "DLG-SKETCH-03": {
+    "E1": {},
+    "E2": {},
+    "E3": {
+      "except": {
+        "Keep the new rule · removes: ‹rules›": "for a rule without a size, see viewport_clash_test"
+      }
+    },
+    "E4": {
+      "except": {
+        "Keep the drawing as it is": "for a rule without a size, see viewport_clash_test"
+      }
+    },
+    "E5": {},
+    "E6": {}
   }
 }

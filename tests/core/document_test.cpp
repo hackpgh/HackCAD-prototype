@@ -185,15 +185,24 @@ std::string top_of_a_body(const core::Model &model) {
     return R"({"plane":"front","offset":12})";
 }
 
-// Takes the rule away that keeps line-1 level, or hides its mark; gives the line one when it has none.
+// What a sketch with line-1 begins with, after the place where the line ends.
+const std::string FIRST_RULES[] = {R"(,3]}],"constraints":[]})",
+                                   R"(,3]}],"constraints":[{"id":"c-1","type":"horizontal","refs":[{"entity":"line-1"}]}]})",
+                                   R"(,3]}],"constraints":[{"id":"c-1","type":"length","refs":[{"entity":"line-1"}],"value":5,"driving":false}]})"};
+
+// Takes the rule away that keeps line-1 level, or hides its mark; gives the line one when it has none. A length that the line has
+// measures only from then on, which no other rule stands in the way of.
 std::string change_of_rule(const core::Feature &sketch, bool remove) {
     const auto feature = R"({"feature":")" + sketch.id + "\"";
-    if (const auto rules = sketch.params.find("constraints"); rules != sketch.params.end())
+    if (const auto rules = sketch.params.find("constraints"); rules != sketch.params.end()) {
         for (const auto &rule : *rules->second.as<json::Array>())
             if (*rule.member("type")->as<std::string>() == "horizontal") {
                 const auto named = feature + R"(,"rules":[)" + json::write(*rule.member("id")) + "]";
                 return remove ? commands::make("remove_rules", named + "}") : commands::make("hide_rules", named + R"(,"hidden":true})");
+            } else if (*rule.member("type")->as<std::string>() == "length") {
+                return commands::make("change_rule", feature + R"(,"rule":)" + json::write(*rule.member("id")) + R"(,"measure":true})");
             }
+    }
     return commands::make("add_rule", feature + R"(,"type":"horizontal","items":[{"entity":"line-1"}]})");
 }
 
@@ -264,8 +273,7 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
             else if (choice == 12)
                 command = commands::make("add_sketch", part_arg + R"(,"entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[)" +
                                                            length +
-                                                           (below(2) ? R"(,3]}],"constraints":[]})"
-                                                                     : R"(,3]}],"constraints":[{"id":"c-1","type":"horizontal","refs":[{"entity":"line-1"}]}]})"));
+                                                           FIRST_RULES[below(3)]);
             else if (choice == 10)
                 command = commands::make("set_units", below(2) ? R"({"units":"mm"})" : R"({"units":"in_fractions"})");
             else if (choice == 11)

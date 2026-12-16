@@ -32,12 +32,6 @@ std::string letters(std::size_t index) {
     return out;
 }
 
-std::string degrees(double radians) {
-    std::ostringstream text;
-    text << std::setprecision(5) << std::round(std::abs(radians) * 18000 / std::numbers::pi) / 100 << "°";
-    return text.str();
-}
-
 bool is_round(const Entity &entity) { return entity.kind == Kind::circle || entity.kind == Kind::arc; }
 
 /** The references in the order in which the sentence of a rule names them. */
@@ -83,6 +77,12 @@ std::string equal_text(const std::vector<Ref> &members, const std::string &lette
 }
 
 } // namespace
+
+std::string degrees(double radians) {
+    std::ostringstream text;
+    text << std::setprecision(5) << std::round(std::abs(radians) * 18000 / std::numbers::pi) / 100 << "°";
+    return text.str();
+}
 
 std::string fill(const Words &words, std::string_view key, const Values &values, Place place) {
     const auto found = words.find(key);
@@ -175,6 +175,25 @@ const Words &english() {
         {"more", "{a} and {n} more"},
         {"clash", "{A}, but {b}"},
         {"clash.unknown", "{A}, but the rest of the drawing can't follow"},
+        {"is", "{A} is {size}"},
+        {"plus", "{a} + {b}"},
+        {"chain.halves", "the two halves are {a} = {size}"},
+        {"chain.two", "the two parts are {a} = {size}"},
+        {"chain.many", "the {n} parts are {a} = {size}"},
+        {"half.left", "left half"},
+        {"half.right", "right half"},
+        {"half.lower", "lower half"},
+        {"half.upper", "upper half"},
+        {"part.left", "left part"},
+        {"part.right", "right part"},
+        {"part.lower", "lower part"},
+        {"part.upper", "upper part"},
+        {"part.middle", "middle part"},
+        {"keep.size", "Keep {size} · removes: {b}"},
+        {"keep.rule", "Keep the new rule · removes: {b}"},
+        {"keep.old.size", "Keep {size}"},
+        {"keep.old", "Keep the drawing as it is"},
+        {"keep.reference", "Show ({size}), don't enforce it"},
         {"already", "{A} already, so this rule wasn't added"},
         {"rectangle", "Rectangle {n}"},
         {"shape", "Shape {n}"},
@@ -196,6 +215,7 @@ const Words &english() {
         {"lock.position.to", "{A} is locked to {b}"},
         {"in_place", "Already in place"},
         {"already.all", "Everything is held in place already"},
+        {"gone", "The drawing has changed, so this can't be done any longer"},
         {"unfit", "This rule doesn't fit what is selected"},
     };
     return words;

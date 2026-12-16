@@ -181,6 +181,7 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  *   what is still free of it.
  * - `sketch_fits`: the rules that can be given to some shapes and points, the likeliest first.
  * - `sketch_rule`: what a rule would move, or why it cannot be given.
+ * - `sketch_clash`: which rules a new one fights with, and the ways out.
  *
  * In the schema, `query:<view>` is what a view takes and `view:<view>` what it gives. A new view does not change the
  * version of the schema; another shape of a view that was there before does.

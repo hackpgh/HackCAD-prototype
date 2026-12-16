@@ -29,6 +29,15 @@ Solution solve(const Sketch &sketch) {
     return {Status::solved, model.result(), {}};
 }
 
+Solution solve_quick(const Sketch &sketch) {
+    if (auto found = problem(sketch))
+        return {Status::rejected, sketch, *found};
+    Model model(sketch, 0);
+    if (!model.newton(nullptr))
+        return {Status::failed, sketch, {}};
+    return {Status::solved, model.result(), {}};
+}
+
 Analysis analyse(const Sketch &sketch) { return analyse(sketch, {}).analysis; }
 
 Report analyse(const Sketch &sketch, const std::vector<Figure> &figures) {

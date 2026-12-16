@@ -37,6 +37,9 @@ json::Value read_fits(const Session &session, const json::Value &args);
 /** The view `sketch_rule`: what `add_rule` would make with the same arguments, without doing it. */
 json::Value read_rule(const Session &session, const json::Value &args);
 
+/** The view `sketch_clash`: which rules a new one or a new size fights with, and what each way out would make (R-SKT-023, R-SKT-024). */
+json::Value read_clash(const Session &session, const json::Value &args);
+
 /** The facts about a sketch that are worked out from its geometry: `regions` and `crossings` of the view `sketch`. */
 json::Object facts_of(const sketch::Sketch &sketch);
 

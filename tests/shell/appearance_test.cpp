@@ -270,7 +270,9 @@ void AppearanceTest::everyScreen() {
         const auto fresh = openSmall(screen, state);
         if (isDialog)
             QCOMPARE(sizesOf(window), sizesOf(*fresh.window));
-        const auto others = differences(placesIn(window), placesIn(*fresh.window), isDialog ? 0 : scaled(24)); // a line of text may move what is below it
+        // a line of text may move what is below it, and what stands beside shapes goes with a camera that was set at another size
+        const bool isAlone = isDialog && !qobject_cast<QMainWindow *>(&window);
+        const auto others = differences(placesIn(window), placesIn(*fresh.window), isAlone ? 0 : scaled(24));
         QVERIFY2(others.isEmpty(), qPrintable(u"Changed to %1 % and opened so:\n   "_s.arg(percent) + others.join(u"\n   "_s)));
     }
     setInterfaceScale(100);

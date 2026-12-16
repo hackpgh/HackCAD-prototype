@@ -123,6 +123,7 @@ public:
             button->setFlat(true);
             setScaledFixedSize(*button, {24, 24});
             layout->addWidget(button);
+            button->setVisible(!isAsked()); // nothing can be hidden or removed that is not there
         }
         connect(m_eye, &QPushButton::clicked, this, [this] { m_rules.hide(SketchRow(m_row), !m_row.hidden); });
         connect(m_bin, &QPushButton::clicked, this, [this] { m_rules.remove(SketchRow(m_row)); });
@@ -139,7 +140,7 @@ public:
     }
     /** Shows whether it is the one that was chosen, and whether it fights others. */
     void mark() {
-        const bool isChosen = m_rules.chosen() == m_id, isLit = m_rules.lit() == m_id, isWrong = m_rules.isWrong(m_row);
+        const bool isChosen = !isAsked() && m_rules.chosen() == m_id, isLit = !isAsked() && m_rules.lit() == m_id, isWrong = m_rules.isWrong(m_row);
         setBackgroundRole(isChosen ? QPalette::Highlight : isLit ? QPalette::AlternateBase : QPalette::Base);
         m_text->setForegroundRole(isChosen ? QPalette::HighlightedText : QPalette::WindowText);
         auto colours = palette();
@@ -160,7 +161,9 @@ public:
         }
         m_sign->show(isWrong ? QStringLiteral("warning") : m_row.type, isWrong ? QString() : m_row.letter,
                     isChosen || isWrong || !m_row.driving ? text : viewColours(colours).sketchFree);
-        setAccessibleName(isWrong ? RuleList::tr("%1, fights another rule").arg(m_text->text()) : m_text->text());
+        setAccessibleName(isAsked()  ? RuleList::tr("%1, not added yet").arg(m_text->text())
+                          : isWrong ? RuleList::tr("%1, fights another rule").arg(m_text->text())
+                                    : m_text->text());
         update();
     }
 
@@ -186,17 +189,23 @@ protected:
             m_rules.light({});
     }
     void mouseReleaseEvent(QMouseEvent *event) override {
-        if (event->button() == Qt::LeftButton && rect().contains(event->position().toPoint()))
+        if (event->button() == Qt::LeftButton && rect().contains(event->position().toPoint()) && !isAsked())
             m_rules.choose(m_id);
     }
     void mousePressEvent(QMouseEvent *event) override { event->accept(); }
     void keyPressEvent(QKeyEvent *event) override {
         switch (event->key()) {
         case Qt::Key_Delete:
-        case Qt::Key_Backspace: return m_rules.remove(SketchRow(m_row));
+        case Qt::Key_Backspace:
+            if (!isAsked())
+                m_rules.remove(SketchRow(m_row));
+            return;
         case Qt::Key_Return:
         case Qt::Key_Enter:
-        case Qt::Key_Space: return m_rules.choose(m_id);
+        case Qt::Key_Space:
+            if (!isAsked())
+                m_rules.choose(m_id);
+            return;
         case Qt::Key_Down: m_step(1); return;
         case Qt::Key_Up: m_step(-1); return;
         default: QFrame::keyPressEvent(event);
@@ -225,6 +234,9 @@ protected:
     }
 
 private:
+    /** Whether it is the rule in question (SketchRules::question()), which is not in the sketch yet. */
+    bool isAsked() const { return m_id.isEmpty(); }
+
     SketchRules &m_rules;
     std::function<void(int)> m_step;
     QString m_id;
@@ -278,23 +290,29 @@ void RuleList::setSelection(const QStringList &shapes) {
 
 /** Sorts the rules under the shapes: each stands once, under the first of them that it ties. */
 void RuleList::read() {
-    const auto &rows = m_rules.rows();
+    QList<const SketchRow *> rows;
+    const auto &question = m_rules.question();
+    for (const auto &row : m_rules.rows())
+        if (!question || row.id() != question->changes)
+            rows << &row;
+    if (question) // in red among those that it fights, and not counted
+        rows << &question->added;
     QStringList order = m_shapes;
     if (order.isEmpty())
-        for (const auto &row : rows)
-            if (const auto first = row.groups.value(0); !order.contains(first))
+        for (const auto *row : std::as_const(rows))
+            if (const auto first = row->groups.value(0); !order.contains(first))
                 order << first;
     QHash<QString, QList<const SketchRow *>> groups;
     qsizetype count = 0;
     for (const bool isDriving : {true, false}) // a size that only follows is the last one of its shape
-        for (const auto &row : rows) {
-            if (row.driving != isDriving)
+        for (const auto *row : std::as_const(rows)) {
+            if (row->driving != isDriving)
                 continue;
-            const auto found = std::find_if(order.cbegin(), order.cend(), [&](const QString &shape) { return row.groups.contains(shape); });
-            if (found == order.cend() && !(m_shapes.isEmpty() && row.groups.isEmpty()))
+            const auto found = std::find_if(order.cbegin(), order.cend(), [&](const QString &shape) { return row->groups.contains(shape); });
+            if (found == order.cend() && !(m_shapes.isEmpty() && row->groups.isEmpty()))
                 continue;
-            groups[found == order.cend() ? QString() : *found] << &row;
-            ++count;
+            groups[found == order.cend() ? QString() : *found] << row;
+            count += row->rules.isEmpty() ? 0 : 1;
         }
     m_lines.clear();
     for (const auto &shape : std::as_const(order)) {

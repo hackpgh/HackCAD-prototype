@@ -15,6 +15,7 @@ class SketchNote : public QObject {
 public:
     explicit SketchNote(QObject *parent) : QObject(parent) {
         m_rest.setSingleShot(true);
+        m_rest.setTimerType(Qt::PreciseTimer); // others may end 5 % early
         connect(&m_rest, &QTimer::timeout, this, &SketchNote::clear);
     }
 

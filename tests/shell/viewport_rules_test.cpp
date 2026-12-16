@@ -128,7 +128,7 @@ private slots:
     void shiftAndALetter();
     void everyKeyGivesItsRule();
     void theMenuSaysWhatToSelect();
-    void aRuleThatFightsIsRefused();
+    void aRuleThatFightsWaits();
     void theSearchFindsThem();
     void manyShapesStayQuick();
 };
@@ -617,7 +617,7 @@ void ViewportRulesTest::theMenuSaysWhatToSelect() {
 }
 
 // UXR-SKETCH-004: what cannot be kept is not added, and what it fights is named and shown.
-void ViewportRulesTest::aRuleThatFightsIsRefused() {
+void ViewportRulesTest::aRuleThatFightsWaits() {
     Ruled on;
     on.openWith(SIDES, CORNERS + LEVEL);
     const auto before = on.sketch().entities;
@@ -625,7 +625,7 @@ void ViewportRulesTest::aRuleThatFightsIsRefused() {
     on.pick(8, 10); // the top edge
     on.press(Qt::Key_V, Qt::ShiftModifier);
     QVERIFY2(on.hint().contains(u"top edge is horizontal"_s, Qt::CaseInsensitive), qPrintable(on.hint()));
-    QVERIFY2(on.hint().contains(u"Remove"_s), qPrintable(on.hint()));
+    QVERIFY2(on.hint().startsWith(u"Remove one of the rules in red"_s), qPrintable(on.hint())); // with the card, see viewport_clash_test
     QCOMPARE(on.sketch().entities, before);
     QCOMPARE(on.rules(), rules);
     QCOMPARE(on.stateOf("line-3"), ShapeState::Conflict);

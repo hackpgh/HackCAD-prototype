@@ -47,6 +47,8 @@ public:
     };
     /** Those that were drawn last. */
     const std::vector<Mark> &marks() const { return m_marks; }
+    /** Puts the marks where the next picture has them, for what must know it before. */
+    void layOut();
     /** Whether a mark is at a place. */
     bool covers(const QPointF &at) const { return m_active && find(at); }
 
@@ -61,6 +63,7 @@ signals:
     void clicked(const QString &rule);
 
 private:
+    void layOut(render::View &view);
     const Mark *find(const QPointF &at) const;
     /** Where in the sketch the marks of a row stand. */
     std::vector<render::Vec2> placesOf(const SketchRow &row) const;

@@ -1,0 +1,66 @@
+/**
+ * @file
+ * Why a new rule cannot hold beside those that are there, and what would make room for it (R-SKT-023, R-SKT-024).
+ */
+#pragma once
+
+#include "core/sketch/sketch.h"
+#include "core/sketch/words.h"
+
+#include <cstddef>
+#include <functional>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace sketch {
+
+/** A piece of a sentence, and the rules that it names; none for the words between. */
+struct Said {
+    std::string text;
+    std::vector<std::string> rules = {};
+};
+
+/** One way to make room for a new rule. */
+struct Way {
+    std::vector<std::string> rules; ///< IDs of what goes. All of one line of the list, such as an equal set, go together.
+    std::string text;               ///< What goes, such as `right half is 30`.
+    Sketch sketch;                  ///< What the sketch is then, with the new rule.
+};
+
+/** Why a rule was not added. */
+struct Clash {
+    std::string why;                     ///< For the member.
+    std::vector<std::string> rules = {}; ///< IDs of the rules that it fights with: no smaller set of them does. Empty for another reason.
+    std::vector<Said> said = {};         ///< `why` in pieces.
+    std::vector<Way> ways = {};          ///< What makes room for the new rule; what was added last comes first.
+    std::string keep_new = {};           ///< The new rule in short, such as `50`; empty when it is no dimension.
+    std::string keep_old = {};           ///< The size that stays, such as `60`; empty likewise.
+    Row added = {};                      ///< The new rule as the list would have it, without IDs.
+};
+
+/** A part with more entities is large: it takes a while to solve. */
+inline constexpr std::size_t LARGE = 50;
+
+/**
+ * Solves a sketch, of which `added` is the new rule; nothing when it has no solution, or only one in which something has shrunk to a
+ * point. `thorough` tries longer with a large one.
+ */
+std::optional<Sketch> solved(const Sketch &part, const Constraint &added, bool thorough);
+
+/** Whether the new rules, which the sketch has already, fight with what is close by. Much sooner known than for a whole large sketch. */
+bool fight_nearby(const Sketch &sketch, const std::vector<Constraint> &added);
+
+/** The entities that some rules name, each once. */
+std::vector<std::string> entities_of(const std::vector<Constraint> &rules);
+
+/** The sketch with the new rule, after some others are taken out; nothing when it does not fit then either. */
+using Without = std::function<std::optional<Sketch>(const std::vector<std::string> &)>;
+
+/**
+ * Explains why `added` cannot hold in `sketch`, which is without them. `was` is the size that the first one had or has now.
+ */
+Clash explained(const Sketch &sketch, const std::vector<Constraint> &added, std::optional<double> was, const Without &without, const Length &length,
+                const Words &words);
+
+} // namespace sketch

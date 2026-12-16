@@ -69,6 +69,9 @@ struct Row {
 /** The list of rules, in the order in which they were added. */
 std::vector<Row> rows(const Sketch &sketch, const Names &names, const Length &length, const Words &words = english());
 
+/** An angle in radians as people read it, such as `45°`. */
+std::string degrees(double radians);
+
 /** Where a sentence stands: by itself, or after the beginning of another one, where it has no capital. */
 enum class Place { alone, inside };
 

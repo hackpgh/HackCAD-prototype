@@ -93,7 +93,7 @@ std::vector<Vec2> SketchMarks::placesOf(const SketchRow &row) const {
 }
 
 void SketchMarks::draw(render::View &view, const ViewColours &colours) {
-    m_marks.clear();
+    layOut(view);
     if (!m_sketch)
         return;
     render::Drawing lit(m_sketch->place);
@@ -102,7 +102,17 @@ void SketchMarks::draw(render::View &view, const ViewColours &colours) {
             lit.line(outlineOf(entity));
     if (auto body = lit.empty() ? nullptr : lit.body())
         view.layers.push_back({.body = std::move(body), .fill = {}, .line = colour(colours.hoverEdge), .width = 3.5, .over = true});
+}
 
+void SketchMarks::layOut() {
+    render::View view;
+    layOut(view);
+}
+
+void SketchMarks::layOut(render::View &view) {
+    m_marks.clear();
+    if (!m_sketch)
+        return;
     const SketchSight sight(m_viewport.camera(), {double(m_viewport.width()), double(m_viewport.height())}, m_sketch->place);
     std::vector<Vec2> warned;
     const auto warn = [&](const Vec2 &at, const QString &rule) {
@@ -111,11 +121,11 @@ void SketchMarks::draw(render::View &view, const ViewColours &colours) {
         warned.push_back(at);
         m_marks.push_back({rule, {QStringLiteral("warning"), sight.seen(at), {}, SketchSign::Tone::wrong}, {}});
     };
-    for (const auto &row : m_rules.rows()) {
+    const auto show = [&](const SketchRow &row) {
         const bool isWrong = m_rules.isWrong(row);
         const bool isWanted = m_filter == MarkFilter::All || (m_filter == MarkFilter::Dimensions && row.isDimension());
         if (!isWrong && (row.hidden || !isWanted))
-            continue;
+            return;
         const bool isLit = row.id() == m_rules.lit() || row.id() == m_rules.chosen();
         const auto tone = isWrong ? SketchSign::Tone::wrong : isLit ? SketchSign::Tone::lit : SketchSign::Tone::plain;
         for (const auto &at : placesOf(row)) {
@@ -123,7 +133,13 @@ void SketchMarks::draw(render::View &view, const ViewColours &colours) {
                 warn(at, row.id());
             m_marks.push_back({row.id(), {row.isDimension() ? QString() : row.type, sight.seen(at), row.isDimension() ? row.size : row.letter, tone}, {}});
         }
-    }
+    };
+    const auto &question = m_rules.question();
+    for (const auto &row : m_rules.rows())
+        if (!question || row.id() != question->changes)
+            show(row);
+    if (question) // the new rule, or the dimension with its new size
+        show(question->added);
     for (const auto &value : std::as_const(m_sketch->entities)) {
         const auto entity = value.toObject();
         const auto state = m_rules.stateOf(entity[QLatin1String("id")].toString());

@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "core/sketch/clash.h"
 #include "core/sketch/sketch.h"
 #include "core/sketch/words.h"
 
@@ -38,13 +39,23 @@ struct Ruled {
     std::vector<std::string> rules; ///< IDs of what was added; a set of equal lines takes more than one.
 };
 
-/** Why a rule was not added. */
-struct Clash {
-    std::string why;                ///< For the member.
-    std::vector<std::string> rules; ///< IDs of the rules that it fights with; each one gone makes room for it. Empty for another reason.
+/** A rule that is asked for. */
+struct Wish {
+    std::string type;       ///< One of member_rules(), or a dimension.
+    std::vector<Ref> items; ///< What it is for.
+    /** Of a dimension, in mm or radians; what it measures now without one. A size above 0 stays on the side on which it is. */
+    std::optional<double> value = {};
+    std::string rule = {};                ///< Instead of the type and the items: the dimension whose size changes.
+    std::vector<std::string> remove = {}; ///< IDs of rules that go for it.
+    bool measure = false;                 ///< The dimension only measures and holds nothing.
+    bool single = false;                  ///< Only whether it can be; a clash is not explained.
 };
 
-/** Adds a rule to some items, and to the whole sketch when it is a `lock` without any. */
+/**
+ * Adds a rule to some items, and to the whole sketch when it is a `lock` without any. A dimension that the others say already
+ * only measures (R-SKT-025.C4).
+ */
+std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, const Length &length, const Words &words = english());
 std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const std::string &type, const std::vector<Ref> &items, const Length &length,
                                     const Words &words = english());
 

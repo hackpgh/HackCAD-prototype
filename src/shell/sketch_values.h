@@ -11,7 +11,6 @@
 #include <QLineEdit>
 #include <QList>
 #include <QPointF>
-#include <QRect>
 #include <QString>
 
 #include <optional>
@@ -109,7 +108,6 @@ protected:
 private:
     void read();
     void place();
-    QList<QRect> inTheWay() const;
     void placeLater();
 
     Project &m_project;

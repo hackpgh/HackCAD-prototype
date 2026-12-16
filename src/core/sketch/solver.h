@@ -32,6 +32,9 @@ struct Solution {
 /** Solves a sketch. The same sketch gives the same numbers, to the bit. */
 Solution solve(const Sketch &sketch);
 
+/** The same much faster for a large sketch, but from further away it finds a solution less often. */
+Solution solve_quick(const Sketch &sketch);
+
 /** A way in which an entity can still move. */
 struct Freedom {
     enum class Kind {

@@ -5,6 +5,7 @@
 #pragma once
 
 #include "sketch_arrows.h"
+#include "sketch_clash.h"
 #include "sketch_constrain.h"
 #include "sketch_edits.h"
 #include "sketch_marks.h"
@@ -37,6 +38,7 @@ public:
     SketchTools drawing;
     SketchPicks picks;
     SketchMarks marks;
+    SketchClash clash; ///< The card about a rule that fights others.
     SketchArrows arrows;
     SketchConstrain constrain;
     SketchEdits edits;

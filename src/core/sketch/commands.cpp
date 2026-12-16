@@ -1,6 +1,7 @@
 #include "core/sketch/commands.h"
 
 #include "core/sketch/lock_position.h"
+#include "core/sketch/measure.h"
 #include "core/sketch/solver.h"
 #include "core/units.h"
 
@@ -64,6 +65,7 @@ template <typename Change> Outcome with_sketch(const Model &before, const json::
     auto made = change(std::get<sketch::Sketch>(was));
     if (auto *refused = std::get_if<Refusal>(&made))
         return std::move(*refused);
+    sketch::measure(std::get<sketch::Sketch>(made)); // what only measures follows every change
     Applied result{before, {}};
     for (auto &part : result.model.parts)
         for (std::size_t i = 0; i < part->features.size(); ++i) {
@@ -140,10 +142,10 @@ Outcome set_construction(const Model &before, const json::Value &args) {
     });
 }
 
-/** Gives a rule to items, as a member does. */
+/** Gives a rule to items, or another size to a dimension, as a member does. */
 Outcome add_rule(const Model &before, const json::Value &args) {
     return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
-        auto made = sketch::add_rule(was, text(args, "type"), items_of(args), length_of(before));
+        auto made = sketch::add_rule(was, wish_of(args), length_of(before));
         if (auto *clash = std::get_if<sketch::Clash>(&made))
             return Refusal{std::move(clash->why)};
         return std::move(std::get<sketch::Ruled>(made).sketch);
@@ -200,8 +202,26 @@ std::vector<sketch::Ref> items_of(const json::Value &args) {
     return items;
 }
 
+sketch::Wish wish_of(const json::Value &args) {
+    sketch::Wish wish;
+    if (const auto *rule = args.member("rule")) {
+        wish.rule = *rule->as<std::string>();
+    } else {
+        wish.type = text(args, "type");
+        wish.items = items_of(args);
+    }
+    if (const auto *value = args.member("value"))
+        wish.value = *value->as<double>();
+    if (args.member("remove"))
+        wish.remove = names_in(args, "remove");
+    if (const auto *measure = args.member("measure"))
+        wish.measure = *measure->as<bool>();
+    return wish;
+}
+
 std::vector<Command> commands() {
     return {{"add_rule", &add_rule},
+            {"change_rule", &add_rule},
             {"drag_sketch", &drag_sketch},
             {"draw_shape", &draw_shape},
             {"edit_sketch", &edit_sketch},

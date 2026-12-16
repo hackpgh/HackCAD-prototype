@@ -15,6 +15,7 @@
         { "$ref": "#/$defs/command:add_rule" },
         { "$ref": "#/$defs/command:add_sketch" },
         { "$ref": "#/$defs/command:attach_sketch" },
+        { "$ref": "#/$defs/command:change_rule" },
         { "$ref": "#/$defs/command:create_part" },
         { "$ref": "#/$defs/command:delete_feature" },
         { "$ref": "#/$defs/command:delete_parameter" },
@@ -206,10 +207,17 @@
       }
     },
     "command:add_rule": {
-      "description": "Gives a rule to items of a sketch, as a member does (R-SKT-019). It is refused when the items do not fit it, when the others say it already, and when it cannot hold beside them.",
+      "description": "Gives a rule to items of a sketch, as a member does (R-SKT-019). It is refused when the items do not fit it, when the others say it already, and when it cannot hold beside them; the view `sketch_clash` gives the ways out. A dimension that the others say already only measures (R-SKT-025).",
       "properties": {
         "type": { "const": "add_rule" },
         "args": { "$ref": "#/$defs/member_rule" }
+      }
+    },
+    "command:change_rule": {
+      "description": "Gives a dimension another size (R-SKT-024). It is refused when that cannot hold beside the other rules; the view `sketch_clash` gives the ways out.",
+      "properties": {
+        "type": { "const": "change_rule" },
+        "args": { "$ref": "#/$defs/changed_rule" }
       }
     },
     "command:lock_position": {
@@ -779,14 +787,31 @@
       }
     },
     "member_rule": {
-      "description": "A rule for items of the sketch `feature`. For `symmetric` the line comes last; `lock` without items holds everything that can still move; `equal` takes two or more.",
+      "description": "A rule for items of the sketch `feature`. For `symmetric` the line comes last; `lock` without items holds everything that can still move; `equal` takes two or more. The types from `length` on are dimensions: `value` is their size in mm or radians, what they measure now without one; a distance above 0 stays on the side on which it is. With `measure` a dimension only shows its size. `remove` takes other rules out for it.",
       "type": "object",
       "required": ["feature", "type", "items"],
       "additionalProperties": false,
       "properties": {
         "feature": { "$ref": "#/$defs/id" },
-        "type": { "enum": ["coincident", "horizontal", "vertical", "parallel", "perpendicular", "tangent", "equal", "symmetric", "midpoint", "concentric", "collinear", "on", "lock"] },
-        "items": { "$ref": "#/$defs/sketch_items" }
+        "type": { "enum": ["coincident", "horizontal", "vertical", "parallel", "perpendicular", "tangent", "equal", "symmetric", "midpoint", "concentric", "collinear", "on", "lock",
+          "length", "horizontal_distance", "vertical_distance", "distance", "radius", "diameter", "angle", "overall_length", "major_diameter", "minor_diameter"] },
+        "items": { "$ref": "#/$defs/sketch_items" },
+        "value": { "type": "number" },
+        "measure": { "type": "boolean" },
+        "remove": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "changed_rule": {
+      "description": "Another size for the dimension `rule` of the sketch `feature`, in mm or radians; with `measure` it only shows its size from now on. `remove` takes other rules out for it.",
+      "type": "object",
+      "required": ["feature", "rule"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "rule": { "$ref": "#/$defs/id" },
+        "value": { "type": "number" },
+        "measure": { "type": "boolean" },
+        "remove": { "$ref": "#/$defs/ids" }
       }
     },
     "coordinates": { "type": "array", "items": { "type": "number" } },
@@ -1031,6 +1056,57 @@
         "problem": { "type": "string" },
         "rules": { "description": "With a problem: the rules that the new one disagrees with, if those are the reason.", "$ref": "#/$defs/ids" },
         "entities": { "description": "What would move, where it would be.", "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "query:sketch_clash": { "description": "The arguments of the view `sketch_clash` of hc_query(): those of the command `add_rule` or `change_rule`.", "oneOf": [{ "$ref": "#/$defs/member_rule" }, { "$ref": "#/$defs/changed_rule" }] },
+    "view:sketch_clash": {
+      "description": "What hc_query() gives for `sketch_clash`: which rules the new one fights with and what can be done. Nothing when it can be added, only `problem` when it cannot for another reason.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "said": {
+          "description": "The sentence for the member, in pieces that name rules and pieces between them.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["text"],
+            "additionalProperties": false,
+            "properties": { "text": { "type": "string" }, "rules": { "$ref": "#/$defs/ids" } }
+          }
+        },
+        "rules": { "description": "A least set of rules that cannot hold beside the new one.", "$ref": "#/$defs/ids" },
+        "added": {
+          "description": "The new rule as the list of `sketch_rules` would have it; it has no ID.",
+          "type": "object",
+          "required": ["type", "text", "items", "groups"],
+          "additionalProperties": false,
+          "properties": {
+            "type": { "type": "string" },
+            "text": { "type": "string" },
+            "items": { "$ref": "#/$defs/sketch_items" },
+            "groups": { "$ref": "#/$defs/ids" },
+            "letter": { "type": "string" },
+            "size": { "type": "string" }
+          }
+        },
+        "ways": {
+          "description": "What makes room for the new rule: the rules to give as `remove`, the one added last first. `removes` names them, `text` says the whole, and `entities` are what would move, where it would be.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rules", "removes", "text", "entities"],
+            "additionalProperties": false,
+            "properties": {
+              "rules": { "$ref": "#/$defs/ids" },
+              "removes": { "type": "string" },
+              "text": { "type": "string" },
+              "entities": { "type": "array", "items": { "type": "object" } }
+            }
+          }
+        },
+        "old": { "description": "Says that all stays as it is.", "type": "string" },
+        "measure": { "description": "Says that the dimension only measures; missing for a rule that is none.", "type": "string" }
       }
     },
     "view:sketch": {

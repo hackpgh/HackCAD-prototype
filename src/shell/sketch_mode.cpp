@@ -93,14 +93,17 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     connect(&m_helpers->picks, &SketchPicks::changed, this, [this] {
         if (!m_helpers->picks.items().isEmpty()) {
             m_rules->choose({});
-            m_rules->clearClash();
+            m_rules->keepOld();
         }
         m_note.moveOn();
         emit changed();
     });
     connect(&m_helpers->picks, &SketchPicks::dropped, this, &SketchMode::read);
     connect(m_rules, &SketchRules::said, this, &SketchMode::say);
-    connect(m_rules, &SketchRules::changed, m_helpers, [this] { showStates(); }); // these two end with the helpers, as they need the view
+    connect(m_rules, &SketchRules::changed, m_helpers, [this] {
+        showStates();
+        shareKeys();
+    }); // these two end with the helpers, as they need the view
     connect(m_rules, &SketchRules::marked, m_helpers, [this] {
         m_helpers->view.update();
         emit changed();
@@ -139,6 +142,8 @@ QString SketchMode::tool() const {
 }
 
 QString SketchMode::hint() const {
+    if (m_rules->question())
+        return m_rules->conflict(); // until there is an answer
     if (!m_note.text().isEmpty())
         return m_note.text();
     if (m_picking == Picking::attach)
@@ -182,7 +187,7 @@ void SketchMode::useTool(const QString &tool) {
     if (m_picking == Picking::attach)
         escape();
     m_helpers->picks.cancelDrag();
-    m_rules->clearClash();
+    m_rules->keepOld();
     if (!tool.isEmpty())
         m_last = tool;
     if (SketchEdits::has(tool)) {
@@ -240,7 +245,7 @@ void SketchMode::showStates() {
 
 /** Enter in the view, SCR-SKETCH-01.I2: first for what is being drawn. */
 void SketchMode::enter() {
-    if (isPicking() || !(m_helpers->edits.enter() || m_helpers->drawing.enter()))
+    if (isPicking() || !(m_helpers->clash.enter() || m_helpers->edits.enter() || m_helpers->drawing.enter()))
         finish();
 }
 
@@ -257,12 +262,18 @@ void SketchMode::share() {
     m_helpers->arrows.setSketch(m_sketch);
     m_helpers->constrain.setShown(isOpen);
     m_helpers->constrain.setSketch(m_sketch);
-    const bool isFree = isOpen && tool().isEmpty();
+    m_helpers->clash.setSketch(m_sketch);
+    shareKeys();
+    m_canvas.hover(m_helpers->picks.region());
+    m_helpers->edits.allowHold(!isPicking() && !m_helpers->drawing.isDrawing());
+}
+
+/** Gives the pointer and the keys to the shapes and the marks, unless a tool is on or the card has a question. */
+void SketchMode::shareKeys() {
+    const bool isFree = m_sketch && !isPicking() && tool().isEmpty() && !m_rules->question();
     m_helpers->picks.setActive(isFree);
     m_helpers->marks.setActive(isFree);
     m_helpers->constrain.setActive(isFree);
-    m_canvas.hover(m_helpers->picks.region());
-    m_helpers->edits.allowHold(!isPicking() && !m_helpers->drawing.isDrawing());
 }
 
 QString SketchMode::whereItLies() const {
@@ -598,6 +609,7 @@ void SketchMode::leave() {
 void SketchMode::pickFace() {
     if (!m_sketch)
         return;
+    m_rules->keepOld();
     m_helpers->drawing.use({});
     m_helpers->edits.use({});
     m_picking = Picking::attach;
@@ -619,9 +631,7 @@ void SketchMode::escape() {
         emit changed();
     } else if (!m_sketch) {
         m_tools.endActive();
-    } else if (!m_helpers->picks.cancelDrag() && !m_helpers->view.cancelDrag() && !m_helpers->edits.escape() && !m_helpers->drawing.escape()) {
-        if (m_rules->clearClash())
-            emit changed(); // the status bar has another sentence
+    } else if (!m_helpers->picks.cancelDrag() && !m_helpers->view.cancelDrag() && !m_rules->keepOld() && !m_helpers->edits.escape() && !m_helpers->drawing.escape()) {
         if (!m_rules->chosen().isEmpty())
             return m_rules->choose({});
         if (m_helpers->picks.clear())

@@ -72,13 +72,14 @@ struct Parts {
         tools.add(u"sketch"_s, u"Sketch"_s, ToolRegister::Nothing);
         project.create(u"print3d"_s);
         runCommand(project, "create_part", R"({"name":"Block"})");
-        runCommand(project, "add_sketch", R"({"part":"part-1","entities":[],"constraints":[]})");
+        runCommand(project, "add_sketch", R"({"part":"part-1","entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[40,0]}],"constraints":[]})");
     }
 };
 
 // Opens the sketch and begins something in it, where the test is about that.
 void work(SketchMode &mode, Viewport &view, const QString &doing) {
-    if (doing != u"a sketch is open" && doing != u"an edit has begun" && doing != u"T is held" && doing != u"T cuts")
+    if (doing != u"a sketch is open" && doing != u"an edit has begun" && doing != u"T is held" && doing != u"T cuts" &&
+        doing != u"the card is open")
         return;
     mode.open(u"sketch-1"_s);
     if (doing == u"an edit has begun") {
@@ -88,6 +89,11 @@ void work(SketchMode &mode, Viewport &view, const QString &doing) {
     if (doing == u"T is held" || doing == u"T cuts") {
         QTest::keyPress(&view, Qt::Key_T);
         QCOMPARE(mode.tool(), u"trim"_s);
+    }
+    if (doing == u"the card is open") { // a line cannot be level and upright
+        QVERIFY(mode.rules().add(u"horizontal"_s, {{u"line-1"_s, {}}}));
+        QVERIFY(!mode.rules().add(u"vertical"_s, {{u"line-1"_s, {}}}));
+        QVERIFY(mode.rules().question());
     }
     if (doing == u"T cuts")
         QTest::mousePress(&view, Qt::LeftButton, {}, {100, 100});
@@ -150,7 +156,7 @@ private slots:
 
 void ClosingTest::theViewGoesFirst_data() {
     QTest::addColumn<QString>("doing");
-    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the tool Sketch is on"})
+    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the card is open", "the tool Sketch is on"})
         QTest::newRow(doing) << QString::fromLatin1(doing);
 }
 
@@ -332,7 +338,7 @@ void ClosingTest::theParametersAndTheView() {
 
 void ClosingTest::theWindowCloses_data() {
     QTest::addColumn<QString>("doing");
-    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the tool Sketch is on", "planes are offered", "something is selected", "the parameters are open", "a sketch waits to open"})
+    for (const char *doing : {"nothing", "a sketch is open", "an edit has begun", "T is held", "T cuts", "the card is open", "the tool Sketch is on", "planes are offered", "something is selected", "the parameters are open", "a sketch waits to open"})
         QTest::newRow(doing) << QString::fromLatin1(doing);
 }
 
@@ -345,7 +351,7 @@ void ClosingTest::theWindowCloses() {
     project.create(u"print3d"_s);
     QVERIFY(runCommand(project, "create_part", R"({"name":"Block"})"));
     QVERIFY(runCommand(project, "add_extrude", R"({"part":"part-1","width":40,"depth":20,"distance":10})"));
-    QVERIFY(runCommand(project, "add_sketch", R"({"part":"part-1","entities":[],"constraints":[]})"));
+    QVERIFY(runCommand(project, "add_sketch", R"({"part":"part-1","entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[40,0]}],"constraints":[]})"));
     window->resize(1280, 800);
     window->show();
     window->activateWindow(); // so that closing it also takes the focus away, as it does for a member

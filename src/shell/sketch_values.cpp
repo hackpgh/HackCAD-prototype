@@ -1,8 +1,8 @@
 #include "sketch_values.h"
 
 #include "interface_scale.h"
+#include "place_beside.h"
 #include "screen_part.h"
-#include "view_corner.h"
 
 #include <QEvent>
 #include <QFormLayout>
@@ -10,49 +10,15 @@
 #include <QLabel>
 #include <QLocale>
 #include <QMouseEvent>
-#include <QPoint>
-#include <QRect>
 #include <QSize>
 
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdlib>
 #include <optional>
 #include <utility>
 
 namespace {
-
-/**
- * Where a frame of a size goes in a room: at a corner of the pointer, if it covers nothing there; otherwise at the edges of what is in the
- * way, as near to the pointer as it can be. Where no place is free it is the one that covers least, and never the pointer's if there is another.
- */
-QRect placeBeside(const QPoint &pointer, const QSize &size, const QSize &room, const QList<QRect> &taken) {
-    const int away = scaled(18);
-    QList<int> across{pointer.x() + away, pointer.x() - away - size.width()}, down{pointer.y() + away, pointer.y() - away - size.height()};
-    for (const auto &other : taken) {
-        across << other.x() + other.width() << other.x() - size.width();
-        down << other.y() + other.height() << other.y() - size.height();
-    }
-    const auto area = [](const QRect &covered) { return covered.isEmpty() ? 0 : covered.width() * covered.height(); };
-    std::optional<std::pair<int, int>> least; // what is covered, then how far it is from where it would be without that
-    QRect best;
-    for (const int y : std::as_const(down))
-        for (const int x : std::as_const(across)) {
-            const QRect place({std::clamp(x, 0, std::max(0, room.width() - size.width())), std::clamp(y, 0, std::max(0, room.height() - size.height()))}, size);
-            int covered = place.contains(pointer) ? area(QRect({}, room)) : 0;
-            for (const auto &other : taken)
-                covered += area(other & place);
-            const int beside = std::max({place.x() - pointer.x(), pointer.x() - place.x() - place.width(), 0});
-            const int above = std::max({place.y() - pointer.y(), pointer.y() - place.y() - place.height(), 0});
-            const std::pair rank(covered, std::abs(std::max(beside, above) - away));
-            if (!least || rank < *least) {
-                least = rank;
-                best = place;
-            }
-        }
-    return best;
-}
 
 /** Whether a field has the focus, or gets it when its window is active again. */
 bool isFocused(const SizeField &field) { return field.window()->focusWidget() == &field; }
@@ -305,7 +271,6 @@ void SketchValues::follow(const QPointF &pointer) {
 void SketchValues::place() {
     if (m_fields.isEmpty())
         return;
-    const auto room = parentWidget()->size();
     for (auto *field : std::as_const(m_fields))
         field->setFixedWidth(field->fontMetrics().horizontalAdvance(QStringLiteral("00000.000 mm")) + scaled(12));
     if (!m_reason->isHidden()) { // as wide as the fields, with as many lines as it takes
@@ -313,16 +278,7 @@ void SketchValues::place() {
         m_reason->setFixedHeight(m_reason->heightForWidth(m_reason->width()));
     }
     m_form->invalidate();
-    setGeometry(placeBeside(m_pointer.toPoint(), m_form->sizeHint(), room, inTheWay()));
-}
-
-/** What lies over the view and can be pressed. */
-QList<QRect> SketchValues::inTheWay() const {
-    QList<QRect> found;
-    for (const auto *child : parentWidget()->findChildren<QWidget *>(Qt::FindDirectChildrenOnly))
-        if (child != this && child->isVisible() && (!child->testAttribute(Qt::WA_TransparentForMouseEvents) || qobject_cast<const ViewCorner *>(child)))
-            found << child->geometry();
-    return found;
+    setGeometry(placeBeside({m_pointer.toPoint(), QSize(1, 1)}, m_form->sizeHint(), parentWidget()->size(), pressedOver(*parentWidget(), *this)));
 }
 
 /** Tab goes around among the fields. */

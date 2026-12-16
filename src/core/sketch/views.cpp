@@ -80,6 +80,36 @@ json::Value shapes(const sketch::Report &report, const std::vector<sketch::Figur
     return {std::move(out)};
 }
 
+/** The entities that are in another place afterwards, where they are then. */
+json::Value moved(const sketch::Sketch &was, const sketch::Sketch &is) {
+    std::vector<std::string> names;
+    for (std::size_t i = 0; i < was.entities.size(); ++i) {
+        const auto &a = was.entities[i], &b = is.entities[i];
+        const bool stays = std::equal(a.numbers.begin(), a.numbers.end(), b.numbers.begin(), [](double x, double y) { return std::abs(x - y) < 1e-9; });
+        const bool carried = std::any_of(b.through.begin(), b.through.end(), [&](const std::string &id) { return std::find(names.begin(), names.end(), id) != names.end(); });
+        if (!stays || carried)
+            names.push_back(b.id);
+    }
+    return sketch_views::drawn(is, &names);
+}
+
+/** A line of the list, without the IDs of its rules. */
+json::Object written(const sketch::Row &row) {
+    json::Array items;
+    for (const auto &item : row.items) {
+        json::Object one{{"entity", {item.entity}}};
+        if (item.spot != sketch::Spot::whole)
+            one.emplace("at", std::string(sketch::name_of(item.spot)));
+        items.push_back({std::move(one)});
+    }
+    json::Object out{{"type", {row.type}}, {"text", {row.text}}, {"items", {std::move(items)}}, {"groups", ids(row.groups)}};
+    if (!row.letter.empty())
+        out.emplace("letter", row.letter);
+    if (!row.size.empty())
+        out.emplace("size", row.size);
+    return out;
+}
+
 } // namespace
 
 json::Value read_shape(const Session &session, const json::Value &args) {
@@ -174,20 +204,11 @@ json::Value read_rules(const Session &session, const json::Value &args) {
     json::Array rows, entities;
     for (const auto &row : sketch::rows(sketch, names, sketch_commands::length_of(*model))) {
         const bool conflict = std::any_of(row.rules.begin(), row.rules.end(), [&](const std::string &id) { return against.count(id) > 0; });
-        json::Array items;
-        for (const auto &item : row.items) {
-            json::Object one{{"entity", {item.entity}}};
-            if (item.spot != sketch::Spot::whole)
-                one.emplace("at", std::string(sketch::name_of(item.spot)));
-            items.push_back({std::move(one)});
-            if (conflict)
+        if (conflict)
+            for (const auto &item : row.items)
                 torn.insert(item.entity);
-        }
-        json::Object out{{"rules", ids(row.rules)}, {"type", {row.type}}, {"text", {row.text}}, {"items", {std::move(items)}}, {"groups", ids(row.groups)}};
-        if (!row.letter.empty())
-            out.emplace("letter", row.letter);
-        if (!row.size.empty())
-            out.emplace("size", row.size);
+        auto out = written(row);
+        out.emplace("rules", ids(row.rules));
         if (row.hidden)
             out.emplace("hidden", true);
         if (conflict)
@@ -225,7 +246,7 @@ json::Value read_rule(const Session &session, const json::Value &args) {
     if (const auto *refused = std::get_if<Refusal>(&read))
         return problem(refused->reason);
     const auto &was = std::get<sketch::Sketch>(read);
-    const auto made = sketch::add_rule(was, *args.member("type")->as<std::string>(), sketch_commands::items_of(args), sketch_commands::length_of(*model));
+    const auto made = sketch::add_rule(was, sketch_commands::wish_of(args), sketch_commands::length_of(*model));
     if (const auto *clash = std::get_if<sketch::Clash>(&made)) {
         json::Object out{{"problem", {clash->why}}};
         if (!clash->rules.empty())
@@ -233,15 +254,43 @@ json::Value read_rule(const Session &session, const json::Value &args) {
         return {std::move(out)};
     }
     const auto &sketch = std::get<sketch::Ruled>(made).sketch;
-    std::vector<std::string> moved;
-    for (std::size_t i = 0; i < was.entities.size(); ++i) {
-        const auto &a = was.entities[i], &b = sketch.entities[i];
-        const bool stays = std::equal(a.numbers.begin(), a.numbers.end(), b.numbers.begin(), [](double x, double y) { return std::abs(x - y) < 1e-9; });
-        const bool carried = std::any_of(b.through.begin(), b.through.end(), [&](const std::string &id) { return std::find(moved.begin(), moved.end(), id) != moved.end(); });
-        if (!stays || carried)
-            moved.push_back(b.id);
+    return {json::Object{{"entities", moved(was, sketch)}}};
+}
+
+json::Value read_clash(const Session &session, const json::Value &args) {
+    const auto model = session.document().snapshot();
+    const auto read = sketch_commands::read(*model, *args.member("feature")->as<std::string>());
+    if (const auto *refused = std::get_if<Refusal>(&read))
+        return problem(refused->reason);
+    const auto &was = std::get<sketch::Sketch>(read);
+    const auto made = sketch::add_rule(was, sketch_commands::wish_of(args), sketch_commands::length_of(*model));
+    const auto *clash = std::get_if<sketch::Clash>(&made);
+    if (!clash)
+        return {json::Object{}};
+    if (clash->ways.empty())
+        return problem(clash->why);
+    json::Array said, ways;
+    for (const auto &piece : clash->said) {
+        json::Object one{{"text", {piece.text}}};
+        if (!piece.rules.empty())
+            one.emplace("rules", ids(piece.rules));
+        said.push_back({std::move(one)});
     }
-    return {json::Object{{"entities", drawn(sketch, &moved)}}};
+    const auto &words = sketch::english();
+    const bool is_size = !clash->keep_new.empty();
+    for (const auto &way : clash->ways)
+        ways.push_back({json::Object{{"rules", ids(way.rules)},
+                                     {"removes", {way.text}},
+                                     {"text", {sketch::fill(words, is_size ? "keep.size" : "keep.rule", {{"size", clash->keep_new}, {"b", way.text}})}},
+                                     {"entities", moved(was, way.sketch)}}});
+    json::Object out{{"said", {std::move(said)}},
+                     {"rules", ids(clash->rules)},
+                     {"added", {written(clash->added)}},
+                     {"ways", {std::move(ways)}},
+                     {"old", {sketch::fill(words, is_size ? "keep.old.size" : "keep.old", {{"size", clash->keep_old}})}}};
+    if (is_size)
+        out.emplace("measure", sketch::fill(words, "keep.reference", {{"size", clash->keep_old}}));
+    return {std::move(out)};
 }
 
 json::Object facts_of(const sketch::Sketch &sketch) {

@@ -2,6 +2,7 @@
 
 #include "core/sketch/curves.h"
 #include "core/sketch/edit.h"
+#include "core/sketch/measure.h"
 #include "core/sketch/part.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/spline.h"
@@ -16,15 +17,6 @@
 
 namespace sketch {
 namespace {
-
-/** So many rules are tried to find those that a new one fights with; in a larger part the nearest ones. */
-constexpr std::size_t TRIED = 60;
-/** So many rules are named in a message. */
-constexpr std::size_t NAMED = 3;
-/** A part with more entities is locked at once and not one entity after another. */
-constexpr std::size_t LARGE = 50;
-/** A line or circle that gets smaller than this part of itself has been solved away, which is no solution. */
-constexpr double GONE = 1e-3;
 
 using Rules = std::vector<Constraint>;
 
@@ -124,15 +116,6 @@ Rules build(const Sketch &sketch, const std::string &type, const Items &items) {
     return fixed || std::any_of(rule.begin(), rule.end(), [&](const Constraint &one) { return problem(sketch, one).has_value(); }) ? Rules{} : rule;
 }
 
-std::vector<std::string> entities_of(const Rules &rules) {
-    std::vector<std::string> ids;
-    for (const auto &rule : rules)
-        for (const auto &ref : rule.refs)
-            if (std::find(ids.begin(), ids.end(), ref.entity) == ids.end())
-                ids.push_back(ref.entity);
-    return ids;
-}
-
 /** Whether the others say it already: it is true now, and takes no freedom. */
 bool in_force(const Sketch &sketch, Constraint rule) {
     auto with = sketch;
@@ -208,126 +191,6 @@ double away_from(const Sketch &sketch, const std::string &type, const Items &ite
     return type == "lock" ? 10 : 11; // these fit always, so they come last
 }
 
-/** How large an entity is, for what may not shrink to nothing; 1 for a point and a spline. */
-double size_of(const Entity &one) {
-    return one.kind == Kind::line                                  ? length(direction(one))
-           : one.kind == Kind::circle || one.kind == Kind::arc     ? one.numbers[2]
-           : one.kind == Kind::ellipse                             ? one.numbers[4]
-                                                                   : 1;
-}
-
-/**
- * The same a little out of place. From a line that is exactly upright the solver finds no way to lay it down: to either
- * side is as good as to the other.
- */
-Sketch nudged(Sketch sketch) {
-    double turn = 1;
-    for (auto &entity : sketch.entities) {
-        if (entity.reference || entity.kind == Kind::spline)
-            continue;
-        const double by = 0.02 * size_of(entity);
-        const std::size_t places = entity.kind == Kind::line || entity.kind == Kind::ellipse ? 4 : 2; // numbers that are places
-        for (std::size_t i = 0; i < places; ++i, turn += 2.4)
-            entity.numbers[i] += by * std::cos(turn);
-    }
-    return sketch;
-}
-
-/** Solves a sketch; nothing when it has no solution, or only one in which something has shrunk to a point. */
-std::optional<Sketch> solved(const Sketch &part) {
-    for (const bool again : {false, true}) {
-        auto result = solve(again ? nudged(part) : part);
-        if (result.status != Status::solved)
-            continue;
-        bool whole = true;
-        for (std::size_t i = 0; i < part.entities.size(); ++i)
-            whole = whole && size_of(result.sketch.entities[i]) >= GONE * size_of(part.entities[i]);
-        if (whole)
-            return std::move(result.sketch);
-    }
-    return {};
-}
-
-/**
- * The rules that fight with the new ones: those that cannot hold beside them even with nothing else there, or else those
- * of which each one gone makes room. The nearest come first.
- */
-std::vector<std::string> fought(const Sketch &part, const Rules &added) {
-    const auto is_new = [&](const Constraint &rule) {
-        return std::any_of(added.begin(), added.end(), [&](const Constraint &one) { return one.id == rule.id; });
-    };
-    // Outwards from what the new rules name.
-    std::vector<const Constraint *> near;
-    auto reached = entities_of(added);
-    std::set<const Constraint *> seen;
-    for (std::size_t i = 0; i < reached.size() && near.size() < TRIED; ++i)
-        for (const auto &rule : part.constraints) {
-            if (is_new(rule) || !rule.driving || std::none_of(rule.refs.begin(), rule.refs.end(), [&](const Ref &ref) { return ref.entity == reached[i]; }) ||
-                !seen.insert(&rule).second)
-                continue;
-            near.push_back(&rule);
-            for (const auto &ref : rule.refs)
-                if (std::find(reached.begin(), reached.end(), ref.entity) == reached.end())
-                    reached.push_back(ref.entity);
-        }
-    near.resize(std::min(near.size(), TRIED));
-    std::vector<std::string> found, joints;
-    const auto named = entities_of(added);
-    std::vector<const Constraint *> between; // that name nothing else
-    for (const auto *rule : near)
-        if (rule->type != "coincident" &&
-            std::all_of(rule->refs.begin(), rule->refs.end(), [&](const Ref &ref) { return std::find(named.begin(), named.end(), ref.entity) != named.end(); }))
-            between.push_back(rule);
-    for (const auto *rule : between) {
-        Sketch alone;
-        std::copy_if(part.entities.begin(), part.entities.end(), std::back_inserter(alone.entities), [&](const Entity &one) {
-            return std::find(named.begin(), named.end(), one.id) != named.end();
-        });
-        alone.constraints = added;
-        alone.constraints.push_back(*rule);
-        if (!problem(alone) && !solved(alone))
-            found.push_back(rule->id);
-    }
-    if (!found.empty())
-        return found;
-    for (const auto *rule : near) {
-        auto without = part;
-        std::erase_if(without.constraints, [&](const Constraint &one) { return one.id == rule->id; });
-        if (!problem(without) && solved(without))
-            (rule->type == "coincident" ? joints : found).push_back(rule->id);
-    }
-    if (found.empty())
-        found = std::move(joints);
-    if (!found.empty())
-        return found;
-    // No single one is to blame: then those between the same things are the ones to look at.
-    for (const auto *rule : between)
-        found.push_back(rule->id);
-    if (!found.empty())
-        return found;
-    for (const auto &id : analyse(part).conflicting)
-        if (std::none_of(added.begin(), added.end(), [&](const Constraint &one) { return one.id == id; }))
-            found.push_back(id);
-    return found;
-}
-
-std::string explained(const Sketch &sketch, const Rules &added, const std::vector<std::string> &against, const Length &length, const Words &words) {
-    const Names names(sketch, words);
-    const auto said = sentence(added[0], sketch, names, length, words);
-    if (against.empty())
-        return fill(words, "clash.unknown", {{"a", said}});
-    std::string others;
-    const auto count = std::min(against.size(), NAMED);
-    for (std::size_t i = 0; i < count; ++i) {
-        const auto rule = std::find_if(sketch.constraints.begin(), sketch.constraints.end(), [&](const Constraint &one) { return one.id == against[i]; });
-        const auto text = sentence(*rule, sketch, names, length, words, Place::inside);
-        others = i == 0 ? text : fill(words, i + 1 == count && count == against.size() ? "and" : "comma", {{"a", others}, {"b", text}});
-    }
-    if (against.size() > count)
-        others = fill(words, "more", {{"a", others}, {"n", std::to_string(against.size() - count)}});
-    return fill(words, "clash", {{"a", said}, {"b", others}});
-}
-
 /** Locks everything that can still move. */
 std::variant<Ruled, Clash> lock_all(const Sketch &sketch, const Words &words) {
     Ruled out{sketch, {}};
@@ -356,7 +219,44 @@ std::variant<Ruled, Clash> lock_all(const Sketch &sketch, const Words &words) {
             done.insert(entity.id);
     }
     if (out.rules.empty())
-        return Clash{fill(words, "already.all", {}), {}};
+        return Clash{fill(words, "already.all", {})};
+    return out;
+}
+
+/** What a wish comes to. */
+struct Asked {
+    Rules rules;                    ///< Empty when the items do not fit. New ones have no ID yet.
+    std::optional<std::size_t> at;  ///< The place of the dimension whose size changes.
+    std::optional<double> was;      ///< The size that a dimension has or had.
+};
+
+Asked asked_for(const Sketch &sketch, const Wish &wish) {
+    Asked out;
+    Constraint rule;
+    if (!wish.rule.empty()) {
+        const auto known = std::find_if(sketch.constraints.begin(), sketch.constraints.end(), [&](const Constraint &one) { return one.id == wish.rule; });
+        if (known == sketch.constraints.end() || !known->value || (!wish.value && !wish.measure))
+            return out;
+        out.at = static_cast<std::size_t>(known - sketch.constraints.begin());
+        out.was = known->value;
+        rule = *known;
+    } else {
+        const Items items(sketch, wish.items);
+        out.rules = build(sketch, wish.type, items);
+        if (!out.rules.empty() || wish.items.empty())
+            return out;
+        rule = {{}, wish.type, wish.items, 1.0, {}, true};
+        if (problem(sketch, rule)) // no dimension either, or not of these items
+            return out;
+        out.was = measured(sketch, rule);
+        if (!out.was)
+            return out;
+    }
+    rule.value = wish.value.value_or(*out.was);
+    if ((rule.type == "horizontal_distance" || rule.type == "vertical_distance") && *rule.value > 0)
+        rule.value = std::copysign(*rule.value, *out.was); // a typed size says how far, and not to which side
+    if (!problem(sketch, rule))
+        out.rules = {rule};
     return out;
 }
 
@@ -395,31 +295,58 @@ Fits fits(const Sketch &sketch, const std::vector<Ref> &items) {
 }
 
 std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const std::string &type, const std::vector<Ref> &items, const Length &length, const Words &words) {
-    if (type == "lock" && items.empty())
+    return add_rule(sketch, Wish{.type = type, .items = items}, length, words);
+}
+
+std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, const Length &length, const Words &words) {
+    if (wish.type == "lock" && wish.items.empty())
         return lock_all(sketch, words);
-    auto rules = build(sketch, type, Items(sketch, items));
-    if (rules.empty())
-        return Clash{fill(words, "unfit", {}), {}};
-    Ruled out{sketch, {}};
+    auto all = sketch;
+    if (const auto unknown = remove_rules(all, wish.remove))
+        return Clash{fill(words, "gone", {})};
+    auto asked = asked_for(all, wish);
+    if (asked.rules.empty())
+        return Clash{fill(words, "unfit", {})};
+    auto &place = all.constraints;
+    if (asked.at) // a changed size is tried like a new one, and gets its old place back
+        place.erase(place.begin() + static_cast<std::ptrdiff_t>(*asked.at));
+    const auto before = all;
+    const bool is_size = asked.rules[0].value.has_value();
+    Ruled out{std::move(all), {}};
     Rules added;
-    for (auto &rule : rules) {
-        if (in_force(out.sketch, rule))
+    for (auto &rule : asked.rules) {
+        rule.driving = !(is_size && (wish.measure || in_force(out.sketch, rule))); // one that the others say already only measures
+        if (!is_size && in_force(out.sketch, rule))
             continue;
-        rule.id = new_rule(out.sketch);
+        if (rule.id.empty())
+            rule.id = new_rule(out.sketch);
         out.sketch.constraints.push_back(rule);
         out.rules.push_back(rule.id);
         added.push_back(rule);
     }
     if (added.empty())
-        return Clash{fill(words, "already", {{"a", sentence(rules[0], sketch, Names(sketch, words), length, words)}}), {}};
-    const auto part = hanging_on(out.sketch, entities_of(added));
-    if (const auto done = solved(part)) {
+        return Clash{fill(words, "already", {{"a", sentence(asked.rules[0], sketch, Names(sketch, words), length, words)}})};
+    if (added[0].driving) {
+        const auto part = hanging_on(out.sketch, entities_of(added));
+        const auto done = part.entities.size() > LARGE && fight_nearby(out.sketch, added) ? std::nullopt : solved(part, added[0], !wish.single);
+        if (!done) {
+            if (wish.single)
+                return Clash{};
+            const auto without = [&](const std::vector<std::string> &ids) -> std::optional<Sketch> {
+                auto other = wish;
+                other.remove.insert(other.remove.end(), ids.begin(), ids.end());
+                other.single = true;
+                auto made = add_rule(sketch, other, length, words);
+                return std::holds_alternative<Ruled>(made) ? std::optional(std::move(std::get<Ruled>(made).sketch)) : std::nullopt;
+            };
+            return explained(before, added, asked.was, without, length, words);
+        }
         put_back(out.sketch, *done);
-        return out;
     }
-    auto against = fought(part, added);
-    auto why = explained(sketch, added, against, length, words);
-    return Clash{std::move(why), std::move(against)};
+    if (asked.at)
+        std::rotate(out.sketch.constraints.begin() + static_cast<std::ptrdiff_t>(*asked.at), out.sketch.constraints.end() - 1, out.sketch.constraints.end());
+    measure(out.sketch);
+    return out;
 }
 
 std::optional<std::string> remove_rules(Sketch &sketch, const std::vector<std::string> &ids) {
