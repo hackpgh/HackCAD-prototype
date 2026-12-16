@@ -15,10 +15,10 @@ The solver is reached through the commands that [draw](sketch-drawing.md), add a
 | File | What it does |
 |---|---|
 | `src/core/sketch/sketch.h`, `sketch.cpp` | A sketch as plain values: points, lines, circles, arcs, ellipses and splines, constraints and dimensions, reference and construction geometry. Reads and writes the `params` of a `sketch` feature, and `problem()` refuses what cannot be solved before PlaneGCS sees it. |
-| `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. Only this file and the next two see PlaneGCS types (A-SOLV-1 K4). |
+| `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. Only this file and the next three see PlaneGCS types (A-SOLV-1 K4). |
 | `src/core/sketch/sketch_json.cpp` | A sketch as JSON, and back: the form in the saved file and in the views |
-| `src/core/sketch/gcs_model.h` | `Model`: a sketch as PlaneGCS works on it. Included by `solver.cpp` alone |
-| `src/core/sketch/gcs_rules.h`, `gcs_rules.cpp` | Rules that PlaneGCS has no constraint for, or whose own one is singular where curves are joined: tangents at a joint, how far a point is to the left of a line (`to_left`), and two points that nothing separates along a line (`across`) |
+| `src/core/sketch/gcs_model.h`, `gcs_model.cpp` | `Model`: a sketch as PlaneGCS works on it. The header declares the class, and what the rules of `gcs_rules.cpp` read (`point_of`, `line`, `circle`, `ellipse`, `arc`, `angle`, `numbers_of`, `pin`, `constant`, `add`); the file holds solving (`solve`, `newton`, `closest`), the checks of a result (`met`, `arcs_hold`), the Jacobian and the free motions. Included by `solver.cpp`, `gcs_rules.cpp` and itself alone |
+| `src/core/sketch/gcs_rules.h`, `gcs_rules.cpp` | `add_rules()`: what each constraint type becomes in PlaneGCS (see below), and the rules that PlaneGCS has no constraint for, or whose own one is singular where curves are joined: tangents at a joint, how far a point is to the left of a line (`to_left`), and two points that nothing separates along a line (`across`) |
 | `shapes`, `suggest`, `regions`, `curves`, `spline`, `commands`, `views` | [Drawing in a sketch](sketch-drawing.md) |
 | `edit`, `fillet`, `offset`, `trim`, `mirror`, `spline_points` | [Changing a sketch](sketch-editing.md); they call `solve()` through `settle()` |
 | `src/core/sketch/freedom.h`, `freedom.cpp` | Turns the free motions of an entity's numbers into directions: a move along a unit vector, a rotation about a point, or a change of size. |
@@ -55,6 +55,15 @@ flowchart TD
 - `analyse()` measures at the current positions. Reference geometry is held fixed; construction geometry counts like any
   other (R-SKT-002 C5). The free directions of an entity come from the null space of the constraint Jacobian,
   restricted to that entity's numbers.
+
+## Adding a kind of constraint
+
+One place: `gcs_rules.cpp`. A type is an enumerator of `Type`, its name in `names` (a `static_assert` holds the two the same
+length) and a `case` in `Translation::add()`, whose switch has no `default`: a type left out is a compile error
+(`-Wswitch`). The type must also be in `types()` of `sketch.cpp`, which `problem()` reads; `add_rules()` throws
+`std::logic_error` for a name it does not know, which `problem()` has refused before a `Model` is built. A rule PlaneGCS
+lacks is a function of `gcs_rules.h` beside the others. Nothing of `Model` changes. This is where the constraint and
+dimension stages (issues 17 and 24) add theirs.
 
 ## Dragging
 
@@ -96,7 +105,7 @@ of a Boost header whose constants it does not use. Eigen is its only other depen
 
 The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own program, so nothing runs beside it; it writes
 `build/<preset>/benchmarks/sketch_drag_200.json`. On an Apple M-series Mac the median was 0.46 ms and the 95th percentile
-0.49 ms.
+0.49 ms; after the translation moved out of the header (#170) the median was 0.576 ms against 0.574 ms before, on the machine of that day.
 
 ## Debugging
 

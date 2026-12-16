@@ -24,7 +24,7 @@ A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.10.1 r2 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
-A-SOLV-1 | architecture | active | 0.10.1 r2 | ARCH.1 | Sketch solver
+A-SOLV-1 | architecture | active | 0.10.3 r3 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.10.1 r1 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | 0.10.2 r2 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
