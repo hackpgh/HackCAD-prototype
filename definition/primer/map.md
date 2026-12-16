@@ -74,7 +74,7 @@ F-SKT-11 | requirements | active | 0.2.0 r0 | FEAT.SKT | Linked and interface sk
 F-SKT-2 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch tools
 F-SKT-3 | requirements | active | 0.2.0 r0 | FEAT.SKT | Constraints in plain words
 F-SKT-4 | requirements | active | 0.2.0 r0 | FEAT.SKT | Degrees of freedom shown
-F-SKT-5 | requirements | active | 0.4.4 r1 | FEAT.SKT | Conflict card
+F-SKT-5 | requirements | active | 0.4.5 r2 | FEAT.SKT | Conflict card
 F-SKT-6 | requirements | active | 0.4.4 r1 | FEAT.SKT | Project model edges and part features
 F-SKT-7 | requirements | active | 0.2.0 r0 | FEAT.SKT | Corners panel
 F-SKT-8 | requirements | active | 0.4.4 r1 | FEAT.SKT | Dimensions and dimension styles

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.4.5 | 2026-12-16 | `FEAT.SKT` | definition audit: F-SKT-5 C5 trimmed to what is built (#178) |
 | 0.4.4 | 2026-12-16 | `FEAT.HIST`, `FEAT.SKT` | definition audit: measurable bars for built features (#178) |
 | 0.4.3 | 2026-12-15 | `FEAT.VIEW` | AC13 measures the buttons for the view, not the cube or the axis widget (#168) |
 | 0.4.2 | 2026-12-15 | `FEAT.VIEW` | Definition audit (#168): F-VIEW-1 view controls stated as capability |
