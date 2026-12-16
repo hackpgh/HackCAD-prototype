@@ -1,5 +1,6 @@
-// The windows of the app against the clauses of their screens (R-APP-915). A screen is added in three places: screens/built.json,
-// clauses.json (tools/screen_clauses.py writes it) and openScreen() in screen_states.cpp.
+// The windows of the app against the clauses of their screens (R-APP-915). A screen is added in two places: screens/built.json with
+// clauses.json (tools/screen_clauses.py writes it), and a file of its own, screens/<screen>.cpp, that says how it opens. This test
+// reads both and has no list of screens or states in it.
 #include "graphics.h"
 #include "interface_scale.h"
 #include "project.h"
@@ -17,7 +18,6 @@
 #include <QDir>
 #include <QFile>
 #include <QLabel>
-#include <QMap>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
@@ -54,6 +54,7 @@ private slots:
     void init() { useTheme(Theme::Light); }
 
     void everyScreenMatchesItsClauses();
+    void everyRegistrationIsOfAScreenInTheList();
     void aMissingOrRewordedElementFails();
     void fusionInLightAndDark();
     void followsTheSystem();
@@ -82,16 +83,16 @@ void ScreensTest::everyScreenMatchesItsClauses() {
     const auto noGraphics = missingGraphics(); // then the view shows a message instead of its controls
     QVERIFY2(noGraphics.isEmpty() || !graphicsRequired(), qPrintable(noGraphics));
     for (const auto &screen : screens) {
+        const auto *setup = setupOf(screen.id);
         for (const auto &state : screen.states()) {
             const auto name = state.isEmpty() ? screen.id : screen.id + u' ' + state;
-            if (!noGraphics.isEmpty() && QStringList{u"SCR-SHELL-02"_s, u"SCR-SHELL-03"_s, u"SCR-SHELL-05"_s, u"SCR-SHELL-06"_s, u"SCR-SKETCH-01"_s, u"SCR-SKETCH-02"_s, u"DLG-SKETCH-02"_s,
-                                                        u"SCR-PARAM-01"_s}.contains(screen.id)) {
+            if (!noGraphics.isEmpty() && setup && setup->needsGraphics) {
                 all.report << name + u" not checked, because it shows the model: "_s + noGraphics;
                 continue;
             }
             const auto opened = openScreen(screen.id, state);
             if (!opened.window) {
-                all.failures << name + u": openScreen() in screen_states.cpp does not know how to open it"_s;
+                all.failures << name + u": no file in screens/ registers how to open it"_s;
                 continue;
             }
             const auto image = pictureOf(opened);
@@ -121,23 +122,9 @@ void ScreensTest::everyScreenMatchesItsClauses() {
             if (const auto small = openScreen(screen.id, state); qobject_cast<StartWindow *>(small.window.get())) {
                 pictureOf(small, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
             }
-            if (screen.id == u"SCR-SHELL-05" && !state.isEmpty()) { // the groups in other ways, to be looked at
-                const QStringList others{u"All crafts"_s, u"Woodworking"_s, u"3D print"_s, u"Machining"_s,
-                                         u"Motion"_s, u"CNC toolpaths"_s, u"Casting"_s};
-                const std::pair<QString, QStringList> ways[] = {{u" none shrunk"_s, {}}, {u" only Electronics"_s, others},
-                                                                {u" every one shrunk"_s, others + QStringList{u"Electronics"_s}}};
-                for (const auto &[what, shrunk] : ways) {
-                    const auto groups = openScreen(screen.id, state);
-                    groups.settings->setShrunkGroups(shrunk);
-                    pictureOf(groups, {1280, 720}).save(pictures.filePath(name + what + u".png"_s));
-                }
-            }
-            const QMap<QString, QStringList> others{{u"SCR-SKETCH-01"_s, {u"face lost"_s, u"with shapes"_s, u"drawing a rectangle"_s, u"drawing what cannot be"_s, u"drawing with a crossing"_s,
-                                                                                  u"changing a corner"_s, u"changing by an offset"_s, u"changing by a trim"_s}}, {u"DLG-SKETCH-01"_s, {u"in the view"_s}},
-                {u"SCR-SKETCH-02"_s, {u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s}},
-                {u"DLG-SKETCH-02"_s, {u"nothing fits"_s}},
-                {u"SCR-PARAM-01"_s, {u"with notes"_s, u"nothing"_s}}, {u"DLG-PARAM-03"_s, {u"something is missing"_s, u"the same already"_s}}};
-            for (const auto &other : state.isEmpty() ? others.value(screen.id) : QStringList()) { // in which no clause of its own has a control
+            if (setup && setup->morePictures)
+                setup->morePictures(state, name, pictures);
+            for (const auto &other : state.isEmpty() && setup ? setup->pictureStates : QStringList()) { // in which no clause of its own has a control
                 const auto path = [&](const QString &what) { return pictures.filePath(screen.id + u' ' + other + what + u".png"_s); };
                 for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
                     useTheme(theme);
@@ -148,21 +135,6 @@ void ScreensTest::everyScreenMatchesItsClauses() {
                 pictureOf(openScreen(screen.id, other), {1280, 800}).save(path(u" at 200 %"_s));
                 setInterfaceScale(100);
             }
-            if (screen.id == u"SCR-SHELL-06") { // with a button on, which no clause of its own describes
-                for (const auto theme : {Theme::Light, Theme::Dark}) {
-                    useTheme(theme);
-                    const auto panning = openScreen(screen.id, state);
-                    panning.window->findChild<QAbstractButton *>(u"SCR-SHELL-06.E9"_s)->click();
-                    pictureOf(panning).save(pictures.filePath(name + (theme == Theme::Light ? u" Pan on.png"_s : u" Pan on dark.png"_s)));
-                    const auto tilted = openScreen(screen.id, state); // S5
-                    auto &view = static_cast<StartWindow &>(*tilted.window).viewport();
-                    auto camera = view.camera();
-                    camera.rotate(camera.back(), 35, camera.centre);
-                    view.setCamera(camera);
-                    pictureOf(tilted).save(pictures.filePath(name + (theme == Theme::Light ? u" tilted.png"_s : u" tilted dark.png"_s)));
-                }
-                useTheme(Theme::Light);
-            }
         }
     }
     const auto text = all.report.join(u'\n') + u'\n';
@@ -171,6 +143,25 @@ void ScreensTest::everyScreenMatchesItsClauses() {
     report.write(text.toUtf8());
     qInfo().noquote() << text;
     QVERIFY2(all.failures.isEmpty(), qPrintable(all.failures.join(u'\n')));
+}
+
+// A file of screens/ that registers a screen no longer in built.json, or one screen twice, is a mistake that nothing else would show.
+void ScreensTest::everyRegistrationIsOfAScreenInTheList() {
+    QStringList mistakes;
+    QStringList ids;
+    for (const auto &screen : readScreens(QStringLiteral(HACKCAD_SCREENS), mistakes))
+        ids << screen.id;
+    QCOMPARE(mistakes, QStringList());
+    QVERIFY(!registeredScreens().empty());
+    QStringList seen;
+    for (const auto &setup : registeredScreens()) {
+        QVERIFY2(!seen.contains(setup.id), qPrintable(setup.id + u" is registered twice"_s));
+        seen << setup.id;
+        QVERIFY2(ids.contains(setup.id), qPrintable(setup.id + u" is registered, but is not in built.json"_s));
+        QVERIFY2(setup.open, qPrintable(setup.id + u" is registered without a way to open it"_s));
+        for (const auto &state : setup.pictureStates)
+            QVERIFY2(setup.knows(state), qPrintable(setup.id + u" is to be pictured in the state \""_s + state + u"\", which it does not open"_s));
+    }
 }
 
 // R-APP-915 TC-1
