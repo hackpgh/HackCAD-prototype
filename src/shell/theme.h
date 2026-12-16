@@ -31,6 +31,7 @@ struct ViewColours {
     QColor hoverFace, hoverEdge;
     QColor accentFace, accent; ///< Of what is selected: its faces, and its outline.
     QColor grid;               ///< The lines of the grid of a sketch.
+    QColor sketchFree, sketchDefined, sketchConflict; ///< The shapes of a sketch by how they are held (R-SKT-016).
     QColor plane, planeEdge;   ///< The origin planes, in grey as all reference objects; the first is transparent.
     QColor cube, cubeCurrent, cubeEdge, cubeText, corner;
     /** The colours of an axis of the axis widget: of its positive end, and of its negative one. */

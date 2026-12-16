@@ -51,7 +51,12 @@ struct Drawn : Opened {
     QPointF at(double x, double y) { return seen(mode().sketch()->place.at({x, y})); }
     void pick(double x, double y, Qt::KeyboardModifiers keys = {}) { click(at(x, y), keys); }
     void pull(double x, double y, double toX, double toY) { drag(Qt::LeftButton, at(x, y), at(toX, toY)); }
-    void press(Qt::Key key, Qt::KeyboardModifiers keys = {}) { QTest::keyClick(window.focusWidget() ? window.focusWidget() : &view, key, keys); }
+    void press(Qt::Key key, Qt::KeyboardModifiers keys = {}) {
+        const auto there = [this] { return window.focusWidget() ? window.focusWidget() : &view; };
+        QTest::keyClick(there(), key, keys);
+        if (keys & Qt::ShiftModifier) // let go, or Qt takes it as held for the clicks that follow
+            QTest::keyRelease(there(), Qt::Key_Shift);
+    }
     void type(const QString &text, Qt::KeyboardModifiers keys = {}) {
         for (const auto letter : text)
             QTest::keyClick(window.focusWidget(), letter.toLatin1(), keys);

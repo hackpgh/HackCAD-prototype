@@ -83,6 +83,12 @@ private slots:
     void opensFromTheLists();
     void followsTheProject();
     void drawsTheSketch();
+    void inAndOut();
+    void theCameraFacesThePlane();
+    void escapeGoesOneStepAtATime();
+    void enterBelongsToTheFieldFirst();
+    void nothingDrawnNothingKept();
+    void sharedKeys();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportSketchTest)
@@ -113,9 +119,12 @@ void ViewportSketchTest::startsOnAPlane() {
     QVERIFY(on.shows(u"SCR-SKETCH-01.E1"_s));
     QVERIFY(!on.shows(u"SCR-SHELL-02.E4"_s));
     on.view.setPlace({before, false});
+    QVERIFY(runCommand(on.project, "draw_shape", R"({"feature":"sketch-1","shape":"circle","points":[[0,0],[10,0]],"values":[],"automatic":true,"reach":0.5})"));
     on.press(Qt::Key_Escape); // nothing is selected, so it ends the sketch
     QVERIFY(!on.mode().sketch());
     QVERIFY(!on.shows(u"SCR-SKETCH-01.E1"_s));
+    QCOMPARE(on.sketches(), 1);
+    on.project.undo(); // the circle
     QCOMPARE(on.sketches(), 1);
     on.project.undo();
     QCOMPARE(on.project.parts().size(), 0);
@@ -333,7 +342,8 @@ void ViewportSketchTest::toolsWaitForTheSketch() {
 // SCR-SKETCH-01.I1: a double-click in the tree or the timeline opens a sketch, also from another workspace.
 void ViewportSketchTest::opensFromTheLists() {
     Sketching on;
-    QVERIFY(runCommand(on.project, "add_sketch", R"({"part":"part-1","entities":[],"constraints":[]})"));
+    QVERIFY(runCommand(on.project, "add_sketch",
+                       R"({"part":"part-1","entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[30,0]}],"constraints":[]})"));
     auto *frame = on.window.findChild<WorkspaceFrame *>();
     frame->setWorkspace(WorkspaceFrame::Assembly);
     auto *step = on.window.findChild<QToolButton *>(u"step-sketch-1"_s);
@@ -403,7 +413,7 @@ void ViewportSketchTest::drawsTheSketch() {
     const auto picture = on.view.offScreen();
     const double ratio = double(picture.width()) / on.view.width();
     const auto colours = viewColours(on.view.palette());
-    QVERIFY(hasColour(picture, on.seen({75, 20, 0}) * ratio, colours.edge, 3, 60));
+    QVERIFY(hasColour(picture, on.seen({70, 20, 0}) * ratio, colours.sketchFree, 3, 60));
     int grid = 0;
     for (int x = 0; x < picture.width(); ++x)
         grid += difference(picture.pixel(x, int(picture.height() * 0.9)), colours.grid.rgb()) <= 6;
@@ -412,6 +422,135 @@ void ViewportSketchTest::drawsTheSketch() {
     QVERIFY(on.arrives());
     const auto after = mainColours(on.view.offScreen(), 0.01);
     QCOMPARE(after.size(), without.size());
+}
+
+// R-SKT-015 TC-1
+void ViewportSketchTest::inAndOut() {
+    Sketching on;
+    on.look(StandardView::isometric, {20, 10, 5}, 90);
+    const auto before = on.view.camera();
+    on.click(on.seen({20, 10, 10}));
+    QCOMPARE(on.selected().size(), std::size_t(1));
+    on.press(Qt::Key_S);
+    QVERIFY(on.mode().sketch());
+    QVERIFY(on.arrives());
+    auto *finish = on.window.findChild<QPushButton *>(u"SCR-SKETCH-01.E2"_s);
+    const auto *bar = on.window.findChild<SketchBar *>();
+    QVERIFY(finish && finish->isVisible());
+    for (const auto *button : bar->findChildren<QAbstractButton *>())
+        if (button != finish && button->isVisible())
+            QVERIFY2(button->mapTo(bar, QPoint(button->width(), 0)).x() <= finish->x(), qPrintable(button->text()));
+    on.press(Qt::Key_C);
+    on.click(on.seen({20, 10, 10}));
+    on.click(on.seen({25, 10, 10}));
+    on.press(Qt::Key_Escape);
+    QVERIFY(on.mode().tool().isEmpty());
+    QTest::mouseClick(finish, Qt::LeftButton);
+    QVERIFY(!on.mode().sketch());
+    QCOMPARE(on.sketches(), 1);
+    QVERIFY(!on.shows(u"SCR-SKETCH-01.E1"_s));
+    QVERIFY(on.shows(u"SCR-SHELL-02.E4"_s));
+    QVERIFY(on.arrives());
+    QVERIFY(near(on.view.camera().back(), before.back(), 1e-3));
+    QVERIFY(near(on.view.camera().centre, before.centre, 1e-3));
+    QVERIFY(std::abs(on.view.camera().height - before.height) < 1e-3);
+    QCOMPARE(on.view.camera().perspective, before.perspective);
+}
+
+// R-SKT-015 TC-2. How a turn obeys the wish for less motion is in appearance_test.
+void ViewportSketchTest::theCameraFacesThePlane() {
+    Sketching on;
+    on.look(StandardView::isometric, {20, 10, 5}, 90);
+    on.click(on.seen({20, 0, 5}));
+    QCOMPARE(on.selected().size(), std::size_t(1));
+    on.press(Qt::Key_S);
+    QVERIFY(on.mode().sketch());
+    const auto place = on.mode().sketch()->place;
+    QVERIFY(near(place.normal, {0, -1, 0}));
+    QVERIFY(on.arrives());
+    QVERIFY(near(on.view.camera().back(), place.normal, 1e-3));
+    QVERIFY(near(on.view.camera().right(), place.x, 1e-3));
+}
+
+// R-SKT-015 TC-3, SCR-SKETCH-01.I2
+void ViewportSketchTest::escapeGoesOneStepAtATime() {
+    Sketching on("");
+    QVERIFY(runCommand(on.project, "create_part", R"({"name":"Part 1"})"));
+    QVERIFY(runCommand(on.project, "add_sketch",
+                       R"({"part":"part-1","entities":[{"id":"line-1","kind":"line","start":[-20,0],"end":[20,0]}],"constraints":[]})"));
+    on.mode().open(u"sketch-1"_s);
+    QVERIFY(on.arrives());
+    on.click(on.seen({10, 0, 0}));
+    QCOMPARE(on.mode().picks().selected().size(), 1);
+    on.press(Qt::Key_C);
+    QCOMPARE(on.mode().tool(), u"circle"_s);
+    on.press(Qt::Key_Escape);
+    QVERIFY(on.mode().tool().isEmpty());
+    QCOMPARE(on.mode().picks().selected().size(), 1);
+    on.press(Qt::Key_Escape);
+    QVERIFY(on.mode().picks().selected().isEmpty());
+    QVERIFY(on.mode().sketch());
+    on.press(Qt::Key_Escape);
+    QVERIFY(!on.mode().sketch());
+}
+
+// R-SKT-015 TC-4
+void ViewportSketchTest::enterBelongsToTheFieldFirst() {
+    Sketching on("");
+    on.press(Qt::Key_S);
+    on.look(StandardView::top, {}, 300);
+    on.click(on.seen({20, 20, 0}));
+    QVERIFY(on.arrives());
+    on.press(Qt::Key_R);
+    on.click(on.seen({0, 0, 0}));
+    on.move(on.seen({30, 20, 0}));
+    const auto key = [&](Qt::Key which) { QTest::keyClick(on.window.focusWidget(), which); };
+    key(Qt::Key_5);
+    key(Qt::Key_0);
+    key(Qt::Key_Return);
+    QVERIFY(on.mode().sketch());
+    QVERIFY(!on.mode().sketch()->entities.isEmpty()); // the width as typed, the height where the pointer is
+    QVERIFY(QJsonDocument(on.mode().sketch()->constraints).toJson().contains("50"));
+    for (int i = 0; i < 2 && !on.mode().tool().isEmpty(); ++i) // the unfinished shape, then the tool
+        on.press(Qt::Key_Escape);
+    QVERIFY(on.mode().tool().isEmpty());
+    QVERIFY(on.mode().sketch());
+    on.press(Qt::Key_Return);
+    QVERIFY(!on.mode().sketch());
+}
+
+// R-SKT-015 TC-5
+void ViewportSketchTest::nothingDrawnNothingKept() {
+    Sketching on;
+    on.look(StandardView::top, {20, 10, 5}, 60, false);
+    on.press(Qt::Key_S);
+    QVERIFY2(on.hint().startsWith(u"Click a flat face or a plane to sketch on"_s), qPrintable(on.hint()));
+    on.click(on.seen({20, 10, 10}));
+    QVERIFY(on.mode().sketch());
+    QCOMPARE(on.sketches(), 1);
+    on.window.findChild<QAction *>(u"finishSketch"_s)->trigger();
+    QVERIFY(!on.mode().sketch());
+    QCOMPARE(on.sketches(), 0);
+    QCOMPARE(on.project.parts().size(), 1);
+    QCOMPARE(on.project.parts().first().features.size(), 1);
+}
+
+// R-SKT-015 TC-6. The tool Chamfer is not built yet, so its key only must not mean Circle any more.
+void ViewportSketchTest::sharedKeys() {
+    Sketching on;
+    on.look(StandardView::top, {20, 10, 5}, 60, false);
+    on.click(on.seen({5, 5, 10}));
+    on.press(Qt::Key_S);
+    QVERIFY(on.arrives());
+    on.press(Qt::Key_C);
+    QCOMPARE(on.mode().tool(), u"circle"_s);
+    on.press(Qt::Key_Escape);
+    on.press(Qt::Key_Escape);
+    QVERIFY(!on.mode().sketch());
+    on.window.selection().set({edgeOf(on.project, "extrude-1", 40)});
+    on.press(Qt::Key_C);
+    QVERIFY(!on.mode().sketch());
+    QVERIFY(on.mode().tool().isEmpty());
 }
 
 QTEST_MAIN(ViewportSketchTest)

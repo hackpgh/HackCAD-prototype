@@ -11,6 +11,7 @@
 #include "screen_check.h"
 #include "selection.h"
 #include "settings_dialog.h"
+#include "sketch_constrain.h"
 #include "sketch_mode.h"
 #include "sketch_offer.h"
 #include "start_window.h"
@@ -32,9 +33,11 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
 #include <QPainter>
 #include <QRegularExpression>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 
 #include <algorithm>
@@ -278,6 +281,78 @@ void openSketch(Opened &opened, const QString &state) {
     opened.window = std::move(window);
 }
 
+// Four edges of a pod with a hole in it, and as many rules as the state has: the list of them, or the picker of rules for what is selected.
+void openRules(Opened &opened, const QString &state, bool picking) {
+    const QByteArray shapes = R"({"id":"line-1","kind":"line","start":[-60,-40],"end":[60,-40]},{"id":"line-2","kind":"line","start":[60,-40],"end":[60,40]},
+        {"id":"line-3","kind":"line","start":[60,40],"end":[-60,40]},{"id":"line-4","kind":"line","start":[-60,40],"end":[-60,-40]},
+        {"id":"circle-1","kind":"circle","center":[-25,12],"radius":12})";
+    const QByteArray corners = R"({"id":"j-1","type":"coincident","refs":[{"entity":"line-1","at":"end"},{"entity":"line-2","at":"start"}]},
+        {"id":"j-2","type":"coincident","refs":[{"entity":"line-2","at":"end"},{"entity":"line-3","at":"start"}]},
+        {"id":"j-3","type":"coincident","refs":[{"entity":"line-3","at":"end"},{"entity":"line-4","at":"start"}]},
+        {"id":"j-4","type":"coincident","refs":[{"entity":"line-4","at":"end"},{"entity":"line-1","at":"start"}]},
+        {"id":"h-1","type":"horizontal","refs":[{"entity":"line-1"}]},{"id":"v-2","type":"vertical","refs":[{"entity":"line-2"}]},
+        {"id":"h-3","type":"horizontal","refs":[{"entity":"line-3"}]},{"id":"v-4","type":"vertical","refs":[{"entity":"line-4"}]},
+        {"id":"w-1","type":"length","refs":[{"entity":"line-1"}],"value":120})";
+    const QByteArray height = R"(,{"id":"w-2","type":"length","refs":[{"entity":"line-2"}],"value":80})";
+    const QByteArray measured = R"(,{"id":"w-2","type":"length","refs":[{"entity":"line-2"}],"value":80,"driving":false})";
+    const QByteArray held = R"(,{"id":"k-1","type":"lock","refs":[{"entity":"line-1","at":"start"}],"locked":[-60,-40]},
+        {"id":"d-1","type":"radius","refs":[{"entity":"circle-1"}],"value":12},{"id":"k-2","type":"lock","refs":[{"entity":"circle-1","at":"center"}],"locked":[-25,12]})";
+    const QByteArray other = R"(,{"id":"w-3","type":"length","refs":[{"entity":"line-1"}],"value":100})";
+    const QByteArray rules = picking || state == u"no rules"     ? QByteArray()
+                             : state == u"everything is held"    ? corners + height + held
+                             : state == u"rules that disagree"   ? corners + height + other
+                                                                 : corners + measured;
+    auto &project = *opened.project;
+    project.create(Project::Start{u"woodworking"_s, u"mill stand"_s, {}, {}});
+    runCommand(project, "create_part", R"({"name":"Cabinet"})");
+    if (!runCommand(project, "add_sketch", R"({"part":"part-1","entities":[)" + shapes + R"(],"constraints":[)" + rules + "]}"))
+        return;
+    auto window = std::make_unique<StartWindow>(project, *opened.settings);
+    window->resize(1440, 900);
+    window->show();
+    auto &view = window->viewport();
+    auto &mode = window->frame().sketchMode();
+    mode.open(u"sketch-1"_s);
+    if (!QTest::qWaitFor([&] { return !view.isMoving(); }))
+        return;
+    const auto at = [&](double x, double y) {
+        const auto seen = view.camera().project(mode.sketch()->place.at({x, y}), {double(view.width()), double(view.height())}).at;
+        return QPointF(seen.x, seen.y);
+    };
+    const auto pick = [&](double x, double y, Qt::KeyboardModifiers keys = {}) {
+        for (const auto type : {QEvent::MouseButtonPress, QEvent::MouseButtonRelease}) {
+            QMouseEvent event(type, at(x, y), view.mapToGlobal(at(x, y)), Qt::LeftButton, type == QEvent::MouseButtonPress ? Qt::LeftButton : Qt::NoButton, keys);
+            QApplication::sendEvent(&view, &event);
+        }
+    };
+    if (state == u"nothing for the selection")
+        pick(-13, 12);
+    if (!picking && state.isEmpty()) // as in the mockup: one mark is hidden
+        runCommand(project, "hide_rules", R"({"feature":"sketch-1","rules":["v-4"],"hidden":true})");
+    if (picking && state != u"the menu") {
+        const bool none = state == u"nothing fits"; // two corners and a circle
+        none ? pick(60, -40) : pick(20, -40);
+        none ? pick(60, 40, Qt::ShiftModifier) : pick(60, 10, Qt::ShiftModifier);
+        if (none)
+            pick(-13, 12, Qt::ShiftModifier);
+        opened.popup = [&mode, &view]() -> QWidget * {
+            if (!QApplication::activePopupWidget())
+                mode.constrain().pickAt(view.mapToGlobal(QPoint(view.width() / 2 - 60, view.height() / 2 - 60)));
+            return QApplication::activePopupWidget();
+        };
+    }
+    if (picking && state == u"the menu") {
+        pick(20, -40);
+        pick(60, 10, Qt::ShiftModifier);
+        opened.popup = [at = window.get()]() -> QWidget * {
+            auto *menu = at->findChild<QMenu *>(u"DLG-SKETCH-02.E2"_s);
+            menu->popup(at->mapToGlobal(QPoint(at->width() / 2, 120)));
+            return menu;
+        };
+    }
+    opened.window = std::move(window);
+}
+
 // The pop-over that offers planes; "in the view" opens it from a narrow face in a window.
 void openSketchOffer(Opened &opened, const QString &state) {
     if (state == u"in the view") {
@@ -419,6 +494,11 @@ Opened openScreen(const QString &screen, const QString &state) {
     if (screen == u"SCR-SKETCH-01" && (state.isEmpty() || state == u"face lost" || state == u"with shapes" || state.startsWith(u"drawing") ||
                                         state.startsWith(u"changing")))
         openSketch(opened, state);
+    if (screen == u"SCR-SKETCH-02" && (state.isEmpty() || state == u"no rules" || state == u"nothing for the selection" || state == u"everything is held" ||
+                                        state == u"rules that disagree"))
+        openRules(opened, state, false);
+    if (screen == u"DLG-SKETCH-02" && (state.isEmpty() || state == u"nothing fits" || state == u"the menu"))
+        openRules(opened, state, true);
     if (screen == u"DLG-SKETCH-01" && (state.isEmpty() || state == u"curved" || state == u"in the view"))
         openSketchOffer(opened, state);
     if (screen == u"SCR-PARAM-02" && state.isEmpty())
@@ -444,6 +524,13 @@ Opened openScreen(const QString &screen, const QString &state) {
     if (screen == u"DLG-SHELL-02" && state.isEmpty())
         opened.window = std::make_unique<RestoreDialog>(*opened.project,
             Project::Recoverable{u"id"_s, u"bookshelf"_s, u"bookshelf.hackcad"_s, 7, QDateTime(QDate::currentDate(), QTime(14, 32))});
+    if (opened.window && screen != u"SCR-SHELL-04") { // 'Rebuilt in' goes after five seconds: gone at once, a slow machine shows the same
+        if (auto *timer = opened.window->findChild<QTimer *>(u"rebuiltTimer"_s)) {
+            timer->setInterval(0);
+            while (timer->isActive())
+                QApplication::processEvents();
+        }
+    }
     return opened;
 }
 

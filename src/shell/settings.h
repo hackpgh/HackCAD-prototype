@@ -37,6 +37,13 @@ enum class CornerWidget {
     Axes, ///< The axis widget, which also turns the model freely.
 };
 
+/** Which marks of its rules a sketch shows, SCR-SKETCH-01.E6. */
+enum class MarkFilter {
+    All,
+    Dimensions, ///< Only sizes.
+    None,
+};
+
 /**
  * Keeps the choices of DLG-SHELL-03, and what the app remembers. Each is written when it is made, and applies at once. Those that
  * belong to the member are in the profile folder, if there is one; the others are for this computer.
@@ -90,6 +97,11 @@ public:
     /** Chooses what is in the corner of the 3D view. */
     void setCornerWidget(CornerWidget widget);
 
+    /** Which marks of the rules an open sketch shows. */
+    MarkFilter markFilter() const;
+    /** Chooses which marks of the rules an open sketch shows. */
+    void setMarkFilter(MarkFilter filter);
+
     /** The colours of the app. */
     ThemeChoice theme() const;
     /** Chooses the colours of the app. */
@@ -139,6 +151,8 @@ signals:
     void navigationChanged();
     /** cornerWidget() is different. */
     void cornerWidgetChanged();
+    /** markFilter() is different. */
+    void markFilterChanged();
     /** theme() is different. */
     void themeChanged();
     /** scale() is different. */

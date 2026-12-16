@@ -12,6 +12,7 @@
         { "$ref": "#/$defs/command:add_extrude" },
         { "$ref": "#/$defs/command:add_parameter" },
         { "$ref": "#/$defs/command:add_plane" },
+        { "$ref": "#/$defs/command:add_rule" },
         { "$ref": "#/$defs/command:add_sketch" },
         { "$ref": "#/$defs/command:attach_sketch" },
         { "$ref": "#/$defs/command:create_part" },
@@ -23,8 +24,10 @@
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:edit_parameter" },
         { "$ref": "#/$defs/command:edit_sketch" },
+        { "$ref": "#/$defs/command:hide_rules" },
         { "$ref": "#/$defs/command:move_parameter" },
         { "$ref": "#/$defs/command:paste_parameters" },
+        { "$ref": "#/$defs/command:remove_rules" },
         { "$ref": "#/$defs/command:rename_feature" },
         { "$ref": "#/$defs/command:rename_parameter" },
         { "$ref": "#/$defs/command:rename_part" },
@@ -197,6 +200,44 @@
             "feature": { "$ref": "#/$defs/id" },
             "entities": { "$ref": "#/$defs/ids" },
             "construction": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:add_rule": {
+      "description": "Gives a rule to items of a sketch, as a member does (R-SKT-019). It is refused when the items do not fit it, when the others say it already, and when it cannot hold beside them.",
+      "properties": {
+        "type": { "const": "add_rule" },
+        "args": { "$ref": "#/$defs/member_rule" }
+      }
+    },
+    "command:remove_rules": {
+      "description": "Takes rules out of a sketch, with those that make no sense without them (R-SKT-017).",
+      "properties": {
+        "type": { "const": "remove_rules" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "rules"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "rules": { "$ref": "#/$defs/ids" }
+          }
+        }
+      }
+    },
+    "command:hide_rules": {
+      "description": "Hides the marks of rules in the canvas or shows them again; the rules hold all the same (R-SKT-018).",
+      "properties": {
+        "type": { "const": "hide_rules" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "rules", "hidden"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "rules": { "$ref": "#/$defs/ids" },
+            "hidden": { "type": "boolean" }
           }
         }
       }
@@ -678,7 +719,7 @@
       }
     },
     "sketch_constraints": {
-      "description": "Constraints and dimensions, each with an ID, a `type` and `refs`: the entities, or with `at` a point of one. Dimensions have a `value` in mm or radians; `driving: false` makes one a reference dimension; a lock has `locked`, the numbers it holds.",
+      "description": "Constraints and dimensions, each with an ID, a `type` and `refs`: the entities, or with `at` a point of one. Dimensions have a `value` in mm or radians; `driving: false` makes one a reference dimension; a lock has `locked`, the numbers it holds; `hidden: true` hides the mark.",
       "type": "array",
       "items": {
         "type": "object",
@@ -686,22 +727,36 @@
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "type": { "type": "string", "minLength": 1 },
-          "refs": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": ["entity"],
-              "additionalProperties": false,
-              "properties": {
-                "entity": { "$ref": "#/$defs/id" },
-                "at": { "enum": ["start", "end", "center"] }
-              }
-            }
-          },
+          "refs": { "$ref": "#/$defs/sketch_items" },
           "value": { "type": "number" },
           "driving": { "type": "boolean" },
+          "hidden": { "type": "boolean" },
           "locked": { "type": "array", "items": { "type": "number" } }
         }
+      }
+    },
+    "sketch_items": {
+      "description": "Entities of a sketch, or with `at` a point of one.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entity"],
+        "additionalProperties": false,
+        "properties": {
+          "entity": { "$ref": "#/$defs/id" },
+          "at": { "enum": ["start", "end", "center"] }
+        }
+      }
+    },
+    "member_rule": {
+      "description": "A rule for items of the sketch `feature`. For `symmetric` the line comes last; `lock` without items holds everything that can still move; `equal` takes two or more.",
+      "type": "object",
+      "required": ["feature", "type", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["coincident", "horizontal", "vertical", "parallel", "perpendicular", "tangent", "equal", "symmetric", "midpoint", "concentric", "collinear", "on", "lock"] },
+        "items": { "$ref": "#/$defs/sketch_items" }
       }
     },
     "coordinates": { "type": "array", "items": { "type": "number" } },
@@ -847,6 +902,86 @@
       "properties": {
         "problem": { "type": "string" },
         "state": { "description": "Whether something can still move, nothing can, or rules disagree.", "enum": ["free", "defined", "conflict"] }
+      }
+    },
+    "query:sketch_rules": {
+      "description": "The arguments of the view `sketch_rules` of hc_query(): the ID of a sketch.",
+      "type": "object",
+      "required": ["sketch"],
+      "additionalProperties": false,
+      "properties": { "sketch": { "$ref": "#/$defs/id" } }
+    },
+    "view:sketch_rules": {
+      "description": "What hc_query() gives for `sketch_rules`, or only `problem`: the list of rules in words, and the name and state of every entity. Working it out takes long in a large sketch: not for every step of a drag.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "state": { "description": "As in `sketch_state`.", "enum": ["free", "defined", "conflict"] },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "state"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "description": "Such as `Line 2`, or `top edge` of a rectangle.", "type": "string" },
+              "state": { "description": "`projected` is geometry from elsewhere; `conflict` is tied by rules that disagree.", "enum": ["free", "defined", "conflict", "projected"] }
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rules", "type", "text", "items", "groups"],
+            "additionalProperties": false,
+            "properties": {
+              "rules": { "description": "More than one only for a set of equal things.", "$ref": "#/$defs/ids" },
+              "type": { "type": "string" },
+              "text": { "description": "A sentence.", "type": "string" },
+              "items": { "$ref": "#/$defs/sketch_items" },
+              "groups": { "description": "The entities under which the row is listed.", "$ref": "#/$defs/ids" },
+              "letter": { "description": "Of an equal set.", "type": "string" },
+              "size": { "description": "Of a dimension, as it stands beside the shape.", "type": "string" },
+              "hidden": { "type": "boolean" },
+              "conflict": { "type": "boolean" },
+              "driving": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "query:sketch_fits": {
+      "description": "The arguments of the view `sketch_fits` of hc_query(): items of the sketch `feature`, in the order in which they were selected.",
+      "type": "object",
+      "required": ["feature", "items"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "items": { "$ref": "#/$defs/sketch_items" }
+      }
+    },
+    "view:sketch_fits": {
+      "description": "What hc_query() gives for `sketch_fits`, or only `problem`: the types of `add_rule` that the items can be given, and `construction`, which set_construction does.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "fitting": { "description": "The one that the geometry is nearest to comes first.", "type": "array", "items": { "type": "string" } },
+        "already": { "description": "Those that fit but are in force.", "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "query:sketch_rule": { "description": "The arguments of the view `sketch_rule` of hc_query(): those of the command `add_rule`.", "$ref": "#/$defs/member_rule" },
+    "view:sketch_rule": {
+      "description": "What hc_query() gives for `sketch_rule`: what `add_rule` would make, without doing it, or the `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "rules": { "description": "With a problem: the rules that the new one disagrees with, if those are the reason.", "$ref": "#/$defs/ids" },
+        "entities": { "description": "What would move, where it would be.", "type": "array", "items": { "type": "object" } }
       }
     },
     "view:sketch": {

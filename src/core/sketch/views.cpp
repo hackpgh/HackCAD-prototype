@@ -6,6 +6,9 @@
 #include "core/sketch/spline.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <set>
 #include <string>
 #include <utility>
 #include <variant>
@@ -120,6 +123,83 @@ json::Value read_state(const Session &session, const json::Value &args) {
     if (const auto *refused = std::get_if<Refusal>(&sketch))
         return problem(refused->reason);
     return {json::Object{{"state", {std::string(name_of(sketch::analyse(std::get<sketch::Sketch>(sketch)).state))}}}};
+}
+
+json::Value read_rules(const Session &session, const json::Value &args) {
+    const auto model = session.document().snapshot();
+    const auto read = sketch_commands::read(*model, *args.member("sketch")->as<std::string>());
+    if (const auto *refused = std::get_if<Refusal>(&read))
+        return problem(refused->reason);
+    const auto &sketch = std::get<sketch::Sketch>(read);
+    const auto state = sketch::analyse(sketch);
+    const sketch::Names names(sketch);
+    const std::set<std::string> against(state.conflicting.begin(), state.conflicting.end());
+    std::set<std::string> torn; // the entities that those rules tie
+    json::Array rows, entities;
+    for (const auto &row : sketch::rows(sketch, names, sketch_commands::length_of(*model))) {
+        const bool conflict = std::any_of(row.rules.begin(), row.rules.end(), [&](const std::string &id) { return against.count(id) > 0; });
+        json::Array items;
+        for (const auto &item : row.items) {
+            json::Object one{{"entity", {item.entity}}};
+            if (item.spot != sketch::Spot::whole)
+                one.emplace("at", std::string(sketch::name_of(item.spot)));
+            items.push_back({std::move(one)});
+            if (conflict)
+                torn.insert(item.entity);
+        }
+        json::Object out{{"rules", ids(row.rules)}, {"type", {row.type}}, {"text", {row.text}}, {"items", {std::move(items)}}, {"groups", ids(row.groups)}};
+        if (!row.letter.empty())
+            out.emplace("letter", row.letter);
+        if (!row.size.empty())
+            out.emplace("size", row.size);
+        if (row.hidden)
+            out.emplace("hidden", true);
+        if (conflict)
+            out.emplace("conflict", true);
+        if (!row.driving)
+            out.emplace("driving", false);
+        rows.push_back({std::move(out)});
+    }
+    for (std::size_t i = 0; i < sketch.entities.size(); ++i) {
+        const auto &entity = sketch.entities[i];
+        const bool free = i < state.entities.size() && state.entities[i].free;
+        const char *is = entity.reference ? "projected" : torn.count(entity.id) ? "conflict" : free ? "free" : "defined";
+        entities.push_back({json::Object{{"id", {entity.id}}, {"name", {names.of(entity.id)}}, {"state", {std::string(is)}}}});
+    }
+    return {json::Object{{"state", {std::string(name_of(state.state))}}, {"entities", {std::move(entities)}}, {"rows", {std::move(rows)}}}};
+}
+
+json::Value read_fits(const Session &session, const json::Value &args) {
+    const auto sketch = sketch_commands::read(*session.document().snapshot(), *args.member("feature")->as<std::string>());
+    if (const auto *refused = std::get_if<Refusal>(&sketch))
+        return problem(refused->reason);
+    const auto found = sketch::fits(std::get<sketch::Sketch>(sketch), sketch_commands::items_of(args));
+    return {json::Object{{"fitting", ids(found.fitting)}, {"already", ids(found.already)}}};
+}
+
+json::Value read_rule(const Session &session, const json::Value &args) {
+    const auto model = session.document().snapshot();
+    const auto read = sketch_commands::read(*model, *args.member("feature")->as<std::string>());
+    if (const auto *refused = std::get_if<Refusal>(&read))
+        return problem(refused->reason);
+    const auto &was = std::get<sketch::Sketch>(read);
+    const auto made = sketch::add_rule(was, *args.member("type")->as<std::string>(), sketch_commands::items_of(args), sketch_commands::length_of(*model));
+    if (const auto *clash = std::get_if<sketch::Clash>(&made)) {
+        json::Object out{{"problem", {clash->why}}};
+        if (!clash->rules.empty())
+            out.emplace("rules", ids(clash->rules));
+        return {std::move(out)};
+    }
+    const auto &sketch = std::get<sketch::Ruled>(made).sketch;
+    std::vector<std::string> moved;
+    for (std::size_t i = 0; i < was.entities.size(); ++i) {
+        const auto &a = was.entities[i], &b = sketch.entities[i];
+        const bool stays = std::equal(a.numbers.begin(), a.numbers.end(), b.numbers.begin(), [](double x, double y) { return std::abs(x - y) < 1e-9; });
+        const bool carried = std::any_of(b.through.begin(), b.through.end(), [&](const std::string &id) { return std::find(moved.begin(), moved.end(), id) != moved.end(); });
+        if (!stays || carried)
+            moved.push_back(b.id);
+    }
+    return {json::Object{{"entities", drawn(sketch, &moved)}}};
 }
 
 json::Object facts_of(const sketch::Sketch &sketch) {

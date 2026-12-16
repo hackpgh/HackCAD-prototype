@@ -255,6 +255,8 @@ QList<SearchEntry> CommandSearch::allEntries() const {
         addShelves(type.name, type.shelves, type.id == used);
     for (const auto &set : m_types.toolSets())
         addShelves(set.name, set.shelves, m_project.toolSets().contains(set.id));
+    if (m_more)
+        entries << m_more();
     return entries + SettingsDialog::searchEntries();
 }
 
@@ -405,7 +407,12 @@ void CommandSearch::choose(QListWidgetItem *item) {
     switch (item->data(Kind).toInt()) {
     case BrowseRow: showAllTools(); break;
     case SearchEntry::Tool:
-        if (m_tools.isBuilt(id) && m_tools.held().isEmpty()) { // otherwise the row says why not
+        if (!m_tools.action(id)) {
+            if (item->data(Reason).toString().isEmpty()) {
+                hide();
+                emit moreWanted(id);
+            }
+        } else if (m_tools.isBuilt(id) && m_tools.held().isEmpty()) { // otherwise the row says why not
             hide();
             emit toolWanted(id);
         }

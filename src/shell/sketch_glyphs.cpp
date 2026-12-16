@@ -2,14 +2,19 @@
 
 #include "interface_scale.h"
 
+#include <QFontMetricsF>
+#include <QGuiApplication>
 #include <QHash>
 #include <QImage>
 #include <QLineF>
 #include <QPainter>
 
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
+#include <tuple>
 #include <utility>
 
 namespace {
@@ -17,8 +22,10 @@ namespace {
 constexpr double SIZE = 18;    ///< Of the box around a sign, in pixels at 100 %.
 constexpr double BESIDE = 12;  ///< From its place to the box, right and up.
 
-/** The signs of the rules. They are drawn, as not every system has letters for them. */
-void drawRule(QPainter &painter, const QString &rule) { // in a box from 0 to 18
+} // namespace
+
+/** They are drawn, as not every system has letters for them. */
+void drawRule(QPainter &painter, const QString &rule) {
     const auto is = [&](const char *name) { return rule == QLatin1String(name); };
     const auto dot = [&](const QPointF &at, double radius) {
         painter.setBrush(painter.pen().color());
@@ -58,53 +65,100 @@ void drawRule(QPainter &painter, const QString &rule) { // in a box from 0 to 18
         painter.setBrush(painter.pen().color());
         painter.drawRect(QRectF(4.8, 8.2, 8.4, 5.6));
         painter.setBrush(Qt::NoBrush);
-    } else { // two ends in one place
+    } else if (is("collinear")) {
+        painter.drawLine(QLineF(1.8, 7.4, 16.2, 7.4)); // as wide as there is room; that of an equal set is short and has a letter
+        painter.drawLine(QLineF(1.8, 10.6, 16.2, 10.6));
+    } else if (is("construction")) {
+        for (const double x : {2.5, 7.5, 12.5})
+            painter.drawLine(QLineF(x, 9, x + 2.8, 9));
+    } else if (is("warning")) {
+        painter.drawPolygon(QPolygonF{{9, 3}, {15.5, 14.5}, {2.5, 14.5}});
+        painter.drawLine(QLineF(9, 7.2, 9, 10.2));
+        dot({9, 12.3}, 0.4);
+    } else if (is("link")) {
+        painter.drawRoundedRect(QRectF(2.5, 6.5, 7.5, 5), 2.5, 2.5);
+        painter.drawRoundedRect(QRectF(8, 6.5, 7.5, 5), 2.5, 2.5);
+    } else if (is("coincident")) { // two ends in one place
         dot({9, 9}, 3.2);
+    } else { // a size, between two arrows
+        painter.drawLine(QLineF(3, 4, 3, 14));
+        painter.drawLine(QLineF(15, 4, 15, 14));
+        painter.drawLine(QLineF(5, 9, 13, 9));
     }
 }
 
-std::shared_ptr<const render::Image> picture(const QString &rule, double pixels) {
-    static QHash<std::pair<QString, int>, std::shared_ptr<const render::Image>> made;
+namespace {
+
+/** A picture of a sign in its box, as many pixels high as the box is. */
+std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixels) {
+    using Key = std::tuple<QString, QString, int, int>;
+    static std::map<Key, std::shared_ptr<const render::Image>> made;
     const int side = int(std::ceil(scaled(SIZE) * pixels));
-    auto &known = made[{rule, side}];
+    if (made.size() > 2000) // sizes that were typed, and no longer are
+        made.clear();
+    auto &known = made[{sign.rule, sign.text, int(sign.tone), side}];
     if (known)
         return known;
-    QImage box(side, side, QImage::Format_RGBA8888_Premultiplied);
+    auto font = QGuiApplication::font();
+    font.setPixelSize(11);
+    font.setBold(!sign.rule.isEmpty());
+    const double before = sign.rule.isEmpty() ? 5 : SIZE - 2;
+    const double units = sign.text.isEmpty() ? SIZE : std::ceil(before + QFontMetricsF(font).horizontalAdvance(sign.text) + 5);
+    const int width = int(std::ceil(side * units / SIZE));
+    QImage box(width, side, QImage::Format_RGBA8888_Premultiplied);
     box.fill(Qt::transparent);
     QPainter painter(&box);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.scale(side / SIZE, side / SIZE);
-    const QColor blue(0x1a5fb4); // on white in every theme, as it lies over the model
-    painter.setPen(QPen(blue, 1));
-    painter.setBrush(Qt::white);
-    painter.drawRoundedRect(QRectF(0.5, 0.5, SIZE - 1, SIZE - 1), 3.5, 3.5);
+    // On white in every theme, as it lies over the model; what is lit has the colours the other way round.
+    const QColor ink = sign.tone == SketchSign::Tone::wrong ? QColor(0xc62828) : sign.rule.isEmpty() ? QColor(0x26292d) : QColor(0x1a5fb4);
+    const bool isLit = sign.tone == SketchSign::Tone::lit;
+    painter.setPen(QPen(isLit ? QColor(Qt::white) : ink, 1));
+    painter.setBrush(isLit ? ink : QColor(Qt::white));
+    painter.drawRoundedRect(QRectF(0.5, 0.5, units - 1, SIZE - 1), 3.5, 3.5);
     painter.setBrush(Qt::NoBrush);
-    painter.setPen(QPen(blue, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    drawRule(painter, rule);
+    painter.setPen(QPen(isLit ? QColor(Qt::white) : ink, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    if (!sign.rule.isEmpty())
+        drawRule(painter, sign.rule);
+    painter.setFont(font);
+    if (!sign.text.isEmpty())
+        painter.drawText(QRectF(before, 0, units - before, SIZE), Qt::AlignLeft | Qt::AlignVCenter, sign.text);
     painter.end();
     auto image = std::make_shared<render::Image>();
-    image->width = image->height = std::uint32_t(side);
+    image->width = std::uint32_t(width);
+    image->height = std::uint32_t(side);
     for (int y = 0; y < side; ++y)
-        image->pixels.insert(image->pixels.end(), box.constScanLine(y), box.constScanLine(y) + side * 4);
+        image->pixels.insert(image->pixels.end(), box.constScanLine(y), box.constScanLine(y) + width * 4);
     return known = std::move(image);
 }
 
 } // namespace
 
-void addSigns(render::View &view, const std::vector<SketchSign> &signs, double pixels) {
-    std::vector<QPointF> taken;
+std::vector<QRectF> addSigns(render::View &view, const std::vector<SketchSign> &signs, double pixels) {
+    std::vector<QRectF> taken;
+    const double size = scaled(SIZE), beside = scaled(BESIDE);
+    QHash<std::pair<int, int>, std::vector<std::size_t>> cells; // as large as a sign, so that only near ones are compared
+    const auto inCells = [&](const QRectF &box, const auto &use) {
+        for (int x = int(std::floor(box.left() / size)); x <= int(std::floor(box.right() / size)); ++x)
+            for (int y = int(std::floor(box.top() / size)); y <= int(std::floor(box.bottom() / size)); ++y)
+                use(cells[{x, y}]);
+    };
     for (const auto &sign : signs) {
-        const double size = scaled(SIZE), beside = scaled(BESIDE);
-        QPointF at = sign.at + QPointF(beside, -beside - size);
+        const auto image = picture(sign, pixels);
+        QRectF box(sign.at + QPointF(beside, -beside - size), QSizeF(image->width / pixels, size));
         for (bool isFree = false; !isFree;) { // next to those that are there already
             isFree = true;
-            for (const auto &other : taken)
-                if (std::abs(other.x() - at.x()) < size && std::abs(other.y() - at.y()) < size) {
-                    at.setX(other.x() + size + scaled(2.0));
-                    isFree = false;
-                }
+            inCells(box, [&](const std::vector<std::size_t> &others) {
+                for (const auto other : others)
+                    if (isFree && taken[other].intersects(box)) {
+                        box.moveLeft(taken[other].right() + scaled(2.0));
+                        isFree = false;
+                    }
+            });
         }
-        taken.push_back(at);
-        view.labels.push_back({{std::round(at.x() * pixels), std::round(at.y() * pixels)}, picture(sign.rule, pixels)});
+        inCells(box, [&](std::vector<std::size_t> &others) { others.push_back(taken.size()); });
+        taken.push_back(box);
+        view.labels.push_back({{std::round(box.x() * pixels), std::round(box.y() * pixels)}, image});
     }
+    return taken;
 }

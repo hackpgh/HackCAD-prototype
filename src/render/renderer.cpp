@@ -23,6 +23,7 @@
 #include <cstring>
 #include <limits>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <span>
 #include <string_view>
@@ -34,6 +35,12 @@ namespace {
 constexpr std::uint64_t PATIENCE = 30'000'000'000; // nanoseconds; a slow software device needs some of them to start
 constexpr wgpu::TextureFormat DEPTH = wgpu::TextureFormat::Depth32Float;
 constexpr std::uint32_t SAMPLES = 4; // per pixel, for smooth edges
+
+/** What the device answers. Shared with the callback, which can still come after nobody waits any more: when the instance goes. */
+template <class T> struct Answer {
+    T value{};
+    std::string said;
+};
 
 std::string text(wgpu::StringView view) { return std::string(std::string_view(view)); }
 
@@ -118,12 +125,14 @@ bool Renderer::Inside::start() {
         if (adapter)
             break;
         options.forceFallbackAdapter = software; // the processor draws, for want of anything better
+        const auto answer = std::make_shared<Answer<wgpu::Adapter>>();
         instance.WaitAny(instance.RequestAdapter(&options, wgpu::CallbackMode::WaitAnyOnly,
-                                                 [&](wgpu::RequestAdapterStatus, wgpu::Adapter found, wgpu::StringView message) {
-                                                     adapter = std::move(found);
-                                                     said += (said.empty() ? "" : " ") + text(message);
+                                                 [answer](wgpu::RequestAdapterStatus, wgpu::Adapter found, wgpu::StringView message) {
+                                                     *answer = {std::move(found), text(message)};
                                                  }),
                          PATIENCE);
+        adapter = std::move(answer->value);
+        said += (said.empty() ? "" : " ") + answer->said;
     }
     if (!adapter)
         return fail(no_device, said);
@@ -191,15 +200,14 @@ wgpu::Device Renderer::Inside::request_device(const wgpu::Adapter &adapter, std:
             to->mistakes.push_back(text(message));
         },
         mail.get());
-    wgpu::Device made;
-    said.clear();
+    const auto answer = std::make_shared<Answer<wgpu::Device>>();
     instance.WaitAny(adapter.RequestDevice(&settings, wgpu::CallbackMode::WaitAnyOnly,
-                                           [&](wgpu::RequestDeviceStatus, wgpu::Device found, wgpu::StringView message) {
-                                               made = std::move(found);
-                                               said = text(message);
+                                           [answer](wgpu::RequestDeviceStatus, wgpu::Device found, wgpu::StringView message) {
+                                               *answer = {std::move(found), text(message)};
                                            }),
                      PATIENCE);
-    return made;
+    said = answer->said;
+    return std::move(answer->value);
 }
 
 /** Makes the surface that stands for the window. */
@@ -520,16 +528,14 @@ std::optional<Image> Renderer::Inside::read(const wgpu::Texture &texture, std::u
     const wgpu::CommandBuffer commands = encoder.Finish();
     queue.Submit(1, &commands);
 
-    bool mapped = false;
-    std::string said;
+    const auto answer = std::make_shared<Answer<bool>>();
     instance.WaitAny(buffer.MapAsync(wgpu::MapMode::Read, 0, settings.size, wgpu::CallbackMode::WaitAnyOnly,
-                                     [&](wgpu::MapAsyncStatus status, wgpu::StringView message) {
-                                         mapped = status == wgpu::MapAsyncStatus::Success;
-                                         said = text(message);
+                                     [answer](wgpu::MapAsyncStatus status, wgpu::StringView message) {
+                                         *answer = {status == wgpu::MapAsyncStatus::Success, text(message)};
                                      }),
                      PATIENCE);
-    if (!mapped) {
-        fail("The picture could not be fetched from the graphics device.", said);
+    if (!answer->value) {
+        fail("The picture could not be fetched from the graphics device.", answer->said);
         return std::nullopt;
     }
     Image image{width, height, std::vector<std::uint8_t>(std::size_t{width} * height * 4)};

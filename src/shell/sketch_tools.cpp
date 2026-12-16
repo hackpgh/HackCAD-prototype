@@ -554,6 +554,8 @@ void SketchTools::draw(render::View &view, const ViewColours &colours) {
         if (auto body = drawing.body())
             view.layers.push_back({.body = std::move(body), .fill = fill, .line = colour(colours.accent), .width = 2, .over = true});
     }
+    if (!isDrawing())
+        return; // what is finished has its rules, whose marks are SketchMarks
     std::vector<SketchSign> signs;
     for (const auto &mark : m_marks)
         signs.push_back({mark.rule, seen.seen(mark.at)});

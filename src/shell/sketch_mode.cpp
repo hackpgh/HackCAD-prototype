@@ -74,7 +74,8 @@ bool SketchMode::Target::operator==(const Target &other) const {
 SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &tools, Viewport &viewport)
     : m_project(project), m_selection(selection), m_tools(tools), m_viewport(viewport),
       m_values(new SketchValues(project, viewport, viewport.drawsIntoWindow())), m_drawing(new SketchTools(project, viewport, *m_values, this)),
-      m_picks(new SketchPicks(project, viewport, this)), m_edits(new SketchEdits(project, viewport, *m_values, this)), m_enter(new QAction(&viewport)) {
+      m_rules(new SketchRules(project, this)), m_picks(new SketchPicks(project, viewport, this)), m_marks(new SketchMarks(*m_rules, viewport, this)),
+      m_constrain(new SketchConstrain(project, *m_rules, *m_picks, viewport, this)), m_edits(new SketchEdits(project, viewport, *m_values, this)), m_enter(new QAction(&viewport)) {
     viewport.addLayer(*this, Rank::Sketch);
     tools.build(QStringLiteral("sketch"), [this] { begin(); }, [this] { end(); }, this);
     m_enter->setObjectName(QStringLiteral("finishSketch"));
@@ -96,8 +97,32 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     connect(m_picks, &SketchPicks::said, this, &SketchMode::say);
     connect(m_picks, &SketchPicks::selectedAlone, &selection, [&selection] { selection.clear(); });
     connect(m_picks, &SketchPicks::changed, this, [this] {
+        if (!m_picks->items().isEmpty()) {
+            m_rules->choose({});
+            m_rules->clearClash();
+        }
         m_note.moveOn();
         emit changed();
+    });
+    connect(m_picks, &SketchPicks::dropped, this, &SketchMode::read);
+    m_picks->setCover([this](const QPointF &at) { return m_marks->covers(at); });
+    connect(m_rules, &SketchRules::said, this, &SketchMode::say);
+    connect(m_rules, &SketchRules::changed, this, &SketchMode::showStates);
+    connect(m_rules, &SketchRules::marked, this, [this] {
+        m_viewport.update();
+        emit changed();
+    });
+    connect(m_marks, &SketchMarks::clicked, this, [this](const QString &rule) {
+        m_picks->clear(); // so that the list has all rules, and this one among them
+        m_rules->choose(rule);
+    });
+    connect(m_constrain, &SketchConstrain::said, this, &SketchMode::say);
+    connect(m_constrain, &SketchConstrain::constructionWanted, this, &SketchMode::switchConstruction);
+    connect(m_constrain, &SketchConstrain::repeatWanted, this, [this] {
+        if (m_last.isEmpty())
+            say(tr("Space repeats the last tool. Pick one first, or select shapes to see which rules fit"));
+        else
+            useTool(m_last);
     });
     connect(&project, &Project::changed, this, &SketchMode::read);
     connect(&viewport, &QObject::destroyed, this, [this, &project] { // a window deletes its children in any order
@@ -112,14 +137,14 @@ QString SketchMode::hint() const {
     if (!m_note.text().isEmpty())
         return m_note.text();
     if (m_picking == Picking::attach)
-        return tr("Click a flat face or a plane for the sketch · Esc keeps it where it is");
+        return tr("Click a flat face or a plane to sketch on · Esc keeps the sketch where it is");
     if (m_picking == Picking::create) {
         const auto part = partForNew();
         if (m_project.parts().size() > 1) // otherwise there is no question where it goes
             for (const auto &one : m_project.parts())
                 if (one.id == part)
-                    return tr("Click a flat face or a plane for a new sketch in %1 · Esc ends it").arg(one.name);
-        return tr("Click a flat face or a plane for the sketch · Esc ends it");
+                    return tr("Click a flat face or a plane to sketch on, in %1 · Esc ends it").arg(one.name);
+        return tr("Click a flat face or a plane to sketch on · Esc ends it");
     }
     if (!m_sketch)
         return {};
@@ -131,6 +156,12 @@ QString SketchMode::hint() const {
         return m_drawing->hint();
     if (m_picks->hasSpline())
         return tr("Double-click a spline to add a point · Delete takes the selected points away");
+    if (!m_rules->chosen().isEmpty())
+        return tr("Delete removes this rule · The eye in the list hides its mark · Esc selects nothing");
+    if (!m_picks->items().isEmpty())
+        return tr("Space shows the rules that fit · Shift-click selects more · Esc selects nothing");
+    if (const auto conflict = m_rules->conflict(); !conflict.isEmpty())
+        return conflict;
     return m_sketch->entities.isEmpty() ? tr("Pick a tool and draw your first shape")
                                         : tr("Click selects, a drag moves what the rules let move · Enter or Esc finishes the sketch");
 }
@@ -144,12 +175,16 @@ void SketchMode::useTool(const QString &tool) {
     if (m_picking == Picking::attach)
         escape();
     m_picks->cancelDrag();
-    QStringList selected; // as the sketch has them
-    for (const auto &value : std::as_const(m_sketch->entities))
-        if (const auto id = value[QLatin1String("id")].toString(); m_picks->selected().contains(id))
-            selected << id;
-    m_picks->clear();
+    m_rules->clearClash();
+    if (!tool.isEmpty())
+        m_last = tool;
     if (SketchEdits::has(tool)) {
+        const auto whole = m_picks->selected();
+        QStringList selected; // as the sketch has them
+        for (const auto &value : std::as_const(m_sketch->entities))
+            if (const auto id = value[QLatin1String("id")].toString(); whole.contains(id))
+                selected << id;
+        m_picks->clear(); // the tool has them now
         m_drawing->use({});
         m_edits->use(tool, selected);
     } else {
@@ -159,18 +194,32 @@ void SketchMode::useTool(const QString &tool) {
 }
 
 void SketchMode::switchConstruction() {
-    if (!m_sketch || m_picks->selected().isEmpty())
+    if (!m_sketch)
         return;
+    const auto whole = m_picks->selected();
+    if (whole.isEmpty())
+        return say(tr("Construction needs a line or a curve"));
     QJsonArray ids;
     bool all = true;
     for (const auto &value : std::as_const(m_sketch->entities))
-        if (const auto id = value[QLatin1String("id")].toString(); m_picks->selected().contains(id)) {
+        if (const auto id = value[QLatin1String("id")].toString(); whole.contains(id)) {
             ids << id;
             all = all && value[QLatin1String("construction")].toBool();
         }
     const QJsonObject args{{QStringLiteral("feature"), m_sketch->id}, {QStringLiteral("entities"), ids}, {QStringLiteral("construction"), !all}};
     if (!m_project.execute(commandText(QStringLiteral("set_construction"), args, newId())))
         say(m_project.problem());
+}
+
+void SketchMode::useRule(const QString &rule) {
+    if (m_sketch && !isPicking())
+        m_constrain->use(rule);
+}
+
+/** Draws the shapes as they are held now. */
+void SketchMode::showStates() {
+    m_canvas.setStates([this](const QString &shape) { return m_rules->stateOf(shape); });
+    m_viewport.update();
 }
 
 /** Enter in the view, SCR-SKETCH-01.I2: first for what is being drawn. */
@@ -186,7 +235,14 @@ void SketchMode::share() {
     m_drawing->setShown(isOpen && m_edits->active().isEmpty());
     m_edits->setShown(isOpen);
     m_picks->setSketch(m_sketch);
-    m_picks->setActive(isOpen && tool().isEmpty());
+    m_marks->setShown(isOpen);
+    m_marks->setSketch(m_sketch);
+    m_constrain->setShown(isOpen);
+    m_constrain->setSketch(m_sketch);
+    const bool isFree = isOpen && tool().isEmpty();
+    m_picks->setActive(isFree);
+    m_marks->setActive(isFree);
+    m_constrain->setActive(isFree);
     m_canvas.hover(m_picks->region());
     m_edits->allowHold(!isPicking() && !m_drawing->isDrawing());
 }
@@ -417,7 +473,10 @@ void SketchMode::create(const QJsonObject &attachment, const QJsonObject &onto, 
     if (made.isEmpty())
         return;
     m_clicked = at;
-    open(*made.cbegin());
+    const auto id = *made.cbegin();
+    if (const auto &step = m_project.undoStep())
+        m_made = {id, step->command, step->name};
+    open(id);
 }
 
 /** Moves the open sketch to another face or plane, as one step. */
@@ -446,6 +505,8 @@ void SketchMode::open(const QString &sketch) {
     if (!m_before)
         m_before = m_viewport.place();
     m_sketch = std::move(found);
+    m_last.clear();
+    m_rules->read(sketch);
     m_tools.hold(tr("Finish the sketch first")); // which ends the active one
     m_selection.clear();
     m_viewport.modes().set(ViewMode::Select);
@@ -470,9 +531,23 @@ void SketchMode::finish() {
     if (!m_sketch)
         return;
     const auto before = std::exchange(m_before, {});
+    const auto unused = m_sketch->entities.isEmpty() ? m_sketch->id : QString();
     leave();
+    if (!unused.isEmpty())
+        removeUnused(unused);
     if (before)
         m_viewport.goTo(*before);
+}
+
+/** Takes a sketch away in which nothing was drawn. When making it was the last step, the project is as if nothing had happened. */
+void SketchMode::removeUnused(const QString &sketch) {
+    if (!sketches(m_project).contains(sketch))
+        return; // which is why it was left
+    const auto &step = m_project.undoStep();
+    if (step && m_made.sketch == sketch && step->command == m_made.command && step->name == m_made.name)
+        m_project.undo();
+    else
+        m_project.execute(commandText(QStringLiteral("delete_feature"), {{QStringLiteral("feature"), sketch}}, newId()));
 }
 
 void SketchMode::leave() {
@@ -487,6 +562,7 @@ void SketchMode::leave() {
     m_drawing->setSketch({});
     m_edits->setSketch({});
     m_picks->clear();
+    m_rules->read({});
     share();
     m_canvas.show({});
     m_enter->setEnabled(false);
@@ -521,7 +597,12 @@ void SketchMode::escape() {
         emit changed();
     } else if (!m_sketch) {
         m_tools.endActive();
-    } else if (!m_picks->cancelDrag() && !m_viewport.cancelDrag() && !m_edits->escape() && !m_drawing->escape() && !m_picks->clear()) {
+    } else if (!m_picks->cancelDrag() && !m_viewport.cancelDrag() && !m_edits->escape() && !m_drawing->escape()) {
+        m_rules->clearClash();
+        if (!m_rules->chosen().isEmpty())
+            return m_rules->choose({});
+        if (m_picks->clear())
+            return;
         if (m_selection.items().empty())
             finish();
         else
@@ -538,6 +619,8 @@ void SketchMode::read() {
         return finish();
     const bool moved = now->place != m_sketch->place;
     m_sketch = std::move(now);
+    if (!m_picks->isDragging()) // which changes no rule; it is read when that is over
+        m_rules->read(m_sketch->id);
     m_canvas.show(m_sketch);
     m_drawing->setSketch(m_sketch);
     m_edits->setSketch(m_sketch);

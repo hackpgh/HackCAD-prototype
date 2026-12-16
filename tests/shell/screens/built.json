@@ -264,7 +264,8 @@
     },
     "E12": {
       "state": "drawing a rectangle"
-    }
+    },
+    "E6": {}
   },
   "DLG-SKETCH-01": {
     "E1": {
@@ -281,5 +282,42 @@
       "state": "curved"
     },
     "E5": {}
+  },
+  "SCR-SKETCH-02": {
+    "E1": {
+      "except": {
+        "Constraints": "the number of rules follows it; viewport_rules_test checks it"
+      }
+    },
+    "E2": {
+      "in": "E3"
+    },
+    "E3": {
+      "except": {
+        "Corners A are equal": "an example; sketch_rules_test checks every sentence"
+      }
+    },
+    "E4": {
+      "in": "E3"
+    },
+    "E5": {
+      "in": "E3"
+    },
+    "E6": {
+      "in": "E3",
+      "except": {
+        "Rear height (4.96)": "an example; sketch_rules_test checks the brackets"
+      }
+    }
+  },
+  "DLG-SKETCH-02": {
+    "E1": {
+      "except": {
+        "⊥ Perpendicular · Shift+L · Keeps them at 90°": "a row is drawn, with its sign and its key in places of their own; viewport_rules_test checks its words"
+      }
+    },
+    "E2": {
+      "state": "the menu"
+    }
   }
 }

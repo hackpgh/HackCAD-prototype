@@ -7,9 +7,12 @@
 #include "renderer.h"
 
 #include <QPointF>
+#include <QRectF>
 #include <QString>
 
 #include <vector>
+
+class QPainter;
 
 /** A rule, and where its sign stands in the sketch. */
 struct SketchMark {
@@ -19,11 +22,20 @@ struct SketchMark {
 
 /** A sign and its place in the view. */
 struct SketchSign {
-    QString rule;
-    QPointF at; ///< What it stands beside.
+    /** What it says besides. */
+    enum class Tone { plain, wrong, lit };
+    QString rule; ///< Or `warning` for a triangle, or `link` for what is taken over from elsewhere.
+    QPointF at;   ///< What it stands beside.
+    QString text = {};      ///< After the sign: the letter of an equal set. Alone, without a sign, it is the size of a dimension.
+    Tone tone = Tone::plain;
 };
+
+/** Draws the sign of a rule with the pen of a painter, in a square from 0 to 18. */
+void drawRule(QPainter &painter, const QString &rule);
+
 /**
  * Adds the signs to a picture, SCR-SKETCH-01.E5. Each stands a little beside its place, and those of one place stand next to each other.
  * @param pixels how many pixels of the screen one of the window has
+ * @return where they are in the view
  */
-void addSigns(render::View &view, const std::vector<SketchSign> &signs, double pixels);
+std::vector<QRectF> addSigns(render::View &view, const std::vector<SketchSign> &signs, double pixels);

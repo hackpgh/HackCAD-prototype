@@ -2,8 +2,10 @@
 
 #include "command_search.h"
 #include "interface_scale.h"
+#include "mark_toggle.h"
 #include "model_tree.h"
 #include "parameters_panel.h"
+#include "rule_list.h"
 #include "screen_part.h"
 #include "short_label.h"
 #include "side_panel.h"
@@ -110,6 +112,8 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     m_hint = new ShortLabel(ShortLabel::Takes);
     m_hint->setObjectName(QStringLiteral("hint"));
     hintRow->addWidget(m_hint, 1);
+    m_marks = new MarkToggle(settings);
+    hintRow->addWidget(m_marks);
     middle->addWidget(hint);
     m_area->addPart(PanelArea::Right, tr("Properties"), QStringLiteral("properties"), makeProperties(), 1);
 
@@ -230,7 +234,7 @@ QWidget *WorkspaceFrame::makeProperties() {
     m_settings->setForegroundRole(QPalette::PlaceholderText);
     layout->addWidget(m_what);
     layout->addWidget(m_settings);
-    layout->addStretch();
+    layout->addStretch(); // the rules of a sketch go above it
     return properties;
 }
 
@@ -276,6 +280,17 @@ void WorkspaceFrame::connectSketch() {
     connect(m_sketchBar, &SketchBar::finishWanted, m_sketch, &SketchMode::finish);
     connect(m_sketchBar, &SketchBar::toolWanted, m_sketch, &SketchMode::useTool);
     connect(m_sketchBar, &SketchBar::constructionWanted, m_sketch, &SketchMode::switchConstruction);
+    m_rules = new RuleList(m_sketch->rules(), m_settings->parentWidget());
+    static_cast<QVBoxLayout *>(m_settings->parentWidget()->layout())->insertWidget(2, m_rules, 1);
+    auto &constrain = m_sketch->constrain();
+    connect(m_rules, &RuleList::fittingWanted, &constrain, &SketchConstrain::pickAt);
+    connect(m_sketchBar, &SketchBar::ruleWanted, m_sketch, &SketchMode::useRule);
+    connect(m_sketchBar, &SketchBar::menuOpens, this, [this] { m_sketchBar->showFitting(m_sketch->constrain().fits().rules); });
+    m_search->setMore([this] { return m_sketchBar->searchEntries(m_sketch->sketch().has_value()); });
+    connect(m_search, &CommandSearch::moreWanted, m_sketchBar, &SketchBar::use);
+    const auto filter = [this] { m_sketch->marks().setFilter(m_choices.markFilter()); };
+    connect(&m_choices, &Settings::markFilterChanged, this, filter);
+    filter();
     connect(m_lostFace, &LostFaceBanner::pickWanted, m_sketch, &SketchMode::pickFace);
     connect(m_tree, &ModelTree::openWanted, this, open);
     connect(m_tree, &ModelTree::partChosen, m_sketch, &SketchMode::setPart);
@@ -294,6 +309,13 @@ void WorkspaceFrame::showSketch() {
     m_sketchBar->showTool(m_sketch->tool(), !m_sketch->picks().selected().isEmpty());
     m_viewport->setProjectionKey(!sketch); // in a sketch O is the tool Offset (SCR-SHELL-06.I4)
     m_lostFace->setVisible(sketch && sketch->lostFace);
+    m_marks->setVisible(sketch.has_value());
+    m_rules->setVisible(sketch.has_value());
+    QStringList shapes;
+    for (const auto &item : m_sketch->picks().items())
+        if (!shapes.contains(item.entity))
+            shapes << item.entity;
+    m_rules->setSelection(shapes);
     m_tree->showOpen(sketch ? sketch->id : QString());
     m_timeline->showOpen(sketch ? sketch->id : QString());
     showSelection();

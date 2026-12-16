@@ -27,6 +27,8 @@ class QLabel;
 class QListWidget;
 class QMenu;
 class QToolButton;
+class MarkToggle;
+class RuleList;
 class SearchField;
 class ShortLabel;
 class SketchBar;
@@ -131,6 +133,8 @@ private:
     Viewport *m_viewport;
     ParametersPanel *m_parameters;
     ShortLabel *m_hint;
+    MarkToggle *m_marks;
+    RuleList *m_rules;
     QLabel *m_what, *m_settings;
     Timeline *m_timeline;
     SketchMode *m_sketch;

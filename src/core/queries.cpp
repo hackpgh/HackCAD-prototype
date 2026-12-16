@@ -48,7 +48,10 @@ const std::map<std::string, View, std::less<>> &views() {
                                         {"sketch", &attach::read_sketch}, {"sketch_face", &attach::read_sketch_face},
                                         {"sketch_shape", &sketch_views::read_shape},
                                         {"sketch_edit", &sketch_views::read_edit},
-                                        {"sketch_state", &sketch_views::read_state}})
+                                        {"sketch_state", &sketch_views::read_state},
+                                        {"sketch_rules", &sketch_views::read_rules},
+                                        {"sketch_fits", &sketch_views::read_fits},
+                                        {"sketch_rule", &sketch_views::read_rule}})
             result.emplace(name, View{schema::definition(std::string("query:") + name), read});
         return result;
     }();

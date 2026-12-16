@@ -35,6 +35,7 @@ private slots:
     void changingComesBeforeDrawing();
     void changingComesBeforePicking();
     void drawingComesBeforePicking();
+    void aMarkComesBeforePicking();
     void theCameraGetsTheRest_data();
     void theCameraGetsTheRest();
     void anotherButtonLeavesAPressAlone();
@@ -81,6 +82,22 @@ void ViewportOrderTest::drawingComesBeforePicking() {
     QVERIFY(on.mode().tool().isEmpty());
     on.pick(20, 0);
     QCOMPARE(on.mode().picks().selected(), QSet<QString>{u"line-1"_s});
+}
+
+// A mark lies on the shape that it is for: a click on it is for the rule, except while a tool draws.
+void ViewportOrderTest::aMarkComesBeforePicking() {
+    WithLines on;
+    QVERIFY(runCommand(on.project, "add_rule", R"({"feature":"sketch-2","type":"horizontal","items":[{"entity":"line-1"}]})"));
+    on.view.offScreen(); // which places the marks
+    const auto marks = on.mode().marks().marks();
+    QCOMPARE(marks.size(), std::size_t(1));
+    const auto at = marks.front().box.center();
+    on.click(at);
+    QCOMPARE(on.mode().rules().chosen(), marks.front().rule);
+    QVERIFY(on.mode().picks().selected().isEmpty());
+    on.tool(u"circle"_s)->trigger();
+    on.click(at);
+    QVERIFY(on.mode().drawing().isDrawing());
 }
 
 void ViewportOrderTest::theCameraGetsTheRest_data() {

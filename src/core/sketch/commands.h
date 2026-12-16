@@ -6,6 +6,7 @@
 
 #include "core/commands.h"
 #include "core/sketch/edit.h"
+#include "core/sketch/fits.h"
 #include "core/sketch/shapes.h"
 
 #include <string>
@@ -18,7 +19,7 @@ namespace core::sketch_commands {
 /** A command type by name. */
 using Command = std::pair<const char *, std::variant<Applied, Refusal> (*)(const Model &, const json::Value &)>;
 
-/** drag_sketch, draw_shape, edit_sketch and set_construction. */
+/** The commands that change what is in a sketch. */
 std::vector<Command> commands();
 
 /** The sketch with an ID; the refusal when there is none, or it cannot be read. */
@@ -29,5 +30,11 @@ std::variant<sketch::Request, Refusal> request_of(const json::Value &args);
 
 /** What `edit_sketch` and the view `sketch_edit` are to change, likewise. */
 std::variant<sketch::Ask, Refusal> ask_of(const json::Value &args);
+
+/** The items that `add_rule` and the views `sketch_rule` and `sketch_fits` are about. */
+std::vector<sketch::Ref> items_of(const json::Value &args);
+
+/** Writes lengths in the units of a project. */
+sketch::Length length_of(const Model &model);
 
 } // namespace core::sketch_commands

@@ -3,6 +3,7 @@
 #include "interface_scale.h"
 #include "picture_button.h"
 #include "screen_part.h"
+#include "sketch_rule_kinds.h"
 #include "tool_bar.h"
 
 #include <QAction>
@@ -10,6 +11,7 @@
 #include <QHBoxLayout>
 #include <QKeySequence>
 #include <QLabel>
+#include <QMenu>
 #include <QPainter>
 #include <QPushButton>
 #include <QStringList>
@@ -57,7 +59,8 @@ const Tool TOOLS[] = {
     {"construction", QT_TRANSLATE_NOOP("SketchBar", "Construction"),
      QT_TRANSLATE_NOOP("SketchBar", "Makes the selected shapes dashed helpers that bound no area, or normal again."), {Qt::Key_X}},
     {"dimension", QT_TRANSLATE_NOOP("SketchBar", "Dimension")},
-    {"constrain", QT_TRANSLATE_NOOP("SketchBar", "Constrain")},
+    {"constrain", QT_TRANSLATE_NOOP("SketchBar", "Constrain"),
+     QT_TRANSLATE_NOOP("SketchBar", "Gives the selected shapes a rule that they keep, such as Parallel. Space in the view lists those that fit."), {}},
 };
 
 /** The button that ends a sketch: with a check mark, and a green border that only adds to it. */
@@ -114,6 +117,10 @@ SketchBar::SketchBar(QWidget *parent) : QWidget(parent), m_strip(new ToolStrip),
             connect(action, &QAction::triggered, this, &SketchBar::constructionWanted);
             continue;
         }
+        if (id == QLatin1String("constrain")) {
+            makeRules(*action);
+            continue;
+        }
         action->setCheckable(true);
         m_tools << action;
         connect(action, &QAction::triggered, this, [this, id] { emit toolWanted(id); });
@@ -127,6 +134,73 @@ SketchBar::SketchBar(QWidget *parent) : QWidget(parent), m_strip(new ToolStrip),
     layout->addWidget(m_finish);
     connect(m_finish, &QPushButton::clicked, this, &SketchBar::finishWanted);
     whenScaled(*this, [this] { useFont(); });
+}
+
+/** Makes the menu, and the keys of the rules. These always work, as a rule that does not fit says what it needs (R-SKT-019 C7). */
+void SketchBar::makeRules(QAction &constrain) {
+    m_rules = new QMenu(this);
+    m_rules->setObjectName(QStringLiteral("DLG-SKETCH-02.E2"));
+    m_rules->setToolTipsVisible(true);
+    constrain.setMenu(m_rules);
+    for (const auto &kind : ruleKinds()) {
+        const auto want = [this, id = kind.id] { emit ruleWanted(id); };
+        const auto key = kind.key.toString(QKeySequence::NativeText);
+        auto *entry = m_rules->addAction(key.isEmpty() ? kind.name : kind.name + QLatin1Char('\t') + key, this, want);
+        entry->setObjectName(QLatin1String("constrain-") + kind.id);
+        if (key.isEmpty())
+            continue;
+        auto *action = new QAction(kind.name, this);
+        action->setObjectName(QLatin1String("rule-key-") + kind.id);
+        action->setShortcut(kind.key);
+        action->setAutoRepeat(false);
+        connect(action, &QAction::triggered, this, want);
+        addAction(action);
+    }
+    showFitting({});
+    connect(m_rules, &QMenu::aboutToShow, this, &SketchBar::menuOpens);
+}
+
+void SketchBar::showFitting(const QStringList &rules) {
+    QPalette colours; // the app's, with a grey that can be read
+    for (const auto role : {QPalette::Text, QPalette::ButtonText, QPalette::WindowText})
+        colours.setColor(QPalette::Disabled, role, colours.color(QPalette::Active, QPalette::PlaceholderText));
+    m_rules->setPalette(colours);
+    for (const auto &kind : ruleKinds()) {
+        auto *entry = m_rules->findChild<QAction *>(QLatin1String("constrain-") + kind.id);
+        const bool fits = rules.contains(kind.id);
+        entry->setEnabled(fits);
+        entry->setToolTip(fits ? kind.does : tr("Select %1").arg(kind.needs));
+    }
+}
+
+QList<SearchEntry> SketchBar::searchEntries(bool isOpen) const {
+    QList<SearchEntry> entries;
+    const auto add = [&](const QString &id, const QString &name, const QString &line, const QString &key) {
+        SearchEntry entry;
+        entry.id = id;
+        entry.name = isOpen ? name : tr("%1 in a sketch").arg(name); // the model has a Fillet too, which comes first then
+        entry.line = line;
+        entry.key = key;
+        entry.isHere = isOpen;
+        if (isOpen)
+            entry.place = tr("Sketch");
+        else
+            entry.reason = tr("Open a sketch first");
+        entries << entry;
+    };
+    for (const auto &tool : TOOLS)
+        if (const auto id = QLatin1String(tool.id); tool.use && id != QLatin1String("construction") && id != QLatin1String("constrain"))
+            add(QLatin1String("sketch-") + id, tr(tool.name), tr(tool.use), tool.keys.value(0).toString(QKeySequence::NativeText));
+    for (const auto &kind : ruleKinds())
+        add(QLatin1String("constrain-") + kind.id, kind.name, kind.does, kind.key.toString(QKeySequence::NativeText));
+    return entries;
+}
+
+void SketchBar::use(const QString &entry) {
+    if (const auto rule = QLatin1String("constrain-"); entry.startsWith(rule))
+        emit ruleWanted(entry.mid(rule.size()));
+    else
+        emit toolWanted(entry.mid(QLatin1String("sketch-").size()));
 }
 
 void SketchBar::showTool(const QString &tool, bool isSelected) {

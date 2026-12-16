@@ -28,6 +28,15 @@ json::Value drawn(const sketch::Sketch &sketch, const std::vector<std::string> *
 /** The view `sketch_state`: whether something can still move. It takes long in a large sketch, so it is not in `sketch`. */
 json::Value read_state(const Session &session, const json::Value &args);
 
+/** The view `sketch_rules`: the rules in words, and the name and state of every entity. It takes as long. */
+json::Value read_rules(const Session &session, const json::Value &args);
+
+/** The view `sketch_fits`: the rules that some items can be given. */
+json::Value read_fits(const Session &session, const json::Value &args);
+
+/** The view `sketch_rule`: what `add_rule` would make with the same arguments, without doing it. */
+json::Value read_rule(const Session &session, const json::Value &args);
+
 /** The facts about a sketch that are worked out from its geometry: `regions` and `crossings` of the view `sketch`. */
 json::Object facts_of(const sketch::Sketch &sketch);
 

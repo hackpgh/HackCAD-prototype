@@ -99,8 +99,11 @@ void ToolStrip::makeButtons() {
     for (qsizetype i = 0; i < m_buttons.size(); ++i) {
         for (auto *old : m_buttons[i]->actions())
             m_buttons[i]->removeAction(old);
-        if (i < m_tools.size())
+        if (i < m_tools.size()) {
+            m_buttons[i]->setMenu(nullptr);
             m_buttons[i]->setDefaultAction(m_tools[i].action);
+            m_buttons[i]->setPopupMode(m_tools[i].action->menu() ? QToolButton::InstantPopup : QToolButton::DelayedPopup);
+        }
         else
             m_buttons[i]->hide();
     }

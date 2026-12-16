@@ -184,6 +184,30 @@ std::string top_of_a_body(const core::Model &model) {
                 return R"({"face":{"feature":")" + feature->id + R"(","path":")" + feature->id + R"(/profile/end"}})";
     return R"({"plane":"front","offset":12})";
 }
+
+// Takes the rule away that keeps line-1 level, or hides its mark; gives the line one when it has none.
+std::string change_of_rule(const core::Feature &sketch, bool remove) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    if (const auto rules = sketch.params.find("constraints"); rules != sketch.params.end())
+        for (const auto &rule : *rules->second.as<json::Array>())
+            if (*rule.member("type")->as<std::string>() == "horizontal") {
+                const auto named = feature + R"(,"rules":[)" + json::write(*rule.member("id")) + "]";
+                return remove ? commands::make("remove_rules", named + "}") : commands::make("hide_rules", named + R"(,"hidden":true})");
+            }
+    return commands::make("add_rule", feature + R"(,"type":"horizontal","items":[{"entity":"line-1"}]})");
+}
+
+std::string change_of_sketch(const core::Feature &sketch, std::size_t choice, const std::string &length, bool either, const std::string &top) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    switch (choice) {
+    case 0: return commands::make("attach_sketch", feature + R"(,"attachment":)" + top + "}"); // a body that later commands change or delete
+    case 1: return commands::make("draw_shape", feature + R"(,"shape":"circle","points":[[0,0],[)" + length + ",7]]}");
+    case 2: return commands::make("edit_sketch", feature + R"(,"tool":"offset","entities":["line-1"],"size":)" + length + "}");
+    case 3: return commands::make("set_construction", feature + R"(,"entities":["line-1"],"construction":)" + (either ? "true}" : "false}"));
+    case 4: return commands::make("drag_sketch", feature + R"(,"entity":"line-1","at":"end","to":[)" + length + ",7]}");
+    default: return change_of_rule(sketch, either);
+    }
+}
 } // namespace
 
 // R-APP-002 TC-1
@@ -193,6 +217,7 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
     Document document;
     std::vector<std::string> texts{text(document)};
     std::set<std::string> types;
+    std::size_t turn = 0; // the changes of sketches take turns: there are too few to leave each kind to chance
     while (texts.size() <= 500) {
         const auto model = document.snapshot();
         std::string command = commands::part("Part " + std::to_string(texts.size()));
@@ -237,7 +262,9 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                 command = commands::make("set_printer", below(3) ? R"({"printer":)" + source + "}" : "{}");
             else if (choice == 12)
                 command = commands::make("add_sketch", part_arg + R"(,"entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[)" +
-                                                           length + R"(,3]}],"constraints":[{"id":"c-1","type":"horizontal","refs":[{"entity":"line-1"}]}]})");
+                                                           length +
+                                                           (below(2) ? R"(,3]}],"constraints":[]})"
+                                                                     : R"(,3]}],"constraints":[{"id":"c-1","type":"horizontal","refs":[{"entity":"line-1"}]}]})"));
             else if (choice == 10)
                 command = commands::make("set_units", below(2) ? R"({"units":"mm"})" : R"({"units":"in_fractions"})");
             else if (choice == 11)
@@ -249,33 +276,27 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                 command = commands::make("delete_part", part_arg + "}");
             else if (choice == 1)
                 command = commands::make("rename_part", part_arg + name_arg);
-            else if (choice < 5)
+            else if (choice < 4)
                 command = commands::extrude(part.id, 1 + 0.1 * static_cast<double>(below(1000)), 7, 3);
             else if (choice < 9 && !part.features.empty()) {
                 const auto &feature = *part.features[below(part.features.size())];
                 const std::string feature_arg = R"({"feature":")" + feature.id + "\"";
-                command = choice == 5   ? commands::make("delete_feature", feature_arg + "}")
-                          : choice == 6 || feature.type == "plane" ? commands::make("rename_feature", feature_arg + name_arg)
-                          : feature.type == "sketch" && choice == 7
-                              // On a body that later commands change or delete, if there is one (R-SKT-006 C3).
-                              ? commands::make("attach_sketch", feature_arg + R"(,"attachment":)" + top_of_a_body(*model) + "}")
-                          : feature.type == "sketch" && below(3) == 0
-                              ? commands::make("draw_shape", feature_arg + R"(,"shape":"circle","points":[[0,0],[)" + length + ",7]]}")
-                          : feature.type == "sketch" && below(3) == 0
-                              ? commands::make("edit_sketch", feature_arg + R"(,"tool":"offset","entities":["line-1"],"size":)" + length + "}")
-                          : feature.type == "sketch" && below(2) == 0
-                              ? commands::make("set_construction", feature_arg + R"(,"entities":["line-1"],"construction":)" +
-                                                                       (below(2) ? "true}" : "false}"))
-                          : feature.type == "sketch"
-                              ? commands::make("drag_sketch", feature_arg + R"(,"entity":"line-1","at":"end","to":[)" + length + ",7]}")
-                              : commands::distance(feature.id, 1 + 0.001 * static_cast<double>(below(100000)));
+                if (choice == 5)
+                    command = commands::make("delete_feature", feature_arg + "}");
+                else if (choice == 6 || feature.type == "plane")
+                    command = commands::make("rename_feature", feature_arg + name_arg);
+                else if (feature.type == "sketch")
+                    command = change_of_sketch(feature, turn++ % 7, length, below(2) == 0, top_of_a_body(*model));
+                else
+                    command = commands::distance(feature.id, 1 + 0.001 * static_cast<double>(below(100000)));
             }
         }
         types.insert(*json::parse(command)->member("type")->as<std::string>());
         run(document, command);
         texts.push_back(text(document));
     }
-    EXPECT_EQ(types.size(), core::builtin_commands().size()) << "the random commands leave out a type";
+    for (const auto &[type, command] : core::builtin_commands())
+        EXPECT_TRUE(types.count(type)) << "the random commands leave out " << type;
     EXPECT_EQ(document.log().size(), 500u);
 
     for (std::size_t i = 500; i-- > 0;) {

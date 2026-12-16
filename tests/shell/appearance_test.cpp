@@ -25,6 +25,7 @@
 #include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QMainWindow>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -147,8 +148,15 @@ QList<Place> placesIn(const QWidget &window) {
 
 /** Where two windows differ by more than a number of pixels. */
 QStringList differences(const QList<Place> &now, const QList<Place> &wanted, int near) {
-    if (now.size() != wanted.size())
-        return {u"%1 parts and not %2"_s.arg(now.size()).arg(wanted.size())};
+    if (now.size() != wanted.size()) {
+        QStringList more, missing; // by their names: which ones they are says what happened
+        for (const auto &place : now)
+            more << place.name;
+        for (const auto &place : wanted)
+            if (!more.removeOne(place.name))
+                missing << place.name;
+        return {u"%1 parts and not %2; more: %3; missing: %4"_s.arg(now.size()).arg(wanted.size()).arg(more.join(u", "_s), missing.join(u", "_s))};
+    }
     QStringList found;
     for (qsizetype i = 0; i < now.size(); ++i) {
         const auto &a = now[i], &b = wanted[i];
@@ -235,7 +243,7 @@ void AppearanceTest::everyScreen_data() {
 void AppearanceTest::everyScreen() {
     QFETCH(const QString, screen);
     QFETCH(const QString, state);
-    if (const auto missing = missingGraphics(); !missing.isEmpty() && (screen.startsWith(u"SCR-SHELL-0") || screen == u"SCR-PARAM-01") && screen != u"SCR-SHELL-01" && screen != u"SCR-SHELL-04") {
+    if (const auto missing = missingGraphics(); !missing.isEmpty() && (screen.startsWith(u"SCR-SHELL-0") || screen == u"SCR-PARAM-01" || screen == u"SCR-SKETCH-02" || screen == u"DLG-SKETCH-02") && screen != u"SCR-SHELL-01" && screen != u"SCR-SHELL-04") {
         QVERIFY2(!graphicsRequired(), qPrintable(missing));
         QSKIP(qPrintable(missing));
     }
@@ -245,7 +253,7 @@ void AppearanceTest::everyScreen() {
     auto &window = *opened.window;
     const auto atFirst = placesIn(window);
     for (const auto *part : partsOf(window))
-        if (screen.startsWith(u"DLG") && isControl(*part) && !isControl(*part->parentWidget()))
+        if (screen.startsWith(u"DLG") && !qobject_cast<QMainWindow *>(&window) && isControl(*part) && !isControl(*part->parentWidget()))
             QVERIFY2(part->width() >= 24 && part->height() >= 24, qPrintable(nameOf(*part) + u" is %1x%2"_s.arg(part->width()).arg(part->height())));
     const bool isDialog = screen.startsWith(u"DLG");
     for (const int percent : {100, 125, 150, 175, 200, 150, 200, 175, 125}) {

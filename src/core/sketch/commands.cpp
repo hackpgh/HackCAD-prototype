@@ -1,6 +1,7 @@
 #include "core/sketch/commands.h"
 
 #include "core/sketch/solver.h"
+#include "core/units.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -15,6 +16,13 @@ using Outcome = std::variant<Applied, Refusal>;
 /** A text argument; the schema has made sure that it is there. */
 const std::string &text(const json::Value &args, std::string_view name) {
     return *args.member(name)->as<std::string>();
+}
+
+std::vector<std::string> names_in(const json::Value &args, std::string_view name) {
+    std::vector<std::string> names;
+    for (const auto &value : *args.member(name)->as<json::Array>())
+        names.push_back(*value.as<std::string>());
+    return names;
 }
 
 /** A spot by its name in the document; the whole entity without one. */
@@ -131,10 +139,61 @@ Outcome set_construction(const Model &before, const json::Value &args) {
     });
 }
 
+/** Gives a rule to items, as a member does. */
+Outcome add_rule(const Model &before, const json::Value &args) {
+    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
+        auto made = sketch::add_rule(was, text(args, "type"), items_of(args), length_of(before));
+        if (auto *clash = std::get_if<sketch::Clash>(&made))
+            return Refusal{std::move(clash->why)};
+        return std::move(std::get<sketch::Ruled>(made).sketch);
+    });
+}
+
+/** Takes rules out. */
+Outcome remove_rules(const Model &before, const json::Value &args) {
+    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
+        auto changed = was;
+        if (const auto unknown = sketch::remove_rules(changed, names_in(args, "rules")))
+            return Refusal{"`args.rules` names no rule of this sketch: " + *unknown};
+        return changed;
+    });
+}
+
+/** Hides the marks of rules, or shows them again. */
+Outcome hide_rules(const Model &before, const json::Value &args) {
+    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
+        auto changed = was;
+        for (const auto &id : names_in(args, "rules")) {
+            const auto rule = std::find_if(changed.constraints.begin(), changed.constraints.end(), [&](const sketch::Constraint &one) { return one.id == id; });
+            if (rule == changed.constraints.end())
+                return Refusal{"`args.rules` names no rule of this sketch: " + id};
+            rule->hidden = *args.member("hidden")->as<bool>();
+        }
+        return changed;
+    });
+}
+
 } // namespace
 
+sketch::Length length_of(const Model &model) {
+    return [display = display_of(model)](double size) { return show_length(size, display).text + (display.units == Units::mm ? " mm" : " in"); };
+}
+
+std::vector<sketch::Ref> items_of(const json::Value &args) {
+    std::vector<sketch::Ref> items;
+    for (const auto &item : *args.member("items")->as<json::Array>())
+        items.push_back({text(item, "entity"), spot_named(item.member("at"))});
+    return items;
+}
+
 std::vector<Command> commands() {
-    return {{"drag_sketch", &drag_sketch}, {"draw_shape", &draw_shape}, {"edit_sketch", &edit_sketch}, {"set_construction", &set_construction}};
+    return {{"add_rule", &add_rule},
+            {"drag_sketch", &drag_sketch},
+            {"draw_shape", &draw_shape},
+            {"edit_sketch", &edit_sketch},
+            {"hide_rules", &hide_rules},
+            {"remove_rules", &remove_rules},
+            {"set_construction", &set_construction}};
 }
 
 std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string &id) {

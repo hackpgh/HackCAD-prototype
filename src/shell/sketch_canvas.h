@@ -7,12 +7,15 @@
 #include "drawing.h"
 #include "project.h"
 #include "renderer.h"
+#include "sketch_rules.h"
 
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
 
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -25,7 +28,7 @@ struct SketchState {
     bool lostFace = false; ///< Then the place is the last one that is known.
     render::Plane place;
     double width = 0, height = 0; ///< Of the face, along x and across; 0 on a plane.
-    QJsonArray entities, crossings;
+    QJsonArray entities, constraints, crossings;
     /** A closed region, R-SKT-011. */
     struct Region {
         QString name;
@@ -37,6 +40,14 @@ struct SketchState {
 
 /** Reads a sketch; nothing when there is none with this ID. */
 std::optional<SketchState> readSketch(const Project &project, const QString &id);
+/** A handle on a point of a shape, SCR-SKETCH-01.A1: solid where nothing moves any more, a ring where something does. */
+struct SketchHandle {
+    render::Vec2 at;
+    ShapeState state;
+};
+/** The handles of a sketch, one at each place: where a shape is in conflict or held, that counts for the place. */
+std::vector<SketchHandle> handlesOf(const SketchState &sketch, const std::function<ShapeState(const QString &)> &stateOf);
+
 /** A plane as the core writes it. */
 render::Plane readPlane(const QJsonObject &plane);
 /** Three numbers as the core writes them. */
@@ -53,12 +64,14 @@ render::Camera straightOn(const SketchState &sketch, const render::Camera &now, 
 
 /**
  * Adds the grid, the origin, the regions and the shapes of a sketch to the view, SCR-SKETCH-01.E3 and E10, and a plane that is on
- * offer. What is only there to help is dashed.
+ * offer. How a shape is held shows by its colour and by its handles; what is only there to help is thin and dashed.
  */
 class SketchCanvas {
 public:
     /** Shows a sketch, or none. */
     void show(std::optional<SketchState> sketch);
+    /** How the shapes are held, from now on; all of them are free before the first call. */
+    void setStates(std::function<ShapeState(const QString &)> stateOf);
     /** Shows a piece of a plane around a point of it, or none. */
     void offer(std::optional<render::Plane> plane);
     /** Draws the outline of a region thicker, as the pointer is in it, or none. */
@@ -68,12 +81,22 @@ public:
 
 private:
     void drawGrid(render::View &view, const ViewColours &colours, render::GridSteps steps);
+    void drawShapes(render::View &view, const ViewColours &colours, double pixel);
     void drawCrossings(render::View &view, double pixel);
 
     std::optional<SketchState> m_sketch;
     std::optional<render::Plane> m_offer;
-    std::shared_ptr<const render::Body> m_grid, m_origin, m_fills, m_shapes, m_outline, m_crossings, m_offered;
-    double m_step = 0, m_originPixel = 0, m_dashPixel = 0, m_crossingPixel = 0, m_offerPixel = 0;
+    std::shared_ptr<const render::Body> m_grid, m_origin, m_fills, m_outline, m_crossings, m_offered;
+    std::function<ShapeState(const QString &)> m_stateOf = [](const QString &) { return ShapeState::Free; };
+    /** Lines of one state, or the handles of one. */
+    struct Shapes {
+        ShapeState state;
+        bool isThin;    ///< Construction lines.
+        bool isHandles;
+        std::shared_ptr<const render::Body> body;
+    };
+    std::vector<Shapes> m_shapes;
+    double m_step = 0, m_originPixel = 0, m_shapesPixel = 0, m_crossingPixel = 0, m_offerPixel = 0;
     render::Vec2 m_middle;
     int m_lines = 0;
 };

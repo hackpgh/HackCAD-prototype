@@ -16,28 +16,24 @@ namespace {
 constexpr double DISTANCE = 20;  ///< At least between two lines of the grid, in units of the desktop at 100 %.
 constexpr double ORIGIN = 5;     ///< The radius of the circle around the origin, likewise.
 constexpr double DASH = 7;       ///< The dashes of a construction line, likewise.
+constexpr double HANDLE = 8;     ///< Across a handle, likewise.
 constexpr double CROSSING = 10;  ///< The radius of the circle around a crossing, likewise.
 constexpr double OFFERED = 110;  ///< From the middle of a plane on offer to its sides, likewise.
 constexpr double EMPTY = 100;    ///< What a sketch on a plane shows at first, in millimetres.
 
 render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), c.alphaF()}; }
 
-/** The shapes as lines; construction lines have dashes of a length in millimetres, unless that is 0. */
-std::shared_ptr<const render::Body> shapes(const SketchState &sketch, double dash) {
-    render::Drawing drawing(sketch.place);
-    for (const auto &value : sketch.entities) {
-        const auto entity = value.toObject();
-        if (entity[QLatin1String("kind")].toString() == QLatin1String("point")) { // a small cross
-            const auto at = readPoint(entity[QLatin1String("position")]);
-            drawing.line({{at.x - 1, at.y}, {at.x + 1, at.y}});
-            drawing.line({{at.x, at.y - 1}, {at.x, at.y + 1}});
-        } else if (dash > 0 && entity[QLatin1String("construction")].toBool()) {
-            drawing.dashed(outlineOf(entity), dash);
-        } else {
-            drawing.line(outlineOf(entity));
-        }
+/** Adds a shape as lines, with dashes of a length in millimetres unless that is 0. */
+void add(render::Drawing &drawing, const QJsonObject &entity, double dash) {
+    if (entity[QLatin1String("kind")].toString() == QLatin1String("point")) { // a small cross
+        const auto at = readPoint(entity[QLatin1String("position")]);
+        drawing.line({{at.x - 1, at.y}, {at.x + 1, at.y}});
+        drawing.line({{at.x, at.y - 1}, {at.x, at.y + 1}});
+    } else if (dash > 0) {
+        drawing.dashed(outlineOf(entity), dash);
+    } else {
+        drawing.line(outlineOf(entity));
     }
-    return drawing.body();
 }
 
 /** The surfaces of all regions. A region inside another one is under the same coat, so that the colour is the same everywhere. */
@@ -56,11 +52,6 @@ std::shared_ptr<const render::Body> fills(const SketchState &sketch) {
             drawing.fill(region.outlines[0]);
     }
     return drawing.body();
-}
-
-bool hasConstruction(const SketchState &sketch) {
-    return std::any_of(sketch.entities.begin(), sketch.entities.end(),
-                       [](const QJsonValue &entity) { return entity[QLatin1String("construction")].toBool(); });
 }
 
 } // namespace
@@ -86,6 +77,7 @@ std::optional<SketchState> readSketch(const Project &project, const QString &id)
     sketch.width = json[QLatin1String("width")].toDouble();
     sketch.height = json[QLatin1String("height")].toDouble();
     sketch.entities = json[QLatin1String("entities")].toArray();
+    sketch.constraints = json[QLatin1String("constraints")].toArray();
     sketch.crossings = json[QLatin1String("crossings")].toArray();
     for (const auto &value : json[QLatin1String("regions")].toArray()) {
         SketchState::Region region{value[QLatin1String("name")].toString(), {}};
@@ -124,7 +116,10 @@ render::Camera straightOn(const SketchState &sketch, const render::Camera &now, 
     for (const double x : {-0.5, 0.5})
         for (const double y : {-0.5, 0.5})
             points.push_back(sketch.place.at({x * width, y * height}));
-    if (const auto drawn = shapes(sketch, 0))
+    render::Drawing shapes(sketch.place);
+    for (const auto &entity : sketch.entities)
+        add(shapes, entity.toObject(), 0);
+    if (const auto drawn = shapes.body())
         for (const auto &piece : drawn->segments)
             for (const auto &end : {piece.from, piece.to})
                 points.push_back({end[0], end[1], end[2]});
@@ -140,14 +135,41 @@ render::Camera straightOn(const SketchState &sketch, const render::Camera &now, 
     return camera;
 }
 
+std::vector<SketchHandle> handlesOf(const SketchState &sketch, const std::function<ShapeState(const QString &)> &stateOf) {
+    const auto weight = [](ShapeState state) {
+        return state == ShapeState::Conflict ? 3 : state == ShapeState::Defined ? 2 : state == ShapeState::Projected ? 1 : 0;
+    };
+    std::vector<SketchHandle> handles;
+    QHash<std::pair<qint64, qint64>, std::size_t> known; // by the place in thousandths of a millimetre
+    for (const auto &value : sketch.entities) {
+        const auto entity = value.toObject();
+        const auto state = stateOf(entity[QLatin1String("id")].toString());
+        for (const auto &spot : spotsOf(entity)) {
+            const std::pair place{qRound64(spot.place.x * 1000), qRound64(spot.place.y * 1000)};
+            if (const auto there = known.constFind(place); there == known.cend()) {
+                known.insert(place, handles.size());
+                handles.push_back({spot.place, state});
+            } else if (weight(state) > weight(handles[*there].state)) {
+                handles[*there].state = state;
+            }
+        }
+    }
+    return handles;
+}
+
 void SketchCanvas::show(std::optional<SketchState> sketch) {
     m_sketch = std::move(sketch);
     m_fills = m_sketch ? fills(*m_sketch) : nullptr;
-    m_shapes.reset();
+    m_shapes.clear();
     m_outline.reset();
     m_crossings.reset();
     m_grid.reset();
     m_origin.reset();
+}
+
+void SketchCanvas::setStates(std::function<ShapeState(const QString &)> stateOf) {
+    m_stateOf = std::move(stateOf);
+    m_shapes.clear();
 }
 
 void SketchCanvas::hover(std::optional<std::size_t> region) {
@@ -186,12 +208,7 @@ void SketchCanvas::draw(render::View &view, const ViewColours &colours, render::
             m_origin = origin.body();
         }
         view.layers.push_back({.body = m_origin, .fill = {}, .line = colour(colours.planeEdge), .width = 1.25, .over = true});
-        if (!m_shapes || (pixel != m_dashPixel && hasConstruction(*m_sketch))) {
-            m_dashPixel = pixel;
-            m_shapes = shapes(*m_sketch, DASH * pixel);
-        }
-        if (m_shapes)
-            view.layers.push_back({.body = m_shapes, .fill = {}, .line = colour(colours.edge), .width = 2, .over = true});
+        drawShapes(view, colours, pixel);
         if (m_outline)
             view.layers.push_back({.body = m_outline, .fill = {}, .line = colour(colours.hoverEdge), .width = 3.5, .over = true});
         if (!m_sketch->crossings.isEmpty())
@@ -211,6 +228,48 @@ void SketchCanvas::draw(render::View &view, const ViewColours &colours, render::
         auto fill = colour(colours.hoverFace);
         fill.alpha = 0.45;
         view.layers.push_back({.body = m_offered, .fill = fill, .line = colour(colours.hoverEdge), .width = 2, .over = true});
+    }
+}
+
+/** Adds the shapes by how they are held, R-SKT-016, and the handles over them. */
+void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, double pixel) {
+    constexpr ShapeState STATES[] = {ShapeState::Projected, ShapeState::Free, ShapeState::Defined, ShapeState::Conflict};
+    if (m_shapes.empty() || pixel != m_shapesPixel) { // dashes are as long at every zoom
+        m_shapesPixel = pixel;
+        m_shapes.clear();
+        const auto keep = [this](ShapeState state, bool isThin, bool isHandles, const render::Drawing &drawing) {
+            if (!drawing.empty())
+                m_shapes.push_back({state, isThin, isHandles, drawing.body()});
+        };
+        for (const bool isThin : {true, false})
+            for (const auto state : STATES) {
+                render::Drawing drawing(m_sketch->place);
+                for (const auto &value : std::as_const(m_sketch->entities)) {
+                    const auto entity = value.toObject();
+                    if (entity[QLatin1String("construction")].toBool() == isThin && m_stateOf(entity[QLatin1String("id")].toString()) == state)
+                        add(drawing, entity, isThin ? DASH * pixel : state == ShapeState::Projected ? 2 * DASH * pixel : 0);
+                }
+                keep(state, isThin, false, drawing);
+            }
+        const auto handles = handlesOf(*m_sketch, m_stateOf);
+        for (const auto state : STATES) {
+            render::Drawing drawing(m_sketch->place);
+            for (const auto &handle : handles)
+                if (handle.state == state)
+                    drawing.line({handle.at, handle.at}); // which is round, and as large as the line is wide
+            keep(state, false, true, drawing);
+        }
+    }
+    for (const auto &shapes : m_shapes) {
+        const auto line = colour(shapes.state == ShapeState::Defined    ? colours.sketchDefined
+                                 : shapes.state == ShapeState::Conflict ? colours.sketchConflict
+                                                                        : colours.sketchFree);
+        const auto layer = [&](const render::Colour &of, double width) {
+            view.layers.push_back({.body = shapes.body, .fill = {}, .line = of, .width = width, .over = true});
+        };
+        layer(line, shapes.isHandles ? HANDLE : shapes.isThin ? 1.25 : 2);
+        if (shapes.isHandles && (shapes.state == ShapeState::Free || shapes.state == ShapeState::Projected))
+            layer(colour(colours.background), HANDLE - 3); // which makes it a ring
     }
 }
 

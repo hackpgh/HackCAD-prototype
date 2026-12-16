@@ -31,9 +31,9 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/o
     src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
     src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
     src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
-    src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/regions.cpp
+    src/core/sketch/fits.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp
     src/core/sketch/shapes.cpp src/core/sketch/sketch.cpp
-    src/core/sketch/sketch_json.cpp src/core/sketch/solver.cpp src/core/sketch/spline.cpp src/core/sketch/steps.cpp src/core/sketch/suggest.cpp src/core/sketch/views.cpp
+    src/core/sketch/sketch_json.cpp src/core/sketch/solver.cpp src/core/sketch/spline.cpp src/core/sketch/steps.cpp src/core/sketch/suggest.cpp src/core/sketch/views.cpp src/core/sketch/words.cpp
     src/core/title.cpp src/core/units.cpp src/core/zip.cpp
     src/core/params/commands.cpp src/core/params/edits.cpp src/core/params/expression.cpp
     src/core/params/names.cpp src/core/params/parameters.cpp src/core/params/sets.cpp src/core/params/views.cpp)
@@ -85,6 +85,10 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/sketch_command.cpp src/shell/sketch_command.h
         src/shell/sketch_edits.cpp src/shell/sketch_edits.h src/shell/sketch_geometry.cpp src/shell/sketch_geometry.h src/shell/sketch_glyphs.cpp src/shell/sketch_glyphs.h
         src/shell/sketch_note.h src/shell/sketch_picks.cpp src/shell/sketch_picks.h src/shell/sketch_shape.cpp src/shell/sketch_shape.h
+        src/shell/mark_toggle.cpp src/shell/mark_toggle.h src/shell/rule_list.cpp src/shell/rule_list.h
+        src/shell/rule_picker.cpp src/shell/rule_picker.h src/shell/sketch_constrain.cpp src/shell/sketch_constrain.h
+        src/shell/sketch_marks.cpp src/shell/sketch_marks.h src/shell/sketch_rule_kinds.cpp src/shell/sketch_rule_kinds.h
+        src/shell/sketch_rules.cpp src/shell/sketch_rules.h
         src/shell/sketch_tools.cpp src/shell/sketch_tools.h src/shell/sketch_values.cpp src/shell/sketch_values.h src/shell/axis_widget.cpp
         src/shell/axis_widget.h src/shell/camera_turn.cpp src/shell/camera_turn.h src/shell/picture_button.cpp src/shell/picture_button.h
         src/shell/view_corner.cpp src/shell/view_corner.h src/shell/view_layer.cpp src/shell/view_layer.h src/shell/view_cube.cpp src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h

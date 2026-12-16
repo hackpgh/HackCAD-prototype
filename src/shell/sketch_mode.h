@@ -7,10 +7,13 @@
 #include "project.h"
 #include "selection.h"
 #include "sketch_canvas.h"
+#include "sketch_constrain.h"
 #include "sketch_edits.h"
+#include "sketch_marks.h"
 #include "sketch_note.h"
 #include "sketch_offer.h"
 #include "sketch_picks.h"
+#include "sketch_rules.h"
 #include "sketch_tools.h"
 #include "tool_register.h"
 #include "viewport.h"
@@ -51,6 +54,10 @@ public:
     const SketchTools &drawing() const { return *m_drawing; }
     const SketchEdits &edits() const { return *m_edits; }
     const SketchPicks &picks() const { return *m_picks; }
+    /** The rules of the open sketch, their marks in the view, and the ways to more of them. */
+    SketchRules &rules() const { return *m_rules; }
+    SketchMarks &marks() const { return *m_marks; }
+    SketchConstrain &constrain() const { return *m_constrain; }
     /** Where the open sketch lies, for people, such as "On a face of Extrude 1". */
     QString whereItLies() const;
     /** The part that gets the next sketch; nothing happens for an unknown one. */
@@ -70,7 +77,9 @@ public slots:
     void useTool(const QString &tool);
     /** Makes the selected shapes construction, or normal again when all of them are construction (R-SKT-008 C10). */
     void switchConstruction();
-    /** Ends the open sketch and looks at the model as before. */
+    /** Gives what is selected a rule, by its ID, or says what it needs (R-SKT-019 C5). */
+    void useRule(const QString &rule);
+    /** Ends the open sketch and looks at the model as before. One with nothing in it goes away (R-SKT-015 C7). */
     void finish();
     /** Ends everything where it is, because another project is shown. */
     void leave();
@@ -104,6 +113,8 @@ private:
     void closeOffer();
     void enter();
     void share();
+    void showStates();
+    void removeUnused(const QString &sketch);
     bool isCrossing() const;
     void say(const QString &note);
     std::optional<Target> targetAt(const QPointF &at) const;
@@ -124,9 +135,17 @@ private:
     SketchNote m_note{this};
     SketchValues *m_values; ///< The fields at the pointer, for the tools that draw and for those that change.
     SketchTools *m_drawing;
+    SketchRules *m_rules;
     SketchPicks *m_picks;
+    SketchMarks *m_marks;
+    SketchConstrain *m_constrain;
     SketchEdits *m_edits;
     QString m_part;
+    QString m_last; ///< The tool that was on last, for Space.
+    /** The sketch that was made last, and what undo said then. */
+    struct Made {
+        QString sketch, command, name;
+    } m_made;
     QPointer<SketchOfferPopup> m_offer;
     QAction *m_enter;
 };

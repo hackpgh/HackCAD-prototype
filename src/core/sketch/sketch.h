@@ -77,6 +77,7 @@ struct Constraint {
     std::optional<double> value; ///< Of the types with a value.
     std::vector<double> locked;  ///< Of `lock`: the numbers of what it holds, as they were when it was locked.
     bool driving = true;         ///< False for a dimension that only measures.
+    bool hidden = false;         ///< Whether its mark is hidden; the rule holds all the same (R-SKT-018 C5).
 };
 
 /** Entities and constraints. */
@@ -89,6 +90,9 @@ struct Sketch {
     /** The entity with an ID; null when there is none. */
     const Entity *find(std::string_view id) const;
 };
+
+/** The names of all constraint types. */
+std::vector<std::string_view> rule_types();
 
 /** What a reference stands for, as the constraint types accept it. */
 enum class Shape { point, line, circle, arc, ellipse, spline };

@@ -1,5 +1,6 @@
 #include "core/sketch/suggest.h"
 
+#include "core/sketch/part.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/spline.h"
 
@@ -7,9 +8,7 @@
 #include <cmath>
 #include <cstddef>
 #include <initializer_list>
-#include <iterator>
 #include <numbers>
-#include <set>
 #include <utility>
 
 namespace sketch {
@@ -20,50 +19,6 @@ namespace {
 
 /** Less than this apart is the same place, in mm. */
 constexpr double SAME = 1e-6;
-
-/** The spots of an entity that are points. */
-std::vector<Ref> points_of(const Entity &entity) {
-    switch (entity.kind) {
-    case Kind::point:
-        return {{entity.id, Spot::whole}};
-    case Kind::line:
-        return {{entity.id, Spot::start}, {entity.id, Spot::end}};
-    case Kind::arc:
-        return {{entity.id, Spot::start}, {entity.id, Spot::end}, {entity.id, Spot::center}};
-    case Kind::circle:
-    case Kind::ellipse:
-        break;
-    case Kind::spline: // its points are entities
-        return {};
-    }
-    return {{entity.id, Spot::center}};
-}
-
-/** The entities that hang together with some of them through rules, those included, and the rules between them. */
-Sketch hanging_on(const Sketch &sketch, const std::vector<std::string> &some) {
-    std::set<std::string> in(some.begin(), some.end());
-    for (bool more = true; more;) {
-        more = false;
-        for (const auto &entity : sketch.entities)
-            if (!entity.through.empty() && in.count(entity.id))
-                for (const auto &id : entity.through)
-                    more = in.insert(id).second || more;
-        for (const auto &rule : sketch.constraints) {
-            const auto held = static_cast<std::size_t>(
-                std::count_if(rule.refs.begin(), rule.refs.end(), [&](const Ref &ref) { return in.count(ref.entity); }));
-            if (held == 0 || held == rule.refs.size())
-                continue;
-            for (const auto &ref : rule.refs)
-                more = in.insert(ref.entity).second || more;
-        }
-    }
-    Sketch part;
-    std::copy_if(sketch.entities.begin(), sketch.entities.end(), std::back_inserter(part.entities),
-                 [&](const Entity &entity) { return in.count(entity.id); });
-    std::copy_if(sketch.constraints.begin(), sketch.constraints.end(), std::back_inserter(part.constraints),
-                 [&](const Constraint &rule) { return !rule.refs.empty() && in.count(rule.refs[0].entity); });
-    return part;
-}
 
 /** The same with everything but `free` held where it is, and without the rules between what is held. */
 Sketch holding(Sketch part, const std::vector<std::string> &free) {
@@ -78,14 +33,6 @@ Sketch holding(Sketch part, const std::vector<std::string> &free) {
                                }),
                 rules.end());
     return part;
-}
-
-/** Puts the numbers of the entities of a part back into the whole. */
-void put_back(Sketch &sketch, const Sketch &part) {
-    for (const auto &moved : part.entities)
-        for (auto &entity : sketch.entities)
-            if (entity.id == moved.id)
-                entity.numbers = moved.numbers;
 }
 
 /** The farthest that a point of an entity has moved. */

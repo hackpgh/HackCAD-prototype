@@ -190,6 +190,13 @@ std::optional<std::string> pairs_problem(const std::vector<Ref> &refs, const std
 
 } // namespace
 
+std::vector<std::string_view> rule_types() {
+    std::vector<std::string_view> names;
+    for (const auto &type : types())
+        names.push_back(type.name);
+    return names;
+}
+
 std::string new_entity(Sketch &sketch, Kind kind) {
     for (const auto &entity : sketch.entities)
         sketch.last_entity = std::max(sketch.last_entity, number_of(entity.id));

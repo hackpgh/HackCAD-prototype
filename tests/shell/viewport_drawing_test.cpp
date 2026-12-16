@@ -410,7 +410,7 @@ void ViewportDrawingTest::toolsAndTheirKeys() {
     QVERIFY(!on.tool(u"arc"_s)->isChecked());
     for (const auto *name : {"slot", "polygon", "ellipse", "spline", "trim", "fillet", "mirror"})
         QVERIFY2(on.tool(QLatin1String(name))->isEnabled(), name);
-    for (const auto *name : {"text", "project", "pattern", "dimension", "constrain"}) {
+    for (const auto *name : {"text", "project", "pattern", "dimension"}) {
         const auto *action = on.tool(QLatin1String(name));
         QVERIFY2(action, name);
         QVERIFY(!action->isEnabled());

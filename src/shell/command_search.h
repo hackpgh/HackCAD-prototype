@@ -16,6 +16,9 @@
 #include <QString>
 #include <QStringList>
 
+#include <functional>
+#include <utility>
+
 class QListWidget;
 class QListWidgetItem;
 
@@ -61,9 +64,14 @@ public:
      */
     void openOver(const QWidget &field, const QString &toolsAt, const QString &text = {});
 
+    /** Finds more than the tools of the project, such as those of a sketch. It is asked whenever the search opens. */
+    void setMore(std::function<QList<SearchEntry>()> more) { m_more = std::move(more); }
+
 signals:
     /** Somebody chose a tool that is built. The search is closed. */
     void toolWanted(const QString &id);
+    /** Somebody chose one of the entries of setMore() that can be used now. The search is closed. */
+    void moreWanted(const QString &id);
     /** Somebody chose a setting, by the object name of its control. The search is closed. */
     void settingWanted(const QString &control);
 
@@ -89,6 +97,7 @@ private:
     ToolRegister &m_tools;
     QLineEdit *m_field;
     QListWidget *m_list;
+    std::function<QList<SearchEntry>()> m_more;
     QList<SearchEntry> m_entries; ///< Everything there is, since the search opened.
     QString m_toolsAt, m_summary;
     int m_top = 0;

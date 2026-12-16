@@ -10,20 +10,24 @@
 #include "viewport.h"
 #include "view_layer.h"
 
+#include <QList>
 #include <QObject>
 #include <QPointF>
 #include <QSet>
 #include <QString>
 
 #include <cstddef>
+#include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 class QKeyEvent;
 class QMouseEvent;
 
 /**
- * What the pointer does in an open sketch while no tool is on, SCR-SKETCH-01.E3: a click selects a shape, with Shift it adds it, and a
+ * What the pointer does in an open sketch while no tool is on, SCR-SKETCH-01.E3: a click selects a shape, or the end or the centre of
+ * one when it is on that; with Shift it adds it, and a
  * drag moves a point or a shape as far as its rules allow. A double-click on a spline adds a point to it, and Delete takes away those
  * of its points that are selected (R-SKT-012 C4). What is not on a shape goes on to the view.
  */
@@ -37,10 +41,18 @@ public:
     void setSketch(const std::optional<SketchState> &sketch);
     /** Whether clicks and drags are for this now. */
     void setActive(bool active);
-    /** The IDs of the shapes that are selected. */
-    const QSet<QString> &selected() const { return m_selected; }
+    /** The shapes and points that are selected, in the order in which they were. */
+    const QList<SketchItem> &items() const { return m_items; }
+    /** The IDs of the shapes that are selected as a whole. */
+    QSet<QString> selected() const;
     /** Whether a spline, or one of its points, is selected. */
     bool hasSpline() const;
+    /** Selects what is at a place, unless it is selected already; false when nothing is there. */
+    bool selectAt(const QPointF &at);
+    /** Whether a drag has moved something and is still going on. */
+    bool isDragging() const { return m_drag && m_drag->isStep; }
+    /** Something that lies over the sketch, so that nothing under it is lit. */
+    void setCover(std::function<bool(const QPointF &)> covers) { m_covers = std::move(covers); }
     /** Selects nothing; false when nothing was. */
     bool clear();
     /** Ends a drag and puts everything back; false when there is none. */
@@ -61,10 +73,12 @@ public:
     void draw(render::View &view, const ViewColours &colours) override;
 
 signals:
-    /** selected() is different. */
+    /** items() is different. */
     void changed();
     /** A shape was selected without adding it to anything. */
     void selectedAlone();
+    /** A drag that moved something is over. */
+    void dropped();
     /** Something that the hint bar should say for a while. */
     void said(const QString &note);
 
@@ -73,6 +87,7 @@ private:
     struct Pick {
         QString entity;
         std::optional<SketchSpot> spot;
+        SketchItem item() const { return {entity, spot ? spot->at : QString()}; }
     };
     /** A drag that is going on. */
     struct Drag {
@@ -91,13 +106,14 @@ private:
     void drag(const QPointF &at);
     /** Whether everything that is dragged is where it was, because the rules hold it back. */
     bool isHeld() const;
-    void select(const QString &entity, bool add);
+    void select(const SketchItem &item, bool add);
 
     Project &m_project;
     Viewport &m_viewport;
     std::optional<SketchState> m_sketch;
     bool m_active = false;
-    QSet<QString> m_selected;
+    QList<SketchItem> m_items;
+    std::function<bool(const QPointF &)> m_covers;
     std::optional<Pick> m_lit;
     std::optional<std::size_t> m_region;
     std::optional<Drag> m_drag;

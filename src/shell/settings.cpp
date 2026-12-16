@@ -16,7 +16,7 @@
 namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
-    ALL_TOOLS("allTools"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"),
+    ALL_TOOLS("allTools"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"),
     THEME("theme"), SCALE("interfaceScale"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
@@ -27,6 +27,10 @@ constexpr std::pair<ThemeChoice, QLatin1StringView> THEMES[] = {{ThemeChoice::Sy
                                                                {ThemeChoice::Light, QLatin1StringView("light")},
                                                                {ThemeChoice::Dark, QLatin1StringView("dark")},
                                                                {ThemeChoice::HighContrast, QLatin1StringView("highContrast")}};
+/** What a sketch shows of its rules, likewise. */
+constexpr std::pair<MarkFilter, QLatin1StringView> MARK_FILTERS[] = {{MarkFilter::All, QLatin1StringView("all")},
+                                                                     {MarkFilter::Dimensions, QLatin1StringView("dimensions")},
+                                                                     {MarkFilter::None, QLatin1StringView("none")}};
 constexpr int RECENT_COUNT = 10, RECENT_TOOL_COUNT = 5;
 
 /** Whether two absolute paths are spellings of one file: where letter case makes no difference, the file system says so. */
@@ -52,6 +56,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit shrunkGroupsChanged();
         else if (name == CORNER)
             emit cornerWidgetChanged();
+        else if (name == MARKS)
+            emit markFilterChanged();
         else if (name == THEME)
             emit themeChanged();
         else if (name == SCALE)
@@ -140,6 +146,22 @@ CornerWidget Settings::cornerWidget() const {
 void Settings::setCornerWidget(CornerWidget widget) {
     if (widget != cornerWidget())
         m_profile.set(CORNER, QString(widget == CornerWidget::Axes ? AXES : CUBE));
+}
+
+MarkFilter Settings::markFilter() const {
+    const auto chosen = m_profile.value(MARKS, QString()).toString();
+    for (const auto &[filter, name] : MARK_FILTERS)
+        if (chosen == name)
+            return filter;
+    return MarkFilter::All;
+}
+
+void Settings::setMarkFilter(MarkFilter filter) {
+    if (filter == markFilter())
+        return;
+    for (const auto &[each, name] : MARK_FILTERS)
+        if (each == filter)
+            m_profile.set(MARKS, QString(name));
 }
 
 ThemeChoice Settings::theme() const {

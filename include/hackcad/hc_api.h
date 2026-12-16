@@ -177,6 +177,9 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `expression`: what a formula that somebody is typing comes to.
  * - `sketch`: a sketch with the plane it lies on now, or that it lost its face.
  * - `sketch_face`: whether a sketch can start on a face, and the planes to offer when it cannot.
+ * - `sketch_rules`: the rules of a sketch as sentences, with the names and the state of what is drawn.
+ * - `sketch_fits`: the rules that can be given to some shapes and points, the likeliest first.
+ * - `sketch_rule`: what a rule would move, or why it cannot be given.
  *
  * In the schema, `query:<view>` is what a view takes and `view:<view>` what it gives. A new view does not change the
  * version of the schema; another shape of a view that was there before does.

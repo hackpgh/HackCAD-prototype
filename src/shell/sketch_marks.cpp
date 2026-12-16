@@ -1,0 +1,187 @@
+#include "sketch_marks.h"
+
+#include "drawing.h"
+#include "sketch_geometry.h"
+#include "theme.h"
+#include "view_modes.h"
+
+#include <QHash>
+#include <QJsonObject>
+#include <QKeyEvent>
+#include <QMouseEvent>
+
+#include <algorithm>
+#include <cmath>
+#include <utility>
+
+using render::Vec2;
+
+namespace {
+
+render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), c.alphaF()}; }
+
+Vec2 between(const Vec2 &a, const Vec2 &b) { return (a + b) * 0.5; }
+
+/** Halfway along a shape. */
+Vec2 middleOf(const QJsonObject &entity) {
+    if (entity.contains(QLatin1String("position")))
+        return readPoint(entity[QLatin1String("position")]);
+    const auto line = outlineOf(entity);
+    if (line.empty())
+        return {};
+    return line.size() == 2 ? between(line[0], line[1]) : line[line.size() / 2];
+}
+
+/** Where two shapes touch or are nearest to each other. */
+Vec2 meetingOf(const QJsonObject &a, const QJsonObject &b) {
+    auto points = outlineOf(a), other = outlineOf(b);
+    if (points.size() < other.size())
+        std::swap(points, other);
+    if (points.empty() || other.empty())
+        return middleOf(b);
+    return *std::min_element(points.begin(), points.end(), [&](const Vec2 &p, const Vec2 &q) { return distanceTo(other, p) < distanceTo(other, q); });
+}
+
+} // namespace
+
+SketchMarks::SketchMarks(SketchRules &rules, Viewport &viewport, QObject *parent) : QObject(parent), m_rules(rules), m_viewport(viewport) {
+    viewport.addLayer(*this, Rank::SketchMarks);
+}
+
+void SketchMarks::setActive(bool active) {
+    if (std::exchange(m_active, active) == active)
+        return;
+    m_pressed.clear();
+    m_rules.light({});
+}
+
+void SketchMarks::setFilter(MarkFilter filter) {
+    if (std::exchange(m_filter, filter) != filter)
+        m_viewport.update();
+}
+
+std::vector<Vec2> SketchMarks::placesOf(const SketchRow &row) const {
+    const auto &items = row.items;
+    if (items.isEmpty())
+        return {Vec2{}}; // the whole sketch
+    const auto shape = [&](const SketchItem &item) { return entityOf(m_sketch->entities, item.entity); };
+    const auto placeOfItem = [&](const SketchItem &item) {
+        const auto point = item.at.isEmpty() ? std::nullopt : placeOf(m_sketch->entities, item.entity, item.at);
+        return point ? *point : middleOf(shape(item));
+    };
+    if (row.type == QLatin1String("equal")) { // which says with its letter what belongs together
+        std::vector<Vec2> all;
+        for (const auto &item : items)
+            all.push_back(placeOfItem(item));
+        return all;
+    }
+    if (items.size() == 1)
+        return {placeOfItem(items[0])};
+    if (row.type == QLatin1String("tangent"))
+        return {meetingOf(shape(items[0]), shape(items[1]))};
+    if (row.isDimension() && items.size() == 2 && !(items[0].at.isEmpty() && items[1].at.isEmpty()))
+        return {between(placeOfItem(items[0]), placeOfItem(items[1]))};
+    if (row.type == QLatin1String("concentric"))
+        return {placeOf(m_sketch->entities, items[1].entity, QStringLiteral("center")).value_or(placeOfItem(items[1]))};
+    for (const auto &item : items)
+        if (!item.at.isEmpty()) // such as the point that is on a curve
+            return {placeOfItem(item)};
+    for (const auto &item : items)
+        if (shape(item).contains(QLatin1String("position")))
+            return {placeOfItem(item)};
+    return {placeOfItem(items[1])};
+}
+
+void SketchMarks::draw(render::View &view, const ViewColours &colours) {
+    m_marks.clear();
+    if (!m_sketch)
+        return;
+    render::Drawing lit(m_sketch->place);
+    for (const auto &value : std::as_const(m_sketch->entities))
+        if (const auto entity = value.toObject(); m_rules.isLit(entity[QLatin1String("id")].toString()))
+            lit.line(outlineOf(entity));
+    if (auto body = lit.empty() ? nullptr : lit.body())
+        view.layers.push_back({.body = std::move(body), .fill = {}, .line = colour(colours.hoverEdge), .width = 3.5, .over = true});
+
+    const SketchSight sight(m_viewport.camera(), {double(m_viewport.width()), double(m_viewport.height())}, m_sketch->place);
+    std::vector<Vec2> warned;
+    const auto warn = [&](const Vec2 &at, const QString &rule) {
+        if (std::any_of(warned.begin(), warned.end(), [&](const Vec2 &other) { return std::hypot(at.x - other.x, at.y - other.y) < 1e-6; }))
+            return;
+        warned.push_back(at);
+        m_marks.push_back({rule, {QStringLiteral("warning"), sight.seen(at), {}, SketchSign::Tone::wrong}, {}});
+    };
+    for (const auto &row : m_rules.rows()) {
+        const bool isWrong = m_rules.isWrong(row);
+        const bool isWanted = m_filter == MarkFilter::All || (m_filter == MarkFilter::Dimensions && row.isDimension());
+        if (!isWrong && (row.hidden || !isWanted))
+            continue;
+        const bool isLit = row.id() == m_rules.lit() || row.id() == m_rules.chosen();
+        const auto tone = isWrong ? SketchSign::Tone::wrong : isLit ? SketchSign::Tone::lit : SketchSign::Tone::plain;
+        for (const auto &at : placesOf(row)) {
+            if (isWrong)
+                warn(at, row.id());
+            m_marks.push_back({row.id(), {row.isDimension() ? QString() : row.type, sight.seen(at), row.isDimension() ? row.size : row.letter, tone}, {}});
+        }
+    }
+    for (const auto &value : std::as_const(m_sketch->entities)) {
+        const auto entity = value.toObject();
+        const auto state = m_rules.stateOf(entity[QLatin1String("id")].toString());
+        if (state == ShapeState::Conflict)
+            warn(middleOf(entity), {});
+        else if (state == ShapeState::Projected)
+            m_marks.push_back({{}, {QStringLiteral("link"), sight.seen(middleOf(entity))}, {}});
+    }
+    std::vector<SketchSign> signs;
+    signs.reserve(m_marks.size());
+    for (const auto &mark : m_marks)
+        signs.push_back(mark.sign);
+    const auto boxes = addSigns(view, signs, m_viewport.devicePixelRatio());
+    for (std::size_t i = 0; i < boxes.size(); ++i)
+        m_marks[i].box = boxes[i];
+}
+
+const SketchMarks::Mark *SketchMarks::find(const QPointF &at) const {
+    const auto found = std::find_if(m_marks.begin(), m_marks.end(), [&](const Mark &mark) { return !mark.rule.isEmpty() && mark.box.contains(at); });
+    return found == m_marks.end() ? nullptr : &*found;
+}
+
+void SketchMarks::hover(const std::optional<QPointF> &at) {
+    if (!m_active)
+        return;
+    const auto *mark = at ? find(*at) : nullptr;
+    m_rules.light(mark ? mark->rule : QString());
+}
+
+bool SketchMarks::press(const QMouseEvent &event, bool) {
+    const auto at = event.position();
+    if (!m_active || event.button() != Qt::LeftButton || event.modifiers().testFlag(Qt::AltModifier) || m_viewport.modes().isOn() ||
+        m_viewport.isOnCorner(at))
+        return false;
+    const auto *mark = find(at);
+    if (!mark)
+        return false;
+    m_viewport.setFocus();
+    m_pressed = mark->rule;
+    return true;
+}
+
+bool SketchMarks::release(const QMouseEvent &event) {
+    const auto rule = std::exchange(m_pressed, {});
+    if (const auto *mark = find(event.position()); mark && !rule.isEmpty() && mark->rule == rule)
+        emit clicked(rule);
+    return true;
+}
+
+bool SketchMarks::key(QKeyEvent &event) {
+    if (!m_active || event.type() == QEvent::KeyRelease || (event.key() != Qt::Key_Delete && event.key() != Qt::Key_Backspace) ||
+        event.modifiers() & ~Qt::KeypadModifier)
+        return false;
+    const auto *row = m_rules.row(m_rules.chosen());
+    if (!row)
+        return false;
+    event.accept(); // instead of a shortcut for the model
+    if (event.type() == QEvent::KeyPress && !event.isAutoRepeat())
+        m_rules.remove(SketchRow(*row)); // a copy, as the rows are read again meanwhile
+    return true;
+}

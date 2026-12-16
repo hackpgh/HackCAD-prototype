@@ -566,6 +566,8 @@ bool SketchEdits::key(QKeyEvent &event) {
         }
         return false;
     }
+    if (event.key() == Qt::Key_T && event.modifiers() == Qt::ShiftModifier && !is("trim"))
+        return false; // Shift+T is the rule Tangent
     if (event.key() == Qt::Key_T && !(event.modifiers() & ~Qt::ShiftModifier)) {
         const bool isFree = !hasBegun() && m_values.isHidden();
         if (type == QEvent::ShortcutOverride) {

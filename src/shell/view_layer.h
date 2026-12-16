@@ -38,6 +38,7 @@ public:
     enum class Rank {
         Sketch,      ///< The open sketch itself, and the question what a sketch lies on (SketchMode).
         SketchPicks, ///< Selecting and dragging shapes.
+        SketchMarks, ///< The marks of the rules, which lie over the shapes.
         SketchTools, ///< Drawing shapes.
         SketchEdits, ///< Changing shapes: T works on top of every other tool.
     };

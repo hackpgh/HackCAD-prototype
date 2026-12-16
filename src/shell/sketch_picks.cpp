@@ -43,9 +43,7 @@ void SketchPicks::setSketch(const std::optional<SketchState> &sketch) {
         m_lit.reset();
     if (m_drag && isGone(m_drag->pick.entity))
         m_drag.reset();
-    const auto before = m_selected.size();
-    m_selected.removeIf(isGone);
-    if (m_selected.size() != before)
+    if (m_items.removeIf([&](const SketchItem &item) { return isGone(item.entity); }) > 0)
         emit changed();
 }
 
@@ -58,10 +56,25 @@ void SketchPicks::setActive(bool active) {
     m_viewport.update();
 }
 
+QSet<QString> SketchPicks::selected() const {
+    QSet<QString> whole;
+    for (const auto &item : m_items)
+        if (item.at.isEmpty())
+            whole << item.entity;
+    return whole;
+}
+
+bool SketchPicks::selectAt(const QPointF &at) {
+    const auto pick = m_active && m_sketch ? pickAt(at) : std::nullopt;
+    if (pick && !m_items.contains(pick->item()))
+        select(pick->item(), false);
+    return pick.has_value();
+}
+
 bool SketchPicks::clear() {
-    if (m_selected.isEmpty())
+    if (m_items.isEmpty())
         return false;
-    m_selected.clear();
+    m_items.clear();
     m_viewport.update();
     emit changed();
     return true;
@@ -71,8 +84,10 @@ bool SketchPicks::cancelDrag() {
     if (!m_drag)
         return false;
     const auto drag = *std::exchange(m_drag, {});
-    if (drag.isStep)
+    if (drag.isStep) {
         m_project.undo();
+        emit dropped();
+    }
     return true;
 }
 
@@ -107,7 +122,7 @@ std::optional<SketchPicks::Pick> SketchPicks::pickAt(const QPointF &at) const {
 }
 
 void SketchPicks::hover(const std::optional<QPointF> &at) {
-    const bool is = m_active && m_sketch && at;
+    const bool is = m_active && m_sketch && at && !(m_covers && m_covers(*at));
     const auto before = m_region;
     const bool wasLit = m_lit.has_value();
     m_lit = is ? pickAt(*at) : std::nullopt;
@@ -141,7 +156,9 @@ bool SketchPicks::release(const QMouseEvent &event) {
     if (m_drag->isStep && isHeld()) {
         cancelDrag(); // nothing moved, so there is nothing to undo either
     } else if (const auto drag = *std::exchange(m_drag, {}); drag.group.isEmpty()) {
-        select(drag.pick.entity, event.modifiers().testFlag(Qt::ShiftModifier));
+        select(drag.pick.item(), event.modifiers().testFlag(Qt::ShiftModifier));
+    } else if (drag.isStep) {
+        emit dropped();
     }
     hover(event.position());
     return true;
@@ -188,10 +205,11 @@ bool SketchPicks::press(const QMouseEvent &event, bool twice) {
 }
 
 bool SketchPicks::hasSpline() const {
-    return m_sketch && std::any_of(m_sketch->entities.begin(), m_sketch->entities.end(), [this](const QJsonValue &value) {
+    const auto whole = selected();
+    return m_sketch && std::any_of(m_sketch->entities.begin(), m_sketch->entities.end(), [&](const QJsonValue &value) {
         const auto points = value[QLatin1String("points")].toArray();
-        return !points.isEmpty() && (m_selected.contains(value[QLatin1String("id")].toString()) ||
-                                     std::any_of(points.begin(), points.end(), [this](const QJsonValue &id) { return m_selected.contains(id.toString()); }));
+        return !points.isEmpty() && (whole.contains(value[QLatin1String("id")].toString()) ||
+                                     std::any_of(points.begin(), points.end(), [&](const QJsonValue &id) { return whole.contains(id.toString()); }));
     });
 }
 
@@ -214,11 +232,11 @@ void SketchPicks::removePoints() {
     for (const auto &value : std::as_const(m_sketch->entities))
         for (const auto &id : value[QLatin1String("points")].toArray())
             all << id.toString();
-    if (!all.contains(m_selected))
+    const auto wanted = selected(); // which gets less with each of them
+    if (wanted.size() != m_items.size() || !all.contains(wanted))
         return emit said(tr("Hold T and click what you want to remove"));
     const auto group = newId();
     bool isStep = false;
-    const auto wanted = m_selected; // which gets less with each of them
     for (const auto &id : wanted) {
         const QJsonObject args{{QStringLiteral("feature"), m_sketch->id},
                                {QStringLiteral("tool"), QStringLiteral("remove_point")},
@@ -238,7 +256,7 @@ void SketchPicks::removePoints() {
 bool SketchPicks::key(QKeyEvent &event) {
     if (!m_active || !m_sketch || event.type() == QEvent::KeyRelease)
         return false;
-    if ((event.key() != Qt::Key_Delete && event.key() != Qt::Key_Backspace) || event.modifiers() & ~Qt::KeypadModifier || m_selected.isEmpty() || m_drag)
+    if ((event.key() != Qt::Key_Delete && event.key() != Qt::Key_Backspace) || event.modifiers() & ~Qt::KeypadModifier || m_items.isEmpty() || m_drag)
         return false;
     event.accept(); // instead of a shortcut for the model
     if (event.type() == QEvent::KeyPress && !event.isAutoRepeat())
@@ -284,11 +302,11 @@ bool SketchPicks::isHeld() const {
     });
 }
 
-void SketchPicks::select(const QString &entity, bool add) {
+void SketchPicks::select(const SketchItem &item, bool add) {
     if (!add)
-        m_selected = {entity};
-    else if (!m_selected.remove(entity))
-        m_selected << entity;
+        m_items = {item};
+    else if (m_items.removeAll(item) == 0)
+        m_items << item;
     m_viewport.update();
     if (!add)
         emit selectedAlone();
@@ -313,9 +331,14 @@ void SketchPicks::draw(render::View &view, const ViewColours &colours) {
         else
             drawing.line(outlineOf(entity));
     };
+    const auto whole = this->selected();
     for (const auto &value : std::as_const(m_sketch->entities))
-        if (const auto entity = value.toObject(); m_selected.contains(entity[QLatin1String("id")].toString()))
+        if (const auto entity = value.toObject(); whole.contains(entity[QLatin1String("id")].toString()))
             add(selected, entity);
+    for (const auto &item : std::as_const(m_items))
+        if (!item.at.isEmpty())
+            if (const auto place = placeOf(m_sketch->entities, item.entity, item.at))
+                circle(selected, *place);
     if (m_lit && m_lit->spot)
         circle(lit, m_lit->spot->place);
     else if (m_lit)
