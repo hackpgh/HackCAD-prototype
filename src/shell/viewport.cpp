@@ -84,12 +84,6 @@ Viewport::~Viewport() {
     m_renderer.on_lost({});
 }
 
-void Viewport::setGuest(const QObject &owner, Guest guest) {
-    disconnect(m_guestLeaves);
-    m_guest = std::move(guest);
-    m_guestLeaves = connect(&owner, &QObject::destroyed, this, [this] { m_guest = {}; });
-}
-
 /** Makes the corner, the message for when nothing can be drawn, and the actions. */
 void Viewport::makeControls() {
     struct Entry {
@@ -391,8 +385,7 @@ void Viewport::hoverAt(const std::optional<QPointF> &at) {
     showPointer();
     const auto place = at && !isOnCorner(*at) && !m_modes->isOn() ? at : std::nullopt;
     m_hit = place ? m_scene.pick(m_camera, viewSize(), vec(*place), scaled(render::Scene::REACH)) : std::nullopt;
-    if (m_guest.hover)
-        m_guest.hover(place);
+    m_layers.hover(place);
     const auto now = m_hit ? std::optional(m_hit->item) : std::nullopt;
     if (now == m_hovered)
         return;
@@ -529,7 +522,7 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
         else
             m_selection.set(items);
     };
-    if (drag == Drag::Click && !(m_guest.click && m_guest.click(m_pressed))) {
+    if (drag == Drag::Click && !m_layers.click(m_pressed)) {
         m_clicked = m_hit;
         if (m_hovered)
             select({*m_hovered});
@@ -619,6 +612,8 @@ void Viewport::wheelEvent(QWheelEvent *event) {
 }
 
 bool Viewport::event(QEvent *event) {
+    if (m_layers.take(*event))
+        return true;
     if (event->type() == QEvent::NativeGesture) {
         const auto &gesture = *static_cast<QNativeGestureEvent *>(event);
         if (gesture.gestureType() == Qt::ZoomNativeGesture) {
@@ -717,8 +712,7 @@ render::View Viewport::view() {
     view.hovered = m_hovered;
     view.selected = m_selection.items();
     view.origin_planes = m_scene.bodies().empty();
-    if (m_guest.draw)
-        m_guest.draw(view);
+    m_layers.draw(view, colours);
     if (m_drag == Drag::Box)
         addBox(view);
     if (!drawsIntoWindow())

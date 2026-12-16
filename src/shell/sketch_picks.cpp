@@ -6,6 +6,7 @@
 #include "view_modes.h"
 
 #include <QApplication>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -31,7 +32,7 @@ render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF()
 } // namespace
 
 SketchPicks::SketchPicks(Project &project, Viewport &viewport, QObject *parent) : QObject(parent), m_project(project), m_viewport(viewport) {
-    viewport.installEventFilter(this);
+    viewport.addLayer(*this, Rank::SketchPicks);
 }
 
 void SketchPicks::setSketch(const std::optional<SketchState> &sketch) {
@@ -127,39 +128,34 @@ void SketchPicks::hover(const std::optional<QPointF> &at) {
         m_viewport.update();
 }
 
-bool SketchPicks::eventFilter(QObject *, QEvent *event) {
-    if (!m_active || !m_sketch)
+bool SketchPicks::move(const QMouseEvent &event) {
+    if (!m_drag)
         return false;
-    switch (event->type()) {
-    case QEvent::MouseButtonPress:
-    case QEvent::MouseButtonDblClick:
-        return press(*static_cast<QMouseEvent *>(event));
-    case QEvent::ShortcutOverride:
-    case QEvent::KeyPress:
-        return key(*static_cast<QKeyEvent *>(event));
-    case QEvent::MouseMove:
-        if (!m_drag)
-            return false;
-        drag(static_cast<QMouseEvent *>(event)->position());
-        return true;
-    case QEvent::MouseButtonRelease: {
-        const auto &mouse = *static_cast<QMouseEvent *>(event);
-        if (!m_drag || mouse.button() != Qt::LeftButton)
-            return false;
-        if (m_drag->isStep && isHeld()) {
-            cancelDrag(); // nothing moved, so there is nothing to undo either
-        } else if (const auto drag = *std::exchange(m_drag, {}); drag.group.isEmpty()) {
-            select(drag.pick.entity, mouse.modifiers().testFlag(Qt::ShiftModifier));
-        }
-        hover(mouse.position());
-        return true;
-    }
-    default:
-        return false;
-    }
+    drag(event.position());
+    return true;
 }
 
-bool SketchPicks::press(const QMouseEvent &event) {
+bool SketchPicks::release(const QMouseEvent &event) {
+    if (!m_drag)
+        return false;
+    if (m_drag->isStep && isHeld()) {
+        cancelDrag(); // nothing moved, so there is nothing to undo either
+    } else if (const auto drag = *std::exchange(m_drag, {}); drag.group.isEmpty()) {
+        select(drag.pick.entity, event.modifiers().testFlag(Qt::ShiftModifier));
+    }
+    hover(event.position());
+    return true;
+}
+
+bool SketchPicks::click(const QPointF &) {
+    if (!QGuiApplication::keyboardModifiers().testFlag(Qt::ShiftModifier))
+        clear();
+    return false;
+}
+
+bool SketchPicks::press(const QMouseEvent &event, bool twice) {
+    if (!m_active || !m_sketch)
+        return false;
     const auto at = event.position();
     if (event.button() != Qt::LeftButton || event.modifiers().testFlag(Qt::AltModifier) || m_viewport.modes().isOn() || m_viewport.isOnCorner(at))
         return false;
@@ -169,7 +165,7 @@ bool SketchPicks::press(const QMouseEvent &event) {
     m_viewport.setFocus();
     const auto entity = entityOf(m_sketch->entities, pick->entity);
     const auto through = entity[QLatin1String("points")].toArray(); // of a spline
-    if (event.type() == QEvent::MouseButtonDblClick && !through.isEmpty()) {
+    if (twice && !through.isEmpty()) {
         addPoint(pick->entity, at);
         return true;
     }
@@ -240,6 +236,8 @@ void SketchPicks::removePoints() {
 }
 
 bool SketchPicks::key(QKeyEvent &event) {
+    if (!m_active || !m_sketch || event.type() == QEvent::KeyRelease)
+        return false;
     if ((event.key() != Qt::Key_Delete && event.key() != Qt::Key_Backspace) || event.modifiers() & ~Qt::KeypadModifier || m_selected.isEmpty() || m_drag)
         return false;
     event.accept(); // instead of a shortcut for the model
@@ -297,7 +295,7 @@ void SketchPicks::select(const QString &entity, bool add) {
     emit changed();
 }
 
-void SketchPicks::draw(render::View &view, const ViewColours &colours) const {
+void SketchPicks::draw(render::View &view, const ViewColours &colours) {
     if (!m_sketch)
         return;
     const auto layer = [&](const render::Drawing &drawing, const QColor &line, double width) {

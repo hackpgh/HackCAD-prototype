@@ -8,6 +8,7 @@
 #include "sketch_canvas.h"
 #include "sketch_geometry.h"
 #include "viewport.h"
+#include "view_layer.h"
 
 #include <QObject>
 #include <QPointF>
@@ -26,7 +27,7 @@ class QMouseEvent;
  * drag moves a point or a shape as far as its rules allow. A double-click on a spline adds a point to it, and Delete takes away those
  * of its points that are selected (R-SKT-012 C4). What is not on a shape goes on to the view.
  */
-class SketchPicks : public QObject {
+class SketchPicks : public QObject, public ViewLayer {
     Q_OBJECT
 public:
     /** Picks in a view. */
@@ -45,11 +46,19 @@ public:
     /** Ends a drag and puts everything back; false when there is none. */
     bool cancelDrag();
     /** The pointer is elsewhere in the view, or not over it. */
-    void hover(const std::optional<QPointF> &at);
+    void hover(const std::optional<QPointF> &at) override;
     /** The region that the pointer is in, by its place in SketchState::regions, when it is on no shape. */
     std::optional<std::size_t> region() const { return m_region; }
+    /** Takes the left button on a shape, unless it pans, orbits or is on a control. */
+    bool press(const QMouseEvent &event, bool twice) override;
+    bool move(const QMouseEvent &event) override;
+    bool release(const QMouseEvent &event) override;
+    /** A click on no shape selects nothing here, and goes on to the model. */
+    bool click(const QPointF &at) override;
+    /** Takes Delete for the points of splines. */
+    bool key(QKeyEvent &event) override;
     /** Adds what is lit and what is selected. */
-    void draw(render::View &view, const ViewColours &colours) const;
+    void draw(render::View &view, const ViewColours &colours) override;
 
 signals:
     /** selected() is different. */
@@ -58,9 +67,6 @@ signals:
     void selectedAlone();
     /** Something that the hint bar should say for a while. */
     void said(const QString &note);
-
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
     /** A shape, or one of its points. */
@@ -80,8 +86,6 @@ private:
 
     SketchSight sight() const;
     std::optional<Pick> pickAt(const QPointF &at) const;
-    bool press(const QMouseEvent &event);
-    bool key(QKeyEvent &event);
     void addPoint(const QString &spline, const QPointF &at);
     void removePoints();
     void drag(const QPointF &at);

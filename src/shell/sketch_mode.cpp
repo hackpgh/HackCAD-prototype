@@ -5,7 +5,6 @@
 #include "theme.h"
 
 #include <QAction>
-#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -76,9 +75,7 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     : m_project(project), m_selection(selection), m_tools(tools), m_viewport(viewport),
       m_values(new SketchValues(project, viewport, viewport.drawsIntoWindow())), m_drawing(new SketchTools(project, viewport, *m_values, this)),
       m_picks(new SketchPicks(project, viewport, this)), m_edits(new SketchEdits(project, viewport, *m_values, this)), m_enter(new QAction(&viewport)) {
-    viewport.setGuest(*this, {.draw = [this](render::View &view) { draw(view); },
-                              .click = [this](const QPointF &at) { return click(at); },
-                              .hover = [this](const std::optional<QPointF> &at) { hover(at); }});
+    viewport.addLayer(*this, Rank::Sketch);
     tools.build(QStringLiteral("sketch"), [this] { begin(); }, [this] { end(); }, this);
     m_enter->setObjectName(QStringLiteral("finishSketch"));
     m_enter->setShortcuts({QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)});
@@ -108,6 +105,7 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
         m_sketch.reset();
         m_picking = Picking::nothing;
     });
+    share();
 }
 
 QString SketchMode::hint() const {
@@ -181,10 +179,14 @@ void SketchMode::enter() {
         finish();
 }
 
-/** Gives the tools and the picks the sketch as it is now, and the pointer to one of them. */
+/** Gives the tools and the picks the sketch as it is now, and the pointer to one of them. Trim with T hides the tool below it. */
 void SketchMode::share() {
+    const bool isOpen = m_sketch && !isPicking();
+    m_picks->setShown(isOpen);
+    m_drawing->setShown(isOpen && m_edits->active().isEmpty());
+    m_edits->setShown(isOpen);
     m_picks->setSketch(m_sketch);
-    m_picks->setActive(m_sketch && !isPicking() && tool().isEmpty());
+    m_picks->setActive(isOpen && tool().isEmpty());
     m_canvas.hover(m_picks->region());
     m_edits->allowHold(!isPicking() && !m_drawing->isDrawing());
 }
@@ -289,13 +291,8 @@ std::optional<SketchMode::Target> SketchMode::targetAt(const QPointF &at) const 
 }
 
 void SketchMode::hover(const std::optional<QPointF> &at) {
-    if (m_sketch && !isPicking()) {
-        m_edits->hover(at);
-        if (m_edits->active().isEmpty())
-            m_drawing->hover(at);
-        m_picks->hover(at);
-        m_canvas.hover(m_picks->region());
-    }
+    if (m_sketch && !isPicking())
+        m_canvas.hover(m_picks->region()); // which heard it before, as all layers above this one
     if (!isPicking() || m_offer)
         return;
     const auto target = at ? targetAt(*at) : std::nullopt;
@@ -312,18 +309,8 @@ void SketchMode::hover(const std::optional<QPointF> &at) {
 }
 
 bool SketchMode::click(const QPointF &at) {
-    if (!isPicking() && !tool().isEmpty()) {
-        if (m_edits->active().isEmpty())
-            m_drawing->click(at);
-        else
-            m_edits->click(at);
-        return true;
-    }
-    if (!isPicking()) {
-        if (!QGuiApplication::keyboardModifiers().testFlag(Qt::ShiftModifier))
-            m_picks->clear(); // the click is on no shape
+    if (!isPicking())
         return false;
-    }
     if (const auto target = targetAt(at))
         pick(*target);
     else
@@ -443,6 +430,7 @@ void SketchMode::attach(const QJsonObject &attachment) {
         m_picking = Picking::attach;
         return say(m_project.problem());
     }
+    share();
     m_viewport.setFocus();
     emit changed();
 }
@@ -560,8 +548,7 @@ void SketchMode::read() {
     emit changed();
 }
 
-void SketchMode::draw(render::View &view) {
-    const auto colours = viewColours(m_viewport.palette());
+void SketchMode::draw(render::View &view, const ViewColours &colours) {
     if (isPicking() && !m_offer) {
         view.origin_planes = true;
         view.hovered.reset(); // only what a sketch can lie on is lit
@@ -571,13 +558,6 @@ void SketchMode::draw(render::View &view) {
             view.layers.push_back({.body = m_lit, .fill = colour(colours.plane), .line = colour(colours.hoverEdge), .width = 3});
     }
     m_canvas.draw(view, colours, gridSteps(m_project));
-    if (!m_sketch || isPicking())
-        return;
-    if (!tool().isEmpty())
+    if (m_sketch && !isPicking() && !tool().isEmpty())
         view.hovered.reset(); // a click is for the tool there
-    m_picks->draw(view, colours);
-    if (m_edits->active().isEmpty())
-        m_drawing->draw(view, colours);
-    else
-        m_edits->draw(view, colours);
 }

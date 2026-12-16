@@ -61,7 +61,7 @@ SketchEdits::SketchEdits(Project &project, Viewport &viewport, SketchValues &val
         m_down.reset();
         endStroke();
     });
-    viewport.installEventFilter(this);
+    viewport.addLayer(*this, Rank::SketchEdits);
 }
 
 bool SketchEdits::has(const QString &tool) {
@@ -264,68 +264,43 @@ void SketchEdits::tell(int removed) {
         emit said(tr("%1 rules no longer applied and were removed").arg(removed));
 }
 
-bool SketchEdits::eventFilter(QObject *, QEvent *event) {
-    if (!m_sketch)
-        return false;
-    switch (event->type()) {
-    case QEvent::MouseButtonPress:
-    case QEvent::MouseButtonDblClick:
-    case QEvent::MouseMove:
-    case QEvent::MouseButtonRelease:
-        return !active().isEmpty() && mouse(*static_cast<QMouseEvent *>(event));
-    case QEvent::ShortcutOverride:
-    case QEvent::KeyPress:
-    case QEvent::KeyRelease:
-        return key(*static_cast<QKeyEvent *>(event));
-    case QEvent::FocusOut:
-    case QEvent::WindowDeactivate: // nobody hears then that T goes up
-        hold(false);
-        return false;
-    default:
-        return false;
-    }
-}
-
-/** Takes the left button, unless it pans, orbits or is on a control; everything else goes on to the view. */
-bool SketchEdits::mouse(const QMouseEvent &event) {
+bool SketchEdits::move(const QMouseEvent &event) {
+    if (!isOn() || !m_down)
+        return false; // the view tells hover()
     const auto at = event.position();
-    switch (event.type()) {
-    case QEvent::MouseMove:
-        if (!m_down)
-            return false; // the view tells hover()
-        if (!m_dragged && QLineF(*m_down, at).length() < QApplication::startDragDistance())
-            return true;
-        m_at = at;
-        if (m_stroke) {
-            m_dragged = true;
-            if (const auto point = sight().under(at); point && !m_stroke->isOver)
-                strokeTo(*point);
-            return true;
-        }
-        if (!std::exchange(m_dragged, true) && !hasBegun())
-            clickAt(*m_down);
-        hover(at);
+    if (!m_dragged && QLineF(*m_down, at).length() < QApplication::startDragDistance())
         return true;
-    case QEvent::MouseButtonRelease: {
-        if (!m_down || event.button() != Qt::LeftButton)
-            return false;
-        const auto down = *std::exchange(m_down, {});
-        if (m_stroke) {
-            if (!m_dragged && !m_stroke->isOver && !m_stroke->isStep && !m_stroke->why.isEmpty())
-                emit said(m_stroke->why);
-            endStroke();
-            hover(at);
-        } else {
-            clickAt(m_dragged && !is("mirror") && hasBegun() ? at : down);
-        }
+    m_at = at;
+    if (m_stroke) {
+        m_dragged = true;
+        if (const auto point = sight().under(at); point && !m_stroke->isOver)
+            strokeTo(*point);
         return true;
     }
-    default:
-        return press(event);
-    }
+    if (!std::exchange(m_dragged, true) && !hasBegun())
+        clickAt(*m_down);
+    hover(at);
+    return true;
 }
 
-bool SketchEdits::press(const QMouseEvent &event) {
+bool SketchEdits::release(const QMouseEvent &event) {
+    if (!isOn() || !m_down)
+        return false;
+    const auto at = event.position(), down = *std::exchange(m_down, {});
+    if (m_stroke) {
+        if (!m_dragged && !m_stroke->isOver && !m_stroke->isStep && !m_stroke->why.isEmpty())
+            emit said(m_stroke->why);
+        endStroke();
+        hover(at);
+    } else {
+        clickAt(m_dragged && !is("mirror") && hasBegun() ? at : down);
+    }
+    return true;
+}
+
+bool SketchEdits::press(const QMouseEvent &event, bool) {
+    if (!isOn())
+        return false;
     const auto at = event.position();
     if (event.button() != Qt::LeftButton || m_viewport.modes().isOn() || m_viewport.isOnCorner(at) ||
         event.modifiers().testFlag(Qt::AltModifier)) // a drag orbits or pans, and a click comes back by click()
@@ -346,18 +321,19 @@ bool SketchEdits::press(const QMouseEvent &event) {
     return true;
 }
 
-void SketchEdits::click(const QPointF &at) {
-    if (!m_sketch || active().isEmpty())
-        return;
-    if (!is("trim"))
-        return clickAt(at);
-    if (const auto point = under(at)) {
+bool SketchEdits::click(const QPointF &at) {
+    if (!isOn())
+        return false;
+    if (!is("trim")) {
+        clickAt(at);
+    } else if (const auto point = under(at)) {
         strokeFrom(*point);
         if (!m_stroke->isStep && !m_stroke->why.isEmpty())
             emit said(m_stroke->why);
         endStroke();
         refresh();
     }
+    return true;
 }
 
 void SketchEdits::clickAt(const QPointF &at) {
@@ -579,6 +555,8 @@ void SketchEdits::hold(bool held) {
 }
 
 bool SketchEdits::key(QKeyEvent &event) {
+    if (!m_sketch)
+        return false;
     const auto type = event.type();
     if (type != QEvent::ShortcutOverride && event.key() == Qt::Key_Shift && !m_stroke) {
         m_extends = type == QEvent::KeyPress;
@@ -677,7 +655,7 @@ QString SketchEdits::hint() const {
     return {};
 }
 
-void SketchEdits::draw(render::View &view, const ViewColours &colours) const {
+void SketchEdits::draw(render::View &view, const ViewColours &colours) {
     if (!m_sketch || active().isEmpty())
         return;
     render::Drawing solid(m_sketch->place), dashed(m_sketch->place);

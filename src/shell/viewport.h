@@ -12,13 +12,13 @@
 #include "selection.h"
 #include "settings.h"
 #include "view_corner.h"
+#include "view_layer.h"
 #include "view_modes.h"
 
 #include <QElapsedTimer>
 #include <QImage>
 #include <QWidget>
 
-#include <functional>
 #include <optional>
 #include <utility>
 
@@ -53,15 +53,8 @@ public:
     /** Which mouse buttons move the camera. */
     Navigation navigation() const { return m_navigation; }
 
-    /** What works in the view as well, such as a sketch. A function that is empty does nothing. */
-    struct Guest {
-        std::function<void(render::View &view)> draw; ///< Adds to every picture, or changes it.
-        /** A click at a place, before it selects something; true when it was for the guest. */
-        std::function<bool(const QPointF &at)> click;
-        std::function<void(const std::optional<QPointF> &at)> hover; ///< The pointer is at a place, or on nothing.
-    };
-    /** Lets somebody work in the view, until another guest comes or `owner`, which the functions use, is deleted. */
-    void setGuest(const QObject &owner, Guest guest);
+    /** Lets something work in the view, above what the view does itself, until either of them is deleted. */
+    void addLayer(ViewLayer &layer, ViewLayer::Rank rank) { m_layers.add(layer, rank); }
 
     /** The buttons "Pan" and "Orbit". */
     ViewModes &modes() const { return *m_modes; }
@@ -191,8 +184,7 @@ private:
     std::optional<render::Vec3> m_scrollPivot;
     std::optional<render::Item> m_hovered;
     std::optional<render::Hit> m_hit, m_clicked;
-    Guest m_guest;
-    QMetaObject::Connection m_guestLeaves;
+    ViewLayers m_layers;
 
     QList<QAction *> m_actions;
     QAction *m_perspective = nullptr;

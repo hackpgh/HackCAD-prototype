@@ -8,6 +8,7 @@
 #include "sketch_canvas.h"
 #include "sketch_geometry.h"
 #include "viewport.h"
+#include "view_layer.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
@@ -29,7 +30,7 @@ class SketchValues;
  * each change would be, which is shown until it is made; every change is one step of undo. While T is held, Trim is on top of
  * whatever tool there is.
  */
-class SketchEdits : public QObject {
+class SketchEdits : public QObject, public ViewLayer {
     Q_OBJECT
 public:
     /** Works in a view. The fields are shared with the tools that draw; one of both uses them at a time. */
@@ -52,23 +53,28 @@ public:
     bool enter();
     /** Whether T is for this: not in the middle of a shape that another tool draws. */
     void allowHold(bool allowed) { m_canHold = allowed; }
+    /** Takes the left button, unless it pans, orbits or is on a control; everything else goes on to the view. */
+    bool press(const QMouseEvent &event, bool twice) override;
+    bool move(const QMouseEvent &event) override;
+    bool release(const QMouseEvent &event) override;
     /** A click that came through the view. */
-    void click(const QPointF &at);
+    bool click(const QPointF &at) override;
+    /** T works with every tool; the other keys are for the sizes. */
+    bool key(QKeyEvent &event) override;
+    /** Nobody hears then that T goes up. */
+    void keysLost() override { hold(false); }
     /** The pointer is elsewhere in the view, or not over it. */
-    void hover(const std::optional<QPointF> &at);
+    void hover(const std::optional<QPointF> &at) override;
     /** What the hint bar says. */
     QString hint() const;
     /** Adds what would be changed. */
-    void draw(render::View &view, const ViewColours &colours) const;
+    void draw(render::View &view, const ViewColours &colours) override;
 
 signals:
     /** Another tool, or another hint. */
     void changed();
     /** Something that the hint bar should say for a while. */
     void said(const QString &note);
-
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
     /** A press that trims, and the drag after it. */
@@ -82,9 +88,7 @@ private:
     };
 
     bool is(const char *tool) const { return active() == QLatin1String(tool); }
-    bool mouse(const QMouseEvent &event);
-    bool press(const QMouseEvent &event);
-    bool key(QKeyEvent &event);
+    bool isOn() const { return !active().isEmpty() && m_sketch; }
     void hold(bool held);
     void clickAt(const QPointF &at);
     void choose(const QPointF &at);

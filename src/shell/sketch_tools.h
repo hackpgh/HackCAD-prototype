@@ -11,6 +11,7 @@
 #include "sketch_shape.h"
 #include "sketch_values.h"
 #include "viewport.h"
+#include "view_layer.h"
 
 #include <QCheckBox>
 #include <QJsonArray>
@@ -31,7 +32,7 @@ class QMouseEvent;
  * shows the rules that each gets before it has them (R-SKT-010). While a tool is on, it takes the clicks and some keys of the view;
  * panning, orbiting and zooming go on as before and leave the shape alone.
  */
-class SketchTools : public QObject {
+class SketchTools : public QObject, public ViewLayer {
     Q_OBJECT
 public:
     /** Tools for a view, which deletes the controls that they put into it; `values` are the fields at the pointer, shared with others. */
@@ -49,16 +50,22 @@ public:
     bool escape();
     /** Enter in the view; the same. */
     bool enter();
+    /** Takes the left button, unless it pans, orbits or is on a control; everything else goes on to the view. */
+    bool press(const QMouseEvent &event, bool twice) override;
+    bool move(const QMouseEvent &event) override;
+    bool release(const QMouseEvent &event) override;
     /** A click that the view passed on. */
-    void click(const QPointF &at);
+    bool click(const QPointF &at) override;
+    /** Ctrl and Alt show what they do at once; the other keys are for the sizes. */
+    bool key(QKeyEvent &event) override;
     /** The pointer is elsewhere in the view, or not over it. */
-    void hover(const std::optional<QPointF> &at);
+    void hover(const std::optional<QPointF> &at) override;
     /** What the hint bar says. */
     QString hint() const { return shape().hint(isGoingOn()); }
     /** The signs that can be seen: of the shape that is being drawn, or of the one that was finished last. */
     const std::vector<SketchMark> &marks() const { return m_marks; }
     /** Adds the shape that is being drawn. */
-    void draw(render::View &view, const ViewColours &colours);
+    void draw(render::View &view, const ViewColours &colours) override;
 
 signals:
     /** Another tool, or another hint. */
@@ -68,9 +75,6 @@ signals:
     /** A shape was added. */
     void drew();
 
-protected:
-    bool eventFilter(QObject *watched, QEvent *event) override;
-
 private:
     /** The end of something in the sketch, or a free place. */
     struct End {
@@ -79,11 +83,9 @@ private:
     };
 
     bool isGoingOn() const { return m_chain.size() > 1 && isDrawing(); }
-    bool mouse(const QMouseEvent &event);
-    bool press(const QMouseEvent &event, bool twice);
-    bool key(QKeyEvent &event);
-    void release(const QPointF &at);
-    void move(const QPointF &at);
+    bool isOn() const { return !active().isEmpty() && m_sketch; }
+    void pullTo(const QPointF &at);
+    void letGo(const QPointF &at);
     void clickAt(const QPointF &at, bool dragged);
     void place(const render::Vec2 &point);
     bool commit(const std::vector<render::Vec2> &points);

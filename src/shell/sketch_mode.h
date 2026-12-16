@@ -14,6 +14,7 @@
 #include "sketch_tools.h"
 #include "tool_register.h"
 #include "viewport.h"
+#include "view_layer.h"
 
 #include <QObject>
 #include <QPointer>
@@ -27,11 +28,11 @@ class QAction;
  * The sketch mode of the Model workspace, SCR-SKETCH-01: the tool Sketch, which attaches a new sketch to a face or a plane
  * (FL-SKETCH-01), and the sketch that is open in the 3D view, with its drawing tools.
  */
-class SketchMode : public QObject {
+class SketchMode : public QObject, public ViewLayer {
     Q_OBJECT
 public:
     /**
-     * Works in a view, whose guest it is. The four may be deleted before it or after it, but nothing can be opened once one of
+     * Works in a view, as its lowest layer. The four may be deleted before it or after it, but nothing can be opened once one of
      * them is gone.
      */
     SketchMode(Project &project, Selection &selection, ToolRegister &tools, Viewport &viewport);
@@ -54,6 +55,13 @@ public:
     QString whereItLies() const;
     /** The part that gets the next sketch; nothing happens for an unknown one. */
     void setPart(const QString &part) { m_part = part; }
+
+    /** Adds the open sketch, and what the next one can lie on. */
+    void draw(render::View &view, const ViewColours &colours) override;
+    /** Lights what the next sketch can lie on, or the region under the pointer. */
+    void hover(const std::optional<QPointF> &at) override;
+    /** Takes a click that says where a sketch lies. */
+    bool click(const QPointF &at) override;
 
 public slots:
     /** Opens a sketch, SCR-SKETCH-01.I1, and looks straight at it. */
@@ -100,9 +108,6 @@ private:
     void say(const QString &note);
     std::optional<Target> targetAt(const QPointF &at) const;
     std::optional<render::Vec3> pointOf(const render::Item &face) const;
-    void draw(render::View &view);
-    bool click(const QPointF &at);
-    void hover(const std::optional<QPointF> &at);
     QString partForNew() const;
 
     Project &m_project;
@@ -120,7 +125,7 @@ private:
     SketchValues *m_values; ///< The fields at the pointer, for the tools that draw and for those that change.
     SketchTools *m_drawing;
     SketchPicks *m_picks;
-    SketchEdits *m_edits; ///< After the other two, so that it gets the keys and the pointer first.
+    SketchEdits *m_edits;
     QString m_part;
     QPointer<SketchOfferPopup> m_offer;
     QAction *m_enter;

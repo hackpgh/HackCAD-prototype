@@ -1,0 +1,120 @@
+/**
+ * @file
+ * Who works in the 3D view, and in which order.
+ */
+#pragma once
+
+#include <QPointF>
+#include <Qt>
+
+#include <functional>
+#include <optional>
+#include <vector>
+
+class QEvent;
+class QKeyEvent;
+class QMouseEvent;
+struct ViewColours;
+
+namespace render {
+struct View;
+}
+
+class ViewLayers;
+
+/**
+ * Something that works in the 3D view on top of the camera, such as a tool: it adds to the picture and may take the pointer and the
+ * keys. Viewport::addLayer() puts it into the view; it is taken off when it is deleted, and either may be deleted first.
+ *
+ * What a layer does not take goes to the next one below, and at last to the view itself, which selects and moves the camera. Every
+ * function does nothing here, so a layer has only those that it needs.
+ */
+class ViewLayer {
+public:
+    /**
+     * The order, the lowest first. The higher one is asked first about a press, a key and a click, and draws on top. Of two with the
+     * same rank the one that was added later is the higher one.
+     */
+    enum class Rank {
+        Sketch,      ///< The open sketch itself, and the question what a sketch lies on (SketchMode).
+        SketchPicks, ///< Selecting and dragging shapes.
+        SketchTools, ///< Drawing shapes.
+        SketchEdits, ///< Changing shapes: T works on top of every other tool.
+    };
+
+    ViewLayer() = default;
+    ViewLayer(const ViewLayer &) = delete;
+    ViewLayer &operator=(const ViewLayer &) = delete;
+    virtual ~ViewLayer();
+
+    /** Whether the layer draws and gets hover() and click(). Presses and keys reach it also while it is not shown. */
+    bool isShown() const { return m_shown; }
+    void setShown(bool shown) { m_shown = shown; }
+
+    /** Adds to the picture, over what the lower layers added, or changes it. */
+    virtual void draw(render::View &, const ViewColours &) {}
+    /** The pointer is at a place, with no button down, or on nothing. Every layer hears it. */
+    virtual void hover(const std::optional<QPointF> &) {}
+    /**
+     * A button goes down, also for the second click of a double-click (`twice`). True takes it: until that button is up, the moves and
+     * the release are for this layer and no other, and the other buttons are for the view.
+     */
+    virtual bool press(const QMouseEvent &, [[maybe_unused]] bool twice) { return false; }
+    /**
+     * The pointer moves: during a press that the layer took, or with no such press at all. True keeps it from the view, which would
+     * move the camera or call hover().
+     */
+    virtual bool move(const QMouseEvent &) { return false; }
+    /** The button of a press that the layer took is up. False lets the view hear it too. */
+    virtual bool release(const QMouseEvent &) { return false; }
+    /** A click that no layer took as a press, as with Alt, before it selects something in the model. True takes it. */
+    virtual bool click(const QPointF &) { return false; }
+    /** A key goes down or up, or asks whether it is a shortcut (QEvent::ShortcutOverride, which has to be accepted). True takes it. */
+    virtual bool key(QKeyEvent &) { return false; }
+    /** The keys go elsewhere from now on, so nobody will hear that one goes up. Every layer hears it. */
+    virtual void keysLost() {}
+
+private:
+    friend class ViewLayers;
+    ViewLayers *m_layers = nullptr; ///< Where it is listed.
+    bool m_shown = true;
+};
+
+/** The layers of one view. A layer may be added or deleted at any time, also by what another one does just then. */
+class ViewLayers {
+public:
+    ViewLayers() = default;
+    ViewLayers(const ViewLayers &) = delete;
+    ViewLayers &operator=(const ViewLayers &) = delete;
+    ~ViewLayers();
+
+    void add(ViewLayer &layer, ViewLayer::Rank rank);
+    void remove(ViewLayer &layer);
+
+    /** Gives the layers an event of the view before the view gets it; true when one of them took it. */
+    bool take(QEvent &event);
+    bool click(const QPointF &at);
+    void hover(const std::optional<QPointF> &at);
+    void draw(render::View &view, const ViewColours &colours);
+
+private:
+    struct Entry {
+        ViewLayer *layer;
+        ViewLayer::Rank rank;
+    };
+    /** A press that a layer took. */
+    struct Press {
+        ViewLayer *layer; ///< Null when it is gone; the rest of the press is for the view then, and for no other layer.
+        Qt::MouseButton button;
+    };
+
+    bool press(const QMouseEvent &event, bool twice);
+    bool move(const QMouseEvent &event);
+    bool release(const QMouseEvent &event);
+    bool isListed(const ViewLayer *layer) const;
+    /** Calls a function for each layer from the top, until one says true. */
+    bool anyOf(const std::function<bool(ViewLayer &layer)> &takes) const;
+
+    std::vector<Entry> m_entries; ///< The lowest first.
+    std::optional<Press> m_press;
+};

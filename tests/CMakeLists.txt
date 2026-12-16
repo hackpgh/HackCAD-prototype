@@ -101,6 +101,9 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(closing_test shell/left_behind.h shell/closing_test.cpp)
     target_link_libraries(closing_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(closing_test)
+    add_executable(view_layer_test shell/view_layer_test.cpp)
+    target_link_libraries(view_layer_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(view_layer_test)
     # The 3D view, drawn into pictures. Skipped, and not passed, on a computer without a graphics device; see tests/shell/graphics.h.
     add_executable(viewport_render_test shell/graphics.h shell/viewport_fixture.h shell/viewport_render_test.cpp)
     target_link_libraries(viewport_render_test PRIVATE hackcad_shell hackcad_warnings)
@@ -130,6 +133,9 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(viewport_edit_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_edit_test.cpp)
     target_link_libraries(viewport_edit_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_edit_test)
+    add_executable(viewport_order_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_order_test.cpp)
+    target_link_libraries(viewport_order_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_order_test)
     add_executable(viewport_axes_test shell/graphics.h shell/viewport_fixture.h shell/viewport_axes_test.cpp)
     target_link_libraries(viewport_axes_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_axes_test)
@@ -147,7 +153,7 @@ if(HACKCAD_BUILD_SHELL)
     hackcad_set_shell_environment(shell.viewport_window_test "QT_QPA_PLATFORM=${platform}")
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
-        shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test
+        shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test shell.viewport_order_test
         shell.viewport_axes_test shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.

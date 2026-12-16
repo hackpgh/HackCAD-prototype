@@ -81,7 +81,7 @@ SketchTools::SketchTools(Project &project, Viewport &viewport, SketchValues &val
     connect(&values, &SketchValues::held, this, &SketchTools::modifiersAre);
     connect(&values, &SketchValues::accepted, this, &SketchTools::acceptValues);
     connect(&viewport.modes(), &ViewModes::changed, this, [this] { m_down.reset(); });
-    viewport.installEventFilter(this);
+    viewport.addLayer(*this, Rank::SketchTools);
 }
 
 void SketchTools::setSketch(const std::optional<SketchState> &sketch) {
@@ -226,46 +226,11 @@ std::optional<SketchTools::End> SketchTools::endNear(const QPointF &at) const {
     return best;
 }
 
-bool SketchTools::eventFilter(QObject *, QEvent *event) {
-    if (active().isEmpty() || !m_sketch)
+bool SketchTools::press(const QMouseEvent &event, bool twice) {
+    if (!isOn())
         return false;
-    switch (event->type()) {
-    case QEvent::MouseButtonPress:
-    case QEvent::MouseButtonDblClick:
-    case QEvent::MouseMove:
-    case QEvent::MouseButtonRelease:
-        return mouse(*static_cast<QMouseEvent *>(event));
-    case QEvent::ShortcutOverride:
-    case QEvent::KeyPress:
-    case QEvent::KeyRelease:
-        return key(*static_cast<QKeyEvent *>(event));
-    default:
-        return false;
-    }
-}
-
-/** Takes the left button, unless it pans, orbits or is on a control; everything else goes on to the view. */
-bool SketchTools::mouse(const QMouseEvent &event) {
     const auto at = event.position();
     modifiersAre(event.modifiers());
-    switch (event.type()) {
-    case QEvent::MouseMove:
-        if (!m_down)
-            return false; // the view tells hover()
-        move(at);
-        return true;
-    case QEvent::MouseButtonRelease:
-        if (!m_down || event.button() != Qt::LeftButton)
-            return false;
-        release(at);
-        return true;
-    default:
-        return press(event, event.type() == QEvent::MouseButtonDblClick);
-    }
-}
-
-bool SketchTools::press(const QMouseEvent &event, bool twice) {
-    const auto at = event.position();
     if (event.button() != Qt::LeftButton || m_viewport.modes().isOn() || m_viewport.isOnCorner(at))
         return false;
     const auto end = endNear(at);
@@ -279,7 +244,27 @@ bool SketchTools::press(const QMouseEvent &event, bool twice) {
     return true;
 }
 
-void SketchTools::move(const QPointF &at) {
+bool SketchTools::move(const QMouseEvent &event) {
+    if (!isOn())
+        return false;
+    modifiersAre(event.modifiers());
+    if (!m_down)
+        return false; // the view tells hover()
+    pullTo(event.position());
+    return true;
+}
+
+bool SketchTools::release(const QMouseEvent &event) {
+    if (!isOn())
+        return false;
+    modifiersAre(event.modifiers());
+    if (!m_down)
+        return false;
+    letGo(event.position());
+    return true;
+}
+
+void SketchTools::pullTo(const QPointF &at) {
     if (!m_dragged) {
         if (QLineF(*m_down, at).length() < QApplication::startDragDistance())
             return;
@@ -298,7 +283,7 @@ void SketchTools::move(const QPointF &at) {
     hover(at);
 }
 
-void SketchTools::release(const QPointF &at) {
+void SketchTools::letGo(const QPointF &at) {
     const auto down = *std::exchange(m_down, {});
     if (m_dragged) {
         if (isDrawing())
@@ -314,9 +299,11 @@ void SketchTools::release(const QPointF &at) {
         commit(m_shape.points);
 }
 
-void SketchTools::click(const QPointF &at) {
-    if (m_sketch && !active().isEmpty())
-        clickAt(at, false);
+bool SketchTools::click(const QPointF &at) {
+    if (!isOn())
+        return false;
+    clickAt(at, false);
+    return true;
 }
 
 void SketchTools::clickAt(const QPointF &at, bool dragged) {
@@ -533,8 +520,9 @@ void SketchTools::showValues() {
     m_values.offer(shape().sizes());
 }
 
-/** Ctrl and Alt show what they do at once; the other keys are for the sizes. */
 bool SketchTools::key(QKeyEvent &event) {
+    if (!isOn())
+        return false;
     if (event.type() != QEvent::ShortcutOverride)
         modifiersAre(event.modifiers());
     return m_values.take(event, false);
