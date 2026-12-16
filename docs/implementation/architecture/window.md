@@ -179,7 +179,7 @@ window of the 3D view a second time. The price is a rule for everyone who writes
 | Painted in `paintEvent()`, or returned from `sizeHint()` | `scaled(8)`, asked for each time |
 | Set once on a widget or a layout | `setScaledMargins()`, `setScaledFixedWidth()` and the like, or `whenScaled(owner, fit)` for anything else |
 | A font | Nothing, when it is the app's or comes from `smallFont()`. One that was set on a widget has to be set again in `whenScaled()` |
-| The size of a dialog | `fitToScreen()` when it is made and `fitWhenScaled()` for later, with its content in a `SteadyScrollArea` |
+| The size of a dialog | `fitToScreen()` when it is made and `fitWhenScaled()` for later, with its content in a `SteadyScrollArea`. A pop-over (the rule list, the offers) opens with `showBeside()` |
 | The room between the label and the field of a form whose long rows wrap | A margin of the label; the spacing of the form is 0 |
 | A position of the mouse, or how far a drag goes before it counts | Never scaled. Only the reach for picking a vertex or an edge is |
 

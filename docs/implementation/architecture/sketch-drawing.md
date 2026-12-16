@@ -37,14 +37,14 @@ always stay inside the view, and never lie under the pointer while there is anot
 | `src/core/sketch/suggest.h` | `Suggest`: the rules that the member most likely means |
 | `src/core/sketch/regions.h` | `regions()`: the closed areas with their names, holes and areas, and where outlines cross themselves |
 | `src/core/sketch/spline.h` | A spline from its points: its curve, its tangent at an end |
-| `src/core/sketch/curves.h` | Lines, circles, arcs, ellipses and splines as one kind of curve: points, nearest point, intersections |
+| `src/core/sketch/curves.h` | Lines, circles, arcs, ellipses and splines as one kind of curve: points, nearest point, intersections; also `full_turn`, the one whole turn that the offset, the trim and the solver use |
 | `src/core/sketch/commands.h`, `views.h` | The commands `draw_shape`, `set_construction`, `drag_sketch` and the views `sketch_shape`, `sketch_state` |
 | `src/shell/sketch_tools.h` | `SketchTools`: the active tool, its points, keys and hints |
 | `src/shell/sketch_shape.h` | Which points and sizes each tool needs |
 | `src/shell/sketch_values.h` | The fields beside the pointer |
 | `src/shell/sketch_glyphs.h` | The signs of the rules |
 | `src/shell/sketch_picks.h` | Selecting and dragging what is drawn, without a tool |
-| `src/shell/sketch_geometry.h` | `SketchSight`: from a place in the view to a point of the sketch and back, for any camera |
+| `src/shell/sketch_geometry.h` | `SketchSight`: from a place in the view to a point of the sketch and back, for any camera; and `REACH`, the one reach that the tools, the edits and the picks share |
 
 ## Shapes
 
