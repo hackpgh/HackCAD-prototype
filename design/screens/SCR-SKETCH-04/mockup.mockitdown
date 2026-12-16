@@ -27,7 +27,7 @@ SketchWindow() tools: {
     OtherState(caption: "Right-click on the placed 105° label", width: 232) {
       HStack(alignment: .top, spacing: 6) {
         VStack(alignment: .leading, spacing: 0) {
-          MenuRow(text: "Flip to 75°", on: true); MenuRow(text: "Flip to 255°"); Divider(); MenuRow(text: "Make parameter"); MenuRow(text: "Use one parameter"); Divider(); MenuRow(text: "Make reference"); MenuRow(text: "Remove")
+          MenuRow(text: "Make parameter…", on: true); MenuRow(text: "Use one parameter ▸"); Divider(); MenuRow(text: "Change size…"); MenuRow(text: "Show uses ▸"); Divider(); MenuRow(text: "Flip to 75°"); MenuRow(text: "Flip to 255°"); MenuRow(text: "Make reference"); MenuRow(text: "Remove")
         }
         .background(.surface).border(.separator).frame(width: 174).id("E7")
         Callout(7)
@@ -36,7 +36,7 @@ SketchWindow() tools: {
     .position(x: 772, y: 548)
   }
 } hint: {
-  Label("Click two lines · move into the angle you want · type a value or =name")
+  Label("Angle 105°: move into the corner that you mean, and click")
   Spacer()
   ShowToggle()
 } right: {

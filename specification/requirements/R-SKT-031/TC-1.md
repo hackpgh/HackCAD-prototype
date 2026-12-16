@@ -10,4 +10,4 @@ Framework: Qt Test.
 
 **When** the rear height is dimensioned; then the depth becomes 7.
 
-**Then** the rear height is grey "(4.96)" and then "(5.54)", and the angle reads "face_angle = 30°" in purple.
+**Then** the rear height is grey "(4.964)" and then "(5.541)", and the angle reads "face_angle = 30°" in purple.

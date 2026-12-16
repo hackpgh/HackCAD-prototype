@@ -1,0 +1,125 @@
+---
+title: Dimensions of a sketch
+---
+
+# Dimensions of a sketch
+
+How the one Dimension tool finds out which size somebody means, how a size is typed on its label, how it is drawn, and what its menu does. It realizes part of
+A-SOLV-1 and A-UI-1, implements R-SKT-028 to R-SKT-031, and builds SCR-SKETCH-04 without E5, E6 and I4, which belong to R-SKT-033 (issue 25).
+How a size clashes, is listed and is marked as a rule is on [Rules of a sketch](sketch-rules.md); names and formulas are on [Parameters and formulas](parameters.md).
+
+## From the clicks to a size
+
+```mermaid
+flowchart TD
+  clicks["What was clicked, where the pointer is,<br/>A, L or a right-click"] --> tool["SketchDimension<br/><small>SCR-SKETCH-04</small>"]
+  tool -->|"each move: view sketch_dimension"| core["offered()<br/><small>the kind, its value, all four angles, centre lines;<br/>or a hint what to click</small>"]
+  core --> ghost["Ghost and hint bar"]
+  ghost -->|"click, Enter"| field["ValueInPlace<br/><small>the ValueField on the label</small>"]
+  field -->|"SketchRules::add()"| rule["add_rule"]
+  rule -->|"holds"| step["One undo step, the tool stays on"]
+  rule -->|"clashes"| card["DLG-SKETCH-03"]
+```
+
+The tool decides nothing itself. It sends what was clicked to the core and draws the answer, so a script gets the same size from the same picks. Nothing changes in the document before the value is used.
+
+| File | What it does |
+|---|---|
+| `src/core/sketch/dimensions.h` | `offered()`: what some picks give. `angles()`: the four at two lines. `measure_of()`: where a size measures. `slot_of()`, `add_middle()`: slots and their centre lines |
+| `src/core/sketch/dimension_commands.h` | The commands `place_label` and `restate_rule`; the views `sketch_dimension`, `dimensions` of `sketch`, and `flips` of `sketch_rules` |
+| `src/shell/sketch_dimension.h` | `SketchDimension`: the tool |
+| `src/shell/value_in_place.h` | `ValueInPlace`: the field on a label, one for the whole view, for the tool and for the labels |
+| `src/shell/dimension_lines.h` | `drawDimension()`: lines and arrows. `labelPlace()` and `DimensionRoom`: where a label stands |
+| `src/shell/sketch_sizes.h` | `SketchSizes`: a placed size: double-click, drag, menu, keys |
+
+## Which size it is
+
+| Clicked | Size |
+|---|---|
+| A line, or two points | Length or distance; with the pointer above or below the box around it the width, left or right of it the height |
+| A line, then A | Angle to the horizontal |
+| A circle; an arc | Diameter; radius. A right-click changes to the other |
+| An arc, then L | Length of the arc |
+| An ellipse | The long or the short diameter, by the pointer |
+| A point and a line, two parallel lines | The shortest distance |
+| Two other lines | One of [four angles](#angles) |
+| A round shape and something else | From its centre |
+| Two that have nothing in common | None; the hint bar says what to click instead |
+
+What was selected before the tool starts counts as clicked. Right after a click the tool is ready for the next size. Esc goes back by one step: the field, the clicks, the tool.
+
+### Angles
+
+An angle always runs counter-clockwise from its first line to its second. `turned` says which of the lines are taken from their end to their start (1, 2 or 3 for both), and that tells the four angles at one
+corner apart. So the value can go through 180° and the dimension stays on its side, between 0° and 360°. `angles()` gives all four, the pointer chooses by the sector it is in.
+
+`restate_rule` with `flip` changes to another of them. The geometry stays, as only `turned`, the order and the value change. A formula is kept in what it says: `bend` becomes `180° - (bend)`.
+
+### Slots
+
+A distance to a straight side of a slot goes to its centre line. A rectangle that reaches from one edge of its face to the opposite one is a slot too; `slot_of()` gets the size of the face for it.
+If there is no centre line yet, `add_middle()` draws one as construction geometry with the rules that keep it in the middle, in the same undo step. Ctrl (⌘ on a Mac) within 4 px of the side, or a side that was selected before, gives the side itself.
+
+While a rectangle is drawn across a face, its fields are the width and then the distance from the nearest edge to its centre line. The shell sees that it goes across and sends `across` with `draw_shape`. The edge of the face is projected only when that distance is typed.
+
+## Typing on the label
+
+`ValueInPlace` is a `ValueField` with the name of the size above it, in a window of its own over the view, centred on the label and moved when the camera moves.
+
+| What somebody does | What happens |
+|---|---|
+| Enter or Tab | Uses the value. After placing, Enter alone takes the present one |
+| Esc | Leaves all as it was; a size that was just placed is not made |
+| A press beside it | Uses the value, then does what the press does. A wrong value keeps the field, which says why |
+| Types before the field has the keys | The view hands them over with `take()`, so sizes that are typed quickly one after another all arrive |
+
+Enter never ends the sketch while the field is open: `SketchMode::enter()` asks the field first. The size is in the document at once and does not wait for the [rebuild](rebuilding.md).
+
+## Driving and measuring
+
+- A size that measures has `driving: false`. `measure()` gives it its value after each solve, also in each step of a drag.
+- **Make driving** is the same as a new rule: it can clash, and the card opens. **Make reference** always works.
+- A new size that the others give already is kept as a reference in brackets, and the hint bar says so.
+- When a trim cuts the line of a driving size, the size goes. A reference stays and measures what is left.
+
+## Drawing
+
+| State | Label | Colour |
+|---|---|---|
+| Typed number | `60` | Ink |
+| From parameters | `t = 4 mm`, `width / 2 = 52.5 mm` | Purple |
+| Measured | `(42.5)` | Grey |
+| Clash | With a triangle | Red |
+
+- **Lines.** Extension lines begin 3 px off the shape and go 6 px past the line. Arrows stand outside when there are less than 40 px between them. All measures are px of the interface and follow its scale.
+- **Place.** A label that nobody moved stands outside all shapes, the first line 28 px away and the next ones 22 px. `DimensionRoom` knows the outlines, the labels and the lines that are there; the first free place is taken. If none is free of lines and outlines, the first that covers no other label; if there is none either, the first.
+- **Moved labels** keep their place beside what they measure, as `label` of the rule, so they go along when the shape changes. `place_label` is the command; it takes no solve and changes nothing else.
+- The controls of the view lie above the labels, as their own windows do.
+
+## Keyboard
+
+D switches the tool on. With labels: Tab and Shift+Tab go from one to the next in reading order, F2 types, Alt with an arrow key moves the label, the menu key or Shift+F10 opens the menu, Delete removes the size. Each label announces itself, as in `Width, 105 millimetres, from parameter height`.
+
+## Measured
+
+200 sizes, release build on an Apple M5 Pro: the places of all labels 0.35 ms, one move of the pointer with the tool 0.13 ms, placing one more 34 ms. `twoHundredSizes` prints these and checks counts: no move of the pointer reads the rules or changes the project, and placing one changes it once.
+
+## Tests
+
+| Test | What it checks |
+|---|---|
+| `sketch_dimension.*` in `tests/core/sketch_dimension_test.cpp` | Every kind from its picks, the hints, four angles, flips, formulas that are restated, slots, references, the kept place, trim |
+| `viewport_dimension_test`, also at 200 % | The tool and the labels in the window: clicks, keys, field, menu, drag, clash, projected edges, the time with 200 sizes. Needs a graphics device, no display |
+| `screens_test` | SCR-SKETCH-04 while pointing, with four angles, and with a placed size |
+| `dimension_pictures` | No test. With `HACKCAD_DIMENSION_PICTURES` set to a folder it saves pictures of every kind of size there |
+
+## Known limits
+
+- **Removing a size** leaves the centre line that was drawn for it.
+- **An angle from a parameter:** a change of the parameter to more than 360° is not refused in words.
+- **Two parallel lines:** the distance holds one line to a point of the other. It does not keep them parallel; that takes a rule.
+- **A slot across a face** follows the face only when its distance was typed.
+- **Four angles** can cover labels that are there already while one is being placed.
+- **A moved label** has no entry in the menu to go back to its own place; undo does it, and `place_label` without `at`.
+- **The distance of an offset** cannot become a reference, as nothing measures it.
+- R-SKT-032 is met in part only: the order of the tiers, the leader of a radius and equal features are not (issue 25).

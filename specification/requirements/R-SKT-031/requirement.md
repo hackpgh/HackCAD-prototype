@@ -2,8 +2,8 @@
 id: R-SKT-031
 title: Driving and reference dimensions
 status: active
-version: 0.2.0
-rev: 0
+version: 0.10.13
+rev: 1
 page: REQ.SKT
 slot: reqs
 order: 31
@@ -11,8 +11,9 @@ source: [F-SKT-8.C7, F-SKT-8.AC4]
 constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-024, R-SKT-025, R-SKT-028]
 design: [SCR-SKETCH-04.S1, SCR-SKETCH-04.S2, SCR-SKETCH-04.S3, SCR-SKETCH-04.S4, SCR-SKETCH-04.E7]
-hash: 36cd27896d75
+hash: 974c7716d264
 pins: [specification@0.10.1]
+refs: [A-SOLV-1, A-UI-1]
 ---
 
 C1: A-SOLV-1 MUST enforce a driving dimension, and only measure a reference dimension.

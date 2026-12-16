@@ -69,7 +69,7 @@ While a question is open the points of the shape stay as they are.
 - The curve is a cubic one with the same curvature on both sides of each point. `spline.cpp` works it out again wherever it is needed; the view `sketch`
   also gives it as `outline`, a row of points.
 - A spline that begins or ends within 3° of the line or arc it joins gets a tangent rule. Nothing is joined `on` a spline by itself.
-- A typed size becomes a dimension. A size from the mouse does not, except for a slot, which always gets both.
+- A typed size becomes a dimension. A size from the mouse does not, except for a slot, which always gets both. A rectangle that reaches across its face [is a slot too](dimensions.md#slots): its fields are its width and its distance from the nearest edge.
 - "From the centre" in the corner of the view, or Ctrl, draws a rectangle from its centre and an arc from centre, start and end.
 - Each shape is one command and one undo step; each line of a chain is one too.
 

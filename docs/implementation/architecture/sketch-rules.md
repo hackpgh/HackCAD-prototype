@@ -43,7 +43,7 @@ The marks and the list do not know each other. Both light and choose a row in `S
 | `src/shell/sketch_targets.h` | What is selected: whole shapes or single edges, how each can move, and how that is said |
 | `src/shell/sketch_arrows.h` | `SketchArrows`: the arrows in the 3D view |
 | `src/shell/sketch_marks.h` | `SketchMarks`: their marks in the 3D view |
-| `src/shell/sketch_sizes.h` | `SketchSizes`: [what can be done with the sizes](#sizes-with-names) in the view |
+| `src/shell/sketch_sizes.h` | `SketchSizes`: [what can be done with the sizes](#sizes-with-names) in the view. The tool that makes them is on [Dimensions of a sketch](dimensions.md) |
 | `src/shell/rule_list.h` | `RuleList`: the list in the Properties panel |
 | `src/shell/sketch_constrain.h`, `rule_picker.h` | The ways to a new rule, and the list that Space opens |
 | `src/shell/sketch_clash.h` | `SketchClash`: shows the card while a rule waits, finds its place, keeps the pointer off the shapes, draws where they would go |
@@ -60,9 +60,10 @@ A size in the view is a place of a [parameter](parameters.md) like a field. `Ske
 |---|---|
 | Looks at it | `wall = 2 mm` in purple, or `wall * 2 = 4 mm`; a long formula is cut on the mark and whole in the popup |
 | Rests on it | After half a second the other unit and the other places that use the parameter; a click on one goes there |
-| Double-clicks | A small dialog with the value. For a size that is only a name it changes the parameter, and says in how many places |
+| Double-clicks | [The field on the label](dimensions.md#typing-on-the-label). For a size that is only a name it changes the parameter, and says in how many places |
+| Drags the label | It stays [where it is put](dimensions.md#drawing) |
 | Shift and click | Chooses several sizes |
-| Right-clicks | Make parameter, Use one parameter, Change ‹name›, Change only this size, Show uses, Remove rule. What cannot be done is disabled and says why, such as `These sizes aren't equal: 8 and 10` |
+| Right-clicks | Make parameter, Use one parameter, Change ‹name›, Change only this size, Show uses, Flip to, Switch R / Ø, Make reference or Make driving, Remove. What cannot be done is disabled and says why, such as `These sizes aren't equal: 8 and 10` |
 
 A row of the view `sketch_rules` has the formula as `written` beside the size it comes to. All changes go through `SketchRules`, so a size that cannot hold opens the card, with a formula as with a number.
 
@@ -220,7 +221,7 @@ when it is asked for. `RuleList` gives 60 lines their widgets and makes more whe
 - **A sketch that disagrees already**, for example one from a file: its rules are red and named, but a click on a red row does not open the card (SCR-SKETCH-02.S3). Removing one of them in the list makes peace.
 - **The fewest rules** are the fewest of the set that was found. Another set of the same clash can be smaller.
 - **Rules that follow from others** (SCR-SKETCH-02.S4) are not listed, as they are never added.
-- **Dimensions** can be read, marked and removed. A double-click or the menu changes them through `SketchRules::change()`, with the card. `add()` with a value makes one; no tool calls it yet (issue 24). An offset cannot become a reference, as nothing measures it.
+- **Dimensions** can be read, marked and removed. [The Dimension tool](dimensions.md) makes them with `SketchRules::add()`; a double-click or the menu changes them with `change()`, both with the card. An offset cannot become a reference, as nothing measures it.
 - **Features of a free sketch** (R-SKT-021.C7): a free sketch has its regions and finishes without a question, but no feature can use a region yet (issue 29).
 - **Renamed shapes:** shapes have no names that a member can give, so R-SKT-017.C2 is met for the automatic ones.
 - The sentence of an offset names the first pair of its curves.

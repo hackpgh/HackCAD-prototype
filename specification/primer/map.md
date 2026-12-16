@@ -361,7 +361,7 @@ R-SKT-027 | requirements | active | 0.10.9 r1 | REQ.SKT | Projected geometry out
 R-SKT-028 | requirements | active | 0.2.0 r0 | REQ.SKT | One Dimension tool picks the kind from the clicks
 R-SKT-029 | requirements | active | 0.2.0 r0 | REQ.SKT | All four angles are shown before one is placed
 R-SKT-030 | requirements | active | 0.2.0 r0 | REQ.SKT | Distances to a slot go to its centre line
-R-SKT-031 | requirements | active | 0.2.0 r0 | REQ.SKT | Driving and reference dimensions
+R-SKT-031 | requirements | active | 0.10.13 r1 | REQ.SKT | Driving and reference dimensions
 R-SKT-032 | requirements | active | 0.2.0 r0 | REQ.SKT | Dimensions are laid out like a technical drawing
 R-SKT-033 | requirements | active | 0.2.0 r0 | REQ.SKT | Guided and Standard dimension labels
 R-SKT-034 | requirements | active | 0.2.0 r0 | REQ.SKT | Corner groups: one value for many corners

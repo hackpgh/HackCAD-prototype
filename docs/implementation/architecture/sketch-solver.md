@@ -149,4 +149,3 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
 - The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
 - The search for the ways out of a clash can take seconds in a large, almost fully defined sketch: #177.
 - The iPadOS and WebAssembly smoke builds have not been tried with PlaneGCS; there it would be static.
-- No tool of the app adds a dimension to geometry that is already drawn (issue 24).

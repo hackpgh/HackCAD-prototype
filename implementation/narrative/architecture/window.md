@@ -241,7 +241,7 @@ without it. A mode with another owner, as in a test, may outlive the window: the
 
 **Tab order (R-APP-025.C2).** `WorkspaceFrame::arrangeFocus()` sets it after the modes are built and whenever they or the panels change: the toolbar or the bar of the open mode, the tree, what is above the view, the view, what a mode put after the hint (the mark filter), the properties and what a mode put into them (the rule list), what lies over the view (the parameters panel), the timeline. It goes by the layout each part was built into, so a mode does nothing for its place; inside a part the order is its own. `focus_order_test` walks it.
 
-**To add a mode** (such as #18, #24, the history timeline, extrude or measure): write its class in files of its own, override what it has to say, and add
+**To add a mode** (such as #18, the history timeline, extrude or measure): write its class in files of its own, override what it has to say, and add
 `new XMode(host);` to `buildModes()` in `workspace_modes.cpp`. The order there is the order in which modes win. Neither `workspace_frame.cpp` nor
 `start_window.cpp` changes. `workspace_modes_test` shows a mode of the kind with fakes; `frame_texts_test` fixes what the three places say in each state.
 

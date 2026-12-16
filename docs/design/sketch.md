@@ -982,7 +982,7 @@ SketchWindow() tools: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text, Sketch pattern and Dimension are greyed and say "‹tool› comes in a later version"; every other tool has a tooltip with its name, its key and what it does |
+| Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text and Sketch pattern are greyed and say "‹tool› comes in a later version"; every other tool has a tooltip with its name, its key and what it does |
 | Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch |
 | Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection |
 | Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas |
@@ -1213,7 +1213,9 @@ SketchWindow() tools: {
 
 Both styles use the same lines, arrows and places. Only the words change, so switching never moves anything.
 
-Built so far (#22), on the sizes that the drawing tools make: the purple name and its uses on hover (S2), and the menu of a label with Make parameter…, Use one parameter ▸, Change r_corner… (all its uses), Change only this size…, Show uses ▸ and Remove rule. Several sizes are chosen with Shift. An entry that cannot be used is disabled and says why. A double-click opens a small dialog with the value field under the label; typing on the label itself, placing and moving labels, the two styles, Flip, Switch R / Ø and Make reference or driving come with the Dimension tool (issue 24).
+Built (#22, #24): the tool with its ghost, the four angles, the value field on the label, the lines and arrows, moving a label, and the whole menu. Labels are in the Guided style, a pill. The tag on the other members of an equal group (E5), the Standard style and its switch (E6, I4) belong to R-SKT-033 and come with issue 25.
+
+A field that opens after placing holds the present value with its unit, so Enter alone keeps it. One that opens on a double-click holds what was typed before. "Make parameter" and "Use one parameter" still ask in their own dialogs (DLG-PARAM-01), as a new name needs more than a value.
 
 **Mockup.**
 
@@ -1247,7 +1249,7 @@ SketchWindow() tools: {
     OtherState(caption: "Right-click on the placed 105° label", width: 232) {
       HStack(alignment: .top, spacing: 6) {
         VStack(alignment: .leading, spacing: 0) {
-          MenuRow(text: "Flip to 75°", on: true); MenuRow(text: "Flip to 255°"); Divider(); MenuRow(text: "Make parameter"); MenuRow(text: "Use one parameter"); Divider(); MenuRow(text: "Make reference"); MenuRow(text: "Remove")
+          MenuRow(text: "Make parameter…", on: true); MenuRow(text: "Use one parameter ▸"); Divider(); MenuRow(text: "Change size…"); MenuRow(text: "Show uses ▸"); Divider(); MenuRow(text: "Flip to 75°"); MenuRow(text: "Flip to 255°"); MenuRow(text: "Make reference"); MenuRow(text: "Remove")
         }
         .background(.surface).border(.separator).frame(width: 174).id("E7")
         Callout(7)
@@ -1256,7 +1258,7 @@ SketchWindow() tools: {
     .position(x: 772, y: 548)
   }
 } hint: {
-  Label("Click two lines · move into the angle you want · type a value or =name")
+  Label("Angle 105°: move into the corner that you mean, and click")
   Spacer()
   ShowToggle()
 } right: {
@@ -1273,8 +1275,8 @@ SketchWindow() tools: {
 
 **States.**
 
-- state driving: a typed number → ink text
-- state parameter or formula: → purple "height = 105", or purple "= width / 2" with its value
+- state driving: a typed number → ink text, without a unit: "105"
+- state parameter or formula: → purple "height = 105 mm", or purple "width / 2 = 52.5 mm"
 - state reference: → grey value in brackets, "(42.5)"; not editable
 - state conflict: → red with a warning triangle and DLG-SKETCH-03
 - state invalid pick: the two items have no dimension → the hint bar says what to click instead
@@ -1285,13 +1287,13 @@ SketchWindow() tools: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Ghost dimension | follows the mouse after the first click | shows the kind it would place and its present value |
+| Ghost dimension | follows the mouse after the first click | dashed lines, arrows and label of the kind it would place, with its present value; the hint bar names the kind and what else can be clicked |
 | Four angle labels | the four candidate angles between two lines | the one under the mouse is bold; a click places it |
 | Value field | opens on the placed label (SCR-PARAM-02) | accepts a number, a name or a formula |
-| Dimension label | Guided: a pill such as "r_corner = R12"; Standard: plain text "R12" | double-click edits; drag moves the label along its dimension line |
+| Dimension label | Guided: a pill such as "r_corner = R12"; Standard: plain text "R12" | double-click edits; drag moves the label, also away from its line; its place beside the dimension is saved in the project |
 | = A tag | on the other members of an equal group, Guided only | hovering it highlights the group's dimension and all its tags, and the other way round |
 | Dimensions switch | Guided · Standard, at the bottom left of the viewport | changes every label at once; saved for this member |
-| Context menu on a label | Flip to 75°, Flip to 255°, Switch R / Ø, Make parameter, Use one parameter, Make reference or Make driving, Remove | only the entries that apply |
+| Context menu on a label | Make parameter…, Use one parameter ▸, Change r_corner…, Change size…, Show uses ▸, Flip to 75°, Flip to 255°, Switch R / Ø, Make reference or Make driving, Remove | Flip, Switch and Change r_corner only where they apply; another entry that cannot be used is greyed and says why; each is one undo step |
 
 </div>
 
@@ -1299,8 +1301,10 @@ SketchWindow() tools: {
 
 - entry: D or Dimension; click one or two items, move the mouse to choose the kind, click to place, type the value
 - while placing: A after one line measures the angle to the horizontal; L after an arc measures its length; a right-click switches R and Ø
-- a distance to a slot goes to its centre line; clicking an edge of the slot measures to that edge
+- a distance to a slot goes to its centre line; Ctrl and a click on an edge of the slot, or an edge selected before the tool starts, measures to that edge (⌘ on a Mac)
 - first use: Guided when guided mode is on, Standard when it is off
+- Esc goes back one step at a time: the value field, what was clicked, the tool; a press elsewhere uses what is typed as Enter does, and a wrong value keeps the field open
+- by keyboard: Tab goes from label to label, F2 types, Alt with an arrow key moves the label, the menu key opens its menu, Delete removes the dimension
 
 ### SCR-SKETCH-05 Text panel { #scr-sketch-05 }
 

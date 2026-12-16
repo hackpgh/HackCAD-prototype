@@ -225,8 +225,8 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 | Rank, the highest first | Layer | What it takes |
 |---|---|---|
 | `SketchEdits` | Changing shapes, and above it [the card of a clash](sketch-rules.md#when-a-rule-clashes) | The left button while one of its tools is on or T is held; T, and the keys of a typed size. While the card is open, it takes every press that is not for the camera |
-| `SketchTools` | Drawing shapes | The left button while a drawing tool is on; the keys of a typed size |
-| `SketchMarks` | [Marks of rules](sketch-rules.md#marks), the [arrows](sketch-rules.md#arrows), which take nothing, and the picker of rules | The left button on a mark, the right button on a shape, Space and Delete, while no tool is on |
+| `SketchTools` | Drawing shapes, and the [Dimension tool](dimensions.md) | The left button while such a tool is on, with Dimension the right one too; the keys of a typed size |
+| `SketchMarks` | [Marks of rules](sketch-rules.md#marks), the [labels of sizes](dimensions.md), the [arrows](sketch-rules.md#arrows), which take nothing, and the picker of rules | The left button on a mark, the right button on a shape, Space, Tab, F2, Alt with an arrow, the menu key and Delete, while no tool is on |
 | `SketchPicks` | Selecting and dragging shapes | The left button on a shape while no tool is on; Delete for points of splines |
 | `Sketch` | `SketchMode` | A click that says where a sketch lies |
 | `BottomView` | [The view from below](#the-view-from-below) | Nothing; it is the lowest, so a sketch is drawn over its ghosts |
@@ -292,6 +292,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_bottom_test` | A graphics device, no display. The view from below in the whole window: every way in and out, the marks, the ghosts in three themes, a sketch on the bottom, rebuilds, and that no control is covered; parts of it a second time at 200 % as `shell.viewport_bottom_test_at_200_percent`. With `HACKCAD_BOTTOM_PICTURES` set to a folder, `pictures` saves pictures there |
 | `viewport_drawing_test` | A graphics device, no display. [Drawing in a sketch](sketch-drawing.md) in the whole window |
 | `viewport_edit_test` | A graphics device, no display. [Changing a sketch](sketch-editing.md) in the whole window |
+| `viewport_dimension_test` | A graphics device, no display. [Dimensions of a sketch](dimensions.md) in the whole window; a second time at 200 % |
 | `viewport_order_test` | A graphics device, no display. Who gets the pointer and the keys while a sketch is open, and that the camera gets the rest |
 | `view_layer_test` | Nothing. The rules of the [layers](#layers): order, keeping a press, and either side deleted first |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |

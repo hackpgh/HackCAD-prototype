@@ -30,6 +30,7 @@ SCR-PARAM-02, DLG-PARAM-01, DLG-PARAM-02 and DLG-PARAM-03.
 | `src/shell/new_parameter_dialog.h` | `askForNames()` for new names in a formula, `askForName()` for Make parameter: DLG-PARAM-01 |
 | `src/shell/value_dialog.h` | `askForValue()` and `changeParameter()`: a small dialog with one value field, where a value has no field of its own |
 | `src/shell/sketch_sizes.h` | `SketchSizes`: popup, menu and double-click of the [sizes in a sketch](sketch-rules.md#sizes-with-names) |
+| `src/shell/value_in_place.h` | `ValueInPlace`: a value field [on the label of a size](dimensions.md#typing-on-the-label) |
 | `src/shell/delete_parameter_dialog.h` | `DeleteParameterDialog`, DLG-PARAM-02, and `deleteParameter()`, which asks only when it has to |
 | `src/shell/parameters_panel.h` | `ParametersPanel`, SCR-PARAM-01: its buttons, menus, search and messages |
 | `src/shell/parameters_tree.h` | `ParametersTree`: the rows and headings. It changes nothing in the project |

@@ -2,19 +2,19 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.8.5
-rev: 8
+version: 0.8.9
+rev: 9
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-SKT-3 (E5 E6 S2 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6)]
 satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4]
 source: [SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7]
 maturity: draft
-hash: 144d150a3af8
+hash: 555a30393927
 pins: [definition@0.4.3]
 refs: [DLG-SKETCH-03, SCR-SKETCH-03]
 ---
 
-E1: Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text, Sketch pattern and Dimension are greyed and say "‹tool› comes in a later version"; every other tool has a tooltip with its name, its key and what it does
+E1: Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text and Sketch pattern are greyed and say "‹tool› comes in a later version"; every other tool has a tooltip with its name, its key and what it does
 E2: Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch
 E3: Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection
 E4: Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas

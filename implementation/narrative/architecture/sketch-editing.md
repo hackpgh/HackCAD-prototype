@@ -79,6 +79,6 @@ When trim or fillet changes which entities are around an area, its region gets a
 
 - **Sketch pattern** is not built (R-SKT-014.C2 to C8). It stays disabled and says so.
 - **Splines and ellipses** cannot be offset, and not trimmed where something crosses them; the tool says so (R-SKT-013.C1 and C5). Only lines and arcs can be extended.
-- **Changing a distance or radius later:** double-click its number, or use its menu ([Sizes with names](sketch-rules.md#sizes-with-names)). Typing on the number itself comes with issue 24.
+- **Changing a distance or radius later:** double-click its number and [type on the label](dimensions.md#typing-on-the-label), or use its menu ([Sizes with names](sketch-rules.md#sizes-with-names)).
 - Where a line and an arc are tangent and the original of an offset changes so that they no longer are, the copy can open at that joint.
 - The tools are not in the command search.

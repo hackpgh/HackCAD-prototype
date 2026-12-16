@@ -2,32 +2,34 @@
 id: SCR-SKETCH-04
 title: Dimension tool and labels
 status: active
-version: 0.8.6
-rev: 2
+version: 0.8.9
+rev: 3
 area: SKETCH
 serves: [F-SKT-8]
 satisfies: [F-SKT-8.AC1, F-SKT-8.AC2, F-SKT-8.AC3, F-SKT-8.AC5, F-SKT-8.AC6, F-SKT-8.AC7]
 source: [SRC-15#p40, SRC-15#p41, SRC-16#p33, SRC-18#p9, SRC-18#p10, SRC-18#p11, SRC-18#p12, SRC-18#p13, SRC-18#p33]
 maturity: draft
-hash: 5764eb112ec0
+hash: cb489e7bf6b9
 pins: [definition@0.4.3]
 refs: [DLG-SKETCH-03, SCR-PARAM-02]
 ---
 
-E1: Ghost dimension | follows the mouse after the first click | shows the kind it would place and its present value
+E1: Ghost dimension | follows the mouse after the first click | dashed lines, arrows and label of the kind it would place, with its present value; the hint bar names the kind and what else can be clicked
 E2: Four angle labels | the four candidate angles between two lines | the one under the mouse is bold; a click places it
 E3: Value field | opens on the placed label (SCR-PARAM-02) | accepts a number, a name or a formula
-E4: Dimension label | Guided: a pill such as "r_corner = R12"; Standard: plain text "R12" | double-click edits; drag moves the label along its dimension line
+E4: Dimension label | Guided: a pill such as "r_corner = R12"; Standard: plain text "R12" | double-click edits; drag moves the label, also away from its line; its place beside the dimension is saved in the project
 E5: = A tag | on the other members of an equal group, Guided only | hovering it highlights the group's dimension and all its tags, and the other way round
 E6: Dimensions switch | Guided · Standard, at the bottom left of the viewport | changes every label at once; saved for this member
-E7: Context menu on a label | Flip to 75°, Flip to 255°, Switch R / Ø, Make parameter, Use one parameter, Make reference or Make driving, Remove | only the entries that apply
-S1: state driving: a typed number → ink text
-S2: state parameter or formula: → purple "height = 105", or purple "= width / 2" with its value
+E7: Context menu on a label | Make parameter…, Use one parameter ▸, Change r_corner…, Change size…, Show uses ▸, Flip to 75°, Flip to 255°, Switch R / Ø, Make reference or Make driving, Remove | Flip, Switch and Change r_corner only where they apply; another entry that cannot be used is greyed and says why; each is one undo step
+S1: state driving: a typed number → ink text, without a unit: "105"
+S2: state parameter or formula: → purple "height = 105 mm", or purple "width / 2 = 52.5 mm"
 S3: state reference: → grey value in brackets, "(42.5)"; not editable
 S4: state conflict: → red with a warning triangle and DLG-SKETCH-03
 S5: state invalid pick: the two items have no dimension → the hint bar says what to click instead
 I1: entry: D or Dimension; click one or two items, move the mouse to choose the kind, click to place, type the value
 I2: while placing: A after one line measures the angle to the horizontal; L after an arc measures its length; a right-click switches R and Ø
-I3: a distance to a slot goes to its centre line; clicking an edge of the slot measures to that edge
+I3: a distance to a slot goes to its centre line; Ctrl and a click on an edge of the slot, or an edge selected before the tool starts, measures to that edge (⌘ on a Mac)
 I4: first use: Guided when guided mode is on, Standard when it is off
+I5: Esc goes back one step at a time: the value field, what was clicked, the tool; a press elsewhere uses what is typed as Enter does, and a wrong value keeps the field open
+I6: by keyboard: Tab goes from label to label, F2 types, Alt with an arrow key moves the label, the menu key opens its menu, Delete removes the dimension
 A1: labels are focusable in reading order and announce "Width, 105 millimetres, from parameter height"

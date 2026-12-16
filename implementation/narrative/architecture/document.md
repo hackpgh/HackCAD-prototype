@@ -64,6 +64,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sketch_rules` | `sketch` | [The rules in words](sketch-rules.md#words), and the name and state of every shape; as slow as `sketch_state` |
 | `sketch_fits` | `feature`, `items` | Which rules can be given to these shapes and points (`fitting`), and which hold `already` |
 | `sketch_rule` | The same as the command `add_rule` | [Where the shapes would go](sketch-rules.md#adding-a-rule), or why it cannot and which `rules` it would fight |
+| `sketch_dimension` | `feature`, `items` that were clicked, `at` the pointer; optional `other`, `want` | [Which size it would be](dimensions.md#which-size-it-is), or a `hint` what to click |
 | `sketch_clash` | The same as the command `add_rule` or `change_rule` | [Which rules it fights](sketch-rules.md#when-a-rule-clashes), in words, and what each way out would do |
 | `sketch_projection` | `feature`, `body`, and `edge` or `face`, numbered from 1 | What an edge or a face [becomes in a sketch](projected-edges.md), with the names of the edges, or why it cannot |
 | `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
@@ -118,11 +119,13 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `attach_sketch` | `feature`, `attachment`: [what the sketch lies on](sketches.md#what-the-file-says) | Undo Sketch 1 |
 | `add_sketch` | `part`, `entities`, `constraints`; optional `attachment`, and `onto` for a projected sketch; solved before it is kept, refused when it cannot be ([Sketch solver](sketch-solver.md)) | Undo Sketch 1 |
 | `drag_sketch` | `feature`, `entity`, `at` (`start`, `end` or `center`; none for a point), `to` as x and y in mm; one step of a drag | Undo Sketch 1 |
-| `draw_shape` | `feature`, `shape`, `points`; optional `values`, `sides`, `clockwise`, `from`, `automatic`, `reach` ([Drawing in a sketch](sketch-drawing.md)) | Undo Sketch 1 |
+| `draw_shape` | `feature`, `shape`, `points`; optional `values`, `sides`, `clockwise`, `across`, `from`, `automatic`, `reach` ([Drawing in a sketch](sketch-drawing.md)) | Undo Sketch 1 |
 | `edit_sketch` | `feature`, `tool`; as the tool needs them `entities`, `points`, `size`, `reach` ([Changing a sketch](sketch-editing.md)) | Undo Sketch 1 |
 | `set_construction` | `feature`, `entities`, `construction` | Undo Sketch 1 |
-| `add_rule` | `feature`, `type`, `items`: shapes, or with `at` a point of one ([Rules of a sketch](sketch-rules.md)) | Undo Sketch 1 |
+| `add_rule` | `feature`, `type`, `items`: shapes, or with `at` a point of one; for a size also `value`, `turned`, `label` ([Rules of a sketch](sketch-rules.md)) | Undo Sketch 1 |
 | `change_rule` | `feature`, `rule`, and `value` for another size or `measure` to only show it; optional `remove`, the rules that give way | Undo Sketch 1 |
+| `place_label` | `feature`, `rule`, and `at`, the place of its label; without it the label finds its own ([Dimensions of a sketch](dimensions.md)) | Undo Sketch 1 |
+| `restate_rule` | `feature`, `rule`, and `type` for radius or diameter, or `flip` for another angle; nothing moves | Undo Sketch 1 |
 | `remove_rules` | `feature`, `rules` | Undo Sketch 1 |
 | `hide_rules` | `feature`, `rules`, `hidden`; only their marks | Undo Sketch 1 |
 | `project_edges` | `feature`, `edges`: each the `feature` and the `path` of an edge ([Projected edges](projected-edges.md)) | Undo Sketch 1 |
@@ -175,7 +178,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Eighteen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection`, `sketch_face` and `rebuild`. History, warnings, tables, toolpaths and
+- **Nineteen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection`, `sketch_face`, `sketch_dimension` and `rebuild`. History, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
 - **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.

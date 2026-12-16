@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (26)
+## Partly implemented (25)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -15,8 +15,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
-| R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #22 |
-| R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
+| R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
+| R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-PRM-009 | Project and part scopes | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-SKT-004 | A 200-entity sketch solves within one frame | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
@@ -26,16 +26,15 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-015 | Enter and leave sketch mode | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
-| R-SKT-024 | Three ways out of a clash | 0.10.8 | 0.10.8 | 2026-12-16 | #19 |
+| R-SKT-024 | Three ways out of a clash | 0.10.8 | 0.10.8 | 2026-12-16 | #24 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
-| R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (300)
+## Not started (295)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -275,10 +274,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
 | R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
-| R-SKT-028 | One Dimension tool picks the kind from the clicks | — | 0.2.0 |  |  |
-| R-SKT-029 | All four angles are shown before one is placed | — | 0.2.0 |  |  |
-| R-SKT-030 | Distances to a slot go to its centre line | — | 0.2.0 |  |  |
-| R-SKT-031 | Driving and reference dimensions | — | 0.2.0 |  |  |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | — | 0.2.0 |  |  |
 | R-SKT-033 | Guided and Standard dimension labels | — | 0.2.0 |  |  |
 | R-SKT-034 | Corner groups: one value for many corners | — | 0.2.0 |  |  |
@@ -298,7 +293,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-012 | One picture per tool | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
-| R-VIEW-004 | Labelled bottom view | — | 0.2.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
 | R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |
 | R-VIEW-007 | Display modes | — | 0.9.0 |  |  |
@@ -340,7 +334,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (58)
+## Implemented (64)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -386,12 +380,16 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-016 | The sketch shows free, defined and in conflict | 0.10.4 | 0.10.4 | 2026-12-16 | #20 |
 | R-SKT-018 | Rule marks beside the geometry can be filtered and hidden | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-019 | Only the rules that fit the selection are offered | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
-| R-SKT-020 | Arrows show how free geometry can move | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
+| R-SKT-020 | Arrows show how free geometry can move | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-022 | Lock position in one step | 0.2.0 | 0.2.0 | 2026-12-16 | #20 |
-| R-SKT-023 | A clash is explained before anything changes | 0.10.8 | 0.10.8 | 2026-12-16 | #19 |
+| R-SKT-023 | A clash is explained before anything changes | 0.10.8 | 0.10.8 | 2026-12-16 | #24 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.8 | 2026-12-16 | #19 |
 | R-SKT-026 | Project edges and faces into a sketch, linked | 0.10.9 | 0.10.9 | 2026-12-16 | #20 |
 | R-SKT-027 | Projected geometry outlives its source | 0.10.9 | 0.10.9 | 2026-12-16 | #20 |
+| R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
+| R-SKT-029 | All four angles are shown before one is placed | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
+| R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
+| R-SKT-031 | Driving and reference dimensions | 0.10.13 | 0.10.13 | 2026-12-16 | #24 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
@@ -400,5 +398,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.8.9 | 0.8.9 | 2026-12-15 | #156 |
 | R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
+| R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
+| R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-16 | #36 |
 | R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |
