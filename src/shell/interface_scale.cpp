@@ -206,6 +206,18 @@ void fitToScreen(QWidget &window, const QSize &wanted) {
                 std::max(screen.top(), std::min(frame.top(), screen.bottom() + 1 - frame.height())));
 }
 
+void showBeside(QWidget &popup, const QPoint &point) {
+    popup.adjustSize();
+    const auto room = popup.parentWidget()->screen()->availableGeometry();
+    QPoint at = point + QPoint(scaled(14), scaled(14));
+    if (at.x() + popup.width() > room.right()) // on the other side rather than over the point
+        at.setX(point.x() - scaled(14) - popup.width());
+    at.setX(std::max(at.x(), room.left()));
+    at.setY(std::max(room.top(), std::min(at.y(), room.bottom() - popup.height())));
+    popup.move(at);
+    popup.show();
+}
+
 void applyInterfaceFonts() {
     static bool changed = false;
     if (percentNow() == SMALLEST_SCALE && !changed)

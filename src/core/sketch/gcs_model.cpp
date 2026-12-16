@@ -169,9 +169,9 @@ Sketch Model::result() const {
         auto &n = out.entities[i].numbers;
         std::copy_n(values_.begin() + static_cast<std::ptrdiff_t>(offsets_[i]), n.size(), n.begin());
         if (out.entities[i].kind == Kind::arc) {
-            const double turns = std::floor((n[3] + std::numbers::pi) / two_pi);
-            n[3] -= turns * two_pi;
-            n[4] -= turns * two_pi;
+            const double turns = std::floor((n[3] + std::numbers::pi) / full_turn);
+            n[3] -= turns * full_turn;
+            n[4] -= turns * full_turn;
         }
     }
     return out;
@@ -365,7 +365,7 @@ bool Model::arcs_hold(const Sketch *before) const {
             continue;
         const double *n = values_.data() + offsets_[i];
         const double sweep = n[4] - n[3];
-        if (!(sweep > 0 && sweep < two_pi))
+        if (!(sweep > 0 && sweep < full_turn))
             return false;
         if (before) {
             const auto &was = before->entities[i].numbers;

@@ -1,9 +1,6 @@
 // The token in the Windows Credential Manager, as a generic credential of this user on this computer.
 #include "credential_store.h"
 
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
 #include <windows.h>
 
 #include <wincred.h>

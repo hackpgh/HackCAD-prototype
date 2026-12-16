@@ -17,6 +17,9 @@
 #include <optional>
 #include <vector>
 
+/** How near a point or a shape the pointer catches it, in pixels at 100 % (R-SKT-010 C2); the tools, the edits and the picks agree. */
+inline constexpr double REACH = 8;
+
 /** Two numbers as the core writes them. */
 render::Vec2 readPoint(const QJsonValue &numbers);
 /** A point as the core reads it. */

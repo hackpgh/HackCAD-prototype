@@ -24,7 +24,6 @@ using render::Vec2;
 
 namespace {
 
-constexpr double REACH = 8; ///< How near a shape the pointer has to be, in pixels at 100 %.
 constexpr double DOT = 4.5; ///< The circle around a point that is lit, likewise.
 
 render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), c.alphaF()}; }

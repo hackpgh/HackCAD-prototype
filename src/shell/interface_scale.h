@@ -7,6 +7,7 @@
  */
 #pragma once
 
+#include <QPoint>
 #include <QSize>
 
 #include <functional>
@@ -69,6 +70,8 @@ QSize naturalSize(const QWidget &window);
 QSize roomFor(const QWidget &window);
 /** Gives a window a size, or that of its screen when that is smaller, and moves it so that all of it can be seen. */
 void fitToScreen(QWidget &window, const QSize &wanted);
+/** Shows a popup of a window beside a point of it, on the other side when the screen has no room, and all of it on the screen. */
+void showBeside(QWidget &popup, const QPoint &point);
 
 /** Makes the fonts of the app as large as the scale says, each from its size at 100 %. Until the first change Qt's own stay. */
 void applyInterfaceFonts();

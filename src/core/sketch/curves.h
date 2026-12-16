@@ -9,9 +9,13 @@
 
 #include <array>
 #include <cmath>
+#include <numbers>
 #include <vector>
 
 namespace sketch {
+
+/** A whole turn, in radians. */
+inline constexpr double full_turn = 2 * std::numbers::pi;
 
 /** A point of a sketch, or a way from one to another; in mm. */
 struct Vec {

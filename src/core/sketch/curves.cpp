@@ -7,7 +7,6 @@
 namespace sketch {
 namespace {
 
-constexpr double turn = 2 * std::numbers::pi;
 constexpr double near_enough = 1e-6; // mm: how far an end may be from the curve it is on (R-SKT-011 C1)
 constexpr int pieces = 256;          // of an ellipse that is searched
 
@@ -95,7 +94,7 @@ void round_round(std::vector<Meeting> &to, const Curve &a, const Curve &b) {
         return std::hypot(dot(v, b.along) / large, dot(v, b.across) / small) - 1;
     };
     const double unseen = near_enough / std::sqrt(std::max(large, small));
-    const double step = turn / pieces;
+    const double step = full_turn / pieces;
     const auto meet = [&](double t) { add(to, a, t, b, angle_of(b, a.at(t))); };
     const auto cross_between = [&](double low, double high) {
         const bool inside = outside(low) < 0;
@@ -198,11 +197,11 @@ Vec Curve::towards(double t) const {
     return straight ? along : across * std::cos(t) - along * std::sin(t);
 }
 
-bool Curve::closed() const { return round() && to - from >= turn - 1e-12; }
+bool Curve::closed() const { return round() && to - from >= full_turn - 1e-12; }
 
 double Curve::within(double angle) const {
     const double middle_of_range = (from + to) / 2;
-    return middle_of_range + std::remainder(angle - middle_of_range, turn);
+    return middle_of_range + std::remainder(angle - middle_of_range, full_turn);
 }
 
 double Curve::bulge(double a, double b) const {
@@ -212,7 +211,7 @@ double Curve::bulge(double a, double b) const {
 }
 
 std::vector<Vec> Curve::corners(double a, double b) const {
-    const int steps = straight ? 1 : cubic ? 16 : std::max(2, static_cast<int>(std::ceil(std::abs(b - a) / (turn / 72))));
+    const int steps = straight ? 1 : cubic ? 16 : std::max(2, static_cast<int>(std::ceil(std::abs(b - a) / (full_turn / 72))));
     std::vector<Vec> all;
     for (int i = 0; i <= steps; ++i)
         all.push_back(at(a + (b - a) * i / steps));
@@ -224,7 +223,7 @@ double Curve::nearest(Vec point) const {
         return std::clamp(dot(point - middle, along) / std::max(dot(along, along), 1e-300), 0.0, 1.0);
     double t = cubic ? from : angle_of(*this, point);
     if (cubic || !is_circle(*this)) {
-        const double step = (cubic ? to - from : turn) / 64;
+        const double step = (cubic ? to - from : full_turn) / 64;
         double best = t, least = length(at(t) - point);
         for (int i = 0; i <= 64; ++i)
             if (const double far = length(at(i * step) - point); far < least) {
@@ -255,13 +254,13 @@ Curve curve_of(const Entity &entity) {
     case Kind::line:
         return {{n[0], n[1]}, {n[2] - n[0], n[3] - n[1]}, {}, 0, 1, true};
     case Kind::circle:
-        return {{n[0], n[1]}, {n[2], 0}, {0, n[2]}, 0, turn, false};
+        return {{n[0], n[1]}, {n[2], 0}, {0, n[2]}, 0, full_turn, false};
     case Kind::arc:
         return {{n[0], n[1]}, {n[2], 0}, {0, n[2]}, n[3], n[4], false};
     case Kind::ellipse: {
         const Vec focus{n[2] - n[0], n[3] - n[1]};
         const auto way = unit(focus);
-        return {{n[0], n[1]}, way * std::hypot(length(focus), n[4]), left(way) * n[4], 0, turn, false};
+        return {{n[0], n[1]}, way * std::hypot(length(focus), n[4]), left(way) * n[4], 0, full_turn, false};
     }
     case Kind::point:
     case Kind::spline:

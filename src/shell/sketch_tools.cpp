@@ -23,7 +23,6 @@ using render::Vec2;
 
 namespace {
 
-constexpr double REACH = 8;      ///< How near a point catches, in pixels at 100 % (R-SKT-010 C2).
 constexpr double SAME = 1e-6;    ///< Ends this near are in one place, in millimetres.
 constexpr double DOT = 4;        ///< The circles around placed points, in pixels.
 

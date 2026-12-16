@@ -22,7 +22,6 @@ using render::Vec2;
 
 namespace {
 
-constexpr double REACH = 8;  ///< How near a point catches, in pixels at 100 % (R-SKT-010 C2).
 constexpr double DOT = 4.5;  ///< The circle around a corner, in pixels.
 constexpr double ROUND = 4;  ///< Sizes by the mouse go in steps of about this many pixels.
 constexpr double HUGE_SIZE = 1e6; ///< No fillet is this large, so that the core says which one fits.

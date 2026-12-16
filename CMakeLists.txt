@@ -13,6 +13,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+if(WIN32) # windows.h without its min and max macros and without the rarely used parts: in one place for every file that includes it
+    add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
 
 include(cmake/HackCADLibraries.cmake)
 include(cmake/HackCADWarnings.cmake)

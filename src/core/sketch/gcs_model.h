@@ -8,6 +8,7 @@
  */
 #pragma once
 
+#include "core/sketch/curves.h"
 #include "core/sketch/sketch.h"
 #include "core/sketch/steps.h"
 
@@ -35,7 +36,6 @@ inline constexpr int newton_steps = 8;             // of Model::newton()
 inline constexpr int closest_rounds = 40;          // of Model::closest()
 inline constexpr double newton_tolerance = 1e-10; // of each rule's error, as PlaneGCS's DogLeg
 inline constexpr int arc_rules = 0;          // tag of the rules that tie an arc's end points to its angles
-inline constexpr double two_pi = 2 * std::numbers::pi;
 
 /** One entity as PlaneGCS sees it; only the member of its kind is filled in. */
 struct Shape2 {

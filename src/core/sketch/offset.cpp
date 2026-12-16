@@ -9,7 +9,6 @@
 namespace sketch {
 namespace {
 
-constexpr double TURN = 2 * std::numbers::pi;
 constexpr double JOINED = 1.5e-6; // mm: ends that a rule joins are this near
 constexpr double NOTHING = 1e-5;  // mm: shorter than this is nothing to draw
 constexpr double FAR = 1e5;       // mm: far beyond every sketch
@@ -164,8 +163,8 @@ struct Piece {
         if (curve.straight)
             by = dot(place - curve.middle, curve.along) / dot(curve.along, curve.along) - from;
         else
-            by = std::remainder(std::atan2(place.y - curve.middle.y, place.x - curve.middle.x) - from, TURN);
-        if ((up ? by : -by) * length(curve.towards(from)) <= 1e-9 || (curve.round() && curve.to - curve.from + std::abs(by) >= TURN))
+            by = std::remainder(std::atan2(place.y - curve.middle.y, place.x - curve.middle.x) - from, full_turn);
+        if ((up ? by : -by) * length(curve.towards(from)) <= 1e-9 || (curve.round() && curve.to - curve.from + std::abs(by) >= full_turn))
             return;
         (up ? curve.to : curve.from) = from + by;
         (at_end ? last_kept : first_kept) = false;
@@ -175,7 +174,7 @@ struct Piece {
 /** The whole line or circle that a piece is part of. */
 Curve whole(const Curve &curve) {
     if (!curve.straight)
-        return {curve.middle, curve.along, curve.across, 0, TURN, false};
+        return {curve.middle, curve.along, curve.across, 0, full_turn, false};
     const auto way = unit(curve.along) * FAR;
     return {curve.at(curve.from) - way, way * 2, {}, 0, 1, true};
 }

@@ -86,16 +86,7 @@ SketchOfferPopup::SketchOfferPopup(const QString &fit, const QList<SketchOffer> 
 }
 
 void SketchOfferPopup::openAt(const QPoint &point) {
-    adjustSize();
-    const auto *screen = parentWidget()->screen();
-    const auto room = screen->availableGeometry();
-    QPoint at = point + QPoint(scaled(14), scaled(14));
-    if (at.x() + width() > room.right()) // on the other side rather than over the point
-        at.setX(point.x() - scaled(14) - width());
-    at.setX(std::max(at.x(), room.left()));
-    at.setY(std::max(room.top(), std::min(at.y(), room.bottom() - height())));
-    move(at);
-    show();
+    showBeside(*this, point);
     if (!m_buttons.isEmpty())
         m_buttons.first()->setFocus(Qt::OtherFocusReason);
 }

@@ -11,7 +11,6 @@
 namespace sketch {
 namespace {
 
-constexpr double TURN = 2 * std::numbers::pi;
 constexpr double SAME = 2e-6; // mm
 constexpr double FAR = 1e5;   // mm: far beyond every sketch
 
@@ -118,19 +117,19 @@ Edit without(const Sketch &sketch, const Entity &entity) {
 /** A circle that is open now is an arc, with what was said about the circle. */
 Edit opened(const Sketch &sketch, const Target &from, const std::vector<Stop> &at) {
     Stop before = at.back(), after = at.front();
-    before.t -= TURN;
+    before.t -= full_turn;
     for (std::size_t i = 0; i < at.size(); ++i)
         if (at[i].t <= from.t) {
             before = at[i];
-            after = i + 1 < at.size() ? at[i + 1] : Stop{at[0].t + TURN, at[0].entity};
+            after = i + 1 < at.size() ? at[i + 1] : Stop{at[0].t + full_turn, at[0].entity};
         }
     Edited out{sketch};
     auto &made = out.sketch;
     const auto &n = from.entity->numbers;
     const auto arc = new_entity(made, Kind::arc);
     out.cut = {from.curve.corners(before.t, after.t)};
-    const double first = std::remainder(after.t, TURN);
-    entity_of(made, from.entity->id) = {arc, Kind::arc, {n[0], n[1], n[2], first, first + TURN - (after.t - before.t)}, from.entity->construction};
+    const double first = std::remainder(after.t, full_turn);
+    entity_of(made, from.entity->id) = {arc, Kind::arc, {n[0], n[1], n[2], first, first + full_turn - (after.t - before.t)}, from.entity->construction};
     for (auto &rule : made.constraints)
         for (auto &ref : rule.refs)
             if (ref.entity == from.entity->id)
@@ -171,7 +170,7 @@ Edit trim(const Sketch &sketch, const Ask &ask) {
         for (const auto &stop : all)
             if (apart.empty() || stop.t - apart.back().t > slack)
                 apart.push_back(stop);
-        if (apart.size() > 1 && apart.front().t + TURN - apart.back().t <= slack)
+        if (apart.size() > 1 && apart.front().t + full_turn - apart.back().t <= slack)
             apart.pop_back();
         if (apart.size() < 2)
             return without(sketch, entity);
@@ -250,13 +249,13 @@ Edit extend(const Sketch &sketch, const Ask &ask) {
     if (curve.straight)
         ahead = {curve.at(end), unit(curve.along) * (sign * FAR), {}, 0, 1, true};
     else if (up)
-        ahead.from = curve.to, ahead.to = curve.from + TURN;
+        ahead.from = curve.to, ahead.to = curve.from + full_turn;
     else
-        ahead.from = curve.to - TURN, ahead.to = curve.from;
+        ahead.from = curve.to - full_turn, ahead.to = curve.from;
     std::optional<Stop> next;
     for (const auto &stop : stops(sketch, entity, ahead)) {
         const double by = curve.straight ? stop.t * FAR / length(curve.along) : (stop.t - end) * sign;
-        const bool around = !curve.straight && by >= TURN - (curve.to - curve.from) - slack;
+        const bool around = !curve.straight && by >= full_turn - (curve.to - curve.from) - slack;
         if (by > slack && !around && (!next || by < (next->t - end) * sign))
             next = Stop{end + by * sign, stop.entity};
     }
@@ -265,8 +264,8 @@ Edit extend(const Sketch &sketch, const Ask &ask) {
     const auto spot = up ? Spot::end : Spot::start;
     Edited out{sketch, {entity.id}};
     set_end(entity_of(out.sketch, entity.id), curve, spot, next->t);
-    if (auto &n = entity_of(out.sketch, entity.id).numbers; entity.kind == Kind::arc && n[3] < -TURN)
-        n[3] += TURN, n[4] += TURN;
+    if (auto &n = entity_of(out.sketch, entity.id).numbers; entity.kind == Kind::arc && n[3] < -full_turn)
+        n[3] += full_turn, n[4] += full_turn;
     if (!settle(out, {entity.id}))
         return Refused{"The rules of this sketch don't allow this to be longer"};
     hold_at(out, {entity.id, spot}, next->entity);
