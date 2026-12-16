@@ -1,5 +1,6 @@
 // Rules that cannot hold together, the ways out, and rules that the others say already: R-SKT-023 TC-1, TC-2 and TC-4,
 // R-SKT-024 TC-1 to TC-3, R-SKT-025 TC-2 and TC-3.
+#include "core/sketch/clash.h"
 #include "core/sketch/fits.h"
 #include "core/sketch/measure.h"
 #include "core/sketch/solver.h"
@@ -18,6 +19,7 @@
 #include <numbers>
 #include <set>
 #include <string>
+#include <tuple>
 #include <variant>
 #include <vector>
 
@@ -398,24 +400,92 @@ TEST(sketch_clash, what_the_view_says_without_a_size) {
     EXPECT_EQ(*known.member("problem")->as<std::string>(), "Right edge is vertical already, so this rule wasn't added");
 }
 
+// Projected edges never move, so what is drawn between them fights with the joints that hold it there (R-SKT-026).
+TEST(sketch_clash, projected_edges_stay_where_they_are) {
+    Sketch s;
+    for (const auto &[id, x, high] : {std::tuple("line-1", 0.0, 40.0), std::tuple("line-2", 60.0, 30.0)}) {
+        s.entities.push_back(line(id, x, 0, x, high));
+        s.entities.back().reference = true;
+        s.entities.back().source = sketch::Source{.feature = "extrude-1", .path = id, .part = "Part 1"};
+    }
+    s.entities.push_back(line("line-3", 0, 20, 60, 20)); // from edge to edge
+    s.entities.push_back(line("line-4", 0, 40, 60, 30)); // from corner to corner
+    rule(s, "on", {start("line-3"), whole("line-1")});
+    rule(s, "on", {end("line-3"), whole("line-2")});
+    rule(s, "horizontal", {whole("line-3")});
+    rule(s, "coincident", {start("line-4"), end("line-1")});
+    rule(s, "coincident", {end("line-4"), end("line-2")});
+    const auto expect_still = [&](const Sketch &after) {
+        for (const char *id : {"line-1", "line-2"})
+            EXPECT_EQ(after.find(id)->numbers, s.find(id)->numbers);
+    };
+
+    const sketch::Wish size{.type = "length", .items = {whole("line-3")}, .value = 50}, level{.type = "horizontal", .items = {whole("line-4")}};
+    const char *on_both = "Line 1 is 50 mm long, but the start of Line 1 is on projected edge 1 of Part 1 and the end of Line 1 is on projected edge 2 of Part 1";
+    const char *joined = "Line 2 is horizontal, but Line 2 and projected edge 1 of Part 1 are joined and Line 2 and projected edge 2 of Part 1 are joined";
+    for (const auto &[wish, why, rules] : {std::tuple(size, on_both, Ids{"c-1", "c-2"}), std::tuple(level, joined, Ids{"c-4", "c-5"})}) {
+        const auto found = clash(s, wish);
+        EXPECT_EQ(found.why, why);
+        EXPECT_EQ(set_of(found.rules), set_of(rules));
+        EXPECT_EQ(found.ways.size(), 2u);
+        expect_least(s, wish, found);
+        for (const auto &way : found.ways)
+            expect_still(way.sketch);
+    }
+    // Nothing can be asked of the two edges themselves.
+    EXPECT_TRUE(clash(s, {.type = "horizontal_distance", .items = {start("line-1"), start("line-2")}, .value = 50}).ways.empty());
+
+    // The equations alone blame the same, and also a rule between the edges that a source which moved has broken.
+    auto with = s;
+    rule(with, "length", {whole("line-3")}, 50);
+    EXPECT_EQ(set_of(sketch::contradicting(with)), (std::set<std::string>{"c-1", "c-2", "c-6"}));
+    rule(s, "horizontal_distance", {start("line-1"), start("line-2")}, 60);
+    EXPECT_EQ(sketch::contradicting(s), Ids{});
+    s.constraints.back().value = 55;
+    EXPECT_EQ(sketch::contradicting(s), Ids{"c-6"});
+}
+
+// The same far apart in a large sketch, where only the rules that the equations blame are solved thoroughly.
+TEST(sketch_clash, projected_edges_far_apart) {
+    auto s = sketch::solve(sketch_200()).sketch;
+    for (auto &entity : s.entities)
+        entity.reference = entity.id == "line-1" || entity.id == "line-121";
+    const sketch::Wish wish{.type = "vertical_distance", .items = {start("line-61"), start("line-121")}, .value = 5};
+    sketch::effort() = {};
+    const auto found = clash(s, wish);
+    EXPECT_LE(sketch::effort().largest, sketch::LARGE);
+    EXPECT_FALSE(found.rules.empty());
+    EXPECT_FALSE(found.ways.empty());
+    expect_least(s, wish, found);
+    for (const auto &way : found.ways)
+        for (const char *id : {"line-1", "line-121"})
+            EXPECT_EQ(way.sketch.find(id)->numbers, s.find(id)->numbers);
+}
+
 // The card comes at once in a large sketch (UXR-SKETCH-003), however far apart the rules are that fight.
 TEST(sketch_clash, quick_with_200_shapes) {
     auto s = sketch_200();
-    const auto timed = [&](const char *what, const sketch::Wish &wish) {
+    const auto timed = [&](const char *what, std::size_t most, const sketch::Wish &wish) {
+        sketch::effort() = {};
         const auto from = std::chrono::steady_clock::now();
         const auto found = clash(s, wish);
         const auto took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
-        std::printf("200 entities, %s: %.1f ms, %zu rules: %s\n", what, took, found.rules.size(), found.why.c_str());
+        const auto effort = sketch::effort();
+        std::printf("200 entities, %s: %.1f ms, %zu solves, the largest thorough one of %zu entities, %zu rules: %s\n", what, took, effort.solves, effort.largest,
+                    found.rules.size(), found.why.c_str());
         EXPECT_FALSE(found.ways.empty());
+        // The same on every machine: how often it solves, and that no thorough solve, which takes the cube of its size, is of the whole sketch.
+        EXPECT_LE(effort.solves, most);
+        EXPECT_LE(effort.largest, sketch::LARGE);
         if (timing::SLOW_BUILD.empty()) {
             EXPECT_LT(took, 1000);
         }
     };
     const auto sized = std::find_if(s.constraints.begin(), s.constraints.end(), [](const Constraint &one) { return one.type == "length"; });
     ASSERT_NE(sized, s.constraints.end());
-    timed("a size beside it", {.type = "length", .items = sized->refs, .value = *sized->value + 5});
+    timed("a size beside it", 25, {.type = "length", .items = sized->refs, .value = *sized->value + 5});
     const auto level = std::find_if(s.constraints.begin(), s.constraints.end(), [](const Constraint &one) { return one.type == "horizontal" && one.refs.size() == 1; });
     ASSERT_NE(level, s.constraints.end());
-    timed("a rule beside it", {.type = "vertical", .items = level->refs});
-    timed("through half of it", {.type = "vertical_distance", .items = {start("line-1"), start("line-121")}, .value = 5});
+    timed("a rule beside it", 130, {.type = "vertical", .items = level->refs});
+    timed("through half of it", 170, {.type = "vertical_distance", .items = {start("line-1"), start("line-121")}, .value = 5});
 }

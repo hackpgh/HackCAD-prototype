@@ -237,6 +237,25 @@ std::vector<std::string> Model::redundant() const {
 }
 
 
+std::vector<std::string> Model::contradicting() {
+    GCS::VEC_I tags;
+    for (const auto &rule : fixed_) // between projected geometry only: no step changes its error, and J has no row for it
+        if (!(std::abs(rule->error()) <= tolerance))
+            tags.push_back(rule->getTag());
+    Eigen::SparseMatrix<double> jacobian;
+    Eigen::VectorXd residual;
+    linearise(jacobian, residual);
+    if (const auto left = residual.size() > 0 && residual.allFinite() ? detail::out_of_reach(jacobian, residual) : std::nullopt) {
+        const double least = 1e-3 * left->lpNorm<Eigen::Infinity>();
+        Eigen::Index row = 0;
+        for (auto *rule : rules_)
+            if (rule->getTag() >= 0 && std::abs((*left)(row++)) > least)
+                tags.push_back(rule->getTag());
+    }
+    return ids_of(std::move(tags));
+}
+
+
 Eigen::MatrixXd Model::motions() {
     const auto columns = static_cast<Eigen::Index>(unknowns_.size());
     std::unordered_map<const double *, Eigen::Index> column;

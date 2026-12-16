@@ -42,4 +42,18 @@ std::optional<Eigen::VectorXd> pull_along(const Eigen::SparseMatrix<double> &jac
     return change;
 }
 
+std::optional<Eigen::VectorXd> out_of_reach(const Eigen::SparseMatrix<double> &jacobian, const Eigen::VectorXd &residual) {
+    constexpr double little = 1e-6; // (J J^T + little)^-1 little takes a row that J reaches to almost 0, and leaves the others
+    Eigen::SparseMatrix<double> normal = jacobian * jacobian.transpose();
+    for (Eigen::Index r = 0; r < normal.rows(); ++r)
+        normal.coeffRef(r, r) += little;
+    Eigen::SimplicialLDLT<Eigen::SparseMatrix<double>> ldlt(normal);
+    if (ldlt.info() != Eigen::Success)
+        return std::nullopt;
+    Eigen::VectorXd left = ldlt.solve(residual) * little;
+    if (!left.allFinite() || left.lpNorm<Eigen::Infinity>() <= 1e-3 * residual.lpNorm<Eigen::Infinity>())
+        return std::nullopt;
+    return left;
+}
+
 } // namespace sketch::detail

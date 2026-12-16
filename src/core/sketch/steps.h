@@ -26,4 +26,10 @@ std::optional<Eigen::VectorXd> least_change(const Eigen::SparseMatrix<double> &j
 std::optional<Eigen::VectorXd> pull_along(const Eigen::SparseMatrix<double> &jacobian, Eigen::Index x, Eigen::Index y,
                                           double dx, double dy);
 
+/**
+ * How much each row has to do with errors that no step takes away: the part of `residual` that lies outside of what J can reach, whose
+ * rows add up to a contradiction. Nothing when the steps reach it all, as far as J tells.
+ */
+std::optional<Eigen::VectorXd> out_of_reach(const Eigen::SparseMatrix<double> &jacobian, const Eigen::VectorXd &residual);
+
 } // namespace sketch::detail

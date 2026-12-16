@@ -328,7 +328,10 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
         return Clash{fill(words, "already", {{"a", sentence(asked.rules[0], sketch, Names(sketch, words), length, words)}})};
     if (added[0].driving) {
         const auto part = hanging_on(out.sketch, entities_of(added));
-        const auto done = part.entities.size() > LARGE && fight_nearby(out.sketch, added) ? std::nullopt : solved(part, added[0], !wish.single);
+        const bool large = part.entities.size() > LARGE, nearby = large && fight_nearby(out.sketch, added);
+        auto done = nearby ? std::nullopt : solved(part, added[0], false);
+        if (!done && large && !nearby && !wish.single && !contradicted(part, added[0]))
+            done = solved(part, added[0], true);
         if (!done) {
             if (wish.single)
                 return Clash{};

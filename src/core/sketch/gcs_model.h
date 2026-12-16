@@ -108,6 +108,12 @@ class Model {
     std::vector<std::string> redundant() const;
 
     /**
+     * The constraints that contradict each other where the numbers are now, by J alone, and those between projected geometry only that
+     * do not hold. It needs no start(). Empty when neither shows any.
+     */
+    std::vector<std::string> contradicting();
+
+    /**
      * The changes of the unknowns that keep every constraint met to first order: the null space of the constraints'
      * Jacobian. One row an unknown; the column count is the freedoms left.
      */

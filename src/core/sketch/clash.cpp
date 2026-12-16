@@ -152,7 +152,7 @@ class Fight {
                 continue;
             }
             if (sizes.size() + others.size() + joints.size() > MANY) {
-                const auto blamed = analyse(made_of(joined(joined(joints, others), sizes))).conflicting;
+                const auto blamed = contradicting(made_of(joined(joined(joints, others), sizes)));
                 const auto only = [&](const Lines &from) {
                     Lines out;
                     std::copy_if(from.begin(), from.end(), std::back_inserter(out), [&](const Row *line) {
@@ -405,6 +405,17 @@ bool fight_nearby(const Sketch &sketch, const Rules &added) {
     });
     std::erase_if(some.constraints, [&, before = some](const Constraint &rule) { return problem(before, rule).has_value(); });
     return !solved(hanging_on(some, ids), added[0], false);
+}
+
+bool contradicted(const Sketch &part, const Constraint &added) {
+    const auto blamed = contradicting(part);
+    if (blamed.empty())
+        return false;
+    auto some = part;
+    std::erase_if(some.constraints, [&](const Constraint &rule) { return rule.id != added.id && !has(blamed, rule.id); });
+    std::erase_if(some.constraints, [&, before = some](const Constraint &rule) { return problem(before, rule).has_value(); });
+    const auto few = hanging_on(some, entities_of({added}));
+    return few.entities.size() <= LARGE && !solved(few, added, false);
 }
 
 std::vector<std::string> entities_of(const Rules &rules) {

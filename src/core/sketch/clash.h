@@ -51,6 +51,12 @@ std::optional<Sketch> solved(const Sketch &part, const Constraint &added, bool t
 /** Whether the new rules, which the sketch has already, fight with what is close by. Much sooner known than for a whole large sketch. */
 bool fight_nearby(const Sketch &sketch, const std::vector<Constraint> &added);
 
+/**
+ * Whether the new rule, which the part has already, contradicts a few others of the part that hang together. Like fight_nearby(), but
+ * however far apart they are; false when it is not sure.
+ */
+bool contradicted(const Sketch &part, const Constraint &added);
+
 /** The entities that some rules name, each once. */
 std::vector<std::string> entities_of(const std::vector<Constraint> &rules);
 

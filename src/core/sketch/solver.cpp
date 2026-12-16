@@ -19,7 +19,24 @@ namespace sketch {
 
 using gcs::Model;
 
+namespace {
+
+void count(const Sketch &sketch, bool dense) {
+    auto &so_far = effort();
+    ++so_far.solves;
+    if (dense)
+        so_far.largest = std::max(so_far.largest, sketch.entities.size());
+}
+
+} // namespace
+
+Effort &effort() {
+    thread_local Effort so_far;
+    return so_far;
+}
+
 Solution solve(const Sketch &sketch) {
+    count(sketch, true);
     if (auto found = problem(sketch))
         return {Status::rejected, sketch, *found};
     Model model(sketch, 0);
@@ -30,6 +47,7 @@ Solution solve(const Sketch &sketch) {
 }
 
 Solution solve_quick(const Sketch &sketch) {
+    count(sketch, false);
     if (auto found = problem(sketch))
         return {Status::rejected, sketch, *found};
     Model model(sketch, 0);
@@ -40,9 +58,15 @@ Solution solve_quick(const Sketch &sketch) {
 
 std::vector<std::string> unmet(const Sketch &sketch) { return problem(sketch) ? std::vector<std::string>{} : Model(sketch, 0).unmet(); }
 
+std::vector<std::string> contradicting(const Sketch &sketch) {
+    count(sketch, false);
+    return problem(sketch) ? std::vector<std::string>{} : Model(sketch, 0).contradicting();
+}
+
 Analysis analyse(const Sketch &sketch) { return analyse(sketch, {}).analysis; }
 
 Report analyse(const Sketch &sketch, const std::vector<Figure> &figures) {
+    count(sketch, true);
     Report report;
     Analysis &out = report.analysis;
     report.figures.resize(figures.size());

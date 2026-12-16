@@ -35,6 +35,21 @@ Solution solve(const Sketch &sketch);
 /** The same much faster for a large sketch, but from further away it finds a solution less often. */
 Solution solve_quick(const Sketch &sketch);
 
+/**
+ * IDs of the constraints that contradict each other where the geometry is now. Much sooner known than Analysis::conflicting, but only
+ * a guess: empty when the contradiction shows only further on, and some of them may have no part in it.
+ */
+std::vector<std::string> contradicting(const Sketch &sketch);
+
+/** How much was solved. Unlike the time it does not depend on the machine. */
+struct Effort {
+    std::size_t solves = 0;  ///< Calls of solve(), solve_quick(), contradicting() and analyse().
+    std::size_t largest = 0; ///< Entities of the largest sketch for solve() or analyse(), whose time grows with the cube of them.
+};
+
+/** What this thread has solved since it was last set back, for the tests that keep it small. */
+Effort &effort();
+
 /** A way in which an entity can still move. */
 struct Freedom {
     enum class Kind {
