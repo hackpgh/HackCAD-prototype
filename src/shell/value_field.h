@@ -9,18 +9,21 @@
 
 #include <QWidget>
 
-class QFrame;
+class NameList;
 class QLabel;
 class QLineEdit;
-class QListWidget;
+class QMenu;
+class UsesPopup;
 
 /**
- * The one control for values, SCR-PARAM-02. It takes a number, a number with a unit or a formula, offers the parameters
- * whose names begin as the one being typed, and shows the result while somebody types. A text that has no value stays in
- * the field, which gets a red border and says why; the former formula stays in use until then.
+ * The one control for values, SCR-PARAM-02. It takes a number, a number with a unit or a formula, offers the parameters whose names
+ * match the one being typed, and shows the result while somebody types. A text that has no value stays in the field, which gets a
+ * red border and says why; the former formula stays in use until then. After Enter on a name that nobody has made yet it asks for
+ * its value (DLG-PARAM-01). At rest a value from a parameter reads "wall = 2 mm", and its popup and its menu lead to its other uses.
  *
- * Put it into a layout with the label beside it, and make line() the label's buddy. It grows by a line while it shows a
- * result or a problem.
+ * Put it into a layout with the label beside it, and make line() the label's buddy. It grows by a line while it shows a result or a
+ * problem. Say with setOwner() whose value it is and with setLabel() what people call it. On formulaChanged() send one command with
+ * the formula and with create(), and give the reason to refuse() when the project does not take it.
  */
 class ValueField : public QWidget {
     Q_OBJECT
@@ -42,8 +45,25 @@ public:
     /**
      * Says what the value belongs to, a parameter or a feature, which then does not count as another use of a name. The
      * field shows the formula of a parameter by itself, also after it changed or the units did.
+     * @param field the field of the feature, such as `distance`; then its other fields count as other uses
      */
-    void setOwner(const QString &id);
+    void setOwner(const QString &id, const QString &field = {});
+    /** Says what people call the value, such as "corner radius": for screen readers, and for a parameter that is made of it. */
+    void setLabel(const QString &label);
+    /** Whether it asks for the values of new names and makes parameters; a field in the question itself does not. */
+    void setAsking(bool asks) { m_asks = asks; }
+    /** Shows a size that only measures, grey and in brackets, which nobody can change here. */
+    void showMeasured(const QString &size);
+
+    /** The parameters that have to be made for the formula, with it, as one undo step: createArgument() of these. */
+    const QList<NewParameter> &create() const { return m_create; }
+    /**
+     * Uses what was typed; false when it has no value.
+     * @param asks whether it asks for the values of new names, as Enter does; leaving the field does not
+     */
+    bool enter(bool asks = true);
+    /** Whether somebody typed a text that is not in use. */
+    bool isEdited() const { return m_edited; }
 
     /** Why the text in the field is not in use; empty when it is. */
     const QString &problem() const { return m_problem; }
@@ -56,6 +76,8 @@ public:
 signals:
     /** Somebody typed another formula, and it has a value of the right kind. */
     void formulaChanged(const QString &formula);
+    /** Enter was pressed, and what is in the line is in use now. */
+    void entered();
 
 protected:
     bool eventFilter(QObject *object, QEvent *event) override;
@@ -67,25 +89,27 @@ private:
     void startEditing();
     void stopEditing();
     void typed();
-    bool accept();
+    bool accept(bool entered);
+    bool ask(const QString &text, const FormulaResult &result);
+    bool use(const QString &text, const QList<NewParameter> &create);
     void restore();
     void follow();
     void showRest();
     void showResult(const FormulaResult &result);
     void showProblem(const FormulaResult &result, bool say);
-    void offer();
-    void insert();
     void showHover();
-    void place(QWidget &popup) const;
-    void hidePopups();
-    FormulaResult read(const QString &text) const;
+    void showMenu(const QPoint &at);
+    void makeParameter();
+    QString onlyName() const;
+    FormulaResult read(const QString &text, const QList<NewParameter> &create = {}) const;
 
     Project &m_project;
-    QString m_kind, m_owner, m_formula, m_former, m_problem;
-    bool m_editing = false, m_edited = false;
+    QString m_kind, m_owner, m_field, m_label, m_formula, m_former, m_problem;
+    QList<NewParameter> m_create;
+    bool m_editing = false, m_edited = false, m_asks = true;
+    bool m_fromRest = false, m_gotFocus = false; ///< Whether the last press found the value at rest.
     Line *m_line;
     QLabel *m_below;
-    QListWidget *m_names;
-    QFrame *m_hover;
-    QLabel *m_other, *m_uses;
+    NameList *m_names = nullptr;
+    UsesPopup *m_hover = nullptr;
 };

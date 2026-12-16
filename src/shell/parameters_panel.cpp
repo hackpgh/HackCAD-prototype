@@ -3,12 +3,13 @@
 #include "cards.h"
 #include "delete_parameter_dialog.h"
 #include "interface_scale.h"
-#include "lock.h"
+#include "parameters_editor.h"
+#include "parameters_tree.h"
 #include "paste_parameters_dialog.h"
 #include "screen_part.h"
-#include "short_label.h"
 #include "sketch_command.h"
 #include "theme.h"
+#include "uses_popup.h"
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
@@ -16,52 +17,25 @@
 #include <QContextMenuEvent>
 #include <QGuiApplication>
 #include <QHBoxLayout>
-#include <QHash>
 #include <QHeaderView>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
 #include <QSet>
-#include <QSignalBlocker>
+#include <QTabBar>
 #include <QToolButton>
-#include <QTreeWidget>
-#include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 
 #include <algorithm>
-#include <functional>
 #include <utility>
 
-namespace {
-
-enum Column { NAME, VALUE, RESULT, USES };
-
-constexpr int PARAMETER = Qt::UserRole;   ///< The ID of the parameter in a row that can be changed.
-constexpr int KEY = Qt::UserRole + 1;     ///< Which heading it is, to keep it closed; empty for a row.
-constexpr int READ_ONLY = Qt::UserRole + 2; ///< Why nothing in the row can be changed here; empty when it can.
-
-/** How often something is used, as a screen reader says it. */
-QString usesSpoken(qsizetype uses) {
-    return uses == 0   ? ParametersPanel::tr("not used")
-           : uses == 1 ? ParametersPanel::tr("used once")
-                       : ParametersPanel::tr("used %1 times").arg(uses);
-}
-
-/** The rows below an item, at any depth. */
-void forRowsIn(const QTreeWidgetItem *item, const std::function<void(const QTreeWidgetItem &)> &call) {
-    call(*item);
-    for (int i = 0; i < item->childCount(); ++i)
-        forRowsIn(item->child(i), call);
-}
-
-} // namespace
-
 ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget &view, bool needsWindow)
-    : QFrame(&view), m_project(project), m_selection(selection), m_tree(new QTreeWidget),
-      m_empty(quietLabel(tr("No named values yet"))), m_message(new QLabel), m_menu(new QMenu(this)) {
+    : QFrame(&view), m_project(project), m_selection(selection), m_tree(new ParametersTree(project)),
+      m_editor(new ParametersEditor(project, *m_tree)), m_empty(quietLabel({})), m_message(new QLabel), m_menu(new QMenu(this)) {
     nameScreenPart(*this, QLatin1StringView("SCR-PARAM-01"), tr("Parameters"));
     if (needsWindow) { // over a picture that the graphics card draws into the view's own window
         setAttribute(Qt::WA_DontCreateNativeAncestors);
@@ -72,19 +46,9 @@ ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget
     setCursor(Qt::ArrowCursor);
 
     nameScreenPart(*m_tree, QLatin1StringView("SCR-PARAM-01.E2"), tr("Parameters"));
-    m_tree->setHeaderLabels({tr("Name"), tr("Value"), tr("Result"), tr("Uses")});
-    m_tree->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    m_tree->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_tree->setTextElideMode(Qt::ElideRight);
-    m_tree->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    m_tree->setContextMenuPolicy(Qt::CustomContextMenu);
-    m_tree->header()->setStretchLastSection(false);
-    m_tree->header()->setSectionsMovable(false);
-    for (const auto column : {NAME, VALUE, RESULT})
-        m_tree->header()->setSectionResizeMode(column, QHeaderView::Stretch);
-    m_tree->header()->setSectionResizeMode(USES, QHeaderView::ResizeToContents);
     m_tree->installEventFilter(this);
     m_empty->setObjectName(QStringLiteral("noParameters"));
+    m_empty->setWordWrap(true);
     m_message->setObjectName(QStringLiteral("parametersMessage"));
     m_message->setTextFormat(Qt::PlainText);
     m_message->setWordWrap(true);
@@ -108,6 +72,19 @@ ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget
             [this](const QPoint &at) { m_menu->popup(m_tree->viewport()->mapToGlobal(at)); });
     for (const auto signal : {&QTreeWidget::itemExpanded, &QTreeWidget::itemCollapsed})
         connect(m_tree, signal, this, &ParametersPanel::placeLater);
+    connect(m_tree, &ParametersTree::laidOut, this, &ParametersPanel::showEmpty);
+    connect(m_tree, &ParametersTree::editWanted, this, [this](const QString &parameter, ParametersTree::Column column) {
+        if (column == ParametersTree::NAME)
+            m_editor->rename(parameter);
+        else
+            m_editor->editValue(parameter);
+    });
+    connect(m_tree, &ParametersTree::renameWanted, this, [this](const ParameterPlace &group) { m_editor->rename(group); });
+    connect(m_tree, &ParametersTree::switched, this, &ParametersPanel::switchOver);
+    connect(m_tree, &ParametersTree::dropped, this, &ParametersPanel::arrange);
+    connect(m_editor, &ParametersEditor::said, this, &ParametersPanel::say);
+    connect(m_editor, &ParametersEditor::allWanted, m_find, &QLineEdit::clear);
+    connect(m_editor, &ParametersEditor::resized, this, &ParametersPanel::placeLater);
     connect(&project, &Project::changed, this, [this] {
         if (!isHidden())
             showAll();
@@ -121,17 +98,40 @@ ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget
 
 QWidget *ParametersPanel::makeTop() {
     auto *top = new QWidget;
-    auto *row = new QHBoxLayout(top);
-    row->setContentsMargins(0, 0, 0, 0);
-    setScaledSpacing(*row, 8);
-    auto *add = new QPushButton(tr("+ Add"));
-    nameScreenPart(*add, QLatin1StringView("SCR-PARAM-01.E1"), tr("Add a parameter"));
-    add->setEnabled(false);
-    add->setToolTip(tr("Adding a value here comes in a later version"));
-    add->setAccessibleDescription(add->toolTip());
-    row->addWidget(boldLabel(tr("Parameters")));
-    row->addStretch(1);
-    row->addWidget(add);
+    m_top = new QBoxLayout(QBoxLayout::LeftToRight, top);
+    m_top->setContentsMargins(0, 0, 0, 0);
+    setScaledSpacing(*m_top, 8);
+    auto *what = new QHBoxLayout, *ways = new QHBoxLayout;
+    for (auto *row : {what, ways})
+        setScaledSpacing(*row, 8);
+    auto *tabs = new QTabBar;
+    nameScreenPart(*tabs, QLatin1StringView("SCR-PARAM-01.E8"), tr("Values or variants"));
+    tabs->setDrawBase(false);
+    tabs->setExpanding(false);
+    tabs->addTab(tr("Values"));
+    const int variants = tabs->addTab(tr("Variants"));
+    tabs->setTabEnabled(variants, false);
+    tabs->setTabToolTip(variants, tr("Variants, several sets of values for one project, come in a later version"));
+    m_find = new QLineEdit;
+    nameScreenPart(*m_find, QLatin1StringView("SCR-PARAM-01.E7"), tr("Find a parameter"));
+    m_find->setPlaceholderText(tr("Find a parameter"));
+    m_find->setClearButtonEnabled(true);
+    m_find->installEventFilter(this);
+    setScaledMinimumWidth(*m_find, 110);
+    m_add = new QPushButton(tr("+ Add"));
+    nameScreenPart(*m_add, QLatin1StringView("SCR-PARAM-01.E1"), tr("Add a parameter"));
+    m_add->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed); // the search has what is left
+    m_add->setToolTip(tr("Type a name, Enter, a value, Enter"));
+    connect(m_find, &QLineEdit::textChanged, m_tree, &ParametersTree::find);
+    connect(m_find, &QLineEdit::textChanged, this, &ParametersPanel::placeLater);
+    connect(m_add, &QPushButton::clicked, this, [this] { m_editor->add(m_tree->currentPlace()); });
+    what->addWidget(boldLabel(tr("Parameters")));
+    what->addWidget(tabs);
+    what->addStretch(1);
+    ways->addWidget(m_find, 1);
+    ways->addWidget(m_add);
+    m_top->addLayout(what);
+    m_top->addLayout(ways, 1);
     return top;
 }
 
@@ -165,7 +165,37 @@ void ParametersPanel::open() {
     show();
     raise();
     showAll();
-    m_tree->setFocus();
+    if (m_editor->resume()) // what was being typed when it was closed
+        return;
+    if (m_tree->parameters().isEmpty())
+        m_add->setFocus();
+    else
+        m_tree->setFocus();
+}
+
+void ParametersPanel::showParameter(const QString &parameter) {
+    m_find->clear();
+    showAll();
+    if (m_tree->choose(parameter))
+        m_tree->setFocus();
+}
+
+/** Lists the values again. */
+void ParametersPanel::showAll() {
+    m_tree->showAll();
+    placeLater();
+}
+
+/** Says why the list has no rows. */
+void ParametersPanel::showEmpty() {
+    const auto text = m_tree->findsNothing()         ? tr("No name has \"%1\" in it").arg(m_find->text().trimmed())
+                      : m_tree->parameters().isEmpty() ? tr("No named values yet · Add your main sizes first, like width or wall")
+                                                       : QString();
+    if (text == m_empty->text() && m_empty->isHidden() == text.isEmpty())
+        return;
+    m_empty->setText(text);
+    m_empty->setVisible(!text.isEmpty());
+    placeLater();
 }
 
 void ParametersPanel::close() {
@@ -198,17 +228,42 @@ bool ParametersPanel::event(QEvent *event) {
     }
 }
 
+/** In the search, Esc empties it first, and Enter and Down go to what it found. */
+bool ParametersPanel::findPressed(QEvent &event) {
+    if (event.type() != QEvent::ShortcutOverride && event.type() != QEvent::KeyPress)
+        return false;
+    const int key = static_cast<QKeyEvent &>(event).key();
+    const bool empties = key == Qt::Key_Escape && !m_find->text().isEmpty();
+    const bool goes = key == Qt::Key_Return || key == Qt::Key_Enter || key == Qt::Key_Down;
+    if (!empties && !goes)
+        return false;
+    event.accept();
+    if (event.type() == QEvent::ShortcutOverride)
+        return true;
+    if (empties) {
+        m_find->clear();
+        return true;
+    }
+    if (!m_find->text().isEmpty())
+        m_tree->chooseFirst();
+    m_tree->setFocus();
+    return true;
+}
+
 /** In the list, the keys for copying, pasting and deleting are for its values, not for the model. */
 bool ParametersPanel::eventFilter(QObject *watched, QEvent *event) {
     if (watched == parentWidget() && event->type() == QEvent::Resize)
         placeLater();
+    if (watched == m_find)
+        return findPressed(*event) || QFrame::eventFilter(watched, event);
     if (watched != m_tree || (event->type() != QEvent::ShortcutOverride && event->type() != QEvent::KeyPress))
         return QFrame::eventFilter(watched, event);
     auto *key = static_cast<QKeyEvent *>(event);
     const bool copies = key->matches(QKeySequence::Copy), pastes = key->matches(QKeySequence::Paste);
     const bool removes = key->key() == Qt::Key_Delete || key->key() == Qt::Key_Backspace;
     const bool asks = key->key() == Qt::Key_Menu || (key->key() == Qt::Key_F10 && key->modifiers() == Qt::ShiftModifier);
-    if (!copies && !pastes && !removes && !asks)
+    const bool moves = key->modifiers().testFlag(Qt::AltModifier) && (key->key() == Qt::Key_Up || key->key() == Qt::Key_Down);
+    if (!copies && !pastes && !removes && !asks && !moves)
         return QFrame::eventFilter(watched, event);
     event->accept();
     if (event->type() == QEvent::ShortcutOverride)
@@ -219,6 +274,8 @@ bool ParametersPanel::eventFilter(QObject *watched, QEvent *event) {
         paste();
     else if (removes)
         remove();
+    else if (moves)
+        moveBy(key->key() == Qt::Key_Up);
     else
         m_menu->popup(m_more->mapToGlobal(QPoint(0, m_more->height())));
     return true;
@@ -247,6 +304,10 @@ void ParametersPanel::place() {
             right = std::min(right, child->x() - margin);
     const int width = std::max(1, std::min(scaled(676), right - margin));
     resize(width, height());
+    // The search goes under the title when both do not fit beside each other.
+    const auto margins = layout()->contentsMargins();
+    const int beside = m_top->itemAt(0)->minimumSize().width() + m_top->itemAt(1)->minimumSize().width() + m_top->spacing();
+    m_top->setDirection(beside <= width - margins.left() - margins.right() - 2 * frameWidth() ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
     layout()->activate();
     int rows = m_tree->header()->sizeHint().height() + 2 * m_tree->frameWidth();
     for (auto index = m_tree->model()->index(0, 0); index.isValid(); index = m_tree->indexBelow(index))
@@ -258,227 +319,15 @@ void ParametersPanel::place() {
     setGeometry(margin, margin, width, std::max(1, std::min(wanted, room.height() - 2 * margin)));
 }
 
-/** Lists the values again; headings that were closed stay closed, and the same rows stay chosen. */
-void ParametersPanel::showAll() {
-    QSet<QString> closed, selected;
-    QString current;
-    for (QTreeWidgetItemIterator it(m_tree); *it; ++it) {
-        const auto key = (*it)->data(NAME, KEY).toString(), id = (*it)->data(NAME, PARAMETER).toString();
-        if (!key.isEmpty() && !(*it)->isExpanded())
-            closed << key;
-        if ((*it)->isSelected())
-            selected << key + id;
-        if (*it == m_tree->currentItem())
-            current = key + id;
-    }
-    m_parameters = readParameters(m_project);
-    {
-        const QSignalBlocker quiet(m_tree);
-        m_tree->clear();
-        QHash<QString, QTreeWidgetItem *> headings;
-        const auto heading = [&](QTreeWidgetItem *above, const QString &key, const QString &text, const QString &why = {}) {
-            auto *&there = headings[key];
-            if (!there)
-                there = addHeading(above, key, text, why);
-            return there;
-        };
-        const auto list = [&](const QString &scope, const QString &name) {
-            for (const auto &parameter : std::as_const(m_parameters)) {
-                if (parameter.scope != scope || parameter.exposed)
-                    continue;
-                auto *under = heading(nullptr, scope, name);
-                if (!parameter.group.isEmpty())
-                    under = heading(under, scope + QLatin1Char('/') + parameter.group, parameter.group);
-                addRow(under, parameter, name);
-            }
-        };
-        list(PROJECT_SCOPE, tr("Project"));
-        for (const auto &part : m_project.parts())
-            list(part.id, part.name);
-        const auto outside = readOutsideValues(m_project);
-        for (const auto &value : outside)
-            if (value.scope.isEmpty())
-                addOutside(heading(nullptr, QStringLiteral("printer"), tr("Printer"), tr("Set in the printer profile %1").arg(value.source)), value, {});
-        for (const auto &value : outside)
-            for (const auto &part : m_project.parts())
-                if (part.id == value.scope) {
-                    auto *material = heading(nullptr, QStringLiteral("material"), tr("Material"), tr("Set in the stock of each part"));
-                    addOutside(heading(material, QStringLiteral("material/") + part.id, part.name, tr("Set in the stock of the part %1").arg(part.name)),
-                               value, part.name);
-                }
-        for (const auto &part : m_project.parts())
-            for (const auto &parameter : std::as_const(m_parameters))
-                if (parameter.exposed && parameter.scope == part.id) {
-                    auto *library = heading(nullptr, QStringLiteral("library"), tr("Library parts"));
-                    addRow(heading(library, QStringLiteral("library/") + part.id, part.name), parameter, part.name);
-                }
-        m_tree->expandAll();
-        for (QTreeWidgetItemIterator it(m_tree); *it; ++it) {
-            const auto key = (*it)->data(NAME, KEY).toString(), id = (*it)->data(NAME, PARAMETER).toString();
-            if (key.isEmpty() && id.isEmpty())
-                continue;
-            if (key + id == current)
-                m_tree->setCurrentItem(*it, NAME, QItemSelectionModel::NoUpdate);
-            (*it)->setSelected(selected.contains(key + id));
-        }
-        for (auto *one : std::as_const(headings))
-            one->setExpanded(!closed.contains(one->data(NAME, KEY).toString()));
-    }
-    if (!m_tree->currentItem() && m_tree->topLevelItemCount() > 0)
-        m_tree->setCurrentItem(m_tree->topLevelItem(0), NAME, QItemSelectionModel::NoUpdate); // so that the arrow keys start somewhere
-    m_empty->setVisible(m_parameters.isEmpty());
-    placeLater();
-}
-
-QTreeWidgetItem *ParametersPanel::addHeading(QTreeWidgetItem *above, const QString &key, const QString &text, const QString &why) {
-    auto *row = above ? new QTreeWidgetItem(above) : new QTreeWidgetItem(m_tree);
-    row->setText(NAME, text);
-    row->setToolTip(NAME, why.isEmpty() ? text : text + QLatin1Char('\n') + why);
-    row->setData(NAME, KEY, key);
-    row->setData(NAME, READ_ONLY, why);
-    auto letters = m_tree->font();
-    letters.setBold(true);
-    row->setFont(NAME, letters);
-    if (!why.isEmpty()) {
-        row->setIcon(NAME, lockIcon(*this));
-        row->setData(NAME, Qt::AccessibleTextRole, tr("%1, read-only. %2").arg(text, why));
-    }
-    row->setFirstColumnSpanned(true);
-    return row;
-}
-
-/** Fills the cells of a row. */
-void ParametersPanel::setTexts(QTreeWidgetItem *row, const ParameterShown &value, const QString &result) const {
-    row->setText(NAME, value.name);
-    row->setText(VALUE, value.text);
-    row->setText(RESULT, result);
-    row->setText(USES, QString::number(value.uses.size()));
-    row->setTextAlignment(USES, Qt::AlignRight | Qt::AlignVCenter);
-    for (const auto column : {NAME, VALUE, RESULT})
-        row->setToolTip(column, row->text(column));
-    QStringList places;
-    for (const auto &use : value.uses)
-        places << placeOf(use);
-    row->setToolTip(USES, places.isEmpty() ? tr("Nothing uses it") : places.join(QLatin1Char('\n')));
-}
-
-/** Adds a parameter under a heading; `where` is the name of its part. */
-void ParametersPanel::addRow(QTreeWidgetItem *heading, const ParameterShown &parameter, const QString &where) {
-    auto *row = new QTreeWidgetItem(heading);
-    const bool wrong = !parameter.result.reason.isEmpty();
-    const auto result = wrong ? parameter.last : parameter.result.shown;
-    setTexts(row, parameter, result);
-    row->setData(NAME, PARAMETER, parameter.id);
-    auto spoken = tr("%1, %2, %3").arg(parameter.name, result.isEmpty() ? tr("no value") : result, usesSpoken(parameter.uses.size()));
-    if (parameter.exposed)
-        row->setToolTip(NAME, tr("Formulas use it as %1").arg(where + QLatin1Char('.') + parameter.name));
-    QList<std::pair<QString, bool>> notes;
-    if (wrong) {
-        const auto colour = wrongColour(palette());
-        for (const auto column : {NAME, VALUE, RESULT})
-            row->setForeground(column, colour);
-        if (!parameter.last.isEmpty())
-            row->setToolTip(RESULT, tr("%1, the last value that it had").arg(parameter.last));
-        notes.append({parameter.result.reason, true});
-    }
-    if (!parameter.hides.isEmpty())
-        notes.append({tr("Used in %1 instead of the project's %2").arg(where, parameter.hides), false});
-    for (const auto &[text, isWrong] : std::as_const(notes)) {
-        addNote(heading, text, isWrong);
-        spoken += QStringLiteral(". ") + text;
-    }
-    row->setData(NAME, Qt::AccessibleTextRole, spoken);
-}
-
-/** Adds a line below a row that says something about it. */
-void ParametersPanel::addNote(QTreeWidgetItem *heading, const QString &text, bool wrong) {
-    auto *note = new QTreeWidgetItem(heading);
-    note->setFlags(Qt::ItemIsEnabled | Qt::ItemNeverHasChildren);
-    note->setText(NAME, text);
-    note->setToolTip(NAME, text);
-    note->setForeground(NAME, wrong ? wrongColour(palette()) : palette().color(QPalette::PlaceholderText));
-    note->setFirstColumnSpanned(true);
-}
-
-/** Adds a value that only its source can change, with the way there. */
-void ParametersPanel::addOutside(QTreeWidgetItem *heading, const ParameterShown &value, const QString &part) {
-    auto *row = new QTreeWidgetItem(heading);
-    const bool wrong = !value.result.reason.isEmpty();
-    setTexts(row, value, {});
-    const auto why = part.isEmpty() ? tr("Set in the printer profile %1").arg(value.source)
-                                    : tr("Set in the stock %1 of the part %2").arg(value.source, part);
-    row->setData(NAME, READ_ONLY, why);
-    row->setIcon(NAME, lockIcon(*this));
-    for (const auto column : {NAME, VALUE, RESULT, USES})
-        row->setForeground(column, palette().color(QPalette::PlaceholderText));
-    for (const auto column : {NAME, VALUE, RESULT})
-        row->setToolTip(column, why);
-    row->setData(NAME, Qt::AccessibleTextRole,
-                 tr("%1, %2, %3, read-only. %4").arg(value.name, value.result.shown, usesSpoken(value.uses.size()), why));
-    if (wrong)
-        addNote(heading, value.result.reason, true);
-
-    auto *cell = new QWidget;
-    cell->setToolTip(why);
-    auto *line = new QHBoxLayout(cell);
-    setScaledMargins(*line, 4, 1, 2, 1);
-    setScaledSpacing(*line, 6);
-    auto *result = new ShortLabel(ShortLabel::Takes);
-    result->setForegroundRole(QPalette::PlaceholderText);
-    result->showText(value.result.shown);
-    auto *from = new QToolButton;
-    const auto source = tr("From %1").arg(value.source);
-    nameScreenPart(*from, QLatin1StringView("SCR-PARAM-01.E6"), source);
-    from->setAutoRaise(true);
-    from->setText(from->fontMetrics().elidedText(source, Qt::ElideRight, scaled(136)));
-    from->setEnabled(false);
-    from->setToolTip(source + QLatin1Char('\n') + (part.isEmpty() ? tr("Opening the printer profile from here comes in a later version")
-                                                                : tr("Opening the stock from here comes in a later version")));
-    from->setAccessibleDescription(from->toolTip());
-    line->addWidget(result, 1);
-    line->addWidget(from);
-    m_tree->setItemWidget(row, RESULT, cell);
-}
-
-/** The IDs of the chosen parameters, and of those under the chosen headings, in the order of the list. */
-QStringList ParametersPanel::chosen() const {
-    QStringList ids;
-    auto items = m_tree->selectedItems();
-    if (items.isEmpty() && m_tree->currentItem())
-        items = {m_tree->currentItem()};
-    for (const auto *item : std::as_const(items))
-        forRowsIn(item, [&](const QTreeWidgetItem &row) {
-            if (const auto id = row.data(NAME, PARAMETER).toString(); !id.isEmpty() && !ids.contains(id))
-                ids << id;
-        });
-    return ids;
-}
-
-/** The parameter in the only chosen row; null when that is something else. */
-const ParameterShown *ParametersPanel::onlyChosen() const {
-    const auto items = m_tree->selectedItems();
-    const auto *item = items.size() == 1 ? items.first() : items.isEmpty() ? m_tree->currentItem() : nullptr;
-    const auto id = item ? item->data(NAME, PARAMETER).toString() : QString();
-    const auto found = std::find_if(m_parameters.begin(), m_parameters.end(), [&](const auto &one) { return one.id == id; });
-    return id.isEmpty() || found == m_parameters.end() ? nullptr : &*found;
-}
-
-/** Why nothing can be done with one value now; empty when it can. */
-QString ParametersPanel::whyNotOne() const {
-    if (onlyChosen())
-        return {};
-    const auto items = m_tree->selectedItems();
-    const auto *item = items.size() == 1 ? items.first() : m_tree->currentItem();
-    const auto why = items.size() < 2 && item ? item->data(NAME, READ_ONLY).toString() : QString();
-    return why.isEmpty() ? tr("Choose one value first") : why;
-}
-
 /** What can be done with the chosen rows now; the rest is there too and says why not. */
 void ParametersPanel::fillMenu() {
     m_menu->clear();
     for (auto *old : m_menu->findChildren<QMenu *>(Qt::FindDirectChildrenOnly))
         old->deleteLater();
-    const auto why = whyNotOne();
+    const auto why = m_tree->whyNotOne();
+    const auto group = m_tree->chosenGroup();
+    const auto *parameter = m_tree->onlyChosen();
+    const auto ids = m_tree->chosen();
     const auto set = [](QAction *action, const char *name, const QString &reason, const QKeySequence &key = {}) {
         action->setObjectName(QLatin1StringView(name));
         action->setEnabled(reason.isEmpty());
@@ -489,12 +338,42 @@ void ParametersPanel::fillMenu() {
         if (!key.isEmpty())
             action->setText(action->text() + QLatin1Char('\t') + key.toString(QKeySequence::NativeText));
     };
-    set(m_menu->addAction(tr("Rename")), "renameParameter", tr("Renaming a value here comes in a later version"));
+    auto *rename = m_menu->addAction(tr("Rename"), this, [this, group, id = parameter ? parameter->id : QString()] {
+        if (group)
+            m_editor->rename(*group);
+        else
+            m_editor->rename(id);
+    });
+    set(rename, "renameParameter", group ? QString() : why, QKeySequence(Qt::Key_F2));
+    addPlaces(parameter, why);
+    addGroups(ids, why);
+    for (const bool up : {true, false}) {
+        auto *action = m_menu->addAction(up ? tr("Move up") : tr("Move down"), this, [this, up] { moveBy(up); });
+        set(action, up ? "moveUp" : "moveDown", whyNotBy(up), QKeySequence(Qt::ALT | (up ? Qt::Key_Up : Qt::Key_Down)));
+    }
+    auto *uses = new QMenu(tr("Show uses"), m_menu);
+    if (parameter)
+        fillWithUses(*uses, m_project, {{parameter->name, parameter->uses}});
+    set(m_menu->addMenu(uses), "usesOfParameter", why);
+    m_menu->addSeparator();
+    auto *copy = m_menu->addAction(tr("Copy set"), this, &ParametersPanel::copySet);
+    set(copy, "copySet", !ids.isEmpty() ? QString() : why.isEmpty() ? tr("Choose some values first") : why, QKeySequence(QKeySequence::Copy));
+    set(m_menu->addAction(tr("Paste set…"), this, &ParametersPanel::paste), "pasteSetHere", {}, QKeySequence(QKeySequence::Paste));
+    m_menu->addSeparator();
+    set(m_menu->addAction(tr("Remove group"), this, [this, group] { m_editor->removeGroup(*group); }), "removeGroup",
+        group ? QString() : tr("Choose the heading of a group first"));
+    set(m_menu->addAction(tr("Delete…"), this, &ParametersPanel::remove), "deleteParameter", why, QKeySequence(Qt::Key_Delete));
+}
+
+/** A text as a menu shows it, where & would mark a key. */
+static QString menuText(QString text) { return text.replace(QLatin1Char('&'), QStringLiteral("&&")); }
+
+/** Adds the project and the parts that a parameter can belong to. */
+void ParametersPanel::addPlaces(const ParameterShown *parameter, const QString &why) {
     auto *places = new QMenu(tr("Move to"), m_menu);
-    const auto *parameter = onlyChosen();
     if (parameter) {
         const auto offer = [&](const QString &scope, const QString &name) {
-            auto *action = places->addAction(QString(name).replace(QLatin1Char('&'), QStringLiteral("&&")));
+            auto *action = places->addAction(menuText(name));
             action->setData(scope);
             action->setCheckable(true);
             action->setChecked(parameter->scope == scope);
@@ -505,13 +384,105 @@ void ParametersPanel::fillMenu() {
         for (const auto &part : m_project.parts())
             offer(part.id, part.name);
     }
-    set(m_menu->addMenu(places), "moveParameter", parameter && m_project.parts().isEmpty() ? tr("This project has no parts yet") : why);
-    const auto none = chosen().isEmpty();
-    auto *copy = m_menu->addAction(tr("Copy set"), this, &ParametersPanel::copySet);
-    set(copy, "copySet", !none ? QString() : why.isEmpty() ? tr("Choose some values first") : why, QKeySequence(QKeySequence::Copy));
-    set(m_menu->addAction(tr("Paste set…"), this, &ParametersPanel::paste), "pasteSetHere", {}, QKeySequence(QKeySequence::Paste));
-    m_menu->addSeparator();
-    set(m_menu->addAction(tr("Delete…"), this, &ParametersPanel::remove), "deleteParameter", why, QKeySequence(Qt::Key_Delete));
+    auto *action = m_menu->addMenu(places);
+    const auto reason = parameter && m_project.parts().isEmpty() ? tr("This project has no parts yet") : why;
+    action->setObjectName(QStringLiteral("moveParameter"));
+    action->setEnabled(reason.isEmpty());
+    action->setToolTip(reason);
+}
+
+/** Adds the groups that the chosen parameters can stand in, and the way to a new one. */
+void ParametersPanel::addGroups(const QStringList &ids, const QString &why) {
+    auto *groups = new QMenu(tr("Put in group"), m_menu);
+    QSet<QString> scopes, now;
+    bool exposed = false;
+    for (const auto &id : ids) {
+        const auto *one = m_tree->parameter(id);
+        scopes << one->scope;
+        now << one->group;
+        exposed = exposed || one->exposed;
+    }
+    const auto reason = ids.isEmpty()       ? why.isEmpty() ? tr("Choose some values first") : why
+                        : exposed           ? tr("The settings of a library part have no groups")
+                        : scopes.size() > 1 ? tr("Choose values of one part first")
+                                            : QString();
+    if (reason.isEmpty()) {
+        const auto scope = *scopes.begin();
+        auto names = m_tree->groupsIn(scope);
+        names.prepend({});
+        for (const auto &name : std::as_const(names)) {
+            auto *action = groups->addAction(name.isEmpty() ? tr("No group") : menuText(name));
+            action->setData(name);
+            action->setCheckable(true);
+            action->setChecked(now == QSet{name});
+            action->setEnabled(!action->isChecked());
+            connect(action, &QAction::triggered, this, [this, ids, scope, name] { arrange(ids, scope, name, {}); });
+        }
+        groups->addSeparator();
+        groups->addAction(tr("New group…"), this, [this, ids, scope] { m_editor->addGroup(scope, ids); })->setObjectName(QStringLiteral("putInNewGroup"));
+    }
+    auto *action = m_menu->addMenu(groups);
+    action->setObjectName(QStringLiteral("putInGroup"));
+    action->setEnabled(reason.isEmpty());
+    action->setToolTip(reason);
+    m_menu->addAction(tr("Add a group…"), this, [this] { m_editor->addGroup(m_tree->currentPlace().scope, {}); })->setObjectName(QStringLiteral("addGroup"));
+}
+
+/** Why the chosen row cannot go one up or down; empty when it can. */
+QString ParametersPanel::whyNotBy(bool up) const {
+    const auto *one = m_tree->onlyChosen();
+    if (!one && !m_tree->chosenGroup())
+        return m_tree->whyNotOne();
+    if (one && one->exposed)
+        return tr("The settings of a library part keep their order");
+    return m_tree->beforeAfterMoving(up) ? QString() : up ? tr("It is the first already") : tr("It is the last already");
+}
+
+void ParametersPanel::moveBy(bool up) {
+    if (const auto why = whyNotBy(up); !why.isEmpty())
+        return say(why, false);
+    const auto ids = m_tree->chosen();
+    if (ids.isEmpty())
+        return say(tr("The group has nothing in it yet"), false);
+    arrange(ids, m_tree->parameter(ids.first())->scope, {}, *m_tree->beforeAfterMoving(up));
+}
+
+/** Gives parameters another place in the list, as one undo step; see ParametersTree::dropped(). */
+void ParametersPanel::arrange(const QStringList &parameters, const QString &scope, const std::optional<QString> &group, const QString &before) {
+    const auto step = newId();
+    bool done = true, any = false;
+    const auto run = [&](const QString &type, const QJsonObject &arguments) {
+        done = done && m_project.execute(commandText(type, arguments, step));
+        any = any || done;
+    };
+    for (const auto &id : parameters) {
+        const auto *one = m_tree->parameter(id);
+        if (!one || one->scope == scope)
+            continue;
+        QJsonObject arguments{{QStringLiteral("parameter"), id}};
+        if (scope != PROJECT_SCOPE)
+            arguments[QStringLiteral("part")] = scope;
+        run(QStringLiteral("move_parameter"), arguments);
+    }
+    QJsonObject arguments{{QStringLiteral("parameters"), QJsonArray::fromStringList(parameters)}, {QStringLiteral("before"), before}};
+    if (group)
+        arguments[QStringLiteral("group")] = *group;
+    run(QStringLiteral("arrange_parameters"), arguments);
+    const auto why = done ? QString() : m_project.problem();
+    if (!done && any)
+        m_project.undo(); // all of it or nothing
+    say(why, true);
+}
+
+/** Turns a yes into a no, or back. */
+void ParametersPanel::switchOver(const QString &parameter) {
+    const auto *one = m_tree->parameter(parameter);
+    if (!one)
+        return;
+    const bool on = bare(one->text).compare(QLatin1StringView("yes"), Qt::CaseInsensitive) == 0;
+    const QJsonObject arguments{{QStringLiteral("parameter"), parameter}, {QStringLiteral("formula"), on ? QStringLiteral("no") : QStringLiteral("yes")}};
+    const bool done = m_project.execute(commandText(QStringLiteral("edit_parameter"), arguments, {}));
+    say(done ? QString() : m_project.problem(), true);
 }
 
 void ParametersPanel::move(const QString &parameter, const QString &part) {
@@ -524,11 +495,11 @@ void ParametersPanel::move(const QString &parameter, const QString &part) {
 
 /** Puts the chosen values on the clipboard, under the name of their group. */
 void ParametersPanel::copySet() {
-    const auto ids = chosen();
+    const auto ids = m_tree->chosen();
     if (ids.isEmpty())
-        return say(whyNotOne(), true);
+        return say(m_tree->whyNotOne(), true);
     QSet<QString> groups;
-    for (const auto &parameter : std::as_const(m_parameters))
+    for (const auto &parameter : m_tree->parameters())
         if (ids.contains(parameter.id))
             groups << parameter.group;
     auto name = groups.size() == 1 ? *groups.begin() : QString();
@@ -554,9 +525,9 @@ void ParametersPanel::paste() {
 }
 
 void ParametersPanel::remove() {
-    const auto *parameter = onlyChosen();
+    const auto *parameter = m_tree->onlyChosen();
     if (!parameter)
-        return say(whyNotOne(), true);
+        return say(m_tree->whyNotOne(), true);
     const bool asked = !parameter->uses.isEmpty();
     const bool gone = deleteParameter(m_project, m_selection, parameter->id, window());
     say(gone || asked ? QString() : m_project.problem(), true); // the dialog has said its own problems

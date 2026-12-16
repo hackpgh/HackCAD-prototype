@@ -1,5 +1,7 @@
 #include "core/params/edits.h"
 
+#include "core/params/sizes.h"
+
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -17,8 +19,18 @@ std::optional<double> worth(const Result &result) {
 
 /** One formula of a model, with the scope of its names and what people call its place. */
 struct Place {
-    std::string key, scope, formula, said;
+    std::string key, scope, formula;
     std::optional<double> value;
+    std::string owner;                              ///< The name of the part; empty for the project.
+    std::string field;                              ///< The name of the parameter, or the setting of the feature.
+    std::shared_ptr<const Feature> feature = {};    ///< Null for a parameter.
+
+    /** As "Front (Extrude 1: depth)". Worked out only when it is said: for a sketch that takes reading it. */
+    std::string said() const {
+        if (feature)
+            return owner + " (" + feature->name + ": " + Labels(*feature).said(field) + ")";
+        return owner.empty() ? field : owner + " (" + field + ")";
+    }
 };
 
 /** Every formula of a model. */
@@ -26,16 +38,18 @@ std::vector<Place> places(const Model &model) {
     const Names names(model);
     std::vector<Place> result;
     for (const auto &parameter : model.parameters) {
-        const auto part = names.part_name(parameter->scope);
-        result.push_back({parameter->id, std::string(formula_scope(*parameter)), parameter->formula,
-                          part.empty() ? parameter->name : part + " (" + parameter->name + ")", worth(parameter->value)});
+        result.push_back({parameter->id, std::string(formula_scope(*parameter)), parameter->formula, worth(parameter->value),
+                          names.part_name(parameter->scope), parameter->name});
     }
     for (const auto &part : model.parts)
-        for (const auto &feature : part->features)
+        for (const auto &feature : part->features) {
+            if (feature->formulas.empty())
+                continue;
+            const Kinds kinds(*feature);
             for (const auto &[field, formula] : feature->formulas)
                 result.push_back({feature->id + "/" + field, part->id, formula_text(formula),
-                                  part->name + " (" + feature->name + ": " + field + ")",
-                                  worth(field_value(names, part->id, formula, Kind::length))});
+                                  worth(field_value(names, part->id, formula, kinds.of(field))), part->name, field, feature});
+        }
     return result;
 }
 
@@ -151,7 +165,7 @@ std::vector<std::string> misread(const Model &before, const Model &after, const 
             if (!id.empty() && !expected.erase(id))
                 gained.insert(id);
         if (!expected.empty() || (!gained.empty() && !had_none))
-            result.push_back(place.said);
+            result.push_back(place.said());
     }
     return result;
 }
@@ -195,7 +209,7 @@ std::vector<std::string> lost(const Model &before, const Model &after) {
     std::vector<std::string> result;
     for (const auto &place : places(before))
         if (place.value && without.contains(place.key))
-            result.push_back(place.said);
+            result.push_back(place.said());
     return result;
 }
 

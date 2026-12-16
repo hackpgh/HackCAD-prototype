@@ -42,6 +42,15 @@ Vec2 meetingOf(const QJsonObject &a, const QJsonObject &b) {
     return *std::min_element(points.begin(), points.end(), [&](const Vec2 &p, const Vec2 &q) { return distanceTo(other, p) < distanceTo(other, q); });
 }
 
+/** The text of a size, with the formula that gives it (SCR-SKETCH-04.S2). A long one is cut; resting on it shows all. */
+QString textOf(const SketchRow &row) {
+    constexpr qsizetype MOST = 28;
+    if (row.formula.isEmpty() || isNumber(row.formula))
+        return row.size;
+    const auto formula = row.formula.size() > MOST ? row.formula.first(MOST - 1).trimmed() + QChar(0x2026) : row.formula;
+    return formula + QStringLiteral(" = ") + row.size;
+}
+
 } // namespace
 
 SketchMarks::SketchMarks(SketchRules &rules, Viewport &viewport, QObject *parent) : QObject(parent), m_rules(rules), m_viewport(viewport) {
@@ -126,12 +135,12 @@ void SketchMarks::layOut(render::View &view) {
         const bool isWanted = m_filter == MarkFilter::All || (m_filter == MarkFilter::Dimensions && row.isDimension());
         if (!isWrong && (row.hidden || !isWanted))
             return;
-        const bool isLit = row.id() == m_rules.lit() || row.id() == m_rules.chosen();
+        const bool isLit = row.id() == m_rules.lit() || m_rules.isChosen(row.id());
         const auto tone = isWrong ? SketchSign::Tone::wrong : isLit ? SketchSign::Tone::lit : SketchSign::Tone::plain;
         for (const auto &at : placesOf(row)) {
             if (isWrong)
                 warn(at, row.id());
-            m_marks.push_back({row.id(), {row.isDimension() ? QString() : row.type, sight.seen(at), row.isDimension() ? row.size : row.letter, tone}, {}});
+            m_marks.push_back({row.id(), {row.isDimension() ? QString() : row.type, sight.seen(at), row.isDimension() ? textOf(row) : row.letter, tone, !row.names.isEmpty()}, {}});
         }
     };
     const auto &question = m_rules.question();
@@ -185,7 +194,7 @@ bool SketchMarks::press(const QMouseEvent &event, bool) {
 bool SketchMarks::release(const QMouseEvent &event) {
     const auto rule = std::exchange(m_pressed, {});
     if (const auto *mark = find(event.position()); mark && !rule.isEmpty() && mark->rule == rule)
-        emit clicked(rule);
+        emit clicked(rule, event.modifiers().testFlag(Qt::ShiftModifier));
     return true;
 }
 
@@ -193,11 +202,11 @@ bool SketchMarks::key(QKeyEvent &event) {
     if (!m_active || event.type() == QEvent::KeyRelease || (event.key() != Qt::Key_Delete && event.key() != Qt::Key_Backspace) ||
         event.modifiers() & ~Qt::KeypadModifier)
         return false;
-    const auto *row = m_rules.row(m_rules.chosen());
-    if (!row)
+    const auto rows = m_rules.allChosen();
+    if (rows.isEmpty())
         return false;
     event.accept(); // instead of a shortcut for the model
     if (event.type() == QEvent::KeyPress && !event.isAutoRepeat())
-        m_rules.remove(SketchRow(*row)); // a copy, as the rows are read again meanwhile
+        m_rules.remove(rows);
     return true;
 }

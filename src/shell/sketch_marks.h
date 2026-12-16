@@ -51,6 +51,8 @@ public:
     void layOut();
     /** Whether a mark is at a place. */
     bool covers(const QPointF &at) const { return m_active && find(at); }
+    /** The mark of a rule at a place; null when there is none. */
+    const Mark *find(const QPointF &at) const;
 
     void draw(render::View &view, const ViewColours &colours) override;
     void hover(const std::optional<QPointF> &at) override;
@@ -59,12 +61,11 @@ public:
     bool key(QKeyEvent &event) override;
 
 signals:
-    /** A mark was clicked, by the rule. */
-    void clicked(const QString &rule);
+    /** A mark was clicked, by the rule; with Shift it is chosen besides the others. */
+    void clicked(const QString &rule, bool also);
 
 private:
     void layOut(render::View &view);
-    const Mark *find(const QPointF &at) const;
     /** Where in the sketch the marks of a row stand. */
     std::vector<render::Vec2> placesOf(const SketchRow &row) const;
 

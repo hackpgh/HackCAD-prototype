@@ -28,6 +28,12 @@ Shown show(const Quantity &value, const Display &display);
  */
 std::string shown_formula(const Model &model, const Parameter &parameter);
 
+/** The same for the formula of a field in a part (Feature::formulas), which gives `value` now. */
+std::string shown_formula(const Model &model, const json::Value &formula, std::string_view part, const Quantity &value);
+
+/** A length or an angle as somebody would type it in the units a project has now: without a unit, and with all its places. */
+std::string written_size(const Model &model, const Quantity &size);
+
 /** The view `parameters`. */
 json::Value read_parameters(const Session &session, const json::Value &args);
 

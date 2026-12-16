@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include <QJsonArray>
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -18,7 +19,16 @@ struct FormulaResult {
     QString other;        ///< A length in the other system, such as "19.05 mm"; otherwise empty.
     QString reason;       ///< Why there is no value; empty when there is one.
     qsizetype at = -1;    ///< Where in the text the reason is, as an index into it; -1 when it is about all of it.
+    QStringList unknown;  ///< The names in the formula that stand for nothing, so that somebody can be asked for their values.
 };
+
+/** A parameter that a command makes before it uses it, so that both are one undo step. */
+struct NewParameter {
+    QString name, formula;
+    QString kind; ///< As in FormulaResult::kind; empty for that of its value.
+};
+/** New parameters as the argument `create` of a command. */
+QJsonArray createArgument(const QList<NewParameter> &parameters);
 
 /** A parameter of a project, or a value from its printer or the stock of a part, which can be used in the same way. */
 struct ParameterShown {
@@ -26,7 +36,8 @@ struct ParameterShown {
     struct Use {
         bool parameter = false; ///< In the formula of another parameter; otherwise in a feature.
         QString id, name, field;
-        QString part; ///< The ID of the part that it is in; empty for a parameter of the project.
+        QString part;  ///< The ID of the part that it is in; empty for a parameter of the project.
+        QString label; ///< What people call the field, such as "corner radius".
     };
     QString id, name, text, kind; ///< `text` is its formula, as a field shows it in the units that the project has now.
     FormulaResult result;
@@ -59,7 +70,7 @@ struct NameShown {
  */
 QList<NameShown> namesFor(const Project &project, const QString &owner = {});
 
-/** A place where a value is used, such as "Extrude 2: distance". */
+/** A place where a value is used, such as "Extrude 2 distance". */
 QString placeOf(const ParameterShown::Use &use);
 
 /**
@@ -67,8 +78,32 @@ QString placeOf(const ParameterShown::Use &use);
  * @param kind what is wanted, as in FormulaResult::kind; any when empty
  * @param owner the ID of what would get the formula: a parameter, also to find loops, or the part or feature whose names count
  *        first; empty for a formula of the project
+ * @param create parameters that count as if they were there already
  */
-FormulaResult readFormula(const Project &project, const QString &formula, const QString &kind = {}, const QString &owner = {});
+FormulaResult readFormula(const Project &project, const QString &formula, const QString &kind = {}, const QString &owner = {},
+                          const QList<NewParameter> &create = {});
+
+/**
+ * The kinds that the unknown names of a formula would have to be of for it to have a value, with their formulas still empty.
+ * @param why gets the reason when no kinds would do, so that nobody is asked for names in a formula that cannot work
+ */
+QList<NewParameter> kindsOfUnknown(const Project &project, const QString &formula, const QString &kind, const QString &owner,
+                                   FormulaResult &why);
+
+/** Why a text has no value, for somebody who is still typing it: a name that nobody has made yet can be made. */
+QString whyNotYet(const FormulaResult &result);
+
+/** A name for a parameter made from a size: "corner radius" gives corner_radius, or corner_radius_2 when that is taken. */
+QString suggestedName(const Project &project, const QString &label);
 
 /** The names in a formula that stand for something, each once. */
 QStringList namesIn(const QString &formula, const QList<NameShown> &names);
+
+/** A formula without the = that may stand before it. */
+QString bare(const QString &formula);
+/** Whether a formula is a number without a unit, such as 2, 3/4 or -1 1/2. */
+bool isPlainNumber(const QString &formula);
+/** Whether a formula is a number with or without a unit: no more than one value, and nothing to work out. */
+bool isNumber(const QString &formula);
+/** A value as it reads when nobody edits it: "3/4 in", "0.5 in" or "wall * 2 = 4 mm". */
+QString atRest(const QString &formula, const FormulaResult &result);

@@ -1,84 +1,10 @@
 // The field for values: numbers, formulas, suggestions, problems and units (R-PRM-002 TC-3 and TC-4, SCR-PARAM-02).
-#include "left_behind.h"
-#include "parameters.h"
-#include "value_field.h"
+#include "value_form.h"
 
-#include <QFrame>
-#include <QHelpEvent>
-#include <QLabel>
-#include <QLineEdit>
 #include <QListWidget>
-#include <QPushButton>
 #include <QSignalSpy>
-#include <QVBoxLayout>
-#include <QtTest>
 
 #include <memory>
-
-namespace {
-
-using Qt::StringLiterals::operator""_s;
-
-bool add(Project &project, const QByteArray &name, const QByteArray &formula, const QByteArray &kind = "length") {
-    return runCommand(project, "add_parameter", R"({"name":")" + name + R"(","formula":")" + formula + R"(","kind":")" + kind + "\"}");
-}
-
-ParameterShown named(const Project &project, const QString &name) {
-    for (const auto &parameter : readParameters(project))
-        if (parameter.name == name)
-            return parameter;
-    return {};
-}
-
-// A window with a field and something else that can have the focus.
-struct Form {
-    explicit Form(Project &project, const QString &kind = u"length"_s) : field(new ValueField(project, kind)) {
-        auto *layout = new QVBoxLayout(&window);
-        layout->addWidget(field);
-        next = new QPushButton(u"Next"_s);
-        layout->addWidget(next);
-        window.resize(260, 200);
-        window.show();
-        next->setFocus();
-    }
-    bool ready() { return QTest::qWaitForWindowActive(&window); }
-    void edit(const QString &text) const {
-        field->line()->setFocus();
-        field->line()->selectAll();
-        QTest::keyClicks(field->line(), text);
-    }
-    void press(Qt::Key key) const { QTest::keyClick(field->line(), key); }
-    QString text() const { return field->line()->text(); }
-    QString below() const {
-        for (const auto *label : field->findChildren<QLabel *>())
-            if (label->parent() == field && label->isVisible())
-                return label->text();
-        return {};
-    }
-    QStringList offered() const {
-        QStringList texts;
-        const auto *list = field->findChild<QListWidget *>();
-        for (int i = 0; list->isVisible() && i < list->count(); ++i)
-            texts << list->item(i)->text();
-        return texts;
-    }
-    // What the hover shows, line by line.
-    QStringList hover() const {
-        QHelpEvent event(QEvent::ToolTip, {5, 5}, field->line()->mapToGlobal(QPoint(5, 5)));
-        QApplication::sendEvent(field->line(), &event);
-        QStringList texts;
-        for (const auto *label : field->findChild<QLabel *>(u"otherUses"_s)->window()->findChildren<QLabel *>())
-            if (label->isVisible())
-                texts << label->text().split(u'\n');
-        return texts;
-    }
-
-    QWidget window;
-    ValueField *field;
-    QPushButton *next = nullptr;
-};
-
-} // namespace
 
 class ValueFieldTest : public QObject {
     Q_OBJECT
@@ -174,9 +100,7 @@ void ValueFieldTest::showsTheNameAndTheOtherUses() {
     QCOMPARE(form.field->line()->accessibleDescription(), u"from parameter r_corner"_s);
     QCOMPARE(form.field->line()->palette().color(QPalette::Text), QApplication::palette().color(QPalette::LinkVisited));
     const auto hover = form.hover();
-    QCOMPARE(hover.size(), 2);
-    QCOMPARE(hover[0], u"≈ 0.472 in"_s);
-    QVERIFY2(hover[1].startsWith(u"r_corner: ") && !hover[1].contains(u", "), qPrintable(hover[1])); // the first extrude, once
+    QCOMPARE(hover, QStringList({u"≈ 0.472 in"_s, u"r_corner is also used in"_s, u"Extrude 1 depth"_s, u"Extrude 1 width"_s}));
 
     form.field->setFormula(u"=height - 20"_s);
     QCOMPARE(form.text(), u"height - 20 = 85 mm"_s);

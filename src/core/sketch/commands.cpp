@@ -75,28 +75,40 @@ Outcome drag_sketch(const Model &before, const json::Value &args) {
 
 /** Adds a shape with its rules. */
 Outcome draw_shape(const Model &before, const json::Value &args) {
-    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
-        const auto request = request_of(args);
+    const auto ready = worked(before, args);
+    if (const auto *refused = std::get_if<Refusal>(&ready))
+        return *refused;
+    const auto &work = std::get<Worked>(ready);
+    Kept kept;
+    return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) -> Changed {
+        const auto request = request_of(work.args);
         if (const auto *refused = std::get_if<Refusal>(&request))
             return *refused;
         auto drawn = sketch::draw(was, std::get<sketch::Request>(request));
         if (const auto *why = std::get_if<std::string>(&drawn))
             return Refusal{*why};
+        kept = work.kept(std::get<sketch::Drawn>(drawn));
         return std::move(std::get<sketch::Drawn>(drawn).sketch);
-    });
+    }, &kept);
 }
 
 /** Changes what is drawn already. */
 Outcome edit_sketch(const Model &before, const json::Value &args) {
-    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
-        const auto ask = ask_of(args);
+    const auto ready = worked(before, args);
+    if (const auto *refused = std::get_if<Refusal>(&ready))
+        return *refused;
+    const auto &work = std::get<Worked>(ready);
+    Kept kept;
+    return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) -> Changed {
+        const auto ask = ask_of(work.args);
         if (const auto *refused = std::get_if<Refusal>(&ask))
             return *refused;
         auto made = sketch::edit(was, std::get<sketch::Ask>(ask));
         if (const auto *refused = std::get_if<sketch::Refused>(&made))
             return Refusal{refused->why};
+        kept = work.kept(was, std::get<sketch::Edited>(made));
         return std::move(std::get<sketch::Edited>(made).sketch);
-    });
+    }, &kept);
 }
 
 /** Makes entities construction geometry, or ordinary geometry again. */
@@ -117,12 +129,19 @@ Outcome set_construction(const Model &before, const json::Value &args) {
 
 /** Gives a rule to items, or another size to a dimension, as a member does. */
 Outcome add_rule(const Model &before, const json::Value &args) {
-    return with_sketch(before, args, [&](const sketch::Sketch &was) -> Changed {
-        auto made = sketch::add_rule(was, wish_of(args), length_of(before));
+    const auto ready = worked(before, args);
+    if (const auto *refused = std::get_if<Refusal>(&ready))
+        return *refused;
+    const auto &work = std::get<Worked>(ready);
+    Kept kept;
+    return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) -> Changed {
+        const auto wish = wish_of(work.args);
+        auto made = sketch::add_rule(was, wish, length_of(before));
         if (auto *clash = std::get_if<sketch::Clash>(&made))
             return Refusal{std::move(clash->why)};
+        kept = work.kept(std::get<sketch::Ruled>(made), wish);
         return std::move(std::get<sketch::Ruled>(made).sketch);
-    });
+    }, &kept);
 }
 
 /** Puts shapes in place where they are (R-SKT-022). */
@@ -173,7 +192,8 @@ Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing) {
     return changed;
 }
 
-Outcome with_sketch(const Model &before, const json::Value &args, const std::function<Changed(const sketch::Sketch &)> &change) {
+Outcome with_sketch(const Model &before, const json::Value &args, const std::function<Changed(const sketch::Sketch &)> &change,
+                    const Kept *kept) {
     const auto &id = text(args, "feature");
     auto was = read(before, id);
     if (auto *refused = std::get_if<Refusal>(&was))
@@ -188,7 +208,9 @@ Outcome with_sketch(const Model &before, const json::Value &args, const std::fun
             if (part->features[i]->id != id)
                 continue;
             auto changed = *part;
-            changed.features[i] = std::make_shared<const Feature>(with_drawing(*part->features[i], std::get<sketch::Sketch>(made)));
+            auto feature = with_drawing(*part->features[i], std::get<sketch::Sketch>(made));
+            keep_formulas(feature, std::get<sketch::Sketch>(made), kept ? *kept : Kept{});
+            changed.features[i] = std::make_shared<const Feature>(std::move(feature));
             result.name = changed.features[i]->name;
             part = std::make_shared<const Part>(std::move(changed));
             return result;

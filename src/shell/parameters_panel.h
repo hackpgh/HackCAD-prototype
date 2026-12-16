@@ -8,22 +8,25 @@
 #include "project.h"
 
 #include <QFrame>
-#include <QList>
 #include <QString>
 #include <QStringList>
 
+#include <optional>
+
+class QBoxLayout;
 class QLabel;
+class QLineEdit;
 class QMenu;
 class QPushButton;
 class QToolButton;
-class QTreeWidget;
-class QTreeWidgetItem;
+class ParametersEditor;
+class ParametersTree;
 class Selection;
 
 /**
  * The panel "Parameters", SCR-PARAM-01: the values that count in the whole project, those of each part, and those that the
- * printer, the stocks and the library parts give, each under its own heading. Here they are moved, copied, pasted and deleted.
- * Values are not typed here yet.
+ * printer, the stocks and the library parts give, each under its own heading. Here they are added, changed, renamed, put in an order
+ * and in groups, copied, pasted and deleted. ParametersTree shows them, ParametersEditor types in them.
  *
  * The panel is a child of the 3D view and keeps off the buttons at its right edge.
  */
@@ -40,7 +43,9 @@ public:
 
     /** Shows the panel and puts the focus into the list. */
     void open();
-    /** Hides it; the focus goes to the view if the panel had it. */
+    /** Chooses the row of a parameter in the open panel and brings it in sight. */
+    void showParameter(const QString &parameter);
+    /** Hides it, also what is being typed, which is there again when it opens; the focus goes to the view if the panel had it. */
     void close();
 
 signals:
@@ -58,17 +63,16 @@ private:
     void placeLater();
     void place();
     void showAll();
-    QTreeWidgetItem *addHeading(QTreeWidgetItem *above, const QString &key, const QString &text, const QString &why = {});
-    void addRow(QTreeWidgetItem *heading, const ParameterShown &parameter, const QString &where);
-    void addOutside(QTreeWidgetItem *heading, const ParameterShown &value, const QString &part);
-    void addNote(QTreeWidgetItem *heading, const QString &text, bool wrong);
-    void setTexts(QTreeWidgetItem *row, const ParameterShown &value, const QString &result) const;
-
-    QStringList chosen() const;
-    const ParameterShown *onlyChosen() const;
-    QString whyNotOne() const;
+    void showEmpty();
+    bool findPressed(QEvent &event);
     void fillMenu();
+    void addPlaces(const ParameterShown *parameter, const QString &why);
+    void addGroups(const QStringList &ids, const QString &why);
+    QString whyNotBy(bool up) const;
+    void moveBy(bool up);
     void move(const QString &parameter, const QString &part);
+    void arrange(const QStringList &parameters, const QString &scope, const std::optional<QString> &group, const QString &before);
+    void switchOver(const QString &parameter);
     void copySet();
     void paste();
     void remove();
@@ -76,9 +80,12 @@ private:
 
     Project &m_project;
     Selection &m_selection;
-    QList<ParameterShown> m_parameters;
-    QTreeWidget *m_tree;
+    ParametersTree *m_tree;
+    ParametersEditor *m_editor;
     QLabel *m_empty, *m_message;
     QMenu *m_menu;
     QToolButton *m_more = nullptr;
+    QBoxLayout *m_top = nullptr;
+    QLineEdit *m_find = nullptr;
+    QPushButton *m_add = nullptr;
 };

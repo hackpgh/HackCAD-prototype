@@ -210,6 +210,10 @@ const Words &english() {
         {"size.diameter", "diameter"},
         {"size.radius", "radius"},
         {"size.angle", "angle"},
+        {"size.corner", "corner radius"},
+        {"size.distance", "distance"},
+        {"size.offset", "offset"},
+        {"size.of", "{a} of {b}"},
         {"position", "position"},
         {"position.horizontal", "horizontal position"},
         {"position.vertical", "vertical position"},
@@ -336,6 +340,43 @@ std::string sentence(const Constraint &rule, const Sketch &sketch, const Names &
         values["size"] = rule.driving ? size : fill(words, "reference", {{"size", size}});
     }
     return fill(words, key, values, place);
+}
+
+std::map<std::string, Label, std::less<>> labels(const Sketch &sketch, const Words &words) {
+    const Names names(sketch, words);
+    std::map<std::string, const char *, std::less<>> edges;
+    for (const auto &one : rectangles(sketch)) {
+        edges[one.top->id] = edges[one.bottom->id] = "width";
+        edges[one.left->id] = edges[one.right->id] = "height";
+    }
+    const auto key_of = [&](const Constraint &rule) -> std::string {
+        const auto edge = edges.find(rule.refs.front().entity);
+        if (rule.type == "length")
+            return edge == edges.end() ? "size.length" : edge->second;
+        if (rule.type == "radius")
+            return names.is_corner(rule.refs.front().entity) ? "size.corner" : "size.radius";
+        if (rule.type == "diameter" || rule.type == "angle" || rule.type == "offset")
+            return "size." + rule.type;
+        if (rule.type == "overall_length" || rule.type == "major_diameter")
+            return "size.length";
+        if (rule.type == "minor_diameter")
+            return "width";
+        if (rule.refs.size() == 1 && rule.refs.front().spot == Spot::whole && (rule.type == "horizontal_distance" || rule.type == "vertical_distance"))
+            return rule.type == "horizontal_distance" ? "width" : "height";
+        return "size.distance";
+    };
+    std::map<std::string, Label, std::less<>> out;
+    std::map<std::string, int> times;
+    for (const auto &rule : sketch.constraints)
+        if (rule.value && !rule.refs.empty()) {
+            const auto what = fill(words, key_of(rule), {});
+            ++times[what];
+            out[rule.id] = {what, what};
+        }
+    for (const auto &rule : sketch.constraints)
+        if (const auto found = out.find(rule.id); found != out.end() && times[found->second.what] > 1)
+            found->second.said = fill(words, "size.of", {{"a", found->second.what}, {"b", names.of(rule.refs.front())}});
+    return out;
 }
 
 std::vector<Row> rows(const Sketch &sketch, const Names &names, const Length &length, const Words &words) {

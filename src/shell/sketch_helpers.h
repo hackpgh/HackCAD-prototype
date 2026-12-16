@@ -11,6 +11,7 @@
 #include "sketch_marks.h"
 #include "sketch_picks.h"
 #include "sketch_project.h"
+#include "sketch_sizes.h"
 #include "sketch_tools.h"
 #include "sketch_values.h"
 #include "viewport.h"
@@ -42,6 +43,7 @@ public:
     SketchClash clash; ///< The card about a rule that fights others.
     SketchArrows arrows;
     SketchConstrain constrain;
+    SketchSizes sizes; ///< The menu of a size, and where else its value is used.
     SketchEdits edits;
     SketchProject projecting; ///< Edges of the model, and the links to them.
     QAction enter; ///< Enter in the view.

@@ -360,12 +360,13 @@ QJsonObject SketchTools::arguments(const std::vector<Vec2> &points) const {
     shape.points = points;
     const auto sizes = shape.sizes();
     for (int i = 0; i < sizes.size(); ++i) {
-        const auto typed = m_values.typed(i);
         if (!sizes[i].isCount)
-            values << (typed ? QJsonValue(*typed) : QJsonValue());
+            values << m_values.size(i);
         else
-            args.insert(QStringLiteral("sides"), typed.value_or(m_sides));
+            args.insert(QStringLiteral("sides"), m_values.count(i).value_or(m_sides));
     }
+    if (const auto create = m_values.created(); !create.isEmpty())
+        args.insert(QStringLiteral("create"), create);
     args.insert(QStringLiteral("values"), values);
     if (shape.name() == QLatin1String("centred_arc"))
         args.insert(QStringLiteral("clockwise"), m_swept < 0);
@@ -402,7 +403,7 @@ bool SketchTools::commit(const std::vector<Vec2> &points) {
     if (!done)
         return refuse(m_project.problem());
     if (active() == QLatin1String("polygon"))
-        m_sides = m_values.typed(1).value_or(m_sides); // the next one is likely to have as many
+        m_sides = m_values.count(1).value_or(m_sides); // the next one is likely to have as many
     m_values.forget();
     m_marks.clear();
     for (const auto &rule : made[QLatin1String("rules")].toArray())
@@ -444,7 +445,7 @@ void SketchTools::goOn(const QJsonObject &made) {
 
 /** Enter: takes the sizes that are typed, and the pointer for all others. */
 void SketchTools::acceptValues() {
-    if (!isDrawing())
+    if (!isDrawing() || !m_values.askForNames() || !isDrawing())
         return;
     const auto next = m_pointer.value_or(m_shape.points.back() + Vec2{1, 1});
     const auto points = shape().finished(next, m_values.isAllTyped());
@@ -512,12 +513,13 @@ void SketchTools::refresh() {
     for (const auto &size : made[QLatin1String("sizes")].toArray())
         sizes.push_back(size.toDouble());
     if (active() == QLatin1String("polygon"))
-        sizes.push_back(m_values.typed(1).value_or(m_sides));
+        sizes.push_back(m_values.count(1).value_or(m_sides));
     m_values.measure(sizes);
 }
 
 /** Offers the sizes that can be typed now. */
 void SketchTools::showValues() {
+    m_values.setOwner(m_sketch ? m_sketch->id : QString());
     m_values.offer(shape().sizes());
 }
 

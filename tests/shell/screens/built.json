@@ -1,4 +1,28 @@
 {
+  "DLG-PARAM-01": {
+    "E1": {},
+    "E2": {
+      "except": {
+        "3 sizes will use it": "only for several sizes; viewport_names_test checks it"
+      }
+    },
+    "E3": {
+      "state": "make parameter",
+      "except": {
+        "Corner radius": "an example; new_parameter_test checks the name that is made from it"
+      }
+    },
+    "E4": {
+      "words": [
+        "Create",
+        "Cancel"
+      ],
+      "except": {
+        "Give r_side a value first": "after Create without a value; new_parameter_test checks it",
+        "Give it a name first": "after Create without a name; new_parameter_test checks it"
+      }
+    }
+  },
   "DLG-PARAM-02": {
     "E1": {},
     "E2": {},
@@ -72,8 +96,18 @@
     }
   },
   "SCR-PARAM-01": {
-    "E1": {},
+    "E1": {
+      "except": {
+        "Type a name, Enter, a value, Enter": "its hover text; parameters_edit_test checks it"
+      }
+    },
     "E2": {},
+    "E3": {
+      "words": [
+        "Yes",
+        "No"
+      ]
+    },
     "E4": {
       "in": "E2",
       "words": [
@@ -89,7 +123,24 @@
     "E6": {
       "in": "E2"
     },
+    "E7": {
+      "except": {
+        "rale": "an example; parameters_edit_test checks the line for a search that finds nothing"
+      }
+    },
+    "E8": {
+      "words": [
+        "Values",
+        "Variants"
+      ]
+    },
     "E9": {},
+    "E10": {
+      "state": "uses",
+      "except": {
+        "Width of Sketch 1, Extrude 2 distance": "an example; one use is on each line, and parameters_edit_test checks them"
+      }
+    },
     "E11": {},
     "E12": {
       "except": {

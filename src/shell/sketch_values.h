@@ -4,31 +4,39 @@
  */
 #pragma once
 
+#include "parameters.h"
 #include "project.h"
 #include "sketch_shape.h"
 
 #include <QFrame>
+#include <QJsonArray>
+#include <QJsonValue>
 #include <QLineEdit>
 #include <QList>
 #include <QPointF>
 #include <QString>
 
+#include <functional>
 #include <optional>
 #include <vector>
 
 class QFormLayout;
 class QLabel;
+class NameList;
 
-/** Shows a size until somebody types another one. */
+/** Shows a size until somebody types another one: a number, or a formula with the names that it offers. */
 class SizeField : public QLineEdit {
     Q_OBJECT
 public:
-    explicit SizeField(QWidget *parent) : QLineEdit(parent) { setObjectName(QStringLiteral("sketchValue")); }
+    /** @param names gives the names that a formula in it can use */
+    SizeField(std::function<QList<NameShown>()> names, QWidget *parent);
 
     /** Shows the size that the mouse gives; what was typed stays. */
     void measure(const QString &text);
     /** Whether somebody typed it. */
     bool isTyped() const { return m_typed; }
+    /** The size that the mouse gives. */
+    const QString &measured() const { return m_measured; }
     /** Shows the size that the mouse gives instead of what was typed. */
     void forget();
     /** Types a character, as if it were the first one. */
@@ -45,15 +53,17 @@ signals:
 protected:
     bool event(QEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
+    void focusOutEvent(QFocusEvent *event) override;
 
 private:
     QString m_measured;
     bool m_typed = false;
+    NameList *m_names;
 };
 
 /**
  * The fields at the pointer while a shape is drawn, SCR-SKETCH-01.E4: typing replaces the size that the mouse gives, Tab goes to the
- * next one and Enter accepts. Why a size cannot be is said under them.
+ * next one and Enter accepts. Why a size cannot be is said under them, and else what a formula comes to.
  */
 class SketchValues : public QFrame {
     Q_OBJECT
@@ -61,14 +71,25 @@ public:
     /** Fields over a view, for a project. Both must live as long. */
     SketchValues(Project &project, QWidget &view, bool needsWindow);
 
+    /** The ID of the sketch that the sizes are for, whose names count in formulas. */
+    void setOwner(const QString &sketch) { m_owner = sketch; }
     /** Offers these sizes; nothing that was typed stays, unless they are the same as before. */
     void offer(const QList<SketchShape::Size> &sizes);
     /** Forgets what was typed. */
     void forget();
     /** Shows what the sizes are by the mouse. Those that it does not know yet are empty. */
     void measure(const std::vector<double> &sizes);
-    /** What was typed into a field: millimetres, or a number; nothing when that was nothing or cannot be read. */
-    std::optional<double> typed(int field) const;
+    /** The whole number that was typed into a field for one; nothing when that was nothing or cannot be read. */
+    std::optional<int> count(int field) const;
+    /** What was typed into a field, for a command: millimetres, or a formula; null when that was nothing or cannot be read. */
+    QJsonValue size(int field) const;
+    /** The new parameters that the sizes need, as the argument `create` of the command that uses them. */
+    QJsonArray created() const { return createArgument(m_create); }
+    /**
+     * Asks for the values of names that nobody has made yet (R-PRM-006 C4). To be called before typed sizes are used.
+     * @return false when somebody cancelled; the text is still there then, and nothing may be drawn
+     */
+    bool askForNames();
     /** Whether something was typed into any field, and into all. */
     bool isTyped() const;
     bool isAllTyped() const;
@@ -106,16 +127,26 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
 
 private:
+    /** What was typed into a field. */
+    struct Typed {
+        QJsonValue value; ///< As size() gives it, or a whole number.
+        QStringList unknown;
+    };
+
     void read();
+    QString readSize(int field);
     void place();
     void placeLater();
 
     Project &m_project;
     QList<SketchShape::Size> m_sizes;
     QList<SizeField *> m_fields;
-    std::vector<std::optional<double>> m_typed;
+    std::vector<Typed> m_typed;
+    QList<NewParameter> m_create; ///< What somebody gave for new names in the fields.
+    QString m_owner;
     QFormLayout *m_form;
     QLabel *m_reason;
     QString m_problem;
+    QString m_results; ///< What the formulas come to.
     QPointF m_pointer;
 };

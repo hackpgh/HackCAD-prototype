@@ -1,64 +1,30 @@
 #include "value_field.h"
 
 #include "interface_scale.h"
-#include "screen_part.h"
+#include "name_list.h"
+#include "new_parameter_dialog.h"
+#include "popups.h"
 #include "theme.h"
+#include "uses_popup.h"
+#include "value_dialog.h"
 
 #include <QAccessible>
 #include <QFocusEvent>
-#include <QFrame>
 #include <QInputMethodEvent>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QContextMenuEvent>
 #include <QLineEdit>
-#include <QListWidget>
+#include <QMenu>
+#include <QMetaMethod>
 #include <QPainter>
-#include <QRegularExpression>
-#include <QScreen>
-#include <QScrollBar>
+#include <QPointer>
 #include <QStringList>
 #include <QTextCharFormat>
 #include <QVBoxLayout>
 
 #include <algorithm>
-#include <optional>
-
-namespace {
-
-constexpr int MOST_NAMES = 8; ///< How many names the list shows at once.
-
-/** A formula without the = that may stand before it. */
-QString bare(const QString &formula) {
-    const auto text = formula.trimmed();
-    return text.startsWith(QLatin1Char('=')) ? text.mid(1).trimmed() : text;
-}
-
-/** Whether a formula is a number without a unit, such as 2, 3/4 or -1 1/2. */
-bool isPlainNumber(const QString &formula) {
-    static const QRegularExpression number(QStringLiteral("^[-+]?[\\d.,]+([ ]+\\d+)?(\\s*/\\s*\\d+)?$"));
-    return number.match(formula).hasMatch();
-}
-
-/** Whether a formula is a number with or without a unit: no more than one value, and nothing to work out. */
-bool isNumber(const QString &formula) {
-    static const QRegularExpression unit(QStringLiteral("\\s*([\\p{L}°\"'′″]+)$"));
-    auto number = formula;
-    return isPlainNumber(number.remove(unit));
-}
-
-/** The parameter name that is being typed before the cursor; nothing when there is none to offer. */
-std::optional<QString> wordBefore(const QString &before) {
-    static const QRegularExpression last(QStringLiteral("[\\p{L}_][\\p{L}\\p{M}\\p{N}_]*(\\.[\\p{L}\\p{M}\\p{N}_]*)?$"));
-    static const QRegularExpression afterNumber(QStringLiteral("[\\d.]\\s*$")); // what follows a number is a unit
-    const auto match = last.match(before);
-    if (!match.hasMatch())
-        return before.trimmed() == QLatin1StringView("=") ? std::optional(QString()) : std::nullopt;
-    if (before.left(match.capturedStart()).contains(afterNumber))
-        return {};
-    return match.captured();
-}
-
-} // namespace
+#include <utility>
 
 /** The line itself, which has a red border and a red mark under the place at fault. */
 class ValueField::Line : public QLineEdit {
@@ -110,14 +76,20 @@ private:
 };
 
 ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
-    : QWidget(parent), m_project(project), m_kind(kind), m_line(new Line), m_below(new QLabel), m_names(new QListWidget(this)),
-      m_hover(new QFrame(this)), m_other(new QLabel), m_uses(new QLabel) {
+    : QWidget(parent), m_project(project), m_kind(kind), m_line(new Line), m_below(new QLabel) {
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*layout, 6);
     layout->addWidget(m_line);
     layout->addWidget(m_below);
     setFocusProxy(m_line);
+    // Only now: setFocusProxy() of a widget that has popups already cuts the line off from what Tab goes to next.
+    m_names = new NameList(*m_line, [this] {
+        auto names = namesFor(m_project, m_owner);
+        names.removeIf([this](const NameShown &one) { return one.value.id == m_owner; }); // it cannot be made from itself
+        return names;
+    }, this);
+    m_hover = new UsesPopup(project, *this);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 
     m_line->setObjectName(QLatin1StringView("SCR-PARAM-02.E1"));
@@ -127,32 +99,11 @@ ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
     m_below->setObjectName(QLatin1StringView("SCR-PARAM-02.E3"));
     m_below->hide();
 
-    // Both stand over the window, and never take the keys from the line.
-    for (QWidget *popup : {static_cast<QWidget *>(m_names), static_cast<QWidget *>(m_hover)}) {
-        popup->setWindowFlags(Qt::ToolTip | Qt::WindowDoesNotAcceptFocus);
-        popup->setAttribute(Qt::WA_ShowWithoutActivating);
-        popup->setFocusPolicy(Qt::NoFocus);
-        popup->hide();
-    }
-    nameScreenPart(*m_names, QLatin1StringView("SCR-PARAM-02.E2"), tr("Parameters"));
-    m_names->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    m_names->setTextElideMode(Qt::ElideRight);
-    m_names->setUniformItemSizes(true);
-    connect(m_names, &QListWidget::itemClicked, this, &ValueField::insert);
-
-    m_hover->setFrameShape(QFrame::StyledPanel);
-    m_hover->setAutoFillBackground(true);
-    auto *lines = new QVBoxLayout(m_hover);
-    setScaledMargins(*lines, 10, 8, 10, 8);
-    setScaledSpacing(*lines, 6);
-    for (auto *label : {m_other, m_uses}) {
-        label->setTextFormat(Qt::PlainText);
-        label->setWordWrap(true);
-        lines->addWidget(label);
-    }
-    m_other->setObjectName(QLatin1StringView("SCR-PARAM-02.E5"));
-    m_uses->setObjectName(QStringLiteral("otherUses"));
-
+    connect(m_names, &NameList::inserted, this, [this] {
+        typed();
+        m_names->hide();
+    });
+    connect(m_hover, &UsesPopup::wanted, this, &ValueField::showHover);
     connect(m_line, &QLineEdit::textEdited, this, &ValueField::typed);
     connect(&project, &Project::unitsChanged, this, &ValueField::follow);
     connect(&project, &Project::changed, this, &ValueField::follow);
@@ -160,20 +111,44 @@ ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
 
 QLineEdit *ValueField::line() const { return m_line; }
 
-FormulaResult ValueField::read(const QString &text) const { return readFormula(m_project, text, m_kind, m_owner); }
+FormulaResult ValueField::read(const QString &text, const QList<NewParameter> &create) const {
+    return readFormula(m_project, text, m_kind, m_owner, create);
+}
 
 void ValueField::setFormula(const QString &formula) {
     m_formula = m_former = formula;
+    m_create.clear();
+    m_line->setReadOnly(false);
     restore();
 }
 
-void ValueField::setOwner(const QString &id) {
+void ValueField::setOwner(const QString &id, const QString &field) {
     m_owner = id;
+    m_field = field;
     follow();
+}
+
+void ValueField::setLabel(const QString &label) {
+    m_label = label;
+    m_line->setAccessibleName(label);
+}
+
+void ValueField::showMeasured(const QString &size) {
+    setFormula({});
+    m_line->setReadOnly(true);
+    m_line->setObjectName(QLatin1StringView("SCR-PARAM-02.E1"));
+    m_line->setText(QLatin1Char('(') + size + QLatin1Char(')'));
+    QPalette grey;
+    grey.setColor(QPalette::Text, grey.color(QPalette::PlaceholderText));
+    m_line->setPalette(grey);
+    m_line->setToolTip(tr("This only shows the size. It follows the drawing"));
+    m_line->setAccessibleDescription(m_line->toolTip());
 }
 
 /** Shows what the project has now. What somebody is typing stays. */
 void ValueField::follow() {
+    if (m_line->isReadOnly())
+        return;
     for (const auto &parameter : readParameters(m_project))
         if (parameter.id == m_owner) {
             m_formula = m_former = parameter.text;
@@ -196,6 +171,7 @@ void ValueField::restore() {
     m_names->hide();
     m_problem.clear();
     m_line->setWrong(false);
+    m_line->setToolTip({});
     if (!m_editing) {
         showRest();
         return;
@@ -226,12 +202,7 @@ void ValueField::showRest() {
         return;
     }
     const auto names = namesIn(formula, namesFor(m_project, m_owner));
-    if (isPlainNumber(formula))
-        m_line->setText(result.shown);
-    else if (isNumber(formula))
-        m_line->setText(formula);
-    else
-        m_line->setText(formula + QStringLiteral(" = ") + result.shown);
+    m_line->setText(atRest(formula, result));
     m_line->setCursorPosition(0); // the beginning shows when it is too long
     if (names.isEmpty())
         return;
@@ -284,6 +255,7 @@ void ValueField::showProblem(const FormulaResult &result, bool say) {
 
 void ValueField::refuse(const QString &reason) {
     m_formula = m_former;
+    m_create.clear();
     m_edited = true;
     FormulaResult result;
     result.reason = reason;
@@ -292,8 +264,8 @@ void ValueField::refuse(const QString &reason) {
 
 /** Shows the formula instead of the value. */
 void ValueField::startEditing() {
-    m_hover->hide();
-    if (m_editing)
+    m_hover->stop();
+    if (m_editing || m_line->isReadOnly())
         return;
     m_editing = true;
     m_line->setObjectName(QLatin1StringView("SCR-PARAM-02.E1"));
@@ -305,14 +277,17 @@ void ValueField::stopEditing() {
     m_names->hide();
     if (!m_editing)
         return;
-    const bool good = accept();
+    const bool good = accept(false);
     m_editing = false;
     if (good)
         restore();
 }
 
-/** Takes what was typed; false when it has no value. A text that nobody changed is never read, because it is in use. */
-bool ValueField::accept() {
+/**
+ * Takes what was typed; false when it has no value. A text that nobody changed is never read, because it is in use. Only Enter asks
+ * for the value of a new name: who leaves a mistyped one must not find a parameter of that name later.
+ */
+bool ValueField::accept(bool entered) {
     m_names->hide();
     if (!m_edited)
         return true;
@@ -321,18 +296,48 @@ bool ValueField::accept() {
         restore();
         return true;
     }
-    const auto result = read(text);
-    if (!result.reason.isEmpty()) {
-        showProblem(read(m_line->text()), true);
+    auto result = read(text);
+    if (result.reason.isEmpty())
+        return use(text, {});
+    if (entered && m_asks && !result.unknown.isEmpty())
+        return ask(text, result);
+    result = read(m_line->text()); // where the reason is in the text as it stands there
+    if (m_asks)
+        result.reason = whyNotYet(result);
+    showProblem(result, true);
+    return false;
+}
+
+/** Asks for the values of the new names in a text, and uses it with them. */
+bool ValueField::ask(const QString &text, const FormulaResult &result) {
+    FormulaResult why;
+    const auto names = kindsOfUnknown(m_project, text, m_kind, m_owner, why);
+    if (names.isEmpty()) { // no value of theirs would help
+        showProblem(why.reason.isEmpty() ? result : why, true);
         return false;
     }
+    showProblem(result, false); // what is wrong while the question is there, and after Esc
+    const QPointer<ValueField> here(this);
+    const auto given = askForNames(m_project, {names, text, m_kind, m_owner, names.size() == 1 ? m_former : QString()}, *m_line);
+    if (!here)
+        return false;
+    m_line->setFocus();
+    return given && use(text, *given);
+}
+
+/** Puts a formula to use; false when the project does not take it. */
+bool ValueField::use(const QString &text, const QList<NewParameter> &create) {
     m_edited = false;
     m_former = m_formula;
     m_formula = text;
-    showProblem(result, false);
+    m_create = create;
+    showProblem(read(text, create), false);
+    const QPointer<ValueField> here(this);
     emit formulaChanged(text); // whoever gets it may call refuse()
-    return m_problem.isEmpty();
+    return here && m_problem.isEmpty();
 }
+
+bool ValueField::enter(bool asks) { return accept(asks); }
 
 /** Works out what is in the line. A problem is only shown when somebody already wanted to use the text. */
 void ValueField::typed() {
@@ -342,49 +347,8 @@ void ValueField::typed() {
         showProblem(result, false);
     else
         showResult(result);
-    offer();
-}
-
-/** Lists the parameters whose names begin with the word before the cursor. */
-void ValueField::offer() {
-    m_names->clear();
-    const auto word = wordBefore(m_line->text().left(m_line->cursorPosition()));
-    if (word) {
-        for (const auto &[name, parameter] : namesFor(m_project, m_owner)) {
-            if (parameter.id == m_owner || !name.startsWith(*word, Qt::CaseInsensitive))
-                continue;
-            const auto value = parameter.result.shown;
-            auto *item = new QListWidgetItem(name + QStringLiteral("   ") + value, m_names);
-            item->setData(Qt::UserRole, name);
-            item->setData(Qt::AccessibleTextRole, QString(name + QStringLiteral(", ") + value));
-        }
-    }
-    if (!m_names->count() || !m_editing) {
-        m_names->hide();
-        return;
-    }
-    m_names->setCurrentRow(0);
-    const int frame = 2 * m_names->frameWidth();
-    const int bar = m_names->count() > MOST_NAMES ? m_names->verticalScrollBar()->sizeHint().width() : 0;
-    const int widest = std::min(m_names->sizeHintForColumn(0) + frame + bar + 4, 2 * m_line->width());
-    m_names->setFixedSize(std::max(m_line->width(), widest),
-                          m_names->sizeHintForRow(0) * std::min(m_names->count(), MOST_NAMES) + frame);
-    place(*m_names);
-}
-
-/** Puts the chosen name in the place of the word before the cursor. */
-void ValueField::insert() {
-    const auto *item = m_names->currentItem();
-    const auto word = wordBefore(m_line->text().left(m_line->cursorPosition()));
-    m_names->hide();
-    if (!item || !word)
-        return;
-    const auto name = item->data(Qt::UserRole).toString();
-    const auto from = m_line->cursorPosition() - int(word->size());
-    m_line->setSelection(from, int(word->size()));
-    m_line->insert(name);
-    typed();
-    m_names->hide();
+    if (m_editing)
+        m_names->offer();
 }
 
 /** Shows a value's other unit and where else its parameters are used. */
@@ -402,88 +366,83 @@ void ValueField::showHover() {
         add((result.exact.isEmpty() ? QString() : QStringLiteral("≈ ")) + result.shown);
     add(result.exact);
     add(result.other);
-    m_other->setText(others.join(QLatin1Char('\n')));
-    m_other->setVisible(!others.isEmpty());
+    m_hover->fill(others.join(QLatin1Char('\n')), otherUses(m_project, formula, m_owner, m_field));
+    m_hover->showAt(onScreen(*m_line));
+}
 
-    QStringList uses;
-    const auto known = namesFor(m_project, m_owner);
-    const auto names = namesIn(formula, known);
-    for (const auto &[name, parameter] : known) {
-        if (!names.contains(name))
-            continue;
-        QStringList places;
-        for (const auto &use : parameter.uses)
-            if (use.id != m_owner && !places.contains(use.name))
-                places << use.name;
-        uses << name + QStringLiteral(": ") + (places.isEmpty() ? tr("no other use") : places.join(QStringLiteral(", ")));
+/** The name in the formula when that is all there is in it, and it stands for a parameter; otherwise empty. */
+QString ValueField::onlyName() const {
+    const auto formula = bare(m_formula);
+    const auto names = namesIn(formula, namesFor(m_project, m_owner));
+    return names.size() == 1 && names.first() == formula ? formula : QString();
+}
+
+/** What can be done with the value: the menu of any text field, and more. */
+void ValueField::showMenu(const QPoint &at) {
+    QPointer<QMenu> menu = m_line->createStandardContextMenu();
+    menu->setObjectName(QStringLiteral("valueMenu"));
+    menu->setToolTipsVisible(true);
+    if (m_asks) {
+        menu->addSeparator();
+        const auto name = onlyName();
+        auto *make = menu->addAction(tr("Make parameter…"), this, &ValueField::makeParameter);
+        make->setObjectName(QStringLiteral("makeParameter"));
+        const auto why = m_line->isReadOnly()                    ? tr("This size only measures")
+                         : !name.isEmpty()                       ? tr("It is the parameter %1 already").arg(name)
+                         : m_line->text().trimmed().isEmpty()    ? tr("Type a value first")
+                         : m_edited || !m_problem.isEmpty()      ? tr("Press Enter first, so that the value is in use")
+                                                                 : QString();
+        make->setEnabled(why.isEmpty());
+        make->setToolTip(why);
+        auto *change = menu->addAction(name.isEmpty() ? tr("Change the parameter…") : tr("Change %1…").arg(QString(name).replace(QLatin1Char('&'), QStringLiteral("&&"))));
+        change->setObjectName(QStringLiteral("changeParameter"));
+        change->setEnabled(!name.isEmpty());
+        change->setToolTip(name.isEmpty() ? tr("The value is not from one parameter") : tr("For all places where it is used"));
+        connect(change, &QAction::triggered, this, [this, name] { changeParameter(m_project, name, m_owner, *m_line); });
+        auto *uses = menu->addMenu(tr("Show uses"));
+        uses->setObjectName(QStringLiteral("showUses"));
+        const auto all = otherUses(m_project, bare(m_formula), m_owner, m_field);
+        fillWithUses(*uses, m_project, all);
     }
-    m_uses->setText(uses.join(QLatin1Char('\n')));
-    m_uses->setVisible(!uses.isEmpty());
-    if (others.isEmpty() && uses.isEmpty())
+    menu->setAttribute(Qt::WA_DeleteOnClose);
+    menu->popup(at);
+}
+
+/** Makes a parameter of the value and uses it here, as one undo step. */
+void ValueField::makeParameter() {
+    const auto formula = bare(m_formula);
+    const auto result = read(m_formula);
+    const QPointer<ValueField> here(this);
+    const auto made = askForName(m_project, {m_label, formula, atRest(formula, result), result.kind}, *m_line);
+    if (!here || !made)
         return;
-    m_hover->setFixedWidth(std::max(m_line->width(), scaled(150)));
-    m_hover->adjustSize();
-    place(*m_hover);
-}
-
-/** Shows a popup below the line, or above it when there is no room below. */
-void ValueField::place(QWidget &popup) const {
-    const auto line = QRect(m_line->mapToGlobal(QPoint()), m_line->size());
-    const auto room = m_line->screen()->availableGeometry();
-    const auto size = popup.size();
-    int y = line.bottom() + 3;
-    if (y + size.height() > room.bottom() && line.top() - 2 - size.height() >= room.top())
-        y = line.top() - 2 - size.height();
-    popup.move(std::clamp(line.left(), room.left(), std::max(room.left(), room.right() - size.width())), y);
-    popup.show();
-    popup.raise();
-    // It does not move along when the window does.
-    m_line->window()->removeEventFilter(const_cast<ValueField *>(this));
-    m_line->window()->installEventFilter(const_cast<ValueField *>(this));
-}
-
-void ValueField::hidePopups() {
-    m_names->hide();
-    m_hover->hide();
+    use(made->name, made->isThere ? QList<NewParameter>() : QList<NewParameter>{{made->name, formula, result.kind}});
+    if (!m_editing && m_problem.isEmpty())
+        restore();
 }
 
 void ValueField::hideEvent(QHideEvent *event) {
-    hidePopups();
+    m_names->hide();
+    m_hover->stop();
     QWidget::hideEvent(event);
 }
 
 /** Deals with a key; false when the line shall. */
 bool ValueField::pressed(int key) {
-    const bool offered = m_names->isVisible();
-    const int row = m_names->currentRow();
-    switch (key) {
-    case Qt::Key_Down:
-    case Qt::Key_Up:
-        if (offered)
-            m_names->setCurrentRow((row + (key == Qt::Key_Down ? 1 : m_names->count() - 1)) % m_names->count());
-        return offered;
-    case Qt::Key_Tab:
-        if (offered)
-            insert();
-        return offered; // otherwise it moves on, and that accepts
-    case Qt::Key_Return:
-    case Qt::Key_Enter:
-        if (offered && m_names->currentItem()) {
-            const auto name = m_names->currentItem()->data(Qt::UserRole).toString();
-            if (wordBefore(m_line->text().left(m_line->cursorPosition())) != name) { // a whole name needs no second Enter
-                insert();
-                return true;
-            }
-        }
-        if (!m_edited)
-            return false; // a dialog may take it for its button
-        accept();
+    if (m_names->pressed(key))
         return true;
+    switch (key) {
+    case Qt::Key_Return:
+    case Qt::Key_Enter: {
+        static const auto signal = QMetaMethod::fromSignal(&ValueField::entered);
+        const bool heard = isSignalConnected(signal);
+        if (!m_edited && !heard)
+            return false; // a dialog may take it for its button
+        if (accept(true))
+            emit entered();
+        return true;
+    }
     case Qt::Key_Escape:
-        if (offered) {
-            m_names->hide();
-            return true;
-        }
         if (!m_edited)
             return false;
         restore();
@@ -494,22 +453,22 @@ bool ValueField::pressed(int key) {
 }
 
 bool ValueField::eventFilter(QObject *object, QEvent *event) {
-    if (object != m_line) {
-        if (event->type() == QEvent::Move || event->type() == QEvent::Resize || event->type() == QEvent::WindowDeactivate)
-            hidePopups();
+    if (object != m_line)
         return QWidget::eventFilter(object, event);
-    }
     switch (event->type()) {
     case QEvent::FocusIn:
+        m_gotFocus = !m_editing && static_cast<QFocusEvent *>(event)->reason() == Qt::MouseFocusReason;
         startEditing();
         break;
     case QEvent::FocusOut:
         // The text's own menu and another window only borrow the keys.
         if (static_cast<QFocusEvent *>(event)->reason() == Qt::PopupFocusReason ||
-            static_cast<QFocusEvent *>(event)->reason() == Qt::ActiveWindowFocusReason)
-            hidePopups();
-        else
+            static_cast<QFocusEvent *>(event)->reason() == Qt::ActiveWindowFocusReason) {
+            m_names->hide();
+            m_hover->stop();
+        } else {
             stopEditing();
+        }
         break;
     case QEvent::ShortcutOverride: // Esc and Enter are ours before they are the window's
     case QEvent::KeyPress: {
@@ -523,12 +482,30 @@ bool ValueField::eventFilter(QObject *object, QEvent *event) {
             return true;
         break;
     }
+    case QEvent::ContextMenu:
+        showMenu(static_cast<QContextMenuEvent *>(event)->globalPos());
+        return true;
+    case QEvent::Enter:
+        if (!m_editing)
+            m_hover->begin();
+        break;
     case QEvent::ToolTip:
+        if (m_line->isReadOnly())
+            break;
         showHover();
         return true;
     case QEvent::Leave:
+        m_hover->leave();
+        break;
     case QEvent::MouseButtonPress:
-        m_hover->hide();
+        m_hover->stop();
+        m_fromRest = std::exchange(m_gotFocus, false);
+        break;
+    case QEvent::MouseButtonDblClick: // on "wall = 2 mm" it is for wall; in the text it chooses a word as ever
+        if (const auto name = onlyName(); m_fromRest && !m_edited && m_asks && !name.isEmpty()) {
+            QMetaObject::invokeMethod(this, [this, name] { changeParameter(m_project, name, m_owner, *m_line); }, Qt::QueuedConnection);
+            return true;
+        }
         break;
     default:
         break;

@@ -345,7 +345,7 @@ void ParametersPanelTest::theMenuSaysWhyNot() {
     QCOMPARE(shown.action("deleteParameter")->toolTip(), u"Choose one value first"_s);
     QVERIFY(shown.action("copySet")->isEnabled());
     const auto *add = shown.panel.findChild<QPushButton *>(u"SCR-PARAM-01.E1"_s);
-    QVERIFY(!add->isEnabled() && !add->toolTip().isEmpty());
+    QVERIFY(add->isEnabled() && !add->toolTip().isEmpty());
 }
 
 void ParametersPanelTest::theMenuComesWithAKey() {

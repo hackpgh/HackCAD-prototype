@@ -9,6 +9,7 @@
 #include "core/params/names.h"
 
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -18,6 +19,9 @@ namespace core::params {
 
 /** The shortest and the longest length that a setting can have: `length` in hc_schema.json. */
 inline constexpr double SHORTEST = 0.001, LONGEST = 1e6;
+
+/** Why a setting cannot have such a length. */
+inline constexpr const char *OUT_OF_RANGE = "must be more than 0.001 mm and at most 1 km";
 
 /** The unit that a project's plain numbers are typed in: inches in both inch units. */
 Units typed_in(const Model &model);
@@ -45,11 +49,15 @@ struct Use {
     std::string id;    ///< Of the parameter or the feature.
     std::string field; ///< Of a feature, such as `distance`; empty for a parameter.
     std::string name;  ///< What people see, such as `Extrude 3`.
+    std::string label; ///< The field as people read it, such as `distance` or `diameter of Circle 2`; empty for a parameter.
     std::string part;  ///< The ID of the part that it is in; empty for the project.
 };
 
 /** Where the parameter, or the value from outside, with an ID is used (Names::meaning()): other parameters in their order, then features in theirs, a place for each field. */
 std::vector<Use> uses(const Model &model, std::string_view id);
+
+/** The same for everything that is used, by ID; to look at many, this works out what the names stand for only once. */
+std::map<std::string, std::vector<Use>, std::less<>> all_uses(const Model &model);
 
 /** The value of a setting from its formula (`{"formula", "typed"}`) as a field of a kind takes it; `scope` is the ID of its part. */
 Result field_value(const Names &names, std::string_view scope, const json::Value &formula, Kind field);

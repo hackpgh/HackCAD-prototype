@@ -21,6 +21,16 @@
     },
     "not_in_mockup": []
   },
+  "DLG-PARAM-01": {
+    "title": "New parameter",
+    "clauses": {
+      "E1": "Question | \"r_side is new. Value?\" | directly under the value field",
+      "E2": "Value field | pre-filled with the size the field had before | accepts a number, a unit or a formula; for Make parameter it is a text, because the size does not change, with \"3 sizes will use it\" below it when there are several",
+      "E3": "Name field | shown for Make parameter: the suggested name, such as corner_radius from \"Corner radius\" | editable",
+      "E4": "Create and Cancel | fixed labels | Create is the default; Cancel returns to the field; without a value or a name it says \"Give r_side a value first\" or \"Give it a name first\""
+    },
+    "not_in_mockup": []
+  },
   "DLG-PARAM-02": {
     "title": "Delete a parameter in use",
     "clauses": {
@@ -110,16 +120,16 @@
   "SCR-PARAM-01": {
     "title": "Parameters panel",
     "clauses": {
-      "E1": "+ Add button | fixed label | opens an empty row in the selected group with the name field focused",
-      "E2": "Parameter row | name, value field (SCR-PARAM-02), result in project units, and the number of features that use it | Enter accepts and opens the next row; Tab moves between fields",
+      "E1": "+ Add button | fixed label | opens an empty row in the selected group with the name field focused; its hover text is \"Type a name, Enter, a value, Enter\"",
+      "E2": "Parameter row | name, value field (SCR-PARAM-02), result in project units, and the number of features that use it | Enter in a new row goes from the name to the value, then accepts and opens the next empty row; Enter in another row accepts; Tab goes to the next field or row; only one row has fields at a time, and the field covers Value and Result",
       "E3": "Yes/no row | a name and a Yes / No switch | created by typing yes or no as the value",
       "E4": "Scope headings | Project first, then each part that has its own by its name, Printer, Material and Library parts; below the last two a heading per part | only scopes that have values; collapsible; read-only scopes show a lock",
-      "E5": "Group headings | named by the member, such as System and Bin | drag a row to another group; a group's menu has Rename, Copy set and Remove group",
+      "E5": "Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group",
       "E6": "Where it lives link | on printer and material rows: \"From Prusa MK4\" | opens the printer profile or the stock",
-      "E7": "Search field | \"Find a parameter\" | filters by name",
-      "E8": "Variants tab | beside Values | opens SCR-PARAM-03",
+      "E7": "Search field | \"Find a parameter\" | filters by name; with no hit the list says: No name has \"rale\" in it",
+      "E8": "Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants",
       "E9": "Done button | fixed label | closes the panel",
-      "E10": "Uses list | on hover or on the count: \"Width of Sketch 1, Extrude 2 distance\" | a click goes to that use",
+      "E10": "Uses list | after half a second on the count, or Show uses in the menu: \"Width of Sketch 1, Extrude 2 distance\" | a click goes to that use",
       "E11": "More button | \"More ▾\" | the menu of I2 for the chosen rows",
       "E12": "Paste set button | \"Paste set…\" | opens DLG-PARAM-03 with the set on the clipboard; when there is none, a red line below the list says \"This isn't a set of parameters\""
     },
@@ -129,9 +139,9 @@
     "title": "Value field",
     "clauses": {
       "E1": "Text | a number, a number with a unit, or a formula; a leading = is optional when a formula is typed | the typed text is kept and shown again when the field is opened",
-      "E2": "Suggestion list | matching parameters with their values, such as \"wall 2 mm\" | opens on = or the first letter; ↑ ↓ choose, Tab or Enter inserts",
+      "E2": "Suggestion list | matching parameters with their values, such as \"wall 2 mm\" | opens on = or the first letter; names that begin with the letters come first, then those that contain them; ↑ ↓ choose, Tab or Enter inserts; one that only contains the letters has to be chosen with ↓ first; the list moves with the field and never covers it",
       "E3": "Result | the worked-out value after a formula, such as \"= 85 mm\" | updates while typing",
-      "E4": "Purple value | name = value for a single parameter; the formula with its value otherwise | shown when the field is not being edited; hover shows the parameter's other uses",
+      "E4": "Purple value | name = value for a single parameter; the formula with its value otherwise | shown when the field is not being edited; half a second of hovering shows the parameter's other uses, and a click on one goes there; a double-click changes the parameter",
       "E5": "Other unit | the value in the other unit system | on hover"
     },
     "not_in_mockup": []

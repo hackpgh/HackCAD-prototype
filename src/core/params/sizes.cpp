@@ -1,0 +1,122 @@
+#include "core/params/sizes.h"
+
+#include "core/params/edits.h"
+#include "core/sketch/commands.h"
+#include "core/sketch/measure.h"
+#include "core/sketch/solver.h"
+#include "core/sketch/words.h"
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+#include <utility>
+
+namespace core::params {
+namespace {
+
+constexpr double DEGREE = std::numbers::pi / 180;
+
+/** The drawing of a sketch feature; nothing for another one, and for one that cannot be read. */
+std::optional<sketch::Sketch> drawing(const Feature &feature) {
+    if (feature.type != "sketch")
+        return std::nullopt;
+    auto read = sketch::from_json(feature.params);
+    auto *sketch = std::get_if<sketch::Sketch>(&read);
+    return sketch ? std::optional(std::move(*sketch)) : std::nullopt;
+}
+
+} // namespace
+
+Kinds::Kinds(const Feature &feature) {
+    const auto rules = feature.type == "sketch" ? feature.params.find("constraints") : feature.params.end();
+    const auto *list = rules == feature.params.end() ? nullptr : rules->second.as<json::Array>();
+    if (!list)
+        return;
+    for (const auto &rule : *list) {
+        const auto *type = rule.member("type"), *id = rule.member("id");
+        if (type && id && type->as<std::string>() && *type->as<std::string>() == "angle" && id->as<std::string>())
+            angles_.insert(*id->as<std::string>());
+    }
+}
+
+Labels::Labels(const Feature &feature) {
+    if (const auto sketch = drawing(feature))
+        for (auto &[id, label] : sketch::labels(*sketch))
+            words_.emplace(id, std::move(label.said));
+}
+
+std::string Labels::said(const std::string &field) const {
+    const auto found = words_.find(field);
+    return found == words_.end() ? field : found->second;
+}
+
+bool fits(const Quantity &value) { return value.value > SHORTEST && value.value <= LONGEST; }
+
+std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::string, double> &sizes) {
+    if (feature.type != "sketch") {
+        Feature copy = feature;
+        for (const auto &[field, size] : sizes)
+            copy.params[field] = json::Value{size};
+        return copy;
+    }
+    auto sketch = drawing(feature);
+    if (!sketch)
+        return std::nullopt;
+    bool differs = false;
+    for (auto &rule : sketch->constraints) {
+        const auto found = sizes.find(rule.id);
+        if (found == sizes.end() || !rule.value || !rule.driving)
+            continue;
+        // The size says how far, and the sign to which side, which stays.
+        const double value = std::copysign(rule.type == "angle" ? found->second * DEGREE : found->second, *rule.value);
+        if (std::abs(value - *rule.value) < 1e-9)
+            continue;
+        rule.value = value;
+        differs = true;
+    }
+    if (!differs)
+        return std::nullopt;
+    auto solved = sketch::solve(*sketch);
+    if (solved.status == sketch::Status::solved)
+        sketch = std::move(solved.sketch);
+    sketch::measure(*sketch);
+    return sketch_commands::with_drawing(feature, *sketch);
+}
+
+std::optional<double> size_of(const Feature &feature, const std::string &field) {
+    if (const auto sketch = drawing(feature)) {
+        for (const auto &rule : sketch->constraints)
+            if (rule.id == field && rule.value && rule.driving)
+                return std::abs(rule.type == "angle" ? *rule.value / DEGREE : *rule.value);
+        return std::nullopt;
+    }
+    if (feature.type != "extrude" || (field != "width" && field != "depth" && field != "distance"))
+        return std::nullopt;
+    const auto found = feature.params.find(field);
+    const auto *size = found == feature.params.end() ? nullptr : found->second.as<double>();
+    return size ? std::optional(*size) : std::nullopt;
+}
+
+std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field) {
+    json::Value kept{json::Object{{"formula", {formula}}, {"typed", {std::string(typed_in(model) == Units::mm ? "mm" : "in")}}}};
+    const Names in_model(model);
+    if (const auto names = names_in(formula); field == Kind::length && names.size() == 1 && is_single_name(formula))
+        if (const auto *used = in_model.parameter(in_model.meaning(names.front(), part)); used && used->kind == Kind::number) {
+            // It is a length from now on (R-PRM-002 C5), unless a formula needs it as a number, where it counts in the
+            // units it was typed in anyway.
+            Model tried = model;
+            change(tried, place(tried, used->id), [](Parameter &p) { p.kind = Kind::length; });
+            settle(tried, {used->id});
+            if (lost(model, tried).empty())
+                model = std::move(tried);
+        }
+    const auto result = field_value(Names(model), part, kept, field);
+    if (const auto *problem = std::get_if<Problem>(&result))
+        return Refusal{problem->reason};
+    const auto &value = std::get<Quantity>(result);
+    if (!fits(value))
+        return Refusal{field == Kind::angle ? "must be more than 0\xC2\xB0" : OUT_OF_RANGE};
+    return Taken{std::move(kept), value.value};
+}
+
+} // namespace core::params

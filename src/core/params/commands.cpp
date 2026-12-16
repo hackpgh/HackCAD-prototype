@@ -1,7 +1,9 @@
 #include "core/params/commands.h"
 
 #include "core/params/edits.h"
+#include "core/params/reuse.h"
 #include "core/params/sets.h"
+#include "core/params/sizes.h"
 
 #include <algorithm>
 #include <memory>
@@ -280,6 +282,23 @@ std::vector<std::string> with_unsolved(const Model &model, std::vector<std::stri
 
 } // namespace
 
+std::variant<Begun, Refusal> begin(const Model &before, const json::Value &args) {
+    Begun begun{before, args};
+    const auto *create = args.member("create");
+    if (!create)
+        return begun;
+    for (const auto &wish : *create->as<json::Array>()) {
+        auto made = add_parameter(begun.model, wish);
+        if (auto *refused = std::get_if<Refusal>(&made))
+            return std::move(*refused);
+        begun.model = std::move(std::get<Applied>(made).model);
+    }
+    auto rest = *args.as<json::Object>();
+    rest.erase("create");
+    begun.args = json::Value{std::move(rest)};
+    return begun;
+}
+
 std::vector<Command> commands() {
     return {{"add_parameter", &add_parameter},
             {"edit_parameter", &edit_parameter},
@@ -288,7 +307,9 @@ std::vector<Command> commands() {
             {"move_parameter", &move_parameter},
             {"set_printer", &set_printer},
             {"set_stock", &set_stock},
-            {"paste_parameters", &paste_parameters}};
+            {"paste_parameters", &paste_parameters},
+            {"use_parameter", &use_parameter},
+            {"arrange_parameters", &arrange_parameters}};
 }
 
 std::optional<Refusal> rename_part(const Model &before, Model &model, const std::string &part) {
@@ -325,26 +346,12 @@ std::optional<Refusal> take_formulas(Model &model, std::string_view part, Featur
             feature.formulas.erase(name);
             continue;
         }
-        const json::Value kept{json::Object{{"formula", {*formula}}, {"typed", {std::string(typed_in(model) == Units::mm ? "mm" : "in")}}}};
-        const Names in_model(model);
-        if (const auto names = names_in(*formula); names.size() == 1 && is_single_name(*formula))
-            if (const auto *used = in_model.parameter(in_model.meaning(names.front(), part)); used && used->kind == Kind::number) {
-                // It is a length from now on (R-PRM-002 C5), unless a formula needs it as a number, where it counts in the
-                // units it was typed in anyway.
-                Model tried = model;
-                change(tried, place(tried, used->id), [](Parameter &p) { p.kind = Kind::length; });
-                settle(tried, {used->id});
-                if (lost(model, tried).empty())
-                    model = std::move(tried);
-            }
-        const auto result = field_value(Names(model), part, kept, Kind::length);
-        if (const auto *problem = std::get_if<Problem>(&result))
-            return Refusal{"`args." + name + "`: " + problem->reason};
-        const auto length = std::get<Quantity>(result).value;
-        if (!(length > SHORTEST && length <= LONGEST))
-            return Refusal{"`args." + name + "` must be more than 0.001 mm and at most 1 km"};
+        auto taken = take(model, part, *formula, Kind::length);
+        if (const auto *refused = std::get_if<Refusal>(&taken))
+            return Refusal{"`args." + name + "`" + (refused->reason == OUT_OF_RANGE ? " " : ": ") + refused->reason};
+        auto &[kept, length] = std::get<Taken>(taken);
         feature.params[name] = json::Value{length};
-        feature.formulas[name] = kept;
+        feature.formulas[name] = std::move(kept);
     }
     return std::nullopt;
 }

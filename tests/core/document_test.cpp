@@ -326,6 +326,19 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
                     command = commands::distance(feature.id, 1 + 0.001 * static_cast<double>(below(100000)));
             }
         }
+        // What chance could leave out comes now and then whatever it says: changes of rules, and sizes that share a parameter.
+        if (const auto name = "q" + std::to_string(texts.size()); texts.size() % 50 == 20 && !model->parameters.empty())
+            command = commands::make("arrange_parameters", R"({"parameters":[")" + model->parameters.back()->id + R"("],"group":"G","before":""})");
+        else if (texts.size() % 25 == 10) {
+            for (const auto &part : model->parts)
+                for (const auto &feature : part->features)
+                    if (feature->type == "sketch")
+                        command = change_of_rule(*feature, texts.size() % 2 == 0);
+        } else if (texts.size() % 50 == 45)
+            for (const auto &part : model->parts)
+                for (const auto &feature : part->features)
+                    if (feature->type == "extrude")
+                        command = commands::make("use_parameter", R"({"places":[{"feature":")" + feature->id + R"(","field":"depth"}],"name":")" + name + "\"}");
         // The first sketch that can be gets an edge, then that another source, and then its link is broken.
         if (const std::string wanted = projecting.empty() ? "" : projecting.front();
             !wanted.empty() && texts.size() > 300 && types.count(*json::parse(command)->member("type")->as<std::string>()))

@@ -8,6 +8,7 @@
 #include "core/sketch/edit.h"
 #include "core/sketch/fits.h"
 #include "core/sketch/shapes.h"
+#include "core/sketch/sizes.h"
 
 #include <functional>
 #include <string>
@@ -29,9 +30,10 @@ std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string
 /** A sketch feature with another drawing. */
 Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing);
 
-/** Puts what `change` makes of the sketch that `args.feature` names in its place. */
+/** Puts what `change` makes of the sketch that `args.feature` names in its place. `change` may fill `kept` with formulas for it. */
 std::variant<Applied, Refusal> with_sketch(const Model &before, const json::Value &args,
-                                           const std::function<std::variant<sketch::Sketch, Refusal>(const sketch::Sketch &)> &change);
+                                           const std::function<std::variant<sketch::Sketch, Refusal>(const sketch::Sketch &)> &change,
+                                           const Kept *kept = nullptr);
 
 /** What `draw_shape` and the view `sketch_shape` are to draw, from their arguments, which follow the schema. */
 std::variant<sketch::Request, Refusal> request_of(const json::Value &args);

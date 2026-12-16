@@ -186,6 +186,8 @@ public:
     std::optional<QByteArray> query(const QString &view, const QByteArray &arguments = "{}", QString *reason = nullptr) const;
 
 public slots:
+    /** Asks the window to show the place where a value is used: a parameter in its list, or the field of a feature. */
+    void showPlace(const QString &id, const QString &field) { emit placeWanted(id, field); }
     /** Takes back the last step. */
     void undo();
     /** Brings back the step that was undone last. */
@@ -198,6 +200,8 @@ signals:
     void opened();
     /** Features came or changed, and others went; comes before changed(). */
     void featuresChanged(const QStringList &changed, const QStringList &removed);
+    /** Somebody wants to see where a value is used: the ID of a parameter or a feature, and the field in it. */
+    void placeWanted(const QString &id, const QString &field);
     /** The document, or what can be undone, is different. */
     void changed();
     /** units() is different; comes before changed(). */

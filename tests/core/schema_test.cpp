@@ -38,6 +38,8 @@ const std::pair<std::string, std::string> EXAMPLES[] = {
     {"add_parameter", R"({"name":"wall","formula":"2 mm"})"},
     {"edit_parameter", R"({"parameter":"parameter-1","formula":"3 mm"})"},
     {"rename_parameter", R"({"parameter":"parameter-1","name":"shell_t"})"},
+    {"arrange_parameters", R"({"parameters":["parameter-1"],"group":"Bin","before":""})"},
+    {"use_parameter", R"({"places":[{"feature":"extrude-1","field":"width"}],"name":"box_w"})"},
     {"move_parameter", R"({"parameter":"parameter-1","part":"part-1"})"},
     {"delete_parameter", R"({"parameter":"parameter-1"})"},
     {"paste_parameters", R"({"text":"{\"hackcadParameters\":1,\"name\":\"Set\",\"needs\":[],\"parameters\":[{\"name\":\"grid\",)"

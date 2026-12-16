@@ -22,5 +22,7 @@ public:
     QWidget *overView() const override;
 
 private:
+    void showPlace(const ModeHost &host, const QString &id, const QString &field);
+
     QPointer<ParametersPanel> m_panel; ///< The view deletes it.
 };

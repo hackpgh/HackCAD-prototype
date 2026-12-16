@@ -128,7 +128,8 @@ void ScreensTest::everyScreenMatchesItsClauses() {
                 const auto path = [&](const QString &what) { return pictures.filePath(screen.id + u' ' + other + what + u".png"_s); };
                 for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
                     useTheme(theme);
-                    pictureOf(openScreen(screen.id, other)).save(path(theme == Theme::Light ? u""_s : theme == Theme::Dark ? u" dark"_s : u" high contrast"_s));
+                    if (!pictureOf(openScreen(screen.id, other)).save(path(theme == Theme::Light ? u""_s : theme == Theme::Dark ? u" dark"_s : u" high contrast"_s)))
+                        all.failures << screen.id + u' ' + other + u": no picture could be taken"_s;
                 }
                 useTheme(Theme::Light);
                 setInterfaceScale(200);

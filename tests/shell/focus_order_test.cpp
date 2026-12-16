@@ -70,6 +70,8 @@ struct Order : Opened {
             }
             at = at->nextInFocusChain();
         } while (at != first);
+        if (runs.size() > 1 && runs.first() == runs.last()) // the focus is in the middle of a region, so the walk began and ended in it
+            runs.removeLast();
         // the chain is a ring: begin it at the first stop of the toolbar or of the bar that takes its place
         for (qsizetype i = 0; i < runs.size(); ++i)
             if (runs[i] == u"toolbar"_s || runs[i] == u"sketchbar"_s) {

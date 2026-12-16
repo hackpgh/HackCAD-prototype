@@ -14,6 +14,7 @@
         { "$ref": "#/$defs/command:add_plane" },
         { "$ref": "#/$defs/command:add_rule" },
         { "$ref": "#/$defs/command:add_sketch" },
+        { "$ref": "#/$defs/command:arrange_parameters" },
         { "$ref": "#/$defs/command:attach_sketch" },
         { "$ref": "#/$defs/command:break_link" },
         { "$ref": "#/$defs/command:change_rule" },
@@ -40,7 +41,8 @@
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
         { "$ref": "#/$defs/command:set_type" },
-        { "$ref": "#/$defs/command:set_units" }
+        { "$ref": "#/$defs/command:set_units" },
+        { "$ref": "#/$defs/command:use_parameter" }
       ]
     },
     "envelope": {
@@ -108,7 +110,8 @@
             "part": { "$ref": "#/$defs/id" },
             "width": { "$ref": "#/$defs/length_or_formula" },
             "depth": { "$ref": "#/$defs/length_or_formula" },
-            "distance": { "$ref": "#/$defs/length_or_formula" }
+            "distance": { "$ref": "#/$defs/length_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
           }
         }
       }
@@ -328,7 +331,8 @@
             "feature": { "$ref": "#/$defs/id" },
             "width": { "$ref": "#/$defs/length_or_formula" },
             "depth": { "$ref": "#/$defs/length_or_formula" },
-            "distance": { "$ref": "#/$defs/length_or_formula" }
+            "distance": { "$ref": "#/$defs/length_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
           }
         }
       }
@@ -370,7 +374,8 @@
             "kind": { "$ref": "#/$defs/kind" },
             "group": { "type": "string" },
             "part": { "$ref": "#/$defs/id" },
-            "exposed": { "type": "boolean" }
+            "exposed": { "type": "boolean" },
+            "create": { "$ref": "#/$defs/create" }
           }
         }
       }
@@ -388,7 +393,41 @@
             "parameter": { "$ref": "#/$defs/id" },
             "formula": { "$ref": "#/$defs/formula" },
             "kind": { "$ref": "#/$defs/kind" },
-            "group": { "type": "string" }
+            "group": { "type": "string" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:use_parameter": {
+      "description": "Lets one parameter give the sizes in `places`, in one step (R-PRM-007): a new one called `name` with what the first place has now, or the one that `parameter` names. Refused when the sizes are of different kinds or are not equal.",
+      "properties": {
+        "type": { "const": "use_parameter" },
+        "args": {
+          "type": "object",
+          "required": ["places"],
+          "additionalProperties": false,
+          "properties": {
+            "places": { "$ref": "#/$defs/places" },
+            "name": { "$ref": "#/$defs/name" },
+            "parameter": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "command:arrange_parameters": {
+      "description": "Puts parameters of one scope in a group or in another order, in one step (R-PRM-005). With `group` they are in it from now on, in none when it is empty. With `before` they come before that parameter, or last when it is empty, in the order they had; without it they stay where they are.",
+      "properties": {
+        "type": { "const": "arrange_parameters" },
+        "args": {
+          "type": "object",
+          "required": ["parameters"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "parameters": { "$ref": "#/$defs/ids" },
+            "group": { "type": "string" },
+            "before": { "type": "string" }
           }
         }
       }
@@ -857,7 +896,7 @@
       }
     },
     "member_rule": {
-      "description": "A rule for items of the sketch `feature`. For `symmetric` the line comes last; `lock` without items holds everything that can still move; `equal` takes two or more. The types from `length` on are dimensions: `value` is their size in mm or radians, what they measure now without one; a distance above 0 stays on the side on which it is. With `measure` a dimension only shows its size. `remove` takes other rules out for it.",
+      "description": "A rule for items of the sketch `feature`. For `symmetric` the line comes last; `lock` without items holds everything that can still move; `equal` takes two or more. The types from `length` on are dimensions: `value` is their size, what they measure now without one; a distance above 0 stays on the side on which it is. With `measure` a dimension only shows its size. `remove` takes other rules out for it.",
       "type": "object",
       "required": ["feature", "type", "items"],
       "additionalProperties": false,
@@ -866,28 +905,30 @@
         "type": { "enum": ["coincident", "horizontal", "vertical", "parallel", "perpendicular", "tangent", "equal", "symmetric", "midpoint", "concentric", "collinear", "on", "lock",
           "length", "horizontal_distance", "vertical_distance", "distance", "radius", "diameter", "angle", "overall_length", "major_diameter", "minor_diameter"] },
         "items": { "$ref": "#/$defs/sketch_items" },
-        "value": { "type": "number" },
+        "value": { "$ref": "#/$defs/number_or_formula" },
         "measure": { "type": "boolean" },
-        "remove": { "$ref": "#/$defs/ids" }
+        "remove": { "$ref": "#/$defs/ids" },
+        "create": { "$ref": "#/$defs/create" }
       }
     },
     "changed_rule": {
-      "description": "Another size for the dimension `rule` of the sketch `feature`, in mm or radians; with `measure` it only shows its size from now on. `remove` takes other rules out for it.",
+      "description": "Another size for the dimension `rule` of the sketch `feature`; with `measure` it only shows its size from now on. `remove` takes other rules out for it.",
       "type": "object",
       "required": ["feature", "rule"],
       "additionalProperties": false,
       "properties": {
         "feature": { "$ref": "#/$defs/id" },
         "rule": { "$ref": "#/$defs/id" },
-        "value": { "type": "number" },
+        "value": { "$ref": "#/$defs/number_or_formula" },
         "measure": { "type": "boolean" },
-        "remove": { "$ref": "#/$defs/ids" }
+        "remove": { "$ref": "#/$defs/ids" },
+        "create": { "$ref": "#/$defs/create" }
       }
     },
     "coordinates": { "type": "array", "items": { "type": "number" } },
 
     "shape": {
-      "description": "A shape to draw in the sketch `feature`. `points` by shape: line start, end; arc start, on the way, end; centred_arc center, start, end; tangent_arc start, end; circle center, on it; rectangle two opposite corners; centred_rectangle center, corner; slot both centers, a point on a side; polygon center, corner; ellipse center, an end of one axis, a point as far out as the other; spline two or more points, the last one on the first to close it. `values` are the typed sizes in mm, null for one that comes from the points: line length; arcs radius; circle diameter; rectangles width, height; slot whole length, width; polygon width from corner to corner; ellipse both full axes. Typed sizes become dimensions. `from` is the end that the first point is joined to; `automatic: false` adds no other rules; `reach` is how near a point must be to a place to be put there, in mm.",
+      "description": "A shape to draw in the sketch `feature`. `points` by shape: line start, end; arc start, on the way, end; centred_arc center, start, end; tangent_arc start, end; circle center, on it; rectangle two opposite corners; centred_rectangle center, corner; slot both centers, a point on a side; polygon center, corner; ellipse center, an end of one axis, a point as far out as the other; spline two or more points, the last one on the first to close it. `values` are the typed sizes in mm or as formulas, null for one that comes from the points: line length; arcs radius; circle diameter; rectangles width, height; slot whole length, width; polygon width from corner to corner; ellipse both full axes. Typed sizes become dimensions. `from` is the end that the first point is joined to; `automatic: false` adds no other rules; `reach` is how near a point must be to a place to be put there, in mm.",
       "type": "object",
       "required": ["feature", "shape", "points"],
       "additionalProperties": false,
@@ -895,12 +936,13 @@
         "feature": { "$ref": "#/$defs/id" },
         "shape": { "enum": ["line", "arc", "centred_arc", "tangent_arc", "circle", "rectangle", "centred_rectangle", "slot", "polygon", "ellipse", "spline"] },
         "points": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
-        "values": { "type": "array", "items": { "oneOf": [{ "type": "number" }, { "type": "null" }] } },
+        "values": { "type": "array", "items": { "type": ["number", "string", "null"], "minLength": 1 } },
         "sides": { "description": "Of a polygon, 3 to 64; 6 without it.", "type": "number" },
         "clockwise": { "description": "The way round of a centred_arc.", "type": "boolean" },
         "from": { "$ref": "#/$defs/sketch_end" },
         "automatic": { "type": "boolean" },
-        "reach": { "type": "number", "minimum": 0 }
+        "reach": { "type": "number", "minimum": 0 },
+        "create": { "$ref": "#/$defs/create" }
       }
     },
     "sketch_edit": {
@@ -913,8 +955,9 @@
         "tool": { "enum": ["fillet", "add_point", "remove_point", "offset", "trim", "extend", "mirror"] },
         "entities": { "$ref": "#/$defs/ids" },
         "points": { "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
-        "size": { "type": "number" },
-        "reach": { "type": "number", "minimum": 0 }
+        "size": { "$ref": "#/$defs/number_or_formula" },
+        "reach": { "type": "number", "minimum": 0 },
+        "create": { "$ref": "#/$defs/create" }
       }
     },
     "sketch_end": {
@@ -939,8 +982,35 @@
         "formula": { "type": "string" },
         "kind": { "description": "What the field takes; any when missing.", "$ref": "#/$defs/kind" },
         "parameter": { "description": "The parameter that gets the formula, to find loops. Its names count as there.", "$ref": "#/$defs/id" },
-        "owner": { "description": "The part, or a feature of the part, whose names count first; only those of the project when missing.", "$ref": "#/$defs/id" }
+        "owner": { "description": "The part, or a feature of the part, whose names count first; only those of the project when missing.", "$ref": "#/$defs/id" },
+        "create": { "$ref": "#/$defs/create" }
       }
+    },
+    "places": {
+      "description": "Settings of features that a parameter can give.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["feature", "field"],
+        "additionalProperties": false,
+        "properties": {
+          "feature": { "$ref": "#/$defs/id" },
+          "field": { "description": "A setting such as `distance`, or the ID of a dimension of a sketch.", "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "query:shared_size": {
+      "description": "The arguments of the view `shared_size` of hc_query(): sizes that somebody may want one parameter for.",
+      "type": "object",
+      "required": ["places"],
+      "additionalProperties": false,
+      "properties": { "places": { "$ref": "#/$defs/places" } }
+    },
+    "view:shared_size": {
+      "description": "What hc_query() gives for `shared_size`: the `problem` when one parameter cannot give these sizes, as `use_parameter` would say it; otherwise nothing.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "problem": { "type": "string" } }
     },
     "query:parameter_set": {
       "description": "The arguments of the view `parameter_set` of hc_query(): the IDs of parameters that go to another project, and a name for them together.",
@@ -1089,6 +1159,10 @@
               "groups": { "description": "The entities under which the row is listed.", "$ref": "#/$defs/ids" },
               "letter": { "description": "Of an equal set.", "type": "string" },
               "size": { "description": "Of a dimension, as it stands beside the shape.", "type": "string" },
+              "value": { "description": "Of a dimension, in mm or degrees, never below 0.", "type": "number" },
+              "written": { "description": "The same as somebody would type it in the present units, with all its places.", "type": "string" },
+              "label": { "description": "What a dimension is the size of, such as `width` or `corner radius`.", "type": "string" },
+              "formula": { "description": "Of a dimension that a formula gives, as a field shows it.", "$ref": "#/$defs/formula" },
               "hidden": { "type": "boolean" },
               "conflict": { "type": "boolean" },
               "driving": { "type": "boolean" }
@@ -1344,13 +1418,14 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["kind", "id", "name", "field", "part"],
+        "required": ["kind", "id", "name", "field", "label", "part"],
         "additionalProperties": false,
         "properties": {
           "kind": { "enum": ["parameter", "feature"] },
           "id": { "$ref": "#/$defs/id" },
           "name": { "$ref": "#/$defs/name" },
-          "field": { "description": "Which value of a feature, such as `distance`; empty for a parameter.", "type": "string" },
+          "field": { "description": "Which value of a feature, such as `distance`, or the ID of a dimension of a sketch; empty for a parameter.", "type": "string" },
+          "label": { "description": "The field as people read it, such as `width` or `diameter of Circle 2`; empty for a parameter.", "type": "string" },
           "part": { "description": "The ID of the part that it is in; empty for the project.", "type": "string" }
         }
       }
@@ -1420,7 +1495,8 @@
           "additionalProperties": false,
           "properties": {
             "reason": { "description": "A sentence for people.", "type": "string", "minLength": 1 },
-            "position": { "description": "Of the first character at fault, from 1; 0 when it is the whole formula.", "type": "integer", "minimum": 0 }
+            "position": { "description": "Of the first character at fault, from 1; 0 when it is the whole formula.", "type": "integer", "minimum": 0 },
+            "unknown": { "description": "Only from the view `expression`: the names in the formula that stand for nothing, each once. `create` can make them.", "type": "array", "items": { "$ref": "#/$defs/name" } }
           }
         }
       ]
@@ -1594,6 +1670,17 @@
     "id": { "type": "string", "minLength": 1 },
     "name": { "type": "string", "minLength": 1 },
     "length": { "description": "Millimetres.", "type": "number", "exclusiveMinimum": 0.001, "maximum": 1000000 },
+    "number_or_formula": { "description": "A size in mm, or in radians for an angle; or a formula such as `wall * 2`, which gives an angle in degrees.", "type": ["number", "string"], "minLength": 1 },
+    "create": {
+      "description": "New parameters of the project that the formulas of the same command use (R-PRM-006). They are added first, in this order, and the whole is one step: when the command is refused, none is added. Without a kind one has that of what its formula gives.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "formula"],
+        "additionalProperties": false,
+        "properties": { "name": { "$ref": "#/$defs/name" }, "formula": { "$ref": "#/$defs/formula" }, "kind": { "$ref": "#/$defs/kind" } }
+      }
+    },
     "length_or_formula": { "description": "Millimetres, or a formula such as `wall * 2` that gives a length.", "type": ["number", "string"], "exclusiveMinimum": 0.001, "maximum": 1000000, "minLength": 1 },
     "formula": { "description": "A number, a number with a unit, or a formula with names of parameters, as it was typed.", "type": "string", "minLength": 1 },
     "kind": { "description": "What a value is.", "enum": ["length", "angle", "number", "yes_no"] },

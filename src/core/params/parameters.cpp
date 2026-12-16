@@ -1,5 +1,7 @@
 #include "core/params/parameters.h"
 
+#include "core/params/sizes.h"
+
 #include <algorithm>
 #include <cstdio>
 #include <deque>
@@ -179,14 +181,14 @@ std::vector<std::string> settle(Model &model, const std::vector<std::string> &ch
         });
         if (!uses_one)
             return std::nullopt;
-        Feature copy = feature;
-        for (const auto &[field, formula] : copy.formulas) {
-            const auto result = field_value(names, part.id, formula, Kind::length);
-            if (const auto *quantity = std::get_if<Quantity>(&result);
-                quantity && quantity->value > SHORTEST && quantity->value <= LONGEST)
-                copy.params[field] = json::Value{quantity->value};
+        std::map<std::string, double> sizes;
+        const Kinds kinds(feature);
+        for (const auto &[field, formula] : feature.formulas) {
+            const auto result = field_value(names, part.id, formula, kinds.of(field));
+            if (const auto *quantity = std::get_if<Quantity>(&result); quantity && fits(*quantity))
+                sizes[field] = quantity->value;
         }
-        return copy;
+        return with_sizes(feature, sizes);
     });
     return settler.order();
 }
@@ -240,22 +242,34 @@ std::string loop_text(const std::vector<std::string> &names) {
     return text;
 }
 
-std::vector<Use> uses(const Model &model, std::string_view id) {
-    std::vector<Use> result;
+std::map<std::string, std::vector<Use>, std::less<>> all_uses(const Model &model) {
+    std::map<std::string, std::vector<Use>, std::less<>> result;
     const Names names(model);
-    const auto is_used = [&](std::string_view formula, std::string_view scope) {
+    const auto add = [&](std::string_view formula, std::string_view scope, const Use &use) {
         const auto found = names.meanings(formula, scope);
-        return std::find(found.begin(), found.end(), id) != found.end();
+        const std::set<std::string> each(found.begin(), found.end());
+        for (const auto &id : each)
+            if (!id.empty() && (use.kind != "parameter" || use.id != id))
+                result[id].push_back(use);
     };
     for (const auto &parameter : model.parameters)
-        if (parameter->id != id && is_used(parameter->formula, formula_scope(*parameter)))
-            result.push_back({"parameter", parameter->id, "", parameter->name, parameter->scope == PROJECT ? "" : parameter->scope});
+        add(parameter->formula, formula_scope(*parameter),
+            {"parameter", parameter->id, "", parameter->name, "", parameter->scope == PROJECT ? "" : parameter->scope});
     for (const auto &part : model.parts)
-        for (const auto &feature : part->features)
+        for (const auto &feature : part->features) {
+            if (feature->formulas.empty())
+                continue;
+            const Labels labels(*feature);
             for (const auto &[field, formula] : feature->formulas)
-                if (is_used(member(formula, "formula"), part->id))
-                    result.push_back({"feature", feature->id, field, feature->name, part->id});
+                add(member(formula, "formula"), part->id, {"feature", feature->id, field, feature->name, labels.said(field), part->id});
+        }
     return result;
+}
+
+std::vector<Use> uses(const Model &model, std::string_view id) {
+    auto all = all_uses(model);
+    const auto found = all.find(id);
+    return found == all.end() ? std::vector<Use>() : std::move(found->second);
 }
 
 Result field_value(const Names &names, std::string_view scope, const json::Value &formula, Kind field) {

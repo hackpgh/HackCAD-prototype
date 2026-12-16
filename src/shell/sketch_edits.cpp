@@ -177,7 +177,7 @@ bool SketchEdits::enter() {
         return escape();
     if (is("mirror"))
         emit said(hint());
-    else
+    else if (m_values.askForNames() && hasBegun())
         finishAt(m_at.value_or(m_chosenAt));
     return true;
 }
@@ -372,6 +372,7 @@ void SketchEdits::chooseCorner(const QPointF &at) {
         return emit said(why(answer));
     m_corner = corner;
     m_chosenAt = at;
+    m_values.setOwner(m_sketch->id);
     m_values.offer({{tr("Radius")}});
     m_values.follow(at);
     refresh();
@@ -385,6 +386,7 @@ void SketchEdits::chooseChain(const QStringList &entities) {
     if (const auto answer = ask(args); answer.contains(QLatin1String("problem")))
         return emit said(why(answer));
     m_chosen = entities;
+    m_values.setOwner(m_sketch->id);
     m_values.offer({{tr("Distance")}});
     if (m_at)
         m_values.follow(*m_at);
@@ -400,10 +402,11 @@ double SketchEdits::rounded(double size, const Vec2 &at) const {
 QJsonObject SketchEdits::sized(const std::optional<Vec2> &pointer, QJsonObject &args) {
     const auto size = QStringLiteral("size");
     const auto largest = [](const QJsonObject &answer) { return answer[QLatin1String("largest")]; };
-    const auto typed = m_values.typed(0);
     args = is("fillet") ? arguments(QStringLiteral("fillet"), {}, m_corner->place) : arguments(QStringLiteral("offset"), m_chosen, pointer);
-    if (typed) {
-        args.insert(size, *typed);
+    if (const auto typed = m_values.size(0); !typed.isNull()) {
+        args.insert(size, typed);
+        if (const auto create = m_values.created(); !create.isEmpty())
+            args.insert(QStringLiteral("create"), create);
         return ask(args);
     }
     if (!pointer)

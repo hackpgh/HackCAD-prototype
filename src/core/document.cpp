@@ -1,6 +1,7 @@
 #include "core/document.h"
 
 #include "core/attach/attachment.h"
+#include "core/params/commands.h"
 #include "core/schema.h"
 
 #include <algorithm>
@@ -42,7 +43,12 @@ std::variant<Document::Prepared, Refusal> Document::prepare(std::string_view com
         if (std::any_of(step.commands.begin(), step.commands.end(), [&](const Entry &e) { return e.id == id; }))
             return Refusal{"`id` was used by an earlier command: " + id};
 
-    auto outcome = found->second.apply(*model_, *value->member("args"));
+    const auto &args = *value->member("args");
+    auto begun = params::begin(*model_, args); // new parameters come first
+    if (auto *refusal = std::get_if<Refusal>(&begun))
+        return std::move(*refusal);
+    const auto &start = std::get<params::Begun>(begun);
+    auto outcome = found->second.apply(start.model, start.args);
     if (auto *refusal = std::get_if<Refusal>(&outcome))
         return std::move(*refusal);
     auto &applied = std::get<Applied>(outcome);

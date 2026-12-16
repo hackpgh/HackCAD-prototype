@@ -7,6 +7,7 @@
 #include "steady_scroll_area.h"
 #include "theme.h"
 
+#include <QContextMenuEvent>
 #include <QEvent>
 #include <QHBoxLayout>
 #include <QKeyEvent>
@@ -140,7 +141,7 @@ public:
     }
     /** Shows whether it is the one that was chosen, and whether it fights others. */
     void mark() {
-        const bool isChosen = !isAsked() && m_rules.chosen() == m_id, isLit = !isAsked() && m_rules.lit() == m_id, isWrong = m_rules.isWrong(m_row);
+        const bool isChosen = !isAsked() && m_rules.isChosen(m_id), isLit = !isAsked() && m_rules.lit() == m_id, isWrong = m_rules.isWrong(m_row);
         setBackgroundRole(isChosen ? QPalette::Highlight : isLit ? QPalette::AlternateBase : QPalette::Base);
         m_text->setForegroundRole(isChosen ? QPalette::HighlightedText : QPalette::WindowText);
         auto colours = palette();
@@ -161,9 +162,13 @@ public:
         }
         m_sign->show(isWrong ? QStringLiteral("warning") : m_row.type, isWrong ? QString() : m_row.letter,
                     isChosen || isWrong || !m_row.driving ? text : viewColours(colours).sketchFree);
-        setAccessibleName(isAsked()  ? RuleList::tr("%1, not added yet").arg(m_text->text())
-                          : isWrong ? RuleList::tr("%1, fights another rule").arg(m_text->text())
-                                    : m_text->text());
+        const auto said = m_row.names.isEmpty() ? m_text->text()
+                          : m_row.names.size() == 1 && m_row.formula == m_row.names.first()
+                              ? RuleList::tr("%1, from parameter %2").arg(m_text->text(), m_row.formula)
+                              : RuleList::tr("%1, from the formula %2").arg(m_text->text(), m_row.formula);
+        setAccessibleName(isAsked()  ? RuleList::tr("%1, not added yet").arg(said)
+                          : isWrong ? RuleList::tr("%1, fights another rule").arg(said)
+                                    : said);
         update();
     }
 
@@ -189,8 +194,17 @@ protected:
             m_rules.light({});
     }
     void mouseReleaseEvent(QMouseEvent *event) override {
-        if (event->button() == Qt::LeftButton && rect().contains(event->position().toPoint()) && !isAsked())
+        if (event->button() != Qt::LeftButton || !rect().contains(event->position().toPoint()) || isAsked())
+            return;
+        if (event->modifiers().testFlag(Qt::ShiftModifier))
+            m_rules.chooseAlso(m_id);
+        else
             m_rules.choose(m_id);
+    }
+    void contextMenuEvent(QContextMenuEvent *event) override {
+        event->accept();
+        if (!isAsked() && m_row.isDimension())
+            emit m_rules.menuWanted(m_id, QRect(mapToGlobal(QPoint(0, 0)), size()), event->globalPos());
     }
     void mousePressEvent(QMouseEvent *event) override { event->accept(); }
     void keyPressEvent(QKeyEvent *event) override {

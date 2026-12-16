@@ -95,6 +95,7 @@ class Draft {
         drawn_.sizes.push_back(measured);
         if (typed(i))
             rule(type, {std::move(of)}, measured);
+        drawn_.dimensions.push_back(typed(i) ? drawn_.sketch.constraints.back().id : std::string());
     }
 
     /** Puts the points on what is near them. A size that was typed says more than what is near the last point. */
@@ -305,7 +306,9 @@ class Draft {
         rule("coincident", {start_of(middle), centre_of(near)});
         rule("coincident", {end_of(middle), centre_of(far)});
         rule("overall_length", {whole(near), whole(far)}, long_);
+        drawn_.dimensions.push_back(drawn_.sketch.constraints.back().id);
         rule("diameter", {whole(near)}, width);
+        drawn_.dimensions.push_back(drawn_.sketch.constraints.back().id);
         drawn_.sizes = {long_, width};
         stands(0, centre_of(near));
         stands(1, centre_of(far));

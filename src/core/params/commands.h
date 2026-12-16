@@ -35,4 +35,13 @@ std::optional<Refusal> delete_part(const Model &before, Model &model, const std:
 std::optional<Refusal> take_formulas(Model &model, std::string_view part, Feature &feature, const json::Value &args,
                                      std::initializer_list<std::string_view> fields);
 
+/** The arguments of a command or a view after its `create`, and the model with those parameters. */
+struct Begun {
+    Model model;
+    json::Value args; ///< Without `create`.
+};
+
+/** Adds the parameters of the project that `args.create` describes, in their order (R-PRM-006 C5). */
+std::variant<Begun, Refusal> begin(const Model &before, const json::Value &args);
+
 } // namespace core::params

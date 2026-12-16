@@ -61,6 +61,7 @@ struct Drawn {
     std::optional<Ref> end; ///< Where a line or arc ended, to go on from.
     std::vector<Added> rules;
     std::vector<double> sizes; ///< What the shape measures, in the order of `values`.
+    std::vector<std::string> dimensions = {}; ///< The IDs of the rules that keep those sizes; empty for one that was not typed.
 };
 
 /** Draws a shape; the reason, in a sentence for the member, when it cannot be drawn. */

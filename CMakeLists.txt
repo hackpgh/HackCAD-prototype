@@ -36,12 +36,12 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/o
     src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
     src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
     src/core/sketch/clash.cpp src/core/sketch/fits.cpp src/core/sketch/measure.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp
-    src/core/sketch/shapes.cpp src/core/sketch/sketch.cpp
+    src/core/sketch/shapes.cpp src/core/sketch/sizes.cpp src/core/sketch/sketch.cpp
     src/core/sketch/sketch_json.cpp src/core/sketch/solver.cpp src/core/sketch/spline.cpp src/core/sketch/steps.cpp src/core/sketch/suggest.cpp src/core/sketch/views.cpp src/core/sketch/words.cpp
     src/core/sketch/figures.cpp src/core/sketch/lock_position.cpp src/core/sketch/missing.cpp src/core/sketch/outlines.cpp src/core/sketch/standing.cpp
     src/core/title.cpp src/core/units.cpp src/core/zip.cpp
     src/core/params/commands.cpp src/core/params/edits.cpp src/core/params/expression.cpp
-    src/core/params/names.cpp src/core/params/parameters.cpp src/core/params/sets.cpp src/core/params/views.cpp)
+    src/core/params/names.cpp src/core/params/parameters.cpp src/core/params/reuse.cpp src/core/params/sets.cpp src/core/params/sizes.cpp src/core/params/views.cpp)
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
 target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen unofficial::planegcs::planegcs)
@@ -67,8 +67,12 @@ if(HACKCAD_BUILD_SHELL)
     add_library(hackcad_shell STATIC src/shell/cards.cpp src/shell/cards.h src/shell/length_field.cpp src/shell/length_field.h
         src/shell/interface_scale.cpp src/shell/interface_scale.h src/shell/interface_style.cpp src/shell/interface_style.h
         src/shell/value_field.cpp src/shell/value_field.h src/shell/parameters.cpp src/shell/parameters.h
+        src/shell/name_list.cpp src/shell/name_list.h src/shell/popups.cpp src/shell/popups.h src/shell/uses_popup.cpp src/shell/uses_popup.h
+        src/shell/new_parameter_dialog.cpp src/shell/new_parameter_dialog.h src/shell/value_dialog.cpp src/shell/value_dialog.h
         src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h
         src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
+        src/shell/parameters_tree.cpp src/shell/parameters_tree.h src/shell/parameters_editor.cpp src/shell/parameters_editor.h
+        src/shell/choice_button.cpp src/shell/choice_button.h
         src/shell/paste_parameters_dialog.cpp src/shell/paste_parameters_dialog.h
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h
@@ -94,7 +98,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/mark_toggle.cpp src/shell/mark_toggle.h src/shell/rule_list.cpp src/shell/rule_list.h
         src/shell/rule_picker.cpp src/shell/rule_picker.h src/shell/sketch_constrain.cpp src/shell/sketch_constrain.h
         src/shell/sketch_marks.cpp src/shell/sketch_marks.h src/shell/sketch_rule_kinds.cpp src/shell/sketch_rule_kinds.h
-        src/shell/sketch_rules.cpp src/shell/sketch_rules.h
+        src/shell/sketch_rules.cpp src/shell/sketch_rules.h src/shell/sketch_sizes.cpp src/shell/sketch_sizes.h
         src/shell/sketch_targets.cpp src/shell/sketch_targets.h src/shell/click_label.cpp src/shell/click_label.h
         src/shell/sketch_tools.cpp src/shell/sketch_tools.h src/shell/sketch_values.cpp src/shell/sketch_values.h src/shell/axis_widget.cpp
         src/shell/axis_widget.h src/shell/camera_turn.cpp src/shell/camera_turn.h src/shell/picture_button.cpp src/shell/picture_button.h

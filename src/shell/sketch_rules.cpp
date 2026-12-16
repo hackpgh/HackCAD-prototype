@@ -49,6 +49,9 @@ SketchRow readRow(const QJsonValue &value) {
     row.hidden = value[QLatin1String("hidden")].toBool();
     row.conflict = value[QLatin1String("conflict")].toBool();
     row.driving = value[QLatin1String("driving")].toBool(true);
+    row.written = value[QLatin1String("written")].toString();
+    row.label = value[QLatin1String("label")].toString();
+    row.formula = value[QLatin1String("formula")].toString();
     return row;
 }
 
@@ -111,10 +114,20 @@ void SketchRules::read(const QString &sketch) {
             m_places.insert(rule, m_rows.size());
         m_rows << std::move(row);
     }
+    QList<NameShown> known;
+    for (auto &row : m_rows)
+        if (!row.formula.isEmpty() && !isNumber(row.formula)) {
+            if (known.isEmpty())
+                known = namesFor(m_project, sketch);
+            row.names = namesIn(row.formula, known);
+        }
     if (!row(m_lit))
         light({});
-    if (!row(m_chosen))
-        choose({});
+    m_others.removeIf([this](const QString &rule) { return !row(rule); });
+    if (!m_chosen.isEmpty() && !row(m_chosen)) {
+        m_chosen = m_others.isEmpty() ? QString() : m_others.takeLast();
+        emit marked();
+    }
     emit changed();
 }
 
@@ -133,12 +146,32 @@ void SketchRules::light(const QString &rule) {
 }
 
 void SketchRules::choose(const QString &rule) {
-    if (std::exchange(m_chosen, rule) != rule)
+    const bool wereMore = !std::exchange(m_others, {}).isEmpty();
+    if (std::exchange(m_chosen, rule) != rule || wereMore)
         emit marked();
 }
 
+void SketchRules::chooseAlso(const QString &rule) {
+    if (rule == m_chosen)
+        m_chosen = m_others.isEmpty() ? QString() : m_others.takeLast();
+    else if (!m_others.removeOne(rule)) {
+        if (!m_chosen.isEmpty())
+            m_others << m_chosen;
+        m_chosen = rule;
+    }
+    emit marked();
+}
+
+QList<SketchRow> SketchRules::allChosen() const {
+    QList<SketchRow> all;
+    for (const auto &row : m_rows)
+        if (isChosen(row.id()))
+            all << row;
+    return all;
+}
+
 bool SketchRules::isLit(const QString &entity) const {
-    for (const auto &id : {m_lit, m_chosen})
+    for (const auto &id : QStringList{m_lit, m_chosen} + m_others)
         if (const auto *one = row(id))
             for (const auto &item : one->items)
                 if (item.entity == entity)
@@ -150,28 +183,69 @@ bool SketchRules::add(const QString &type, const QList<SketchItem> &items, const
     QJsonObject args{{QStringLiteral("type"), type}, {QStringLiteral("items"), writeItems(items)}};
     if (value)
         args.insert(QStringLiteral("value"), *value);
-    return ask(QStringLiteral("add_rule"), std::move(args));
+    return askAloud(QStringLiteral("add_rule"), args);
 }
 
 bool SketchRules::change(const QString &rule, double value) {
-    return ask(QStringLiteral("change_rule"), {{QStringLiteral("rule"), rule}, {QStringLiteral("value"), value}});
+    return askAloud(QStringLiteral("change_rule"), {{QStringLiteral("rule"), rule}, {QStringLiteral("value"), value}});
 }
 
-/** Does a command that adds or changes a rule, unless the rule fights others. */
-bool SketchRules::ask(const QString &command, QJsonObject args) {
+QString SketchRules::change(const QString &rule, const QString &formula, const QList<NewParameter> &create) {
+    QJsonObject args{{QStringLiteral("rule"), rule}, {QStringLiteral("value"), formula}};
+    if (!create.isEmpty())
+        args.insert(QStringLiteral("create"), createArgument(create));
+    QString why;
+    ask(QStringLiteral("change_rule"), std::move(args), why);
+    return why;
+}
+
+QJsonArray SketchRules::placesOf(const QList<SketchRow> &sizes) const {
+    QJsonArray places;
+    for (const auto &row : sizes)
+        places << QJsonObject{{QStringLiteral("feature"), m_sketch}, {QStringLiteral("field"), row.id()}};
+    return places;
+}
+
+QString SketchRules::whyNotShared(const QList<SketchRow> &sizes) const {
+    QString reason;
+    const auto text = m_project.query(QStringLiteral("shared_size"), QJsonDocument(QJsonObject{{QStringLiteral("places"), placesOf(sizes)}}).toJson(), &reason);
+    return text ? QJsonDocument::fromJson(*text).object()[QLatin1String("problem")].toString() : reason;
+}
+
+QString SketchRules::useParameter(const QList<SketchRow> &sizes, const QString &name, const QString &parameter) {
+    keepOld();
+    QJsonObject args{{QStringLiteral("places"), placesOf(sizes)}};
+    if (parameter.isEmpty())
+        args.insert(QStringLiteral("name"), name);
+    else
+        args.insert(QStringLiteral("parameter"), parameter);
+    return m_project.execute(commandText(QStringLiteral("use_parameter"), args, newId())) ? QString() : m_project.problem();
+}
+
+/** Asks, and says aloud why it can't be. */
+bool SketchRules::askAloud(const QString &command, const QJsonObject &args) {
+    QString why;
+    const bool isDone = ask(command, args, why);
+    if (!why.isEmpty())
+        emit said(why);
+    return isDone;
+}
+
+/** Does a command that adds or changes a rule, unless the rule fights others. `why` gets the reason when it cannot be. */
+bool SketchRules::ask(const QString &command, QJsonObject args, QString &why) {
     keepOld();
     args.insert(QStringLiteral("feature"), m_sketch);
     QString reason;
     const auto text = m_project.query(QStringLiteral("sketch_clash"), QJsonDocument(args).toJson(), &reason);
     const auto json = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
     if (!text || json.contains(QLatin1String("problem"))) {
-        emit said(text ? json[QLatin1String("problem")].toString() : reason);
+        why = text ? json[QLatin1String("problem")].toString() : reason;
         return false;
     }
     if (json.isEmpty()) {
         const bool isDone = m_project.execute(commandText(command, args, newId()));
         if (!isDone)
-            emit said(m_project.problem());
+            why = m_project.problem();
         return isDone;
     }
     SketchQuestion question;
@@ -258,8 +332,11 @@ void SketchRules::lockPosition(const QList<SketchItem> &items) {
         emit said(m_project.problem());
 }
 
-void SketchRules::remove(const SketchRow &row) {
-    const QJsonObject args{{QStringLiteral("feature"), m_sketch}, {QStringLiteral("rules"), QJsonArray::fromStringList(row.rules)}};
+void SketchRules::remove(const QList<SketchRow> &rows) {
+    QStringList rules;
+    for (const auto &row : rows)
+        rules << row.rules;
+    const QJsonObject args{{QStringLiteral("feature"), m_sketch}, {QStringLiteral("rules"), QJsonArray::fromStringList(rules)}};
     if (!m_project.execute(commandText(QStringLiteral("remove_rules"), args, newId())))
         emit said(m_project.problem());
 }

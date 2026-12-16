@@ -28,6 +28,7 @@ struct SketchSign {
     QPointF at;   ///< What it stands beside.
     QString text = {};      ///< After the sign: the letter of an equal set. Alone, without a sign, it is the size of a dimension.
     Tone tone = Tone::plain;
+    bool named = false; ///< Whether a parameter gives the size (R-PRM-008 C1).
 };
 
 /** Draws the sign of a rule with the pen of a painter, in a square from 0 to 18. */

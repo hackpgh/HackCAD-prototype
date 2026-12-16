@@ -1,6 +1,8 @@
 #include "sketch_values.h"
 
 #include "interface_scale.h"
+#include "name_list.h"
+#include "new_parameter_dialog.h"
 #include "place_beside.h"
 #include "screen_part.h"
 
@@ -10,6 +12,8 @@
 #include <QLabel>
 #include <QLocale>
 #include <QMouseEvent>
+#include <QPointer>
+#include <QRegularExpression>
 #include <QSize>
 
 #include <algorithm>
@@ -23,7 +27,22 @@ namespace {
 /** Whether a field has the focus, or gets it when its window is active again. */
 bool isFocused(const SizeField &field) { return field.window()->focusWidget() == &field; }
 
+/** The width of a field: a size, or up to twice that for a formula. */
+int widthFor(const SizeField &field) {
+    const int size = field.fontMetrics().horizontalAdvance(QStringLiteral("00000.000 mm"));
+    return std::clamp(field.isTyped() ? field.fontMetrics().horizontalAdvance(field.text()) : 0, size, 2 * size) + scaled(12);
+}
+
 } // namespace
+
+SizeField::SizeField(std::function<QList<NameShown>()> names, QWidget *parent)
+    : QLineEdit(parent), m_names(new NameList(*this, std::move(names), this)) {
+    setObjectName(QStringLiteral("sketchValue"));
+    connect(m_names, &NameList::inserted, this, [this] {
+        m_typed = true;
+        emit typed();
+    });
+}
 
 void SizeField::measure(const QString &text) {
     m_measured = text;
@@ -48,6 +67,7 @@ void SizeField::start(const QString &character) {
     insert(character);
     m_typed = true;
     emit typed();
+    m_names->offer();
 }
 
 bool SizeField::event(QEvent *event) {
@@ -57,6 +77,10 @@ bool SizeField::event(QEvent *event) {
     }
     if (event->type() == QEvent::KeyPress || event->type() == QEvent::KeyRelease)
         emit held(static_cast<QKeyEvent *>(event)->modifiers());
+    if (event->type() == QEvent::KeyPress && m_names->pressed(static_cast<QKeyEvent *>(event)->key())) { // before Tab goes on
+        event->accept();
+        return true;
+    }
     return QLineEdit::event(event);
 }
 
@@ -84,6 +108,12 @@ void SizeField::keyPressEvent(QKeyEvent *event) {
         return;
     m_typed = !text().trimmed().isEmpty(); // an empty field asks the mouse again
     emit typed();
+    m_names->offer();
+}
+
+void SizeField::focusOutEvent(QFocusEvent *event) {
+    m_names->hide();
+    QLineEdit::focusOutEvent(event);
 }
 
 SketchValues::SketchValues(Project &project, QWidget &view, bool needsWindow)
@@ -107,6 +137,12 @@ SketchValues::SketchValues(Project &project, QWidget &view, bool needsWindow)
     m_reason->hide();
     hide();
     view.installEventFilter(this);
+    connect(&project, &Project::changed, this, [this] { // a name may have come, gone or got another value
+        if (!isTyped())
+            return;
+        read();
+        setReason(m_problem);
+    });
     whenScaled(*this, [this] { placeLater(); });
 }
 
@@ -134,9 +170,9 @@ void SketchValues::offer(const QList<SketchShape::Size> &sizes) {
     }
     m_fields.clear();
     for (const auto &size : sizes) {
-        auto *field = new SizeField(this);
+        auto *field = new SizeField([this] { return namesFor(m_project, m_owner); }, this);
         field->setAccessibleName(size.name);
-        field->setFixedWidth(fontMetrics().horizontalAdvance(QStringLiteral("00000.000 mm")) + scaled(12));
+        field->setFixedWidth(widthFor(*field));
         m_form->insertRow(m_form->rowCount() - 1, size.name, field);
         connect(field, &SizeField::typed, this, [this] {
             read();
@@ -148,6 +184,8 @@ void SketchValues::offer(const QList<SketchShape::Size> &sizes) {
     }
     m_typed.assign(std::size_t(sizes.size()), {});
     m_problem.clear();
+    m_results.clear();
+    m_create.clear();
     setReason({});
     if (sizes.isEmpty()) {
         hide();
@@ -182,28 +220,91 @@ void SketchValues::measure(const std::vector<double> &sizes) {
 /** Reads all fields. */
 void SketchValues::read() {
     m_problem.clear();
+    const auto known = m_create.isEmpty() ? QList<NameShown>() : namesFor(m_project, m_owner);
+    m_create.removeIf([&](const NewParameter &one) { // the name may be gone from the text, or somebody made it
+        if (std::any_of(known.begin(), known.end(), [&](const auto &other) { return other.name == one.name; }))
+            return true;
+        const QRegularExpression word(QStringLiteral("(?<![\\w.])%1(?![\\w.])").arg(QRegularExpression::escape(one.name)), QRegularExpression::UseUnicodePropertiesOption);
+        return std::none_of(m_fields.begin(), m_fields.end(), [&](const SizeField *field) { return field->isTyped() && field->text().contains(word); });
+    });
+    QStringList results;
+    const auto formulas = std::count_if(m_fields.begin(), m_fields.end(), [](const SizeField *field) { return field->isTyped() && !isNumber(bare(field->text())); });
     for (int i = 0; i < m_fields.size(); ++i) {
-        auto &value = m_typed[std::size_t(i)];
-        value.reset();
+        auto &typed = m_typed[std::size_t(i)];
+        typed.value = QJsonValue(QJsonValue::Null);
+        typed.unknown.clear();
         if (!m_fields[i]->isTyped())
             continue;
-        if (m_sizes[i].isCount) {
-            bool isNumber = false;
-            const int count = m_fields[i]->text().trimmed().toInt(&isNumber);
-            if (isNumber)
-                value = count;
-            else
-                m_problem = tr("Type a whole number");
-        } else {
-            value = m_project.readLength(m_fields[i]->text());
-            if (!value)
-                m_problem = m_project.problem();
-        }
+        if (const auto result = readSize(i); !result.isEmpty())
+            results << (formulas > 1 ? m_sizes[i].name + QLatin1Char(' ') : QString()) + QStringLiteral("= ") + result;
     }
+    m_results = results.join(QLatin1Char('\n'));
+    place(); // a formula may need more room
 }
 
-std::optional<double> SketchValues::typed(int field) const {
-    return field < int(m_typed.size()) ? m_typed[std::size_t(field)] : std::nullopt;
+/** Reads a field that has something typed in it; gives what a formula comes to, or sets the problem. */
+QString SketchValues::readSize(int i) {
+    auto &typed = m_typed[std::size_t(i)];
+    const auto text = m_fields[i]->text().trimmed();
+    if (m_sizes[i].isCount) {
+        bool isNumber = false;
+        if (const int count = bare(text).toInt(&isNumber); isNumber)
+            typed.value = count;
+        else if (readFormula(m_project, bare(text), QStringLiteral("number"), m_owner).reason.isEmpty())
+            m_problem = tr("This number can't follow a formula yet. Type a whole number");
+        else
+            m_problem = tr("Type a whole number");
+        return {};
+    }
+    if (isNumber(bare(text))) {
+        if (const auto size = m_project.readLength(bare(text)))
+            typed.value = *size;
+        else
+            m_problem = m_project.problem();
+        return {};
+    }
+    const auto result = readFormula(m_project, text, QStringLiteral("length"), m_owner, m_create);
+    if (result.reason.isEmpty()) {
+        typed.value = bare(text);
+        return result.shown;
+    }
+    typed.unknown = result.unknown;
+    m_problem = whyNotYet(result);
+    return {};
+}
+
+bool SketchValues::askForNames() {
+    for (int i = 0; i < m_fields.size(); ++i) {
+        if (m_typed[std::size_t(i)].unknown.isEmpty())
+            continue;
+        const QPointer<SizeField> field(m_fields[i]);
+        const auto text = field->text().trimmed(), length = QStringLiteral("length");
+        FormulaResult why;
+        const auto names = kindsOfUnknown(m_project, text, length, m_owner, why);
+        if (names.isEmpty()) { // no value of theirs would help
+            m_problem = why.reason.isEmpty() ? m_problem : why.reason;
+            return true;
+        }
+        const auto given = ::askForNames(m_project, {names, text, length, m_owner, names.size() == 1 ? field->measured() : QString()}, *field);
+        if (!field || i >= m_fields.size() || m_fields[i] != field)
+            return false; // the shape is gone
+        field->setFocus();
+        if (!given)
+            return false;
+        m_create.removeIf([&](const auto &old) { return std::any_of(given->begin(), given->end(), [&](const auto &one) { return one.name == old.name; }); });
+        m_create << *given;
+        read();
+    }
+    return true;
+}
+
+std::optional<int> SketchValues::count(int field) const {
+    const auto value = size(field);
+    return value.isDouble() ? std::optional(value.toInt()) : std::nullopt;
+}
+
+QJsonValue SketchValues::size(int field) const {
+    return field < int(m_typed.size()) ? m_typed[std::size_t(field)].value : QJsonValue(QJsonValue::Null);
 }
 
 bool SketchValues::isTyped() const {
@@ -211,14 +312,16 @@ bool SketchValues::isTyped() const {
 }
 
 bool SketchValues::isAllTyped() const {
-    return !m_typed.empty() && std::all_of(m_typed.begin(), m_typed.end(), [](const auto &value) { return value.has_value(); });
+    return !m_typed.empty() && std::all_of(m_typed.begin(), m_typed.end(), [](const auto &typed) { return !typed.value.isNull(); });
 }
 
 void SketchValues::setReason(const QString &reason) {
-    if (m_reason->text() == reason && m_reason->isHidden() == reason.isEmpty())
+    const auto &text = reason.isEmpty() ? m_results : reason;
+    if (m_reason->text() == text && m_reason->isHidden() == text.isEmpty())
         return;
-    m_reason->setText(reason);
-    m_reason->setVisible(!reason.isEmpty());
+    m_reason->setText(text);
+    m_reason->setAccessibleName(reason.isEmpty() ? tr("What the formulas come to") : tr("Why this can't be drawn"));
+    m_reason->setVisible(!text.isEmpty());
     place();
 }
 
@@ -236,14 +339,16 @@ bool SketchValues::take(QKeyEvent &event, bool negative) {
     const int key = event.key();
     const bool isDigit = key >= Qt::Key_0 && key <= Qt::Key_9;
     const bool plain = !(event.modifiers() & (Qt::AltModifier | Qt::MetaModifier));
-    const bool isValue = plain && (isDigit || key == Qt::Key_Period || key == Qt::Key_Comma || (negative && key == Qt::Key_Minus));
+    // = begins a formula, wherever the keyboard has it.
+    const bool isFormula = event.text() == QLatin1StringView("=") && !(event.modifiers() & (Qt::AltModifier | Qt::MetaModifier | Qt::ControlModifier));
+    const bool isValue = isFormula || (plain && (isDigit || key == Qt::Key_Period || key == Qt::Key_Comma || (negative && key == Qt::Key_Minus)));
     if (!isValue && (key != Qt::Key_Tab || event.modifiers()))
         return false;
     event.accept(); // instead of the shortcuts for the standard views
     if (event.type() == QEvent::ShortcutOverride)
         return true;
     if (isValue)
-        type(isDigit ? QString::number(key - Qt::Key_0) : event.text());
+        type(isDigit && !isFormula ? QString::number(key - Qt::Key_0) : event.text());
     else
         enter();
     return true;
@@ -272,7 +377,7 @@ void SketchValues::place() {
     if (m_fields.isEmpty())
         return;
     for (auto *field : std::as_const(m_fields))
-        field->setFixedWidth(field->fontMetrics().horizontalAdvance(QStringLiteral("00000.000 mm")) + scaled(12));
+        field->setFixedWidth(widthFor(*field));
     if (!m_reason->isHidden()) { // as wide as the fields, with as many lines as it takes
         m_reason->setFixedWidth(std::max(m_fields.first()->width(), m_reason->fontMetrics().averageCharWidth() * 26));
         m_reason->setFixedHeight(m_reason->heightForWidth(m_reason->width()));

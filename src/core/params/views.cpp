@@ -1,10 +1,12 @@
 #include "core/params/views.h"
 
+#include "core/params/commands.h"
 #include "core/profiles.h"
 
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstdio>
 #include <memory>
 #include <vector>
 
@@ -16,7 +18,7 @@ json::Value write(const std::vector<Use> &uses) {
     json::Array result;
     for (const auto &use : uses)
         result.push_back({json::Object{{"kind", {use.kind}}, {"id", {use.id}}, {"name", {use.name}},
-                                       {"field", {use.field}}, {"part", {use.part}}}});
+                                       {"field", {use.field}}, {"label", {use.label}}, {"part", {use.part}}}});
     return {std::move(result)};
 }
 
@@ -54,14 +56,18 @@ Shown show(const Quantity &value, const Display &display) {
     return {here.text + " mm", (inches.rounded ? "\xE2\x89\x88 " : "") + inches.text + " in", here.rounded};
 }
 
-std::string shown_formula(const Model &model, const Parameter &parameter) {
+namespace {
+
+/** A formula whose plain numbers count in `typed`, as text that gives the same length in the present units. */
+std::string in_present_units(const Model &model, const std::string &text, Units typed, std::string_view scope, const Quantity *value) {
     const auto present = typed_in(model);
-    const auto *value = std::get_if<Quantity>(&parameter.value);
-    const auto places = plain_numbers(parameter.formula);
+    if (unit_of(typed) == unit_of(present) || !value || value->kind != Kind::length)
+        return text;
+    const auto places = plain_numbers(text);
     constexpr std::size_t MOST = 10; // 2 to this power ways are tried
-    if (unit_of(parameter.typed) == unit_of(present) || !value || parameter.kind != Kind::length || places.empty())
-        return parameter.formula;
-    const auto names = lookup(model, formula_scope(parameter));
+    if (places.empty())
+        return text;
+    const auto names = lookup(model, scope);
     const auto same = [&](const std::string &formula) {
         const auto result = evaluate(formula, present, names);
         const auto *quantity = std::get_if<Quantity>(&result);
@@ -72,26 +78,50 @@ std::string shown_formula(const Model &model, const Parameter &parameter) {
         return now && std::abs(now->value - value->value) <= 1e-9 * std::max(1.0, std::abs(value->value));
     };
     if (places.size() > MOST)
-        return parameter.formula;
+        return text;
     // The fewest units that give the same length again.
-    const std::string unit = parameter.typed == Units::mm ? " mm" : " in";
+    const std::string unit = typed == Units::mm ? " mm" : " in";
     for (int count = 0; count <= static_cast<int>(places.size()); ++count)
         for (unsigned which = 0; which < 1U << places.size(); ++which) {
             if (std::popcount(which) != count)
                 continue;
-            auto formula = parameter.formula;
+            auto formula = text;
             for (auto i = places.size(); i-- > 0;)
                 if (which & 1U << i)
                     formula.insert(places[i], unit);
             if (same(formula))
                 return formula;
         }
-    return parameter.formula;
+    return text;
+}
+
+} // namespace
+
+std::string shown_formula(const Model &model, const Parameter &parameter) {
+    return in_present_units(model, parameter.formula, parameter.typed, formula_scope(parameter),
+                            parameter.kind == Kind::length ? std::get_if<Quantity>(&parameter.value) : nullptr);
+}
+
+std::string shown_formula(const Model &model, const json::Value &formula, std::string_view part, const Quantity &value) {
+    const auto *typed = formula.member("typed");
+    const bool inches = typed && typed->as<std::string>() && *typed->as<std::string>() == "in";
+    return in_present_units(model, formula_text(formula), inches ? Units::inch_fractions : Units::mm, part, &value);
+}
+
+std::string written_size(const Model &model, const Quantity &size) {
+    char text[64];
+    std::snprintf(text, sizeof text, "%.12g", size.kind == Kind::length ? size.value / unit_of(typed_in(model)) : size.value);
+    return text;
 }
 
 json::Value read_parameters(const Session &session, const json::Value &) {
     const auto model = session.document().snapshot();
     const auto display = display_of(*model);
+    const auto used = all_uses(*model);
+    const auto uses_of = [&](const std::string &id) {
+        const auto found = used.find(id);
+        return write(found == used.end() ? std::vector<Use>{} : found->second);
+    };
     json::Array all, outside;
     for (const auto &parameter : model->parameters) {
         json::Object row{{"id", {parameter->id}},
@@ -103,7 +133,7 @@ json::Value read_parameters(const Session &session, const json::Value &) {
                          {"exposed", {parameter->exposed}},
                          {"group", {parameter->group}},
                          {"result", write(parameter->value, display)},
-                         {"uses", write(uses(*model, parameter->id))}};
+                         {"uses", uses_of(parameter->id)}};
         if (parameter->last && std::holds_alternative<Problem>(parameter->value))
             row.emplace("last", json::Value{show(*parameter->last, display).text});
         if (const auto *hidden = parameter->scope == PROJECT ? nullptr : named(*model, parameter->name))
@@ -117,12 +147,15 @@ json::Value read_parameters(const Session &session, const json::Value &) {
                                         {"part", {given.part}},
                                         {"source", {json::Object{{"id", {given.source->id}}, {"name", {given.source->name}}}}},
                                         {"result", write(Quantity{Kind::length, given.value}, display)},
-                                        {"uses", write(uses(*model, given.id))}}});
+                                        {"uses", uses_of(given.id)}}});
     return {json::Object{{"parameters", {std::move(all)}}, {"outside", {std::move(outside)}}}};
 }
 
-json::Value read_expression(const Session &session, const json::Value &args) {
-    auto model = *session.document().snapshot();
+json::Value read_expression(const Session &session, const json::Value &given) {
+    auto begun = begin(*session.document().snapshot(), given);
+    if (const auto *refused = std::get_if<Refusal>(&begun))
+        return write(Problem{refused->reason, 0}, {});
+    auto &[model, args] = std::get<Begun>(begun);
     const auto display = display_of(model);
     const auto &formula = *args.member("formula")->as<std::string>();
     const auto *kind = args.member("kind");
@@ -138,7 +171,13 @@ json::Value read_expression(const Session &session, const json::Value &args) {
                                      [&](const auto &parameter) { return own && parameter->id == *own->as<std::string>(); });
     if (edited != model.parameters.end())
         scope = formula_scope(**edited);
-    auto result = evaluate(formula, typed_in(model), lookup(model, scope));
+    const auto known = lookup(model, scope);
+    auto result = evaluate(formula, typed_in(model), known);
+    json::Array unknown; // the names that stand for nothing, which somebody may want to make parameters of
+    if (std::holds_alternative<Problem>(result))
+        for (const auto &name : names_in(formula))
+            if (name.find('.') == std::string::npos && !known(name))
+                unknown.push_back({name});
     if (edited != model.parameters.end() && std::holds_alternative<Quantity>(result)) {
         // The same with the formula in its place, where a loop shows.
         Parameter changed = **edited;
@@ -149,7 +188,12 @@ json::Value read_expression(const Session &session, const json::Value &args) {
     }
     if (const auto *value = std::get_if<Quantity>(&result); value && kind)
         result = as_kind(*value, *kind_named(*kind->as<std::string>()));
-    return write(result, display);
+    auto written = write(result, display);
+    if (unknown.empty())
+        return written;
+    auto members = *written.as<json::Object>();
+    members["unknown"] = {std::move(unknown)};
+    return {std::move(members)};
 }
 
 } // namespace core::params

@@ -70,6 +70,13 @@ struct Row {
 /** The list of rules, in the order in which they were added. */
 std::vector<Row> rows(const Sketch &sketch, const Names &names, const Length &length, const Words &words = english());
 
+/** What the dimensions of a sketch are the sizes of, by the IDs of the rules. */
+struct Label {
+    std::string what; ///< Such as `width`, `corner radius` or `diameter`.
+    std::string said; ///< The same, with its item when another dimension is called so too: `diameter of Circle 2`.
+};
+std::map<std::string, Label, std::less<>> labels(const Sketch &sketch, const Words &words = english());
+
 /** An angle in radians as people read it, such as `45°`. */
 std::string degrees(double radians);
 

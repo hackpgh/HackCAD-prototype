@@ -136,7 +136,8 @@ DeleteParameterDialog::DeleteParameterDialog(Project &project, Selection &select
     for (const auto &use : std::as_const(m_parameter.uses)) {
         auto *item = new QListWidgetItem(placeOf(use), m_uses);
         item->setToolTip(item->text().toHtmlEscaped());
-        item->setData(Qt::UserRole, use.parameter ? QString() : use.id);
+        item->setData(Qt::UserRole, use.id);
+        item->setData(Qt::UserRole + 1, use.parameter);
     }
     constexpr int MOST = 6;
     whenScaled(*m_uses, [this, rows = int(std::clamp<qsizetype>(count, 1, MOST))] {
@@ -179,12 +180,13 @@ DeleteParameterDialog::DeleteParameterDialog(Project &project, Selection &select
     connect(m_others, &QComboBox::currentIndexChanged, this, &DeleteParameterDialog::showChoice);
     connect(m_places, &QToolButton::toggled, this, &DeleteParameterDialog::showPlaces);
     connect(m_uses, &QListWidget::itemClicked, this, [this](const QListWidgetItem *item) {
-        // A parameter is nowhere in the model: then nothing is highlighted there.
-        const auto feature = item->data(Qt::UserRole).toString();
-        if (feature.isEmpty())
+        const auto id = item->data(Qt::UserRole).toString();
+        if (item->data(Qt::UserRole + 1).toBool()) { // it is nowhere in the model, but has a row in the panel
             m_selection.clear();
-        else
-            m_selection.set({{feature.toStdString(), render::Kind::body, 0}});
+            m_project.showPlace(id, {});
+        } else {
+            m_selection.set({{id.toStdString(), render::Kind::body, 0}});
+        }
     });
     connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
     connect(m_replace, &QPushButton::clicked, this, &DeleteParameterDialog::replace);

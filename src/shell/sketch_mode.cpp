@@ -110,11 +110,12 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
         m_helpers->view.update();
         emit changed();
     });
-    connect(&m_helpers->marks, &SketchMarks::clicked, this, [this](const QString &rule) {
+    connect(&m_helpers->marks, &SketchMarks::clicked, this, [this](const QString &rule, bool also) {
         m_helpers->picks.clear(); // so that the list has all rules, and this one among them
-        m_rules->choose(rule);
+        also ? m_rules->chooseAlso(rule) : m_rules->choose(rule);
     });
     connect(&m_helpers->constrain, &SketchConstrain::said, this, &SketchMode::say);
+    connect(&m_helpers->sizes, &SketchSizes::said, this, &SketchMode::say);
     connect(&m_helpers->constrain, &SketchConstrain::constructionWanted, this, &SketchMode::switchConstruction);
     connect(&m_helpers->constrain, &SketchConstrain::breakWanted, &m_helpers->projecting, &SketchProject::breakLinks);
     connect(&m_helpers->constrain, &SketchConstrain::sourceWanted, this, [this](const QString &entity) {
@@ -310,6 +311,7 @@ void SketchMode::share() {
     m_helpers->arrows.setShown(isOpen);
     m_helpers->arrows.setSketch(m_sketch);
     m_helpers->constrain.setShown(isOpen);
+    m_helpers->sizes.setShown(isOpen);
     m_helpers->constrain.setSketch(m_sketch);
     m_helpers->clash.setSketch(m_sketch);
     shareKeys();
@@ -323,6 +325,7 @@ void SketchMode::shareKeys() {
     m_helpers->picks.setActive(isFree);
     m_helpers->marks.setActive(isFree);
     m_helpers->constrain.setActive(isFree);
+    m_helpers->sizes.setActive(isFree);
 }
 
 QString SketchMode::whereItLies() const {

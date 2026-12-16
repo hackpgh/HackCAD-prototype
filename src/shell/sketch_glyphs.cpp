@@ -95,12 +95,12 @@ namespace {
 
 /** A picture of a sign in its box, as many pixels high as the box is. */
 std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixels) {
-    using Key = std::tuple<QString, QString, int, int>;
+    using Key = std::tuple<QString, QString, int, bool, int>;
     static std::map<Key, std::shared_ptr<const render::Image>> made;
     const int side = int(std::ceil(scaled(SIZE) * pixels));
     if (made.size() > 2000) // sizes that were typed, and no longer are
         made.clear();
-    auto &known = made[{sign.rule, sign.text, int(sign.tone), side}];
+    auto &known = made[{sign.rule, sign.text, int(sign.tone), sign.named, side}];
     if (known)
         return known;
     auto font = QGuiApplication::font();
@@ -115,7 +115,10 @@ std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixe
     painter.setRenderHint(QPainter::Antialiasing);
     painter.scale(side / SIZE, side / SIZE);
     // On white in every theme, as it lies over the model; what is lit has the colours the other way round.
-    const QColor ink = sign.tone == SketchSign::Tone::wrong ? QColor(0xc62828) : sign.rule.isEmpty() ? QColor(0x26292d) : QColor(0x1a5fb4);
+    const QColor ink = sign.tone == SketchSign::Tone::wrong ? QColor(0xc62828)
+                       : sign.named                         ? QColor(0x7a2a9c)
+                       : sign.rule.isEmpty()                ? QColor(0x26292d)
+                                                            : QColor(0x1a5fb4);
     const bool isLit = sign.tone == SketchSign::Tone::lit;
     painter.setPen(QPen(isLit ? QColor(Qt::white) : ink, 1));
     painter.setBrush(isLit ? ink : QColor(Qt::white));

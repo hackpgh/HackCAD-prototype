@@ -28,6 +28,8 @@ FormulaResult resultFrom(const QJsonObject &view, const Project &project, const 
     result.reason = view[QLatin1StringView("reason")].toString();
     if (!result.reason.isEmpty()) {
         result.at = indexOf(formula, view[QLatin1StringView("position")].toInt());
+        for (const auto &name : view[QLatin1StringView("unknown")].toArray())
+            result.unknown << name.toString();
         return result;
     }
     result.kind = view[QLatin1StringView("kind")].toString();
@@ -52,7 +54,7 @@ QList<ParameterShown::Use> usesFrom(const QJsonObject &read) {
         const auto use = place.toObject();
         uses.append({use[QLatin1StringView("kind")].toString() == QLatin1StringView("parameter"), use[QLatin1StringView("id")].toString(),
                      use[QLatin1StringView("name")].toString(), use[QLatin1StringView("field")].toString(),
-                     use[QLatin1StringView("part")].toString()});
+                     use[QLatin1StringView("part")].toString(), use[QLatin1StringView("label")].toString()});
     }
     return uses;
 }
@@ -138,11 +140,14 @@ QList<NameShown> namesFor(const Project &project, const QString &owner) {
 }
 
 QString placeOf(const ParameterShown::Use &use) {
-    return use.parameter ? QCoreApplication::translate("Parameters", "%1, a parameter").arg(use.name) : use.name + QStringLiteral(": ") + use.field;
+    return use.parameter ? QCoreApplication::translate("ValueField", "%1, a parameter").arg(use.name) : use.name + QLatin1Char(' ') + (use.label.isEmpty() ? use.field : use.label);
 }
 
-FormulaResult readFormula(const Project &project, const QString &formula, const QString &kind, const QString &owner) {
+FormulaResult readFormula(const Project &project, const QString &formula, const QString &kind, const QString &owner,
+                          const QList<NewParameter> &create) {
     QJsonObject arguments{{QStringLiteral("formula"), formula}};
+    if (!create.isEmpty())
+        arguments[QStringLiteral("create")] = createArgument(create);
     if (!kind.isEmpty())
         arguments[QStringLiteral("kind")] = kind;
     if (!owner.isEmpty()) {
@@ -160,6 +165,77 @@ FormulaResult readFormula(const Project &project, const QString &formula, const 
     return resultFrom(QJsonDocument::fromJson(*view).object(), project, formula);
 }
 
+QJsonArray createArgument(const QList<NewParameter> &parameters) {
+    QJsonArray all;
+    for (const auto &parameter : parameters) {
+        QJsonObject one{{QStringLiteral("name"), parameter.name}, {QStringLiteral("formula"), parameter.formula}};
+        if (!parameter.kind.isEmpty())
+            one[QStringLiteral("kind")] = parameter.kind;
+        all.append(one);
+    }
+    return all;
+}
+
+QList<NewParameter> kindsOfUnknown(const Project &project, const QString &formula, const QString &kind, const QString &owner,
+                                   FormulaResult &why) {
+    const auto names = readFormula(project, formula, kind, owner).unknown;
+    if (names.isEmpty())
+        return {};
+    const auto yesNo = QStringLiteral("yes_no"), number = QStringLiteral("number");
+    // First all of the kind that the field takes; then some of them numbers, as in "pitch * count".
+    const auto first = kind.isEmpty() ? QString() : kind, other = kind == number || kind == yesNo ? QStringLiteral("length") : number;
+    constexpr qsizetype MOST = 4;
+    const unsigned ways = 1U << std::min(names.size(), MOST);
+    for (unsigned way = 0; way < ways; ++way) {
+        QList<NewParameter> tried;
+        for (qsizetype i = 0; i < names.size(); ++i) {
+            const auto &of = i < MOST && (way >> i & 1U) ? other : first;
+            tried.append({names[i], of == yesNo ? QStringLiteral("yes") : QStringLiteral("1.37"), of});
+        }
+        auto result = readFormula(project, formula, kind, owner, tried);
+        if (way == 0)
+            why = result;
+        if (!result.reason.isEmpty())
+            continue;
+        why = {};
+        for (auto &parameter : tried)
+            parameter.formula.clear();
+        return tried;
+    }
+    return {};
+}
+
+QString whyNotYet(const FormulaResult &result) {
+    const auto &names = result.unknown;
+    if (names.isEmpty() || !result.reason.contains(names.first()))
+        return result.reason;
+    return names.size() == 1 ? QCoreApplication::translate("ValueField", "%1 is not a parameter yet. Press Enter to make it, or pick another name").arg(names.first())
+                             : QCoreApplication::translate("ValueField", "%1 are not parameters yet. Press Enter to make them")
+                                   .arg(names.join(QCoreApplication::translate("ValueField", " and ")));
+}
+
+QString suggestedName(const Project &project, const QString &label) {
+    QString name;
+    for (const auto letter : label.normalized(QString::NormalizationForm_KD).toLower()) {
+        if ((letter >= QLatin1Char('a') && letter <= QLatin1Char('z')) || (!name.isEmpty() && letter >= QLatin1Char('0') && letter <= QLatin1Char('9')))
+            name += letter;
+        else if (!letter.isMark() && !name.isEmpty() && !name.endsWith(QLatin1Char('_')))
+            name += QLatin1Char('_');
+    }
+    while (name.endsWith(QLatin1Char('_')))
+        name.chop(1);
+    if (name.isEmpty())
+        name = QStringLiteral("size");
+    const auto all = readParameters(project);
+    const auto isTaken = [&](const QString &one) {
+        return std::any_of(all.begin(), all.end(), [&](const auto &other) { return other.name.compare(one, Qt::CaseInsensitive) == 0; });
+    };
+    auto free = name;
+    for (int i = 2; isTaken(free); ++i)
+        free = name + QLatin1Char('_') + QString::number(i);
+    return free;
+}
+
 QStringList namesIn(const QString &formula, const QList<NameShown> &names) {
     static const QRegularExpression word(QStringLiteral("[\\p{L}_][\\p{L}\\p{M}\\p{N}_]*(?:\\.[\\p{L}_][\\p{L}\\p{M}\\p{N}_]*)?"));
     QStringList found;
@@ -169,4 +245,26 @@ QStringList namesIn(const QString &formula, const QList<NameShown> &names) {
             found << name;
     }
     return found;
+}
+
+QString bare(const QString &formula) {
+    const auto text = formula.trimmed();
+    return text.startsWith(QLatin1Char('=')) ? text.mid(1).trimmed() : text;
+}
+
+bool isPlainNumber(const QString &formula) {
+    static const QRegularExpression number(QStringLiteral("^[-+]?[\\d.,]+([ ]+\\d+)?(\\s*/\\s*\\d+)?$"));
+    return number.match(formula).hasMatch();
+}
+
+bool isNumber(const QString &formula) {
+    static const QRegularExpression unit(QStringLiteral("\\s*([\\p{L}°\"'′″]+)$"));
+    auto number = formula;
+    return isPlainNumber(number.remove(unit));
+}
+
+QString atRest(const QString &formula, const FormulaResult &result) {
+    if (isPlainNumber(formula))
+        return result.shown;
+    return isNumber(formula) ? formula : formula + QStringLiteral(" = ") + result.shown;
 }

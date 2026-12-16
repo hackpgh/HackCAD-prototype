@@ -156,8 +156,11 @@ void DeleteParameterTest::offersNoneThatWouldMakeACircle() {
         QCOMPARE(others->itemText(0), u"spare   5 mm"_s);
         auto *list = dialog.findChild<QListWidget *>(u"places"_s);
         selection.set({{"extrude-1", render::Kind::body, 0}});
-        emit list->itemClicked(list->item(0)); // lid, which is nowhere in the model
+        QString wanted;
+        connect(project.get(), &Project::placeWanted, &dialog, [&wanted](const QString &id) { wanted = id; });
+        emit list->itemClicked(list->item(0)); // lid, which is nowhere in the model, but has a row in the panel
         QVERIFY(selection.items().empty());
+        QCOMPARE(wanted, named(*project, u"lid"_s).id);
     }));
 }
 

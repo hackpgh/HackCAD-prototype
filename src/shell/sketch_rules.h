@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "parameters.h"
 #include "project.h"
 
 #include "vec.h"
@@ -13,6 +14,8 @@
 #include <QJsonObject>
 #include <QList>
 #include <QObject>
+#include <QPoint>
+#include <QRect>
 #include <QSet>
 #include <QString>
 #include <QStringList>
@@ -67,6 +70,10 @@ struct SketchRow {
     QList<SketchItem> items;
     QStringList groups; ///< The shapes that it ties.
     bool hidden = false, conflict = false, driving = true;
+    QString written = {};   ///< Of a dimension: its size as somebody would type it, with all its places.
+    QString label = {};     ///< Of a dimension: what people call it, such as "width".
+    QString formula = {};   ///< What gives it its size; empty when that is a plain number.
+    QStringList names = {}; ///< The parameters in the formula.
 
     /** What names it as long as it is there. */
     QString id() const { return rules.value(0); }
@@ -133,11 +140,17 @@ public:
     /** Says which rules can't all be kept, and what to do; empty when there are none. */
     QString conflict() const;
 
-    /** The IDs of the rows that the pointer is on and that was chosen; empty for none. */
+    /** The IDs of the rows that the pointer is on and that was chosen last; empty for none. */
     const QString &lit() const { return m_lit; }
     const QString &chosen() const { return m_chosen; }
     void light(const QString &rule);
+    /** Chooses this row alone, or none. */
     void choose(const QString &rule);
+    /** Chooses one more row, or one less. */
+    void chooseAlso(const QString &rule);
+    bool isChosen(const QString &rule) const { return !rule.isEmpty() && (rule == m_chosen || m_others.contains(rule)); }
+    /** All that are chosen, in the order of the list. */
+    QList<SketchRow> allChosen() const;
     /** Whether a shape is lit because a rule that ties it is, R-SKT-017 C4. */
     bool isLit(const QString &entity) const;
 
@@ -148,6 +161,17 @@ public:
     bool add(const QString &type, const QList<SketchItem> &items, const std::optional<double> &value = {});
     /** Gives a dimension another size, like add(). */
     bool change(const QString &rule, double value);
+    /**
+     * The same with a formula, whose new names are made in the same step of undo.
+     * @return why not, instead of said(); empty when it was done, or when question() has the ways out
+     */
+    QString change(const QString &rule, const QString &formula, const QList<NewParameter> &create);
+    /** Lets one parameter give the sizes of these rows (R-PRM-007): a new one with a name, or the one with an ID. Says why not. */
+    QString useParameter(const QList<SketchRow> &sizes, const QString &name, const QString &parameter);
+    /** Why one parameter can't give these sizes; empty when it can. */
+    QString whyNotShared(const QList<SketchRow> &sizes) const;
+    /** The sketch that is read; empty for none. */
+    const QString &sketch() const { return m_sketch; }
     /** What the member has to choose; nothing most of the time. */
     const std::optional<SketchQuestion> &question() const { return m_question; }
     /** Answers the question: takes out what one of its ways says and adds the new rule, in one step of undo. */
@@ -158,8 +182,9 @@ public:
     void makeReference();
     /** Puts the shapes of these items in place where they are, or all shapes for no items (R-SKT-022); said() tells why not. */
     void lockPosition(const QList<SketchItem> &items);
-    /** Removes the rules of a row. */
-    void remove(const SketchRow &row);
+    /** Removes the rules of a row, or of several. */
+    void remove(const SketchRow &row) { remove(QList<SketchRow>{row}); }
+    void remove(const QList<SketchRow> &rows);
     /** Hides the mark of a row, or shows it again. The rule stays in force. */
     void hide(const SketchRow &row, bool hidden);
 
@@ -169,9 +194,13 @@ signals:
     /** Another row is lit or chosen. */
     void marked();
     void said(const QString &note);
+    /** Somebody wants the menu of a size, which stands in this place on the screen. */
+    void menuWanted(const QString &rule, const QRect &place, const QPoint &at);
 
 private:
-    bool ask(const QString &command, QJsonObject args);
+    bool ask(const QString &command, QJsonObject args, QString &why);
+    bool askAloud(const QString &command, const QJsonObject &args);
+    QJsonArray placesOf(const QList<SketchRow> &sizes) const;
     void answer(const QString &name, const QJsonValue &value);
 
     Project &m_project;
@@ -185,6 +214,7 @@ private:
     QStringList m_free;
     QString m_sentence;
     QString m_lit, m_chosen;
+    QStringList m_others; ///< Those that are chosen besides.
     std::optional<SketchQuestion> m_question;
     QString m_command; ///< What adds the rule in question, with these arguments.
     QJsonObject m_args;

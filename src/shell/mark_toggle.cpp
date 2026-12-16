@@ -1,29 +1,11 @@
 #include "mark_toggle.h"
 
+#include "choice_button.h"
 #include "interface_scale.h"
 #include "screen_part.h"
 
 #include <QButtonGroup>
 #include <QHBoxLayout>
-#include <QPainter>
-#include <QPushButton>
-
-namespace {
-
-/** Has a bar along its foot while it is on, as a pressed button alone is hard to tell in the dark themes. */
-class Choice : public QPushButton {
-public:
-    using QPushButton::QPushButton;
-
-protected:
-    void paintEvent(QPaintEvent *event) override {
-        QPushButton::paintEvent(event);
-        if (isChecked())
-            QPainter(this).fillRect(QRect(0, height() - scaled(3), width(), scaled(3)), palette().color(QPalette::Highlight));
-    }
-};
-
-} // namespace
 
 MarkToggle::MarkToggle(Settings &settings, QWidget *parent) : QWidget(parent) {
     nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-01.E6"), tr("Marks in the sketch"));
@@ -32,9 +14,8 @@ MarkToggle::MarkToggle(Settings &settings, QWidget *parent) : QWidget(parent) {
     setScaledSpacing(*layout, 2);
     auto *group = new QButtonGroup(this); // one of them is on
     const auto add = [&](MarkFilter filter, const char *name, const QString &text, const QString &tip) {
-        auto *button = new Choice(text);
+        auto *button = new ChoiceButton(text);
         button->setObjectName(QLatin1StringView(name));
-        button->setCheckable(true);
         button->setFocusPolicy(Qt::TabFocus); // a click leaves the keys with the view
         button->setToolTip(tip);
         group->addButton(button, int(filter));

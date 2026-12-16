@@ -3,6 +3,7 @@
 
 #include "core/document.h"
 #include "core/params/parameters.h"
+#include "core/params/reuse.h"
 #include "core/params/sets.h"
 #include "core/params/views.h"
 #include "core/schema.h"
@@ -132,6 +133,7 @@ inline json::Value view(const core::Session &session, const std::string &name, c
     const auto result = name == "parameters"      ? core::params::read_parameters(session, args)
                         : name == "parameter_set" ? core::params::read_set(session, args)
                         : name == "expression"    ? core::params::read_expression(session, args)
+                        : name == "shared_size"   ? core::params::read_shared_size(session, args)
                                                   : core::params::read_paste(session, args);
     EXPECT_EQ(schema::check(result, *schema::definition("view:" + name)).value_or(""), "") << json::write(result);
     return result;
