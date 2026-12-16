@@ -7,3 +7,5 @@ With nothing selected, the tool asks instead of refusing: what lies under the po
 Every region is shaded, also one inside a circle or a slot, which the mockup leaves plain. The crossing's message is shown to everybody, with or without guidance, because it is a fact about the sketch and no instruction.
 
 The tools that change a drawing mark under the pointer what a click would take and show the result before it is made. One that cannot do what is asked says why in the hint bar or below the field, and changes nothing. Trim and Fillet say how many rules they had to remove.
+
+A projected edge carries no label beside it, which the mockup shows: the hint bar, the rule list and the conflict card name it instead, so many projected edges do not cover the drawing.

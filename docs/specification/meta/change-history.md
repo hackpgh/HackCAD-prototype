@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.9 | 2026-12-16 | `REQ.SKT` | as built (#20): projected edges, their links and what happens when a source is lost |
 | 0.10.8 | 2026-12-16 | `ARCH.1`, `REQ.SKT` | A rule that clashes or repeats, as it is built: the fewest rules that were found, rules of one list row go together, and the wording of the notes; the solver offers the fixes (#19) |
 | 0.10.7 | 2026-12-16 | `ARCH.1` | as built: the test of the screens registers how each screen opens in one file per screen (A-TEST-1) |
 | 0.10.6 | 2026-12-16 | `ARCH.1` | As built (#18): free directions shown as arrows, the status bar names what is free, Lock position in one step |

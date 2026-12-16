@@ -35,6 +35,7 @@ for every fetch, because there is no cache yet (A-EVAL-1).
 | `kernel/solid.cpp` | Box, join, cut, intersect, measuring, and the check of every shape that leaves the adapter |
 | `kernel/tessellate.cpp` | Solid to triangles and edge lines |
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
+| `kernel/project.cpp` | Which two faces meet in an edge, and what an edge becomes on a plane ([Projected edges](projected-edges.md)) |
 | `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types |
 | `features/extrude.h` | The extrude feature: inputs and settings in, solid or reason out |
 | `bodies.h` | From a feature in the document to its shape |

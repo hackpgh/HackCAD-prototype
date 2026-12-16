@@ -89,7 +89,7 @@ The reach is 8 pixels, times the [interface scale](window.md#interface-scale). T
 
 ## Regions
 
-`regions()` cuts the curves where they meet and walks round the smallest areas. Construction and reference geometry does not count. Ends must be within 1e-6 mm along x and y.
+`regions()` cuts the curves where they meet and walks round the smallest areas. Construction geometry does not count; [projected edges](projected-edges.md) do. Ends must be within 1e-6 mm along x and y.
 A name is made of the IDs of the entities around the area and stays the same when sizes change. An outline that crosses itself gives no region but the place and its two
 entities; two separate outlines that cut each other give the areas between them. The view `sketch` gives `regions` and `crossings`. None of this needs the geometry kernel.
 
@@ -130,7 +130,7 @@ A double-click on a spline adds a point there. Delete or Backspace takes selecte
 
 ## Known limits
 
-- **Tools:** Text, Project, Sketch pattern and Dimension are shown disabled and say that they come later. The drawing tools are not
+- **Tools:** Text, Sketch pattern and Dimension are shown disabled and say that they come later. The drawing tools are not
   in the command search.
 - **Deleting:** a shape goes away with Trim, when nothing crosses it. There is no Delete for selected shapes.
 - The shape that an undo took away did not exist for the document, so its number may be given to the next one.

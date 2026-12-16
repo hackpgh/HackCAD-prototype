@@ -108,6 +108,7 @@ nav:
       - Drawing in a sketch: implementation/architecture/sketch-drawing.md
       - Changing a sketch: implementation/architecture/sketch-editing.md
       - Rules of a sketch: implementation/architecture/sketch-rules.md
+      - Projected edges: implementation/architecture/projected-edges.md
       - Parameters and formulas: implementation/architecture/parameters.md
       - Window and projects: implementation/architecture/window.md
       - 3D view: implementation/architecture/viewport.md

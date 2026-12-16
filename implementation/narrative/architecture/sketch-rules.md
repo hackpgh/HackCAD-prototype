@@ -60,7 +60,8 @@ Colour never says it alone (R-SKT-016).
 | Can still move | Blue | Its handles are rings |
 | Fully defined | The colour of text | Its handles are filled |
 | Rules disagree | Red | A triangle stands beside the mark of each of these rules, and the hint bar names them |
-| Projected | Blue | Long dashes. Nothing makes such geometry yet |
+| [Projected](projected-edges.md) | Blue | Long dashes, and the mark of a link |
+| Source lost | Grey | Long dashes, and the mark of a broken link |
 | Construction | As its state | Thin, with short dashes |
 
 The states come from `analyse()`, as in the view `sketch_state`. During a drag, which changes no rule, they are not read again.
@@ -94,11 +95,12 @@ One arrow with two heads stands for each direction, a curved one for a turn (R-S
 `lock_position` adds what is missing to hold shapes where they are: a Lock on the anchor, a distance where only one way is free, and an angle when the shape can still turn. The anchor is the centre of a centred shape, or its lowest left point.
 With a projected point selected too, it measures from that. With nothing selected, it means every shape. Sizes stay free.
 
-These rules are one undo step and one row, `Position is locked to the origin`. Each carries the ID of the first in its field `position`, and removing the row removes them all. An ID is never given out twice, so the field stays right when an edit takes some of them away.
+These rules are one undo step and one row, `Position is locked to the origin` or, for example, `Position is locked to Motor hole 1`. Each carries the ID of the first in its field `position`, and removing the row removes them all. An ID is never given out twice, so the field stays right when an edit takes some of them away.
 
 ## Words
 
 - **Names.** Four edges in a square arrangement are the top, bottom, left and right edge, also with rounded corners. Everything else is called by its kind and order, `Line 2` or `Circle 1`.
+  A projected edge is called by its part, `projected edge 2 of Motor`, and a round hole `Motor hole 1`.
   With several rectangles in a sketch, each edge also says by number which one it belongs to. The core makes the names, so list, messages and hints agree.
 - **Sentences.** `english()` is a map from a key to a template such as `{A} is horizontal`. Another language needs another map and no code. The core's own message texts use the same templates.
 - **Rows.** The rules of an equal set are one row with one letter, `=A`. So are the radii of corners that are rounded alike. A dimension that only measures has its value in brackets.
@@ -158,7 +160,7 @@ flowchart TD
 | Space with nothing selected | Repeats the last tool |
 | Shift and a letter | Gives the rule at once, or says what it needs |
 | Constrain in the toolbar | All rules; those that do not fit are greyed and say what to select |
-| Right-click on a shape | Selects it and offers the same, with Lock position |
+| Right-click on a shape | Selects it and offers the same, with Lock position. On a projected edge also Break link, and Pick a new source when it lost its own |
 | Right-click on an empty place | Lock position for the whole sketch |
 | The [command search](window.md) | All rules by name, while a sketch is open |
 
@@ -201,7 +203,6 @@ when it is asked for. `RuleList` gives 60 lines their widgets and makes more whe
 - **The fewest rules** are the fewest of the set that was found. Another set of the same clash can be smaller.
 - **Rules that follow from others** (SCR-SKETCH-02.S4) are not listed, as they are never added.
 - **Dimensions** can be read, marked and removed. `SketchRules::add()` with a value and `change()` make and change them, with the card; no tool calls these yet (issue 24). An offset cannot become a reference, as nothing measures it.
-- **Projected names:** nothing is projected yet, so the row of a Lock position to projected geometry names it by kind and order, and not `Motor hole 1` (R-SKT-022.C6).
 - **Features of a free sketch** (R-SKT-021.C7): a free sketch has its regions and finishes without a question, but no feature can use a region yet (issue 29).
 - **Renamed shapes:** shapes have no names that a member can give, so R-SKT-017.C2 is met for the automatic ones.
 - The sentence of an offset names the first pair of its curves.

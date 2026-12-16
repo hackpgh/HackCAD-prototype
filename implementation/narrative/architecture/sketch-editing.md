@@ -45,7 +45,7 @@ A further tool needs a function beside these, its name in `edit()` and in the sc
 - **Offset:** a click takes all that is joined to the shape, and an outline can also be [reference geometry](sketches.md). Above 0 is outside an outline; for an open chain it is the side of the pointer.
   Pieces that shrink to nothing are left out. Where nothing would be left, the largest distance that works is found by halving and named.
 - **Trim:** a line or arc whose middle goes becomes two pieces, of which the second has a new ID. A circle becomes an arc with a new ID. A curve that nothing
-  crosses goes as a whole, a spline with its points. New ends get a rule that holds them on the curve they end at. A drag is one undo step.
+  crosses goes as a whole, a spline with its points. New ends get a rule that holds them on the curve they end at. A drag is one undo step. A [projected edge](projected-edges.md) goes as a whole, as it follows its source; a projected point cannot be trimmed.
 - **Mirror:** in the command the line comes first, then what is mirrored. What ends on the line is used by both sides.
 - While something is begun in another tool, T only says to end it with Esc first.
 

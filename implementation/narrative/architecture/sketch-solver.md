@@ -56,6 +56,7 @@ flowchart TD
   constraint itself afterwards, and reports `failed` when one is not met.
 - `solve_quick()` tries the sparse Newton step alone, without DogLeg. The search for a clash solves many small variants with it, since DogLeg is slow to give up on rules that cannot hold.
 - A solution in which a line has shrunk to a point counts as none. PlaneGCS likes to shrink a line where it would have to turn it, so the search tries once more from a start that is turned a little.
+- `unmet()` names the rules that the geometry does not meet where it is. `analyse()` looks at first derivatives only, so it does not see that a line of fixed length cannot reach between two [projected edges](projected-edges.md#following-the-source) that moved apart. The views add the two together.
 - `analyse()` measures at the current positions. Reference geometry is held fixed; construction geometry counts like any
   other (R-SKT-002 C5). The free directions of an entity come from the null space of the constraint Jacobian,
   restricted to that entity's numbers.

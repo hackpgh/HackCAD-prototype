@@ -356,8 +356,8 @@ R-SKT-022 | requirements | active | 0.2.0 r0 | REQ.SKT | Lock position in one st
 R-SKT-023 | requirements | active | 0.10.8 r1 | REQ.SKT | A clash is explained before anything changes
 R-SKT-024 | requirements | active | 0.10.8 r1 | REQ.SKT | Three ways out of a clash
 R-SKT-025 | requirements | active | 0.10.8 r1 | REQ.SKT | Rules that are already implied are dropped
-R-SKT-026 | requirements | active | 0.2.0 r0 | REQ.SKT | Project edges and faces into a sketch, linked
-R-SKT-027 | requirements | active | 0.2.0 r0 | REQ.SKT | Projected geometry outlives its source
+R-SKT-026 | requirements | active | 0.10.9 r1 | REQ.SKT | Project edges and faces into a sketch, linked
+R-SKT-027 | requirements | active | 0.10.9 r1 | REQ.SKT | Projected geometry outlives its source
 R-SKT-028 | requirements | active | 0.2.0 r0 | REQ.SKT | One Dimension tool picks the kind from the clicks
 R-SKT-029 | requirements | active | 0.2.0 r0 | REQ.SKT | All four angles are shown before one is placed
 R-SKT-030 | requirements | active | 0.2.0 r0 | REQ.SKT | Distances to a slot go to its centre line

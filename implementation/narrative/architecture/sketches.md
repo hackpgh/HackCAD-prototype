@@ -111,13 +111,13 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 
 ## The open sketch
 
-`SketchMode` is the lowest [layer of the 3D view](viewport.md#layers); `SketchPicks`, `SketchMarks` with `SketchConstrain`, `SketchTools` and `SketchEdits` lie above it. Each is asked by the view itself.
+`SketchMode` is the lowest [layer of the 3D view](viewport.md#layers); `SketchPicks`, `SketchMarks` with `SketchConstrain`, `SketchTools`, `SketchEdits` and `SketchProject` lie above it. Each is asked by the view itself.
 `SketchMode::share()` says which of them are shown: none while a place is picked, and not the drawing tool while T is held.
 
 - **Camera.** It turns until the plane is seen straight on, also from a [tilted](viewport.md#free-rotation) view, with the clicked place in sight. Afterwards the former view comes back, with its tilt.
   Meanwhile zoom, pan, orbit, the view cube and the axis widget work as always. With reduced motion it cuts.
 - **Drawing.** The grid, the mark of the origin and the shapes lie on the plane. The origin and the shapes show through the model, the grid does not. Widths follow the [interface scale](window.md#interface-scale), positions of the mouse do not.
-- **Tools.** The sketch has its own toolbar. The tools of the model are held with `ToolRegister::hold(why)`: disabled, and each says "Finish the sketch first". The tools that work are on [Drawing in a sketch](sketch-drawing.md); the others are disabled and say that they come later.
+- **Tools.** The sketch has its own toolbar. The tools of the model are held with `ToolRegister::hold(why)`: disabled, and each says "Finish the sketch first". The tools that work are on [Drawing in a sketch](sketch-drawing.md), [Changing a sketch](sketch-editing.md) and [Projected edges](projected-edges.md); the others are disabled and say that they come later.
 - **Ways out.** Finish sketch, another workspace, and Enter or Esc when there is [nothing else for them to end](sketch-drawing.md#in-the-middle-of-a-shape). Another project ends it too. Each finished shape is already in the document, so leaving loses none of them. A sketch in which nothing was drawn goes away again: by an undo when making it was the last step, else with `delete_feature`.
 - **Ways in.** A double click on a sketch in the model tree or the timeline, or Enter there. Both mark the open one.
 
@@ -138,6 +138,7 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 | `SketchArrows` | The rules, `SketchPicks`, `SketchMarks`, the view |
 | `SketchConstrain` | The project, the rules, `SketchPicks`, the view; its list of rules is a widget in the view, which it deletes |
 | `SketchEdits` | The project, the view, `SketchValues` |
+| `SketchProject` | The project, the view |
 | the action of Enter | The view |
 
 - **The view goes first.** `~Viewport()` deletes the helpers before anything of its own. The mode then has no sketch open and no helpers, says nothing, and opens nothing any more: `open()` and the tool Sketch do nothing.

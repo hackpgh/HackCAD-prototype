@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.10.8
+spec_version: 0.10.9
 status: draft
 updated: 2026-12-16
 page_id: REQ.SKT
@@ -570,9 +570,9 @@ A size that the others already fix is kept as a reference in grey brackets, beca
 
 **Requires:** R-SKT-002, R-SKT-005
 
-**Requirement.** Project copies edges into the sketch from any body in the project: a single edge, or all the edges of a face. They arrive at their true position, seen square to the sketch. Lines stay lines and circles stay circles; a tilted circle becomes an ellipse.
+**Requirement.** Project copies edges into the sketch from any body in the project: a single edge, or all the edges of a face. They arrive at their true position, seen square to the sketch. Lines stay lines and circles stay circles; a tilted circle becomes an ellipse. Any other curve, such as a part of a tilted circle, becomes a spline through 17 points, which is close and not exact. An edge that is seen from its end becomes a point.
 
-Each copied edge stays linked to its source. When the source part changes, the copy changes before the sketch is solved, and everything measured from it follows. Projected lines cannot be dragged and never count as free. They can close a region, so a projected hole becomes a hole. Projecting the same edge twice does nothing, and an edge that was built from this very sketch is refused with that reason.
+Each copied edge stays linked to its source. When the source part changes, the copy changes before the sketch is solved, and everything measured from it follows. Projected lines cannot be dragged and never count as free. They can close a region, so a projected hole becomes a hole. Of a face, edges that lie above each other come once. Projecting the same edge twice does nothing, and an edge that was built from this very sketch is refused with that reason.
 
 **Rationale.** SRC-27 sizes an end plate from a rail and a shelf from a motor this way: "the motor's own holes become the shelf's holes, so they line up by design."
 
@@ -584,6 +584,7 @@ Each copied edge stays linked to its source. When the source part changes, the c
 - TC-4 (GoogleTest): A projected hole is a hole.
 - TC-5 (GoogleTest): Twice, and in a circle.
 - TC-6 (GoogleTest): A tilted circle.
+- TC-7 (GoogleTest): An upright side, a pipe and a post.
 
 ---
 
@@ -595,6 +596,10 @@ Each copied edge stays linked to its source. When the source part changes, the c
 
 There are two repairs. Pick a new source links it to another edge, and keeps the rules on it when the new edge is of the same kind. Break link makes it an ordinary line, locked where it is.
 
+HackCAD never guesses. An edge that was divided in two, or that is a circle now and was a line, counts as lost. When the source is back, by an undo or another size, the link is whole again by itself.
+
+A source can also move further than the rules allow, as when a line of fixed length is tied to two edges that move apart. Then the drawn shapes stay where they are, no rule goes, and the sketch is shown as one whose rules disagree.
+
 **Rationale.** Swapping a motor for another model must not tear a sketch apart. Keeping the last position gives the member something to repair.
 
 **Verification.** The source is deleted, and each of the two repairs leaves the sketch `defined`.
@@ -602,6 +607,8 @@ There are two repairs. Pick a new source links it to another edge, and keeps the
 - TC-1 (Qt Test): The motor is deleted.
 - TC-2 (GoogleTest): Pick a new source.
 - TC-3 (GoogleTest): Break the link.
+- TC-4 (GoogleTest): Renumbered, divided, of another kind, and back.
+- TC-5 (GoogleTest): Rules that cannot follow.
 
 ---
 
@@ -989,6 +996,7 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.9 | 2026-12-16 | as built (#20): projected edges, their links and what happens when a source is lost |
 | 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.4 | 2026-12-15 | as built (#17): Constrain works, the filter keeps the marks of a conflict, the hint bar names the rules that fight, and the words of the list and the picker |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
@@ -999,6 +1007,7 @@ If one side cannot be built, for example because the cut would break through, th
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.4 | 2026-12-15 | as built (#17): Constrain works, the filter keeps the marks of a conflict, the hint bar names the rules that fight, and the words of the list and the picker |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.3 | 2026-12-15 | as built (#16): closing and adding tangents to splines, sizes that go to the corner of a fillet, what a trim leaves, IDs never used again, one undo step for each change, points on the mirror line, and how the five tools are used |
