@@ -14,7 +14,7 @@ flowchart TD
   design["screen.md and mockup<br/><small>docs branch</small>"] -->|tools/screen_clauses.py| copy["clauses.json<br/><small>copy of the E clauses</small>"]
   list["built.json<br/><small>written by hand: what is built</small>"] --> check
   copy --> check["checkScreen()"]
-  window["The window, opened by openScreen()"] -->|"object names such as SCR-SHELL-02.E13"| check
+  window["The window, opened by the file of its screen"] -->|"object names such as SCR-SHELL-02.E13"| check
   check --> fail["Fails, naming screen and clause"]
   check --> report["report.txt<br/><small>built, not built yet, not checked</small>"]
   window --> picture["SCR-SHELL-02.png"]
@@ -27,8 +27,9 @@ flowchart TD
 | `tests/shell/screens/built.json` | The clauses that are built, per screen |
 | `tests/shell/screens/clauses.json` | The copy of the design. Never edit it; the script writes it |
 | `tests/shell/screen_check.h` | `readScreens()`, `checkScreen()` and `takePicture()` |
-| `tests/shell/screen_states.h` | `openScreen()` opens a screen in a state of `built.json`, with content like the mockup's |
-| `tests/shell/screens_test.cpp` | Checks every screen and takes its picture; also tests the check itself |
+| `tests/shell/screen_states.h` | `ScreenRegistration` and `ScreenSetup`; `openScreen()` opens a registered screen in a state it knows, with content like the mockup's |
+| `tests/shell/screens/<screen>.cpp` | One file per screen (or per group that shares its set-up): a static `ScreenRegistration` with the states, whether it shows the model, and the function that opens it |
+| `tests/shell/screens_test.cpp` | Checks every screen and takes its picture; also tests the check itself. Has no list of screens or states |
 | `tests/shell/appearance_test.cpp` | Looks at every screen at each [interface scale](window.md#interface-scale) and in high contrast, with pictures |
 | `tools/screen_clauses.py` | Copies the clauses, or with `--check` compares them |
 
@@ -40,7 +41,32 @@ flowchart TD
    `nameScreenPart(*menuBar(), QLatin1StringView("SCR-SHELL-02.E13"), tr("Menu bar"))`. A control has one name. When the clauses of two
    screens describe the same thing, put one in the other: the container for the main window, the content for the detailed screen.
 3. Add the clause to `built.json`, for a new screen also the screen, and run `python3 tools/screen_clauses.py`.
-4. For a new screen or state, say in `openScreen()` in `screen_states.cpp` how to open it, with content like the mockup's.
+4. For a new screen, add one file, `tests/shell/screens/<screen>.cpp`; for a new state, add it to the file of its screen. Nothing else
+   changes: not `screens_test.cpp`, not `appearance_test.cpp`, not `CMakeLists.txt`, which finds the files by itself. The file is:
+
+   ```cpp
+   #include "screen_states.h"
+
+   namespace {
+   using Qt::StringLiterals::operator""_s;
+
+   void open(Opened &opened, const QString &state) { /* fill in opened.window, with content like the mockup's */ }
+
+   const ScreenRegistration registration([] {
+       ScreenSetup screen;
+       screen.id = u"SCR-X-01"_s;
+       screen.states = QStringList{u"nothing"_s};   // those open() knows besides the state of the mockup
+       screen.needsGraphics = true;                 // only when it shows the model
+       screen.pictureStates = screen.states;        // states that no clause has a control in, to be pictured all the same
+       screen.open = open;
+       return screen;
+   }());
+   } // namespace
+   ```
+
+   `statePrefixes` takes every state that begins so, `keepsRebuiltTimer` leaves the 'Rebuilt in' note of the status bar showing, and
+   `morePictures` adds pictures that no clause describes. A screen of the design with no file fails `screens_test` ("no file in
+   screens/ registers how to open it"); a file for a screen that is not in `built.json`, or twice for one, fails it too.
 5. Run `ctest`, then put the picture from `build/<preset>/screens/` beside the mockup. The check cannot see order, place, size or kind.
 
 ## What built.json can say
@@ -105,3 +131,12 @@ A new palette reaches open windows only while the event loop runs. A test that c
 - The states preview and error of a face have no look yet, because nothing shows them (R-APP-026.C5).
 - The change of theme is tested only on a computer with a display.
 - Pictures are for people. Comparing them with earlier ones comes with R-APP-907.
+
+## How the registrations get into the tests
+
+The files of `tests/shell/screens/` are an object library (`hackcad_screens`, with `screen_check.cpp` and `screen_states.cpp`), and
+the objects themselves are linked into `screens_test` and `appearance_test`. A static library would let the linker drop a file that
+nothing refers to, on any system; objects are never dropped. The registry is a static inside a function, so which file registers
+first does not matter, and nothing is read from it before `main()`. CMake lists the folder with `CONFIGURE_DEPENDS`, so a new file is
+found by the next build without a change of any list.
+

@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.6
+spec_version: 0.10.7
 status: draft
 updated: 2026-12-16
 page_id: ARCH.1
@@ -892,7 +892,7 @@ After each step the script captures the window. The first capture a person accep
 
 Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas and counts with expected numbers, and exported files are read back and measured. Benchmarks watch the time budgets.
 
-**As built.** The harness is `tests/acceptance` (driver, steps, pictures and the tutorial scripts); baselines are in `tests/acceptance/baselines/<os>`, written only by `tools/baselines.py`. Apart from the tutorials, the Qt Test programs of `tests/shell` open single screens and widgets, and `screens_test` checks each built screen against the element clauses of its design (R-APP-915). Core tests use GoogleTest; build and tool scripts are tested in `tests/buildsystem`. Coverage and comment reports (`tools/coverage_report.py`, `tools/comment_report.py`) are run on request and never fail a build.
+**As built.** The harness is `tests/acceptance` (driver, steps, pictures and the tutorial scripts); baselines are in `tests/acceptance/baselines/<os>`, written only by `tools/baselines.py`. Apart from the tutorials, the Qt Test programs of `tests/shell` open single screens and widgets, and `screens_test` checks each built screen against the element clauses of its design (R-APP-915). What the tests need to know to open a screen (its states, whether it shows the model, how it opens) is one file of its own per screen in `tests/shell/screens/`, which registers it; a new screen adds that file and no line in a shared test or list. Core tests use GoogleTest; build and tool scripts are tested in `tests/buildsystem`. Coverage and comment reports (`tools/coverage_report.py`, `tools/comment_report.py`) are run on request and never fail a build.
 
 **Level.** component · **Realizes.** F-APP-5
 
@@ -917,6 +917,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.7 | 2026-12-16 | as built: how a screen is opened by the tests that look at all screens is registered in one file per screen (#171) |
 | 0.10.6 | 2026-12-16 | as built (#18): the arrows (one for each direction, at most 12, none for a size), the words in the hint bar, Lock position on a shape or an empty place, the rebuild time after the message of the status bar, and what the solver says of whole shapes |
 | 0.10.5 | 2026-12-16 | as built (#172): the modes of the workspace say for themselves what the hint bar, the properties panel, the bars, Esc, the search and the menus show; the window asks them and names none |
 | 0.10.3 | 2026-12-15 | as built (#170): the solver's files are solver.cpp, gcs_model.h/.cpp, gcs_rules.*; one place for the rules of a constraint type |
@@ -931,6 +932,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.6 | 2026-12-16 | as built (#18): the arrows (one for each direction, at most 12, none for a size), the words in the hint bar, Lock position on a shape or an empty place, the rebuild time after the message of the status bar, and what the solver says of whole shapes |
 | 0.10.5 | 2026-12-16 | as built (#172): the modes of the workspace say for themselves what the hint bar, the properties panel, the bars, Esc, the search and the menus show; the window asks them and names none |
 | 0.10.3 | 2026-12-15 | as built (#170): the solver's files are solver.cpp, gcs_model.h/.cpp, gcs_rules.*; one place for the rules of a constraint type |
 | 0.10.2 | 2026-12-15 | as built (#169): what works in the 3D view is a layer of it, asked in one fixed order |
