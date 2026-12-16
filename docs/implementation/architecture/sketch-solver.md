@@ -24,7 +24,7 @@ The solver is reached through the commands that [draw](sketch-drawing.md), [chan
 | `words`, `fits`, `clash`, `measure`, `part`, `figures`, `outlines`, `standing`, `lock_position` | [Rules of a sketch](sketch-rules.md) |
 | `edit`, `fillet`, `offset`, `trim`, `mirror`, `spline_points` | [Changing a sketch](sketch-editing.md); they call `solve()` through `settle()` |
 | `src/core/sketch/freedom.h`, `freedom.cpp` | Turns the free motions of an entity's numbers into directions: a move along a unit vector, a rotation about a point, or a change of size. |
-| `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra of a drag step: the least change that meets the rules, and a step towards the pointer along them. |
+| `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra: for a drag step the least change that meets the rules and a step towards the pointer along them, for a clash the rows that no step can meet. |
 | `ports/planegcs/` | The vcpkg port that builds PlaneGCS alone as a shared library. |
 
 ## What A-SOLV-1 says, and what is built
@@ -54,12 +54,35 @@ flowchart TD
   `sketch_solve` checks it.
 - PlaneGCS's `initSolution` drops constraints that conflict before it solves. `solve()` therefore checks every driving
   constraint itself afterwards, and reports `failed` when one is not met.
-- `solve_quick()` tries the sparse Newton step alone, without DogLeg. The search for a clash solves many small variants with it, since DogLeg is slow to give up on rules that cannot hold.
+- `solve_quick()` tries the sparse Newton step alone, without DogLeg. The search for a clash solves many variants with it, since DogLeg is slow to give up on rules that cannot hold.
 - A solution in which a line has shrunk to a point counts as none. PlaneGCS likes to shrink a line where it would have to turn it, so the search tries once more from a start that is turned a little.
 - `unmet()` names the rules that the geometry does not meet where it is. `analyse()` looks at first derivatives only, so it does not see that a line of fixed length cannot reach between two [projected edges](projected-edges.md#following-the-source) that moved apart. The views add the two together.
 - `analyse()` measures at the current positions. Reference geometry is held fixed; construction geometry counts like any
   other (R-SKT-002 C5). The free directions of an entity come from the null space of the constraint Jacobian,
   restricted to that entity's numbers.
+
+## Which rules contradict
+
+PlaneGCS works with dense matrices, so the time of `solve()` and `analyse()` grows with the cube of the sketch. The search for a [clash](sketch-rules.md#when-a-rule-clashes) therefore avoids both for a large sketch:
+
+```mermaid
+flowchart TD
+  near["What lies near the new rule, solved alone"] -->|"cannot hold"| clash["They clash"]
+  near -->|"holds"| quick["The whole part that hangs on the new rule:<br/>solve_quick()"]
+  quick -->|"solved"| fits["The rule is added"]
+  quick -->|"not solved"| sparse["contradicting()<br/><small>one sparse factorization</small>"]
+  sparse -->|"blames rules"| few["Only those rules and their entities,<br/><small>solved thoroughly, at most 50 entities</small>"]
+  sparse -->|"blames none"| whole["The whole part: solve()"]
+  few -->|"cannot hold"| clash
+  few -->|"hold, or have more than 50 entities"| whole
+  whole -->|"solved"| fits
+  whole -->|"not solved"| clash
+```
+
+- `contradicting()` takes the errors of all rules and the Jacobian J at the current positions. The part of the errors that no step of the geometry can take away (`out_of_reach()` in `steps.cpp`) is a sum of rows that contradict each other, and the rules of those rows are blamed.
+- It is a guess. It sees first derivatives only, so it may blame a rule that has no part in the clash, or none. That is why the blamed rules are solved before they count.
+- [Projected edges](projected-edges.md) are no unknowns: they have no column in J, as they are constant in `solve()`. A rule between projected edges only has no row in J either, so its error is checked directly.
+- `effort()` counts the solves of a thread and the largest sketch that was solved thoroughly. Unlike a time, it is the same on every machine, and the tests limit it.
 
 ## Adding a kind of constraint
 
@@ -115,7 +138,7 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
 ## Debugging
 
 - A drag that falls back to PlaneGCS is slow; count the fallbacks with a breakpoint in `Drag::to` at the `soft` branch.
-- `Analysis::conflicting` names the constraints PlaneGCS found in conflict; `reason` holds what `problem()` refused.
+- `Analysis::conflicting` names the constraints PlaneGCS found in conflict, `contradicting()` those that the sparse equations blame; `reason` holds what `problem()` refused.
 - The repeatability limit, 1e-6 mm and 1e-6 rad, is `Status::solved`'s definition; a test that compares positions
   should use it, not exact equality, except for `solve()` twice on the same sketch.
 
@@ -124,5 +147,6 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
 - R-SKT-004 C2 is met only in part: `tools/benchmarks.py` compares a run with a baseline, but no baseline is recorded and
   CI does not run the comparison yet. Issue S3-13 adds both.
 - The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
+- The search for the ways out of a clash can take seconds in a large, almost fully defined sketch: #177.
 - The iPadOS and WebAssembly smoke builds have not been tried with PlaneGCS; there it would be static.
 - No tool of the app adds a dimension to geometry that is already drawn (issue 24).
