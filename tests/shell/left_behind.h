@@ -8,11 +8,16 @@
 #include <QFile>
 #include <QHash>
 
-// Runs a command with an ID of its own.
-inline bool runCommand(Project &project, const QByteArray &type, const QByteArray &args) {
+// Runs a command with an ID of its own, and leaves the shapes to the thread of the core, as the window does.
+inline bool sendCommand(Project &project, const QByteArray &type, const QByteArray &args) {
     static int last = 0;
     return project.execute("{\"schema\":1,\"id\":\"" + QByteArray::number(++last) + "\",\"type\":\"" + type +
                            "\",\"args\":" + args + "}");
+}
+
+// The same, and waits for the shapes.
+inline bool runCommand(Project &project, const QByteArray &type, const QByteArray &args) {
+    return sendCommand(project, type, args) && project.waitForRebuild();
 }
 
 // Makes a project, saves it when it gets a path, changes it and loses it.

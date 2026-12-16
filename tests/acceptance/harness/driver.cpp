@@ -22,15 +22,6 @@ using Qt::StringLiterals::operator""_s;
 
 namespace {
 
-// Lets queued connections and posted events, which a click may have started, run to their end. The app does its work in
-// this thread, so nothing is left once the queue is empty.
-void settle() {
-    for (int round = 0; round < 3; ++round) {
-        QCoreApplication::sendPostedEvents();
-        QCoreApplication::processEvents(QEventLoop::AllEvents);
-    }
-}
-
 QString compact(const QJsonValue &value) {
     if (value.isUndefined())
         return u"nothing"_s;
@@ -44,10 +35,29 @@ QString compact(const QJsonValue &value) {
 Driver::Driver(StartWindow &window, const Project &project, const QString &label, int limit)
     : m_window(window), m_project(project), m_label(label), m_limit(limit) {
     m_counting = QObject::connect(&project, &Project::rebuilt, &window, [this] { ++m_rebuilds; });
+    m_watching = QObject::connect(&project, &Project::rebuildMoved, &window, [this, &project] { m_isRebuilding = project.rebuild().isRunning; });
+    m_isRebuilding = project.rebuild().isRunning;
 }
 
 Driver::~Driver() {
     QObject::disconnect(m_counting);
+    QObject::disconnect(m_watching);
+}
+
+// Lets queued connections and posted events, which a click may have started, run to their end, and then the rebuild that they led
+// to, which runs on the thread of the core. One that takes too long is for waitForRebuild() to tell.
+void Driver::settle() const {
+    const auto passOn = [] {
+        for (int round = 0; round < 3; ++round) {
+            QCoreApplication::sendPostedEvents();
+            QCoreApplication::processEvents(QEventLoop::AllEvents);
+        }
+    };
+    passOn();
+    if (!m_isRebuilding)
+        return;
+    (void)QTest::qWaitFor([this] { return !m_isRebuilding; }, m_limit);
+    passOn();
 }
 
 QWidget *Driver::control(const QString &name) {

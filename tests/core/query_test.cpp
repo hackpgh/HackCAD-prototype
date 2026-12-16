@@ -107,9 +107,10 @@ TEST(hc_query, changes_nothing) {
     EXPECT_EQ(document.snapshot(), model);
     EXPECT_EQ(document.revision(), revision);
     EXPECT_EQ(document.log(), log);
+    ASSERT_EQ(hc_wait_rebuild(context.get(), 60000), HC_OK);
     const char *polled = nullptr;
     ASSERT_EQ(hc_poll_events(context.get(), &polled), HC_OK);
-    EXPECT_EQ(polled, events);
+    EXPECT_TRUE(std::string(polled).starts_with(events.substr(0, events.size() - 1))) << "those of the rebuild follow";
     read(context, "outline");
     ASSERT_EQ(hc_poll_events(context.get(), &polled), HC_OK);
     EXPECT_STREQ(polled, "[]");
@@ -162,7 +163,8 @@ TEST(hc_query, refuses_bad_queries_with_a_reason) {
 
 // C1 and C6: a view is in the core and in the schema, or in neither.
 TEST(hc_query, every_view_is_in_the_schema) {
-    std::set<std::string> built, described, with_arguments;
+    std::set<std::string> built{"rebuild"}; // about the bodies, not the document: hc_query() answers it itself
+    std::set<std::string> described, with_arguments;
     for (const auto &[name, view] : core::views()) {
         built.insert(name);
         ASSERT_TRUE(view.arguments) << name;
@@ -174,7 +176,7 @@ TEST(hc_query, every_view_is_in_the_schema) {
         if (name.starts_with("query:"))
             with_arguments.insert(name.substr(6));
     }
-    EXPECT_EQ(built, (std::set<std::string>{"expression", "outline", "parameter_paste", "parameter_set", "parameters", "project", "shared_size", "sketch", "sketch_clash", "sketch_edit", "sketch_face", "sketch_fits", "sketch_projection", "sketch_rule", "sketch_rules",
+    EXPECT_EQ(built, (std::set<std::string>{"expression", "outline", "parameter_paste", "parameter_set", "parameters", "project", "rebuild", "shared_size", "sketch", "sketch_clash", "sketch_edit", "sketch_face", "sketch_fits", "sketch_projection", "sketch_rule", "sketch_rules",
                                              "sketch_shape", "sketch_state"}));
     EXPECT_EQ(described, built);
     EXPECT_EQ(with_arguments, built);

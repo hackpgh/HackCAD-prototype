@@ -25,6 +25,9 @@ hc_status extrude_in_c(hc_context **context, const hc_mesh **mesh) {
         return status;
     if (revision != 2)
         return HC_INTERNAL;
+    status = hc_wait_rebuild(*context, 60000);
+    if (status != HC_OK)
+        return status;
     return hc_fetch_mesh(*context, "extrude-1", 0.1, 15, mesh);
 }
 
@@ -38,6 +41,9 @@ static hc_status box(hc_context *context, const char *path, char *events, size_t
                         "{\"schema\":1,\"id\":\"c2\",\"type\":\"add_extrude\","
                         "\"args\":{\"part\":\"part-1\",\"width\":40,\"depth\":20,\"distance\":10}}",
                         NULL);
+    if (status != HC_OK)
+        return status;
+    status = hc_wait_rebuild(context, 60000);
     if (status != HC_OK)
         return status;
     status = hc_poll_events(context, &text);

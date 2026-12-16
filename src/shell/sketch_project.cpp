@@ -27,6 +27,11 @@ QList<SketchLink> linksOf(const SketchState &sketch, const QStringList &entities
 
 SketchProject::SketchProject(Project &project, Viewport &viewport, QObject *parent) : QObject(parent), m_project(project), m_viewport(viewport) {
     connect(&viewport.modes(), &ViewModes::changed, this, [this] { m_pressed.reset(); });
+    // Other shapes have other edges, and the core said nothing about those that it was about to replace.
+    connect(&project, &Project::bodiesChanged, this, [this] {
+        if (const auto item = std::exchange(m_lit, {}))
+            look(m_viewport.scene().has(*item) ? item : std::nullopt);
+    });
     viewport.addLayer(*this, Rank::SketchTools);
 }
 

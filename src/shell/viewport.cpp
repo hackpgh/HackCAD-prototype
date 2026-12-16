@@ -72,10 +72,10 @@ Viewport::Viewport(Project &project, Selection &selection, QWidget *parent, With
         m_selection.clear(); // the other project may use the same IDs
         m_untouched = true;
     });
-    connect(&project, &Project::featuresChanged, this, &Viewport::takeFeatures);
+    connect(&project, &Project::bodiesChanged, this, &Viewport::takeBodies);
 
     startGraphics(without == Without::Graphics);
-    takeFeatures(QStringList(project.features().begin(), project.features().end()), {});
+    takeBodies(QStringList(project.bodies().begin(), project.bodies().end()), {});
     m_camera.perspective = true;
     cameraMoved();
 }
@@ -210,12 +210,12 @@ render::Size Viewport::pixelSize() const {
 }
 
 /** Fetches the meshes of the features that changed. */
-void Viewport::takeFeatures(const QStringList &changed, const QStringList &removed) {
+void Viewport::takeBodies(const QStringList &changed, const QStringList &removed) {
     const bool wasEmpty = m_scene.bodies().empty();
     for (const auto &id : removed)
         m_scene.remove(id.toStdString());
     for (const auto &id : changed) {
-        if (const auto mesh = m_project.mesh(id)) // otherwise the last shape that could be made stays
+        if (const auto mesh = m_project.mesh(id)) // none when it never had a shape
             m_scene.set(id.toStdString(), std::make_shared<render::Body>(*mesh));
     }
     bodiesChanged(wasEmpty);

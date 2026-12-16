@@ -234,6 +234,7 @@ void ViewportPickTest::selectionFollowsTheModel() {
     QVERIFY(opened.view.scene().bodies().empty());
     QVERIFY(opened.selected().empty());
     opened.project.undo();
+    QVERIFY(opened.project.waitForRebuild());
     QCOMPARE(opened.view.scene().bodies().size(), 1);
 
     // Another document uses the same IDs.
@@ -243,6 +244,8 @@ void ViewportPickTest::selectionFollowsTheModel() {
     QCOMPARE(opened.view.scene().bodies().size(), 2);
     opened.window.selection().set(face);
     QVERIFY(opened.project.open(folder.filePath(QStringLiteral("one.hackcad"))));
+    QVERIFY(opened.view.scene().bodies().empty()); // the bodies of the other one go at once
+    QVERIFY(opened.project.waitForRebuild());
     QCOMPARE(opened.view.scene().bodies().size(), 1);
     QVERIFY(opened.selected().empty());
 }

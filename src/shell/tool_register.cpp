@@ -47,7 +47,7 @@ ToolRegister::ToolRegister(Project &project, const ProjectTypes &types, Selectio
         readSelection();
     };
     connect(&selection, &Selection::changed, this, read);
-    connect(&project, &Project::featuresChanged, this, read); // a face may have become round
+    connect(&project, &Project::bodiesChanged, this, read); // a face may have become round
     connect(&project, &Project::opened, this, &ToolRegister::endActive);
     connect(&project, &Project::changed, this, &ToolRegister::changed); // another type or other tool sets
     connect(&types, &ProjectTypes::changed, this, &ToolRegister::readTypes);

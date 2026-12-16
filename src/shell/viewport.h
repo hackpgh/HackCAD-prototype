@@ -154,7 +154,7 @@ private:
     void showPointer();
     void startGraphics(bool withoutDevice);
     void showProblem();
-    void takeFeatures(const QStringList &changed, const QStringList &removed);
+    void takeBodies(const QStringList &changed, const QStringList &removed);
     void bodiesChanged(bool wasEmpty);
     render::Size viewSize() const { return {double(width()), double(height())}; }
     render::Vec3 modelCentre() const;

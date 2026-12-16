@@ -95,6 +95,16 @@
       "state": "page Tester reports"
     }
   },
+  "SCR-MODEL-01": {
+    "E5": {
+      "state": "a step failed",
+      "except": {
+        "Showing the last good model · Shell 1 needs attention": "Shell 1 is an example; rebuild_test checks the sentence with the step that failed",
+        "Shell 1 and 2 more need attention": "for several failed steps; rebuild_test checks it",
+        "Shell 1 needs attention": "without a last good model; rebuild_test checks it"
+      }
+    }
+  },
   "SCR-PARAM-01": {
     "E1": {
       "except": {

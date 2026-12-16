@@ -53,6 +53,18 @@ hc_context *with_part() {
 
 std::string block() { return commands::extrude("part-1", 80, 40, 10); }
 
+// Takes over the bodies of the document as it is now.
+void wait(hc_context *context) { EXPECT_EQ(hc_wait_rebuild(context, 60000), HC_OK) << hc_last_error(); }
+
+// The types of events, in their order, with the steps of rebuilds left out.
+std::vector<std::string> types(const json::Array &events) {
+    std::vector<std::string> result;
+    for (const auto &event : events)
+        if (const auto type = *event.member("type")->as<std::string>(); type != "rebuild_step")
+            result.push_back(type);
+    return result;
+}
+
 // The events since the last call.
 json::Array poll(hc_context *context) {
     const char *text = nullptr;
@@ -120,14 +132,15 @@ TEST(hc_api, the_life_of_a_document_from_plain_c) {
     EXPECT_LT(facts.worst_normal_length, 1e-6);
     const auto list = json::parse(events);
     ASSERT_TRUE(list);
-    EXPECT_EQ(list->as<json::Array>()->size(), 3u);
+    EXPECT_EQ(types(*list->as<json::Array>()), (std::vector<std::string>{"document_changed", "document_changed", "document_changed", "rebuild_started", "rebuild_ended"}));
     EXPECT_FALSE(schema::check(*list, *schema::definition("events")));
 
     hc_context *context = hc_create();
     poll(context);
     ASSERT_EQ(hc_open(context, path.c_str()), HC_OK) << hc_last_error();
+    wait(context);
     const auto opened = poll(context);
-    ASSERT_EQ(opened.size(), 1u);
+    ASSERT_EQ(types(opened), (std::vector<std::string>{"document_changed", "rebuild_started", "rebuild_ended"}));
     EXPECT_EQ(*opened[0].member("cause")->as<std::string>(), "opened");
     EXPECT_EQ(opened[0].member("added")->as<json::Array>()->size(), 2u);
     EXPECT_TRUE(poll(context).empty());
@@ -144,9 +157,11 @@ TEST(hc_api, undo_and_redo) {
     ASSERT_EQ(hc_execute(context, block().c_str(), nullptr), HC_OK);
     EXPECT_EQ(hc_undo(context, &revision), HC_OK);
     EXPECT_EQ(revision, 3u);
+    wait(context);
     EXPECT_EQ(hc_fetch_mesh(context, "extrude-1", 0.1, 15, &mesh), HC_NOT_FOUND);
     EXPECT_EQ(hc_redo(context, &revision), HC_OK);
     EXPECT_EQ(revision, 4u);
+    wait(context);
     EXPECT_EQ(hc_fetch_mesh(context, "extrude-1", 0.1, 15, &mesh), HC_OK);
     hc_free_mesh(mesh);
     EXPECT_EQ(hc_redo(context, &revision), HC_NOTHING_TO_DO);
@@ -213,6 +228,7 @@ TEST(hc_api, every_extrude_is_a_body_of_its_own) {
     EXPECT_EQ(hc_execute(context, block().c_str(), nullptr), HC_OK);
     EXPECT_EQ(hc_execute(context, commands::extrude("part-1", 1, 2, 3).c_str(), &revision), HC_OK);
     EXPECT_EQ(revision, 3u);
+    wait(context);
     const hc_mesh *mesh = nullptr;
     ASSERT_EQ(hc_fetch_mesh(context, "extrude-2", 0.1, 15, &mesh), HC_OK);
     EXPECT_NEAR(checks::look_at(read(*mesh)).volume, 6, 1e-6);
@@ -257,6 +273,7 @@ TEST(hc_api, a_faulty_command_names_the_field_and_changes_nothing) {
 TEST(hc_api, misuse_gives_errors) {
     hc_context *context = with_part();
     ASSERT_EQ(hc_execute(context, block().c_str(), nullptr), HC_OK);
+    wait(context);
     const hc_mesh untouched{};
     const hc_mesh *mesh = &untouched;
     EXPECT_EQ(hc_execute(nullptr, block().c_str(), nullptr), HC_BAD_ARGUMENT);
@@ -534,6 +551,7 @@ TEST(hc_api, a_new_project_with_a_name_and_tool_sets) {
 TEST(hc_api, measures_faces_and_edges) {
     hc_context *context = with_part();
     ASSERT_EQ(hc_execute(context, commands::extrude("part-1", 40, 40, 10).c_str(), nullptr), HC_OK);
+    wait(context);
     double area = 0, length = 0;
     for (uint32_t i = 1; i <= 6; ++i) {
         hc_face face;

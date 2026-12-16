@@ -1,0 +1,172 @@
+#include "rebuild_state.h"
+
+#include "interface_scale.h"
+#include "theme.h"
+
+#include <QCoreApplication>
+#include <QGuiApplication>
+#include <QIconEngine>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QPainter>
+#include <QPainterPath>
+
+#include <algorithm>
+
+using Kind = StepMark::Kind;
+
+namespace {
+
+QString text(const char *words) { return QCoreApplication::translate("RebuildState", words); }
+
+/** How bad a mark is: a part shows the worst of its steps. */
+int weight(Kind kind) { return kind == Kind::Failed ? 3 : kind == Kind::NotBuilt ? 2 : kind == Kind::Check ? 1 : 0; }
+
+QColor colourOf(Kind kind, const QPalette &palette) {
+    const bool isDark = palette.window().color().lightness() < 128;
+    if (kind == Kind::Failed)
+        return wrongColour(palette);
+    if (kind == Kind::Check)
+        return isDark ? QColor(0xffb74d) : QColor(0x9a5b00);
+    return palette.color(QPalette::Active, QPalette::PlaceholderText);
+}
+
+/** Paints the marks with the colours and the size of the moment. */
+class MarkEngine : public QIconEngine {
+public:
+    explicit MarkEngine(Kind kind) : m_kind(kind) {}
+    QIconEngine *clone() const override { return new MarkEngine(m_kind); }
+    QString key() const override { return QStringLiteral("hackcad-mark"); }
+    QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override {
+        QPixmap picture(size);
+        picture.fill(Qt::transparent);
+        QPainter painter(&picture);
+        paint(&painter, picture.rect(), mode, state);
+        return picture;
+    }
+    void paint(QPainter *painter, const QRect &rect, QIcon::Mode, QIcon::State) override {
+        const auto palette = QGuiApplication::palette();
+        const auto colour = colourOf(m_kind, palette);
+        const double size = std::min(rect.width(), rect.height());
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->translate(QRectF(rect).center());
+        painter->scale(size / 16, size / 16); // what follows is drawn in a square of 16 around 0
+        painter->setPen(QPen(colour, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        switch (m_kind) {
+        case Kind::Failed:
+            painter->setBrush(colour);
+            painter->drawPolygon(QPolygonF{{0, -6}, {6.5, 5.5}, {-6.5, 5.5}});
+            break;
+        case Kind::Check:
+            painter->setBrush(colour);
+            painter->drawEllipse(QPointF(), 6.5, 6.5);
+            break;
+        case Kind::NotBuilt:
+            painter->setPen(QPen(colour, 1.5, Qt::CustomDashLine, Qt::FlatCap));
+            {
+                auto pen = painter->pen();
+                pen.setDashPattern({2.4, 2.1});
+                painter->setPen(pen);
+            }
+            painter->drawEllipse(QPointF(), 6, 6);
+            break;
+        case Kind::Suppressed:
+            painter->drawEllipse(QPointF(), 6, 6);
+            painter->drawLine(QPointF(-4.2, 4.2), QPointF(4.2, -4.2));
+            break;
+        }
+        if (m_kind == Kind::Failed || m_kind == Kind::Check) { // an exclamation mark
+            const double down = m_kind == Kind::Failed ? 1 : 0;
+            painter->setPen(QPen(palette.color(QPalette::Active, QPalette::Base), 1.8, Qt::SolidLine, Qt::RoundCap));
+            painter->drawLine(QPointF(0, -3 + down), QPointF(0, 0.5 + down));
+            painter->drawPoint(QPointF(0, 3.2 + down));
+        }
+        painter->restore();
+    }
+
+private:
+    Kind m_kind;
+};
+
+} // namespace
+
+RebuildState readRebuildState(const QByteArray &view) {
+    RebuildState result;
+    const auto mark = [&](const QString &id, Kind kind, const QString &words) {
+        const auto at = result.marks.constFind(id);
+        if (at == result.marks.constEnd() || weight(at->kind) < weight(kind))
+            result.marks.insert(id, {kind, words});
+    };
+    const auto bodies = QJsonDocument::fromJson(view).object()[QLatin1String("bodies")].toArray();
+    for (const auto &one : bodies) {
+        const auto body = one.toObject();
+        const auto part = body[QLatin1String("part")].toString();
+        if (!body[QLatin1String("upToDate")].toBool() && !body[QLatin1String("shown")].toBool())
+            result.showsLastGood = false;
+        for (const auto &entry : body[QLatin1String("steps")].toArray()) {
+            const auto step = entry.toObject();
+            const auto id = step[QLatin1String("id")].toString(), name = step[QLatin1String("name")].toString();
+            const auto state = step[QLatin1String("state")].toString(), reason = step[QLatin1String("reason")].toString();
+            if (state == QLatin1String("failed")) {
+                const auto advice = step[QLatin1String("advice")].toString();
+                const auto why = reason.endsWith(u'.') ? reason : reason + u'.'; // the advice is a sentence of its own
+                if (result.failed.isEmpty()) {
+                    result.reason = why;
+                    result.advice = advice;
+                }
+                result.failed << name;
+                mark(id, Kind::Failed, text("Not built: %1").arg(why) + u' ' + advice);
+                mark(part, Kind::Failed, text("%1 needs attention").arg(name));
+            } else if (state == QLatin1String("not_built")) {
+                mark(id, Kind::NotBuilt, text("Not built: waiting for %1").arg(step[QLatin1String("waitsFor")].toString()));
+            } else if (state == QLatin1String("check")) {
+                ++result.toCheck;
+                mark(id, Kind::Check, text("To check: %1").arg(reason));
+                mark(part, Kind::Check, text("%1 is to be checked").arg(name));
+            } else if (state == QLatin1String("suppressed")) {
+                mark(id, Kind::Suppressed, text("Suppressed: the model is built without it"));
+            }
+        }
+    }
+    return result;
+}
+
+QIcon markIcon(Kind kind) { return QIcon(new MarkEngine(kind)); }
+
+StepButton::StepButton(const QString &name, const QString &description) : m_description(description) {
+    setText(name);
+    setToolTip(description);
+    setAutoRaise(true);
+    setCheckable(true);
+    whenScaled(*this, [this] {
+        setMinimumHeight(scaled(24));
+        setIconSize(scaled(QSize(14, 14)));
+    });
+}
+
+void StepButton::setMark(const std::optional<StepMark> &mark) {
+    if (m_mark == mark)
+        return;
+    m_mark = mark;
+    setIcon(mark ? markIcon(mark->kind) : QIcon());
+    setToolButtonStyle(mark ? Qt::ToolButtonTextBesideIcon : Qt::ToolButtonIconOnly); // without an icon that one shows the text
+    setToolTip(mark ? m_description + u'\n' + mark->text : m_description);
+    setAccessibleDescription(mark ? mark->text : QString());
+    auto letters = font();
+    letters.setStrikeOut(mark && mark->kind == Kind::Suppressed);
+    setFont(letters);
+    update();
+}
+
+void StepButton::paintEvent(QPaintEvent *event) {
+    QToolButton::paintEvent(event);
+    if (!m_mark || (m_mark->kind != Kind::Failed && m_mark->kind != Kind::NotBuilt))
+        return;
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    const double width = scaled(1.5);
+    painter.setPen(QPen(colourOf(m_mark->kind, palette()), width, m_mark->kind == Kind::Failed ? Qt::SolidLine : Qt::DashLine));
+    painter.drawRoundedRect(QRectF(rect()).adjusted(width / 2, width / 2, -width / 2, -width / 2), scaled(3.0), scaled(3.0));
+}

@@ -1,0 +1,239 @@
+/**
+ * @file
+ * Computing a plan.
+ */
+#include "core/eval/evaluator.h"
+
+#include <algorithm>
+#include <utility>
+
+namespace eval {
+namespace {
+
+/** Computes the bodies of a plan one after the other. */
+class Run {
+  public:
+    Run(const Plan &plan, const How &how) : plan_(plan), how_(how) {}
+
+    std::optional<Results> all() {
+        for (const auto &body : plan_.bodies)
+            if (!one(body))
+                return {};
+        return std::move(results_);
+    }
+
+  private:
+    const Plan &plan_;
+    const How &how_;
+    Results results_;
+
+    bool stopped() const { return how_.stop && how_.stop->load(); }
+
+    /** What a step gets from other bodies. */
+    struct Others {
+        std::vector<std::shared_ptr<const Solid>> solids;
+        std::vector<Key> keys;
+        std::string outdated;                   ///< The step that failed in one of them.
+        bool missing = false;                   ///< One has no shape at all.
+        std::optional<kernel::Failure> unknown; ///< One does not exist.
+    };
+
+    Others others_of(const Step &step) const {
+        Others others;
+        for (const auto &id : step.uses) {
+            const auto *other = results_.body(id);
+            if (!other) {
+                others.unknown = kernel::Failure{kernel::Error::bad_input, "What it is made from, " + id + ", is not there."};
+                return others;
+            }
+            if (!other->up_to_date && others.outdated.empty())
+                others.outdated = other->failed;
+            if (!other->solid) {
+                others.missing = true;
+                return others;
+            }
+            others.solids.push_back(other->solid);
+            others.keys.push_back(*other->key);
+        }
+        return others;
+    }
+
+    /** The result of a step, from the cache or computed. */
+    kernel::Result<std::shared_ptr<const Solid>> made(const Step &step, const std::shared_ptr<const Solid> &body,
+                                                      const std::optional<Key> &body_key, const Others &others, Key &key) {
+        if (step.problem)
+            return *step.problem;
+        if (others.unknown)
+            return *others.unknown;
+        const auto type = how_.types.find(step.type);
+        if (type == how_.types.end())
+            return kernel::Failure{kernel::Error::bad_input, "This HackCAD does not know this kind of step."};
+        key = key_of(step, type->second, body_key, others.keys);
+        if (const auto known = how_.cache.find(key); known.solid)
+            return known.solid;
+        else if (known.failure)
+            return *known.failure;
+
+        Inputs inputs{step, body.get(), {}};
+        for (const auto &other : others.solids)
+            inputs.others.push_back(other.get());
+        ++results_.evaluated;
+        bool probed = false;
+        auto result = run(type->second, inputs, &probed);
+        if (!result) {
+            // The same inputs fail again, except when there was no memory.
+            if (!probed && result.failure().error != kernel::Error::out_of_memory)
+                how_.cache.keep(key, {{}, {}, std::make_shared<const kernel::Failure>(result.failure())});
+            return result.failure();
+        }
+        auto solid = std::make_shared<const Solid>(*result);
+        how_.cache.keep(key, {solid, {}, {}});
+        return solid;
+    }
+
+    /** The triangles of a body for the screen. */
+    kernel::Result<std::shared_ptr<const kernel::Mesh>> mesh_of(const Solid &solid, const Key &of) {
+        const auto key = Hasher().add("mesh").add(of).add(SCREEN_CHORD).add(SCREEN_ANGLE).key();
+        if (const auto known = how_.cache.find(key); known.mesh)
+            return known.mesh;
+        ++results_.meshed;
+        const auto made = kernel::tessellate(solid.shape, SCREEN_CHORD, SCREEN_ANGLE);
+        if (!made)
+            return made.failure();
+        auto mesh = std::make_shared<const kernel::Mesh>(*made);
+        how_.cache.keep(key, {{}, mesh, {}});
+        return mesh;
+    }
+
+    /** Computes a body; false when the run was stopped. */
+    bool one(const Body &body) {
+        BodyReport report{body.id, body.part, {}, true, {}, {}, {}, {}};
+        const auto fail = [&](const std::string &step) {
+            if (report.up_to_date)
+                report.failed = step;
+            report.up_to_date = false;
+        };
+        bool waiting = false; // for a step that failed
+        std::shared_ptr<const Solid> solid;
+        std::optional<Key> key;
+        for (const auto &step : body.steps) {
+            if (stopped())
+                return false;
+            StepReport now{step.id, step.name};
+            now.values = step.values;
+            if (step.suppressed) {
+                now.state = State::suppressed;
+            } else if (waiting) {
+                now.state = State::not_built;
+                now.waits_for = report.failed;
+            } else if (const auto others = others_of(step); others.missing) {
+                fail(others.outdated);
+                waiting = true;
+                now.state = State::not_built;
+                now.waits_for = others.outdated;
+            } else {
+                Key its;
+                const auto result = made(step, solid, key, others, its);
+                if (result) {
+                    solid = *result;
+                    key = its;
+                    now.tolerance = solid->tolerance;
+                    now.check = solid->check;
+                    now.state = now.check.empty() ? State::built : State::check;
+                    if (!others.outdated.empty())
+                        fail(others.outdated); // built, but from the last good shape of another body
+                } else {
+                    now.state = State::failed;
+                    now.failure = result.failure();
+                    fail(step.name);
+                    waiting = true;
+                }
+            }
+            if (how_.finished)
+                how_.finished(body, now);
+            report.steps.push_back(std::move(now));
+        }
+        if (!waiting && solid && how_.meshes) {
+            if (stopped())
+                return false;
+            if (const auto mesh = mesh_of(*solid, *key)) {
+                report.mesh = *mesh;
+            } else {
+                const auto last = std::find_if(report.steps.rbegin(), report.steps.rend(),
+                                               [](const auto &step) { return step.state != State::suppressed; });
+                last->state = State::failed;
+                last->failure = mesh.failure();
+                fail(last->name);
+                waiting = true;
+            }
+        }
+        if (!waiting) {
+            report.solid = std::move(solid);
+            report.key = key;
+        } else if (const auto *good = how_.last_good ? how_.last_good->body(body.id) : nullptr) {
+            report.solid = good->solid;
+            report.mesh = good->mesh;
+            report.key = good->key;
+        }
+        results_.bodies.push_back(std::move(report));
+        return true;
+    }
+};
+
+} // namespace
+
+const char *name(State state) {
+    switch (state) {
+    case State::built: return "built";
+    case State::check: return "check";
+    case State::failed: return "failed";
+    case State::not_built: return "not_built";
+    case State::suppressed: break;
+    }
+    return "suppressed";
+}
+
+const BodyReport *Results::body(std::string_view id) const {
+    for (const auto &one : bodies)
+        if (one.id == id)
+            return &one;
+    return nullptr;
+}
+
+Key key_of(const Step &step, const StepType &type, const std::optional<Key> &body, const std::vector<Key> &others) {
+    Hasher hasher;
+    hasher.add("step").add(kernel::version()).add(step.type).add(static_cast<std::uint64_t>(type.version));
+    hasher.add(step.id); // the names of its faces start with it
+    hasher.add(static_cast<std::uint64_t>(step.values.size()));
+    for (const auto &[name, value] : step.values)
+        hasher.add(name).add(value);
+    hasher.add(static_cast<std::uint64_t>(step.references.size()));
+    for (const auto &[name, value] : step.references)
+        hasher.add(name).add(value);
+    hasher.add(static_cast<std::uint64_t>(body ? 1 : 0));
+    if (body)
+        hasher.add(*body);
+    for (const auto &other : others)
+        hasher.add(other);
+    return hasher.key();
+}
+
+std::optional<Results> evaluate(const Plan &plan, const How &how) { return Run(plan, how).all(); }
+
+std::string advice(const kernel::Failure &failure) {
+    using kernel::Error;
+    switch (failure.error) {
+    case Error::open_profile:
+    case Error::self_crossing:
+    case Error::hole_outside: return "Repair the outline in its sketch.";
+    case Error::zero_distance: return "Give it a distance of more than 0.001 mm.";
+    case Error::direction_in_plane: return "Choose a direction that leaves the plane of the sketch.";
+    case Error::bad_input: return "Change its sizes, or the parameters that they come from.";
+    case Error::empty_result: return "Move it or change its size, so that something is left of the shape.";
+    case Error::out_of_memory: return "Close other projects or programs, then change a size.";
+    case Error::kernel_failure: break;
+    }
+    return "Try a slightly different size, or undo the last change.";
+}
+
+} // namespace eval

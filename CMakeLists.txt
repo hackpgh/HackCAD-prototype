@@ -23,6 +23,10 @@ include(cmake/HackCADChecks.cmake)
 include(cmake/HackCADData.cmake)
 include(cmake/HackCADSmoke.cmake)
 
+# The core rebuilds the model on a thread of its own (R-HIST-002).
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
 add_library(hackcad_kernel OBJECT src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/project.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp)
 target_include_directories(hackcad_kernel PRIVATE src)
@@ -32,7 +36,8 @@ target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKMesh
 add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/offers.cpp
     src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
-    src/core/document.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
+    src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
+    src/core/eval/plan.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
     src/core/profiles.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
     src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
     src/core/sketch/clash.cpp src/core/sketch/fits.cpp src/core/sketch/measure.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp
@@ -44,7 +49,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/o
     src/core/params/names.cpp src/core/params/parameters.cpp src/core/params/reuse.cpp src/core/params/sets.cpp src/core/params/sizes.cpp src/core/params/views.cpp)
 set_source_files_properties(src/core/title.cpp PROPERTIES COMPILE_DEFINITIONS "HACKCAD_VERSION=\"${PROJECT_VERSION}\"")
 target_include_directories(hackcad_core PUBLIC include PRIVATE src "${HACKCAD_GENERATED}")
-target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen unofficial::planegcs::planegcs)
+target_link_libraries(hackcad_core PRIVATE hackcad_kernel hackcad_warnings Eigen3::Eigen unofficial::planegcs::planegcs Threads::Threads)
 include(cmake/HackCADLibraryList.cmake)
 hackcad_write_library_list(hackcad_core hackcad_kernel)
 
@@ -82,7 +87,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/report_dialog.cpp src/shell/report_dialog.h src/shell/tester_reports.cpp src/shell/tester_reports.h
         src/shell/tester_reports_page.cpp src/shell/tester_reports_page.h
         src/shell/project.cpp src/shell/project.h src/shell/project_files.cpp src/shell/project_files.h src/shell/project_name.cpp
-        src/shell/project_name.h src/shell/project_types.cpp src/shell/project_types.h src/shell/restore_dialog.cpp
+        src/shell/project_name.h src/shell/project_types.cpp src/shell/project_types.h src/shell/rebuild_mode.cpp src/shell/rebuild_mode.h
+        src/shell/rebuild_state.cpp src/shell/rebuild_state.h src/shell/restore_dialog.cpp
         src/shell/restore_dialog.h src/shell/screen_part.h src/shell/selection.cpp src/shell/selection.h src/shell/settings.cpp
         src/shell/settings.h src/shell/settings_dialog.cpp src/shell/settings_dialog.h src/shell/side_panel.cpp
         src/shell/side_panel.h src/shell/start_screen.cpp src/shell/start_screen.h src/shell/start_window.cpp

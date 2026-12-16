@@ -6,7 +6,8 @@ add_executable(crash_child core/crash_child.cpp)
 target_include_directories(crash_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
-add_executable(core_tests core/attach_test.cpp core/document_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
+add_executable(core_tests core/attach_test.cpp core/document_test.cpp
+    core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp
     core/model_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
@@ -33,6 +34,14 @@ target_include_directories(sketch_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(sketch_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
 hackcad_program_options(sketch_benchmark)
 gtest_discover_tests(sketch_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
+
+# How long a part of 50 steps takes to rebuild (R-HIST-001), in the same way.
+add_executable(rebuild_benchmark benchmarks/rebuild_benchmark_test.cpp)
+target_compile_definitions(rebuild_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"${PROJECT_BINARY_DIR}/benchmarks\"")
+target_include_directories(rebuild_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(rebuild_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
+hackcad_program_options(rebuild_benchmark)
+gtest_discover_tests(rebuild_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
 add_executable(scene_tests render/camera_test.cpp render/drawing_test.cpp render/scene_test.cpp)
@@ -101,6 +110,11 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(closing_test shell/left_behind.h shell/closing_test.cpp)
     target_link_libraries(closing_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(closing_test)
+    # These hold the evaluator inside the core still, so they see its headers.
+    add_executable(rebuild_test shell/graphics.h shell/viewport_fixture.h shell/left_behind.h core/eval_fixtures.h shell/rebuild_test.cpp)
+    target_include_directories(rebuild_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(rebuild_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(rebuild_test)
     add_executable(view_layer_test shell/view_layer_test.cpp)
     target_link_libraries(view_layer_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(view_layer_test)
@@ -164,6 +178,10 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_project_test)
     add_test(NAME shell.viewport_project_test_at_200_percent COMMAND viewport_project_test projectsAnEdge theMotorIsDeleted toldApartWithoutColour)
     hackcad_set_shell_environment(shell.viewport_project_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_rebuild_test shell/graphics.h shell/viewport_fixture.h core/eval_fixtures.h shell/viewport_rebuild_test.cpp)
+    target_include_directories(viewport_rebuild_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(viewport_rebuild_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(viewport_rebuild_test)
     add_executable(viewport_axes_test shell/graphics.h shell/viewport_fixture.h shell/viewport_axes_test.cpp)
     target_link_libraries(viewport_axes_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_axes_test)
@@ -183,7 +201,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
         shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_project_test
-        shell.viewport_project_test_at_200_percent shell.viewport_axes_test
+        shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
         shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.

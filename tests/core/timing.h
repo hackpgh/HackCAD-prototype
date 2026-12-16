@@ -24,7 +24,7 @@ inline constexpr std::string_view SLOW_BUILD = "without optimisation";
 #elif defined(__SANITIZE_ADDRESS__)
 inline constexpr std::string_view SLOW_BUILD = "with sanitizers";
 #elif defined(__has_feature)
-#if __has_feature(address_sanitizer) || __has_feature(undefined_behavior_sanitizer)
+#if __has_feature(address_sanitizer) || __has_feature(thread_sanitizer) || __has_feature(undefined_behavior_sanitizer)
 inline constexpr std::string_view SLOW_BUILD = "with sanitizers";
 #else
 inline constexpr std::string_view SLOW_BUILD = "";

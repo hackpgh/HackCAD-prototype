@@ -2,10 +2,12 @@
 
 #include <QDebug>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMetaObject>
 #include <QTimer>
 
 #include <utility>
@@ -16,6 +18,13 @@ namespace {
 /** The clock of a project, for the core. */
 std::int64_t milliseconds(void *clock) {
     return (*static_cast<std::function<QDateTime()> *>(clock))().toMSecsSinceEpoch();
+}
+
+/** A set of IDs in an order that is always the same. */
+QStringList sorted(const QSet<QString> &ids) {
+    QStringList list(ids.begin(), ids.end());
+    list.sort();
+    return list;
 }
 
 } // namespace
@@ -31,17 +40,23 @@ Project::Project(Recovery recovery, QObject *parent)
         connect(timer, &QTimer::timeout, this, &Project::tick);
         timer->start(1000);
     }
-    m_time.start();
+    hc_on_rebuild(
+        m_context,
+        [](void *project) { // on the thread of the core, which must not wait for this one
+            auto *self = static_cast<Project *>(project);
+            if (!self->m_isWoken.exchange(true))
+                QMetaObject::invokeMethod(self, &Project::poll, Qt::QueuedConnection);
+        },
+        this);
     readEvents();
     readOutline();
     readSaveState();
 }
 
-Project::~Project() { hc_destroy(m_context); }
+Project::~Project() { hc_destroy(m_context); } // which waits for the step that is being computed, if any
 
 bool Project::execute(const QByteArray &command) {
-    const auto started = m_time.elapsed();
-    return finishChange(hc_execute(m_context, command.constData(), nullptr), started);
+    return finishChange(hc_execute(m_context, command.constData(), nullptr));
 }
 
 bool Project::create(const QString &type, const hc_profiles *profiles, const QString &units) {
@@ -142,13 +157,11 @@ void Project::tick() {
 }
 
 void Project::undo() {
-    const auto started = m_time.elapsed();
-    finishChange(hc_undo(m_context, nullptr), started);
+    finishChange(hc_undo(m_context, nullptr));
 }
 
 void Project::redo() {
-    const auto started = m_time.elapsed();
-    finishChange(hc_redo(m_context, nullptr), started);
+    finishChange(hc_redo(m_context, nullptr));
 }
 
 bool Project::isReadOnly() const {
@@ -206,15 +219,22 @@ bool Project::finishOpening(int status) {
     return finish(status);
 }
 
-/** finish() for what changes the project, with how long the shapes took. */
-bool Project::finishChange(int status, qint64 started) {
+/** finish() for what changes the project. The shapes follow when they are ready. */
+bool Project::finishChange(int status) {
     m_closed = m_closed && status != HC_OK;
-    m_shapes = false;
-    if (!finish(status))
-        return false;
-    if (m_shapes)
-        emit rebuilt(m_time.elapsed() - started); // the viewport has fetched the meshes by now
-    return true;
+    return finish(status);
+}
+
+/** Takes what the thread of the core has ready. */
+void Project::poll() {
+    m_isWoken = false; // first, so that what comes from now on wakes this again
+    readEvents();
+}
+
+bool Project::waitForRebuild(int milliseconds) {
+    const bool isReady = hc_wait_rebuild(m_context, milliseconds) == HC_OK;
+    readEvents();
+    return isReady;
 }
 
 /** Looks at how a call ended, and passes on what it changed. */
@@ -231,22 +251,31 @@ bool Project::finish(int status) {
     return true;
 }
 
-/** Passes on which features are different. Every event says what can be undone after it, so there the last one counts. */
+/** Passes on what the core did since the last time. */
 void Project::readEvents() {
     const char *text = nullptr;
     if (hc_poll_events(m_context, &text) != HC_OK) {
         qWarning() << "The core gave no events:" << hc_last_error();
         return;
     }
-    const auto events = QJsonDocument::fromJson(text).array();
-    if (events.isEmpty())
-        return;
+    QJsonArray document, rebuild;
+    for (const auto &event : QJsonDocument::fromJson(text).array())
+        (event[QStringLiteral("type")] == QLatin1String("document_changed") ? document : rebuild).append(event);
+    if (!document.isEmpty())
+        readDocument(document);
+    if (!rebuild.isEmpty())
+        readRebuild(rebuild);
+}
+
+/** Passes on which features are different. Every event says what can be undone after it, so there the last one counts. */
+void Project::readDocument(const QJsonArray &events) {
     const auto before = m_features;
     QSet<QString> different;
     bool another = false;
     for (const auto &value : events) {
         const auto event = value.toObject();
-        if (event[QStringLiteral("cause")].toString() == QLatin1String("opened")) {
+        m_isOpening = event[QStringLiteral("cause")].toString() == QLatin1String("opened");
+        if (m_isOpening) {
             different += m_features; // another document, which may use the same IDs
             m_features.clear();
             another = true;
@@ -265,16 +294,17 @@ void Project::readEvents() {
             }
         }
     }
-    const auto sorted = [](const QSet<QString> &ids) {
-        QStringList list(ids.begin(), ids.end());
-        list.sort();
-        return list;
-    };
     readOutline();
-    if (another)
+    if (another) {
+        const auto gone = std::exchange(m_bodies, {});
+        const bool moved = std::exchange(m_rebuild, {}) != Rebuild{};
         emit opened();
-    m_shapes = !different.isEmpty();
-    if (m_shapes)
+        if (!gone.isEmpty())
+            emit bodiesChanged({}, sorted(gone));
+        if (moved)
+            emit rebuildMoved();
+    }
+    if (!different.isEmpty())
         emit featuresChanged(sorted(different & m_features), sorted((different & before) - m_features));
 
     const auto last = events.last().toObject();
@@ -288,6 +318,46 @@ void Project::readEvents() {
     m_redo = step(QStringLiteral("redo"));
     readUnits();
     emit changed();
+}
+
+/** Passes on how far the rebuild is, and which bodies it made. */
+void Project::readRebuild(const QJsonArray &events) {
+    QElapsedTimer shown;
+    shown.start();
+    auto rebuild = m_rebuild;
+    QSet<QString> different, gone;
+    std::optional<qint64> took;
+    for (const auto &value : events) {
+        const auto event = value.toObject();
+        const auto type = event[QStringLiteral("type")].toString();
+        if (type == QLatin1String("rebuild_started")) {
+            rebuild = {.isRunning = true, .done = 0, .steps = event[QStringLiteral("steps")].toInt()};
+        } else if (type == QLatin1String("rebuild_step")) {
+            ++rebuild.done;
+        } else if (type == QLatin1String("rebuild_cancelled")) {
+            rebuild = {};
+        } else if (type == QLatin1String("rebuild_ended")) {
+            rebuild = {};
+            for (const auto &body : event[QStringLiteral("changed")].toArray()) {
+                different.insert(body.toString());
+                gone.remove(body.toString());
+            }
+            for (const auto &body : event[QStringLiteral("removed")].toArray()) {
+                gone.insert(body.toString());
+                different.remove(body.toString());
+            }
+            took = event[QStringLiteral("milliseconds")].toInteger();
+        }
+    }
+    m_bodies += different;
+    m_bodies -= gone;
+    const bool moved = std::exchange(m_rebuild, rebuild) != rebuild, isNews = !m_isOpening;
+    if (took)
+        emit bodiesChanged(sorted(different), sorted(gone)); // also when none is: every rebuild tells how the steps stand
+    if (moved)
+        emit rebuildMoved();
+    if (took && isNews)
+        emit rebuilt(*took + shown.elapsed()); // the viewport has fetched the meshes by now
 }
 
 /** Asks the core for the name, the tool sets and the parts. */

@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "core/eval/worker.h"
 #include "core/profiles.h"
 #include "core/queries.h"
 #include "core/session.h"
@@ -15,6 +16,8 @@
 struct hc_context {
     core::Recovery recovery;
     std::unique_ptr<core::Session> session = std::make_unique<core::Session>(); ///< Null after hc_close().
+    eval::Worker worker;                ///< Rebuilds the model of `session`. One for all documents, one after the other.
+    json::Array rebuild_events;         ///< What the worker told and hc_poll_events() has not given yet.
     std::string events;                                                         ///< What hc_poll_events() gave last.
     std::string recoverable;                                                    ///< As hc_list_recoverable() gave it.
     core::SaveState state;                                                      ///< As hc_get_save_state() gave it.

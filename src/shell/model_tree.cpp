@@ -12,7 +12,6 @@
 #include <QSet>
 #include <QSignalBlocker>
 #include <QTimer>
-#include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
@@ -69,6 +68,7 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
     sketchesLayout->addWidget(m_sketches);
     sketchesLayout->addWidget(m_noSketches);
     addTab(sketches, tr("Sketches"));
+    whenScaled(*m_tree, [this] { m_tree->setIconSize(scaled(QSize(14, 14))); });
     for (auto *list : {m_tree, m_sketches}) {
         connect(list, &QTreeWidget::itemDoubleClicked, this, [this](const QTreeWidgetItem *row) { openRow(row); });
         connect(list, &QTreeWidget::itemActivated, this, [this](const QTreeWidgetItem *row) { openRow(row); }); // Enter
@@ -141,6 +141,40 @@ void ModelTree::showSketches() {
         }
     m_sketches->setVisible(m_sketches->topLevelItemCount() > 0);
     m_noSketches->setVisible(m_sketches->topLevelItemCount() == 0);
+    markRows();
+}
+
+void ModelTree::showMarks(const StepMarks &marks) {
+    m_marks = marks;
+    markRows();
+}
+
+void ModelTree::changeEvent(QEvent *event) {
+    QTabWidget::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange && m_tree)
+        markRows(); // a row keeps the colour that it was given
+}
+
+/** Gives the rows of the marked steps and parts an icon, and says why in the tooltip. */
+void ModelTree::markRows() {
+    const auto show = [this](QTreeWidgetItem *row) {
+        const auto mark = m_marks.constFind(row->data(0, FEATURE).toString());
+        const bool isMarked = mark != m_marks.constEnd();
+        row->setIcon(0, isMarked ? markIcon(mark->kind) : QIcon());
+        row->setToolTip(0, isMarked ? mark->text : QString());
+        row->setData(0, Qt::AccessibleDescriptionRole, isMarked ? mark->text : QString());
+        const bool isOut = isMarked && (mark->kind == StepMark::Kind::NotBuilt || mark->kind == StepMark::Kind::Suppressed);
+        row->setData(0, Qt::ForegroundRole, isOut ? QVariant(m_tree->palette().placeholderText()) : QVariant());
+        auto letters = row->font(0);
+        letters.setStrikeOut(isMarked && mark->kind == StepMark::Kind::Suppressed);
+        row->setFont(0, letters);
+    };
+    for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
+        auto *part = m_tree->topLevelItem(i);
+        show(part);
+        for (int k = 0; k < part->childCount(); ++k)
+            show(part->child(k));
+    }
 }
 
 void ModelTree::showOpen(const QString &sketch) {
@@ -240,13 +274,8 @@ void Timeline::showSteps() {
     int at = 0;
     for (const auto &part : m_project.parts())
         for (const auto &feature : part.features) {
-            auto *step = new QToolButton;
+            auto *step = new StepButton(feature.name, tr("%1 in %2").arg(feature.name, part.name));
             step->setObjectName(QStringLiteral("step-") + feature.id);
-            step->setText(feature.name);
-            step->setToolTip(tr("%1 in %2").arg(feature.name, part.name));
-            step->setAutoRaise(true);
-            step->setCheckable(true);
-            whenScaled(*step, [step] { step->setMinimumHeight(scaled(24)); });
             if (feature.type == QLatin1String("sketch")) {
                 m_sketches << feature.id;
                 step->installEventFilter(this);
@@ -259,6 +288,7 @@ void Timeline::showSteps() {
             m_row->insertWidget(at++, step);
             m_steps[feature.id] = step;
         }
+    showMarks(m_marks);
     showSelection();
     QTimer::singleShot(0, m_bar, [this] { m_view->ensureWidgetVisible(m_bar); });
 }
@@ -266,6 +296,14 @@ void Timeline::showSteps() {
 void Timeline::showSelection() {
     for (auto it = m_steps.cbegin(); it != m_steps.cend(); ++it)
         it.value()->setChecked(it.key() == m_open || m_selection.contains(bodyOf(it.key())));
+}
+
+void Timeline::showMarks(const StepMarks &marks) {
+    m_marks = marks;
+    for (auto it = m_steps.cbegin(); it != m_steps.cend(); ++it) {
+        const auto mark = marks.constFind(it.key());
+        it.value()->setMark(mark == marks.constEnd() ? std::nullopt : std::optional(*mark));
+    }
 }
 
 void Timeline::showOpen(const QString &sketch) {

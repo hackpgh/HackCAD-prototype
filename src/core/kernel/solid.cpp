@@ -3,6 +3,7 @@
  * Making solids, combining them and measuring them.
  */
 #include "core/kernel/inside.h"
+#include "core/kernel/retry.h"
 
 #include <BOPAlgo_Operation.hxx>
 #include <BRepAdaptor_Surface.hxx>
@@ -14,7 +15,11 @@
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
 #include <GProp_GProps.hxx>
+#include <Geom_BSplineCurve.hxx>
+#include <Geom_BSplineSurface.hxx>
 #include <NCollection_List.hxx>
+#include <Standard_Version.hxx>
+#include <TopLoc_Location.hxx>
 #include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
@@ -28,6 +33,7 @@ const char *kernel::name(Error error) {
     case Error::direction_in_plane: return "direction_in_plane";
     case Error::bad_input: return "bad_input";
     case Error::empty_result: return "empty_result";
+    case Error::out_of_memory: return "out_of_memory";
     case Error::kernel_failure: break;
     }
     return "kernel_failure";
@@ -56,8 +62,8 @@ kernel::Result<kernel::Shape> kernel::box(double width, double depth, double hei
     return guarded([&] { return checked(BRepPrimAPI_MakeBox(width, depth, height).Shape()); });
 }
 
-kernel::Result<kernel::Shape> kernel::combine(Boolean operation, const Shape &first, const Shape &second) {
-    return guarded([&]() -> Result<Shape> {
+kernel::Result<kernel::Shape> kernel::combine(Boolean operation, const Shape &first, const Shape &second, double *tolerance) {
+    const auto attempt = [&](double fuzzy) -> Result<Shape> {
         NCollection_List<TopoDS_Shape> arguments, tools;
         arguments.Append(first.content().shape);
         tools.Append(second.content().shape);
@@ -69,6 +75,8 @@ kernel::Result<kernel::Shape> kernel::combine(Boolean operation, const Shape &fi
         work.SetArguments(arguments);
         work.SetTools(tools);
         work.SetNonDestructive(true); // otherwise it may widen the tolerances of the shapes it is given
+        if (fuzzy > 0)
+            work.SetFuzzyValue(fuzzy);
         work.Build();
         if (work.HasErrors())
             return Failure{Error::kernel_failure, "The geometry kernel could not combine the two shapes."};
@@ -80,8 +88,36 @@ kernel::Result<kernel::Shape> kernel::combine(Boolean operation, const Shape &fi
             return Failure{Error::empty_result, operation == Boolean::cut ? "The cut removes the whole shape."
                                                                           : "The two shapes have nothing in common."};
         return checked(solids.Extent() == 1 ? solids(1) : work.Shape());
-    });
+    };
+    return with_tolerances([&](double fuzzy) { return guarded([&] { return attempt(fuzzy); }); }, tolerance);
 }
+
+std::size_t kernel::bytes_of(const Shape &shape) {
+    // Rounded up: a face has a surface, a wire and a curve on it for each edge, an edge a curve and two corners. Only the
+    // poles of free surfaces and curves can be many, so those are counted.
+    std::size_t bytes = 1024;
+    for (const auto &face : parts(shape.content().shape, TopAbs_FACE)) {
+        bytes += 2048;
+        TopLoc_Location place;
+        const auto surface = occ::down_cast<Geom_BSplineSurface>(BRep_Tool::Surface(TopoDS::Face(face), place));
+        if (!surface.IsNull())
+            bytes += static_cast<std::size_t>(surface->NbUPoles()) * static_cast<std::size_t>(surface->NbVPoles()) * 32;
+    }
+    for (const auto &edge : parts(shape.content().shape, TopAbs_EDGE)) {
+        bytes += 1024;
+        double from = 0, to = 0;
+        const auto curve = occ::down_cast<Geom_BSplineCurve>(BRep_Tool::Curve(TopoDS::Edge(edge), from, to));
+        if (!curve.IsNull())
+            bytes += static_cast<std::size_t>(curve->NbPoles()) * 32;
+    }
+    return bytes;
+}
+
+std::uint32_t kernel::face_count(const Shape &shape) {
+    return static_cast<std::uint32_t>(parts(shape.content().shape, TopAbs_FACE).Extent());
+}
+
+std::string_view kernel::version() { return "adapter 1, Open CASCADE " OCC_VERSION_COMPLETE; }
 
 kernel::Result<kernel::Measures> kernel::measure(const Shape &shape) {
     return guarded([&]() -> Result<Measures> {

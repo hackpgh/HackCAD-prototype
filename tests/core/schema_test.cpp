@@ -2,8 +2,10 @@
 #include "core/schema.h"
 
 #include "core/document.h"
+#include "core/eval/views.h"
 #include "hackcad/hc_api.h"
 
+#include <chrono>
 #include <fstream>
 #include <iterator>
 #include <set>
@@ -128,7 +130,27 @@ TEST(schema, every_command_fits_and_needs_its_fields) {
     EXPECT_EQ(in_list, registered);
 }
 
-TEST(schema, every_event_fits_and_needs_its_fields) {
+// R-HIST-002.C4: the events of a rebuild, with all their fields.
+TEST(schema, every_event_of_a_rebuild_fits_and_needs_its_fields) {
+    using Kind = eval::Event::Kind;
+    std::set<std::string> types;
+    for (const auto kind : {Kind::started, Kind::step, Kind::ended, Kind::cancelled}) {
+        const auto event = eval::to_json({kind, 3, 7, "extrude-1", "extrude-1", eval::State::not_built, {"extrude-1"}, {"extrude-2"}, 1,
+                                          std::chrono::milliseconds(12)});
+        EXPECT_EQ(check({json::Array{event}}, "events").value_or(""), "");
+        const auto type = "event:" + *event.member("type")->as<std::string>();
+        types.insert(type);
+        expect_all_needed(event, "event", required(*schema::definition(type)));
+    }
+    types.insert("event:document_changed");
+    std::set<std::string> in_schema;
+    for (const auto &[name, rule] : *schema::published().member("$defs")->as<json::Object>())
+        if (name.starts_with("event:"))
+            in_schema.insert(name);
+    EXPECT_EQ(types, in_schema);
+}
+
+TEST(schema, every_event_of_the_document_fits_and_needs_its_fields) {
     core::Document document;
     for (const auto &[type, args] : EXAMPLES)
         ASSERT_TRUE(std::holds_alternative<std::uint64_t>(document.execute(commands::make(type, args))));
@@ -148,11 +170,7 @@ TEST(schema, every_event_fits_and_needs_its_fields) {
                 expect_all_needed(event, "event", {"command", "name"}, step);
     }
     EXPECT_EQ(causes, (std::set<std::string>{"opened", "command", "undo", "redo"}));
-    std::set<std::string> in_schema;
-    for (const auto &[name, rule] : *schema::published().member("$defs")->as<json::Object>())
-        if (name.starts_with("event:"))
-            in_schema.insert(name);
-    EXPECT_EQ(types, in_schema);
+    EXPECT_EQ(types, (std::set<std::string>{"event:document_changed"}));
     EXPECT_TRUE(check(parse(R"([{"schema":1}])"), "events"));
 }
 

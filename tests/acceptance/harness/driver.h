@@ -67,6 +67,7 @@ private:
     bool fail(const QString &what, const QString &expected, const QString &actual);
     bool fail(const QString &message);
     void act();
+    void settle() const;
     QString shown() const;
 
     StartWindow &m_window;
@@ -77,5 +78,6 @@ private:
     int m_rebuilds = 0;  ///< Rebuilds since the driver was made.
     int m_waitedFor = 0; ///< Those that the last action could not have led to, or a wait has seen.
     QString m_failure;
-    QMetaObject::Connection m_counting;
+    bool m_isRebuilding = false;
+    QMetaObject::Connection m_counting, m_watching;
 };

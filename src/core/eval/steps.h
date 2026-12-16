@@ -1,0 +1,65 @@
+/**
+ * @file
+ * The steps of a model, as they are computed: pure functions by type (A-EVAL-1 P3, K1).
+ */
+#pragma once
+
+#include "core/eval/cache.h"
+#include "core/kernel/kernel.h"
+
+#include <functional>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace eval {
+
+/** A step of a body with all that its result depends on. No formula is left in it, and no name that must be looked up. */
+struct Step {
+    std::string id;   ///< Of its feature, such as `extrude-1`. Its faces are named after it.
+    std::string name; ///< As people read it. The result does not depend on it.
+    std::string type;
+    std::map<std::string, double> values;           ///< Lengths in mm, angles in degrees, whatever the units shown.
+    std::map<std::string, std::string> references;  ///< What else is set: a name of a face, a choice.
+    std::vector<std::string> uses = {};             ///< The bodies it takes shapes from, beside the one it changes.
+    bool suppressed = false;                        ///< Passes on what it is given; also when its condition is off.
+    std::optional<kernel::Failure> problem = {};    ///< Why it cannot be computed, such as a formula without a value.
+
+    friend bool operator==(const Step &, const Step &) = default;
+};
+
+/** What a step is computed from: nothing but this may be read. */
+struct Inputs {
+    const Step &step;
+    const Solid *body;                  ///< What the steps before it made; null for the first.
+    std::vector<const Solid *> others;  ///< The shapes of `uses`, in its order.
+};
+
+/** How one type of step is computed. */
+struct StepType {
+    int version; ///< Of its code. Raise it when the same inputs give another result.
+    std::function<kernel::Result<Solid>(const Inputs &)> evaluate;
+};
+
+using Registry = std::map<std::string, StepType, std::less<>>;
+
+/** The types that HackCAD has. */
+const Registry &registry();
+
+/**
+ * Computes one step. Whatever is thrown, by the kernel or by HackCAD, becomes a failure. A fault that ends the program,
+ * such as a wild pointer or a full stack in the kernel, does not.
+ * @param probed receives whether the failure is one that a test asked for
+ */
+kernel::Result<Solid> run(const StepType &type, const Inputs &inputs, bool *probed = nullptr);
+
+/**
+ * For tests: called before each step that is really computed, by whatever thread computes it. It may take its time,
+ * count, or return the failure that the step is to have. Null for none. Set it only while nothing is computed.
+ */
+using Probe = std::function<std::optional<kernel::Failure>(const Step &)>;
+void set_probe(Probe probe);
+
+} // namespace eval

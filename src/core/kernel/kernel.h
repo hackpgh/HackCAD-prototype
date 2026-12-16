@@ -10,9 +10,11 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -28,6 +30,7 @@ enum class Error {
     direction_in_plane, ///< The direction runs along the plane of the profile.
     bad_input,          ///< A size, a position or a tolerance that cannot be used.
     empty_result,       ///< Nothing is left of the shape.
+    out_of_memory,      ///< There was not enough memory. The only failure that the same work need not meet again.
     kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
 };
 
@@ -38,6 +41,7 @@ const char *name(Error error);
 struct Failure {
     Error error;
     std::string reason;
+    friend bool operator==(const Failure &, const Failure &) = default;
 };
 
 /** A value or the reason there is none. */
@@ -168,8 +172,21 @@ Result<Shape> box(double width, double depth, double height);
 /** Moves a profile by `distance` along `direction` (of any length) and returns the solid it passes through. */
 Result<Shape> extrude(const Profile &profile, const Vec3 &direction, double distance);
 
-/** Combines two shapes. The result may be several solids in one shape. */
-Result<Shape> combine(Boolean operation, const Shape &first, const Shape &second);
+/**
+ * Combines two shapes. The result may be several solids in one shape. When the kernel fails it is tried again with a
+ * tolerance of 0.00001 mm and then of 0.0001 mm (R-HIST-003 C3).
+ * @param tolerance receives the one of the last try, 0 for the kernel's own
+ */
+Result<Shape> combine(Boolean operation, const Shape &first, const Shape &second, double *tolerance = nullptr);
+
+/** About how many bytes a shape takes. An estimate from its parts that never asks the kernel for work. */
+std::size_t bytes_of(const Shape &shape);
+
+/** Names this adapter and its kernel. Raise the number of the adapter when one of its functions gives another result. */
+std::string_view version();
+
+/** How many faces a shape has, as Measures::faces, but without measuring anything. */
+std::uint32_t face_count(const Shape &shape);
 
 /** Volume, surface, bounding box and counts. */
 Result<Measures> measure(const Shape &shape);

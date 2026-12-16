@@ -24,7 +24,7 @@ TEST(kernel_guard, exceptions_become_failures) {
 
     const auto from_memory = guarded([]() -> Result<int> { throw std::bad_alloc(); });
     ASSERT_FALSE(from_memory);
-    EXPECT_EQ(from_memory.failure().error, Error::kernel_failure);
+    EXPECT_EQ(from_memory.failure().error, Error::out_of_memory);
 
     const auto unknown = guarded([]() -> Result<int> { throw 7; });
     ASSERT_FALSE(unknown);

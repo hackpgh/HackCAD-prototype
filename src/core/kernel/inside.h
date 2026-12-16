@@ -7,10 +7,12 @@
 #include "core/kernel/kernel.h"
 
 #include <NCollection_IndexedMap.hxx>
+#include <Standard_OutOfMemory.hxx>
 #include <TopTools_ShapeMapHasher.hxx>
 #include <TopoDS_Shape.hxx>
 
 #include <exception>
+#include <new>
 
 namespace kernel {
 
@@ -28,8 +30,15 @@ inline bool usable(double number) { return number >= -LARGEST && number <= LARGE
 /** Runs a function that returns a Result, and turns any exception into a Failure. */
 template <typename Function> auto guarded(Function function) -> decltype(function()) {
     // Standard_Failure, the base of the kernel's exceptions, is a std::exception too.
+    const auto no_memory = [] {
+        return Failure{Error::out_of_memory, "There is not enough memory for this shape. Close other projects or programs."};
+    };
     try {
         return function();
+    } catch (const std::bad_alloc &) {
+        return no_memory();
+    } catch (const Standard_OutOfMemory &) {
+        return no_memory();
     } catch (const std::exception &problem) {
         return Failure{Error::kernel_failure, std::string("The geometry kernel stopped: ") + problem.what()};
     } catch (...) {

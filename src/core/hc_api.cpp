@@ -6,10 +6,12 @@
 
 #include "core/bodies.h"
 #include "core/context.h"
+#include "core/eval/views.h"
 #include "core/schema.h"
 #include "core/title.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <exception>
 #include <memory>
@@ -44,6 +46,52 @@ template <typename Function> hc_status run(Function function) noexcept {
 /** The answer to a call for a document that was closed. */
 hc_status no_document() noexcept { return fail(HC_NO_DOCUMENT, "The document is closed."); }
 
+/** Has the model of the document rebuilt, when a shape may be different now. Returns at once. */
+void rebuild(hc_context &context) {
+    const auto &document = context.session->document();
+    context.worker.request(eval::plan_of(*document.snapshot()), document.revision());
+}
+
+/** Puts another project in the place of the one that is open. */
+void replace(hc_context &context, std::unique_ptr<core::Session> session) {
+    context.session = std::move(session);
+    context.worker.clear();
+    context.rebuild_events.clear();
+    if (context.session)
+        rebuild(context);
+}
+
+/** Takes over what the worker has for this thread. */
+void take(hc_context &context) {
+    for (const auto &event : context.worker.take())
+        context.rebuild_events.push_back(eval::to_json(event));
+}
+
+/**
+ * How long a command that needs the bodies of the model as it is now may wait for them. A rebuild is mostly over
+ * before anyone can ask, and a script need not care then.
+ */
+constexpr std::chrono::milliseconds PATIENCE{100};
+
+/** Whether a text in these arguments names a body whose faces and edges have changed under the caller: their numbers mean others now. */
+bool names_replaced(const eval::Worker &worker, const json::Value &args) {
+    if (const auto *text = args.as<std::string>())
+        return worker.replaced(*text);
+    if (const auto *list = args.as<json::Array>())
+        return std::ranges::any_of(*list, [&](const auto &one) { return names_replaced(worker, one); });
+    if (const auto *object = args.as<json::Object>())
+        return std::ranges::any_of(*object, [&](const auto &one) { return names_replaced(worker, one.second); });
+    return false;
+}
+
+/** Whether a command, by its type and arguments, reads faces or edges of bodies. */
+bool needs_bodies(const std::string &type, const json::Value &args) {
+    const auto *attachment = args.member("attachment");
+    return type == "project_edges" || type == "relink_edge" || args.member("onto") || (attachment && attachment->member("face"));
+}
+
+constexpr const char *BUSY = "The model is still being rebuilt. Try again when that is done.";
+
 /** Undo or redo. */
 hc_status step(hc_context *context, uint64_t *revision, bool (core::Session::*function)(), const char *nothing) {
     if (!context)
@@ -53,6 +101,7 @@ hc_status step(hc_context *context, uint64_t *revision, bool (core::Session::*fu
     return run([&] {
         if (!(*context->session.*function)())
             return fail(HC_NOTHING_TO_DO, nothing);
+        rebuild(*context);
         if (revision)
             *revision = context->session->document().revision();
         return HC_OK;
@@ -78,7 +127,7 @@ hc_status open(hc_context *context, const char *path, bool even_if_newer) {
             newer_version = std::move(newer->app_version);
             return fail(HC_NEWER_FILE, newer->reason.c_str());
         }
-        context->session = std::get<std::unique_ptr<core::Session>>(std::move(opened));
+        replace(*context, std::get<std::unique_ptr<core::Session>>(std::move(opened)));
         return HC_OK;
     });
 }
@@ -88,19 +137,24 @@ hc_status fail_measuring(const kernel::Failure &problem) {
     return fail(problem.error == kernel::Error::bad_input ? HC_NOT_FOUND : HC_NO_SHAPE, problem.reason.c_str());
 }
 
-/** Runs a function with the shape of a body as it is now. */
-template <typename Function> hc_status with_shape(hc_context *context, const char *body, Function function) {
+/** Runs a function with a body as the last rebuild that was taken over left it: what is on the screen. */
+template <typename Function> hc_status with_body(hc_context *context, const char *body, Function function) {
     if (!context || !body)
         return fail(HC_BAD_ARGUMENT, "This needs a context and a body.");
     if (!context->session)
         return no_document();
     return run([&] {
-        const auto shape = core::shape(*context->session->document().snapshot(), body);
-        if (!shape)
-            return fail(HC_NOT_FOUND, (std::string("There is no body `") + body + "`.").c_str());
-        if (!*shape)
-            return fail(HC_NO_SHAPE, shape->failure().reason.c_str());
-        return function(**shape);
+        const auto shown = context->worker.shown(); // stays, whatever the function does
+        const auto *found = shown->body(body);
+        if (found && found->solid)
+            return function(*found);
+        if (found)
+            for (const auto &step : found->steps)
+                if (step.failure)
+                    return fail(HC_NO_SHAPE, step.failure->reason.c_str());
+        if (found || !eval::plan_of(*context->session->document().snapshot(), body).bodies.empty())
+            return fail(HC_NO_SHAPE, (std::string("The body `") + body + "` is not built yet.").c_str());
+        return fail(HC_NOT_FOUND, (std::string("There is no body `") + body + "`.").c_str());
     });
 }
 
@@ -169,7 +223,7 @@ hc_status hc_new(hc_context *context) {
     if (!context)
         return fail(HC_BAD_ARGUMENT, "hc_new needs a context.");
     return run([&] {
-        context->session = std::make_unique<core::Session>(core::Project(), "", context->recovery);
+        replace(*context, std::make_unique<core::Session>(core::Project(), "", context->recovery));
         return HC_OK;
     });
 }
@@ -220,7 +274,7 @@ hc_status hc_new_project(hc_context *context, const hc_profiles *profiles, const
             if (std::find(added.begin(), added.end(), id) == added.end())
                 added.push_back(id);
         }
-        context->session = std::make_unique<core::Session>(std::move(project), "", context->recovery);
+        replace(*context, std::make_unique<core::Session>(std::move(project), "", context->recovery));
         return HC_OK;
     });
 }
@@ -262,6 +316,14 @@ hc_status hc_query(hc_context *context, const char *view, const char *arguments,
     if (!context->session)
         return no_document();
     return run([&] {
+        if (std::string_view(view) == "rebuild") { // the only one that is not about the document
+            const auto args = json::parse(arguments);
+            if (!args || schema::check(*args, *schema::definition("query:rebuild"), "args"))
+                return fail(HC_BAD_ARGUMENT, "The arguments of the view `rebuild` are `{}`.");
+            context->view = json::write(eval::read_rebuild(context->worker));
+            *result = context->view.c_str();
+            return HC_OK;
+        }
         const auto found = core::views().find(view);
         if (found == core::views().end())
             return fail(HC_NOT_FOUND, (std::string("There is no view `") + view + "`.").c_str());
@@ -270,6 +332,9 @@ hc_status hc_query(hc_context *context, const char *view, const char *arguments,
             return fail(HC_BAD_ARGUMENT, "The arguments are not JSON.");
         if (const auto problem = schema::check(*args, *found->second.arguments, "args"))
             return fail(HC_BAD_ARGUMENT, problem->c_str());
+        if ((found->first == "sketch_face" || found->first == "sketch_projection") &&
+            (context->worker.busy() || names_replaced(context->worker, *args))) // no waiting: asked while a pointer moves
+            return fail(HC_BUSY, BUSY);
         context->view = json::write(found->second.read(*context->session, *args));
         *result = context->view.c_str();
         return HC_OK;
@@ -330,7 +395,7 @@ hc_status hc_close(hc_context *context) {
     if (!context->session)
         return no_document();
     return run([&] {
-        context->session.reset();
+        replace(*context, nullptr);
         return HC_OK;
     });
 }
@@ -341,9 +406,16 @@ hc_status hc_execute(hc_context *context, const char *command, uint64_t *revisio
     if (!context->session)
         return no_document();
     return run([&] {
+        if (context->worker.has_news()) // only then is it worth reading the command twice
+            if (const auto read = json::parse(command))
+                if (const auto *type = read->member("type"), *args = read->member("args");
+                    type && args && type->as<std::string>() && needs_bodies(*type->as<std::string>(), *args) &&
+                    (!context->worker.wait(PATIENCE) || names_replaced(context->worker, *args)))
+                    return fail(HC_BUSY, BUSY);
         const auto result = context->session->execute(command);
         if (const auto *refusal = std::get_if<core::Refusal>(&result))
             return fail(HC_BAD_COMMAND, refusal->reason.c_str());
+        rebuild(*context);
         if (revision)
             *revision = std::get<std::uint64_t>(result);
         return HC_OK;
@@ -366,9 +438,35 @@ hc_status hc_poll_events(hc_context *context, const char **events) {
     if (!context->session)
         return no_document();
     return run([&] {
-        context->events = json::write({context->session->document().events()});
+        take(*context);
+        auto all = context->session->document().events();
+        all.insert(all.end(), context->rebuild_events.begin(), context->rebuild_events.end());
+        context->events = json::write({std::move(all)});
         context->session->clear_events();
+        context->rebuild_events.clear();
         *events = context->events.c_str();
+        return HC_OK;
+    });
+}
+
+hc_status hc_wait_rebuild(hc_context *context, int milliseconds) {
+    if (!context || milliseconds < 0)
+        return fail(HC_BAD_ARGUMENT, "hc_wait_rebuild needs a context and a time.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        if (!context->worker.wait(std::chrono::milliseconds(milliseconds)))
+            return fail(HC_BUSY, BUSY);
+        take(*context);
+        return HC_OK;
+    });
+}
+
+hc_status hc_on_rebuild(hc_context *context, hc_wake wake, void *user) {
+    if (!context)
+        return fail(HC_BAD_ARGUMENT, "hc_on_rebuild needs a context.");
+    return run([&] {
+        context->worker.set_listener(wake ? std::function<void()>([wake, user] { wake(user); }) : nullptr);
         return HC_OK;
     });
 }
@@ -448,7 +546,7 @@ hc_status hc_restore(hc_context *context, const char *id, hc_restored *result) {
         auto &project = std::get<core::Session::Restored>(restored);
         if (result)
             *result = {project.left_out, project.last_change};
-        context->session = std::move(project.session);
+        replace(*context, std::move(project.session));
         return HC_OK;
     });
 }
@@ -470,8 +568,12 @@ hc_status hc_fetch_mesh(hc_context *context, const char *body, double chord, dou
         *mesh = nullptr;
     if (!mesh)
         return fail(HC_BAD_ARGUMENT, "hc_fetch_mesh needs a context, a body and a place for the mesh.");
-    return with_shape(context, body, [&](const kernel::Shape &shape) {
-        const auto made = kernel::tessellate(shape, chord, angle);
+    return with_body(context, body, [&](const eval::BodyReport &found) {
+        if (found.mesh && chord == eval::SCREEN_CHORD && angle == eval::SCREEN_ANGLE) {
+            *mesh = new OwnedMesh(*found.mesh);
+            return HC_OK;
+        }
+        const auto made = kernel::tessellate(found.solid->shape, chord, angle);
         if (!made)
             return fail(made.failure().error == kernel::Error::bad_input ? HC_BAD_ARGUMENT : HC_NO_SHAPE,
                         made.failure().reason.c_str());
@@ -485,8 +587,8 @@ hc_status hc_measure_face(hc_context *context, const char *body, uint32_t face, 
         *measured = {};
     if (!measured)
         return fail(HC_BAD_ARGUMENT, "hc_measure_face needs a place for the answer.");
-    return with_shape(context, body, [&](const kernel::Shape &shape) {
-        const auto result = kernel::measure_face(shape, face);
+    return with_body(context, body, [&](const eval::BodyReport &found) {
+        const auto result = kernel::measure_face(found.solid->shape, face);
         if (!result)
             return fail_measuring(result.failure());
         *measured = {result->area, result->flat};
@@ -497,8 +599,8 @@ hc_status hc_measure_face(hc_context *context, const char *body, uint32_t face, 
 hc_status hc_measure_edge(hc_context *context, const char *body, uint32_t edge, double *length) {
     if (!length)
         return fail(HC_BAD_ARGUMENT, "hc_measure_edge needs a place for the length.");
-    return with_shape(context, body, [&](const kernel::Shape &shape) {
-        const auto result = kernel::edge_length(shape, edge);
+    return with_body(context, body, [&](const eval::BodyReport &found) {
+        const auto result = kernel::edge_length(found.solid->shape, edge);
         if (!result)
             return fail_measuring(result.failure());
         *length = *result;

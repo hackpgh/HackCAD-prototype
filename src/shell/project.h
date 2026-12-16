@@ -7,18 +7,20 @@
 #include "hackcad/hc_api.h"
 
 #include <QDateTime>
-#include <QElapsedTimer>
 #include <QList>
 #include <QObject>
 #include <QSet>
 #include <QString>
 #include <QStringList>
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <utility>
+
+class QJsonArray;
 
 /** Holds the core's document, sends it commands and tells the windows what its events say. */
 class Project : public QObject {
@@ -76,6 +78,13 @@ public:
         QString name;         ///< What to call it until it has a file.
         QString units;        ///< As in Units::id; empty for those of the type.
         QStringList toolSets; ///< The IDs of the tool sets to add to the type.
+    };
+
+    /** A rebuild that runs on the thread of the core. */
+    struct Rebuild {
+        bool isRunning = false;
+        int done = 0, steps = 0; ///< How many of its steps are ready, and how many it has.
+        bool operator==(const Rebuild &) const = default;
     };
 
     /** A step of a part. */
@@ -137,10 +146,19 @@ public:
     /** Deletes what was kept of one of them. */
     bool discard(const QString &id);
 
-    /** The features of the project, by ID. Those that make a body have it under the same ID. */
+    /** The features of the project, by ID. Those that make a body have it under the same ID, once it is built. */
     const QSet<QString> &features() const { return m_features; }
-    /** Computes the mesh of a body as it is now; null when the feature makes none, or not with its present settings. */
+    /** The bodies of the last rebuild that has ended, by ID: those that are on the screen. */
+    const QSet<QString> &bodies() const { return m_bodies; }
+    /** The mesh of one of them; null when it never had a shape. While a rebuild runs or a step fails, it is the last good one. */
     Mesh mesh(const QString &body);
+    /** How far the rebuild is. */
+    const Rebuild &rebuild() const { return m_rebuild; }
+    /**
+     * Waits until the bodies are those of the project as it is now, and passes that on; false when it takes longer. For tests:
+     * the window never waits, it hears bodiesChanged().
+     */
+    bool waitForRebuild(int milliseconds = 60000);
 
     /** What the project shows lengths in. The command `set_units` changes it. */
     const Units &units() const { return m_units; }
@@ -196,10 +214,14 @@ public slots:
     void tick();
 
 signals:
-    /** Another project was opened; comes before featuresChanged(). */
+    /** Another project was opened; comes before featuresChanged(), and before bodiesChanged() for the bodies that are gone. */
     void opened();
     /** Features came or changed, and others went; comes before changed(). */
     void featuresChanged(const QStringList &changed, const QStringList &removed);
+    /** A rebuild has ended: these bodies look or stand differently, and those are gone. Meshes and measures are the new ones. */
+    void bodiesChanged(const QStringList &changed, const QStringList &removed);
+    /** rebuild() is different. */
+    void rebuildMoved();
     /** Somebody wants to see where a value is used: the ID of a parameter or a feature, and the field in it. */
     void placeWanted(const QString &id, const QString &field);
     /** The document, or what can be undone, is different. */
@@ -210,14 +232,17 @@ signals:
     void saveStateChanged();
     /** name() or path() is different. */
     void nameChanged();
-    /** The shapes were computed again, which took this many milliseconds until they were shown. */
+    /** A change of the project is on the screen, which took this many milliseconds; not after opening one. Comes after bodiesChanged(). */
     void rebuilt(qint64 milliseconds);
 
 private:
     bool finish(int status);
     bool finishOpening(int status);
-    bool finishChange(int status, qint64 started);
+    bool finishChange(int status);
+    void poll();
     void readEvents();
+    void readDocument(const QJsonArray &events);
+    void readRebuild(const QJsonArray &events);
     void readOutline();
     void readUnits();
     std::pair<QString, QString> typeIn(const hc_profiles *profiles) const;
@@ -232,7 +257,9 @@ private:
     QString m_path, m_problem, m_newerApp, m_name;
     QStringList m_toolSets;
     QList<Part> m_parts;
-    QSet<QString> m_features;
-    QElapsedTimer m_time;
-    bool m_closed = true, m_shapes = false;
+    QSet<QString> m_features, m_bodies;
+    Rebuild m_rebuild;
+    std::atomic<bool> m_isWoken = false; ///< While a poll() is on its way, which the thread of the core asked for.
+    bool m_closed = true;
+    bool m_isOpening = true; ///< Until the first change: what is built until then is no news for rebuilt().
 };

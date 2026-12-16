@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TRIPLETS = {"mac-arm64": "arm64-osx-dynamic", "linux-x64": "x64-linux-dynamic", "win-x64": "x64-windows"}
 PACKAGES = {"OpenCASCADE": "opencascade", "Eigen3": "eigen3", "GTest": "gtest", "Qt6": "qtbase",
             "Dawn": "dawn", "unofficial-planegcs": "planegcs"}
-TOOLS = {"Python3"}  # programs the build runs, not libraries it links
+TOOLS = {"Python3", "Threads"}  # programs the build runs and what each system has, not libraries it links
 
 
 def manifest_libraries(manifest):

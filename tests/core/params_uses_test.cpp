@@ -1,5 +1,6 @@
 // The order of parameters, loops, what is worked out again, renaming and deleting (R-PRM-003, R-PRM-004).
 #include "core/bodies.h"
+#include "core/eval/evaluator.h"
 #include "core/params/parameters.h"
 #include "core/profiles.h"
 
@@ -92,7 +93,7 @@ TEST(params_order, loops_are_refused_and_named) {
     EXPECT_EQ(value(document, "b"), 4);
 }
 
-// R-PRM-003 TC-3, with extrudes: there are no other features with formulas yet, and no cache of shapes.
+// R-PRM-003 TC-3, with extrudes: there are no other features with formulas yet.
 TEST(params_order, only_features_that_use_it_are_replaced) {
     core::Document document;
     run(document, add("wall", "2", "length"));
@@ -106,8 +107,12 @@ TEST(params_order, only_features_that_use_it_are_replaced) {
             expected.insert("extrude-" + std::to_string(i));
     }
     const auto before = document.snapshot();
+    eval::Cache cache;
+    EXPECT_EQ(eval::evaluate(eval::plan_of(*before), {cache})->evaluated, 20u);
     run(document, edit(id_of(document, "wall"), "2.4"));
     EXPECT_EQ(changed(*before, *document.snapshot()), expected);
+    EXPECT_EQ(eval::evaluate(eval::plan_of(*document.snapshot()), {cache})->evaluated, expected.size() - 2)
+        << "only the features that use it are built again, not the two parameters";
     EXPECT_NEAR(setting(document, "extrude-8", "width"), 12.4, 1e-9);
     EXPECT_NEAR(setting(document, "extrude-9", "depth"), 4.8, 1e-9);
     EXPECT_EQ(before->parts[0]->features[0], document.snapshot()->parts[0]->features[0]);

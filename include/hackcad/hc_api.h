@@ -5,6 +5,10 @@
  * Every function starts with `hc_`, has C linkage and uses C types only. Texts are UTF-8 and end with a zero. Lengths
  * are in millimetres and angles in degrees. Call all functions for one context from one thread.
  *
+ * The bodies of the model are computed on a thread of the core's own. No function waits for it, except hc_wait_rebuild()
+ * and, for at most a tenth of a second, commands about a face or an edge. What a rebuild made is taken over by
+ * hc_poll_events() and hc_wait_rebuild() only: between two calls of those, meshes and measures stay as they are.
+ *
  * Commands, events and the views of hc_query() are JSON. The file `hc_schema.json` beside this one describes them all.
  */
 #ifndef HACKCAD_HC_API_H
@@ -30,7 +34,8 @@ typedef enum hc_status {
     HC_BAD_FILE = 8,      /**< The file cannot be read or written, or is not a project. */
     HC_NEWER_FILE = 9,    /**< The file was made by a newer HackCAD; hc_open_newer() opens it. */
     HC_BAD_LENGTH = 10,   /**< The text is not a length. */
-    HC_FORMULA = 11       /**< The text is a formula, which hc_read_length() does not compute. */
+    HC_FORMULA = 11,      /**< The text is a formula, which hc_read_length() does not compute. */
+    HC_BUSY = 12          /**< The model is still being rebuilt; nothing changed. Wait for it, or try again. */
 } hc_status;
 
 /** The place of one open document and everything that belongs to it. It stays when the document is closed. */
@@ -183,6 +188,10 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `sketch_rule`: what a rule would move, or why it cannot be given.
  * - `sketch_projection`: what an edge or a face of a body becomes in a sketch.
  * - `sketch_clash`: which rules a new one fights with, and the ways out.
+ * - `rebuild`: how each step of the model on the screen stands: built, failed and why, or waiting for one that failed.
+ *
+ * `sketch_face` and `sketch_projection` give HC_BUSY while a rebuild runs, and when the body they name has another shape
+ * than the one that was taken over last. They do not wait, because a window asks them while the pointer moves.
  *
  * In the schema, `query:<view>` is what a view takes and `view:<view>` what it gives. A new view does not change the
  * version of the schema; another shape of a view that was there before does.
@@ -273,7 +282,10 @@ hc_status hc_close(hc_context *context);
  * Runs one command, such as `{"schema":1,"id":"c1","type":"create_part","args":{"name":"Box"}}`.
  *
  * The `id` is the sender's choice and may be used once. A refused command changes nothing, and hc_last_error() names
- * the field. The geometry is not computed here but when a mesh is fetched.
+ * the field. This never waits for the geometry: when a shape may be different, the event `rebuild_started` follows, and
+ * `rebuild_ended` when the bodies are ready. A command that names a face or an edge of a body needs them as they are now;
+ * it gives HC_BUSY when a rebuild takes longer than a tenth of a second, and when that body has another shape than the
+ * one that was taken over last, as its faces may have other numbers.
  * @param revision receives the new revision of the document; may be null
  */
 hc_status hc_execute(hc_context *context, const char *command, uint64_t *revision);
@@ -292,17 +304,33 @@ hc_status hc_redo(hc_context *context, uint64_t *revision);
 hc_status hc_poll_events(hc_context *context, const char **events);
 
 /**
- * Makes the mesh of a body as it is now. Every extrude is a body with the ID of its feature, such as `extrude-1`.
+ * Waits until the bodies are those of the document as it is now and takes them over: for scripts, the command line and
+ * tests. A window calls hc_poll_events() instead. The events stay for that function.
+ * @param milliseconds the longest time to wait; HC_BUSY when it was not enough, and everything stays as it is
+ */
+hc_status hc_wait_rebuild(hc_context *context, int milliseconds);
+
+/** Told on a thread of the core that hc_poll_events() has news. It must not call the core, only wake its own thread. */
+typedef void (*hc_wake)(void *user);
+
+/** Sets who is told of news from a rebuild; null for nobody. Nobody is told any more after hc_destroy(). */
+hc_status hc_on_rebuild(hc_context *context, hc_wake wake, void *user);
+
+/**
+ * Makes the mesh of a body as the last rebuild that was taken over left it: while one is running or has failed, that is
+ * the last good shape, and the view `rebuild` tells. HC_NO_SHAPE when there was none yet, or the body never had a shape.
+ * Every extrude is a body with the ID of its feature, such as `extrude-1`. The mesh for 0.05 mm and 12 degrees is ready
+ * made; any other is made now, on the thread of the caller.
  * @param chord the furthest the mesh may be from the true surface, at least 0.0001
  * @param angle the largest angle between neighbouring facets of a round face, from 1 to 90
  * @param mesh receives the mesh, or null when the call fails. Free it with hc_free_mesh()
  */
 hc_status hc_fetch_mesh(hc_context *context, const char *body, double chord, double angle, const hc_mesh **mesh);
 
-/** Measures a face of a body as it is now; HC_NOT_FOUND when there is none. Faces are numbered as in hc_mesh. */
+/** Measures a face of a body as hc_fetch_mesh() shows it; HC_NOT_FOUND when there is none. Faces are numbered as in hc_mesh. */
 hc_status hc_measure_face(hc_context *context, const char *body, uint32_t face, hc_face *measured);
 
-/** Gives the length of an edge in millimetres, numbered as in hc_mesh; HC_NOT_FOUND when there is none. */
+/** Gives the length of an edge of the same in millimetres, numbered as in hc_mesh; HC_NOT_FOUND when there is none. */
 hc_status hc_measure_edge(hc_context *context, const char *body, uint32_t edge, double *length);
 
 /**

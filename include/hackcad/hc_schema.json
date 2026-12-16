@@ -604,7 +604,7 @@
       "type": "array",
       "items": { "$ref": "#/$defs/event" }
     },
-    "event": { "oneOf": [{ "$ref": "#/$defs/event:document_changed" }] },
+    "event": { "oneOf": [{ "$ref": "#/$defs/event:document_changed" }, { "$ref": "#/$defs/event:rebuild_started" }, { "$ref": "#/$defs/event:rebuild_step" }, { "$ref": "#/$defs/event:rebuild_ended" }, { "$ref": "#/$defs/event:rebuild_cancelled" }] },
     "event:document_changed": {
       "description": "The document is different from before. The first event of a document has the cause `opened` and lists all that is in it.",
       "type": "object",
@@ -620,6 +620,110 @@
         "removed": { "$ref": "#/$defs/entities" },
         "undo": { "description": "What undo would take back; missing when there is nothing.", "$ref": "#/$defs/step" },
         "redo": { "description": "What redo would bring back; missing when there is nothing.", "$ref": "#/$defs/step" }
+      }
+    },
+    "event:rebuild_started": {
+      "description": "The bodies are being computed on another thread, for the document at this revision. Every job gets a number and ends with `rebuild_ended` or `rebuild_cancelled`.",
+      "type": "object",
+      "required": ["schema", "type", "job", "revision", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/$defs/version" },
+        "type": { "const": "rebuild_started" },
+        "steps": { "description": "How many steps the job has: as many events `rebuild_step` follow when it is not cancelled.", "type": "integer", "minimum": 0 },
+        "job": { "$ref": "#/$defs/count" },
+        "revision": { "$ref": "#/$defs/rebuilt_revision" }
+      }
+    },
+    "event:rebuild_step": {
+      "description": "A step of a body was looked at: computed, taken from what was computed before, or left out.",
+      "type": "object",
+      "required": ["schema", "type", "job", "revision", "body", "feature", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/$defs/version" },
+        "type": { "const": "rebuild_step" },
+        "job": { "$ref": "#/$defs/count" },
+        "revision": { "$ref": "#/$defs/rebuilt_revision" },
+        "body": { "$ref": "#/$defs/id" },
+        "feature": { "$ref": "#/$defs/id" },
+        "state": { "$ref": "#/$defs/step_state" }
+      }
+    },
+    "event:rebuild_ended": {
+      "description": "The bodies are ready, and meshes, measures and the view `rebuild` are those of this job from now on.",
+      "type": "object",
+      "required": ["schema", "type", "job", "revision", "changed", "removed", "evaluated", "milliseconds"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/$defs/version" },
+        "type": { "const": "rebuild_ended" },
+        "job": { "$ref": "#/$defs/count" },
+        "revision": { "$ref": "#/$defs/rebuilt_revision" },
+        "changed": { "description": "The bodies that have another shape, or of which a step stands differently.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "removed": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "evaluated": { "description": "How many steps were computed; the others were known.", "type": "integer", "minimum": 0 },
+        "milliseconds": { "description": "From the change to the end.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "event:rebuild_cancelled": {
+      "description": "The document changed again before the job was done. Nothing of it is shown.",
+      "type": "object",
+      "required": ["schema", "type", "job", "revision"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/$defs/version" },
+        "type": { "const": "rebuild_cancelled" },
+        "job": { "$ref": "#/$defs/count" },
+        "revision": { "$ref": "#/$defs/rebuilt_revision" }
+      }
+    },
+    "rebuilt_revision": { "description": "The revision of the document that the rebuild is for.", "type": "integer", "minimum": 0 },
+    "step_state": { "description": "`check`: built, but worth a look. `not_built`: waits for a step that failed.", "enum": ["built", "check", "failed", "not_built", "suppressed"] },
+    "query:rebuild": { "description": "The arguments of the view `rebuild` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:rebuild": {
+      "description": "What hc_query() gives for `rebuild`: the bodies that meshes and measures are of, in history order.",
+      "type": "object",
+      "required": ["running", "job", "revision", "bodies"],
+      "additionalProperties": false,
+      "properties": {
+        "running": { "description": "Whether a newer model is being made.", "type": "boolean" },
+        "job": { "description": "0 before the first rebuild.", "type": "integer", "minimum": 0 },
+        "revision": { "$ref": "#/$defs/rebuilt_revision" },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "part", "upToDate", "shown", "steps"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "part": { "$ref": "#/$defs/id" },
+              "upToDate": { "description": "False when the shape is the last good one, or made from one.", "type": "boolean" },
+              "shown": { "description": "Whether there is a shape to show.", "type": "boolean" },
+              "failed": { "description": "The name of the first step that failed, when it is not up to date.", "$ref": "#/$defs/name" },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "name", "state", "values"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "$ref": "#/$defs/id" },
+                    "name": { "$ref": "#/$defs/name" },
+                    "state": { "$ref": "#/$defs/step_state" },
+                    "values": { "description": "What it was computed with, formulas worked out: lengths in mm, angles in degrees.", "type": "object" },
+                    "error": { "description": "The kind of failure, such as `bad_input`.", "type": "string" },
+                    "reason": { "description": "Why it failed, or should be looked at, in plain words.", "type": "string" },
+                    "advice": { "description": "What to do about it.", "type": "string" },
+                    "waitsFor": { "description": "The name of the step that failed and that this one needs.", "type": "string" },
+                    "tolerance": { "description": "In mm, when the kernel needed a wider one than its own.", "type": "number" }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "entities": {
