@@ -32,6 +32,7 @@ flowchart TD
 | `src/core/kernel/face.h` | `flat_face()` with origin and axes, `tangent_plane()` |
 | `src/render/drawing.h` | `Drawing`: lines, arcs and filled shapes on a plane, as a layer of the 3D view; the grid |
 | `src/shell/sketch_mode.h` | `SketchMode`: picking, the open sketch, the camera, and the way out |
+| `src/shell/sketch_helpers.h` | `SketchHelpers`: all that the mode keeps in the view, and [the rule](#who-deletes-what) for what joins it |
 | `src/shell/sketch_canvas.h` | `SketchCanvas`: what an open sketch looks like, and `straightOn()` for the camera |
 | `src/shell/sketch_bar.h` | The toolbar of the sketch with Finish sketch, and the banner of a lost face |
 | `src/shell/sketch_offer.h` | The pop-over with the offers |
@@ -122,9 +123,26 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 
 Undo works while a sketch is open. When the sketch itself is undone, the mode ends.
 
-**Closing.** Qt deletes the widgets of a window in an order nobody should rely on, and the view goes before `SketchMode` or after it. So neither cleans up in the other's destructor.
-A [layer](viewport.md#layers) takes itself off the view when it is deleted, and the view lets go of its layers when it goes first. `ToolRegister::build()` is told who owns the functions it keeps, and drops them when the owner is deleted. `SketchMode` closes its sketch when the view is deleted.
-`ToolRegister` then tells nobody, because its listeners may be half deleted themselves.
+### Who deletes what
+
+**The rule: whatever refers to the view, or to something in it, is a member of `SketchHelpers`, below everything that it refers to itself.** C++ deletes members from the last to the first, so no helper
+outlives what it uses, and none has to ask whether that is still there. `SketchHelpers` goes as one piece: with the mode, or with the view (`Viewport::keep()`), whichever is deleted first.
+
+| Member, from the first to the last | Refers to |
+|---|---|
+| `SketchValues` | The project, the view; its fields are widgets in the view |
+| `SketchTools` | The project, the view, `SketchValues`; its option is a widget in the view, which it deletes |
+| `SketchPicks` | The project, the view |
+| `SketchMarks` | The rules, the view |
+| `SketchArrows` | The rules, `SketchPicks`, `SketchMarks`, the view |
+| `SketchConstrain` | The project, the rules, `SketchPicks`, the view; its list of rules is a widget in the view, which it deletes |
+| `SketchEdits` | The project, the view, `SketchValues` |
+| the action of Enter | The view |
+
+- **The view goes first.** `~Viewport()` deletes the helpers before anything of its own. The mode then has no sketch open and no helpers, says nothing, and opens nothing any more: `open()` and the tool Sketch do nothing.
+- **The mode goes first.** `~SketchMode()` deletes the pop-over and the helpers, so nothing of the sketch is left in the view. The helpers go before `SketchRules`, which refers to the project only and stays with the mode. What the rules tell the view ends with the helpers.
+- **The tools.** `ToolRegister::build()` is told who owns the functions it keeps, here the helpers, and drops them when the owner is deleted. It tells nobody, because its listeners may be half deleted themselves.
+- **The window.** The modes go before the tree, the timeline and the view: see [Modes](window.md#modes).
 
 ## Tests
 
@@ -134,7 +152,7 @@ A [layer](viewport.md#layers) takes itself off the view when it is deleted, and 
 | `sketch_offers.*`, `sketch_views.*` | Narrow, turned away and curved faces, the order of the offers (R-SKT-007) |
 | `tests/render/drawing_test.cpp` | Lines, arcs and the grid on a plane |
 | `viewport_sketch_test` | Picking, the pop-over, the banner, a tilted view, held tools, the lists, undo, all in the window. Needs a graphics device, no display |
-| `closing_test` | The view, the sketch mode and the window deleted in either order, in the middle of something |
+| `closing_test` | The view, the sketch mode and the window deleted in either order, in the middle of something; no helper left over, with a key and a mouse event to each; a call that still waits in the queue. Best run with the address sanitizer |
 | `screens_test`, `appearance_test` | SCR-SKETCH-01 empty, with shapes and with a lost face, DLG-SKETCH-01 flat and curved, at every [scale](window.md#interface-scale) and in every theme |
 
 ## Known limits

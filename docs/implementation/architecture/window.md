@@ -91,7 +91,7 @@ flowchart TD
 - The app adds `.hackcad` to a name. If such a file exists, it asks again, because the system's dialog asked about the other name.
 - While one question is open, another attempt to close does nothing.
 - `~StartWindow()` hides the window before anything in it goes. A window that is destroyed while it is active still loses the focus, and its tools, such as
-  Trim with T held, hear of that; without the hiding they would be gone already.
+  Trim with T held, hear of that; without the hiding they would be gone already. It then deletes the frame, before the selection and the tools that everything in the frame refers to.
 - A file from a newer HackCAD and a project type that this computer lacks have their own messages (SCR-SHELL-01.S6, SCR-SHELL-02.S10).
 
 A project without a file keeps its name in the core and in the recovery data. Once it has a file, the file's name is the project's.
@@ -232,8 +232,9 @@ last act in the constructor is `join(host.modes)`. `ModeHost` gives it the proje
 timeline, and the layouts to build into (`bars`, `aboveView`, `hintRow`, `properties`). It adds its widgets there and keeps them in `QPointer`s that its
 destructor deletes.
 
-**Lifetime.** A mode that is deleted leaves the list and announces the change, so the toolbar, the hint and the menus come back without it. A frame that is
-deleted first nulls the back pointer of each mode in its list (`~WorkspaceModes`), so a mode that outlives it has nothing dangling.
+**Lifetime.** A mode may keep references to everything in `ModeHost`: a mode is a child of the frame, and `~WorkspaceFrame()` deletes its modes, the last one first, while the tree, the timeline, the
+view and the bars are still whole. A mode that is deleted earlier leaves the list and announces the change, so the toolbar, the hint and the menus come back
+without it. A mode with another owner, as in a test, may outlive the window: the list nulls that mode's pointer to it.
 
 **Tab order (R-APP-025.C2).** `WorkspaceFrame::arrangeFocus()` sets it after the modes are built and whenever they or the panels change: the toolbar or the bar of the open mode, the tree, what is above the view, the view, what a mode put after the hint (the mark filter), the properties and what a mode put into them (the rule list), what lies over the view (the parameters panel), the timeline. It goes by the layout each part was built into, so a mode does nothing for its place; inside a part the order is its own. `focus_order_test` walks it.
 

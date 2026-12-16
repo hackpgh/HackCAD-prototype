@@ -220,9 +220,10 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 - **Drawing** goes from the bottom to the top. The box for selecting and the corner lie above all layers.
 - **`setShown(false)`** stops drawing, `hover()` and `click()`. Presses and keys still arrive, so that T is heard; a layer refuses them itself.
 - **Going away.** A deleted layer is off the view at once, also in the middle of an event. The rest of its press is then for the view. A view that is deleted first lets go of its layers.
+- **Who may keep a reference to the view.** Only what is given to `Viewport::keep()`, or is a member of what is given there. The view deletes it before anything of its own. For the sketch that is [`SketchHelpers`](sketches.md#who-deletes-what).
 - **Esc and Enter** are shortcuts and not a matter of the layers. Esc ends the mode, then a panel over the view, then asks `SketchMode::escape()`; Enter in the view asks `SketchMode::enter()`.
 
-A further tool needs a class with the functions it uses, its name at its place in `Rank`, and one `addLayer()`. `SketchValues` and the parameters panel only follow the size of the view, so they are not layers and keep an event filter for that.
+A further tool needs a class with the functions it uses, its name at its place in `Rank`, and one `addLayer()`. A tool of the sketch is a member of `SketchHelpers`. `SketchValues` and the parameters panel only follow the size of the view, so they are not layers and keep an event filter for that.
 
 ## Selecting
 
