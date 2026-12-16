@@ -4,7 +4,7 @@ title: The 95% limit
 verifies: [C5, C6]
 ---
 
-GoogleTest.
+GoogleTest `corpus.needs_95_of_100_edits`.
 
 **Given** a corpus of 100 edits of which 5, and then 6, end with a failed step that is expected to be repairable.
 

@@ -45,7 +45,7 @@ flowchart TD
 
 ## The link
 
-`source` of an entity holds `feature` and `path`. The path is the two [faces](sketches.md#names-of-faces-until-issue-28) that meet in the edge, sorted and joined: `extrude-1/line-2/side+extrude-1/profile/end`. A number or a place is never stored,
+`source` of an entity holds `feature` and `path`. The path is the two [faces](naming.md) that meet in the edge, sorted and joined: `extrude-1/line-2/side+extrude-1/region(line-1,line-2,line-3,line-4)/end`. The number of an edge is never stored,
 so an edge that gets another number keeps its link. `hole` is kept for the name (`Motor hole 1`), and `part` only while the source is lost.
 
 These are refused, with the reason in the hint bar:
@@ -73,13 +73,13 @@ stateDiagram-v2
   lost --> ordinary: Break link
 ```
 
-- **Never a guess.** An edge that was divided has two with its name, so it counts as lost. So does one that was a line and is a point now.
+- **Never a guess without a question.** An edge that was divided has several with its name. It is followed when exactly one of them has the neighbours of before, else it counts as lost. So does one that was a line and is a point now. When an edge is only [likely](naming.md#finding-a-part-again) the one, the shape stays and is marked until somebody accepts it.
 - **In steps.** A distance in the solver has no side. After a long move a shape could end on the other side of an edge, so `refresh()` moves the edges in steps and solves after each.
 - **Rules that cannot follow.** The projected edge goes to its source, the drawn shapes stay, and no rule is removed. `sketch::unmet()` names the rules that do not hold, and the sketch is shown as one whose rules disagree. When the source comes back, they hold again.
 
 ## When the source is lost
 
-The edge keeps its place, its rules and its name. It is drawn in grey dashes with the mark of a broken link, and the hint bar counts such edges when the sketch is open. A right-click offers two repairs:
+The edge keeps its place, its rules and its name. It is drawn in grey dashes with the mark of a broken link, and the hint bar counts such edges when the sketch is open. The card DLG-MODEL-01, opened with Fix…, shows [what is missing and what is like it](naming.md#repairing). A right-click offers two repairs:
 
 | Repair | What it does | Refused when |
 |---|---|---|
@@ -113,7 +113,6 @@ The time of `refresh()` does not include making the body.
 ## Known limits
 
 - **Only edges of blocks.** A document holds only extruded rectangles until issue 29. Round holes, pipes and divided edges are tested with bodies that the tests make.
-- **Names until issue 28** are those of [faces](sketches.md#names-of-faces-until-issue-28). Where issue 28 names a face differently, it has to translate `source` in older files too.
 - **Features that use a sketch (issue 29):** `follow_sources()` asks whether the source feature itself changed. It must then also ask for the features that this one is made from. `depends_on()` already follows them.
 - **Under the pointer.** The model's own edge lies beneath the projected one. While the pointer is on it or on its face, its highlight fills the gaps between the dashes; the mark of the link stays.
 - **In a narrow window at 200 %** the hint about lost edges is cut at its end, with "…".

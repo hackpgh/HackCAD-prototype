@@ -315,6 +315,6 @@ Without a device the programs that need one are reported as skipped, with the re
 - A drawing shows no selection yet, because there are no drawings.
 - A-REND-1.K2: no lighter meshes for large models.
 - A-UI-1.K2: meshes are made on the [thread of the core](rebuilding.md), but copied and given to the graphics card on that of the window. A very large body still holds it up for that long.
-- The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. Names for every face come with the kernel's history of faces (issue 28).
+- The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. How the names of faces work is on [Names of faces and edges](naming.md).
 - Two bodies with a common face flicker or show either one, because nothing joins them.
 - Not built: display modes, looks, and stepping through faces with the arrow keys (SCR-SHELL-06.E3, E6 and A1).

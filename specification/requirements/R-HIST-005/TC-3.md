@@ -4,7 +4,7 @@ title: A line drawn again gives a likely match
 verifies: [C5, C6, C7, C9, C10]
 ---
 
-GoogleTest.
+GoogleTest `resolver.guesses_a_line_that_was_drawn_again`.
 
 **Given** the plate of TC-1 at 80 × 40 × 10 mm.
 

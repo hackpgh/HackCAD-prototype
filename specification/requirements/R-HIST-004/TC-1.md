@@ -4,7 +4,7 @@ title: Names of a simple part
 verifies: [C1, C5]
 ---
 
-GoogleTest.
+GoogleTest `names.of_a_simple_part`.
 
 **Given** a sketch with line-1 to line-4 (80 × 40 mm rectangle) and extrude-1 of 10 mm.
 

@@ -249,10 +249,10 @@ R-FEAT-035 | requirements | active | 0.2.0 r0 | REQ.FEAT | Combine bodies in a p
 R-HIST-001 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild from the first changed step, reusing cached results
 R-HIST-002 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild in the background and drop outdated jobs
 R-HIST-003 | requirements | active | 0.10.11 r1 | REQ.HIST | Contain failures and keep the last good model
-R-HIST-004 | requirements | active | 0.2.0 r0 | REQ.HIST | Name faces and edges by how they were made
-R-HIST-005 | requirements | active | 0.2.0 r0 | REQ.HIST | Find each reference again after a rebuild, or say that it is a guess
-R-HIST-006 | requirements | active | 0.2.0 r0 | REQ.HIST | Repair a lost or likely reference
-R-HIST-007 | requirements | active | 0.2.0 r0 | REQ.HIST | Test naming on a corpus of real models
+R-HIST-004 | requirements | active | 0.10.14 r1 | REQ.HIST | Name faces and edges by how they were made
+R-HIST-005 | requirements | active | 0.10.14 r1 | REQ.HIST | Find each reference again after a rebuild, or say that it is a guess
+R-HIST-006 | requirements | active | 0.10.14 r1 | REQ.HIST | Repair a lost or likely reference
+R-HIST-007 | requirements | active | 0.10.14 r1 | REQ.HIST | Test naming on a corpus of real models
 R-HIST-008 | requirements | active | 0.2.0 r0 | REQ.HIST | Show the history and roll it back
 R-HIST-009 | requirements | active | 0.2.0 r0 | REQ.HIST | Reorder and suppress steps
 R-HIST-010 | requirements | active | 0.2.0 r0 | REQ.HIST | Explain a failed step and offer fixes that work

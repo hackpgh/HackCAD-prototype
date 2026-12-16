@@ -630,7 +630,9 @@ flowchart TD
 
 The error coach explains one failed or doubtful step at a time. It always offers a way out: a value that works or the closest match, Edit, Suppress, and Undo. A suggested value has been tried in the background before it is shown.
 
-When a step lost a face or edge, the card says in plain words which one and which step made it, and points at the closest match. While the member picks, the viewport shows the part as it is just before the failed step, because only those faces and edges can be used. When HackCAD already used a likely match, the card asks the member to confirm it.
+When a step lost a face or edge, the card says in plain words which one and which step made it, and points at the closest match. While the member picks, the viewport shows the part as it is just before the failed step, because only those faces and edges can be used. When HackCAD already used a likely match, the card asks the member to confirm it. A sketch, or a shape that follows an edge, is not moved to a match before that: it can stay where it was.
+
+An item is shown alone, not in a list, so that the card stays small and the view shows one old place and its candidates at a time.
 
 **Mockup.**
 
@@ -660,14 +662,15 @@ WindowWithStates(title: "parts-tray — HackCAD") window: {
     ZStack(alignment: .bottomLeading) {
       ModelView(picture: "DLG-MODEL-01/viewport.svg", cube: "shared/cube-iso.svg", height: 648).id("E8")
       VStack { FloatCard(width: 480) {
-        HStack(spacing: 8) { Text("⚠ Fillet 2 could not be built").font(.headline).foregroundStyle(.red); Spacer() }
+        HStack(spacing: 8) { Text("⚠ Fillet 2 could not be built").font(.headline).foregroundStyle(.red); Spacer(); Text("✕") }
         Text("The edge this step rounds is gone after Sketch 1 changed.")
         VStack(alignment: .leading, spacing: 8) {
-          HStack(spacing: 8) { Text("Edge between Top face and Side 3 · was made by Extrude 1").bold(); Spacer() }
+          HStack(spacing: 8) { Text("Edge between Top face and Side 3 · was made by Extrude 1").bold(); Spacer(); Text("‹ 1 of 2 ›") }
+          Text("Closest match: Edge between Top face and Side 4 · 92 % alike")
           HStack(spacing: 8) { PushButton("Use this one", default: true); PushButton("Pick another"); Callout(7); Spacer() }
         }
         .padding(8).background(.orange.opacity(0.15)).border(.orange).cornerRadius(3).id("E7")
-        HStack(spacing: 8) { PushButton("Edit"); PushButton("Suppress"); Spacer(); Link("Undo last change", destination: "#") }
+        HStack(spacing: 8) { PushButton("Edit"); PushButton("Suppress"); PushButton("Undo last change"); Spacer() }
       }
       }.padding(.leading, 140).padding(.bottom, 8)
     }
@@ -683,11 +686,12 @@ WindowWithStates(title: "parts-tray — HackCAD") window: {
     HStack(spacing: 8) { Text("⚠ Fillet 2 could not be built").font(.headline).foregroundStyle(.red).id("E1"); Callout(1) }
     HStack(spacing: 8) { Text("The radius 5 mm is larger than the 3 mm wall beside this edge.").id("E2"); Callout(2) }
     HStack(spacing: 8) { PushButton("Try 1.5 mm", default: true).id("E3"); Callout(3); PushButton("Edit").id("E4"); Callout(4); PushButton("Suppress").id("E5"); Callout(5) }
-    HStack(spacing: 8) { Link("Undo last change", destination: "#").id("E6"); Callout(6) }
+    HStack(spacing: 8) { PushButton("Undo last change").id("E6"); Callout(6) }
   }
   StatePanel(caption: "The card after a likely match", width: 470) {
-    HStack(spacing: 8) { Image(systemName: "exclamationmark.circle").foregroundStyle(.orange); Text("Check Fillet 2").font(.headline) }
-    Text("One edge was matched by likeness after Sketch 1 changed")
+    HStack(spacing: 8) { Image(systemName: "exclamationmark.circle").foregroundStyle(.orange); Text("Check Fillet 2").font(.headline).foregroundStyle(.orange) }
+    Text("The edge this step rounds is not there any more.")
+    Text("Closest match: Edge between Top face and Side 4 · 92 % alike")
     HStack(spacing: 8) { HStack(spacing: 8) { PushButton("Looks right", default: true); PushButton("Pick another") }.id("E9"); Callout(9) }
   }
 }
@@ -697,8 +701,8 @@ WindowWithStates(title: "parts-tray — HackCAD") window: {
 
 - cannot be built: E1 to E6.
 - missing face or edge: E1, E2, E7, E8, E4, E5 and E6; E3 is hidden.
-- nothing similar: E7 says "Nothing similar was found · click an edge in the model", and "Use this one" is hidden.
-- likely match: title "Check Fillet 2", cause "One edge was matched by likeness after Sketch 1 changed", and E9.
+- nothing similar: E7 says "Nothing similar was found · click an edge in the model" (or "a flat face"), "Use this one" is hidden, the button reads "Pick an edge", and picking has already started.
+- likely match: title "Check Fillet 2", E2 says what was not found, E7 has the match and E9; a sketch stays where it was until the match is accepted.
 - the maker is switched off: cause "Extrude 1, which made this edge, is suppressed", first fix "Switch Extrude 1 on".
 - no value works: E3 is replaced by the alternative, for example "Use a chamfer instead", or is hidden when there is none.
 
@@ -708,24 +712,24 @@ WindowWithStates(title: "parts-tray — HackCAD") window: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Title | the step and what is wrong | "Fillet 2 could not be built". |
-| Cause | one sentence with the measured reason | "The radius 5 mm is larger than the 3 mm wall beside this edge." |
+| Title | the step and what is wrong | "Fillet 2 could not be built"; for a sketch, which keeps its last place, "Check Sketch 1" in amber. |
+| Cause | one or two sentences with the measured reason and what to do | "The radius 5 mm is larger than the 3 mm wall beside this edge." |
 | First fix | a value that was tested and builds | "Try 1.5 mm". |
-| Edit | button | opens the step's panel with the failing field selected. |
-| Suppress | button | skips the step and builds the later ones. |
-| Undo last change | link | takes back the edit that caused the failure. |
-| Missing item list | one row per lost face or edge of the step | "Edge between Top face and Side 3 · was made by Extrude 1", with "Use this one" and "Pick another". |
-| Closest match | the best candidate, outlined in amber in the viewport with a dashed line from where the old one was | shown while its row is selected. |
-| Looks right / Pick another | for a step that was matched by likeness | confirm or replace the match. |
+| Edit | button | opens the step's panel with the failing field selected, or the sketch; while a step has no panel yet, it is disabled and its tooltip says so. |
+| Suppress | button | skips the step and builds the later ones; while nothing switches a step off yet, it is disabled and its tooltip says so. |
+| Undo last change | button | takes back the last change; its tooltip names it. |
+| Missing item | a box with one lost face or edge at a time, with arrows and "1 of 3" when there are more | "Edge between Top face and Side 3 · was made by Extrude 1", under it "Closest match: Edge between Top face and Side 4 · 92 % alike", with "Use this one" and "Pick another", and for a shape that follows an edge "Keep its shape". |
+| Closest match | the best candidate, outlined in amber in the viewport with a dashed line from where the old one was, which is marked with a cross; further candidates have a thin outline | shown for the item in E7. |
+| Looks right / Pick another | in E7, for an item that was matched by likeness | "Looks right" accepts the match, "Pick another" replaces it. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Fix or Check on a step or chip. The coach is a card beside the step, not a modal window; the viewport stays usable.
+- entry: Fix in the banner of SCR-MODEL-01, its "1 step to check" in the status bar, or "Fix Fillet 2" and "Check Sketch 1" in the command search. The coach is a card at the lower left of the viewport, half as wide as that and at most 480, not a modal window; the viewport stays usable.
 - picking: the viewport shows the part as it is just before this step, and only faces or only edges, whichever the step needs, can be picked; after the pick or Esc the last good model returns.
 - choosing a fix closes the card when the step builds; if another step then fails, the card moves to it.
-- Esc closes the card; the step keeps its mark.
+- Esc ends picking, and otherwise closes the card, as its ✕ does; the step keeps its mark.
 
 ### SCR-MODEL-01 Model workspace { #scr-model-01 }
 
@@ -816,7 +820,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - empty part: the viewport shows the three origin planes and "Click a plane and press S to sketch, or drag in a part from the library".
 - rebuilding: a thin progress line at the lower edge of the toolbar after 300 ms, filled by the steps that are done; the model stays usable.
 - a step failed: E5; the tree marks the part and the step with a warning triangle, and the steps that wait for it with a dashed circle; the tooltips give the reason.
-- a step was matched by likeness: no banner; the tree marks the part with an amber exclamation circle and the status bar says "1 step to check"; while another step has failed it is not said.
+- a step was matched by likeness: no banner; the tree marks the part with an amber exclamation circle and the status bar says "1 step to check", which opens DLG-MODEL-01; while another step has failed it is not said.
 
 **Elements.**
 
@@ -837,7 +841,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 - entry: the Model tab, or Ctrl/Cmd+1.
 - selecting a face, a body or a step selects it everywhere: tree, viewport and History bar.
-- Fix in E5 opens DLG-MODEL-01 for the first failed step; until that dialog exists, Fix is disabled and its tooltip says so.
+- Fix in E5 opens DLG-MODEL-01 for the first failed step.
 
 ### SCR-MODEL-02 History bar { #scr-model-02 }
 

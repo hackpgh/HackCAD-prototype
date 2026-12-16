@@ -4,7 +4,7 @@ title: Not built in part
 verifies: [C1, C3]
 ---
 
-GoogleTest.
+GoogleTest `resolver.builds_no_part_of_a_fillet`.
 
 **Given** a plate with one fillet step on all four vertical edges.
 

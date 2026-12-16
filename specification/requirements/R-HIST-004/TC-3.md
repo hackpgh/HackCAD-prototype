@@ -4,7 +4,7 @@ title: Divided and merged faces
 verifies: [C6, C7]
 ---
 
-GoogleTest.
+GoogleTest `names.of_a_divided_face` and `names.of_merged_faces`.
 
 **Given** the part of TC-1.
 

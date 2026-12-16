@@ -28,7 +28,7 @@ DLG-LIB-01 | screens | active | 0.4.0 r1 | - | Publish as template
 DLG-LIB-02 | screens | active | 0.4.0 r1 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate
 DLG-LIB-04 | screens | active | 0.4.0 r1 | - | Review a request or a suggestion
-DLG-MODEL-01 | screens | active | 0.4.0 r1 | - | Error coach for a step
+DLG-MODEL-01 | screens | active | 0.8.10 r2 | - | Error coach for a step
 DLG-MOTION-01 | screens | active | 0.4.0 r1 | - | Gear pair
 DLG-MOTION-02 | screens | active | 0.4.0 r1 | - | Belt drive
 DLG-MOTION-03 | screens | active | 0.4.0 r1 | - | Linkage
@@ -120,7 +120,7 @@ SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.8.7 r2 | - | Model workspace
+SCR-MODEL-01 | screens | active | 0.8.10 r3 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.4.0 r1 | - | History bar
 SCR-MODEL-03 | screens | active | 0.4.0 r1 | - | Split view
 SCR-MODEL-04 | screens | active | 0.4.0 r1 | - | Editing banner and Used by strip

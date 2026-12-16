@@ -4,7 +4,7 @@ title: Coverage of the corpus
 verifies: [C7, C8]
 ---
 
-GoogleTest over the corpus index, in CI on three systems.
+GoogleTest `corpus.knows_what_it_does_not_cover` over the corpus index, in CI on three systems.
 
 **Given** the index of models, step types and edit kinds.
 

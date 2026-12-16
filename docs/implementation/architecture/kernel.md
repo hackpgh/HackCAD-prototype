@@ -77,7 +77,7 @@ tolerances of its inputs, so `combine()` forbids it with `SetNonDestructive`.
 
 - Faces do not share points, so a sharp edge keeps the normals of both sides. Normals come from the true surface.
 - Faces, edges and corners are numbered from 1 in the order of the shape. The numbers hold for one shape only: they can
-  change when a setting changes. Lasting names are the work of A-NAME-1.
+  change when a setting changes. What lasts are the [names](naming.md), made from the history that `extrude_traced()`, `combine_traced()`, `round_edges()` and `bevel_edges()` give.
 - The points of an edge line are points of the triangles beside it.
 - The line where a cylinder closes on itself is an edge with a number and a line. A view that should not show it has to
   recognise it: both sides of it are the same face.
@@ -90,7 +90,7 @@ The header is also compiled as C11, by `tests/core/hc_contract.c`. That is why t
 
 `flat_face()` gives the plane for a [sketch on a face](sketches.md): the centroid, the normal out of the body, the X axis along the longest straight edge, and how
 wide and high the face is along its axes. `tangent_plane()` gives the plane that touches a curved face at the point nearest to a given one. Both take the number of the
-face, so a caller first finds the number that belongs to a name.
+face, so a caller first finds the number that belongs to a [name](naming.md).
 
 ## Known limits
 

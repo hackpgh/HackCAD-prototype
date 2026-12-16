@@ -37,7 +37,7 @@ flowchart TD
 
 | Entry | What HackCAD does with it |
 |---|---|
-| `manifest.json` | Format version, app version, units, the [project type](units-and-types.md) and the built-in type it is based on, the added tool sets (`toolSets`, only when there are any), title, author, licence |
+| `manifest.json` | Format version, app version, the version of the [rules for names](naming.md#in-the-file) (`naming`), units, the [project type](units-and-types.md) and the built-in type it is based on, the added tool sets (`toolSets`, only when there are any), title, author, licence |
 | `document.json` | Parts and features |
 | `library/` | An empty folder in a new file; what is in it is kept |
 | `cache/` | Dropped. The [cache of shapes](rebuilding.md) is in memory only, so a file that is opened is built anew |
@@ -62,10 +62,13 @@ the file is the old or the new one, never half of each.
 1. Add a step to `current_format().upgrades` in `files.cpp`. The number of steps is the format version, so this raises it.
 2. Put a file of the new version into `tests/core/samples/`, with the volumes it has to give. Never remove an old one.
 
+A change of the [rules for names](naming.md#in-the-file) has a version of its own and needs a step here as well.
+
 | Version | What changed |
 |---|---|
 | 0 | The first one. `units` is `mm` or `in` |
 | 1 | `units` is `mm`, `in_fractions` or `in_decimals`; `projectType` and `basedOn` are new. A project of version 0 in inches becomes woodworking in fractions, one in millimetres becomes 3D print |
+| 2 | `naming` in the manifest and the journal is new. The ends of an extrude are [called after their region](naming.md#in-the-file), and references have `seen`, what the part looked like |
 
 Opening runs the missing steps in order. Before such a file is saved for the first time, the original is copied to
 `‹name›.v<N>.hackcad`, or `‹name›.v<N>-2.hackcad` when another file has that name.
@@ -79,7 +82,7 @@ It is `recovery` in the app's local data folder. Every open project gets a folde
 | File | Content |
 |---|---|
 | `lock` | Held while the project is open. The system lets go of it when the program ends, also in a crash, so a lock that is free marks a project that was left behind |
-| `journal.jsonl` | First line: which file, with size and checksum, or what the new project was like and was named. Then one line per change |
+| `journal.jsonl` | First line: which file, with size and checksum, or what the new project was like and was named. Then one line per change. Each line with stored names has `naming` |
 | `copy-<n>.hackcad` | The project after the first n changes |
 
 A line has a `time` and one of these: `command`; `undo` or `redo`, with the whole document in `to` when the step is older than

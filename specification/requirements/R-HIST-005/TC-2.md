@@ -4,7 +4,7 @@ title: Divided edge and divided face
 verifies: [C4]
 ---
 
-GoogleTest.
+GoogleTest `resolver.takes_all_pieces_of_a_divided_edge_and_face`.
 
 **Given** the plate with a fillet on the top back edge and a sketch on its top face.
 

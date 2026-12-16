@@ -4,7 +4,7 @@ title: Found after a size change
 verifies: [C1, C2, C3, C11, C13]
 ---
 
-GoogleTest.
+GoogleTest `resolver.finds_after_a_size_change`.
 
 **Given** an 80 × 40 × 10 mm plate (line-1 to line-4; line-3 is the 80 mm back edge) with fillet-2 on the top back edge {`…/end`, `extrude-1/line-3/side`}; the kernel adapter shuffles its lists on each call.
 

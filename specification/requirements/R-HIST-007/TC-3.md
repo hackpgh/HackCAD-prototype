@@ -4,7 +4,7 @@ title: The Gridfinity bin
 verifies: [C1, C2]
 ---
 
-GoogleTest corpus run.
+GoogleTest `corpus.the_gridfinity_bin_is_all_right` corpus run.
 
 **Given** the tutorial model of the bin, saved after each supported step, with the edits grid 42 → 50, wall 1.2 → 2, units_x 2 → 3, units_h 3 → 6 and r_cell 4 → 2.
 

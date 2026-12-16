@@ -2,19 +2,20 @@
 id: R-HIST-007
 title: Test naming on a corpus of real models
 status: active
-version: 0.2.0
-rev: 0
+version: 0.10.14
+rev: 1
 page: REQ.HIST
 slot: reqs
 order: 7
 requires: [R-HIST-005]
 source: [F-HIST-2.AC2]
 constrained_by: [A-TEST-1, A-NAME-1, A-EVAL-1, A-BLD-1]
-hash: 3e10cb111700
+hash: 17a8de1bff87
 pins: [specification@0.10.1]
+refs: [A-BLD-1, A-TEST-1]
 ---
 
-C1: A-TEST-1 MUST hold a corpus in which each tutorial model is saved after every step that the current stage supports.
+C1: A-TEST-1 MUST hold a corpus in which each tutorial model is built up to every step that the current stage supports, from code that also gives its edits.
 C2: A-TEST-1 MUST store with each model a list of edits to earlier values and, for every reference, where the element must lie after the edit, stated as geometry and not as a name.
 C3: A-TEST-1 MUST apply each edit, rebuild, and sort every reference into right, marked, lost or wrong, where wrong means found but in another place than stated.
 C4: A-TEST-1 MUST fail when one reference in the corpus is wrong.

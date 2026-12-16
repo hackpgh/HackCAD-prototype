@@ -1,6 +1,6 @@
 ---
 title: "Requirements: History and rebuild"
-spec_version: 0.10.11
+spec_version: 0.10.14
 status: draft
 updated: 2026-12-16
 page_id: REQ.HIST
@@ -52,13 +52,15 @@ Saving, undoing, switching workspaces and closing need no rebuild. A save writes
 
 **Requirement.** Each face is named after its origin: the step that made it, the sketch line or other element it came from, and its role in that step. `extrude-7/line-3/side` is the side face that step extrude-7 drew from line-3. Names use only IDs that are unique in the document and never reused; renaming a step or moving it in the history does not change them. Kernel numbers, memory order and coordinates never appear in a name.
 
-An edge is named by the faces on both sides of it, and a corner by the faces that meet there. A face that is only trimmed, extended or moved keeps its name. When a cut divides a face, all pieces keep the name and are told apart by their neighbours. When two faces become one, the result answers to both names. Copies made by a pattern or a mirror carry the copying step and the position in front of the original name. If two elements still have the same name, they get a number and are marked weak; a weak name is never trusted by itself (R-HIST-005).
+An edge is named by the faces on both sides of it, and a corner by the faces that meet there. A face that is only trimmed, extended or moved keeps its name. When a cut divides a face, all pieces keep the name and are told apart by their neighbours. When two faces become one, the result answers to both names. Copies made by a pattern or a mirror carry the copying step and the position in front of the original name. If two elements still have the same name, they get a number and are marked weak; a weak name is never trusted by itself (R-HIST-005). The number follows the places of the elements, the lowest first, because the order of the kernel would differ between systems.
+
+An element made from another one, as the round along an edge, has the name of that edge as the reference stores it: `fillet-2/(extrude-1/line-3/side+extrude-1/region(…)/end)/round`. Names of names would double with every step, so a list of more than 256 characters is replaced by its checksum. An edge where a round face meets itself has no name, since nobody can choose it.
 
 Roles per step type:
 
 | Step | Made from | Roles |
 |---|---|---|
-| Extrude, push-pull | sketch curve; region (sorted IDs of its outline) | side; start, end |
+| Extrude, push-pull | sketch curve; region (sorted IDs of its outline when it was chosen) | side; start, end |
 | Revolve | sketch curve; region | side; start, end (under 360°) |
 | Sweep, edge profile | profile curve and path segment | side; start, end |
 | Loft | pair of profile curves | side; start, end |
@@ -86,7 +88,7 @@ The document stores the version of this scheme. If the scheme changes, old names
 
 **Requirement.** Before a step is built, each of its references gets one of three results.
 
-**Found.** Exactly one element has the stored name. If a cut has divided the element, a step that takes several edges or faces, such as a fillet, uses all the pieces, and a sketch that only needs a plane uses the common plane of the pieces. The member sees nothing.
+**Found.** Exactly one element has the stored name. If a cut has divided the element, a step that takes several edges or faces, such as a fillet, uses all the pieces, and a sketch that only needs a plane uses the common plane of the pieces. The member sees nothing. When someone chose one of several pieces, the piece with the same neighbours is taken. If only another piece is left, it has the right name and is still the wrong one, so it is compared like a new one.
 
 **Likely.** The name no longer exists, or it is weak or ambiguous. HackCAD then compares a stored description of the element (its fingerprint) with every element of the same kind and shape type in the same body. The score has four parts:
 
@@ -97,11 +99,11 @@ The document stores the version of this scheme. If the scheme changes, old names
 | Position | 0.25 | 1 − distance between centres ÷ (0.25 × stored diagonal of the body), at least 0 |
 | Size | 0.10 | smaller ÷ larger area or length; 1 for corners |
 
-The best element is used if it scores at least 0.80 and is at least 0.10 ahead of the next. The step is then built and marked "check".
+The best element is used if it scores at least 0.80 and is at least 0.10 ahead of the next. The step is then built and marked "check". A sketch does not move to the guess: it can stay where it was, so it does until a person accepts the match, and so does a shape that follows an edge.
 
 **Lost.** Nothing scores high enough, or two elements are too similar to choose between. The step is not built (R-HIST-006). Up to three candidates with a score of at least 0.40 are kept for the repair card. If the step that made the element is suppressed or not built itself, the result is lost at once and that step is named, because switching it on is the right repair.
 
-A guess is never written into the stored reference. It is made again on every rebuild from the last certain description, so guesses cannot build on guesses and drift away. If the original element returns, for example after an undo, the reference is found again and the mark disappears. The weights and limits are assumed; they are constants in one place and are tuned against the corpus (R-HIST-007).
+A guess is never written into the stored reference. It is made again on every rebuild from the last certain description, so guesses cannot build on guesses and drift away. If the original element returns, for example after an undo, the reference is found again and the mark disappears. Files from before fingerprints hold only names; the fingerprints are added while the names are found, and without one there is nothing to compare. The weights and limits are assumed; they are constants in one place and are tuned against the corpus (R-HIST-007).
 
 **Rationale.** Names alone fail when a member deletes a line and draws it again: the new line has a new ID although the part looks the same. Likeness handles that case, but a wrong silent guess is worse than a failure, because it shows up only in the finished part. Hence the high limit, the lead over the second best, and the mark (SRC-15#p45, SRC-15#p61).
 
@@ -113,7 +115,7 @@ A guess is never written into the stored reference. It is made again on every re
 
 **Requires:** R-HIST-003, R-HIST-005
 
-**Requirement.** A step that misses a face, edge or corner is not built, not even partly: rounding seven of eight edges without a word would be a silent change. The card on the step lists each missing item in words, for example "Edge between Top face and Side 3 · was made by Extrude 1", and highlights the closest match. There is one exception. A sketch whose face has gone is kept on its last known plane with everything in it, is marked "check", and the steps built on it still work, so nothing the member drew is at risk.
+**Requirement.** A step that misses a face, edge or corner is not built, not even partly: rounding seven of eight edges without a word would be a silent change. The card on the step lists each missing item in words, for example "Edge between Top face and Side 3 · was made by Extrude 1", and highlights the closest match. There is one exception. A sketch whose face has gone is kept on its last known plane with everything in it, is marked "check", and the steps built on it still work, so nothing the member drew is at risk. The same holds when a file is opened by another version that does not find the face: the stored description says where the sketch lay.
 
 The member can use the closest match, pick another element, or remove the item from a step that takes several. For a likely match the member can confirm it or pick another. While picking, the viewport shows the part as it is just before the failed step, since only those elements can be used, and it accepts only the kind that is needed. If nothing similar exists, the card says so and asks for a click.
 
@@ -129,7 +131,7 @@ A repair stores the new name and description, rebuilds from that step, and is on
 
 **Requires:** R-HIST-005
 
-**Requirement.** The corpus is a set of saved models with edits and expected results. Each tutorial model is saved after every step, as far as the current stage can build it. For each model there is a list of edits, such as "grid = 50", and for each reference the place where its face or edge must be afterwards, written as geometry ("the flat face at Z = 21"), so that the test does not trust the names it checks.
+**Requirement.** The corpus is a set of models with edits and expected results. A model is a short piece of code that makes its steps from a few sizes; the corpus builds it up to each of its steps, as far as the current stage can, and counts each of these as one model. Code is used rather than files because most step types have no command yet. For each model there is a list of edits, such as "grid = 50", and for each reference the place where its face or edge must be afterwards, written as geometry ("the flat face at Z = 21"), so that the test does not trust the names it checks.
 
 After each edit every reference is right, marked as a guess, lost, or wrong. A wrong one was found with certainty but lies elsewhere. A single wrong reference fails the build. So does a share of less than 95% of edits that rebuild without a failed step. A report shows the results per step type and what has changed since the last accepted run. The corpus runs on all three systems with every change to the core, every fixed naming fault adds its model, and it has at least 200 models by release 1.0. Each step type is covered by a resize, a divided face, a merged face, a line drawn again, a reorder and a suppressed step.
 
@@ -261,6 +263,8 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.14 | 2026-12-16 | as built (#28): names, references, their repair and the corpus as they are made; the dialog shows one missing item at a time |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.2.0 | 2026-12-14 | Page created |

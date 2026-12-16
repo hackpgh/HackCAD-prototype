@@ -4,7 +4,7 @@ title: Repair card
 verifies: [C9, C10]
 ---
 
-Qt Test.
+Qt Test `viewport_repair_test`, with a sketch and a projected edge; the steps below follow with the first step type that takes edges.
 
 **Given** the part of TC-3 with a lost edge, and a second part where no candidate reaches 0.40.
 

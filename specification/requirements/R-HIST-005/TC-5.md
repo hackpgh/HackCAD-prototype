@@ -4,7 +4,7 @@ title: The maker is suppressed
 verifies: [C8]
 ---
 
-GoogleTest.
+GoogleTest `resolver.says_when_the_maker_is_suppressed`.
 
 **Given** the plate with a joined block (extrude-3) and a fillet on an edge of the block.
 

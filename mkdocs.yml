@@ -120,6 +120,7 @@ nav:
       - Project files and recovery: implementation/architecture/files.md
       - Kernel adapter: implementation/architecture/kernel.md
       - Rebuilding the model: implementation/architecture/rebuilding.md
+      - Names of faces and edges: implementation/architecture/naming.md
       - Sketch solver: implementation/architecture/sketch-solver.md
       - Sketches on planes and faces: implementation/architecture/sketches.md
       - Drawing in a sketch: implementation/architecture/sketch-drawing.md

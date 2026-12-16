@@ -4,16 +4,18 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (25)
+## Partly implemented (27)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-APP-026 | Scale, themes, contrast and motion | 0.2.0 | 0.2.0 | 2026-12-15 | #157 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-14 | #12 |
-| R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
+| R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
-| R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
+| R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
+| R-HIST-006 | Repair a lost or likely reference | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
+| R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
@@ -34,7 +36,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (295)
+## Not started (291)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -203,10 +205,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-033 | Close an opening with a light diffuser | — | 0.2.0 |  |  |
 | R-FEAT-034 | Add a lip and groove to halves that are already split | — | 0.2.0 |  |  |
 | R-FEAT-035 | Combine bodies in a part | — | 0.2.0 |  |  |
-| R-HIST-004 | Name faces and edges by how they were made | — | 0.2.0 |  |  |
-| R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | — | 0.2.0 |  |  |
-| R-HIST-006 | Repair a lost or likely reference | — | 0.2.0 |  |  |
-| R-HIST-007 | Test naming on a corpus of real models | — | 0.2.0 |  |  |
 | R-HIST-008 | Show the history and roll it back | — | 0.2.0 |  |  |
 | R-HIST-009 | Reorder and suppress steps | — | 0.2.0 |  |  |
 | R-HIST-010 | Explain a failed step and offer fixes that work | — | 0.2.0 |  |  |
@@ -334,7 +332,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (64)
+## Implemented (66)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -361,6 +359,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
+| R-HIST-004 | Name faces and edges by how they were made | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
+| R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-PRM-001 | Names, values and formulas | 0.8.1 | 0.8.1 | 2026-12-15 | #159 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |
@@ -370,7 +370,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-002 | The solver reports what is still free | 0.8.0 | 0.8.0 | 2026-12-15 | #168 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
-| R-SKT-006 | A sketch follows its face and survives losing it | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
+| R-SKT-006 | A sketch follows its face and survives losing it | 0.8.11 | 0.8.11 | 2026-12-16 | #28 |
 | R-SKT-007 | Unsuitable faces lead to an offer, not a refusal | 0.2.0 | 0.2.0 | 2026-12-15 | #14 |
 | R-SKT-008 | Draw lines, arcs, circles and rectangles | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-009 | Draw slots, polygons and ellipses | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
@@ -385,7 +385,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-023 | A clash is explained before anything changes | 0.10.8 | 0.10.8 | 2026-12-16 | #24 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.8 | 2026-12-16 | #19 |
 | R-SKT-026 | Project edges and faces into a sketch, linked | 0.10.9 | 0.10.9 | 2026-12-16 | #20 |
-| R-SKT-027 | Projected geometry outlives its source | 0.10.9 | 0.10.9 | 2026-12-16 | #20 |
+| R-SKT-027 | Projected geometry outlives its source | 0.10.9 | 0.10.9 | 2026-12-16 | #28 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-029 | All four angles are shown before one is placed | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |

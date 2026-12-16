@@ -4,7 +4,7 @@ title: Replace, confirm, remove
 verifies: [C4, C5, C6]
 ---
 
-GoogleTest.
+GoogleTest `repair.a_guess_waits_for_somebody` and `repair.a_projected_edge_is_followed_again`, for sketches and projected edges. The steps below follow with the first step type that takes edges.
 
 **Given** the plate of R-HIST-005.TC-4 (a), where the fillet has lost its edge, and the one of TC-3, where the match is likely.
 

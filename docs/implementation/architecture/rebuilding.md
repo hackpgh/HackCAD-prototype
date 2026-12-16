@@ -5,7 +5,7 @@ title: Rebuilding the model
 # Rebuilding the model
 
 How a change of the document becomes new shapes on the screen while the window goes on. It realizes A-EVAL-1 and implements
-R-HIST-001, R-HIST-002, R-HIST-003 and R-TYPE-004.C7. What the geometry itself does is on [Kernel adapter](kernel.md), how commands are kept on
+R-HIST-001, R-HIST-002, R-HIST-003 and R-TYPE-004.C7. What the geometry itself does is on [Kernel adapter](kernel.md), how faces are found again on [Names of faces and edges](naming.md), how commands are kept on
 [Document store and C interface](document.md).
 
 ```mermaid
@@ -70,11 +70,11 @@ No test sleeps. `evals::Gate` holds a step until the test opens it, and `set_pro
 ## Steps, keys and the cache
 
 `plan_of()` turns the document into bodies and their steps. Today every extrude is a body with one step. `registry()` names the types of steps; each is a pure function with a
-version. To add one, write the function, register it, and let `plan_of()` put it in a body.
+version. To add one, write the function, register it, and let `plan_of()` put it in a body. It returns a `Solid`: the shape and [the names of its faces](naming.md#what-a-new-type-of-step-supplies).
 
 The key of a step is a SHA-256 hash of: its type and the version of its code, the versions of the kernel adapter and of Open CASCADE, its ID (faces are named after it), all
-values in mm and degrees with every bit, its references, the key of what the steps before it made, and the keys of the other bodies it uses. Parameters are in it as their
-values and units as mm, so changing the units shown computes nothing. Names are not in it. **Raise the version of a type when the same inputs give another
+values in mm and degrees with every bit, its references, the parts that these find in the body, the key of what the steps before it made, and the keys of the other bodies it uses. Parameters are in it as their
+values and units as mm, so changing the units shown computes nothing. What people call things is not in it. **Raise the version of a type when the same inputs give another
 result.**
 
 The cache holds shapes, meshes and failures up to 512 MB and drops what was not used for the longest time. The bytes of meshes are exact, those of shapes an estimate from
@@ -84,12 +84,12 @@ memory is not kept.
 ## When a step fails
 
 A step is built, to check, failed, not built (it waits for a failed one) or suppressed. Every exception of Open CASCADE and of HackCAD's own code, and every shape that is empty or not
-closed, becomes a `Failure`. Joining, cutting and intersecting are tried again with 0.00001 and 0.0001 mm first. Then:
+closed, becomes a `Failure`. So does a step that [cannot find](naming.md#finding-a-part-again) a face or edge it works on; a step that found only a likely one is built and is to check. Joining, cutting and intersecting are tried again with 0.00001 and 0.0001 mm first. Then:
 
 - later steps of the same body wait, all other bodies go on, also those of the same part;
 - the body keeps the last shape that was built to the end, and so does every body that uses it; both are marked as not up to date with the name of the step that failed;
 - the document stays as the member made it;
-- the window shows a strip above the 3D view: "Showing the last good model · Extrude 1 needs attention", the reason, and what to do. The tree and the timeline mark the step.
+- the window shows a strip above the 3D view: "Showing the last good model · Extrude 1 needs attention", the reason, and what to do. The tree and the timeline mark the step. Fix… opens the [card](naming.md#repairing) with what is missing. Sketches that lost their face or an edge are marked too, and the status bar counts them.
 
 **Not contained:** a wild pointer, a full stack or a signal inside Open CASCADE ends the app, as it did before. The work is then offered from the
 [recovery copy](files.md). A thread on macOS has a stack of 512 KB, against 8 MB of the main thread, so deep recursion fails there sooner. A step that never ends cannot be stopped either: the
@@ -120,7 +120,7 @@ window stays usable and can save, but no further shape appears, and ending the a
 | `tests/shell/viewport_rebuild_test.cpp` | The old model stays in the picture until the new one, and after a failure |
 | `tests/benchmarks/rebuild_benchmark_test.cpp` | 50 steps that each join a block to one body. It checks how many steps are computed and gives the times to the [comparison of times](ci.md) |
 
-Measured on a MacBook Pro with an M5 Pro, optimised, median of 10: a change in the first of 50 steps 757 ms (50 steps computed), in the last one 37 ms (1 step), from an empty cache 755 ms. Of
+Measured on a MacBook Pro with an M5 Pro, optimised, median of 10: a change in the first of 50 steps 773 ms (50 steps computed), in the last one 39 ms (1 step), from an empty cache 773 ms. Before faces had names it was 757, 37 and 755. Of
 that, about 40 % is the joining, a third Open CASCADE's check of every result and a tenth the merging of flat faces; the time of each grows with the body. During a rebuild of 1.5 s with
 real joins the window stood still for 2 ms at the longest; a tab, a menu and a tree row react within 1 ms while a step is held. The tests of this page run clean under the thread
 sanitizer, which does not see into Open CASCADE, and under the address sanitizer.
@@ -136,7 +136,6 @@ started, the steps fail with that reason. That build does not work at present fo
 - **R-HIST-001.C8:** under 1 s for 50 steps holds on a fast Mac with little to spare. On the hardware floor it is probably not met; no such runner exists.
 - **Some shapes are still computed on the thread of the window** (R-HIST-002.C1): finding the plane of a sketch on a face, and following projected edges, ask for the one body they need. It comes from the
   shared cache when it was built before. For blocks that is below a millisecond; with costly steps it will be felt, and belongs on the thread then.
-- **One step per body.** Nothing but an extrude makes a shape yet, so chains, waiting steps, suppressing and the state "to check" are tested with steps made for the tests. No command switches a step off.
-- **Fix is disabled.** The window that repairs a step (DLG-MODEL-01) does not exist, and the button says so.
+- **One step per body.** Nothing but an extrude makes a shape yet, so chains, waiting steps, suppressing and steps "to check" are tested with steps made for the tests. Only a sketch can be "to check" in the app. No command switches a step off.
 - **No previews** (A-EVAL-1 P2) and no shape cache in the project file (U6).
 - A mesh in another fineness than that of the screen is made on the thread of the caller.

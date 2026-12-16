@@ -49,7 +49,7 @@ A sketch keeps what it lies on, never where that is. `attachment` in its setting
 | none | The Top plane, as in files from before |
 | `{"plane":"front","offset":12}` | An origin plane, or one parallel to it |
 | `{"datum":"plane-1"}` | A datum plane of the part or of another one |
-| `{"face":{"feature":"extrude-1","path":"extrude-1/profile/end"}}` | A flat face |
+| `{"face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"}}` | A flat face |
 | the same with `"at":[x,y,z]` | The plane that touches a curved face at this point |
 
 | Plane | Normal | X axis |
@@ -61,16 +61,10 @@ A sketch keeps what it lies on, never where that is. `attachment` in its setting
 
 On a face the origin is the centroid. On a plane it is the origin of the project, moved along the normal by `offset`.
 
-## Names of faces until issue 28
+## The name of the face
 
-The number of a face changes with the shape, so it is never stored. `attach::name_of()` gives a name instead, as `feature/element/role` in the form of R-HIST-004. Today there are
-names only for an extruded rectangle, the only body that a document can hold:
-
-- `extrude-1/profile/start` and `extrude-1/profile/end` for the two ends,
-- `extrude-1/line-1/side` to `extrude-1/line-4/side` for the sides, beginning at Y = 0 and going around counter-clockwise.
-
-A face without a name is refused, with the reason in the hint bar. Issue 28 replaces `name_of()` and `find()`; where its names differ, it has to
-translate those of older files.
+The number of a face changes with the shape, so it is never stored. `Body::name_of()` gives its [name](naming.md), such as `extrude-1/line-2/side`, and what it looks like, and `Body::find()` finds it again. Files with
+the names of before are translated when they are opened. A face without a name by which it would be found again is refused, with the reason in the hint bar.
 
 ## When the face moves or disappears
 
@@ -90,7 +84,8 @@ stateDiagram-v2
 - **The face disappears**, because its feature, part or datum plane was deleted or a formula leaves no body: the sketch keeps all its geometry and stays where it was. `lastPlane` in its
   settings holds that place, also in the file. The view `sketch` says `face lost`, and the banner offers Pick a new face.
 - **The same face returns**, by an undo or another value: the sketch lies on it again and `lastPlane` goes.
-- **Never another face.** `find()` gives the face of that name or nothing. There is no search for a similar one, also not when another face is in the same place.
+- **Never another face without a question.** When the name is gone but one face is clearly [most like it](naming.md#finding-a-part-again), the sketch still stays where it was and is marked. The card DLG-MODEL-01 shows that face and the sketch moves when somebody accepts it. The same face is never taken only because it is in the same place.
+- **When a file is opened** and a sketch does not find its face, it is placed where the face was, as the file remembers. That is no change of the project.
 
 Pick a new face sends `attach_sketch`, one undo step. It accepts any flat face, whatever its size, and any plane. It refuses a curved one.
 

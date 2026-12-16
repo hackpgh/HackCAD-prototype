@@ -1,12 +1,14 @@
 **Requirement.** Each face is named after its origin: the step that made it, the sketch line or other element it came from, and its role in that step. `extrude-7/line-3/side` is the side face that step extrude-7 drew from line-3. Names use only IDs that are unique in the document and never reused; renaming a step or moving it in the history does not change them. Kernel numbers, memory order and coordinates never appear in a name.
 
-An edge is named by the faces on both sides of it, and a corner by the faces that meet there. A face that is only trimmed, extended or moved keeps its name. When a cut divides a face, all pieces keep the name and are told apart by their neighbours. When two faces become one, the result answers to both names. Copies made by a pattern or a mirror carry the copying step and the position in front of the original name. If two elements still have the same name, they get a number and are marked weak; a weak name is never trusted by itself (R-HIST-005).
+An edge is named by the faces on both sides of it, and a corner by the faces that meet there. A face that is only trimmed, extended or moved keeps its name. When a cut divides a face, all pieces keep the name and are told apart by their neighbours. When two faces become one, the result answers to both names. Copies made by a pattern or a mirror carry the copying step and the position in front of the original name. If two elements still have the same name, they get a number and are marked weak; a weak name is never trusted by itself (R-HIST-005). The number follows the places of the elements, the lowest first, because the order of the kernel would differ between systems.
+
+An element made from another one, as the round along an edge, has the name of that edge as the reference stores it: `fillet-2/(extrude-1/line-3/side+extrude-1/region(…)/end)/round`. Names of names would double with every step, so a list of more than 256 characters is replaced by its checksum. An edge where a round face meets itself has no name, since nobody can choose it.
 
 Roles per step type:
 
 | Step | Made from | Roles |
 |---|---|---|
-| Extrude, push-pull | sketch curve; region (sorted IDs of its outline) | side; start, end |
+| Extrude, push-pull | sketch curve; region (sorted IDs of its outline when it was chosen) | side; start, end |
 | Revolve | sketch curve; region | side; start, end (under 360°) |
 | Sweep, edge profile | profile curve and path segment | side; start, end |
 | Loft | pair of profile curves | side; start, end |

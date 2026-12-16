@@ -4,7 +4,7 @@ title: Copies
 verifies: [C10]
 ---
 
-GoogleTest.
+GoogleTest `names.of_copies`.
 
 **Given** the part of TC-1 repeated 3 × 2 without merging.
 

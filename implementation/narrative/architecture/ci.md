@@ -74,7 +74,9 @@ HackCAD's own code is compiled with Clang everywhere: Apple's on macOS, `clang++
 chosen by the presets. Visual Studio's own Clang is used when it is there, because its C++ library refuses a Clang that
 is too old. vcpkg builds the libraries with GCC on Linux and Microsoft's compiler on Windows.
 
-`clang-cl` reads `/W4` as `-Wall -Wextra`; `-Wpedantic` is added to it.
+`clang-cl` reads `/W4` as `-Wall -Wextra`; `-Wpedantic` is added to it. `-Wmissing-designated-field-initializers` is
+switched on by name for the other compilers that know it, because Apple's Clang does not have it in `-Wextra`: a field
+left out of a designated initializer then stops the build on a Mac too.
 
 ## The cache of built libraries
 

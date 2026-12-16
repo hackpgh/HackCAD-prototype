@@ -4,7 +4,7 @@ title: No face without a name
 verifies: [C8, C9]
 ---
 
-GoogleTest, repeated for every registered step type.
+GoogleTest `names.every_step_names_every_face`, repeated for every registered step type.
 
 **Given** one small part per step type, and one step type in the test build that leaves a face unnamed.
 

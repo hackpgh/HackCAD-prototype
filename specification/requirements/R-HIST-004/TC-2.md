@@ -4,7 +4,7 @@ title: Names survive edits, renames and reordering
 verifies: [C2, C3, C4]
 ---
 
-GoogleTest.
+GoogleTest `names.survive_edits_renames_and_reordering`.
 
 **Given** the part of TC-1 with a fillet of 2 mm on one vertical edge and an independent hole.
 
