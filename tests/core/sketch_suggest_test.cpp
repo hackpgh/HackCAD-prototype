@@ -1,12 +1,16 @@
 // The rules that come with a shape while it is drawn (R-SKT-010), without a window.
+#include "core/sketch/spline.h"
 #include "core/sketch/suggest.h"
 #include "sketch_drawing.h"
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <string>
+#include <variant>
+#include <utility>
 #include <vector>
 
 using namespace fixtures;
@@ -176,4 +180,31 @@ TEST(SketchSuggest, an_unsolvable_corner_elsewhere_does_not_matter) {
     result = sketch::draw(s, helped("line", {{40, 50}, {60, 90}}));
     ASSERT_TRUE(std::holds_alternative<sketch::Drawn>(result));
     EXPECT_EQ(std::get<sketch::Drawn>(result).sketch.entities[0].numbers, s.entities[0].numbers);
+}
+
+// R-SKT-012 TC-8, R-SKT-012.C8: a spline that leaves the end of a line within 3 degrees of its direction becomes tangent to it.
+TEST(SketchSuggest, a_spline_leaving_a_line_within_three_degrees_becomes_tangent) {
+    Sketch s;
+    s.entities = {line("line-1", -30, 0, 0, 0)}; // ends at (0,0), along the X axis
+    for (const auto [off, tangent] : {std::pair{2.0, true}, std::pair{5.0, false}}) {
+        // Three points on a ray, so that the spline is straight and leaves exactly `off` degrees from the line.
+        // Not through `drawn`: the fixture measures a tangent rule by the centre and radius of a circle, which a spline has none of.
+        auto result = sketch::draw(s, helped("spline", {{0, 0}, away({0, 0}, off, 40), away({0, 0}, off, 80)}));
+        ASSERT_TRUE(std::holds_alternative<sketch::Drawn>(result)) << std::get<std::string>(result);
+        const auto made = std::get<sketch::Drawn>(std::move(result));
+        const auto analysis = sketch::analyse(made.sketch);
+        EXPECT_TRUE(analysis.conflicting.empty() && analysis.redundant.empty());
+        // The points lie `off` degrees from the line; with the rule the curve itself is bent to leave along the line.
+        const auto &first = *made.sketch.find("point-2"), &second = *made.sketch.find("point-3");
+        EXPECT_NEAR(std::atan2(second.numbers[1] - first.numbers[1], second.numbers[0] - first.numbers[0]) * 180 / std::numbers::pi, off, 1e-6);
+        const auto tangents = std::count_if(made.sketch.constraints.begin(), made.sketch.constraints.end(), [](const auto &c) {
+            return c.type == "tangent";
+        });
+        EXPECT_EQ(tangents, tangent ? 1 : 0) << off << " degrees off: " << ::testing::PrintToString(added(made));
+        if (tangent) {
+            EXPECT_EQ(added(made), (Types{"coincident", "tangent"}));
+        } else {
+            EXPECT_EQ(added(made), Types{"coincident"});
+        }
+    }
 }

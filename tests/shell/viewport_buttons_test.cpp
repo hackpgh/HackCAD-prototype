@@ -1,5 +1,6 @@
 // The buttons "Pan" and "Orbit" in the corner of the 3D view, without a display (R-VIEW-013). Their look and place: viewport_row_test.
 #include "viewport_fixture.h"
+#include "interface_scale.h"
 #include "theme.h"
 #include "view_cube.h"
 #include "workspace_frame.h"
@@ -19,6 +20,7 @@ struct Corner : Opened {
     QAbstractButton *projection = window.findChild<QAbstractButton *>(u"SCR-SHELL-06.E2"_s);
     QAbstractButton *swap = window.findChild<QAbstractButton *>(u"SCR-SHELL-06.E8"_s);
     QWidget *cube = window.findChild<QWidget *>(u"SCR-SHELL-06.E1"_s);
+    QWidget *axes = window.findChild<QWidget *>(u"SCR-SHELL-06.E7"_s);
     QLabel *hint = window.findChild<QLabel *>(u"hint"_s);
     std::vector<Item> top;
 
@@ -60,7 +62,10 @@ class ViewportButtonsTest : public QObject {
     Q_OBJECT
 private slots:
     void initTestCase();
-    void init() { useTheme(Theme::Light); }
+    void init() {
+        setInterfaceScale(100);
+        useTheme(Theme::Light);
+    }
 
     void panAndOrbitWithTheLeftButton();
     void aPressBesideAnEdgeTakesTheEdge();
@@ -71,6 +76,7 @@ private slots:
     void escEndsTheButtonFirst();
     void escDuringADrag();
     void namesKeysAndToolTips();
+    void theRowIsSmallInASmallWindow();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportButtonsTest)
@@ -356,6 +362,29 @@ void ViewportButtonsTest::namesKeysAndToolTips() {
     on.view.setFocus();
     QTest::mouseClick(on.pan, Qt::LeftButton);
     QVERIFY(on.view.hasFocus()); // a click leaves the keys with the view
+}
+
+// R-VIEW-015 TC-3: C11
+void ViewportButtonsTest::theRowIsSmallInASmallWindow() {
+    Corner on(QSize(1280, 800));
+    QVERIFY(on.found());
+    QVERIFY(on.axes);
+    for (const bool withAxes : {false, true}) {
+        if (on.axes->isVisible() != withAxes)
+            on.swap->click();
+        QCoreApplication::sendPostedEvents();
+        QVERIFY(withAxes ? on.axes->isVisible() : on.cube->isVisible());
+        QRect row;
+        for (const auto *button : {on.swap, on.pan, on.orbit, on.projection}) {
+            QVERIFY(button->isVisible());
+            row |= on.placeOf(button);
+        }
+        const auto about = u"axes %1: row %2 x %3 in a view of %4 x %5"_s.arg(withAxes).arg(row.width()).arg(row.height())
+            .arg(on.view.width()).arg(on.view.height()).toUtf8();
+        QVERIFY2(on.view.width() > 1000 && on.view.height() > 600, about); // the 3D view of a window of 1280 x 800
+        QVERIFY2(row.width() <= on.view.width() / 10.0, about);
+        QVERIFY2(row.height() <= on.view.height() / 20.0, about);
+    }
 }
 
 QTEST_MAIN(ViewportButtonsTest)

@@ -91,7 +91,11 @@
     },
     "E9": {},
     "E11": {},
-    "E12": {}
+    "E12": {
+      "except": {
+        "This isn't a set of parameters": "the line below the list after a paste of other text; parameters_panel_test checks it"
+      }
+    }
   },
   "SCR-PARAM-02": {
     "E1": {},
@@ -249,7 +253,11 @@
     "E5": {}
   },
   "SCR-SKETCH-01": {
-    "E1": {},
+    "E1": {
+      "except": {
+        "‹tool› comes in a later version": "the tooltip of a tool that is greyed; viewport_sketch_test and viewport_drawing_test check it"
+      }
+    },
     "E2": {},
     "E4": {
       "state": "drawing a rectangle"

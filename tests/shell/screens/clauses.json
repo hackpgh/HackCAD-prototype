@@ -101,7 +101,7 @@
       "E9": "Done button | fixed label | closes the panel",
       "E10": "Uses list | on hover or on the count: \"Width of Sketch 1, Extrude 2 distance\" | a click goes to that use",
       "E11": "More button | \"More ▾\" | the menu of I2 for the chosen rows",
-      "E12": "Paste set button | \"Paste set…\" | opens DLG-PARAM-03 with the set on the clipboard; says so in a line above the buttons when there is none"
+      "E12": "Paste set button | \"Paste set…\" | opens DLG-PARAM-03 with the set on the clipboard; when there is none, a red line below the list says \"This isn't a set of parameters\""
     },
     "not_in_mockup": []
   },
@@ -196,7 +196,7 @@
       "E8": "Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip \"Show axes: drag them to turn the model freely\" or \"Show view cube: click a side to look at it\"; one of E1 and E7 shows at a time; the choice follows the member to every project",
       "E9": "Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip \"Pan: drag to move the view (Control + scroll)\"",
       "E10": "Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip \"Orbit: drag to turn the view (Option + scroll)\", with Alt on Windows and Linux",
-      "E11": "Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 %; no frame or background until it is pointed at, focused or on",
+      "E11": "Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on",
       "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked"
     },
     "not_in_mockup": []
@@ -204,7 +204,7 @@
   "SCR-SKETCH-01": {
     "title": "Sketch mode",
     "clauses": {
-      "E1": "Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted",
+      "E1": "Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text, Project, Sketch pattern, Dimension and Constrain are greyed and say \"‹tool› comes in a later version\"; every other tool has a tooltip with its name, its key and what it does",
       "E2": "Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch",
       "E3": "Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection",
       "E4": "Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas",
