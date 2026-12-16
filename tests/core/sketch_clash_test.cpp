@@ -220,18 +220,18 @@ TEST(sketch_clash, another_size_for_a_dimension) {
     rule(s, "length", {whole("line-1")}, 60);
     const auto id = s.constraints.back().id;
     rule(s, "length", {whole("line-2")}, 40);
-    const auto after = ruled(s, {.value = 50, .rule = id});
+    const auto after = ruled(s, {.type = {}, .items = {}, .value = 50, .rule = id});
     EXPECT_EQ(after.sketch.constraints[8].id, id);
     EXPECT_NEAR(wide(after.sketch), 50, 1e-6);
     rule(s, "length", {whole("line-3")}, 60);
-    const auto found = clash(s, {.value = 50, .rule = id});
+    const auto found = clash(s, {.type = {}, .items = {}, .value = 50, .rule = id});
     EXPECT_EQ(found.why, "Bottom edge is 50 mm long, but top edge is 60 mm long");
     EXPECT_EQ(found.keep_old, "60");
     // To the other side of where it is measured from: the size says how far.
     Sketch two;
     two.entities = {point("point-1", 0, 0), point("point-2", -20, 5)};
     rule(two, "horizontal_distance", {whole("point-1"), whole("point-2")}, -20);
-    EXPECT_NEAR(ruled(two, {.value = 30, .rule = "c-1"}).sketch.constraints[0].value.value(), -30, 1e-9);
+    EXPECT_NEAR(ruled(two, {.type = {}, .items = {}, .value = 30, .rule = "c-1"}).sketch.constraints[0].value.value(), -30, 1e-9);
 }
 
 // R-SKT-024 TC-3
@@ -251,7 +251,7 @@ TEST(sketch_clash, a_reference_shows_and_holds_nothing) {
     };
     EXPECT_EQ(shown(with.sketch), "(60 mm)");
     EXPECT_EQ(sketch::analyse(with.sketch).freedoms, sketch::analyse(s).freedoms);
-    const auto after = ruled(with.sketch, {.value = 35, .rule = left});
+    const auto after = ruled(with.sketch, {.type = {}, .items = {}, .value = 35, .rule = left});
     EXPECT_EQ(shown(after.sketch), "(65 mm)");
     EXPECT_NEAR(wide(after.sketch), 65, 1e-6);
 }
