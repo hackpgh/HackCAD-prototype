@@ -6,6 +6,7 @@
 #include "uses_popup.h"
 #include "value_field.h"
 
+#include <QByteArray>
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
@@ -84,14 +85,21 @@ struct Form {
     QPushButton *next = nullptr;
 };
 
-// Does something in the dialog that the next lines of the test open, and closes it when that did not.
-inline void inTheDialog(const std::function<void(QDialog &)> &act, int tries = 200) {
-    QTimer::singleShot(10, qApp, [act, tries] {
+// Does something in the dialog that the next lines of the test open, and closes it when that did not. It waits until the dialog has
+// the keys: a key that a test sends to a field before that still meets the shortcuts of the window behind, where Enter ends the
+// sketch. (What the app does with a real key then is in viewport_names_test.) What one case leaves over does nothing in the next.
+inline void inTheDialog(const std::function<void(QDialog &)> &act, int tries = 200, const QByteArray &test = QTest::currentTestFunction()) {
+    QTimer::singleShot(10, qApp, [act, tries, test] {
+        if (test != QTest::currentTestFunction())
+            return QTest::qFail("The case before has asked for a dialog that never came: " + test, __FILE__, __LINE__);
         const QPointer<QDialog> dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
-        if (!dialog && tries > 0)
-            return inTheDialog(act, tries - 1);
+        if (!(dialog && dialog->isActiveWindow()) && tries > 0)
+            return inTheDialog(act, tries - 1, test);
         QVERIFY(dialog);
-        act(*dialog);
+        if (dialog->isActiveWindow())
+            act(*dialog);
+        else
+            QTest::qFail("The dialog never got the keys", __FILE__, __LINE__);
         if (dialog && dialog->isVisible()) {
             QTest::qFail("The dialog is still there", __FILE__, __LINE__);
             dialog->reject();

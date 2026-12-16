@@ -6,6 +6,7 @@
 #include "theme.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -292,8 +293,13 @@ void SketchMode::showStates() {
     m_helpers->view.update();
 }
 
-/** Enter in the view, SCR-SKETCH-01.I2: first for what is being drawn. */
+/**
+ * Enter in the view, SCR-SKETCH-01.I2: first for what is being drawn. Qt looks at no dialog for a shortcut of one widget, so Enter comes
+ * here too when somebody types on before a dialog that has just opened has the keys; then it is not for the sketch.
+ */
 void SketchMode::enter() {
+    if (QApplication::activeModalWidget())
+        return;
     if (isPicking() || !(m_helpers->clash.enter() || m_helpers->edits.enter() || m_helpers->drawing.enter() || m_helpers->projecting.escape()))
         finish();
 }

@@ -13,7 +13,9 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMenu>
+#include <QScopeGuard>
 #include <QStringList>
+#include <QTimer>
 
 #include <cmath>
 
@@ -136,6 +138,8 @@ private slots:
     void aDoubleClickChangesTheParameter();
     void aFormulaChangesAlone();
     void aClashOpensTheCard();
+    void keysBeforeTheDialogHasThem_data();
+    void keysBeforeTheDialogHasThem();
     void whatOnlyMeasures();
     void aUseIsShown();
 };
@@ -474,6 +478,49 @@ void ViewportNamesTest::aClashOpensTheCard() {
     on.doubleClick(markOf(on, before.first()));
     QTRY_VERIFY(rules.question());
     QCOMPARE(rules.rows(), before); // nothing has changed yet
+}
+
+// Who types on at once, while the dialog of a size is there but does not have the keys yet, does nothing to the sketch behind it.
+void ViewportNamesTest::keysBeforeTheDialogHasThem_data() {
+    QTest::addColumn<Qt::Key>("key");
+    QTest::addColumn<Qt::KeyboardModifiers>("held");
+    QTest::newRow("finish") << Qt::Key_Return << Qt::KeyboardModifiers();
+    QTest::newRow("finish with the keypad") << Qt::Key_Enter << Qt::KeyboardModifiers(Qt::KeypadModifier);
+    QTest::newRow("remove the size") << Qt::Key_Delete << Qt::KeyboardModifiers();
+    QTest::newRow("a tool") << Qt::Key_L << Qt::KeyboardModifiers();
+    QTest::newRow("undo") << Qt::Key_Z << Qt::KeyboardModifiers(Qt::ControlModifier);
+}
+
+void ViewportNamesTest::keysBeforeTheDialogHasThem() {
+    QFETCH(const Qt::Key, key);
+    QFETCH(const Qt::KeyboardModifiers, held);
+    Drawn on;
+    on.have("rectangle", "[0,0],[42,20]", "42,20");
+    const auto tool = on.mode().drawing().active();
+    bool isPressed = false;
+    QTimer soon; // each turn of the event loop, as the dialog has the keys a moment after it is there
+    connect(&soon, &QTimer::timeout, &soon, [&] {
+        auto *dialog = QApplication::activeModalWidget();
+        if (!dialog)
+            return;
+        soon.stop();
+        isPressed = true;
+        const auto closing = qScopeGuard([dialog] { dialog->close(); }); // also after a failure, or the test waits forever
+        QTest::keyClick(on.window.windowHandle(), key, held); // to the window, as the system does it, and not to a widget
+        QVERIFY(dialog->isVisible());
+    });
+    soon.start(0);
+    on.doubleClick(markOf(on, sizeOf(on, u"width"_s)));
+    QTRY_VERIFY(isPressed);
+    QVERIFY(on.mode().sketch());
+    QCOMPARE(on.mode().drawing().active(), tool);
+    QCOMPARE(textOf(on, sizeOf(on, u"width"_s)), u"42 mm"_s);
+    on.window.activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&on.window));
+    if (key != Qt::Key_Return)
+        return;
+    QTest::keyClick(on.window.windowHandle(), key, held); // the same key, when nothing is in front
+    QVERIFY(!on.mode().sketch());
 }
 
 // A size that only measures says so, and takes no name.
