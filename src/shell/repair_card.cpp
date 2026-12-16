@@ -33,7 +33,7 @@ QLabel *sentences(QLatin1StringView clause) {
     return label;
 }
 
-void write(QLabel &label, const QString &text) {
+void setWords(QLabel &label, const QString &text) {
     label.setText(text);
     label.setAccessibleName(text);
     label.setHidden(text.isEmpty());
@@ -183,7 +183,7 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     connect(m_candidates, &Pager::moved, this, [this] {
         say({});
         if (const auto *one = candidate()) {
-            ::write(*m_match, tr("Closest match: %1 · %2\u00a0% alike").arg(one->what).arg(qRound(one->likeness * 100)));
+            setWords(*m_match, tr("Closest match: %1 · %2\u00a0% alike").arg(one->what).arg(qRound(one->likeness * 100)));
             announce(m_match->text());
         }
         emit moved();
@@ -212,7 +212,7 @@ void RepairCard::show(const RepairState &state, const QString &undo) {
     const bool isSame = before && m_state.step.id == state.step.id;
     m_state = state;
     const bool isSketch = !state.step.failed;
-    ::write(*m_title, isSketch ? tr("Check %1").arg(state.step.name) : tr("%1 could not be built").arg(state.step.name));
+    setWords(*m_title, isSketch ? tr("Check %1").arg(state.step.name) : tr("%1 could not be built").arg(state.step.name));
     setAccessibleName(m_title->text());
     allow(*m_edit, tr("Opens the sketch"), isSketch ? QString() : tr("Not built yet: changing a step after it was made. Undo takes the change back"));
     allow(*m_suppress, {}, tr("Not built yet: switching a step off"));
@@ -239,16 +239,16 @@ void RepairCard::writePart() {
     if (part && !part->reason.isEmpty())
         cause << tr("%1.").arg(part->reason);
     cause.removeAll(QString());
-    ::write(*m_cause, cause.join(u' '));
+    setWords(*m_cause, cause.join(u' '));
     if (!part)
         return;
-    ::write(*m_what, part->what == part->maker ? part->what : tr("%1 · was made by %2").arg(part->what, part->maker));
+    setWords(*m_what, part->what == part->maker ? part->what : tr("%1 · was made by %2").arg(part->what, part->maker));
     m_candidates->setCount(int(part->candidates.size()));
     if (const auto *one = candidate())
-        ::write(*m_match, tr("Closest match: %1 · %2\u00a0% alike").arg(one->what).arg(qRound(one->likeness * 100)));
+        setWords(*m_match, tr("Closest match: %1 · %2\u00a0% alike").arg(one->what).arg(qRound(one->likeness * 100)));
     else
-        ::write(*m_match, part->isFace ? tr("Nothing similar was found · click a flat face in the model")
-                                       : tr("Nothing similar was found · click an edge in the model"));
+        setWords(*m_match, part->isFace ? tr("Nothing similar was found · click a flat face in the model")
+                                        : tr("Nothing similar was found · click an edge in the model"));
     m_use->setHidden(part->candidates.isEmpty());
     m_use->setText(part->isLikely ? tr("Looks right") : tr("Use this one"));
     m_use->setToolTip(part->isFace ? tr("The sketch lies on this face from now on") : tr("The shape follows this edge from now on"));
@@ -266,7 +266,7 @@ void RepairCard::setPicking(bool on) {
 
 void RepairCard::say(const QString &text) {
     const bool isNews = !text.isEmpty() && text != m_said->text();
-    ::write(*m_said, text);
+    setWords(*m_said, text);
     if (isNews)
         announce(text);
 }

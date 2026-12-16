@@ -7,6 +7,8 @@
 #include "theme.h"
 #include "value_form.h"
 
+#include <utility>
+
 class ViewportDimensionTest : public QObject {
     Q_OBJECT
 private slots:

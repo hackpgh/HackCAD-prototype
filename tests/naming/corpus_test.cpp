@@ -46,7 +46,7 @@ std::vector<corpus::Step> small_part(const Sizes &v) {
              {{"line", 'x', {}, 40 + v.at("off"), 10}, {"line", 'x', {}, 0, 10}}}};
 }
 
-corpus::Model small(const std::string &name, int good, int bad) {
+corpus::Model sample(const std::string &name, int good, int bad) {
     corpus::Model model{name, {{"w", 80}, {"off", 0}}, &small_part, {}};
     for (int i = 0; i < good; ++i) // the plate alone is a saved model too, and is edited as well
         model.edits.push_back({Kind::resize, "outline", "width " + std::to_string(81 + i), {{"w", 81.0 + i}}});
@@ -86,7 +86,7 @@ TEST(corpus, the_gridfinity_bin_is_all_right) {
 
 // TC-1
 TEST(corpus, catches_a_wrong_answer_that_claims_to_be_right) {
-    const std::vector models{small("first", 2, 0), small("second", 2, 0), small("third", 2, 0)};
+    const std::vector models{sample("first", 2, 0), sample("second", 2, 0), sample("third", 2, 0)};
     ASSERT_TRUE(corpus::run(models).passes());
     const auto back = naming::join({TOP, "extrude-1/line-3/side"}), front = naming::join({TOP, "extrude-1/line-1/side"});
     int asked = 0;
@@ -106,12 +106,12 @@ TEST(corpus, catches_a_wrong_answer_that_claims_to_be_right) {
 
 // TC-2. Each good edit counts twice, for the plate alone and with its fillet, and so does one that loses the edge.
 TEST(corpus, needs_95_of_100_edits) {
-    const auto passes = corpus::run({small("a", 45, 5)});
+    const auto passes = corpus::run({sample("a", 45, 5)});
     EXPECT_EQ(passes.all.edits, 100);
     EXPECT_EQ(passes.all.rebuilt, 95);
     EXPECT_TRUE(passes.passes());
     EXPECT_EQ(corpus::difference(passes, passes.text()), "");
-    const auto fails = corpus::run({small("a", 44, 6)});
+    const auto fails = corpus::run({sample("a", 44, 6)});
     EXPECT_EQ(fails.all.edits, 100);
     EXPECT_EQ(fails.all.rebuilt, 94);
     EXPECT_FALSE(fails.passes());

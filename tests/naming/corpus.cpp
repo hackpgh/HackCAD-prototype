@@ -19,9 +19,9 @@ std::vector<kernel::Looks> looks_of(const naming::Index &index, Part part) {
 }
 
 bool is_at(const kernel::Looks &looks, const At &place) {
-    const auto near = [](const std::optional<double> &wanted, double is) { return !wanted || std::abs(*wanted - is) < 1e-3; };
-    if (kernel::name(looks.form) != place.form || !near(place.x, looks.centre.x) || !near(place.y, looks.centre.y) ||
-        !near(place.z, looks.centre.z) || !near(place.size, looks.size))
+    const auto same = [](const std::optional<double> &wanted, double is) { return !wanted || std::abs(*wanted - is) < 1e-3; };
+    if (kernel::name(looks.form) != place.form || !same(place.x, looks.centre.x) || !same(place.y, looks.centre.y) ||
+        !same(place.z, looks.centre.z) || !same(place.size, looks.size))
         return false;
     if (place.axis == 0)
         return true;
