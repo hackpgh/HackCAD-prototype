@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.2 | 2026-12-15 | `ARCH.1` | A-UI-1 as built: what works in the 3D view is a layer of it, in one fixed order (#169) |
 | 0.10.1 | 2026-12-15 | `ARCH.1`, `ARCH.2`, `REQ.SKT`, `REQ.VIEW` | audit (#168): specification brought in line with the code as built: size of the view buttons (R-VIEW-015.C11, TC-3), TC-8 for R-SKT-012.C8, A-UI-1, A-SOLV-1, A-REND-1, A-TEST-1 and M-SKT-1 describe what is built |
 | 0.10.0 | 2026-12-15 | `REQ.VIEW` | the projection icon is a floor grid, with plainer tooltips (SRC-36, #165) |
 | 0.9.3 | 2026-12-15 | `REQ.SKT` | As built (#16): splines, fillets, offsets, trims and mirrors in a sketch; IDs are never used again |

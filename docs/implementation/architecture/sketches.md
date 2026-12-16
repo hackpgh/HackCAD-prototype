@@ -110,7 +110,8 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 
 ## The open sketch
 
-`SketchMode` is a guest of the [3D view](viewport.md): the view asks it what to draw and gives it clicks and movements first.
+`SketchMode` is the lowest [layer of the 3D view](viewport.md#layers); `SketchPicks`, `SketchTools` and `SketchEdits` lie above it. Each is asked by the view itself.
+`SketchMode::share()` says which of them are shown: none while a place is picked, and not the drawing tool while T is held.
 
 - **Camera.** It turns until the plane is seen straight on, also from a [tilted](viewport.md#free-rotation) view, with the clicked place in sight. Afterwards the former view comes back, with its tilt.
   Meanwhile zoom, pan, orbit, the view cube and the axis widget work as always. With reduced motion it cuts.
@@ -122,7 +123,7 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 Undo works while a sketch is open. When the sketch itself is undone, the mode ends.
 
 **Closing.** Qt deletes the widgets of a window in an order nobody should rely on, and the view goes before `SketchMode` or after it. So neither cleans up in the other's destructor.
-`Viewport::setGuest()` and `ToolRegister::build()` are told who owns the functions they keep, and drop them when the owner is deleted. `SketchMode` closes its sketch when the view is deleted.
+A [layer](viewport.md#layers) takes itself off the view when it is deleted, and the view lets go of its layers when it goes first. `ToolRegister::build()` is told who owns the functions it keeps, and drops them when the owner is deleted. `SketchMode` closes its sketch when the view is deleted.
 `ToolRegister` then tells nobody, because its listeners may be half deleted themselves.
 
 ## Tests

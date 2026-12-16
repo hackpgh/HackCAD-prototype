@@ -10,8 +10,7 @@ panels. It realizes part of A-UI-1 and implements R-APP-011, R-APP-026, R-TYPE-0
 ## Who does what
 
 `src/shell/` is the code of A-UI-1. The shell reaches the core only through `hc_api.h`; the windows, tools and panels below send commands and read events and views.
-Several helper objects watch the 3D view and share its mouse and keys: `SketchTools`, `SketchEdits`, `SketchPicks`, `CameraTurn`, `ViewModes` and `ViewCorner`. They are
-described with the part they serve, and a queued refactor changes how they are attached, not what they do.
+What works in the 3D view on top of the camera, such as the tools of a sketch, is a [layer](viewport.md#layers) of it. `CameraTurn`, `ViewModes` and `ViewCorner` are parts of the view.
 
 ```mermaid
 flowchart TD

@@ -28,7 +28,7 @@ nothing, and its sentence is what the hint bar or the field shows.
 |---|---|
 | `src/core/sketch/edit.h`, `edit.cpp` | `edit()`, and what the tools share: `drop()`, `holds()`, `settle()`, `largest()` |
 | `src/core/sketch/fillet.cpp`, `offset.cpp`, `trim.cpp`, `mirror.cpp`, `spline_points.cpp` | One tool each; Extend is in `trim.cpp` |
-| `src/shell/sketch_edits.h` | `SketchEdits`: what is chosen, what is marked, the hints, T and the drag of Trim |
+| `src/shell/sketch_edits.h` | `SketchEdits`: what is chosen, what is marked, the hints, T and the drag of Trim. The highest [layer of the view](viewport.md#layers), so T comes before every other tool |
 
 A further tool needs a function beside these, its name in `edit()` and in the schema, and a branch in `SketchEdits`.
 

@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.1
+spec_version: 0.10.2
 status: draft
 updated: 2026-12-15
 page_id: ARCH.1
@@ -784,7 +784,7 @@ The shell is thin on purpose. Every rule lives in the core, so that an iPad app 
 
 Things that belong to the operating system also live here: file dialogs, the credential store, the network connection used to send a problem report, key bindings, and display scaling. All text the user reads goes through Qt's translation system, and every control has an object name, which the acceptance scripts use to find it.
 
-**As built.** The shell is the folder `src/shell`, one Qt class or a small group of them per part of the screen: the window and its workspace frame, the toolbar and its groups, the model tree, the side panels and rails, the parameters panel, the status bar, the start screen, the viewport with its corner (view cube, axis widget and the row of icon buttons), the sketch bar, tools and edits, the settings and type dialogs, the command search, and the tester reports with the report dialog. Under 1440 px (at 100 %) the side panels become rails. The viewport draws through A-REND-1 into its own window, or into a picture where there is no display (as in most tests and under Wayland). Its mouse and key handling is shared by several helper objects that watch the view, such as the sketch tools, the sketch edits, the camera keys and the corner; the queued refactors change how they are attached, not what they do. Screens carry the names of the clauses of their design as object names (R-APP-915). The library rail lists the shelves of the project's type; the history timeline stands in the model tree; the properties of most features are not built yet.
+**As built.** The shell is the folder `src/shell`, one Qt class or a small group of them per part of the screen: the window and its workspace frame, the toolbar and its groups, the model tree, the side panels and rails, the parameters panel, the status bar, the start screen, the viewport with its corner (view cube, axis widget and the row of icon buttons), the sketch bar, tools and edits, the settings and type dialogs, the command search, and the tester reports with the report dialog. Under 1440 px (at 100 %) the side panels become rails. The viewport draws through A-REND-1 into its own window, or into a picture where there is no display (as in most tests and under Wayland). What works in it on top of the camera, so far the open sketch, its selecting, its drawing tools and its edits, is a layer of the view: the view asks its layers in one fixed order about a press, a key and a click, draws them in the opposite order, and does itself what none of them takes. A press belongs to the layer that took it until the button is up, and a layer that is deleted is taken off the view. The corner and the camera keys belong to the view itself. Screens carry the names of the clauses of their design as object names (R-APP-915). The library rail lists the shelves of the project's type; the history timeline stands in the model tree; the properties of most features are not built yet.
 
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
 
@@ -914,6 +914,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.2 | 2026-12-15 | as built (#169): what works in the 3D view is a layer of it, asked in one fixed order |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
@@ -924,6 +925,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |
 | 0.4.3 | 2026-12-14 | as built (#6): the names of the functions for drawing, picking and pictures |

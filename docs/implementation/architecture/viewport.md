@@ -36,6 +36,7 @@ flowchart TD
 | `src/render/vec.h` | `Vec2` and `Vec3`: points and directions in millimetres or pixels |
 | `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
+| `src/shell/view_layer.h` | `ViewLayer` and `ViewLayers`: what works in the view on top of the camera, [in which order](#layers) |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
 | `src/shell/view_corner.h` | `ViewCorner`: the place in the corner, which of the two widgets is in it, and the row of buttons under it |
 | `src/shell/view_row.h` | `ViewRow`: the four icon buttons under the widget, their place, look, names and tooltips, SCR-SHELL-06.E11; `ViewButton`: one of them |
@@ -188,6 +189,40 @@ does. The row and the smallest size of the view grow by themselves.
 
 Any other control over the view needs a window of its own in `startGraphics()`, to be hidden in `showProblem()`, and an arrow as its pointer.
 
+## Layers
+
+A tool that needs the pointer or the keys of the view, or adds to its picture, is a `ViewLayer`. `Viewport::addLayer(layer, rank)` puts it into the view. `ViewLayer::Rank` is the order, and the only place that says it:
+
+| Rank, the highest first | Layer | What it takes |
+|---|---|---|
+| `SketchEdits` | Changing shapes | The left button while one of its tools is on or T is held; T, and the keys of a typed size |
+| `SketchTools` | Drawing shapes | The left button while a drawing tool is on; the keys of a typed size |
+| `SketchPicks` | Selecting and dragging shapes | The left button on a shape while no tool is on; Delete for points of splines |
+| `Sketch` | `SketchMode` | A click that says where a sketch lies |
+| | The view itself | Everything else: the corner, the camera, and selecting in the model |
+
+`Viewport::event()` gives an event to `ViewLayers::take()` before it looks at it itself. The table says who is first; this is what happens with each event:
+
+| Event | Who gets it |
+|---|---|
+| Press, also the second one of a double click | Each layer from the top, until one takes it |
+| Movement and release during a press that a layer took | That layer only. What it does not want goes to the view, never to another layer |
+| Another button meanwhile | The view |
+| Movement without such a press | Each layer from the top, which may keep it; otherwise the view moves the camera, or tells `hover()` to every layer shown |
+| A click that came through, as with Alt | `click()` of each layer shown from the top, then the model |
+| Key down, key up, and whether a key is a shortcut | Each layer from the top, until one takes it |
+| The keys go elsewhere (`FocusOut`, `WindowDeactivate`) | All layers |
+| Wheel, two fingers, pinch, tooltip | Always the view |
+
+- **Taken** means that `press()`, `move()`, `release()`, `key()` or `click()` returned true. Nobody below hears of it then, and the view does nothing.
+- **Pan, Orbit, the corner and Alt.** A layer does not take a press while `modes().isOn()`, on `isOnCorner()`, or with Alt. The exception is Alt on an end of a line or arc, which is for drawing on.
+- **Drawing** goes from the bottom to the top. The box for selecting and the corner lie above all layers.
+- **`setShown(false)`** stops drawing, `hover()` and `click()`. Presses and keys still arrive, so that T is heard; a layer refuses them itself.
+- **Going away.** A deleted layer is off the view at once, also in the middle of an event. The rest of its press is then for the view. A view that is deleted first lets go of its layers.
+- **Esc and Enter** are shortcuts and not a matter of the layers. Esc ends the mode, then a panel over the view, then asks `SketchMode::escape()`; Enter in the view asks `SketchMode::enter()`.
+
+A further tool needs a class with the functions it uses, its name at its place in `Rank`, and one `addLayer()`. `SketchValues` and the parameters panel only follow the size of the view, so they are not layers and keep an event filter for that.
+
 ## Selecting
 
 `pick()` looks for a vertex within 6 units of the desktop, times the [interface scale](window.md#interface-scale), then for an edge, then for a face. Vertices and edges hidden by a face are skipped. An
@@ -221,6 +256,8 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_axes_test` | A graphics device, no display. The axis widget in the whole window: the choice, places and colours, free rotation, back to upright, names and keys |
 | `viewport_drawing_test` | A graphics device, no display. [Drawing in a sketch](sketch-drawing.md) in the whole window |
 | `viewport_edit_test` | A graphics device, no display. [Changing a sketch](sketch-editing.md) in the whole window |
+| `viewport_order_test` | A graphics device, no display. Who gets the pointer and the keys while a sketch is open, and that the camera gets the rest |
+| `view_layer_test` | Nothing. The rules of the [layers](#layers): order, keeping a press, and either side deleted first |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
