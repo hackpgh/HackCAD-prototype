@@ -126,6 +126,10 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     layout->addWidget(m_timeline);
 
     makeKeys();
+    m_aboveView = middle;
+    m_hintRow = hintRow;
+    m_propertiesFrame = properties;
+    m_propertiesLayout = static_cast<QBoxLayout *>(properties->layout());
     buildModes({project, settings, selection, tools, *m_viewport, *m_tree, *m_timeline, m_modes, *this, *m_bars, *middle, *hintRow,
                 *static_cast<QBoxLayout *>(properties->layout()), [this] { setWorkspace(Model); }});
     m_modes.onChange([this] { showModes(); });
@@ -140,6 +144,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     });
     connect(&m_viewport->modes(), &ViewModes::changed, this, &WorkspaceFrame::showSelection);
     connect(m_area, &PanelArea::panelsChanged, this, &WorkspaceFrame::showSelection);
+    connect(m_area, &PanelArea::panelsChanged, this, &WorkspaceFrame::arrangeFocus); // panels that change place leave the chain
     connect(&selection, &Selection::changed, this, &WorkspaceFrame::showSelection);
     connect(&tools, &ToolRegister::changed, this, &WorkspaceFrame::showSelection);
     connect(&project, &Project::changed, this, &WorkspaceFrame::showProject);
@@ -164,6 +169,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     showBars();
     showProject();
     start();
+    arrangeFocus();
     whenScaled(*this, [this] {
         if (testAttribute(Qt::WA_Resized)) // a hidden window hears nothing else
             m_area->setNarrow(width() < scaled(NARROW));
@@ -269,9 +275,64 @@ void WorkspaceFrame::makeKeys() {
 
 /** Shows the bar of the mode that is open, or the toolbar, and what the modes say. */
 void WorkspaceFrame::showModes() {
+    arrangeFocus();
     showBars();
     showSelection();
     emit modesChanged();
+}
+
+/**
+ * Sets the order of Tab (R-APP-025.C2): the toolbar or the bar of a mode, the tree, what lies above the view, the view, what a mode
+ * put after the hint, the properties and what a mode put into them, what lies over the view, the timeline. A mode builds into the
+ * layouts it is given and needs to do nothing for its place. Inside a region the order stays as it is, so what a region sets itself
+ * (the rows of the rule list, the buttons of the toolbar) holds.
+ */
+void WorkspaceFrame::arrangeFocus() {
+    if (!m_propertiesFrame)
+        return;
+    const auto widgetsOf = [](const QBoxLayout *layout, const QWidget *except = nullptr) {
+        QList<QWidget *> found;
+        for (int i = 0; layout && i < layout->count(); ++i)
+            if (auto *widget = layout->itemAt(i)->widget(); widget && widget != except)
+                found << widget;
+        return found;
+    };
+    QList<QWidget *> roots; // in the order of Tab; the deepest root that holds a widget is its region
+    roots << widgetsOf(m_bars) << m_tree << widgetsOf(m_aboveView, m_viewport);
+    roots << m_viewport;
+    for (auto *widget : widgetsOf(m_hintRow))
+        roots << widget;
+    roots << m_propertiesFrame;
+    for (auto *widget : widgetsOf(m_propertiesLayout))
+        if (!qobject_cast<QLabel *>(widget))
+            roots << widget;
+    for (const auto *mode : m_modes.all())
+        if (auto *over = mode->overView())
+            roots << over;
+    roots << m_timeline;
+    const auto depth = [](const QWidget *widget) {
+        int levels = 0;
+        for (; widget; widget = widget->parentWidget())
+            ++levels;
+        return levels;
+    };
+    QList<QList<QWidget *>> regions(roots.size());
+    for (auto *at = nextInFocusChain(); at && at != this; at = at->nextInFocusChain()) {
+        qsizetype best = -1;
+        for (qsizetype i = 0; i < roots.size(); ++i)
+            if (roots[i]->isAncestorOf(at) || roots[i] == at)
+                if (best < 0 || depth(roots[i]) >= depth(roots[best]))
+                    best = i;
+        if (best >= 0 && at->focusPolicy() != Qt::NoFocus) // setTabOrder() ignores the others
+            regions[best] << at;
+    }
+    QWidget *before = nullptr;
+    for (const auto &region : regions)
+        for (auto *widget : region) {
+            if (before)
+                setTabOrder(before, widget);
+            before = widget;
+        }
 }
 
 /** The bar that is shown: that of the first open mode, or the toolbar. */

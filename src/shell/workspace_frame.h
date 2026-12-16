@@ -106,6 +106,7 @@ private:
     void showType();
     void showLibrary();
     void showModes();
+    void arrangeFocus();
     void showBars();
     QWidget *shownBar() const;
     void showSelection();
@@ -125,6 +126,8 @@ private:
     QAction *m_allTools = nullptr;
     ToolBar *m_toolBar;
     QBoxLayout *m_bars;
+    QBoxLayout *m_aboveView = nullptr, *m_hintRow = nullptr, *m_propertiesLayout = nullptr; ///< Where modes build; see arrangeFocus()
+    QWidget *m_propertiesFrame = nullptr;
     SearchField *m_searchField;
     CommandSearch *m_search;
     PanelArea *m_area;
