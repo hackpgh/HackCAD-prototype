@@ -146,14 +146,14 @@ SCR-PRINT-02 | screens | active | 0.4.0 r1 | - | Compare orientations
 SCR-SHELL-01 | screens | active | 0.4.6 r2 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.7.0 r6 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
-SCR-SHELL-04 | screens | active | 0.4.6 r2 | - | Status bar
+SCR-SHELL-04 | screens | active | 0.8.3 r3 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.6.3 r3 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.8.1 r8 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.4.0 r1 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.8.2 r6 | - | Sketch mode
+SCR-SKETCH-01 | screens | active | 0.8.3 r7 | - | Sketch mode
 SCR-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.4.0 r1 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.4.0 r1 | - | Dimension tool and labels

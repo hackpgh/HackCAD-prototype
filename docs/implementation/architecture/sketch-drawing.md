@@ -134,6 +134,5 @@ A double-click on a spline adds a point there. Delete or Backspace takes selecte
   in the command search.
 - **Deleting:** a shape goes away with Trim, when nothing crosses it. There is no Delete for selected shapes.
 - The shape that an undo took away did not exist for the document, so its number may be given to the next one.
-- The count of what is free comes with issue 18.
 - A line that goes on from an arc gets no tangent rule.
 - A region cannot be selected, only pointed at; no feature uses one yet (issue 29).

@@ -5,21 +5,23 @@ title: Rules of a sketch
 # Rules of a sketch
 
 How a sketch says what is still free, how its rules are read out in words and marked in the view, and how a member adds and removes them. It realizes part of A-SOLV-1,
-A-DOC-1 and A-UI-1, implements R-SKT-015 to R-SKT-019 (R-SKT-015 together with [Sketches on planes and faces](sketches.md)), and builds SCR-SKETCH-02, DLG-SKETCH-02 and E5, E6 of SCR-SKETCH-01.
+A-DOC-1 and A-UI-1, implements R-SKT-015 to R-SKT-022 (R-SKT-015 together with [Sketches on planes and faces](sketches.md)), and builds SCR-SKETCH-02, DLG-SKETCH-02 and E5 to E8 and I6 of SCR-SKETCH-01.
 The rules that a shape gets while it is drawn are on [Drawing in a sketch](sketch-drawing.md#rules-that-are-added-by-themselves).
 
 ## Everything goes through SketchRules
 
 ```mermaid
 flowchart TD
-  core["hc_query: sketch_rules<br/><small>names, sentences, states</small>"] -->|"once after each change"| rules["SketchRules<br/><small>the rows, the lit one, the chosen one</small>"]
+  core["hc_query: sketch_rules<br/><small>names, sentences, states, what is free</small>"] -->|"once after each change"| rules["SketchRules<br/><small>the rows, the lit one, the chosen one</small>"]
   rules --> canvas["SketchCanvas<br/><small>colour, dashes, handles</small>"]
+  rules --> arrows["SketchArrows<br/><small>how the selection can move</small>"]
+  rules -->|"SketchMode: status(), hint()"| bars["Status bar, hint bar"]
   rules <--> marks["SketchMarks<br/><small>signs in the view</small>"]
   rules <--> list["RuleList<br/><small>SCR-SKETCH-02</small>"]
   picks["SketchPicks<br/><small>what is selected</small>"] --> constrain["SketchConstrain<br/><small>Space, right-click, menu, keys</small>"]
   constrain -->|"sketch_fits, on demand"| picker["RulePicker<br/><small>DLG-SKETCH-02</small>"]
   constrain --> rules
-  rules -->|"add_rule, remove_rules, hide_rules"| document["Document"]
+  rules -->|"add_rule, remove_rules, hide_rules, lock_position"| document["Document"]
 ```
 
 The marks and the list do not know each other. Both light and choose a row in `SketchRules`, and both are told when it is another one. So what is pointed at in one is lit in the other.
@@ -29,7 +31,13 @@ The marks and the list do not know each other. Both light and choose a row in `S
 | `src/core/sketch/words.h` | `Names` of the shapes, `rows()` of the list, and the sentence of every rule, from a table of templates |
 | `src/core/sketch/fits.h` | `fits()`: the rules for a selection, the likeliest first. `add_rule()`, `remove_rules()` |
 | `src/core/sketch/part.h` | `hanging_on()`: the part of a sketch that a change concerns |
-| `src/shell/sketch_rules.h` | `SketchRules`: the rules of the open sketch in the shell |
+| `src/core/sketch/outlines.h`, `figures.h` | `rectangles()`, and `figures()`: the shapes as a member sees them, so a rectangle is one thing and not four lines |
+| `src/core/sketch/missing.h` | What of each figure is free. Inside the solver only, called by `analyse(sketch, figures)` |
+| `src/core/sketch/standing.h` | `standing()`: the sentence of the status bar |
+| `src/core/sketch/lock_position.h` | `lock_position()` |
+| `src/shell/sketch_rules.h` | `SketchRules`: the rules of the open sketch in the shell, with the sentence and the directions |
+| `src/shell/sketch_targets.h` | What is selected: whole shapes or single edges, how each can move, and how that is said |
+| `src/shell/sketch_arrows.h` | `SketchArrows`: the arrows in the 3D view |
 | `src/shell/sketch_marks.h` | `SketchMarks`: their marks in the 3D view |
 | `src/shell/rule_list.h` | `RuleList`: the list in the Properties panel |
 | `src/shell/sketch_constrain.h`, `rule_picker.h` | The ways to a new rule, and the list that Space opens |
@@ -49,6 +57,37 @@ Colour never says it alone (R-SKT-016).
 | Construction | As its state | Thin, with short dashes |
 
 The states come from `analyse()`, as in the view `sketch_state`. During a drag, which changes no rule, they are not read again.
+
+## What is still free
+
+`analyse(sketch, figures)` reads the free motions of the solver once and answers three things from them:
+
+| Answer | Where it shows |
+|---|---|
+| Each entity's directions | The arrows of a single edge |
+| How each figure moves as a whole: two moves, one or none, and a turn | The arrows of a shape, and the words in the hint bar |
+| The quantities that are missing, in the order of R-SKT-021.C1. One counts only when fixing it, after those before it, takes a freedom | The sentence in the status bar |
+
+- **Two texts.** The status bar counts and names for the whole sketch: `2 things free: height, position`. The hint bar says it of the one selected shape in plain words: `Circle 1 can still move left and right`. With several selected, it keeps its usual words.
+- **A click on the status bar** selects everything that is free. The text is underlined only then; `Fully defined` and `Two rules disagree` are no links.
+- **Rebuilt in …** stands after the sentence and not in its place, since each change of a sketch is a rebuild too and would hide the sentence for seconds.
+
+### Arrows
+
+One arrow with two heads stands for each direction, a curved one for a turn (R-SKT-020). Sizes have no arrow, as they have no one direction; the hint bar names them.
+
+- **Place.** Each arrow takes the first free place of a list that starts beside the shape: in sight, off the view cube, clear of marks, size labels and other arrows, and not over other geometry if that can be had. If marks take every place, the arrow is left out.
+- **Number.** At most 12, those of the last selected shapes first. A shape gets all of its arrows or none.
+- **No handles.** The layer takes no press, so a click or a drag on an arrow is for what lies under it. They have the size and colour of free geometry and no dots, unlike the handles of a point.
+- **Drag.** The directions are not read again during a drag. The arrows go along with the shape, a curved one with the point it turns about, and are exact again at the release.
+- All arrows are one body in one renderer layer, however many there are.
+
+### Lock position
+
+`lock_position` adds what is missing to hold shapes where they are: a Lock on the anchor, a distance where only one way is free, and an angle when the shape can still turn. The anchor is the centre of a centred shape, or its lowest left point.
+With a projected point selected too, it measures from that. With nothing selected, it means every shape. Sizes stay free.
+
+These rules are one undo step and one row, `Position is locked to the origin`. Each carries the ID of the first in its field `position`, and removing the row removes them all. An ID is never given out twice, so the field stays right when an edit takes some of them away.
 
 ## Words
 
@@ -83,7 +122,8 @@ The conflict card with its choices (R-SKT-023, R-SKT-024) will take the place of
 | Space with nothing selected | Repeats the last tool |
 | Shift and a letter | Gives the rule at once, or says what it needs |
 | Constrain in the toolbar | All rules; those that do not fit are greyed and say what to select |
-| Right-click on a shape | Selects it and offers the same |
+| Right-click on a shape | Selects it and offers the same, with Lock position |
+| Right-click on an empty place | Lock position for the whole sketch |
 | The [command search](window.md) | All rules by name, while a sketch is open |
 
 Shift+T is Tangent. Trim with Shift therefore needs T first, then Shift.
@@ -97,7 +137,7 @@ Shift+T is Tangent. Trim with Shift therefore needs T first, then Shift.
 
 ## Large sketches
 
-With 200 shapes, `rows()` takes under a millisecond and the states about 60 ms on an Apple M-series Mac in a release build. Therefore the rules are read once after a change and never while the pointer moves, and `sketch_fits` runs only
+With 200 shapes, `rows()` takes under a millisecond and the states with sentence and directions about 42 ms on an Apple M-series Mac in a release build, and Lock position of everything 0.2 to 0.6 s. A drag step of the whole window took 8.5 to 8.7 ms (median), with and without arrows. Therefore the rules are read once after a change and never while the pointer moves, and `sketch_fits` runs only
 when it is asked for. `RuleList` gives 60 lines their widgets and makes more when somebody scrolls to them. Widgets of rows that stay are kept, with the focus.
 
 ## To add a kind of rule
@@ -112,6 +152,8 @@ when it is asked for. `RuleList` gives 60 lines their widgets and makes more whe
 |---|---|
 | `sketch_rules.*` in `tests/core/sketch_rules_test.cpp` | Names, sentences, sets, what fits and in which order, clashes, locking, undo, the time with 200 shapes |
 | `viewport_rules_test` | All of it in the window: states and contrast in each theme, the list, the marks, the filters, the keys, the menu, the picker. Needs a graphics device, no display |
+| `sketch_free.*`, `sketch_lock_position.*` in `tests/core/sketch_free_test.cpp` | The sentence from free to defined, several shapes, directions as a whole, Lock position with each kind of shape, undo, the saved form, the time with 200 shapes |
+| `viewport_freedom_test` | Arrows, sentence, hint and Lock position in the window: marks, sides of the view, 200 %, a drag, the cap, keys, one undo, the time. Needs a graphics device, no display |
 | `viewport_sketch_test` | Entering and leaving, also from Pan, Orbit and a tilted view; an empty sketch |
 | `screens_test`, `appearance_test` | SCR-SKETCH-02 and DLG-SKETCH-02 in all their states, at every scale and in every theme |
 
@@ -120,6 +162,7 @@ when it is asked for. `RuleList` gives 60 lines their widgets and makes more whe
 - **No card for a clash** (DLG-SKETCH-03): the new rule is refused, so the choice between the old and the new one is the member's to make by removing one.
 - **Rules that follow from others** (SCR-SKETCH-02.S4) are not listed, as they are never added.
 - **Dimensions** can be read, marked and removed, not made or changed. Rows of reference dimensions work, and no tool makes one yet (issue 24).
-- **The count of what is free**, the arrows and Lock position come with issue 18.
+- **Projected names:** nothing is projected yet, so the row of a Lock position to projected geometry names it by kind and order, and not `Motor hole 1` (R-SKT-022.C6).
+- **Features of a free sketch** (R-SKT-021.C7): a free sketch has its regions and finishes without a question, but no feature can use a region yet (issue 29).
 - **Renamed shapes:** shapes have no names that a member can give, so R-SKT-017.C2 is met for the automatic ones.
 - The sentence of an offset names the first pair of its curves.

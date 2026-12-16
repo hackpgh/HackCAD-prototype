@@ -2,18 +2,18 @@
 id: A-SOLV-1
 title: Sketch solver
 status: active
-version: 0.10.3
-rev: 3
+version: 0.10.6
+rev: 4
 page: ARCH.1
 slot: elements
 order: 6
 level: component
 realizes: [F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-4, F-SKT-5, F-SKT-6, F-SKT-7, F-SKT-8, F-ASM-4]
-hash: 487ce6b122d8
+hash: 7c4ffe6df7f3
 ---
 
 P1: provides: `solve(sketch)` and a `Drag` that is stepped to the pointer — new positions, or the reason there is no solution
-P2: provides: degrees of freedom — the count, and each free direction with the geometry it moves
+P2: provides: degrees of freedom — the count, each free direction with the geometry it moves, how each shape can move as a whole, and the sizes and places that are still missing
 P3: provides: conflict report — the constraints that disagree and the redundant ones (the fixes that would resolve it are not built yet)
 P4: provides: refusal of a constraint that does not fit its entities, and auto-constraint suggestions while drawing
 P5: provides: rigid 2D placement — parts as bodies with constraints, and their free directions (not built yet)

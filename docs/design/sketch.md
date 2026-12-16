@@ -980,11 +980,11 @@ SketchWindow() tools: {
 | Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas |
 | Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule |
 | Show all / Show dimensions / Show none | three-way toggle in the hint bar, the chosen one with a bar at its foot | filters glyphs and dimension labels in the canvas, never the rules themselves; the marks of rules that fight stay |
-| Free-motion arrows | the remaining directions of the selected item | appear on selecting blue geometry; they are not handles |
-| Status bar text | "2 things free: height, position", "Fully defined" or "Two rules disagree" | click highlights the free items |
+| Free-motion arrows | the remaining directions of the selected item, one arrow with two heads for each and a curved one for a turn, and none for a size | appear on selecting blue geometry, at most 12 at once with the last selected first; they are not handles and stand clear of marks and size labels |
+| Status bar text | "2 things free: height, position", "Fully defined" or "Two rules disagree" | underlined while something is free; click selects and highlights the free items |
 | Projected geometry | copied edges | dashed blue with a link mark; snaps and takes rules, cannot be dragged |
 | Region shading | closed regions | light fill; hovering one thickens its outline |
-| Hint bar | one sentence for the active tool | for example "Click the centre, then drag the long axis" |
+| Hint bar | one sentence for the active tool, or how the one selected shape can still move and what of it is not set yet | for example "Click the centre, then drag the long axis" |
 | From the centre | checkbox in the upper left corner of the canvas, only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same |
 
 </div>
@@ -996,7 +996,7 @@ SketchWindow() tools: {
 - drawing keys: L Line, R or Q Rectangle, C Circle, A Arc, O Offset, hold T Trim, X Construction, D Dimension
 - Line: click point to point, and stop with a double-click, Enter, Esc or a click on the first point; drag from the end of a line or arc for a tangent arc
 - hold Alt while drawing to add no automatic rules; a faint glyph shows each one as it is added
-- right-click the sketch ▸ Lock position: pins it to the origin, or to a selected projected point
+- right-click a shape, or an empty place for the whole sketch ▸ Lock position: pins it to the origin, or to a selected projected point; grey with "Already in place" when nothing there can move
 - rectangle: two corners, or hold Ctrl for centre then corner; selecting the finished rectangle opens SCR-SKETCH-03
 - hold T and click a piece or drag across several to remove them, with any tool, or use the Trim tool; press Shift after T to extend instead, as Shift and T together are the rule Tangent; what would go is marked first; while something is begun, T says to end it with Esc first
 - S or Sketch with nothing selected: the three planes are shown, and the next click on a flat face or a plane starts the sketch there; a face in front of or behind a plane is taken before the plane; Esc ends picking

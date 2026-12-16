@@ -52,7 +52,7 @@ flowchart TD
 | `command_search.h`, `search_index.h` | The command search, and what it finds in which order. `setMore()` adds what is no tool of the project, such as the rules while a sketch is open |
 | `type_dialog.h` | Project type and tool sets, DLG-SHELL-01 |
 | `parameters_panel.h`, `paste_parameters_dialog.h`, `lock.h` | The [Parameters panel](parameters.md#the-panel), the dialog that adds a set, and the padlock of both |
-| `status_bar.h` | Save state, units, what is selected, one message |
+| `status_bar.h`, `click_label.h` | Save state, units, what is selected, one message: that of the mode, then for 5 s the time of a rebuild. `ClickLabel` is the text that can be clicked, also with the keyboard |
 | `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
 | `sketch_command.h` | `newId()` and `commandText()`: the text of a command and the ID that groups a drag or a tool's commands into one undo step |
 | `sketch_note.h` | `SketchNote`: what the hint bar says for 4 s about something that just happened in a sketch (UXR-SKETCH-003 C2) |
@@ -218,6 +218,7 @@ registered one when anything changes (`showModes()`).
 | A mode answers | What the frame does with it |
 |---|---|
 | `hint()`, `hintIsNeeded()` | The first mode with a hint wins over the tool and the selection; a view mode (Pan, Orbit) still wins over all. `hintIsNeeded()` is for hints that show also when the guided setting is off |
+| `status()`, `useStatus()` | The first answer is the message of the status bar, such as what is still free in a sketch. With a `use` the text is underlined and a click calls `useStatus()` |
 | `name()`, `properties()` | The first answer replaces the names of the selection, and the standard text; the name of a tool still wins over a mode's |
 | `bar()`, `isOpen()` | The bar of the first open mode is shown instead of the toolbar; all other bars are hidden |
 | `overView()` | A widget over the 3D view; it takes the place of the view in the order of F6 while it shows |
@@ -274,7 +275,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
 | `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live, up and down, and opened so: nothing cut off or overlapping, dialogs the same to the pixel; what scrolls, made larger and smaller to the same size, over a range of widths; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion. Runs a second time with letters 30 % further apart, as other systems have wider ones |
-| `status_bar_test` | What is selected, areas and lengths, the time of a rebuild, shortened texts |
+| `status_bar_test` | What is selected, areas and lengths, the message and the time of a rebuild, shortened texts |
 
 `tests/shell/answer.h` presses the buttons of questions and cancels one that nobody expected, so a test fails instead of waiting. The dialogs for
 files belong to the system, so a test replaces `askWhereToSave` and `askWhatToOpen`.

@@ -15,12 +15,13 @@ The solver is reached through the commands that [draw](sketch-drawing.md), [chan
 | File | What it does |
 |---|---|
 | `src/core/sketch/sketch.h`, `sketch.cpp` | A sketch as plain values: points, lines, circles, arcs, ellipses and splines, constraints and dimensions, reference and construction geometry. Reads and writes the `params` of a `sketch` feature, and `problem()` refuses what cannot be solved before PlaneGCS sees it. |
-| `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. Only this file and the next three see PlaneGCS types (A-SOLV-1 K4). |
+| `src/core/sketch/solver.h`, `solver.cpp` | `solve()`, `analyse()` and `Drag`. PlaneGCS types stay in this file and the `gcs_*` files, and Eigen in those, `freedom`, `missing` and `steps` (A-SOLV-1 K4). |
 | `src/core/sketch/sketch_json.cpp` | A sketch as JSON, and back: the form in the saved file and in the views |
 | `src/core/sketch/gcs_model.h`, `gcs_model.cpp` | `Model`: a sketch as PlaneGCS works on it. The header declares the class, and what the rules of `gcs_rules.cpp` read (`point_of`, `line`, `circle`, `ellipse`, `arc`, `angle`, `numbers_of`, `pin`, `constant`, `add`); the file holds solving (`solve`, `newton`, `closest`), the checks of a result (`met`, `arcs_hold`), the Jacobian and the free motions. Included by `solver.cpp`, `gcs_rules.cpp` and itself alone |
 | `src/core/sketch/gcs_rules.h`, `gcs_rules.cpp` | `add_rules()`: what each constraint type becomes in PlaneGCS (see below), and the rules that PlaneGCS has no constraint for, or whose own one is singular where curves are joined: tangents at a joint, how far a point is to the left of a line (`to_left`), and two points that nothing separates along a line (`across`) |
 | `shapes`, `suggest`, `regions`, `curves`, `spline`, `commands`, `views` | [Drawing in a sketch](sketch-drawing.md) |
-| `words`, `fits`, `part` | [Rules of a sketch](sketch-rules.md) |
+| `src/core/sketch/missing.h`, `missing.cpp` | What is free of each [figure](sketch-rules.md#what-is-still-free): its moves and turn as a whole, and the sizes and places that are missing |
+| `words`, `fits`, `part`, `figures`, `outlines`, `standing`, `lock_position` | [Rules of a sketch](sketch-rules.md) |
 | `edit`, `fillet`, `offset`, `trim`, `mirror`, `spline_points` | [Changing a sketch](sketch-editing.md); they call `solve()` through `settle()` |
 | `src/core/sketch/freedom.h`, `freedom.cpp` | Turns the free motions of an entity's numbers into directions: a move along a unit vector, a rotation about a point, or a change of size. |
 | `src/core/sketch/steps.h`, `steps.cpp` | The sparse linear algebra of a drag step: the least change that meets the rules, and a step towards the pointer along them. |

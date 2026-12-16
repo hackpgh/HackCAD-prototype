@@ -1293,7 +1293,7 @@ VStack(alignment: .leading, spacing: 0) {
 | Save state | the document | "Saved", "Unsaved changes" or "Saving…" |
 | Units and precision, such as "mm · 0.01" or "in · 1/32" | the document | a click opens a menu: "Millimetres", "Inches (fractions)", "Inches (decimals)" |
 | Selection summary | the selection | such as "1 face · 1,600 mm²", "3 bodies"; blank with no selection |
-| Message area | the active workspace | what is still free in a sketch ("2 things free: height, position"), or the time of the last rebuild |
+| Message area | the active workspace | what is still free in a sketch ("2 things free: height, position"), and for a few seconds the time of the last rebuild, after it or alone; where a click does something the text is underlined and its tooltip says what |
 | Printer and bed check | the chosen printer profile | such as "Prusa MK4 · fits"; only in projects with a printer |
 
 </div>

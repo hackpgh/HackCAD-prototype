@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.5
+spec_version: 0.10.6
 status: draft
 updated: 2026-12-16
 page_id: ARCH.1
@@ -311,14 +311,14 @@ The component is stateless: a sketch and a drag target go in, positions and a re
 
 Solving a whole sketch and finding what is free or in conflict are PlaneGCS's own. A drag step is not: PlaneGCS with a temporary drag rule solves densely and is too slow for a frame. A drag first meets the rules with the point pinned where the pointer is, using a sparse least-change Newton step over PlaneGCS's own rule errors and gradients; where the pointer is out of reach, it moves the point as near to the pointer as the rules allow, by steps along the rules followed by the same Newton step back onto them; only where both fail does it fall back to PlaneGCS with a temporary drag rule.
 
-**As built.** The solver is in `src/core/sketch`: `solver.cpp` (solve, free directions, drag), `gcs_model.h` and `gcs_model.cpp` (a sketch as PlaneGCS works on it: solving, dragging and the checks of a result), `gcs_rules.*` (what each constraint type becomes, in one place: a type has an enumerator, a name and a `case`, and a type left out does not compile) and `freedom.cpp`; these four are the only files that know PlaneGCS and Eigen. The same folder holds what a sketch needs besides solving: drawing of shapes, suggestions while drawing, the editing commands (fillet, offset, trim, mirror, spline points), regions and the saved form. Conflicts are listed by PlaneGCS as the rules that disagree or repeat; explaining them with fixes, and the placement of parts, wait for their stages.
+**As built.** The solver is in `src/core/sketch`: `solver.cpp` (solve, free directions, drag), `gcs_model.h` and `gcs_model.cpp` (a sketch as PlaneGCS works on it: solving, dragging and the checks of a result), `gcs_rules.*` (what each constraint type becomes, in one place: a type has an enumerator, a name and a `case`, and a type left out does not compile) `freedom.cpp` and `missing.cpp` (what is free of each shape, and what is still missing); these are the only files that know PlaneGCS and Eigen. The same folder holds what a sketch needs besides solving: drawing of shapes, suggestions while drawing, the editing commands (fillet, offset, trim, mirror, spline points), regions and the saved form. Conflicts are listed by PlaneGCS as the rules that disagree or repeat; explaining them with fixes, and the placement of parts, wait for their stages.
 
 **Level.** component · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-4, F-SKT-5, F-SKT-6, F-SKT-7, F-SKT-8, F-ASM-4
 
 | | Statement |
 |---|---|
 | P1 | provides: `solve(sketch)` and a `Drag` that is stepped to the pointer — new positions, or the reason there is no solution |
-| P2 | provides: degrees of freedom — the count, and each free direction with the geometry it moves |
+| P2 | provides: degrees of freedom — the count, each free direction with the geometry it moves, how each shape can move as a whole, and the sizes and places that are still missing |
 | P3 | provides: conflict report — the constraints that disagree and the redundant ones (the fixes that would resolve it are not built yet) |
 | P4 | provides: refusal of a constraint that does not fit its entities, and auto-constraint suggestions while drawing |
 | P5 | provides: rigid 2D placement — parts as bodies with constraints, and their free directions (not built yet) |
@@ -917,6 +917,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.6 | 2026-12-16 | as built (#18): the arrows (one for each direction, at most 12, none for a size), the words in the hint bar, Lock position on a shape or an empty place, the rebuild time after the message of the status bar, and what the solver says of whole shapes |
 | 0.10.5 | 2026-12-16 | as built (#172): the modes of the workspace say for themselves what the hint bar, the properties panel, the bars, Esc, the search and the menus show; the window asks them and names none |
 | 0.10.3 | 2026-12-15 | as built (#170): the solver's files are solver.cpp, gcs_model.h/.cpp, gcs_rules.*; one place for the rules of a constraint type |
 | 0.10.2 | 2026-12-15 | as built (#169): what works in the 3D view is a layer of it, asked in one fixed order |
@@ -930,6 +931,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.5 | 2026-12-16 | as built (#172): the modes of the workspace say for themselves what the hint bar, the properties panel, the bars, Esc, the search and the menus show; the window asks them and names none |
 | 0.10.3 | 2026-12-15 | as built (#170): the solver's files are solver.cpp, gcs_model.h/.cpp, gcs_rules.*; one place for the rules of a constraint type |
 | 0.10.2 | 2026-12-15 | as built (#169): what works in the 3D view is a layer of it, asked in one fixed order |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |

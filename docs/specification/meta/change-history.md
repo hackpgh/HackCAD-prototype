@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.6 | 2026-12-16 | `ARCH.1` | As built (#18): free directions shown as arrows, the status bar names what is free, Lock position in one step |
 | 0.10.5 | 2026-12-16 | `ARCH.1` | as built (#172): the modes of the workspace describe their own hint, properties, bars, Esc, search entries and menu items (A-UI-1) |
 | 0.10.4 | 2026-12-15 | `REQ.SKT` | The hint bar names the rules that fight (R-SKT-016.C7), as built (#17) |
 | 0.10.3 | 2026-12-15 | `ARCH.1` | as built (#170): the solver's source files |
