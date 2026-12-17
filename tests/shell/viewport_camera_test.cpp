@@ -19,6 +19,7 @@
 
 #include <algorithm>
 #include <map>
+#include <optional>
 #include <utility>
 
 namespace {
@@ -32,6 +33,16 @@ constexpr qint64 LONGEST_JUMP = 300;
 bool turned(const render::Camera &from, const render::Camera &to, double azimuth, double elevation) {
     return std::abs(to.azimuth - from.azimuth - azimuth) < 0.01 && std::abs(to.elevation - from.elevation - elevation) < 0.01;
 }
+
+// A cube of 100 mm on a side, with one way of moving the view, or the one of the settings.
+struct Cube : Opened {
+    explicit Cube(std::optional<Navigation> navigation = std::nullopt) : Opened(R"("width":100,"depth":100,"distance":100)") {
+        if (navigation)
+            view.setNavigation(*navigation);
+    }
+    // Looks at its front, from 300 mm away.
+    void lookAtTheFront() { look(StandardView::front, {50, 50, 50}, 300); }
+};
 
 } // namespace
 
@@ -132,9 +143,8 @@ void ViewportCameraTest::cubeCorners() {
 // R-VIEW-002 TC-2
 void ViewportCameraTest::orbitPanZoom() {
     for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
-        Opened opened(R"("width":100,"depth":100,"distance":100)");
+        Cube opened(navigation);
         auto &view = opened.view;
-        view.setNavigation(navigation);
         const Vec3 corner{100, 0, 100};
         const auto start = [&] {
             opened.look(StandardView::isometric, {50, 50, 50}, 300);
@@ -176,9 +186,8 @@ void ViewportCameraTest::orbitPanZoom() {
 // R-VIEW-002 TC-2, the trackpad
 void ViewportCameraTest::trackpad() {
     for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
-        Opened opened(R"("width":100,"depth":100,"distance":100)");
+        Cube opened(navigation);
         auto &view = opened.view;
-        view.setNavigation(navigation);
         const Vec3 corner{100, 0, 100};
         opened.look(StandardView::isometric, {50, 50, 50}, 300);
         const auto start = view.camera();
@@ -220,7 +229,7 @@ void ViewportCameraTest::trackpad() {
 
 // R-VIEW-002 TC-7, the gesture. The fingers lift and the scrolling runs on: a key pressed or released meanwhile changes nothing until the next gesture.
 void ViewportCameraTest::oneGestureKeepsItsMove() {
-    Opened opened(R"("width":100,"depth":100,"distance":100)");
+    Cube opened;
     auto &view = opened.view;
     const QPointF at = QPointF(view.width(), view.height()) / 2;
     const Qt::KeyboardModifiers none, option = Qt::AltModifier, control = CONTROL_KEY;
@@ -266,11 +275,10 @@ void ViewportCameraTest::oneGestureKeepsItsMove() {
 // R-VIEW-002 TC-5, the wheel
 void ViewportCameraTest::wheelWithKeys() {
     for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
-        Opened opened(R"("width":100,"depth":100,"distance":100)");
+        Cube opened(navigation);
         auto &view = opened.view;
-        view.setNavigation(navigation);
         const Vec3 corner{100, 0, 100};
-        opened.look(StandardView::front, {50, 50, 50}, 300);
+        opened.lookAtTheFront();
         const auto start = view.camera();
         const auto corner_before = opened.seen(corner);
         const QPointF at = corner_before + QPointF(-1, 1);
@@ -325,10 +333,9 @@ void ViewportCameraTest::altScrollOpensNoMenu() {
 // R-VIEW-002 TC-5, the left button
 void ViewportCameraTest::optionDragIsTheMiddleButton() {
     for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
-        Opened opened(R"("width":100,"depth":100,"distance":100)");
+        Cube opened(navigation);
         auto &view = opened.view;
-        view.setNavigation(navigation);
-        opened.look(StandardView::front, {50, 50, 50}, 300);
+        opened.lookAtTheFront();
         const auto start = view.camera();
         const auto at = opened.seen({50, 0, 50}), to = at + QPointF(90, -40);
         const std::vector<Item> chosen{{"extrude-1", Kind::body, 0}};
@@ -361,10 +368,9 @@ void ViewportCameraTest::optionDragIsTheMiddleButton() {
 // R-VIEW-002 TC-5, a click that trembles
 void ViewportCameraTest::optionClickSelects() {
     for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
-        Opened opened(R"("width":100,"depth":100,"distance":100)");
+        Cube opened(navigation);
         auto &view = opened.view;
-        view.setNavigation(navigation);
-        opened.look(StandardView::front, {50, 50, 50}, 300);
+        opened.lookAtTheFront();
         const auto start = view.camera();
         const auto at = opened.seen({50, 0, 50});
         opened.move(at);
@@ -379,9 +385,9 @@ void ViewportCameraTest::optionClickSelects() {
 }
 
 void ViewportCameraTest::leftDragAsBefore() {
-    Opened opened(R"("width":100,"depth":100,"distance":100)");
+    Cube opened;
     auto &view = opened.view;
-    opened.look(StandardView::front, {50, 50, 50}, 300);
+    opened.lookAtTheFront();
     const auto start = view.camera();
     const auto low = opened.seen({0, 0, 0}), high = opened.seen({100, 0, 100});
     opened.drag(Qt::LeftButton, {low.x() - 40, high.y() - 40}, {high.x() + 40, low.y() + 40});

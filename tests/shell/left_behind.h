@@ -2,6 +2,7 @@
 #pragma once
 
 #include "project.h"
+#include "waiting.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -17,7 +18,7 @@ inline bool sendCommand(Project &project, const QByteArray &type, const QByteArr
 
 // The same, and waits for the shapes.
 inline bool runCommand(Project &project, const QByteArray &type, const QByteArray &args) {
-    return sendCommand(project, type, args) && project.waitForRebuild();
+    return sendCommand(project, type, args) && rebuilt(project);
 }
 
 // Makes a project, saves it when it gets a path, changes it and loses it.

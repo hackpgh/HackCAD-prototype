@@ -1,5 +1,7 @@
 // The command search, SCR-SHELL-03: R-TYPE-008, and the shared names and keys of R-TYPE-006 TC-2.
+#include "app_window.h"
 #include "command_search.h"
+#include "dialogs.h"
 #include "model.h"
 #include "screen_part.h"
 #include "settings_dialog.h"
@@ -26,18 +28,8 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 
 // The app with a project of a type, and its search.
-struct App {
-    Project project;
-    Settings settings;
-    StartWindow window{project, settings};
-
-    explicit App(const QString &type = u"print3d"_s) {
-        window.files().create({type, u"cam-slider"_s, {}, {}});
-        window.resize(1600, 1000);
-        window.show();
-        QApplication::processEvents();
-    }
-    template <typename Widget = QWidget> Widget *find(const QString &name) const { return window.findChild<Widget *>(name); }
+struct App : AppWindow {
+    explicit App(const QString &type = u"print3d"_s) : AppWindow({}, type) {}
     ToolRegister &tools() { return window.tools(); }
     QLineEdit *field() const { return find<QLineEdit>(u"SCR-SHELL-03.E1"_s); }
     QListWidget *list() const { return find<QListWidget>(u"SCR-SHELL-03.E2"_s); }
@@ -311,18 +303,13 @@ void CommandSearchTest::shelvesAndSettings() {
             QVERIFY(app.popup()->isVisible());
             continue;
         }
-        bool found = false;
-        QTimer::singleShot(0, &app.window, [&] {
-            auto *dialog = qobject_cast<SettingsDialog *>(QApplication::activeModalWidget());
-            QVERIFY(dialog);
-            const auto closing = qScopeGuard([dialog] { dialog->close(); }); // also after a failure, or the test waits forever
-            const auto *control = dialog->findChild<QWidget *>(setting.id);
+        const bool found = dialogCame<SettingsDialog>([&] { app.press(Qt::Key_Return); }, [&](SettingsDialog &dialog) {
+            const auto closing = qScopeGuard([&dialog] { dialog.close(); }); // also after a failure, or the test waits forever
+            const auto *control = dialog.findChild<QWidget *>(setting.id);
             QVERIFY(control);
             QVERIFY(control->isVisible());
-            QCOMPARE(dialog->focusWidget(), control);
-            found = true;
+            QCOMPARE(dialog.focusWidget(), control);
         });
-        app.press(Qt::Key_Return);
         QVERIFY2(found, qPrintable(setting.name));
         QVERIFY(!app.popup()->isVisible());
     }
@@ -432,12 +419,10 @@ void CommandSearchTest::namesAndKeysAsOnTheToolbar() {
 
 // Linux has wider letters, people may choose larger ones, and a window may be small.
 void CommandSearchTest::itFitsIntoTheWindow() {
-    const auto usual = QApplication::font();
-    const auto back = qScopeGuard([&] { QApplication::setFont(usual); });
+    const AppFont letters;
     for (const int larger : {0, 3, 8}) {
-        auto font = usual;
-        font.setPointSizeF(usual.pointSizeF() + larger);
-        QApplication::setFont(font);
+        letters.set(letters.usual.pointSizeF() + larger);
+        const auto font = QApplication::font();
         App app;
         for (const QSize size : {QSize(1920, 1000), QSize(1280, 720), QSize(960, 600)}) {
             app.window.resize(size);

@@ -1,5 +1,6 @@
 // The interface scale, the themes and less motion (R-APP-026), on every screen that is built, in the smallest window there is.
 #include "camera_turn.h"
+#include "dialogs.h"
 #include "graphics.h"
 #include "interface_scale.h"
 #include "screen_check.h"
@@ -9,6 +10,7 @@
 #include "start_window.h"
 #include "theme.h"
 #include "viewport.h"
+#include "waiting.h"
 #include "wrapped_label.h"
 
 #include <QAbstractButton>
@@ -29,7 +31,6 @@
 #include <QMainWindow>
 #include <QSignalSpy>
 #include <QTemporaryDir>
-#include <QTimer>
 #include <QtTest>
 
 #include <algorithm>
@@ -190,17 +191,12 @@ QString sizesOf(const QWidget &window) {
     return sizes;
 }
 
-void settle() {
-    for (int i = 0; i < 5; ++i)
-        QApplication::processEvents();
-}
-
 /** A screen in the smallest window. Dialogs take the size they need. */
 Opened openSmall(const QString &screen, const QString &state) {
     auto opened = openScreen(screen, state);
     if (opened.window)
         takePicture(*opened.window, SMALLEST);
-    settle();
+    settleLayout();
     return opened;
 }
 
@@ -270,7 +266,7 @@ void AppearanceTest::everyScreen() {
     bool grew = false; // beyond the screen, which only a run about one part allows
     for (const int percent : {100, 125, 150, 175, 200, 150, 200, 175, 125}) {
         setInterfaceScale(percent);
-        settle();
+        settleLayout();
         const auto problems = problemsOf(window);
         QVERIFY2(problems.isEmpty(), qPrintable(u"At %1 %:\n   "_s.arg(percent) + problems.join(u"\n   "_s)));
         if (!isScreen)
@@ -292,7 +288,7 @@ void AppearanceTest::everyScreen() {
         QVERIFY2(others.isEmpty(), qPrintable(u"Changed to %1 % and opened so:\n   "_s.arg(percent) + others.join(u"\n   "_s)));
     }
     setInterfaceScale(100);
-    settle();
+    settleLayout();
     const auto others = differences(placesIn(window), atFirst, scaled(24));
     QVERIFY2(others.isEmpty() || !isScreen || grew, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
 }
@@ -325,7 +321,7 @@ void AppearanceTest::noSizeIsLeftFromTheScaleBefore() {
         auto opened = openSmall(u"DLG-HELP-02"_s, {});
         if (opened.window)
             opened.window->findChild<QListWidget *>(u"settingsPages"_s)->setCurrentRow(page);
-        settle();
+        settleLayout();
         return opened;
     };
     for (const int before : SCALES)
@@ -336,7 +332,7 @@ void AppearanceTest::noSizeIsLeftFromTheScaleBefore() {
             const auto opened = openPage();
             QVERIFY(opened.window);
             setInterfaceScale(after);
-            settle();
+            settleLayout();
             const auto fresh = openPage();
             QVERIFY(fresh.window);
             const auto way = u"From %1 % to %2 %: "_s.arg(before).arg(after);
@@ -369,9 +365,9 @@ void AppearanceTest::theSameWhicheverWay() {
                 QString sizes[2];
                 for (const int from : {0, 1}) {
                     window.resize(from == 0 ? size + QSize(200, 300) : window.minimumSizeHint());
-                    settle();
+                    settleLayout();
                     window.resize(size);
-                    settle();
+                    settleLayout();
                     places[from] = placesIn(window);
                     sizes[from] = sizesOf(window);
                     const auto problems = problemsOf(window);
@@ -486,28 +482,23 @@ void AppearanceTest::aScaleThatIsTooLargeCanBeUndone() {
     window.resize(SMALLEST);
     window.show();
     int ways = 0;
-    const auto undo = [&] {
-        auto *dialog = qobject_cast<SettingsDialog *>(QApplication::activeModalWidget());
-        if (!dialog)
-            return;
-        settle();
-        auto *scale = dialog->findChild<QComboBox *>(u"interfaceScale"_s);
-        if (window.screen()->availableGeometry().contains(dialog->geometry()) && problemsOf(*dialog).isEmpty() && scale->isVisible()) {
+    const auto undo = [&](SettingsDialog &dialog) {
+        settleLayout();
+        auto *scale = dialog.findChild<QComboBox *>(u"interfaceScale"_s);
+        if (window.screen()->availableGeometry().contains(dialog.geometry()) && problemsOf(dialog).isEmpty() && scale->isVisible()) {
             QTest::keyClick(scale, Qt::Key_Home);
-            settle();
+            settleLayout();
             ways += settings.scale() == 100;
         }
-        dialog->close();
+        dialog.close();
     };
-    QTimer::singleShot(0, &window, undo);
-    window.findChild<QAction *>(u"fileSettings"_s)->trigger();
+    dialogCame<SettingsDialog>([&] { window.findChild<QAction *>(u"fileSettings"_s)->trigger(); }, undo);
     QCOMPARE(ways, 1);
     QTRY_COMPARE(interfaceScale(), 1);
 
     settings.setScale(200);
     QTRY_COMPARE(interfaceScale(), 2);
-    QTimer::singleShot(0, &window, undo);
-    window.showSetting(u"interfaceScale"_s); // what the search does with it
+    dialogCame<SettingsDialog>([&] { window.showSetting(u"interfaceScale"_s); }, undo); // what the search does with it
     QCOMPARE(ways, 2);
     const auto entries = SettingsDialog::searchEntries();
     QVERIFY(std::any_of(entries.begin(), entries.end(), [](const auto &entry) { return entry.id == u"interfaceScale"; }));

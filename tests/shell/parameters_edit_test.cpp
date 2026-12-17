@@ -38,8 +38,7 @@ struct Edited {
     }
     bool open() {
         view.show();
-        view.activateWindow();
-        if (!QTest::qWaitForWindowActive(&view))
+        if (!windowHasKeys(view))
             return false;
         panel.open();
         QCoreApplication::processEvents();
@@ -386,8 +385,7 @@ void ParametersEditTest::aNewNameIsAskedFor() {
     QCOMPARE(at.names(), QStringList{u"wall"_s});
     QCOMPARE(named(at.project, u"wall"_s).result.shown, u"2 mm"_s);
     // Leaving the field asks nothing and makes nothing.
-    at.view.activateWindow();
-    QVERIFY(QTest::qWaitForWindowActive(&at.view));
+    QVERIFY(windowHasKeys(at.view));
     at.edit(u"wall"_s, u"waal"_s);
     at.search->setFocus();
     QCoreApplication::processEvents();

@@ -1,5 +1,6 @@
 // The card about a rule that cannot hold beside the others (DLG-SKETCH-03), and the note about one that says nothing new.
 #include "screen_states.h"
+#include "sketch_window.h"
 
 #include "left_behind.h"
 #include "project.h"
@@ -37,16 +38,11 @@ void openConflict(Opened &opened, const QString &state) {
     project.create(Project::Start{u"woodworking"_s, u"mill stand"_s, {}, {}});
     runCommand(project, "set_units", R"({"units":"mm"})");
     runCommand(project, "create_part", R"({"name":"Cabinet"})");
-    if (!runCommand(project, "add_sketch", R"({"part":"part-1","entities":[)" + shapes + R"(],"constraints":[)" + rules + "]}"))
+    auto window = openSketchWindow(opened, shapes, rules);
+    if (!window)
         return;
-    auto window = std::make_unique<StartWindow>(project, *opened.settings);
-    window->resize(1440, 900);
-    window->show();
     auto &view = window->viewport();
     auto &mode = window->frame().sketchMode();
-    mode.open(u"sketch-1"_s);
-    if (!QTest::qWaitFor([&] { return !view.isMoving(); }))
-        return;
     if (state == u"several rules go")
         mode.rules().add(u"horizontal"_s, {{u"line-2"_s, {}}});
     else if (state == u"a rule was dropped")

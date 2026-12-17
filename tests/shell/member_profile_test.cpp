@@ -1,4 +1,5 @@
 // The guided mode and the profile folder of a member: R-TYPE-009 TC-1 to TC-3.
+#include "dialogs.h"
 #include "model.h"
 #include "settings_dialog.h"
 #include "start_window.h"
@@ -221,19 +222,16 @@ void MemberProfileTest::guidedModeFromEverywhere() {
     window.frame().setWorkspace(WorkspaceFrame::Model);
     QVERIFY(!hintOf(window).isEmpty());
 
-    QTimer::singleShot(0, &window, [&] {
-        auto *dialog = QApplication::activeModalWidget();
-        QVERIFY(dialog);
-        auto *choice = dialog->findChild<QCheckBox *>(u"guidedMode"_s);
+    QVERIFY(dialogCame([&] { window.showSetting(u"guidedMode"_s); }, [&](QDialog &dialog) {
+        auto *choice = dialog.findChild<QCheckBox *>(u"guidedMode"_s);
         QVERIFY(choice->isVisible() && choice->isChecked());
         choice->click();
         QVERIFY(!settings.isGuided() && !menu->isChecked());
         QCOMPARE(hintOf(window), QString()); // at once, behind the open dialog
         menu->trigger();
         QVERIFY(choice->isChecked());
-        dialog->close();
-    });
-    window.showSetting(u"guidedMode"_s);
+        dialog.close();
+    }));
     QVERIFY(settings.isGuided());
     QCOMPARE(project.features().size(), steps);
 }

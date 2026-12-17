@@ -41,7 +41,7 @@ void ValueFieldTest::showsValuesInTheUnitsOfTheProject() {
     for (const auto &[type, units, typed, shown, hover] : cases) {
         QVERIFY(project->create(type, nullptr, units));
         Form form(*project);
-        QVERIFY(form.ready());
+        QVERIFY(windowHasKeys(form.window));
         form.edit(typed);
         QCOMPARE(form.below(), u"= "_s + shown);
         form.next->setFocus();
@@ -78,7 +78,7 @@ void ValueFieldTest::keepsSizesWhenTheUnitsChange() {
     QCOMPARE(form.text(), u"2 mm"_s);
     QCOMPARE(readFormula(*project, u"wall"_s).other, u"2 mm"_s);
     QCOMPARE(readFormula(*project, u"rail_len"_s, u"length"_s).other, u"600 mm"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.field->line()->setFocus();
     QCOMPARE(form.text(), u"2 mm"_s); // a 2 would be read as inches
 
@@ -116,7 +116,7 @@ void ValueFieldTest::showsTheNameAndTheOtherUses() {
 void ValueFieldTest::offersParametersWhileANameIsTyped() {
     QVERIFY(add(*project, "r_corner", "12") && add(*project, "r_grip", "30") && add(*project, "r_bend", "3") && add(*project, "wall", "2"));
     Form form(*project);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     QSignalSpy changes(form.field, &ValueField::formulaChanged);
     form.edit(u"="_s);
     QCOMPARE(form.offered().size(), 4);
@@ -161,7 +161,7 @@ void ValueFieldTest::offersParametersWhileANameIsTyped() {
 void ValueFieldTest::unitsAreNotOfferedAsNames() {
     QVERIFY(add(*project, "mount", "12") && add(*project, "inner", "30"));
     Form form(*project);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.edit(u"5 m"_s);
     QCOMPARE(form.offered(), QStringList());
     form.edit(u"5 in"_s);
@@ -175,7 +175,7 @@ void ValueFieldTest::unitsAreNotOfferedAsNames() {
 void ValueFieldTest::showsTheResultWhileAFormulaIsTyped() {
     QVERIFY(add(*project, "height", "105"));
     Form form(*project);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.edit(u"height - "_s);
     QCOMPARE(form.below(), QString()); // not finished is not wrong
     QTest::keyClicks(form.field->line(), u"2"_s);
@@ -191,7 +191,7 @@ void ValueFieldTest::showsTheResultWhileAFormulaIsTyped() {
 void ValueFieldTest::saysWhatIsWrong() {
     QVERIFY(add(*project, "a", "10") && add(*project, "b", "a + 1") && add(*project, "tilt", "30", "angle"));
     Form form(*project);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.field->setOwner(named(*project, u"a"_s).id);
     QSignalSpy changes(form.field, &ValueField::formulaChanged);
     const auto refused = [&](const QString &typed, const QString &problem) {
@@ -233,7 +233,7 @@ void ValueFieldTest::saysWhatIsWrong() {
 // I1
 void ValueFieldTest::enterTabAndEsc() {
     Form form(*project);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     QSignalSpy changes(form.field, &ValueField::formulaChanged);
     form.edit(u"20 + 5"_s);
     form.press(Qt::Key_Tab);
@@ -254,7 +254,7 @@ void ValueFieldTest::keepsWhatIsTypedWhenTheProjectChanges() {
     QVERIFY(add(*project, "wall", "2"));
     const auto id = named(*project, u"wall"_s).id;
     Form form(*project);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.field->setOwner(id);
     form.edit(u"4 + 1"_s);
     QVERIFY(runCommand(*project, "edit_parameter", R"({"parameter":")" + id.toUtf8() + R"(","formula":"3"})"));
@@ -265,7 +265,7 @@ void ValueFieldTest::keepsWhatIsTypedWhenTheProjectChanges() {
 
 void ValueFieldTest::showsWhyTheProjectRefused() {
     Form form(*project);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.field->setFormula(u"2"_s);
     connect(form.field, &ValueField::formulaChanged, form.field, [&] { form.field->refuse(u"Too thick"_s); });
     form.edit(u"900"_s);

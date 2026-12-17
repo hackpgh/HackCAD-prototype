@@ -52,6 +52,16 @@ struct Projecting : Drawn {
         for (auto *open : view.findChildren<QMenu *>(u"sketchMenu"_s))
             open->close();
     }
+    // A line over the plate of Motor, an edge of it projected, and the start of the line held 10 from that edge; false when that failed.
+    bool lineTenFromAnEdge(QString &edge, QString &line) {
+        have("line", "[10,70],[60,70]", "");
+        start();
+        click(at(70, 60));
+        press(Qt::Key_Escape);
+        edge = links().first().entity;
+        line = shapes(u"line"_s).first()["id"_L1].toString();
+        return mode().rules().add(u"distance"_s, {{line, u"start"_s}, {edge, {}}}, 10);
+    }
     QStringList markKinds() {
         view.offScreen();
         QStringList found;
@@ -300,12 +310,8 @@ void ViewportProjectTest::theMotorIsDeleted() {
 // R-SKT-027 C3, C4 and V1; undo brings the part and the links back.
 void ViewportProjectTest::pickANewSource() {
     Projecting on;
-    on.have("line", "[10,70],[60,70]", "");
-    on.start();
-    on.click(on.at(70, 60));
-    on.press(Qt::Key_Escape);
-    const auto edge = on.links().first().entity, line = on.shapes(u"line"_s).first()["id"_L1].toString();
-    QVERIFY(on.mode().rules().add(u"distance"_s, {{line, u"start"_s}, {edge, {}}}, 10));
+    QString edge, line;
+    QVERIFY(on.lineTenFromAnEdge(edge, line));
     QVERIFY(on.mode().rules().add(u"distance"_s, {{line, u"end"_s}, {edge, {}}}, 10));
     const auto rules = on.rules();
     QVERIFY(runCommand(on.project, "delete_part", R"({"part":"part-2"})"));
@@ -419,12 +425,8 @@ void ViewportProjectTest::savedAndOpened() {
 // What is drawn cannot follow: nothing is lost, and the rules that cannot hold are red.
 void ViewportProjectTest::rulesThatCannotFollow() {
     Projecting on;
-    on.have("line", "[10,70],[60,70]", "");
-    on.start();
-    on.click(on.at(70, 60));
-    on.press(Qt::Key_Escape);
-    const auto edge = on.links().first().entity, line = on.shapes(u"line"_s).first()["id"_L1].toString();
-    QVERIFY(on.mode().rules().add(u"distance"_s, {{line, u"start"_s}, {edge, {}}}, 10));
+    QString edge, line;
+    QVERIFY(on.lineTenFromAnEdge(edge, line));
     QVERIFY(on.mode().rules().add(u"lock"_s, {{line, u"start"_s}}) || on.mode().rules().question());
     const auto rules = on.rules();
     QVERIFY(runCommand(on.project, "edit_extrude", R"({"feature":"extrude-2","depth":50})"));

@@ -28,6 +28,7 @@
 #include <gtest/gtest.h>
 
 #include "commands.h"
+#include "command_work.h"
 #include "sketch_fixtures.h"
 #include "timing.h"
 
@@ -123,16 +124,7 @@ int count(const Sketch &sketch, Kind kind) {
 }
 
 // A document that commands are given to as a member would.
-struct Work {
-    Document document{Model{}, builtin_commands()};
-
-    std::string run(const std::string &command) {
-        const auto done = document.execute(command);
-        const auto *refusal = std::get_if<Refusal>(&done);
-        return refusal ? refusal->reason : "ok";
-    }
-    void good(const std::string &command) { EXPECT_EQ(run(command), "ok") << command; }
-    const Model &model() const { return *document.snapshot(); }
+struct Work : commands::Work {
     Sketch sketch(const std::string &id = "sketch-1") const { return std::get<Sketch>(core::sketch_commands::read(model(), id)); }
 };
 

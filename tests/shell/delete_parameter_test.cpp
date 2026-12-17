@@ -1,5 +1,6 @@
 // Deleting a parameter that is in use: the question, its choices and the places (R-PRM-004 TC-4, DLG-PARAM-02).
 #include "delete_parameter_dialog.h"
+#include "dialogs.h"
 #include "left_behind.h"
 #include "parameters.h"
 #include "selection.h"
@@ -9,7 +10,6 @@
 #include <QListWidget>
 #include <QPushButton>
 #include <QRadioButton>
-#include <QTimer>
 #include <QToolButton>
 #include <QtTest>
 
@@ -48,17 +48,7 @@ QPushButton *button(const QDialog &dialog, const QString &text) {
 
 // Deletes a parameter and does something in the dialog; false when the dialog never came.
 bool withDialog(Project &project, Selection &selection, const QString &name, const std::function<void(DeleteParameterDialog &)> &act) {
-    bool came = false;
-    QTimer::singleShot(0, qApp, [&] {
-        if (auto *dialog = qobject_cast<DeleteParameterDialog *>(QApplication::activeModalWidget())) {
-            came = true;
-            act(*dialog);
-            dialog->reject(); // when it is still open
-        }
-    });
-    deleteParameter(project, selection, named(project, name).id);
-    QCoreApplication::processEvents();
-    return came;
+    return dialogCame<DeleteParameterDialog>([&] { deleteParameter(project, selection, named(project, name).id); }, act);
 }
 
 } // namespace

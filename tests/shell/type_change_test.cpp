@@ -1,5 +1,7 @@
 // Changing the type and the tool sets of an open project, DLG-SHELL-01: R-TYPE-007 TC-2 and TC-3.
+#include "app_window.h"
 #include "cards.h"
+#include "dialogs.h"
 #include "model.h"
 #include "short_label.h"
 #include "start_window.h"
@@ -10,7 +12,6 @@
 #include <QAction>
 #include <QCheckBox>
 #include <QDir>
-#include <QListWidget>
 #include <QMenu>
 #include <QPushButton>
 #include <QScrollArea>
@@ -27,19 +28,9 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-// The app with a project.
-struct App {
-    Project project;
-    Settings settings;
-    StartWindow window{project, settings};
-
-    explicit App(const QStringList &toolSets = {}, const QString &type = u"print3d"_s) {
-        window.files().create({type, u"cam-slider"_s, {}, toolSets});
-        window.resize(1600, 1000);
-        window.show();
-        QApplication::processEvents();
-    }
-    template <typename Widget = QWidget> Widget *find(const QString &name) const { return window.findChild<Widget *>(name); }
+// The app with a project, and its type.
+struct App : AppWindow {
+    using AppWindow::AppWindow;
     QToolButton *chip() const { return find<QToolButton>(u"SCR-SHELL-02.E2"_s); }
     // Clicks an entry of the menu of the type.
     void chooseType(const QString &name) const {
@@ -48,25 +39,9 @@ struct App {
                 return action->trigger();
         QFAIL("No such type");
     }
-    // Does something in DLG-SHELL-01, opened from the menu.
-    void inDialog(const std::function<void(TypeDialog &)> &act) const {
-        bool done = false;
-        QTimer::singleShot(0, &window, [&] {
-            auto *dialog = qobject_cast<TypeDialog *>(QApplication::activeModalWidget());
-            QVERIFY(dialog);
-            act(*dialog);
-            done = true;
-            dialog->reject(); // if it is still open
-        });
-        find<QAction>(u"projectToolSets"_s)->trigger();
-        QVERIFY(done);
-    }
-    QStringList shelves() const {
-        QStringList names;
-        const auto *list = find<QListWidget>(u"SCR-SHELL-02.E6"_s);
-        for (int i = 0; i < list->count(); ++i)
-            names << list->item(i)->text();
-        return names;
+    // Does something in DLG-SHELL-01, opened from the menu; false when it never came.
+    bool inDialog(const std::function<void(TypeDialog &)> &act) const {
+        return dialogCame<TypeDialog>([this] { find<QAction>(u"projectToolSets"_s)->trigger(); }, act);
     }
     // Everything on the toolbar, also what is under "More".
     QList<QAction *> tools() const {
@@ -129,11 +104,11 @@ void TypeChangeTest::changingChangesEverythingAtOnce() {
     QCOMPARE(app.window.frame().workspace(), WorkspaceFrame::Model);
     QVERIFY(switcher->isVisible());
 
-    app.inDialog([](const TypeDialog &dialog) {
+    QVERIFY(app.inDialog([](const TypeDialog &dialog) {
         toolSet(dialog, u"motion"_s)->click();
         QCOMPARE(rowText(dialog, u"motion"_s), u"Its tools will be hidden; what you made with them stays"_s);
         press(dialog, u"applyType"_s);
-    });
+    }));
     QVERIFY(app.project.toolSets().isEmpty());
     QVERIFY(!switcher->isVisible());
     QCOMPARE(app.window.frame().toolSet(), QString());
@@ -265,17 +240,17 @@ void TypeChangeTest::theDialogShowsTheProject() {
 void TypeChangeTest::cancelAndNoChange() {
     App app({u"motion"_s, u"casting"_s});
     QVERIFY(!app.project.undoStep());
-    app.inDialog([](TypeDialog &dialog) {
+    QVERIFY(app.inDialog([](TypeDialog &dialog) {
         dialog.findChild<TypeCard *>(u"type-machining"_s)->click();
         QTest::keyClick(&dialog, Qt::Key_Escape);
         QVERIFY(dialog.isHidden());
-    });
+    }));
     QCOMPARE(app.project.type(), u"print3d"_s);
-    app.inDialog([](const TypeDialog &dialog) {
+    QVERIFY(app.inDialog([](const TypeDialog &dialog) {
         toolSet(dialog, u"motion"_s)->click(); // off and on again
         toolSet(dialog, u"motion"_s)->click();
         press(dialog, u"applyType"_s);
-    });
+    }));
     app.chooseType(u"3D print"_s);
     QVERIFY(!app.project.undoStep());
     QCOMPARE(app.project.toolSets(), QStringList({u"motion"_s, u"casting"_s}));
@@ -297,13 +272,13 @@ void TypeChangeTest::setsOfAnotherTypeAreLeftOut() {
         QFAIL(qPrintable(name + u' ' + reason));
     QVERIFY(app.window.types().type(u"plain"_s));
     QCOMPARE(app.chip()->menu()->actions().at(4)->text(), u"Plain"_s);
-    app.inDialog([](const TypeDialog &dialog) {
+    QVERIFY(app.inDialog([](const TypeDialog &dialog) {
         toolSet(dialog, u"motion"_s)->click();
         toolSet(dialog, u"casting"_s)->click();
         dialog.findChild<TypeCard *>(u"type-plain"_s)->click();
         QVERIFY(!toolSet(dialog, u"casting"_s)->isEnabled()); // part of this type
         press(dialog, u"applyType"_s);
-    });
+    }));
     QCOMPARE(app.project.type(), u"plain"_s);
     QCOMPARE(app.project.toolSets(), QStringList{u"motion"_s});
 }
@@ -314,10 +289,10 @@ void TypeChangeTest::aMissingTypeStays() {
     QVERIFY(runCommand(app.project, "set_type", R"({"type":"jewelry","basedOn":"print3d","toolSets":[]})"));
     QCOMPARE(app.project.type(), u"jewelry"_s);
     QCOMPARE(app.chip()->text(), u"3D print ▾"_s);
-    app.inDialog([](const TypeDialog &dialog) {
+    QVERIFY(app.inDialog([](const TypeDialog &dialog) {
         toolSet(dialog, u"motion"_s)->click();
         press(dialog, u"applyType"_s);
-    });
+    }));
     QCOMPARE(app.project.type(), u"jewelry"_s);
     QCOMPARE(app.project.toolSets(), QStringList{u"motion"_s});
 }
@@ -325,12 +300,9 @@ void TypeChangeTest::aMissingTypeStays() {
 // Linux has wider letters, and a person may choose larger ones.
 void TypeChangeTest::theDialogFitsEverywhere() {
     App app({u"motion"_s});
-    const auto usual = QApplication::font();
-    const auto back = qScopeGuard([&] { QApplication::setFont(usual); });
+    const AppFont font;
     for (const int larger : {0, 3, 8}) {
-        auto font = usual;
-        font.setPointSizeF(usual.pointSizeF() + larger);
-        QApplication::setFont(font);
+        font.set(font.usual.pointSizeF() + larger);
         Project project;
         QVERIFY(project.create(Project::Start{u"print3d"_s, u"x"_s, {}, {u"motion"_s}}));
         TypeDialog dialog(project, app.window.types());

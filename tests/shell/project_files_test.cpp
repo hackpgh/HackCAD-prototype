@@ -1,5 +1,5 @@
 // Saving, opening and closing without losing work: R-APP-011 TC-1 to TC-3, R-APP-006.C4, R-TYPE-002 TC-3, R-VIEW-001.C6.
-#include "answer.h"
+#include "dialogs.h"
 #include "left_behind.h"
 #include "start_screen.h"
 #include "start_window.h"

@@ -1,5 +1,5 @@
-// A window with an open sketch that the tests draw in with the pointer and the keys. Used by viewport_drawing_test and
-// viewport_edit_test.
+// A window with an open sketch that the tests draw in with the pointer and the keys, used by viewport_drawing_test and
+// viewport_edit_test; and rectangles() for a large sketch, used by viewport_freedom_test and viewport_rules_test.
 #pragma once
 
 #include "sketch_bar.h"
@@ -10,6 +10,7 @@
 #include "workspace_frame.h"
 
 #include <QAction>
+#include <QByteArray>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -17,6 +18,7 @@
 #include <QLineEdit>
 
 #include <cmath>
+#include <utility>
 
 using namespace Qt::StringLiterals;
 
@@ -133,4 +135,22 @@ inline double apart(const Vec2 &a, const Vec2 &b) { return length(a - b); }
 inline double slope(const QJsonObject &line) {
     const auto way = point(line["end"_L1]) - point(line["start"_L1]);
     return std::atan2(way.y, way.x) * 57.29577951308232;
+}
+
+// Many rectangles that are free in all ways, and all that ties them.
+inline std::pair<QByteArray, QByteArray> rectangles(int count) {
+    QByteArray shapes, rules;
+    for (int i = 0; i < count; ++i) {
+        const double x = (i % 10) * 24 - 120, y = (i / 10) * 18 - 45;
+        const auto corner = [&](double dx, double dy) { return u"[%1,%2]"_s.arg(x + dx).arg(y + dy); };
+        const QString points[] = {corner(0, 0), corner(16, 0), corner(16, 10), corner(0, 10)};
+        for (int side = 0; side < 4; ++side) {
+            const auto id = u"s%1-%2"_s.arg(i).arg(side), next = u"s%1-%2"_s.arg(i).arg((side + 1) % 4);
+            const QByteArray comma = shapes.isEmpty() ? "" : ",";
+            shapes += comma + uR"({"id":"%1","kind":"line","start":%2,"end":%3})"_s.arg(id, points[side], points[(side + 1) % 4]).toUtf8();
+            rules += comma + uR"({"id":"j%1","type":"coincident","refs":[{"entity":"%1","at":"end"},{"entity":"%2","at":"start"}]},
+                {"id":"l%1","type":"%3","refs":[{"entity":"%1"}]})"_s.arg(id, next, side % 2 ? u"vertical"_s : u"horizontal"_s).toUtf8();
+        }
+    }
+    return {shapes, rules};
 }

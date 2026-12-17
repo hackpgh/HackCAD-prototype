@@ -1,5 +1,6 @@
 // The rules of a sketch: the list (SCR-SKETCH-02) and the picker of rules for what is selected (DLG-SKETCH-02).
 #include "screen_states.h"
+#include "sketch_window.h"
 
 #include "left_behind.h"
 #include "project.h"
@@ -43,16 +44,11 @@ void openRules(Opened &opened, const QString &state, bool picking) {
     auto &project = *opened.project;
     project.create(Project::Start{u"woodworking"_s, u"mill stand"_s, {}, {}});
     runCommand(project, "create_part", R"({"name":"Cabinet"})");
-    if (!runCommand(project, "add_sketch", R"({"part":"part-1","entities":[)" + shapes + R"(],"constraints":[)" + rules + "]}"))
+    auto window = openSketchWindow(opened, shapes, rules);
+    if (!window)
         return;
-    auto window = std::make_unique<StartWindow>(project, *opened.settings);
-    window->resize(1440, 900);
-    window->show();
     auto &view = window->viewport();
     auto &mode = window->frame().sketchMode();
-    mode.open(u"sketch-1"_s);
-    if (!QTest::qWaitFor([&] { return !view.isMoving(); }))
-        return;
     const auto at = [&](double x, double y) {
         const auto seen = view.camera().project(mode.sketch()->place.at({x, y}), {double(view.width()), double(view.height())}).at;
         return QPointF(seen.x, seen.y);

@@ -12,6 +12,7 @@
 #include "tool_register.h"
 #include "view_layer.h"
 #include "viewport.h"
+#include "waiting.h"
 #include "workspace_frame.h"
 
 #include <QKeyEvent>
@@ -359,8 +360,7 @@ void ClosingTest::theWindowCloses() {
     QVERIFY(runCommand(project, "add_sketch", R"({"part":"part-1","entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[40,0]}],"constraints":[]})"));
     window->resize(1280, 800);
     window->show();
-    window->activateWindow(); // so that closing it also takes the focus away, as it does for a member
-    QVERIFY(QTest::qWaitForWindowActive(window.get()));
+    QVERIFY(windowHasKeys(*window)); // so that closing it also takes the focus away, as it does for a member
     auto &view = window->viewport();
     view.setFocus();
     QTest::mouseMove(&view, view.rect().center());

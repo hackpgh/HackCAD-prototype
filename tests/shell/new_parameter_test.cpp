@@ -84,7 +84,7 @@ private:
 // R-PRM-006 TC-1, in the field of an extrude.
 void NewParameterTest::aNewNameAsksForItsValue() {
     Extrude form(*project, u"extrude-1"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     QSignalSpy entered(form.field, &ValueField::entered);
     form.edit(u"=grid"_s);
     inTheDialog([&](QDialog &dialog) {
@@ -100,7 +100,7 @@ void NewParameterTest::aNewNameAsksForItsValue() {
     QCOMPARE(named(*project, u"grid"_s).text, u"10"_s);
     QCOMPARE(named(*project, u"grid"_s).uses.size(), 1);
     QCOMPARE(form.field->formula(), u"=grid"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.next->setFocus();
     QCOMPARE(form.text(), u"grid = 10 mm"_s);
     project->undo();
@@ -111,7 +111,7 @@ void NewParameterTest::aNewNameAsksForItsValue() {
 void NewParameterTest::nothingIsMadeWithoutAYes() {
     QVERIFY(add(*project, "wall", "2"));
     Extrude form(*project, u"extrude-1"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.edit(u"wal * 2"_s);
     form.next->setFocus();
     QVERIFY(!QApplication::activeModalWidget());
@@ -125,7 +125,7 @@ void NewParameterTest::nothingIsMadeWithoutAYes() {
 void NewParameterTest::suggestionsWithTheKeys() {
     QVERIFY(add(*project, "drywall", "12") && add(*project, "wall", "2") && add(*project, "wall_top", "3"));
     Extrude form(*project, u"extrude-1"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.edit(u"wa"_s);
     QCOMPARE(form.offered(), QStringList({u"wall   2 mm"_s, u"wall_top   3 mm"_s, u"drywall   12 mm"_s}));
     form.press(Qt::Key_Down);
@@ -146,7 +146,7 @@ void NewParameterTest::suggestionsWithTheKeys() {
 // R-PRM-006 TC-4
 void NewParameterTest::twoNewNamesAndEsc() {
     Extrude form(*project, u"extrude-1"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.edit(u"=base_h + lip_h"_s);
     inTheDialog([](QDialog &dialog) {
         QCOMPARE(labels(dialog, u"DLG-PARAM-01.E1"_s), QStringList({u"base_h is new. Value?"_s, u"lip_h is new. Value?"_s}));
@@ -161,14 +161,14 @@ void NewParameterTest::twoNewNamesAndEsc() {
     form.press(Qt::Key_Return);
     QVERIFY(readParameters(*project).isEmpty());
     QCOMPARE(form.text(), u"=base_h + lip_h"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     QVERIFY(form.field->line()->hasFocus());
     QCOMPARE(form.field->formula(), u"10"_s);
 }
 
 void NewParameterTest::everyNameGetsItsValue() {
     Extrude form(*project, u"extrude-1"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.edit(u"=base_h + lip_h"_s);
     inTheDialog([](QDialog &dialog) {
         const auto fields = fieldsIn(dialog);
@@ -194,7 +194,7 @@ void NewParameterTest::everyNameGetsItsValue() {
 // R-PRM-006 TC-5
 void NewParameterTest::refusedTextStays() {
     Extrude form(*project, u"extrude-1"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.edit(u"12 +"_s);
     form.press(Qt::Key_Return);
     QCOMPARE(form.text(), u"12 +"_s);
@@ -204,7 +204,7 @@ void NewParameterTest::refusedTextStays() {
 
 void NewParameterTest::aNameThatCannotHelpIsNotAskedFor() {
     Extrude form(*project, u"extrude-1"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     QVERIFY(add(*project, "tilt", "30", "angle"));
     form.edit(u"tilt + grid"_s);
     form.press(Qt::Key_Escape); // the list
@@ -221,7 +221,7 @@ void NewParameterTest::fromALabel() {
     const auto before = volume();
     Extrude first(*project, u"extrude-1"_s);
     first.field->setLabel(u"Corner radius"_s);
-    QVERIFY(first.ready());
+    QVERIFY(windowHasKeys(first.window));
     inTheDialog([](QDialog &dialog) {
         auto *name = dialog.findChild<QLineEdit *>(u"DLG-PARAM-01.E3"_s);
         QCOMPARE(name->text(), u"corner_radius"_s);
@@ -236,7 +236,7 @@ void NewParameterTest::fromALabel() {
     Extrude second(*project, u"extrude-2"_s);
     second.field->setLabel(u"Corner radius"_s);
     second.field->setFormula(u"12"_s);
-    QVERIFY(second.ready());
+    QVERIFY(windowHasKeys(second.window));
     inTheDialog([](QDialog &dialog) {
         auto *name = dialog.findChild<QLineEdit *>(u"DLG-PARAM-01.E3"_s);
         QCOMPARE(name->text(), u"corner_radius_2"_s);
@@ -254,7 +254,7 @@ void NewParameterTest::fromALabel() {
 void NewParameterTest::aNameThatExistsOrIsNone() {
     QVERIFY(add(*project, "wall", "2"));
     Extrude form(*project, u"extrude-1"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     inTheDialog([](QDialog &dialog) {
         auto *name = dialog.findChild<QLineEdit *>(u"DLG-PARAM-01.E3"_s);
         const auto type = [&](const QString &text) {
@@ -287,7 +287,7 @@ void NewParameterTest::doubleClickChangesTheParameter() {
     QVERIFY(add(*project, "wall", "2"));
     QVERIFY(runCommand(*project, "edit_extrude", R"({"feature":"extrude-1","width":"wall","distance":"wall"})"));
     Extrude form(*project, u"extrude-1"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     QCOMPARE(form.text(), u"wall = 2 mm"_s);
     inTheDialog([](QDialog &dialog) {
         QCOMPARE(dialog.windowTitle(), u"wall"_s);
@@ -300,7 +300,7 @@ void NewParameterTest::doubleClickChangesTheParameter() {
     QTest::mouseClick(form.field->line(), Qt::LeftButton);
     QTest::mouseDClick(form.field->line(), Qt::LeftButton);
     QTRY_COMPARE(named(*project, u"wall"_s).text, u"3"_s);
-    QVERIFY(form.ready());
+    QVERIFY(windowHasKeys(form.window));
     form.next->setFocus();
     QCOMPARE(form.text(), u"wall = 3 mm"_s);
 

@@ -666,19 +666,7 @@ void ViewportRulesTest::theSearchFindsThem() {
 // 200 shapes with a few hundred rules: what follows the pointer is not felt, and a change is there at once.
 void ViewportRulesTest::manyShapesStayQuick() {
     Ruled on;
-    QByteArray shapes, rules;
-    for (int i = 0; i < 50; ++i) {
-        const double x = (i % 10) * 24 - 120, y = (i / 10) * 18 - 45;
-        const auto corner = [&](double dx, double dy) { return u"[%1,%2]"_s.arg(x + dx).arg(y + dy); };
-        const QString points[] = {corner(0, 0), corner(16, 0), corner(16, 10), corner(0, 10)};
-        for (int side = 0; side < 4; ++side) {
-            const auto id = u"s%1-%2"_s.arg(i).arg(side), next = u"s%1-%2"_s.arg(i).arg((side + 1) % 4);
-            const QByteArray comma = shapes.isEmpty() ? "" : ",";
-            shapes += comma + uR"({"id":"%1","kind":"line","start":%2,"end":%3})"_s.arg(id, points[side], points[(side + 1) % 4]).toUtf8();
-            rules += comma + uR"({"id":"j%1","type":"coincident","refs":[{"entity":"%1","at":"end"},{"entity":"%2","at":"start"}]},
-                {"id":"l%1","type":"%3","refs":[{"entity":"%1"}]})"_s.arg(id, next, side % 2 ? u"vertical"_s : u"horizontal"_s).toUtf8();
-        }
-    }
+    const auto [shapes, rules] = rectangles(50);
     on.openWith(shapes, rules);
     QCOMPARE(on.all().rows().size(), 400);
     on.marks();

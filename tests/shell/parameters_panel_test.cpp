@@ -1,6 +1,7 @@
 // The panel with the parameters: its headings, what its rows say, and what can be done with them
 // (R-PRM-009 TC-4, R-PRM-010 TC-5, SCR-PARAM-01).
 #include "delete_parameter_dialog.h"
+#include "dialogs.h"
 #include "interface_scale.h"
 #include "left_behind.h"
 #include "parameters.h"
@@ -19,7 +20,6 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QPushButton>
-#include <QTimer>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
@@ -268,11 +268,8 @@ void ParametersPanelTest::copiesAndPastes() {
     QTest::keySequence(from.tree, QKeySequence::Copy);
     QVERIFY2(from.message().startsWith(u"Copied 1 value"), qPrintable(from.message()));
     to.open();
-    QTimer::singleShot(0, qApp, [] {
-        if (auto *dialog = qobject_cast<PasteParametersDialog *>(QApplication::activeModalWidget()))
-            dialog->findChild<QPushButton *>(u"addSet"_s)->click();
-    });
-    QTest::keySequence(to.tree, QKeySequence::Paste);
+    dialogCame<PasteParametersDialog>([&] { QTest::keySequence(to.tree, QKeySequence::Paste); },
+                                      [](PasteParametersDialog &dialog) { dialog.findChild<QPushButton *>(u"addSet"_s)->click(); });
     QVERIFY(to.lines().contains(u"grid"_s));
     to.project.undo();
     QVERIFY(!to.project.undoStep());
@@ -310,15 +307,8 @@ void ParametersPanelTest::deletes() {
     QVERIFY(add(shown.project, "wall", "2"));
     QVERIFY(add(shown.project, "inner", "wall * 2"));
     shown.open();
-    bool asked = false;
-    QTimer::singleShot(0, qApp, [&] {
-        if (auto *dialog = qobject_cast<DeleteParameterDialog *>(QApplication::activeModalWidget())) {
-            asked = true;
-            dialog->reject();
-        }
-    });
     shown.choose(shown.row(u"Project"_s, u"wall"_s));
-    QTest::keyClick(shown.tree, Qt::Key_Delete);
+    const bool asked = dialogCame<DeleteParameterDialog>([&] { QTest::keyClick(shown.tree, Qt::Key_Delete); }, [](DeleteParameterDialog &) {});
     QVERIFY(asked); // it is in use
     QVERIFY(shown.row(u"Project"_s, u"wall"_s));
     shown.choose(shown.row(u"Project"_s, u"inner"_s));

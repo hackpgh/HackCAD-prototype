@@ -1,14 +1,15 @@
 // The toolbar, SCR-SHELL-05: R-TYPE-006 TC-1 to TC-3, and its text, R-TYPE-016 TC-1 and TC-2.
+#include "app_window.h"
 #include "model.h"
 #include "start_window.h"
 #include "theme.h"
 #include "tool_bar.h"
+#include "waiting.h"
 #include "workspace_frame.h"
 #include "workspace_mode.h"
 
 #include <QAction>
 #include <QLabel>
-#include <QListWidget>
 #include <QMenu>
 #include <QPushButton>
 #include <QToolButton>
@@ -21,19 +22,9 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-// The app with a project.
-struct App {
-    Project project;
-    Settings settings;
-    StartWindow window{project, settings};
-
-    explicit App(const QStringList &toolSets = {}, const QString &type = u"print3d"_s) {
-        window.files().create({type, u"cam-slider"_s, {}, toolSets});
-        window.resize(1600, 1000);
-        window.show();
-        QApplication::processEvents();
-    }
-    template <typename Widget = QWidget> Widget *find(const QString &name) const { return window.findChild<Widget *>(name); }
+// The app with a project, and its toolbar.
+struct App : AppWindow {
+    using AppWindow::AppWindow;
     ToolStrip *strip() const { return find<ToolStrip>(u"SCR-SHELL-05.E2"_s); }
     // The tools that show beside each other.
     QStringList shown() const {
@@ -52,13 +43,6 @@ struct App {
         QStringList names;
         for (const auto *action : find<QToolButton>(u"moreTools"_s)->menu()->actions())
             names << action->iconText();
-        return names;
-    }
-    QStringList shelves() const {
-        QStringList names;
-        const auto *list = find<QListWidget>(u"SCR-SHELL-02.E6"_s);
-        for (int i = 0; i < list->count(); ++i)
-            names << list->item(i)->text();
         return names;
     }
     // Turns "Show all tools" on, or off again.
@@ -83,21 +67,6 @@ struct App {
     QImage picture(const QWidget *part) {
         return window.grab(QRect(part->mapTo(&window, QPoint()), part->size())).toImage().convertToFormat(QImage::Format_RGB32);
     }
-};
-
-// Another font for the whole app, until the end of a test.
-struct AppFont {
-    QFont usual = QApplication::font();
-    void set(double points) const {
-        auto font = usual;
-        font.setPointSizeF(points);
-        QApplication::setFont(font);
-        QApplication::processEvents();
-    }
-    AppFont() = default;
-    AppFont(const AppFont &) = delete;
-    AppFont &operator=(const AppFont &) = delete;
-    ~AppFont() { QApplication::setFont(usual); }
 };
 
 // The contrast of two colours as WCAG defines it, from 1 to 21.
@@ -363,8 +332,7 @@ void ToolBarTest::theSmallestWidthIsNeverAnOldOne() {
     App app({u"motion"_s, u"electronics"_s});
     const auto width = [&app] { return app.window.minimumSizeHint().width(); };
     const auto settled = [&width] {
-        for (int i = 0; i < 5; ++i) // what one round of events asks for comes in the next
-            QApplication::processEvents();
+        settleLayout();
         return width();
     };
     for (const bool all : {true, false}) {

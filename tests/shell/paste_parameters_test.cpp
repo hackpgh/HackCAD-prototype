@@ -1,4 +1,5 @@
 // Pasting a set of parameters: the question, what each answer does, and what is refused (R-PRM-011 TC-3, DLG-PARAM-03).
+#include "dialogs.h"
 #include "left_behind.h"
 #include "parameters.h"
 #include "paste_parameters_dialog.h"
@@ -11,7 +12,6 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QRadioButton>
-#include <QTimer>
 #include <QtTest>
 
 #include <functional>
@@ -53,21 +53,14 @@ QRadioButton *choice(const QWidget &dialog, const QString &text) {
 
 // Pastes and does something in the dialog; false when the dialog never came.
 bool withDialog(Project &project, const QString &set, const std::function<void(PasteParametersDialog &)> &act, bool *added = nullptr) {
-    bool came = false;
-    QTimer::singleShot(0, qApp, [&] {
-        if (auto *dialog = qobject_cast<PasteParametersDialog *>(QApplication::activeModalWidget())) {
-            came = true;
-            act(*dialog);
-            if (dialog->isVisible())
-                dialog->reject();
-        }
-    });
-    QString problem;
-    const bool done = pasteParameters(project, set, &problem, nullptr);
-    if (added)
-        *added = done;
-    QCoreApplication::processEvents();
-    return came;
+    return dialogCame<PasteParametersDialog>(
+        [&] {
+            QString problem;
+            const bool done = pasteParameters(project, set, &problem, nullptr);
+            if (added)
+                *added = done;
+        },
+        act);
 }
 
 } // namespace

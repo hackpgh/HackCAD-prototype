@@ -1,6 +1,7 @@
 // The Dimension tool and the labels of sizes (SCR-SKETCH-04): the field for a value on its label, what is seen before that, the four
 // angles between two lines, the looks of a label and its menu.
 #include "screen_states.h"
+#include "sketch_window.h"
 
 #include "left_behind.h"
 #include "project.h"
@@ -35,16 +36,11 @@ void openDimension(Opened &opened, const QString &state) {
     runCommand(project, "set_units", R"({"units":"mm"})");
     runCommand(project, "create_part", R"({"name":"Bracket"})");
     addParameter(project, "t", "4 mm");
-    if (!runCommand(project, "add_sketch", R"({"part":"part-1","entities":[)" + shapes + R"(],"constraints":[)" + rules + "]}"))
+    auto window = openSketchWindow(opened, shapes, rules);
+    if (!window)
         return;
-    auto window = std::make_unique<StartWindow>(project, *opened.settings);
-    window->resize(1440, 900);
-    window->show();
     auto &view = window->viewport();
     auto &mode = window->frame().sketchMode();
-    mode.open(u"sketch-1"_s);
-    if (!QTest::qWaitFor([&] { return !view.isMoving(); }))
-        return;
     const auto send = [&](QEvent::Type type, const QPointF &at, Qt::MouseButton button, Qt::MouseButtons down) {
         QMouseEvent event(type, at, view.mapToGlobal(at), button, down, {});
         QApplication::sendEvent(&view, &event);

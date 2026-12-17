@@ -215,8 +215,7 @@ void ViewportNamesTest::escKeepsTheText() {
     QCOMPARE(on.fields()[0]->text(), u"=grid"_s);
     QVERIFY(add(on.project, "grid", "12 mm")); // somebody makes it in the panel
     on.mouse(QEvent::MouseMove, on.at(30, 20), Qt::NoButton, Qt::NoButton);
-    on.window.activateWindow();
-    QVERIFY(QTest::qWaitForWindowActive(&on.window));
+    QVERIFY(windowHasKeys(on.window));
     on.fields()[0]->setFocus();
     on.press(Qt::Key_Return);
     QCOMPARE(on.reason(), QString());

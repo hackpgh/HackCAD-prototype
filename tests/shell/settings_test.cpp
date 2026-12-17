@@ -1,4 +1,5 @@
 // The settings (DLG-SHELL-03), the project types of the space folder (R-TYPE-002) and the camera (R-VIEW-002.C2).
+#include "dialogs.h"
 #include "settings_dialog.h"
 #include "start_window.h"
 #include "viewport.h"
@@ -256,14 +257,12 @@ void SettingsTest::theMenuOpensIt() {
     QCOMPARE(action->shortcut(), QKeySequence(Qt::CTRL | Qt::Key_Comma));
     QVERIFY(action->isEnabled());
     QStringList pages;
-    QTimer::singleShot(0, &window, [&] {
-        auto *dialog = QApplication::activeModalWidget();
-        const auto *list = dialog->findChild<QListWidget *>(u"settingsPages"_s);
+    QVERIFY(dialogCame([action] { action->trigger(); }, [&](QDialog &dialog) {
+        const auto *list = dialog.findChild<QListWidget *>(u"settingsPages"_s);
         for (int row = 0; row < list->count(); ++row)
             pages << list->item(row)->text();
-        dialog->close();
-    });
-    action->trigger();
+        dialog.close();
+    }));
     QCOMPARE(pages, (QStringList{u"Appearance"_s, u"Navigation"_s, u"Learning"_s, u"Files"_s}));
 }
 

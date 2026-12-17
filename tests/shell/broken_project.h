@@ -32,7 +32,7 @@ inline bool openRenamed(Project &project, const std::string &from, const std::st
     if (!project.save(QString::fromStdString(path)))
         return false;
     put(path, with_other_names(opened(bytes_of(path)), "sketch-1", from, to));
-    return project.open(QString::fromStdString(path)) && project.waitForRebuild();
+    return project.open(QString::fromStdString(path)) && rebuilt(project);
 }
 
 // A block with a sketch on its right side, whose line has been drawn again since: the same side is the likely one.
