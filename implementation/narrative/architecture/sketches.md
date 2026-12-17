@@ -33,6 +33,7 @@ flowchart TD
 | `src/render/drawing.h` | `Drawing`: lines, arcs and filled shapes on a plane, as a layer of the 3D view; the grid |
 | `src/shell/sketch_mode.h` | `SketchMode`: picking, the open sketch, the camera, and the way out |
 | `src/shell/sketch_helpers.h` | `SketchHelpers`: all that the mode keeps in the view, and [the rule](#who-deletes-what) for what joins it |
+| `src/shell/sketch_tool.h` | `SketchTool`: what every [family of tools](#families-of-tools) offers to the mode |
 | `src/shell/sketch_canvas.h` | `SketchCanvas`: what an open sketch looks like, and `straightOn()` for the camera |
 | `src/shell/sketch_bar.h` | The toolbar of the sketch with Finish sketch, and the banner of a lost face |
 | `src/shell/sketch_offer.h` | The pop-over with the offers |
@@ -107,7 +108,7 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 ## The open sketch
 
 `SketchMode` is the lowest [layer of the 3D view](viewport.md#layers); `SketchPicks`, `SketchMarks` with `SketchConstrain`, `SketchTools`, `SketchEdits` and `SketchProject` lie above it. Each is asked by the view itself.
-`SketchMode::share()` says which of them are shown: none while a place is picked, and not the drawing tool while T is held.
+`SketchMode::share()` says which of them are shown: none while a place is picked, and only the one on top while it has a tool on, as `SketchEdits` has while T is held.
 
 - **Camera.** It turns until the plane is seen straight on, also from a [tilted](viewport.md#free-rotation) view, with the clicked place in sight. Afterwards the former view comes back, with its tilt.
   Meanwhile zoom, pan, orbit, the view cube and the axis widget work as always. With reduced motion it cuts.
@@ -117,6 +118,27 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 - **Ways in.** A double click on a sketch in the model tree or the timeline, or Enter there. Both mark the open one.
 
 Undo works while a sketch is open. When the sketch itself is undone, the mode ends.
+
+### Families of tools
+
+The tools of an open sketch come in four families: `SketchEdits` (Offset, Trim, Fillet, Mirror), `SketchTools` (the shapes), `SketchDimension` and `SketchProject`.
+Each implements `SketchTool`, and `SketchMode` knows them only through it and the list `SketchHelpers::tools()`, in this order:
+
+| Order | Family | Takes the selection | On top |
+|---|---|---|---|
+| 1 | `SketchEdits` | Yes, the whole shapes in the order of the sketch | Yes: Trim with T held hides the others |
+| 2 | `SketchTools` | No | No |
+| 3 | `SketchDimension` | Yes, shapes and points; the sizes can still be changed until something is clicked | No |
+| 4 | `SketchProject` | It lets go of it | No; Enter does what Esc does |
+
+- **Which tool.** The first family with a tool on names the tool and the hint. Only one is on at a time, except Trim held over a tool that draws, which comes first.
+- **A tool is picked.** `SketchMode::useTool()` asks `familyOf()` for the one that `has()` it and switches the others off, from the last to the first. When that family takes the selection, the mode collects it, clears the picks and gives it to `use()`.
+- **Esc and Enter** go to each family in turn, until one takes them (I2 of SCR-SKETCH-01): the order decides what they do. Enter goes to the conflict card first, and `SketchDimension::enter()` finishes the field on a label even while its tool is off, so it comes after the families that draw.
+- **The sketch.** Opening, reading and leaving give every family the sketch, or none, in the order of the list.
+
+A new family is a class that implements `SketchTool` and has the signals `changed()` and `said()`; a member of `SketchHelpers` below what it uses, and one line `add()` in its constructor, in the place of the order that Esc and Enter need; its buttons in `sketch_bar.cpp`; and its files in `CMakeLists.txt`.
+`SketchMode` does not change: `tests/shell/viewport_family_test.cpp` adds a family that the mode does not know, and its tool is switched on and off, named, hinted, given the selection, Esc, Enter and the sketch.
+Before, `sketch_mode.cpp` named the families on 58 lines, in the constructor and eleven functions: `tool()`, `hint()`, `useTool()`, `enter()`, `escape()`, `share()`, `shareKeys()`, `open()`, `read()`, `leave()` and `pickFace()`. It still names two of them on 4 lines, for what only they do: a projected edge gets a new source or loses its link, an outline that crosses itself is shown only while no shape is begun, and T works only while no shape is being drawn.
 
 ### Who deletes what
 

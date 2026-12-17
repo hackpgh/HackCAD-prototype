@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.19
+spec_version: 0.10.20
 status: draft
 updated: 2026-12-16
 page_id: ARCH.1
@@ -803,6 +803,8 @@ Things that belong to the operating system also live here: file dialogs, the cre
 
 What a feature adds to the window is a mode: one class that answers what the hint bar and the properties panel say while it works, which bar it brings, what Esc does for it and what it adds to the search and the menus, and one line where the window builds its modes. The window and its frame ask whichever modes are registered, and a mode that goes away takes itself off the window, so a new feature changes none of the window's own code.
 
+Inside the open sketch (P6) the tools come in families, the tools that draw, the edits, Dimension and Project, and each family implements one interface, `SketchTool` (`sketch_tool.h`): whether a tool is one of its own, which is on, switching it on or off, Esc, Enter, the hint, the sketch it works in and whether it takes the selection. The sketch mode keeps them in one ordered list and asks them in turn, so the order decides what Esc and Enter do; a new family adds itself to that list and changes none of the mode's own code.
+
 The cards (P9) are the conflict card (`sketch_clash_card.*`, R-SKT-023 and R-SKT-024), the repair card (`repair_card.*`, `repair_mode.*`, R-HIST-006) and the strip with its Fix button (`rebuild_mode.*`, R-HIST-003); the label of the bottom view and its ghosts of the top come from `bottom_view.*` (R-VIEW-004), whose search runs on a thread of its own and whose result is dropped when the scene has changed since. The model that the shell shows is held by `project.*`, which alone copies what the core's events say; the core's rebuild thread wakes it with `hc_on_rebuild`, and the window reads the events on its own thread.
 
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
@@ -936,6 +938,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.20 | 2026-12-16 | as built (#181): the families of sketch tools implement one interface, SketchTool, and the sketch mode asks them in one ordered list |
 | 0.10.19 | 2026-12-16 | as built (#187): the tests of the document store are three files, and the random walk takes its changes from one file per module in tests/core/walks/ |
 | 0.10.18 | 2026-12-16 | as built (#186): each core module offers its commands and views as tables, joined from the list of modules in src/core/modules.cpp |
 | 0.10.17 | 2026-12-16 | as built (#180): the commands and views of sketches share their argument helpers and their opening |
@@ -959,6 +962,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.19 | 2026-12-16 | as built (#187): the tests of the document store are three files, and the random walk takes its changes from one file per module in tests/core/walks/ |
 | 0.10.18 | 2026-12-16 | as built (#186): each core module offers its commands and views as tables, joined from the list of modules in src/core/modules.cpp |
 | 0.10.17 | 2026-12-16 | as built (#180): the commands and views of sketches share their argument helpers and their opening |
 | 0.10.16 | 2026-12-16 | as built (#184): what several tests do alike is shared in test fixtures (app window, dialogs, waiting, sketch window, command work) instead of copied |
