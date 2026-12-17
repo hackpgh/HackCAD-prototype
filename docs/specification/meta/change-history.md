@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.35 | 2026-12-17 | `REQ.FEAT`, `REQ.PRM` | Extrude and push-pull as built: the body a join, cut or intersect works on, distances with units and formulas, a minus as the other direction, a parameter made with =name, matching slots cut in one step, a fraction with a unit as one number (#29) |
 | 0.10.34 | 2026-12-17 | `REQ.SKT` | as built (#25): R-SKT-032 and R-SKT-033 as built, tests in Qt Test |
 | 0.10.33 | 2026-12-17 | `REQ.APP` | R-APP-007 as built (#218): recovery copies go over the space of the copy before the last |
 | 0.10.32 | 2026-12-17 | `ARCH.1` | A-UI-1 prose as built (#222): the repair card and the conflict card derive from FloatingCard |

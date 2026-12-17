@@ -6,8 +6,8 @@ verifies: [C2, C3, C4]
 
 Qt Test.
 
-**Given** the router table sketch with two 3/4 in slots.
+**Given** a block 40 × 20 × 10 mm with a sketch on its top of two round slots of radius 3 mm.
 
-**When** one slot is clicked, E pressed, Yes clicked, −3/8 in typed and Enter pressed; later one slot is made 1 in wide.
+**When** one slot is clicked after E, Yes clicked, Cut chosen, −3/8 in typed and Enter pressed; later the other slot is given a radius of 4 mm.
 
-**Then** the card reads "Select the matching one too?"; both slots are 3/8 in deep in one step; after the change both are still cut. A second run without an answer, typing at once, closes the card and cuts one slot.
+**Then** the card reads "Select the matching one too?"; both slots are 3/8 in deep in one step; after the change both are still cut, the second at its new size. A second run without an answer, typing at once, closes the card and extrudes one slot.

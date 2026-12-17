@@ -171,6 +171,9 @@ camera, and the selection and the undo list belong to the project, so a change o
 
 From 1440 px, times the [interface scale](#interface-scale), the panels are beside the view; their edges can be dragged and the widths are remembered. Below that, rails with icons remain, and a
 panel opens over the view. It has a window of its own then, because the [3D view](viewport.md) would cover it otherwise.
+A tool whose fields are in the properties (Extrude) opens that panel over the view when something is picked, and again when the window has
+become narrow, which closes the panels (`PanelArea::narrowChanged`, #29). `appearance_test` does not count what such a panel covers, the buttons
+of the view and the hint, as lying under its controls.
 
 Window place, panel widths and the last ten projects are kept in the [settings](units-and-types.md). A window whose screen is gone comes back on
 one that is there.

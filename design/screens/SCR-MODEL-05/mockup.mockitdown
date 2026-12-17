@@ -24,11 +24,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
       FormRow("Start:") { ComboBox(items: ["On the sketch", "Offset"], currentText: "On the sketch"); Callout(4) }.id("E4")
       FormRow("Taper:") { LineEdit("0°"); Callout(5) }.id("E5")
     }
-    VStack(alignment: .leading, spacing: 5) {
-      HStack(spacing: 8) { Text("Operation:"); Callout(6) }
-      SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "New body")
+    FormLayout {
+      FormRow("Operation:") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "New body"); Callout(6) }.id("E6")
     }
-    .id("E6")
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 8) { Text("Socket").bold(); Callout(7) }
       FormLayout {

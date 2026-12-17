@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Parameters and variants"
-spec_version: 0.10.10
+spec_version: 0.10.35
 status: draft
-updated: 2026-12-16
+updated: 2026-12-17
 page_id: REQ.PRM
 ---
 
@@ -359,12 +359,14 @@ Other parts of the project, such as the baseplate, can be ticked to go along onc
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.10.10 | 2026-12-16 | as built (#22): keys of a new row, order and groups in the menu, what stays when the panel closes; only Variants and the links to profiles still wait |
 | 0.9.1 | 2026-12-15 | as built (#23): scopes, outside values and sets of parameters, with the panel and the paste window |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-5 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.1 | 2026-12-15 | as built (#159): formulas and chains of any length on a small stack, at most 100 nested brackets or signs, long loops named in short |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.10 | 2026-12-16 | as built (#22): keys of a new row, order and groups in the menu, what stays when the panel closes; only Variants and the links to profiles still wait |
 | 0.9.1 | 2026-12-15 | as built (#23): scopes, outside values and sets of parameters, with the panel and the paste window |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-5 does not judge times in the simulator |
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |

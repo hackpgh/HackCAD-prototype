@@ -1148,7 +1148,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **Kind:** — · **Use cases:** [UC-MODEL-01](#uc-model-01) · **Status:** draft
 
-**Purpose.** One panel serves Extrude and Push-pull. On a sketch region it makes a new solid; on a face of a body it moves that face. All tools of the Model tab share its frame: fields in the right panel, the main value floating in the viewport, OK and Cancel in the same place.
+**Purpose.**
+
+One panel serves Extrude and Push-pull. On a sketch region it makes a new solid; on a face of a body it moves that face. All tools of the Model tab share its frame: fields in the right panel, the main value floating in the viewport, OK and Cancel in the same place.
+
+**As built (#29).** The panel stands in the properties; in a window narrower than 1440 px it opens over the view once something is picked, and the first Esc closes it. Regions are picked after E, or a face is selected before it; a face shows only the distance. The operation is a drop-down, small beside the other fields, and the taper a field of degrees. A step that cannot be built is taken back and its reason stands under the distance (S3, S6), without a red ghost and without the action "Turn the direction round"; a minus in the distance turns it round. The arrow and the floating value in the view (E8), the ghost (E9, S2, S4), the socket (E7) and the switch from Join to Cut by dragging (I3) are not built yet.
 
 **Mockup.**
 
@@ -1179,11 +1183,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
       FormRow("Start:") { ComboBox(items: ["On the sketch", "Offset"], currentText: "On the sketch"); Callout(4) }.id("E4")
       FormRow("Taper:") { LineEdit("0°"); Callout(5) }.id("E5")
     }
-    VStack(alignment: .leading, spacing: 5) {
-      HStack(spacing: 8) { Text("Operation:"); Callout(6) }
-      SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "New body")
+    FormLayout {
+      FormRow("Operation:") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "New body"); Callout(6) }.id("E6")
     }
-    .id("E6")
     VStack(alignment: .leading, spacing: 8) {
       HStack(spacing: 8) { Text("Socket").bold(); Callout(7) }
       FormLayout {
@@ -1223,7 +1225,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Direction | One side, Symmetric, Two distances | Two distances adds a second field. |
 | Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face. |
 | Taper | angle, default 0° | + leans the sides in, − leans them out. |
-| Operation | New body, Join, Cut, Intersect | preselected from the drag direction and shown by its icon on the value. |
+| Operation | New body, Join, Cut, Intersect, in a drop-down | preselected from the drag direction and shown by its icon on the value. |
 | Socket | section with "Part it holds", Depth and Fit | empty by default. |
 | Arrow and floating value | on the region in the viewport | drag, or type to replace the value. |
 | Ghost | dashed translucent blue shape of the result | follows every input. |
@@ -1236,7 +1238,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - entry: E, or Push-pull or Extrude on the toolbar, with a region or face selected.
 - Tab moves to the next field; typing replaces the value; clicking empty space never commits.
 - dragging into the body switches Join to Cut; dragging out switches back; an operation picked by hand is not changed by dragging.
-- Enter or OK commits and selects the new step; Esc cancels the tool.
+- Enter or OK commits and selects the new step; Esc cancels the tool, after it has closed the properties where they lie over the view in a narrow window.
 
 ### SCR-MODEL-06 Fillet and Chamfer { #scr-model-06 }
 

@@ -16,12 +16,15 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.10.15 | 2026-12-16 | #24 |
 
-## Partly implemented (25)
+## Partly implemented (28)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-17 | #218 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
+| R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
+| R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
+| R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
@@ -46,7 +49,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (289)
+## Not started (286)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -181,9 +184,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FAB-002 | Reference bodies stay out of everything that is made | — | 0.2.0 |  |  |
 | R-FAB-003 | Export by process | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
-| R-FEAT-002 | Extrude regions with direction, start, taper and operation | — | 0.2.0 |  |  |
-| R-FEAT-003 | Push or pull a face and record it as a step | — | 0.2.0 |  |  |
-| R-FEAT-004 | Offer to take the matching regions too | — | 0.2.0 |  |  |
 | R-FEAT-005 | Revolve a profile | — | 0.2.0 |  |  |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | — | 0.2.0 |  |  |
 | R-FEAT-007 | Blend two or more profiles with a loft | — | 0.2.0 |  |  |
@@ -368,7 +368,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-HIST-004 | Name faces and edges by how they were made | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
-| R-PRM-001 | Names, values and formulas | 0.8.1 | 0.8.1 | 2026-12-15 | #159 |
+| R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |
 | R-PRM-005 | The Parameters panel | 0.10.10 | 0.10.10 | 2026-12-16 | #22 |

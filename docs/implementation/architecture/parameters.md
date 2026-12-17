@@ -58,6 +58,8 @@ flowchart TD
   unit that its plain numbers count in. `exposed` marks a setting that other parts may read. `last` is the last value of a formula that
   has none now. Files from before there were part scopes hold only `document` and open unchanged. A feature keeps `formulas` beside its `params`. The value of a parameter is not in the file;
   it is worked out when the file is opened.
+- **A fraction with a unit is one number** (R-PRM-001 C5, #29). `1/2 in` and `-3/8 in` are read as 12.7 mm and −9.525 mm before anything else; `1 1/2 in` is 38.1 mm. With spaces round the stroke, `3 / 2 in`, it is a division of a plain number by a length and refused.
+- **A size that may be below 0.** The extrude's offset and the distances of its One side and of a push-pull are `either_way` in the registry of steps: a minus there is the other direction, not a wrong value.
 - **Kinds.** Length in mm, angle in degrees, plain number, yes or no. A plain number beside a length, or alone in a length field, is a
   length in the unit it was typed in. A plain-number parameter that is the whole formula of a length becomes a length.
 - **Changing the units** touches no formula. A field shows `2 mm` for a `2` that was typed in a millimetre project.
@@ -186,7 +188,7 @@ only keeps that place out of the list of other uses; the host then calls `setFor
   and as a length in other units in another: no single text would keep every size.
 - **From the first changed step on** (R-PRM-003.C5) is the work of the [evaluator](rebuilding.md): a changed parameter computes only the steps whose values it changes, and those after them. TC-3 checks both with extrudes.
 - **A preview of the model** while somebody types is there only for a shape that is being drawn (R-PRM-006 C3).
-- **Going to a use** selects the body of an extrude. Its field can be shown when there is a dialog for it (#29, R-PRM-008 C3).
+- **Going to a use** selects the body of an extrude. Its field in the Extrude panel is not opened by it yet (R-PRM-008 C3).
 - **Offset with a formula.** The copy goes to the side that a positive number means; a formula that comes to less than 0 is refused.
 - **Remove group** means taking its parameters out of it; none is deleted.
 - **Two ways to write inches.** The field gives the other system in decimals, `0.75 in`; `LengthField` and the status bar still give

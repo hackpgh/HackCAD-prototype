@@ -8,6 +8,6 @@ Qt Test.
 
 **Given** the box, with its top selected.
 
-**When** E is pressed, 5 typed, Enter pressed; the distance is right-clicked and Make parameter chosen with the name lift.
+**When** E is pressed, =lift typed, 5 given in the dialog for the new name, and Enter pressed.
 
-**Then** one step "Push-pull 1 · lift = 5" is in the history, and lift is in the Parameters panel.
+**Then** one step Push-pull 1 is in the history, the top is 5 mm higher, lift is in the Parameters panel with 5, used by that step, and one undo removes both.

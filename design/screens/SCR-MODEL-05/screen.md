@@ -2,15 +2,15 @@
 id: SCR-MODEL-05
 title: Extrude and Push-pull
 status: active
-version: 0.4.0
-rev: 1
+version: 0.8.17
+rev: 2
 area: MODEL
 maturity: draft
 serves: [F-FEAT-1, F-FEAT-2 (E8 E9 S2 S3 S4 I3 I4), F-FEAT-8 (E7)]
 satisfies: [F-FEAT-1.AC1, F-FEAT-1.AC2, F-FEAT-1.AC3, F-FEAT-1.AC4, F-FEAT-2.AC1, F-FEAT-2.AC2, F-FEAT-2.AC3, F-FEAT-2.AC4, F-FEAT-2.AC5]
 source: [SRC-15#p10, SRC-15#p36, SRC-16#p5, SRC-16#p6, SRC-16#p12, SRC-18#p23, SRC-18#p24, SRC-20#p9, SRC-27#p7, SRC-27#p10]
-hash: dc594d3e7d77
-pins: [definition@0.3.2, design@0.4.8]
+hash: bcb34c43e9e0
+pins: [definition@0.4.6]
 ---
 
 E1: Profile | picked regions or faces | "2 regions", with a cross to clear.
@@ -18,7 +18,7 @@ E2: Distance | value field; "To face" beside it | accepts numbers, units, expres
 E3: Direction | One side, Symmetric, Two distances | Two distances adds a second field.
 E4: Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face.
 E5: Taper | angle, default 0° | + leans the sides in, − leans them out.
-E6: Operation | New body, Join, Cut, Intersect | preselected from the drag direction and shown by its icon on the value.
+E6: Operation | New body, Join, Cut, Intersect, in a drop-down | preselected from the drag direction and shown by its icon on the value.
 E7: Socket | section with "Part it holds", Depth and Fit | empty by default.
 E8: Arrow and floating value | on the region in the viewport | drag, or type to replace the value.
 E9: Ghost | dashed translucent blue shape of the result | follows every input.
@@ -32,5 +32,5 @@ S6: cut without contact: "Nothing to cut here · Turn the direction round".
 I1: entry: E, or Push-pull or Extrude on the toolbar, with a region or face selected.
 I2: Tab moves to the next field; typing replaces the value; clicking empty space never commits.
 I3: dragging into the body switches Join to Cut; dragging out switches back; an operation picked by hand is not changed by dragging.
-I4: Enter or OK commits and selects the new step; Esc cancels the tool.
+I4: Enter or OK commits and selects the new step; Esc cancels the tool, after it has closed the properties where they lie over the view in a narrow window.
 A1: every field has a label and a unit for screen readers; the result is announced: "Extrude 2 added, 12 mm".

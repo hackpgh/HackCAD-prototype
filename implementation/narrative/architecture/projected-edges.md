@@ -112,7 +112,7 @@ The time of `refresh()` does not include making the body.
 
 ## Known limits
 
-- **Only edges of blocks.** A document holds only extruded rectangles until issue 29. Round holes, pipes and divided edges are tested with bodies that the tests make.
+- **Tested on blocks.** Since #29 an extrude makes any region of a sketch, so round holes come from the app; the tests of this page still use blocks, and pipes and divided edges bodies that the tests make.
 - **Features that use a sketch (issue 29):** `follow_sources()` asks whether the source feature itself changed. It must then also ask for the features that this one is made from. `depends_on()` already follows them.
 - **Under the pointer.** The model's own edge lies beneath the projected one. While the pointer is on it or on its face, its highlight fills the gaps between the dashes; the mark of the link stays.
 - **In a narrow window at 200 %** the hint about lost edges is cut at its end, with "…".

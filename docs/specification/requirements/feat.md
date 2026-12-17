@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.3.3
+spec_version: 0.10.35
 status: draft
-updated: 2026-12-14
+updated: 2026-12-17
 page_id: REQ.FEAT
 ---
 
@@ -22,7 +22,7 @@ page_id: REQ.FEAT
 
 **Requires:** R-FEAT-001, R-HIST-004
 
-**Requirement.** One step can extrude several closed regions or flat faces. The distance goes to one side, to both sides equally (the typed value is the total), or to each side separately; or the shape ends at a picked face and follows it. It can start at an offset from the sketch. The sides can lean by −45° to +45° (assumed limits); a positive taper leans them in. The result makes a new body, joins, cuts, or keeps the overlap, on every body it touches unless the member picks some. After a join, faces in one plane become one face. Errors are given when there is nothing to join or cut, when the taper closes the shape before its end ("the sides meet before 26 mm"), and when the end face is not met. Every field takes a number with unit, an expression or a parameter.
+**Requirement.** One step can extrude several closed regions or flat faces. The distance goes to one side, to both sides equally (the typed value is the total), or to each side separately; or the shape ends at a picked face and follows it. It can start at an offset from the sketch. The sides can lean by −45° to +45° (assumed limits); a positive taper leans them in. The result makes a new body, joins, cuts, or keeps the overlap, with one body: the one named, else the body the sketch is drawn on, else the last body of the part (as built, #29; working on every body it touches is left for later). After a join, faces in one plane become one face. Errors are given when there is nothing to join or cut, when the taper closes the shape before its end ("the sides meet before 26 mm"), and when the end face is not met. Every distance takes a number with unit, an expression or a parameter; a minus on One side turns the direction round, so "−3/8 in" on a face cuts into it. The taper is a plain number of degrees.
 
 **Rationale.** These options are those of the reference guide (SRC-18#p23). The tutorials use the offset start (carriage), the taper (case) and New body, Join and Cut.
 
@@ -441,6 +441,8 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |

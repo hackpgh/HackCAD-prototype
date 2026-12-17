@@ -69,10 +69,13 @@ No test sleeps. `evals::Gate` holds a step until the test opens it, and `set_pro
 
 ## Steps, keys and the cache
 
-`plan_of()` turns the document into bodies and their steps. Today every extrude is a body with one step. `registry()` names the types of steps; each `StepType` is a pure
-function with a version, the settings of its feature that are lengths (`sizes`) and where its step goes in the plan (`place`). A feature makes a step when its type is in the
+`plan_of()` turns the document into bodies and their steps. A New body extrude starts a body; an extrude that joins, cuts or intersects and a push-pull are further steps of
+the body they work on (#29). `registry()` names the types of steps; each `StepType` is a pure
+function with a version, the settings of its feature that are lengths (`sizes`, of which `either_way` may be below 0), what else it takes from its feature (`read`: regions,
+faces, the body it goes onto and the bodies it `uses`) and where its step goes in the plan (`place`). A feature makes a step when its type is in the
 registry: `plan_of()` works out each of those lengths from its formula into the step's values in mm (when several cannot be, the step tells of the first) and hands the step to
-`place`; `own_body()` makes it a body of its own, as for the extrude. `params::size_of()` reads the same `sizes`, so a parameter or an edit in place can give each of them, and
+`place`; `own_body()` makes it a body of its own, `onto_body()` a step after those of the body it names, and the extrude's own place picks one of the two by its operation. The
+keys of the bodies a step uses are part of its key, so a cut is computed again when the tool body changes. `params::size_of()` reads the same `sizes`, so a parameter or an edit in place can give each of them, and
 the extrude's commands take formulas for them (#224). To add a type, write the function and register it with its sizes and its place; neither `plan.cpp` nor `sizes.cpp`
 names a type. `eval_plan.every_type_states_its_sizes_and_where_its_step_goes` fails by the type's name when an entry has no `place`, or when its function reads a setting
 that `sizes` leaves out. It returns a `Solid`: the shape and [the names of its faces](naming.md#what-a-new-type-of-step-supplies).
@@ -106,7 +109,8 @@ window stays usable and can save, but no further shape appears, and ending the a
 |---|---|
 | `src/core/eval/key.h` | `Hasher` and SHA-256 |
 | `src/core/eval/cache.h` | `Solid`, `Kept` and the `Cache` |
-| `src/core/eval/steps.h` | `Step`, the registry of types (`StepType`: version, function, `sizes`, `place`), `run()`, which contains exceptions, and the probe for tests |
+| `src/core/eval/steps.h` | `Step`, the registry of types (`StepType`: version, function, `sizes`, `place`, `read`, `either_way`), `run()`, which contains exceptions, and the probe for tests |
+| `src/core/eval/model_steps.*`, `model_reads.cpp` | The functions, places and reads of the two types of the Model tab, `extrude` (version 3) and `push_pull` (version 1) |
 | `src/core/eval/plan.h` | From a document to bodies and steps |
 | `src/core/eval/evaluator.h` | `evaluate()`: states, last good shapes, meshes, and `advice()` |
 | `src/core/eval/worker.h` | The thread, the jobs and their events |
@@ -141,6 +145,6 @@ started, the steps fail with that reason. All tests of this page pass under Node
 - **R-HIST-001.C8:** under 1 s for 50 steps holds on a fast Mac with little to spare. On the hardware floor it is probably not met; no such runner exists.
 - **Some shapes are still computed on the thread of the window** (R-HIST-002.C1): finding the plane of a sketch on a face, and following projected edges, ask for the one body they need. It comes from the
   shared cache when it was built before. For blocks that is below a millisecond; with costly steps it will be felt, and belongs on the thread then.
-- **One step per body.** Nothing but an extrude makes a shape yet, so chains, waiting steps, suppressing and steps "to check" are tested with steps made for the tests. Only a sketch can be "to check" in the app. No command switches a step off.
+- **Short chains.** Extrudes and push-pulls are the only steps that make shapes, so waiting steps, suppressing and steps "to check" are tested with steps made for the tests. Only a sketch can be "to check" in the app. No command switches a step off.
 - **No previews** (A-EVAL-1 P2) and no shape cache in the project file (U6).
 - A mesh in another fineness than that of the screen is made on the thread of the caller.

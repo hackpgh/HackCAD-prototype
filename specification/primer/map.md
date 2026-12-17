@@ -212,9 +212,9 @@ R-FAB-002 | requirements | active | 0.2.0 r0 | REQ.FAB | Reference bodies stay o
 R-FAB-003 | requirements | active | 0.2.0 r0 | REQ.FAB | Export by process
 R-FAB-004 | requirements | active | 0.2.0 r0 | REQ.FAB | Filter the model tree by process
 R-FEAT-001 | requirements | active | 0.3.3 r1 | REQ.FEAT | Extrude a profile and make its mesh
-R-FEAT-002 | requirements | active | 0.2.0 r0 | REQ.FEAT | Extrude regions with direction, start, taper and operation
-R-FEAT-003 | requirements | active | 0.2.0 r0 | REQ.FEAT | Push or pull a face and record it as a step
-R-FEAT-004 | requirements | active | 0.2.0 r0 | REQ.FEAT | Offer to take the matching regions too
+R-FEAT-002 | requirements | active | 0.10.35 r1 | REQ.FEAT | Extrude regions with direction, start, taper and operation
+R-FEAT-003 | requirements | active | 0.10.35 r1 | REQ.FEAT | Push or pull a face and record it as a step
+R-FEAT-004 | requirements | active | 0.10.35 r1 | REQ.FEAT | Offer to take the matching regions too
 R-FEAT-005 | requirements | active | 0.2.0 r0 | REQ.FEAT | Revolve a profile
 R-FEAT-006 | requirements | active | 0.2.0 r0 | REQ.FEAT | Sweep a profile along a path, also on a curved face
 R-FEAT-007 | requirements | active | 0.2.0 r0 | REQ.FEAT | Blend two or more profiles with a loft
@@ -306,7 +306,7 @@ R-MOT-012 | requirements | active | 0.2.0 r0 | REQ.MOT | Suggest lengths and Mak
 R-MOT-013 | requirements | active | 0.2.0 r0 | REQ.MOT | Mirror a mechanism
 R-MOT-014 | requirements | active | 0.2.0 r0 | REQ.MOT | Cam, bevel and worm generators
 R-MOT-015 | requirements | active | 0.2.0 r0 | REQ.MOT | Moving weight against the spring range
-R-PRM-001 | requirements | active | 0.8.1 r1 | REQ.PRM | Names, values and formulas
+R-PRM-001 | requirements | active | 0.10.35 r2 | REQ.PRM | Names, values and formulas
 R-PRM-002 | requirements | active | 0.2.0 r0 | REQ.PRM | Units mix freely
 R-PRM-003 | requirements | active | 0.8.6 r3 | REQ.PRM | Values follow each other, and loops are refused
 R-PRM-004 | requirements | active | 0.2.0 r0 | REQ.PRM | Rename and delete without breaking uses
