@@ -31,7 +31,8 @@ flowchart TD
 | `src/core/attach/views.h` | The views `sketch` and `sketch_face` |
 | `src/core/kernel/face.h` | `flat_face()` with origin and axes, `tangent_plane()` |
 | `src/render/drawing.h` | `Drawing`: lines, arcs and filled shapes on a plane, as a layer of the 3D view; the grid |
-| `src/shell/sketch_mode.h` | `SketchMode`: picking, the open sketch, the camera, and the way out |
+| `src/shell/sketch_placement.h` | `SketchPlacement`: [choosing a place](#choosing-a-place) for a new sketch or the open one, the offer, and `Target`/`targetAt()` for what a click lands on |
+| `src/shell/sketch_mode.h` | `SketchMode`: the open sketch, the camera, and the way out |
 | `src/shell/sketch_helpers.h` | `SketchHelpers`: all that the mode keeps in the view, and [the rule](#who-deletes-what) for what joins it |
 | `src/shell/sketch_tool.h` | `SketchTool`: what every [family of tools](#families-of-tools) offers to the mode |
 | `src/shell/sketch_canvas.h` | `SketchCanvas`: what an open sketch looks like, and `straightOn()` for the camera |
@@ -40,6 +41,27 @@ flowchart TD
 
 The sketch belongs to the active part: the one last chosen in the tree or the timeline, else the last one of the project. With more than one part the hint bar names it. A project
 without parts gets one together with the sketch, in the same undo step.
+
+### Choosing a place
+
+`SketchPlacement` asks where a sketch lies, for the tool Sketch (a new one) and for Pick another face (the open one, S7 of SCR-SKETCH-01). It is a [layer of the 3D view](viewport.md#layers) of its own, ranked under `SketchMode`, so the face or plane it lights is drawn below the shapes, and a click that no layer above takes comes to it.
+
+| `SketchMode` asks | `SketchPlacement` does |
+|---|---|
+| `isPicking()`, `isAttaching()` | Says whether a click is awaited, and whether for the open sketch |
+| `begin()`, `end()` | The tool Sketch starts (on the selected face, or it asks) and ends |
+| `pickFace(sketch)` | Asks for another face for the open sketch |
+| `stop()` | Asks for nothing more and closes the pop-over, when a sketch is opened or left, and for Esc |
+| `hint()`, `describe(attachment)` | The hint while it asks; where a sketch lies, for the properties |
+| `removeUnused(sketch)` | Undoes the sketch it made, when nothing was drawn and that was the last step; else deletes it |
+
+| It tells `SketchMode` | Then the mode |
+|---|---|
+| `placed(sketch, at)` | Opens the sketch it made, with the clicked point in sight |
+| `attached()` | Shares the moved sketch with its helpers and takes the keys |
+| `changed()` | Tells the window, which reads the hint again |
+
+It writes to the mode's `SketchNote` and shows the offered plane on the mode's `SketchCanvas`. `Target` and `targetAt()`, the face of the model or else the nearest origin plane under a place, are public, so that the next tools that ask for a face use them too.
 
 ## What the file says
 
@@ -107,7 +129,7 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 
 ## The open sketch
 
-`SketchMode` is the lowest [layer of the 3D view](viewport.md#layers); `SketchPicks`, `SketchMarks` with `SketchConstrain`, `SketchTools`, `SketchEdits` and `SketchProject` lie above it. Each is asked by the view itself.
+`SketchMode` is the lowest [layer of the 3D view](viewport.md#layers) but `SketchPlacement`; `SketchPicks`, `SketchMarks` with `SketchConstrain`, `SketchTools`, `SketchEdits` and `SketchProject` lie above it. Each is asked by the view itself.
 `SketchMode::share()` says which of them are shown: none while a place is picked, and only the one on top while it has a tool on, as `SketchEdits` has while T is held.
 
 - **Camera.** It turns until the plane is seen straight on, also from a [tilted](viewport.md#free-rotation) view, with the clicked place in sight. Afterwards the former view comes back, with its tilt.
@@ -158,8 +180,9 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 | `SketchProject` | The project, the view |
 | the action of Enter | The view |
 
+- **Choosing a place.** `SketchPlacement` is a child of the helpers, not a member, as it refers to the mode's note and canvas, which stay with the mode; it goes after the helpers' members, with the helpers. It deletes its pop-over.
 - **The view goes first.** `~Viewport()` deletes the helpers before anything of its own. The mode then has no sketch open and no helpers, says nothing, and opens nothing any more: `open()` and the tool Sketch do nothing.
-- **The mode goes first.** `~SketchMode()` deletes the pop-over and the helpers, so nothing of the sketch is left in the view. The helpers go before `SketchRules`, which refers to the project only and stays with the mode. What the rules tell the view ends with the helpers.
+- **The mode goes first.** `~SketchMode()` deletes `SketchPlacement` with its pop-over, then the helpers, so nothing of the sketch is left in the view. The helpers go before `SketchRules`, which refers to the project only and stays with the mode. What the rules tell the view ends with the helpers.
 - **The tools.** `ToolRegister::build()` is told who owns the functions it keeps, here the helpers, and drops them when the owner is deleted. It tells nobody, because its listeners may be half deleted themselves.
 - **The window.** The modes go before the tree, the timeline and the view: see [Modes](window.md#modes).
 

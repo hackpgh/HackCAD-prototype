@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.21 | 2026-12-16 | `ARCH.1` | As built (#188): choosing where a sketch lies is a layer of its own, SketchPlacement, that the sketch mode asks (A-UI-1) |
 | 0.10.20 | 2026-12-16 | `ARCH.1` | As built (#181): the families of sketch tools implement SketchTool and the sketch mode asks them in one ordered list (A-UI-1) |
 | 0.10.19 | 2026-12-16 | `ARCH.1` | A-TEST-1 as built: the tests of the document store in three files and a random walk with one file of changes per module (#187) |
 | 0.10.18 | 2026-12-16 | `ARCH.1` | Each core module offers its commands and views as tables, joined from the list of modules (#186) |

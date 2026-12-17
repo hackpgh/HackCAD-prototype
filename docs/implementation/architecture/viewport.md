@@ -228,7 +228,8 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 | `SketchTools` | Drawing shapes, and the [Dimension tool](dimensions.md) | The left button while such a tool is on, with Dimension the right one too; the keys of a typed size |
 | `SketchMarks` | [Marks of rules](sketch-rules.md#marks), the [labels of sizes](dimensions.md), the [arrows](sketch-rules.md#arrows), which take nothing, and the picker of rules | The left button on a mark, the right button on a shape, Space, Tab, F2, Alt with an arrow, the menu key and Delete, while no tool is on |
 | `SketchPicks` | Selecting and dragging shapes | The left button on a shape while no tool is on; Delete for points of splines |
-| `Sketch` | `SketchMode` | A click that says where a sketch lies |
+| `Sketch` | `SketchMode`: the open sketch | Nothing; it draws the shapes and the grid |
+| `SketchPlacement` | [Where a sketch lies](sketches.md#choosing-a-place) | A click that says where a sketch lies, while one is asked for; it lights the face or plane under the pointer below the shapes |
 | `BottomView` | [The view from below](#the-view-from-below) | Nothing; it is the lowest, so a sketch is drawn over its ghosts |
 | | The view itself | Everything else: the corner, the camera, and selecting in the model |
 
