@@ -97,8 +97,9 @@ bool ToolRegister::canUse(const Tool &tool) const { return (m_selected & ~tool.u
 
 void ToolRegister::showTool(const QString &id) {
     const auto &tool = m_tools[id];
-    // Extrude is called by what it does to a face.
-    auto name = id == QLatin1String("extrude") && m_selected == FlatFace ? tr("Push-pull") : tool.name;
+    // A tool may be called by what it does to flat faces (ToolWords::onFlatFaces).
+    const auto onFlatFaces = m_selected == FlatFace ? wordsOf(id).onFlatFaces : QString();
+    auto name = onFlatFaces.isEmpty() ? tool.name : onFlatFaces;
     tool.action->setIconText(name);
     tool.action->setText(name.replace(QLatin1Char('&'), QLatin1String("&&")));
     tool.action->setEnabled(tool.start && m_held.isEmpty() && (canUse(tool) || id == m_active));

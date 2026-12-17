@@ -331,6 +331,13 @@ std::vector<Vec> outline_of(const Walk &walk, const std::vector<std::size_t> &fa
     return points;
 }
 
+std::vector<Piece> pieces_of(const Walk &walk, const std::vector<std::size_t> &face) {
+    std::vector<Piece> pieces;
+    for (const auto half : face)
+        pieces.push_back({walk.entity(half).id, walk.curve(half), walk.from(half), walk.to(half)});
+    return pieces;
+}
+
 void name_entities(std::vector<std::string> &to, const Walk &walk, const std::vector<std::size_t> &face) {
     for (const auto half : face)
         if (const auto &id = walk.entity(half).id; std::find(to.begin(), to.end(), id) == to.end())
@@ -360,7 +367,7 @@ Regions regions(const Sketch &sketch) {
         if (!(areas[i] > 0))
             continue;
         region[i] = out.list.size();
-        Region found{name_of(walk, faces[i]), areas[i], {}, {outline_of(walk, faces[i])}};
+        Region found{name_of(walk, faces[i]), areas[i], {}, {outline_of(walk, faces[i])}, {pieces_of(walk, faces[i])}};
         name_entities(found.entities, walk, faces[i]);
         out.list.push_back(std::move(found));
     }
@@ -378,6 +385,7 @@ Regions regions(const Sketch &sketch) {
         auto &around = out.list[*region[*in]];
         around.area += areas[i];
         around.outlines.push_back(outline_of(walk, faces[i]));
+        around.pieces.push_back(pieces_of(walk, faces[i]));
         name_entities(around.entities, walk, faces[i]);
     }
     std::map<std::string, int> used;

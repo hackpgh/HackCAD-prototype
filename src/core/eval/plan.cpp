@@ -6,9 +6,12 @@
 
 #include "core/params/parameters.h"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <functional>
+#include <set>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -23,10 +26,14 @@ using NamesOf = std::function<const core::params::Names &()>;
 
 /** Works out one length of a feature, or says in the step why that cannot be done, unless it says so already. */
 void add_length(Step &step, const core::Feature &feature, const core::Part &part, const NamesOf &names_of,
-                const std::string &name) {
+                const std::string &name, bool either_way) {
     const auto formula = feature.formulas.find(name);
     if (formula == feature.formulas.end()) {
-        step.values.emplace(name, *feature.params.at(name).as<double>());
+        // A setting that a feature does not have is left out: not every extrude has a second distance.
+        const auto given = feature.params.find(name);
+        if (given != feature.params.end())
+            if (const auto *number = given->second.as<double>())
+                step.values.emplace(name, *number);
         return;
     }
     const auto refuse = [&](std::string why) {
@@ -38,7 +45,7 @@ void add_length(Step &step, const core::Feature &feature, const core::Part &part
         return refuse(": " + problem->reason);
     // The same limits as for a number that is typed. What is not greater is also no number.
     const auto length = std::get<core::params::Quantity>(value).value;
-    if (!(length > 0.001 && length <= 1e6)) {
+    if (!((either_way ? std::abs(length) : length) > 0.001 && std::abs(length) <= 1e6)) {
         std::array<char, 32> number{};
         std::snprintf(number.data(), number.size(), "%.6g", length);
         return refuse(std::string(" comes to ") + number.data() + " mm from its formula");
@@ -53,6 +60,28 @@ void own_body(Plan &plan, Step step, std::string_view part) {
     plan.bodies.push_back({std::move(id), std::string(part), {std::move(step)}});
 }
 
+void onto_body(Plan &plan, Step step, std::string_view part) {
+    const auto wanted = step.references.find("body");
+    for (auto &body : plan.bodies)
+        if (wanted != step.references.end() && body.id == wanted->second && body.part == part) {
+            body.steps.push_back(std::move(step));
+            return;
+        }
+    if (!step.problem)
+        step.problem = kernel::Failure{kernel::Error::lost_reference,
+                                       wanted == step.references.end() || wanted->second.empty()
+                                           ? std::string("It names no body to work on.")
+                                           : "The body " + wanted->second + " that it works on is not before it in this part."};
+    own_body(plan, std::move(step), part);
+}
+
+const Body *body_in(const Plan &plan, std::string_view id) {
+    for (const auto &body : plan.bodies)
+        if (body.id == id)
+            return &body;
+    return nullptr;
+}
+
 Plan plan_of(const core::Model &model, std::string_view only) {
     Plan plan;
     std::optional<core::params::Names> names; // made for the first formula
@@ -65,13 +94,26 @@ Plan plan_of(const core::Model &model, std::string_view only) {
     for (const auto &part : model.parts)
         for (const auto &feature : part->features) {
             const auto type = types.find(feature->type);
-            if (type == types.end() || (!only.empty() && feature->id != only))
+            if (type == types.end())
                 continue;
+            const auto &how = type->second;
             Step step{feature->id, feature->name, feature->type, {}, {}};
-            for (const auto &name : type->second.sizes)
-                add_length(step, *feature, *part, names_of, name);
-            type->second.place(plan, std::move(step), part->id);
+            for (const auto &name : how.sizes)
+                add_length(step, *feature, *part, names_of, name,
+                           std::find(how.either_way.begin(), how.either_way.end(), name) != how.either_way.end());
+            if (how.read)
+                how.read(step, *feature, model, plan, part->id);
+            how.place(plan, std::move(step), part->id);
         }
+    if (only.empty())
+        return plan;
+    // The one body, and those that it takes shapes from, and theirs: in the order of the plan.
+    std::set<std::string, std::less<>> wanted{std::string(only)};
+    for (auto body = plan.bodies.rbegin(); body != plan.bodies.rend(); ++body)
+        if (wanted.count(body->id) > 0)
+            for (const auto &step : body->steps)
+                wanted.insert(step.uses.begin(), step.uses.end());
+    std::erase_if(plan.bodies, [&](const Body &body) { return wanted.count(body.id) == 0; });
     return plan;
 }
 

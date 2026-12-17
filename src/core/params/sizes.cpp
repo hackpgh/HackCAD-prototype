@@ -105,7 +105,8 @@ std::optional<double> size_of(const Feature &feature, const std::string &field) 
     return size ? std::optional(*size) : std::nullopt;
 }
 
-std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field) {
+std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field,
+                                  bool either_way) {
     json::Value kept{json::Object{{"formula", {formula}}, {"typed", {std::string(typed_in(model) == Units::mm ? "mm" : "in")}}}};
     const Names in_model(model);
     if (const auto names = names_in(formula); field == Kind::length && names.size() == 1 && is_single_name(formula))
@@ -122,6 +123,13 @@ std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std
     if (const auto *problem = std::get_if<Problem>(&result))
         return Refusal{problem->reason};
     const auto &value = std::get<Quantity>(result);
+    if (either_way && field == Kind::length && !fits(value)) {
+        auto size = value;
+        size.value = std::abs(size.value);
+        if (!fits(size))
+            return Refusal{"must be more than 0.001 mm and at most 1 km, either way"};
+        return Taken{std::move(kept), value.value};
+    }
     if (!fits(value))
         return Refusal{field == Kind::angle ? "must be more than 0\xC2\xB0" : value.value <= 0 ? NOT_POSITIVE : OUT_OF_RANGE};
     return Taken{std::move(kept), value.value};

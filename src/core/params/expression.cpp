@@ -183,6 +183,19 @@ class Lexer {
     }
 
   private:
+    /** Whether a unit stands at i, after spaces. */
+    bool unit_at(std::size_t i) const {
+        const auto &text = chars_.text;
+        while (i < text.size() && text[i] == U' ')
+            ++i;
+        return std::any_of(UNITS.begin(), UNITS.end(), [&](const Unit &unit) {
+            const auto end = i + unit.word.size();
+            return end <= text.size() && !(is_letter(unit.word[0]) && end < text.size() && is_name_part(text[end])) &&
+                   std::equal(unit.word.begin(), unit.word.end(), text.begin() + static_cast<std::ptrdiff_t>(i),
+                              [](char32_t a, char32_t b) { return a == lowered(b); });
+        });
+    }
+
     /** Reads a number from i: decimals, or a whole number with a fraction after a space, then a unit if there is one. */
     std::optional<Problem> number(std::size_t &i, Token &token) {
         const auto &text = chars_.text;
@@ -220,6 +233,16 @@ class Lexer {
                     token.value += upper / lower;
                     i = k;
                 }
+            }
+        }
+        if (!point && i + 1 < text.size() && text[i] == U'/' && is_digit(text[i + 1])) { // `1/2 in`: a fraction that the unit is of
+            auto k = i + 1;
+            double lower = 0;
+            while (k < text.size() && is_digit(text[k]))
+                lower = lower * 10 + (text[k++] - U'0');
+            if (lower != 0 && (k == text.size() || (text[k] != U'.' && text[k] != U',')) && unit_at(k)) {
+                token.value /= lower;
+                i = k;
             }
         }
         token.last = i;

@@ -34,8 +34,14 @@ struct Made {
     std::vector<std::vector<From>> faces;
 };
 
-/** As extrude(), with the history. */
-Result<Made> extrude_traced(const Profile &profile, const Vec3 &direction, double distance);
+/**
+ * As extrude(), with the history.
+ * @param taper in degrees, from -45 to 45: a positive one makes the section smaller as it goes. Only along the normal of the plane
+ *              or against it; `taper_closes` when the sides meet before the end.
+ */
+Result<Made> extrude_traced(const Profile &profile, const Vec3 &direction, double distance, double taper = 0);
+/** As push_faces(), with the history. */
+Result<Made> push_faces_traced(const Shape &shape, const std::vector<std::uint32_t> &faces, double distance);
 
 /** As combine(), with the history: operand 0 is the first shape and 1 the second. */
 Result<Made> combine_traced(Boolean operation, const Shape &first, const Shape &second, double *tolerance = nullptr);

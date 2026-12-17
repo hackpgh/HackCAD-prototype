@@ -5,7 +5,7 @@
 #include "core/eval/steps.h"
 
 #include "core/eval/plan.h"
-#include "core/features/extrude.h"
+#include "core/eval/model_steps.h"
 
 #include <exception>
 #include <string>
@@ -20,26 +20,24 @@ Probe &probe() {
     return set;
 }
 
-/** The extrude of a rectangle with one corner in the origin. */
-kernel::Result<Solid> extrude(const Inputs &inputs) {
-    using kernel::Line;
-    const auto &values = inputs.step.values;
-    const double width = values.at("width"), depth = values.at("depth");
-    const kernel::Outline outline{Line{{0, 0}, {width, 0}}, Line{{width, 0}, {width, depth}},
-                                  Line{{width, depth}, {0, depth}}, Line{{0, depth}, {0, 0}}};
-    auto made = features::evaluate({{outline, {}, {}}}, {values.at("distance")});
-    if (!made)
-        return made.failure();
-    // Its caps are called after the region that was chosen in the sketch, its sides after the pieces of the outline.
-    static const std::vector<std::vector<std::string>> pieces{{"line-1", "line-2", "line-3", "line-4"}};
-    return Solid{made->shape, features::names(*made, inputs.step.id, naming::region(pieces.front()), pieces)};
-}
-
 } // namespace
 
 const Registry &registry() {
     static const Registry types{
-        {"extrude", {.version = 2, .evaluate = &extrude, .sizes = {"width", "depth", "distance"}, .place = &own_body}}};
+        {"extrude",
+         {.version = 3,
+          .evaluate = &model_steps::extrude,
+          .sizes = {"width", "depth", "distance", "distance2", "offset"},
+          .place = &model_steps::place_extrude,
+          .read = &model_steps::read_extrude,
+          .either_way = {"offset"}}},
+        {"push_pull",
+         {.version = 1,
+          .evaluate = &model_steps::push_pull,
+          .sizes = {"distance"},
+          .place = &onto_body,
+          .read = &model_steps::read_push_pull,
+          .either_way = {"distance"}}}};
     return types;
 }
 

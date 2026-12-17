@@ -193,6 +193,11 @@ TEST(names, every_step_names_every_face) {
         {"chamfer", {plate(), steps::picking("chamfer", 2, {round, steps::edge(side(1), TOP), steps::edge(side(2), TOP)}, 2)}},
         {"pattern", {plate(), steps::pattern(2, 2, 2, 80, 60)}},
         {"user", {plate(), steps::picking("user", 2, {steps::face(TOP)})}},
+        {"push_pull", {plate(), [] {
+             auto pushed = steps::picking("push_pull", 2, {steps::face(TOP, naming::Takes::several)});
+             pushed.values = {{"distance", 3}};
+             return pushed;
+         }()}},
     };
     for (const auto &[type, code] : steps::types()) {
         if (type == "teststep")

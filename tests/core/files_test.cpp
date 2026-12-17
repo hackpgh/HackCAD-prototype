@@ -329,7 +329,7 @@ TEST(files, unknown_data_is_kept) {
     save(first, path);
     auto document = entry(path, "document.json"), manifest = entry(path, "manifest.json");
     document = replaced(document, "\"name\": \"Extrude 2\"", "\"futureFlag\": true, \"name\": \"Extrude 2\"");
-    document = replaced(document, "\"width\": 4", "\"taper\": {\"angle\": 3}, \"width\": 4");
+    document = replaced(document, "\"width\": 4", "\"twist\": {\"angle\": 3}, \"width\": 4");
     document = replaced(document, "\"name\": \"Box\"", "\"colour\": \"red\", \"name\": \"Box\"");
     document = replaced(document, "\"lastNumbers\": {", "\"futureList\": [1, 2], \"lastNumbers\": {\"fillet\": 7,");
     document = replaced(document, "\"features\": [",

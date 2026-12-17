@@ -75,6 +75,22 @@ const QWidget *scrollsIn(const QWidget &part) {
 
 QRect placeIn(const QWidget &part, const QWidget &window) { return {part.mapTo(&window, QPoint()), part.size()}; }
 
+/** Whether `upper` is in a side panel that is open over the view in a narrow window, and `lower` in what that panel covers there. */
+bool covers(const QWidget &upper, const QWidget &lower) {
+    for (const QWidget *at = &upper; at->parentWidget(); at = at->parentWidget()) {
+        const auto *area = at->parentWidget();
+        if (!area->inherits("PanelArea"))
+            continue;
+        if (!at->objectName().endsWith(u"Panel"))
+            return false;
+        for (const QWidget *low = &lower; low->parentWidget(); low = low->parentWidget())
+            if (low->parentWidget() == area)
+                return area->children().indexOf(low) < area->children().indexOf(at);
+        return false;
+    }
+    return false;
+}
+
 /** The parts that can be seen, or scrolled to. What stands in a window of its own over this one is not among them. */
 QList<QWidget *> partsOf(const QWidget &window) {
     auto parts = window.findChildren<QWidget *>();
@@ -126,7 +142,7 @@ QStringList problemsOf(const QWidget &window) {
     for (qsizetype i = 0; i < solid.size(); ++i)
         for (qsizetype j = i + 1; j < solid.size(); ++j) {
             const auto &a = *solid[i], &b = *solid[j];
-            if (a.isAncestorOf(&b) || b.isAncestorOf(&a))
+            if (a.isAncestorOf(&b) || b.isAncestorOf(&a) || covers(a, b) || covers(b, a))
                 continue;
             const auto *inA = scrollsIn(a), *inB = scrollsIn(b);
             // Of two that do not scroll together, only what their areas show can meet.

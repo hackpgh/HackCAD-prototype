@@ -316,6 +316,10 @@ std::string advice(const kernel::Failure &failure) {
     case Error::bad_input: return "Change its sizes, or the parameters that they come from.";
     case Error::empty_result: return "Move it or change its size, so that something is left of the shape.";
     case Error::lost_reference: return "Choose another one for it, or undo the last change.";
+    case Error::taper_closes: return "Make the taper smaller, or the distance shorter.";
+    case Error::touches_nothing: return "Turn the direction round, or move it onto the body.";
+    case Error::end_not_met: return "Choose a face that the shape reaches, or give a distance.";
+    case Error::face_vanishes: return "Make the distance smaller.";
     case Error::out_of_memory: return "Close other projects or programs, then change a size.";
     case Error::kernel_failure: break;
     }

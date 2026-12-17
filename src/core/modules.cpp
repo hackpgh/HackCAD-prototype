@@ -3,6 +3,7 @@
 #include "core/attach/commands.h"
 #include "core/attach/views.h"
 #include "core/features/extrude_commands.h"
+#include "core/features/extrude_views.h"
 #include "core/params/commands.h"
 #include "core/params/views.h"
 #include "core/project_commands.h"
@@ -39,7 +40,7 @@ Map joined(const std::vector<Module> &modules, Table Module::*table, const char 
 const std::vector<Module> &modules() {
     static const std::vector<Module> all{
         {"project", project_commands::commands(), project_views(), {}},
-        {"extrude", extrude_commands::commands(), {}, {}},
+        {"extrude", extrude_commands::commands(), extrude_views::views(), {}},
         {"attach", attach::commands(), attach::views(), {}},
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
         {"params", params::commands(), params::views(), {}},

@@ -1,0 +1,213 @@
+/**
+ * @file
+ * What plan_of() takes from an extrude and a push-pull beside their sizes (R-FEAT-002, R-FEAT-003). It reads the model
+ * and the plan, and evaluates no shape.
+ */
+#include "core/eval/model_steps.h"
+
+#include "core/attach/attachment.h"
+#include "core/attach/body.h"
+#include "core/naming/names.h"
+#include "core/sketch/regions.h"
+#include "core/sketch/sketch.h"
+
+#include <algorithm>
+#include <cmath>
+#include <initializer_list>
+#include <numbers>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace eval::model_steps {
+namespace {
+
+const std::string *text_of(const json::Object &params, std::string_view name) {
+    const auto found = params.find(std::string(name));
+    return found == params.end() ? nullptr : found->second.as<std::string>();
+}
+
+void refuse(Step &step, kernel::Error error, std::string reason) {
+    if (!step.problem)
+        step.problem = kernel::Failure{error, std::move(reason)};
+}
+
+json::Value numbers(std::initializer_list<double> list) {
+    json::Array array;
+    for (const double number : list)
+        array.emplace_back(number);
+    return {std::move(array)};
+}
+
+/** A piece of a region as the kernel takes it, or why it cannot be one. */
+std::variant<json::Value, std::string> piece_json(const sketch::Piece &piece, bool alone) {
+    const auto &curve = piece.curve;
+    json::Object made{{"id", {piece.entity}}};
+    if (curve.straight && !curve.cubic) {
+        const auto a = curve.at(piece.from), b = curve.at(piece.to);
+        made.emplace("line", numbers({a.x, a.y, b.x, b.y}));
+        return json::Value{std::move(made)};
+    }
+    const double along = std::hypot(curve.along.x, curve.along.y), across = std::hypot(curve.across.x, curve.across.y);
+    if (!curve.round() || std::abs(along - across) > 1e-9 * std::max(1.0, along) ||
+        std::abs(sketch::dot(curve.along, curve.across)) > 1e-9 * std::max(1.0, along * across))
+        return "The extrude cannot take ellipses and splines yet: " + piece.entity + ".";
+    if (alone && std::abs(std::abs(piece.to - piece.from) - 2 * std::numbers::pi) < 1e-9) {
+        made.emplace("circle", numbers({curve.middle.x, curve.middle.y, along}));
+        return json::Value{std::move(made)};
+    }
+    const auto a = curve.at(piece.from), m = curve.at((piece.from + piece.to) / 2), b = curve.at(piece.to);
+    made.emplace("arc", numbers({a.x, a.y, m.x, m.y, b.x, b.y}));
+    return json::Value{std::move(made)};
+}
+
+/** The regions of the sketch that the extrude names, for references["regions"]. */
+void take_regions(Step &step, const core::Feature &feature, const core::Feature &drawing) {
+    const auto read = sketch::from_json(drawing.params);
+    if (const auto *problem = std::get_if<std::string>(&read))
+        return refuse(step, kernel::Error::bad_input, "The sketch " + drawing.id + " cannot be read: " + *problem);
+    const auto found = sketch::regions(std::get<sketch::Sketch>(read));
+    const auto wanted = feature.params.find("regions");
+    const auto *names = wanted == feature.params.end() ? nullptr : wanted->second.as<json::Array>();
+    if (!names || names->empty())
+        return refuse(step, kernel::Error::bad_input, "It names no region of the sketch " + drawing.id + ".");
+    json::Array regions;
+    for (const auto &name : *names) {
+        const auto *text = name.as<std::string>();
+        const auto region = std::find_if(found.list.begin(), found.list.end(),
+                                         [&](const sketch::Region &one) { return text && one.name == *text; });
+        if (region == found.list.end())
+            return refuse(step, kernel::Error::lost_reference,
+                          "The region " + (text ? *text : std::string("?")) + " of " + drawing.name + " is not there any longer.");
+        json::Array outlines;
+        std::vector<std::string> outer;
+        for (const auto &pieces : region->pieces) {
+            json::Array outline;
+            for (const auto &piece : pieces) {
+                auto made = piece_json(piece, pieces.size() == 1);
+                if (const auto *problem = std::get_if<std::string>(&made))
+                    return refuse(step, kernel::Error::bad_input, *problem);
+                outline.push_back(std::move(std::get<json::Value>(made)));
+                if (outlines.empty())
+                    outer.push_back(piece.entity);
+            }
+            outlines.emplace_back(std::move(outline));
+        }
+        regions.emplace_back(json::Object{{"name", {naming::region(outer)}}, {"outlines", {std::move(outlines)}}});
+    }
+    step.references["regions"] = json::write({std::move(regions)});
+}
+
+/** The last body of a part in the plan; empty when it has none yet. */
+std::string last_body(const Plan &plan, std::string_view part) {
+    for (auto body = plan.bodies.rbegin(); body != plan.bodies.rend(); ++body)
+        if (body->part == part)
+            return body->id;
+    return {};
+}
+
+/** Where the sketch lies: a plane now, or the face of a body that is found when the step is computed. */
+void take_plane(Step &step, const core::Model &model, const core::Feature &drawing) {
+    const auto attachment = drawing.params.find("attachment");
+    if (attachment == drawing.params.end()) {
+        step.references["plane"] = json::write(core::attach::to_json(core::attach::origin_plane("top")));
+        return;
+    }
+    if (const auto last = drawing.params.find("lastPlane"); last != drawing.params.end())
+        step.references["plane"] = json::write(last->second); // when the face is gone (R-SKT-006 C3)
+    if (const auto face = core::attach::part_name_from(attachment->second.member("face"))) {
+        step.references["sketchBody"] = face->feature;
+        step.references["sketchFace"] = face->path;
+        if (const auto *at = attachment->second.member("at"))
+            step.references["sketchAt"] = json::write(*at);
+        return;
+    }
+    const auto now = core::attach::resolve(model, attachment->second);
+    if (const auto *flat = std::get_if<kernel::FlatFace>(&now))
+        step.references["plane"] = json::write(core::attach::to_json(flat->plane));
+    else if (!step.references.contains("plane"))
+        refuse(step, kernel::Error::lost_reference, std::get<std::string>(now));
+}
+
+/** Adds a body that the step takes a face from to `uses`, unless it is the one it works on. */
+void use(Step &step, const Plan &plan, const std::string &body) {
+    const auto target = step.references.find("body");
+    if (body.empty() || (target != step.references.end() && target->second == body) ||
+        std::find(step.uses.begin(), step.uses.end(), body) != step.uses.end())
+        return;
+    if (!body_in(plan, body))
+        return refuse(step, kernel::Error::lost_reference, "The body " + body + " is not before it.");
+    step.uses.push_back(body);
+}
+
+} // namespace
+
+void read_extrude(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part) {
+    const auto &params = feature.params;
+    const auto *operation = text_of(params, "operation");
+    step.references["operation"] = operation ? *operation : "new_body";
+    if (const auto *direction = text_of(params, "direction"))
+        step.references["direction"] = *direction;
+    if (const auto reverse = params.find("reverse"); reverse != params.end())
+        if (const auto *on = reverse->second.as<bool>(); on && *on)
+            step.references["reverse"] = "yes";
+    if (const auto taper = params.find("taper"); taper != params.end())
+        if (const auto *degrees = taper->second.as<double>(); degrees && *degrees != 0)
+            step.values["taper"] = *degrees;
+    const auto *sketch_id = text_of(params, "sketch");
+    if (!sketch_id)
+        return; // a block, as before there were sketches
+    const auto drawing = core::attach::feature_of(model, *sketch_id);
+    if (!drawing || drawing->type != "sketch")
+        return refuse(step, kernel::Error::lost_reference, "There is no sketch " + *sketch_id + ".");
+    take_regions(step, feature, *drawing);
+    take_plane(step, model, *drawing);
+    if (step.references["operation"] != "new_body") {
+        std::string body;
+        if (const auto *named = text_of(params, "body"))
+            body = *named;
+        else if (step.references.contains("sketchBody"))
+            body = step.references["sketchBody"];
+        else
+            body = last_body(plan, part);
+        step.references["body"] = body;
+    }
+    if (const auto to = params.find("toFace"); to != params.end()) {
+        const auto face = core::attach::part_name_from(&to->second);
+        if (!face)
+            return refuse(step, kernel::Error::bad_input, "toFace names no face.");
+        step.references["toFaceBody"] = face->feature;
+        step.references["toFace"] = face->path;
+    }
+    use(step, plan, step.references.contains("sketchBody") ? step.references["sketchBody"] : "");
+    use(step, plan, step.references.contains("toFaceBody") ? step.references["toFaceBody"] : "");
+}
+
+void place_extrude(Plan &plan, Step step, std::string_view part) {
+    const auto operation = step.references.find("operation");
+    if (operation == step.references.end() || operation->second == "new_body")
+        return own_body(plan, std::move(step), part);
+    onto_body(plan, std::move(step), part);
+}
+
+void read_push_pull(Step &step, const core::Feature &feature, const core::Model &, const Plan &, std::string_view) {
+    const auto faces = feature.params.find("faces");
+    const auto *list = faces == feature.params.end() ? nullptr : faces->second.as<json::Array>();
+    if (!list || list->empty())
+        return refuse(step, kernel::Error::bad_input, "It names no face to move.");
+    for (const auto &entry : *list) {
+        const auto face = core::attach::part_name_from(&entry);
+        if (!face)
+            return refuse(step, kernel::Error::bad_input, "A face is not named as {\"feature\", \"path\"}.");
+        if (step.references.contains("body") && step.references["body"] != face->feature)
+            return refuse(step, kernel::Error::bad_input, "Its faces are on different bodies.");
+        step.references["body"] = face->feature;
+        step.picks.push_back({kernel::Part::face, face->path,
+                              face->seen ? std::optional<naming::Fingerprint>(*face->seen) : std::nullopt, naming::Takes::several});
+    }
+}
+
+} // namespace eval::model_steps

@@ -147,6 +147,22 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MODEL-05": {
+    "title": "Extrude and Push-pull",
+    "clauses": {
+      "E1": "Profile | picked regions or faces | \"2 regions\", with a cross to clear.",
+      "E2": "Distance | value field; \"To face\" beside it | accepts numbers, units, expressions and =name.",
+      "E3": "Direction | One side, Symmetric, Two distances | Two distances adds a second field.",
+      "E4": "Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face.",
+      "E5": "Taper | angle, default 0° | + leans the sides in, − leans them out.",
+      "E6": "Operation | New body, Join, Cut, Intersect, in a drop-down | preselected from the drag direction and shown by its icon on the value.",
+      "E7": "Socket | section with \"Part it holds\", Depth and Fit | empty by default.",
+      "E8": "Arrow and floating value | on the region in the viewport | drag, or type to replace the value.",
+      "E9": "Ghost | dashed translucent blue shape of the result | follows every input.",
+      "E10": "OK and Cancel | at the bottom of the panel, always in the same place | Enter and Esc."
+    },
+    "not_in_mockup": []
+  },
   "SCR-PARAM-01": {
     "title": "Parameters panel",
     "clauses": {

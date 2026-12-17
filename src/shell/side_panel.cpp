@@ -150,6 +150,7 @@ void PanelArea::setNarrow(bool narrow) {
         side.open = false;
     arrange();
     emit panelsChanged();
+    emit narrowChanged(narrow);
 }
 
 void PanelArea::openPanel(Side side, bool open) {

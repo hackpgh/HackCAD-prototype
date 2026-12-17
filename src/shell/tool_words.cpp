@@ -13,6 +13,7 @@ struct Entry {
     const char *picture = "";
     ToolRegister::Uses uses = ToolRegister::Nothing | ToolRegister::Body;
     ToolRegister::Uses asks = {};
+    const char *onFlatFaces = ""; ///< Its name while only flat faces are selected, as Extrude is Push-pull then (SCR-MODEL-05 I1).
 };
 
 constexpr auto NOTHING = ToolRegister::Nothing;
@@ -25,7 +26,8 @@ const Entry ENTRIES[] = {
     {"sketch", QT_TRANSLATE_NOOP("ToolWords", "Draw lines and shapes on a plane or a flat face"),
      QT_TRANSLATE_NOOP("ToolWords", "draw, 2D, profile, outline"), Qt::Key_S, "tool-sketch", NOTHING | FACE},
     {"extrude", QT_TRANSLATE_NOOP("ToolWords", "Give a sketch or a flat face a height"),
-     QT_TRANSLATE_NOOP("ToolWords", "push, pull, push-pull, pad, boss, thicken, raise"), Qt::Key_E, "tool-extrude", NOTHING | FLAT},
+     QT_TRANSLATE_NOOP("ToolWords", "push, pull, push-pull, pad, boss, thicken, raise"), Qt::Key_E, "tool-extrude", NOTHING | FLAT, {},
+     QT_TRANSLATE_NOOP("ToolWords", "Push-pull")},
     {"revolve", QT_TRANSLATE_NOOP("ToolWords", "Turn a sketch around an axis"),
      QT_TRANSLATE_NOOP("ToolWords", "lathe, turn, rotate, spin"), Qt::Key_R},
     {"hole", QT_TRANSLATE_NOOP("ToolWords", "Drill a hole into a flat face"),
@@ -116,7 +118,8 @@ ToolWords wordsOf(const QString &tool) {
         for (const auto &name : translated(entry.otherNames).split(QLatin1Char(','), Qt::SkipEmptyParts))
             names << name.trimmed();
         return {translated(entry.line), names, entry.key ? QKeySequence(entry.key) : QKeySequence(),
-                QString::fromLatin1(entry.picture), entry.uses, entry.asks};
+                QString::fromLatin1(entry.picture), entry.uses, entry.asks,
+                *entry.onFlatFaces ? translated(entry.onFlatFaces) : QString()};
     }
-    return {{}, {}, {}, {}, ToolRegister::Nothing | ToolRegister::Body, {}};
+    return {{}, {}, {}, {}, ToolRegister::Nothing | ToolRegister::Body, {}, {}};
 }

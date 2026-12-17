@@ -250,7 +250,7 @@ void ToolBarTest::unbuiltToolsSaySo() {
         for (const auto &tool : app.window.tools().tools(set)) {
             const auto *action = app.window.tools().action(tool);
             QVERIFY2(action, qPrintable(tool));
-            QCOMPARE(app.window.tools().isBuilt(tool), tool == u"sketch" || tool == u"parameters");
+            QCOMPARE(app.window.tools().isBuilt(tool), tool == u"sketch" || tool == u"parameters" || tool == u"extrude");
             if (app.window.tools().isBuilt(tool))
                 continue;
             QVERIFY(!action->isEnabled());

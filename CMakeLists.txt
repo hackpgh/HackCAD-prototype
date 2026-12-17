@@ -28,23 +28,24 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
-add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/project.cpp
+add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/project.cpp src/core/kernel/push.cpp
     src/core/kernel/round.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp src/core/kernel/trace.cpp)
 target_include_directories(hackcad_kernel PRIVATE src)
-target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFillet TKMesh TKPrim TKTopAlgo)
+target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat TKFillet TKMesh TKOffset TKPrim TKTopAlgo)
 
 # The core: no Qt. Shells see include/ only.
 add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/body.cpp src/core/attach/offers.cpp
     src/core/attach/commands.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
-    src/core/eval/plan.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
+    src/core/eval/model_reads.cpp src/core/eval/model_steps.cpp src/core/eval/plan.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp
+    src/core/features/extrude_views.cpp src/core/files.cpp src/core/hc_api.cpp src/core/json.cpp src/core/model.cpp
     src/core/naming/names.cpp src/core/naming/reference.cpp
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
     src/core/modules.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
     src/core/sketch/dimension_commands.cpp src/core/sketch/dimensions.cpp
     src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
-    src/core/sketch/clash.cpp src/core/sketch/fits.cpp src/core/sketch/measure.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp
+    src/core/sketch/clash.cpp src/core/sketch/fits.cpp src/core/sketch/measure.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp src/core/sketch/matching.cpp
     src/core/sketch/shapes.cpp src/core/sketch/sizes.cpp src/core/sketch/sketch.cpp
     src/core/sketch/sketch_json.cpp src/core/sketch/solver.cpp src/core/sketch/spline.cpp src/core/sketch/steps.cpp src/core/sketch/suggest.cpp src/core/sketch/views.cpp src/core/sketch/words.cpp
     src/core/sketch/figures.cpp src/core/sketch/lock_position.cpp src/core/sketch/missing.cpp src/core/sketch/outlines.cpp src/core/sketch/standing.cpp
@@ -82,7 +83,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h src/shell/dimension_lines.cpp src/shell/dimension_lines.h
         src/shell/latest_job.h src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
         src/shell/parameters_tree.cpp src/shell/parameters_tree.h src/shell/parameters_editor.cpp src/shell/parameters_editor.h
-        src/shell/choice_button.cpp src/shell/choice_button.h
+        src/shell/choice_button.cpp src/shell/choice_button.h src/shell/extrude_mode.cpp src/shell/extrude_mode.h
+        src/shell/extrude_panel.cpp src/shell/extrude_panel.h src/shell/matching_card.cpp src/shell/matching_card.h
         src/shell/paste_parameters_dialog.cpp src/shell/paste_parameters_dialog.h
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h

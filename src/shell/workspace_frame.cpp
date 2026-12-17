@@ -21,8 +21,10 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <functional>
 #include <iterator>
 #include <optional>
+#include <utility>
 
 namespace {
 
@@ -99,7 +101,14 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     // Beside the toolbar in this very layout: one inside it would keep an old smallest width when the letters or the tools change.
     const auto addBar = [this, layout](QWidget *bar) { layout->insertWidget(layout->indexOf(m_area), bar); };
     buildModes({project, settings, selection, tools, *m_viewport, *m_tree, *m_timeline, m_modes, *this, addBar, *middle, *hintRow,
-                *static_cast<QBoxLayout *>(properties->layout()), [this] { setWorkspace(Model); }});
+                *static_cast<QBoxLayout *>(properties->layout()), [this] { setWorkspace(Model); },
+                [this](bool open) {
+                    if (!m_area->isNarrow() || m_area->isPanelOpen(PanelArea::Right) == open)
+                        return false;
+                    m_area->openPanel(PanelArea::Right, open);
+                    return true;
+                },
+                [this](std::function<void()> then) { connect(m_area, &PanelArea::narrowChanged, this, [then = std::move(then)] { then(); }); }});
     m_modes.onChange([this] { showModes(); });
     connect(m_toolBar, &ToolBar::setChanged, this, [this] {
         showLibrary();

@@ -44,6 +44,7 @@ public:
         SketchMarks,     ///< The marks of the rules, which lie over the shapes.
         SketchTools,     ///< Drawing shapes.
         SketchEdits,     ///< Changing shapes: T works on top of every other tool.
+        ModelTool,       ///< A tool of the Model tab: what it picks over the model and what it draws there (ExtrudeMode).
         Repair,          ///< What a step that needs somebody has lost, and picking another one (RepairMode).
     };
 

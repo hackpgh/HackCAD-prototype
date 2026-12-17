@@ -54,7 +54,11 @@ struct Taken {
     double value; ///< In mm or degrees.
 };
 
-/** Takes a formula for a field of a kind in a part. A plain number that it names alone is a length from now on (R-PRM-002 C5). */
-std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field);
+/**
+ * Takes a formula for a field of a kind in a part. A plain number that it names alone is a length from now on (R-PRM-002 C5).
+ * @param either_way a length may also be below 0, as a push into the body; never within 0.001 mm of 0
+ */
+std::variant<Taken, Refusal> take(Model &model, std::string_view part, const std::string &formula, Kind field,
+                                  bool either_way = false);
 
 } // namespace core::params

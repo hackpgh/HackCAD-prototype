@@ -56,6 +56,10 @@ const char *kernel::name(Error error) {
     case Error::empty_result: return "empty_result";
     case Error::out_of_memory: return "out_of_memory";
     case Error::lost_reference: return "lost_reference";
+    case Error::taper_closes: return "taper_closes";
+    case Error::touches_nothing: return "touches_nothing";
+    case Error::end_not_met: return "end_not_met";
+    case Error::face_vanishes: return "face_vanishes";
     case Error::kernel_failure: break;
     }
     return "kernel_failure";

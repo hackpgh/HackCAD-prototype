@@ -18,6 +18,7 @@ struct ToolWords {
     QString picture;         ///< A name of drawPicture(); empty when the design has none.
     ToolRegister::Uses uses; ///< What it can work on, and Nothing when it can start without a selection.
     ToolRegister::Uses asks; ///< What it asks for when it starts without a selection; none when it needs nothing.
+    QString onFlatFaces;     ///< What it is called while only flat faces are selected; empty when it keeps its name.
 };
 
 /** The words of a tool; an unknown one has none, and can start without a selection or with a body. */

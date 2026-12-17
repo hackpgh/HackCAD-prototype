@@ -101,6 +101,12 @@ TEST(params, inch_fractions_as_they_are_written) {
     for (const auto &[formula, inches] : std::vector<std::pair<std::string, double>>{
              {"1 3/8", 1.375}, {"1-3/8", 1.375}, {"3/4", 0.75}, {"2 1/2", 2.5}, {"a - 3/8", 2.625}, {"= 1-3/8\"", 1.375}})
         EXPECT_NEAR(number(in_field(document, formula, Kind::length)), inches * 25.4, 1e-9) << formula;
+    // A fraction with a unit after it is a number of that unit, also in a project of millimetres (R-FEAT-002 TC-5).
+    run(document, commands::make("set_units", R"({"units":"mm"})"));
+    for (const auto &[formula, millimetres] : std::vector<std::pair<std::string, double>>{
+             {"1/2 in + 2mm", 14.7}, {"-3/8 in", -9.525}, {"1 1/2 in", 38.1}, {"3/4\"", 19.05}, {"6/4", 1.5}})
+        EXPECT_NEAR(number(in_field(document, formula, Kind::length)), millimetres, 1e-9) << formula;
+    EXPECT_FALSE(reason(in_field(document, "3 / 2 in", Kind::length)).empty()) << "with spaces it divides by a length";
 }
 
 // R-PRM-001 TC-4

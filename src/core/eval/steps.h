@@ -6,6 +6,7 @@
 
 #include "core/eval/cache.h"
 #include "core/kernel/kernel.h"
+#include "core/model.h"
 #include "core/naming/reference.h"
 
 #include <functional>
@@ -48,6 +49,13 @@ struct Plan;
 using Place = void (*)(Plan &plan, Step step, std::string_view part);
 
 /**
+ * Fills in what a step takes from its feature beside its sizes: the regions of a sketch, the faces it picks, the body it
+ * goes onto, which bodies it uses. It reads the model and the plan so far, and evaluates no shape: plan_of() runs on the
+ * window's thread. A problem goes into Step::problem.
+ */
+using Read = void (*)(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
+
+/**
  * How one type of step is computed, and what plan_of() and the parameters need to know of a feature of the type
  * (A-EVAL-1 P3). A new type is one entry in registry(); nothing else names it.
  */
@@ -61,6 +69,9 @@ struct StepType {
      */
     std::vector<std::string> sizes = {};
     Place place = nullptr; ///< Where plan_of() puts its step. Null only in types that tests feed plans written by hand.
+    Read read = nullptr;   ///< What else plan_of() takes from its feature; null for nothing.
+    /** Those of `sizes` that may be below 0 when a formula gives them, as a push into the body; not within 0.001 mm of 0. */
+    std::vector<std::string> either_way = {};
 };
 
 using Registry = std::map<std::string, StepType, std::less<>>;

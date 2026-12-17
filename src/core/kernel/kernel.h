@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -32,6 +33,10 @@ enum class Error {
     empty_result,       ///< Nothing is left of the shape.
     out_of_memory,      ///< There was not enough memory. The only failure that the same work need not meet again.
     lost_reference,     ///< A face, an edge or a corner that it needs is not there any more.
+    taper_closes,       ///< The sides of a tapered extrude meet before its end; Failure::value is where.
+    touches_nothing,    ///< A join, cut or intersect would not change the body it works on.
+    end_not_met,        ///< The shape does not reach the face where it is to end.
+    face_vanishes,      ///< A face would pass the opposite side or shrink to nothing; Failure::value is the largest distance.
     kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
 };
 
@@ -42,6 +47,7 @@ const char *name(Error error);
 struct Failure {
     Error error;
     std::string reason;
+    std::optional<double> value = {}; ///< A distance in mm that the error is about, where it has one.
     friend bool operator==(const Failure &, const Failure &) = default;
 };
 
@@ -174,6 +180,19 @@ Result<Shape> box(double width, double depth, double height);
 /** Moves a profile by `distance` along `direction` (of any length) and returns the solid it passes through. */
 Result<Shape> extrude(const Profile &profile, const Vec3 &direction, double distance);
 
+/**
+ * Moves faces along their outward normals by `distance` (negative into the material); the faces around them extend or shrink to
+ * meet them. A round face changes its radius. `face_vanishes` when a face would pass the opposite side or shrink to nothing.
+ */
+Result<Shape> push_faces(const Shape &shape, const std::vector<std::uint32_t> &faces, double distance);
+/**
+ * How far a profile has to go along the normal of its plane to end in a flat face that is parallel to it; negative when the face
+ * lies behind the plane. `bad_input` for a face that is not flat or not parallel; `end_not_met` when the profile, moved there,
+ * does not overlap the face.
+ */
+Result<double> reach(const Profile &profile, const Shape &shape, std::uint32_t face);
+/** The shortest distance between two shapes in mm: 0 when they touch or overlap. */
+Result<double> gap(const Shape &first, const Shape &second);
 /**
  * Combines two shapes. The result may be several solids in one shape. When the kernel fails it is tried again with a
  * tolerance of 0.00001 mm and then of 0.0001 mm (R-HIST-003 C3).

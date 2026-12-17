@@ -354,7 +354,13 @@ TEST(eval_plan, every_type_states_its_sizes_and_where_its_step_goes) {
         ASSERT_EQ(plan.bodies[0].steps.size(), 1u);
         const auto &step = plan.bodies[0].steps[0];
         EXPECT_EQ(step.type, name);
-        EXPECT_FALSE(step.problem) << step.problem->reason;
+        // A type that takes more than its sizes from its feature, as the faces of a push-pull, may miss that here; never
+        // one of its sizes.
+        if (step.problem) {
+            EXPECT_NE(type.read, nullptr) << step.problem->reason;
+            for (const auto &size : type.sizes)
+                EXPECT_FALSE(step.problem->reason.starts_with("The " + size + " ")) << step.problem->reason;
+        }
         EXPECT_EQ(step.values.size(), type.sizes.size());
         for (const auto &size : type.sizes) {
             EXPECT_EQ(step.values.count(size), 1u) << size;

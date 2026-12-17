@@ -42,6 +42,8 @@ public:
     void openPanel(Side side, bool open);
     /** Whether a panel covers the viewport. */
     bool isPanelOpen() const { return m_narrow && (m_sides[Left].open || m_sides[Right].open); }
+    /** Whether the panel of a side covers the viewport. */
+    bool isPanelOpen(Side side) const { return m_narrow && m_sides[side].open; }
     /** Closes the panels that cover the viewport. */
     void closePanels();
     /** Moves the focus into a panel, or to its rail when it is closed. */
@@ -50,6 +52,8 @@ public:
 signals:
     /** isPanelOpen() may be different. */
     void panelsChanged();
+    /** The window became narrow (true) or wide; the panels over the view are closed then. */
+    void narrowChanged(bool narrow);
 
 protected:
     void resizeEvent(QResizeEvent *event) override;

@@ -341,7 +341,7 @@ std::optional<Refusal> delete_part(const Model &before, Model &model, const std:
 }
 
 std::optional<Refusal> take_formulas(Model &model, std::string_view part, Feature &feature, const json::Value &args,
-                                     const std::vector<std::string> &fields) {
+                                     const std::vector<std::string> &fields, const std::vector<std::string> &either_way) {
     for (const auto &field : fields) {
         const auto *value = args.member(field);
         if (!value)
@@ -352,7 +352,8 @@ std::optional<Refusal> take_formulas(Model &model, std::string_view part, Featur
             feature.formulas.erase(name);
             continue;
         }
-        auto taken = take(model, part, *formula, Kind::length);
+        auto taken = take(model, part, *formula, Kind::length,
+                          std::find(either_way.begin(), either_way.end(), field) != either_way.end());
         if (const auto *refused = std::get_if<Refusal>(&taken))
             return Refusal{"`args." + name + "`" + (refused->reason.starts_with("must be") ? " " : ": ") + refused->reason};
         auto &[kept, length] = std::get<Taken>(taken);

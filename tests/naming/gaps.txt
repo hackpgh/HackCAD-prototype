@@ -7,3 +7,9 @@ fillet: draw again
 hole: merge
 hole: draw again
 pattern: draw again
+push_pull: resize
+push_pull: divide
+push_pull: merge
+push_pull: draw again
+push_pull: reorder
+push_pull: suppress

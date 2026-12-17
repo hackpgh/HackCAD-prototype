@@ -12,6 +12,7 @@
         { "$ref": "#/$defs/command:add_extrude" },
         { "$ref": "#/$defs/command:add_parameter" },
         { "$ref": "#/$defs/command:add_plane" },
+        { "$ref": "#/$defs/command:add_push_pull" },
         { "$ref": "#/$defs/command:add_rule" },
         { "$ref": "#/$defs/command:add_sketch" },
         { "$ref": "#/$defs/command:arrange_parameters" },
@@ -26,6 +27,7 @@
         { "$ref": "#/$defs/command:draw_shape" },
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:edit_parameter" },
+        { "$ref": "#/$defs/command:edit_push_pull" },
         { "$ref": "#/$defs/command:edit_sketch" },
         { "$ref": "#/$defs/command:hide_rules" },
         { "$ref": "#/$defs/command:lock_position" },
@@ -101,18 +103,28 @@
       }
     },
     "command:add_extrude": {
-      "description": "Adds a block with a corner in the origin to a part. Its ID is extrude-1, extrude-2 and so on, and its body has the same ID. Width and depth stand in for a sketch until there are sketches.",
+      "description": "Adds an extrude to a part (R-FEAT-002): of regions of a sketch, or with `width` and `depth` a block with a corner in the origin, as files had before sketches. Its ID is extrude-1, extrude-2 and so on; a new body has the same ID. Refused when it has both or neither of `sketch` and `width`, or Two distances without `distance2`.",
       "properties": {
         "type": { "const": "add_extrude" },
         "args": {
           "type": "object",
-          "required": ["part", "width", "depth", "distance"],
+          "required": ["part", "distance"],
           "additionalProperties": false,
           "properties": {
             "part": { "$ref": "#/$defs/id" },
             "width": { "$ref": "#/$defs/length_or_formula" },
             "depth": { "$ref": "#/$defs/length_or_formula" },
             "distance": { "$ref": "#/$defs/length_or_formula" },
+            "sketch": { "description": "The sketch whose regions it extrudes; then `regions` and no `width` or `depth`.", "$ref": "#/$defs/id" },
+            "regions": { "description": "Names of regions of the sketch, as its view gives them, such as line-1+line-2+~line-5 (R-FEAT-002 C1).", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "direction": { "description": "One side (the default), Symmetric: `distance` in all, half each way, or Two distances: `distance` and `distance2` (C2).", "enum": ["one_side", "symmetric", "two_distances"] },
+            "distance2": { "$ref": "#/$defs/length_or_formula" },
+            "offset": { "description": "Where it starts: this far from the sketch, in the way it goes; below 0 the other way (C3).", "$ref": "#/$defs/number_or_formula" },
+            "taper": { "description": "Degrees; above 0 the section gets smaller as it goes (C4).", "type": "number", "minimum": -45, "maximum": 45 },
+            "reverse": { "description": "Against the normal of the sketch.", "type": "boolean" },
+            "operation": { "description": "New body (the default), or what it does to `body` (C5).", "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "description": "The body it joins, cuts or intersects; by default the one the sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
+            "toFace": { "description": "Ends in this flat face, wherever it moves; `distance` is then the last length it had (C6).", "$ref": "#/$defs/face_name" },
             "create": { "$ref": "#/$defs/create" }
           }
         }
@@ -366,6 +378,40 @@
         }
       }
     },
+    "command:add_push_pull": {
+      "description": "Moves faces of one body along their normals (R-FEAT-003): a step at the end of the part that has the body. Its ID is push_pull-1, push_pull-2 and so on. The faces around them extend or shrink to meet them; a round face changes its radius.",
+      "properties": {
+        "type": { "const": "add_push_pull" },
+        "args": {
+          "type": "object",
+          "required": ["faces", "distance"],
+          "additionalProperties": false,
+          "properties": {
+            "faces": { "type": "array", "items": { "$ref": "#/$defs/face_name" } },
+            "distance": { "description": "Out of the body; below 0 into it. Never within 0.001 mm of 0.", "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_push_pull": {
+      "description": "Changes the faces or the distance of a push-pull.",
+      "properties": {
+        "type": { "const": "edit_push_pull" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "faces": { "type": "array", "items": { "$ref": "#/$defs/face_name" } },
+            "distance": { "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
     "command:edit_extrude": {
       "description": "Changes the settings that are given and keeps the others.",
       "properties": {
@@ -380,6 +426,16 @@
             "width": { "$ref": "#/$defs/length_or_formula" },
             "depth": { "$ref": "#/$defs/length_or_formula" },
             "distance": { "$ref": "#/$defs/length_or_formula" },
+            "sketch": { "description": "The sketch whose regions it extrudes; then `regions` and no `width` or `depth`.", "$ref": "#/$defs/id" },
+            "regions": { "description": "Names of regions of the sketch, as its view gives them, such as line-1+line-2+~line-5 (R-FEAT-002 C1).", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "direction": { "description": "One side (the default), Symmetric: `distance` in all, half each way, or Two distances: `distance` and `distance2` (C2).", "enum": ["one_side", "symmetric", "two_distances"] },
+            "distance2": { "$ref": "#/$defs/length_or_formula" },
+            "offset": { "description": "Where it starts: this far from the sketch, in the way it goes; below 0 the other way (C3).", "$ref": "#/$defs/number_or_formula" },
+            "taper": { "description": "Degrees; above 0 the section gets smaller as it goes (C4).", "type": "number", "minimum": -45, "maximum": 45 },
+            "reverse": { "description": "Against the normal of the sketch.", "type": "boolean" },
+            "operation": { "description": "New body (the default), or what it does to `body` (C5).", "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "description": "The body it joins, cuts or intersects; by default the one the sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
+            "toFace": { "description": "Ends in this flat face, wherever it moves; `distance` is then the last length it had (C6).", "$ref": "#/$defs/face_name" },
             "create": { "$ref": "#/$defs/create" }
           }
         }
@@ -918,11 +974,34 @@
         "type": { "const": "extrude" },
         "params": {
           "type": "object",
-          "required": ["width", "depth", "distance"],
+          "required": ["distance"],
           "properties": {
             "width": { "$ref": "#/$defs/length" },
             "depth": { "$ref": "#/$defs/length" },
-            "distance": { "$ref": "#/$defs/length" }
+            "distance": { "$ref": "#/$defs/length" },
+            "sketch": { "$ref": "#/$defs/id" },
+            "regions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "direction": { "enum": ["one_side", "symmetric", "two_distances"] },
+            "distance2": { "$ref": "#/$defs/length" },
+            "offset": { "type": "number" },
+            "taper": { "type": "number", "minimum": -45, "maximum": 45 },
+            "reverse": { "type": "boolean" },
+            "operation": { "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "$ref": "#/$defs/id" },
+            "toFace": { "$ref": "#/$defs/face_name" }
+          }
+        }
+      }
+    },
+    "feature:push_pull": {
+      "properties": {
+        "type": { "const": "push_pull" },
+        "params": {
+          "type": "object",
+          "required": ["faces", "distance"],
+          "properties": {
+            "faces": { "type": "array", "items": { "$ref": "#/$defs/face_name" } },
+            "distance": { "type": "number" }
           }
         }
       }
@@ -1256,6 +1335,45 @@
       "required": ["sketch"],
       "additionalProperties": false,
       "properties": { "sketch": { "$ref": "#/$defs/id" } }
+    },
+    "query:face_name": {
+      "description": "The arguments of the view `face_name` of hc_query(): a face of a body, by its number in the mesh, from 1.",
+      "type": "object",
+      "required": ["body", "face"],
+      "additionalProperties": false,
+      "properties": {
+        "body": { "$ref": "#/$defs/id" },
+        "face": { "type": "number", "minimum": 1 }
+      }
+    },
+    "view:face_name": {
+      "description": "What hc_query() gives for `face_name`: the name of the face, as add_push_pull and toFace take it, and whether it is flat; or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "face": { "$ref": "#/$defs/face_name" },
+        "flat": { "type": "boolean" }
+      }
+    },
+    "query:matching_regions": {
+      "description": "The arguments of the view `matching_regions` of hc_query(): a sketch and the name of one of its regions.",
+      "type": "object",
+      "required": ["sketch", "region"],
+      "additionalProperties": false,
+      "properties": {
+        "sketch": { "$ref": "#/$defs/id" },
+        "region": { "type": "string", "minLength": 1 }
+      }
+    },
+    "view:matching_regions": {
+      "description": "What hc_query() gives for `matching_regions`: the other regions of the sketch with the same shape, turned or mirrored, to within 0.001 mm (R-FEAT-004 C1), in the order of the sketch's list; or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "regions": { "type": "array", "items": { "type": "string" } }
+      }
     },
     "query:sketch_face": {
       "description": "The arguments of the view `sketch_face` of hc_query(): a face, the point that was clicked, and the direction from there to who looks at it.",

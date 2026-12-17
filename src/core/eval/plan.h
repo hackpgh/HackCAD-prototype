@@ -33,9 +33,18 @@ struct Plan {
 void own_body(Plan &plan, Step step, std::string_view part);
 
 /**
+ * Places a step onto the body that `references["body"]` names, after its steps: a Place for StepType. When there is no such
+ * body before it, the step makes a body of its own that says so.
+ */
+void onto_body(Plan &plan, Step step, std::string_view part);
+
+/** The body of a plan with an ID; null when there is none. */
+const Body *body_in(const Plan &plan, std::string_view id);
+
+/**
  * The plan of a model: the formulas are worked out, and everything that has no part in a shape is left out. A feature
  * makes a step when its type is in registry(); the type says which of its settings are worked out and where the step goes.
- * @param only the ID of the one body to look at; empty for all
+ * @param only the ID of the one body to look at, with the bodies it uses; empty for all
  */
 Plan plan_of(const core::Model &model, std::string_view only = {});
 

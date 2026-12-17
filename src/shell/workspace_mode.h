@@ -158,6 +158,13 @@ struct ModeHost {
     QBoxLayout &hintRow; ///< After the hint.
     QBoxLayout &properties; ///< In the properties panel, above the free space.
     std::function<void()> showModel; ///< Goes to the Model workspace, where all modes work so far.
+    /**
+     * Opens (true) or closes the properties panel over the view, when the window is so narrow that it has rails instead of side
+     * panels; says whether that changed anything. A tool whose fields are in the properties opens it, and closes only what it opened.
+     */
+    std::function<bool(bool)> openProperties;
+    /** Calls the function each time the window becomes narrow or wide, which closes the panels over the view. */
+    std::function<void(std::function<void()>)> onNarrowChanged;
 };
 
 /** Builds the modes of the window; the one place that lists them (workspace_modes.cpp). */
