@@ -44,7 +44,7 @@ The branches `docs` and `issues` do not contain the workflow, so a push to them 
 | `tools/ci/get_vcpkg.sh` | Fetches vcpkg at the commit named in `vcpkg.json` |
 | `tools/ci/linux_packages.sh` | Installs what vcpkg, the memory checks, the reports and the pictures need on Ubuntu |
 | `tools/ci/msvc_environment.py` | On Windows, finds Visual Studio and passes its settings to the next steps |
-| `cmake/HackCADChecks.cmake` | The options `HACKCAD_SANITIZE` and `HACKCAD_COVERAGE` |
+| `cmake/HackCADChecks.cmake` | The options `HACKCAD_SANITIZE` and `HACKCAD_COVERAGE`, and where clang-tidy is for the test `lint` |
 | `tools/coverage_report.py`, `tools/comment_report.py` | The reports |
 
 The download `screens-<preset>` has a picture of every built screen and a report of what is not built yet; see
@@ -115,6 +115,10 @@ libmount, libxcrypt, libcap and others. A trial on an ARM computer therefore doe
 | R-APP-905 TC-2, reports do not block | Proven: all jobs green with coverage at 2.4% and `core::untested` listed | 49265852183 |
 
 `build.comment_report` is skipped on macOS, where Doxygen is not installed; it runs on Linux and Windows.
+
+The test `lint` (clang-tidy, #185) is skipped where clang-tidy is missing or older than 18. The Linux job installs Ubuntu's
+`clang-tidy` of the compiler's version before configuring and sets `HACKCAD_REQUIRE_LINT=1`, so there it fails instead of being
+skipped. On a Mac it runs when Homebrew's `llvm` is installed; on Windows when LLVM's clang-tidy is on the PATH.
 
 ## Doing the same on your computer
 
