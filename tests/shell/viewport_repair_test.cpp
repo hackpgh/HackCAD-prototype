@@ -375,7 +375,7 @@ void ViewportRepairTest::itKeepsClear() {
     on.settle();
     on.open();
     auto &card = on.card();
-    for (int percent = 100; percent <= 220; percent += 40) {
+    for (int percent = 100; percent <= 280; percent += 60) {
         auto letters = QApplication::font();
         letters.setLetterSpacing(QFont::PercentageSpacing, percent);
         QApplication::setFont(letters);
@@ -412,7 +412,7 @@ void ViewportRepairTest::itKeepsClear() {
             if (const auto *sentence = qobject_cast<const SentenceButton *>(one)) {
                 QVERIFY2(sentence->height() >= sentence->heightForWidth(sentence->width()), qPrintable(told + text));
                 for (const auto &word : text.split(u' '))
-                    QVERIFY2(sentence->fontMetrics().horizontalAdvance(word) <= sentence->width(), qPrintable(told + text));
+                    QVERIFY2(sentence->fontMetrics().horizontalAdvance(word) <= sentence->width() - scaled(20), qPrintable(told + text));
             }
         }
         for (qsizetype i = 0; i < parts.size(); ++i)

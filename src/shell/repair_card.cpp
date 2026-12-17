@@ -7,6 +7,7 @@
 #include "theme.h"
 #include "wrapped_label.h"
 
+#include <QAbstractButton>
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
 #include <QEvent>
@@ -37,6 +38,15 @@ WrappedLabel *sentences(QLatin1StringView clause, Qt::TextElideMode leftOut) {
     auto *label = new WrappedLabel(leftOut);
     label->setObjectName(clause);
     return label;
+}
+
+constexpr int LEAST_BUTTON = 100, BUTTON_ASIDE = 20; ///< As SentenceButton has them: the width, and the room beside its text.
+
+int widestWord(const QAbstractButton &button) {
+    int widest = 0;
+    for (const auto &word : button.text().split(u' ', Qt::SkipEmptyParts))
+        widest = std::max(widest, button.fontMetrics().horizontalAdvance(word));
+    return widest;
 }
 
 SentenceButton *button(QLatin1StringView clause, const QString &text) {
@@ -307,6 +317,8 @@ void RepairCard::bringIntoView(QWidget *part) {
 void RepairCard::arrange(int lines, bool isNarrow) {
     for (auto *label : {m_title, m_cause, m_what, m_match, m_said})
         label->setMostLines(lines);
+    for (auto *one : {m_use, m_pick, m_letGo, m_edit, m_suppress, m_undo}) // a word is not broken: where it does not fit, they stack
+        one->setMinimumWidth(std::max(scaled(LEAST_BUTTON), widestWord(*one) + scaled(BUTTON_ASIDE)));
     for (auto *row : {m_ways, m_last})
         row->setDirection(isNarrow ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight);
     for (auto *one : findChildren<QWidget *>()) // the layouts keep the heights of another scale or font

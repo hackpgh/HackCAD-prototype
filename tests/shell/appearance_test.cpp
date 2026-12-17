@@ -267,6 +267,7 @@ void AppearanceTest::everyScreen() {
         if (screen.startsWith(u"DLG") && !qobject_cast<QMainWindow *>(&window) && isControl(*part) && !isControl(*part->parentWidget()))
             QVERIFY2(part->width() >= 24 && part->height() >= 24, qPrintable(nameOf(*part) + u" is %1x%2"_s.arg(part->width()).arg(part->height())));
     const bool isDialog = screen.startsWith(u"DLG");
+    bool grew = false; // beyond the screen, which only a run about one part allows
     for (const int percent : {100, 125, 150, 175, 200, 150, 200, 175, 125}) {
         setInterfaceScale(percent);
         settle();
@@ -274,8 +275,14 @@ void AppearanceTest::everyScreen() {
         QVERIFY2(problems.isEmpty(), qPrintable(u"At %1 %:\n   "_s.arg(percent) + problems.join(u"\n   "_s)));
         if (!isScreen)
             continue;
-        QVERIFY2(window.width() <= window.screen()->size().width() && window.height() <= window.screen()->size().height(),
-                 qPrintable(u"At %1 %: %2x%3"_s.arg(percent).arg(window.width()).arg(window.height())));
+        const bool fits = window.width() <= window.screen()->size().width() && window.height() <= window.screen()->size().height();
+        // A run that is about one part may let the window grow beyond the screen. It checks the parts then, as above; a window opened
+        // again is as large as the screen, and one that grew does not shrink back, so neither can be compared.
+        if (!fits && qEnvironmentVariableIsSet("HACKCAD_TEST_WINDOW_MAY_GROW")) {
+            grew = true;
+            continue;
+        }
+        QVERIFY2(fits, qPrintable(u"At %1 %: %2x%3"_s.arg(percent).arg(window.width()).arg(window.height())));
         const auto fresh = openSmall(screen, state);
         if (isDialog)
             QCOMPARE(sizesOf(window), sizesOf(*fresh.window));
@@ -287,7 +294,7 @@ void AppearanceTest::everyScreen() {
     setInterfaceScale(100);
     settle();
     const auto others = differences(placesIn(window), atFirst, scaled(24));
-    QVERIFY2(others.isEmpty() || !isScreen, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
+    QVERIFY2(others.isEmpty() || !isScreen || grew, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
 }
 
 // The test screens compare two start screens opened one after the other: neither may read the time of day
