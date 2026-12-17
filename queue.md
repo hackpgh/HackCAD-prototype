@@ -1759,11 +1759,11 @@ entries:
   - seq: 196
     issue: 191
     action: implement
-    state: waiting
+    state: in-progress
     run: vibe-20261214-013149
     queued: 2026-12-17T09:19:12Z
     queued-by: agent:prototype-implementer
-    started:
+    started: 2026-12-17T09:19:12Z
     finished:
 ---
 
