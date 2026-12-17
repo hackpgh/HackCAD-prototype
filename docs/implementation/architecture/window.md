@@ -50,13 +50,14 @@ flowchart TD
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
 | `tool_button.h` | A button for a tool, and the header of a group |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
-| `sketch_tools.h`, `sketch_shape.h`, `sketch_values.h`, `floating_card.h`, `sketch_glyphs.h`, `sketch_picks.h` | [Drawing in a sketch](sketch-drawing.md): the tools, the fields, the signs of rules, selecting and dragging |
+| `sketch_tools.h`, `sketch_shape.h`, `sketch_values.h`, `sketch_glyphs.h`, `sketch_picks.h` | [Drawing in a sketch](sketch-drawing.md): the tools, the fields, the signs of rules, selecting and dragging |
 | `sketch_rules.h`, `sketch_rule_kinds.h`, `sketch_marks.h`, `sketch_sizes.h`, `sketch_constrain.h`, `rule_list.h`, `rule_picker.h`, `mark_toggle.h` | [Rules of a sketch](sketch-rules.md): the list, the marks and their filter, the picker |
 | `sketch_placement.h`, `sketch_mode.h`, `sketch_canvas.h`, `sketch_bar.h`, `sketch_offer.h` | [Sketches](sketches.md): choosing a place, the open sketch, its toolbar, the pop-over |
 | `command_search.h`, `search_index.h` | The command search, and what it finds in which order. `setMore()` adds what is no tool of the project, such as the rules while a sketch is open |
 | `type_dialog.h` | Project type and tool sets, DLG-SHELL-01 |
 | `parameters_panel.h`, `parameters_tree.h`, `parameters_editor.h`, `paste_parameters_dialog.h`, `lock.h` | The [Parameters panel](parameters.md#the-panel), its list and the fields in it, the dialog that adds a set, and the padlock |
 | `value_field.h`, `value_dialog.h`, `new_parameter_dialog.h`, `uses_popup.h`, `name_list.h`, `popups.h` | [The field for a value](#a-field-for-a-value) and all that belongs to it |
+| `floating_card.h` | `FloatingCard`: the base of [every card over the view](#a-card-over-the-view), fields and cards of buttons alike |
 | `choice_button.h` | `ChoiceButton`: one of a few buttons of which one is on, with a bar along its foot and not only another colour |
 | `status_bar.h`, `click_label.h` | Save state, units, what is selected, one message: that of the mode, then for 5 s the time of a rebuild. `ClickLabel` is the text that can be clicked, also with the keyboard |
 | `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
@@ -352,6 +353,46 @@ closeOnEscape(*this, *field);
 - For a single value without a place of its own call `askForValue()` with a `ValueToChange`. It is the whole dialog, with all of the above.
 
 Do not check names, ask for values or make parameters in the dialog: the field does it, the same way everywhere.
+
+## A card over the view
+
+What floats over the 3D view derives from `FloatingCard` (`floating_card.h`, #182, #222): the fields beside a drawn shape (`SketchValues`), a
+value in place (`ValueInPlace`), the conflict card (`SketchClashCard`) and the repair card (`RepairCard`). The base gives each of them:
+
+- a child of the view on the background of fields, with the arrow for a cursor, and its own native window where the graphics card draws into the
+  view's window (`needsWindow`);
+- clicks that stay on the card: a press beside a field or a button is not the view's, and the camera stays free;
+- `isEntered()`: the focus is in it, or comes back here when the window is active again (`SketchValues` says it for its fields itself);
+- for a card of buttons, the focus going round them: Tab and Shift+Tab (`focusNextPrevChild()`) and the arrow keys step through `buttons()`,
+  from none to the first and round at the ends, which a Mac does not do for buttons of itself;
+- `Edge::Frame`, the frame of the style, or `Edge::Line`, a line of 2 px at the interface scale in `lineColour()`, which is read each time
+  the card is drawn: red for the conflict card, red or amber after the step for the repair card.
+
+A new card of buttons, such as the distance of Extrude or the radius of Fillet, needs:
+
+```cpp
+class DistanceCard : public FloatingCard {
+    Q_OBJECT
+public:
+    DistanceCard(QWidget &view, bool needsWindow) : FloatingCard(view, needsWindow, Edge::Line) {
+        // the fields and buttons, then for each button that the keys should reach:
+        //     button->installEventFilter(this);
+        makeRoomToHit(*this); // targets of 24 px
+        hide();
+    }
+
+protected:
+    QList<QAbstractButton *> buttons() const override; // those that can be used now, in reading order
+    QColor lineColour() const override;               // only with Edge::Line
+};
+```
+
+- An `eventFilter()` of its own ends with `return FloatingCard::eventFilter(watched, event);`, or the arrow keys stop working.
+- `arrowKey(key)` changes what an arrow key does: the repair card leaves Left and Right to the base and goes through its candidates with Up and
+  Down.
+- What stays the card's own: its texts, its size in the view (`sizeIn()`), its place, `enter()` with what it announces, and what each button does.
+- A card of fields, such as `SketchValues`, keeps the frame of the style and gives no buttons; it states its own `focusNextPrevChild()` where Tab goes
+  through its fields.
 
 ## Command search
 

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.32 | 2026-12-17 | `ARCH.1` | A-UI-1 prose as built (#222): the repair card and the conflict card derive from FloatingCard |
 | 0.10.31 | 2026-12-17 | `ARCH.1` | A-EVAL-1 prose as built (#224): a step type states its sizes and where its step goes |
 | 0.10.30 | 2026-12-17 | `ARCH.1` | As built (#226): commands and views that need the bodies, and views read apart, are declared in each module's tables |
 | 0.10.29 | 2026-12-17 | `REQ.SKT` | as built (#191): R-SKT-023 TC-5 judges the card times on a slower computer by how many times slower it runs |
