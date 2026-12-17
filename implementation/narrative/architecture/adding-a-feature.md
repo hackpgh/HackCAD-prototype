@@ -1,0 +1,105 @@
+---
+title: Adding a feature
+---
+
+# Adding a feature
+
+Which files a new command, view, sketch tool, feature type or workspace mode touches, as the code on `main` is built. It is a map to the pages that
+explain each part; it realizes A-DOC-1, A-API-1, A-EVAL-1 and A-UI-1 as far as they are built and holds no requirement of its own. A feature that is
+next in the queue (Extrude from a sketch, Hole, Fillet) is usually several of the rows below at once; the last table puts them together.
+
+Nothing in the list needs a change in `include/hackcad/hc_api.h` except a new view or command that should be named in its comment: commands and views
+are JSON, and the C functions stay as they are. A new command or view does not change the version of the schema.
+
+## What the build finds by itself
+
+- `core/` and `src/shell/` files are named one by one in `CMakeLists.txt` (`hackcad_core`, `hackcad_shell`); a new file is added there, and a header
+  alone too, so that `build.header_self_contained` compiles it.
+- Test files are named one by one in `tests/CMakeLists.txt` (`core_tests`, and `hackcad_add_shell_test(<program>)` for a Qt Test program), except
+  `tests/shell/screens/*.cpp`, which is found by a glob ([Screens and mockups](screens.md)).
+- The two checks that every new file passes without being asked: `lint` (clang-tidy; skipped without it) and `build.portable_names`, which refuses a
+  function named like one of POSIX or Windows (`write`, `open`, `index`, `near`, ...); see [Build and libraries](build.md#tests).
+
+## A new command
+
+A command is a function `Outcome (const Model &, const json::Value &args)` in the table `commands()` of a module of the core, with its rule in the schema.
+
+| Where | What |
+|---|---|
+| `include/hackcad/hc_schema.json` | `command:<type>` with its arguments, and its name in the list under `command` |
+| `src/core/<module>/commands.cpp` (a table `commands()`) | The function. Arguments are read with `core::sketch_args` (`src/core/sketch/args.h`: `text`, `names_in`, `point_of`, `pair`, `problem`, `Outcome`, `Changed`); a change of a sketch goes through `with_sketch()` or `with_work()`, one of a part or feature through `with_part()` or `with_feature()` of `project_commands.h` |
+| `tests/core/examples/<module>.h` | An example of it, in an order in which the commands of the module can run in a new document; `every_module_has_examples_of_its_commands` and the schema test fail until it is there |
+| `tests/core/walks/<module>.h` | A change that makes it, for the random walk of undo, redo and replay |
+
+The details, and a new module, are in [Document store and C interface](document.md#modules-who-owns-a-command-or-a-view).
+
+## A new view
+
+A view is a function in the table `views()` of a module, with `query:<view>` (its arguments) and `view:<view>` (its answer) in the schema.
+`every_view_is_in_the_schema` (`tests/core/query_test.cpp`) fails until both are there; the table of views in [Document store and C interface](document.md#reading-the-model-hc_query) and the list in the comment of `hc_query` in `hc_api.h` are written by hand. A view that
+answers what a command would do goes through `with_sketch_view()`. A view that can take seconds and is read beside the window is also listed in the
+`apart_views()` of its module (`sketch/views.cpp`; `core::apart_views_of_modules()` joins them), and the shell reads it with
+`Project::queryApart()` and `Project::readApart()` on a `LatestJob` ([Window and projects](window.md#state-and-threads); the example is `sketch_clash_ways`
+in [Rules of a sketch](sketch-rules.md#when-a-rule-clashes)).
+
+## A new tool for a model feature (Extrude, Hole, Fillet)
+
+The tools of every project type are listed from the start and are disabled until somebody builds them. The files:
+
+| Where | What |
+|---|---|
+| `data/profiles/*.json`, `data/catalogue.json` | The tool is in the toolbar of the types that have it, and its name is in the catalogue. All the model tools already are; a new group or shelf must be added to `catalogue.json` first, or it is left out ([Units and project types](units-and-types.md)) |
+| `src/shell/tool_words.cpp` | Its line, other names for the search, key, picture name `tool-<id>`, what selection it can use (`uses`) and what it asks for first (`asks`); `ToolRegister::needs()` and `whyNot()` read it |
+| `src/shell/pictures.cpp` | The picture `tool-<id>` |
+| A mode (below), see [To build a tool](window.md#to-build-a-tool) | `host.tools.build(id, start, end, owner)` makes the tool work: `start` runs when it is chosen, `end` when it ends without a result, as with Esc. Today only `sketch` (`SketchMode`) and `parameters` (`ParametersMode`) are built |
+| `src/shell/model_selection_mode.cpp` | Not changed: it speaks last, so the mode of the tool wins over it |
+| `tests/shell/` | A Qt Test program for the mode, with `hackcad_add_shell_test`; `tool_bar_test` and `command_search_test` read the tools by their names, `frame_texts_test` the texts of each state |
+
+## A new workspace mode
+
+Write a class with `QObject` first and `WorkspaceMode` second, override what it has to say (its bar, hint, status, Esc, menu items, search entries), end its
+constructor with `join(host.modes)`, and add `new XMode(host);` to `buildModes()` in `src/shell/workspace_modes.cpp`. Neither `WorkspaceFrame` nor
+`StartWindow` changes, and `ModelSelectionMode` stays last (`joinLast()`). Files: its `.h` and `.cpp` in `CMakeLists.txt`, and
+a test in `tests/shell/` (`workspace_modes_test` shows one with fakes). A new workspace (a tab) is another thing: the five tabs are listed in `WorkspaceTabs`
+(`workspace_tabs.cpp`), not in the project types; see [Window and projects](window.md#regions-and-workspaces).
+
+## A new tool in a sketch
+
+| Kind | Core | Shell | Tests |
+|---|---|---|---|
+| A tool that **draws** a shape (the model is Slot, Polygon, Ellipse) | `hc_schema.json` (`shape` of `draw_shape`, its `points` and `values` in the description); `src/core/sketch/shapes.h`, `shapes.cpp` (the entities and the rules it brings, `figures.cpp` for the outline of its picture), and `curves.h/.cpp` if it is a new kind of entity, which then reaches `gcs_model`, `gcs_rules`, `fits`, `measure`, `dimensions`, `offset`, `trim`, `mirror`, `missing`, `sketch_json` and `sketch.cpp`, as `ellipse` shows | `sketch_bar.cpp` (the button, its hint and keys: the tool is enabled when it has a `use`), `sketch_tools.cpp` (the list of tools in `has()`), `sketch_shape.cpp` (its points and hint), `sketch_glyphs.cpp` (its icon) | `sketch_shapes_test` (all shapes), `sketch_commands_test`, `viewport_drawing_test`; the pictures of SCR-SKETCH-01 if its look is in a mockup |
+| A tool that **changes** shapes (Fillet, Offset, Trim, Mirror) | `hc_schema.json` (the `tool` of `edit_sketch` and `sketch_edit`); a function in the table of `sketch/edit.cpp` and its own file | `sketch_edits.cpp` (`has()`, the clicks), `sketch_bar.cpp` | `sketch_<tool>_test`, listed in `tests/CMakeLists.txt`; `viewport_edit_test` |
+| A **family** of tools of its own (as Dimension) | what it asks | a class that implements `SketchTool` (`sketch_tool.h`), a member of `SketchHelpers` and one `add()` in its constructor, buttons in `sketch_bar.cpp` | `viewport_family_test` shows the mode asking a family it does not know; see [Sketches on planes and faces](sketches.md#families-of-tools) |
+| A kind of **rule** | [Rules of a sketch](sketch-rules.md#to-add-a-kind-of-rule) | the same page | the same page |
+
+## A new type of step (a feature that makes a shape)
+
+A feature in the document is a `core::Feature` with a `type` and `params` (`src/core/model.h`); a step is what the rebuild computes from it.
+
+| Where | What |
+|---|---|
+| `src/core/features/<type>.h/.cpp` | The pure function from its inputs and settings to a `kernel::Result<kernel::Made>`, and the names of its faces; see `extrude.cpp` |
+| `src/core/kernel/` | The operation, if the kernel adapter lacks it. Only this folder includes Open CASCADE |
+| `src/core/eval/steps.cpp` | One entry in `registry()` with a version; **raise the version when the same inputs give another result** ([Rebuilding the model](rebuilding.md#steps-keys-and-the-cache)) |
+| `src/core/eval/plan.cpp` | `plan_of()` puts the features of the type into bodies and steps, with their values in millimetres; today it knows only `extrude`, with `width`, `depth` and `distance` standing in for a sketch |
+| `src/core/naming/` | What its faces and edges are called ([Names of faces and edges](naming.md#what-a-new-type-of-step-supplies)); `tests/naming/steps.cpp` and its corpus |
+| `src/core/params/sizes.cpp`, `params/edits.cpp` | Where a size of the feature may be a formula (`sizes.cpp` knows `extrude` by name) |
+| A module `src/core/features/<type>_commands.*` | Its commands, and one line in `src/core/modules.cpp`; [A new command](#a-new-command) |
+| `src/shell/rebuild_state.h`, `repair_state.h`, `model_tree.cpp` | What the tree, the timeline and the strip say of a step that failed or needs repair |
+| `tests/core/` | `eval_test`, `eval_worker_test`, a test of the function itself (`extrude_test.cpp`), `kernel_test.cpp` for a new operation; `files_test` and the samples in `tests/core/samples/` if the file format changes |
+
+## Putting it together: a feature such as Extrude, Hole or Fillet
+
+1. The A- and R- items, and the screens, are in the documents first; the issue names them.
+2. Core: its step type and function, commands and views, one module line, schema, examples and walks.
+3. Shell: its tool line and picture, a `WorkspaceMode` that calls `tools.build(...)` and builds its bar, hint and card, listed in `buildModes()`; a field for a
+   number is a `ValueField` ([Window and projects](window.md#a-field-for-a-value)).
+4. Tests of each part, and a mockup check if the feature has a screen ([Screens and mockups](screens.md)).
+5. Pages: its own page here or a section of the nearest one, a line in [Architecture](index.md), and the table of views or commands of
+   [Document store and C interface](document.md) if either changed.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-17 | The page, from the audit of #221, written from the code at `main` |

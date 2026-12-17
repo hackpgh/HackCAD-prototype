@@ -4,6 +4,7 @@ How the code on `main` realizes the specification: modules, data flow, build and
 decisions taken in code and known debt. Pages cite the A- and R- items they realize.
 
 - [Architecture](architecture/index.md)
+- [Adding a feature: which files each kind of addition touches](architecture/adding-a-feature.md)
 - [Build and libraries](architecture/build.md)
 - [Document store and C interface](architecture/document.md)
 - [Project files and recovery](architecture/files.md)
@@ -30,6 +31,8 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - The plain command builds with the libraries that are installed on the computer. On a Mac none are (Homebrew's Open CASCADE is 7.9.3, too old), so it stops
   and names what is missing; the preset needs `VCPKG_ROOT` and Ninja, and without `VCPKG_ROOT` it stops and says so.
 - Test with a preset: `ctest --preset mac-arm64` (also `linux-x64`, `win-x64`). The presets need Ninja and `VCPKG_ROOT`.
+- Ninja is not part of macOS: install it (`brew install ninja`), or put the one of Qt's installer on the `PATH` (`~/Qt/Tools/Ninja`). Without it
+  `cmake --preset mac-arm64` stops with "unable to find a build program corresponding to Ninja".
 - Qt 6.8 or newer that is installed is used when its folder is in `CMAKE_PREFIX_PATH`; otherwise vcpkg builds Qt too.
 - Tools of the developer, linked into nothing: **clang-tidy** comes with LLVM (Apache 2.0 with LLVM exception). Install it with `brew install llvm`.
   Homebrew keeps LLVM off the PATH so that it does not shadow Apple's tools; add it with
@@ -44,3 +47,12 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
   `cmake --preset mac-arm64` took 8 s with the libraries in vcpkg's cache, the build 523 steps, and `ctest --preset mac-arm64` ran 611 tests in 115 s, all passed;
   `build.comment_report` and `screen_clauses` were skipped (no Doxygen, and no docs worktree beside the clone). The plain `cmake -S . -B build` without
   `VCPKG_ROOT` stopped at once and named the six missing libraries, as the page says it does.
+- Followed again on 17 December 2026 in a new clone at `59938856`, under `/tmp` (the scratch folder was removed afterwards), by the steps above, in this order:
+  the plain `cmake -S . -B build` stopped at once and named the six missing libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but
+  without Ninja on the `PATH` it stopped as the line about Ninja says (the page did not say where to get it; it does now). With `VCPKG_ROOT`, Ninja from Qt's folder and
+  Qt 6.12.1 in `CMAKE_PREFIX_PATH`: `cmake --preset mac-arm64` took 7 s, `cmake --build --preset mac-arm64` ran 544 steps in 44 s (the libraries came from vcpkg's cache), and
+  `ctest --preset mac-arm64` ran 625 tests in about 6.5 minutes on the first run: 621 passed, `clash_wishes.all_440`, `build.comment_report` and `screen_clauses` were skipped
+  (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone), and `lint` ran, since the clang-tidy of Homebrew's LLVM is found without being on the `PATH`.
+  **`build.header_self_contained` failed** because the clone was under `/tmp`, which on a Mac is a link to `/private/tmp`: the test names the headers by their real
+  path and the generated checks by the path that CMake was given, so it finds no check for any header. It passes in a clone at a real path (tried under `/private/tmp`).
+  Clone into a folder without a link in its path, such as a folder in the home folder.

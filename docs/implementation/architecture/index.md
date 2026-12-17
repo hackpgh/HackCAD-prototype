@@ -36,13 +36,13 @@ flowchart LR
   shelltests["the Qt Test programs of tests/shell<br/><small>Qt Test, listed on each page</small>"] --> shell
 ```
 
-[Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered.
+[Build and libraries](build.md) explains how the parts are built, where the libraries come from, and how tests are registered. [Adding a feature](adding-a-feature.md) says which files a new command, view, tool, type of step or mode touches.
 
 ## How this differs from the target
 
 | Today | Target in the specification |
 |---|---|
-| The C interface has 36 commands, five types of events, a published schema, twenty views of `hc_query` (`project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_face`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection`, `sketch_dimension`, `rebuild`, `repair`), meshes, project types and lengths | Also the other views of `hc_query`, import and export, and the commands of every module (A-API-1) |
+| The C interface has 36 commands, five types of events, a published schema, twenty-one views of `hc_query` (`project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_face`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_clash_ways`, `sketch_projection`, `sketch_dimension`, `rebuild`, `repair`), meshes, project types and lengths | Also the other views of `hc_query`, import and export, and the commands of every module (A-API-1) |
 | The kernel adapter makes boxes, extrudes, joins, cuts, intersects, rounds and bevels edges, says where each face comes from, measures and meshes; no command rounds an edge yet | Also revolve, shell, STEP, and fillets with more than one radius (A-KERN-1) |
 | A thread of the core [rebuilds](rebuilding.md) the extrudes that changed, keeps results in a cache and shows the last good model when one fails | Also the steps that change a body, previews, and a cache in the project file (A-EVAL-1) |
 | The document holds its type, its units, parameters, parts, sketches and extruded blocks, with log, undo and events | Also the graph of references (A-DOC-1) |

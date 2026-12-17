@@ -111,6 +111,15 @@ compile in shell code.
 | `build.benchmarks` | `tools/benchmarks.py` letting a median more than 10% over its baseline pass, or failing without naming the benchmark; see [Sketch solver](sketch-solver.md) |
 | `build.dependency_check`, `dependency_record` | A library or GitHub action without a complete entry in `docs/dependencies.md`, a licence that is not allowed, a static LGPL library, an action not named by a commit hash |
 
+## What changes how the tests run
+
+| Setting | Effect |
+|---|---|
+| `HACKCAD_LONG_TESTS=1` in the environment of `ctest` | Runs `clash_wishes.all_440` (all 440 seeded wishes, 261 clashes, every way out chosen; about 150 s); otherwise it is skipped. Every core test has the one label `core`, so no label picks it ([Rules of a sketch](sketch-rules.md#when-a-rule-clashes)) |
+| `HACKCAD_REQUIRE_LINT=1` | `lint` fails instead of being skipped when clang-tidy 18 or later is missing |
+| `tests/core/timing.h` | The one place where a timed test learns how fast its build is: `timing::SIMULATOR` (iPadOS simulator: no time is judged), `timing::WEBASSEMBLY` (under Node a change waits 15 to 38 ms while another thread writes a file, #218) and `timing::SLOW_BUILD` (without optimisation, or with sanitizers). A bar that only the app's own speed can keep, such as the 5 ms of the autosave test, is kept in optimised builds and relaxed to half of a change that waits for its copy in the others; the test prints which bar it used ([Project files and recovery](files.md), [Smoke builds](smoke-builds.md)) |
+| `ctest --preset mac-arm64` | Skipped on a Mac without the tools: `build.comment_report` (no Doxygen), `screen_clauses` (no docs worktree beside the clone), `lint` (no clang-tidy) |
+
 ## Adding a library
 
 1. Write its entry in `docs/dependencies.md` on `main`.
@@ -125,6 +134,8 @@ compile in shell code.
   Qt has not been tried; it must also be on `PATH` when the tests run.
 - Linux needs many Ubuntu packages before vcpkg can build Qt; `tools/ci/linux_packages.sh` lists them. Some libraries
   compile with one job per processor whatever `VCPKG_MAX_CONCURRENCY` says: 18 jobs ran out of 8 GB of memory.
+- `build.header_self_contained` fails in a clone whose path goes through a link, such as `/tmp` on a Mac (a link to `/private/tmp`): the test compares the real path of each header
+  with the path in which CMake wrote its check, and finds none. It passes in a clone at a real path. Found by following [the home page](../index.md#build-and-run) on 17 December 2026; the test is the code to change.
 - `dependency_record` reads the licences of the libraries named in the manifest, not of those they pull in.
 - vcpkg's macOS and Linux triplets with shared libraries are community triplets: Microsoft does not test them with
   every library.

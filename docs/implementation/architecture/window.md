@@ -64,6 +64,7 @@ flowchart TD
 | `rebuild_mode.h`, `rebuild_state.h` | [Rebuilding the model](rebuilding.md): the banner of the last good model, the progress line, and the marks in the tree and the timeline |
 | `sketch_note.h` | `SketchNote`: what the hint bar says for 4 s about something that just happened in a sketch (UXR-SKETCH-003 C2) |
 | `steady_scroll_area.h` | `SteadyScrollArea`, which dialogs use; see [Interface scale](#interface-scale) |
+| `wrapped_label.h` | `WrappedLabel`: a plain text that goes on in the next line also within a name without spaces, with "…" when it has fewer lines than it needs, its tooltip holding all of it |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
 | `latest_job.h`, `window_thread.h` | `LatestJob`: [work beside the window](#state-and-threads) whose latest result alone counts; `onWindowThread()`, the check that the shell's state is touched on the window's thread |
 
@@ -381,7 +382,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `frame_texts_test` | What the hint bar, the properties and the bars say in each state, with the guided setting on and off, and which of tool, selection, sketch and view mode wins |
 | `focus_order_test` | The order of Tab through the regions with no sketch, with a sketch, with the parameters panel, and after rules or groups of tools are added |
 | `workspace_modes_test` | The registered modes: who wins, Esc, menu items, and what is left of a mode or of the list when the other is deleted first |
-| `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline |
+| `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline; `wholeNamesWhileThereIsRoom`: every name whole on a tab bar as wide as it asks for, at 8 to 30 pt in steps of 0.1 pt, and the first letter and "…" at the least width (#189) |
 | `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice. Runs a second time at 200% |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |

@@ -144,6 +144,8 @@ If Open CASCADE reports too little, add it in `trace.cpp`, which is the only pla
 The view `rebuild` lists the steps and sketches that need someone, the view `repair` what a sketch is missing, in words, with the candidates. `RepairMode` shows it as the card DLG-MODEL-01. It opens from Fix… in the strip
 above the 3D view, from "1 step to check" in the status bar, and from the command search.
 
+**Where the card goes** (`RepairCard::sizeIn()`). The card sits in the view beside the widget in the view's corner, or below it, with the least width that holds it; long texts make it wider before it scrolls. Where it has to scroll it is tried first in its usual arrangement and then in the narrow one (`arrange(lines, isNarrow)`): the buttons below each other, and each text of the box about the missing part (E7) with its pager ("‹ 1 of 2 ›") below it, at the start of the line, with its own width. With letters 3.4 times as wide the narrow card needs about 470 px, where the usual one needed 617 px with its scroll bar and so fell back to the whole width, over the corner widget. `viewport_repair_test` `itKeepsClear` checks that the card stays clear of the corner widget in a 1024 x 640 window at 200 % with letters up to 6.4 times as wide (DLG-MODEL-01).
+
 | In the 3D view | Meaning |
 |---|---|
 | Small cross | Where the part was |

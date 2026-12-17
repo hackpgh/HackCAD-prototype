@@ -67,7 +67,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sketch_fits` | `feature`, `items` | Which rules can be given to these shapes and points (`fitting`), and which hold `already` |
 | `sketch_rule` | The same as the command `add_rule` | [Where the shapes would go](sketch-rules.md#adding-a-rule), or why it cannot and which `rules` it would fight |
 | `sketch_dimension` | `feature`, `items` that were clicked, `at` the pointer; optional `other`, `want` | [Which size it would be](dimensions.md#which-size-it-is), or a `hint` what to click |
-| `sketch_clash` | The same as the command `add_rule` or `change_rule` | [Which rules it fights](sketch-rules.md#when-a-rule-clashes), in words, and what each way out would do |
+| `sketch_clash` | The same as the command `add_rule` or `change_rule` | [Which rules it fights](sketch-rules.md#when-a-rule-clashes), in words, the first way out that holds, and `more` when there may be others |
+| `sketch_clash_ways` | The same | The same with all the ways out, in the order of before; in a large sketch it takes seconds, so it is read [apart](#reading-apart) |
 | `sketch_projection` | `feature`, `body`, and `edge` or `face`, numbered from 1 | What an edge or a face [becomes in a sketch](projected-edges.md), with the names of the edges, or why it cannot |
 | `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
 | `repair` | `feature` (a sketch) | What the sketch [is missing](naming.md), in words, with the candidates for each reference |
@@ -76,6 +77,13 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
 cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON, or that the view does not accept, are
 `HC_BAD_ARGUMENT`; each says why through `hc_last_error()`. A closed document is `HC_NO_DOCUMENT`.
+
+### Reading apart
+
+A view that takes seconds is read beside the window (A-API-1 P19, #177). `hc_query_apart(context, view, arguments, &apart)` takes a copy of what the view needs on the window's
+thread; `hc_read_apart(apart, stop, user, &result)` reads it on any thread and does not touch the context; the `stop` callback, or `hc_stop`, ends it with `HC_STOPPED`;
+`hc_free_apart` frees the copy. Only views in `apart_views()` can be read so (`core::apart_views_of_modules()`); today that is `sketch_clash_ways`. The shell does it with
+`Project::queryApart()` and `Project::readApart()` inside a `LatestJob` ([Window and projects](window.md#state-and-threads)).
 
 **To add a view:** describe its arguments as `query:<view>` and its answer as `view:<view>` in `hc_schema.json`, and add it to
 the table `views()` of the module it belongs to (for instance `sketch_views::views()` in `sketch/views.cpp`). `core::views()` in

@@ -99,6 +99,7 @@ nav:
   - Implementation:
       - Home: implementation/index.md
       - Architecture: implementation/architecture/index.md
+      - Adding a feature: implementation/architecture/adding-a-feature.md
       - Build and libraries: implementation/architecture/build.md
       - Document store and C interface: implementation/architecture/document.md
       - Project files and recovery: implementation/architecture/files.md
