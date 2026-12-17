@@ -9,6 +9,7 @@
 #include <QObject>
 #include <QPointer>
 
+class CornersPanel;
 class LostFaceBanner;
 class MarkToggle;
 class StyleToggle;
@@ -55,6 +56,7 @@ private:
     QPointer<MarkToggle> m_marks;
     QPointer<StyleToggle> m_style;
     QPointer<RuleList> m_rules;
+    QPointer<CornersPanel> m_corners;
     ToolRegister &m_tools;
     ModelTree &m_tree;
     Timeline &m_timeline;

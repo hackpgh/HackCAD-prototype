@@ -3,6 +3,7 @@
 #include "core/eval/steps.h"
 #include "core/params/edits.h"
 #include "core/sketch/commands.h"
+#include "core/sketch/corner_commands.h"
 #include "core/sketch/measure.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/words.h"
@@ -57,7 +58,7 @@ std::string Labels::said(const std::string &field) const {
 
 bool fits(const Quantity &value) { return value.value > SHORTEST && value.value <= LONGEST; }
 
-std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::string, double> &sizes) {
+std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::string, double> &sizes, const Display &display) {
     if (feature.type != "sketch") {
         Feature copy = feature;
         for (const auto &[field, size] : sizes)
@@ -81,9 +82,13 @@ std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::st
     }
     if (!differs)
         return std::nullopt;
-    auto solved = sketch::solve(*sketch);
-    if (solved.status == sketch::Status::solved)
-        sketch = std::move(solved.sketch);
+    if (auto cornered = sketch_commands::resized_corners(*sketch, corner_step(display))) {
+        sketch = std::move(cornered); // the corners are built again for the new sizes (R-SKT-036 C5)
+    } else {
+        auto solved = sketch::solve(*sketch);
+        if (solved.status == sketch::Status::solved)
+            sketch = std::move(solved.sketch);
+    }
     sketch::measure(*sketch);
     return sketch_commands::with_drawing(feature, *sketch);
 }

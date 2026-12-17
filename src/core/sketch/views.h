@@ -16,7 +16,7 @@ namespace core::sketch_views {
 
 /**
  * The views of the module `sketch`: `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`,
- * `sketch_clash`, `sketch_clash_ways` and `sketch_dimension`.
+ * `sketch_clash`, `sketch_clash_ways`, `sketch_dimension` and `sketch_corners`.
  */
 std::vector<NamedView> views();
 

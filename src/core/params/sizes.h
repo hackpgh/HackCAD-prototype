@@ -43,7 +43,7 @@ bool fits(const Quantity &value);
 
 /** A feature with these sizes, in mm or degrees, and a sketch solved with them; nothing when it has them already. A drawing
  * that cannot follow keeps its shape beside the new sizes, and its sketch says that they conflict. */
-std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::string, double> &sizes);
+std::optional<Feature> with_sizes(const Feature &feature, const std::map<std::string, double> &sizes, const Display &display = {});
 
 /** The size that a field of a feature has now, in mm or degrees; nothing when there is no such field, or it only measures. */
 std::optional<double> size_of(const Feature &feature, const std::string &field);

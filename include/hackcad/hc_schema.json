@@ -38,6 +38,7 @@
         { "$ref": "#/$defs/command:relink_edge" },
         { "$ref": "#/$defs/command:remove_rules" },
         { "$ref": "#/$defs/command:rename_feature" },
+        { "$ref": "#/$defs/command:set_corners" },
         { "$ref": "#/$defs/command:rename_parameter" },
         { "$ref": "#/$defs/command:rename_part" },
         { "$ref": "#/$defs/command:restate_rule" },
@@ -344,6 +345,30 @@
             "feature": { "$ref": "#/$defs/id" },
             "rule": { "$ref": "#/$defs/id" },
             "at": { "$ref": "#/$defs/coordinates" }
+          }
+        }
+      }
+    },
+    "command:set_corners": {
+      "description": "Sets the corners of the closed shape that `entity` is part of, as one change (R-SKT-034 to R-SKT-036). One of: `preset` groups the corners anew (`all`, `top_bottom`, `left_right`, `diagonals`, `each`; the last four only for four corners), with `value` for every group; `group` with `value` (above 0 rounds a sharp group, 0 makes it sharp) or `finish`; `own` gives a corner a group of its own with what it had; `join` puts corners in the group of the first of them; `corner` with `to` moves one into another group. Corners are counted clockwise from the top left one. A size that leaves too little room is refused with the largest that fits.",
+      "properties": {
+        "type": { "const": "set_corners" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "entity"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "entity": { "$ref": "#/$defs/id" },
+            "preset": { "enum": ["all", "top_bottom", "left_right", "diagonals", "each"] },
+            "group": { "type": "string", "minLength": 1 },
+            "value": { "$ref": "#/$defs/number_or_formula" },
+            "finish": { "enum": ["round", "chamfer", "sharp"] },
+            "own": { "type": "integer", "minimum": 0 },
+            "join": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+            "corner": { "type": "integer", "minimum": 0 },
+            "to": { "type": "string", "minLength": 1 },
+            "create": { "$ref": "#/$defs/create" }
           }
         }
       }
@@ -1020,7 +1045,8 @@
             "onto": { "$ref": "#/$defs/face_name" },
             "lastPlane": { "description": "Where it was when its face was lost; only while it is.", "$ref": "#/$defs/place" },
             "lastEntity": { "description": "The highest number in the ID of an entity that was ever there, when that one is gone: no number is given twice.", "type": "number", "minimum": 1 },
-            "lastConstraint": { "description": "The same of the constraints.", "type": "number", "minimum": 1 }
+            "lastConstraint": { "description": "The same of the constraints.", "type": "number", "minimum": 1 },
+            "corners": { "$ref": "#/$defs/sketch_corners" }
           }
         }
       }
@@ -1172,6 +1198,58 @@
           "kind": { "enum": ["move", "turn", "size"] },
           "at": { "$ref": "#/$defs/coordinates" }
         }
+      }
+    },
+    "sketch_corners": {
+      "description": "The closed shapes whose corners are set in groups (R-SKT-034), each with its corners clockwise from the top left one and its groups. A corner has its construction `point`, where the lines would meet, the ends of the lines `in` and `out` of it, its `piece` (the arc or the line of the cut; none when sharp), of a chamfer the construction arc `help` that holds the distance, and the letter of its `group`. A group has its `letter`, `finish`, `size` in mm (kept while sharp), the ID of its dimension `rule`, and `largest` when a later change left room only for that.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["corners", "groups"],
+        "additionalProperties": false,
+        "properties": {
+          "corners": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["point", "in", "out", "group"],
+              "additionalProperties": false,
+              "properties": {
+                "point": { "$ref": "#/$defs/id" },
+                "in": { "$ref": "#/$defs/sketch_item" },
+                "out": { "$ref": "#/$defs/sketch_item" },
+                "piece": { "$ref": "#/$defs/id" },
+                "help": { "$ref": "#/$defs/id" },
+                "group": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["letter", "finish", "size"],
+              "additionalProperties": false,
+              "properties": {
+                "letter": { "type": "string", "minLength": 1 },
+                "finish": { "enum": ["round", "chamfer", "sharp"] },
+                "size": { "type": "number", "minimum": 0 },
+                "rule": { "$ref": "#/$defs/id" },
+                "largest": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sketch_item": {
+      "description": "An entity of a sketch, or with `at` a point of one.",
+      "type": "object",
+      "required": ["entity"],
+      "additionalProperties": false,
+      "properties": {
+        "entity": { "$ref": "#/$defs/id" },
+        "at": { "enum": ["start", "end", "center"] }
       }
     },
     "sketch_items": {
@@ -1500,12 +1578,12 @@
             "required": ["rules", "type", "text", "items", "groups"],
             "additionalProperties": false,
             "properties": {
-              "rules": { "description": "More than one only for a set of equal things and for a Lock position, whose `type` is `lock`.", "$ref": "#/$defs/ids" },
+              "rules": { "description": "More than one only for a set of equal things, for a Lock position, whose `type` is `lock`, and for a group of corners, whose `type` is `corners` and whose dimension comes first (R-SKT-034 C7).", "$ref": "#/$defs/ids" },
               "type": { "type": "string" },
               "text": { "description": "A sentence.", "type": "string" },
               "items": { "$ref": "#/$defs/sketch_items" },
               "groups": { "description": "The entities under which the row is listed.", "$ref": "#/$defs/ids" },
-              "letter": { "description": "Of an equal set.", "type": "string" },
+              "letter": { "description": "Of an equal set, or of a group of corners.", "type": "string" },
               "size": { "description": "Of a dimension, as it stands beside the shape.", "type": "string" },
               "value": { "description": "Of a dimension, in mm or degrees, never below 0.", "type": "number" },
               "written": { "description": "The same as somebody would type it in the present units, with all its places.", "type": "string" },
@@ -1538,6 +1616,18 @@
         "at": { "$ref": "#/$defs/coordinates" }
       }
     },
+    "query:sketch_corners": {
+      "description": "The arguments of the view `sketch_corners` of hc_query(): the shape of `entity` in the sketch `feature`; with `group` and `value` also whether that size would fit.",
+      "type": "object",
+      "required": ["feature", "entity"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "entity": { "$ref": "#/$defs/id" },
+        "group": { "type": "string", "minLength": 1 },
+        "value": { "$ref": "#/$defs/number_or_formula" }
+      }
+    },
     "query:sketch_dimension": {
       "description": "The arguments of the view `sketch_dimension` of hc_query(): what somebody has pointed at in the sketch `feature`, and where the pointer `at` is. An item with `edge` is that edge itself and not the centre line of its slot. `other` asks for the radius of a circle or the diameter of an arc; `want` for the angle of one line to the horizontal or the length of an arc.",
       "type": "object",
@@ -1561,6 +1651,61 @@
         "at": { "$ref": "#/$defs/coordinates" },
         "other": { "type": "boolean" },
         "want": { "enum": ["angle", "arc_length"] }
+      }
+    },
+    "view:sketch_corners": {
+      "description": "What hc_query() gives for `sketch_corners`: `state` (`closed`, `open`, or `none` when it is no outline), and of a closed shape its `corners` clockwise from the top left one, each with its `name`, the `letter` of its group, the size it has (`value`, 0 when sharp) and its `point`; the `groups` with `finish`, the size asked for (`value`), `formula`, the `corners` by number, `where` in words, and `error` and `largest` when a later change left too little room; the `presets` it has; and with `group` and `value` of the query, `proposed`: the `error`, the `largest` size that fits, and the `corners` and `sides` (lines) that have too little room. Or only `problem`.",
+      "type": "object",
+      "properties": {
+        "problem": { "type": "string" },
+        "state": { "enum": ["closed", "open", "none"] },
+        "corners": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "letter", "value", "point"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "letter": { "type": "string" },
+              "value": { "type": "number" },
+              "point": { "$ref": "#/$defs/coordinates" },
+              "entity": { "$ref": "#/$defs/id" },
+              "piece": { "$ref": "#/$defs/id" }
+            }
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["letter", "finish", "value", "corners", "where"],
+            "additionalProperties": false,
+            "properties": {
+              "letter": { "type": "string" },
+              "finish": { "enum": ["round", "chamfer", "sharp"] },
+              "value": { "type": "number" },
+              "formula": { "type": "string" },
+              "rule": { "$ref": "#/$defs/id" },
+              "corners": { "type": "array", "items": { "type": "integer" } },
+              "where": { "type": "string" },
+              "error": { "type": "string" },
+              "largest": { "type": "number" }
+            }
+          }
+        },
+        "presets": { "type": "array", "items": { "enum": ["all", "top_bottom", "left_right", "diagonals", "each"] } },
+        "proposed": {
+          "type": "object",
+          "required": ["error", "largest", "corners", "sides"],
+          "additionalProperties": false,
+          "properties": {
+            "error": { "type": "string" },
+            "largest": { "type": "number" },
+            "corners": { "type": "array", "items": { "type": "integer" } },
+            "sides": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+          }
+        }
       }
     },
     "view:sketch_dimension": {

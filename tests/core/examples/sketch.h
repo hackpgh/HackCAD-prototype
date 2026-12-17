@@ -22,6 +22,10 @@ inline Set sketch() {
                      {"edit_sketch", R"({"feature":"sketch-1","tool":"offset","entities":["line-2"],"points":[[0,20]],"size":3,"reach":1})"},
                      {"draw_shape", R"({"feature":"sketch-1","shape":"circle","points":[[50,50],[60,50]],"values":[20],"automatic":false})"},
                      {"restate_rule", R"({"feature":"sketch-1","rule":"c-5","type":"radius"})"},
+                     {"draw_shape", R"({"feature":"sketch-1","shape":"rectangle","points":[[100,100],[140,120]],"values":[40,20],"automatic":false})"},
+                     {"set_corners", R"({"feature":"sketch-1","entity":"line-5","preset":"all","value":"r_corner","create":[{"name":"r_corner","formula":"3 mm"}]})"},
+                     {"set_corners", R"({"feature":"sketch-1","entity":"line-5","own":0})"},
+                     {"set_corners", R"({"feature":"sketch-1","entity":"line-5","group":"B","finish":"chamfer","value":2})"},
                  })};
 }
 

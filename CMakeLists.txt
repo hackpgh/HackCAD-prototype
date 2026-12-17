@@ -44,7 +44,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
     src/core/modules.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
     src/core/sketch/dimension_commands.cpp src/core/sketch/dimensions.cpp
-    src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
+    src/core/sketch/corners.cpp src/core/sketch/corner_build.cpp src/core/sketch/corner_commands.cpp src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
     src/core/sketch/clash.cpp src/core/sketch/fits.cpp src/core/sketch/measure.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp src/core/sketch/matching.cpp
     src/core/sketch/shapes.cpp src/core/sketch/sizes.cpp src/core/sketch/sketch.cpp
     src/core/sketch/sketch_json.cpp src/core/sketch/solver.cpp src/core/sketch/spline.cpp src/core/sketch/steps.cpp src/core/sketch/suggest.cpp src/core/sketch/views.cpp src/core/sketch/words.cpp
@@ -112,7 +112,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/sketch_note.h src/shell/sketch_picks.cpp src/shell/sketch_picks.h src/shell/sketch_project.cpp src/shell/sketch_project.h src/shell/sketch_shape.cpp src/shell/sketch_shape.h
         src/shell/mark_toggle.cpp src/shell/mark_toggle.h src/shell/rule_list.cpp src/shell/rule_list.h
         src/shell/rule_picker.cpp src/shell/rule_picker.h src/shell/sketch_constrain.cpp src/shell/sketch_constrain.h
-        src/shell/sketch_marks.cpp src/shell/sketch_marks.h src/shell/sketch_rule_kinds.cpp src/shell/sketch_rule_kinds.h
+        src/shell/sketch_marks.cpp src/shell/sketch_marks.h src/shell/sketch_corners.cpp src/shell/sketch_corners.h src/shell/corners_panel.cpp src/shell/corners_panel.h src/shell/sketch_rule_kinds.cpp src/shell/sketch_rule_kinds.h
         src/shell/sketch_rules.cpp src/shell/sketch_rules.h src/shell/sketch_sizes.cpp src/shell/sketch_sizes.h
         src/shell/sketch_targets.cpp src/shell/sketch_targets.h src/shell/click_label.cpp src/shell/click_label.h
         src/shell/sketch_tool.h src/shell/sketch_tools.cpp src/shell/sketch_tools.h src/shell/sketch_values.cpp src/shell/sketch_values.h src/shell/axis_widget.cpp

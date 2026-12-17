@@ -1,5 +1,6 @@
 #include "core/sketch/words.h"
 
+#include "core/sketch/corners.h"
 #include "core/sketch/outlines.h"
 
 #include <algorithm>
@@ -10,6 +11,7 @@
 #include <map>
 #include <numbers>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -78,6 +80,50 @@ std::string equal_text(const std::vector<Ref> &members, const std::string &lette
         return fill(words, is_round(*sketch.find(members[0].entity)) ? "equal.many_round" : "equal.many_lines", values);
     values["c"] = names.of(members[2]);
     return fill(words, "equal.three", values);
+}
+
+/** A group of corners that one row lists (R-SKT-034 C7). */
+struct CornerRow {
+    std::string letter, where, rule; ///< Its letter, where its corners are, and the ID of its dimension.
+    Finish finish = Finish::round;
+    std::size_t count = 0; ///< How many corners it has.
+};
+
+/**
+ * The rules that make the groups of corners, by their IDs, each with the key of its group: the dimension, the equal rules, and
+ * what joins the corners to their sides. The dimensions of the shape, measured to its corner points, are no part of them.
+ */
+std::map<std::string, std::string> corner_rules(const Sketch &sketch, std::map<std::string, CornerRow> &groups) {
+    std::map<std::string, std::string> owner; // entity -> key
+    for (std::size_t s = 0; s < sketch.corners.size(); ++s) {
+        const auto &shape = sketch.corners[s];
+        for (const auto &group : shape.groups) {
+            if (group.finish == Finish::sharp)
+                continue;
+            const auto key = std::to_string(s) + "/" + group.letter;
+            auto &row = groups[key];
+            row = {.letter = group.letter, .where = where(sketch, shape, group.letter), .rule = group.rule, .finish = group.finish, .count = 0};
+            for (const auto &corner : shape.corners)
+                if (corner.group == group.letter) {
+                    ++row.count;
+                    for (const auto *id : {&corner.point, &corner.piece, &corner.help})
+                        if (!id->empty())
+                            owner[*id] = key;
+                }
+        }
+    }
+    std::map<std::string, std::string> out;
+    for (const auto &rule : sketch.constraints) {
+        static const std::set<std::string, std::less<>> folded{"equal", "radius", "tangent", "coincident", "on"};
+        if (!rule.position.empty() || !folded.count(rule.type))
+            continue;
+        for (const auto &ref : rule.refs)
+            if (const auto found = owner.find(ref.entity); found != owner.end()) {
+                out[rule.id] = found->second;
+                break;
+            }
+    }
+    return out;
 }
 
 } // namespace
@@ -156,6 +202,10 @@ const Words &english() {
         {"equal.many_lines", "{n} lines marked {letter} are equal"},
         {"equal.many_round", "{n} circles and arcs marked {letter} are equal"},
         {"equal.corners", "Corners {letter} are equal"},
+        {"corners.round", "Corners {letter} ({where}) equal · R = {size}"},
+        {"corners.chamfer", "Corners {letter} ({where}) equal · chamfer = {size}"},
+        {"corner.round", "Corner {letter} ({where}) · R = {size}"},
+        {"corner.chamfer", "Corner {letter} ({where}) · chamfer = {size}"},
         {"symmetric", "{A} and {b} are symmetric about {c}"},
         {"midpoint", "{A} is at the middle of {b}"},
         {"concentric", "{A} and {b} have the same centre"},
@@ -391,8 +441,14 @@ std::map<std::string, Label, std::less<>> labels(const Sketch &sketch, const Wor
 }
 
 std::vector<Row> rows(const Sketch &sketch, const Names &names, const Length &length, const Words &words) {
+    std::map<std::string, CornerRow> groups;
+    const auto cornered = corner_rules(sketch, groups);
+    const auto corner_of = [&](const Constraint &rule) {
+        const auto found = cornered.find(rule.id);
+        return found == cornered.end() ? std::string() : "corners:" + found->second;
+    };
     Sets equal;
-    const auto is_equal = [](const Constraint &rule) { return rule.type == "equal" && rule.driving && rule.refs.size() == 2; };
+    const auto is_equal = [&](const Constraint &rule) { return rule.type == "equal" && rule.driving && rule.refs.size() == 2 && corner_of(rule).empty(); };
     for (const auto &rule : sketch.constraints)
         if (is_equal(rule))
             equal.join(rule.refs[0].entity, rule.refs[1].entity);
@@ -402,26 +458,40 @@ std::vector<Row> rows(const Sketch &sketch, const Names &names, const Length &le
     out.reserve(sketch.constraints.size());
     for (const auto &rule : sketch.constraints) {
         const bool locks = !rule.position.empty();
-        const auto set = locks ? rule.position : is_equal(rule) ? equal.root(rule.refs[0].entity) : std::string();
+        const auto corners = corner_of(rule);
+        const auto set = locks ? rule.position : !corners.empty() ? corners : is_equal(rule) ? equal.root(rule.refs[0].entity) : std::string();
         const auto known = set.empty() ? sets.end() : sets.find(set);
         auto &row = known == sets.end() ? out.emplace_back() : out[known->second];
         if (known == sets.end() && !set.empty()) {
-            if (!locks)
+            if (!corners.empty())
+                row.letter = groups[cornered.at(rule.id)].letter;
+            else if (!locks)
                 row.letter = letters(letter++);
             sets.emplace(set, out.size() - 1);
         }
         row.hidden = row.rules.empty() ? rule.hidden : row.hidden && rule.hidden;
-        row.rules.push_back(rule.id);
-        row.type = locks ? "lock" : rule.type;
-        row.driving = rule.driving;
-        if (rule.value && !locks) {
+        const bool sized = corners.empty() || groups[cornered.at(rule.id)].rule == rule.id; // a group's row has the size of its dimension
+        if (!corners.empty() && sized)
+            row.rules.insert(row.rules.begin(), rule.id); // first, so that the row is that dimension's
+        else
+            row.rules.push_back(rule.id);
+        row.type = locks ? "lock" : !corners.empty() ? "corners" : rule.type;
+        row.driving = corners.empty() ? rule.driving : row.driving;
+        if (rule.value && !locks && sized) {
             const auto size = rule.type == "angle" ? degrees(*rule.value) : length(std::abs(*rule.value));
             const auto shown = rule.type == "diameter" ? "Ø" + size : rule.type == "radius" ? "R" + size : size;
             row.size = rule.driving ? shown : fill(words, "reference", {{"size", shown}});
         }
+        std::size_t front = 0; // the arc of a group's dimension comes first, as its rule does
         for (const auto &ref : in_order(rule, sketch)) {
-            if (std::find(row.items.begin(), row.items.end(), ref) == row.items.end())
+            const auto there = std::find(row.items.begin(), row.items.end(), ref);
+            if (!corners.empty() && sized) {
+                if (there != row.items.end())
+                    row.items.erase(there);
+                row.items.insert(row.items.begin() + std::ptrdiff_t(front++), ref);
+            } else if (there == row.items.end()) {
                 row.items.push_back(ref);
+            }
             const auto spline = names.spline_of(ref.entity);
             const auto &group = spline.empty() ? ref.entity : spline;
             if (std::find(row.groups.begin(), row.groups.end(), group) == row.groups.end())
@@ -430,9 +500,17 @@ std::vector<Row> rows(const Sketch &sketch, const Names &names, const Length &le
         if (set.empty() || locks)
             row.text = sentence(rule, sketch, names, length, words);
     }
-    for (const auto &[set, index] : sets)
-        if (!out[index].letter.empty())
+    for (const auto &[set, index] : sets) {
+        if (set.rfind("corners:", 0) == 0) {
+            const auto &group = groups[set.substr(8)];
+            const auto rule = std::find_if(sketch.constraints.begin(), sketch.constraints.end(), [&](const Constraint &one) { return one.id == group.rule; });
+            const auto size = rule != sketch.constraints.end() && rule->value ? length(std::abs(*rule->value)) : std::string();
+            const std::string key = std::string(group.count > 1 ? "corners." : "corner.") + (group.finish == Finish::chamfer ? "chamfer" : "round");
+            out[index].text = fill(words, key, {{"letter", group.letter}, {"where", group.where}, {"size", size}});
+        } else if (!out[index].letter.empty()) {
             out[index].text = equal_text(out[index].items, out[index].letter, sketch, names, words);
+        }
+    }
     return out;
 }
 

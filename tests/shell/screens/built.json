@@ -377,6 +377,20 @@
       }
     }
   },
+  "SCR-SKETCH-03": {
+    "E1": {},
+    "E2": {},
+    "E3": {},
+    "E4": {
+      "in": "E3"
+    },
+    "E5": {
+      "in": "E3"
+    },
+    "E7": {
+      "state": "two corners chosen"
+    }
+  },
   "DLG-SKETCH-02": {
     "E1": {
       "except": {

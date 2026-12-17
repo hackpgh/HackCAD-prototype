@@ -250,6 +250,8 @@ void SketchMode::share() {
     m_helpers->picks.setSketch(m_sketch);
     m_helpers->marks.setShown(isOpen);
     m_helpers->marks.setSketch(m_sketch);
+    m_helpers->corners.setShown(isOpen);
+    m_helpers->corners.setSketch(m_sketch);
     m_helpers->arrows.setShown(isOpen);
     m_helpers->arrows.setSketch(m_sketch);
     m_helpers->constrain.setShown(isOpen);
@@ -269,6 +271,7 @@ void SketchMode::shareKeys() {
     const bool hasSizes = isFree || (!isAsked && on && on->letsSizesChange() && !on->hasBegun()); // they can be changed in between
     m_helpers->picks.setActive(isFree);
     m_helpers->marks.setActive(hasSizes);
+    m_helpers->corners.setActive(isFree);
     m_helpers->constrain.setActive(isFree);
     m_helpers->sizes.setActive(hasSizes);
 }

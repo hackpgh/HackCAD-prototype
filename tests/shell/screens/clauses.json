@@ -309,6 +309,19 @@
     },
     "not_in_mockup": []
   },
+  "SCR-SKETCH-03": {
+    "title": "Corners panel",
+    "clauses": {
+      "E1": "Corner map | a small copy of the shape with one button per corner, showing its group letter and colour | click chooses the corner and offers Own value beside Make equal while its group has more than one corner; drag a button onto another group's letter to join that group",
+      "E2": "Grouping chips | All the same · Top / bottom · Left / right · Diagonals · Each its own | one click regroups every corner; the chip that matches the present grouping is highlighted",
+      "E3": "Group row | letter and colour (A blue, B green), then the corner names in the group | one row per group",
+      "E4": "Corner type | Round, Chamfer, Sharp | per group; Sharp hides the value field",
+      "E5": "Value field | a number, a parameter or a formula (SCR-PARAM-02) | updates every corner of the group",
+      "E6": "Corner badges in the canvas | the same letters as the map, small discs just outside each corner, while the shape is selected and no tool is active | same clicks and drags as the map",
+      "E7": "Make equal | shown with two or more corners selected | joins them into the first one's group"
+    },
+    "not_in_mockup": []
+  },
   "SCR-SKETCH-04": {
     "title": "Dimension tool and labels",
     "clauses": {

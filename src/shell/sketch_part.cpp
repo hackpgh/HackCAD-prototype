@@ -1,5 +1,6 @@
 #include "sketch_part.h"
 
+#include "corners_panel.h"
 #include "mark_toggle.h"
 #include "model_tree.h"
 #include "rule_list.h"
@@ -29,6 +30,8 @@ SketchPart::SketchPart(const ModeHost &host)
     host.hintRow.addWidget(m_style);
     m_rules = new RuleList(m_mode->rules(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.count() - 1, m_rules, 1); // above the free space
+    m_corners = new CornersPanel(m_mode->corners(), host.properties.parentWidget());
+    host.properties.insertWidget(host.properties.indexOf(m_rules), m_corners); // above the rules, SCR-SKETCH-03
 
     const auto open = [this, show = host.showModel](const QString &sketch) {
         show();
@@ -40,6 +43,14 @@ SketchPart::SketchPart(const ModeHost &host)
     connect(m_bar, &SketchBar::constructionWanted, m_mode, &SketchMode::switchConstruction);
     connect(m_rules, &RuleList::fittingWanted, &m_mode->constrain(), &SketchConstrain::pickAt);
     connect(m_bar, &SketchBar::ruleWanted, m_mode, &SketchMode::useRule);
+    connect(&m_mode->rules(), &SketchRules::cornersWanted, this, [this](const SketchRow &row) {
+        QStringList lines; // the shape is selected, so that the panel shows its corners
+        for (const auto &item : row.items)
+            if (!item.entity.isEmpty() && !lines.contains(item.entity))
+                lines << item.entity;
+        m_mode->corners().selectShape(lines);
+        m_corners->askAbout(row.letter);
+    });
     connect(m_bar, &SketchBar::menuOpens, this, [this] { m_bar->showFitting(m_mode->constrain().fits().rules); });
     const auto filter = [this, &settings = host.settings] { m_mode->marks().setFilter(settings.markFilter()); };
     connect(&host.settings, &Settings::markFilterChanged, this, filter);
@@ -62,6 +73,7 @@ SketchPart::~SketchPart() {
     delete m_marks.data();
     delete m_style.data();
     delete m_rules.data();
+    delete m_corners.data();
 }
 
 /** Shows the controls of the open sketch, or of none, and says so to the window. */
@@ -73,6 +85,7 @@ void SketchPart::refresh() {
     m_marks->setVisible(sketch.has_value());
     m_style->setVisible(sketch.has_value());
     m_rules->setVisible(sketch.has_value());
+    m_corners->setOpen(sketch.has_value());
     QStringList shapes;
     for (const auto &item : m_mode->picks().items())
         if (!shapes.contains(item.entity))

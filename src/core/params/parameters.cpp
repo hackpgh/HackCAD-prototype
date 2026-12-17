@@ -1,5 +1,6 @@
 #include "core/params/parameters.h"
 
+#include "core/model.h"
 #include "core/params/sizes.h"
 
 #include <algorithm>
@@ -195,7 +196,7 @@ std::vector<std::string> settle(Model &model, const std::vector<std::string> &ch
             if (const auto *quantity = std::get_if<Quantity>(&result); quantity && fits(*quantity))
                 sizes[field] = quantity->value;
         }
-        return with_sizes(feature, sizes);
+        return with_sizes(feature, sizes, display_of(settled));
     });
     return settler.order();
 }

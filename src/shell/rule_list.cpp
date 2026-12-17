@@ -127,12 +127,22 @@ public:
             button->setVisible(!isAsked()); // nothing can be hidden or removed that is not there
         }
         connect(m_eye, &QPushButton::clicked, this, [this] { m_rules.hide(SketchRow(m_row), !m_row.hidden); });
-        connect(m_bin, &QPushButton::clicked, this, [this] { m_rules.remove(SketchRow(m_row)); });
+        connect(m_bin, &QPushButton::clicked, this, [this] { remove(); });
         setRow(row);
+    }
+
+    /** Removes the rule; that of a group of corners is changed in the Corners panel instead. */
+    void remove() {
+        if (m_row.type == QLatin1String("corners"))
+            emit m_rules.cornersWanted(m_row);
+        else
+            m_rules.remove(SketchRow(m_row));
     }
 
     void setRow(const SketchRow &row) {
         m_row = row;
+        const bool isCorners = row.type == QLatin1String("corners");
+        m_bin->setToolTip(isCorners ? RuleList::tr("Change these corners in the Corners panel") : RuleList::tr("Remove rule (Delete)"));
         m_text->setText(row.text);
         m_eye->setAccessibleName(row.hidden ? RuleList::tr("Show mark") : RuleList::tr("Hide mark"));
         m_eye->setToolTip(row.hidden ? RuleList::tr("Show its mark in the sketch") : RuleList::tr("Hide its mark in the sketch. The rule still holds."));
@@ -212,7 +222,7 @@ protected:
         case Qt::Key_Delete:
         case Qt::Key_Backspace:
             if (!isAsked())
-                m_rules.remove(SketchRow(m_row));
+                remove();
             return;
         case Qt::Key_Return:
         case Qt::Key_Enter:

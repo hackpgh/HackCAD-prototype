@@ -117,12 +117,41 @@ struct Constraint {
     std::optional<std::array<double, 2>> label = {};
 };
 
+/** What a corner of a closed shape is made into (R-SKT-034 C2): Sharp is the same as nothing. */
+enum class Finish { round, chamfer, sharp };
+
+/** One corner of a shape that the Corners panel set (R-SKT-034). */
+struct Corner {
+    std::string point; ///< The construction point where the sides would meet, which dimensions measure to (C8).
+    Ref in, out;       ///< The ends of the two lines at the corner, the line before it and the one after it.
+    std::string piece = {}; ///< The arc of a round corner or the line of a chamfer; none of a sharp one.
+    std::string help = {};  ///< Of a chamfer: the construction arc about the point that holds its distance.
+    std::string group = {}; ///< The letter of its group.
+};
+
+/** A group of corners that have one finish and one size (R-SKT-034 C1). */
+struct CornerGroup {
+    std::string letter;
+    Finish finish = Finish::sharp;
+    double size = 0;               ///< The radius or the chamfer distance asked for, in mm; also kept while Sharp.
+    std::string rule = {};         ///< The ID of the dimension that holds it, kept while the group exists.
+    std::optional<double> largest = {}; ///< When a later change left too little room: the largest that fits, which the corners have now (R-SKT-036 C5).
+};
+
+/** The corners of one closed shape, clockwise from the top left one, and their groups. */
+struct Corners {
+    std::vector<Corner> corners;
+    std::vector<CornerGroup> groups;
+};
+
 /** Entities and constraints. */
 struct Sketch {
     std::vector<Entity> entities;
     std::vector<Constraint> constraints;
     /** The highest numbers that were given to an entity and to a constraint, also to ones that are gone since. */
     long last_entity = 0, last_rule = 0;
+    /** The shapes whose corners are set in groups. */
+    std::vector<Corners> corners = {};
 
     /** The entity with an ID; null when there is none. */
     const Entity *find(std::string_view id) const;

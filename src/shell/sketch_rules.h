@@ -219,6 +219,8 @@ signals:
     void waysFound();
     /** Somebody wants the menu of a size, which stands in this place on the screen. */
     void menuWanted(const QString &rule, const QRect &place, const QPoint &at);
+    /** The bin of the rule of a group of corners was used: the Corners panel asks what to do with them (SCR-SKETCH-02 S4). */
+    void cornersWanted(const SketchRow &row);
 
 private:
     bool ask(const QString &command, QJsonObject args, QString &why);

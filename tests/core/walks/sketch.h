@@ -4,6 +4,7 @@
 
 #include "core/json.h"
 #include "core/model.h"
+#include "core/sketch/corners.h"
 
 #include "walk.h"
 
@@ -11,6 +12,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <variant>
 
 namespace walks {
 
@@ -49,6 +51,21 @@ inline std::string change_of_circle(const core::Feature &sketch, const std::stri
             if (const auto type = *rule.member("type")->as<std::string>(); type == "diameter" || type == "radius")
                 return commands::make("restate_rule", feature + R"(,"rule":)" + json::write(*rule.member("id")) + R"(,"type":")" + (type == "radius" ? "diameter" : "radius") + "\"}");
     return commands::make("draw_shape", feature + R"(,"shape":"circle","points":[[0,0],[9,7]],"values":[)" + length + "]}");
+}
+
+// Rounds or chamfers the corners of a closed outline of lines, in turn; draws a rectangle when the sketch has none.
+inline std::string change_of_corners(const core::Feature &sketch, std::size_t number) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    const auto read = ::sketch::from_json(sketch.params);
+    if (const auto *drawing = std::get_if<::sketch::Sketch>(&read))
+        for (const auto &entity : drawing->entities)
+            if (entity.kind == ::sketch::Kind::line && !entity.construction &&
+                ::sketch::find_corners(*drawing, entity.id).outline == ::sketch::Outline::closed) {
+                const std::string finish = number % 2 ? "chamfer" : "round";
+                return commands::make("set_corners", feature + R"(,"entity":")" + entity.id + R"(","preset":"all","finish":")" + finish +
+                                                         R"(","value":)" + std::to_string(1 + number % 3) + "}");
+            }
+    return commands::make("draw_shape", feature + R"(,"shape":"rectangle","points":[[200,200],[230,220]],"values":[30,20],"automatic":false})");
 }
 
 inline std::string change_of_sketch(const core::Feature &sketch, std::size_t choice, const std::string &length, bool either, const std::string &top) {
@@ -93,6 +110,10 @@ inline Walk sketch() {
         [](const Step &step) {
             return of_sketches(step, [](std::size_t number) { return number % 25 == 3; },
                                [](const core::Feature &feature) { return change_of_circle(feature, "12"); });
+        },
+        [](const Step &step) {
+            return of_sketches(step, [](std::size_t number) { return number % 25 == 17; },
+                               [&](const core::Feature &feature) { return change_of_corners(feature, step.number / 25); });
         },
     };
     return walk;

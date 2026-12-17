@@ -299,6 +299,71 @@ template <typename List> long highest(const List &list) {
     return most;
 }
 
+constexpr std::pair<Finish, const char *> finishes[] = {{Finish::round, "round"}, {Finish::chamfer, "chamfer"}, {Finish::sharp, "sharp"}};
+
+json::Value corners_json(const std::vector<Corners> &all) {
+    json::Array shapes;
+    for (const auto &shape : all) {
+        json::Array corners, groups;
+        for (const auto &c : shape.corners) {
+            json::Object o{{"point", {c.point}}, {"in", {to_json(c.in)}}, {"out", {to_json(c.out)}}, {"group", {c.group}}};
+            if (!c.piece.empty())
+                o["piece"] = {c.piece};
+            if (!c.help.empty())
+                o["help"] = {c.help};
+            corners.push_back({std::move(o)});
+        }
+        for (const auto &g : shape.groups) {
+            const auto *finish = std::find_if(std::begin(finishes), std::end(finishes), [&](const auto &one) { return one.first == g.finish; });
+            json::Object o{{"letter", {g.letter}}, {"finish", {std::string(finish->second)}}, {"size", {g.size}}};
+            if (!g.rule.empty())
+                o["rule"] = {g.rule};
+            if (g.largest)
+                o["largest"] = {*g.largest};
+            groups.push_back({std::move(o)});
+        }
+        shapes.push_back({json::Object{{"corners", {std::move(corners)}}, {"groups", {std::move(groups)}}}});
+    }
+    return {std::move(shapes)};
+}
+
+/** The corners as the file has them; what cannot be read is left out, and the panel finds that shape again. */
+std::vector<Corners> corners_from(const json::Value *value) {
+    std::vector<Corners> all;
+    const auto *shapes = value ? value->as<json::Array>() : nullptr;
+    const auto word = [](const json::Value &o, const char *name) {
+        const auto *member = o.member(name);
+        const auto *text = member ? member->as<std::string>() : nullptr;
+        return text ? *text : std::string();
+    };
+    for (const auto &shape : shapes ? *shapes : json::Array{}) {
+        Corners out;
+        const auto *corners = shape.member("corners") ? shape.member("corners")->as<json::Array>() : nullptr;
+        const auto *groups = shape.member("groups") ? shape.member("groups")->as<json::Array>() : nullptr;
+        bool good = corners && groups;
+        for (const auto &c : good ? *corners : json::Array{}) {
+            Corner corner{word(c, "point"), {}, {}, word(c, "piece"), word(c, "help"), word(c, "group")};
+            good = good && c.member("in") && c.member("out") && !read_ref(*c.member("in"), "in", corner.in) &&
+                   !read_ref(*c.member("out"), "out", corner.out);
+            out.corners.push_back(std::move(corner));
+        }
+        for (const auto &g : good ? *groups : json::Array{}) {
+            CornerGroup group{word(g, "letter"), Finish::sharp, 0, word(g, "rule")};
+            for (const auto &[finish, name] : finishes)
+                if (word(g, "finish") == name)
+                    group.finish = finish;
+            const auto *size = g.member("size") ? g.member("size")->as<double>() : nullptr;
+            group.size = size ? *size : 0;
+            if (const auto *largest = g.member("largest") ? g.member("largest")->as<double>() : nullptr)
+                group.largest = *largest;
+            out.groups.push_back(std::move(group));
+        }
+        if (good)
+            all.push_back(std::move(out));
+    }
+    return all;
+}
+
 } // namespace
 
 json::Object to_json(const Sketch &sketch) {
@@ -315,6 +380,8 @@ json::Object to_json(const Sketch &sketch) {
     };
     keep("lastEntity", sketch.last_entity, sketch.entities);
     keep("lastConstraint", sketch.last_rule, sketch.constraints);
+    if (!sketch.corners.empty())
+        out.emplace("corners", corners_json(sketch.corners));
     return out;
 }
 
@@ -355,6 +422,8 @@ std::variant<Sketch, std::string> from_json(const json::Object &params) {
     };
     sketch.last_entity = last("lastEntity", sketch.entities);
     sketch.last_rule = last("lastConstraint", sketch.constraints);
+    const auto corners = params.find("corners");
+    sketch.corners = corners_from(corners == params.end() ? nullptr : &corners->second);
     return sketch;
 }
 

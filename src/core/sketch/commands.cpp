@@ -2,6 +2,7 @@
 
 #include "core/attach/projection.h"
 #include "core/sketch/args.h"
+#include "core/sketch/corner_commands.h"
 #include "core/sketch/dimension_commands.h"
 #include "core/sketch/dimensions.h"
 #include "core/sketch/lock_position.h"
@@ -180,7 +181,7 @@ Outcome hide_rules(const Model &before, const json::Value &args) {
 
 Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing) {
     auto changed = feature;
-    for (const char *only_sometimes : {"lastEntity", "lastConstraint"})
+    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners"})
         changed.params.erase(only_sometimes);
     for (auto &[name, value] : sketch::to_json(drawing))
         changed.params.insert_or_assign(name, std::move(value));
@@ -193,7 +194,7 @@ Outcome with_sketch(const Model &before, const json::Value &args, const std::fun
     auto was = read(before, id);
     if (auto *refused = std::get_if<Refusal>(&was))
         return std::move(*refused);
-    auto made = change(std::get<sketch::Sketch>(was));
+    auto made = with_corners(std::get<sketch::Sketch>(was), change, change(std::get<sketch::Sketch>(was)), corner_step(display_of(before)));
     if (auto *refused = std::get_if<Refusal>(&made))
         return std::move(*refused);
     sketch::measure(std::get<sketch::Sketch>(made)); // what only measures follows every change
@@ -274,7 +275,8 @@ std::vector<Command> commands() {
             {"place_label", &place_label},
             {"remove_rules", &remove_rules},
             {"restate_rule", &restate_rule},
-            {"set_construction", &set_construction}};
+            {"set_construction", &set_construction},
+            {"set_corners", &set_corners}};
 }
 
 std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string &id) {

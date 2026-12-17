@@ -16,7 +16,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/examples/extrude.h core/examples/params.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
-    core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
+    core/sketch_corners_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
     core/sketch_commands_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_test.cpp
     core/units_test.cpp core/zip_test.cpp)
@@ -207,6 +207,11 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(dimension_styles_test)
     add_test(NAME shell.dimension_styles_test_at_200_percent COMMAND dimension_styles_test tiersAndExtensionLines theTextStaysLevel aDraggedLabelAndItsLooks)
     hackcad_set_shell_environment(shell.dimension_styles_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_corners_test shell/graphics.h shell/model.h shell/viewport_fixture.h shell/drawn_fixture.h shell/dimension_fixture.h shell/value_form.h shell/viewport_corners_test.cpp)
+    target_link_libraries(viewport_corners_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_corners_test)
+    add_test(NAME shell.viewport_corners_test_at_200_percent COMMAND viewport_corners_test groupsOnTheMap groupsWithTheBadges tooLargeIsRefused)
+    hackcad_set_shell_environment(shell.viewport_corners_test_at_200_percent "QT_SCALE_FACTOR=2")
     # No test: pictures of the tool for people, in the folder that HACKCAD_DIMENSION_PICTURES names.
     add_executable(dimension_pictures shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/dimension_fixture.h shell/value_form.h shell/dimension_pictures.cpp)
     target_link_libraries(dimension_pictures PRIVATE hackcad_shell hackcad_warnings Qt6::Test)

@@ -106,6 +106,17 @@ void SketchMarks::findGroups() {
         return row.driving && row.items.size() == 1 && (row.type == QLatin1String("radius") || row.type == QLatin1String("diameter"));
     };
     for (const auto &set : rows) {
+        if (set.type == QLatin1String("corners") && !set.letter.isEmpty() && !set.items.isEmpty()) { // its size is its first rule
+            QStringList arcs;
+            for (const auto &item : set.items)
+                if (!arcs.contains(item.entity) && entityOf(m_sketch->entities, item.entity)[QLatin1String("kind")].toString() == QLatin1String("arc"))
+                    arcs << item.entity;
+            const auto &member = set.items[0].entity;
+            arcs.removeAll(member);
+            if (!arcs.isEmpty())
+                m_groups.push_back({.size = set.id(), .equal = set.id(), .member = member, .letter = set.letter, .count = int(arcs.size()) + 1, .others = arcs});
+            continue;
+        }
         if (set.type != QLatin1String("equal") || set.letter.isEmpty())
             continue;
         const auto size = std::find_if(rows.begin(), rows.end(), [&](const SketchRow &row) {
@@ -186,7 +197,20 @@ void SketchMarks::layOut(render::View &view) {
         warned.push_back(at);
         m_marks.push_back({rule, {QStringLiteral("warning"), sight.seen(at), {}, SketchSign::Tone::wrong}, {}});
     };
+    const auto showCorners = [&](const SketchRow &row) { // a size on one corner, and the others equal to it (R-SKT-035 C8)
+        const auto *group = groupOf(row.id());
+        if (!group || !isShown(row) || m_style == DimensionStyle::Standard)
+            return; // a drawing writes "4X R12" in the size
+        const auto tone = toneOf(row);
+        const auto centre = placeOf(m_sketch->entities, group->member, QStringLiteral("center"));
+        if (centre)
+            m_marks.push_back({.rule = row.id(), .sign = {.rule = QStringLiteral("group"), .at = sight.seen(*centre), .text = group->letter, .tone = tone, .centred = true}, .box = {}});
+        for (const auto &arc : group->others)
+            m_marks.push_back({.rule = row.id(), .sign = {.rule = QStringLiteral("equal"), .at = sight.seen(middleOf(entityOf(m_sketch->entities, arc))), .text = group->letter, .tone = tone}, .box = {}});
+    };
     const auto show = [&](const SketchRow &row) {
+        if (row.type == QLatin1String("corners"))
+            return showCorners(row);
         const bool hasLines = std::any_of(m_marks.begin(), m_marks.end(), [&](const Mark &mark) { return mark.isSize && mark.rule == row.id(); });
         const auto *group = row.isDimension() ? nullptr : groupOf(row.id());
         const auto *size = group ? m_rules.row(group->size) : nullptr;

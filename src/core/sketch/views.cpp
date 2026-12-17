@@ -1,8 +1,10 @@
 #include "core/sketch/views.h"
 
+#include "core/params/expression.h"
 #include "core/params/views.h"
 #include "core/sketch/args.h"
 #include "core/sketch/commands.h"
+#include "core/sketch/corner_commands.h"
 #include "core/sketch/dimension_commands.h"
 #include "core/sketch/dimensions.h"
 #include "core/sketch/regions.h"
@@ -268,8 +270,14 @@ json::Value read_rules(const Session &session, const json::Value &args) {
                 out.emplace("value", value);
                 const params::Quantity quantity{angle ? params::Kind::angle : params::Kind::length, value};
                 out.emplace("written", params::written_size(*model, quantity));
-                if (const auto formula = formulas.find(rule->id); formula != formulas.end())
-                    out.emplace("formula", params::shown_formula(*model, formula->second, owner->id, quantity));
+                if (const auto formula = formulas.find(rule->id); formula != formulas.end()) {
+                    const auto shown = params::shown_formula(*model, formula->second, owner->id, quantity);
+                    out.emplace("formula", shown);
+                    const auto said = shown.rfind('=', 0) == 0 ? shown.substr(1) : shown;
+                    if (row.type == "corners" && !params::names_in(said).empty()) // "Corners A (top) equal · R = r_corner" (R-SKT-034 C7)
+                        if (const auto at = row.text.rfind(" = "); at != std::string::npos)
+                            out["text"] = json::Value{row.text.substr(0, at + 3) + said};
+                }
                 if (angle && !sketch::other_angles(sketch, *rule).empty())
                     out.emplace("flips", flips_of(sketch, *rule));
             }
@@ -407,7 +415,8 @@ json::Object facts_of(const Model &model, const sketch::Sketch &sketch) {
 std::vector<NamedView> views() {
     return {{"sketch_shape", &read_shape}, {"sketch_edit", &read_edit},   {"sketch_state", &read_state},
             {"sketch_rules", &read_rules}, {"sketch_fits", &read_fits},   {"sketch_rule", &read_rule},
-            {"sketch_clash", &read_clash}, {"sketch_clash_ways", &read_clash_ways}, {"sketch_dimension", &read_dimension}};
+            {"sketch_clash", &read_clash}, {"sketch_clash_ways", &read_clash_ways}, {"sketch_dimension", &read_dimension},
+            {"sketch_corners", &read_corners}};
 }
 
 } // namespace core::sketch_views

@@ -114,6 +114,7 @@ private:
         QString member;      ///< The shape that the size measures.
         QString letter;
         int count = 0;
+        QStringList others = {}; ///< Of a group of corners: its other arcs, which have the tags (R-SKT-035 C8).
     };
     void findGroups();
     /** The group of a size or of an equal set; null when it is in none. */

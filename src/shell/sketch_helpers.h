@@ -7,6 +7,7 @@
 #include "sketch_arrows.h"
 #include "sketch_clash.h"
 #include "sketch_constrain.h"
+#include "sketch_corners.h"
 #include "sketch_dimension.h"
 #include "sketch_edits.h"
 #include "sketch_marks.h"
@@ -47,6 +48,7 @@ public:
     SketchTools drawing;
     SketchPicks picks;
     SketchMarks marks;
+    SketchCorners corners; ///< The badges of the corners of the selected shape, and what the Corners panel changes.
     SketchClash clash; ///< The card about a rule that fights others.
     SketchArrows arrows;
     SketchConstrain constrain;
