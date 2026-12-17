@@ -84,12 +84,18 @@ It is `recovery` in the app's local data folder. Every open project gets a folde
 | `lock` | Held while the project is open. The system lets go of it when the program ends, also in a crash, so a lock that is free marks a project that was left behind |
 | `journal.jsonl` | First line: which file, with size and checksum, or what the new project was like and was named. Then one line per change. Each line with stored names has `naming` |
 | `copy-<n>.hackcad` | The project after the first n changes |
+| `spare` | The copy before the newest, kept so that the next copy is written over its space instead of a new file (#218). Restoring never reads it |
 
 A line has a `time` and one of these: `command`; `undo` or `redo`, with the whole document in `to` when the step is older than
 the file or the newest copy; `state`, the whole document, after the journal fell behind a copy.
 
 The journal is handed to the system before the caller hears that a command succeeded. That survives a crash of HackCAD. Against
 a power cut, the journal is also flushed to the disk before each copy.
+
+A copy is written as any file is (`disk::replace`): under another name, flushed, then renamed over its own name, so a crash
+leaves either nothing or a whole copy. From the second copy of a session on, the copy before the newest is not deleted but
+renamed to `spare`, and the next copy is written into it: `spare` is renamed to the temporary name first, written over, cut
+to its new length, flushed and renamed. The newest copy is not touched until the next one is complete.
 
 **Restoring** starts from the saved file if it is still the same, and replays the whole journal, so every undo step since the
 last save comes back. Otherwise it starts from the newest copy and replays the lines after it. If a line cannot be replayed, it
@@ -117,6 +123,9 @@ On Apple silicon, 14 December 2026, optimised core:
 - `session.killed_at_a_random_moment` runs 50 of them at once. It took between 10 and 140 s on the same computer, with the
   processor mostly idle. Simple pauses in a shell script were stretched as well at that time; the cause is not known.
 - `session.autosave_does_not_get_in_the_way` (R-APP-007 TC-2) judges the best of up to 8 runs against 5 ms and prints each.
+  Its runs start after a second copy, so that every copy in them goes over `spare`, as in the app from the third copy on.
+  `session.a_copy_goes_over_the_space_of_the_one_before` checks with a hard link that the spare's file is the one written
+  over, also with a shorter copy, and that a crash is restored from it.
   Its project holds a 128 MB file, because 2,000 features alone are copied in under 4 ms: with them only, a copy written
   on the thread of the window passed. The test now measures a change that waits for its copy (about 27 ms on Apple
   silicon) and fails if that is under 10 ms. Tried with a copy written on the window's thread, and with a journal that
@@ -126,11 +135,18 @@ On Apple silicon, 14 December 2026, optimised core:
   of the change that waits for its copy, which still fails a copy written on the window's thread (#217). GitHub's
   sanitizer job had failed now and then with 6 to 13 ms in every one of the 8 runs; a sanitizer build on a Mac shows
   0.2 ms.
-- **A pause that is not HackCAD's.** The copy's thread shares no lock with the window, but the journal line of a change
-  is written on the window's thread, and the system can hold that write while it puts a large copy on the disk. With the
-  128 MB of the test, 1 first run in 10 on a Mac has a change that waits 25 to 39 ms for it, 16 to 30 ms after the
-  copy's thread has finished; the best of 8 runs hides it. In WebAssembly under Node it happens in every run (15 to
-  38 ms), most likely because Node makes the file calls of all threads on one thread. Open: #218.
+- **A pause that was not HackCAD's (#218).** The copy's thread shares no lock with the window, but the journal line of a
+  change is written on the window's thread, and it stays there so that no change is lost in a crash (R-APP-008). On a Mac
+  the system held that line for 24 to 61 ms in 1 first run in 13 (9 of 120, optimised; 8 of 60 with the sanitizers) when
+  the previous 128 MB copy had been deleted about a second before: APFS frees its space then. Writing the copy past the
+  system's cache (`F_NOCACHE`, 2 of 60) or in 4 MB pieces each flushed (3 of 60) did not stop it; `F_FULLFSYNC` made it
+  happen in every run. Keeping the old copy did: so the copy before the newest becomes `spare` and the next copy goes
+  over it. Measured in 60 first runs with every copy over the spare, twice: optimised 0 and 0 over 5 ms (longest 3.3 ms
+  more than the median); with the sanitizers 0 and 3 (6.0, 11.6 and 25.7 ms, under their bar of half the 65 ms of a
+  change that waits for its copy). The first two copies of a session still make new files; when
+  the second one was measured, 1 run in 60 had a change held 40.7 ms. Linux and Windows were not measured; the code is
+  the same there (`ftruncate`, `_chsize_s`). In WebAssembly under Node every run had 15 to 38 ms, most likely because
+  Node makes the file calls of all threads on one thread; that was not measured again.
 - The journal is text: to see what happened before a crash, read it.
 
 ## Known limits
