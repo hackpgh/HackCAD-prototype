@@ -46,7 +46,8 @@ flowchart TD
 | `sketch_part.h`, `parameters_mode.h` | The modes that exist: the sketch (with its bar, banner, marks and rule list) and the parameters panel |
 | `model_selection_mode.h` | `ModelSelectionMode`: what the hint and the properties say when no other mode does, the active tool and the selection. It joins last and stays last |
 | `side_panel.h` | `PanelArea`: the panels, their widths, and the rails below 1440 px |
-| `model_tree.h` | The model tree and the history timeline. Both show and change the selection |
+| `model_tree.h` | The model tree. It shows and changes the selection |
+| `timeline.h`, `history_mode.h` | The history timeline, and the mode that gives its hint: [The history of a part](history.md) |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
 | `tool_button.h` | A button for a tool, and the header of a group |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
@@ -460,7 +461,7 @@ fonts differ in width between the systems, so a test of a layout tries a range o
   does not mark missing files. Dropping a file on the window does nothing. "Open last autosave" is not offered for a damaged file.
 - **Regions with little in them:** the command search has no help topics and no library items, the library names the shelves of the type or tool set and has nothing on them,
   the properties name only what is selected and what a sketch lies on, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
-  and no dragging; the timeline has no rollback bar.
+  and no dragging. The timeline has no step pictures and no tool icons ([The history of a part](history.md#known-limits)).
 - **Interface scale:** with "Show all tools" on, the names of groups are shortened at 200 % in a narrow window; the tooltip has the whole name.
 - **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units
   in the status bar (22 px), the balls of the axis widget (16 and 10 px), and the rows of the tree, the library and lists.

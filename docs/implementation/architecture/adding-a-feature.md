@@ -29,7 +29,7 @@ A command is a function `Outcome (const Model &, const json::Value &args)` in th
 | `include/hackcad/hc_schema.json` | `command:<type>` with its arguments, and its name in the list under `command` |
 | `src/core/<module>/commands.cpp` (a table `commands()`) | The function. Arguments are read with `core::sketch_args` (`src/core/sketch/args.h`: `text`, `names_in`, `point_of`, `pair`, `problem`, `Outcome`, `Changed`); a change of a sketch goes through `with_sketch()` or `with_work()`, one of a part or feature through `with_part()` or `with_feature()` of `project_commands.h` |
 | `tests/core/examples/<module>.h` | An example of it, in an order in which the commands of the module can run in a new document; `every_module_has_examples_of_its_commands` and the schema test fail until it is there |
-| `tests/core/walks/<module>.h` | A change that makes it, for the random walk of undo, redo and replay, and the module's `Walk` in `walks/all.h`; `schema.every_module_has_a_walk` fails by the module's name until the entry is there, and the walk test names the module and the command it leaves out (#225) |
+| `tests/core/walks/<module>.h` | A change that makes it, for the random walk of undo, redo and replay, and the module's `Walk` in `walks/all.h`; `schema.every_module_has_a_walk` fails by the module's name until the entry is there, and the walk test names the module and the command it leaves out (#225). A change that alters which features later draws pick (rolling a part back, moving steps) acts only in the last steps, in the place of a command that came anyway, as `walks/history.h` does after step 496: earlier it changes which changes other modules make, and their walks then miss some |
 
 A command that takes a face or an edge of a body by name, or finds one from the bodies, says so in the same table, as a third field beside its
 function: `{"relink_edge", &relink_edge, &always_needs_bodies}`, or a function of its own that is given the arguments as they were sent, as
@@ -70,7 +70,7 @@ The tools of every project type are listed from the start and are disabled until
 Write a class with `QObject` first and `WorkspaceMode` second, override what it has to say (its bar, hint, status, Esc, menu items, search entries), end its
 constructor with `join(host.modes)`, and add `new XMode(host);` to `buildModes()` in `src/shell/workspace_modes.cpp`. Neither `WorkspaceFrame` nor
 `StartWindow` changes, and `ModelSelectionMode` stays last (`joinLast()`). Files: its `.h` and `.cpp` in `CMakeLists.txt`, and
-a test in `tests/shell/` (`workspace_modes_test` shows one with fakes). A new workspace (a tab) is another thing: the five tabs are listed in `WorkspaceTabs`
+a test in `tests/shell/` (`workspace_modes_test` shows one with fakes). A mode that only speaks for a part of the window is a few lines: `HistoryMode` gives the hint of the timeline, `announce()`s when the timeline's `hintChanged` comes, and says with `hintIsNeeded()` when its hint is shown also with hints off. A new workspace (a tab) is another thing: the five tabs are listed in `WorkspaceTabs`
 (`workspace_tabs.cpp`), not in the project types; see [Window and projects](window.md#regions-and-workspaces).
 
 ## A new tool in a sketch
@@ -96,7 +96,8 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | `src/core/naming/` | What its faces and edges are called ([Names of faces and edges](naming.md#what-a-new-type-of-step-supplies)); `tests/naming/steps.cpp` and its corpus |
 | `src/core/params/sizes.cpp`, `params/edits.cpp` | Not changed: `size_of()` reads the `sizes` of the type, so each can be given by a parameter or edited in place. Its commands pass the same list to `params::take_formulas()` (`extrude_commands.cpp` reads `registry().at("extrude").sizes`) |
 | A module `src/core/features/<type>_commands.*` | Its commands, and one line in `src/core/modules.cpp`; [A new command](#a-new-command). Several types that one tool makes may share a module: `add_push_pull` and `edit_push_pull` are in the extrude module, with its views `face_name` and `matching_regions` (`extrude_views.cpp`) |
-| `src/shell/rebuild_state.h`, `repair_state.h`, `model_tree.cpp` | What the tree, the timeline and the strip say of a step that failed or needs repair |
+| `src/shell/rebuild_state.h`, `repair_state.h`, `model_tree.cpp`, `timeline.cpp` | What the tree, the timeline and the strip say of a step that failed or needs repair; the timeline shows the step with its key value from the view `history`, which is the first of its settings `distance`, `radius`, `size`, `thickness`, `width` (`key_value()` in `history/views.cpp`); a type whose key value has another name is added to that list |
+| `src/core/history/history.cpp` | Not changed: `needs_of()` finds what a step needs from the faces, edges, sketches, planes and bodies its settings name, so moving and suppressing it work at once; it is built only when the rollback bar stands after it (`plan_of()` stops at `Part::marker`), and every command that adds a feature through `append()` puts it at the bar ([The history of a part](history.md)) |
 | `tests/core/` | Nothing to add for the registry: `eval_plan.every_type_states_its_sizes_and_where_its_step_goes` (`eval_test.cpp`) takes every registered type, gives each of its `sizes` 10 mm, and fails by the type's name when it has no `place`, its step is not placed as one body, the parameters cannot read a size, or its function reads a setting it does not state. Then `eval_test`, `eval_worker_test`, a test of the function itself (`extrude_test.cpp`), `kernel_test.cpp` for a new operation; `files_test` and the samples in `tests/core/samples/` if the file format changes |
 
 ## Putting it together: a feature such as Extrude, Hole or Fillet
@@ -109,6 +110,7 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
    `tests/shell/screens/built.json`, and after its E clauses change as built, `python3 tools/screen_clauses.py` copies them, or `screen_clauses` fails.
    Each built E clause needs exactly one visible control of that name: a part that repeats (a row for each group) is named on its holder, and the
    controls inside it are given as `{"in": "E3"}`; one shown only in a state is given as `{"state": "…"}`, the state the screen's file names.
+   Every text in quotes in an E clause is something the control must show, its tooltip not counted: a tooltip is written there without quotes, or the text is given under `"except"` with the reason.
    A choice of the member goes in `Settings` with its own signal, never in the project; the part of the window that shows it listens to that signal.
 5. Pages: its own page here or a section of the nearest one, a line in [Architecture](index.md), and the table of views or commands of
    [Document store and C interface](document.md) if either changed.
@@ -124,3 +126,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | 5 | 2026-12-17 | As built (#25): step 4 names `built.json`, `tools/screen_clauses.py` and where a choice of the member is kept |
 | 6 | 2026-12-17 | As built (#29), from Extrude and Push-pull: `read`, `either_way` and `onto_body` of a type of step, two types in one module, `ToolWords::onFlatFaces`, `ExtrudeMode` as the example of a model tool, `ModeHost::openProperties`, a card from `FloatingCard`, the shell test and its screen |
 | 7 | 2026-12-17 | As built (#26), from the Corners panel: a panel for what is selected in a sketch, a part that follows every change of the sketch, a part of a screen that repeats, and what shell tests of the Properties need |
+| 8 | 2026-12-17 | As built (#32), from the history timeline: the timeline is `timeline.cpp`, a new type of step is moved, suppressed and inserted at the bar without changes to `history/`, a walk that reorders acts late, `HistoryMode` as a mode with only a hint; a text in quotes in an E clause is shown by the control |

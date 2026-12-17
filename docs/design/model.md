@@ -719,7 +719,7 @@ WindowWithStates(title: "parts-tray — HackCAD") window: {
 | Cause | one or two sentences with the measured reason and what to do | "The radius 5 mm is larger than the 3 mm wall beside this edge." |
 | First fix | a value that was tested and builds | "Try 1.5 mm". |
 | Edit | button | opens the step's panel with the failing field selected, or the sketch; while a step has no panel yet, it is disabled and its tooltip says so. |
-| Suppress | button | skips the step and builds the later ones; while nothing switches a step off yet, it is disabled and its tooltip says so. |
+| Suppress | button | switches the step off and builds the later ones, as Suppress on the step in the history bar (SCR-MODEL-02.E4); its tooltip names the step: Skips Extrude 1 and builds the later steps. |
 | Undo last change | button | takes back the last change; its tooltip names it. |
 | Missing item | a box with one lost face or edge at a time, with arrows and "1 of 3" when there are more | "Edge between Top face and Side 3 · was made by Extrude 1", under it "Closest match: Edge between Top face and Side 4 · 92 % alike", with "Use this one" and "Pick another", and for a shape that follows an edge "Keep its shape". |
 | Closest match | the best candidate, outlined in amber in the viewport with a dashed line from where the old one was, which is marked with a cross; further candidates have a thin outline | shown for the item in E7. |
@@ -938,9 +938,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Step item | one per step of the active part, left to right in build order | shows the tool icon, the name ("Fillet 2") and the key value ("r_top = 12"); a double-click on the name in the properties panel renames it. |
+| Step item | one per step of the active part, left to right in build order | shows the tool icon, the name ("Fillet 2") and the key value ("r_top = 12"); Rename in its menu (E9) puts a field over the name, where Enter keeps the new name, and Esc or a click elsewhere keeps the old one. |
 | Step picture | off-screen render of the part just after the step, about 160 × 110 px, 3/4 view from front-right-top | above the name when pictures are shown; the step's change is orange. |
-| Rollback bar | vertical handle after the last built step | drag it between steps, or use Roll to end (the arrow at its top). |
+| Rollback bar | vertical handle after the last built step | a narrow handle, 4 × 22 px; drag it between steps; Roll to end is a small arrow button (⇥) just after it, shown only while the history is rolled back. |
 | Suppressed item | step with Suppress on | grey, name struck through, tooltip "Suppressed · right-click to switch on". |
 | Partly free dot | blue dot at the corner of a step whose sketch still has free directions | tooltip "Sketch 1 is partly free". |
 | Hover preview | enlarged picture of the hovered step in the viewport's lower-right corner, above the status pill | has a "Split view (V)" button and the line "Click the step to roll back to it". |

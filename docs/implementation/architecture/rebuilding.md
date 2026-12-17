@@ -145,6 +145,6 @@ started, the steps fail with that reason. All tests of this page pass under Node
 - **R-HIST-001.C8:** under 1 s for 50 steps holds on a fast Mac with little to spare. On the hardware floor it is probably not met; no such runner exists.
 - **Some shapes are still computed on the thread of the window** (R-HIST-002.C1): finding the plane of a sketch on a face, and following projected edges, ask for the one body they need. It comes from the
   shared cache when it was built before. For blocks that is below a millisecond; with costly steps it will be felt, and belongs on the thread then.
-- **Short chains.** Extrudes and push-pulls are the only steps that make shapes, so waiting steps, suppressing and steps "to check" are tested with steps made for the tests. Only a sketch can be "to check" in the app. No command switches a step off.
+- **Short chains.** Extrudes and push-pulls are the only steps that make shapes, so waiting steps, suppressing and steps "to check" are tested with steps made for the tests. Only a sketch can be "to check" in the app. Steps are switched off with `suppress_steps` ([The history of a part](history.md)).
 - **No previews** (A-EVAL-1 P2) and no shape cache in the project file (U6).
 - A mesh in another fineness than that of the screen is made on the thread of the caller.

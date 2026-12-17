@@ -2,24 +2,24 @@
 id: DLG-MODEL-01
 title: Error coach for a step
 status: active
-version: 0.8.15
-rev: 4
+version: 0.8.20
+rev: 6
 area: MODEL
 maturity: draft
 serves: [F-HIST-2]
 satisfies: [F-HIST-2.AC3, F-HIST-2.AC4, F-HIST-2.AC5, F-HIST-2.AC6]
 over: SCR-MODEL-02
 source: [SRC-16#p6, SRC-16#p11, SRC-16#p14, SRC-15#p61]
-hash: 48523f3c8569
+hash: e2e7e559519e
 pins: [definition@0.4.6]
-refs: [SCR-MODEL-01]
+refs: [SCR-MODEL-01, SCR-MODEL-02]
 ---
 
 E1: Title | the step and what is wrong | "Fillet 2 could not be built"; for a sketch, which keeps its last place, "Check Sketch 1" in amber.
 E2: Cause | one or two sentences with the measured reason and what to do | "The radius 5 mm is larger than the 3 mm wall beside this edge."
 E3: First fix | a value that was tested and builds | "Try 1.5 mm".
 E4: Edit | button | opens the step's panel with the failing field selected, or the sketch; while a step has no panel yet, it is disabled and its tooltip says so.
-E5: Suppress | button | skips the step and builds the later ones; while nothing switches a step off yet, it is disabled and its tooltip says so.
+E5: Suppress | button | switches the step off and builds the later ones, as Suppress on the step in the history bar (SCR-MODEL-02.E4); its tooltip names the step: Skips Extrude 1 and builds the later steps.
 E6: Undo last change | button | takes back the last change; its tooltip names it.
 E7: Missing item | a box with one lost face or edge at a time, with arrows and "1 of 3" when there are more | "Edge between Top face and Side 3 · was made by Extrude 1", under it "Closest match: Edge between Top face and Side 4 · 92 % alike", with "Use this one" and "Pick another", and for a shape that follows an edge "Keep its shape".
 E8: Closest match | the best candidate, outlined in amber in the viewport with a dashed line from where the old one was, which is marked with a cross; further candidates have a thin outline | shown for the item in E7.

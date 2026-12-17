@@ -73,6 +73,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sketch_projection` | `feature`, `body`, and `edge` or `face`, numbered from 1 | What an edge or a face [becomes in a sketch](projected-edges.md), with the names of the edges, or why it cannot |
 | `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
 | `repair` | `feature` (a sketch) | What the sketch [is missing](naming.md), in words, with the candidates for each reference |
+| `history` | `{}` | The steps of each part in their order, where the rollback bar stands, and what each step needs ([The history of a part](history.md)) |
+| `history_move` | The same as the command `move_steps` | Whether that move would be taken, and why not |
 | `rebuild` | `{}` | The steps and sketches of the [rebuild](rebuilding.md) that need someone: the only view that is read from the worker of the rebuild and not from the document |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
@@ -116,7 +118,10 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `add_extrude` | `part`, `width`, `depth`, `distance` | Undo Extrude 1 |
 | `edit_extrude` | `feature` and at least one of `width`, `depth`, `distance` | Undo Edit Extrude 1 |
 | `rename_feature` | `feature`, `name` | Undo Rename Plate |
-| `delete_feature` | `feature` | Undo Delete Plate |
+| `delete_feature` | `feature`; the rollback bar stays after the same step | Undo Delete Plate |
+| `roll_back` | `part`, `at`: a step, `start` or `end` ([The history of a part](history.md)) | Undo Roll back to Extrude 1 |
+| `suppress_steps` | `features`, `suppressed` | Undo Suppress Extrude 1 |
+| `move_steps` | `features`, optional `before`; refused when a step would come before one it needs | Undo Move Extrude 1 |
 | `add_parameter` | `name`, `formula`; optional `kind`, `group`, `part`, `exposed` ([Parameters and formulas](parameters.md)) | Undo wall |
 | `edit_parameter` | `parameter` and at least one of `formula`, `kind`, `group` | Undo Edit wall |
 | `rename_parameter` | `parameter`, `name`; changes every formula that uses it | Undo Rename wall |
@@ -168,6 +173,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp` | `attach/views.cpp` | `tests/core/examples/attach.h` |
 | `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
 | `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |
+| `history` | `history/history.cpp`: `roll_back`, `suppress_steps`, `move_steps` | `history/views.cpp`: `history`, `history_move` | `tests/core/examples/history.h` |
 
 A line names the module, its commands, its views and its views read apart (only `sketch` has some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;
@@ -280,5 +286,5 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 - **Refusals** are written to the program's log, not shown.
 - The check for a repeated `id` reads the whole log. With very long logs, commands get slower in proportion.
 - A command that changes nothing, such as a rename to the same name, is logged and is an undo step.
-- The order of parts and features cannot change, so events have no word for it.
+- The order of parts cannot change. Features of a part can (`move_steps`), but events have no word for an order: a reader that needs it reads the view `history` or `outline` after a change.
 - Not there yet: the graph of references between features (A-DOC-1 P6).
