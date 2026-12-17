@@ -1723,12 +1723,12 @@ entries:
   - seq: 192
     issue: 224
     action: implement
-    state: in-progress
+    state: done
     run: vibe-20261214-013149
     queued: 2026-12-17T08:46:27Z
     queued-by: agent:code-auditor
     started: 2026-12-17T12:51:53Z
-    finished:
+    finished: 2026-12-17T13:05:28Z
   - seq: 193
     issue: 222
     action: implement
