@@ -1678,12 +1678,12 @@ entries:
   - seq: 187
     issue: 217
     action: implement
-    state: in-progress
+    state: done
     run: vibe-20261214-013149
     queued: 2026-12-17T03:48:39Z
     queued-by: agent:claude
     started: 2026-12-17T05:51:15Z
-    finished:
+    finished: 2026-12-17T06:20:32Z
 ---
 
 Written only by the issue client. See R-ISSUE-015.
