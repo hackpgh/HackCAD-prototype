@@ -1714,12 +1714,12 @@ entries:
   - seq: 191
     issue: 226
     action: implement
-    state: in-progress
+    state: done
     run: vibe-20261214-013149
     queued: 2026-12-17T08:46:27Z
     queued-by: agent:code-auditor
     started: 2026-12-17T12:32:30Z
-    finished:
+    finished: 2026-12-17T12:50:45Z
   - seq: 192
     issue: 224
     action: implement
