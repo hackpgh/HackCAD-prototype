@@ -1,7 +1,7 @@
 // Rules at random in sketches of 200 shapes that are nearly fully defined: how long the card takes and what it offers
-// (R-SKT-023 TC-2, R-SKT-024 TC-1, UXR-SKETCH-003, #177). The full set of 440 wishes runs with sketch_clash_wishes, which
-// is built with the tests but not run by ctest; here run the first four of each sketch but the frame, and the two that took
-// the longest before.
+// (R-SKT-023 TC-2 and TC-5, R-SKT-024 TC-1 and TC-6, UXR-SKETCH-003, #177, #191). Here the first four wishes of each sketch,
+// and the two that took the longest before; all 440 in clash_wishes.all_440, which runs only with HACKCAD_LONG_TESTS=1 set,
+// and in the program sketch_clash_wishes, which prints a line for each.
 #include "core/sketch/clash.h"
 #include "core/sketch/fits.h"
 #include "core/sketch/solver.h"
@@ -27,11 +27,7 @@ namespace {
 
 using namespace fixtures;
 
-std::string millimetres(double size) {
-    std::array<char, 40> text{};
-    std::snprintf(text.data(), text.size(), "%g mm", size);
-    return text.data();
-}
+using wishes::millimetres;
 
 struct Tried {
     std::variant<sketch::Ruled, sketch::Clash> made;
@@ -52,7 +48,79 @@ std::size_t ways_of(const Tried &one) {
     return clash ? clash->ways.size() : 0;
 }
 
+/**
+ * The first `count` wishes of each sketch: with `times` the card of each clash timed against R-SKT-023.C8 (judged in an optimised
+ * build), with `ways` every way out chosen (R-SKT-024.C8).
+ */
+void judge(int count, bool times_too, bool ways) {
+    wishes::Times times;
+    std::size_t clashes = 0, chosen = 0;
+    for (int k = 0; k < wishes::SKETCHES; ++k) {
+        const auto s = wishes::sketch(k);
+        const auto all = wishes::all(s, k, count);
+        for (int i = 0; i < count; ++i) {
+            const auto &wish = all[static_cast<std::size_t>(i)];
+            SCOPED_TRACE(wishes::named(k, i) + " " + wishes::text(wish));
+            if (times_too) {
+                const auto card = wishes::card(s, wish);
+                if (!std::holds_alternative<sketch::Clash>(card.made))
+                    continue;
+                times.add(k, i, card.ms);
+            }
+            if (!ways) {
+                ++clashes;
+                continue;
+            }
+            const auto made = sketch::add_rule(s, wish, millimetres);
+            const auto *clash = std::get_if<sketch::Clash>(&made);
+            if (!clash) {
+                EXPECT_FALSE(times_too) << "the card had a clash, the whole search none";
+                continue;
+            }
+            ++clashes;
+            chosen += clash->ways.size();
+            if (wishes::no_way_known(k, i))
+                std::printf("known without a way out %s: %zu ways now%s\n", wishes::named(k, i).c_str(), clash->ways.size(),
+                            clash->ways.empty() ? ", R-SKT-024.C8 not met" : ", it may leave wishes::NO_WAY");
+            for (const auto &why : wishes::unmet_ways(k, i, s, wish, *clash))
+                ADD_FAILURE() << why;
+        }
+    }
+    std::printf("%zu clashes", clashes);
+    if (times_too)
+        std::printf("; the card with its first way: mean %.0f ms, the slowest %.0f ms", times.mean(), times.slowest());
+    if (ways)
+        std::printf("; %zu ways out chosen", chosen);
+    std::printf("\n");
+    EXPECT_GT(clashes, 0u);
+    if (!times_too)
+        return;
+    for (const auto &one : times.known())
+        std::printf("known slow %s\n", one.c_str());
+    if (!timing::SLOW_BUILD.empty()) {
+        std::printf("the times are not judged in a build %.*s\n", static_cast<int>(timing::SLOW_BUILD.size()), timing::SLOW_BUILD.data());
+        return;
+    }
+    EXPECT_LT(times.mean(), wishes::CARD_MEAN_MS);
+    for (const auto &one : times.new_slow())
+        ADD_FAILURE() << one << ": not on the list of the known slow ones (wishes::SLOW), and over " << wishes::NEW_SLOW_MS << " ms";
+}
+
 } // namespace
+
+// R-SKT-023 TC-5: the card of each clash of the first four wishes of each sketch, with the frame and one of the known slow
+// ones (10/0), within the time of C8; a slow card that is not on the list fails.
+TEST(clash_wishes, cards_in_time) { judge(4, true, false); }
+
+// R-SKT-024 TC-6: every way out of each clash of the first four wishes of each sketch leaves a sketch with every rule met.
+TEST(clash_wishes, every_way_out_holds) { judge(4, false, true); }
+
+// R-SKT-023 TC-5 and R-SKT-024 TC-6 for all 440 wishes, about two and a half minutes in a release build: only with HACKCAD_LONG_TESTS=1 set.
+TEST(clash_wishes, all_440) {
+    if (!wishes::long_tests())
+        GTEST_SKIP() << "all 440 wishes take minutes: set HACKCAD_LONG_TESTS=1 to run them";
+    judge(wishes::EACH, true, true);
+}
 
 // The wishes come from a generator of whole numbers whose results are the same on every system.
 TEST(clash_wishes, dice_are_the_same_everywhere) {

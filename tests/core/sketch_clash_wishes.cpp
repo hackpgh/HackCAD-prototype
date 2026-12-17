@@ -1,7 +1,10 @@
-// All 440 wishes of tests/core/clash_wishes.h, one after the other (#177): a line for each, with how long it took and how
-// often it solved, then the sum. Each is asked twice, as the window does: for the card with its first way out (`first`), then
-// for all the ways, which are looked for beside the window (`ms`); the first way must be the first of all. Not run by ctest: it
-// takes about 70 s on a recent Mac.
+// All 440 wishes of tests/core/clash_wishes.h, one after the other (#177, #191): a line for each, with how long it took and
+// how often it solved, then the sum. Each is asked twice, as the window does: for the card with its first way out (`first`),
+// then for all the ways, which are looked for beside the window (`ms`); the first way must be the first of all. Then each way
+// out is chosen, and must leave a sketch with every rule met (R-SKT-024.C8). The times of the cards are judged against
+// R-SKT-023.C8 in an optimised build: 0.2 s on average, and no card over 1 s (wishes::NEW_SLOW_MS) that is not on the list of
+// the known slow ones (wishes::SLOW), which are printed. Exit code 1 when something fails.
+// Not run by ctest, which has the same checks without the table in clash_wishes.all_440. About 150 s in a release build on a recent Mac.
 //   sketch_clash_wishes            all sketches
 //   sketch_clash_wishes 3          only sketch 3
 //   sketch_clash_wishes 3 13       only its wish 13
@@ -10,7 +13,6 @@
 #include "core/sketch/solver.h"
 
 #include <algorithm>
-#include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
@@ -20,14 +22,9 @@
 #include <vector>
 
 #include "clash_wishes.h"
+#include "timing.h"
 
 namespace {
-
-std::string millimetres(double size) {
-    std::array<char, 40> text{};
-    std::snprintf(text.data(), text.size(), "%g mm", size);
-    return text.data();
-}
 
 int number(const char *text) {
     int out = 0;
@@ -41,7 +38,8 @@ int number(const char *text) {
 int main(int argc, char **argv) {
     const int only = argc > 1 ? number(argv[1]) : -1, one = argc > 2 ? number(argv[2]) : -1;
     std::vector<double> clashes, firsts, lists;
-    std::size_t wrong = 0;
+    std::size_t wrong = 0, unmet = 0;
+    wishes::Times times;
     double fitting = 0;
     std::size_t solves = 0, ways = 0, wishes_tried = 0;
     std::printf("sketch\twish\tfirst\tms\tsolves\tlargest\twish\toutcome\tways\n");
@@ -53,14 +51,12 @@ int main(int argc, char **argv) {
         for (int i = 0; i < wishes::EACH; ++i) {
             if (one >= 0 && i != one)
                 continue;
-            auto card = all[static_cast<std::size_t>(i)];
-            card.looking.most = 1;
-            const auto start = std::chrono::steady_clock::now();
-            const auto shown = sketch::add_rule(s, card, millimetres);
-            const auto first = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+            const auto card = wishes::card(s, all[static_cast<std::size_t>(i)]);
+            const auto &shown = card.made;
+            const auto first = card.ms;
             sketch::effort() = {};
             const auto from = std::chrono::steady_clock::now();
-            const auto made = sketch::add_rule(s, all[static_cast<std::size_t>(i)], millimetres);
+            const auto made = sketch::add_rule(s, all[static_cast<std::size_t>(i)], wishes::millimetres);
             const auto ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
             const auto effort = sketch::effort();
             ++wishes_tried;
@@ -69,6 +65,7 @@ int main(int argc, char **argv) {
             if (const auto *clash = std::get_if<sketch::Clash>(&made)) {
                 clashes.push_back(ms);
                 firsts.push_back(first);
+                times.add(k, i, first);
                 lists.push_back(first + ms);
                 ways += clash->ways.size();
                 const auto *early = std::get_if<sketch::Clash>(&shown);
@@ -82,6 +79,12 @@ int main(int argc, char **argv) {
                     for (std::size_t j = 0; j < way.rules.size(); ++j)
                         std::printf("%s%s", j ? "+" : "", way.rules[j].c_str());
                     std::printf(" ");
+                }
+                if (clash->ways.empty() && wishes::no_way_known(k, i))
+                    std::printf("\tKNOWN WITHOUT A WAY (wishes::NO_WAY)");
+                for (const auto &why : wishes::unmet_ways(k, i, s, all[static_cast<std::size_t>(i)], *clash)) {
+                    ++unmet;
+                    std::printf("\tWAY UNMET %s", why.c_str());
                 }
             } else {
                 if (!std::holds_alternative<sketch::Ruled>(shown)) {
@@ -112,5 +115,17 @@ int main(int argc, char **argv) {
     std::printf("# %zu wishes, %zu clashes in %.0f ms with %zu ways out; over 0.5 s %td, over 1 s %td, over 3 s %td; the slowest %.0f ms; "
                 "%zu solves; a fitting wish at most %.0f ms\n",
                 wishes_tried, clashes.size(), sum, ways, over(500), over(1000), over(3000), clashes.empty() ? 0.0 : clashes.front(), solves, fitting);
-    return wrong > 0 ? 1 : 0;
+    std::printf("# every way out: %zu unmet\n", unmet);
+    std::printf("# R-SKT-023.C8 for the %zu cards: mean %.0f ms (at most %.0f), the slowest %.0f ms\n", times.count(), times.mean(), wishes::CARD_MEAN_MS,
+                times.slowest());
+    for (const auto &one : times.known())
+        std::printf("# known slow %s\n", one.c_str());
+    for (const auto &one : times.new_slow())
+        std::printf("# NEW SLOW %s\n", one.c_str());
+    bool late = false;
+    if (!timing::SLOW_BUILD.empty())
+        std::printf("# the times are not judged in a build %.*s\n", static_cast<int>(timing::SLOW_BUILD.size()), timing::SLOW_BUILD.data());
+    else
+        late = !times.new_slow().empty() || times.mean() > wishes::CARD_MEAN_MS;
+    return wrong > 0 || unmet > 0 || late ? 1 : 0;
 }

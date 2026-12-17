@@ -238,16 +238,23 @@ inline double miss(const Sketch &s, const Constraint &c) {
         return kind(0) == sketch::Shape::line
                    ? std::abs(norm(direction(entity(s, r[0]))) - norm(direction(entity(s, r[1]))))
                    : std::abs(radius(0) - radius(1));
-    if (c.type == "symmetric" && is_point(2)) {
-        const XY a = at(s, r[0]), b = at(s, r[1]);
-        return norm(XY{(a.x + b.x) / 2, (a.y + b.y) / 2} - at(s, r[2]));
-    }
-    if (c.type == "symmetric" && !is_point(0))
-        return std::abs(entity(s, r[0]).numbers.back() - entity(s, r[1]).numbers.back()) * (entity(s, r[0]).kind != Kind::arc) + std::abs(distance_to_line(centre(0), entity(s, r[2])) - distance_to_line(centre(1), entity(s, r[2])));
-    if (c.type == "symmetric") {
-        const auto &l = entity(s, r[2]);
-        const XY a = at(s, r[0]), b = at(s, r[1]), mid{(a.x + b.x) / 2, (a.y + b.y) / 2};
-        return std::max(distance_to_line(mid, l), std::abs(dot(b - a, direction(l))) / norm(direction(l)));
+    if (c.type == "symmetric") { // read as the solver reads it: points first, then the line, then the round shapes
+        auto q = r;
+        std::stable_sort(q.begin(), q.end(), [&](const auto &a, const auto &b) { return *sketch::shape_of(s, a) < *sketch::shape_of(s, b); });
+        const auto point = [&](std::size_t i) { return sketch::shape_of(s, q[i]).value() == sketch::Shape::point; };
+        if (point(2)) {
+            const XY a = at(s, q[0]), b = at(s, q[1]);
+            return norm(XY{(a.x + b.x) / 2, (a.y + b.y) / 2} - at(s, q[2]));
+        }
+        if (point(0)) {
+            const auto &l = entity(s, q[2]);
+            const XY a = at(s, q[0]), b = at(s, q[1]), mid{(a.x + b.x) / 2, (a.y + b.y) / 2};
+            return std::max(distance_to_line(mid, l), std::abs(dot(b - a, direction(l))) / norm(direction(l)));
+        }
+        const auto &l = entity(s, q[0]), &a = entity(s, q[1]), &b = entity(s, q[2]);
+        const XY m{a.numbers[0], a.numbers[1]}, n{b.numbers[0], b.numbers[1]}, mid{(m.x + n.x) / 2, (m.y + n.y) / 2};
+        const double size = a.kind == Kind::ellipse ? std::abs(a.numbers[4] - b.numbers[4]) : std::abs(a.numbers[2] - b.numbers[2]);
+        return std::max({distance_to_line(mid, l), std::abs(dot(n - m, direction(l))) / norm(direction(l)), size});
     }
     if (c.type == "midpoint") {
         const auto &l = entity(s, r[1]);
@@ -283,8 +290,8 @@ inline double miss(const Sketch &s, const Constraint &c) {
     }
     if (c.type == "length")
         return std::abs(norm(direction(entity(s, r[0]))) - v);
-    if (c.type == "horizontal_distance" || c.type == "vertical_distance") {
-        const XY d = r.size() == 1 ? direction(entity(s, r[0])) : at(s, r[1]) - at(s, r[0]);
+    if (c.type == "horizontal_distance" || c.type == "vertical_distance") { // one point is measured from the origin
+        const XY d = r.size() == 1 ? (is_point(0) ? at(s, r[0]) : direction(entity(s, r[0]))) : at(s, r[1]) - at(s, r[0]);
         return std::abs((c.type == "horizontal_distance" ? d.x : d.y) - v);
     }
     if (c.type == "distance") {
@@ -307,7 +314,11 @@ inline double miss(const Sketch &s, const Constraint &c) {
         const auto &e = entity(s, r[0]).numbers;
         return std::abs(2 * std::hypot(e[4], e[2] - e[0], e[3] - e[1]) - v);
     }
-    if (c.type == "angle")
+    if (c.type == "angle" && is_point(0)) { // the way from the first point to the second
+        const XY d = at(s, r[1]) - at(s, r[0]);
+        return std::abs(std::remainder(std::atan2(d.y, d.x) - v, 2 * std::numbers::pi));
+    }
+    if (c.type == "angle" && r.size() == 2)
         return std::abs(std::remainder(
             angle_between(direction(entity(s, r[0])), direction(entity(s, r[1]))) - v + (c.turned % 3 ? std::numbers::pi : 0), 2 * std::numbers::pi));
     return std::nan("");

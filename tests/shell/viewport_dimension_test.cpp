@@ -346,7 +346,7 @@ void ViewportDimensionTest::aSlotWhileItIsDrawn() {
     QVERIFY(isThere);
 }
 
-// R-SKT-031 TC-1
+// R-SKT-031 TC-1, TC-5
 void ViewportDimensionTest::aMeasuredHeightFollows() {
     Measuring on;
     QVERIFY(runCommand(on.project, "set_units", R"({"units":"in_decimals"})"));
@@ -375,6 +375,8 @@ void ViewportDimensionTest::aMeasuredHeightFollows() {
     on.pick(deep + 25, high / 2);
     on.press(Qt::Key_Return); // there is no room for it, so it measures
     QCOMPARE(on.dimensions(), 4);
+    // R-SKT-031 TC-5 (C8): the hint bar says why; the size is written as the list of rules has it, in brackets with its unit.
+    QCOMPARE(on.hint(), u"The other sizes give (4.964 in) already, so it only measures"_s);
     auto mark = on.saying(u"(4.964)"_s);
     QVERIFY2(!mark.rule.isEmpty(), qPrintable(on.sizes().join(u'|')));
     QVERIFY(mark.sign.measured && !mark.sign.named);

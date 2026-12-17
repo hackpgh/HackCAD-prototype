@@ -1,21 +1,29 @@
 // Rules at random that somebody may ask for in sketches of 200 shapes that are nearly fully defined (R-SKT-023, #177).
 // The same everywhere: the numbers come from a generator of whole numbers and not from the distributions of the standard
-// library, whose results differ from one library to the next.
+// library, whose results differ from one library to the next. With them, how the card of a clash is judged: its time
+// (R-SKT-023.C8) and its ways out (R-SKT-024.C8), #191.
 #pragma once
 
+#include "core/sketch/clash.h"
 #include "core/sketch/fits.h"
 #include "core/sketch/sketch.h"
+#include "core/sketch/solver.h"
 
 #include "sketch_fixtures.h"
 
 #include <algorithm>
 #include <array>
+#include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <numbers>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace wishes {
@@ -194,6 +202,166 @@ inline std::string text(const sketch::Wish &one) {
         out += " " + std::to_string(*one.value);
     for (const auto &ref : one.items)
         out += " " + ref.entity + (ref.spot == Spot::start ? ".start" : ref.spot == Spot::end ? ".end" : "");
+    return out;
+}
+
+/** Whether the long checks are asked for, with HACKCAD_LONG_TESTS=1 in the environment: all 440 wishes take about 150 s in a release build. */
+inline bool long_tests() {
+#if defined(_WIN32)
+    char *value = nullptr;
+    std::size_t size = 0;
+    const bool on = _dupenv_s(&value, &size, "HACKCAD_LONG_TESTS") == 0 && value != nullptr && std::string_view(value) == "1";
+    std::free(value);
+    return on;
+#else
+    const char *value = std::getenv("HACKCAD_LONG_TESTS");
+    return value != nullptr && std::string_view(value) == "1";
+#endif
+}
+
+/** A size as the card writes it, such as `30 mm`. */
+inline std::string millimetres(double size) {
+    std::array<char, 40> out{};
+    std::snprintf(out.data(), out.size(), "%g mm", size);
+    return out.data();
+}
+
+/** Such as `10/14`: the sketch and the number of its wish. */
+inline std::string named(int k, int i) { return std::to_string(k) + "/" + std::to_string(i); }
+
+/** What the window asks first (R-SKT-023.C8): the card with its sentence, its rules and only the first way out; and how long it took. */
+struct Card {
+    std::variant<sketch::Ruled, sketch::Clash> made;
+    double ms;
+};
+inline Card card(const Sketch &s, sketch::Wish wish) {
+    wish.looking.most = 1;
+    const auto from = std::chrono::steady_clock::now();
+    auto made = sketch::add_rule(s, wish, millimetres);
+    return {std::move(made), std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count()};
+}
+
+// R-SKT-023.C8: the card of each clash within 3 s, and within 0.2 s on average.
+inline constexpr double CARD_MOST_MS = 3000;
+inline constexpr double CARD_MEAN_MS = 200;
+
+/** A clash that is known to be slow: its sketch, its wish and how long its card took when it was put on the list. */
+struct Known {
+    int sketch;
+    int wish;
+    double ms;
+};
+
+/**
+ * The cards that took longer than 0.5 s when #191 timed all 440 wishes (release build, Apple M-series, one after the other),
+ * slowest first: the eight that #177 counted. Each spends its time before the first way is looked for, on the whole solve and
+ * QuickXplain, which cannot be stopped yet; 10/14 (a frame of 544 rules) is the one over 3 s, the part of R-SKT-023.C8 that is
+ * not met. The ninth slowest took 452 ms (0/26).
+ */
+inline constexpr std::array<Known, 8> SLOW{{{10, 14, 4878}, {3, 24, 1471}, {2, 33, 933}, {10, 0, 811}, {2, 9, 782}, {0, 7, 673}, {1, 32, 569}, {3, 22, 547}}};
+
+/**
+ * A card that is not on the list and takes longer than this is a new slow one: twice the 0.5 s from which #177 counted a card as
+ * slow, so that a slower computer does not make one of the cards that took up to 452 ms new. Lower than the 3 s of C8, so that
+ * a clash that becomes slow is seen before it reaches the limit.
+ */
+inline constexpr double NEW_SLOW_MS = 1000;
+
+/** The times of the cards of the clashes, judged against R-SKT-023.C8 and the list of the known slow ones. */
+class Times {
+  public:
+    void add(int k, int i, double ms) {
+        all_.push_back(ms);
+        const auto known = std::find_if(SLOW.begin(), SLOW.end(), [&](const Known &one) { return one.sketch == k && one.wish == i; });
+        std::array<char, 160> line{};
+        if (known != SLOW.end()) {
+            std::snprintf(line.data(), line.size(), "%s: %.0f ms (%.0f ms at #191)%s", named(k, i).c_str(), ms, known->ms,
+                          ms > CARD_MOST_MS ? ", over the 3 s of R-SKT-023.C8" : ms < 500 ? ", no longer slow: it may leave the list" : "");
+            known_.emplace_back(line.data());
+        } else if (ms > NEW_SLOW_MS) {
+            std::snprintf(line.data(), line.size(), "%s: %.0f ms, a new slow card", named(k, i).c_str(), ms);
+            new_.emplace_back(line.data());
+        }
+    }
+    double mean() const {
+        double sum = 0;
+        for (const double ms : all_)
+            sum += ms;
+        return all_.empty() ? 0.0 : sum / static_cast<double>(all_.size());
+    }
+    double slowest() const { return all_.empty() ? 0.0 : *std::max_element(all_.begin(), all_.end()); }
+    std::size_t count() const { return all_.size(); }
+    /** The known slow ones that were timed, each with its time now and then. */
+    const std::vector<std::string> &known() const { return known_; }
+    /** Those that are not on the list and took longer than NEW_SLOW_MS. */
+    const std::vector<std::string> &new_slow() const { return new_; }
+
+  private:
+    std::vector<double> all_;
+    std::vector<std::string> known_, new_;
+};
+
+/**
+ * R-SKT-024.C8: what is wrong with the ways out of a clash, one line each; empty when there is at least one and each way, chosen
+ * as Keep new chooses it, leaves a sketch that solves with every driving rule met, and the sketch shown while it is hovered meets
+ * them too.
+ */
+/**
+ * The clashes, sketch and wish, that name the rules they fight with but offer no way out, against R-SKT-024.C8 ("at least one way
+ * for each clash that it explains"): 3/24 at #191, also the second slowest card. A clash that names no rule (9/23 and 10/16) explains
+ * nothing and needs none.
+ */
+inline constexpr std::array<std::array<int, 2>, 1> NO_WAY{{{3, 24}}};
+
+inline bool no_way_known(int k, int i) {
+    return std::find(NO_WAY.begin(), NO_WAY.end(), std::array{k, i}) != NO_WAY.end();
+}
+
+/**
+ * The driving rule of `now` that misses most, with its miss; empty when every rule holds within 1e-6. The eleven sketches are drawn
+ * but not solved, and add_rule() solves only the part that hangs on the new rule: a rule that misses by just as much as it did in
+ * `before` lies in a part that was not touched, and is left out.
+ */
+inline std::string worst_rule(const Sketch &now, const Sketch &before) {
+    std::string out;
+    double worst = 1e-6;
+    for (const auto &c : now.constraints) {
+        const double miss = c.driving ? fixtures::miss(now, c) : 0;
+        if (!(miss >= worst)) // NaN: not measured here
+            continue;
+        const auto was = std::find_if(before.constraints.begin(), before.constraints.end(), [&](const Constraint &one) { return one.id == c.id; });
+        if (was != before.constraints.end() && std::abs(fixtures::miss(before, *was) - miss) < 1e-9)
+            continue;
+        worst = miss;
+        out = c.id + " (" + c.type + ") by " + std::to_string(miss);
+    }
+    return out;
+}
+
+inline std::vector<std::string> unmet_ways(int k, int i, const Sketch &s, const sketch::Wish &wish, const sketch::Clash &clash) {
+    std::vector<std::string> out;
+    if (clash.ways.empty() && !clash.rules.empty() && !no_way_known(k, i))
+        out.emplace_back("no way out of a clash with " + std::to_string(clash.rules.size()) + " rules: not on the list wishes::NO_WAY");
+    for (const auto &way : clash.ways) {
+        std::string name;
+        for (const auto &id : way.rules)
+            name += (name.empty() ? "" : "+") + id;
+        if (const auto rule = worst_rule(way.sketch, s); !rule.empty())
+            out.push_back(name + ": the sketch shown misses " + rule);
+        auto chosen = wish;
+        chosen.remove = way.rules;
+        chosen.looking = {};
+        const auto made = sketch::add_rule(s, chosen, millimetres);
+        const auto *ruled = std::get_if<sketch::Ruled>(&made);
+        if (!ruled) {
+            out.push_back(name + ": still a clash, " + std::get<sketch::Clash>(made).why);
+            continue;
+        }
+        if (const auto again = sketch::solve(ruled->sketch); again.status != sketch::Status::solved)
+            out.push_back(name + ": does not solve, " + again.reason);
+        if (const auto rule = worst_rule(ruled->sketch, s); !rule.empty())
+            out.push_back(name + ": misses " + rule);
+    }
     return out;
 }
 
