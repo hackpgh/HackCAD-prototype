@@ -183,12 +183,12 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     auto *about = new QVBoxLayout(m_box);
     setScaledMargins(*about, 8, 8, 8, 8);
     setScaledSpacing(*about, 6);
-    auto *what = row(*about, 6);
-    what->addWidget(m_what, 1);
-    what->addWidget(m_parts);
-    auto *match = row(*about, 6);
-    match->addWidget(m_match, 1);
-    match->addWidget(m_candidates);
+    m_aboutWhat = row(*about, 6);
+    m_aboutWhat->addWidget(m_what, 1);
+    m_aboutWhat->addWidget(m_parts);
+    m_aboutMatch = row(*about, 6);
+    m_aboutMatch->addWidget(m_match, 1);
+    m_aboutMatch->addWidget(m_candidates);
     about->addWidget(m_said);
     m_ways = row(*about, 8);
     for (auto *one : {m_use, m_pick, m_letGo})
@@ -314,14 +314,18 @@ void RepairCard::bringIntoView(QWidget *part) {
     m_area->ensureWidgetVisible(part, 0, scaled(EDGE));
 }
 
-/** `isNarrow`: the buttons are below each other, and not beside. */
+/** `isNarrow`: the buttons are below each other, and not beside, and each pager is below its text. */
 void RepairCard::arrange(int lines, bool isNarrow) {
     for (auto *label : {m_title, m_cause, m_what, m_match, m_said})
         label->setMostLines(lines);
     for (auto *one : {m_use, m_pick, m_letGo, m_edit, m_suppress, m_undo}) // a word is not broken: where it does not fit, they stack
         one->setMinimumWidth(std::max(scaled(LEAST_BUTTON), widestWord(*one) + scaled(BUTTON_ASIDE)));
-    for (auto *row : {m_ways, m_last})
-        row->setDirection(isNarrow ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight);
+    const auto direction = isNarrow ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight;
+    for (auto *row : {m_ways, m_last, m_aboutWhat, m_aboutMatch})
+        row->setDirection(direction);
+    const auto start = isNarrow ? Qt::AlignLeading : Qt::Alignment(); // below its text a pager keeps its own width, at the start of the line
+    m_aboutWhat->setAlignment(m_parts, start);
+    m_aboutMatch->setAlignment(m_candidates, start);
     for (auto *one : findChildren<QWidget *>()) // the layouts keep the heights of another scale or font
         one->updateGeometry();
     for (auto *one : findChildren<QLayout *>())

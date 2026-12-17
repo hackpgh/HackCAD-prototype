@@ -119,7 +119,8 @@ private:
     QToolButton *m_close;
     SteadyScrollArea *m_area; ///< All below the title.
     QPointer<QWidget> m_inView; ///< What was used or said last, which stays in view when the card gets another size.
-    QBoxLayout *m_ways = nullptr, *m_last = nullptr; ///< The two rows of buttons.
+    QBoxLayout *m_ways = nullptr, *m_last = nullptr;   ///< The two rows of buttons.
+    QBoxLayout *m_aboutWhat = nullptr, *m_aboutMatch = nullptr; ///< A text and the pager beside it.
     QFrame *m_box; ///< About the missing part in front.
     Pager *m_parts, *m_candidates;
     SentenceButton *m_use, *m_pick, *m_letGo, *m_edit, *m_suppress, *m_undo;
