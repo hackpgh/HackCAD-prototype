@@ -14,5 +14,23 @@ SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &vie
     enter.setShortcutContext(Qt::WidgetShortcut); // a button or a field takes it first
     enter.setEnabled(false);
     viewport.addAction(&enter);
+    add(edits);
+    add(drawing);
+    add(measuring);
+    add(projecting);
     viewport.keep(*this);
+}
+
+SketchTool *SketchHelpers::familyOf(const QString &tool) const {
+    for (auto *family : m_tools)
+        if (family->has(tool))
+            return family;
+    return nullptr;
+}
+
+SketchTool *SketchHelpers::familyOn() const {
+    for (auto *family : m_tools)
+        if (!family->active().isEmpty())
+            return family;
+    return nullptr;
 }

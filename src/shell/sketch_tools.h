@@ -9,9 +9,9 @@
 #include "sketch_geometry.h"
 #include "sketch_glyphs.h"
 #include "sketch_shape.h"
+#include "sketch_tool.h"
 #include "sketch_values.h"
 #include "viewport.h"
-#include "view_layer.h"
 
 #include <QCheckBox>
 #include <QJsonArray>
@@ -32,7 +32,7 @@ class QMouseEvent;
  * shows the rules that each gets before it has them (R-SKT-010). While a tool is on, it takes the clicks and some keys of the view;
  * panning, orbiting and zooming go on as before and leave the shape alone.
  */
-class SketchTools : public QObject, public ViewLayer {
+class SketchTools : public QObject, public SketchTool {
     Q_OBJECT
 public:
     /** Tools for a view, which deletes the controls that they put into it; `values` are the fields at the pointer, shared with others. */
@@ -40,18 +40,23 @@ public:
     /** Takes its option out of the view. */
     ~SketchTools() override;
 
+    /** Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse and Spline. */
+    bool has(const QString &tool) const override;
     /** Works in a sketch as it is now; nothing ends the tool. */
-    void setSketch(const std::optional<SketchState> &sketch);
+    void setSketch(const std::optional<SketchState> &sketch) override;
     /** Switches to a tool: to none when it is on already, or for an empty name. The shape that is not finished is dropped. */
     void use(const QString &tool);
+    void use(const QString &tool, const SketchSelected &) override { use(tool); }
+    void switchOff() override { use({}); }
     /** The tool that is on; empty for none. */
-    const QString &active() const { return m_shape.tool; }
+    QString active() const override { return m_shape.tool; }
     /** Whether a shape, or a chain of lines, has begun. */
     bool isDrawing() const { return !m_shape.points.empty(); }
+    bool hasBegun() const override { return isDrawing(); }
     /** One step of Esc: drops the shape, or ends the chain; then switches the tool off. False when there was nothing to do. */
-    bool escape();
+    bool escape() override;
     /** Enter in the view; the same. */
-    bool enter();
+    bool enter() override;
     /** Takes the left button, unless it pans, orbits or is on a control; everything else goes on to the view. */
     bool press(const QMouseEvent &event, bool twice) override;
     bool move(const QMouseEvent &event) override;
@@ -63,7 +68,7 @@ public:
     /** The pointer is elsewhere in the view, or not over it. */
     void hover(const std::optional<QPointF> &at) override;
     /** What the hint bar says. */
-    QString hint() const { return shape().hint(isGoingOn()); }
+    QString hint() const override { return shape().hint(isGoingOn()); }
     /** The signs that can be seen: of the shape that is being drawn, or of the one that was finished last. */
     const std::vector<SketchMark> &marks() const { return m_marks; }
     /** Adds the shape that is being drawn. */

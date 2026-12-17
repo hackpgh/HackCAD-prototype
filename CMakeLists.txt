@@ -112,7 +112,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/sketch_marks.cpp src/shell/sketch_marks.h src/shell/sketch_rule_kinds.cpp src/shell/sketch_rule_kinds.h
         src/shell/sketch_rules.cpp src/shell/sketch_rules.h src/shell/sketch_sizes.cpp src/shell/sketch_sizes.h
         src/shell/sketch_targets.cpp src/shell/sketch_targets.h src/shell/click_label.cpp src/shell/click_label.h
-        src/shell/sketch_tools.cpp src/shell/sketch_tools.h src/shell/sketch_values.cpp src/shell/sketch_values.h src/shell/axis_widget.cpp
+        src/shell/sketch_tool.h src/shell/sketch_tools.cpp src/shell/sketch_tools.h src/shell/sketch_values.cpp src/shell/sketch_values.h src/shell/axis_widget.cpp
         src/shell/axis_widget.h src/shell/camera_turn.cpp src/shell/camera_turn.h src/shell/picture_button.cpp src/shell/picture_button.h
         src/shell/view_corner.cpp src/shell/view_corner.h src/shell/view_layer.cpp src/shell/view_layer.h src/shell/view_cube.cpp src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h
         src/shell/view_pictures.cpp src/shell/view_pictures.h src/shell/view_row.cpp src/shell/view_row.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h

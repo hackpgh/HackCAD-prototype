@@ -8,7 +8,7 @@
 #include "sketch_canvas.h"
 #include "sketch_glyphs.h"
 #include "sketch_rules.h"
-#include "view_layer.h"
+#include "sketch_tool.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
@@ -31,25 +31,34 @@ class Viewport;
  * pointer is say which size it is (R-SKT-028). Before that last click the dimension is there as a ghost, for an angle with all four
  * values. Then a field on the label asks for the size. The tool stays on until Esc.
  */
-class SketchDimension : public QObject, public ViewLayer {
+class SketchDimension : public QObject, public SketchTool {
     Q_OBJECT
 public:
     /** Works in a view. All of these must live longer. */
     SketchDimension(Project &project, SketchRules &rules, SketchMarks &marks, SketchPicks &picks, ValueInPlace &field, Viewport &viewport, QObject *parent);
 
-    static bool has(const QString &tool) { return tool == QLatin1String("dimension"); }
-    void setSketch(const std::optional<SketchState> &sketch);
+    bool has(const QString &tool) const override { return tool == QLatin1String("dimension"); }
+    /** It begins with what is selected. */
+    bool takesSelection() const override { return true; }
+    /** The sizes that are there can be changed until something is clicked for the next one. */
+    bool letsSizesChange() const override { return true; }
+    void setSketch(const std::optional<SketchState> &sketch) override;
     /** Switches the tool on, with what is selected already; or off when it is on. */
     void use(bool wanted, const QList<SketchItem> &selected = {});
+    void use(const QString &, const SketchSelected &selected) override { use(true, selected.items); }
+    void switchOff() override { use(false); }
     /** `dimension`; empty when it is off. */
-    QString active() const { return m_on ? QStringLiteral("dimension") : QString(); }
+    QString active() const override { return m_on ? QStringLiteral("dimension") : QString(); }
     /** Whether something was clicked for the next dimension. */
-    bool hasBegun() const { return !m_picks.isEmpty(); }
+    bool hasBegun() const override { return !m_picks.isEmpty(); }
     /** Goes back by one step: the field, what was clicked, the tool. False when it was off. */
-    bool escape();
-    /** Enter in the view: places the dimension where the pointer is, or ends the tool. False when it was off. */
-    bool enter();
-    QString hint() const;
+    bool escape() override;
+    /**
+     * Enter in the view: finishes the field on a label, also that of a size that is there while the tool is off; places the dimension
+     * where the pointer is, or ends the tool. False when it was for none of these.
+     */
+    bool enter() override;
+    QString hint() const override;
     /** The labels of the ghost as it was drawn last, the one that a click places first. */
     const std::vector<SketchSign> &signs() const { return m_signs; }
 

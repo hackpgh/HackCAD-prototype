@@ -13,6 +13,7 @@
 #include "sketch_picks.h"
 #include "sketch_project.h"
 #include "sketch_sizes.h"
+#include "sketch_tool.h"
 #include "sketch_tools.h"
 #include "sketch_values.h"
 #include "value_in_place.h"
@@ -20,6 +21,9 @@
 
 #include <QAction>
 #include <QObject>
+#include <QString>
+
+#include <vector>
 
 class Project;
 class SketchRules;
@@ -51,4 +55,33 @@ public:
     SketchEdits edits;
     SketchProject projecting; ///< Edges of the model, and the links to them.
     QAction enter; ///< Enter in the view.
+
+    /**
+     * The families of tools in the order in which SketchMode asks them: edits, drawing, measuring, projecting. The first that has a
+     * tool on names the tool and the hint; Esc and Enter go to each in turn until one takes them (SCR-SKETCH-01.I2), so the order
+     * decides what they do. Edits come first, as Trim with T held is on top of the others.
+     */
+    const std::vector<SketchTool *> &tools() const { return m_tools; }
+    /** The family that has a tool by its ID; null for none. */
+    SketchTool *familyOf(const QString &tool) const;
+    /** The first family in the order that has a tool on; null for none. */
+    SketchTool *familyOn() const;
+    /**
+     * Adds a family at the end of the order, with its signals `changed()` and `said(const QString &)`. It must live as long as this:
+     * a member, or a child of this.
+     */
+    template <class Family> void add(Family &family) {
+        m_tools.push_back(&family);
+        connect(&family, &Family::changed, this, &SketchHelpers::toolChanged);
+        connect(&family, &Family::said, this, &SketchHelpers::toolSaid);
+    }
+
+signals:
+    /** A family switched a tool on or off, or has another hint. */
+    void toolChanged();
+    /** Something that the hint bar should say for a while, from a family. */
+    void toolSaid(const QString &note);
+
+private:
+    std::vector<SketchTool *> m_tools;
 };

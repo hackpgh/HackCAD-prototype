@@ -66,7 +66,7 @@ SketchEdits::SketchEdits(Project &project, Viewport &viewport, SketchValues &val
     viewport.addLayer(*this, Rank::SketchEdits);
 }
 
-bool SketchEdits::has(const QString &tool) {
+bool SketchEdits::has(const QString &tool) const {
     static const QStringList tools{QStringLiteral("fillet"), QStringLiteral("offset"), QStringLiteral("trim"), QStringLiteral("mirror")};
     return tools.contains(tool);
 }

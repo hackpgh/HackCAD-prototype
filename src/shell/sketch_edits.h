@@ -7,8 +7,8 @@
 #include "project.h"
 #include "sketch_canvas.h"
 #include "sketch_geometry.h"
+#include "sketch_tool.h"
 #include "viewport.h"
-#include "view_layer.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
@@ -30,27 +30,33 @@ class SketchValues;
  * each change would be, which is shown until it is made; every change is one step of undo. While T is held, Trim is on top of
  * whatever tool there is.
  */
-class SketchEdits : public QObject, public ViewLayer {
+class SketchEdits : public QObject, public SketchTool {
     Q_OBJECT
 public:
     /** Works in a view. The fields are shared with the tools that draw; one of both uses them at a time. */
     SketchEdits(Project &project, Viewport &viewport, SketchValues &values, QObject *parent);
 
-    /** Whether a tool is one of these. */
-    static bool has(const QString &tool);
+    /** Fillet, Offset, Trim and Mirror. */
+    bool has(const QString &tool) const override;
+    /** Mirror and Offset begin with the selected shapes. */
+    bool takesSelection() const override { return true; }
+    /** Trim with T held is on top of every other tool. */
+    bool isOnTop() const override { return true; }
 
     /** Works in a sketch as it is now, or in none. */
-    void setSketch(const std::optional<SketchState> &sketch);
+    void setSketch(const std::optional<SketchState> &sketch) override;
     /** Switches to a tool, or off when it is on already; `selected` is what it begins with, in the order of the sketch. */
     void use(const QString &tool, const QStringList &selected = {});
+    void use(const QString &tool, const SketchSelected &selected) override { use(tool, selected.shapes); }
+    void switchOff() override { use({}); }
     /** The tool that is on, with T held `trim`; empty for none. */
-    const QString &active() const { return m_held ? m_trim : m_tool; }
+    QString active() const override { return m_held ? m_trim : m_tool; }
     /** Whether something is chosen that the next click or Enter goes on with. */
-    bool hasBegun() const { return m_corner || !m_chosen.isEmpty(); }
+    bool hasBegun() const override { return m_corner || !m_chosen.isEmpty(); }
     /** One step back: what is begun, or else the tool. False when no tool is on. */
-    bool escape();
+    bool escape() override;
     /** Goes on with what is begun, or ends the tool. False when no tool is on. */
-    bool enter();
+    bool enter() override;
     /** Whether T is for this: not in the middle of a shape that another tool draws. */
     void allowHold(bool allowed) { m_canHold = allowed; }
     /** Takes the left button, unless it pans, orbits or is on a control; everything else goes on to the view. */
@@ -66,7 +72,7 @@ public:
     /** The pointer is elsewhere in the view, or not over it. */
     void hover(const std::optional<QPointF> &at) override;
     /** What the hint bar says. */
-    QString hint() const;
+    QString hint() const override;
     /** Adds what would be changed. */
     void draw(render::View &view, const ViewColours &colours) override;
 

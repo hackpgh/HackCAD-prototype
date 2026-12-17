@@ -2,6 +2,7 @@
 
 #include "sketch_command.h"
 #include "sketch_targets.h"
+#include "sketch_tool.h"
 #include "sketch_values.h"
 #include "theme.h"
 
@@ -18,6 +19,7 @@
 #include <memory>
 #include <optional>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -81,19 +83,12 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     tools.build(QStringLiteral("sketch"), [this] { begin(); }, [this] { end(); }, m_helpers); // which go when the view or this does
     connect(&m_helpers->enter, &QAction::triggered, this, &SketchMode::enter);
     connect(&m_note, &SketchNote::changed, this, &SketchMode::changed);
-    connect(&m_helpers->drawing, &SketchTools::said, this, &SketchMode::say);
-    connect(&m_helpers->edits, &SketchEdits::said, this, &SketchMode::say);
-    connect(&m_helpers->projecting, &SketchProject::said, this, &SketchMode::say);
-    const auto next = [this] {
+    connect(m_helpers, &SketchHelpers::toolSaid, this, &SketchMode::say);
+    connect(m_helpers, &SketchHelpers::toolChanged, this, [this] {
         share();
         m_note.moveOn();
         emit changed();
-    };
-    connect(&m_helpers->drawing, &SketchTools::changed, this, next);
-    connect(&m_helpers->edits, &SketchEdits::changed, this, next);
-    connect(&m_helpers->projecting, &SketchProject::changed, this, next);
-    connect(&m_helpers->measuring, &SketchDimension::changed, this, next);
-    connect(&m_helpers->measuring, &SketchDimension::said, this, &SketchMode::say);
+    });
     connect(&m_helpers->picks, &SketchPicks::said, this, &SketchMode::say);
     connect(&m_helpers->picks, &SketchPicks::selectedAlone, &selection, [&selection] { selection.clear(); });
     connect(&m_helpers->picks, &SketchPicks::changed, this, [this] {
@@ -150,10 +145,8 @@ SketchMode::~SketchMode() {
 QString SketchMode::tool() const {
     if (!m_helpers)
         return {};
-    for (const auto &tool : {m_helpers->edits.active(), m_helpers->drawing.active(), m_helpers->measuring.active()})
-        if (!tool.isEmpty())
-            return tool;
-    return m_helpers->projecting.active();
+    const auto *on = m_helpers->familyOn();
+    return on ? on->active() : QString();
 }
 
 QString SketchMode::hint() const {
@@ -175,14 +168,8 @@ QString SketchMode::hint() const {
         return {};
     if (isCrossing())
         return tr("This outline crosses itself here");
-    if (!m_helpers->edits.active().isEmpty())
-        return m_helpers->edits.hint();
-    if (!m_helpers->drawing.active().isEmpty())
-        return m_helpers->drawing.hint();
-    if (!m_helpers->projecting.active().isEmpty())
-        return m_helpers->projecting.hint();
-    if (!m_helpers->measuring.active().isEmpty())
-        return m_helpers->measuring.hint();
+    if (const auto *on = m_helpers->familyOn())
+        return on->hint();
     if (m_helpers->picks.hasSpline())
         return tr("Double-click a spline to add a point · Delete takes the selected points away");
     if (!m_rules->chosen().isEmpty())
@@ -240,33 +227,24 @@ void SketchMode::useTool(const QString &tool) {
     m_rules->keepOld();
     if (!tool.isEmpty())
         m_last = tool;
-    const bool isProject = SketchProject::has(tool);
-    if (!isProject)
-        m_helpers->projecting.use(false);
-    const auto items = m_helpers->picks.items();
-    if (!SketchDimension::has(tool))
-        m_helpers->measuring.use(false);
-    if (SketchEdits::has(tool)) {
+    auto *const owner = m_helpers->familyOf(tool);
+    SketchSelected selected;
+    if (owner && owner->takesSelection()) {
+        selected.items = m_helpers->picks.items();
         const auto whole = m_helpers->picks.selected();
-        QStringList selected; // as the sketch has them
-        for (const auto &value : std::as_const(m_sketch->entities))
+        for (const auto &value : std::as_const(m_sketch->entities)) // as the sketch has them
             if (const auto id = value[QLatin1String("id")].toString(); whole.contains(id))
-                selected << id;
-        m_helpers->picks.clear(); // the tool has them now
-        m_helpers->drawing.use({});
-        m_helpers->edits.use(tool, selected);
-    } else {
-        m_helpers->edits.use({});
-        m_helpers->drawing.use(isProject || SketchDimension::has(tool) ? QString() : tool);
-        if (isProject) {
-            m_helpers->picks.clear();
-            m_helpers->projecting.use(true);
-        }
-        if (SketchDimension::has(tool)) {
-            m_helpers->picks.clear(); // the tool has them now
-            m_helpers->measuring.use(true, items);
-        }
+                selected.shapes << id;
     }
+    const auto &families = m_helpers->tools();
+    for (auto family = families.rbegin(); family != families.rend(); ++family) // the last first, as they were before
+        if (*family != owner)
+            (*family)->switchOff();
+    if (!owner)
+        return;
+    if (owner->takesSelection())
+        m_helpers->picks.clear(); // the tool has them now
+    owner->use(tool, selected);
 }
 
 void SketchMode::switchConstruction() {
@@ -314,7 +292,8 @@ void SketchMode::showStates() {
 void SketchMode::enter() {
     if (QApplication::activeModalWidget())
         return;
-    if (isPicking() || !(m_helpers->clash.enter() || m_helpers->edits.enter() || m_helpers->drawing.enter() || m_helpers->measuring.enter() || m_helpers->projecting.escape()))
+    const auto &families = m_helpers->tools();
+    if (isPicking() || !(m_helpers->clash.enter() || std::any_of(families.begin(), families.end(), [](SketchTool *family) { return family->enter(); })))
         finish();
 }
 
@@ -322,10 +301,10 @@ void SketchMode::enter() {
 void SketchMode::share() {
     const bool isOpen = m_sketch && !isPicking();
     m_helpers->picks.setShown(isOpen);
-    m_helpers->drawing.setShown(isOpen && m_helpers->edits.active().isEmpty());
-    m_helpers->edits.setShown(isOpen);
-    m_helpers->projecting.setShown(isOpen && m_helpers->edits.active().isEmpty());
-    m_helpers->measuring.setShown(isOpen && m_helpers->edits.active().isEmpty());
+    const auto *on = m_helpers->familyOn();
+    const auto *top = on && on->isOnTop() ? on : nullptr;
+    for (auto *family : m_helpers->tools())
+        family->setShown(isOpen && (!top || family == top));
     m_helpers->picks.setSketch(m_sketch);
     m_helpers->marks.setShown(isOpen);
     m_helpers->marks.setSketch(m_sketch);
@@ -344,7 +323,8 @@ void SketchMode::share() {
 void SketchMode::shareKeys() {
     const bool isAsked = !m_sketch || isPicking() || m_rules->question();
     const bool isFree = !isAsked && tool().isEmpty();
-    const bool hasSizes = isFree || (!isAsked && SketchDimension::has(tool()) && !m_helpers->measuring.hasBegun()); // they can be changed in between
+    const auto *on = m_helpers->familyOn();
+    const bool hasSizes = isFree || (!isAsked && on && on->letsSizesChange() && !on->hasBegun()); // they can be changed in between
     m_helpers->picks.setActive(isFree);
     m_helpers->marks.setActive(hasSizes);
     m_helpers->constrain.setActive(isFree);
@@ -617,10 +597,8 @@ void SketchMode::open(const QString &sketch) {
     m_selection.clear();
     m_helpers->view.modes().set(ViewMode::Select);
     m_canvas.show(m_sketch);
-    m_helpers->drawing.setSketch(m_sketch);
-    m_helpers->edits.setSketch(m_sketch);
-    m_helpers->projecting.setSketch(m_sketch);
-    m_helpers->measuring.setSketch(m_sketch);
+    for (auto *family : m_helpers->tools())
+        family->setSketch(m_sketch);
     share();
     m_helpers->enter.setEnabled(true);
     m_helpers->view.setFocus();
@@ -669,10 +647,8 @@ void SketchMode::leave() {
     m_clicked.reset();
     m_sketch.reset();
     closeOffer();
-    m_helpers->drawing.setSketch({});
-    m_helpers->edits.setSketch({});
-    m_helpers->projecting.setSketch({});
-    m_helpers->measuring.setSketch({});
+    for (auto *family : m_helpers->tools())
+        family->setSketch({});
     m_helpers->picks.clear();
     m_rules->read({});
     share();
@@ -689,10 +665,8 @@ void SketchMode::pickFace() {
     if (!m_sketch)
         return;
     m_rules->keepOld();
-    m_helpers->drawing.use({});
-    m_helpers->edits.use({});
-    m_helpers->projecting.use(false);
-    m_helpers->measuring.use(false);
+    for (auto *family : m_helpers->tools())
+        family->switchOff();
     m_picking = Picking::attach;
     m_note.clear();
     share();
@@ -713,8 +687,8 @@ void SketchMode::escape() {
     } else if (!m_sketch) {
         m_tools.endActive();
     } else if (!m_helpers->picks.cancelDrag() && !m_helpers->sizes.cancelDrag() && !m_helpers->field.escape() &&
-               !m_helpers->view.cancelDrag() && !m_rules->keepOld() && !m_helpers->edits.escape() && !m_helpers->drawing.escape() &&
-               !m_helpers->measuring.escape() && !m_helpers->projecting.escape()) {
+               !m_helpers->view.cancelDrag() && !m_rules->keepOld() &&
+               std::none_of(m_helpers->tools().begin(), m_helpers->tools().end(), [](SketchTool *family) { return family->escape(); })) {
         if (!m_rules->chosen().isEmpty())
             return m_rules->choose({});
         if (m_helpers->picks.clear())
@@ -738,10 +712,8 @@ void SketchMode::read() {
     if (!m_helpers->picks.isDragging()) // which changes no rule; it is read when that is over
         m_rules->read(m_sketch->id);
     m_canvas.show(m_sketch);
-    m_helpers->drawing.setSketch(m_sketch);
-    m_helpers->edits.setSketch(m_sketch);
-    m_helpers->projecting.setSketch(m_sketch);
-    m_helpers->measuring.setSketch(m_sketch);
+    for (auto *family : m_helpers->tools())
+        family->setSketch(m_sketch);
     share();
     if (moved)
         look();

@@ -196,6 +196,9 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(dimension_pictures shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/dimension_fixture.h shell/value_form.h shell/dimension_pictures.cpp)
     target_link_libraries(dimension_pictures PRIVATE hackcad_shell hackcad_warnings Qt6::Test)
     set_target_properties(dimension_pictures PROPERTIES AUTOMOC ON)
+    add_executable(viewport_family_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_family_test.cpp)
+    target_link_libraries(viewport_family_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_family_test)
     add_executable(viewport_names_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/value_form.h shell/viewport_names_test.cpp)
     target_link_libraries(viewport_names_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_names_test)
@@ -241,8 +244,8 @@ hackcad_add_shell_test(focus_order_test)
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
-        shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_project_test
-        shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
+        shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_family_test
+        shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent
         shell.viewport_repair_test shell.viewport_repair_test_at_200_percent
         shell.viewport_window_test PROPERTIES

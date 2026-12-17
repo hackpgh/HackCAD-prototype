@@ -13,6 +13,7 @@
 #include <QKeySequence>
 #include <QLineF>
 #include <QMouseEvent>
+#include <QStringList>
 
 #include <algorithm>
 #include <cmath>
@@ -86,6 +87,12 @@ SketchTools::SketchTools(Project &project, Viewport &viewport, SketchValues &val
 }
 
 SketchTools::~SketchTools() { delete m_option; }
+
+bool SketchTools::has(const QString &tool) const {
+    static const QStringList tools{QStringLiteral("line"),    QStringLiteral("rectangle"), QStringLiteral("circle"),  QStringLiteral("arc"),
+                                   QStringLiteral("slot"),    QStringLiteral("polygon"),   QStringLiteral("ellipse"), QStringLiteral("spline")};
+    return tools.contains(tool);
+}
 
 void SketchTools::setSketch(const std::optional<SketchState> &sketch) {
     m_sketch = sketch;
