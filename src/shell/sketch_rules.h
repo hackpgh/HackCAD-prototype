@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "latest_job.h"
 #include "parameters.h"
 #include "project.h"
 
@@ -20,6 +21,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <cstdint>
+#include <memory>
 #include <optional>
 
 /** How a shape of a sketch is held, as the solver says. */
@@ -101,6 +104,7 @@ struct SketchQuestion {
     };
     QList<Said> said;
     QList<Way> ways; ///< What takes out the rule that was added last comes first. There is at least one.
+    bool looking = false; ///< The ways after the first are still looked for, beside the window (R-SKT-023 C8).
     QString old;     ///< Says what stays otherwise, such as "Keep 60".
     QString measure; ///< Says that the new size would only measure; empty when the rule is no dimension.
     SketchRow added; ///< The new rule as the list would have it, without an ID.
@@ -115,7 +119,7 @@ struct SketchQuestion {
 class SketchRules : public QObject {
     Q_OBJECT
 public:
-    explicit SketchRules(Project &project, QObject *parent) : QObject(parent), m_project(project) {}
+    SketchRules(Project &project, QObject *parent);
 
     /** Reads the rules of a sketch; none for an empty ID. */
     void read(const QString &sketch);
@@ -186,7 +190,10 @@ public:
     QString whyNotShared(const QList<SketchRow> &sizes) const;
     /** The sketch that is read; empty for none. */
     const QString &sketch() const { return m_sketch; }
-    /** What the member has to choose; nothing most of the time. */
+    /**
+     * What the member has to choose; nothing most of the time. In a large sketch it comes with its first way, and the others are
+     * looked for beside the window until waysFound(); the member can answer meanwhile, and that ends the search.
+     */
     const std::optional<SketchQuestion> &question() const { return m_question; }
     /** Answers the question: takes out what one of its ways says and adds the new rule, in one step of undo. */
     void keepNew(qsizetype way);
@@ -208,6 +215,8 @@ signals:
     /** Another row is lit or chosen. */
     void marked();
     void said(const QString &note);
+    /** The question has all its ways now, and still the same focus and texts otherwise. */
+    void waysFound();
     /** Somebody wants the menu of a size, which stands in this place on the screen. */
     void menuWanted(const QString &rule, const QRect &place, const QPoint &at);
 
@@ -218,6 +227,13 @@ private:
     bool askAloud(const QString &command, const QJsonObject &args);
     QJsonArray placesOf(const QList<SketchRow> &sizes) const;
     void answer(const QString &name, const QJsonValue &value);
+    /** The question that the other ways are looked for, by its number, and what the core took to look for them. */
+    struct OtherWays {
+        std::uint64_t question = 0;
+        std::shared_ptr<hc_apart> apart;
+    };
+    void lookFurther(const QJsonObject &args);
+    void found(const OtherWays &asked, const std::optional<QByteArray> &text);
 
     Project &m_project;
     QString m_sketch;
@@ -235,4 +251,6 @@ private:
     QString m_command; ///< What adds the rule in question, with these arguments.
     QJsonObject m_args, m_drawn;
     QSet<QString> m_clash, m_torn; ///< The first rules of the rows that it fights, and the shapes of all that.
+    std::uint64_t m_asked = 0; ///< How many questions there were; the number of the latest.
+    LatestJob<OtherWays, std::optional<QByteArray>> m_otherWays; ///< Last, so that its thread ends before the rest goes.
 };

@@ -37,6 +37,13 @@ struct Clash {
     std::string keep_new = {};           ///< The new rule in short, such as `50`; empty when it is no dimension.
     std::string keep_old = {};           ///< The size that stays, such as `60`; empty likewise.
     Row added = {};                      ///< The new rule as the list would have it, without IDs.
+    bool more = false;                   ///< The ways were not looked for to the end: there may be others after them.
+};
+
+/** How far the ways out of a clash are looked for: the first at once, the others beside the window (#177). */
+struct Looking {
+    std::size_t most = 0;            ///< Ways at most, after which `more` is set when others may follow; 0 for all.
+    std::function<bool()> stop = {}; ///< Asked before each way and each try: when it says so, the search ends and its result is not wanted.
 };
 
 /** A part with more entities is large: it takes a while to solve. */
@@ -67,9 +74,10 @@ using Without = std::function<std::optional<Sketch>(const std::vector<std::strin
 /**
  * Explains why `added` cannot hold in `sketch`, which is without them. `was` is the size that the first one had or has now. Without
  * `without` no ways out are looked for. When `holds` is given, a fight is not yet sure: unless the thorough solver shows it in a part,
- * `holds` is asked, and when it finds a solution of the whole after all there is no clash.
+ * `holds` is asked, and when it finds a solution of the whole after all there is no clash. `looking` stops the ways early; those it finds are
+ * the first of those that a search to the end finds, in the same order.
  */
 std::optional<Clash> explained(const Sketch &sketch, const std::vector<Constraint> &added, std::optional<double> was, const Without &without,
-                               const std::function<bool()> &holds, const Length &length, const Words &words);
+                               const std::function<bool()> &holds, const Length &length, const Words &words, const Looking &looking = {});
 
 } // namespace sketch

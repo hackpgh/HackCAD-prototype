@@ -22,6 +22,10 @@ SketchClash::SketchClash(SketchRules &rules, SketchMarks &marks, Viewport &viewp
     viewport.addLayer(*this, Rank::SketchEdits); // over every tool
     viewport.installEventFilter(this);
     connect(&rules, &SketchRules::changed, this, &SketchClash::read);
+    connect(&rules, &SketchRules::waysFound, this, [this] {
+        m_card.readWays(); // the focus stays where it is
+        place();
+    });
     connect(&m_card, &SketchClashCard::previewed, this, &SketchClash::preview);
     // what Qt draws is in the middle of it, and a card that moved then would leave a hole
     connect(&viewport, &Viewport::drawn, this, &SketchClash::place, viewport.drawsIntoWindow() ? Qt::AutoConnection : Qt::QueuedConnection);

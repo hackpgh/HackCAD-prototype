@@ -401,7 +401,13 @@
       }
     },
     "E5": {},
-    "E6": {}
+    "E6": {},
+    "E7": {
+      "state": "several rules go",
+      "except": {
+        "Looking for other ways…": "while the other ways are looked for, which the pictures wait for; viewport_clash_test checks it"
+      }
+    }
   },
   "SCR-SKETCH-04": {
     "E3": {}

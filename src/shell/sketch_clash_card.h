@@ -44,6 +44,8 @@ public:
 
     /** Takes the texts of the question that there is now. */
     void read();
+    /** Takes the ways that were looked for beside the window, where the focus is. */
+    void readWays();
     /** How large it is in a view of a size, with all its texts in full. */
     QSize sizeIn(const QSize &room);
     /** Takes the focus, on the way out that changes nothing, and says what it is about. */
@@ -69,7 +71,7 @@ private:
     QList<QPushButton *> buttons() const;
 
     SketchRules &m_rules;
-    QLabel *m_title, *m_why;
+    QLabel *m_title, *m_why, *m_looking;
     SentenceButton *m_new, *m_old, *m_measure;
     QPushButton *m_others;
     QMenu *m_menu;

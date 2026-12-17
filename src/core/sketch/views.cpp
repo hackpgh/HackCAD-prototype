@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <numbers>
 #include <set>
@@ -320,39 +321,67 @@ json::Value read_rule(const Session &session, const json::Value &given) {
     });
 }
 
-json::Value read_clash(const Session &session, const json::Value &given) {
-    return with_sketch_view(session, given, [](const Model &model, const json::Value &args, sketch::Sketch &was) -> json::Value {
-        const auto wish = sketch_commands::wish_of(args, was);
-        const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(model));
-        const auto *clash = std::get_if<sketch::Clash>(&made);
-        if (!clash)
-            return {json::Object{}};
-        if (clash->ways.empty())
-            return problem(clash->why);
-        json::Array said, ways;
-        for (const auto &piece : clash->said) {
-            json::Object one{{"text", {piece.text}}};
-            if (!piece.rules.empty())
-                one.emplace("rules", ids(piece.rules));
-            said.push_back({std::move(one)});
-        }
-        const auto &words = sketch::english();
-        const bool is_size = !clash->keep_new.empty();
-        for (const auto &way : clash->ways)
-            ways.push_back({json::Object{{"rules", ids(way.rules)},
-                                         {"removes", {way.text}},
-                                         {"text", {sketch::fill(words, is_size ? "keep.size" : "keep.rule", {{"size", clash->keep_new}, {"b", way.text}})}},
-                                         {"entities", moved(was, way.sketch)}}});
-        json::Object out{{"said", {std::move(said)}},
-                         {"rules", ids(clash->rules)},
-                         {"added", {written(clash->added)}},
-                         {"ways", {std::move(ways)}},
-                         {"old", {sketch::fill(words, is_size ? "keep.old.size" : "keep.old", {{"size", clash->keep_old}})}}};
-        if (is_size)
-            out.emplace("measure", sketch::fill(words, "keep.reference", {{"size", clash->keep_old}}));
-        return {std::move(out)};
-    });
+namespace {
+
+/** The view `sketch_clash` of a model, with the ways that `looking` lets it find. */
+json::Value clash_of(const Model &model, const json::Value &given, const sketch::Looking &looking) {
+    const auto ready = sketch_commands::worked(model, given);
+    if (const auto *refused = std::get_if<Refusal>(&ready))
+        return problem(refused->reason);
+    const auto &worked = std::get<sketch_commands::Worked>(ready);
+    auto read = sketch_commands::read(worked.model, *worked.args.member("feature")->as<std::string>());
+    if (const auto *refused = std::get_if<Refusal>(&read))
+        return problem(refused->reason);
+    auto &was = std::get<sketch::Sketch>(read);
+    auto wish = sketch_commands::wish_of(worked.args, was);
+    wish.looking = looking;
+    const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(worked.model));
+    const auto *clash = std::get_if<sketch::Clash>(&made);
+    if (!clash)
+        return {json::Object{}};
+    if (clash->ways.empty())
+        return problem(clash->why);
+    json::Array said, ways;
+    for (const auto &piece : clash->said) {
+        json::Object one{{"text", {piece.text}}};
+        if (!piece.rules.empty())
+            one.emplace("rules", ids(piece.rules));
+        said.push_back({std::move(one)});
+    }
+    const auto &words = sketch::english();
+    const bool is_size = !clash->keep_new.empty();
+    for (const auto &way : clash->ways)
+        ways.push_back({json::Object{{"rules", ids(way.rules)},
+                                     {"removes", {way.text}},
+                                     {"text", {sketch::fill(words, is_size ? "keep.size" : "keep.rule", {{"size", clash->keep_new}, {"b", way.text}})}},
+                                     {"entities", moved(was, way.sketch)}}});
+    json::Object out{{"said", {std::move(said)}},
+                     {"rules", ids(clash->rules)},
+                     {"added", {written(clash->added)}},
+                     {"ways", {std::move(ways)}},
+                     {"old", {sketch::fill(words, is_size ? "keep.old.size" : "keep.old", {{"size", clash->keep_old}})}}};
+    if (is_size)
+        out.emplace("measure", sketch::fill(words, "keep.reference", {{"size", clash->keep_old}}));
+    if (clash->more)
+        out.emplace("more", json::Value{true});
+    return {std::move(out)};
 }
+
+json::Value first_way(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
+    return clash_of(model, args, {.most = 1, .stop = stop});
+}
+
+json::Value all_ways(const Model &model, const json::Value &args, const std::function<bool()> &stop) {
+    return clash_of(model, args, {.most = 0, .stop = stop});
+}
+
+} // namespace
+
+json::Value read_clash(const Session &session, const json::Value &args) { return first_way(*session.document().snapshot(), args, {}); }
+
+json::Value read_clash_ways(const Session &session, const json::Value &args) { return all_ways(*session.document().snapshot(), args, {}); }
+
+std::vector<ApartView> apart_views() { return {{"sketch_clash", &first_way}, {"sketch_clash_ways", &all_ways}}; }
 
 json::Object facts_of(const Model &model, const sketch::Sketch &sketch) {
     const auto found = sketch::regions(sketch);
@@ -378,7 +407,7 @@ json::Object facts_of(const Model &model, const sketch::Sketch &sketch) {
 std::vector<NamedView> views() {
     return {{"sketch_shape", &read_shape}, {"sketch_edit", &read_edit},   {"sketch_state", &read_state},
             {"sketch_rules", &read_rules}, {"sketch_fits", &read_fits},   {"sketch_rule", &read_rule},
-            {"sketch_clash", &read_clash}, {"sketch_dimension", &read_dimension}};
+            {"sketch_clash", &read_clash}, {"sketch_clash_ways", &read_clash_ways}, {"sketch_dimension", &read_dimension}};
 }
 
 } // namespace core::sketch_views

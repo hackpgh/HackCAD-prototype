@@ -2,6 +2,8 @@
 
 #include "core/modules.h"
 
+#include <functional>
+#include <map>
 #include <string>
 #include <utility>
 #include <vector>
@@ -41,6 +43,16 @@ std::vector<NamedView> project_views() { return {{"project", &read_project}, {"o
 
 const Views &views() {
     static const Views all = views_of(modules());
+    return all;
+}
+
+const std::map<std::string, ApartView::second_type, std::less<>> &apart_views() {
+    static const auto all = [] {
+        std::map<std::string, ApartView::second_type, std::less<>> out;
+        for (const auto &[name, read] : apart_views_of_modules())
+            out.emplace(name, read);
+        return out;
+    }();
     return all;
 }
 

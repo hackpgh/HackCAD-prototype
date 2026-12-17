@@ -35,7 +35,8 @@ typedef enum hc_status {
     HC_NEWER_FILE = 9,    /**< The file was made by a newer HackCAD; hc_open_newer() opens it. */
     HC_BAD_LENGTH = 10,   /**< The text is not a length. */
     HC_FORMULA = 11,      /**< The text is a formula, which hc_read_length() does not compute. */
-    HC_BUSY = 12          /**< The model is still being rebuilt; nothing changed. Wait for it, or try again. */
+    HC_BUSY = 12,         /**< The model is still being rebuilt; nothing changed. Wait for it, or try again. */
+    HC_STOPPED = 13       /**< Work that was asked to stop did, without a result. */
 } hc_status;
 
 /** The place of one open document and everything that belongs to it. It stays when the document is closed. */
@@ -188,7 +189,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `sketch_fits`: the rules that can be given to some shapes and points, the likeliest first.
  * - `sketch_rule`: what a rule would move, or why it cannot be given.
  * - `sketch_projection`: what an edge or a face of a body becomes in a sketch.
- * - `sketch_clash`: which rules a new one fights with, and the ways out.
+ * - `sketch_clash`: which rules a new one fights with, and the first way out; `more` when there may be others.
+ * - `sketch_clash_ways`: the same with all the ways out. In a large sketch that takes seconds: read it with hc_query_apart().
  * - `rebuild`: how each step of the model on the screen stands: built, failed and why, or waiting for one that failed.
  *
  * `sketch_face` and `sketch_projection` give HC_BUSY while a rebuild runs, and when the body they name has another shape
@@ -201,6 +203,31 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * @param result receives the JSON, or null when the call fails. It belongs to the context until the next call
  */
 hc_status hc_query(hc_context *context, const char *view, const char *arguments, const char **result);
+
+/** A view that is read beside the window: what it needs of the document, copied, and then its answer. */
+typedef struct hc_apart hc_apart;
+
+/**
+ * Takes what a view needs of the document as it is now, so that hc_read_apart() can read it on another thread while the
+ * context goes on. Only `sketch_clash` and `sketch_clash_ways` can be read so. Errors are those of hc_query().
+ * @param apart receives the view to read, or null when the call fails; free it with hc_free_apart()
+ */
+hc_status hc_query_apart(hc_context *context, const char *view, const char *arguments, hc_apart **apart);
+
+/** Asked by hc_read_apart() as often as it can; not 0 when the answer is no longer wanted. */
+typedef int (*hc_stop)(void *user);
+
+/**
+ * Reads a view that hc_query_apart() took, on the calling thread, which may be any. It does not touch the context, which may
+ * change or be destroyed meanwhile; one hc_apart is read by one thread at a time. hc_last_error() of that thread has the reason
+ * when it fails.
+ * @param stop may be null; when it says so, the reading ends early with HC_STOPPED
+ * @param result receives the JSON that hc_query() would have given then, or null when the call fails. It belongs to `apart`
+ */
+hc_status hc_read_apart(hc_apart *apart, hc_stop stop, void *user, const char **result);
+
+/** Frees what hc_query_apart() took; null does nothing. */
+void hc_free_apart(hc_apart *apart);
 
 /**
  * Writes a length for people.

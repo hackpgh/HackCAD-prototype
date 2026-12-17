@@ -49,6 +49,7 @@ void openConflict(Opened &opened, const QString &state) {
         mode.rules().add(u"horizontal"_s, {{u"line-1"_s, {}}});
     else
         mode.rules().add(u"length"_s, {{u"line-1"_s, {}}}, 50);
+    (void)QTest::qWaitFor([&mode] { return !mode.rules().question() || !mode.rules().question()->looking; }, 20000); // the other ways
     if (state == u"a way out is shown") {
         auto *button = view.findChild<QPushButton *>(u"DLG-SKETCH-03.E3"_s);
         QEnterEvent enter({5, 5}, {5, 5}, button->mapToGlobal(QPointF(5, 5)));

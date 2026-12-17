@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <string>
+#include <thread>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -143,6 +144,60 @@ TEST(clash_wishes, same_card_twice_and_without_ways) {
     EXPECT_EQ(c.rules, a.rules);
     EXPECT_TRUE(c.ways.empty());
     EXPECT_LT(bare.effort.solves, first.effort.solves);
+}
+
+// R-SKT-023 TC-7: the card comes at once with its first way out, and the others are looked for beside the window. The first is the first
+// of all; a search that is told to stop ends at once; and searches on other threads find what one on this thread finds.
+TEST(clash_wishes, first_way_at_once_the_others_beside) {
+    const auto s = wishes::sketch(1);
+    auto wish = wishes::all(s, 1, 3)[2];
+    const auto all = tried(s, wish);
+    ASSERT_TRUE(std::holds_alternative<sketch::Clash>(all.made));
+    const auto &full = std::get<sketch::Clash>(all.made);
+    ASSERT_GT(full.ways.size(), 2u);
+    EXPECT_FALSE(full.more);
+
+    wish.looking.most = 1;
+    const auto first = tried(s, wish);
+    ASSERT_TRUE(std::holds_alternative<sketch::Clash>(first.made));
+    const auto &card = std::get<sketch::Clash>(first.made);
+    EXPECT_EQ(card.why, full.why);
+    EXPECT_EQ(card.rules, full.rules);
+    ASSERT_EQ(card.ways.size(), 1u);
+    EXPECT_EQ(card.ways[0].rules, full.ways[0].rules);
+    EXPECT_EQ(card.ways[0].text, full.ways[0].text);
+    EXPECT_TRUE(card.more);
+    EXPECT_LT(first.effort.solves, all.effort.solves);
+
+    // Told to stop after a few tries, it ends with fewer ways and says that there may be more.
+    int asked = 0;
+    wish.looking = {.most = 0, .stop = [&] { return ++asked > 3; }};
+    const auto stopped = tried(s, wish);
+    ASSERT_TRUE(std::holds_alternative<sketch::Clash>(stopped.made));
+    EXPECT_LT(std::get<sketch::Clash>(stopped.made).ways.size(), full.ways.size());
+    EXPECT_TRUE(std::get<sketch::Clash>(stopped.made).more);
+    EXPECT_LT(stopped.effort.solves, all.effort.solves);
+
+    // Two searches at once on other threads, each on its copy: nothing is shared that one of them changes (run under ThreadSanitizer too).
+    wish.looking = {};
+    std::array<std::vector<std::vector<std::string>>, 2> found;
+    {
+        std::array<std::thread, 2> threads;
+        for (std::size_t t = 0; t < threads.size(); ++t)
+            threads[t] = std::thread([&, t, copy = s] {
+                const auto made = sketch::add_rule(copy, wish, millimetres);
+                if (const auto *clash = std::get_if<sketch::Clash>(&made))
+                    for (const auto &way : clash->ways)
+                        found[t].push_back(way.rules);
+            });
+        for (auto &thread : threads)
+            thread.join();
+    }
+    for (const auto &ways : found) {
+        ASSERT_EQ(ways.size(), full.ways.size());
+        for (std::size_t i = 0; i < ways.size(); ++i)
+            EXPECT_EQ(ways[i], full.ways[i].rules);
+    }
 }
 
 // The patient solver says which rules fight when there is no solution, and finds one from far away when there is.

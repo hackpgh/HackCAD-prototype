@@ -362,6 +362,8 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
             if (wish.single)
                 return Clash{};
             const auto without = [&](const std::vector<std::string> &ids) -> std::optional<Sketch> {
+                if (wish.looking.stop && wish.looking.stop())
+                    return std::nullopt; // the result is not wanted
                 auto other = wish;
                 other.remove.insert(other.remove.end(), ids.begin(), ids.end());
                 other.single = true;
@@ -369,7 +371,8 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
                 return std::holds_alternative<Ruled>(made) ? std::optional(std::move(std::get<Ruled>(made).sketch)) : std::nullopt;
             };
             const auto whole = [&] { return (done = solved(part, added[0], true)).has_value(); };
-            if (auto clash = explained(before, added, asked.was, wish.ways ? without : Without{}, sure ? std::function<bool()>{} : whole, length, words))
+            if (auto clash = explained(before, added, asked.was, wish.ways ? without : Without{}, sure ? std::function<bool()>{} : whole, length, words,
+                                         wish.looking))
                 return std::move(*clash);
         }
         put_back(out.sketch, *done);

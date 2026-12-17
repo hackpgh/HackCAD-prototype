@@ -59,4 +59,6 @@ Views views_of(const std::vector<Module> &modules) {
     });
 }
 
+std::vector<ApartView> apart_views_of_modules() { return sketch_views::apart_views(); }
+
 } // namespace core

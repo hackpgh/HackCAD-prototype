@@ -42,6 +42,11 @@ struct Asked : Drawn {
     QPushButton *keepOld() { return button(u"DLG-SKETCH-03.E4"_s); }
     QPushButton *measure() { return button(u"DLG-SKETCH-03.E5"_s); }
     QMenu *menu() { return card().findChild<QMenu *>(); }
+    QLabel *looking() { return card().findChild<QLabel *>(u"DLG-SKETCH-03.E7"_s); }
+    // Until the ways after the first are found beside the window.
+    bool waysFound() {
+        return QTest::qWaitFor([this] { return !all().question() || !all().question()->looking; }, 20000);
+    }
     QString why() { return card().findChild<QLabel *>(u"DLG-SKETCH-03.E2"_s)->accessibleName(); }
     // What the field of the Dimension tool does, without the tool.
     bool width(double size) { return all().add(u"length"_s, {{u"line-1"_s, {}}}, size); }
@@ -101,6 +106,7 @@ private slots:
     void aWidthAgainstItsHalves();
     void keepNewIsPreviewedAndOneStep();
     void anotherRuleInstead();
+    void theOtherWaysComeBeside();
     void onlyMeasured();
     void aSizeThatChanges();
     void noThirdButtonForARule();
@@ -191,6 +197,8 @@ void ViewportClashTest::anotherRuleInstead() {
     Asked on;
     on.openWith(HALVES, LEVEL + PARTS);
     QVERIFY(!on.width(50));
+    QVERIFY(on.waysFound());
+    QVERIFY(!on.looking()->isVisible());
     QVERIFY(on.others()->isVisible());
     QCOMPARE(on.menu()->actions().size(), 1);
     QCOMPARE(on.menu()->actions().first()->text(), u"Left half is 30"_s);
@@ -198,6 +206,52 @@ void ViewportClashTest::anotherRuleInstead() {
     QVERIFY(std::abs(on.wide() - 50) < 1e-6);
     QVERIFY(on.all().row(u"w-2"_s));
     QVERIFY(!on.card().isVisible());
+}
+
+// R-SKT-023 TC-7: the card comes with its first way, and the others follow without taking the focus or changing anything.
+void ViewportClashTest::theOtherWaysComeBeside() {
+    Asked on;
+    on.openWith(HALVES, LEVEL + PARTS);
+    const auto before = on.saved();
+    QVERIFY(!on.width(50));
+    QVERIFY(on.card().isVisible());
+    QVERIFY(on.all().question()->looking);
+    QCOMPARE(on.all().question()->ways.size(), 1);
+    QVERIFY(!on.others()->isVisible());
+    QVERIFY(on.looking()->isVisible());
+    QCOMPARE(on.looking()->text(), u"Looking for other ways…"_s);
+    QCOMPARE(on.window.focusWidget(), on.keepOld());
+    QCOMPARE(on.saved(), before);
+
+    QVERIFY(on.waysFound());
+    QCOMPARE(on.all().question()->ways.size(), 2);
+    QVERIFY(on.others()->isVisible());
+    QVERIFY(!on.looking()->isVisible());
+    QCOMPARE(on.menu()->actions().size(), 1);
+    QCOMPARE(on.window.focusWidget(), on.keepOld()); // still
+    QVERIFY(on.card().geometry().bottom() <= on.view.height());
+    QCOMPARE(on.saved(), before);
+
+    // A way chosen while they are looked for ends the search: nothing comes after it.
+    on.keepOld()->click();
+    QVERIFY(!on.width(50));
+    QVERIFY(on.all().question()->looking);
+    on.keepNew()->click();
+    QVERIFY(!on.card().isVisible());
+    QVERIFY(!on.all().question());
+    QTest::qWait(200);
+    QVERIFY(!on.card().isVisible());
+    QVERIFY(std::abs(on.wide() - 50) < 1e-6);
+    on.project.undo();
+    QCOMPARE(on.saved(), before);
+
+    // And so does Esc, which keeps the drawing as it was.
+    QVERIFY(!on.width(50));
+    on.press(Qt::Key_Escape);
+    QVERIFY(!on.all().question());
+    QTest::qWait(200);
+    QVERIFY(!on.card().isVisible());
+    QCOMPARE(on.saved(), before);
 }
 
 // R-SKT-024.C5
@@ -259,6 +313,10 @@ void ViewportClashTest::noThirdButtonForARule() {
     QVERIFY(on.keepOld()->isVisible());
     QVERIFY(!on.measure()->isVisible());
     QVERIFY(!on.others()->isVisible());
+    QVERIFY(on.waysFound());
+    QVERIFY(!on.others()->isVisible());
+    QVERIFY(on.looking()->isVisible());
+    QCOMPARE(on.looking()->text(), u"No other rule can go instead"_s);
     QVERIFY2(on.keepNew()->text().startsWith(u"Keep the new rule · removes: "_s), qPrintable(on.keepNew()->text()));
     QVERIFY(on.keepNew()->text().contains(u"top edge is horizontal"_s));
     QCOMPARE(on.keepOld()->text(), u"Keep the drawing as it is"_s);
@@ -308,6 +366,7 @@ void ViewportClashTest::theKeysAreEnough() {
     on.openWith(HALVES, LEVEL + PARTS);
     on.view.setFocus();
     QVERIFY(!on.width(50));
+    QVERIFY(on.waysFound());
     QCOMPARE(on.window.focusWidget(), on.keepOld()); // Enter at once changes nothing
     on.press(Qt::Key_Tab);
     QCOMPARE(on.window.focusWidget(), on.measure());

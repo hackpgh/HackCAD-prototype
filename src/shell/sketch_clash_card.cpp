@@ -1,5 +1,6 @@
 #include "sketch_clash_card.h"
 
+#include "cards.h"
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "sketch_glyphs.h"
@@ -83,6 +84,8 @@ SketchClashCard::SketchClashCard(SketchRules &rules, QWidget &view, bool needsWi
     : QFrame(&view), m_rules(rules), m_title(new QLabel(tr("These rules disagree"))), m_why(new QLabel), m_new(new SentenceButton),
       m_old(new SentenceButton), m_measure(new SentenceButton), m_others(new QPushButton(tr("Remove another rule instead"))),
       m_menu(new QMenu(m_others)) {
+    m_looking = quietLabel({}, true);
+    m_looking->setWordWrap(true);
     nameScreenPart(*this, QLatin1StringView("DLG-SKETCH-03"), m_title->text());
     if (needsWindow) {
         setAttribute(Qt::WA_DontCreateNativeAncestors);
@@ -119,6 +122,8 @@ SketchClashCard::SketchClashCard(SketchRules &rules, QWidget &view, bool needsWi
     for (auto *button : {static_cast<QPushButton *>(m_new), m_others, static_cast<QPushButton *>(m_old), static_cast<QPushButton *>(m_measure)}) {
         button->installEventFilter(this);
         layout->addWidget(button);
+        if (button == m_new)
+            layout->addWidget(m_looking); // where the other ways come
     }
     makeRoomToHit(*this);
     connect(m_why, &QLabel::linkHovered, this, [this](const QString &rule) {
@@ -142,11 +147,22 @@ void SketchClashCard::read() {
     m_old->setText(question->old);
     m_measure->setText(question->measure);
     m_measure->setVisible(!question->measure.isEmpty());
+    readWays();
+    write();
+}
+
+void SketchClashCard::readWays() {
+    const auto &question = m_rules.question();
+    if (!question)
+        return;
     m_others->setVisible(question->ways.size() > 1);
     m_menu->clear();
     for (qsizetype i = 1; i < question->ways.size(); ++i)
         m_menu->addAction(capital(question->ways[i].removes).replace(u'&', QStringLiteral("&&")))->setData(int(i));
-    write();
+    const auto looking = question->looking ? tr("Looking for other ways…") : tr("No other rule can go instead");
+    m_looking->setText(looking);
+    nameScreenPart(*m_looking, QLatin1StringView("DLG-SKETCH-03.E7"), looking);
+    m_looking->setVisible(question->looking || question->ways.size() == 1);
 }
 
 /** Writes the sentence, with each rule that it names as something to point at. */

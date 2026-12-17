@@ -3,6 +3,7 @@
 #include "sketch_command.h"
 #include "sketch_geometry.h"
 
+#include <QDebug>
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -57,7 +58,21 @@ SketchRow readRow(const QJsonValue &value) {
     return row;
 }
 
+QList<SketchQuestion::Way> waysIn(const QJsonObject &json) {
+    QList<SketchQuestion::Way> ways;
+    for (const auto &way : json[QLatin1String("ways")].toArray())
+        ways << SketchQuestion::Way{strings(way[QLatin1String("rules")]), way[QLatin1String("removes")].toString(), way[QLatin1String("text")].toString(),
+                                    way[QLatin1String("entities")].toArray()};
+    return ways;
+}
+
 } // namespace
+
+SketchRules::SketchRules(Project &project, QObject *parent)
+    : QObject(parent), m_project(project),
+      m_otherWays([](const OtherWays &asked, const JobToken &token) { return Project::readApart(*asked.apart, token.flag()); },
+                  [this](const OtherWays &asked) { return m_question && asked.question == m_asked; },
+                  [this](const OtherWays &asked, std::optional<QByteArray> text) { found(asked, text); }, QThread::LowPriority) {}
 
 QJsonArray writeItems(const QList<SketchItem> &items) {
     QJsonArray out;
@@ -74,6 +89,7 @@ void SketchRules::read(const QString &sketch) {
     m_sketch = sketch;
     const bool hadRows = !m_rows.isEmpty() || m_question;
     m_question.reset();
+    m_otherWays.cancel();
     m_rows.clear();
     m_places.clear();
     m_names.clear();
@@ -316,9 +332,8 @@ bool SketchRules::ask(const QString &command, QJsonObject args, QString &why) {
     SketchQuestion question;
     for (const auto &piece : json[QLatin1String("said")].toArray())
         question.said << SketchQuestion::Said{piece[QLatin1String("text")].toString(), strings(piece[QLatin1String("rules")])};
-    for (const auto &way : json[QLatin1String("ways")].toArray())
-        question.ways << SketchQuestion::Way{strings(way[QLatin1String("rules")]), way[QLatin1String("removes")].toString(), way[QLatin1String("text")].toString(),
-                                             way[QLatin1String("entities")].toArray()};
+    question.ways = waysIn(json);
+    question.looking = json[QLatin1String("more")].toBool();
     question.old = json[QLatin1String("old")].toString();
     question.measure = json[QLatin1String("measure")].toString();
     question.added = readRow(json[QLatin1String("added")]);
@@ -337,9 +352,34 @@ bool SketchRules::ask(const QString &command, QJsonObject args, QString &why) {
     m_command = command;
     m_args = std::move(args);
     m_question = std::move(question);
+    ++m_asked;
+    if (m_question->looking)
+        lookFurther(m_args);
     emit changed();
     emit marked(); // the hint bar and the status bar say something else
     return false;
+}
+
+/** Looks for all the ways out of the question beside the window, in the document as it is now, which does not change until it is answered. */
+void SketchRules::lookFurther(const QJsonObject &args) {
+    QString reason;
+    if (auto apart = m_project.queryApart(QStringLiteral("sketch_clash_ways"), QJsonDocument(args).toJson(), &reason))
+        m_otherWays.start({.question = m_asked, .apart = std::move(apart)});
+    else {
+        qWarning() << "The other ways out cannot be looked for:" << reason;
+        m_question->looking = false; // the card has its first way, and says that there is none else
+    }
+}
+
+/** Takes all the ways out, of which the card had the first. */
+void SketchRules::found(const OtherWays &, const std::optional<QByteArray> &text) {
+    auto ways = text ? waysIn(QJsonDocument::fromJson(*text).object()) : QList<SketchQuestion::Way>();
+    if (ways.isEmpty())
+        qWarning() << "The other ways out were not found."; // the first way stays
+    else
+        m_question->ways = std::move(ways);
+    m_question->looking = false;
+    emit waysFound();
 }
 
 /** Does the command of the question with one more argument, which makes it possible. */
@@ -367,6 +407,7 @@ bool SketchRules::keepOld() {
     if (!m_question)
         return false;
     m_question.reset();
+    m_otherWays.cancel();
     m_clash.clear();
     m_torn.clear();
     emit changed();

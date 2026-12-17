@@ -529,7 +529,7 @@ std::vector<std::string> entities_of(const Rules &rules) {
 }
 
 std::optional<Clash> explained(const Sketch &sketch, const Rules &added, std::optional<double> was, const Without &without,
-                               const std::function<bool()> &holds, const Length &length, const Words &words) {
+                               const std::function<bool()> &holds, const Length &length, const Words &words, const Looking &looking) {
     const Names names(sketch, words);
     const auto lines = rows(sketch, names, length, words);
     const Fight fight(sketch, added, lines);
@@ -604,6 +604,10 @@ std::optional<Clash> explained(const Sketch &sketch, const Rules &added, std::op
     for (const auto *line : order) {
         if (out.ways.size() == WAYS)
             break;
+        if ((looking.most > 0 && out.ways.size() == looking.most) || (looking.stop && looking.stop())) {
+            out.more = true; // a line is left that may make room
+            break;
+        }
         Lines going{line};
         auto ids = line->rules;
         auto then = without(ids);

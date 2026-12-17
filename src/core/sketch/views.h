@@ -16,9 +16,12 @@ namespace core::sketch_views {
 
 /**
  * The views of the module `sketch`: `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`,
- * `sketch_clash` and `sketch_dimension`.
+ * `sketch_clash`, `sketch_clash_ways` and `sketch_dimension`.
  */
 std::vector<NamedView> views();
+
+/** The views that can be read beside the window, on a copy of the model: `sketch_clash` and `sketch_clash_ways` (#177). */
+std::vector<ApartView> apart_views();
 
 /** The view `sketch_shape`: what `draw_shape` would add with the same arguments, without adding it. */
 json::Value read_shape(const Session &session, const json::Value &args);
@@ -44,8 +47,14 @@ json::Value read_fits(const Session &session, const json::Value &args);
 /** The view `sketch_rule`: what `add_rule` would make with the same arguments, without doing it. */
 json::Value read_rule(const Session &session, const json::Value &args);
 
-/** The view `sketch_clash`: which rules a new one or a new size fights with, and what each way out would make (R-SKT-023, R-SKT-024). */
+/**
+ * The view `sketch_clash`: which rules a new one or a new size fights with, and the first way out with what it would make (R-SKT-023,
+ * R-SKT-024); `more` when there may be others.
+ */
 json::Value read_clash(const Session &session, const json::Value &args);
+
+/** The view `sketch_clash_ways`: the same with all the ways out, which in a large sketch takes seconds; read it apart. */
+json::Value read_clash_ways(const Session &session, const json::Value &args);
 
 /** The facts about a sketch that are worked out from its geometry: `regions`, `crossings` and `dimensions` of the view `sketch`. */
 json::Object facts_of(const Model &model, const sketch::Sketch &sketch);

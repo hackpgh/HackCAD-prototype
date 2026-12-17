@@ -37,7 +37,8 @@ target_include_directories(naming_tests PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(naming_tests PRIVATE hackcad_core hackcad_warnings)
 hackcad_add_core_tests(naming_tests)
 
-# All 440 random wishes of core/clash_wishes.h with how long each takes (#177); built with the tests, run by hand: about 45 s.
+# All 440 random wishes of core/clash_wishes.h with how long the card and all its ways take (#177); built with the tests, run by
+# hand: about 70 s.
 add_executable(sketch_clash_wishes core/sketch_clash_wishes.cpp core/clash_wishes.h)
 target_include_directories(sketch_clash_wishes PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(sketch_clash_wishes PRIVATE hackcad_core hackcad_warnings)

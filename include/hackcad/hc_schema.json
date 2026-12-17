@@ -1494,7 +1494,7 @@
     },
     "query:sketch_clash": { "description": "The arguments of the view `sketch_clash` of hc_query(): those of the command `add_rule` or `change_rule`.", "oneOf": [{ "$ref": "#/$defs/member_rule" }, { "$ref": "#/$defs/changed_rule" }] },
     "view:sketch_clash": {
-      "description": "What hc_query() gives for `sketch_clash`: which rules the new one fights with and what can be done. Nothing when it can be added, only `problem` when it cannot for another reason.",
+      "description": "What hc_query() gives for `sketch_clash`: which rules the new one fights with and what can be done, with the first way out. Nothing when it can be added, only `problem` when it cannot for another reason.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -1540,9 +1540,12 @@
           }
         },
         "old": { "description": "Says that all stays as it is.", "type": "string" },
-        "measure": { "description": "Says that the dimension only measures; missing for a rule that is none.", "type": "string" }
+        "measure": { "description": "Says that the dimension only measures; missing for a rule that is none.", "type": "string" },
+        "more": { "description": "There may be other ways out, which `sketch_clash_ways` looks for; true, and missing when there are none.", "type": "boolean" }
       }
     },
+    "query:sketch_clash_ways": { "description": "The arguments of the view `sketch_clash_ways`: those of `sketch_clash`.", "$ref": "#/$defs/query:sketch_clash" },
+    "view:sketch_clash_ways": { "description": "What hc_query() and hc_read_apart() give for `sketch_clash_ways`: that of `sketch_clash` with all the ways out, in the same order, and never `more`.", "$ref": "#/$defs/view:sketch_clash" },
     "view:sketch": {
       "description": "What hc_query() gives for `sketch`: the sketch and the plane it lies on now, or only `problem`.",
       "type": "object",

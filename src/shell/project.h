@@ -209,6 +209,14 @@ public:
      * @return the view, or nothing when the core refused it; then `reason` says why
      */
     std::optional<QByteArray> query(const QString &view, const QByteArray &arguments = "{}", QString *reason = nullptr) const;
+    /**
+     * Takes what a view needs of the project as it is now, to read it beside the window with readApart(): `sketch_clash_ways`,
+     * which takes seconds in a large sketch (R-SKT-023 C8). Like query() it changes nothing.
+     * @return null when the core refused it; then `reason` says why
+     */
+    std::shared_ptr<hc_apart> queryApart(const QString &view, const QByteArray &arguments, QString *reason = nullptr) const;
+    /** Reads what queryApart() took, on any thread, as JSON; nothing when `stop` was set meanwhile or the core failed. */
+    static std::optional<QByteArray> readApart(hc_apart &apart, const std::atomic<bool> &stop);
 
 public slots:
     /** Asks the window to show the place where a value is used: a parameter in its list, or the field of a feature. */

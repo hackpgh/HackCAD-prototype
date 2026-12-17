@@ -349,6 +349,53 @@ hc_status hc_query(hc_context *context, const char *view, const char *arguments,
     });
 }
 
+/** A view to read beside the window: the model it reads, never changed, and what it gave. */
+struct hc_apart {
+    std::shared_ptr<const core::Model> model;
+    json::Value args;
+    core::ApartView::second_type read;
+    std::string result;
+};
+
+hc_status hc_query_apart(hc_context *context, const char *view, const char *arguments, hc_apart **apart) {
+    if (apart)
+        *apart = nullptr;
+    if (!context || !view || !arguments || !apart)
+        return fail(HC_BAD_ARGUMENT, "hc_query_apart needs a context, a view, its arguments and a place for the answer.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        const auto found = core::apart_views().find(view);
+        if (found == core::apart_views().end())
+            return fail(HC_NOT_FOUND, (std::string("The view `") + view + "` cannot be read apart.").c_str());
+        auto args = json::parse(arguments);
+        if (!args)
+            return fail(HC_BAD_ARGUMENT, "The arguments are not JSON.");
+        if (const auto problem = schema::check(*args, *core::views().at(found->first).arguments, "args"))
+            return fail(HC_BAD_ARGUMENT, problem->c_str());
+        *apart = new hc_apart{context->session->document().snapshot(), std::move(*args), found->second, {}};
+        return HC_OK;
+    });
+}
+
+hc_status hc_read_apart(hc_apart *apart, hc_stop stop, void *user, const char **result) {
+    if (result)
+        *result = nullptr;
+    if (!apart || !result)
+        return fail(HC_BAD_ARGUMENT, "hc_read_apart needs what hc_query_apart() took and a place for the answer.");
+    return run([&] {
+        const auto stopped = [stop, user] { return stop && stop(user) != 0; };
+        auto read = apart->read(*apart->model, apart->args, stop ? std::function<bool()>(stopped) : std::function<bool()>());
+        if (stopped())
+            return fail(HC_STOPPED, "The view was not wanted any more.");
+        apart->result = json::write(read);
+        *result = apart->result.c_str();
+        return HC_OK;
+    });
+}
+
+void hc_free_apart(hc_apart *apart) { delete apart; }
+
 hc_status hc_show_length(hc_context *context, double length, hc_length *shown) {
     if (shown)
         *shown = {};

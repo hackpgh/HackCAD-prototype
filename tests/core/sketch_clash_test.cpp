@@ -19,6 +19,7 @@
 #include <numbers>
 #include <set>
 #include <string>
+#include <thread>
 #include <tuple>
 #include <variant>
 #include <vector>
@@ -365,8 +366,13 @@ TEST(sketch_clash, through_commands) {
     EXPECT_EQ(*card.member("added")->member("text")->as<std::string>(), "Bottom edge is 50 mm long");
     EXPECT_EQ(*card.member("added")->member("size")->as<std::string>(), "50 mm");
     EXPECT_FALSE(card.member("added")->member("items")->as<json::Array>()->empty());
-    const auto &ways = *card.member("ways")->as<json::Array>();
+    ASSERT_EQ(card.member("ways")->as<json::Array>()->size(), 1u); // the others are looked for beside the window
+    EXPECT_TRUE(card.member("more"));
+    const auto all = project.read("sketch_clash_ways", WIDTH + "}");
+    EXPECT_FALSE(all.member("more"));
+    const auto &ways = *all.member("ways")->as<json::Array>();
     ASSERT_EQ(ways.size(), 2u);
+    EXPECT_EQ(json::write(ways[0]), json::write((*card.member("ways")->as<json::Array>())[0]));
     EXPECT_EQ(*ways[0].member("text")->as<std::string>(), "Keep 50 · removes: right half is 30");
     EXPECT_FALSE(ways[0].member("entities")->as<json::Array>()->empty());
 
@@ -386,6 +392,35 @@ TEST(sketch_clash, through_commands) {
     ASSERT_EQ(project.send("add_rule", WIDTH + R"(,"measure":true})"), "");
     ASSERT_EQ(hc_undo(project.context.get(), nullptr), HC_OK);
     EXPECT_EQ(project.sketch(), before);
+}
+
+// R-SKT-023 TC-7: the ways are read beside the window, on a copy of the document taken when they were asked for, and the reading
+// stops when it is not wanted any more.
+TEST(sketch_clash, ways_read_apart) {
+    Project project;
+    const auto all = json::write(project.read("sketch_clash_ways", WIDTH + "}"));
+    hc_apart *apart = nullptr;
+    ASSERT_EQ(hc_query_apart(project.context.get(), "sketch_clash_ways", (WIDTH + "}").c_str(), &apart), HC_OK) << hc_last_error();
+    const std::unique_ptr<hc_apart, decltype(&hc_free_apart)> owned(apart, &hc_free_apart);
+    ASSERT_EQ(project.send("add_rule", WIDTH + R"(,"measure":true})"), ""); // the document changes meanwhile; the copy does not
+    const char *text = nullptr;
+    std::thread([&] { EXPECT_EQ(hc_read_apart(apart, nullptr, nullptr, &text), HC_OK) << hc_last_error(); }).join();
+    ASSERT_TRUE(text);
+    EXPECT_EQ(text, all);
+
+    const auto always = [](void *) { return 1; };
+    EXPECT_EQ(hc_read_apart(apart, always, nullptr, &text), HC_STOPPED);
+    EXPECT_FALSE(text);
+
+    hc_apart *none = nullptr;
+    EXPECT_EQ(hc_query_apart(project.context.get(), "sketch_rules", R"({"sketch":"sketch-1"})", &none), HC_NOT_FOUND);
+    EXPECT_FALSE(none);
+    EXPECT_EQ(hc_query_apart(project.context.get(), "sketch_clash", "{}", &none), HC_BAD_ARGUMENT);
+    ASSERT_EQ(hc_query_apart(project.context.get(), "sketch_clash", (WIDTH + "}").c_str(), &none), HC_OK);
+    project.context.reset(); // it outlives its context
+    EXPECT_EQ(hc_read_apart(none, nullptr, nullptr, &text), HC_OK);
+    EXPECT_NE(std::string(text).find(R"("more":true)"), std::string::npos);
+    hc_free_apart(none);
 }
 
 // R-SKT-023 TC-2 and R-SKT-024 TC-5: no size to show. And the two answers that are no clash.

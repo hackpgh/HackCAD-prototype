@@ -12,8 +12,10 @@
 #include <QMetaObject>
 #include <QTimer>
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -204,6 +206,25 @@ std::optional<QByteArray> Project::query(const QString &view, const QByteArray &
             *reason = QString::fromUtf8(hc_last_error());
         return std::nullopt;
     }
+    return QByteArray(text);
+}
+
+std::shared_ptr<hc_apart> Project::queryApart(const QString &view, const QByteArray &arguments, QString *reason) const {
+    Q_ASSERT(onWindowThread());
+    hc_apart *apart = nullptr;
+    if (hc_query_apart(m_context, view.toUtf8().constData(), arguments.constData(), &apart) != HC_OK) {
+        if (reason)
+            *reason = QString::fromUtf8(hc_last_error());
+        return nullptr;
+    }
+    return {apart, &hc_free_apart};
+}
+
+std::optional<QByteArray> Project::readApart(hc_apart &apart, const std::atomic<bool> &stop) {
+    const char *text = nullptr;
+    const auto asked = [](void *flag) { return static_cast<const std::atomic<bool> *>(flag)->load() ? 1 : 0; };
+    if (hc_read_apart(&apart, asked, const_cast<std::atomic<bool> *>(&stop), &text) != HC_OK) // the core only reads the flag
+        return std::nullopt;
     return QByteArray(text);
 }
 

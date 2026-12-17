@@ -35,4 +35,7 @@ Registry commands_of(const std::vector<Module> &modules);
  */
 Views views_of(const std::vector<Module> &modules);
 
+/** The views of all modules that can also be read apart (A-API-1 P5, #177). */
+std::vector<ApartView> apart_views_of_modules();
+
 } // namespace core

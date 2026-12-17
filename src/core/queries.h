@@ -7,6 +7,7 @@
 #include "core/profiles.h"
 #include "core/session.h"
 
+#include <functional>
 #include <map>
 #include <string>
 #include <utility>
@@ -42,10 +43,19 @@ using Views = std::map<std::string, View, std::less<>>;
 /** One view in the table of a module (core/modules.h): its name and what it reads. Its rule is found in the schema by the name. */
 using NamedView = std::pair<const char *, json::Value (*)(const Session &session, const json::Value &args)>;
 
+/**
+ * One view that can also be read beside the window, on a copy of the model that nothing changes (hc_query_apart()): its name, and
+ * what it reads then. It may be called on any thread, and returns early, with a result that nobody wants, when `stop` says so.
+ */
+using ApartView = std::pair<const char *, json::Value (*)(const Model &model, const json::Value &args, const std::function<bool()> &stop)>;
+
 /** The views `project` and `outline`. */
 std::vector<NamedView> project_views();
 
 /** All views of hc_query() but `rebuild`, which hc_query() answers itself: those of every module (core/modules.h). */
 const Views &views();
+
+/** Those that can be read apart, by name; each is also in views(). */
+const std::map<std::string, ApartView::second_type, std::less<>> &apart_views();
 
 } // namespace core
