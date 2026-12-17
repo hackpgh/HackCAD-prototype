@@ -2,6 +2,7 @@
 
 #include "core/attach/projection.h"
 #include "core/attach/views.h"
+#include "core/sketch/args.h"
 #include "core/sketch/views.h"
 
 #include <string>
@@ -11,15 +12,12 @@
 namespace core::attach {
 namespace {
 
-using Outcome = std::variant<Applied, Refusal>;
-using Changed = std::variant<sketch::Sketch, Refusal>;
+using sketch_args::Changed;
+using sketch_args::Outcome;
+using sketch_args::problem;
+using sketch_args::text;
 
 const char *const FROM_THIS_SKETCH = "This edge is built from this sketch";
-
-json::Value problem(std::string text) { return {json::Object{{"problem", {std::move(text)}}}}; }
-
-/** A text argument; the schema has made sure that it is there. */
-const std::string &text(const json::Value &args, std::string_view name) { return *args.member(name)->as<std::string>(); }
 
 Edge edge_of(const json::Value &value) { return *part_name_from(&value); }
 

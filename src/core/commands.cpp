@@ -5,6 +5,7 @@
 #include "core/bodies.h"
 #include "core/params/commands.h"
 #include "core/schema.h"
+#include "core/sketch/args.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/solver.h"
 
@@ -14,12 +15,8 @@
 namespace core {
 namespace {
 
-using Outcome = std::variant<Applied, Refusal>;
-
-/** A text argument; the schema has made sure that it is there. */
-const std::string &text(const json::Value &args, std::string_view name) {
-    return *args.member(name)->as<std::string>();
-}
+using sketch_args::Outcome;
+using sketch_args::text;
 
 /** The refusal of an ID that is not in the document. */
 Refusal unknown(const std::string &field, const std::string &id) {

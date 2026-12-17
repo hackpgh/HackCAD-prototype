@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <memory>
 #include <set>
 #include <utility>
 
@@ -270,6 +271,13 @@ std::set<std::string> sources_in(const Feature &sketch) {
     return all;
 }
 
+/** Puts the sketch feature at place `i` of a part, with another drawing, in the place of the old one. */
+void put_drawing(std::shared_ptr<const Part> &part, std::size_t i, const sketch::Sketch &drawing) {
+    auto copy = *part;
+    copy.features[i] = std::make_shared<const Feature>(sketch_commands::with_drawing(*part->features[i], drawing));
+    part = std::make_shared<const Part>(std::move(copy));
+}
+
 } // namespace
 
 std::variant<Projected, std::string> project(const sketch::Sketch &sketch, const kernel::Plane &plane, const std::vector<Edge> &edges, const Bodies &bodies) {
@@ -509,9 +517,7 @@ void follow_sources(const Model &before, Model &after) {
                 bodies = bodies_of(after);
             if (!refresh(*sketch, place_of(after, *feature).face.plane, *bodies, stale))
                 continue;
-            auto copy = *part;
-            copy.features[i] = std::make_shared<const Feature>(sketch_commands::with_drawing(*feature, *sketch));
-            part = std::make_shared<const Part>(std::move(copy));
+            put_drawing(part, i, *sketch);
         }
 }
 
@@ -539,9 +545,7 @@ void mark_lost_sources(Model &model) {
             }
             if (!changed)
                 continue;
-            auto copy = *part;
-            copy.features[i] = std::make_shared<const Feature>(sketch_commands::with_drawing(*feature, *sketch));
-            part = std::make_shared<const Part>(std::move(copy));
+            put_drawing(part, i, *sketch);
         }
 }
 

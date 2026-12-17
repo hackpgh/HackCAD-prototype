@@ -1,6 +1,7 @@
 #include "core/sketch/dimension_commands.h"
 
 #include "core/attach/attachment.h"
+#include "core/sketch/args.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/dimensions.h"
 #include "core/sketch/words.h"
@@ -20,23 +21,13 @@
 namespace core {
 namespace {
 
-using Outcome = std::variant<Applied, Refusal>;
-using Changed = std::variant<sketch::Sketch, Refusal>;
+using sketch_args::Changed;
+using sketch_args::Outcome;
+using sketch_args::pair;
+using sketch_args::point_of;
+using sketch_args::text;
 
 constexpr double HALF = std::numbers::pi;
-
-/** A text argument; the schema has made sure that it is there. */
-const std::string &text(const json::Value &args, std::string_view name) { return *args.member(name)->as<std::string>(); }
-
-json::Value pair(sketch::Vec at) { return {json::Array{{at.x}, {at.y}}}; }
-
-/** Two numbers as a point; nothing when there are more or fewer. */
-std::optional<sketch::Vec> point_of(const json::Value &value) {
-    const auto &numbers = *value.as<json::Array>();
-    if (numbers.size() != 2)
-        return {};
-    return sketch::Vec{*numbers[0].as<double>(), *numbers[1].as<double>()};
-}
 
 /** The dimension with an ID. */
 std::vector<sketch::Constraint>::iterator dimension(sketch::Sketch &sketch, const std::string &id) {

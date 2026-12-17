@@ -2,6 +2,7 @@
 
 #include "core/attach/offers.h"
 #include "core/bodies.h"
+#include "core/sketch/args.h"
 #include "core/sketch/sketch.h"
 #include "core/sketch/views.h"
 
@@ -14,10 +15,8 @@
 namespace core::attach {
 namespace {
 
-json::Value problem(std::string text) { return {json::Object{{"problem", {std::move(text)}}}}; }
-
-/** A text argument; the schema has made sure that it is there. */
-const std::string &text(const json::Value &args, std::string_view name) { return *args.member(name)->as<std::string>(); }
+using sketch_args::problem;
+using sketch_args::text;
 
 } // namespace
 

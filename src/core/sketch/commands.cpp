@@ -1,6 +1,7 @@
 #include "core/sketch/commands.h"
 
 #include "core/attach/projection.h"
+#include "core/sketch/args.h"
 #include "core/sketch/dimension_commands.h"
 #include "core/sketch/dimensions.h"
 #include "core/sketch/lock_position.h"
@@ -10,25 +11,21 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <functional>
 #include <memory>
 #include <optional>
+#include <string>
+#include <variant>
+#include <vector>
 
 namespace core::sketch_commands {
 namespace {
 
-using Outcome = std::variant<Applied, Refusal>;
-
-/** A text argument; the schema has made sure that it is there. */
-const std::string &text(const json::Value &args, std::string_view name) {
-    return *args.member(name)->as<std::string>();
-}
-
-std::vector<std::string> names_in(const json::Value &args, std::string_view name) {
-    std::vector<std::string> names;
-    for (const auto &value : *args.member(name)->as<json::Array>())
-        names.push_back(*value.as<std::string>());
-    return names;
-}
+using sketch_args::Changed;
+using sketch_args::names_in;
+using sketch_args::Outcome;
+using sketch_args::point_of;
+using sketch_args::text;
 
 /** A spot by its name in the document; the whole entity without one. */
 sketch::Spot spot_named(const json::Value *at) {
@@ -36,14 +33,6 @@ sketch::Spot spot_named(const json::Value *at) {
     if (!name)
         return sketch::Spot::whole;
     return *name == "start" ? sketch::Spot::start : *name == "end" ? sketch::Spot::end : sketch::Spot::center;
-}
-
-/** Two numbers as a point; nothing when there are more or fewer. */
-std::optional<sketch::Vec> point_of(const json::Value &value) {
-    const auto &numbers = *value.as<json::Array>();
-    if (numbers.size() != 2)
-        return {};
-    return sketch::Vec{*numbers[0].as<double>(), *numbers[1].as<double>()};
 }
 
 /** The points of a list; the refusal when one of them is none. */
@@ -59,7 +48,16 @@ std::variant<std::vector<sketch::Vec>, Refusal> points_of(const json::Value &arg
     return points;
 }
 
-using Changed = std::variant<sketch::Sketch, Refusal>;
+/** Works the formulas of the arguments out, then changes the sketch as `with_sketch` does; `change` may fill `kept`. */
+Outcome with_work(const Model &before, const json::Value &args,
+                  const std::function<Changed(const Worked &, const sketch::Sketch &, Kept &)> &change) {
+    const auto ready = worked(before, args);
+    if (const auto *refused = std::get_if<Refusal>(&ready))
+        return *refused;
+    const auto &work = std::get<Worked>(ready);
+    Kept kept;
+    return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) { return change(work, was, kept); }, &kept);
+}
 
 /** One step of a drag of a point in a sketch; a drag sends its steps with one group, which is undone in one step. */
 Outcome drag_sketch(const Model &before, const json::Value &args) {
@@ -77,12 +75,7 @@ Outcome drag_sketch(const Model &before, const json::Value &args) {
 
 /** Adds a shape with its rules. */
 Outcome draw_shape(const Model &before, const json::Value &args) {
-    const auto ready = worked(before, args);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return *refused;
-    const auto &work = std::get<Worked>(ready);
-    Kept kept;
-    return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) -> Changed {
+    return with_work(before, args, [&](const Worked &work, const sketch::Sketch &was, Kept &kept) -> Changed {
         const auto request = request_of(work.model, work.args);
         if (const auto *refused = std::get_if<Refusal>(&request))
             return *refused;
@@ -98,17 +91,12 @@ Outcome draw_shape(const Model &before, const json::Value &args) {
             return Refusal{*why};
         kept = work.kept(std::get<sketch::Drawn>(drawn));
         return std::move(std::get<sketch::Drawn>(drawn).sketch);
-    }, &kept);
+    });
 }
 
 /** Changes what is drawn already. */
 Outcome edit_sketch(const Model &before, const json::Value &args) {
-    const auto ready = worked(before, args);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return *refused;
-    const auto &work = std::get<Worked>(ready);
-    Kept kept;
-    return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) -> Changed {
+    return with_work(before, args, [&](const Worked &work, const sketch::Sketch &was, Kept &kept) -> Changed {
         const auto ask = ask_of(work.args);
         if (const auto *refused = std::get_if<Refusal>(&ask))
             return *refused;
@@ -117,7 +105,7 @@ Outcome edit_sketch(const Model &before, const json::Value &args) {
             return Refusal{refused->why};
         kept = work.kept(was, std::get<sketch::Edited>(made));
         return std::move(std::get<sketch::Edited>(made).sketch);
-    }, &kept);
+    });
 }
 
 /** Makes entities construction geometry, or ordinary geometry again. */
@@ -138,12 +126,7 @@ Outcome set_construction(const Model &before, const json::Value &args) {
 
 /** Gives a rule to items, or another size to a dimension, as a member does. */
 Outcome add_rule(const Model &before, const json::Value &args) {
-    const auto ready = worked(before, args);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return *refused;
-    const auto &work = std::get<Worked>(ready);
-    Kept kept;
-    return with_sketch(work.model, work.args, [&](const sketch::Sketch &was) -> Changed {
+    return with_work(before, args, [&](const Worked &work, const sketch::Sketch &was, Kept &kept) -> Changed {
         auto with = was;
         auto wish = wish_of(work.args, with);
         wish.ways = false; // a refusal says only why
@@ -152,7 +135,7 @@ Outcome add_rule(const Model &before, const json::Value &args) {
             return Refusal{std::move(clash->why)};
         kept = work.kept(std::get<sketch::Ruled>(made), wish);
         return std::move(std::get<sketch::Ruled>(made).sketch);
-    }, &kept);
+    });
 }
 
 /** Puts shapes in place where they are (R-SKT-022). */

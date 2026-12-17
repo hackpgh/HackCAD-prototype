@@ -1,6 +1,7 @@
 #include "core/sketch/views.h"
 
 #include "core/params/views.h"
+#include "core/sketch/args.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/dimension_commands.h"
 #include "core/sketch/dimensions.h"
@@ -23,9 +24,8 @@
 namespace core::sketch_views {
 namespace {
 
-json::Value problem(std::string text) { return {json::Object{{"problem", {std::move(text)}}}}; }
-
-json::Value pair(sketch::Vec at) { return {json::Array{{at.x}, {at.y}}}; }
+using sketch_args::pair;
+using sketch_args::problem;
 
 json::Value line(const std::vector<sketch::Vec> &corners) {
     json::Array out;
@@ -135,34 +135,44 @@ std::pair<std::shared_ptr<const Part>, std::shared_ptr<const Feature>> place_of(
     return {};
 }
 
-} // namespace
-
-json::Value read_shape(const Session &session, const json::Value &given) {
+/**
+ * Works the formulas of the arguments out and reads the sketch that `args.feature` names, then gives what `look(model, args,
+ * sketch)` makes of them; the problem when either cannot be done.
+ */
+template <typename Look> json::Value with_sketch_view(const Session &session, const json::Value &given, Look look) {
     const auto ready = sketch_commands::worked(*session.document().snapshot(), given);
     if (const auto *refused = std::get_if<Refusal>(&ready))
         return problem(refused->reason);
     const auto &model = std::get<sketch_commands::Worked>(ready).model;
     const auto &args = std::get<sketch_commands::Worked>(ready).args;
-    const auto was = sketch_commands::read(model, *args.member("feature")->as<std::string>());
-    if (const auto *refused = std::get_if<Refusal>(&was))
+    auto read = sketch_commands::read(model, *args.member("feature")->as<std::string>());
+    if (const auto *refused = std::get_if<Refusal>(&read))
         return problem(refused->reason);
-    const auto request = sketch_commands::request_of(model, args);
-    if (const auto *refused = std::get_if<Refusal>(&request))
-        return problem(refused->reason);
-    const auto result = sketch::draw(std::get<sketch::Sketch>(was), std::get<sketch::Request>(request));
-    if (const auto *why = std::get_if<std::string>(&result))
-        return problem(*why);
-    const auto &drawn = std::get<sketch::Drawn>(result);
-    json::Array rules, sizes;
-    for (const auto &added : drawn.rules)
-        rules.push_back({json::Object{{"type", {added.rule.type}}, {"at", pair(added.at)}}});
-    for (const double size : drawn.sizes)
-        sizes.push_back({size});
-    json::Object out{{"entities", sketch_views::drawn(drawn.sketch, &drawn.entities)}, {"rules", {std::move(rules)}}, {"sizes", {std::move(sizes)}}};
-    if (drawn.end)
-        out.emplace("end", json::Object{{"entity", {drawn.end->entity}},
-                                        {"at", {std::string(drawn.end->spot == sketch::Spot::start ? "start" : "end")}}});
-    return {std::move(out)};
+    return look(model, args, std::get<sketch::Sketch>(read));
+}
+
+} // namespace
+
+json::Value read_shape(const Session &session, const json::Value &given) {
+    return with_sketch_view(session, given, [](const Model &model, const json::Value &args, sketch::Sketch &was) -> json::Value {
+        const auto request = sketch_commands::request_of(model, args);
+        if (const auto *refused = std::get_if<Refusal>(&request))
+            return problem(refused->reason);
+        const auto result = sketch::draw(was, std::get<sketch::Request>(request));
+        if (const auto *why = std::get_if<std::string>(&result))
+            return problem(*why);
+        const auto &drawn = std::get<sketch::Drawn>(result);
+        json::Array rules, sizes;
+        for (const auto &added : drawn.rules)
+            rules.push_back({json::Object{{"type", {added.rule.type}}, {"at", pair(added.at)}}});
+        for (const double size : drawn.sizes)
+            sizes.push_back({size});
+        json::Object out{{"entities", sketch_views::drawn(drawn.sketch, &drawn.entities)}, {"rules", {std::move(rules)}}, {"sizes", {std::move(sizes)}}};
+        if (drawn.end)
+            out.emplace("end", json::Object{{"entity", {drawn.end->entity}},
+                                            {"at", {std::string(drawn.end->spot == sketch::Spot::start ? "start" : "end")}}});
+        return {std::move(out)};
+    });
 }
 
 json::Value drawn(const sketch::Sketch &sketch, const std::vector<std::string> *names) {
@@ -189,32 +199,26 @@ json::Value drawn(const sketch::Sketch &sketch, const std::vector<std::string> *
 }
 
 json::Value read_edit(const Session &session, const json::Value &given) {
-    const auto ready = sketch_commands::worked(*session.document().snapshot(), given);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return problem(refused->reason);
-    const auto &model = std::get<sketch_commands::Worked>(ready).model;
-    const auto &args = std::get<sketch_commands::Worked>(ready).args;
-    const auto was = sketch_commands::read(model, *args.member("feature")->as<std::string>());
-    if (const auto *refused = std::get_if<Refusal>(&was))
-        return problem(refused->reason);
-    const auto ask = sketch_commands::ask_of(args);
-    if (const auto *refused = std::get_if<Refusal>(&ask))
-        return problem(refused->reason);
-    const auto result = sketch::edit(std::get<sketch::Sketch>(was), std::get<sketch::Ask>(ask));
-    if (const auto *refused = std::get_if<sketch::Refused>(&result)) {
-        json::Object out{{"problem", {refused->why}}};
-        if (refused->largest)
-            out.emplace("largest", *refused->largest);
+    return with_sketch_view(session, given, [](const Model &, const json::Value &args, sketch::Sketch &was) -> json::Value {
+        const auto ask = sketch_commands::ask_of(args);
+        if (const auto *refused = std::get_if<Refusal>(&ask))
+            return problem(refused->reason);
+        const auto result = sketch::edit(was, std::get<sketch::Ask>(ask));
+        if (const auto *refused = std::get_if<sketch::Refused>(&result)) {
+            json::Object out{{"problem", {refused->why}}};
+            if (refused->largest)
+                out.emplace("largest", *refused->largest);
+            return {std::move(out)};
+        }
+        const auto &edited = std::get<sketch::Edited>(result);
+        json::Array cut;
+        for (const auto &piece : edited.cut)
+            cut.push_back(line(piece));
+        json::Object out{{"entities", drawn(edited.sketch, &edited.entities)}, {"cut", {std::move(cut)}}, {"removed", {double(edited.removed)}}};
+        if (edited.size)
+            out.emplace("size", *edited.size);
         return {std::move(out)};
-    }
-    const auto &edited = std::get<sketch::Edited>(result);
-    json::Array cut;
-    for (const auto &piece : edited.cut)
-        cut.push_back(line(piece));
-    json::Object out{{"entities", drawn(edited.sketch, &edited.entities)}, {"cut", {std::move(cut)}}, {"removed", {double(edited.removed)}}};
-    if (edited.size)
-        out.emplace("size", *edited.size);
-    return {std::move(out)};
+    });
 }
 
 json::Value read_state(const Session &session, const json::Value &args) {
@@ -300,67 +304,53 @@ json::Value read_fits(const Session &session, const json::Value &args) {
 }
 
 json::Value read_rule(const Session &session, const json::Value &given) {
-    const auto ready = sketch_commands::worked(*session.document().snapshot(), given);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return problem(refused->reason);
-    const auto &model = std::get<sketch_commands::Worked>(ready).model;
-    const auto &args = std::get<sketch_commands::Worked>(ready).args;
-    const auto read = sketch_commands::read(model, *args.member("feature")->as<std::string>());
-    if (const auto *refused = std::get_if<Refusal>(&read))
-        return problem(refused->reason);
-    auto was = std::get<sketch::Sketch>(read);
-    auto wish = sketch_commands::wish_of(args, was);
-    wish.ways = false; // only why
-    const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(model));
-    if (const auto *clash = std::get_if<sketch::Clash>(&made)) {
-        json::Object out{{"problem", {clash->why}}};
-        if (!clash->rules.empty())
-            out.emplace("rules", ids(clash->rules));
-        return {std::move(out)};
-    }
-    const auto &sketch = std::get<sketch::Ruled>(made).sketch;
-    return {json::Object{{"entities", moved(was, sketch)}}};
+    return with_sketch_view(session, given, [](const Model &model, const json::Value &args, sketch::Sketch &was) -> json::Value {
+        auto wish = sketch_commands::wish_of(args, was);
+        wish.ways = false; // only why
+        const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(model));
+        if (const auto *clash = std::get_if<sketch::Clash>(&made)) {
+            json::Object out{{"problem", {clash->why}}};
+            if (!clash->rules.empty())
+                out.emplace("rules", ids(clash->rules));
+            return {std::move(out)};
+        }
+        const auto &sketch = std::get<sketch::Ruled>(made).sketch;
+        return {json::Object{{"entities", moved(was, sketch)}}};
+    });
 }
 
 json::Value read_clash(const Session &session, const json::Value &given) {
-    const auto ready = sketch_commands::worked(*session.document().snapshot(), given);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return problem(refused->reason);
-    const auto &model = std::get<sketch_commands::Worked>(ready).model;
-    const auto &args = std::get<sketch_commands::Worked>(ready).args;
-    const auto read = sketch_commands::read(model, *args.member("feature")->as<std::string>());
-    if (const auto *refused = std::get_if<Refusal>(&read))
-        return problem(refused->reason);
-    auto was = std::get<sketch::Sketch>(read);
-    const auto wish = sketch_commands::wish_of(args, was);
-    const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(model));
-    const auto *clash = std::get_if<sketch::Clash>(&made);
-    if (!clash)
-        return {json::Object{}};
-    if (clash->ways.empty())
-        return problem(clash->why);
-    json::Array said, ways;
-    for (const auto &piece : clash->said) {
-        json::Object one{{"text", {piece.text}}};
-        if (!piece.rules.empty())
-            one.emplace("rules", ids(piece.rules));
-        said.push_back({std::move(one)});
-    }
-    const auto &words = sketch::english();
-    const bool is_size = !clash->keep_new.empty();
-    for (const auto &way : clash->ways)
-        ways.push_back({json::Object{{"rules", ids(way.rules)},
-                                     {"removes", {way.text}},
-                                     {"text", {sketch::fill(words, is_size ? "keep.size" : "keep.rule", {{"size", clash->keep_new}, {"b", way.text}})}},
-                                     {"entities", moved(was, way.sketch)}}});
-    json::Object out{{"said", {std::move(said)}},
-                     {"rules", ids(clash->rules)},
-                     {"added", {written(clash->added)}},
-                     {"ways", {std::move(ways)}},
-                     {"old", {sketch::fill(words, is_size ? "keep.old.size" : "keep.old", {{"size", clash->keep_old}})}}};
-    if (is_size)
-        out.emplace("measure", sketch::fill(words, "keep.reference", {{"size", clash->keep_old}}));
-    return {std::move(out)};
+    return with_sketch_view(session, given, [](const Model &model, const json::Value &args, sketch::Sketch &was) -> json::Value {
+        const auto wish = sketch_commands::wish_of(args, was);
+        const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(model));
+        const auto *clash = std::get_if<sketch::Clash>(&made);
+        if (!clash)
+            return {json::Object{}};
+        if (clash->ways.empty())
+            return problem(clash->why);
+        json::Array said, ways;
+        for (const auto &piece : clash->said) {
+            json::Object one{{"text", {piece.text}}};
+            if (!piece.rules.empty())
+                one.emplace("rules", ids(piece.rules));
+            said.push_back({std::move(one)});
+        }
+        const auto &words = sketch::english();
+        const bool is_size = !clash->keep_new.empty();
+        for (const auto &way : clash->ways)
+            ways.push_back({json::Object{{"rules", ids(way.rules)},
+                                         {"removes", {way.text}},
+                                         {"text", {sketch::fill(words, is_size ? "keep.size" : "keep.rule", {{"size", clash->keep_new}, {"b", way.text}})}},
+                                         {"entities", moved(was, way.sketch)}}});
+        json::Object out{{"said", {std::move(said)}},
+                         {"rules", ids(clash->rules)},
+                         {"added", {written(clash->added)}},
+                         {"ways", {std::move(ways)}},
+                         {"old", {sketch::fill(words, is_size ? "keep.old.size" : "keep.old", {{"size", clash->keep_old}})}}};
+        if (is_size)
+            out.emplace("measure", sketch::fill(words, "keep.reference", {{"size", clash->keep_old}}));
+        return {std::move(out)};
+    });
 }
 
 json::Object facts_of(const Model &model, const sketch::Sketch &sketch) {
