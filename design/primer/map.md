@@ -214,7 +214,7 @@ UC-MACH-02 | usecases | active | 0.8.11 r1 | - | From finished part to pattern
 UC-MODEL-01 | usecases | active | 0.1.0 r0 | - | Sketch on a face and push or pull it
 UC-MODEL-02 | usecases | active | 0.1.0 r0 | - | Recover from a step that cannot be rebuilt
 UC-MODEL-03 | usecases | active | 0.1.0 r0 | - | Find and fix the step that spoiled the shape
-UC-MODEL-04 | usecases | active | 0.1.0 r0 | - | Edit a sketch that already made a solid
+UC-MODEL-04 | usecases | active | 0.8.12 r1 | - | Edit a sketch that already made a solid
 UC-MODEL-05 | usecases | active | 0.1.0 r0 | - | Reorder or switch off a step
 UC-MODEL-06 | usecases | active | 0.1.0 r0 | - | Round and bevel edges
 UC-MODEL-07 | usecases | active | 0.1.0 r0 | - | Hollow a body or make a two-part case

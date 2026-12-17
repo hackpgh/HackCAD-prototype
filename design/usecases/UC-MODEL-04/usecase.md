@@ -2,8 +2,8 @@
 id: UC-MODEL-04
 title: Edit a sketch that already made a solid
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.12
+rev: 1
 area: MODEL
 maturity: draft
 persona: all
@@ -13,8 +13,9 @@ satisfies: [F-HIST-4.AC1, F-HIST-4.AC2, F-HIST-4.AC3, F-HIST-5.AC1, F-HIST-5.AC2
 screens: [SCR-MODEL-02, SCR-MODEL-04]
 flow: FL-MODEL-03
 source: [SRC-16#p29, SRC-28#p5, SRC-28#p7, SRC-28#p8]
-hash: 614760c9ebbc
-pins: [definition@0.4.5, design@0.8.10]
+hash: 15e018344236
+pins: [definition@0.4.5]
+refs: [SCR-MODEL-02, SCR-MODEL-04]
 ---
 
 G1: Change an old sketch while seeing the finished part.
@@ -26,6 +27,6 @@ S3: The member compares the new solid with the dashed old outline.
 S4: The member clicks Finish sketch, then Back to latest if the banner is still shown.
 X1: S1 — the member wants the part as it was → "At this step" in the banner shows it.
 X2: S2 — a later step can no longer be built → its chip turns red with the reason; the sketch edit is kept.
-X3: S2 — the part is slow to rebuild → the solid waits until the member lets go, and the hint bar says so.
+X3: S2 — the part is slow to rebuild → the sketch still follows the pointer; the solid is rebuilt in the background and only the newest result is shown; when one rebuild takes longer than 1 s it is rebuilt when the pointer is let go and the hint bar says so (not built yet).
 X4: S3 — another step needs changing → clicking its chip opens its panel while the sketch stays open.
 O1: The sketch and the part are changed; the old outline disappears when the sketch is finished.

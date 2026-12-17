@@ -148,7 +148,7 @@
 
 - **1a** the member wants the part as it was → "At this step" in the banner shows it.
 - **2a** a later step can no longer be built → its chip turns red with the reason; the sketch edit is kept.
-- **2b** the part is slow to rebuild → the solid waits until the member lets go, and the hint bar says so.
+- **2b** the part is slow to rebuild → the sketch still follows the pointer; the solid is rebuilt in the background and only the newest result is shown; when one rebuild takes longer than 1 s it is rebuilt when the pointer is let go and the hint bar says so (not built yet).
 - **3a** another step needs changing → clicking its chip opens its panel while the sketch stays open.
 
 **Postconditions and record.** The sketch and the part are changed; the old outline disappears when the sketch is finished.
