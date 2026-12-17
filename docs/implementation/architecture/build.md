@@ -30,7 +30,9 @@ flowchart TD
 | `CMakePresets.json` | `mac-arm64`, `linux-x64` and `win-x64`: Ninja, shared libraries, build folder `build/<preset>`. `linux-x64` and `win-x64` choose Clang, for C++ and for the one C file, a test. Each shows only on its own system. |
 | `cmake/HackCADLibrarySource.cmake` | Runs before `project()`. Picks vcpkg or the installed libraries, the triplet, and where Qt comes from. |
 | `cmake/HackCADLibraries.cmake` | Finds the libraries and reports all missing ones in one message. |
-| `cmake/HackCADWarnings.cmake` | Warnings for our own code, as errors. |
+| `cmake/HackCADWarnings.cmake` | Warnings for our own code, as errors. Outside Windows it also includes `cmake/portability_prelude.h` before each C++ file, and with libc++ (the Mac) it defines `_LIBCPP_REMOVE_TRANSITIVE_INCLUDES` and `_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_ARRAY` (#179). |
+| `cmake/portability_prelude.h` | Makes the Mac refuse what only Linux and Windows refused before: it includes the POSIX headers that Linux's library brings in by itself (`unistd.h`, `fcntl.h`, `string.h`, `strings.h`, `sys/stat.h`), so a helper named `write` or `open` clashes here too, and it defines `near`, `far`, `small` and `interface` as the headers of Windows do, so a name like these stops the build. Not used on Windows, where the real headers do it. |
+| `cmake/HackCADHeaders.cmake` | `hackcad_check_headers()` compiles each header of `include/` and `src/` alone, twice in one file, with the include paths of the library that owns it; target `headers_self_contained`, not part of the normal build. |
 | `cmake/HackCADChecks.cmake` | Memory checks and coverage; see [Automatic builds](ci.md). |
 | `cmake/HackCADData.cmake` | Builds `hc_schema.json` and the files in `data/` into the core; see [Document store](document.md) and [Units and project types](units-and-types.md). |
 | `cmake/HackCADLibraryList.cmake` | Writes the list of static libraries the core is made of, for the pack of the iPad ([Smoke builds](smoke-builds.md)). |
@@ -96,7 +98,8 @@ compile in shell code.
 | `build.kernel_boundary` | Core code outside the kernel adapter that can include `TopoDS_Shape.hxx`; a viewer module of Open CASCADE that is loaded |
 | `build.labels` | A test without exactly one label |
 | `build.failing_test_fails` | A failing GoogleTest case that does not fail the `ctest` command |
-| `build.warnings` | A warning in our code that does not stop the build, or one in a library header that does |
+| `build.warnings` | A warning in our code that does not stop the build, or one in a library header that does. Since #179 also each of these, compiled on purpose, that does not stop it: a designated initializer that leaves out a field (fails, never skips, where the compiler lacks the warning); a helper named like a POSIX function called as `::write(a, b)`; a name the headers of Windows define (`near`); `std::sort` with only `<vector>` included (libc++ only); a `std::array` iterator taken as a pointer (libc++ or Windows) |
+| `build.header_self_contained` | A header under `include/` or `src/` that no check compiles alone, or one that does not compile alone, for example one using `QElapsedTimer` or `std::string` without its include. About 8 s on a Mac; runs serially |
 | `build.sanitizers` | A read past an array or a signed overflow that `HACKCAD_SANITIZE` lets pass |
 | `build.coverage_report` | Untested code missing from the report, or a low percentage that fails it |
 | `build.comment_report` | An uncommented class or function missing from the report. Skipped without Doxygen |
