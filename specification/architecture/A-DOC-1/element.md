@@ -2,14 +2,14 @@
 id: A-DOC-1
 title: Document store and command log
 status: active
-version: 0.10.18
-rev: 4
+version: 0.10.30
+rev: 5
 page: ARCH.1
 slot: elements
 order: 2
 level: component
 realizes: [F-APP-1, F-APP-2, F-TYPE-1, F-HIST-1, F-FAB-1, F-SKT-10, F-SKT-11]
-hash: a396169dffd4
+hash: d977787dba44
 refs: [A-FILE-1, A-PRM-1]
 ---
 

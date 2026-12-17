@@ -82,7 +82,7 @@ cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON,
 
 A view that takes seconds is read beside the window (A-API-1 P19, #177). `hc_query_apart(context, view, arguments, &apart)` takes a copy of what the view needs on the window's
 thread; `hc_read_apart(apart, stop, user, &result)` reads it on any thread and does not touch the context; the `stop` callback, or `hc_stop`, ends it with `HC_STOPPED`;
-`hc_free_apart` frees the copy. Only views in `apart_views()` can be read so (`core::apart_views_of_modules()`); today that is `sketch_clash_ways`. The shell does it with
+`hc_free_apart` frees the copy. Only views a module lists as read apart can be read so (the fourth field of its line in `modules.cpp`, joined by `core::apart_views_of()`); today those are `sketch_clash` and `sketch_clash_ways`. The shell does it with
 `Project::queryApart()` and `Project::readApart()` inside a `LatestJob` ([Window and projects](window.md#state-and-threads)).
 
 **To add a view:** describe its arguments as `query:<view>` and its answer as `view:<view>` in `hc_schema.json`, and add it to
@@ -167,7 +167,12 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
 | `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |
 
-`builtin_commands()` and `core::views()` are joined from these tables; a name that two modules use throws `std::logic_error`
+A line names the module, its commands, its views and its views read apart (only `sketch` has some). A command or view that reads the bodies
+says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;
+`hc_api.cpp` reads these and keeps no list of names, and `what_names_faces_or_edges_says_it_needs_the_bodies` in `tests/core/schema_test.cpp` fails
+when one that takes or gives a face or an edge by name in the schema does not say so (#226).
+
+`builtin_commands()`, `core::views()` and `core::apart_views()` are joined from these tables; a name that two modules use throws `std::logic_error`
 when they are first joined, and `every_module_has_examples_of_its_commands` in `tests/core/schema_test.cpp` checks that too. Each examples file
 returns its commands in an order in which they can run in a new document; `tests/core/examples/start.h` holds the beginnings they share (a
 part with an extrude, and a sketch on it) and `examples/all.h` lists the files, one per module.
@@ -176,6 +181,7 @@ part with an extrude, and a sketch on it) and `examples/all.h` lists the files, 
 flowchart LR
   list["modules.cpp<br/><small>one line per module</small>"] --> registry["builtin_commands()"]
   list --> views["core::views()"]
+  list --> apart["core::apart_views()"]
   project["project_commands"] --> list
   extrude["extrude_commands"] --> list
   attach["attach"] --> list

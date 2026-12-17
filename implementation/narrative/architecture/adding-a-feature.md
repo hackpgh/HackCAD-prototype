@@ -31,14 +31,23 @@ A command is a function `Outcome (const Model &, const json::Value &args)` in th
 | `tests/core/examples/<module>.h` | An example of it, in an order in which the commands of the module can run in a new document; `every_module_has_examples_of_its_commands` and the schema test fail until it is there |
 | `tests/core/walks/<module>.h` | A change that makes it, for the random walk of undo, redo and replay |
 
+A command that takes a face or an edge of a body by name, or finds one from the bodies, says so in the same table, as a third field beside its
+function: `{"relink_edge", &relink_edge, &always_needs_bodies}`, or a function of its own that is given the arguments as they were sent, as
+`add_sketch` (only `onto` a face or attached to one) and `draw_shape` (only `across` a face) have. `hc_execute` then waits up to 100 ms for a rebuild
+that runs and answers `HC_BUSY` after it (A-API-1 K5); nothing in `hc_api.cpp` names commands. `what_names_faces_or_edges_says_it_needs_the_bodies`
+(`tests/core/schema_test.cpp`) fails when a command whose rule refers to `face_name`, `edge_name` or `edge_names` does not say so (#226).
+
 The details, and a new module, are in [Document store and C interface](document.md#modules-who-owns-a-command-or-a-view).
 
 ## A new view
 
 A view is a function in the table `views()` of a module, with `query:<view>` (its arguments) and `view:<view>` (its answer) in the schema.
 `every_view_is_in_the_schema` (`tests/core/query_test.cpp`) fails until both are there; the table of views in [Document store and C interface](document.md#reading-the-model-hc_query) and the list in the comment of `hc_query` in `hc_api.h` are written by hand. A view that
-answers what a command would do goes through `with_sketch_view()`. A view that can take seconds and is read beside the window is also listed in the
-`apart_views()` of its module (`sketch/views.cpp`; `core::apart_views_of_modules()` joins them), and the shell reads it with
+answers what a command would do goes through `with_sketch_view()`. A view that gives faces or edges of the bodies on the screen has `true` as a third
+field in the table (`{"repair", &read_repair, true}`) and answers `HC_BUSY` at once while a rebuild runs; the same schema test fails when a view whose
+`view:<view>` refers to `face_name` or `edge_name` lacks it (only `sketch` is let off: it gives its attachment as written). A view that can take seconds
+and is read beside the window is also in the table of views read apart of its module, the fourth field of its line in `src/core/modules.cpp` (the
+sketch module's is `apart_views()` in `sketch/views.cpp`; `core::apart_views_of()` joins them and refuses a name two modules use), and the shell reads it with
 `Project::queryApart()` and `Project::readApart()` on a `LatestJob` ([Window and projects](window.md#state-and-threads); the example is `sketch_clash_ways`
 in [Rules of a sketch](sketch-rules.md#when-a-rule-clashes)).
 
@@ -103,3 +112,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-17 | The page, from the audit of #221, written from the code at `main` |
+| 2 | 2026-12-17 | As built (#226): a command or view that needs the bodies, and a view read apart, are declared in the module's own tables |
