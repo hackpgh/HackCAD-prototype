@@ -69,8 +69,13 @@ No test sleeps. `evals::Gate` holds a step until the test opens it, and `set_pro
 
 ## Steps, keys and the cache
 
-`plan_of()` turns the document into bodies and their steps. Today every extrude is a body with one step. `registry()` names the types of steps; each is a pure function with a
-version. To add one, write the function, register it, and let `plan_of()` put it in a body. It returns a `Solid`: the shape and [the names of its faces](naming.md#what-a-new-type-of-step-supplies).
+`plan_of()` turns the document into bodies and their steps. Today every extrude is a body with one step. `registry()` names the types of steps; each `StepType` is a pure
+function with a version, the settings of its feature that are lengths (`sizes`) and where its step goes in the plan (`place`). A feature makes a step when its type is in the
+registry: `plan_of()` works out each of those lengths from its formula into the step's values in mm (when several cannot be, the step tells of the first) and hands the step to
+`place`; `own_body()` makes it a body of its own, as for the extrude. `params::size_of()` reads the same `sizes`, so a parameter or an edit in place can give each of them, and
+the extrude's commands take formulas for them (#224). To add a type, write the function and register it with its sizes and its place; neither `plan.cpp` nor `sizes.cpp`
+names a type. `eval_plan.every_type_states_its_sizes_and_where_its_step_goes` fails by the type's name when an entry has no `place`, or when its function reads a setting
+that `sizes` leaves out. It returns a `Solid`: the shape and [the names of its faces](naming.md#what-a-new-type-of-step-supplies).
 
 The key of a step is a SHA-256 hash of: its type and the version of its code, the versions of the kernel adapter and of Open CASCADE, its ID (faces are named after it), all
 values in mm and degrees with every bit, its references, the parts that these find in the body, the key of what the steps before it made, and the keys of the other bodies it uses. Parameters are in it as their
@@ -101,7 +106,7 @@ window stays usable and can save, but no further shape appears, and ending the a
 |---|---|
 | `src/core/eval/key.h` | `Hasher` and SHA-256 |
 | `src/core/eval/cache.h` | `Solid`, `Kept` and the `Cache` |
-| `src/core/eval/steps.h` | `Step`, the registry of types, `run()`, which contains exceptions, and the probe for tests |
+| `src/core/eval/steps.h` | `Step`, the registry of types (`StepType`: version, function, `sizes`, `place`), `run()`, which contains exceptions, and the probe for tests |
 | `src/core/eval/plan.h` | From a document to bodies and steps |
 | `src/core/eval/evaluator.h` | `evaluate()`: states, last good shapes, meshes, and `advice()` |
 | `src/core/eval/worker.h` | The thread, the jobs and their events |

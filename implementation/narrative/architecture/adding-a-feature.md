@@ -89,18 +89,18 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 |---|---|
 | `src/core/features/<type>.h/.cpp` | The pure function from its inputs and settings to a `kernel::Result<kernel::Made>`, and the names of its faces; see `extrude.cpp` |
 | `src/core/kernel/` | The operation, if the kernel adapter lacks it. Only this folder includes Open CASCADE |
-| `src/core/eval/steps.cpp` | One entry in `registry()` with a version; **raise the version when the same inputs give another result** ([Rebuilding the model](rebuilding.md#steps-keys-and-the-cache)) |
-| `src/core/eval/plan.cpp` | `plan_of()` puts the features of the type into bodies and steps, with their values in millimetres; today it knows only `extrude`, with `width`, `depth` and `distance` standing in for a sketch |
+| `src/core/eval/steps.cpp` | One entry in `registry()`: its version, its function, its `sizes` (the settings of the feature that are lengths and may be formulas) and its `place` (where `plan_of()` puts its step: `own_body` for a body of its own, as the extrude has). **Raise the version when the same inputs give another result** ([Rebuilding the model](rebuilding.md#steps-keys-and-the-cache)). The extrude's entry is `{.version = 2, .evaluate = &extrude, .sizes = {"width", "depth", "distance"}, .place = &own_body}` |
+| `src/core/eval/plan.cpp` | Not changed: `plan_of()` makes a step of every feature whose type is in the registry, works out its `sizes` into values in millimetres and hands it to its `place`. A type that changes a body before it (Fillet, Hole) needs a `place` of its own, which can be written beside `own_body()` |
 | `src/core/naming/` | What its faces and edges are called ([Names of faces and edges](naming.md#what-a-new-type-of-step-supplies)); `tests/naming/steps.cpp` and its corpus |
-| `src/core/params/sizes.cpp`, `params/edits.cpp` | Where a size of the feature may be a formula (`sizes.cpp` knows `extrude` by name) |
+| `src/core/params/sizes.cpp`, `params/edits.cpp` | Not changed: `size_of()` reads the `sizes` of the type, so each can be given by a parameter or edited in place. Its commands pass the same list to `params::take_formulas()` (`extrude_commands.cpp` reads `registry().at("extrude").sizes`) |
 | A module `src/core/features/<type>_commands.*` | Its commands, and one line in `src/core/modules.cpp`; [A new command](#a-new-command) |
 | `src/shell/rebuild_state.h`, `repair_state.h`, `model_tree.cpp` | What the tree, the timeline and the strip say of a step that failed or needs repair |
-| `tests/core/` | `eval_test`, `eval_worker_test`, a test of the function itself (`extrude_test.cpp`), `kernel_test.cpp` for a new operation; `files_test` and the samples in `tests/core/samples/` if the file format changes |
+| `tests/core/` | Nothing to add for the registry: `eval_plan.every_type_states_its_sizes_and_where_its_step_goes` (`eval_test.cpp`) takes every registered type, gives each of its `sizes` 10 mm, and fails by the type's name when it has no `place`, its step is not placed as one body, the parameters cannot read a size, or its function reads a setting it does not state. Then `eval_test`, `eval_worker_test`, a test of the function itself (`extrude_test.cpp`), `kernel_test.cpp` for a new operation; `files_test` and the samples in `tests/core/samples/` if the file format changes |
 
 ## Putting it together: a feature such as Extrude, Hole or Fillet
 
 1. The A- and R- items, and the screens, are in the documents first; the issue names them.
-2. Core: its step type and function, commands and views, one module line, schema, examples and walks.
+2. Core: its function and its one entry in `registry()` with its sizes and place, commands and views, one module line, schema, examples and walks.
 3. Shell: its tool line and picture, a `WorkspaceMode` that calls `tools.build(...)` and builds its bar, hint and card, listed in `buildModes()`; a field for a
    number is a `ValueField` ([Window and projects](window.md#a-field-for-a-value)).
 4. Tests of each part, and a mockup check if the feature has a screen ([Screens and mockups](screens.md)).
@@ -113,3 +113,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 |---|---|---|
 | 1 | 2026-12-17 | The page, from the audit of #221, written from the code at `main` |
 | 2 | 2026-12-17 | As built (#226): a command or view that needs the bodies, and a view read apart, are declared in the module's own tables |
+| 3 | 2026-12-17 | As built (#224): a type of step states its sizes and its place in `registry()`; `plan.cpp` and `sizes.cpp` no longer name `extrude` |

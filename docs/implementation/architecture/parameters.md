@@ -19,7 +19,7 @@ SCR-PARAM-02, DLG-PARAM-01, DLG-PARAM-02 and DLG-PARAM-03.
 | `src/core/params/commands.h` | The commands for parameters, the printer and the stock, and formulas in the settings of features |
 | `src/core/params/edits.h` | What these commands share: names that are allowed, rewriting formulas, and finding places that a change would misread |
 | `src/core/params/sets.h` | Sets as text: writing, looking at and adding them |
-| `src/core/params/sizes.h` | Which fields of a feature a formula can give, what people call them, and a feature with new sizes |
+| `src/core/params/sizes.h` | Which fields of a feature a formula can give (the `sizes` that its type states in `eval::registry()`, and the dimensions of a sketch), what people call them, and a feature with new sizes |
 | `src/core/params/reuse.h` | One parameter for sizes that exist, and the order and groups of parameters |
 | `src/core/sketch/sizes.h` | Formulas in the arguments of the commands and views of a sketch |
 | `src/core/params/views.h` | The views `parameters` and `expression` of `hc_query`, with values in the project's units |

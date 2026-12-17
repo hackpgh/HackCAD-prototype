@@ -12,7 +12,7 @@ A-DOC-1 | architecture | active | 0.10.30 r5 | ARCH.1 | Document store and comma
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
-A-EVAL-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Feature evaluator and cache
+A-EVAL-1 | architecture | active | 0.10.31 r2 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.3.3 r1 | ARCH.1 | Kernel adapter
