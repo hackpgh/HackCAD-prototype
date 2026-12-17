@@ -77,6 +77,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `feature_edges` | `feature` | The edges that feature made, per body, by their numbers from 1, to light them up |
 | `history` | `{}` | The steps of each part in their order, where the rollback bar stands, and what each step needs ([The history of a part](history.md)) |
 | `history_move` | The same as the command `move_steps` | Whether that move would be taken, and why not |
+| `step_shapes` | `part` | The shape of the part after each of its steps, also those after the rollback bar, with the faces each step made or changed and the step that made each face, for the [pictures of the steps](history.md#pictures-of-the-steps-and-split-view); it builds what is not built yet, so it is read [apart](#reading-apart) |
 | `rebuild` | `{}` | The steps and sketches of the [rebuild](rebuilding.md) that need someone: the only view that is read from the worker of the rebuild and not from the document |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
@@ -87,7 +88,7 @@ cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON,
 
 A view that takes seconds is read beside the window (A-API-1 P19, #177). `hc_query_apart(context, view, arguments, &apart)` takes a copy of what the view needs on the window's
 thread; `hc_read_apart(apart, stop, user, &result)` reads it on any thread and does not touch the context; the `stop` callback, or `hc_stop`, ends it with `HC_STOPPED`;
-`hc_free_apart` frees the copy. Only views a module lists as read apart can be read so (the fourth field of its line in `modules.cpp`, joined by `core::apart_views_of()`); today those are `sketch_clash` and `sketch_clash_ways`. The shell does it with
+`hc_free_apart` frees the copy. Only views a module lists as read apart can be read so (the fourth field of its line in `modules.cpp`, joined by `core::apart_views_of()`); today those are `sketch_clash`, `sketch_clash_ways` and `step_shapes`. The shell does it with
 `Project::queryApart()` and `Project::readApart()` inside a `LatestJob` ([Window and projects](window.md#state-and-threads)).
 
 **To add a view:** describe its arguments as `query:<view>` and its answer as `view:<view>` in `hc_schema.json`, and add it to
@@ -176,9 +177,9 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp`, `attach/named_features.cpp` | `attach/views.cpp`, `attach/named_features.cpp` | `tests/core/examples/attach.h` |
 | `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
 | `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |
-| `history` | `history/history.cpp`: `roll_back`, `suppress_steps`, `move_steps` | `history/views.cpp`: `history`, `history_move` | `tests/core/examples/history.h` |
+| `history` | `history/history.cpp`: `roll_back`, `suppress_steps`, `move_steps` | `history/views.cpp`: `history`, `history_move`; `history/step_shapes.cpp`: `step_shapes` (also read apart) | `tests/core/examples/history.h` |
 
-A line names the module, its commands, its views and its views read apart (only `sketch` has some). A command or view that reads the bodies
+A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;
 `hc_api.cpp` reads these and keeps no list of names, and `what_names_faces_or_edges_says_it_needs_the_bodies` in `tests/core/schema_test.cpp` fails
 when one that takes or gives a face or an edge by name in the schema does not say so (#226).

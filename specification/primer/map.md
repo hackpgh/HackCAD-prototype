@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.10.30 r12 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.10.38 r13 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.10.28 r1 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -256,8 +256,8 @@ R-HIST-007 | requirements | active | 0.10.14 r1 | REQ.HIST | Test naming on a co
 R-HIST-008 | requirements | active | 0.2.0 r0 | REQ.HIST | Show the history and roll it back
 R-HIST-009 | requirements | active | 0.2.0 r0 | REQ.HIST | Reorder and suppress steps
 R-HIST-010 | requirements | active | 0.2.0 r0 | REQ.HIST | Explain a failed step and offer fixes that work
-R-HIST-011 | requirements | active | 0.2.0 r0 | REQ.HIST | Draw a picture of every step
-R-HIST-012 | requirements | active | 0.2.0 r0 | REQ.HIST | Enlarge a step and compare it side by side
+R-HIST-011 | requirements | active | 0.10.38 r1 | REQ.HIST | Draw a picture of every step
+R-HIST-012 | requirements | active | 0.10.38 r1 | REQ.HIST | Enlarge a step and compare it side by side
 R-HIST-013 | requirements | active | 0.2.0 r0 | REQ.HIST | Say which step is being edited and offer the way back
 R-HIST-014 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps built on an open sketch
 R-HIST-015 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps that made a face

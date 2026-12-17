@@ -49,6 +49,10 @@ flowchart TD
 | `src/shell/view_modes.h` | `ViewModes`: what the buttons Pan and Orbit do, which of them is on, and the pointer for orbiting; SCR-SHELL-06.E9 and E10 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
 | `src/shell/native_window.h` | The window handle of a widget, per system |
+| `src/shell/split_view.h`, `step_pictures.h` | A second `Viewport` beside the first for the [Split view](history.md#pictures-of-the-steps-and-split-view), and pictures of the steps drawn off-screen by a `Renderer` of their own |
+
+A `Viewport` made with `Without::ProjectBodies` shows only what `setBodies()` gives it, not the bodies of the project; the left side of the Split view is one.
+`cameraChanged()` is sent whenever the camera moves, also during an animated turn, so that a second view can follow it.
 
 Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the memory checks test it with the core's tests.
 `hackcad_renderer` has Dawn, privately, and no Qt. `hackcad_shell` has Qt.
@@ -57,7 +61,7 @@ Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the
 
 The functions of A-REND-1 are `Renderer::start(window)` and `draw(scene, view)` (P1), `Scene::pick(camera, size, point)` (P4) and `Renderer::picture(scene, view)` (P5).
 The scene (P2) holds bodies with the hovered and selected items, the origin planes, layers and the ghosts of the view from below; ghost previews, toolpaths, height fields and display modes are not
-built. The camera (P3) orbits, pans, zooms, turns like a trackball and tilts, has the standard views and both projections; linked cameras are not built.
+built. The camera (P3) orbits, pans, zooms, turns like a trackball and tilts, has the standard views and both projections; two views link their cameras only in the Split view, where each follows the other's `cameraChanged()`.
 `picture()` serves the tests and a window without a display; history step pictures and thumbnails are not built. In the shell (A-UI-1 P5) the corner,
 its row of buttons, the keys and gestures and the selection by click and box are on this page.
 

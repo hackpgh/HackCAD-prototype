@@ -4,9 +4,9 @@ title: The history of a part
 
 # The history of a part
 
-How the steps of a part are listed, rolled back, switched off, moved and deleted, as the code on `main` is built (#32). It realizes
-R-HIST-008, R-HIST-009 and parts of R-HIST-006 and R-HIST-010 on the screens SCR-MODEL-02 (the history bar) and DLG-MODEL-01 (Suppress in the card);
-what is not met is listed at the end.
+How the steps of a part are listed, rolled back, switched off, moved and deleted, and how each is pictured and compared, as the code on `main` is
+built (#32, #33). It realizes R-HIST-008, R-HIST-009, R-HIST-011, R-HIST-012 and parts of R-HIST-006 and R-HIST-010 on the screens SCR-MODEL-02 (the
+history bar), SCR-MODEL-03 (Split view) and DLG-MODEL-01 (Suppress in the card); what is not met is listed at the end.
 
 ## In the document
 
@@ -39,6 +39,7 @@ A part keeps where its rollback bar stands, and a feature whether it is switched
 |---|---|---|
 | `history` | none | The parts, each with its `marker` and its steps: `id`, `type`, `name`, `suppressed`, `free` (a sketch that is not fully defined, and the first step built on it), its key value (`field`, `mm`, `formula`), and `needs`: the steps it needs and what it takes from each, in words |
 | `history_move` | as `move_steps` | Whether `move_steps` would take the move, and why not; the timeline asks it while a step is dragged |
+| `step_shapes` | `part` | The shape after each step, also after the bar; [below](#pictures-of-the-steps-and-split-view). Read apart |
 
 What a step needs (`needs_of()`) is read from its settings, not from a built shape: a sketch or plane by its ID, a face or edge by the step whose name it
 carries, a body by the steps that made it. So the list is the same in any order of the steps and while some are not built, and the refusal of a move does
@@ -73,6 +74,45 @@ something is dragged or a change was refused. It is the smallest example of a mo
 Suppress in the card of a failed step (DLG-MODEL-01.E5) is enabled now: `RepairMode::suppress()` sends `suppress_steps` for the step, and the card goes when
 the rest builds.
 
+## Pictures of the steps and Split view
+
+**In the core.** The view `step_shapes` (`history/step_shapes.cpp`) builds the part once more with every step, also those after the rollback bar, through
+the evaluator with `How::steps`, which keeps the body after each step in its `StepReport`; whatever the cache has already is not built again. For each
+step it gives its state, the key of the shape of each body after it, the faces the step made or changed (R-HIST-011 C3: those whose name it made, those it
+worked on, and those that are new or have another area than before it) and the step that made each face, and a `key` that changes only when the picture
+would. A sketch makes no shape: it gets the bodies of the step before it and no changed faces. A failed step keeps the bodies as last built. Since a step
+after the bar may be built here, the view is read apart, and `hc_fetch_shape_mesh(key, chord, angle, &mesh)` (A-API-1 P20) makes the mesh of one of those
+shapes on any thread, with no context, from the cache that the whole app shares.
+
+**In the window.** `StepPictures` (`src/shell/step_pictures.h`) reads `step_shapes` for the part the timeline shows, after each change, in a `LatestJob`, and
+fetches the meshes it does not have yet. It draws one picture at a time with a `Renderer` of its own, off-screen, at 160 × 110 px times the display scale,
+from front, right and above, with one camera fitted to the box of the finished part (C1, C2, UXR-MODEL-003 C3); the faces a step changed are drawn as
+selected, in the colours `changedFace` and `changed` of `ViewColours` (orange in every theme). A picture is kept in a `QCache` of 600 by the step's `key`,
+the camera, the size and the theme (C4), so after an edit only the changed steps are drawn again, and a sketch takes the picture of the step before it.
+Nothing is begun while a rebuild runs, and the steps in sight on the bar come first (`Timeline::visibleSteps()`, C5). Until its new picture comes, a step
+keeps the old one with a small turning wheel (C6, S7).
+
+`TimelineStep` (`timeline_step.h`) is a step of the bar: with pictures on, the picture shown at 128 × 88 px above the name; a failed step has a red frame,
+a triangle and a cross over its last built shape, a step that is not built a grey dashed frame (C7, S3, S4). The small button "Show pictures" / "Hide
+pictures" at the right end of the bar (E7) sets `Settings::showsPictures()`, which follows guided mode until the member chooses (C8). In a window lower than
+`Timeline::LOW_WINDOW` (640 px at 100 %, scaled with the interface) the steps show no pictures and the button is hidden, whatever the setting, so the
+view keeps its room; the setting is not changed, and the pictures come back when the window is high again (`Timeline::fitRoom()`, on the window's
+resize). After every change of the steps, of the timeline's size or of the interface scale, `keepBarInView()` scrolls the rollback bar into sight
+once all layouts are done.
+
+`StepViews` (`step_views.h`) is the mode that joins them. After 500 ms on a step it shows the preview card SCR-MODEL-02.E6 in the lower-right corner of
+the view, 12 px from its edges: the picture at 240 × 165, the step's place ("Step 2 of 7 · Sketch 1"), its value, "Split view (V)" and "Click the step to roll
+back to it". It goes 150 ms after the pointer has left both the step and the card (R-HIST-012 C1). V (View ▸ Split view) opens Split view for the hovered,
+previewed or chosen step and closes it again; Esc closes it too.
+
+`SplitView` (`split_view.h`) puts a second `Viewport`, made with `Without::ProjectBodies`, to the left of the 3D view, at the same width and with its camera
+(S1), and a row above both: the place of the step, "… could not be built" for one that is not built (S2: the left pane then shows the last built step
+before it), the chip "Cameras linked" / "Cameras separate" and "Close split (V)". The right pane is the 3D view itself, labelled "Finished part", or "Part
+as rolled back" while the history is rolled back. While the cameras are linked each view follows the other's `cameraChanged()` (C5). The left view has a
+layer that marks the step's changed faces in orange and takes every click, so nothing there can be edited (C6); a click on a face closes the split and
+opens the step that made it with `Timeline::edit()` (C8). While it is open, a click on a step of the bar goes to `Timeline::setClickHandler()` and changes the
+left pane only, with no roll back (C7). `WorkspaceFrame::arrangeFocus()` looks into nested layouts, so the order of the focus reaches both panes.
+
 ## Tests
 
 | Test | What |
@@ -81,15 +121,22 @@ the rest builds.
 | `tests/shell/timeline_test.cpp` | The bar in the window: empty part, click, insert at the bar, dragging the bar, suppress, refused and made moves, keys, delete with I7, the dot and R-HIST-008 TC-3, the menu |
 | `tests/shell/viewport_repair_test.cpp` | `suppressSkipsIt`: Suppress in the card |
 | `tests/shell/rebuild_test.cpp`, `workspaces_test.cpp` | The marks and the selection on the timeline, which shows one part at a time |
+| `tests/core/step_shapes_test.cpp` | The view `step_shapes`: steps after the bar, changed faces, the makers of faces, keys that change only with the picture, `hc_fetch_shape_mesh` |
+| `tests/shell/viewport_step_views_test.cpp` | R-HIST-011 and R-HIST-012 in the window: only changed steps drawn again (V1), one camera and the orange in the right place, nothing drawn during a rebuild and those in sight first, failed and not built steps, hiding the pictures, the preview after half a second, Split view (labels, linked cameras, another step, V and Esc, rolled back) and that its left pane cannot be edited; three of them a second time at 200 % |
+| Screen SCR-MODEL-03 (`tests/shell/screens/model_split.cpp`) | Split view on a block with three pockets, in the themes and scales of the screens test |
 
 ## Known limits
 
-- **Not built from SCR-MODEL-02:** the tool icons of the steps (E1), step pictures, the hover preview and Split view (E2, E6, E7, S7, I2, I6, #33),
-  editing an earlier step with its amber frame (S6, I3 for steps other than sketches, I4, #34); a double-click on a step other than a sketch only shows where
+- **Not built from SCR-MODEL-02:** the tool icons of the steps (E1), editing an earlier step with its amber frame (S6, I3 for steps other than sketches, I4, #34); a double-click on a step other than a sketch only shows where
   it is.
 - **Fillet, pattern, shell and hole do not exist**, so the tests use sketches, extrudes and push-pulls where the test cases name them.
 - **R-HIST-006:** a picked part is not checked to exist before the step, and while picking the view shows the whole model, not the part just before the step.
 - **R-HIST-010:** no search for a working value, no chamfer in place of a fillet; Edit in the card stays disabled.
+- **R-HIST-011:** there are no preview jobs yet, so C5 waits only for a rebuild. C8 and SCR-MODEL-02 E7 do not yet say that a low window hides the
+  pictures (see above); the next change to them should. A sketch is pictured as the shape before it, without its lines.
+- **R-HIST-012:** section and measure are not built in either pane (C6); a face in the left pane opens a sketch for editing, but another step is only
+  shown where it is, as a double-click on it does (#34). SCR-MODEL-02 has no screen in the screens test, so its pictures are checked only by
+  `viewport_step_views_test`.
 - **R-HIST-016 and R-HIST-017** (the pause before a rebuild, a rebuild when the pointer is let go in a large part, Result / At this step, the dashed outline)
   belong to #35.
 
@@ -98,3 +145,4 @@ the rest builds.
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-17 | The page, as built (#32) |
+| 2 | 2026-12-17 | As built (#33): pictures of the steps, the preview and Split view |

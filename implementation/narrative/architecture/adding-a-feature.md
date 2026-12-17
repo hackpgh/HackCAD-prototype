@@ -9,7 +9,9 @@ explain each part; it realizes A-DOC-1, A-API-1, A-EVAL-1 and A-UI-1 as far as t
 next in the queue (Extrude from a sketch, Hole, Fillet) is usually several of the rows below at once; the last table puts them together.
 
 Nothing in the list needs a change in `include/hackcad/hc_api.h` except a new view or command that should be named in its comment: commands and views
-are JSON, and the C functions stay as they are. A new command or view does not change the version of the schema.
+are JSON, and the C functions stay as they are. A new command or view does not change the version of the schema. A new C function is the exception, for
+data that is not JSON: a view names a mesh by a key, and a function such as `hc_fetch_shape_mesh` makes it (A-API-1 P20, an item of the specification
+first).
 
 ## What the build finds by itself
 
@@ -53,7 +55,8 @@ field in the table (`{"repair", &read_repair, true}`) and answers `HC_BUSY` at o
 `view:<view>` refers to `face_name` or `edge_name` lacks it (only `sketch` is let off: it gives its attachment as written). A view that can take seconds
 and is read beside the window is also in the table of views read apart of its module, the fourth field of its line in `src/core/modules.cpp` (the
 sketch module's is `apart_views()` in `sketch/views.cpp`; `core::apart_views_of()` joins them and refuses a name two modules use), and the shell reads it with
-`Project::queryApart()` and `Project::readApart()` on a `LatestJob` ([Window and projects](window.md#state-and-threads); the example is `sketch_clash_ways`
+`Project::queryApart()` and `Project::readApart()` on a `LatestJob`; a module with no such view gives none, and one that has gives its table (as `history`
+does for `step_shapes`). The comment of `hc_query_apart` in `hc_api.h` lists them too ([Window and projects](window.md#state-and-threads); the example is `sketch_clash_ways`
 in [Rules of a sketch](sketch-rules.md#when-a-rule-clashes)).
 
 ## A new tool for a model feature (Extrude, Hole, Fillet)
@@ -75,7 +78,8 @@ The tools of every project type are listed from the start and are disabled until
 Write a class with `QObject` first and `WorkspaceMode` second, override what it has to say (its bar, hint, status, Esc, menu items, search entries), end its
 constructor with `join(host.modes)`, and add `new XMode(host);` to `buildModes()` in `src/shell/workspace_modes.cpp`. Neither `WorkspaceFrame` nor
 `StartWindow` changes, and `ModelSelectionMode` stays last (`joinLast()`). Files: its `.h` and `.cpp` in `CMakeLists.txt`, and
-a test in `tests/shell/` (`workspace_modes_test` shows one with fakes). A mode that only speaks for a part of the window is a few lines: `HistoryMode` gives the hint of the timeline, `announce()`s when the timeline's `hintChanged` comes, and says with `hintIsNeeded()` when its hint is shown also with hints off. A new workspace (a tab) is another thing: the five tabs are listed in `WorkspaceTabs`
+a test in `tests/shell/` (`workspace_modes_test` shows one with fakes). A mode that only joins parts of the window and adds an action or a key is small too: `StepViews` (#33) holds the pictures, the preview card and the Split view,
+puts Split view into the View menu with `menuItems()` and closes it on Esc with `wantsEscape()` and `escape()`. A mode that only speaks for a part of the window is a few lines: `HistoryMode` gives the hint of the timeline, `announce()`s when the timeline's `hintChanged` comes, and says with `hintIsNeeded()` when its hint is shown also with hints off. A new workspace (a tab) is another thing: the five tabs are listed in `WorkspaceTabs`
 (`workspace_tabs.cpp`), not in the project types; see [Window and projects](window.md#regions-and-workspaces).
 
 ## A new tool in a sketch
@@ -117,6 +121,12 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
    controls inside it are given as `{"in": "E3"}`; one shown only in a state is given as `{"state": "…"}`, the state the screen's file names. A state that no E clause shows (an empty list, S1) goes in `pictureStates` of the screen's file, so that it is pictured too.
    Every text in quotes in an E clause is something the control must show, its tooltip not counted: a tooltip is written there without quotes, or the text is given under `"except"` with the reason.
    A choice of the member goes in `Settings` with its own signal, never in the project; the part of the window that shows it listens to that signal.
+   A choice that follows another until the member makes it (pictures follow guided mode) reads `m_profile.value(NAME, other)` and always stores what was
+   chosen: `ProfileStore::value()` gives the fallback also when the stored value has another type, so a fallback of `QJsonValue::Undefined` never sees one.
+   A test that reads which children of a scroll area are in sight sends the posted `LayoutRequest` first (`Timeline::settle()`): the area sizes its widget
+   only then.
+   Anything that makes a bar round the view higher by default makes the view lower in every test that measures it at 1280 × 800 and at 175 or
+   200 %: give it way in a low window (the timeline's pictures go below 640 px at 100 %), and switch it off in a test that needs the old view.
 5. Pages: its own page here or a section of the nearest one, a line in [Architecture](index.md), and the table of views or commands of
    [Document store and C interface](document.md) if either changed.
 
@@ -133,3 +143,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | 7 | 2026-12-17 | As built (#26), from the Corners panel: a panel for what is selected in a sketch, a part that follows every change of the sketch, a part of a screen that repeats, and what shell tests of the Properties need |
 | 8 | 2026-12-17 | As built (#32), from the history timeline: the timeline is `timeline.cpp`, a new type of step is moved, suppressed and inserted at the bar without changes to `history/`, a walk that reorders acts late, `HistoryMode` as a mode with only a hint; a text in quotes in an E clause is shown by the control |
 | 9 | 2026-12-17 | As built (#37), from Project ▸ From part: a family of sketch tools reached from a menu on a button (`ToolStrip::CLICK_TOO`), with its card as its own member and a view that gives edges to light up; Qt's words that cannot be names; `pictureStates` for a state that no E clause shows |
+| 10 | 2026-12-17 | As built (#33), from the step pictures and Split view: a C function for a mesh named by a view, a module's views read apart, a mode that adds an action and Esc, a choice of the member that follows another, a scroll area in tests |

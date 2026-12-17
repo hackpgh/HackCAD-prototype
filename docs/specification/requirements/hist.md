@@ -1,8 +1,8 @@
 ---
 title: "Requirements: History and rebuild"
-spec_version: 0.10.15
+spec_version: 0.10.38
 status: draft
-updated: 2026-12-16
+updated: 2026-12-17
 page_id: REQ.HIST
 ---
 
@@ -186,7 +186,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 **Requires:** R-HIST-002, R-HIST-004
 
-**Requirement.** After a rebuild, each step gets a small picture of the part as it was just after that step: 160 × 110 px, seen from the front, right and above. All pictures of a part use one camera, fitted to the finished part, so they can be compared like frames of a film. Faces that the step made or changed are orange. A picture is drawn again only if its step changed, so an edit renews the pictures of that step and the later ones and no others; if the finished part changes size, the camera changes and all are renewed. Drawing waits until no rebuild or preview is running and begins with the visible steps; meanwhile the old picture stays with a small spinner. A failed step has a red frame, a triangle and a cross. Steps that are not built are grey with a dashed frame. If pictures are hidden on the toolbar, the bar shows names and values only.
+**Requirement.** After a rebuild, each step gets a small picture of the part as it was just after that step: 160 × 110 px, seen from the front, right and above. All pictures of a part use one camera, fitted to the finished part, so they can be compared like frames of a film. Faces that the step made or changed are orange. A picture is drawn again only if its step changed, so an edit renews the pictures of that step and the later ones and no others; if the finished part changes size, the camera changes and all are renewed. Drawing waits until no rebuild or preview is running and begins with the visible steps; meanwhile the old picture stays with a small spinner. A failed step has a red frame, a triangle and a cross. Steps that are not built are grey with a dashed frame. A small button at the end of the bar shows or hides the pictures; until the member chooses, they are shown in guided mode only. With pictures hidden, the bar shows names and values only. A sketch changes no face, so its picture is that of the step before it, and both share one drawing.
 
 **Rationale.** The evaluator already holds the shape of every step, so one small render per changed step is enough (SRC-15#p45, SRC-28#p7). The acceptance criterion that earlier pictures are not renewed applies as long as the overall size stays the same.
 
@@ -198,7 +198,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 **Requires:** R-HIST-011, R-HIST-008
 
-**Requirement.** Hovering a step for half a second shows its picture enlarged in the lower-right corner of the viewport; the model does not move. V opens Split view: the chosen step on the left with its change in orange, the finished part on the right. Both can be turned, moved, zoomed, cut and measured. Their cameras move together until "Cameras linked" is clicked. While Split view is open, a click on another step changes the left side only and does not roll the history back. The left side cannot be edited; clicking a face there opens the step that made it through the normal editing banner. V, or "Close split (V)", returns to one view. Nothing in this requirement changes the document.
+**Requirement.** Hovering a step for half a second shows its picture enlarged in the lower-right corner of the viewport; the model does not move. V, or "Split view (V)" on the enlarged picture, opens Split view: the chosen step on the left with its change in orange, and on the right the 3D view itself, which shows the finished part, or the part as rolled back while the history is rolled back. Both can be turned, moved, zoomed, cut and measured. Their cameras move together until "Cameras linked" is clicked. While Split view is open, a click on another step changes the left side only and does not roll the history back. The left side cannot be edited; clicking a face there closes Split view and opens the step that made it through the normal editing banner. V, or "Close split (V)", returns to one view. Nothing in this requirement changes the document.
 
 **Rationale.** Comparing needs both states at once, and there must be only one way to change history (SRC-28#p6, SRC-16#p28). The half second matches the hover time of the tool pictures (SRC-16#p8).
 
@@ -270,10 +270,12 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.38 | 2026-12-17 | as built (#33): step pictures and Split view — the pictures button at the end of the bar, the right pane is the 3D view itself (Part as rolled back), a face click closes the split, hc_fetch_shape_mesh, 128 x 88 in the bar |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.14 | 2026-12-16 | as built (#28): names, references, their repair and the corpus as they are made; the dialog shows one missing item at a time |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.14 | 2026-12-16 | as built (#28): names, references, their repair and the corpus as they are made; the dialog shows one missing item at a time |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -2,25 +2,25 @@
 id: SCR-MODEL-02
 title: History bar
 status: active
-version: 0.8.19
-rev: 2
+version: 0.8.21
+rev: 3
 area: MODEL
 maturity: draft
 serves: [F-HIST-1, F-HIST-2 (S3 S4 S5 I7), F-HIST-3 (E2 E6 E7 S7 I2), F-HIST-4 (S6 I4)]
 satisfies: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC3, F-HIST-3.AC5, F-HIST-2.AC4]
 source: [SRC-16#p5, SRC-16#p14, SRC-16#p28, SRC-18#p20, SRC-18#p21, SRC-28#p5, SRC-28#p6]
-hash: 84a06592c359
+hash: 92b9fcd6b033
 pins: [definition@0.4.6]
 refs: [DLG-MODEL-01, SCR-MODEL-03, SCR-MODEL-04, SCR-PARAM-04]
 ---
 
 E1: Step item | one per step of the active part, left to right in build order | shows the tool icon, the name ("Fillet 2") and the key value ("r_top = 12"); Rename in its menu (E9) puts a field over the name, where Enter keeps the new name, and Esc or a click elsewhere keeps the old one.
-E2: Step picture | off-screen render of the part just after the step, about 160 × 110 px, 3/4 view from front-right-top | above the name when pictures are shown; the step's change is orange.
+E2: Step picture | off-screen render of the part just after the step, drawn at 160 × 110 px and shown at 128 × 88 px, 3/4 view from front-right-top | above the name when pictures are shown; the step's change is orange.
 E3: Rollback bar | vertical handle after the last built step | a narrow handle, 4 × 22 px; drag it between steps; Roll to end is a small arrow button (⇥) just after it, shown only while the history is rolled back.
 E4: Suppressed item | step with Suppress on | grey, name struck through, tooltip "Suppressed · right-click to switch on".
 E5: Partly free dot | blue dot at the corner of a step whose sketch still has free directions | tooltip "Sketch 1 is partly free".
-E6: Hover preview | enlarged picture of the hovered step in the viewport's lower-right corner, above the status pill | has a "Split view (V)" button and the line "Click the step to roll back to it".
-E7: Show pictures / Hide pictures | follows the toolbar's picture setting | expanded cards or compact chips.
+E6: Hover preview | enlarged picture of the hovered step in the viewport's lower-right corner, above the status pill | shows the step's place ("Step 2 of 7 · Sketch 1") and key value, a "Split view (V)" button and the line "Click the step to roll back to it".
+E7: Show pictures / Hide pictures | small button at the right end of the bar; a setting of the member, on in guided mode until it is chosen | expanded cards or compact chips.
 E8: Dependency marks | small link icon on steps that depend on the hovered one | shown only while hovering.
 E9: Context menu | on a step | Edit, Rename, Suppress / Switch on, Only when (SCR-PARAM-04), Roll back to here, Delete.
 S1: empty: the part has no steps → "No steps yet · Click a plane and press S to sketch".

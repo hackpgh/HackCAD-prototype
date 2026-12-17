@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.32
+spec_version: 0.10.38
 status: draft
 updated: 2026-12-17
 page_id: ARCH.1
@@ -186,6 +186,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | U19 | uses A-HELP-1 — hints, error coach and tutorial state |
 | U20 | uses A-RPT-1 — builds and sends problem reports |
 | P18 | provides: `hc_on_rebuild` and `hc_wait_rebuild` — wake the thread of a shell when a rebuild has news, and wait for a rebuild up to a given time, for callers without a window |
+| P20 | provides: `hc_fetch_shape_mesh` — the mesh of a shape that a view named by its key, on any thread and without a context, for the pictures of the steps of a part |
 | P19 | provides: `hc_query_apart`, `hc_read_apart` and `hc_free_apart` — take what a slow view needs of the document as it is, read it on any thread with a way to stop it early (`HC_STOPPED`), and free it; the context goes on meanwhile |
 | K1 | Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface |
 | K2 | A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message |
@@ -949,6 +950,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.38 | 2026-12-17 | as built (#33): step pictures and Split view — the pictures button at the end of the bar, the right pane is the 3D view itself (Part as rolled back), a face click closes the split, hc_fetch_shape_mesh, 128 x 88 in the bar |
 | 0.10.32 | 2026-12-17 | as built (#222): the repair card and the conflict card derive from FloatingCard, which holds the clicks, the focus going round the buttons and the 2 px line |
 | 0.10.31 | 2026-12-17 | as built (#224): each step type states its sized fields and where its step goes in the plan; plan_of() and params::size_of() read them from the registry |
 | 0.10.30 | 2026-12-17 | as built (#226): each module declares in its own tables which commands and views need the bodies and which views are read apart; hc_api.cpp and modules.cpp keep no lists |
@@ -981,6 +983,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.32 | 2026-12-17 | as built (#222): the repair card and the conflict card derive from FloatingCard, which holds the clicks, the focus going round the buttons and the 2 px line |
 | 0.10.31 | 2026-12-17 | as built (#224): each step type states its sized fields and where its step goes in the plan; plan_of() and params::size_of() read them from the registry |
 | 0.10.30 | 2026-12-17 | as built (#226): each module declares in its own tables which commands and views need the bodies and which views are read apart; hc_api.cpp and modules.cpp keep no lists |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |

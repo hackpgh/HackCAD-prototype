@@ -939,12 +939,12 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Element | Content source | Behaviour |
 |---|---|---|
 | Step item | one per step of the active part, left to right in build order | shows the tool icon, the name ("Fillet 2") and the key value ("r_top = 12"); Rename in its menu (E9) puts a field over the name, where Enter keeps the new name, and Esc or a click elsewhere keeps the old one. |
-| Step picture | off-screen render of the part just after the step, about 160 × 110 px, 3/4 view from front-right-top | above the name when pictures are shown; the step's change is orange. |
+| Step picture | off-screen render of the part just after the step, drawn at 160 × 110 px and shown at 128 × 88 px, 3/4 view from front-right-top | above the name when pictures are shown; the step's change is orange. |
 | Rollback bar | vertical handle after the last built step | a narrow handle, 4 × 22 px; drag it between steps; Roll to end is a small arrow button (⇥) just after it, shown only while the history is rolled back. |
 | Suppressed item | step with Suppress on | grey, name struck through, tooltip "Suppressed · right-click to switch on". |
 | Partly free dot | blue dot at the corner of a step whose sketch still has free directions | tooltip "Sketch 1 is partly free". |
-| Hover preview | enlarged picture of the hovered step in the viewport's lower-right corner, above the status pill | has a "Split view (V)" button and the line "Click the step to roll back to it". |
-| Show pictures / Hide pictures | follows the toolbar's picture setting | expanded cards or compact chips. |
+| Hover preview | enlarged picture of the hovered step in the viewport's lower-right corner, above the status pill | shows the step's place ("Step 2 of 7 · Sketch 1") and key value, a "Split view (V)" button and the line "Click the step to roll back to it". |
+| Show pictures / Hide pictures | small button at the right end of the bar; a setting of the member, on in guided mode until it is chosen | expanded cards or compact chips. |
 | Dependency marks | small link icon on steps that depend on the hovered one | shown only while hovering. |
 | Context menu | on a step | Edit, Rename, Suppress / Switch on, Only when (SCR-PARAM-04), Roll back to here, Delete. |
 
@@ -1040,10 +1040,10 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Left pane | the part after the chosen step, with that step's change in orange | label "Step 4 of 7 · Shell 1"; read-only. |
-| Right pane | the part at the end of the history | label "Finished part". |
-| "Cameras linked" chip | between the panes | click to unlink; then it reads "Cameras separate". |
-| "Close split (V)" button | top right of the right pane | returns to the single view. |
+| Left pane | the part after the chosen step, with that step's change in orange | label "Step 4 of 7 · Shell 1" at the left of the row above the panes; read-only. |
+| Right pane | the 3D view itself, which shows the part at the end of the history, or as rolled back while the history is rolled back | label "Finished part", or "Part as rolled back", at the right of the row above the panes. |
+| "Cameras linked" chip | in the middle of the row above the panes | click to unlink; then it reads "Cameras separate". |
+| "Close split (V)" button | at the right end of the row above the panes | returns to the single view. |
 
 </div>
 
@@ -1052,7 +1052,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - entry: V, or Split view on the hover preview; the same key closes it.
 - orbit, pan, zoom, section and measure work in both panes; while the cameras are linked, moving one moves the other.
 - click another step in the History bar → the left pane changes to it; the history is not rolled back.
-- click a face in the left pane → the step that made it opens for editing through the normal banner.
+- click a face in the left pane → Split view closes and the step that made it opens for editing through the normal banner.
 - Esc closes the split view when no tool is active.
 
 ### SCR-MODEL-04 Editing banner and Used by strip { #scr-model-04 }
