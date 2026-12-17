@@ -11,7 +11,7 @@ satisfies: [F-TYPE-3.AC2, F-TYPE-3.AC4, F-TYPE-3.AC6, F-TYPE-5.AC1, F-TYPE-5.AC2
 over: SCR-SHELL-02
 source: [SRC-16#p33, SRC-16#p8, SRC-28#p21, SRC-28#p22, SRC-15#p23, SRC-15#p33, SRC-34]
 hash: 0edf75b2d0cc
-pins: [definition@0.4.3, design@0.8.0]
+pins: [definition@0.4.6, design@0.8.14]
 refs: [SCR-SHELL-02, UXR-SHELL-004]
 ---
 

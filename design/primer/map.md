@@ -28,7 +28,7 @@ DLG-LIB-01 | screens | active | 0.4.0 r1 | - | Publish as template
 DLG-LIB-02 | screens | active | 0.4.0 r1 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate
 DLG-LIB-04 | screens | active | 0.4.0 r1 | - | Review a request or a suggestion
-DLG-MODEL-01 | screens | active | 0.8.11 r3 | - | Error coach for a step
+DLG-MODEL-01 | screens | active | 0.8.15 r4 | - | Error coach for a step
 DLG-MOTION-01 | screens | active | 0.4.0 r1 | - | Gear pair
 DLG-MOTION-02 | screens | active | 0.4.0 r1 | - | Belt drive
 DLG-MOTION-03 | screens | active | 0.4.0 r1 | - | Linkage

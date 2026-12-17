@@ -707,6 +707,7 @@ WindowWithStates(title: "parts-tray — HackCAD") window: {
 - likely match: title "Check Fillet 2", E2 says what was not found, E7 has the match and E9; a sketch stays where it was until the match is accepted.
 - the maker is switched off: cause "Extrude 1, which made this edge, is suppressed", first fix "Switch Extrude 1 on".
 - no value works: E3 is replaced by the alternative, for example "Use a chamfer instead", or is hidden when there is none.
+- state narrow card: the card has to scroll because the view is small or the letters are wide → the buttons stand below each other, and the pager ("‹ 1 of 2 ›") of each text in E7 stands below its text, at the start of the line, with its own width, so the card needs less width and keeps clear of the widget in the corner of the view; nothing is smaller, and where the card does not scroll nothing changes
 
 **Elements.**
 

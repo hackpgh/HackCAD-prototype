@@ -14,7 +14,7 @@ screens: [DLG-SHELL-03, SCR-SHELL-02]
 flow: FL-SHELL-08
 source: [SRC-16#p10, SRC-16#p11, SRC-16#p34, SRC-16#p35]
 hash: 343d7b6a21cb
-pins: [definition@0.4.3, design@0.8.0]
+pins: [definition@0.4.6, design@0.8.14]
 ---
 
 G1: Make the app readable and usable for this member only.

@@ -11,7 +11,7 @@ satisfies: [F-APP-5.AC5, F-TYPE-4.AC3, F-VIEW-1.AC6]
 over: SCR-SHELL-02
 source: [SRC-16#p3, SRC-16#p10, SRC-16#p11, SRC-16#p35, SRC-15#p58, SRC-34]
 hash: 99c58365aa92
-pins: [definition@0.4.3, design@0.8.0]
+pins: [definition@0.4.6, design@0.8.14]
 refs: [DLG-HELP-02, SCR-SHELL-06]
 ---
 

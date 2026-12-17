@@ -14,7 +14,7 @@ screens: [SCR-SHELL-02, SCR-HELP-01, SCR-HELP-02]
 flow: FL-HELP-01
 source: [SRC-16#p10, SRC-16#p11, SRC-16#p12]
 hash: a53ef6bc60ca
-pins: [definition@0.4.3, design@0.8.0]
+pins: [definition@0.4.6, design@0.8.14]
 ---
 
 G1: Use an unfamiliar tool correctly the first time.

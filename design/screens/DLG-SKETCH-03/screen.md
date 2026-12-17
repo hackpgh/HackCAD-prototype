@@ -11,7 +11,7 @@ over: SCR-SKETCH-01
 source: [SRC-15#p40, SRC-18#p7]
 maturity: draft
 hash: 4f43346a097b
-pins: [definition@0.4.5]
+pins: [definition@0.4.6, design@0.8.14]
 ---
 
 E1: Title | "These rules disagree" with a warning triangle | fixed

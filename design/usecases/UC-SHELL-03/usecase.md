@@ -14,7 +14,7 @@ screens: [SCR-SHELL-02, SCR-SHELL-03, SCR-SHELL-04, SCR-SHELL-05, DLG-SHELL-01]
 flow: FL-SHELL-03
 source: [SRC-15#p23, SRC-15#p35, SRC-16#p4, SRC-27#p25]
 hash: b398b74826fb
-pins: [definition@0.4.5, design@0.8.10]
+pins: [definition@0.4.6, design@0.8.14]
 ---
 
 G1: Reach the right tools without losing the place in the work.

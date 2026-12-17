@@ -10,7 +10,7 @@ serves: [F-TYPE-3, F-TYPE-1 (E2 I4), F-TYPE-4 (E9), F-VIEW-1 (E7 E8), F-APP-1 (E
 satisfies: [F-TYPE-3.AC1, F-TYPE-3.AC3, F-TYPE-3.AC4]
 source: [SRC-16#p2, SRC-16#p3, SRC-16#p4, SRC-16#p5, SRC-16#p6, SRC-16#p10, SRC-15#p35, SRC-34]
 hash: 3ff1d32f6c0d
-pins: [definition@0.4.5]
+pins: [definition@0.4.6, design@0.8.14]
 refs: [DLG-EXPORT-01, DLG-SHELL-01, SCR-HELP-01, SCR-HELP-02, SCR-HELP-03, SCR-SHELL-01, SCR-SHELL-03, SCR-SHELL-04, SCR-SHELL-05, SCR-SHELL-06]
 ---
 

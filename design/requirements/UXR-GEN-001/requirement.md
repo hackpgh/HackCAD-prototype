@@ -9,7 +9,7 @@ area: GEN
 serves: [F-APP-5, F-TYPE-3]
 source: [SRC-33, SRC-16#p4]
 hash: 10dcb950f432
-pins: [definition@0.4.3, design@0.8.0]
+pins: [definition@0.4.6, design@0.8.14]
 refs: [SCR-SHELL-02]
 ---
 

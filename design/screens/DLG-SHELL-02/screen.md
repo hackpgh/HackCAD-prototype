@@ -11,7 +11,7 @@ satisfies: [F-APP-2.AC2, F-APP-2.AC3]
 over: SCR-SHELL-01
 source: [SRC-15#p18, SRC-15#p57]
 hash: aed2a4ccdd2e
-pins: [definition@0.3.0]
+pins: [definition@0.4.6, design@0.8.14]
 ---
 
 E1: Text "HackCAD closed unexpectedly. Your work on ‹name› was kept" | the recovery data | one project at a time, the last one changed first; "untitled" when it has no name

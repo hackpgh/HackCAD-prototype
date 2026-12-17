@@ -10,7 +10,7 @@ serves: [F-APP-5]
 satisfies: [F-APP-5.AC5]
 source: [SRC-16#p8, SRC-16#p9, SRC-16#p35, SRC-18#p1]
 hash: 3924c0dc7499
-pins: [definition@0.4.3, design@0.8.0]
+pins: [definition@0.4.6, design@0.8.14]
 ---
 
 C1: Colours MUST keep one meaning: blue accent for selection and active tool, light blue for hover, red for errors, amber for warnings and for editing an earlier step, green for valid, violet only for reference overlays, orange for what a step changed, neutral grey for reference objects.
