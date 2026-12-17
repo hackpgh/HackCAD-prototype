@@ -15,6 +15,8 @@ For a slanted line, "above or below" means outside the line's bounding box; insi
 
 **Rationale.** The table follows SRC-18. One tool means that the member does not have to know the name of a dimension to place it.
 
+The field is the one value field of the app (R-PRM-006): "2 1/2 in", "=width/2" and a bare number in the unit of the project all arrive, and a text that is wrong keeps the field open with the reason under it.
+
 **Verification.** Each pick in the reference guide's table gives its dimension with the right value.
 
 - TC-1 (GoogleTest): Every row of the table.
@@ -22,3 +24,4 @@ For a slanted line, "above or below" means outside the line's bounding box; insi
 - TC-3 (Qt Test): Ghost, switch and value.
 - TC-4 (Qt Test): Nothing in common.
 - TC-5 (GoogleTest): Sizes above zero.
+- TC-6 (Qt Test): Names, formulas and units in the field.

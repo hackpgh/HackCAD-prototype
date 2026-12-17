@@ -10,7 +10,7 @@ order: 1
 source: [F-PRM-1.C1, F-PRM-1.C2, F-PRM-1.C7, F-PRM-1.AC1, F-PRM-1.AC2]
 constrained_by: [A-DOC-1, A-PRM-1]
 hash: 4ef07f778a84
-pins: [specification@0.5.0]
+pins: [specification@0.10.15]
 refs: [A-DOC-1, A-PRM-1]
 ---
 

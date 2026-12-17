@@ -12,7 +12,7 @@ constrained_by: [A-ASM-1, A-REND-1]
 design: [SCR-ASM-02.E1, SCR-ASM-02.E2, SCR-ASM-02.I2]
 requires: [R-ASM-004]
 hash: 15ce7489cbaa
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-ASM-1 MUST move each part along its joint's axis or face direction, in the reverse order of joining, so that at 100% no two parts' boxes overlap.

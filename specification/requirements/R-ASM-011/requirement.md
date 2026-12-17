@@ -12,7 +12,7 @@ constrained_by: [A-ASM-1, A-SOLV-1]
 design: [SCR-ASM-04.E1, SCR-ASM-04.E2, SCR-ASM-04.E3, SCR-ASM-04.E5, SCR-ASM-04.S1, SCR-ASM-04.S2]
 requires: [R-ASM-001]
 hash: affeb4a4b341
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-ASM-1 MUST offer centre on, concentric, distance, align (horizontal or vertical), equal spacing, symmetric, angle and lock position, between parts, or between a part and a face, edge or opening.

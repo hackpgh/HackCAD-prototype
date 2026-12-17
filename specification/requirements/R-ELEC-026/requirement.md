@@ -12,7 +12,7 @@ requires: [R-ELEC-011, R-ELEC-024, R-ELEC-025]
 constrained_by: [A-EVAL-1, A-ELEC-1, A-PROF-1, A-UI-1]
 design: [DLG-ELEC-03.E1, DLG-ELEC-03.E2, DLG-ELEC-03.E3, DLG-ELEC-03.E4, DLG-ELEC-03.E5, DLG-ELEC-03.E6, DLG-ELEC-03.E10, DLG-ELEC-03.S1, DLG-ELEC-03.S2, DLG-ELEC-03.S3, DLG-ELEC-03.I1, DLG-ELEC-03.I2, DLG-ELEC-03.I3]
 hash: 42305364a7e5
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-EVAL-1 MUST build from any board or mounting plate one Enclosure feature with two closed bodies, a base and a lid, both with the process print.

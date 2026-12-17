@@ -12,7 +12,7 @@ source: [F-HIST-3.AC3, F-HIST-3.AC4]
 constrained_by: [A-UI-1, A-REND-1, A-EVAL-1]
 design: [SCR-MODEL-02.E6, SCR-MODEL-02.I2, SCR-MODEL-02.I6, SCR-MODEL-03]
 hash: b9f1e6aff9d9
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MUST show an enlarged picture in the viewport's lower-right corner after a step has been hovered for 500 ms, and remove it when the pointer leaves the step and the picture.

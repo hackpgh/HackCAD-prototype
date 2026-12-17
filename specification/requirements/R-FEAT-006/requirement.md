@@ -12,7 +12,7 @@ source: [F-FEAT-1.AC6, F-FEAT-1.AC8]
 constrained_by: [A-KERN-1, A-EVAL-1, A-UI-1]
 design: [SCR-MODEL-13.E4, SCR-MODEL-13.E5, SCR-MODEL-13.E6, SCR-MODEL-13.E7, SCR-MODEL-13.S3]
 hash: fcc677d3ef93
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-EVAL-1 MUST sweep a closed profile along a path of connected lines, arcs, splines or edges, open or closed.

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.15 | 2026-12-16 | `ARCH.1`, `ARCH.2`, `REQ.APP`, `REQ.HIST`, `REQ.SKT` | specification audit (#178): the card, naming, rebuild, dimension values, file format and shell as built; test cases backfilled; suspects settled |
 | 0.10.14 | 2026-12-16 | `REQ.HIST` | Names, references, their repair and the corpus as they are built: the end faces keep the region as it was chosen, long lists become checksums, a guess never moves a sketch, opening a file changes nothing |
 | 0.10.13 | 2026-12-16 | `REQ.SKT` | The measured heights of R-SKT-031 TC-1 with three decimal places, as the app shows them |
 | 0.10.12 | 2026-12-16 | `ARCH.1`, `REQ.VIEW` | as built (#36): the labelled bottom view, with the front at its upper side, dotted outlines, dashed pockets, and no ghosts of an outdated model |

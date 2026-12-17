@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.10.13
+spec_version: 0.10.15
 status: draft
 updated: 2026-12-16
 page_id: REQ.SKT
@@ -511,9 +511,11 @@ This is one row in the rule list ("Position is locked to the origin") and one un
 
 **Requirement.** When a new size or rule cannot hold together with the ones already there, HackCAD finds the smallest group that disagrees and says so in one sentence with both values: "Width is 50, but the two halves are 30 + 30 = 60". For rules without a chain of lengths it reads, for example, "Line 1 is horizontal, but Line 1 and Line 2 are perpendicular and Line 2 is horizontal".
 
-Nothing in the sketch has changed at this point. The items are marked red, a card opens beside them, and the new rule waits. The view can still be turned and zoomed. Esc is the same as keeping the old value, and saving the project leaves the waiting rule out.
+Nothing in the sketch has changed at this point. The items are marked red, a card opens beside them, and the new rule waits in the card and as a row in the list; the document never holds it. The view can still be turned and zoomed. Esc is the same as keeping the old value, and saving the project leaves the waiting rule out.
 
 **Rationale.** SRC-15 states it plainly: "HackCAD never blocks silently" and "Nothing changes until one is chosen". The smallest group matters, because a list of every rule in the sketch explains nothing. Sometimes no single rule makes room, for example when an upright side of a rectangle is to be level; then the sentence names what stands against the new rule, and the card names everything that has to go.
+
+**Time.** The card opens when the whole search is done, and the window waits meanwhile. Over 440 random wishes on 11 sketches of 200 shapes (a fixed seed, the same on every system), 261 are clashes: together they take 44 s, which is 0.17 s on average, and 7 take over 1 s, 21 over 0.5 s and 1 over 3 s, the slowest 4.7 s. C8 is therefore met on average and not for the slowest clash, a frame of 544 rules whose whole solve takes 3 s by itself. Issue #177 stays open for it: showing the card at once with its first way and working out the rest beside the window is not built.
 
 **Verification.** The document's hash is the same before the clash and while the card is open.
 
@@ -521,6 +523,8 @@ Nothing in the sketch has changed at this point. The items are marked red, a car
 - TC-2 (GoogleTest): A clash of directions.
 - TC-3 (Qt Test): The card opens and Esc keeps the old.
 - TC-4 (GoogleTest): Saving with the card open.
+- TC-5 (GoogleTest): Time of the clashes of the test sketches.
+- TC-6 (Qt Test): The waiting rule is a row of the list.
 
 ---
 
@@ -536,6 +540,8 @@ Nothing in the sketch has changed at this point. The items are marked red, a car
 
 Hovering a button previews the result. The choice is one undo step, back to the sketch before the clash.
 
+Every way is solved before it is offered, so a way that is chosen cannot fail. Each clash offers at least one way, and at most 12 ways are tried; the others stay behind "Remove another rule instead". Where one way needs several rules to go, the button names every one of them.
+
 **Rationale.** The three choices are SRC-15's. Naming the rule that will be removed matters most, because a rule that vanishes unseen is the very problem the card exists to solve.
 
 **Verification.** Each choice is applied to the same clash, and the constraints and geometry are compared.
@@ -545,6 +551,7 @@ Hovering a button previews the result. The choice is one undo step, back to the 
 - TC-3 (GoogleTest): Make it a reference.
 - TC-4 (Qt Test): Preview and undo.
 - TC-5 (Qt Test): No reference for a rule without a number.
+- TC-6 (GoogleTest): Every way out is solved.
 
 ---
 
@@ -633,6 +640,8 @@ For a slanted line, "above or below" means outside the line's bounding box; insi
 
 **Rationale.** The table follows SRC-18. One tool means that the member does not have to know the name of a dimension to place it.
 
+The field is the one value field of the app (R-PRM-006): "2 1/2 in", "=width/2" and a bare number in the unit of the project all arrive, and a text that is wrong keeps the field open with the reason under it.
+
 **Verification.** Each pick in the reference guide's table gives its dimension with the right value.
 
 - TC-1 (GoogleTest): Every row of the table.
@@ -640,6 +649,7 @@ For a slanted line, "above or below" means outside the line's bounding box; insi
 - TC-3 (Qt Test): Ghost, switch and value.
 - TC-4 (Qt Test): Nothing in common.
 - TC-5 (GoogleTest): Sizes above zero.
+- TC-6 (Qt Test): Names, formulas and units in the field.
 
 ---
 
@@ -691,6 +701,8 @@ The sources say "unless you pick an edge". How an edge is told apart from the sl
 
 The right-click menu turns one kind into the other. A reference made driving keeps its present number; if that cannot hold together with the other rules, the conflict card opens. While something is dragged, the values that change are shown live.
 
+A size that the other sizes already give is placed as a reference at once, with a note in the hint bar that says so; Make driving on its menu is one choice and one undo step.
+
 **Rationale.** SRC-23 step 7 shows why references matter: the member sets the slope, and the rear height (4.96) is what follows from it.
 
 **Verification.** One sketch with all five states is read for its colours, its text and what each state enforces.
@@ -699,6 +711,7 @@ The right-click menu turns one kind into the other. A reference made driving kee
 - TC-2 (Qt Test): All five looks.
 - TC-3 (Qt Test): Editing in place.
 - TC-4 (GoogleTest): Change the kind.
+- TC-5 (Qt Test): A size that follows from the others.
 
 ---
 
@@ -996,6 +1009,7 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.13 | 2026-12-16 | as built (#24): the Dimension tool is usable; the menu, the keys, Esc, the units of labels and three decimal places in inches as the app shows them |
 | 0.10.9 | 2026-12-16 | as built (#20): projected edges, their links and what happens when a source is lost |
 | 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
@@ -1008,6 +1022,7 @@ If one side cannot be built, for example because the cut would break through, th
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.13 | 2026-12-16 | as built (#24): the Dimension tool is usable; the menu, the keys, Esc, the units of labels and three decimal places in inches as the app shows them |
 | 0.10.9 | 2026-12-16 | as built (#20): projected edges, their links and what happens when a source is lost |
 | 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.4 | 2026-12-15 | as built (#17): Constrain works, the filter keeps the marks of a conflict, the hint bar names the rules that fight, and the words of the list and the picker |

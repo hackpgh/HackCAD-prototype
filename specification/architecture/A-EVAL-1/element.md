@@ -2,18 +2,19 @@
 id: A-EVAL-1
 title: Feature evaluator and cache
 status: active
-version: 0.2.0
-rev: 0
+version: 0.10.15
+rev: 1
 page: ARCH.1
 slot: elements
 order: 3
 level: component
 realizes: [F-HIST-1, F-HIST-2, F-HIST-3, F-HIST-4, F-HIST-5, F-FEAT-1, F-FEAT-2, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-6, F-FEAT-7, F-FEAT-8, F-FEAT-9, F-FEAT-11, F-FEAT-12, F-SKT-9, F-PRM-4, F-MACH-2, F-MACH-3, F-MACH-4, F-MACH-5]
-hash: 8f0073feb2cb
+hash: 767fa0da6191
+refs: [A-DOC-1, A-FILE-1, A-KERN-1, A-NAME-1, A-PRM-1, A-SOLV-1]
 ---
 
 P1: provides: `rebuild(snapshot)` — full-quality shapes, names and per-feature status, as a cancellable job
-P2: provides: `preview(snapshot, feature, params)` — a coarse mesh of one edited feature against cached parents
+P2: provides: `preview(snapshot, feature, params)` — a coarse mesh of one edited feature against cached parents (not built yet)
 P3: provides: feature-type registry — type name, parameter schema, and the pure `evaluate` function
 P4: provides: `result(feature, revision)` — the cached shape, mesh, input hash and status after any history step
 P5: provides: feature report — ok, warning or failed, with a reason in plain words and the references that were lost or guessed

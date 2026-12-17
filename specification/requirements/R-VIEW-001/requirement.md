@@ -13,7 +13,7 @@ design: [SCR-SHELL-02.E7, SCR-SHELL-02.S8]
 requires: [R-APP-003]
 hash: fce993de44f5
 refs: [A-API-1, A-REND-1, A-UI-1]
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-REND-1 MUST draw into the native window handle of the Qt viewport through Dawn, with Metal on macOS, Direct3D 12 on Windows and Vulkan on Linux.

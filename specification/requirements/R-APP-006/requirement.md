@@ -13,6 +13,7 @@ design: [SCR-SHELL-01.S6, UC-SHELL-10.X2, UC-SHELL-10.X3]
 requires: [R-APP-005]
 hash: 3595078d3292
 refs: [A-FILE-1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-FILE-1 MUST upgrade an older file in memory by applying the pure functions `migrate_vN_to_vN+1` in order, from its format version to the current one.

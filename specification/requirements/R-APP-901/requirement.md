@@ -11,7 +11,7 @@ source: [ADR-2, SRC-17#p4, SRC-17#p7, SRC-15#p44]
 constrained_by: [A-BLD-1, A-UI-1]
 hash: 141b32d48a2c
 refs: [A-BLD-1, A-UI-1]
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-BLD-1 MUST provide `CMakePresets.json` with configure, build and test presets named `mac-arm64`, `linux-x64` and `win-x64`

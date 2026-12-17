@@ -12,7 +12,7 @@ requires: [R-ELEC-032]
 constrained_by: [A-XCH-1, A-MOT-1, A-ELEC-1, A-UI-1]
 design: [DLG-ELEC-05.E1, DLG-ELEC-05.E2, DLG-ELEC-05.E3, DLG-ELEC-05.E4, DLG-ELEC-05.E5, DLG-ELEC-05.S1, DLG-ELEC-05.S2, DLG-ELEC-05.I1, DLG-ELEC-05.I2, DLG-ELEC-05.A1]
 hash: c298acccac4d
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-XCH-1 MUST collect for each driven joint its steps per mm or per degree from A-MOT-1 (motor steps, microstepping and drive ratio), its travel limits, and its step, direction, enable and limit-switch pins from the netlist.

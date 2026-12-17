@@ -12,7 +12,7 @@ requires: [R-ELEC-008]
 constrained_by: [A-ELEC-1, A-PROF-1, A-UI-1]
 design: [SCR-ELEC-02.E6, SCR-ELEC-02.S2, DLG-ELEC-02.E3]
 hash: 835602034bb0
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-ELEC-1 MUST work out the cut width of a V-bit as tip width + 2 × depth × tan(half the bit angle), and of an end mill as its diameter.

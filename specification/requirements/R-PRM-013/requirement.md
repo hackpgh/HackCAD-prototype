@@ -12,7 +12,7 @@ constrained_by: [A-UI-1]
 requires: [R-PRM-012]
 design: [SCR-PARAM-04]
 hash: 4c2272f0631d
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MUST show a Condition row as the last row of every feature's panel, which offers Always, each yes/no parameter with = yes and = no, and New yes/no parameter.

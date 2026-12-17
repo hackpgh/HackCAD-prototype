@@ -2,31 +2,31 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.10.11 r6 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.10.15 r7 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
-A-DOC-1 | architecture | active | 0.3.4 r1 | ARCH.1 | Document store and command log
+A-DOC-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Document store and command log
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
-A-EVAL-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Feature evaluator and cache
-A-FILE-1 | architecture | active | 0.4.2 r1 | ARCH.1 | Project file format
+A-EVAL-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Feature evaluator and cache
+A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.3.3 r1 | ARCH.1 | Kernel adapter
 A-LIB-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Component library
 A-MOT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Motion links and studies
-A-NAME-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Persistent naming
+A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Parameter engine
 A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.10.12 r3 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
-A-SOLV-1 | architecture | active | 0.10.8 r5 | ARCH.1 | Sketch solver
+A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.10.7 r2 | ARCH.1 | Acceptance test harness
-A-UI-1 | architecture | active | 0.10.5 r3 | ARCH.1 | Qt desktop shell
+A-UI-1 | architecture | active | 0.10.15 r4 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
 A-XCH-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
@@ -42,18 +42,18 @@ M-BODY-1 | model | active | 0.2.0 r0 | ARCH.2 | Body
 M-CAM-1 | model | active | 0.3.0 r1 | ARCH.2 | Machine profile
 M-CAM-2 | model | active | 0.2.0 r0 | ARCH.2 | Job, setup and operation
 M-CAM-3 | model | active | 0.2.0 r0 | ARCH.2 | Cutting tool
-M-DOC-1 | model | active | 0.9.1 r3 | ARCH.2 | Document
+M-DOC-1 | model | active | 0.10.15 r4 | ARCH.2 | Document
 M-DRW-1 | model | active | 0.2.0 r0 | ARCH.2 | Drawing sheet
 M-ELEC-1 | model | active | 0.2.0 r0 | ARCH.2 | Electronic part and net
 M-ELEC-2 | model | active | 0.2.0 r0 | ARCH.2 | Board and breadboard layout
-M-FEAT-1 | model | active | 0.2.0 r0 | ARCH.2 | Feature
+M-FEAT-1 | model | active | 0.10.15 r1 | ARCH.2 | Feature
 M-LIB-1 | model | active | 0.2.0 r0 | ARCH.2 | Library component
 M-MOT-1 | model | active | 0.2.0 r0 | ARCH.2 | Motion link and study
 M-PART-1 | model | active | 0.2.0 r0 | ARCH.2 | Part
 M-PRM-1 | model | active | 0.9.1 r1 | ARCH.2 | Parameter
 M-PRM-2 | model | active | 0.2.0 r0 | ARCH.2 | Parameter set and variant
 M-PRT-1 | model | active | 0.2.0 r0 | ARCH.2 | Printer profile and plate
-M-SKT-1 | model | active | 0.10.1 r2 | ARCH.2 | Sketch
+M-SKT-1 | model | active | 0.10.15 r3 | ARCH.2 | Sketch
 M-STOCK-1 | model | active | 0.2.0 r0 | ARCH.2 | Stock material
 R-APP-001 | requirements | active | 0.3.4 r1 | REQ.APP | Every change is a versioned command
 R-APP-002 | requirements | active | 0.4.5 r2 | REQ.APP | Undo and redo without a limit
@@ -89,7 +89,7 @@ R-APP-904 | requirements | active | 0.3.2 r1 | REQ.APP | Every push builds and t
 R-APP-905 | requirements | active | 0.2.0 r0 | REQ.APP | Memory checks, coverage and comment reports
 R-APP-906 | requirements | active | 0.6.1 r2 | REQ.APP | Tutorial steps run as scripts in the real window
 R-APP-907 | requirements | active | 0.6.1 r2 | REQ.APP | Window pictures are compared with accepted baselines
-R-APP-908 | requirements | active | 0.2.0 r0 | REQ.APP | The core also builds for iPadOS and WebAssembly
+R-APP-908 | requirements | active | 0.10.15 r1 | REQ.APP | The core also builds for iPadOS and WebAssembly
 R-APP-909 | requirements | active | 0.2.0 r0 | REQ.APP | Speed is measured on every change
 R-APP-910 | requirements | active | 0.2.0 r0 | REQ.APP | Early releases are unsigned builds with an install note
 R-APP-911 | requirements | active | 0.2.0 r0 | REQ.APP | Fast start on the slowest supported computer
@@ -247,11 +247,11 @@ R-FEAT-033 | requirements | active | 0.2.0 r0 | REQ.FEAT | Close an opening with
 R-FEAT-034 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add a lip and groove to halves that are already split
 R-FEAT-035 | requirements | active | 0.2.0 r0 | REQ.FEAT | Combine bodies in a part
 R-HIST-001 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild from the first changed step, reusing cached results
-R-HIST-002 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild in the background and drop outdated jobs
+R-HIST-002 | requirements | active | 0.10.15 r2 | REQ.HIST | Rebuild in the background and drop outdated jobs
 R-HIST-003 | requirements | active | 0.10.11 r1 | REQ.HIST | Contain failures and keep the last good model
 R-HIST-004 | requirements | active | 0.10.14 r1 | REQ.HIST | Name faces and edges by how they were made
 R-HIST-005 | requirements | active | 0.10.14 r1 | REQ.HIST | Find each reference again after a rebuild, or say that it is a guess
-R-HIST-006 | requirements | active | 0.10.14 r1 | REQ.HIST | Repair a lost or likely reference
+R-HIST-006 | requirements | active | 0.10.15 r2 | REQ.HIST | Repair a lost or likely reference
 R-HIST-007 | requirements | active | 0.10.14 r1 | REQ.HIST | Test naming on a corpus of real models
 R-HIST-008 | requirements | active | 0.2.0 r0 | REQ.HIST | Show the history and roll it back
 R-HIST-009 | requirements | active | 0.2.0 r0 | REQ.HIST | Reorder and suppress steps
@@ -261,7 +261,7 @@ R-HIST-012 | requirements | active | 0.2.0 r0 | REQ.HIST | Enlarge a step and co
 R-HIST-013 | requirements | active | 0.2.0 r0 | REQ.HIST | Say which step is being edited and offer the way back
 R-HIST-014 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps built on an open sketch
 R-HIST-015 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps that made a face
-R-HIST-016 | requirements | active | 0.2.0 r0 | REQ.HIST | Show the finished part while its sketch is edited
+R-HIST-016 | requirements | active | 0.10.15 r1 | REQ.HIST | Show the finished part while its sketch is edited
 R-HIST-017 | requirements | active | 0.2.0 r0 | REQ.HIST | Rebuild on release when a part is heavy
 R-LIB-001 | requirements | active | 0.2.0 r0 | REQ.LIB | Store library parts as data only
 R-LIB-002 | requirements | active | 0.2.0 r0 | REQ.LIB | Find parts in the Library rail
@@ -353,15 +353,15 @@ R-SKT-019 | requirements | active | 0.2.0 r0 | REQ.SKT | Only the rules that fit
 R-SKT-020 | requirements | active | 0.2.0 r0 | REQ.SKT | Arrows show how free geometry can move
 R-SKT-021 | requirements | active | 0.2.0 r0 | REQ.SKT | The status bar names what is missing
 R-SKT-022 | requirements | active | 0.2.0 r0 | REQ.SKT | Lock position in one step
-R-SKT-023 | requirements | active | 0.10.8 r1 | REQ.SKT | A clash is explained before anything changes
-R-SKT-024 | requirements | active | 0.10.8 r1 | REQ.SKT | Three ways out of a clash
-R-SKT-025 | requirements | active | 0.10.8 r1 | REQ.SKT | Rules that are already implied are dropped
+R-SKT-023 | requirements | active | 0.10.15 r2 | REQ.SKT | A clash is explained before anything changes
+R-SKT-024 | requirements | active | 0.10.15 r2 | REQ.SKT | Three ways out of a clash
+R-SKT-025 | requirements | active | 0.10.15 r2 | REQ.SKT | Rules that are already implied are dropped
 R-SKT-026 | requirements | active | 0.10.9 r1 | REQ.SKT | Project edges and faces into a sketch, linked
 R-SKT-027 | requirements | active | 0.10.9 r1 | REQ.SKT | Projected geometry outlives its source
-R-SKT-028 | requirements | active | 0.2.0 r0 | REQ.SKT | One Dimension tool picks the kind from the clicks
+R-SKT-028 | requirements | active | 0.10.15 r1 | REQ.SKT | One Dimension tool picks the kind from the clicks
 R-SKT-029 | requirements | active | 0.2.0 r0 | REQ.SKT | All four angles are shown before one is placed
 R-SKT-030 | requirements | active | 0.2.0 r0 | REQ.SKT | Distances to a slot go to its centre line
-R-SKT-031 | requirements | active | 0.10.13 r1 | REQ.SKT | Driving and reference dimensions
+R-SKT-031 | requirements | active | 0.10.15 r2 | REQ.SKT | Driving and reference dimensions
 R-SKT-032 | requirements | active | 0.2.0 r0 | REQ.SKT | Dimensions are laid out like a technical drawing
 R-SKT-033 | requirements | active | 0.2.0 r0 | REQ.SKT | Guided and Standard dimension labels
 R-SKT-034 | requirements | active | 0.2.0 r0 | REQ.SKT | Corner groups: one value for many corners

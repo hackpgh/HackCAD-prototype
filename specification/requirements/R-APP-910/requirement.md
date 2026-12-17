@@ -11,7 +11,7 @@ source: [A-BLD-1.P5, ADR-5.C2, SRC-29#p2, SRC-29#p8]
 constrained_by: [A-BLD-1, A-UI-1]
 requires: [R-APP-904]
 hash: 66d4105d8c48
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-BLD-1 MUST build release packages with the three desktop presets when a tag `v<major>.<minor>.<patch>` is pushed

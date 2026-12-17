@@ -1,8 +1,8 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.8.6
+spec_version: 0.10.15
 status: draft
-updated: 2026-12-15
+updated: 2026-12-16
 page_id: REQ.APP
 ---
 
@@ -472,6 +472,10 @@ If there is no baseline yet, the step does not fail for that reason; it is liste
 
 **Verification.** CI produces both builds and runs the tests on both; a small Swift program calls the C interface from the framework.
 
+**As built** (#158). Under Node the `wasm` build cannot start a second program, so three tests, `session.a_second_window_is_not_a_crash`, `session.killed_at_a_random_moment` and `files.a_killed_save_harms_nothing`, are skipped there and named in the summary; C3 is met for the others. Whether C3 may except them is not decided. Two tests fail under Node on a Mac only, since macOS answers the deletion of a folder differently from Linux; GitHub has not run the job yet. The requirement stays partial.
+
+- TC-4 (Python): The summary names what failed or was skipped.
+
 ---
 
 ### R-APP-909 — Speed is measured on every change
@@ -580,6 +584,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-2 says how the time is measured, that a blocking copy is noticed, and that the simulator does not judge times; as built (#161): TC-4 has a server that answers only after the checks, the best of up to 5 rounds, and sending that holds up the window on purpose |
 | 0.6.1 | 2026-12-14 | as built (#10): the stuck-step test shortens the wait and checks the 30 s default; Create's action is disconnected in a test, not a separate build; as built (#10): a step also fails when more than 64 pixels of one 32 x 32 square differ, so a moved button is caught; a baseline taken with another Qt, graphics device or font is not comparable (C9, TC-5); TC-2 compares with an empty view; the text cursor does not blink. CR-1 holds most of this under the summary meant for R-APP-906 |
 | 0.6.0 | 2026-12-14 | as built (#149): the project view also gives the type in use and the precision; each view has query:/view: entries in the schema, so a new view keeps the schema version |
@@ -592,6 +597,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.6 | 2026-12-15 | as built (#161): TC-2 says how the time is measured, that a blocking copy is noticed, and that the simulator does not judge times; as built (#161): TC-4 has a server that answers only after the checks, the best of up to 5 rounds, and sending that holds up the window on purpose |
 | 0.6.1 | 2026-12-14 | as built (#10): the stuck-step test shortens the wait and checks the 30 s default; Create's action is disconnected in a test, not a separate build; as built (#10): a step also fails when more than 64 pixels of one 32 x 32 square differ, so a moved button is caught; a baseline taken with another Qt, graphics device or font is not comparable (C9, TC-5); TC-2 compares with an empty view; the text cursor does not blink. CR-1 holds most of this under the summary meant for R-APP-906 |
 | 0.6.0 | 2026-12-14 | as built (#149): the project view also gives the type in use and the precision; each view has query:/view: entries in the schema, so a new view keeps the schema version |
 | 0.5.0 | 2026-12-14 | audit 1 (#146): hc_save and hc_open use the .hackcad file; R-APP-003 prose |

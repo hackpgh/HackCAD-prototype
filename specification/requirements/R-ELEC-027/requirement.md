@@ -12,7 +12,7 @@ requires: [R-ELEC-026]
 constrained_by: [A-EVAL-1, A-ELEC-1, A-UI-1]
 design: [DLG-ELEC-03.E7, DLG-ELEC-03.E8, DLG-ELEC-03.E9, DLG-ELEC-03.S4, DLG-ELEC-03.A1]
 hash: 25af1704e497
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-EVAL-1 MUST cut an opening for each port whose front lies within 3 mm of the inside of a wall it faces, with the port's shape made 1 mm larger on every side.

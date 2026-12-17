@@ -12,7 +12,7 @@ constrained_by: [A-PRT-1, A-DOC-1, M-PRT-1]
 design: [SCR-PRINT-01.E4, SCR-PRINT-01.E5, SCR-PRINT-01.S4, SCR-PRINT-01.I4, SCR-PRINT-01.I5]
 requires: [R-PRT-003, R-PRT-004, R-PRT-006]
 hash: ba72dca014f3
-pins: [specification@0.5.0]
+pins: [specification@0.10.15]
 ---
 
 C1: A-PRT-1 MUST place every copy of every printed body, in its quantity, on plates of the chosen printer, with at least 5 mm between bodies and 5 mm to the edge of the bed.

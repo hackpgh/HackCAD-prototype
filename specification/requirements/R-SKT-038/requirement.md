@@ -11,7 +11,7 @@ source: [F-SKT-10.C1, F-SKT-10.AC1]
 constrained_by: [A-DOC-1, A-REND-1, A-UI-1]
 design: [SCR-SKETCH-06.E1, SCR-SKETCH-06.E2, SCR-SKETCH-06.E3, SCR-SKETCH-06.S1, SCR-SKETCH-06.S2, SCR-SKETCH-06.I2]
 hash: 9c50f61f1c49
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MUST list every sketch of the project in a Sketches tab beside the model tree, with a thumbnail, its name, its part and its use count.

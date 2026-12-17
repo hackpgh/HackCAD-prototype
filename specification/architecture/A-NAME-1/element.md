@@ -2,14 +2,15 @@
 id: A-NAME-1
 title: Persistent naming
 status: active
-version: 0.2.0
-rev: 0
+version: 0.10.15
+rev: 1
 page: ARCH.1
 slot: elements
 order: 5
 level: component
 realizes: [F-HIST-2, F-SKT-1, F-SKT-6]
-hash: da6e64cc1fd7
+hash: 1375e86d53ba
+refs: [A-KERN-1]
 ---
 
 P1: provides: `name(operation history, feature)` — a generator-path name for every new or changed face and edge

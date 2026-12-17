@@ -12,7 +12,7 @@ constrained_by: [A-XCH-1, A-KERN-1, A-DOC-1]
 design: [DLG-EXPORT-04, UC-EXPORT-05, FL-EXPORT-03]
 requires: [R-APP-004]
 hash: f5e7d2beecd2
-pins: [specification@0.5.0]
+pins: [specification@0.10.15]
 ---
 
 C1: A-XCH-1 MUST read STEP AP203, AP214 and AP242 files and convert their units, so that sizes are true in any project.

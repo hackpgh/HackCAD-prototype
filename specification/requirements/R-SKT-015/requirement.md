@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-005]
 design: [SCR-SKETCH-01.E1, SCR-SKETCH-01.E2, SCR-SKETCH-01.E3, SCR-SKETCH-01.I1, SCR-SKETCH-01.I2, SCR-SKETCH-01.S1, SCR-SKETCH-01.A3, UXR-SKETCH-002]
 hash: 8e8d10f66e48
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MUST open sketch mode when S is pressed or Sketch is clicked with a planar face or a plane selected, and ask for a face or plane in the hint bar when nothing is selected.

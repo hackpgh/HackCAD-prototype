@@ -12,7 +12,7 @@ source: [F-LIB-1.AC4, F-LIB-1.AC5, F-LIB-1.C5]
 constrained_by: [A-LIB-1, A-UI-1, M-LIB-1]
 design: [SCR-LIB-01.E7, DLG-LIB-03]
 hash: f09001a9b00b
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-LIB-1 MUST ship a Router bases shelf with bases and insert plates by maker and model, each with plate size, hole pattern, screw size, centre opening and source.

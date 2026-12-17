@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-REND-1]
 design: [SCR-SHELL-06.E6, SCR-SHELL-09.S3]
 requires: [R-VIEW-009]
 hash: 17a3ed2e154f
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MAY offer in the View menu "Show print colours" and "Show materials", one of which is always on.

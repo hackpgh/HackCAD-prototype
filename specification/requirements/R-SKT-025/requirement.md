@@ -2,16 +2,16 @@
 id: R-SKT-025
 title: Rules that are already implied are dropped
 status: active
-version: 0.10.8
-rev: 1
+version: 0.10.15
+rev: 2
 page: REQ.SKT
 slot: reqs
 order: 25
-source: [F-SKT-5.C4, F-SKT-5.AC3]
+source: [F-SKT-5.C4, F-SKT-5.AC3, F-SKT-8.AC9]
 constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-023]
 design: [UXR-SKETCH-003.C1, UXR-SKETCH-003.C2, FL-SKETCH-02]
-hash: a958410a8f5d
+hash: aefa21f25c0f
 pins: [specification@0.10.1]
 refs: [A-DOC-1, A-SOLV-1, A-UI-1]
 ---

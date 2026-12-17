@@ -10,7 +10,7 @@ order: 11
 source: [F-VIEW-7.AC1, F-VIEW-7.AC2, F-VIEW-7.AC3, F-VIEW-7.AC4, F-VIEW-7.C1, F-VIEW-7.C2, F-VIEW-7.C3, SRC-18#p28]
 constrained_by: [A-KERN-1, A-API-1]
 hash: 73bd7040eaff
-pins: [specification@0.5.0]
+pins: [specification@0.10.15]
 ---
 
 C1: A-KERN-1 MUST return for two picked vertices, edges, faces or sketch curves the smallest distance between them, the nearest point on each, and the difference along X, Y and Z, calculated on the exact geometry and not on the display mesh.

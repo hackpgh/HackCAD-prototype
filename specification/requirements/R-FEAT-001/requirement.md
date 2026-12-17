@@ -11,7 +11,7 @@ source: [F-FEAT-1.AC1]
 constrained_by: [A-KERN-1, A-EVAL-1, A-API-1, ADR-2, ADR-3]
 hash: c111319dad81
 refs: [A-API-1, A-KERN-1]
-pins: [specification@0.5.0]
+pins: [specification@0.10.15]
 ---
 
 C1: A-KERN-1 MUST extrude a closed planar profile, with any number of holes, by a distance greater than 0 along a direction that is not parallel to its plane, into one closed solid.

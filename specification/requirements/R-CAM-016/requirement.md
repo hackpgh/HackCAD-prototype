@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-HELP-1]
 design: [SCR-CAM-02.E1, UXR-CAM-002.C1, UXR-CAM-002.C2, UXR-CAM-002.V1]
 requires: [R-CAM-009]
 hash: c8d9cc93d4dc
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-HELP-1 MUST hold one sentence of at most 90 characters for each of: Face, Pocket, Contour, Drill, Peck drill, Spot, Bore, Tap, Countersink, Engrave, V-carve, Relief rough, Relief finish, Isolation and Outline.

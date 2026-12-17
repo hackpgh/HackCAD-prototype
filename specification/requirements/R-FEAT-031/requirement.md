@@ -12,7 +12,7 @@ source: [F-FEAT-12.AC4, F-FEAT-12.C2, F-FEAT-12.C6]
 constrained_by: [A-EVAL-1, A-KERN-1, A-PROF-1, A-UI-1]
 design: [SCR-MODEL-15.E2, SCR-MODEL-15.S1, SCR-MODEL-15.S2]
 hash: 81bde08ff456
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-EVAL-1 MUST join two bodies that lie side by side by a strip of the given thickness over the gap between them, along the whole shared edge or a given width.

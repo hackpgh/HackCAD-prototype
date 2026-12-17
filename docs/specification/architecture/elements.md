@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.12
+spec_version: 0.10.15
 status: draft
 updated: 2026-12-16
 page_id: ARCH.1
@@ -142,6 +142,8 @@ The functions are declared in one header, `hackcad/hc_api.h`, and start with `hc
 
 Commands that only change intent return at once. Geometry is computed on the core's worker threads and announced later by events, so a shell polls events from its own loop, when the core has woken it, and never waits inside a call. Shapes, meshes and measures change for the caller only with those events. The contract tests call these functions directly and check every command and event against the schema (SRC-15#p59).
 
+**As built.** `include/hackcad/` holds the header; `hc_wait_rebuild` and `hc_on_rebuild` are for callers that have no window or that must be woken. Views are the read-only JSON queries behind `hc_query`, for instance `sketch_clash` and `sketch_rule` for conflicts, `rebuild` for the state of the steps and `sketch_face` and `sketch_projection`, which are refused at once while a rebuild runs.
+
 **Level.** component · **Realizes.** F-APP-1, F-APP-2
 
 | | Statement |
@@ -201,6 +203,8 @@ A command names its type and arguments, is checked, then applied as a whole or n
 
 Readers get an immutable snapshot of the document at a revision. That is what lets the evaluator work on another thread while the user keeps editing. The modules (woodworking, electronics, CAM and so on) register their own commands here, which is how every tool stays available in every project type (SRC-15#p45).
 
+**As built.** The document is `src/core/document.*` with the commands of `src/core/commands.cpp`, of `params/`, of `sketch/` and of `attach/`, each module offering a table `commands()` to the registry; a command that refuses leaves nothing behind, and a command can carry `remove` or `measure` to settle a clash of a sketch in the same step (R-SKT-024). Names of faces and edges are stored with each reference as the name and a fingerprint, and a repair command replaces or confirms them in one undo step (R-HIST-006).
+
 **Level.** component · **Realizes.** F-APP-1, F-APP-2, F-TYPE-1, F-HIST-1, F-FAB-1, F-SKT-10, F-SKT-11
 
 | | Statement |
@@ -230,12 +234,14 @@ There are two kinds of job. A preview job evaluates only the feature being edite
 
 The built-in feature types live here: sketch-based solids, fillets, holes, patterns, fits, decoration, print features and casting states. Other modules register more types through the same interface. The cached result of every step also feeds the History bar pictures and the "final result while sketching" view.
 
+**As built** (#27, #28). `src/core/eval` has the cache (`cache.*`, at most 512 MB), the hash of a step (`key.*`), the plan from a document to bodies and steps (`plan.*`), the registry of step types and the guard that turns an exception into a failure of that step (`steps.*`), the evaluator (`evaluator.*`) and the thread with its jobs (`worker.*`). Only one kind of job exists: the rebuild from the first changed step. The preview job, the pictures of the History bar and the fillet, hole and pattern types are not built; no step of a document yet takes a reference of a part except sketches (R-HIST-006). A step that fails keeps its settings and the last good shape of its body.
+
 **Level.** component · **Realizes.** F-HIST-1, F-HIST-2, F-HIST-3, F-HIST-4, F-HIST-5, F-FEAT-1, F-FEAT-2, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-6, F-FEAT-7, F-FEAT-8, F-FEAT-9, F-FEAT-11, F-FEAT-12, F-SKT-9, F-PRM-4, F-MACH-2, F-MACH-3, F-MACH-4, F-MACH-5
 
 | | Statement |
 |---|---|
 | P1 | provides: `rebuild(snapshot)` — full-quality shapes, names and per-feature status, as a cancellable job |
-| P2 | provides: `preview(snapshot, feature, params)` — a coarse mesh of one edited feature against cached parents |
+| P2 | provides: `preview(snapshot, feature, params)` — a coarse mesh of one edited feature against cached parents (not built yet) |
 | P3 | provides: feature-type registry — type name, parameter schema, and the pure `evaluate` function |
 | P4 | provides: `result(feature, revision)` — the cached shape, mesh, input hash and status after any history step |
 | P5 | provides: feature report — ok, warning or failed, with a reason in plain words and the references that were lost or guessed |
@@ -287,6 +293,8 @@ References in the document store these names. After a rebuild the resolver first
 
 Names are built from the operation history the kernel adapter returns. OCCT's own naming framework is not used, because HackCAD's names must also work without a kernel-specific document.
 
+**As built** (#28). `src/core/naming` has the scheme of names and its versions (`scheme.*`), the names of faces, edges and corners (`names.*`), the reference with its fingerprint and the three answers found, likely and lost (`reference.*`), what a file stores (`stored.*`) and the words of the cards (`words.*`). A likely match is flagged and changes nothing until a member accepts it; two parts about equally alike are lost. The score is 0.40 neighbours, 0.25 direction, 0.25 position and 0.10 size; likely needs at least 0.80 and 0.10 above the second. On the corpus of 51 models and 249 edits 1,051 references were right, 1 marked and 2 lost, and none was wrong; the corpus has to grow to 200 models and the tutorials for 1.0.
+
 **Level.** component · **Realizes.** F-HIST-2, F-SKT-1, F-SKT-6
 
 | | Statement |
@@ -312,7 +320,7 @@ The component is stateless: a sketch and a drag target go in, positions and a re
 
 Solving a whole sketch and finding what is free or in conflict are PlaneGCS's own. A drag step is not: PlaneGCS with a temporary drag rule solves densely and is too slow for a frame. A drag first meets the rules with the point pinned where the pointer is, using a sparse least-change Newton step over PlaneGCS's own rule errors and gradients; where the pointer is out of reach, it moves the point as near to the pointer as the rules allow, by steps along the rules followed by the same Newton step back onto them; only where both fail does it fall back to PlaneGCS with a temporary drag rule.
 
-**As built.** The solver is in `src/core/sketch`: `solver.cpp` (solve, free directions, drag), `gcs_model.h` and `gcs_model.cpp` (a sketch as PlaneGCS works on it: solving, dragging and the checks of a result), `gcs_rules.*` (what each constraint type becomes, in one place: a type has an enumerator, a name and a `case`, and a type left out does not compile) `freedom.cpp` and `missing.cpp` (what is free of each shape, and what is still missing); these are the only files that know PlaneGCS and Eigen. The same folder holds what a sketch needs besides solving: drawing of shapes, suggestions while drawing, the editing commands (fillet, offset, trim, mirror, spline points), regions and the saved form. Conflicts are listed by PlaneGCS as the rules that disagree or repeat; explaining them with fixes, and the placement of parts, wait for their stages.
+**As built.** The solver is in `src/core/sketch`: `solver.cpp` (solve, free directions, drag), `gcs_model.h` and `gcs_model.cpp` (a sketch as PlaneGCS works on it: solving, dragging and the checks of a result), `gcs_rules.*` (what each constraint type becomes, in one place: a type has an enumerator, a name and a `case`, and a type left out does not compile) `freedom.cpp` and `missing.cpp` (what is free of each shape, and what is still missing); these are the only files that know PlaneGCS and Eigen. The same folder holds what a sketch needs besides solving: drawing of shapes, suggestions while drawing, the editing commands (fillet, offset, trim, mirror, spline points), regions and the saved form. `clash.cpp` explains a new or changed rule that cannot hold: it halves the rules until the fewest that still clash are left (QuickXplain), names them in one sentence, and solves each way out before it is offered; a large sketch is judged first by what lies near the rule and by the rules that its sparse equations blame, with `solve_patiently()` for far starts. `lock_position.cpp`, `fits.cpp`, `dimensions.cpp`, `measure.cpp`, `sizes.cpp` and `standing.cpp` give Lock position, the rules that fit a selection, the dimension that a pick gives and what it measures, formulas for sizes, and what a sketch still needs. The search remembers nothing from an earlier one, so a card is the same in any order. Over 440 wishes on 11 sketches the clashes take 0.17 s on average and one, the frame of 544 rules, takes 4.7 s, so K5 is met on average only. The placement of parts waits for its stage.
 
 **Level.** component · **Realizes.** F-SKT-1, F-SKT-2, F-SKT-3, F-SKT-4, F-SKT-5, F-SKT-6, F-SKT-7, F-SKT-8, F-ASM-4
 
@@ -324,10 +332,12 @@ Solving a whole sketch and finding what is free or in conflict are PlaneGCS's ow
 | P4 | provides: refusal of a constraint that does not fit its entities, and auto-constraint suggestions while drawing |
 | P5 | provides: rigid 2D placement — parts as bodies with constraints, and their free directions (not built yet) |
 | P6 | provides: the sketch editing that needs the solver — fillet, offset, trim and extend, mirror and splines |
+| P7 | provides: lock position — the rules that hold the shapes of a selection where they are, adding only what is missing, and the dimension that a pick gives, with the size that a reference dimension measures |
 | K1 | A drag step of a sketch with 200 entities SHOULD finish in under 16 ms at the 95th percentile |
 | K2 | When no solution exists the solver MUST return the original positions unchanged |
 | K3 | The same sketch and drag MUST give the same result within 1e-6 mm |
 | K4 | PlaneGCS MUST be built as a separate shared library on the desktop, and its types MUST NOT leave this element |
+| K5 | The conflict report of a new rule SHOULD be complete within 3 s, and within 0.2 s on average, for the sketches of 200 shapes of the test corpus; it MUST name the same rules and the same ways whatever was asked before |
 
 ---
 
@@ -365,6 +375,8 @@ The journal is a separate file that receives each committed command as it happen
 
 The sources name no JSON or zip library. Assumed: a small JSON reader and writer in the core, since stable order and unknown fields need one anyway, and zlib (already pulled in by lib3mf) for the zip.
 
+**As built** (#28). The format of this HackCAD is version 2: version 1 added the project type and told inch fractions from decimal inches; version 2 adds `naming`, the version of the rules by which parts are named, to the manifest, and a `seen` fingerprint beside each stored reference. A change of the rules for names needs a step of its own in `src/core/naming/scheme.*` and one in the format. A file of a newer HackCAD opens only after the member agrees, and keeps what it has that is new.
+
 **Level.** component · **Realizes.** F-APP-1, F-APP-2
 
 | | Statement |
@@ -374,12 +386,14 @@ The sources name no JSON or zip library. Assumed: a small JSON reader and writer
 | P3 | provides: journal — append a command, list the commands since a save, and clear |
 | P4 | provides: shape cache — store and fetch a shape by its input hash; not built, it comes with A-EVAL-1 |
 | P5 | provides: JSON reader and writer with stable key order and unknown fields kept |
+| P6 | provides: the version of the rules for names (`naming` in the manifest) and the step that turns the stored names of an older rule into those of this one, for the document and for each line of the journal |
 | K1 | Saving MUST write a temporary file and then replace the target, so a crash never leaves a half-written project |
 | K2 | Saving an unchanged document twice MUST give byte-identical JSON |
 | K3 | Unknown fields MUST be preserved on save at every level of the document |
 | K4 | A file with a newer format version MUST open only after the member confirms, and MUST keep its format version and everything unknown when it is saved |
 | K5 | Deleting the shape cache from a file MUST NOT change the model it opens as |
 | K6 | Reading a damaged or hostile file MUST end in an error message, never in a crash or a write outside the project |
+| K7 | An older file MUST open with every reference whole: a file of format version 1 gains the rules of version 2 on opening, and its stored names are upgraded step by step |
 
 ---
 
@@ -789,6 +803,8 @@ Things that belong to the operating system also live here: file dialogs, the cre
 
 What a feature adds to the window is a mode: one class that answers what the hint bar and the properties panel say while it works, which bar it brings, what Esc does for it and what it adds to the search and the menus, and one line where the window builds its modes. The window and its frame ask whichever modes are registered, and a mode that goes away takes itself off the window, so a new feature changes none of the window's own code.
 
+The cards (P9) are the conflict card (`sketch_clash_card.*`, R-SKT-023 and R-SKT-024), the repair card (`repair_card.*`, `repair_mode.*`, R-HIST-006) and the strip with its Fix button (`rebuild_mode.*`, R-HIST-003); the label of the bottom view and its ghosts of the top come from `bottom_view.*` (R-VIEW-004), whose search runs on a thread of its own and whose result is dropped when the scene has changed since. The model that the shell shows is held by `project.*`, which alone copies what the core's events say; the core's rebuild thread wakes it with `hc_on_rebuild`, and the window reads the events on its own thread.
+
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
 
 | | Statement |
@@ -801,6 +817,7 @@ What a feature adds to the window is a mode: one class that answers what the hin
 | P6 | provides: sketch drawing and editing — the sketch bar, tools, typed sizes, hint bar messages and the lost-face banner, turned into sketch commands |
 | P7 | provides: parameters panel and `=name` value fields, settings (theme, interface scale, units, repository of tester reports) and the report form with its token handling |
 | P8 | provides: modes of the workspace — each mode (the open sketch, the parameters panel, and those that later issues add) says for itself what the hint bar and the properties panel show, which bar it has, what Esc does for it and what it adds to the search and the menus; the window asks the registered modes and names none of them |
+| P9 | provides: cards at the model — the conflict card of a rule that cannot hold, the repair card of a step with a lost or likely reference, the strip above the 3D view that says which step could not be built, and the label of the bottom view; each is placed beside what it talks about, leaves the camera free and answers to the keyboard |
 | U1 | uses A-API-1 — commands, events and queries |
 | U2 | uses A-REND-1 — the viewport and off-screen pictures |
 | K1 | The shell MUST reach the core only through the C interface; it MUST NOT include a core or kernel header |
@@ -808,6 +825,7 @@ What a feature adds to the window is a mode: one class that answers what the hin
 | K3 | The shell MUST work without a network and MUST NOT send anything without the user asking |
 | K4 | Every user-visible string MUST be translatable, and every control MUST have an object name and an accessible name |
 | K5 | Qt MUST be linked dynamically, using only modules available under the LGPL |
+| K6 | A result of work that the shell has started on a thread of its own MUST be shown only when no newer request has been made since and it still belongs to what is on screen; no widget MUST be touched from that thread |
 
 ---
 
@@ -918,6 +936,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
@@ -936,6 +955,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |
 | 0.10.7 | 2026-12-16 | as built: how a screen is opened by the tests that look at all screens is registered in one file per screen (#171) |

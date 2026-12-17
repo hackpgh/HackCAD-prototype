@@ -4,6 +4,9 @@ The member can use the closest match, pick another element, or remove the item f
 
 A repair stores the new name and description, rebuilds from that step, and is one undo step. Deleting a step that others use is allowed after HackCAD has named those steps; their references then become likely or lost like any other. Lost and likely references are saved with the project and look the same after reopening.
 
+**As built** (#28). The card DLG-MODEL-01 is a card at the lower left of the 3D view, opened by Fix in the strip above the view, by the count in the status bar or by the command search. It has Use this one (or Looks right), Pick another, Keep its shape for a projected shape, Edit and Suppress, which are disabled with the reason while no panel or no switch exists, and Undo. All of it works with the keyboard. Not built yet: C1 and C4 for modelling steps, which have no references in a document before #40; C5 does not check that a picked part exists before the step; C7, since no command of the window deletes a step (#32); C9 shows the whole model while picking, not the part before the step (#32).
+
 **Rationale.** The sources ask for a repair that re-picks a lost reference with the closest match highlighted (SRC-16#p14, SRC-15#p61) and for a sketch that is flagged, not deleted, when its face disappears (SRC-15#p45). Keeping the sketch usable on its last plane follows from that and is marked, never silent.
 
 **Verification.** A part is broken on purpose and repaired in each way; the file is saved and reopened in the broken state.
+- TC-7 (Qt Test): The card shows the candidates and changes nothing.

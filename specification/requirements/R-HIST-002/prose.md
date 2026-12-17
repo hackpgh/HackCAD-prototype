@@ -4,6 +4,8 @@ The results change only when the caller fetches the events or waits, so the numb
 
 Saving, undoing, switching workspaces and closing need no rebuild. A save writes the document, which is complete at every moment. Closing the app waits for the step in progress, because a thread inside the kernel cannot be ended safely.
 
+**While a sketch is dragged** (as built, #27). Each move of the pointer is one `drag_sketch` command, which is solved at once, so the sketch follows the pointer at every frame. If a step uses the sketch, the command starts a job and the next move stops it before its next step; nothing waits for the pointer to be let go, and no outdated result is shown. The model of the shell does not change meanwhile, and the window answers all the time. Waiting 150 ms for a pause, and rebuilding only when the pointer is let go when a part is heavy, are R-HIST-016 and R-HIST-017, which are not built.
+
 **Rationale.** Dragging produces many edits a second. Only the last one matters, and showing half-finished results would look like a broken model (SRC-15#p42, SRC-15#p45).
 
 **Verification.** A test sends 50 edits in quick succession and looks at the events and the published models. Steps are held by the test, not by a clock, so that slow machines give the same result.

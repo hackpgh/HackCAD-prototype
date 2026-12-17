@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-REND-1]
 design: [SCR-SHELL-10, UC-SHELL-11, UXR-SHELL-003.C2]
 requires: [R-VIEW-011, R-VIEW-004]
 hash: 0e90087d6f24
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MUST start Measure from the toolbar, from View ▸ Measure, from command search and with Shift+M, in the Model and Assembly workspaces and while a sketch is open.

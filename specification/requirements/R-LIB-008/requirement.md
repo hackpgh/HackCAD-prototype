@@ -12,7 +12,7 @@ source: [F-LIB-3.AC3, F-LIB-3.AC1, F-LIB-3.C2]
 constrained_by: [A-LIB-1, A-PROF-1, A-UI-1]
 design: [DLG-LIB-04.E1, DLG-LIB-04.E2, DLG-LIB-04.E3, DLG-LIB-04.E4, DLG-LIB-04.S1, DLG-LIB-04.S2, DLG-LIB-04.I1, SCR-LIB-01.S5]
 hash: 5c86fd591ccf
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-LIB-1 MUST put a part sent to the space library into its folder for requests, and show it only to its owner ("Waiting for approval") and to the admin.

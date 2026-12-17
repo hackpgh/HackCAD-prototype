@@ -11,7 +11,7 @@ source: [F-APP-2.C1, F-APP-1.C2, SRC-15#p45]
 constrained_by: [A-DOC-1, M-DOC-1]
 hash: 6b65455ecde4
 refs: [A-DOC-1]
-pins: [specification@0.10.0]
+pins: [specification@0.10.15]
 ---
 
 C1: A-DOC-1 MUST change a document only by executing a command; every committed command is one entry in the document's command log.

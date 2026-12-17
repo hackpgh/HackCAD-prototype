@@ -12,7 +12,7 @@ constrained_by: [A-DRW-1, A-UI-1, M-DRW-1]
 design: [DLG-WOOD-02.E1, DLG-WOOD-02.E2, DLG-WOOD-02.E3, DLG-WOOD-02.E4, DLG-WOOD-02.E5, DLG-WOOD-02.S1, DLG-WOOD-02.I2, DLG-WOOD-02.A1, DLG-WOOD-02.I1]
 requires: [R-WOOD-013, R-DRW-001]
 hash: 080d1d2fab1d
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-DRW-1 MUST draw the full profile at 1:1 with its centre line, a mark and number at every station, and the square part where there is one.

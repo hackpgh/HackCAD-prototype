@@ -12,6 +12,7 @@ constrained_by: [A-DRW-1, A-NAME-1, M-DRW-1]
 design: [SCR-DRAW-01.E8, SCR-DRAW-01.S6]
 requires: [R-DRW-004]
 hash: ab99815bcb2d
+pins: [specification@0.10.15]
 ---
 
 C1: A-DRW-1 MUST let a face or the axis of a cylinder be a datum, lettered A, B, C and on in order, skipping I, O and Q, each letter used once per part.

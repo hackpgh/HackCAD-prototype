@@ -2,6 +2,8 @@
 
 The right-click menu turns one kind into the other. A reference made driving keeps its present number; if that cannot hold together with the other rules, the conflict card opens. While something is dragged, the values that change are shown live.
 
+A size that the other sizes already give is placed as a reference at once, with a note in the hint bar that says so; Make driving on its menu is one choice and one undo step.
+
 **Rationale.** SRC-23 step 7 shows why references matter: the member sets the slope, and the rear height (4.96) is what follows from it.
 
 **Verification.** One sketch with all five states is read for its colours, its text and what each state enforces.
@@ -10,3 +12,4 @@ The right-click menu turns one kind into the other. A reference made driving kee
 - TC-2 (Qt Test): All five looks.
 - TC-3 (Qt Test): Editing in place.
 - TC-4 (GoogleTest): Change the kind.
+- TC-5 (Qt Test): A size that follows from the others.

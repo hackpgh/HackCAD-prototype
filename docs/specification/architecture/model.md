@@ -1,8 +1,8 @@
 ---
 title: "Data model"
-spec_version: 0.10.1
+spec_version: 0.10.15
 status: draft
-updated: 2026-12-15
+updated: 2026-12-16
 page_id: ARCH.2
 ---
 
@@ -95,6 +95,7 @@ erDiagram
     string printerProfile
     list_LinkedFile_ linkedFiles
     string basedOn
+    int namingVersion
   }
   Drawingsheet {
     string id PK
@@ -268,7 +269,7 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | | Statement |
 |---|---|
 | F1 | id: string · key — stable for the life of the project |
-| F2 | formatVersion: int — version of the file format; older files are migrated on open |
+| F2 | formatVersion: int — version of the file format, 2 in this HackCAD; older files are migrated on open and a newer one opens only after the member agrees |
 | F3 | appVersion: string — HackCAD version that last saved the file |
 | F4 | name: string · optional — what a project without a file is called, kept with its recovery data; once it has a file, the file name without its ending is the name everywhere |
 | F5 | projectType: string — woodworking, print3d, electronics, machining, or the ID of a type a space added |
@@ -278,6 +279,7 @@ One project, stored as one `.hackcad` file. It holds intent only: parameters, pa
 | F9 | printerProfile: string · optional — the printer whose values fill the printer scope; its ID and name with a copy of the values, so that the project opens alike elsewhere |
 | F10 | linkedFiles: list<LinkedFile> · optional — path, format (kicad_pcb or step), content hash and mapped IDs of each linked file |
 | F11 | basedOn: string — the built-in type that projectType is based on, used when this computer does not know projectType |
+| F12 | namingVersion: int — the version of the rules by which faces and edges are named (`naming` in the manifest); stored names of an older rule are upgraded on open |
 | R1 | parameters: → M-PRM-1 (0..*) — project-scope named values |
 | R2 | parameterSets: → M-PRM-2 (0..*) — copied sets and variant tables |
 | R3 | parts: → M-PART-1 (0..*) — every part made in the project |
@@ -349,7 +351,7 @@ One step in the history: a sketch, an extrude, a fillet, a joint cut. It stores 
 | F1 | id: string · key — type and number, such as extrude-7; used in persistent names |
 | F2 | type: string — a registered feature type |
 | F3 | name: string — label in the history, editable |
-| F4 | inputs: list<PersistentRef> — faces, edges, regions or bodies it uses; each is a generator path plus a tag |
+| F4 | inputs: list<PersistentRef> — faces, edges, regions or bodies it uses; each is a generator path plus a tag, and the fingerprint `seen` of what the part looked like (geometry type, centre, direction, size, neighbour names, the diagonal of the bounding box and how many parts had the name), with which a lost or likely reference is told from a found one |
 | F5 | params: map — each setting as a number, choice or expression |
 | F6 | suppressed: bool — switched off by the user |
 | F7 | condition: string · optional — name of a yes/no parameter; the feature runs only when it is yes |
@@ -377,8 +379,8 @@ The highest numbers ever given to an entity and to a constraint are saved when t
 |---|---|
 | F1 | id: string · key — for example sketch-2 |
 | F2 | attachment: Attachment — an origin plane with an optional offset, a datum plane, or the feature and persistent name of a face, with the touching point on a curved one; origin and axes follow from it and are not stored |
-| F3 | entities: list<SketchEntity> — points, lines, arcs, circles, ellipses, splines and text, each with an ID |
-| F4 | constraints: list<Constraint> — type, entity references, value or expression, driving or reference, and corner group |
+| F3 | entities: list<SketchEntity> — points, lines, arcs, circles, ellipses, splines and text, each with an ID; a projected entity also has `reference: true` and `source` — the step, the path of the two faces that meet in the edge, `hole` for a hole's name, and while the source is lost `lost: true` with `part`, and the fingerprint `seen` of what the edge looked like |
+| F4 | constraints: list<Constraint> — id, type, entity references, value, driving or reference (`driving: false`, only measures), hidden mark, and where it applies: `locked` (the position that Lock position holds), `position` (the ID of the first rule of one Lock position action, which a member sees as one rule), `turned` (which of the four angles between two lines) and `label` (where the label of a dimension stands, in mm from what it measures); the formula of a value stays in the formulas of the feature, by the ID of the rule; a corner group is stored as in I4 |
 | F5 | use.mode: enum · optional — copy, linked or reference, when it comes from another sketch |
 | F6 | use.placement: Placement · optional — face, anchor, rotation and mirror of that use |
 | F7 | overlays: list<SketchUse> · optional — other sketches shown as violet reference lines |
@@ -732,6 +734,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.1 | 2026-12-15 | as built (#23): the printer is kept as a copy of its values; a part value can be exposed to other parts |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
@@ -739,6 +742,7 @@ One physical layout of the circuit: a milled board, perfboard, stripboard, bus-p
 | 0.4.4 | 2026-12-14 | as built (#7): three units, types added by a space, and the type one is based on |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.9.1 | 2026-12-15 | as built (#23): the printer is kept as a copy of its values; a part value can be exposed to other parts |
 | 0.8.11 | 2026-12-15 | as built (#14): what the sketch is attached to, how a lost face returns or never is replaced, faces without a name are refused, and S with nothing selected lets the next click pick |
 | 0.4.5 | 2026-12-14 | as built (#8): a file's name is the name of its project |

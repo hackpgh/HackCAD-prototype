@@ -13,7 +13,7 @@ design: [SCR-SHELL-02]
 requires: [R-TYPE-003]
 hash: 152a29dca667
 refs: [A-UI-1]
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MUST show every project in one window with the twelve regions workspace tabs, project type chip, command search, context toolbar, model tree, library rail, viewport, view cube, properties panel, hint bar, history timeline and status bar, in the places the design gives.

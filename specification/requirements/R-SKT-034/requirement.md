@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-SOLV-1]
 requires: [R-SKT-012, R-SKT-017, R-PRM-006]
 design: [SCR-SKETCH-03.E2, SCR-SKETCH-03.E3, SCR-SKETCH-03.E4, SCR-SKETCH-02.S4]
 hash: 4653d0d69693
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-SOLV-1 MUST store a corner group as one equal constraint over its corners plus one radius or chamfer dimension.

@@ -3,3 +3,5 @@
 **Rationale.** Members expect to see what their change does (SRC-28#p7). Separating the sketch from the solid keeps the drag smooth on any part.
 
 **Verification.** A recorded drag in the app, with the number of rebuilds and the frame times.
+
+**As built.** Nothing of this requirement is built (#27 builds the background rebuild of R-HIST-002 under it). A drag now sends a command at each move, each of which stops the rebuild before it; there is no pause of 150 ms, no switch Result / At this step and no dashed outline. It comes with the Extrude tool and the history of the model (#29, #32).

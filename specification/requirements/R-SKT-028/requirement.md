@@ -2,17 +2,18 @@
 id: R-SKT-028
 title: One Dimension tool picks the kind from the clicks
 status: active
-version: 0.2.0
-rev: 0
+version: 0.10.15
+rev: 1
 page: REQ.SKT
 slot: reqs
 order: 28
-source: [F-SKT-8.C1]
+source: [F-SKT-8.C1, F-SKT-8.AC8]
 constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-019, R-PRM-006]
 design: [SCR-SKETCH-04.E1, SCR-SKETCH-04.E3, SCR-SKETCH-04.S5, SCR-SKETCH-04.I1, SCR-SKETCH-04.I2]
-hash: 7081699c09ef
+hash: f0cd6bdbc369
 pins: [specification@0.10.1]
+refs: [A-SOLV-1, A-UI-1]
 ---
 
 C1: A-SOLV-1 MUST choose the dimension from the picked items and the mouse position: a line gives its length, or its horizontal or vertical extent when the mouse is above or below, or left or right, of its bounding box; 2 points give their horizontal, vertical or direct distance by the same rule.
@@ -23,4 +24,5 @@ C5: A-UI-1 MUST show the dimension that a click would place, with its present va
 C6: A-UI-1 MUST open the value field on the placed dimension, and make it driving with the typed value on Enter, or with its present value when nothing is typed.
 C7: A-UI-1 MUST say in the hint bar what to pick when the items have no dimension in common, and place nothing.
 C8: A-SOLV-1 MUST refuse a length, distance, diameter or radius that is zero or negative, with "This size must be more than 0".
+C9: A-UI-1 MUST accept in the value field of a size a number with a unit, a parameter name and a formula such as "=width/2", and open the same field on a double-click of the label of a placed size.
 V1: Each pick in the reference guide's table gives its dimension with the right value.

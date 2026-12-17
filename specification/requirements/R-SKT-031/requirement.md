@@ -2,16 +2,16 @@
 id: R-SKT-031
 title: Driving and reference dimensions
 status: active
-version: 0.10.13
-rev: 1
+version: 0.10.15
+rev: 2
 page: REQ.SKT
 slot: reqs
 order: 31
-source: [F-SKT-8.C7, F-SKT-8.AC4]
+source: [F-SKT-8.C7, F-SKT-8.AC4, F-SKT-8.AC9]
 constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-024, R-SKT-025, R-SKT-028]
 design: [SCR-SKETCH-04.S1, SCR-SKETCH-04.S2, SCR-SKETCH-04.S3, SCR-SKETCH-04.S4, SCR-SKETCH-04.E7]
-hash: 974c7716d264
+hash: fb29ffbc2727
 pins: [specification@0.10.1]
 refs: [A-SOLV-1, A-UI-1]
 ---
@@ -23,4 +23,5 @@ C4: A-UI-1 MUST open the value field when a driving dimension is double-clicked,
 C5: A-UI-1 MUST offer Make reference on a driving dimension and Make driving on a reference; a reference made driving keeps its measured value.
 C6: A-SOLV-1 MUST handle a reference that is made driving as a new constraint, so that a clash opens the conflict card.
 C7: A-UI-1 MUST show the live value of each dimension that changes while geometry is dragged.
+C8: A-UI-1 MUST say in the hint bar "The other sizes give ‹value› already, so it only measures" when a size that the others already give is placed, and show it as a reference in brackets.
 V1: One sketch with all five states is read for its colours, its text and what each state enforces.

@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-PRM-1, A-UI-1]
 requires: [R-PRM-006]
 design: [SCR-SKETCH-04.E7, DLG-PARAM-01.E3, SCR-PARAM-02.I2]
 hash: b9ff63748d5d
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MUST offer Make parameter on the right-click menu of a driving dimension and of any value field.

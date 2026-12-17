@@ -6,6 +6,8 @@
 
 Hovering a button previews the result. The choice is one undo step, back to the sketch before the clash.
 
+Every way is solved before it is offered, so a way that is chosen cannot fail. Each clash offers at least one way, and at most 12 ways are tried; the others stay behind "Remove another rule instead". Where one way needs several rules to go, the button names every one of them.
+
 **Rationale.** The three choices are SRC-15's. Naming the rule that will be removed matters most, because a rule that vanishes unseen is the very problem the card exists to solve.
 
 **Verification.** Each choice is applied to the same clash, and the constraints and geometry are compared.
@@ -15,3 +17,4 @@ Hovering a button previews the result. The choice is one undo step, back to the 
 - TC-3 (GoogleTest): Make it a reference.
 - TC-4 (Qt Test): Preview and undo.
 - TC-5 (Qt Test): No reference for a rule without a number.
+- TC-6 (GoogleTest): Every way out is solved.

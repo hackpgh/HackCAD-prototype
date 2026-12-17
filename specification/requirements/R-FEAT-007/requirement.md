@@ -12,7 +12,7 @@ source: [F-FEAT-1.AC7, F-FEAT-1.AC8]
 constrained_by: [A-KERN-1, A-EVAL-1, A-UI-1]
 design: [SCR-MODEL-13.E1, SCR-MODEL-13.E8, SCR-MODEL-13.S4, SCR-MODEL-13.A1]
 hash: 79a8b79b3c8f
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-EVAL-1 MUST loft two or more closed profiles, in the order given, into one closed solid that contains each profile exactly.

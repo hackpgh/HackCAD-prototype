@@ -12,7 +12,7 @@ requires: [R-ELEC-007, R-ELEC-010]
 constrained_by: [A-ELEC-1, A-REND-1, A-UI-1]
 design: [SCR-ELEC-01.E1, SCR-ELEC-01.S4, SCR-ELEC-02.E1, SCR-ELEC-03.E1, SCR-ELEC-03.S3, SCR-ELEC-03.I3, UXR-ELEC-001]
 hash: 07089b85d24a
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MUST show a Board · Breadboard · Schematic switcher at the top left of the electronics viewport and open the last used layout of the chosen kind.

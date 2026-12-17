@@ -12,7 +12,7 @@ constrained_by: [A-SOLV-1]
 requires: [R-SKT-001]
 hash: 00b94b7f5a20
 refs: [A-SOLV-1]
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-SOLV-1 MUST report the number of remaining degrees of freedom of a solved sketch, counting 2 for a free point, 4 for a line, 3 for a circle, 5 for an arc and 5 for an ellipse before constraints.

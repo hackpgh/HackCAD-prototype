@@ -12,7 +12,7 @@ source: [F-LIB-3.AC1, F-LIB-3.AC2, F-LIB-3.C1]
 constrained_by: [A-LIB-1, A-PRM-1, A-EVAL-1, A-UI-1, M-LIB-1]
 design: [DLG-LIB-01.E1, DLG-LIB-01.E2, DLG-LIB-01.E3, DLG-LIB-01.E4, DLG-LIB-01.E5, DLG-LIB-01.E6, DLG-LIB-01.E7, DLG-LIB-01.E8, DLG-LIB-01.E9, DLG-LIB-01.S1, DLG-LIB-01.S2, DLG-LIB-01.S3, DLG-LIB-01.S4]
 hash: 3eb9a84091b9
-pins: [specification@0.10.1]
+pins: [specification@0.10.15]
 ---
 
 C1: A-UI-1 MUST list all parameters of the part with a tick for "others can change this", a label and an optional smallest and largest value.
