@@ -2,17 +2,19 @@
 id: UC-DRAW-02
 title: Change the model and bring the sheet along
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: DRAW
+persona: all
 serves: [F-DRW-1]
 realizes: [F-DRW-1.UC-2]
 satisfies: [F-DRW-1.AC4, F-DRW-1.AC5]
 screens: [SCR-DRAW-01]
 source: [SRC-16#p18]
-hash: 893edbdfbb62
-pins: [definition@0.3.0, design@0.4.8]
+hash: 12065adea681
+pins: [definition@0.4.5, design@0.8.10]
+refs: [SCR-DRAW-01]
 ---
 
 G1: Keep a sheet true after a change.

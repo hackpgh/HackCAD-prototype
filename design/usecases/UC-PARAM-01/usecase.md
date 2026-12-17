@@ -13,7 +13,7 @@ screens: [SCR-PARAM-01, SCR-PARAM-02, DLG-PARAM-02]
 source: [SRC-15#p8 UC-02, SRC-16#p13, SRC-18#p4, SRC-18#p5, SRC-25#p3, SRC-27#p3]
 maturity: draft
 hash: 6fb33659d569
-pins: [definition@0.4.3, design@0.8.1]
+pins: [definition@0.4.5, design@0.8.10]
 ---
 
 G1: Set the sizes a project depends on, and change them later in one place.

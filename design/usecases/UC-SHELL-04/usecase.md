@@ -14,7 +14,7 @@ screens: [SCR-SHELL-06, SCR-SHELL-07]
 flow: FL-SHELL-04
 source: [SRC-20#p13, SRC-18#p28, SRC-16#p34, SRC-34]
 hash: f8dc2437f2c9
-pins: [definition@0.4.3, design@0.8.1]
+pins: [definition@0.4.5, design@0.8.10]
 refs: [SCR-SHELL-06, SCR-SHELL-07]
 ---
 

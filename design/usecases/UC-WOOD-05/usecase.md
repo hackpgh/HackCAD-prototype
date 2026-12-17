@@ -2,17 +2,19 @@
 id: UC-WOOD-05
 title: Cut list, shopping and plans
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: WOOD
+persona: all
 serves: [F-WOOD-1, F-WOOD-2, F-WOOD-7]
 realizes: [F-WOOD-1.UC-2, F-WOOD-7.UC-1, F-WOOD-7.UC-2, F-WOOD-7.UC-3]
 satisfies: [F-WOOD-1.AC4, F-WOOD-2.AC3, F-WOOD-2.AC5, F-WOOD-7.AC1, F-WOOD-7.AC2, F-WOOD-7.AC3, F-WOOD-7.AC4, F-WOOD-7.AC5, F-WOOD-7.AC6]
 screens: [SCR-WOOD-01, SCR-WOOD-08, DLG-WOOD-03]
 source: [SRC-15#p9, SRC-23#p18, SRC-26#p4, SRC-26#p17, SRC-26#p18]
-hash: 85af4a37addf
-pins: [definition@0.3.0, design@0.4.8]
+hash: 7fd0472798f2
+pins: [definition@0.4.5, design@0.8.10]
+refs: [DLG-WOOD-03, SCR-WOOD-01, SCR-WOOD-08, UC-11]
 ---
 
 G1: Leave for the lumber yard and the shop with the right papers (SRC-15#p9 UC-11, second half).

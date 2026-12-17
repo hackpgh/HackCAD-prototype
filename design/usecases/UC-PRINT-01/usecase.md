@@ -2,18 +2,20 @@
 id: UC-PRINT-01
 title: Colour, lay out and check a multicolour print
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: PRINT
+persona: all
 serves: [F-PRT-2, F-PRT-3]
 realizes: [F-PRT-2.UC-1, F-PRT-3.UC-1, F-PRT-3.UC-2]
 satisfies: [F-PRT-2.AC1, F-PRT-2.AC2, F-PRT-2.AC3, F-PRT-2.AC4, F-PRT-2.AC5, F-PRT-3.AC1, F-PRT-3.AC2, F-PRT-3.AC3, F-PRT-3.AC4, F-PRT-3.AC5]
 screens: [SCR-PRINT-01, SCR-PRINT-02]
 flow: FL-PRINT-01
 source: [SRC-15#p9, SRC-16#p21, SRC-24#p22, SRC-24#p23]
-hash: 171699abc915
-pins: [definition@0.3.0, design@0.4.8]
+hash: 5f971a45270d
+pins: [definition@0.4.5, design@0.8.10]
+refs: [SCR-PRINT-01, SCR-PRINT-02, UC-12]
 ---
 
 G1: Turn finished bodies into plates with the right colours and as little support as possible (SRC-15#p9 UC-12).

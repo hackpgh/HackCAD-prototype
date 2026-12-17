@@ -104,6 +104,7 @@
 
 - **3a** Esc or a click on the card's close button → the same as Keep old.
 - **3b** the member continues with another tool → the card stays and the new rule stays pending.
+- **1a** the sketch is large and the clash is one of the few that take over half a second to look into → the window waits and the card opens when the ways out are known; nothing in the sketch moves meanwhile.
 
 **Postconditions and record.** The sketch holds the chosen rules. One undo returns to the state before the choice.
 
@@ -117,7 +118,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-04](#dlg-sketch-04) | — |
+| All personas | — | — | [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-04](#dlg-sketch-04) | [FL-SKETCH-05](#fl-sketch-05) |
 
 **Serves.** [F-SKT-6](../definition/features/skt.md#f-skt-6-project-model-edges-and-part-features) · **Satisfies.** F-SKT-6.AC1, F-SKT-6.AC2, F-SKT-6.AC3, F-SKT-6.AC4
 
@@ -189,7 +190,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| All personas | — | — | [SCR-SKETCH-04](#scr-sketch-04), [SCR-SKETCH-01](#scr-sketch-01) | — |
+| All personas | — | — | [SCR-SKETCH-04](#scr-sketch-04), [SCR-SKETCH-01](#scr-sketch-01) | [FL-SKETCH-04](#fl-sketch-04) |
 
 **Serves.** [F-SKT-8](../definition/features/skt.md#f-skt-8-dimensions-and-dimension-styles) · **Satisfies.** F-SKT-8.AC1, F-SKT-8.AC2, F-SKT-8.AC3, F-SKT-8.AC4, F-SKT-8.AC6
 
@@ -457,6 +458,78 @@ flowchart TD
 
 **Notes.** With Linked, a card that would loop is already grey in the panel, so the refusal is seen before it is clicked.
 
+### FL-SKETCH-04 A size is added with the Dimension tool { #fl-sketch-04 }
+
+Use case [UC-SKETCH-06](#uc-sketch-06) · screens [SCR-SKETCH-04](#scr-sketch-04), [SCR-SKETCH-01](#scr-sketch-01)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["D or Dimension is chosen"])
+  N2["One or two items are clicked; the ghost dimension follows the mouse and the hint bar names its kind"]
+  N3{"Can the items be dimensioned?"}
+  N4["A click places the label; the value field opens on it"]
+  N5["The hint bar says what to click instead"]
+  N6{"Is a number, a name or a formula typed and accepted?"}
+  N7{"Does it clash with the other rules?"}
+  N8[["The conflict card opens; one choice settles it"]]:::gate
+  N9(["The dimension drives the sketch"]):::done
+  N10(["Nothing is added; Esc goes back one step at a time"]):::done
+  N1 --> N2
+  N2 --> N3
+  N3 -- "yes" --> N4
+  N3 -- "no" --> N5
+  N4 --> N6
+  N5 --> N2
+  N6 -- "yes" --> N7
+  N6 -- "Esc" --> N10
+  N7 -- "yes" --> N8
+  N7 -- "no" --> N9
+  N8 --> N9
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** The Dimension tool reads the kind of the size from what is clicked and where the pointer is: a line gives its length, two points a distance, a circle a diameter, two lines an angle with four candidates. The chart shows the path as it is built. Esc goes back one step at a time, as I5 of SCR-SKETCH-04 says, and a value that cannot hold beside the others opens the conflict card instead of being refused.
+
+### FL-SKETCH-05 An edge of a part is projected into a sketch { #fl-sketch-05 }
+
+Use case [UC-SKETCH-04](#uc-sketch-04) · screens [SCR-SKETCH-01](#scr-sketch-01), [DLG-SKETCH-04](#dlg-sketch-04)
+
+**Flow chart.**
+
+```mermaid
+flowchart TD
+  N1(["Project is chosen on the sketch toolbar"])
+  N2{"Edges of the part, or a part with named features?"}
+  N3["Hover and click edges, or a face for all its edges"]
+  N4["Click the part and tick its features by name"]
+  N5["Each edge appears in dashed blue with a link mark"]
+  N6{"Is the source later lost?"}
+  N7["The lines stay, grey with a broken-link mark; the hint bar names them"]
+  N8(["The sketch holds linked reference geometry"]):::done
+  N1 --> N2
+  N2 -- "edges" --> N3
+  N2 -- "from part" --> N4
+  N3 --> N5
+  N4 --> N5
+  N5 --> N6
+  N6 -- "yes" --> N7
+  N6 -- "no" --> N8
+  N7 --> N8
+  classDef gate fill:#1d1d1f,color:#fff,stroke:#1d1d1f
+  classDef agent fill:#fff3d6,stroke:#f0c46b,color:#7a4b00
+  classDef done fill:#ddf3e4,stroke:#1a7f37,color:#1a7f37
+```
+
+**Sequence.** _To draw, if the task crosses the app boundary._
+
+**Notes.** Projected edges follow their source part. When the source is lost the lines are kept where they were, so that what was dimensioned to them is not lost with them.
+
 ## Screens
 
 ### DLG-SKETCH-01 Sketch on a plane through this { #dlg-sketch-01 }
@@ -653,6 +726,8 @@ The card is a small panel beside the red items, not a window in the middle of th
 
 It keeps clear of the red items and of the buttons over the canvas as far as there is room, follows them when the view moves, and stays inside the canvas. The rule in question stands in red in the rule list, without an eye or a bin, and is not counted.
 
+The card opens when the search for the ways out is done. The search leaves out what an earlier one remembered, so the card is the same whatever was done before. In a large sketch a few clashes take longer than half a second, and the window waits for them; showing the card with its first way at once is not built yet.
+
 **Mockup.**
 
 ```mockitdown
@@ -702,6 +777,7 @@ SketchWindow() tools: {
 
 - state open: a clash exists → the items are red and the geometry has not moved
 - state several ways out: more than one old rule could go → Keep new proposes the most recent rule whose removal settles it, and the menu of E6 has the others, the most recent first; pointing at one previews it
+- a large sketch: the ways out are looked for before the card opens, and the window waits for the search; for most clashes this is at once, for a few it lasts over half a second, and the geometry does not move meanwhile; the card opening with its first way at once, with the others worked out beside the window, is not built
 
 **Elements.**
 

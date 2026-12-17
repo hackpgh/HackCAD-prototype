@@ -2,17 +2,19 @@
 id: UC-WOOD-03
 title: Design a turned leg and print its template
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: WOOD
+persona: all
 serves: [F-WOOD-5]
 realizes: [F-WOOD-5.UC-1, F-WOOD-5.UC-2]
 satisfies: [F-WOOD-5.AC1, F-WOOD-5.AC2, F-WOOD-5.AC3, F-WOOD-5.AC4]
 screens: [SCR-WOOD-06, DLG-WOOD-02]
 source: [SRC-26#p6, SRC-26#p7, SRC-26#p8]
-hash: 43b526d70d50
-pins: [definition@0.3.0, design@0.4.8]
+hash: c909240342c4
+pins: [definition@0.4.5, design@0.8.10]
+refs: [DLG-WOOD-02, SCR-WOOD-06]
 ---
 
 G1: Draw a leg in diameters, and take it to the lathe at full size.

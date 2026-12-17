@@ -10,7 +10,7 @@ serves: [F-HIST-2 (E5 S3 S4), F-FEAT-6 (E1 E2)]
 satisfies: [F-HIST-2.AC4, F-HIST-2.AC7]
 source: [SRC-15#p34, SRC-15#p35, SRC-16#p4, SRC-16#p5, SRC-16#p14]
 hash: aab2c2ad6206
-pins: [definition@0.4.3]
+pins: [definition@0.4.5, design@0.8.10]
 refs: [DLG-MODEL-01]
 ---
 

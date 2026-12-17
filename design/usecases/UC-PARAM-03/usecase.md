@@ -13,7 +13,7 @@ screens: [SCR-PARAM-01, DLG-PARAM-03]
 source: [SRC-15#p39, SRC-18#p6]
 maturity: draft
 hash: 3bdf47316de9
-pins: [definition@0.4.3, design@0.8.0]
+pins: [definition@0.4.5, design@0.8.10]
 refs: [DLG-PARAM-03]
 ---
 

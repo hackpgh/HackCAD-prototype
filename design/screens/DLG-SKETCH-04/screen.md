@@ -11,7 +11,7 @@ over: SCR-SKETCH-01
 source: [SRC-15#p26, SRC-18#p32, SRC-22#p6]
 maturity: draft
 hash: 3f906cf4d104
-pins: [definition@0.3.0]
+pins: [definition@0.4.5, design@0.8.10]
 ---
 
 E1: Part name | the clicked part | a dropdown changes to another part

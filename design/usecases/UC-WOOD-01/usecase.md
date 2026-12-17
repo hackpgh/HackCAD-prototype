@@ -2,18 +2,20 @@
 id: UC-WOOD-01
 title: From stock to a tested bookshelf
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: WOOD
+persona: all
 serves: [F-WOOD-1, F-WOOD-2, F-WOOD-3, F-WOOD-8]
 realizes: [F-WOOD-1.UC-1, F-WOOD-2.UC-1, F-WOOD-3.UC-1, F-WOOD-3.UC-2, F-WOOD-8.UC-1, F-WOOD-8.UC-2]
 satisfies: [F-WOOD-1.AC1, F-WOOD-1.AC2, F-WOOD-1.AC3, F-WOOD-1.AC5, F-WOOD-2.AC1, F-WOOD-2.AC2, F-WOOD-2.AC4, F-WOOD-3.AC1, F-WOOD-3.AC3, F-WOOD-3.AC4, F-WOOD-3.AC5, F-WOOD-8.AC1, F-WOOD-8.AC2, F-WOOD-8.AC3, F-WOOD-8.AC4]
 screens: [SCR-WOOD-01, SCR-WOOD-02, SCR-WOOD-03, SCR-WOOD-04]
 flow: FL-WOOD-01
 source: [SRC-15#p9, SRC-15#p11, SRC-16#p20]
-hash: 92dfa7a941f4
-pins: [definition@0.3.0, design@0.4.8]
+hash: 4758cec47ef9
+pins: [definition@0.4.5, design@0.8.10]
+refs: [SCR-WOOD-01, SCR-WOOD-02, SCR-WOOD-03, SCR-WOOD-04, UC-11]
 ---
 
 G1: Build from real stock, with joints that fit (SRC-15#p9 UC-11, first half).

@@ -9,7 +9,7 @@ area: MACH
 serves: [F-MACH-5]
 realizes: [UC-MACH-02]
 hash: 2673e489fdb9
-pins: [definition@0.2.0]
+pins: [definition@0.4.5, design@0.8.11]
 ---
 
 N1: start "Make pattern" [SCR-MACH-05] → N2

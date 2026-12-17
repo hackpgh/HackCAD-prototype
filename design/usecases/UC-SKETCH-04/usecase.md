@@ -2,18 +2,20 @@
 id: UC-SKETCH-04
 title: Take outlines and holes from another part
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 area: SKETCH
 serves: [F-SKT-6]
 realizes: [F-SKT-6.UC-1, F-SKT-6.UC-2]
 satisfies: [F-SKT-6.AC1, F-SKT-6.AC2, F-SKT-6.AC3, F-SKT-6.AC4]
 persona: all
 screens: [SCR-SKETCH-01, DLG-SKETCH-04]
+flow: FL-SKETCH-05
 source: [SRC-18#p18, SRC-22#p6, SRC-27#p6, SRC-27#p8]
 maturity: draft
-hash: f8d409faf644
-pins: [definition@0.4.3, design@0.8.1]
+hash: b9017299b6de
+pins: [definition@0.4.5, design@0.8.10]
+refs: [DLG-SKETCH-04]
 ---
 
 G1: Put a bought part's real outline and holes into the open sketch.

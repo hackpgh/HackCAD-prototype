@@ -2,18 +2,20 @@
 id: UC-SKETCH-06
 title: Dimension a bracket with a set angle
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 area: SKETCH
 serves: [F-SKT-8]
 realizes: [F-SKT-8.UC-1, F-SKT-8.UC-2]
 satisfies: [F-SKT-8.AC1, F-SKT-8.AC2, F-SKT-8.AC3, F-SKT-8.AC4, F-SKT-8.AC6]
 persona: all
 screens: [SCR-SKETCH-04, SCR-SKETCH-01]
+flow: FL-SKETCH-04
 source: [SRC-18#p10, SRC-18#p16, SRC-18#p17, SRC-20#p7, SRC-23#p8]
 maturity: draft
-hash: bc0ca3fecfe6
-pins: [definition@0.4.3, design@0.8.1]
+hash: 006236fbe2dc
+pins: [definition@0.4.5, design@0.8.10]
+refs: [SCR-SKETCH-04]
 ---
 
 G1: Place the intended angle and lengths, and read the sketch like a drawing.

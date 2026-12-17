@@ -10,7 +10,7 @@ serves: [F-HIST-2]
 realizes: [UC-MODEL-02]
 source: [SRC-16#p14, SRC-15#p45]
 hash: b1fd675a5d9a
-pins: [definition@0.2.0]
+pins: [definition@0.4.5, design@0.8.10]
 ---
 
 N1: start "An earlier step was edited" → N2

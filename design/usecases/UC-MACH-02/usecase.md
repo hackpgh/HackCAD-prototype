@@ -2,18 +2,20 @@
 id: UC-MACH-02
 title: From finished part to pattern
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: MACH
+persona: all
 serves: [F-MACH-5]
 realizes: [F-MACH-5.UC-1, F-MACH-5.UC-2]
 satisfies: [F-MACH-5.AC1, F-MACH-5.AC2, F-MACH-5.AC3, F-MACH-5.AC4, F-MACH-5.AC5, F-MACH-5.AC6, F-MACH-5.AC7, F-MACH-5.AC8]
 screens: [SCR-MACH-05]
 flow: FL-MACH-01
 source: [SRC-22#p9, SRC-22#p10, SRC-22#p11, SRC-22#p12, SRC-22#p16]
-hash: 97d467b19227
-pins: [definition@0.3.0, design@0.4.8]
+hash: d9632ecb0d72
+pins: [definition@0.4.5, design@0.8.10]
+refs: [SCR-MACH-05]
 ---
 
 G1: Make a pattern that can be printed, pressed in sand and cast.

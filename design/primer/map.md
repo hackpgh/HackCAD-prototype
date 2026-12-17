@@ -28,7 +28,7 @@ DLG-LIB-01 | screens | active | 0.4.0 r1 | - | Publish as template
 DLG-LIB-02 | screens | active | 0.4.0 r1 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate
 DLG-LIB-04 | screens | active | 0.4.0 r1 | - | Review a request or a suggestion
-DLG-MODEL-01 | screens | active | 0.8.10 r2 | - | Error coach for a step
+DLG-MODEL-01 | screens | active | 0.8.11 r3 | - | Error coach for a step
 DLG-MOTION-01 | screens | active | 0.4.0 r1 | - | Gear pair
 DLG-MOTION-02 | screens | active | 0.4.0 r1 | - | Belt drive
 DLG-MOTION-03 | screens | active | 0.4.0 r1 | - | Linkage
@@ -45,7 +45,7 @@ DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
 DLG-SHELL-03 | screens | active | 0.5.0 r3 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
-DLG-SKETCH-03 | screens | active | 0.8.4 r2 | - | Conflict card
+DLG-SKETCH-03 | screens | active | 0.8.11 r3 | - | Conflict card
 DLG-SKETCH-04 | screens | active | 0.4.0 r1 | - | Project from part
 DLG-SKETCH-05 | screens | active | 0.4.0 r1 | - | Add or reference chooser
 DLG-WOOD-01 | screens | active | 0.4.0 r1 | - | Cabinet and Drawers
@@ -87,6 +87,8 @@ FL-SHELL-08 | flows | active | 0.1.0 r0 | - | Change a personal setting
 FL-SKETCH-01 | flows | active | 0.1.0 r0 | - | Which plane a new sketch gets
 FL-SKETCH-02 | flows | active | 0.1.0 r0 | - | What happens when a rule or size is added
 FL-SKETCH-03 | flows | active | 0.1.0 r0 | - | Bringing a sketch in from the Sketches panel
+FL-SKETCH-04 | flows | active | 0.8.11 r0 | - | A size is added with the Dimension tool
+FL-SKETCH-05 | flows | active | 0.8.11 r0 | - | An edge of a part is projected into a sketch
 FL-WOOD-01 | flows | active | 0.1.0 r0 | - | Join, test, fix
 SCR-ASM-01 | screens | active | 0.4.0 r1 | - | Assembly workspace
 SCR-ASM-02 | screens | active | 0.4.0 r1 | - | Explode and interference
@@ -180,9 +182,9 @@ UC-CAM-03 | usecases | active | 0.1.0 r0 | - | Mill a circuit board
 UC-CAM-04 | usecases | active | 0.2.0 r1 | - | Set up an unknown machine
 UC-CAM-05 | usecases | active | 0.1.0 r0 | - | Post a job and try it in air
 UC-CAM-06 | usecases | active | 0.1.0 r0 | - | Machine a casting held in a vise
-UC-DRAW-01 | usecases | active | 0.1.0 r0 | - | Draw a part and take it to the bench
-UC-DRAW-02 | usecases | active | 0.1.0 r0 | - | Change the model and bring the sheet along
-UC-DRAW-03 | usecases | active | 0.1.0 r0 | - | Finish a shop drawing with holes and tolerances
+UC-DRAW-01 | usecases | active | 0.8.11 r1 | - | Draw a part and take it to the bench
+UC-DRAW-02 | usecases | active | 0.8.11 r1 | - | Change the model and bring the sheet along
+UC-DRAW-03 | usecases | active | 0.8.11 r1 | - | Finish a shop drawing with holes and tolerances
 UC-ELEC-01 | usecases | active | 0.1.0 r0 | - | Fit an enclosure around a board
 UC-ELEC-02 | usecases | active | 0.1.0 r0 | - | Link a KiCad board or draw a simple one
 UC-ELEC-03 | usecases | active | 0.1.0 r0 | - | Plan and test a circuit on a breadboard
@@ -207,8 +209,8 @@ UC-LIB-02 | usecases | active | 0.1.0 r0 | - | Insert a part and join it
 UC-LIB-03 | usecases | active | 0.1.0 r0 | - | Publish and use a sample project
 UC-LIB-04 | usecases | active | 0.1.0 r0 | - | Suggest a change to a shared part
 UC-LIB-05 | usecases | active | 0.1.0 r0 | - | Use a router base or measure a plate
-UC-MACH-01 | usecases | active | 0.1.0 r0 | - | A plate with toleranced holes
-UC-MACH-02 | usecases | active | 0.1.0 r0 | - | From finished part to pattern
+UC-MACH-01 | usecases | active | 0.8.11 r1 | - | A plate with toleranced holes
+UC-MACH-02 | usecases | active | 0.8.11 r1 | - | From finished part to pattern
 UC-MODEL-01 | usecases | active | 0.1.0 r0 | - | Sketch on a face and push or pull it
 UC-MODEL-02 | usecases | active | 0.1.0 r0 | - | Recover from a step that cannot be rebuilt
 UC-MODEL-03 | usecases | active | 0.1.0 r0 | - | Find and fix the step that spoiled the shape
@@ -231,8 +233,8 @@ UC-PARAM-02 | usecases | active | 0.1.0 r0 | - | Name a number while typing it
 UC-PARAM-03 | usecases | active | 0.8.1 r1 | - | Copy a set of parameters to another project
 UC-PARAM-04 | usecases | active | 0.1.0 r0 | - | Build and export a family of sizes
 UC-PARAM-05 | usecases | active | 0.1.0 r0 | - | Let a switch turn a feature on or off
-UC-PRINT-01 | usecases | active | 0.1.0 r0 | - | Colour, lay out and check a multicolour print
-UC-PRINT-02 | usecases | active | 0.1.0 r0 | - | Choose a printer and keep the part on its bed
+UC-PRINT-01 | usecases | active | 0.8.11 r1 | - | Colour, lay out and check a multicolour print
+UC-PRINT-02 | usecases | active | 0.8.11 r1 | - | Choose a printer and keep the part on its bed
 UC-SHELL-01 | usecases | active | 0.1.0 r0 | - | Start a project for my craft
 UC-SHELL-02 | usecases | active | 0.1.0 r0 | - | Get work back after a crash
 UC-SHELL-03 | usecases | active | 0.1.0 r0 | - | Find a tool, switch workspace or change the type
@@ -246,19 +248,19 @@ UC-SHELL-10 | usecases | active | 0.1.0 r0 | - | Save a project and open it else
 UC-SHELL-11 | usecases | active | 0.2.0 r0 | - | Measure something in the model
 UC-SKETCH-01 | usecases | active | 0.1.0 r0 | - | Sketch on a face or plane and finish
 UC-SKETCH-02 | usecases | active | 0.1.0 r0 | - | Make a sketch fully defined
-UC-SKETCH-03 | usecases | active | 0.1.0 r0 | - | Settle a clash between two rules
-UC-SKETCH-04 | usecases | active | 0.1.0 r0 | - | Take outlines and holes from another part
+UC-SKETCH-03 | usecases | active | 0.8.11 r1 | - | Settle a clash between two rules
+UC-SKETCH-04 | usecases | active | 0.8.11 r1 | - | Take outlines and holes from another part
 UC-SKETCH-05 | usecases | active | 0.1.0 r0 | - | Round corners in groups
-UC-SKETCH-06 | usecases | active | 0.1.0 r0 | - | Dimension a bracket with a set angle
+UC-SKETCH-06 | usecases | active | 0.8.11 r1 | - | Dimension a bracket with a set angle
 UC-SKETCH-07 | usecases | active | 0.1.0 r0 | - | Put words on a panel
 UC-SKETCH-08 | usecases | active | 0.1.0 r0 | - | Reuse a sketch, as a copy or as a reference
 UC-SKETCH-09 | usecases | active | 0.1.0 r0 | - | Share a shape between parts
-UC-WOOD-01 | usecases | active | 0.1.0 r0 | - | From stock to a tested bookshelf
-UC-WOOD-02 | usecases | active | 0.1.0 r0 | - | Cabinet with drawers, and a wide top
-UC-WOOD-03 | usecases | active | 0.1.0 r0 | - | Design a turned leg and print its template
-UC-WOOD-04 | usecases | active | 0.1.0 r0 | - | Inlay a compass rose
-UC-WOOD-05 | usecases | active | 0.1.0 r0 | - | Cut list, shopping and plans
-UC-WOOD-06 | usecases | active | 0.1.0 r0 | - | One project, several shops
+UC-WOOD-01 | usecases | active | 0.8.11 r1 | - | From stock to a tested bookshelf
+UC-WOOD-02 | usecases | active | 0.8.11 r1 | - | Cabinet with drawers, and a wide top
+UC-WOOD-03 | usecases | active | 0.8.11 r1 | - | Design a turned leg and print its template
+UC-WOOD-04 | usecases | active | 0.8.11 r1 | - | Inlay a compass rose
+UC-WOOD-05 | usecases | active | 0.8.11 r1 | - | Cut list, shopping and plans
+UC-WOOD-06 | usecases | active | 0.8.11 r1 | - | One project, several shops
 UXR-ASM-001 | requirements | active | 0.1.0 r0 | - | Placed, partly placed and free look different without colour
 UXR-CAM-001 | requirements | active | 0.1.0 r0 | - | The safe choice is the default
 UXR-CAM-002 | requirements | active | 0.1.0 r0 | - | Shop words are explained where they are used

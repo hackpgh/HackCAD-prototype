@@ -10,7 +10,7 @@ applies_to: [SCR-SKETCH-01, SCR-SKETCH-04]
 source: [SRC-15#p58, SRC-16#p8, SRC-16#p9]
 maturity: draft
 hash: 3966d6e7ad38
-pins: [definition@0.4.3, design@0.8.1]
+pins: [definition@0.4.5, design@0.8.10]
 ---
 
 C1: Every colour state in a sketch MUST carry a second cue: free has open handles, defined has solid handles, conflict has a warning triangle, projected has dashes and a link mark, and a reference overlay has dashes and a REF label.

@@ -9,7 +9,7 @@ area: PRINT
 serves: [F-PRT-3]
 realizes: [UC-PRINT-01]
 hash: 44d10f68fa53
-pins: [definition@0.2.0]
+pins: [definition@0.4.5, design@0.8.11]
 ---
 
 N1: start "Open the Print tab" [SCR-PRINT-01] → N2

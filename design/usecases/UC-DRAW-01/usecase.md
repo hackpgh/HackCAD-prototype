@@ -2,18 +2,20 @@
 id: UC-DRAW-01
 title: Draw a part and take it to the bench
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: DRAW
+persona: all
 serves: [F-DRW-1, F-DRW-2]
 realizes: [F-DRW-1.UC-1, F-DRW-2.UC-1, F-DRW-2.UC-2]
 satisfies: [F-DRW-1.AC1, F-DRW-1.AC2, F-DRW-1.AC3, F-DRW-1.AC6, F-DRW-2.AC1, F-DRW-2.AC2, F-DRW-2.AC4]
 screens: [DLG-DRAW-01, SCR-DRAW-01]
 flow: FL-DRAW-01
 source: [SRC-15#p9, SRC-16#p17, SRC-20#p16, SRC-20#p17]
-hash: 4c20e4ed5e0f
-pins: [definition@0.3.0, design@0.4.8]
+hash: 1dbde313c634
+pins: [definition@0.4.5, design@0.8.10]
+refs: [DLG-DRAW-01, SCR-DRAW-01, UC-05]
 ---
 
 G1: Get a true-scale, dimensioned sheet of a part (SRC-15#p9 UC-05).

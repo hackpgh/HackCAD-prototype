@@ -2,16 +2,16 @@
 id: DLG-SKETCH-03
 title: Conflict card
 status: active
-version: 0.8.4
-rev: 2
+version: 0.8.11
+rev: 3
 area: SKETCH
 serves: [F-SKT-5]
 satisfies: [F-SKT-5.AC1, F-SKT-5.AC2]
 over: SCR-SKETCH-01
 source: [SRC-15#p40, SRC-18#p7]
 maturity: draft
-hash: f53cd3d2ab79
-pins: [definition@0.4.3]
+hash: 6dad0b72f23b
+pins: [definition@0.4.5]
 ---
 
 E1: Title | "These rules disagree" with a warning triangle | fixed
@@ -22,6 +22,7 @@ E5: Make it a reference button | "Show (60), don't enforce it" | shown when the 
 E6: Another rule button | "Remove another rule instead" | opens a menu of the other ways to make room; shown when there are any
 S1: state open: a clash exists → the items are red and the geometry has not moved
 S2: state several ways out: more than one old rule could go → Keep new proposes the most recent rule whose removal settles it, and the menu of E6 has the others, the most recent first; pointing at one previews it
+S3: a large sketch: the ways out are looked for before the card opens, and the window waits for the search; for most clashes this is at once, for a few it lasts over half a second, and the geometry does not move meanwhile; the card opening with its first way at once, with the others worked out beside the window, is not built
 I1: hovering a button previews its result in the canvas
 I2: Esc is the same as Keep old; a click in the canvas and Delete do nothing while the card is open, and turning, moving and zooming the view still work
 I3: undo after a choice restores the sketch and does not reopen the card

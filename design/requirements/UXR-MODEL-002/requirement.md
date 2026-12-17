@@ -10,7 +10,7 @@ serves: [F-HIST-2, F-HIST-1]
 satisfies: [F-HIST-2.AC7]
 source: [SRC-15#p35, SRC-16#p6, SRC-16#p8]
 hash: 9f90e0094afa
-pins: [definition@0.2.0]
+pins: [definition@0.4.5, design@0.8.10]
 ---
 
 C1: A failed or doubtful step MUST be marked on the step itself and MUST NOT open a window that has to be closed.

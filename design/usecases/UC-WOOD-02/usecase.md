@@ -2,17 +2,19 @@
 id: UC-WOOD-02
 title: Cabinet with drawers, and a wide top
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: WOOD
+persona: all
 serves: [F-WOOD-4]
 realizes: [F-WOOD-4.UC-1, F-WOOD-4.UC-2, F-WOOD-4.UC-3]
 satisfies: [F-WOOD-4.AC1, F-WOOD-4.AC2, F-WOOD-4.AC3, F-WOOD-4.AC4, F-WOOD-4.AC5]
 screens: [DLG-WOOD-01, SCR-WOOD-05]
 source: [SRC-23#p6, SRC-23#p7, SRC-26#p11]
-hash: 8b60c17dc0b1
-pins: [definition@0.3.0, design@0.4.8]
+hash: 403042d800c7
+pins: [definition@0.4.5, design@0.8.10]
+refs: [DLG-WOOD-01, SCR-WOOD-05]
 ---
 
 G1: Get all panels of a cabinet, its drawers or a glued top from a few sizes.

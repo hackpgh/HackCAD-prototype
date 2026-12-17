@@ -2,17 +2,19 @@
 id: UC-WOOD-06
 title: One project, several shops
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: WOOD
+persona: all
 serves: [F-FAB-1]
 realizes: [F-FAB-1.UC-1, F-FAB-1.UC-2]
 satisfies: [F-FAB-1.AC1, F-FAB-1.AC2, F-FAB-1.AC3, F-FAB-1.AC4]
 screens: [SCR-WOOD-09]
 source: [SRC-23#p9, SRC-23#p17]
-hash: 2f0d904a6615
-pins: [definition@0.3.0, design@0.4.8]
+hash: e82bce4dd01c
+pins: [definition@0.4.5, design@0.8.10]
+refs: [SCR-WOOD-09]
 ---
 
 G1: Send each part to the machine that makes it.

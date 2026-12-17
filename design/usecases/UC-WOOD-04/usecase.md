@@ -2,17 +2,19 @@
 id: UC-WOOD-04
 title: Inlay a compass rose
 status: active
-version: 0.1.0
-rev: 0
+version: 0.8.11
+rev: 1
 maturity: draft
 area: WOOD
+persona: all
 serves: [F-WOOD-6]
 realizes: [F-WOOD-6.UC-1]
 satisfies: [F-WOOD-6.AC1, F-WOOD-6.AC2, F-WOOD-6.AC3]
 screens: [SCR-WOOD-07]
 source: [SRC-26#p15]
-hash: 42d1352df181
-pins: [definition@0.3.0, design@0.4.8]
+hash: 44497e8f11bb
+pins: [definition@0.4.5, design@0.8.10]
+refs: [SCR-WOOD-07]
 ---
 
 G1: Set a shape of one wood into another.

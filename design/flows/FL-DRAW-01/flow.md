@@ -9,7 +9,7 @@ area: DRAW
 serves: [F-DRW-1, F-DRW-2]
 realizes: [UC-DRAW-01]
 hash: 3dd6e46a09ee
-pins: [definition@0.2.0]
+pins: [definition@0.4.5, design@0.8.11]
 ---
 
 N1: start "New sheet" [DLG-DRAW-01] → N2

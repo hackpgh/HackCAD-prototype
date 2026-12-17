@@ -6,7 +6,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| — | — | — | [SCR-PRINT-01](#scr-print-01), [SCR-PRINT-02](#scr-print-02) | [FL-PRINT-01](#fl-print-01) |
+| All personas | — | — | [SCR-PRINT-01](#scr-print-01), [SCR-PRINT-02](#scr-print-02) | [FL-PRINT-01](#fl-print-01) |
 
 **Serves.** [F-PRT-2](../definition/features/prt.md#f-prt-2-colour-and-filament-slot-per-body-and-face), [F-PRT-3](../definition/features/prt.md#f-prt-3-print-prep-orient-supports-plate-packing) · **Satisfies.** F-PRT-2.AC1, F-PRT-2.AC2, F-PRT-2.AC3, F-PRT-2.AC4, F-PRT-2.AC5, F-PRT-3.AC1, F-PRT-3.AC2, F-PRT-3.AC3, F-PRT-3.AC4, F-PRT-3.AC5
 
@@ -46,7 +46,7 @@
 
 | Primary persona | Other actors | Release | Screens | Flow |
 |---|---|---|---|---|
-| — | — | — | [DLG-PRINT-01](#dlg-print-01), [SCR-PRINT-01](#scr-print-01) | — |
+| All personas | — | — | [DLG-PRINT-01](#dlg-print-01), [SCR-PRINT-01](#scr-print-01) | — |
 
 **Serves.** [F-PRT-1](../definition/features/prt.md#f-prt-1-printer-profiles-clearances-bed-check) · **Satisfies.** F-PRT-1.AC1, F-PRT-1.AC2, F-PRT-1.AC3, F-PRT-1.AC4, F-PRT-1.AC5
 

@@ -9,7 +9,7 @@ area: WOOD
 serves: [F-WOOD-3, F-WOOD-8]
 realizes: [UC-WOOD-01]
 hash: c18607b41e57
-pins: [definition@0.2.0]
+pins: [definition@0.4.5, design@0.8.11]
 ---
 
 N1: start "Select two parts that meet" [SCR-WOOD-03] → N2
