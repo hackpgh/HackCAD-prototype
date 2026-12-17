@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.10.15
+spec_version: 0.10.26
 status: draft
-updated: 2026-12-16
+updated: 2026-12-17
 page_id: REQ.SKT
 ---
 
@@ -515,7 +515,7 @@ Nothing in the sketch has changed at this point. The items are marked red, a car
 
 **Rationale.** SRC-15 states it plainly: "HackCAD never blocks silently" and "Nothing changes until one is chosen". The smallest group matters, because a list of every rule in the sketch explains nothing. Sometimes no single rule makes room, for example when an upright side of a rectangle is to be level; then the sentence names what stands against the new rule, and the card names everything that has to go.
 
-**Time.** The card opens when the whole search is done, and the window waits meanwhile. Over 440 random wishes on 11 sketches of 200 shapes (a fixed seed, the same on every system), 261 are clashes: together they take 44 s, which is 0.17 s on average, and 7 take over 1 s, 21 over 0.5 s and 1 over 3 s, the slowest 4.7 s. C8 is therefore met on average and not for the slowest clash, a frame of 544 rules whose whole solve takes 3 s by itself. Issue #177 stays open for it: showing the card at once with its first way and working out the rest beside the window is not built.
+**Time.** The card opens as soon as the sentence, the rules and the first way out are found; the other ways are looked for on a copy of the model beside the window, which the card says in small grey letters until they come, and the window does not wait for them. The ways a card ends with are the same, in the same order, as when they were all found before the card opened. Over 440 random wishes on 11 sketches of 200 shapes (a fixed seed, the same on every system), 261 are clashes. Measured with `sketch_clash_wishes` after #177: the card with its first way takes 20 ms at the median and 83 ms on average, 8 clashes take over 0.5 s, 2 over 1 s and 1 over 3 s, the slowest 4.7 s; all the ways are there 85 ms after the clash at the median, 9.5 s at the slowest. C8 is therefore met on average and not for the slowest clash, a frame of 544 rules whose whole solve, before any way is looked for, takes about 3 s by itself and cannot yet be cut short. Issue #177 stays open for it.
 
 **Verification.** The document's hash is the same before the clash and while the card is open.
 
@@ -525,6 +525,7 @@ Nothing in the sketch has changed at this point. The items are marked red, a car
 - TC-4 (GoogleTest): Saving with the card open.
 - TC-5 (GoogleTest): Time of the clashes of the test sketches.
 - TC-6 (Qt Test): The waiting rule is a row of the list.
+- TC-7 (GoogleTest, Qt Test): The first way at once, the others beside the window.
 
 ---
 
@@ -1009,6 +1010,7 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.26 | 2026-12-17 | as built (#177): the conflict card opens with the first way out and the other ways are looked for beside the window (R-SKT-023 C8 and TC-7, DLG-SKETCH-03 E7 and S3, A-API-1 P19 views read apart, A-UI-1 the card as LatestJob's second user) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.13 | 2026-12-16 | as built (#24): the Dimension tool is usable; the menu, the keys, Esc, the units of labels and three decimal places in inches as the app shows them |
 | 0.10.9 | 2026-12-16 | as built (#20): projected edges, their links and what happens when a source is lost |
@@ -1022,6 +1024,7 @@ If one side cannot be built, for example because the cut would break through, th
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.13 | 2026-12-16 | as built (#24): the Dimension tool is usable; the menu, the keys, Esc, the units of labels and three decimal places in inches as the app shows them |
 | 0.10.9 | 2026-12-16 | as built (#20): projected edges, their links and what happens when a source is lost |
 | 0.10.8 | 2026-12-16 | as built (#19): the conflict card; several rules go together where no single one settles a clash, the other ways are in a menu of their own button, and the wording of the sentences and notes |

@@ -726,7 +726,7 @@ The card is a small panel beside the red items, not a window in the middle of th
 
 It keeps clear of the red items and of the buttons over the canvas as far as there is room, follows them when the view moves, and stays inside the canvas. The rule in question stands in red in the rule list, without an eye or a bin, and is not counted.
 
-The card opens when the search for the ways out is done. The search leaves out what an earlier one remembered, so the card is the same whatever was done before. In a large sketch a few clashes take longer than half a second, and the window waits for them; showing the card with its first way at once is not built yet.
+The card opens as soon as the first way out is found; the other ways are looked for beside the window, and a small grey line says so where "Remove another rule instead" comes when they are there. Nothing in the sketch changes meanwhile, and a choice made before the search ends stops it. The search leaves out what an earlier one remembered, so the card ends with the same ways in the same order whatever was done before. In a large sketch a few clashes still take longer than half a second before the first way is found, and the window waits for those.
 
 **Mockup.**
 
@@ -777,7 +777,7 @@ SketchWindow() tools: {
 
 - state open: a clash exists → the items are red and the geometry has not moved
 - state several ways out: more than one old rule could go → Keep new proposes the most recent rule whose removal settles it, and the menu of E6 has the others, the most recent first; pointing at one previews it
-- a large sketch: the ways out are looked for before the card opens, and the window waits for the search; for most clashes this is at once, for a few it lasts over half a second, and the geometry does not move meanwhile; the card opening with its first way at once, with the others worked out beside the window, is not built
+- state looking for other ways: the card opens with its first way out as soon as that is found, and E7 says that the others are looked for beside the window, which does not wait; the geometry does not move meanwhile, a choice or Esc ends the search, and the ways that come are added without moving the focus; in a large sketch a few clashes take longer than half a second before even the first way is found
 
 **Elements.**
 
@@ -791,6 +791,7 @@ SketchWindow() tools: {
 | Keep old button | "Keep 60" | discards the new rule; has the focus when the card opens, so that Enter changes nothing; "Keep the drawing as it is" for a rule without a size |
 | Make it a reference button | "Show (60), don't enforce it" | shown when the new rule is a dimension |
 | Another rule button | "Remove another rule instead" | opens a menu of the other ways to make room; shown when there are any |
+| Search note | "Looking for other ways…" in small grey letters, where E6 comes | stands there while the ways after the first are looked for; when they are all found, E6 takes its place, or it says "No other rule can go instead" when there are none; it takes no focus |
 
 </div>
 

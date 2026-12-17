@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.26 | 2026-12-17 | `ARCH.1`, `REQ.SKT` | The other ways out of a clash are looked for beside the window: R-SKT-023 C8 and TC-7, A-API-1 P19 views read apart, A-UI-1 (#177) |
 | 0.10.25 | 2026-12-17 | `REQ.APP` | R-APP-007 as built (#217): TC-2 holds the 5 ms in optimised builds; sanitizer, unoptimised and WebAssembly builds are held to half of a change that waits for its copy |
 | 0.10.24 | 2026-12-17 | `REQ.APP` | R-APP-026 as built (#189): TC-5, the top row fits the smallest window |
 | 0.10.23 | 2026-12-16 | `ARCH.1` | A-UI-1 as built: background work of the shell goes through LatestJob, and Project's read functions assert the window's thread (#183) |

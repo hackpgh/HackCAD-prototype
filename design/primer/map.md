@@ -45,7 +45,7 @@ DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
 DLG-SHELL-03 | screens | active | 0.5.0 r3 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
-DLG-SKETCH-03 | screens | active | 0.8.11 r3 | - | Conflict card
+DLG-SKETCH-03 | screens | active | 0.8.14 r4 | - | Conflict card
 DLG-SKETCH-04 | screens | active | 0.4.0 r1 | - | Project from part
 DLG-SKETCH-05 | screens | active | 0.4.0 r1 | - | Add or reference chooser
 DLG-WOOD-01 | screens | active | 0.4.0 r1 | - | Cabinet and Drawers

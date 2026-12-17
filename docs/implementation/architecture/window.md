@@ -117,9 +117,11 @@ the newest job works on, and `cancelIfOutdated()` stops it early when `IsCurrent
 
 `BottomView` is the first user: the input is the scene, the length of a dash and the ghosts when only the dashes are to be cut again;
 `IsCurrent` asks whether the view still has the same bodies; each picture calls `cancelIfOutdated()`, and a new search starts while
-none runs. A conflict card that shows its first way out at once and works out the others beside the window (#177) would do the same: the
-conflict and the document revision as input, `IsCurrent` comparing them with the card that is open, `Deliver` adding the ways to it.
-Previews and the history timeline can follow the same way.
+none runs. `SketchRules` is the second (#177): the conflict card opens with its first way out, and the input of the job is the
+number of that question with an apart view of the core (A-API-1 P19), which holds its own copy of the model, so the job never reads the
+window's model; `IsCurrent` asks whether the same question is still open, `Deliver` gives the card all its ways
+([Rules of a sketch](sketch-rules.md)). An answer, Esc or a change of the sketch cancels it, and the core looks at the stop flag before
+each way it tries. Previews and the history timeline can follow the same way.
 
 The profile store's sync with a folder (`profile_store.cpp`) is the one thread of the shell that does not go through it: it is detached
 on purpose, so that a drive that hangs cannot keep the app from closing, and it hands its result to the store the same way, on the

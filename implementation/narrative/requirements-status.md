@@ -4,20 +4,19 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (8)
+## Changes pending (7)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
 | R-HIST-006 | Repair a lost or likely reference | 0.10.14 | 0.10.15 | 2026-12-16 | #28 |
-| R-SKT-023 | A clash is explained before anything changes | 0.10.8 | 0.10.15 | 2026-12-16 | #177 |
 | R-SKT-024 | Three ways out of a clash | 0.10.8 | 0.10.15 | 2026-12-16 | #177 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.10.15 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.13 | 0.10.15 | 2026-12-16 | #24 |
 
-## Partly implemented (23)
+## Partly implemented (24)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -38,6 +37,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-015 | Enter and leave sketch mode | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
+| R-SKT-023 | A clash is explained before anything changes | 0.10.26 | 0.10.26 | 2026-12-17 | #177 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -351,7 +351,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-004 | The .hackcad file | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-005 | Saving is stable, complete and safe | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-006 | Old and newer files open | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
-| R-APP-007 | Autosave | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
+| R-APP-007 | Autosave | 0.10.25 | 0.10.25 | 2026-12-17 | #217 |
 | R-APP-008 | Crash recovery by replay | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-010 | Type a length in any unit | 0.2.0 | 0.2.0 | 2026-12-14 | #7 |
 | R-APP-011 | Save, close and the status bar | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |

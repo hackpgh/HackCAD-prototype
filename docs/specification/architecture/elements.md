@@ -1,8 +1,8 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.23
+spec_version: 0.10.26
 status: draft
-updated: 2026-12-16
+updated: 2026-12-17
 page_id: ARCH.1
 ---
 
@@ -142,7 +142,7 @@ The functions are declared in one header, `hackcad/hc_api.h`, and start with `hc
 
 Commands that only change intent return at once. Geometry is computed on the core's worker threads and announced later by events, so a shell polls events from its own loop, when the core has woken it, and never waits inside a call. Shapes, meshes and measures change for the caller only with those events. The contract tests call these functions directly and check every command and event against the schema (SRC-15#p59).
 
-**As built.** `include/hackcad/` holds the header; `hc_wait_rebuild` and `hc_on_rebuild` are for callers that have no window or that must be woken. Views are the read-only JSON queries behind `hc_query`, for instance `sketch_clash` and `sketch_rule` for conflicts, `rebuild` for the state of the steps and `sketch_face` and `sketch_projection`, which are refused at once while a rebuild runs. The views that answer what a sketch command would do (`sketch_shape`, `sketch_edit`, `sketch_rule`, `sketch_clash`) work the formulas out and read the sketch in one shared opening, and answer with the same `problem` as the commands refuse with (#180). Each module offers its views as a table `views()` beside its commands, and the views of `hc_query` are joined from the modules listed in `src/core/modules.cpp` (#186); the tests take the views from that registry and each module's examples of its commands from `tests/core/examples/`, so neither keeps a list of names of its own.
+**As built.** `include/hackcad/` holds the header; `hc_wait_rebuild` and `hc_on_rebuild` are for callers that have no window or that must be woken. Views are the read-only JSON queries behind `hc_query`, for instance `sketch_clash` and `sketch_rule` for conflicts, `rebuild` for the state of the steps and `sketch_face` and `sketch_projection`, which are refused at once while a rebuild runs. The views that answer what a sketch command would do (`sketch_shape`, `sketch_edit`, `sketch_rule`, `sketch_clash`) work the formulas out and read the sketch in one shared opening, and answer with the same `problem` as the commands refuse with (#180). Each module offers its views as a table `views()` beside its commands, and the views of `hc_query` are joined from the modules listed in `src/core/modules.cpp` (#186); the tests take the views from that registry and each module's examples of its commands from `tests/core/examples/`, so neither keeps a list of names of its own. A view that takes seconds in a large sketch is read beside the window (#177): `hc_query_apart` takes a copy of the model as it is now (a snapshot that nothing changes) with the checked arguments, `hc_read_apart` reads it on the caller's thread of choice and asks a stop function as often as it can, and `hc_free_apart` gives it back. A module offers such views in a table `apart_views()`; so far `sketch_clash` (the card with its first way and `more` when there may be others) and `sketch_clash_ways` (all the ways, in the same order). The thread rule of K6 is kept, as the read touches no context.
 
 **Level.** component · **Realizes.** F-APP-1, F-APP-2
 
@@ -186,6 +186,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | U19 | uses A-HELP-1 — hints, error coach and tutorial state |
 | U20 | uses A-RPT-1 — builds and sends problem reports |
 | P18 | provides: `hc_on_rebuild` and `hc_wait_rebuild` — wake the thread of a shell when a rebuild has news, and wait for a rebuild up to a given time, for callers without a window |
+| P19 | provides: `hc_query_apart`, `hc_read_apart` and `hc_free_apart` — take what a slow view needs of the document as it is, read it on any thread with a way to stop it early (`HC_STOPPED`), and free it; the context goes on meanwhile |
 | K1 | Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface |
 | K2 | A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message |
 | K3 | The interface MUST NOT expose B-rep shapes or kernel handles; shells receive only meshes, polylines and JSON |
@@ -805,7 +806,7 @@ What a feature adds to the window is a mode: one class that answers what the hin
 
 Inside the open sketch (P6) the tools come in families, the tools that draw, the edits, Dimension and Project, and each family implements one interface, `SketchTool` (`sketch_tool.h`): whether a tool is one of its own, which is on, switching it on or off, Esc, Enter, the hint, the sketch it works in and whether it takes the selection. The sketch mode keeps them in one ordered list and asks them in turn, so the order decides what Esc and Enter do; a new family adds itself to that list and changes none of the mode's own code. Where a sketch lies is asked by a part of its own, `SketchPlacement` (`sketch_placement.*`), a layer of the view under the open sketch: it lights the face or origin plane under the pointer, takes the click, offers a plane through a face that does not fit, makes the sketch or moves the open one there, and tells the sketch mode, which asks it whether a place is being picked. Its `Target` and `targetAt()`, what a click in the view lands on, are there for the next tools that ask for a face.
 
-The cards (P9) are the conflict card (`sketch_clash_card.*`, R-SKT-023 and R-SKT-024), the repair card (`repair_card.*`, `repair_mode.*`, R-HIST-006) and the strip with its Fix button (`rebuild_mode.*`, R-HIST-003); the label of the bottom view and its ghosts of the top come from `bottom_view.*` (R-VIEW-004), whose search runs on a thread of its own and whose result is dropped when the scene has changed since. The model that the shell shows is held by `project.*`, which alone copies what the core's events say; the core's rebuild thread wakes it with `hc_on_rebuild`, and the window reads the events on its own thread, which `onWindowThread()` (`window_thread.h`) asserts in each of its read functions. Work that the shell itself starts beside the window goes through one template, `LatestJob` (`latest_job.h`, #183), which keeps K6 for it: `start()` cancels the job before it, the work gets its input and a token and touches nothing of the window's, and the result is handed over on the window's thread, once, only when no newer `start()` or `cancel()` came and the owner's `isCurrent()` still holds for the input it was made for; no thread is detached, the destructor joins them. The bottom view is its first user.
+The cards (P9) are the conflict card (`sketch_clash_card.*`, R-SKT-023 and R-SKT-024), the repair card (`repair_card.*`, `repair_mode.*`, R-HIST-006) and the strip with its Fix button (`rebuild_mode.*`, R-HIST-003); the label of the bottom view and its ghosts of the top come from `bottom_view.*` (R-VIEW-004), whose search runs on a thread of its own and whose result is dropped when the scene has changed since. The model that the shell shows is held by `project.*`, which alone copies what the core's events say; the core's rebuild thread wakes it with `hc_on_rebuild`, and the window reads the events on its own thread, which `onWindowThread()` (`window_thread.h`) asserts in each of its read functions. Work that the shell itself starts beside the window goes through one template, `LatestJob` (`latest_job.h`, #183), which keeps K6 for it: `start()` cancels the job before it, the work gets its input and a token and touches nothing of the window's, and the result is handed over on the window's thread, once, only when no newer `start()` or `cancel()` came and the owner's `isCurrent()` still holds for the input it was made for; no thread is detached, the destructor joins them. The bottom view is its first user; the conflict card is the second (`sketch_rules.*`, #177): the card opens with the first way out, which the window reads at once, and the other ways are read with `hc_read_apart` on a job whose input is the number of the question and the copy that the core took; it counts only while that question is open, a choice or Esc cancels it, and the ways that come are added to the card without moving the focus.
 
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
 
@@ -938,6 +939,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.26 | 2026-12-17 | as built (#177): the conflict card opens with the first way out and the other ways are looked for beside the window (R-SKT-023 C8 and TC-7, DLG-SKETCH-03 E7 and S3, A-API-1 P19 views read apart, A-UI-1 the card as LatestJob's second user) |
 | 0.10.23 | 2026-12-16 | as built (#183): background work of the shell goes through LatestJob (latest_job.h); Project's read functions assert the window's thread (window_thread.h) |
 | 0.10.22 | 2026-12-16 | as built (#182): the workspace frame's top row, type button and library rail are classes of their own, the default hint and properties are the last mode, and the floating fields share one base |
 | 0.10.21 | 2026-12-16 | as built (#188): choosing where a sketch lies is a layer of its own, SketchPlacement, that the sketch mode asks and that tells it by signals |
@@ -965,6 +967,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.23 | 2026-12-16 | as built (#183): background work of the shell goes through LatestJob (latest_job.h); Project's read functions assert the window's thread (window_thread.h) |
 | 0.10.22 | 2026-12-16 | as built (#182): the workspace frame's top row, type button and library rail are classes of their own, the default hint and properties are the last mode, and the floating fields share one base |
 | 0.10.21 | 2026-12-16 | as built (#188): choosing where a sketch lies is a layer of its own, SketchPlacement, that the sketch mode asks and that tells it by signals |
 | 0.10.20 | 2026-12-16 | as built (#181): the families of sketch tools implement one interface, SketchTool, and the sketch mode asks them in one ordered list |
