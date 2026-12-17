@@ -131,12 +131,13 @@ void SketchSizes::hover(const std::optional<QPointF> &at) {
     m_rested = rule;
 }
 
-/** Says where else the parameters of a size are used, and its whole formula when the mark cuts it. */
+/** Says where else the parameters of a size are used, and its whole formula when the mark cuts it, or when it is drafted and names none (R-SKT-033 C7). */
 void SketchSizes::showHover() {
     const auto *size = m_rules.row(m_rested);
     if (!size)
         return;
-    const auto whole = onlyName(*size).isEmpty() ? size->formula + QStringLiteral(" = ") + size->size : QString();
+    const bool isWhole = onlyName(*size).isEmpty() || m_marks.style() == DimensionStyle::Standard;
+    const auto whole = isWhole ? size->formula + QStringLiteral(" = ") + size->size : QString();
     m_popup->fill(whole, otherUses(m_project, size->formula, m_rules.sketch(), size->id()));
     m_popup->showAt(placeOf(size->id()));
 }

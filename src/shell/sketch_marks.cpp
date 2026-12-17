@@ -78,6 +78,49 @@ void SketchMarks::setFilter(MarkFilter filter) {
         m_viewport.update();
 }
 
+void SketchMarks::setStyle(DimensionStyle style) {
+    if (std::exchange(m_style, style) != style)
+        m_viewport.update();
+}
+
+QStringList SketchMarks::labels(DimensionStyle style) {
+    const auto style0 = std::exchange(m_style, style);
+    const auto filter = std::exchange(m_filter, MarkFilter::All);
+    layOut();
+    QStringList out;
+    for (const auto &mark : std::as_const(m_marks))
+        if (mark.isSize || mark.sign.rule == QLatin1String("group"))
+            out << mark.sign.text;
+        else if (mark.sign.rule == QLatin1String("equal"))
+            out << QStringLiteral("= ") + mark.sign.text;
+    m_style = style0;
+    m_filter = filter;
+    layOut();
+    return out;
+}
+
+void SketchMarks::findGroups() {
+    m_groups.clear();
+    const auto &rows = m_rules.rows();
+    const auto isRound = [](const SketchRow &row) {
+        return row.driving && row.items.size() == 1 && (row.type == QLatin1String("radius") || row.type == QLatin1String("diameter"));
+    };
+    for (const auto &set : rows) {
+        if (set.type != QLatin1String("equal") || set.letter.isEmpty())
+            continue;
+        const auto size = std::find_if(rows.begin(), rows.end(), [&](const SketchRow &row) {
+            return isRound(row) && std::any_of(set.items.begin(), set.items.end(), [&](const SketchItem &item) { return item.entity == row.items[0].entity; });
+        });
+        if (size != rows.end())
+            m_groups.push_back({.size = size->id(), .equal = set.id(), .member = size->items[0].entity, .letter = set.letter, .count = int(set.items.size())});
+    }
+}
+
+const SketchMarks::Group *SketchMarks::groupOf(const QString &row) const {
+    const auto found = std::find_if(m_groups.begin(), m_groups.end(), [&](const Group &group) { return group.size == row || group.equal == row; });
+    return found == m_groups.end() ? nullptr : &*found;
+}
+
 std::vector<Vec2> SketchMarks::placesOf(const SketchRow &row) const {
     const auto &items = row.items;
     if (items.isEmpty())
@@ -134,6 +177,7 @@ void SketchMarks::layOut(render::View &view) {
     if (!m_sketch)
         return;
     const auto sight = this->sight();
+    findGroups();
     addSizes(sight);
     std::vector<Vec2> warned;
     const auto warn = [&](const Vec2 &at, const QString &rule) {
@@ -144,13 +188,25 @@ void SketchMarks::layOut(render::View &view) {
     };
     const auto show = [&](const SketchRow &row) {
         const bool hasLines = std::any_of(m_marks.begin(), m_marks.end(), [&](const Mark &mark) { return mark.isSize && mark.rule == row.id(); });
-        if (hasLines || !isShown(row))
+        const auto *group = row.isDimension() ? nullptr : groupOf(row.id());
+        const auto *size = group ? m_rules.row(group->size) : nullptr;
+        const bool isTagged = size && isShown(*size); // the tags of a group are part of its size (R-SKT-033 C1)
+        if (hasLines || !(isShown(row) || isTagged))
             return;
         const auto tone = toneOf(row);
         const bool isWrong = tone == SketchSign::Tone::wrong;
-        for (const auto &at : placesOf(row)) {
+        if (group && m_style == DimensionStyle::Standard && !isWrong)
+            return; // a drawing counts the members in the size instead (C2)
+        const auto places = placesOf(row);
+        for (qsizetype i = 0; i < qsizetype(places.size()); ++i) {
+            const auto &at = places[std::size_t(i)];
             if (isWrong)
                 warn(at, row.id());
+            if (group && row.items.value(i).entity == group->member) { // its letter at the centre of the arc that is measured
+                const auto centre = placeOf(m_sketch->entities, group->member, QStringLiteral("center")).value_or(at);
+                m_marks.push_back({.rule = row.id(), .sign = {.rule = QStringLiteral("group"), .at = sight.seen(centre), .text = group->letter, .tone = tone, .centred = true}, .box = {}});
+                continue;
+            }
             m_marks.push_back({row.id(), {row.isDimension() ? QString() : row.type, sight.seen(at), row.isDimension() ? sizeText(row, row.size) : row.letter, tone, !row.names.isEmpty()}, {}});
         }
     };
@@ -178,9 +234,12 @@ void SketchMarks::layOut(render::View &view) {
 }
 
 SketchSign::Tone SketchMarks::toneOf(const SketchRow &row) const {
-    return m_rules.isWrong(row)                                              ? SketchSign::Tone::wrong
-           : row.id() == m_rules.lit() || m_rules.isChosen(row.id()) ? SketchSign::Tone::lit
-                                                                             : SketchSign::Tone::plain;
+    const auto *group = groupOf(row.id());
+    const auto isLit = [&](const QString &id) { return !id.isEmpty() && (id == m_rules.lit() || m_rules.isChosen(id)); };
+    const bool withGroup = group && isLit(group->size == row.id() ? group->equal : group->size); // the size and its tags light together (C8)
+    return m_rules.isWrong(row)            ? SketchSign::Tone::wrong
+           : isLit(row.id()) || withGroup ? SketchSign::Tone::lit
+                                          : SketchSign::Tone::plain;
 }
 
 /** Whether the filter wants it. What is wrong always shows. */
@@ -228,11 +287,19 @@ void SketchMarks::addSizes(const SketchSight &sight) {
 }
 
 void SketchMarks::addSize(const SketchRow &row, const DimensionShape &shape, const SketchSight &sight, DimensionRoom &room) {
-    SketchSign sign{.rule = {}, .at = {}, .text = sizeText(row, shape.text), .tone = toneOf(row), .named = !row.names.isEmpty(), .measured = !row.driving, .centred = true};
-    const auto size = sizeOf(sign, m_viewport.devicePixelRatio());
+    const auto tone = toneOf(row);
+    const auto *group = groupOf(row.id());
+    const auto count = group && group->size == row.id() && group->count > 1 ? QStringLiteral("%1X ").arg(group->count) : QString();
+    const SketchSign guided{.rule = {}, .at = {}, .text = sizeText(row, shape.text), .tone = tone, .named = !row.names.isEmpty(), .measured = !row.driving, .centred = true};
+    const SketchSign standard{.rule = {}, .at = {}, .text = count + shape.text, .tone = tone, .named = false, .measured = !row.driving, .centred = true, .drafted = true};
+    // Placed by the larger of the two, so that a switch moves nothing (R-SKT-033 C3).
+    const double pixels = m_viewport.devicePixelRatio();
+    const auto one = sizeOf(guided, pixels), other = sizeOf(standard, pixels);
+    const QSizeF size(std::max(one.width(), other.width()), std::max(one.height(), other.height()));
     const auto at = labelPlace(shape, size, sight, room);
+    auto sign = m_style == DimensionStyle::Standard ? standard : guided;
     sign.at = sight.seen(at);
-    m_sizes.push_back({shape, at, sign.tone});
+    m_sizes.push_back({.shape = shape, .at = at, .line = at - besideLine(shape, at, size, sight), .tone = tone});
     const bool isWrong = sign.tone == SketchSign::Tone::wrong;
     m_marks.push_back({.rule = row.id(), .sign = std::move(sign), .box = {}, .isSize = true});
     if (isWrong) { // with a triangle right beside it
@@ -249,7 +316,7 @@ void SketchMarks::drawSizes(render::View &view, const ViewColours &colours) cons
         render::Drawing lines(m_sketch->place);
         for (const auto &size : m_sizes)
             if (size.tone == tone)
-                drawDimension(lines, size.shape, size.at, sight);
+                drawDimension(lines, size.shape, size.line, sight);
         auto quiet = colours.sketchDefined;
         quiet.setAlphaF(0.7F);
         const auto ink = colour(tone == SketchSign::Tone::plain ? quiet : tone == SketchSign::Tone::lit ? colours.accent : colours.sketchConflict);

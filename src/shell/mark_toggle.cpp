@@ -29,3 +29,25 @@ MarkToggle::MarkToggle(Settings &settings, QWidget *parent) : QWidget(parent) {
     connect(&settings, &Settings::markFilterChanged, this, show);
     show();
 }
+
+StyleToggle::StyleToggle(Settings &settings, QWidget *parent) : QWidget(parent) {
+    nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-04.E6"), tr("Dimensions"));
+    auto *layout = new QHBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    setScaledSpacing(*layout, 2);
+    auto *group = new QButtonGroup(this);
+    const auto add = [&](DimensionStyle style, const char *name, const QString &text, const QString &tip) {
+        auto *button = new ChoiceButton(text);
+        button->setObjectName(QLatin1StringView(name));
+        button->setFocusPolicy(Qt::TabFocus);
+        button->setToolTip(tip);
+        group->addButton(button, int(style));
+        layout->addWidget(button);
+    };
+    add(DimensionStyle::Guided, "guidedSizes", tr("Guided"), tr("Sizes show the names of parameters, and the letter of equal corners"));
+    add(DimensionStyle::Standard, "standardSizes", tr("Standard"), tr("Sizes look as on a drawing; resting on one shows its parameter"));
+    const auto show = [group, &settings] { group->button(int(settings.dimensionStyle()))->setChecked(true); };
+    connect(group, &QButtonGroup::idClicked, &settings, [&settings](int id) { settings.setDimensionStyle(DimensionStyle(id)); });
+    connect(&settings, &Settings::dimensionStyleChanged, this, show);
+    show();
+}

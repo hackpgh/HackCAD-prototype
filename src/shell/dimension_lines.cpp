@@ -31,6 +31,7 @@ constexpr double TIGHT = 40;     ///< Between two arrows that point outwards; wi
 constexpr double TAIL = 16;      ///< The line behind an arrow that stands outside.
 constexpr double CROSS = 4;      ///< The mark in a centre: from its middle to its ends.
 constexpr double DASH = 5;
+constexpr double APART = 4;      ///< Between an upright dimension line and its label beside it.
 constexpr double FAR = 160;      ///< The longest extension line that a size gets by itself.
 constexpr double TURN = 2 * std::numbers::pi;
 
@@ -71,22 +72,17 @@ QRectF boxAt(const Vec2 &at, const QSizeF &label, const SketchSight &sight) {
     return {sight.seen(at) - QPointF(label.width() / 2, label.height() / 2), label};
 }
 
-/** Draws the parts of a dimension. */
+/** Lays out the parts of a dimension. */
 class Pen {
 public:
-    Pen(render::Drawing &drawing, const Pixels &px, bool dashed) : m_drawing(drawing), m_px(px), m_dashed(dashed) {}
+    Pen(DimensionPieces &pieces, const Pixels &px) : m_pieces(pieces), m_px(px) {}
 
-    void line(const std::vector<Vec2> &points) {
-        if (m_dashed)
-            m_drawing.dashed(points, m_px(DASH));
-        else
-            m_drawing.line(points);
-    }
-    void dashes(const std::vector<Vec2> &points) { m_drawing.dashed(points, m_px(DASH)); }
+    void line(const std::vector<Vec2> &points) { m_pieces.lines.push_back(points); }
+    void dashes(const std::vector<Vec2> &points) { m_pieces.dashes.push_back(points); }
     /** An arrow whose point is in a place. */
     void arrow(const Vec2 &tip, const Vec2 &way) {
         const auto back = tip - way * m_px(ARROW), aside = left(way) * m_px(ARROW_HALF);
-        m_drawing.fill({tip, back + aside, back - aside});
+        m_pieces.arrows.push_back({tip, back + aside, back - aside});
     }
     void arc(const Vec2 &middle, double radius, double from, double by) {
         if (std::abs(by) < 1e-9)
@@ -105,9 +101,8 @@ public:
     }
 
 private:
-    render::Drawing &m_drawing;
+    DimensionPieces &m_pieces;
     const Pixels &m_px;
-    bool m_dashed;
 };
 
 void drawStraight(Pen &pen, const DimensionShape &shape, const Vec2 &at, const Pixels &px) {
@@ -141,6 +136,9 @@ void drawRound(Pen &pen, const DimensionShape &shape, const Vec2 &at, const Pixe
     pen.arrow(shape.middle + way * radius, isTight ? way * -1 : way);
     if (!isRadius)
         pen.arrow(shape.middle - way * radius, isTight ? way : way * -1);
+    if (isRadius && shape.sweep < TURN - 1e-6) // thin dashes from the centre to where the arc meets its neighbours (R-SKT-032 C5)
+        for (const double end : {shape.start, shape.start + shape.sweep})
+            pen.dashes({shape.middle, shape.middle + towards(end) * radius});
     if (shape.sweep < TURN - 1e-6) { // the arc goes on to where the arrow is
         const double beyond = wrapped(angleOf(way) - shape.start);
         if (beyond > shape.sweep) {
@@ -285,13 +283,26 @@ std::optional<std::array<double, 2>> DimensionRoom::reach(const Vec2 &way) const
     return out;
 }
 
+Vec2 besideLine(const DimensionShape &shape, const Vec2 &at, const QSizeF &label, const SketchSight &sight) {
+    if (shape.form != Form::Straight)
+        return {};
+    const auto base = (shape.from + shape.to) * 0.5;
+    const double pixel = sight.pixel(base);
+    const auto seen = sight.seen(base + shape.way * (10 * pixel)) - sight.seen(base);
+    if (std::abs(seen.x()) > 0.1 * std::hypot(seen.x(), seen.y()))
+        return {}; // the text breaks the line
+    const auto across = left(shape.way);
+    const double side = dot(at - base, across) < 0 ? -1 : 1;
+    return across * (side * (label.width() / 2 + scaled(APART)) * pixel);
+}
+
 Vec2 labelPlace(const DimensionShape &shape, const QSizeF &label, const SketchSight &sight, DimensionRoom &room) {
     const auto base = shape.form == Form::Straight ? (shape.from + shape.to) * 0.5 : shape.middle;
     const Pixels px(sight, base);
     const auto across = left(shape.way);
     const auto lineAt = [&](const Vec2 &at) {
         const double a = dot(shape.from, shape.way), b = dot(shape.to, shape.way), c = dot(at, shape.way);
-        return DimensionRoom::Line{shape.way, dot(at, across), std::min({a, b, c}), std::max({a, b, c})};
+        return DimensionRoom::Line{shape.way, dot(at - besideLine(shape, at, label, sight), across), std::min({a, b, c}), std::max({a, b, c})};
     };
     const auto take = [&](const Vec2 &at) {
         room.take(boxAt(at, label, sight));
@@ -314,8 +325,10 @@ Vec2 labelPlace(const DimensionShape &shape, const QSizeF &label, const SketchSi
         const bool isAbove = std::abs(below - above) < tie ? !isLevel : above < below;
         const bool isFar = !(isLevel || isUpright) || std::min(below, above) > px(FAR);
         const double from = isAbove ? (isFar ? high : reach[1]) : (isFar ? low : reach[0]);
-        for (int i = 0; i < STEPS; ++i)
-            places.push_back(shape.way * middle + across * (from + (isAbove ? 1 : -1) * px(FIRST + i * NEXT)));
+        for (int i = 0; i < STEPS; ++i) { // where the line goes; the label stands beside an upright one, further out
+            const auto line = shape.way * middle + across * (from + (isAbove ? 1 : -1) * px(FIRST + i * NEXT));
+            places.push_back(line + besideLine(shape, line, label, sight));
+        }
     } else if (shape.form == Form::Angle) {
         const double wide = std::sin(std::min(shape.sweep, std::numbers::pi) / 2);
         const double room0 = std::min((label.width() / 2 + scaled(6.0)) / std::max(wide, 0.1), scaled(110.0)) / scaled(1.0);
@@ -337,13 +350,29 @@ Vec2 labelPlace(const DimensionShape &shape, const QSizeF &label, const SketchSi
     return take(places.front());
 }
 
-void drawDimension(render::Drawing &drawing, const DimensionShape &shape, const Vec2 &at, const SketchSight &sight, bool dashed) {
+DimensionPieces piecesOf(const DimensionShape &shape, const Vec2 &line, const SketchSight &sight) {
     const Pixels px(sight, shape.form == Form::Straight ? shape.from : shape.middle);
-    Pen pen(drawing, px, dashed);
+    DimensionPieces pieces;
+    Pen pen(pieces, px);
     if (shape.form == Form::Straight)
-        drawStraight(pen, shape, at, px);
+        drawStraight(pen, shape, line, px);
     else if (shape.form == Form::Radius || shape.form == Form::Diameter)
-        drawRound(pen, shape, at, px);
+        drawRound(pen, shape, line, px);
     else
-        drawBent(pen, shape, at, px);
+        drawBent(pen, shape, line, px);
+    return pieces;
+}
+
+void drawDimension(render::Drawing &drawing, const DimensionShape &shape, const Vec2 &line, const SketchSight &sight, bool dashed) {
+    const auto pieces = piecesOf(shape, line, sight);
+    const double dash = scaled(DASH) * sight.pixel(shape.form == Form::Straight ? shape.from : shape.middle);
+    for (const auto &points : pieces.lines)
+        if (dashed)
+            drawing.dashed(points, dash);
+        else
+            drawing.line(points);
+    for (const auto &points : pieces.dashes)
+        drawing.dashed(points, dash);
+    for (const auto &[tip, one, other] : pieces.arrows)
+        drawing.fill({tip, one, other});
 }

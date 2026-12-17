@@ -17,6 +17,7 @@
 #include <QPointF>
 #include <QRectF>
 #include <QString>
+#include <QStringList>
 
 #include <optional>
 #include <vector>
@@ -47,6 +48,16 @@ public:
     void setActive(bool active);
     /** Which marks there are. Those of rules that fight others are always there (R-SKT-018 C7). */
     void setFilter(MarkFilter filter);
+    /** How the sizes are labelled (R-SKT-033). Only the labels change: every line and every place stays (C3). */
+    void setStyle(DimensionStyle style);
+    DimensionStyle style() const { return m_style; }
+    /**
+     * What the labels say in a style, in the order in which they are drawn: each size, and in the Guided style the letter of an equal group
+     * and the tags `= A` on its other members. Nothing is filtered.
+     */
+    QStringList labels(DimensionStyle style);
+    /** The labels of a drawing sheet or an export: always Standard, whatever the member chose (R-SKT-033 C9). */
+    QStringList drawingLabels() { return labels(DimensionStyle::Standard); }
 
     /** One mark. */
     struct Mark {
@@ -57,6 +68,15 @@ public:
     };
     /** Those that were drawn last. */
     const std::vector<Mark> &marks() const { return m_marks; }
+    /** A dimension as it is drawn. */
+    struct Size {
+        DimensionShape shape;
+        render::Vec2 at;   ///< The middle of its label,
+        render::Vec2 line; ///< and where its line goes through (R-SKT-032 C4).
+        SketchSign::Tone tone;
+    };
+    /** The dimensions that were drawn last. */
+    const std::vector<Size> &sizes() const { return m_sizes; }
     /** Puts the marks where the next picture has them, for what must know it before. */
     void layOut();
     /** How the sketch is seen now. Only while there is one. */
@@ -85,19 +105,28 @@ private:
     bool isShown(const SketchRow &row) const;
     /** Where in the sketch the marks of a row stand. */
     std::vector<render::Vec2> placesOf(const SketchRow &row) const;
+    /**
+     * An equal set whose radius or diameter is given once (R-SKT-032 C8): its letter stands at the centre of the arc that is measured, and
+     * its other members have a tag; a drawing writes "2X R30" instead.
+     */
+    struct Group {
+        QString size, equal; ///< The rows.
+        QString member;      ///< The shape that the size measures.
+        QString letter;
+        int count = 0;
+    };
+    void findGroups();
+    /** The group of a size or of an equal set; null when it is in none. */
+    const Group *groupOf(const QString &row) const;
 
     SketchRules &m_rules;
     Viewport &m_viewport;
     std::optional<SketchState> m_sketch;
     MarkFilter m_filter = MarkFilter::All;
+    DimensionStyle m_style = DimensionStyle::Guided;
     std::vector<Mark> m_marks;
-    /** A dimension as it is drawn. */
-    struct Size {
-        DimensionShape shape;
-        render::Vec2 at;
-        SketchSign::Tone tone;
-    };
     std::vector<Size> m_sizes;
+    std::vector<Group> m_groups;
     QString m_dragged; ///< The dimension whose label is being dragged,
     render::Vec2 m_place; ///< and where that is.
     QString m_pressed;

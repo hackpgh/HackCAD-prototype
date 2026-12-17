@@ -11,6 +11,7 @@
 
 class LostFaceBanner;
 class MarkToggle;
+class StyleToggle;
 class RuleList;
 class SketchBar;
 class SketchMode;
@@ -52,6 +53,7 @@ private:
     QPointer<SketchBar> m_bar;
     QPointer<LostFaceBanner> m_lostFace;
     QPointer<MarkToggle> m_marks;
+    QPointer<StyleToggle> m_style;
     QPointer<RuleList> m_rules;
     ToolRegister &m_tools;
     ModelTree &m_tree;

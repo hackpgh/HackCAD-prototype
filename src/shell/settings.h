@@ -44,6 +44,12 @@ enum class MarkFilter {
     None,
 };
 
+/** How the sizes of a sketch are labelled, SCR-SKETCH-04.E6 (R-SKT-033). */
+enum class DimensionStyle {
+    Guided,   ///< Pills with the names of parameters, the letter of an equal group and its tags.
+    Standard, ///< Plain text as on a drawing, such as "2X R30".
+};
+
 /**
  * Keeps the choices of DLG-SHELL-03, and what the app remembers. Each is written when it is made, and applies at once. Those that
  * belong to the member are in the profile folder, if there is one; the others are for this computer.
@@ -101,6 +107,10 @@ public:
     MarkFilter markFilter() const;
     /** Chooses which marks of the rules an open sketch shows. */
     void setMarkFilter(MarkFilter filter);
+    /** How an open sketch labels its sizes. Until the member chooses, Guided in guided mode and Standard otherwise (R-SKT-033 C6). */
+    DimensionStyle dimensionStyle() const;
+    /** Chooses how an open sketch labels its sizes; it is the member's, not the project's. */
+    void setDimensionStyle(DimensionStyle style);
 
     /** The colours of the app. */
     ThemeChoice theme() const;
@@ -153,6 +163,8 @@ signals:
     void cornerWidgetChanged();
     /** markFilter() is different. */
     void markFilterChanged();
+    /** dimensionStyle() is different. */
+    void dimensionStyleChanged();
     /** theme() is different. */
     void themeChanged();
     /** scale() is different. */

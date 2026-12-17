@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QJsonValue>
 
 #include <algorithm>
 #include <filesystem>
@@ -17,7 +18,7 @@
 namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
-    ALL_TOOLS("allTools"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"),
+    ALL_TOOLS("allTools"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
     THEME("theme"), SCALE("interfaceScale"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
@@ -49,9 +50,11 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
     connect(&m_profile, &ProfileStore::changed, this, [this](const QString &name) {
         if (name == NAVIGATION)
             emit navigationChanged();
-        else if (name == GUIDED)
+        else if (name == GUIDED) {
             emit guidedChanged();
-        else if (name == ALL_TOOLS)
+            if (m_profile.value(STYLE, QJsonValue::Undefined).isUndefined()) // it follows guided mode until it is chosen
+                emit dimensionStyleChanged();
+        } else if (name == ALL_TOOLS)
             emit allToolsChanged();
         else if (name == SHRUNK)
             emit shrunkGroupsChanged();
@@ -59,6 +62,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit cornerWidgetChanged();
         else if (name == MARKS)
             emit markFilterChanged();
+        else if (name == STYLE)
+            emit dimensionStyleChanged();
         else if (name == THEME)
             emit themeChanged();
         else if (name == SCALE)
@@ -163,6 +168,20 @@ void Settings::setMarkFilter(MarkFilter filter) {
     for (const auto &[each, name] : MARK_FILTERS)
         if (each == filter)
             m_profile.set(MARKS, QString(name));
+}
+
+DimensionStyle Settings::dimensionStyle() const {
+    const auto chosen = m_profile.value(STYLE, QString()).toString();
+    if (chosen == QLatin1StringView("guided"))
+        return DimensionStyle::Guided;
+    if (chosen == QLatin1StringView("standard"))
+        return DimensionStyle::Standard;
+    return isGuided() ? DimensionStyle::Guided : DimensionStyle::Standard;
+}
+
+void Settings::setDimensionStyle(DimensionStyle style) {
+    if (style != dimensionStyle() || m_profile.value(STYLE, QJsonValue::Undefined).isUndefined())
+        m_profile.set(STYLE, style == DimensionStyle::Guided ? QStringLiteral("guided") : QStringLiteral("standard"));
 }
 
 ThemeChoice Settings::theme() const {

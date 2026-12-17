@@ -8,6 +8,7 @@
 #include <QImage>
 #include <QLineF>
 #include <QPainter>
+#include <QPainterPath>
 
 #include <cmath>
 #include <cstddef>
@@ -96,51 +97,68 @@ namespace {
 
 /** A picture of a sign in its box, as many pixels high as the box is. */
 std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixels) {
-    using Key = std::tuple<QString, QString, int, bool, bool, int>;
+    using Key = std::tuple<QString, QString, int, bool, bool, bool, int>;
     static std::map<Key, std::shared_ptr<const render::Image>> made;
     const int side = int(std::ceil(scaled(SIZE) * pixels));
     if (made.size() > 2000) // sizes that were typed, and no longer are
         made.clear();
-    auto &known = made[{sign.rule, sign.text, int(sign.tone), sign.named, sign.measured, side}];
+    auto &known = made[{sign.rule, sign.text, int(sign.tone), sign.named, sign.measured, sign.drafted, side}];
     if (known)
         return known;
     auto font = QGuiApplication::font();
-    const bool isSize = sign.rule.isEmpty();
+    const bool isSize = sign.rule.isEmpty(), isGroup = sign.rule == QLatin1String("group");
     font.setPixelSize(isSize ? 12 : 11);
     const bool isGhost = sign.tone == SketchSign::Tone::ghost;
     font.setBold(!isSize || isGhost);
-    const double before = isSize ? 7 : SIZE - 2;
-    const double units = sign.text.isEmpty() ? SIZE : std::ceil(before + QFontMetricsF(font).horizontalAdvance(sign.text) + (isSize ? before : 5));
+    const double before = isGroup ? 0 : sign.drafted ? 3 : isSize ? 7 : SIZE - 2;
+    const double units = sign.text.isEmpty() || isGroup ? SIZE : std::ceil(before + QFontMetricsF(font).horizontalAdvance(sign.text) + (isSize ? before : 5));
     const int width = int(std::ceil(side * units / SIZE));
     QImage box(width, side, QImage::Format_RGBA8888_Premultiplied);
     box.fill(Qt::transparent);
     QPainter painter(&box);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.scale(side / SIZE, side / SIZE);
-    // On white in every theme, as it lies over the model; what is lit has the colours the other way round.
-    const QColor ink = sign.tone == SketchSign::Tone::wrong ? QColor(0xc62828)
-                       : isGhost                            ? QColor(0x1a5fb4)
-                       : sign.tone == SketchSign::Tone::quiet ? QColor(0x5f6670)
-                       : sign.named                         ? QColor(0x7a2a9c)
-                       : sign.measured                      ? QColor(0x5f6670)
-                       : isSize                             ? QColor(0x26292d)
-                                                            : QColor(0x1a5fb4);
     const bool isLit = sign.tone == SketchSign::Tone::lit;
-    painter.setPen(QPen(isLit ? QColor(Qt::white) : isSize && sign.tone == SketchSign::Tone::plain && !sign.named ? QColor(0x8a929a) : ink, 1));
-    painter.setBrush(isLit ? ink : isGhost ? QColor(0xeef5ff) : QColor(Qt::white));
-    if (isGhost) {
-        auto dashes = painter.pen();
-        dashes.setDashPattern({4, 2});
-        painter.setPen(dashes);
+    if (sign.drafted) { // as on a drawing: dark text on a white halo, blue when it is lit (R-SKT-032 C9)
+        const QColor ink = sign.tone == SketchSign::Tone::wrong ? QColor(0xc62828)
+                           : isLit                              ? QColor(0x1a5fb4)
+                           : sign.measured                      ? QColor(0x5f6670)
+                                                                : QColor(0x26292d);
+        QPainterPath text;
+        const QFontMetricsF metrics(font);
+        text.addText(before, (SIZE + metrics.ascent() - metrics.descent()) / 2, font, sign.text);
+        painter.strokePath(text, QPen(QColor(Qt::white), 3, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.fillPath(text, ink);
+    } else {
+        // On white in every theme, as it lies over the model; what is lit has the colours the other way round.
+        const QColor ink = sign.tone == SketchSign::Tone::wrong ? QColor(0xc62828)
+                           : isGhost                            ? QColor(0x1a5fb4)
+                           : sign.tone == SketchSign::Tone::quiet ? QColor(0x5f6670)
+                           : sign.named                         ? QColor(0x7a2a9c)
+                           : sign.measured                      ? QColor(0x5f6670)
+                           : isSize                             ? QColor(0x26292d)
+                                                                : QColor(0x1a5fb4);
+        painter.setPen(QPen(isLit ? QColor(Qt::white) : isSize && sign.tone == SketchSign::Tone::plain && !sign.named ? QColor(0x8a929a) : ink, 1));
+        painter.setBrush(isLit ? ink : isGhost ? QColor(0xeef5ff) : QColor(Qt::white));
+        if (isGhost) {
+            auto dashes = painter.pen();
+            dashes.setDashPattern({4, 2});
+            painter.setPen(dashes);
+        }
+        if (isGroup) // a letter in a ring, at the centre of the arc that its size measures
+            painter.drawEllipse(QRectF(1, 1, SIZE - 2, SIZE - 2));
+        else
+            painter.drawRoundedRect(QRectF(0.5, 0.5, units - 1, SIZE - 1), isSize ? 8.5 : 3.5, isSize ? 8.5 : 3.5);
+        painter.setBrush(Qt::NoBrush);
+        painter.setPen(QPen(isLit ? QColor(Qt::white) : ink, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        if (!sign.rule.isEmpty() && !isGroup)
+            drawRule(painter, sign.rule);
+        painter.setFont(font);
+        if (isGroup)
+            painter.drawText(QRectF(0, 0, SIZE, SIZE), Qt::AlignCenter, sign.text);
+        else if (!sign.text.isEmpty())
+            painter.drawText(QRectF(before, 0, units - before, SIZE), Qt::AlignLeft | Qt::AlignVCenter, sign.text);
     }
-    painter.drawRoundedRect(QRectF(0.5, 0.5, units - 1, SIZE - 1), isSize ? 8.5 : 3.5, isSize ? 8.5 : 3.5);
-    painter.setBrush(Qt::NoBrush);
-    painter.setPen(QPen(isLit ? QColor(Qt::white) : ink, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    if (!sign.rule.isEmpty())
-        drawRule(painter, sign.rule);
-    painter.setFont(font);
-    if (!sign.text.isEmpty())
-        painter.drawText(QRectF(before, 0, units - before, SIZE), Qt::AlignLeft | Qt::AlignVCenter, sign.text);
     painter.end();
     auto image = std::make_shared<render::Image>();
     image->width = std::uint32_t(width);

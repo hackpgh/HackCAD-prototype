@@ -78,7 +78,27 @@ private:
 render::Vec2 labelPlace(const DimensionShape &shape, const QSizeF &label, const SketchSight &sight, DimensionRoom &room);
 
 /**
- * Adds the lines and the arrows of a dimension whose label stands in a place. The label goes over them.
+ * From the line of a straight dimension to the middle of its label, in the sketch. The text is always level, so it stands beside a line
+ * that is upright in the view, on the side of the label, and otherwise breaks the line (R-SKT-032 C4): then this is nothing.
+ * @param at where the label is
+ */
+render::Vec2 besideLine(const DimensionShape &shape, const render::Vec2 &at, const QSizeF &label, const SketchSight &sight);
+
+/** The lines and arrows of a dimension, in the sketch. */
+struct DimensionPieces {
+    std::vector<std::vector<render::Vec2>> lines;    ///< The dimension line, the extension lines and the leaders.
+    std::vector<std::vector<render::Vec2>> dashes;   ///< Thin dashed lines, such as the axis lines of a radius (R-SKT-032 C5).
+    std::vector<std::array<render::Vec2, 3>> arrows; ///< The point first.
+};
+/**
+ * Lays out the lines and the arrows of a dimension.
+ * @param line a place that its line goes through: where its label stands, less besideLine()
+ */
+DimensionPieces piecesOf(const DimensionShape &shape, const render::Vec2 &line, const SketchSight &sight);
+
+/**
+ * Adds the lines and the arrows of a dimension to a picture. The label goes over them.
+ * @param line as piecesOf() has it
  * @param dashed draws the lines as dashes, for one that is not there yet
  */
-void drawDimension(render::Drawing &drawing, const DimensionShape &shape, const render::Vec2 &at, const SketchSight &sight, bool dashed = false);
+void drawDimension(render::Drawing &drawing, const DimensionShape &shape, const render::Vec2 &line, const SketchSight &sight, bool dashed = false);

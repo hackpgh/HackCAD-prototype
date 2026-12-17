@@ -423,9 +423,10 @@ void SketchDimension::draw(render::View &view, const ViewColours &colours) {
     const auto add = [&](const QJsonValue &drawn, SketchSign::Tone tone) {
         const auto shape = readDimension(drawn);
         const auto at = shape.at.value_or(Vec2{});
+        SketchSign sign{.rule = {}, .at = seen.seen(at), .text = shape.text, .tone = tone, .centred = true};
         if (tone == SketchSign::Tone::ghost)
-            drawDimension(lines, shape, at, seen, true);
-        m_signs.push_back({.rule = {}, .at = seen.seen(at), .text = shape.text, .tone = tone, .centred = true});
+            drawDimension(lines, shape, at - besideLine(shape, at, sizeOf(sign, m_viewport.devicePixelRatio()), seen), seen, true);
+        m_signs.push_back(std::move(sign));
     };
     add(m_offer[QLatin1String("drawn")], SketchSign::Tone::ghost);
     if (!m_place) {

@@ -25,6 +25,8 @@ SketchPart::SketchPart(const ModeHost &host)
     host.aboveView.insertWidget(0, m_lostFace);
     m_marks = new MarkToggle(host.settings);
     host.hintRow.addWidget(m_marks);
+    m_style = new StyleToggle(host.settings);
+    host.hintRow.addWidget(m_style);
     m_rules = new RuleList(m_mode->rules(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.count() - 1, m_rules, 1); // above the free space
 
@@ -42,6 +44,9 @@ SketchPart::SketchPart(const ModeHost &host)
     const auto filter = [this, &settings = host.settings] { m_mode->marks().setFilter(settings.markFilter()); };
     connect(&host.settings, &Settings::markFilterChanged, this, filter);
     filter();
+    const auto style = [this, &settings = host.settings] { m_mode->marks().setStyle(settings.dimensionStyle()); };
+    connect(&host.settings, &Settings::dimensionStyleChanged, this, style);
+    style();
     connect(m_lostFace, &LostFaceBanner::pickWanted, m_mode, &SketchMode::pickFace);
     connect(&host.tree, &ModelTree::openWanted, this, open);
     connect(&host.tree, &ModelTree::partChosen, m_mode, &SketchMode::setPart);
@@ -55,6 +60,7 @@ SketchPart::~SketchPart() {
     delete m_bar.data(); // the window may be deleting them already
     delete m_lostFace.data();
     delete m_marks.data();
+    delete m_style.data();
     delete m_rules.data();
 }
 
@@ -65,6 +71,7 @@ void SketchPart::refresh() {
     m_viewport.setProjectionKey(!sketch); // in a sketch O is the tool Offset (SCR-SHELL-06.I4)
     m_lostFace->setVisible(sketch && sketch->lostFace);
     m_marks->setVisible(sketch.has_value());
+    m_style->setVisible(sketch.has_value());
     m_rules->setVisible(sketch.has_value());
     QStringList shapes;
     for (const auto &item : m_mode->picks().items())

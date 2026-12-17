@@ -31,13 +31,14 @@ struct SketchSign {
         ghost, ///< The size that a click would place.
         quiet  ///< One that it would place somewhere else.
     };
-    QString rule; ///< Or `warning` for a triangle, or `link` for what is taken over from elsewhere.
+    QString rule; ///< Or `warning` for a triangle, `link` for what is taken over from elsewhere, or `group` for the letter of an equal group.
     QPointF at;   ///< What it stands beside.
     QString text = {};      ///< After the sign: the letter of an equal set. Alone, without a sign, it is the size of a dimension.
     Tone tone = Tone::plain;
     bool named = false; ///< Whether a parameter gives the size (R-PRM-008 C1).
     bool measured = false; ///< Whether the size only measures (R-SKT-031 C3).
     bool centred = false;  ///< Stands right on its place, where room was made for it.
+    bool drafted = false;  ///< A size as on a drawing: plain text on a halo, without a pill (R-SKT-033 C2).
 };
 
 /** How large a sign is in the view. `pixels` is how many pixels of the screen one of the window has. */

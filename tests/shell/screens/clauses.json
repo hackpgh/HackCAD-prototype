@@ -299,9 +299,9 @@
       "E1": "Ghost dimension | follows the mouse after the first click | dashed lines, arrows and label of the kind it would place, with its present value; the hint bar names the kind and what else can be clicked",
       "E2": "Four angle labels | the four candidate angles between two lines | the one under the mouse is bold; a click places it",
       "E3": "Value field | opens on the placed label (SCR-PARAM-02) | accepts a number, a name or a formula",
-      "E4": "Dimension label | Guided: a pill such as \"r_corner = R12\"; Standard: plain text \"R12\" | double-click edits; drag moves the label, also away from its line; its place beside the dimension is saved in the project",
+      "E4": "Dimension label | Guided: a pill such as \"r_corner = R12 mm\"; Standard: plain text \"R12\" on a white halo, \"2X R12\" for an equal group | double-click edits; drag moves the label, also away from its line; its place beside the dimension is saved in the project",
       "E5": "= A tag | on the other members of an equal group, Guided only | hovering it highlights the group's dimension and all its tags, and the other way round",
-      "E6": "Dimensions switch | Guided · Standard, at the bottom left of the viewport | changes every label at once; saved for this member",
+      "E6": "Dimensions switch | Guided · Standard, two small buttons in the hint bar after the switch of the marks, while a sketch is open | changes every label at once, and the sketches opened afterwards; saved for this member",
       "E7": "Context menu on a label | Make parameter…, Use one parameter ▸, Change r_corner…, Change size…, Show uses ▸, Flip to 75°, Flip to 255°, Switch R / Ø, Make reference or Make driving, Remove | Flip, Switch and Change r_corner only where they apply; another entry that cannot be used is greyed and says why; each is one undo step"
     },
     "not_in_mockup": []
