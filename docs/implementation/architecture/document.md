@@ -28,6 +28,7 @@ flowchart TD
 | `include/hackcad/hc_schema.json` | The published JSON Schema of every command, event and view |
 | `src/core/document.h` | `Document`: the log, undo, redo, events, preview |
 | `src/core/commands.h` | The command types and what each does |
+| `src/core/modules.h` | The modules of the core, each with its commands and views, and how they are joined |
 | `src/core/model.h` | What a document says: `Model`, `Part`, `Feature`; as text and back; the comparison of two models |
 | `src/core/queries.h` | The views of `hc_query`, and the facts of a project that `hc_get_project` also gives |
 | `src/core/schema.h` | Checks a JSON value against the schema |
@@ -77,8 +78,9 @@ cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON,
 `HC_BAD_ARGUMENT`; each says why through `hc_last_error()`. A closed document is `HC_NO_DOCUMENT`.
 
 **To add a view:** describe its arguments as `query:<view>` and its answer as `view:<view>` in `hc_schema.json`, and add it to
-`views()` in `queries.cpp`. `every_view_is_in_the_schema` in `tests/core/query_test.cpp` fails until both are there. A new view
-does not change the schema version; changing the shape of an existing one does.
+the table `views()` of the module it belongs to (for instance `sketch_views::views()` in `sketch/views.cpp`). `core::views()` in
+`queries.cpp` joins the tables of all modules; `every_view_is_in_the_schema` in `tests/core/query_test.cpp` compares that registry with
+the schema and fails until both are there. A new view does not change the schema version; changing the shape of an existing one does.
 
 ## Models are replaced, never changed
 
@@ -145,12 +147,44 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 - Each command that takes a formula takes `create` as well: parameters that it [makes first](parameters.md#from-a-typed-text-to-a-body), in the same undo step.
 - Width and depth stand in for a sketch until a feature can use one (issue 29).
 
+## Modules: who owns a command or a view
+
+Each module of the core owns its commands and views as tables, and `src/core/modules.cpp` lists the modules, one line each (#186):
+
+| Module | Commands | Views | Examples for the tests |
+|---|---|---|---|
+| `project` | `project_commands.cpp`: parts, planes, names, type, units | `queries.cpp`: `project`, `outline` | `tests/core/examples/project.h` |
+| `extrude` | `features/extrude_commands.cpp`: `add_extrude`, `edit_extrude` | none | `tests/core/examples/extrude.h` |
+| `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp` | `attach/views.cpp` | `tests/core/examples/attach.h` |
+| `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
+| `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |
+
+`builtin_commands()` and `core::views()` are joined from these tables; a name that two modules use throws `std::logic_error`
+when they are first joined, and `every_module_has_examples_of_its_commands` in `tests/core/schema_test.cpp` checks that too. Each examples file
+returns its commands in an order in which they can run in a new document; `tests/core/examples/start.h` holds the beginnings they share (a
+part with an extrude, and a sketch on it) and `examples/all.h` lists the files, one per module.
+
+```mermaid
+flowchart LR
+  list["modules.cpp<br/><small>one line per module</small>"] --> registry["builtin_commands()"]
+  list --> views["core::views()"]
+  project["project_commands"] --> list
+  extrude["extrude_commands"] --> list
+  attach["attach"] --> list
+  sketch["sketch"] --> list
+  params["params"] --> list
+```
+
 **To add a command:** describe it in `hc_schema.json` as `command:<type>` and name it in the list under `command`; write its
-function in `commands.cpp` and add it to `builtin_commands()`; add an example to `tests/core/schema_test.cpp`, and the type
-to the random test in `document_test.cpp`. Both tests fail until all of this is done.
+function in its module and add it to that module's table `commands()`; add an example to the module's file in `tests/core/examples/`,
+and the type to the random test in `document_test.cpp`. The tests of the schema and the random test fail until all of this is done.
+
+**To add a module** (a new feature such as Hole or Fillet): write its own `commands()` (and `views()` if it has any) in its own files,
+add them to `hackcad_core` in `CMakeLists.txt`, give it one line in `modules.cpp`, and its examples one file in `tests/core/examples/`
+with one line in `all.h`. It leaves `commands.cpp`, `queries.cpp`, `schema_test.cpp` and `query_test.cpp` alone.
 
 **A command or view of a sketch** reads its arguments with the helpers of `src/core/sketch/args.h` (namespace `core::sketch_args`):
-`text`, `names_in`, `point_of`, `pair`, `problem`, and the types `Outcome` and `Changed`; the commands of `src/core/commands.cpp` and the
+`text`, `names_in`, `point_of`, `pair`, `problem`, and the types `Outcome` and `Changed`; the commands of `src/core/project_commands.cpp` and the
 views of `src/core/attach/` use them too, so there is one copy of each (#180). A command that changes the drawing goes through
 `sketch_commands::with_sketch()`; one that takes formulas for its sizes through `with_work()` in `sketch/commands.cpp`, which works the formulas out
 first and lets the change give the formulas to keep. A view of `sketch/views.cpp` that answers what a command would do (`sketch_shape`,

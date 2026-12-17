@@ -2,13 +2,13 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.10.17 r8 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.10.18 r9 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
-A-DOC-1 | architecture | active | 0.10.17 r3 | ARCH.1 | Document store and command log
+A-DOC-1 | architecture | active | 0.10.18 r4 | ARCH.1 | Document store and command log
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
