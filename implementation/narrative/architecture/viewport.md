@@ -174,8 +174,9 @@ orbit](#free-rotation) and `is_upright()` stays true. It is asked for every pict
 - **Only to look at.** They are a `Layer`, which `pick()` does not know, and sketches have no hold on them (C5). To line up with a hidden edge, project it
   from the top view; the sketch then snaps to it from below too.
 - **In their true place.** In perspective a ghost on the top is therefore a little nearer to the middle than straight above.
-- **On a thread of its own.** `BottomView` gives a copy of the scene to a thread; the bodies in it never change and are shared. A result is taken only
-  when the scene still has the same bodies; otherwise it is thrown away and the search begins again. Between a change and the new result there are no
+- **On a thread of its own.** `BottomView` gives a copy of the scene to a [`LatestJob`](window.md#state-and-threads); the bodies in it never change
+  and are shared. A result is taken only when the scene still has the same bodies; otherwise it is thrown away, and a picture that finds the
+  bodies changed cancels the search and begins a new one. Between a change and the new result there are no
   ghosts. While the core [rebuilds](rebuilding.md), the old model keeps its ghosts, because it is what is shown.
 - **The same length on the screen.** Zooming cuts the known lines into new dashes when they would be a sixth of a doubling off, on that thread too.
 - **The texts** are pictures that the renderer draws, so they need no windows of their own. Invisible labels in the same places serve screen readers and

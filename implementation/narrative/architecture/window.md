@@ -64,12 +64,69 @@ flowchart TD
 | `sketch_note.h` | `SketchNote`: what the hint bar says for 4 s about something that just happened in a sketch (UXR-SKETCH-003 C2) |
 | `steady_scroll_area.h` | `SteadyScrollArea`, which dialogs use; see [Interface scale](#interface-scale) |
 | `short_label.h` | A line of text with "…" at its end or in its middle, where there is no room for all of it |
+| `latest_job.h`, `window_thread.h` | `LatestJob`: [work beside the window](#state-and-threads) whose latest result alone counts; `onWindowThread()`, the check that the shell's state is touched on the window's thread |
 
 `Project::isClosed()` is true until something was created, opened or restored, and the start screen shows as long. There is always a document
 in the core; an empty one stands in when no project is open.
 
 `Project::query(view, arguments)` reads a view of the document with `hc_query` (R-APP-916), such as `project` or `outline`, as JSON. It
 changes nothing; the [tutorial steps](acceptance.md) check their results with it.
+
+## State and threads
+
+A-UI-1 K2 keeps the window from waiting, and K6 says what may come back from a thread. Three rules keep both in the shell:
+
+- **One owner per piece of state.** `Project` alone writes the copies of the model that the windows read: `features()`, `bodies()`,
+  `rebuild()`, `parts()`, the units, the save state. Its `read*` functions write them from the core's events, and each asserts
+  `onWindowThread()`. The thread of the core only wakes it through `hc_on_rebuild` (A-API-1 P18): the callback sets a flag and queues one
+  `poll()`, which reads the events on the window's thread. A `LatestJob` owns the input of each job, its thread and its result until it
+  hands the result over; from then on its owner keeps it.
+- **No widget is touched from a worker.** The work gets a copy of what it needs, which the window's thread may read but never changes,
+  and returns a result. Anything that shows it happens after the hand-over.
+- **A result carries what it was made for.** The hand-over gets the input with the result, and comes only when nothing newer was asked
+  for and the owner still finds that input current.
+
+`LatestJob<Input, Result>` (`src/shell/latest_job.h`) is the one way to run work beside the window. Its owner gives it three functions:
+
+| Function | Runs on | What it does |
+|---|---|---|
+| `Work(input, token)` | The job's thread | Computes the result; looks at `token.isCancelled()`, or passes `token.flag()` on, and returns early |
+| `IsCurrent(input)` | The window's thread | Whether a result for that input still belongs to what is on the screen |
+| `Deliver(input, result)` | The window's thread | Takes a result that is still wanted. Called once at most per job |
+
+```mermaid
+sequenceDiagram
+  participant O as Owner (window's thread)
+  participant L as LatestJob
+  participant T as Job's thread
+  O->>L: start(input)
+  L->>L: cancel the job before, if any
+  L->>T: Work(input, token)
+  O->>L: cancelIfOutdated() / cancel() / start()
+  L-->>T: token cancelled
+  T-->>L: finished (queued to the window's thread)
+  L->>L: join the thread; newest job, not cancelled, IsCurrent(input)?
+  L->>O: Deliver(input, result)
+```
+
+`start()` cancels the job before it and starts the next at once; the cancelled one stops when its work sees the token and is joined when
+its thread has finished, and at the latest by the destructor, which cancels every job and waits for them. No thread is detached, so no
+work outlives its owner: the owner declares its `LatestJob` last, so that it goes first. `isRunning()` and `input()` tell the owner what
+the newest job works on, and `cancelIfOutdated()` stops it early when `IsCurrent` no longer holds. A work that throws hands nothing over.
+
+`BottomView` is the first user: the input is the scene, the length of a dash and the ghosts when only the dashes are to be cut again;
+`IsCurrent` asks whether the view still has the same bodies; each picture calls `cancelIfOutdated()`, and a new search starts while
+none runs. A conflict card that shows its first way out at once and works out the others beside the window (#177) would do the same: the
+conflict and the document revision as input, `IsCurrent` comparing them with the card that is open, `Deliver` adding the ways to it.
+Previews and the history timeline can follow the same way.
+
+The profile store's sync with a folder (`profile_store.cpp`) is the one thread of the shell that does not go through it: it is detached
+on purpose, so that a drive that hangs cannot keep the app from closing, and it hands its result to the store the same way, on the
+window's thread and only to the job it started.
+
+`latest_job_test` covers it: a result is handed over once and on the window's thread, an outdated input and a cancelled job hand nothing
+over, a second `start()` cancels the first, and destroying the owner waits for every thread. It also runs clean under the thread and the
+address sanitizers.
 
 ## Work is never lost
 
@@ -314,6 +371,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
 | `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live, up and down, and opened so: nothing cut off or overlapping, dialogs the same to the pixel; what scrolls, made larger and smaller to the same size, over a range of widths; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion. Runs a second time with letters 30 % further apart, as other systems have wider ones |
 | `rebuild_test` | The window during a rebuild, and what it says of a step that failed |
+| `latest_job_test` | [Work beside the window](#state-and-threads): one hand-over on the window's thread, outdated and cancelled results dropped, a second start cancels the first, the destructor joins every thread |
 | `status_bar_test` | What is selected, areas and lengths, the message and the time of a rebuild, shortened texts |
 
 What the shell tests do alike lives in shared files, not in each test:

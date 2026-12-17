@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.22
+spec_version: 0.10.23
 status: draft
 updated: 2026-12-16
 page_id: ARCH.1
@@ -805,7 +805,7 @@ What a feature adds to the window is a mode: one class that answers what the hin
 
 Inside the open sketch (P6) the tools come in families, the tools that draw, the edits, Dimension and Project, and each family implements one interface, `SketchTool` (`sketch_tool.h`): whether a tool is one of its own, which is on, switching it on or off, Esc, Enter, the hint, the sketch it works in and whether it takes the selection. The sketch mode keeps them in one ordered list and asks them in turn, so the order decides what Esc and Enter do; a new family adds itself to that list and changes none of the mode's own code. Where a sketch lies is asked by a part of its own, `SketchPlacement` (`sketch_placement.*`), a layer of the view under the open sketch: it lights the face or origin plane under the pointer, takes the click, offers a plane through a face that does not fit, makes the sketch or moves the open one there, and tells the sketch mode, which asks it whether a place is being picked. Its `Target` and `targetAt()`, what a click in the view lands on, are there for the next tools that ask for a face.
 
-The cards (P9) are the conflict card (`sketch_clash_card.*`, R-SKT-023 and R-SKT-024), the repair card (`repair_card.*`, `repair_mode.*`, R-HIST-006) and the strip with its Fix button (`rebuild_mode.*`, R-HIST-003); the label of the bottom view and its ghosts of the top come from `bottom_view.*` (R-VIEW-004), whose search runs on a thread of its own and whose result is dropped when the scene has changed since. The model that the shell shows is held by `project.*`, which alone copies what the core's events say; the core's rebuild thread wakes it with `hc_on_rebuild`, and the window reads the events on its own thread.
+The cards (P9) are the conflict card (`sketch_clash_card.*`, R-SKT-023 and R-SKT-024), the repair card (`repair_card.*`, `repair_mode.*`, R-HIST-006) and the strip with its Fix button (`rebuild_mode.*`, R-HIST-003); the label of the bottom view and its ghosts of the top come from `bottom_view.*` (R-VIEW-004), whose search runs on a thread of its own and whose result is dropped when the scene has changed since. The model that the shell shows is held by `project.*`, which alone copies what the core's events say; the core's rebuild thread wakes it with `hc_on_rebuild`, and the window reads the events on its own thread, which `onWindowThread()` (`window_thread.h`) asserts in each of its read functions. Work that the shell itself starts beside the window goes through one template, `LatestJob` (`latest_job.h`, #183), which keeps K6 for it: `start()` cancels the job before it, the work gets its input and a token and touches nothing of the window's, and the result is handed over on the window's thread, once, only when no newer `start()` or `cancel()` came and the owner's `isCurrent()` still holds for the input it was made for; no thread is detached, the destructor joins them. The bottom view is its first user.
 
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
 
@@ -938,6 +938,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.23 | 2026-12-16 | as built (#183): background work of the shell goes through LatestJob (latest_job.h); Project's read functions assert the window's thread (window_thread.h) |
 | 0.10.22 | 2026-12-16 | as built (#182): the workspace frame's top row, type button and library rail are classes of their own, the default hint and properties are the last mode, and the floating fields share one base |
 | 0.10.21 | 2026-12-16 | as built (#188): choosing where a sketch lies is a layer of its own, SketchPlacement, that the sketch mode asks and that tells it by signals |
 | 0.10.20 | 2026-12-16 | as built (#181): the families of sketch tools implement one interface, SketchTool, and the sketch mode asks them in one ordered list |
@@ -964,6 +965,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.22 | 2026-12-16 | as built (#182): the workspace frame's top row, type button and library rail are classes of their own, the default hint and properties are the last mode, and the floating fields share one base |
 | 0.10.21 | 2026-12-16 | as built (#188): choosing where a sketch lies is a layer of its own, SketchPlacement, that the sketch mode asks and that tells it by signals |
 | 0.10.20 | 2026-12-16 | as built (#181): the families of sketch tools implement one interface, SketchTool, and the sketch mode asks them in one ordered list |
 | 0.10.19 | 2026-12-16 | as built (#187): the tests of the document store are three files, and the random walk takes its changes from one file per module in tests/core/walks/ |
