@@ -1,6 +1,7 @@
 // The document store: every command there and back, in a random walk through all of them and in the examples of each module
 // (R-APP-001, R-APP-002). The walk takes its changes from tests/core/walks/, one file per module of the core.
 #include "core/commands.h"
+#include "core/modules.h"
 #include "core/document.h"
 
 #include <cstddef>
@@ -29,8 +30,9 @@ TEST(document, five_hundred_mixed_changes_there_and_back) {
         texts.push_back(text(document));
     }
     const auto &types = walker.types();
-    for (const auto &[type, command] : core::builtin_commands())
-        EXPECT_TRUE(types.count(type)) << "the random commands leave out " << type;
+    for (const auto &module : core::modules())
+        for (const auto &command : module.commands)
+            EXPECT_TRUE(types.count(command.name)) << "the walk of the module " << module.name << " leaves out the command " << command.name;
     EXPECT_EQ(document.log().size(), 500u);
 
     for (std::size_t i = 500; i-- > 0;) {

@@ -20,6 +20,7 @@
 
 #include "commands.h"
 #include "examples/all.h"
+#include "walks/all.h"
 
 namespace {
 
@@ -128,6 +129,23 @@ TEST(schema, every_module_has_examples_of_its_commands) {
     ASSERT_NE(apart, all.end());
     const std::vector<core::Module> apart_twice{*apart, {"other", {}, {}, {apart->apart.front()}}};
     EXPECT_THROW(core::apart_views_of(apart_twice), std::logic_error);
+}
+
+// Every module with commands has its walk for the document test, beside it in tests/core/walks/, and no walk is left without a module.
+// (That the walks make each command is checked by document.five_hundred_mixed_changes_there_and_back, by module.)
+TEST(schema, every_module_has_a_walk) {
+    std::set<std::string> with_commands, with_walks;
+    for (const auto &module : core::modules())
+        if (!module.commands.empty())
+            with_commands.insert(module.name);
+    for (const auto &walk : walks::all())
+        EXPECT_TRUE(with_walks.insert(walk.module).second) << "two walks of the module " << walk.module;
+    for (const auto &name : with_commands)
+        EXPECT_TRUE(with_walks.contains(name)) << "the module " << name << " has commands and no walk in tests/core/walks/all.h";
+    for (const auto &name : with_walks) {
+        const auto module = std::ranges::find_if(core::modules(), [&](const auto &m) { return name == m.name; });
+        EXPECT_TRUE(module != core::modules().end()) << "a walk of the module " << name << ", which core::modules() does not have";
+    }
 }
 
 namespace {
