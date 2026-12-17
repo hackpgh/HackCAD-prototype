@@ -78,6 +78,8 @@ json::Object to_json(const Entity &e) {
         }
         if (e.source->seen)
             source["seen"] = naming::to_json(*e.source->seen);
+        if (!e.source->named.empty())
+            source["named"] = {e.source->named};
         o["source"] = {std::move(source)};
     }
     return o;
@@ -212,7 +214,8 @@ std::variant<Entity, std::string> entity_from(const json::Object &o, const std::
         Reader read{*from, where + ".source", {}};
         Source source;
         if (!read.text("feature", source.feature) || !read.text("path", source.path) || !read.flag("hole", source.hole) ||
-            !read.flag("lost", source.lost) || (read.get("part") && !read.text("part", source.part)))
+            !read.flag("lost", source.lost) || (read.get("part") && !read.text("part", source.part)) ||
+            (read.get("named") && !read.text("named", source.named)))
             return read.error;
         if (const auto *seen = read.get("seen")) {
             auto known = naming::fingerprint_from(*seen);

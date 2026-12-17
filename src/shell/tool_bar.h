@@ -33,6 +33,12 @@ public:
         bool shrunk = false;
     };
 
+    /**
+     * The property of an action with a menu whose button still does what the action does on a click: the menu opens from a small
+     * arrow beside it, or when the button is held. Without it, a click opens the menu.
+     */
+    static constexpr const char *CLICK_TOO = "clickToo";
+
     /** An empty row. */
     explicit ToolStrip(QWidget *parent = nullptr);
 

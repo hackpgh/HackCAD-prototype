@@ -22,6 +22,11 @@
 
 namespace {
 
+const char *const PROJECT_USE =
+    QT_TRANSLATE_NOOP("SketchBar", "Copies edges of parts into the sketch, where they follow the part. Click an edge, or a face for all its edges.");
+const char *const FROM_PART = "project_from_part"; ///< The other way of Project, which has no button of its own.
+const char *const FROM_PART_USE = QT_TRANSLATE_NOOP("SketchBar", "Lists the named features of a part, such as its holes, to project them by name.");
+
 /** The tools in their order, by the ID that names them in the app. What has no use is not built yet. */
 struct Tool {
     const char *id, *name;
@@ -46,8 +51,7 @@ const Tool TOOLS[] = {
     {"spline", QT_TRANSLATE_NOOP("SketchBar", "Spline"),
      QT_TRANSLATE_NOOP("SketchBar", "Draws a smooth curve through the points that you click."), {}},
     {"text", QT_TRANSLATE_NOOP("SketchBar", "Text")},
-    {"project", QT_TRANSLATE_NOOP("SketchBar", "Project"),
-     QT_TRANSLATE_NOOP("SketchBar", "Copies edges of parts into the sketch, where they follow the part. Click an edge, or a face for all its edges."), {}},
+    {"project", QT_TRANSLATE_NOOP("SketchBar", "Project"), PROJECT_USE, {}},
     {"offset", QT_TRANSLATE_NOOP("SketchBar", "Offset"),
      QT_TRANSLATE_NOOP("SketchBar", "Copies lines, arcs or a circle at a distance that stays the same."), {Qt::Key_O}},
     {"trim", QT_TRANSLATE_NOOP("SketchBar", "Trim"),
@@ -126,6 +130,8 @@ SketchBar::SketchBar(QWidget *parent) : QWidget(parent), m_strip(new ToolStrip),
         action->setCheckable(true);
         m_tools << action;
         connect(action, &QAction::triggered, this, [this, id] { emit toolWanted(id); });
+        if (id == QLatin1String("project"))
+            makeProjectMenu(*action);
     }
     showTool({}, false);
     m_strip->setTools({all}, nullptr);
@@ -162,6 +168,24 @@ void SketchBar::makeRules(QAction &constrain) {
     connect(m_rules, &QMenu::aboutToShow, this, &SketchBar::menuOpens);
 }
 
+/**
+ * Project ▸ Edges and faces, or ▸ From part (R-SKT-037 C3, DLG-SKETCH-04.I1). A click on the button is still the first; the small arrow
+ * beside it opens the menu, and behind "More" the menu is a submenu.
+ */
+void SketchBar::makeProjectMenu(QAction &project) {
+    auto *menu = new QMenu(this);
+    menu->setObjectName(QStringLiteral("projectMenu"));
+    menu->setToolTipsVisible(true);
+    auto *edges = menu->addAction(tr("Edges and faces"), this, [this] { emit toolWanted(QStringLiteral("project")); });
+    edges->setObjectName(QStringLiteral("project-edges"));
+    edges->setToolTip(tr(PROJECT_USE));
+    auto *fromPart = menu->addAction(tr("From part"), this, [this] { emit toolWanted(QLatin1String(FROM_PART)); });
+    fromPart->setObjectName(QStringLiteral("project-from-part"));
+    fromPart->setToolTip(tr(FROM_PART_USE));
+    project.setMenu(menu);
+    project.setProperty(ToolStrip::CLICK_TOO, true);
+}
+
 void SketchBar::showFitting(const QStringList &rules) {
     QPalette colours; // the app's, with a grey that can be read
     for (const auto role : {QPalette::Text, QPalette::ButtonText, QPalette::WindowText})
@@ -193,6 +217,7 @@ QList<SearchEntry> SketchBar::searchEntries(bool isOpen) const {
     for (const auto &tool : TOOLS)
         if (const auto id = QLatin1String(tool.id); tool.use && id != QLatin1String("construction") && id != QLatin1String("constrain"))
             add(QLatin1String("sketch-") + id, tr(tool.name), tr(tool.use), tool.keys.value(0).toString(QKeySequence::NativeText));
+    add(QLatin1String("sketch-") + QLatin1String(FROM_PART), tr("Project from part"), tr(FROM_PART_USE), {});
     for (const auto &kind : ruleKinds())
         add(QLatin1String("constrain-") + kind.id, kind.name, kind.does, kind.key.toString(QKeySequence::NativeText));
     return entries;
@@ -206,8 +231,9 @@ void SketchBar::use(const QString &entry) {
 }
 
 void SketchBar::showTool(const QString &tool, bool isSelected) {
+    const auto shown = tool == QLatin1String(FROM_PART) ? QStringLiteral("project") : tool; // one of its two ways
     for (auto *action : std::as_const(m_tools))
-        action->setChecked(action->objectName() == QLatin1String("sketch-") + tool);
+        action->setChecked(action->objectName() == QLatin1String("sketch-") + shown);
     const auto &use = *std::find_if(std::begin(TOOLS), std::end(TOOLS), [](const Tool &one) { return QLatin1String(one.id) == QLatin1String("construction"); });
     m_construction->setEnabled(isSelected);
     const auto key = use.keys.first().toString(QKeySequence::NativeText);

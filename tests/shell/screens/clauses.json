@@ -135,6 +135,16 @@
       "E7"
     ]
   },
+  "DLG-SKETCH-04": {
+    "title": "Project from part",
+    "clauses": {
+      "E1": "Part name | the clicked part | a dropdown changes to another part",
+      "E2": "Feature list | the part's named features, such as \"Outer V-slot, left\", \"End holes\", \"Mounting holes (4)\" | a tick projects the feature at once; unticking removes it",
+      "E3": "Search field | \"Find a feature\" | filters by name; shown when the list has more than 10 rows",
+      "E4": "Done button | fixed label | closes the menu and keeps what is ticked"
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-01": {
     "title": "Model workspace",
     "clauses": {

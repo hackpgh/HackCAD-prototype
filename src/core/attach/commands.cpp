@@ -2,6 +2,7 @@
 
 #include "core/attach/attachment.h"
 #include "core/attach/body.h"
+#include "core/attach/named_features.h"
 #include "core/attach/projection_commands.h"
 #include "core/project_commands.h"
 #include "core/sketch/args.h"
@@ -100,6 +101,8 @@ Outcome attach_sketch(const Model &before, const json::Value &args) {
 std::vector<Command> commands() {
     std::vector<Command> all{{"add_sketch", &add_sketch, &add_sketch_needs_bodies}, {"attach_sketch", &attach_sketch, &attached_to_a_face}};
     for (const auto &command : projection_commands())
+        all.push_back(command);
+    for (const auto &command : named_feature_commands())
         all.push_back(command);
     return all;
 }

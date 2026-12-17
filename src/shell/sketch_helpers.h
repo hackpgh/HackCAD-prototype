@@ -10,6 +10,7 @@
 #include "sketch_corners.h"
 #include "sketch_dimension.h"
 #include "sketch_edits.h"
+#include "sketch_from_part.h"
 #include "sketch_marks.h"
 #include "sketch_picks.h"
 #include "sketch_project.h"
@@ -56,10 +57,11 @@ public:
     SketchDimension measuring;
     SketchEdits edits;
     SketchProject projecting; ///< Edges of the model, and the links to them.
+    SketchFromPart fromPart;  ///< Project ▸ From part: named features of a part.
     QAction enter; ///< Enter in the view.
 
     /**
-     * The families of tools in the order in which SketchMode asks them: edits, drawing, measuring, projecting. The first that has a
+     * The families of tools in the order in which SketchMode asks them: edits, drawing, measuring, projecting, fromPart. The first that has a
      * tool on names the tool and the hint; Esc and Enter go to each in turn until one takes them (SCR-SKETCH-01.I2), so the order
      * decides what they do. Edits come first, as Trim with T held is on top of the others.
      */

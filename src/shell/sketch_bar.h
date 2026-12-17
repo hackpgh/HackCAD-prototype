@@ -53,6 +53,7 @@ protected:
 
 private:
     void makeRules(QAction &constrain);
+    void makeProjectMenu(QAction &project);
     void useFont();
 
     ToolStrip *m_strip;

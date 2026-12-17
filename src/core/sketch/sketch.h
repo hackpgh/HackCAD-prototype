@@ -48,6 +48,8 @@ struct Source {
     std::string part = {};
     /** What the edge looked like when it was there last, for finding it again (R-HIST-005 C1); null when nobody noted it. */
     std::shared_ptr<const naming::Fingerprint> seen = {};
+    /** The ID of the named feature that put it there with all its edges (R-SKT-037 C5); empty when it was clicked. */
+    std::string named = {};
 
     /** Whether both mean the same edge. Two pieces of a divided one have one path and are told apart by what is around them. */
     bool same(const Source &other) const;

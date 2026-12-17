@@ -36,6 +36,7 @@
         { "$ref": "#/$defs/command:paste_parameters" },
         { "$ref": "#/$defs/command:place_label" },
         { "$ref": "#/$defs/command:project_edges" },
+        { "$ref": "#/$defs/command:project_feature" },
         { "$ref": "#/$defs/command:relink_edge" },
         { "$ref": "#/$defs/command:remove_rules" },
         { "$ref": "#/$defs/command:rename_feature" },
@@ -270,6 +271,22 @@
           "properties": {
             "feature": { "$ref": "#/$defs/id" },
             "edges": { "$ref": "#/$defs/edge_names" }
+          }
+        }
+      }
+    },
+    "command:project_feature": {
+      "description": "Projects all edges of a named feature of a part into a sketch (`on`), each linked to its edge as project_edges does, or takes out what it put there, with their rules (R-SKT-037). One undo step. Refused for a feature that view `named_features` does not offer, when it is in the sketch already or not in it, and when it has no edges that keep a name.",
+      "properties": {
+        "type": { "const": "project_feature" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "named", "on"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "named": { "$ref": "#/$defs/id" },
+            "on": { "type": "boolean" }
           }
         }
       }
@@ -1198,7 +1215,7 @@
           "construction": { "type": "boolean" },
           "reference": { "type": "boolean" },
           "source": {
-            "description": "The edge, as in `edge_name`. `hole` when it goes around a hole; `lost` while it cannot be found, with `part`, the name of the part it was on.",
+            "description": "The edge, as in `edge_name`. `hole` when it goes around a hole; `lost` while it cannot be found, with `part`, the name of the part it was on; `named`, the named feature that project_feature put it there with (R-SKT-037).",
             "type": "object",
             "required": ["feature", "path"],
             "additionalProperties": false,
@@ -1208,7 +1225,8 @@
               "seen": { "$ref": "#/$defs/seen" },
               "hole": { "type": "boolean" },
               "lost": { "type": "boolean" },
-              "part": { "type": "string" }
+              "part": { "type": "string" },
+              "named": { "$ref": "#/$defs/id" }
             }
           }
         }
@@ -2025,6 +2043,68 @@
         "problem": { "type": "string" },
         "edges": { "$ref": "#/$defs/edge_names" },
         "entities": { "$ref": "#/$defs/sketch_entities" }
+      }
+    },
+    "query:named_features": {
+      "description": "The arguments of the view `named_features` of hc_query(): a sketch (`sketch`), and the part to list, by its ID (`part`) or by one of its bodies (`body`).",
+      "type": "object",
+      "required": ["sketch"],
+      "additionalProperties": false,
+      "properties": {
+        "sketch": { "$ref": "#/$defs/id" },
+        "part": { "$ref": "#/$defs/id" },
+        "body": { "$ref": "#/$defs/id" }
+      }
+    },
+    "view:named_features": {
+      "description": "What hc_query() gives for `named_features`: the parts of the project, the one listed, and its named features in the order of the part, each with whether the sketch has its edges (R-SKT-037); or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name"],
+            "additionalProperties": false,
+            "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/name" } }
+          }
+        },
+        "part": { "$ref": "#/$defs/id" },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["feature", "label", "ticked"],
+            "additionalProperties": false,
+            "properties": { "feature": { "$ref": "#/$defs/id" }, "label": { "type": "string" }, "ticked": { "type": "boolean" } }
+          }
+        }
+      }
+    },
+    "query:feature_edges": {
+      "description": "The arguments of the view `feature_edges` of hc_query(): a feature.",
+      "type": "object",
+      "required": ["feature"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" } }
+    },
+    "view:feature_edges": {
+      "description": "What hc_query() gives for `feature_edges`: the edges that a feature made, per body, by their numbers in the mesh, from 1, to light them up; or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body", "edges"],
+            "additionalProperties": false,
+            "properties": { "body": { "$ref": "#/$defs/id" }, "edges": { "type": "array", "items": { "type": "number", "minimum": 1 } } }
+          }
+        }
       }
     },
     "part_kind": { "enum": ["face", "edge", "corner"] },

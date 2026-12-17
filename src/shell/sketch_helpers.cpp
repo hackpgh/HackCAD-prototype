@@ -7,6 +7,7 @@ SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &vie
       picks(project, viewport, this), marks(rules, viewport, this), corners(project, picks, viewport, this), clash(rules, marks, viewport, this), arrows(rules, picks, marks, viewport, this),
       constrain(project, rules, picks, viewport, this), sizes(project, rules, marks, picks, field, viewport, this),
       measuring(project, rules, marks, picks, field, viewport, this), edits(project, viewport, values, this), projecting(project, viewport, this),
+      fromPart(project, viewport, this),
       enter(&viewport) {
     picks.setCover([this](const QPointF &at) { return marks.covers(at); });
     enter.setObjectName(QStringLiteral("finishSketch"));
@@ -18,6 +19,7 @@ SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &vie
     add(drawing);
     add(measuring);
     add(projecting);
+    add(fromPart);
     viewport.keep(*this);
 }
 

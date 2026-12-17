@@ -10,7 +10,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/document_work.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/params.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/history_test.cpp
-    core/model_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
+    core/model_test.cpp core/named_features_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
     core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/examples/all.h core/examples/attach.h core/examples/example.h
     core/examples/extrude.h core/examples/history.h core/examples/params.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
@@ -230,6 +230,11 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_project_test)
     add_test(NAME shell.viewport_project_test_at_200_percent COMMAND viewport_project_test projectsAnEdge theMotorIsDeleted toldApartWithoutColour)
     hackcad_set_shell_environment(shell.viewport_project_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_named_features_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_named_features_test.cpp)
+    target_link_libraries(viewport_named_features_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_named_features_test)
+    add_test(NAME shell.viewport_named_features_test_at_200_percent COMMAND viewport_named_features_test railBeamAndNut hoverSearchAndNothingToShow)
+    hackcad_set_shell_environment(shell.viewport_named_features_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_rebuild_test shell/graphics.h shell/viewport_fixture.h core/eval_fixtures.h shell/viewport_rebuild_test.cpp)
     target_include_directories(viewport_rebuild_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
     target_link_libraries(viewport_rebuild_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)

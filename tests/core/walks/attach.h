@@ -1,7 +1,8 @@
 // The changes of the module attach in the random walk: new sketches, and edges of bodies projected into one, given another source and
-// set free.
+// set free, and named features projected.
 #pragma once
 
+#include "core/attach/named_features.h"
 #include "core/attach/projection.h"
 #include "core/json.h"
 #include "core/model.h"
@@ -45,22 +46,51 @@ inline std::string change_of_projection(const core::Model &model, const core::Fe
     return commands::make("rename_feature", feature + R"(,"name":"Nothing to project"})");
 }
 
+// Projects a named feature into a sketch (R-SKT-037); with none named yet, names the first extrude that has edges of its own.
+inline std::optional<std::string> change_of_named(const core::Model &model, const core::Feature &sketch) {
+    const auto drawn = std::get<sketch::Sketch>(sketch::from_json(sketch.params));
+    const auto plane = core::attach::place_of(model, sketch).face.plane;
+    const auto bodies = core::attach::bodies_of(model);
+    for (const auto &part : model.parts)
+        for (const auto &named : core::attach::named_features(model, *part, sketch.id)) {
+            std::vector<core::attach::Edge> edges;
+            for (const auto &[body, numbers] : core::attach::edges_of_feature(model, named.id, bodies))
+                for (const auto number : numbers)
+                    if (auto name = bodies(body)->name_of(kernel::Part::edge, number, body))
+                        edges.push_back(std::move(*name));
+            if (!edges.empty() && core::attach::project(drawn, plane, edges, bodies).index() == 0)
+                return commands::make("project_feature", R"({"feature":")" + sketch.id + R"(","named":")" + named.id + R"(","on":true})");
+        }
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features)
+            if (feature->type == "extrude" && feature->name == core::attach::automatic_name(*feature) &&
+                !core::attach::depends_on(model, feature->id, sketch.id) && !core::attach::edges_of_feature(model, feature->id, bodies).empty())
+                return commands::make("rename_feature", R"({"feature":")" + feature->id + R"(","name":"Walked )" + feature->id + "\"}");
+    return std::nullopt;
+}
+
 inline Walk attach() {
     Walk walk{.module = "attach", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
     walk.places = {{.place = 12, .part = [](const Step &step, const Part &part) -> std::optional<std::string> {
                         return commands::make("add_sketch", part.arg + R"(,"entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[)" +
                                                                 part.length + FIRST_RULES[step.below(3)]);
                     }, .feature = {}}};
-    // The first sketch that can be gets an edge, then that another source, and then its link is broken; each takes the place of a
-    // command of a type that came before, after step 300.
-    const auto projecting = std::make_shared<std::vector<std::string>>(std::vector<std::string>{"project_edges", "relink_edge", "break_link"});
+    // The first sketch that can be gets an edge, then that another source, and then its link is broken, and then a named feature
+    // (with a name given first when there is none); each takes the place of a command of a type that came before, after step 300.
+    const auto projecting = std::make_shared<std::vector<std::string>>(std::vector<std::string>{"project_edges", "relink_edge", "break_link", "project_feature"});
     walk.waiting.emplace_back([projecting](const Step &step, const std::string &chosen) -> std::optional<std::string> {
         std::optional<std::string> command;
         if (const std::string wanted = projecting->empty() ? "" : projecting->front();
             !wanted.empty() && step.number > 300 && step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
             for (const auto &part : step.model.parts)
                 for (const auto &feature : part->features)
-                    if (feature->type == "sketch" && !projecting->empty() && projecting->front() == wanted) {
+                    if (feature->type == "sketch" && !projecting->empty() && projecting->front() == wanted && !command) {
+                        if (wanted == "project_feature") { // a name first, when none is there, then the feature
+                            command = change_of_named(step.model, *feature);
+                            if (command && *json::parse(*command)->member("type")->as<std::string>() == wanted)
+                                projecting->erase(projecting->begin());
+                            continue;
+                        }
                         const auto next = change_of_projection(step.model, *feature, wanted == "break_link");
                         if (*json::parse(next)->member("type")->as<std::string>() == wanted) {
                             command = next;

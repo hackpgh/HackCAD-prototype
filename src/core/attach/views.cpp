@@ -1,5 +1,6 @@
 #include "core/attach/views.h"
 
+#include "core/attach/named_features.h"
 #include "core/attach/offers.h"
 #include "core/attach/repair.h"
 #include "core/bodies.h"
@@ -90,7 +91,9 @@ std::vector<NamedView> views() {
     return {{"sketch", &read_sketch},
             {"sketch_face", &read_sketch_face, true},
             {"sketch_projection", &read_projection, true},
-            {"repair", &read_repair, true}};
+            {"repair", &read_repair, true},
+            {"named_features", &read_named_features},
+            {"feature_edges", &read_feature_edges, true}};
 }
 
 } // namespace core::attach
