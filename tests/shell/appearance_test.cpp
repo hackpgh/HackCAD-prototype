@@ -11,6 +11,7 @@
 #include "theme.h"
 #include "viewport.h"
 #include "waiting.h"
+#include "workspace_tabs.h"
 #include "wrapped_label.h"
 
 #include <QAbstractButton>
@@ -329,8 +330,13 @@ void AppearanceTest::theTopRowFits() {
     for (int i = 0; i < tabs->count(); ++i) // every tab is there to click, its whole name to read
         if (tabs->isTabVisible(i))
             QVERIFY2(tabs->rect().contains(tabs->tabRect(i)) && tabs->tabRect(i).width() >= 24, qPrintable(tabs->tabText(i)));
-    if (letters <= 130)
+    if (letters <= 130) {
         QVERIFY2(search->placeholderText().contains(u"Search"_s) && tabs->width() >= tabs->sizeHint().width(), "whole while there is room");
+        const auto *names = qobject_cast<WorkspaceTabs *>(tabs);
+        QVERIFY(names);
+        for (int i = 0; i < tabs->count(); ++i)
+            QCOMPARE(names->shownText(i), tabs->tabText(i));
+    }
     if (letters >= 300)
         QVERIFY2(search->placeholderText().isEmpty() && search->toolTip().contains(u"Search"_s) && tabs->width() < tabs->sizeHint().width(),
                  "an icon that says what it is for, and shortened names");

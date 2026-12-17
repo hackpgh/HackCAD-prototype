@@ -14,22 +14,58 @@
 #include <QToolTip>
 
 #include <algorithm>
+#include <utility>
 
 namespace {
 
 /** The room beside the name on a tab: with large letters little. */
 int besideName() { return std::min(scaled(24), 32); }
+/** The room beside a shortened name, less again: with the widest letters every tab then still fits (#189). */
+int besideShortName() { return std::min(scaled(8), 16); }
+
+/** The letters of the tabs, which are always as wide as bold ones. */
+QFontMetrics metricsOf(const QWidget &tabs) {
+    auto bold = tabs.font();
+    bold.setBold(true);
+    return QFontMetrics(bold);
+}
+
+/**
+ * The name shortened with "…" to the most letters that fit in `room`, and at least to its first letter. Measured with
+ * horizontalAdvance(), rounded, as the size of the tabs is: QFontMetrics::elidedText() does not round, and so shortened a name on a
+ * tab as wide as it asked for where the name's width rounds down, as "CAM" and "Print" did with the fonts of GitHub's machines.
+ */
+QString shortened(const QFontMetrics &metrics, const QString &name, int room) {
+    QString result;
+    for (qsizetype letters = 1; letters < name.size(); ++letters) {
+        if (name.at(letters - 1).isHighSurrogate())
+            continue; // never half a letter
+        auto candidate = name.left(letters) + QChar(0x2026);
+        if (!result.isEmpty() && metrics.horizontalAdvance(candidate) > room)
+            break;
+        result = std::move(candidate);
+    }
+    return result.isEmpty() ? name : result;
+}
 
 } // namespace
 
 WorkspaceTabs::WorkspaceTabs(QWidget *parent) : QTabBar(parent) {
-    setElideMode(Qt::ElideRight); // which gives each tab a least width with the first letters of its name
+    setElideMode(Qt::ElideRight); // which lets a tab be narrower than its name, down to minimumTabSizeHint()
 }
 
 QSize WorkspaceTabs::tabSizeHint(int index) const {
-    auto bold = font();
-    bold.setBold(true); // always, so that the tabs stay where they are when another one gets bold
-    return {QFontMetrics(bold).horizontalAdvance(tabText(index)) + besideName(), scaled(30)};
+    // bold always, so that the tabs stay where they are when another one gets bold
+    return {metricsOf(*this).horizontalAdvance(tabText(index)) + besideName(), scaled(30)};
+}
+
+QSize WorkspaceTabs::minimumTabSizeHint(int index) const {
+    // Its first letter and "…", and not Qt's two letters and "...": with the widest letters all five tabs then still fit (#189).
+    const auto metrics = metricsOf(*this);
+    const auto name = tabText(index);
+    const int whole = metrics.horizontalAdvance(name) + besideName();
+    const int least = metrics.horizontalAdvance(shortened(metrics, name, 0)) + besideShortName();
+    return {std::max(std::min(whole, least), 24), scaled(30)};
 }
 
 QSize WorkspaceTabs::minimumSizeHint() const { return sizeHint(); }
@@ -43,9 +79,12 @@ int WorkspaceTabs::leastWidth() const {
 }
 
 QString WorkspaceTabs::shownText(int index) const {
-    auto bold = font();
-    bold.setBold(true);
-    return QFontMetrics(bold).elidedText(tabText(index), Qt::ElideRight, tabRect(index).width() - besideName());
+    const auto metrics = metricsOf(*this);
+    const auto name = tabText(index);
+    const int width = tabRect(index).width();
+    if (metrics.horizontalAdvance(name) + besideName() <= width) // as tabSizeHint() measures it
+        return name;
+    return shortened(metrics, name, width - besideShortName());
 }
 
 bool WorkspaceTabs::event(QEvent *event) {

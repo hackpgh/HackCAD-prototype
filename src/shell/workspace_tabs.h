@@ -27,17 +27,17 @@ public:
 
     /** As wide as the whole names, so that a layout gives them that width while it has it. */
     QSize minimumSizeHint() const override;
-    /** The least width of the tabs, with each name shortened to its first letters. */
+    /** The least width of the tabs, with each name shortened to its first letter. */
     int leastWidth() const;
+    /** The name of a tab as it fits on it: whole while the tab is as wide as it asks for, otherwise shortened with "…". */
+    QString shownText(int index) const;
 
 protected:
     QSize tabSizeHint(int index) const override;
+    /** Its first letter and "…". */
+    QSize minimumTabSizeHint(int index) const override;
     bool event(QEvent *event) override;
     void paintEvent(QPaintEvent *event) override;
-
-private:
-    /** The name of a tab as it fits on it. */
-    QString shownText(int index) const;
 };
 
 /**

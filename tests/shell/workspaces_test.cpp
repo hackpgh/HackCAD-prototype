@@ -4,6 +4,7 @@
 #include "start_window.h"
 #include "viewport.h"
 #include "workspace_frame.h"
+#include "workspace_tabs.h"
 
 #include <QAction>
 #include <QGuiApplication>
@@ -74,6 +75,7 @@ class WorkspacesTest : public QObject {
 private slots:
     void regionsStayWhereTheyAre();
     void narrowWindows();
+    void wholeNamesWhileThereIsRoom();
     void panelsKeepTheirWidth();
     void theWindowComesBack();
     void placesOutsideTheScreen();
@@ -155,6 +157,31 @@ void WorkspacesTest::narrowWindows() {
     QVERIFY(app.region(7)->width() >= 390);
     drag(app.find(u"leftEdge"_s), -3000);
     QVERIFY(left->width() >= 150);
+}
+
+// A tab as wide as it asks for shows its whole name in letters of any size, also where the width of the name rounds down; a narrower
+// one shortens it with "…" to what fits, and at its least width to the first letter (#189).
+void WorkspacesTest::wholeNamesWhileThereIsRoom() {
+    WorkspaceTabs tabs;
+    for (const auto &name : {u"Model"_s, u"Assembly"_s, u"Drawing"_s, u"CAM"_s, u"Print"_s})
+        tabs.addTab(name);
+    tabs.setUsesScrollButtons(false);
+    tabs.setExpanding(false);
+    tabs.show(); // which a resize reaches at once
+    for (int tenths = 80; tenths <= 300; ++tenths) {
+        auto letters = tabs.font();
+        letters.setPointSizeF(tenths / 10.0);
+        tabs.setFont(letters);
+        tabs.resize(tabs.sizeHint());
+        for (int i = 0; i < tabs.count(); ++i)
+            QVERIFY2(tabs.shownText(i) == tabs.tabText(i), qPrintable(u"%1 at %2 pt: %3"_s.arg(tabs.tabText(i)).arg(tenths / 10.0).arg(tabs.shownText(i))));
+    }
+    tabs.resize(tabs.leastWidth(), tabs.sizeHint().height());
+    for (int i = 0; i < tabs.count(); ++i) {
+        const auto shown = tabs.shownText(i);
+        QVERIFY2(shown == tabs.tabText(i).left(1) + QChar(0x2026) || (shown == tabs.tabText(i) && shown.size() <= 3), qPrintable(shown));
+        QVERIFY(tabs.rect().contains(tabs.tabRect(i)));
+    }
 }
 
 void WorkspacesTest::panelsKeepTheirWidth() {
