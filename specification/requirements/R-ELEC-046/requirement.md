@@ -12,7 +12,7 @@ requires: [R-ELEC-015]
 constrained_by: [A-ELEC-1, A-LIB-1, A-UI-1]
 design: [SCR-ELEC-03.E3, SCR-ELEC-03.E4, SCR-ELEC-03.E5, SCR-ELEC-03.I2, SCR-ELEC-03.I3, SCR-ELEC-03.A1]
 hash: 4adb257a8828
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-ELEC-1 MUST lay out a new schematic with supply symbols above the parts they feed, ground symbols below, the controller in the middle, and parts that drive it on its left and parts that it drives on its right.

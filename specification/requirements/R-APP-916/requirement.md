@@ -12,7 +12,7 @@ constrained_by: [A-API-1, A-DOC-1]
 requires: [R-APP-003]
 hash: d44a1a7e3f8c
 refs: [A-API-1]
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-API-1 MUST offer `hc_query`, which takes a context, the name of a view and its arguments as JSON, and returns the view as UTF-8 JSON that validates against the published schema, owned by the context until the next call of this function

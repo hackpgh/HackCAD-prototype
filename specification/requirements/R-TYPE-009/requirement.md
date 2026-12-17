@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-HELP-1]
 design: [DLG-SHELL-03.E3, DLG-SHELL-03.S1, UC-SHELL-08]
 requires: [R-TYPE-004]
 hash: fafede292dce
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST have guided mode on for a member who has no stored setting.

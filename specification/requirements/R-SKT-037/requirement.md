@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-LIB-1, A-UI-1]
 requires: [R-SKT-026]
 design: [DLG-SKETCH-04]
 hash: 86438a305f59
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-LIB-1 MUST list the named features of an inserted library part, as its template defines them.

@@ -12,7 +12,7 @@ source: [F-HIST-4.AC1]
 constrained_by: [A-UI-1, A-DOC-1]
 design: [SCR-MODEL-04.E1, SCR-MODEL-04.E2, SCR-MODEL-04.S1, SCR-MODEL-04.I1, SCR-MODEL-04.I2, SCR-MODEL-04.A1, SCR-MODEL-02.S6]
 hash: 75ee4ef6df45
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST show the amber banner "Editing step N of M · <name>" above the viewport while any step but the last is open, where M counts all steps of the part.

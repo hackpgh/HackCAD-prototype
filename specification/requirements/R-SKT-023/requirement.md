@@ -2,8 +2,8 @@
 id: R-SKT-023
 title: A clash is explained before anything changes
 status: active
-version: 0.10.27
-rev: 4
+version: 0.10.28
+rev: 5
 page: REQ.SKT
 slot: reqs
 order: 23
@@ -11,7 +11,7 @@ source: [F-SKT-5.C1, F-SKT-5.C3, F-SKT-5.C5, F-SKT-5.AC1, F-SKT-5.AC5]
 constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-001, R-SKT-017]
 design: [DLG-SKETCH-03.E1, DLG-SKETCH-03.E2, DLG-SKETCH-03.E7, DLG-SKETCH-03.S1, SCR-SKETCH-01.S4]
-hash: 62c4401fed46
+hash: b434d90301a5
 pins: [specification@0.10.1]
 refs: [A-DOC-1, A-SOLV-1, A-UI-1]
 ---

@@ -12,7 +12,7 @@ constrained_by: [A-LIB-1, A-EVAL-1, A-DOC-1, M-STOCK-1]
 design: [SCR-MACH-01.E1, SCR-MACH-01.E2, SCR-MACH-01.E3, SCR-MACH-01.E4, SCR-MACH-01.S1, SCR-MACH-01.S2, SCR-MACH-01.I1, SCR-MACH-01.I2, SCR-MACH-01.A1]
 requires: [R-WOOD-001, R-WOOD-002]
 hash: fac1b9bcdde3
-pins: [specification@0.10.15]
+pins: [specification@0.10.27]
 ---
 
 C1: A-LIB-1 MUST hold metal stock in the shapes flat bar, plate, round, square, tube (round and square) and angle, each with its section sizes, the alloys it comes in, and the source of its sizes.

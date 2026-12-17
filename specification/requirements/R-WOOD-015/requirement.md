@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, M-FEAT-1]
 design: [SCR-WOOD-07.E1, SCR-WOOD-07.E2, SCR-WOOD-07.E3, SCR-WOOD-07.E4, SCR-WOOD-07.E5, SCR-WOOD-07.S1, SCR-WOOD-07.S2, SCR-WOOD-07.I1, SCR-WOOD-07.I2, SCR-WOOD-07.A1]
 requires: [R-WOOD-002, R-FAB-001]
 hash: 89c6ec576912
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-EVAL-1 MUST make from one closed shape on a face a pocket of the given depth, 1/8 in by default, and an insert body from the chosen stock, as one history feature.

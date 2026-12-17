@@ -12,7 +12,7 @@ requires: [R-ELEC-011]
 constrained_by: [A-LIB-1, A-EVAL-1, A-ELEC-1, A-UI-1]
 design: [DLG-ELEC-06.E6, DLG-ELEC-06.S2, SCR-ELEC-09.E5]
 hash: 7aad7c36d6e4
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-LIB-1 MUST ship on the Electronics shelf at least: ESP32 DevKit, ESP32-C3 SuperMini, TMC2209 driver, stepper driver (external), buck converter, relay module with 1 channel, DRV8833 motor driver, FluidNC controller with 4 axes, and WS2812B strip with 8 LEDs.

@@ -11,7 +11,7 @@ source: [F-LIB-1.C2, F-LIB-1.C4, F-LIB-1.C6, F-LIB-3.C6, F-LIB-1.AC7]
 constrained_by: [A-LIB-1, A-FILE-1, M-LIB-1, M-PART-1, A-BLD-1]
 design: [UXR-LIB-001]
 hash: 4b3be2223680
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-LIB-1 MUST load a library part from one file that holds a parametric part, its open settings, a size table, connectors, a footprint and metadata, as listed in M-LIB-1.

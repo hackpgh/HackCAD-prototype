@@ -13,7 +13,7 @@ requires: [R-SKT-008]
 design: [SCR-SKETCH-01.E5, SCR-SKETCH-01.I5, UXR-SKETCH-003.C1]
 hash: 129aea5f85f1
 refs: [A-SOLV-1, A-UI-1]
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-SOLV-1 MUST propose a horizontal or vertical constraint for a new line within 3° of that direction.

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.28 | 2026-12-17 | `ARCH.1`, `REQ.APP`, `REQ.SKT` | Audit 4 (#221): clean-ups, top row, conflict card, autosave bars and the known gaps #218-#220 as built; suspects settled |
 | 0.10.27 | 2026-12-17 | `REQ.SKT` | As built (#191): R-SKT-023 TC-5, R-SKT-024 TC-6 and R-SKT-031 TC-5 name the tests of the clash time, every way out and the note of a measured size |
 | 0.10.26 | 2026-12-17 | `ARCH.1`, `REQ.SKT` | The other ways out of a clash are looked for beside the window: R-SKT-023 C8 and TC-7, A-API-1 P19 views read apart, A-UI-1 (#177) |
 | 0.10.25 | 2026-12-17 | `REQ.APP` | R-APP-007 as built (#217): TC-2 holds the 5 ms in optimised builds; sanitizer, unoptimised and WebAssembly builds are held to half of a change that waits for its copy |

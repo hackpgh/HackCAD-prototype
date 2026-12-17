@@ -12,6 +12,7 @@ constrained_by: [A-BLD-1]
 requires: [R-APP-901, R-APP-902]
 hash: 48986516553b
 refs: [A-BLD-1]
+pins: [specification@0.10.28]
 ---
 
 C1: A-BLD-1 MUST run the workflow on every push and every pull request, with one job each for macOS arm64, Linux x64 and Windows x64

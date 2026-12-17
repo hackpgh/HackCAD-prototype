@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-XCH-1]
 design: [DLG-EXPORT-01, UC-EXPORT-01, FL-EXPORT-01]
 requires: [R-XCH-002, R-VIEW-003]
 hash: 4497837b4363
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST open the export sheet with Ctrl/Cmd+E from every workspace, for the selected bodies or, with none selected, every visible body.

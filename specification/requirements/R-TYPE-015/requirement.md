@@ -13,7 +13,7 @@ design: [SCR-SHELL-05.E7, SCR-SHELL-05.S4, SCR-SHELL-05.S5, SCR-SHELL-05.I6, SCR
 requires: [R-TYPE-007, R-TYPE-009]
 hash: 6c27e916f222
 refs: [A-UI-1, R-TYPE-009]
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST show, while "Show all tools" is on, a header button before each group of the toolbar in place of its title: "▾ ‹group›" while the group is open, "▸ ‹group› · ‹n›" with the number of its tools while it is shrunk. Where the bar is too narrow for a name, it is shortened with "…", the number stays as long as the width allows, and the tooltip has the whole name.

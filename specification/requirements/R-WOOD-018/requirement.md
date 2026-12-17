@@ -12,7 +12,7 @@ constrained_by: [A-WOOD-1, A-UI-1, A-DRW-1, M-STOCK-1]
 design: [SCR-WOOD-08.E5, SCR-WOOD-08.E6, SCR-WOOD-08.E7, SCR-WOOD-08.S2]
 requires: [R-WOOD-016, R-WOOD-004, R-DRW-001]
 hash: ba699bb366ce
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-WOOD-1 MUST place every sheet part, in its quantity, on as few sheets of its stock as it finds, with at least the saw's kerf between parts and no part over the edge.

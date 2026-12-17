@@ -12,7 +12,7 @@ requires: [R-ELEC-007, R-ELEC-014]
 constrained_by: [A-ELEC-2, A-ELEC-1, A-UI-1]
 design: [SCR-ELEC-01.E1, SCR-ELEC-01.I1, SCR-ELEC-01.I2]
 hash: e3c3cd5b0bb8
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-ELEC-2 MUST create from the netlist a breadboard layout in which every part sits in an allowed position of R-ELEC-004 and every connection is made by joined holes or flat wires.

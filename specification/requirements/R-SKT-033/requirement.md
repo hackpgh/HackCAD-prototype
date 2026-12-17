@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-031, R-SKT-032]
 design: [SCR-SKETCH-04.E4, SCR-SKETCH-04.E5, SCR-SKETCH-04.E6, SCR-SKETCH-04.I4, UXR-SKETCH-005]
 hash: adb0cbeb626c
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-REND-1 MUST label in the Guided style with pills: name = value for a parameter, R or Ø before a radius or diameter, the group letter at the arc centre, and an = A tag on each other member of an equal group.

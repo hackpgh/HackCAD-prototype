@@ -10,6 +10,7 @@ order: 18
 source: [F-APP-5.AC1, F-APP-5.C1, SRC-15#p57, SRC-15#p58, SRC-17#p10]
 constrained_by: [A-BLD-1, ADR-5]
 hash: 76993478c193
+pins: [specification@0.10.28]
 ---
 
 C1: A-BLD-1 MUST produce for each release: a signed installer for Windows x64 and arm64 with a winget manifest; a signed and notarised universal app for macOS 13 or later; and an AppImage, a Flatpak and a .deb for Linux x64 and arm64.

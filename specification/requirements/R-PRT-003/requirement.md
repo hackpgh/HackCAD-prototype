@@ -12,7 +12,7 @@ constrained_by: [A-PRT-1, A-UI-1, M-PRT-1]
 design: [SCR-PRINT-01.E6, SCR-PRINT-01.S2]
 requires: [R-PRT-001]
 hash: a11962c11e93
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-PRT-1 MUST compare the bounding box of every body with the print process, in its chosen orientation and turned 0° or 90° about the vertical, with the chosen printer's build volume, and report it as fitting when every side is at most the volume's plus 0.01 mm.

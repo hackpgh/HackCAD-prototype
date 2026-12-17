@@ -12,6 +12,7 @@ constrained_by: [A-BLD-1]
 requires: [R-APP-901]
 hash: 74261ed5fc84
 refs: [A-BLD-1]
+pins: [specification@0.10.28]
 ---
 
 C1: A-BLD-1 MUST keep one entry per manifest library in `docs/dependencies.md` with purpose, stability, its own dependencies, share used, licence and version

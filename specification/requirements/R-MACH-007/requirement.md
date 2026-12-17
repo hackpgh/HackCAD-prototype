@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-DOC-1, A-UI-1, A-REND-1, M-FEAT-1]
 design: [SCR-MACH-05.E1, SCR-MACH-05.E2, SCR-MACH-05.S1, SCR-MACH-05.S2, SCR-MACH-05.I1, SCR-MACH-05.I3, SCR-MACH-05.A1]
 requires: [R-MACH-006, R-FAB-001]
 hash: 75e6cd09354e
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-EVAL-1 MUST make from a finished body, a metal, a mould and a flat parting face a pattern body, with the pull direction square to the parting face and away from the body's inside.

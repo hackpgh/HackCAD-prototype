@@ -12,7 +12,7 @@ constrained_by: [A-SOLV-1, A-EVAL-1, A-UI-1, A-REND-1, M-SKT-1]
 design: [SCR-WOOD-06.E1, SCR-WOOD-06.E2, SCR-WOOD-06.E3, SCR-WOOD-06.E4, SCR-WOOD-06.E5, SCR-WOOD-06.S1, SCR-WOOD-06.S2, SCR-WOOD-06.S3, SCR-WOOD-06.I1, SCR-WOOD-06.I2, SCR-WOOD-06.A1, SCR-WOOD-06.I3]
 requires: [R-WOOD-003]
 hash: 94af6aaf44a7
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-EVAL-1 MUST start a turning profile on a face of a square blank with a fixed centre line along the blank's axis, and on a plane through that axis.

@@ -13,7 +13,7 @@ design: [SCR-SHELL-06.E2, SCR-SHELL-06.E8, SCR-SHELL-06.E9, SCR-SHELL-06.E10, SC
 requires: [R-VIEW-002, R-VIEW-013, R-VIEW-014]
 hash: 7cc49bc57a61
 refs: [A-UI-1, SCR-SHELL-06]
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST show the corner widget's switch, "Pan", "Orbit" and the projection button, in this order, in one row as pictures without words.

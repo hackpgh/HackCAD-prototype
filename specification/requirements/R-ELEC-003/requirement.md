@@ -12,7 +12,7 @@ requires: [R-ELEC-001]
 constrained_by: [A-ELEC-1, A-LIB-1, A-UI-1]
 design: [DLG-ELEC-01.E1, DLG-ELEC-01.E4, DLG-ELEC-01.E5, DLG-ELEC-01.E7, DLG-ELEC-01.S1, DLG-ELEC-01.S2, DLG-ELEC-01.I1, DLG-ELEC-01.I3, DLG-ELEC-01.I5, SCR-ELEC-01.E2, SCR-ELEC-01.S6]
 hash: 3614638e6320
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-LIB-1 MUST provide breadboards in three sizes with a 2.54 mm hole pitch: full (63 columns, 830 holes), half (30 columns, 400 holes) and mini (17 columns without rails, 170 holes).

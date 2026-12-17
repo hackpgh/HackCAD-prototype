@@ -12,7 +12,7 @@ constrained_by: [A-DRW-1, A-UI-1, A-XCH-1, A-DOC-1, M-DRW-1]
 design: [DLG-WOOD-03.E1, DLG-WOOD-03.E2, DLG-WOOD-03.E3, DLG-WOOD-03.E4, DLG-WOOD-03.E5, DLG-WOOD-03.S1, DLG-WOOD-03.S2, DLG-WOOD-03.I1, DLG-WOOD-03.I2, DLG-WOOD-03.I3, DLG-WOOD-03.A1]
 requires: [R-WOOD-012, R-WOOD-014, R-WOOD-016, R-WOOD-018, R-DRW-005]
 hash: 5b91f4764757
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-DRW-1 MUST make these sheets in this order: Overall with front, side and top views and the outer sizes; Exploded with numbered parts in build order; one per distinct cut part with its dimensions and quantity; Joinery details with one enlarged view per kind of joint; Cut list; and Sheet layout when there are sheet parts.

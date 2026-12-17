@@ -12,7 +12,7 @@ source: [F-FEAT-2.AC1, F-FEAT-2.AC2, F-FEAT-2.AC3, F-FEAT-2.AC4, F-FEAT-2.AC5]
 constrained_by: [A-UI-1, A-REND-1, A-PRM-1, A-HELP-1]
 design: [SCR-MODEL-05.E8, SCR-MODEL-05.E9, SCR-MODEL-05.E10, SCR-MODEL-05.S2, SCR-MODEL-05.S3, SCR-MODEL-05.S4, SCR-MODEL-05.I2, SCR-MODEL-05.I3, SCR-MODEL-05.I4, UXR-MODEL-001]
 hash: f7cee6a66b72
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST show a ghost from the first valid input of every solid tool and renew it after each drag movement and keystroke that changes a value.

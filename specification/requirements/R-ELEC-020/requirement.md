@@ -12,7 +12,7 @@ requires: [R-ELEC-011]
 constrained_by: [A-XCH-1, A-ELEC-1, A-FILE-1, A-UI-1]
 design: [DLG-ELEC-01.E3, DLG-ELEC-01.S3, DLG-ELEC-01.S4, SCR-ELEC-02.S7, SCR-ELEC-04.E1, SCR-ELEC-04.E6, SCR-ELEC-04.S1, SCR-ELEC-04.I1, SCR-ELEC-04.I2]
 hash: 229c62945387
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-XCH-1 MUST read from a `.kicad_pcb` file the board outline, thickness, number of copper layers, holes, and per footprint its reference, value, position, rotation, side, pads and 3D model path.

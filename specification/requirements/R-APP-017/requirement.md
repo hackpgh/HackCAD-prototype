@@ -12,7 +12,7 @@ constrained_by: [A-HELP-1, A-EVAL-1, A-UI-1]
 design: [SCR-HELP-03, FL-HELP-03, UXR-HELP-002]
 requires: [R-APP-016]
 hash: 62f521920339
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-HELP-1 MUST turn every feature failure into: what failed, why in plain words with the measured values, and two ways on.

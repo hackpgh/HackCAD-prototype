@@ -12,7 +12,7 @@ constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-001, R-SKT-016]
 design: [SCR-SKETCH-02, UXR-SKETCH-004]
 hash: 6edb683b684f
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-SOLV-1 MUST produce for each constraint a sentence built from the names of its items and the rule, such as "Top edge is horizontal", "Left edge and right edge are parallel" or "Corners A are equal".

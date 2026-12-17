@@ -12,7 +12,7 @@ constrained_by: [A-XCH-1, A-UI-1]
 design: [DLG-EXPORT-02.E6, DLG-EXPORT-02.E7, DLG-EXPORT-02.S1, DLG-EXPORT-02.S2, DLG-EXPORT-02.S3, DLG-EXPORT-02.S4, DLG-EXPORT-02.S5, FL-EXPORT-02]
 requires: [R-XCH-010, R-XCH-011]
 hash: 20e615820d3e
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-XCH-1 MUST join ends that are at most 0.001 mm apart into one contour, without a message, before every DXF and SVG export.

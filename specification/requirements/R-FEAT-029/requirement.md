@@ -12,7 +12,7 @@ source: [F-FEAT-11.AC4, F-FEAT-11.C3, F-FEAT-11.C4]
 constrained_by: [A-EVAL-1, A-UI-1, M-FEAT-1]
 design: [SCR-MODEL-14.E6, SCR-MODEL-14.E7, SCR-MODEL-14.E8]
 hash: 9cd5c5d0ed54
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-EVAL-1 MUST make a scale from a zero point, a direction, a length, a tick spacing and a number spacing, with a tick at zero and at every spacing up to and including the length.

@@ -12,7 +12,7 @@ source: [F-FEAT-9.AC1, F-FEAT-9.AC2, F-FEAT-9.AC3, F-FEAT-9.AC4]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, M-FEAT-1, A-DOC-1]
 design: [SCR-MODEL-12.E1, SCR-MODEL-12.E2, SCR-MODEL-12.E3, SCR-MODEL-12.E4, SCR-MODEL-12.E5, SCR-MODEL-12.E6, SCR-MODEL-12.S2, SCR-MODEL-12.S3]
 hash: 32f5f722c76d
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-EVAL-1 MUST sweep a closed sketch profile along one or more chains of picked edges as Cut, Join or New body.

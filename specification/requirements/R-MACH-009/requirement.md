@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-UI-1, A-DRW-1, A-PROF-1]
 design: [SCR-MACH-05.S4]
 requires: [R-MACH-007, R-DRW-010]
 hash: e2c415866895
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-EVAL-1 MUST report that a mirrored copy of a body with the process cast needs its own pattern, unless the body is its own mirror image within 0.01 mm.

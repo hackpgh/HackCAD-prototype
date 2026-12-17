@@ -11,7 +11,7 @@ source: [F-APP-5.AC2, F-APP-5.C2, SRC-15#p57]
 constrained_by: [A-UI-1, A-RPT-1]
 design: [DLG-SHELL-03.E6]
 hash: d2a3891e89c5
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST make network requests only through the report sink of A-RPT-1 and the update check; no other component may open a connection.

@@ -12,7 +12,7 @@ constrained_by: [A-WOOD-1, A-UI-1, M-STOCK-1]
 design: [SCR-WOOD-08.E4]
 requires: [R-WOOD-016]
 hash: a573843f19ea
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-WOOD-1 MUST compute board feet as rough thickness × width × length in inches, divided by 144.

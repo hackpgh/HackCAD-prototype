@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-PROF-1]
 design: [SCR-SHELL-01.E6, SCR-SHELL-01.E8, SCR-SHELL-01.S1, SCR-SHELL-01.S4, SCR-SHELL-01.I4]
 requires: [R-TYPE-003]
 hash: 7f486b654313
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST list on the start screen and in File ▸ Open recent the member's last 10 projects, newest first, each with thumbnail, name, folder and last-opened date.

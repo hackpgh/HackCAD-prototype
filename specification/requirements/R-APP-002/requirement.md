@@ -13,7 +13,7 @@ design: [SCR-SHELL-02.I6, SCR-SHELL-02.I3, FL-SHELL-01]
 requires: [R-APP-001]
 hash: 28f6d75eb1b7
 refs: [A-DOC-1, A-UI-1]
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-DOC-1 MUST be able to undo every committed command since the document was opened, in reverse order, with no fixed limit.

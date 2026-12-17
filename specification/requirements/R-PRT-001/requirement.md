@@ -11,7 +11,7 @@ source: [F-PRT-1.C1, F-PRT-1.C2, F-PRT-1.AC1, F-PRT-1.AC2]
 constrained_by: [A-PROF-1, A-UI-1, A-DOC-1, M-PRT-1]
 design: [DLG-PRINT-01.E1, DLG-PRINT-01.E2, DLG-PRINT-01.S1, DLG-PRINT-01.E5, DLG-PRINT-01.I1, DLG-PRINT-01.I2, DLG-PRINT-01.I3, DLG-PRINT-01.A1]
 hash: d560cc7d6a2c
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-PROF-1 MUST load a printer profile with these fields: id, name, build volume X × Y × Z in mm, nozzle diameter in mm, number of filament slots, clearances, and the source of each number.

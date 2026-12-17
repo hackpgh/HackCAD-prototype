@@ -12,7 +12,7 @@ source: [F-LIB-3.C2, F-LIB-3.C6, F-LIB-3.AC5]
 constrained_by: [A-LIB-1, A-PROF-1, A-FILE-1, A-UI-1]
 design: [SCR-LIB-01.E8, SCR-LIB-01.S2, SCR-LIB-01.S4]
 hash: 451f1ee6d874
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-LIB-1 MUST read parts from the built-in library, one space library (a folder on a network drive) and the member's own library, and mark each part with its origin.

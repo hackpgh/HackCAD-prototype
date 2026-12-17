@@ -12,7 +12,7 @@ source: [F-LIB-2.C4]
 constrained_by: [A-UI-1, A-REND-1, A-EVAL-1]
 design: [SCR-LIB-02.E5, SCR-LIB-02.E8, UXR-LIB-002.C1]
 hash: c33f75dc69ef
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-REND-1 MUST draw the volume that the footprint will remove as a red-tinted see-through ghost in the host while the part is dragged as a Footprint.

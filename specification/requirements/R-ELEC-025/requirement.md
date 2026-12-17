@@ -12,7 +12,7 @@ requires: [R-ELEC-011]
 constrained_by: [A-ELEC-1, A-PRM-1, A-UI-1]
 design: [DLG-ELEC-01.E6, DLG-ELEC-01.I4, DLG-ELEC-07.E1, DLG-ELEC-07.E2, DLG-ELEC-07.E3, DLG-ELEC-07.E4, DLG-ELEC-07.S1, DLG-ELEC-07.I1, DLG-ELEC-07.I2, DLG-ELEC-07.A1]
 hash: 5b3af892a08c
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-ELEC-1 MUST create a reference board from length, width, thickness (1.6 mm to start), mounting holes, ports, and the tallest part above and below.

@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.26
+spec_version: 0.10.28
 status: draft
 updated: 2026-12-17
 page_id: ARCH.1
@@ -142,7 +142,7 @@ The functions are declared in one header, `hackcad/hc_api.h`, and start with `hc
 
 Commands that only change intent return at once. Geometry is computed on the core's worker threads and announced later by events, so a shell polls events from its own loop, when the core has woken it, and never waits inside a call. Shapes, meshes and measures change for the caller only with those events. The contract tests call these functions directly and check every command and event against the schema (SRC-15#p59).
 
-**As built.** `include/hackcad/` holds the header; `hc_wait_rebuild` and `hc_on_rebuild` are for callers that have no window or that must be woken. Views are the read-only JSON queries behind `hc_query`, for instance `sketch_clash` and `sketch_rule` for conflicts, `rebuild` for the state of the steps and `sketch_face` and `sketch_projection`, which are refused at once while a rebuild runs. The views that answer what a sketch command would do (`sketch_shape`, `sketch_edit`, `sketch_rule`, `sketch_clash`) work the formulas out and read the sketch in one shared opening, and answer with the same `problem` as the commands refuse with (#180). Each module offers its views as a table `views()` beside its commands, and the views of `hc_query` are joined from the modules listed in `src/core/modules.cpp` (#186); the tests take the views from that registry and each module's examples of its commands from `tests/core/examples/`, so neither keeps a list of names of its own. A view that takes seconds in a large sketch is read beside the window (#177): `hc_query_apart` takes a copy of the model as it is now (a snapshot that nothing changes) with the checked arguments, `hc_read_apart` reads it on the caller's thread of choice and asks a stop function as often as it can, and `hc_free_apart` gives it back. A module offers such views in a table `apart_views()`; so far `sketch_clash` (the card with its first way and `more` when there may be others) and `sketch_clash_ways` (all the ways, in the same order). The thread rule of K6 is kept, as the read touches no context.
+**As built.** `include/hackcad/` holds the header; `hc_wait_rebuild` and `hc_on_rebuild` are for callers that have no window or that must be woken. Views are the read-only JSON queries behind `hc_query`, for instance `sketch_clash` and `sketch_rule` for conflicts, `rebuild` for the state of the steps and `sketch_face`, `sketch_projection` and `repair`, which are refused with `HC_BUSY` at once while a rebuild runs. A command that names a face or an edge of a body (`needs_bodies()` in `hc_api.cpp`) waits for the rebuild for up to 100 ms and is then refused the same way (K5); both lists are still kept by name in `hc_api.cpp`, which a refactor (#226) means to move into the modules. The views that answer what a sketch command would do (`sketch_shape`, `sketch_edit`, `sketch_rule`, `sketch_clash`) work the formulas out and read the sketch in one shared opening, and answer with the same `problem` as the commands refuse with (#180). Each module offers its views as a table `views()` beside its commands, and the views of `hc_query` are joined from the modules listed in `src/core/modules.cpp` (#186); the tests take the views from that registry and each module's examples of its commands from `tests/core/examples/`, so neither keeps a list of names of its own. A view that takes seconds in a large sketch is read beside the window (#177): `hc_query_apart` takes a copy of the model as it is now (a snapshot that nothing changes) with the checked arguments, `hc_read_apart` reads it on the caller's thread of choice and asks a stop function as often as it can, and `hc_free_apart` gives it back. The sketch module offers such views in a table `apart_views()` (`src/core/sketch/views.cpp`), which `apart_views_of_modules()` in `modules.cpp` calls by name, since `core::Module` has no field for them yet; so far `sketch_clash` (the card with its first way and `more` when there may be others) and `sketch_clash_ways` (all the ways, in the same order). The thread rule of K6 is kept, as the read touches no context.
 
 **Level.** component · **Realizes.** F-APP-1, F-APP-2
 
@@ -808,6 +808,9 @@ Inside the open sketch (P6) the tools come in families, the tools that draw, the
 
 The cards (P9) are the conflict card (`sketch_clash_card.*`, R-SKT-023 and R-SKT-024), the repair card (`repair_card.*`, `repair_mode.*`, R-HIST-006) and the strip with its Fix button (`rebuild_mode.*`, R-HIST-003); the label of the bottom view and its ghosts of the top come from `bottom_view.*` (R-VIEW-004), whose search runs on a thread of its own and whose result is dropped when the scene has changed since. The model that the shell shows is held by `project.*`, which alone copies what the core's events say; the core's rebuild thread wakes it with `hc_on_rebuild`, and the window reads the events on its own thread, which `onWindowThread()` (`window_thread.h`) asserts in each of its read functions. Work that the shell itself starts beside the window goes through one template, `LatestJob` (`latest_job.h`, #183), which keeps K6 for it: `start()` cancels the job before it, the work gets its input and a token and touches nothing of the window's, and the result is handed over on the window's thread, once, only when no newer `start()` or `cancel()` came and the owner's `isCurrent()` still holds for the input it was made for; no thread is detached, the destructor joins them. The bottom view is its first user; the conflict card is the second (`sketch_rules.*`, #177): the card opens with the first way out, which the window reads at once, and the other ways are read with `hc_read_apart` on a job whose input is the number of the question and the copy that the core took; it counts only while that question is open, a choice or Esc cancels it, and the ways that come are added to the card without moving the focus.
 
+
+The names of the workspace tabs are shortened by `WorkspaceTabs` itself (`shownText()`): whole while the name and its padding fit as `tabSizeHint()` measures them, otherwise as many letters and "…" as fit, at least the first letter; its least width is the first letter and "…" (#189), so that the top row fits 1280 px at 200 % with letters three times as wide. The repair card and the conflict card are plain frames that copy the focus, click and border code of `FloatingCard`; a refactor (#222) means to move it into the base.
+
 **Level.** container · **Realizes.** F-TYPE-1, F-TYPE-3, F-TYPE-5, F-VIEW-5, F-APP-5, F-APP-3, F-LIB-3
 
 | | Statement |
@@ -888,6 +891,9 @@ There is one CMake preset per target: `mac-arm64`, `linux-x64` and `win-x64` fro
 
 The commands from the project template, `cmake -S . -B build && cmake --build build` and `ctest --test-dir build`, stay valid. Coverage and documentation comments are measured and reported but do not fail a build; that was decided in the plan. Releases 0.1 to 0.3 are unsigned CI builds, and signed installers come with 1.0.
 
+
+**As built.** The checks of P6 exist because three of the four systems of CI found mistakes that the Mac let pass (#179, #185). The lint is skipped where clang-tidy is not found (CMake looks on the PATH and then in Homebrew's llvm); GitHub's Linux job installs it and must run it. The checks are described on the implementation pages for the build and for CI.
+
 **Level.** component · **Realizes.** F-APP-5
 
 | | Statement |
@@ -897,6 +903,7 @@ The commands from the project template, `cmake -S . -B build && cmake --build bu
 | P3 | provides: vcpkg manifest with a pinned baseline, and the record of why each library was accepted |
 | P4 | provides: CI workflow — build, tests, sanitizers, screenshots, benchmarks and reports |
 | P5 | provides: release packages with licence texts, per operating system |
+| P6 | provides: portability checks run by `ctest` on every machine that has the tools — `lint` (clang-tidy over `src/`: a variable read after a move, a standard name used without its header), `build.portable_names` (names that POSIX or Windows define), `build.warnings` (a small file for each kind of warning that must fail) and a compile of every header alone; the Mac build also includes the system headers Linux brings in by itself, so that a mistake found only on Linux or Windows fails there too |
 | U1 | uses A-UI-1 — the app that is built and packaged |
 | K1 | `hackcad_core` MUST build and pass its tests without Qt and without a display |
 | K2 | Every library MUST be pinned, and MUST be added only with a recorded evaluation |
@@ -915,6 +922,9 @@ After each step the script captures the window. The first capture a person accep
 Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas and counts with expected numbers, and exported files are read back and measured. Benchmarks watch the time budgets.
 
 **As built.** The harness is `tests/acceptance` (driver, steps, pictures and the tutorial scripts); baselines are in `tests/acceptance/baselines/<os>`, written only by `tools/baselines.py`. Apart from the tutorials, the Qt Test programs of `tests/shell` open single screens and widgets, and `screens_test` checks each built screen against the element clauses of its design (R-APP-915). What the tests need to know to open a screen (its states, whether it shows the model, how it opens) is one file of its own per screen in `tests/shell/screens/`, which registers it; a new screen adds that file and no line in a shared test or list. What several shell tests do alike is shared, not copied: `app_window.h` opens the main window on a new project, `dialogs.h` acts in the dialog a step opens and answers questions, so a test fails instead of waiting for one nobody expected, `waiting.h` waits for the layout, the keyboard focus and a rebuild, and `sketch_window.h` opens a window with a sketch in sketch mode; in the core tests `command_work.h` gives a document commands as a member would. The core tests of the document store are three files that share `document_work.h`: its log, its events, and its walk. The random walk of R-APP-002 TC-1 takes its changes from one file per module of the core in `tests/core/walks/`, so a new feature adds a file there and edits no shared test; `every_example_there_and_back` undoes, redoes and replays the examples of every module, so a new command goes there and back as soon as it has its example. Core tests use GoogleTest; build and tool scripts are tested in `tests/buildsystem`. Coverage and comment reports (`tools/coverage_report.py`, `tools/comment_report.py`) are run on request and never fail a build.
+
+
+The timing tests (autosave, the conflict card, parameters) judge the bars of their requirements only in optimised builds; in builds with sanitizers, without optimisation and for WebAssembly they hold to a bar relative to what they measure (R-APP-007 TC-2), and `tests/core/timing.h` says which build it is. A test that takes minutes (`clash_wishes.all_440`, R-SKT-023 TC-5) runs only with `HACKCAD_LONG_TESTS=1`. A refactor (#225) means to check that every module that has commands has a walk of its own in `tests/core/walks/`.
 
 **Level.** component · **Realizes.** F-APP-5
 
@@ -939,6 +949,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
 | 0.10.26 | 2026-12-17 | as built (#177): the conflict card opens with the first way out and the other ways are looked for beside the window (R-SKT-023 C8 and TC-7, DLG-SKETCH-03 E7 and S3, A-API-1 P19 views read apart, A-UI-1 the card as LatestJob's second user) |
 | 0.10.23 | 2026-12-16 | as built (#183): background work of the shell goes through LatestJob (latest_job.h); Project's read functions assert the window's thread (window_thread.h) |
 | 0.10.22 | 2026-12-16 | as built (#182): the workspace frame's top row, type button and library rail are classes of their own, the default hint and properties are the last mode, and the floating fields share one base |
@@ -967,6 +978,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.26 | 2026-12-17 | as built (#177): the conflict card opens with the first way out and the other ways are looked for beside the window (R-SKT-023 C8 and TC-7, DLG-SKETCH-03 E7 and S3, A-API-1 P19 views read apart, A-UI-1 the card as LatestJob's second user) |
 | 0.10.23 | 2026-12-16 | as built (#183): background work of the shell goes through LatestJob (latest_job.h); Project's read functions assert the window's thread (window_thread.h) |
 | 0.10.22 | 2026-12-16 | as built (#182): the workspace frame's top row, type button and library rail are classes of their own, the default hint and properties are the last mode, and the floating fields share one base |
 | 0.10.21 | 2026-12-16 | as built (#188): choosing where a sketch lies is a layer of its own, SketchPlacement, that the sketch mode asks and that tells it by signals |

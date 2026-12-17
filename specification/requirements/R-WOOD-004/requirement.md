@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-PROF-1, A-DOC-1, M-STOCK-1]
 design: [SCR-WOOD-02.E2, SCR-WOOD-02.E3, SCR-WOOD-02.E5, SCR-WOOD-02.S3, SCR-WOOD-02.A1, UXR-WOOD-001]
 requires: [R-WOOD-003]
 hash: 646cde4aaf38
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST draw an arrow along the grain on the rectangle while it is drawn, and on the selected part afterwards.

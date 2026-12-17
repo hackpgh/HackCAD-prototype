@@ -12,7 +12,7 @@ requires: [R-ELEC-041]
 constrained_by: [A-UI-1, A-ELEC-1]
 design: [SCR-ELEC-02.E19, SCR-ELEC-05.E1, SCR-ELEC-05.E2, SCR-ELEC-05.E3, SCR-ELEC-05.E4, SCR-ELEC-05.E5, SCR-ELEC-05.E6, SCR-ELEC-05.S2, SCR-ELEC-05.S3, SCR-ELEC-05.I2, SCR-ELEC-05.I3, SCR-ELEC-05.A1, UXR-ELEC-003]
 hash: 72dc04f28c3d
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-UI-1 MUST show after every auto layout a card with the connections made and their total, the number of jumpers, the board size and the result of the design check.

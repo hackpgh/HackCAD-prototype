@@ -13,7 +13,7 @@ design: [DLG-CAM-03.E5, DLG-CAM-03.S1, DLG-CAM-03.S2, DLG-CAM-03.S6, DLG-CAM-03.
 requires: [R-CAM-020, R-CAM-022, R-CAM-017, R-CAM-004]
 hash: a9420f0b4fb2
 refs: [A-API-1, A-CAM-3, A-UI-1]
-pins: [specification@0.10.15]
+pins: [specification@0.10.28]
 ---
 
 C1: A-CAM-3 MUST refuse to post unless a complete simulation exists whose fingerprint equals the job's current inputs.

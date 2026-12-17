@@ -2,9 +2,9 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.10.26 r10 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.10.28 r11 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
-A-BLD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Build, CI and packaging
+A-BLD-1 | architecture | active | 0.10.28 r1 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
@@ -25,8 +25,8 @@ A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.10.12 r3 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
-A-TEST-1 | architecture | active | 0.10.19 r4 | ARCH.1 | Acceptance test harness
-A-UI-1 | architecture | active | 0.10.26 r9 | ARCH.1 | Qt desktop shell
+A-TEST-1 | architecture | active | 0.10.28 r5 | ARCH.1 | Acceptance test harness
+A-UI-1 | architecture | active | 0.10.28 r10 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
 A-XCH-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Importers and exporters
 ADR-1 | decisions | active | 0.2.0 r0 | ARCH.3 | Qt is the desktop shell
@@ -61,7 +61,7 @@ R-APP-003 | requirements | active | 0.5.0 r2 | REQ.APP | C interface, version 0
 R-APP-004 | requirements | active | 0.4.2 r1 | REQ.APP | The .hackcad file
 R-APP-005 | requirements | active | 0.4.2 r1 | REQ.APP | Saving is stable, complete and safe
 R-APP-006 | requirements | active | 0.4.5 r2 | REQ.APP | Old and newer files open
-R-APP-007 | requirements | active | 0.10.25 r3 | REQ.APP | Autosave
+R-APP-007 | requirements | active | 0.10.28 r4 | REQ.APP | Autosave
 R-APP-008 | requirements | active | 0.4.2 r1 | REQ.APP | Crash recovery by replay
 R-APP-009 | requirements | active | 0.4.4 r1 | REQ.APP | Project units and how values are shown
 R-APP-010 | requirements | active | 0.2.0 r0 | REQ.APP | Type a length in any unit
@@ -80,7 +80,7 @@ R-APP-022 | requirements | active | 0.2.0 r0 | REQ.APP | A 10-minute tutorial fo
 R-APP-023 | requirements | active | 0.2.0 r0 | REQ.APP | Hints for eccentric spacers and belt tension
 R-APP-024 | requirements | active | 0.2.0 r0 | REQ.APP | Speed on the hardware floor
 R-APP-025 | requirements | active | 0.2.0 r0 | REQ.APP | Everything from the keyboard, announced to screen readers
-R-APP-026 | requirements | active | 0.10.24 r1 | REQ.APP | Scale, themes, contrast and motion
+R-APP-026 | requirements | active | 0.10.28 r2 | REQ.APP | Scale, themes, contrast and motion
 R-APP-027 | requirements | active | 0.2.0 r0 | REQ.APP | All wording can be translated
 R-APP-901 | requirements | active | 0.3.1 r1 | REQ.APP | One build description with pinned libraries
 R-APP-902 | requirements | active | 0.2.0 r0 | REQ.APP | Core tests run with GoogleTest
@@ -353,8 +353,8 @@ R-SKT-019 | requirements | active | 0.2.0 r0 | REQ.SKT | Only the rules that fit
 R-SKT-020 | requirements | active | 0.2.0 r0 | REQ.SKT | Arrows show how free geometry can move
 R-SKT-021 | requirements | active | 0.2.0 r0 | REQ.SKT | The status bar names what is missing
 R-SKT-022 | requirements | active | 0.2.0 r0 | REQ.SKT | Lock position in one step
-R-SKT-023 | requirements | active | 0.10.27 r4 | REQ.SKT | A clash is explained before anything changes
-R-SKT-024 | requirements | active | 0.10.27 r3 | REQ.SKT | Three ways out of a clash
+R-SKT-023 | requirements | active | 0.10.28 r5 | REQ.SKT | A clash is explained before anything changes
+R-SKT-024 | requirements | active | 0.10.28 r4 | REQ.SKT | Three ways out of a clash
 R-SKT-025 | requirements | active | 0.10.15 r2 | REQ.SKT | Rules that are already implied are dropped
 R-SKT-026 | requirements | active | 0.10.9 r1 | REQ.SKT | Project edges and faces into a sketch, linked
 R-SKT-027 | requirements | active | 0.10.9 r1 | REQ.SKT | Projected geometry outlives its source
