@@ -3,11 +3,13 @@
 #include <QCoreApplication>
 #include <QHash>
 
+#include <utility>
+
 namespace {
 
 /** The words of one tool as they are in the source, in English. */
 struct Entry {
-    const char *id, *line;
+    const char *id, *line, *brief;
     const char *otherNames; ///< With commas.
     int key = 0;
     const char *picture = "";
@@ -24,85 +26,124 @@ constexpr auto EDGE = ToolRegister::Edge;
 // The other names are searched for and never shown. A translation may have more or fewer of them.
 const Entry ENTRIES[] = {
     {"sketch", QT_TRANSLATE_NOOP("ToolWords", "Draw lines and shapes on a plane or a flat face"),
+     QT_TRANSLATE_NOOP("ToolWords", "Draw on a plane"),
      QT_TRANSLATE_NOOP("ToolWords", "draw, 2D, profile, outline"), Qt::Key_S, "tool-sketch", NOTHING | FACE},
     {"extrude", QT_TRANSLATE_NOOP("ToolWords", "Give a sketch or a flat face a height"),
+     QT_TRANSLATE_NOOP("ToolWords", "Give a sketch height"),
      QT_TRANSLATE_NOOP("ToolWords", "push, pull, push-pull, pad, boss, thicken, raise"), Qt::Key_E, "tool-extrude", NOTHING | FLAT, {},
      QT_TRANSLATE_NOOP("ToolWords", "Push-pull")},
     {"revolve", QT_TRANSLATE_NOOP("ToolWords", "Turn a sketch around an axis"),
+     QT_TRANSLATE_NOOP("ToolWords", "Spin a sketch around"),
      QT_TRANSLATE_NOOP("ToolWords", "lathe, turn, rotate, spin"), Qt::Key_R},
     {"hole", QT_TRANSLATE_NOOP("ToolWords", "Drill a hole into a flat face"),
+     QT_TRANSLATE_NOOP("ToolWords", "Drill a hole"),
      QT_TRANSLATE_NOOP("ToolWords", "drill, bore, countersink, screw hole"), Qt::Key_H, "tool-hole", NOTHING | FLAT, FLAT},
     {"edges", QT_TRANSLATE_NOOP("ToolWords", "Round edges, or cut them at an angle"),
+     QT_TRANSLATE_NOOP("ToolWords", "Round an edge"),
      QT_TRANSLATE_NOOP("ToolWords", "fillet, round, rounding, radius, bevel, blend"), Qt::Key_F, "tool-fillet", NOTHING | FACE | EDGE,
      EDGE},
-    {"chamfer", QT_TRANSLATE_NOOP("ToolWords", "Cut edges at an angle"), QT_TRANSLATE_NOOP("ToolWords", "bevel, break edge"),
+    {"chamfer", QT_TRANSLATE_NOOP("ToolWords", "Cut edges at an angle"),
+     QT_TRANSLATE_NOOP("ToolWords", "Bevel an edge"), QT_TRANSLATE_NOOP("ToolWords", "bevel, break edge"),
      Qt::Key_C, "", NOTHING | FACE | EDGE, EDGE},
     {"pattern", QT_TRANSLATE_NOOP("ToolWords", "Repeat something in rows or around a circle"),
+     QT_TRANSLATE_NOOP("ToolWords", "Repeat a feature"),
      QT_TRANSLATE_NOOP("ToolWords", "array, repeat, copy, grid, mirror"), Qt::Key_P, "tool-pattern"},
     {"combine", QT_TRANSLATE_NOOP("ToolWords", "Join bodies, or cut one with another"),
+     QT_TRANSLATE_NOOP("ToolWords", "Join or cut bodies"),
      QT_TRANSLATE_NOOP("ToolWords", "union, join, subtract, difference, intersect, boolean, merge")},
     {"measure", QT_TRANSLATE_NOOP("ToolWords", "Read lengths, angles and distances"),
+     QT_TRANSLATE_NOOP("ToolWords", "Measure lengths and angles"),
      QT_TRANSLATE_NOOP("ToolWords", "ruler, distance, length, calipers"), int(Qt::SHIFT) | int(Qt::Key_M)},
     {"text", QT_TRANSLATE_NOOP("ToolWords", "Put letters on a face"),
+     QT_TRANSLATE_NOOP("ToolWords", "Put letters on faces"),
      QT_TRANSLATE_NOOP("ToolWords", "letters, label, engrave, emboss, font")},
     {"cut_from_stock", QT_TRANSLATE_NOOP("ToolWords", "Take a board or a panel from the lumber you can buy"),
+     QT_TRANSLATE_NOOP("ToolWords", "Take boards from stock"),
      QT_TRANSLATE_NOOP("ToolWords", "lumber, board, panel, plywood, stock")},
     {"joinery", QT_TRANSLATE_NOOP("ToolWords", "Join boards with dowels, dadoes or tenons"),
+     QT_TRANSLATE_NOOP("ToolWords", "Join boards together"),
      QT_TRANSLATE_NOOP("ToolWords", "joint, dado, rabbet, dowel, tenon, mortise, biscuit, pocket screw")},
     {"arrange", QT_TRANSLATE_NOOP("ToolWords", "Move parts to where they belong"),
+     QT_TRANSLATE_NOOP("ToolWords", "Move parts into place"),
      QT_TRANSLATE_NOOP("ToolWords", "move, place, align, position")},
     {"exploded_view", QT_TRANSLATE_NOOP("ToolWords", "Pull the parts apart to show how they go together"),
+     QT_TRANSLATE_NOOP("ToolWords", "Pull the parts apart"),
      QT_TRANSLATE_NOOP("ToolWords", "explode, assembly instructions")},
     {"split", QT_TRANSLATE_NOOP("ToolWords", "Cut a part that is too large for the printer, with pins to align it"),
+     QT_TRANSLATE_NOOP("ToolWords", "Cut a large part"),
      QT_TRANSLATE_NOOP("ToolWords", "cut, divide, halves, alignment pins")},
     {"shell", QT_TRANSLATE_NOOP("ToolWords", "Make a body hollow, with walls of one thickness"),
+     QT_TRANSLATE_NOOP("ToolWords", "Make a body hollow"),
      QT_TRANSLATE_NOOP("ToolWords", "hollow, wall, thickness"), 0, "", NOTHING | FACE | ToolRegister::Body, FACE},
     {"fits", QT_TRANSLATE_NOOP("ToolWords", "Leave the gap that parts need to slide or to hold"),
+     QT_TRANSLATE_NOOP("ToolWords", "Leave room between parts"),
      QT_TRANSLATE_NOOP("ToolWords", "clearance, tolerance, gap, press fit, snug"), 0, "tool-fit"},
     {"colour", QT_TRANSLATE_NOOP("ToolWords", "Give parts and faces a colour or a filament"),
+     QT_TRANSLATE_NOOP("ToolWords", "Colour parts and faces"),
      QT_TRANSLATE_NOOP("ToolWords", "color, paint, filament, multi-color")},
     {"orient", QT_TRANSLATE_NOOP("ToolWords", "Choose the side that lies on the print bed"),
+     QT_TRANSLATE_NOOP("ToolWords", "Choose the bed side"),
      QT_TRANSLATE_NOOP("ToolWords", "lay flat, rotate, bed, supports")},
     {"board", QT_TRANSLATE_NOOP("ToolWords", "Draw the outline of a circuit board, with its mounting holes"),
+     QT_TRANSLATE_NOOP("ToolWords", "Draw a circuit board"),
      QT_TRANSLATE_NOOP("ToolWords", "PCB, circuit board")},
     {"place_part", QT_TRANSLATE_NOOP("ToolWords", "Put a module or a component on the board"),
+     QT_TRANSLATE_NOOP("ToolWords", "Put parts on boards"),
      QT_TRANSLATE_NOOP("ToolWords", "component, module, sensor, chip")},
     {"route", QT_TRANSLATE_NOOP("ToolWords", "Connect pins with wires or traces"),
+     QT_TRANSLATE_NOOP("ToolWords", "Connect pins with wires"),
      QT_TRANSLATE_NOOP("ToolWords", "wire, wiring, trace, net, connect"), Qt::Key_W},
     {"enclosure", QT_TRANSLATE_NOOP("ToolWords", "Make a case that fits around the board"),
+     QT_TRANSLATE_NOOP("ToolWords", "Make a fitting case"),
      QT_TRANSLATE_NOOP("ToolWords", "case, box, housing")},
     {"design_check", QT_TRANSLATE_NOOP("ToolWords", "Look for mistakes in the wiring and on the board"),
+     QT_TRANSLATE_NOOP("ToolWords", "Find wiring mistakes"),
      QT_TRANSLATE_NOOP("ToolWords", "DRC, ERC, verify, errors")},
     {"hole_wizard", QT_TRANSLATE_NOOP("ToolWords", "Make holes for standard screws and taps"),
+     QT_TRANSLATE_NOOP("ToolWords", "Holes for standard screws"),
      QT_TRANSLATE_NOOP("ToolWords", "tap, tapped hole, drill, clearance hole, counterbore"), 0, "", NOTHING | FLAT, FLAT},
     {"thread", QT_TRANSLATE_NOOP("ToolWords", "Cut a thread on a shaft or into a hole"),
+     QT_TRANSLATE_NOOP("ToolWords", "Cut a screw thread"),
      QT_TRANSLATE_NOOP("ToolWords", "screw, tap, die, bolt, pitch"), 0, "", NOTHING | ToolRegister::RoundFace, ToolRegister::RoundFace},
     {"pocket", QT_TRANSLATE_NOOP("ToolWords", "Cut a sketch into a face, to a depth"),
+     QT_TRANSLATE_NOOP("ToolWords", "Cut a sketch down"),
      QT_TRANSLATE_NOOP("ToolWords", "cut, recess, slot, mill"), 0, "", NOTHING | FLAT, FLAT},
     {"tolerance", QT_TRANSLATE_NOOP("ToolWords", "Say how exact a size has to be"),
+     QT_TRANSLATE_NOOP("ToolWords", "Say how exact"),
      QT_TRANSLATE_NOOP("ToolWords", "limits, precision, GD&T, fit")},
     {"motion_parts", QT_TRANSLATE_NOOP("ToolWords", "Add rails, carriages, belts, screws and wheels"),
+     QT_TRANSLATE_NOOP("ToolWords", "Add rails and belts"),
      QT_TRANSLATE_NOOP("ToolWords", "rail, carriage, lead screw, bearing, gear, belt"), 0, "tool-gear"},
     {"joints", QT_TRANSLATE_NOOP("ToolWords", "Say how two parts move against each other"),
+     QT_TRANSLATE_NOOP("ToolWords", "Let parts move"),
      QT_TRANSLATE_NOOP("ToolWords", "hinge, slider, constraint, mate"), Qt::Key_M},
     {"links", QT_TRANSLATE_NOOP("ToolWords", "Make one movement follow another"),
+     QT_TRANSLATE_NOOP("ToolWords", "Make movements follow"),
      QT_TRANSLATE_NOOP("ToolWords", "linkage, gear ratio, couple")},
     {"drive", QT_TRANSLATE_NOOP("ToolWords", "Move the parts through their travel"),
+     QT_TRANSLATE_NOOP("ToolWords", "Move parts through travel"),
      QT_TRANSLATE_NOOP("ToolWords", "animate, motor, motion study")},
     {"job_setup", QT_TRANSLATE_NOOP("ToolWords", "Choose the machine, the stock and its zero point"),
+     QT_TRANSLATE_NOOP("ToolWords", "Set up the machine"),
      QT_TRANSLATE_NOOP("ToolWords", "setup, stock, origin, zero, machine")},
     {"toolpaths", QT_TRANSLATE_NOOP("ToolWords", "Plan where the cutter goes"),
+     QT_TRANSLATE_NOOP("ToolWords", "Plan the cutter's path"),
      QT_TRANSLATE_NOOP("ToolWords", "path, profile, contour, clearing, CAM, milling")},
     {"simulate", QT_TRANSLATE_NOOP("ToolWords", "Watch the cut before the machine makes it"),
+     QT_TRANSLATE_NOOP("ToolWords", "Watch the cut first"),
      QT_TRANSLATE_NOOP("ToolWords", "preview, verify, collision")},
     {"post", QT_TRANSLATE_NOOP("ToolWords", "Write the file for the machine"),
+     QT_TRANSLATE_NOOP("ToolWords", "Write the machine file"),
      QT_TRANSLATE_NOOP("ToolWords", "g-code, gcode, export, NC")},
     {"parameters", QT_TRANSLATE_NOOP("ToolWords", "Show the named values of the project and where they are used"),
+     QT_TRANSLATE_NOOP("ToolWords", "Named values and formulas"),
      QT_TRANSLATE_NOOP("ToolWords", "variables, named values, formulas, equations, table"), 0, "",
      NOTHING | FACE | EDGE | ToolRegister::Vertex | ToolRegister::Body},
     {"pattern_making", QT_TRANSLATE_NOOP("ToolWords", "Make the pattern for a casting, with shrink and draft"),
+     QT_TRANSLATE_NOOP("ToolWords", "Patterns for castings"),
      QT_TRANSLATE_NOOP("ToolWords", "casting, shrink, draft, mold, foundry")},
     {"casting_states", QT_TRANSLATE_NOOP("ToolWords", "Switch between the finished part, its pattern and the raw casting"),
+     QT_TRANSLATE_NOOP("ToolWords", "Switch casting states"),
      QT_TRANSLATE_NOOP("ToolWords", "casting, raw, machined, states")},
 };
 
@@ -117,9 +158,21 @@ ToolWords wordsOf(const QString &tool) {
         QStringList names;
         for (const auto &name : translated(entry.otherNames).split(QLatin1Char(','), Qt::SkipEmptyParts))
             names << name.trimmed();
-        return {translated(entry.line), names, entry.key ? QKeySequence(entry.key) : QKeySequence(),
+        return {translated(entry.line), translated(entry.brief), names, entry.key ? QKeySequence(entry.key) : QKeySequence(),
                 QString::fromLatin1(entry.picture), entry.uses, entry.asks,
                 *entry.onFlatFaces ? translated(entry.onFlatFaces) : QString()};
     }
-    return {{}, {}, {}, {}, ToolRegister::Nothing | ToolRegister::Body, {}, {}};
+    return {{}, {}, {}, {}, {}, ToolRegister::Nothing | ToolRegister::Body, {}, {}};
+}
+
+QStringList wordProblems(const QList<std::pair<QString, ToolWords>> &tools) {
+    QStringList problems;
+    for (const auto &[id, words] : tools) {
+        if (words.picture.isEmpty())
+            problems << QStringLiteral("%1: no picture").arg(id);
+        const auto count = words.brief.split(QLatin1Char(' '), Qt::SkipEmptyParts).size();
+        if (count < 3 || count > 5)
+            problems << QStringLiteral("%1: a description of %2 %3, not 3 to 5").arg(id).arg(count).arg(count == 1 ? QStringLiteral("word") : QStringLiteral("words"));
+    }
+    return problems;
 }

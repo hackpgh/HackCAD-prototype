@@ -4,24 +4,59 @@
  */
 #pragma once
 
+#include <QFontMetrics>
+#include <QRect>
+#include <QSize>
 #include <QString>
 #include <QToolButton>
 
-/** A button for a tool. One that cannot be used has a readable name, in grey, and does not react to the pointer. */
+class QActionEvent;
+class QPaintEvent;
+
+/**
+ * A button for a tool. One that cannot be used has a readable name, in grey, and does not react to the pointer. As a card,
+ * SCR-SHELL-05.E3, it shows the tool's picture above its name and the three to five words of what it does.
+ */
 class ToolButton : public QToolButton {
     Q_OBJECT
 public:
+    /** The size of the picture on a card, at 100 %. */
+    static constexpr QSize PICTURE{56, 40};
+
     /** A button without a name. */
     explicit ToolButton(QWidget *parent);
     /** Shows the tool as one that cannot be used now, also when the button is enabled. */
     void setMarked(bool marked);
+    /** Shows the button as a card with a picture, or as a name only. */
+    void setCard(bool card);
+    /** Whether the button is a card. */
+    bool isCard() const { return m_card; }
+    /** The name of the tool's picture for drawToolPicture(); empty for none. */
+    QString picture() const;
+    /** What the tool does in three to five words. */
+    QString brief() const;
+    /** Where the picture is on a card, in the button's pixels. */
+    QRect pictureRect() const;
+
+    QSize sizeHint() const override;
 
 protected:
     void initStyleOption(QStyleOptionToolButton *option) const override;
+    void actionEvent(QActionEvent *event) override;
+    void paintEvent(QPaintEvent *event) override;
 
 private:
-    bool m_marked = false;
+    QString tool() const;
+    void tellWords();
+    QRect content() const;
+
+    bool m_marked = false, m_card = false;
+    mutable QString m_measured; ///< What the card's size was measured for: font, scale, name and words.
+    mutable QSize m_cardSize;  ///< The card's size, which takes a few measurements of the words to find.
 };
+
+/** How high a card is with these letters for the name and these for the description. */
+int cardHeight(const QFontMetrics &name, const QFontMetrics &brief);
 
 /**
  * The header of a group of tools, SCR-SHELL-05.E7: "▾ Motion" while the group is open, "▸ Motion · 5" while it is shrunk. A

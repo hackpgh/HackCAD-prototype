@@ -130,8 +130,10 @@ void StartWindow::makeMenus() {
 
     m_insert->setToolTipsVisible(true);
     connect(&m_tools, &ToolRegister::activeChanged, this, [this] {
-        if (!m_tools.active().isEmpty())
+        if (!m_tools.active().isEmpty()) {
             m_settings.addRecentTool(m_tools.active());
+            m_settings.addToolUse(m_tools.active()); // for the offer to hide the pictures, FL-SHELL-06
+        }
     });
     connect(m_frame, &WorkspaceFrame::settingWanted, this, &StartWindow::showSetting);
     connect(m_frame, &WorkspaceFrame::toolSetChanged, this, &StartWindow::showTools);

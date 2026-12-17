@@ -103,6 +103,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/start_window.h src/shell/short_label.cpp src/shell/short_label.h src/shell/steady_scroll_area.cpp src/shell/steady_scroll_area.h
         src/shell/status_bar.cpp src/shell/status_bar.h src/shell/theme.cpp src/shell/theme.h
         src/shell/tool_bar.cpp src/shell/tool_bar.h src/shell/tool_button.cpp src/shell/tool_button.h
+        src/shell/tool_card.cpp src/shell/tool_card.h src/shell/picture_offer.cpp src/shell/picture_offer.h
         src/shell/tool_register.cpp src/shell/tool_register.h src/shell/sketch_bar.cpp src/shell/sketch_bar.h
         src/shell/sketch_arrows.cpp src/shell/sketch_arrows.h src/shell/sketch_canvas.cpp src/shell/sketch_canvas.h src/shell/sketch_mode.cpp src/shell/sketch_mode.h
         src/shell/sketch_placement.cpp src/shell/sketch_placement.h

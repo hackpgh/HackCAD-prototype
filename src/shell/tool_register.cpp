@@ -1,5 +1,6 @@
 #include "tool_register.h"
 
+#include "pictures.h"
 #include "tool_words.h"
 
 #include <QAction>
@@ -68,6 +69,8 @@ void ToolRegister::readTypes() {
             tool.asks = words.asks;
             tool.action = makeAction(id);
             tool.action->setShortcut(words.key);
+            if (!words.picture.isEmpty())
+                tool.action->setIcon(pictureIcon(words.picture)); // for menus; the toolbar draws its own (R-TYPE-012 C1)
         }
     };
     for (const auto &type : m_types.types())

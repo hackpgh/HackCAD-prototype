@@ -77,6 +77,7 @@ void ViewportRenderTest::paintsThePicture() {
 // R-VIEW-001 TC-2, first part
 void ViewportRenderTest::drawsChangesInTime() {
     Opened opened;
+    opened.settings.setShowsPictures(false); // the view as high as before the pictures of the toolbar (#38)
     auto &view = opened.view;
     QVERIFY(QTest::qWaitForWindowExposed(&opened.window));
     QSignalSpy drawn(&view, &Viewport::drawn);
@@ -193,6 +194,8 @@ void ViewportRenderTest::showsHoverAndSelection() {
     for (const auto theme : {Theme::Light, Theme::Dark, Theme::HighContrast}) {
         useTheme(theme);
         Opened opened(R"("width":40,"depth":40,"distance":40)");
+        opened.settings.setShowsPictures(false); // the view as high as before the pictures of the toolbar (#38)
+        QApplication::processEvents();
         auto &view = opened.view;
         opened.look(StandardView::front, {20, 0, 20}, 80, false);
         const auto colours = viewColours(view.palette());

@@ -87,6 +87,16 @@ public:
     bool showsPictures() const;
     /** Shows the pictures or hides them, from now on whatever guided mode is. */
     void setShowsPictures(bool shown);
+    /** Whether the member chose to show or hide the pictures, rather than following guided mode (FL-SHELL-06 N2). */
+    bool hasPictureChoice() const;
+    /** How often the member started a tool, in every project (R-TYPE-011 C4). */
+    int toolUses(const QString &tool) const;
+    /** Counts that the member started a tool. */
+    void addToolUse(const QString &tool);
+    /** Whether the toolbar offered to hide the pictures; it does so only once (R-TYPE-011 C4). */
+    bool picturesOffered() const;
+    /** Remembers that the offer was answered. */
+    void setPicturesOffered();
     /** The groups of those tools that show only their header, by name; some may be names that no group has. */
     QStringList shrunkGroups() const;
     /** Chooses the groups that show only their header. */
@@ -159,6 +169,8 @@ signals:
     void allToolsChanged();
     /** showsPictures() is different. */
     void picturesChanged();
+    /** toolUses() or picturesOffered() is different. */
+    void toolUsesChanged();
     /** shrunkGroups() is different. */
     void shrunkGroupsChanged();
     /** The profile folder is another one, or it can be reached now and could not before, or the other way round. */

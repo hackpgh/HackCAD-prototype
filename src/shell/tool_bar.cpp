@@ -2,7 +2,9 @@
 
 #include "interface_scale.h"
 #include "screen_part.h"
+#include "theme.h"
 #include "tool_button.h"
+#include "tool_card.h"
 
 #include <QAction>
 #include <QButtonGroup>
@@ -12,6 +14,7 @@
 #include <QMenu>
 #include <QPainter>
 #include <QPushButton>
+#include <QToolButton>
 
 #include <algorithm>
 #include <utility>
@@ -22,7 +25,7 @@ constexpr int GAP = 4, SECTION_GAP = 11; ///< After each button, and added betwe
 constexpr int AROUND = 4; ///< Above and below the buttons of the toolbar.
 
 /** The height of a button with text in this font: room for the letters, and never too small to hit. */
-int rowHeight(const QFontMetrics &letters) { return std::max(scaled(26), letters.height() + scaled(10)); }
+int namesRowHeight(const QFontMetrics &letters) { return std::max(scaled(26), letters.height() + scaled(10)); }
 
 /** Fills the segment that is chosen. */
 void fill(QPushButton &segment) {
@@ -44,6 +47,15 @@ ToolStrip::ToolStrip(QWidget *parent) : QWidget(parent), m_more(new ToolButton(t
     m_more->setPopupMode(QToolButton::InstantPopup);
     m_menu->setToolTipsVisible(true);
     m_more->setMenu(m_menu);
+    m_rest.setSingleShot(true);
+    m_rest.setInterval(REST_MS);
+    connect(&m_rest, &QTimer::timeout, this, [this] {
+        if (!m_resting || m_cards || !m_resting->isVisible())
+            return;
+        if (!m_card)
+            m_card = new ToolCard(this);
+        m_card->showFor(*m_resting);
+    });
     whenScaled(*this, [this] {
         updateGeometry();
         arrange();
@@ -90,8 +102,11 @@ void ToolStrip::makeButtons() {
         }
         m_headers << header;
         for (auto *action : section.actions) {
-            if (m_tools.size() == m_buttons.size())
+            if (m_tools.size() == m_buttons.size()) {
                 m_buttons << new ToolButton(this);
+                m_buttons.last()->setCard(m_cards);
+                m_buttons.last()->installEventFilter(this);
+            }
             m_tools << Tool{action, m_buttons[m_tools.size()], i};
             order << m_tools.last().button;
         }
@@ -148,13 +163,64 @@ int ToolStrip::widthOfHeaders(int open, int shrunk) const {
     return sum;
 }
 
-QSize ToolStrip::sizeHint() const { return {widthOfHeaders(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX) + widthOfTools(m_tools.size()), rowHeight(fontMetrics())}; }
+int ToolStrip::rowHeight() const { return m_cards ? cardHeight(fontMetrics(), QFontMetrics(smallFont(font()))) : namesRowHeight(fontMetrics()); }
+
+QSize ToolStrip::sizeHint() const { return {widthOfHeaders(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX) + widthOfTools(m_tools.size()), rowHeight()}; }
 
 QSize ToolStrip::minimumSizeHint() const {
     int smallest = 0;
     for (const auto *header : m_headers)
         smallest = std::max(smallest, header ? header->smallestWidth() : 0);
-    return {widthOfHeaders(smallest, smallest) + widthOfTools(0) + m_more->sizeHint().width(), rowHeight(fontMetrics())};
+    return {widthOfHeaders(smallest, smallest) + widthOfTools(0) + m_more->sizeHint().width(), rowHeight()};
+}
+
+void ToolStrip::setCards(bool cards) {
+    if (std::exchange(m_cards, cards) == cards)
+        return;
+    hideCard();
+    for (auto *button : std::as_const(m_buttons))
+        button->setCard(cards);
+    updateGeometry();
+    arrange();
+}
+
+QList<QAction *> ToolStrip::shownActions() const {
+    QList<QAction *> shown;
+    for (const auto &tool : m_tools)
+        if (!tool.button->isHidden())
+            shown << tool.action;
+    return shown;
+}
+
+void ToolStrip::hideCard() {
+    m_rest.stop();
+    if (m_card)
+        m_card->hide();
+}
+
+/** While the tools show by their names, the card of one shows when the pointer rests on its button, I4; it takes the tooltip's place. */
+bool ToolStrip::eventFilter(QObject *object, QEvent *event) {
+    auto *button = qobject_cast<ToolButton *>(object);
+    if (!button || !button->defaultAction())
+        return QWidget::eventFilter(object, event);
+    switch (event->type()) {
+    case QEvent::Enter:
+        hideCard();
+        m_resting = button;
+        if (!m_cards)
+            m_rest.start();
+        return false;
+    case QEvent::Leave:
+    case QEvent::MouseButtonPress:
+    case QEvent::Hide:
+        if (m_resting == button) {
+            hideCard();
+            m_resting = nullptr;
+        }
+        return false;
+    case QEvent::ToolTip: return !m_cards; // the card says it all, and why the tool cannot be used
+    default: return false;
+    }
 }
 
 void ToolStrip::resizeEvent(QResizeEvent *) { arrange(); }
@@ -235,6 +301,7 @@ void ToolStrip::arrange() {
     }
     m_more->setGeometry(x, 0, more, height());
     update();
+    emit arranged();
 }
 
 /** Puts the tools of open sections after the first `fit` into the menu, without the active one. */
@@ -257,11 +324,11 @@ void ToolStrip::fillMenu(qsizetype fit) {
     colourMenus();
 }
 
-int toolBarHeight(const QFontMetrics &letters) { return rowHeight(letters) + 2 * scaled(AROUND); }
+int toolBarHeight(const QFontMetrics &letters) { return namesRowHeight(letters) + 2 * scaled(AROUND); }
 
 ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tools, QWidget *parent)
     : QWidget(parent), m_project(project), m_types(types), m_tools(tools), m_switcher(new QWidget), m_group(new QButtonGroup(this)),
-      m_strip(new ToolStrip), m_none(new QLabel) {
+      m_strip(new ToolStrip), m_none(new QLabel), m_toggle(new QToolButton) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E4"), tr("Context toolbar"));
     nameScreenPart(*m_switcher, QLatin1StringView("SCR-SHELL-05.E1"), tr("Tool sets"));
     nameScreenPart(*m_strip, QLatin1StringView("SCR-SHELL-05.E2"), tr("Tools"));
@@ -276,7 +343,17 @@ ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tool
     layout->addWidget(m_switcher);
     layout->addWidget(m_strip, 1);
     layout->addWidget(m_none, 1);
-    whenScaled(*this, [this] { useFont(); });
+    // Small and at the end, as the timeline's: those who use it once need it no more.
+    nameScreenPart(*m_toggle, QLatin1StringView("SCR-SHELL-05.E5"), tr("Show pictures"));
+    m_toggle->setAutoRaise(true);
+    m_toggle->setFocusPolicy(Qt::TabFocus);
+    connect(m_toggle, &QToolButton::clicked, this, [this] { emit picturesWanted(!m_pictures); });
+    layout->addWidget(m_toggle);
+    connect(m_strip, &ToolStrip::arranged, this, &ToolBar::toolsShown);
+    whenScaled(*this, [this] {
+        useFont();
+        fitRoom(); // the low window is scaled too
+    });
     connect(&tools, &ToolRegister::changed, this, [this] { // also for another project, type or selection
         showSets();
         showTools();
@@ -285,6 +362,7 @@ ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tool
     connect(m_strip, &ToolStrip::toggled, this, &ToolBar::toggle);
     showSets();
     showTools();
+    setPictures(false);
 }
 
 void ToolBar::changeEvent(QEvent *event) {
@@ -298,7 +376,59 @@ void ToolBar::useFont() {
     auto font = m_strip->font();
     font.setPointSizeF(this->font().pointSizeF());
     m_strip->setFont(font);
-    setFixedHeight(toolBarHeight(fontMetrics()));
+    m_toggle->setFont(font); // text on the toolbar is never smaller than the app's (R-TYPE-016); flat, it stays quiet
+    // With cards the bar keeps their height in a workspace without tools, so that no region moves (R-TYPE-004).
+    setFixedHeight(m_hasTools || m_strip->hasCards() ? m_strip->sizeHint().height() + 2 * scaled(AROUND) : toolBarHeight(fontMetrics()));
+}
+
+void ToolBar::setPictures(bool shown) {
+    m_pictures = shown;
+    m_toggle->setText(shown ? tr("Hide pictures") : tr("Show pictures"));
+    m_toggle->setAccessibleName(m_toggle->text());
+    m_toggle->setToolTip(shown ? tr("Show only the names of the tools") : tr("Show a picture and a few words for each tool"));
+    fitRoom();
+}
+
+bool ToolBar::hasCards() const { return m_strip->hasCards(); }
+
+QStringList ToolBar::shownTools() const {
+    QStringList shown;
+    if (!m_hasTools)
+        return shown;
+    for (const auto *action : m_strip->shownActions())
+        if (const auto id = action->objectName().mid(int(qstrlen("tool-"))); m_tools.isBuilt(id))
+            shown << id;
+    return shown;
+}
+
+/** In a low window the pictures give their room to the view, and the tools show by their names; the setting stays. */
+void ToolBar::fitRoom() {
+    m_roomy = window() == this || window()->height() >= scaled(LOW_WINDOW);
+    m_toggle->setVisible(m_roomy && m_hasTools);
+    const bool cards = m_pictures && m_roomy;
+    if (cards != m_strip->hasCards()) {
+        m_strip->setCards(cards);
+        useFont();
+        emit toolsShown();
+    }
+}
+
+bool ToolBar::eventFilter(QObject *object, QEvent *event) {
+    if (object == m_watched && event->type() == QEvent::Resize)
+        fitRoom();
+    return QWidget::eventFilter(object, event);
+}
+
+void ToolBar::showEvent(QShowEvent *event) {
+    QWidget::showEvent(event);
+    if (window() != m_watched) {
+        if (m_watched)
+            m_watched->removeEventFilter(this);
+        m_watched = window() == this ? nullptr : window();
+        if (m_watched)
+            m_watched->installEventFilter(this);
+    }
+    fitRoom();
 }
 
 void ToolBar::setWorkspace(const QString &name, bool hasTools) {
@@ -306,6 +436,8 @@ void ToolBar::setWorkspace(const QString &name, bool hasTools) {
     m_none->setText(tr("%1 · no tools here yet").arg(name));
     showSets();
     showTools();
+    useFont();
+    fitRoom();
 }
 
 void ToolBar::setAll(bool all) {

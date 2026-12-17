@@ -1,13 +1,22 @@
 #include "tool_button.h"
 
 #include "interface_scale.h"
+#include "pictures.h"
+#include "theme.h"
+#include "tool_words.h"
 
 #include <QAccessible>
 #include <QAccessibleWidget>
+#include <QAction>
+#include <QActionEvent>
 #include <QFontMetrics>
+#include <QIcon>
 #include <QKeyEvent>
+#include <QKeySequence>
 #include <QMouseEvent>
+#include <QPaintEvent>
 #include <QStyleOptionToolButton>
+#include <QStylePainter>
 
 #include <algorithm>
 #include <utility>
@@ -43,6 +52,10 @@ QAccessibleInterface *accessibleHeader(const QString &, QObject *object) {
     return header ? new AccessibleHeader(header) : nullptr;
 }
 
+constexpr int PAD = 4;  ///< Above and below what a card shows.
+constexpr int SIDE = 6; ///< Left and right of it.
+constexpr int SPACE = 2; ///< Between the picture and the name.
+
 /** A text for a button, where a single & would underline the next letter. */
 QString plain(QString text) { return text.replace(QLatin1Char('&'), QLatin1String("&&")); }
 
@@ -57,6 +70,104 @@ ToolButton::ToolButton(QWidget *parent) : QToolButton(parent) {
 void ToolButton::setMarked(bool marked) {
     if (std::exchange(m_marked, marked) != marked)
         update();
+}
+
+void ToolButton::setCard(bool card) {
+    if (std::exchange(m_card, card) == card)
+        return;
+    updateGeometry();
+    update();
+}
+
+QString ToolButton::tool() const {
+    const auto *action = defaultAction();
+    const auto name = action ? action->objectName() : QString();
+    return name.startsWith(QLatin1String("tool-")) ? name.mid(5) : QString();
+}
+
+QString ToolButton::picture() const { return wordsOf(tool()).picture; }
+
+QString ToolButton::brief() const { return wordsOf(tool()).brief; }
+
+/** Tells screen readers what the tool does and the key that starts it, as the card shows them, also while it shows only the name. */
+void ToolButton::tellWords() {
+    if (tool().isEmpty())
+        return;
+    auto described = brief();
+    if (const auto key = defaultAction()->shortcut(); !key.isEmpty())
+        described += QStringLiteral(" · ") + key.toString(QKeySequence::NativeText);
+    if (accessibleDescription() != described)
+        setAccessibleDescription(described);
+}
+
+void ToolButton::actionEvent(QActionEvent *event) {
+    QToolButton::actionEvent(event);
+    tellWords();
+}
+
+/** The part of the button for the card, without the arrow of a menu. */
+QRect ToolButton::content() const {
+    QStyleOptionToolButton option;
+    initStyleOption(&option);
+    return style()->subControlRect(QStyle::CC_ToolButton, &option, QStyle::SC_ToolButton, this);
+}
+
+QRect ToolButton::pictureRect() const {
+    const auto size = scaled(PICTURE);
+    const auto box = content();
+    return {QPoint(box.left() + (box.width() - size.width()) / 2, box.top() + scaled(PAD)), size};
+}
+
+int cardHeight(const QFontMetrics &name, const QFontMetrics &brief) {
+    return 2 * scaled(PAD) + scaled(ToolButton::PICTURE.height()) + scaled(SPACE) + name.height() + brief.height() + brief.lineSpacing();
+}
+
+QSize ToolButton::sizeHint() const {
+    if (!m_card)
+        return QToolButton::sizeHint();
+    const auto words = brief();
+    const auto measured = font().toString() + QChar(1) + QString::number(scaled(1000)) + QChar(1) + text() + QChar(1) + words
+                          + QChar(1) + QString::number(int(popupMode()));
+    if (measured == m_measured) // a row of cards is arranged often, as the window or the selection changes
+        return m_cardSize;
+    const QFontMetrics notes(smallFont(font()));
+    // As wide as the picture and the name, and wider where the description would need a third line.
+    int wide = std::max(scaled(PICTURE.width() + 16), fontMetrics().size(Qt::TextShowMnemonic, text()).width());
+    while (wide < scaled(200)
+           && notes.boundingRect(QRect(0, 0, wide, scaled(200)), Qt::TextWordWrap, words).height() > notes.height() + notes.lineSpacing())
+        wide += scaled(4);
+    QStyleOptionToolButton option;
+    initStyleOption(&option);
+    if (popupMode() == MenuButtonPopup)
+        wide += style()->pixelMetric(QStyle::PM_MenuButtonIndicator, &option, this);
+    m_measured = measured;
+    m_cardSize = {wide + 2 * scaled(SIDE), cardHeight(fontMetrics(), notes)};
+    return m_cardSize;
+}
+
+void ToolButton::paintEvent(QPaintEvent *event) {
+    if (!m_card)
+        return QToolButton::paintEvent(event);
+    QStylePainter painter(this);
+    QStyleOptionToolButton option;
+    initStyleOption(&option);
+    const auto colour = option.palette.color(QPalette::ButtonText);
+    option.text.clear();
+    option.icon = QIcon();
+    painter.drawComplexControl(QStyle::CC_ToolButton, option);
+
+    const auto place = pictureRect();
+    // A tool that cannot be used now keeps its picture as it is, with outlines that can be seen; its name in grey says it.
+    drawToolPicture(painter, place, picture(), defaultAction() ? defaultAction()->iconText() : text());
+
+    const auto box = content();
+    const QRect name(box.left(), place.bottom() + 1 + scaled(SPACE), box.width(), fontMetrics().height());
+    painter.setPen(colour);
+    painter.drawText(name, Qt::AlignHCenter | Qt::AlignTop | Qt::TextShowMnemonic, text());
+    painter.setFont(smallFont(font()));
+    painter.setPen(palette().color(QPalette::Active, QPalette::PlaceholderText));
+    painter.drawText(QRect(box.left() + scaled(SIDE), name.bottom() + 1, box.width() - 2 * scaled(SIDE), box.bottom() - name.bottom()),
+                     Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, brief());
 }
 
 void ToolButton::initStyleOption(QStyleOptionToolButton *option) const {

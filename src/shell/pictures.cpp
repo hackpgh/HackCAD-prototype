@@ -2,8 +2,11 @@
 
 #include "interface_scale.h"
 
+#include <QFont>
+#include <QIconEngine>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPixmap>
 
 #include <algorithm>
 #include <cctype>
@@ -177,7 +180,50 @@ QPainterPath pathOf(const char *text) {
     return path;
 }
 
+/** Draws a picture of drawPicture() at the size it is asked for, so it is never scaled from fewer pixels. */
+class PictureEngine : public QIconEngine {
+public:
+    explicit PictureEngine(QString name) : m_name(std::move(name)) {}
+    void paint(QPainter *painter, const QRect &rect, QIcon::Mode mode, QIcon::State) override {
+        painter->save();
+        if (mode == QIcon::Disabled)
+            painter->setOpacity(0.45);
+        drawPicture(*painter, rect, m_name);
+        painter->restore();
+    }
+    QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override { return scaledPixmap(size, mode, state, 1.0); }
+    QPixmap scaledPixmap(const QSize &size, QIcon::Mode mode, QIcon::State state, qreal ratio) override {
+        QPixmap pixmap(size * ratio);
+        pixmap.setDevicePixelRatio(ratio);
+        pixmap.fill(Qt::transparent);
+        QPainter painter(&pixmap);
+        paint(&painter, QRect(QPoint(), size), mode, state);
+        return pixmap;
+    }
+    QIconEngine *clone() const override { return new PictureEngine(m_name); }
+    QString key() const override { return QStringLiteral("hackcad-picture"); }
+
+private:
+    QString m_name;
+};
+
 } // namespace
+
+void drawToolPicture(QPainter &painter, const QRectF &into, const QString &picture, const QString &name) {
+    drawPicture(painter, into, picture);
+    if (!picture.isEmpty() || name.isEmpty())
+        return;
+    painter.save();
+    auto font = painter.font();
+    font.setPixelSize(std::max(1, int(into.height() * 0.5)));
+    font.setBold(true);
+    painter.setFont(font);
+    painter.setPen(QColor(LINE));
+    painter.drawText(into, Qt::AlignCenter, name.left(1).toUpper());
+    painter.restore();
+}
+
+QIcon pictureIcon(const QString &name) { return QIcon(new PictureEngine(name)); }
 
 void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
     const bool tool = name.startsWith(QLatin1String("tool-"));

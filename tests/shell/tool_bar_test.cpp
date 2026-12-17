@@ -382,6 +382,7 @@ void ToolBarTest::unusableToolsAreReadable() {
     const AppFont font;
     useTheme(dark ? Theme::Light : Theme::Dark); // the colours also have to follow a change of the theme
     App app;
+    app.settings.setShowsPictures(false); // the colour of the names alone; cards with pictures: picture_toolbar_test (#38)
     auto &tools = app.window.tools();
     tools.build(u"sketch"_s, [] {}, [] {});
     tools.build(u"edges"_s, [] {}, [] {}); // works, but with nothing selected it asks for an edge

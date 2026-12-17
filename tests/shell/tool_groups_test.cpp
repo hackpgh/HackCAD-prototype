@@ -32,6 +32,7 @@ struct App {
         window.resize(1280, 900);
         window.show();
         settings.setShowsAllTools(true);
+        settings.setShowsPictures(false); // the groups in a row of names; cards: picture_toolbar_test (#38)
         QApplication::processEvents();
     }
     ToolStrip *strip() const { return window.findChild<ToolStrip *>(u"SCR-SHELL-05.E2"_s); }
@@ -203,6 +204,8 @@ void ToolGroupsTest::clicksShrinkAndOpen() {
 // TC-1
 void ToolGroupsTest::onlyOneGroup() {
     App app;
+    app.window.resize(1380, 900); // Electronics alone needs 1262 px of the row; at 1280 px the Hide pictures button (97 px, #38) leaves 1163
+    QApplication::processEvents();
     app.click(u"Motion"_s);
     app.click(u"Electronics"_s, Qt::AltModifier);
     auto others = app.groups();

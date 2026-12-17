@@ -186,9 +186,9 @@ void HarnessTest::aDifferenceLeavesEvidence() {
     QRect before, after;
     options.beforePicture = [&](StartWindow &window) {
         const auto *bar = window.findChild<QWidget *>(u"SCR-SHELL-02.E4"_s);
-        QToolButton *button = nullptr;
+        QToolButton *button = nullptr; // the smallest, so that fewer than 0.1% of the pixels change: a picture card is larger (#38)
         for (auto *one : bar->findChildren<QToolButton *>())
-            if (one->isVisible() && !button)
+            if (one->isVisible() && (!button || one->width() * one->height() < button->width() * button->height()))
                 button = one;
         if (!button)
             return;

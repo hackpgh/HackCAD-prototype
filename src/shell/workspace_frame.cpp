@@ -8,6 +8,7 @@
 #include "screen_part.h"
 #include "short_label.h"
 #include "side_panel.h"
+#include "picture_offer.h"
 #include "tool_bar.h"
 #include "top_row.h"
 #include "type_chip.h"
@@ -54,6 +55,8 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     m_toolBar->setShrunk(settings.shrunkGroups());
     m_toolBar->setAll(settings.showsAllTools());
     layout->addWidget(m_toolBar);
+    m_toolBar->setPictures(settings.showsPictures());
+    layout->addWidget(new PictureOffer(settings, *m_toolBar, this));
     m_search = new CommandSearch(project, types, settings, tools, this);
     m_search->setMore([this] {
         QList<SearchEntry> entries;
@@ -135,6 +138,8 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     });
     connect(&settings, &Settings::shrunkGroupsChanged, this, [this] { m_toolBar->setShrunk(m_choices.shrunkGroups()); });
     connect(m_toolBar, &ToolBar::shrunkWanted, &settings, &Settings::setShrunkGroups);
+    connect(&settings, &Settings::picturesChanged, this, [this] { m_toolBar->setPictures(m_choices.showsPictures()); });
+    connect(m_toolBar, &ToolBar::picturesWanted, &settings, &Settings::setShowsPictures);
     connect(m_search, &CommandSearch::settingWanted, this, &WorkspaceFrame::settingWanted);
     connect(m_search, &CommandSearch::toolWanted, this, [this](const QString &tool) {
         setWorkspace(Model); // where all tools are, so far

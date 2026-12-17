@@ -8,10 +8,14 @@
 
 #include <QFontMetrics>
 #include <QList>
+#include <QPointer>
 #include <QString>
+#include <QTimer>
 #include <QWidget>
 
 class QButtonGroup;
+class QToolButton;
+class ToolCard;
 class QHBoxLayout;
 class QLabel;
 class QMenu;
@@ -47,14 +51,29 @@ public:
      * are disabled: their names are in the grey of less important text, and nothing happens under the pointer. */
     void setTools(const QList<Section> &sections, QAction *active, const QList<QAction *> &marked = {});
 
+    /** Shows the tools as cards with pictures, SCR-SHELL-05.E3, or by their names, E4. */
+    void setCards(bool cards);
+    /** Whether the tools show as cards. */
+    bool hasCards() const { return m_cards; }
+    /** The card of the tool the pointer rests on while the tools show by their names; null before the first. */
+    ToolCard *hoverCard() const { return m_card; }
+    /** The tools that are in the row, not in "More ▾". */
+    QList<QAction *> shownActions() const;
+
+    /** How long the pointer rests on a button before its card shows, in ms. */
+    static constexpr int REST_MS = 500;
+
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
 
 signals:
     /** Somebody wants to open or shrink a section; with `alone` it should be the only open one. */
     void toggled(const QString &title, bool alone);
+    /** Other tools may be in the row. */
+    void arranged();
 
 protected:
+    bool eventFilter(QObject *object, QEvent *event) override;
     void paintEvent(QPaintEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void changeEvent(QEvent *event) override;
@@ -74,6 +93,8 @@ private:
     bool isOpen(const Tool &tool) const { return !m_sections[tool.section].shrunk; }
     int widthOfTools(qsizetype fit) const;
     int widthOfHeaders(int open, int shrunk) const;
+    int rowHeight() const;
+    void hideCard();
 
     QList<Section> m_sections;
     QList<Tool> m_tools;            ///< Of all sections.
@@ -84,6 +105,10 @@ private:
     QAction *m_active = nullptr;
     ToolButton *m_more;
     QMenu *m_menu;
+    bool m_cards = false;
+    ToolCard *m_card = nullptr;
+    QPointer<ToolButton> m_resting; ///< The button the pointer is on.
+    QTimer m_rest;
 };
 
 /** How high a toolbar is with these letters. */
@@ -105,17 +130,33 @@ public:
     /** The chosen tool set; empty for "Model". */
     const QString &set() const { return m_set; }
 
+    /** Below this height of the window, at 100 %, the tools show by their names whatever is chosen, as the steps of the timeline. */
+    static constexpr int LOW_WINDOW = 640;
+    /** Shows the tools as cards with pictures where the window is high enough, or by their names; the member's setting. */
+    void setPictures(bool shown);
+    /** Whether the tools show as cards now. */
+    bool hasCards() const;
+    /** The tools in the row that can be used in this version of the app; those that come later are not counted. */
+    QStringList shownTools() const;
+
 signals:
     /** set() is different. */
     void setChanged();
     /** The member wants these groups shrunk instead of those of setShrunk(). Names that no group has stay in the list. */
     void shrunkWanted(const QStringList &groups);
+    /** The member wants the tools as cards, or by their names, with the toggle SCR-SHELL-05.E5. */
+    void picturesWanted(bool shown);
+    /** shownTools() or hasCards() may be different. */
+    void toolsShown();
 
 protected:
     void changeEvent(QEvent *event) override;
+    bool eventFilter(QObject *object, QEvent *event) override;
+    void showEvent(QShowEvent *event) override;
 
 private:
     void useFont();
+    void fitRoom();
     void showSets();
     void showTools();
     void choose(const QString &set);
@@ -131,5 +172,7 @@ private:
     QButtonGroup *m_group;
     ToolStrip *m_strip;
     QLabel *m_none;
-    bool m_hasTools = true, m_all = false;
+    QToolButton *m_toggle;
+    QPointer<QWidget> m_watched; ///< The window whose height decides whether there is room for the pictures.
+    bool m_hasTools = true, m_all = false, m_pictures = false, m_roomy = true;
 };
