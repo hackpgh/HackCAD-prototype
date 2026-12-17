@@ -103,6 +103,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/tool_bar.cpp src/shell/tool_bar.h src/shell/tool_button.cpp src/shell/tool_button.h
         src/shell/tool_register.cpp src/shell/tool_register.h src/shell/sketch_bar.cpp src/shell/sketch_bar.h
         src/shell/sketch_arrows.cpp src/shell/sketch_arrows.h src/shell/sketch_canvas.cpp src/shell/sketch_canvas.h src/shell/sketch_mode.cpp src/shell/sketch_mode.h
+        src/shell/sketch_placement.cpp src/shell/sketch_placement.h
         src/shell/sketch_offer.cpp src/shell/sketch_offer.h src/shell/sketch_clash.cpp src/shell/sketch_clash.h src/shell/sketch_clash_card.cpp src/shell/sketch_clash_card.h src/shell/place_beside.cpp src/shell/place_beside.h
         src/shell/sketch_command.cpp src/shell/sketch_command.h
         src/shell/sketch_edits.cpp src/shell/sketch_edits.h src/shell/sketch_geometry.cpp src/shell/sketch_geometry.h src/shell/sketch_glyphs.cpp src/shell/sketch_glyphs.h src/shell/sketch_helpers.cpp src/shell/sketch_helpers.h
