@@ -6,8 +6,10 @@
 
 #include "core/attach/repair.h"
 #include "core/bodies.h"
+#include "core/commands.h"
 #include "core/context.h"
 #include "core/eval/views.h"
+#include "core/queries.h"
 #include "core/schema.h"
 #include "core/title.h"
 
@@ -92,10 +94,10 @@ bool names_replaced(const eval::Worker &worker, const json::Value &args) {
     return false;
 }
 
-/** Whether a command, by its type and arguments, reads faces or edges of bodies. */
+/** Whether a command, by its type and arguments, reads faces or edges of bodies, as its module says (core/modules.h). */
 bool needs_bodies(const std::string &type, const json::Value &args) {
-    const auto *attachment = args.member("attachment");
-    return type == "project_edges" || type == "relink_edge" || args.member("onto") || args.member("across") || (attachment && attachment->member("face"));
+    const auto found = core::builtin_commands().find(type);
+    return found != core::builtin_commands().end() && found->second.needs_bodies && found->second.needs_bodies(args);
 }
 
 constexpr const char *BUSY = "The model is still being rebuilt. Try again when that is done.";
@@ -340,7 +342,7 @@ hc_status hc_query(hc_context *context, const char *view, const char *arguments,
             return fail(HC_BAD_ARGUMENT, "The arguments are not JSON.");
         if (const auto problem = schema::check(*args, *found->second.arguments, "args"))
             return fail(HC_BAD_ARGUMENT, problem->c_str());
-        if ((found->first == "sketch_face" || found->first == "sketch_projection" || found->first == "repair") &&
+        if (found->second.needs_bodies &&
             (context->worker.busy() || names_replaced(context->worker, *args))) // no waiting: asked while a pointer moves
             return fail(HC_BUSY, BUSY);
         context->view = json::write(found->second.read(*context->session, *args));
@@ -353,7 +355,7 @@ hc_status hc_query(hc_context *context, const char *view, const char *arguments,
 struct hc_apart {
     std::shared_ptr<const core::Model> model;
     json::Value args;
-    core::ApartView::second_type read;
+    core::ReadApart read;
     std::string result;
 };
 

@@ -193,7 +193,7 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `sketch_clash_ways`: the same with all the ways out. In a large sketch that takes seconds: read it with hc_query_apart().
  * - `rebuild`: how each step of the model on the screen stands: built, failed and why, or waiting for one that failed.
  *
- * `sketch_face` and `sketch_projection` give HC_BUSY while a rebuild runs, and when the body they name has another shape
+ * `sketch_face`, `sketch_projection` and `repair` give HC_BUSY while a rebuild runs, and when the body they name has another shape
  * than the one that was taken over last. They do not wait, because a window asks them while the pointer moves.
  *
  * In the schema, `query:<view>` is what a view takes and `view:<view>` what it gives. A new view does not change the

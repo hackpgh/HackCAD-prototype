@@ -46,13 +46,8 @@ const Views &views() {
     return all;
 }
 
-const std::map<std::string, ApartView::second_type, std::less<>> &apart_views() {
-    static const auto all = [] {
-        std::map<std::string, ApartView::second_type, std::less<>> out;
-        for (const auto &[name, read] : apart_views_of_modules())
-            out.emplace(name, read);
-        return out;
-    }();
+const std::map<std::string, ReadApart, std::less<>> &apart_views() {
+    static const auto all = apart_views_of(modules());
     return all;
 }
 

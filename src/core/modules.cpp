@@ -19,17 +19,17 @@
 namespace core {
 namespace {
 
-/** Puts each name of the tables of the modules with what `entry` makes of it into a map; refuses a name that is there twice. */
+/** Puts each entry of the tables of the modules under its name with what `entry` makes of it into a map; refuses a name that is there twice. */
 template <typename Map, typename Table, typename Entry>
 Map joined(const std::vector<Module> &modules, Table Module::*table, const char *what, Entry entry) {
     Map result;
     std::map<std::string, const char *, std::less<>> owner;
     for (const auto &module : modules)
-        for (const auto &[name, run] : module.*table) {
-            if (const auto [found, added] = owner.emplace(name, module.name); !added)
-                throw std::logic_error(std::string("The ") + what + " " + name + " is in the modules " + found->second +
+        for (const auto &one : module.*table) {
+            if (const auto [found, added] = owner.emplace(one.name, module.name); !added)
+                throw std::logic_error(std::string("The ") + what + " " + one.name + " is in the modules " + found->second +
                                        " and " + module.name + ".");
-            result.emplace(name, entry(name, run));
+            result.emplace(one.name, entry(one));
         }
     return result;
 }
@@ -38,27 +38,30 @@ Map joined(const std::vector<Module> &modules, Table Module::*table, const char 
 
 const std::vector<Module> &modules() {
     static const std::vector<Module> all{
-        {"project", project_commands::commands(), project_views()},
-        {"extrude", extrude_commands::commands(), {}},
-        {"attach", attach::commands(), attach::views()},
-        {"sketch", sketch_commands::commands(), sketch_views::views()},
-        {"params", params::commands(), params::views()},
+        {"project", project_commands::commands(), project_views(), {}},
+        {"extrude", extrude_commands::commands(), {}, {}},
+        {"attach", attach::commands(), attach::views(), {}},
+        {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
+        {"params", params::commands(), params::views(), {}},
     };
     return all;
 }
 
 Registry commands_of(const std::vector<Module> &modules) {
-    return joined<Registry>(modules, &Module::commands, "command", [](const std::string &type, auto apply) {
-        return CommandType{schema::definition("command:" + type), apply};
+    return joined<Registry>(modules, &Module::commands, "command", [](const Command &command) {
+        return CommandType{schema::definition(std::string("command:") + command.name), command.apply, command.needs_bodies};
     });
 }
 
 Views views_of(const std::vector<Module> &modules) {
-    return joined<Views>(modules, &Module::views, "view", [](const std::string &name, auto read) {
-        return View{schema::definition("query:" + name), read};
+    return joined<Views>(modules, &Module::views, "view", [](const NamedView &view) {
+        return View{schema::definition(std::string("query:") + view.name), view.read, view.needs_bodies};
     });
 }
 
-std::vector<ApartView> apart_views_of_modules() { return sketch_views::apart_views(); }
+std::map<std::string, ReadApart, std::less<>> apart_views_of(const std::vector<Module> &modules) {
+    return joined<std::map<std::string, ReadApart, std::less<>>>(modules, &Module::apart, "view read apart",
+                                                                 [](const ApartView &view) { return view.read; });
+}
 
 } // namespace core

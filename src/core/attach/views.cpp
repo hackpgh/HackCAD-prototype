@@ -86,8 +86,11 @@ json::Value read_sketch_face(const Session &session, const json::Value &args) {
 }
 
 std::vector<NamedView> views() {
-    return {{"sketch", &read_sketch}, {"sketch_face", &read_sketch_face}, {"sketch_projection", &read_projection},
-            {"repair", &read_repair}};
+    // `sketch` gives the attachment of its sketch as it is written, and the place as the bodies on the screen have it.
+    return {{"sketch", &read_sketch},
+            {"sketch_face", &read_sketch_face, true},
+            {"sketch_projection", &read_projection, true},
+            {"repair", &read_repair, true}};
 }
 
 } // namespace core::attach

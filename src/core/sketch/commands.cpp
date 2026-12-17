@@ -256,11 +256,18 @@ sketch::Wish wish_of(const json::Value &args, sketch::Sketch &sketch) {
     return wish;
 }
 
+namespace {
+
+/** Whether a shape is drawn with `across`: a slot right across the face of the sketch, which reads the edges of that face (R-SKT-030). */
+bool across_a_face(const json::Value &args) { return args.member("across") != nullptr; }
+
+} // namespace
+
 std::vector<Command> commands() {
     return {{"add_rule", &add_rule},
             {"change_rule", &add_rule},
             {"drag_sketch", &drag_sketch},
-            {"draw_shape", &draw_shape},
+            {"draw_shape", &draw_shape, &across_a_face},
             {"edit_sketch", &edit_sketch},
             {"hide_rules", &hide_rules},
             {"lock_position", &lock_position},

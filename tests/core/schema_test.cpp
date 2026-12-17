@@ -6,9 +6,11 @@
 #include "core/modules.h"
 #include "hackcad/hc_api.h"
 
+#include <algorithm>
 #include <chrono>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <set>
 #include <stdexcept>
 #include <string>
@@ -108,8 +110,8 @@ TEST(schema, every_module_has_examples_of_its_commands) {
                 std::set<std::string> types;
                 for (const auto &[type, args] : set.commands)
                     types.insert(type);
-                for (const auto &[type, apply] : module.commands)
-                    EXPECT_TRUE(types.contains(type)) << module.name << " has no example of " << type;
+                for (const auto &command : module.commands)
+                    EXPECT_TRUE(types.contains(command.name)) << module.name << " has no example of " << command.name;
             }
     }
     EXPECT_EQ(with_examples, modules);
@@ -121,6 +123,81 @@ TEST(schema, every_module_has_examples_of_its_commands) {
     const std::vector<core::Module> views_twice{some, {"other", {}, {some.views.front()}}};
     EXPECT_THROW(core::views_of(views_twice), std::logic_error);
     EXPECT_EQ(core::commands_of({some}).size(), some.commands.size());
+    const auto &all = core::modules();
+    const auto apart = std::ranges::find_if(all, [](const auto &module) { return !module.apart.empty(); });
+    ASSERT_NE(apart, all.end());
+    const std::vector<core::Module> apart_twice{*apart, {"other", {}, {}, {apart->apart.front()}}};
+    EXPECT_THROW(core::apart_views_of(apart_twice), std::logic_error);
+}
+
+namespace {
+
+// Whether a rule, or one it refers to, takes a face or an edge of a body by name.
+bool names_faces_or_edges(const json::Value &rule, std::set<std::string> &seen) {
+    if (const auto *object = rule.as<json::Object>()) {
+        if (const auto *target = rule.member("$ref")) {
+            const auto name = target->as<std::string>()->substr(std::string("#/$defs/").size());
+            if (name == "face_name" || name == "edge_name" || name == "edge_names")
+                return true;
+            if (seen.insert(name).second && names_faces_or_edges(*schema::definition(name), seen))
+                return true;
+        }
+        for (const auto &[key, value] : *object)
+            if (names_faces_or_edges(value, seen))
+                return true;
+    } else if (const auto *array = rule.as<json::Array>()) {
+        for (const auto &value : *array)
+            if (names_faces_or_edges(value, seen))
+                return true;
+    }
+    return false;
+}
+
+bool names_faces_or_edges(const json::Value *rule) {
+    std::set<std::string> seen;
+    return rule && names_faces_or_edges(*rule, seen);
+}
+
+} // namespace
+
+// A-API-1 K5 (#226): a command that takes a face or an edge by name, and a view that gives one from the bodies, say in
+// their module's table that they need the bodies, so that hc_execute and hc_query answer HC_BUSY for them while a rebuild
+// runs instead of reading bodies that are being replaced. A forgotten declaration fails here, not as a race at run time.
+TEST(schema, what_names_faces_or_edges_says_it_needs_the_bodies) {
+    std::multimap<std::string, std::string> examples;
+    for (const auto &set : examples::all())
+        for (const auto &[type, args] : set.commands)
+            examples.emplace(type, args);
+    std::set<std::string> commands_naming, views_naming;
+    for (const auto &[type, command] : core::builtin_commands()) {
+        if (!names_faces_or_edges(command.rule))
+            continue;
+        commands_naming.insert(type);
+        EXPECT_TRUE(command.needs_bodies) << type << " takes faces or edges by name and does not say it needs the bodies";
+        if (!command.needs_bodies)
+            continue;
+        const auto [first, last] = examples.equal_range(type);
+        for (auto example = first; example != last; ++example)
+            if (example->second.find("\"path\":") != std::string::npos) // it names a face or an edge
+                EXPECT_TRUE(command.needs_bodies(parse(example->second))) << type << " " << example->second;
+    }
+    // draw_shape names no face: `across` asks for the one the sketch lies on, found from the bodies.
+    EXPECT_TRUE(core::builtin_commands().at("draw_shape").needs_bodies) << "draw_shape across a face";
+    EXPECT_EQ(commands_naming, (std::set<std::string>{"add_sketch", "attach_sketch", "project_edges", "relink_edge"}));
+
+    for (const auto &[name, view] : core::views()) {
+        if (!names_faces_or_edges(schema::definition("view:" + name)))
+            continue;
+        views_naming.insert(name);
+        if (name == "sketch") // gives its attachment as it is written, and its place as the bodies on the screen have it
+            EXPECT_FALSE(view.needs_bodies) << name;
+        else
+            EXPECT_TRUE(view.needs_bodies) << name << " gives faces or edges by name and does not say it needs the bodies";
+    }
+    EXPECT_EQ(views_naming, (std::set<std::string>{"repair", "sketch", "sketch_face", "sketch_projection"}));
+
+    for (const auto &[name, read] : core::apart_views())
+        EXPECT_TRUE(core::views().contains(name)) << name << " is read apart but is no view";
 }
 
 // R-HIST-002.C4: the events of a rebuild, with all their fields.

@@ -46,6 +46,15 @@ std::optional<Refusal> attachment_problem(const Model &model, const json::Value 
     return {};
 }
 
+/** Whether a sketch is to be attached to a face of a body by these arguments: `attachment` with a `face`. */
+bool attached_to_a_face(const json::Value &args) {
+    const auto *attachment = args.member("attachment");
+    return attachment && attachment->member("face");
+}
+
+/** Whether a new sketch lies on a face of a body, or is projected onto one (`onto`). */
+bool add_sketch_needs_bodies(const json::Value &args) { return args.member("onto") || attached_to_a_face(args); }
+
 /** Adds a sketch to a part, solved; refused when its constraints do not fit its entities. */
 Outcome add_sketch(const Model &before, const json::Value &args) {
     json::Object params;
@@ -89,7 +98,7 @@ Outcome attach_sketch(const Model &before, const json::Value &args) {
 } // namespace
 
 std::vector<Command> commands() {
-    std::vector<Command> all{{"add_sketch", &add_sketch}, {"attach_sketch", &attach_sketch}};
+    std::vector<Command> all{{"add_sketch", &add_sketch, &add_sketch_needs_bodies}, {"attach_sketch", &attach_sketch, &attached_to_a_face}};
     for (const auto &command : projection_commands())
         all.push_back(command);
     return all;

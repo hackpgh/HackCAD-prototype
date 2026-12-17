@@ -69,7 +69,9 @@ Outcome break_links(const Model &before, const json::Value &args) {
 } // namespace
 
 std::vector<Command> projection_commands() {
-    return {{"break_link", &break_links}, {"project_edges", &project_edges}, {"relink_edge", &relink_edge}};
+    return {{"break_link", &break_links},
+            {"project_edges", &project_edges, &always_needs_bodies},
+            {"relink_edge", &relink_edge, &always_needs_bodies}};
 }
 
 json::Value read_projection(const Session &session, const json::Value &args) {
