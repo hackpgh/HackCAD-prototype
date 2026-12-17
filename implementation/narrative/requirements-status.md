@@ -4,19 +4,17 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (7)
+## Changes pending (5)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
 | R-HIST-006 | Repair a lost or likely reference | 0.10.14 | 0.10.15 | 2026-12-16 | #28 |
-| R-SKT-024 | Three ways out of a clash | 0.10.8 | 0.10.15 | 2026-12-16 | #177 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.10.15 | 2026-12-16 | #24 |
-| R-SKT-031 | Driving and reference dimensions | 0.10.13 | 0.10.15 | 2026-12-16 | #24 |
 
-## Partly implemented (24)
+## Partly implemented (25)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -37,7 +35,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-015 | Enter and leave sketch mode | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
-| R-SKT-023 | A clash is explained before anything changes | 0.10.26 | 0.10.26 | 2026-12-17 | #177 |
+| R-SKT-023 | A clash is explained before anything changes | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
+| R-SKT-024 | Three ways out of a clash | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -341,7 +340,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (62)
+## Implemented (63)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -395,6 +394,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-027 | Projected geometry outlives its source | 0.10.9 | 0.10.9 | 2026-12-16 | #28 |
 | R-SKT-029 | All four angles are shown before one is placed | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
+| R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |

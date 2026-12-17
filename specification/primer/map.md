@@ -353,15 +353,15 @@ R-SKT-019 | requirements | active | 0.2.0 r0 | REQ.SKT | Only the rules that fit
 R-SKT-020 | requirements | active | 0.2.0 r0 | REQ.SKT | Arrows show how free geometry can move
 R-SKT-021 | requirements | active | 0.2.0 r0 | REQ.SKT | The status bar names what is missing
 R-SKT-022 | requirements | active | 0.2.0 r0 | REQ.SKT | Lock position in one step
-R-SKT-023 | requirements | active | 0.10.26 r3 | REQ.SKT | A clash is explained before anything changes
-R-SKT-024 | requirements | active | 0.10.15 r2 | REQ.SKT | Three ways out of a clash
+R-SKT-023 | requirements | active | 0.10.27 r4 | REQ.SKT | A clash is explained before anything changes
+R-SKT-024 | requirements | active | 0.10.27 r3 | REQ.SKT | Three ways out of a clash
 R-SKT-025 | requirements | active | 0.10.15 r2 | REQ.SKT | Rules that are already implied are dropped
 R-SKT-026 | requirements | active | 0.10.9 r1 | REQ.SKT | Project edges and faces into a sketch, linked
 R-SKT-027 | requirements | active | 0.10.9 r1 | REQ.SKT | Projected geometry outlives its source
 R-SKT-028 | requirements | active | 0.10.15 r1 | REQ.SKT | One Dimension tool picks the kind from the clicks
 R-SKT-029 | requirements | active | 0.2.0 r0 | REQ.SKT | All four angles are shown before one is placed
 R-SKT-030 | requirements | active | 0.2.0 r0 | REQ.SKT | Distances to a slot go to its centre line
-R-SKT-031 | requirements | active | 0.10.15 r2 | REQ.SKT | Driving and reference dimensions
+R-SKT-031 | requirements | active | 0.10.27 r3 | REQ.SKT | Driving and reference dimensions
 R-SKT-032 | requirements | active | 0.2.0 r0 | REQ.SKT | Dimensions are laid out like a technical drawing
 R-SKT-033 | requirements | active | 0.2.0 r0 | REQ.SKT | Guided and Standard dimension labels
 R-SKT-034 | requirements | active | 0.2.0 r0 | REQ.SKT | Corner groups: one value for many corners

@@ -273,8 +273,12 @@ flowchart LR
   wide as its usual least width it lays them out as a plain `QHBoxLayout`, so nothing changes for normal letters. Below that it places them itself, because
   `QHBoxLayout` would take the missing room from every part alike: the search field shrinks to `SearchField::iconWidth()` and draws only a magnifier, with
   the search's name and shortcut in its tooltip, and the tabs get what is left, down to `WorkspaceTabs::leastWidth()`. There the tab bar shortens names with
-  "…" (`QTabBar`'s elide mode) and shows the whole name and shortcut in the tooltip of a shortened tab. Measured at 200 % in a 3D print project with letters
-  twice as wide: tabs 891, chip 205, search icon 40, window 1280 (it was 1312 with a search field of 160).
+  "…" and shows the whole name and shortcut in the tooltip of a shortened tab. `WorkspaceTabs` shortens them itself (`shownText()`), not with
+  `QFontMetrics::elidedText()`: that measures without rounding, and so shortened "CAM" and "Print" on tabs as wide as they asked for wherever the width of the
+  name rounds down, as with the fonts of GitHub's machines. A tab as wide as its `tabSizeHint()` always shows its whole name; at its least width
+  (`minimumTabSizeHint()`) it shows the first letter and "…" with less padding, where `QTabBar` would keep two letters and "...". Measured at 200 % in a 3D
+  print project with letters twice as wide: tabs 891, chip 205, search icon 40, window 1280 (it was 1312 with a search field of 160). With letters three
+  times as wide the row needs 973 px on the Mac (1243 with Qt's least tab widths, 1524 on Linux and 1346 on Windows with those).
   Once the top row could be that narrow, the status bar set the window's least width, and it kept the one for the letters before
   for a round of events: `QStatusBar` keeps its parts in a layout inside its own, which Qt does not tell of a part's new size.
   `StatusBar::changeEvent` asks every layout of the bar again when the letters change (as #172 did for the bars).

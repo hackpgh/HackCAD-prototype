@@ -109,7 +109,7 @@ D switches the tool on. With labels: Tab and Shift+Tab go from one to the next i
 | Test | What it checks |
 |---|---|
 | `sketch_dimension.*` in `tests/core/sketch_dimension_test.cpp` | Every kind from its picks, the hints, four angles, flips, formulas that are restated, slots, references, the kept place, trim |
-| `viewport_dimension_test`, also at 200 % | The tool and the labels in the window: clicks, keys, field, menu, drag, clash, projected edges, the time with 200 sizes. Needs a graphics device, no display |
+| `viewport_dimension_test`, also at 200 % | The tool and the labels in the window: clicks, keys, field, menu, drag, clash, projected edges, the time with 200 sizes; the note of a size the others give, "The other sizes give (4.964 in) already, so it only measures" (#191). Needs a graphics device, no display |
 | `screens_test` | SCR-SKETCH-04 while pointing, with four angles, and with a placed size |
 | `dimension_pictures` | No test. With `HACKCAD_DIMENSION_PICTURES` set to a folder it saves pictures of every kind of size there |
 

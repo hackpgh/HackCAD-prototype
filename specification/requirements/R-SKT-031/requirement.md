@@ -2,8 +2,8 @@
 id: R-SKT-031
 title: Driving and reference dimensions
 status: active
-version: 0.10.15
-rev: 2
+version: 0.10.27
+rev: 3
 page: REQ.SKT
 slot: reqs
 order: 31
@@ -11,7 +11,7 @@ source: [F-SKT-8.C7, F-SKT-8.AC4, F-SKT-8.AC9]
 constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-024, R-SKT-025, R-SKT-028]
 design: [SCR-SKETCH-04.S1, SCR-SKETCH-04.S2, SCR-SKETCH-04.S3, SCR-SKETCH-04.S4, SCR-SKETCH-04.E7]
-hash: fb29ffbc2727
+hash: 38df6e476d1e
 pins: [specification@0.10.1]
 refs: [A-SOLV-1, A-UI-1]
 ---
