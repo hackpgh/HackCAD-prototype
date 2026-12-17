@@ -1570,8 +1570,8 @@ entries:
   - seq: 175
     issue: 179
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1579,8 +1579,8 @@ entries:
   - seq: 176
     issue: 185
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1588,8 +1588,8 @@ entries:
   - seq: 177
     issue: 184
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1597,8 +1597,8 @@ entries:
   - seq: 178
     issue: 180
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1606,8 +1606,8 @@ entries:
   - seq: 179
     issue: 186
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1615,8 +1615,8 @@ entries:
   - seq: 180
     issue: 187
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1624,8 +1624,8 @@ entries:
   - seq: 181
     issue: 181
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1633,8 +1633,8 @@ entries:
   - seq: 182
     issue: 188
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1642,8 +1642,8 @@ entries:
   - seq: 183
     issue: 182
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1651,8 +1651,8 @@ entries:
   - seq: 184
     issue: 183
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-16T23:56:30Z
     queued-by: agent:code-auditor
     started:
@@ -1660,8 +1660,8 @@ entries:
   - seq: 185
     issue: 189
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-17T00:01:14Z
     queued-by: agent:claude
     started:
@@ -1669,8 +1669,8 @@ entries:
   - seq: 186
     issue: 191
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-17T00:13:43Z
     queued-by: agent:specification-auditor
     started:
