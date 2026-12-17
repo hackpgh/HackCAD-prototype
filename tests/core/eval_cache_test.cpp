@@ -82,10 +82,10 @@ TEST(eval_cache, drops_what_was_not_used_for_the_longest_time) {
     EXPECT_EQ(cache.count(), 3u);
     EXPECT_EQ(cache.size(), 3 * one);
 
-    Cache small(one / 2);
-    small.keep(sha256("a"), mesh());
-    EXPECT_EQ(small.count(), 0u) << "larger than the limit alone";
-    EXPECT_EQ(small.size(), 0u);
+    Cache smaller(one / 2);
+    smaller.keep(sha256("a"), mesh());
+    EXPECT_EQ(smaller.count(), 0u) << "larger than the limit alone";
+    EXPECT_EQ(smaller.size(), 0u);
     cache.clear();
     EXPECT_EQ(cache.size(), 0u);
     EXPECT_EQ(Cache().limit(), 512u * 1024 * 1024);

@@ -43,20 +43,20 @@ Entity image(const Entity &of, const Mirror &mirror) {
 
 /** Whether a mirror image lies on what it was made from. */
 bool same(const Entity &a, const Entity &b) {
-    const auto near = [&](std::size_t i, std::size_t j) {
+    const auto nearby = [&](std::size_t i, std::size_t j) {
         return std::hypot(a.numbers[i] - b.numbers[j], a.numbers[i + 1] - b.numbers[j + 1]) <= SAME;
     };
     switch (a.kind) {
     case Kind::line:
-        return (near(0, 0) && near(2, 2)) || (near(0, 2) && near(2, 0));
+        return (nearby(0, 0) && nearby(2, 2)) || (nearby(0, 2) && nearby(2, 0));
     case Kind::ellipse: // the other focus is as good
-        return near(0, 0) && (near(2, 2) || std::hypot(a.numbers[2] + b.numbers[2] - 2 * a.numbers[0], a.numbers[3] + b.numbers[3] - 2 * a.numbers[1]) <= SAME);
+        return nearby(0, 0) && (nearby(2, 2) || std::hypot(a.numbers[2] + b.numbers[2] - 2 * a.numbers[0], a.numbers[3] + b.numbers[3] - 2 * a.numbers[1]) <= SAME);
     case Kind::arc:
-        return near(0, 0) && std::abs(std::remainder(a.numbers[3] - b.numbers[3], 2 * std::numbers::pi)) * a.numbers[2] <= SAME;
+        return nearby(0, 0) && std::abs(std::remainder(a.numbers[3] - b.numbers[3], 2 * std::numbers::pi)) * a.numbers[2] <= SAME;
     case Kind::spline:
         return false;
     default:
-        return near(0, 0);
+        return nearby(0, 0);
     }
 }
 

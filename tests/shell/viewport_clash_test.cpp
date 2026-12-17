@@ -291,8 +291,8 @@ void ViewportClashTest::aClickElsewhereChangesNothing() {
     const auto before = on.saved();
     QVERIFY(!on.width(50));
     const auto shown = on.card().geometry();
-    const auto far = shown.center().x() < on.view.width() / 2 ? QPointF(on.view.width() * 0.75, on.view.height() * 0.8) : QPointF(on.view.width() * 0.2, on.view.height() * 0.8);
-    on.click(far);
+    const auto distant = shown.center().x() < on.view.width() / 2 ? QPointF(on.view.width() * 0.75, on.view.height() * 0.8) : QPointF(on.view.width() * 0.2, on.view.height() * 0.8);
+    on.click(distant);
     on.pull(-30, 0, -45, 5); // an edge
     QVERIFY(on.card().isVisible());
     QVERIFY(on.mode().picks().items().isEmpty());

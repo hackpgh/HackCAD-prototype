@@ -94,10 +94,10 @@ public:
     /** The line of a distance from a shape to a little behind the dimension line. */
     void extension(const Vec2 &from, const Vec2 &to) {
         const auto way = to - from;
-        const double far = length(way);
-        if (far <= m_px(CLEAR))
+        const double distant = length(way);
+        if (distant <= m_px(CLEAR))
             return;
-        const auto one = way * (1 / far);
+        const auto one = way * (1 / distant);
         line({from + one * m_px(CLEAR), to + one * m_px(PAST)});
     }
 

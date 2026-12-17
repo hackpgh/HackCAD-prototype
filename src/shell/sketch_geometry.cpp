@@ -38,9 +38,9 @@ std::vector<Vec2> outlineOf(const QJsonObject &entity) {
     }
     if (kind == QLatin1String("ellipse")) {
         const auto focus = readPoint(entity[QLatin1String("focus")]) - centre;
-        const double small = entity[QLatin1String("minorRadius")].toDouble(), away = length(focus);
-        const double large = std::hypot(small, away);
-        return render::arc_points(centre, away > 0 ? focus * (large / away) : Vec2{large, 0}, small, 0, ROUND);
+        const double smaller = entity[QLatin1String("minorRadius")].toDouble(), away = length(focus);
+        const double large = std::hypot(smaller, away);
+        return render::arc_points(centre, away > 0 ? focus * (large / away) : Vec2{large, 0}, smaller, 0, ROUND);
     }
     std::vector<Vec2> line; // a spline has points of its own, and the core says where it runs between them
     for (const auto &point : entity[QLatin1String("outline")].toArray())

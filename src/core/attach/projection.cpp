@@ -214,7 +214,7 @@ double longest_step(const sketch::Sketch &sketch) {
  * outside an edge stay outside it.
  */
 std::optional<sketch::Sketch> follow(const sketch::Sketch &was, const sketch::Sketch &now) {
-    double far = 0;
+    double distant = 0;
     std::vector<std::size_t> moving; // places in both lists, which have the same entities
     for (std::size_t i = 0; i < now.entities.size(); ++i) {
         const auto &from = was.entities[i].numbers, &to = now.entities[i].numbers;
@@ -222,9 +222,9 @@ std::optional<sketch::Sketch> follow(const sketch::Sketch &was, const sketch::Sk
             continue;
         moving.push_back(i);
         for (std::size_t k = 0; k < to.size(); ++k)
-            far = std::max(far, std::abs(to[k] - from[k]));
+            distant = std::max(distant, std::abs(to[k] - from[k]));
     }
-    const int steps = static_cast<int>(std::clamp(std::ceil(far / longest_step(was)), 1.0, 32.0));
+    const int steps = static_cast<int>(std::clamp(std::ceil(distant / longest_step(was)), 1.0, 32.0));
     auto sketch = now;
     for (const auto i : moving)
         sketch.entities[i].numbers = was.entities[i].numbers;

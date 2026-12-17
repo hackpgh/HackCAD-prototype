@@ -309,10 +309,16 @@ target_include_directories(probe_core_kernel_header PRIVATE $<TARGET_PROPERTY:ha
 add_library(noisy_library INTERFACE IMPORTED)
 set_target_properties(noisy_library PROPERTIES
     INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/buildsystem/fixtures/noisy_library")
-foreach(probe IN ITEMS own_warning library_warning)
+foreach(probe IN ITEMS own_warning library_warning
+        designated_field system_name windows_name missing_include array_iterator) # what Linux or Windows refused (#179)
     add_library(probe_${probe} OBJECT EXCLUDE_FROM_ALL buildsystem/probes/${probe}.cpp)
     target_link_libraries(probe_${probe} PRIVATE hackcad_warnings noisy_library)
 endforeach()
+
+# Every header of our own compiles alone; and one that does not, does not.
+include(${PROJECT_SOURCE_DIR}/cmake/HackCADHeaders.cmake)
+hackcad_add_header_checks()
+hackcad_check_headers(probe_header_alone hackcad_report "${CMAKE_CURRENT_SOURCE_DIR}/buildsystem/fixtures/header_alone/needs_string.h")
 
 set(tools "CMAKE=${CMAKE_COMMAND}" "CTEST=${CMAKE_CTEST_COMMAND}" "BUILD_DIR=${CMAKE_BINARY_DIR}" "CONFIG=$<CONFIG>")
 set(shell_files "")
@@ -335,9 +341,11 @@ set(fixture "GTEST_DIR=${GTest_DIR}" "CXX_COMPILER=${CMAKE_CXX_COMPILER}" "GENER
     "MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}")
 hackcad_add_build_test(build.failing_test_fails buildsystem/test_failing_test.py ${tools} ${fixture})
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND HACKCAD_WARNINGS_AS_ERRORS)
-    hackcad_add_build_test(build.warnings buildsystem/test_warnings.py ${tools})
+    hackcad_add_build_test(build.warnings buildsystem/test_warnings.py ${tools} "LIBCXX=${HACKCAD_HAS_LIBCXX}")
     set_tests_properties(build.warnings PROPERTIES RUN_SERIAL ON) # it builds in this same folder
 endif()
+hackcad_add_build_test(build.header_self_contained buildsystem/test_header_self_contained.py ${tools} "SHELL_BUILT=${HACKCAD_BUILD_SHELL}")
+set_tests_properties(build.header_self_contained PROPERTIES RUN_SERIAL ON) # it builds in this same folder
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang" AND NOT MSVC)
     hackcad_add_build_test(build.sanitizers buildsystem/test_sanitizers.py ${tools} ${fixture})
     hackcad_add_build_test(build.coverage_report buildsystem/test_coverage_report.py ${tools} ${fixture})

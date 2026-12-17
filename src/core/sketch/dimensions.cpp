@@ -139,11 +139,11 @@ std::optional<Slot> round_slot(const Sketch &sketch, const Entity &part) {
     }
     if (at != &part || lines.size() != 2 || arcs.size() != 2 || lines[0] == lines[1] || arcs[0] == arcs[1])
         return {};
-    const double radius = arcs[0]->numbers[2], near = 1e-4 * radius;
+    const double radius = arcs[0]->numbers[2], nearby = 1e-4 * radius;
     const auto way = unit(end_of(*lines[0]) - start_of(*lines[0]));
     const bool parallel = std::abs(cross(way, unit(end_of(*lines[1]) - start_of(*lines[1])))) < PARALLEL;
     const auto half = [&](const Entity &arc) { return std::abs(open_angle(arc.numbers[4] - arc.numbers[3]) - PI) < 1e-3; };
-    if (!parallel || std::abs(arcs[1]->numbers[2] - radius) > near || !half(*arcs[0]) || !half(*arcs[1]))
+    if (!parallel || std::abs(arcs[1]->numbers[2] - radius) > nearby || !half(*arcs[0]) || !half(*arcs[1]))
         return {};
     return Slot{middle_of(*arcs[0]), middle_of(*arcs[1]), {lines[0]->id, lines[1]->id}, {Ref{arcs[0]->id, Spot::center}, Ref{arcs[1]->id, Spot::center}}};
 }

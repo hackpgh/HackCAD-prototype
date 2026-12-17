@@ -40,13 +40,13 @@ void line_line(std::vector<Meeting> &to, const Curve &a, const Curve &b) {
 
 /** With the ellipse as the circle of radius 1, the line gives a quadratic equation. */
 void line_round(std::vector<Meeting> &to, const Curve &line, const Curve &round, bool swapped) {
-    const double large = dot(round.along, round.along), small = dot(round.across, round.across);
-    const auto flat = [&](Vec v) { return Vec{dot(v, round.along) / large, dot(v, round.across) / small}; };
+    const double large = dot(round.along, round.along), smaller = dot(round.across, round.across);
+    const auto flat = [&](Vec v) { return Vec{dot(v, round.along) / large, dot(v, round.across) / smaller}; };
     const auto start = flat(line.middle - round.middle), by = flat(line.along);
     const double a = dot(by, by), half = dot(start, by);
     // The nearest point of the line to the middle: the line touches when that is at 1, within what can be seen.
     const double t = -half / a, away = length(start + by * t);
-    const double unseen = near_enough / std::sqrt(std::max(large, small));
+    const double unseen = near_enough / std::sqrt(std::max(large, smaller));
     std::vector<double> found;
     if (std::abs(away - 1) <= unseen)
         found = {t};
@@ -88,12 +88,12 @@ void circle_circle(std::vector<Meeting> &to, const Curve &a, const Curve &b) {
 
 /** Walks around a and looks where it goes from the inside of b to the outside, or only touches it. */
 void round_round(std::vector<Meeting> &to, const Curve &a, const Curve &b) {
-    const double large = dot(b.along, b.along), small = dot(b.across, b.across);
+    const double large = dot(b.along, b.along), smaller = dot(b.across, b.across);
     const std::function<double(double)> outside = [&](double t) {
         const auto v = a.at(t) - b.middle;
-        return std::hypot(dot(v, b.along) / large, dot(v, b.across) / small) - 1;
+        return std::hypot(dot(v, b.along) / large, dot(v, b.across) / smaller) - 1;
     };
-    const double unseen = near_enough / std::sqrt(std::max(large, small));
+    const double unseen = near_enough / std::sqrt(std::max(large, smaller));
     const double step = full_turn / pieces;
     const auto meet = [&](double t) { add(to, a, t, b, angle_of(b, a.at(t))); };
     const auto cross_between = [&](double low, double high) {
@@ -226,8 +226,8 @@ double Curve::nearest(Vec point) const {
         const double step = (cubic ? to - from : full_turn) / 64;
         double best = t, least = length(at(t) - point);
         for (int i = 0; i <= 64; ++i)
-            if (const double far = length(at(i * step) - point); far < least) {
-                least = far;
+            if (const double distant = length(at(i * step) - point); distant < least) {
+                least = distant;
                 best = i * step;
             }
         double low = best - step, high = best + step;

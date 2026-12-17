@@ -35,10 +35,10 @@ public:
     }
 
     QSize sizeHint() const override {
-        const QFontMetrics small(smallFont(font()));
+        const QFontMetrics smaller(smallFont(font()));
         const int first = fontMetrics().horizontalAdvance(m_kind.name) + scaled(3 * AROUND) + fontMetrics().horizontalAdvance(m_key);
-        return {left() + std::max(first, small.horizontalAdvance(m_kind.does)) + scaled(AROUND) + 2,
-                fontMetrics().height() + small.height() + scaled(10)};
+        return {left() + std::max(first, smaller.horizontalAdvance(m_kind.does)) + scaled(AROUND) + 2,
+                fontMetrics().height() + smaller.height() + scaled(10)};
     }
     QSize minimumSizeHint() const override { return sizeHint(); }
 

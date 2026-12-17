@@ -119,8 +119,8 @@ void ScreensTest::everyScreenMatchesItsClauses() {
                     pictureOf(large, {1280, 800}).save(pictures.filePath(name + u" at %1 %.png"_s.arg(percent)));
             }
             setInterfaceScale(100);
-            if (const auto small = openScreen(screen.id, state); qobject_cast<StartWindow *>(small.window.get())) {
-                pictureOf(small, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
+            if (const auto smaller = openScreen(screen.id, state); qobject_cast<StartWindow *>(smaller.window.get())) {
+                pictureOf(smaller, {1280, 720}).save(pictures.filePath(name + u" at 1280 x 720.png"_s));
             }
             if (setup && setup->morePictures)
                 setup->morePictures(state, name, pictures);

@@ -173,7 +173,7 @@ class Fight {
             const bool all = count >= reached_.size();
             const std::set<std::string> here(reached_.begin(), all ? reached_.end() : reached_.begin() + static_cast<std::ptrdiff_t>(count));
             Lines sizes, others, joints;
-            for (const auto *line : near(here, gone))
+            for (const auto *line : nearby(here, gone))
                 (is_size(*line) ? sizes : line->type == "coincident" ? joints : others).push_back(line);
             if (hold(joined(joined(joints, others), sizes))) {
                 if (all)
@@ -250,7 +250,7 @@ class Fight {
     }
 
     /** The lines that name only some entities, the nearest to the new rules first. */
-    Lines near(const std::set<std::string> &here, const std::vector<std::string> &gone) const {
+    Lines nearby(const std::set<std::string> &here, const std::vector<std::string> &gone) const {
         std::map<std::string_view, std::size_t> place;
         for (std::size_t i = 0; i < reached_.size(); ++i)
             place[reached_[i]] = i;

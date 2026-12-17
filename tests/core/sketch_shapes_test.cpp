@@ -18,7 +18,7 @@ using sketch::draw;
 namespace {
 
 const Sketch EMPTY;
-constexpr double near = 1e-6;
+constexpr double nearby = 1e-6;
 
 const Entity &made(const sketch::Drawn &drawn, std::size_t i) { return *drawn.sketch.find(drawn.entities.at(i)); }
 
@@ -27,31 +27,31 @@ const Entity &made(const sketch::Drawn &drawn, std::size_t i) { return *drawn.sk
 // R-SKT-008 TC-3.
 TEST(SketchShapes, an_arc_goes_through_its_points_and_a_circle_through_its_one) {
     const auto arc = drawn(EMPTY, plain("arc", {{0, 0}, {10, 10}, {20, 0}}));
-    EXPECT_NEAR(made(arc, 0).numbers[0], 10, near);
-    EXPECT_NEAR(made(arc, 0).numbers[1], 0, near);
-    EXPECT_NEAR(made(arc, 0).numbers[2], 10, near);
-    EXPECT_NEAR(made(arc, 0).numbers[4] - made(arc, 0).numbers[3], std::numbers::pi, near);
-    EXPECT_NEAR(at(arc.sketch, end("arc-1")).x, 0, near); // clockwise as drawn: the entity runs the other way
+    EXPECT_NEAR(made(arc, 0).numbers[0], 10, nearby);
+    EXPECT_NEAR(made(arc, 0).numbers[1], 0, nearby);
+    EXPECT_NEAR(made(arc, 0).numbers[2], 10, nearby);
+    EXPECT_NEAR(made(arc, 0).numbers[4] - made(arc, 0).numbers[3], std::numbers::pi, nearby);
+    EXPECT_NEAR(at(arc.sketch, end("arc-1")).x, 0, nearby); // clockwise as drawn: the entity runs the other way
     const auto back = drawn(EMPTY, plain("arc", {{20, 0}, {10, 10}, {0, 0}}));
-    EXPECT_NEAR(at(back.sketch, start("arc-1")).x, 20, near);
+    EXPECT_NEAR(at(back.sketch, start("arc-1")).x, 20, nearby);
 
     const auto circle = drawn(EMPTY, plain("circle", {{5, 5}, {5, 16}}));
     EXPECT_EQ(made(circle, 0).id, "circle-1");
-    EXPECT_NEAR(made(circle, 0).numbers[2], 11, near);
+    EXPECT_NEAR(made(circle, 0).numbers[2], 11, nearby);
     EXPECT_TRUE(circle.sketch.constraints.empty());
 }
 
 TEST(SketchShapes, an_arc_from_its_centre_goes_the_way_round_that_was_drawn) {
     auto request = plain("centred_arc", {{0, 0}, {10, 0}, {0, 25}});
     const auto left_round = drawn(EMPTY, request);
-    EXPECT_NEAR(made(left_round, 0).numbers[2], 10, near);
-    EXPECT_NEAR(made(left_round, 0).numbers[4] - made(left_round, 0).numbers[3], std::numbers::pi / 2, near);
+    EXPECT_NEAR(made(left_round, 0).numbers[2], 10, nearby);
+    EXPECT_NEAR(made(left_round, 0).numbers[4] - made(left_round, 0).numbers[3], std::numbers::pi / 2, nearby);
     request.clockwise = true;
     const auto right_round = drawn(EMPTY, request);
-    EXPECT_NEAR(made(right_round, 0).numbers[4] - made(right_round, 0).numbers[3], 1.5 * std::numbers::pi, near);
+    EXPECT_NEAR(made(right_round, 0).numbers[4] - made(right_round, 0).numbers[3], 1.5 * std::numbers::pi, nearby);
     request.values = {12};
     const auto typed = drawn(EMPTY, request);
-    EXPECT_NEAR(made(typed, 0).numbers[2], 12, near);
+    EXPECT_NEAR(made(typed, 0).numbers[2], 12, nearby);
     EXPECT_EQ(value_of(typed.sketch, "radius"), 12);
 }
 
@@ -86,28 +86,28 @@ TEST(SketchShapes, a_rectangle_is_four_joined_lines) {
 
     const auto typed = drawn(EMPTY, plain("rectangle", {{10, 10}, {-30, 35}}, {12, std::nullopt}));
     EXPECT_EQ(value_of(typed.sketch, "length"), 12);
-    EXPECT_NEAR(at(typed.sketch, start("line-3")).x, -2, near); // on the side of the mouse
-    EXPECT_NEAR(at(typed.sketch, start("line-3")).y, 35, near);
+    EXPECT_NEAR(at(typed.sketch, start("line-3")).x, -2, nearby); // on the side of the mouse
+    EXPECT_NEAR(at(typed.sketch, start("line-3")).y, 35, nearby);
 
     const auto centred = drawn(EMPTY, plain("centred_rectangle", {{0, 0}, {5, 7}}, {42, 42}));
     EXPECT_EQ(count(centred.sketch, "symmetric"), 1);
     EXPECT_EQ(count(centred.sketch, "length"), 2);
-    EXPECT_NEAR(at(centred.sketch, start("line-1")).x, -21, near);
-    EXPECT_NEAR(at(centred.sketch, start("line-3")).y, 21, near);
+    EXPECT_NEAR(at(centred.sketch, start("line-1")).x, -21, nearby);
+    EXPECT_NEAR(at(centred.sketch, start("line-3")).y, 21, nearby);
     EXPECT_EQ(sketch::analyse(centred.sketch).freedoms, 2); // only its place
     sketch::Drag drag(centred.sketch, start("line-3"));
     ASSERT_EQ(drag.to(31, 11).status, sketch::Status::solved);
-    EXPECT_NEAR(at(drag.sketch(), whole("point-5")).x, 10, near);
+    EXPECT_NEAR(at(drag.sketch(), whole("point-5")).x, 10, nearby);
 }
 
 TEST(SketchShapes, typed_sizes_of_lines_and_arcs) {
     const auto line = drawn(EMPTY, plain("line", {{0, 0}, {3, 4}}, {50}));
-    EXPECT_NEAR(at(line.sketch, end("line-1")).x, 30, near);
-    EXPECT_NEAR(at(line.sketch, end("line-1")).y, 40, near);
+    EXPECT_NEAR(at(line.sketch, end("line-1")).x, 30, nearby);
+    EXPECT_NEAR(at(line.sketch, end("line-1")).y, 40, nearby);
     EXPECT_EQ(value_of(line.sketch, "length"), 50);
     const auto arc = drawn(EMPTY, plain("arc", {{0, 0}, {10, 2}, {20, 0}}, {12}));
-    EXPECT_NEAR(made(arc, 0).numbers[2], 12, near);
-    EXPECT_NEAR(at(arc.sketch, start("arc-1")).x, 20, near);
+    EXPECT_NEAR(made(arc, 0).numbers[2], 12, nearby);
+    EXPECT_NEAR(at(arc.sketch, start("arc-1")).x, 20, nearby);
     EXPECT_NE(refusal(EMPTY, plain("arc", {{0, 0}, {10, 2}, {20, 0}}, {9.9})), "");
 }
 
@@ -120,10 +120,10 @@ TEST(SketchShapes, an_arc_goes_on_from_a_line) {
         request.from = end("line-1");
         const auto bent = drawn(s, request);
         const auto &arc = made(bent, 0).numbers;
-        EXPECT_NEAR(arc[0], 40, near);
-        EXPECT_NEAR(arc[1], 10 * side, near);
-        EXPECT_NEAR(arc[2], 10, near);
-        EXPECT_NEAR(at(bent.sketch, side > 0 ? end("arc-2") : start("arc-2")).x, 50, near);
+        EXPECT_NEAR(arc[0], 40, nearby);
+        EXPECT_NEAR(arc[1], 10 * side, nearby);
+        EXPECT_NEAR(arc[2], 10, nearby);
+        EXPECT_NEAR(at(bent.sketch, side > 0 ? end("arc-2") : start("arc-2")).x, 50, nearby);
         EXPECT_EQ(added(bent), (Types{"coincident", "tangent"}));
 
         auto next = helped("tangent_arc", {{0, 0}, {55, 30 * side}}); // and on from the arc
@@ -156,7 +156,7 @@ TEST(SketchShapes, two_slots_side_by_side) {
     for (const char *middle : {"line-5", "line-10"}) {
         const auto &l = *slots.sketch.find(middle);
         EXPECT_TRUE(l.construction);
-        EXPECT_NEAR(norm(direction(l)), 24, near);
+        EXPECT_NEAR(norm(direction(l)), 24, nearby);
     }
     EXPECT_EQ(sketch::analyse(drawn(EMPTY, plain("slot", {{0, 0}, {20, 5}, {10, 9}})).sketch).freedoms, 3);
 }
@@ -176,13 +176,13 @@ TEST(SketchShapes, a_hexagon_keeps_its_sides_equal) {
     const auto hexagon = drawn(EMPTY, helped("polygon", {{0, 0}, {10, 0}}));
     EXPECT_EQ(added(hexagon), Types{"lock"}); // the centre, on the origin
     for (const auto &e : hexagon.sketch.entities)
-        EXPECT_NEAR(e.kind == Kind::line ? norm(direction(e)) : e.numbers[2], 10, near);
+        EXPECT_NEAR(e.kind == Kind::line ? norm(direction(e)) : e.numbers[2], 10, nearby);
     EXPECT_TRUE(made(hexagon, 0).construction);
     sketch::Drag drag(hexagon.sketch, start("line-2"));
     ASSERT_EQ(drag.to(12, 0).status, sketch::Status::solved);
     for (const auto &e : drag.sketch().entities)
         if (e.kind == Kind::line)
-            EXPECT_NEAR(norm(direction(e)), 12, near);
+            EXPECT_NEAR(norm(direction(e)), 12, nearby);
     const auto typed = drawn(EMPTY, plain("polygon", {{3, 3}, {10, 0}}, {30}));
     EXPECT_EQ(value_of(typed.sketch, "diameter"), 30);
 }
@@ -202,14 +202,14 @@ TEST(SketchShapes, a_polygon_of_64_sides_is_drawn_without_a_wait) {
 TEST(SketchShapes, an_ellipse_by_its_full_axes) {
     const auto flat = drawn(EMPTY, plain("ellipse", {{0, 40}, {17, 40}, {3, 44}}, {50, 30}));
     const auto &e = made(flat, 0).numbers;
-    EXPECT_NEAR(e[2], 20, near);
-    EXPECT_NEAR(e[4], 15, near);
+    EXPECT_NEAR(e[2], 20, nearby);
+    EXPECT_NEAR(e[4], 15, nearby);
     EXPECT_EQ(value_of(flat.sketch, "major_diameter"), 50);
     EXPECT_EQ(value_of(flat.sketch, "minor_diameter"), 30);
     EXPECT_EQ(sketch::analyse(flat.sketch).freedoms, 3);
     const auto tall = drawn(EMPTY, plain("ellipse", {{0, 40}, {15, 40}, {3, 65}}));
-    EXPECT_NEAR(made(tall, 0).numbers[0], made(tall, 0).numbers[2], near);
-    EXPECT_NEAR(made(tall, 0).numbers[4], 15, near);
+    EXPECT_NEAR(made(tall, 0).numbers[0], made(tall, 0).numbers[2], nearby);
+    EXPECT_NEAR(made(tall, 0).numbers[4], 15, nearby);
     EXPECT_EQ(tall.sizes, (std::vector<double>{30, 50}));
     EXPECT_TRUE(tall.sketch.constraints.empty());
 }

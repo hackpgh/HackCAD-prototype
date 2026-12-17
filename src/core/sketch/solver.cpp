@@ -130,7 +130,7 @@ struct Drag::Inside {
     Sketch current;
     Ref point;
     std::string refused;
-    Pull hard, near, soft;
+    Pull hard, nearby, soft;
 
     /**
      * A model of where the sketch is now that pulls the point, with `tag` (below 0: a wish). `solver` says which model
@@ -204,9 +204,9 @@ Solution Drag::to(double x, double y) {
     if (!in.hard.x)
         return {Status::solved, in.current, {}}; // reference geometry: nothing of it moves
     if (!in.step(in.hard, x, y)) {
-        if (!in.near.model)
-            in.near = in.pull(GCS::DefaultTemporaryConstraint, 1);
-        if (!in.step(in.near, x, y)) {
+        if (!in.nearby.model)
+            in.nearby = in.pull(GCS::DefaultTemporaryConstraint, 1);
+        if (!in.step(in.nearby, x, y)) {
             if (!in.soft.model)
                 in.soft = in.pull(GCS::DefaultTemporaryConstraint, 2);
             if (!in.step(in.soft, x, y))
@@ -214,7 +214,7 @@ Solution Drag::to(double x, double y) {
         }
     }
     in.follow(in.hard);
-    in.follow(in.near);
+    in.follow(in.nearby);
     in.follow(in.soft);
     return {Status::solved, in.current, {}};
 }

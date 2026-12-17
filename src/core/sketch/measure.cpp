@@ -24,7 +24,7 @@ bool is_open(const Sketch &sketch, const Constraint &rule) {
 }
 
 /** An angle of a way, in the turn in which it is nearest to the one that it had. */
-double near(double angle, double was) { return angle + full_turn * std::round((was - angle) / full_turn); }
+double nearby(double angle, double was) { return angle + full_turn * std::round((was - angle) / full_turn); }
 
 double angle_of(const Sketch &sketch, const Constraint &rule) {
     const auto &refs = rule.refs;
@@ -84,7 +84,7 @@ std::optional<double> measured(const Sketch &sketch, const Constraint &rule) {
         return angle - full_turn * std::floor(angle / full_turn);
     }
     if (rule.type == "angle")
-        return near(angle_of(sketch, rule), rule.value.value_or(0));
+        return nearby(angle_of(sketch, rule), rule.value.value_or(0));
     const auto *first = rule.refs.empty() ? nullptr : sketch.find(rule.refs[0].entity);
     if (!first)
         return {};

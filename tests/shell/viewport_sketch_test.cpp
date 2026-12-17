@@ -64,7 +64,7 @@ QStringList buttons(const QWidget *popup) {
     return texts;
 }
 
-bool near(const Vec3 &a, const Vec3 &b, double most = 0.01) { return length(a - b) < most; }
+bool nearby(const Vec3 &a, const Vec3 &b, double most = 0.01) { return length(a - b) < most; }
 
 } // namespace
 
@@ -140,7 +140,7 @@ void ViewportSketchTest::startsOnAFace() {
     QCOMPARE(on.selected().size(), std::size_t(1));
     on.press(Qt::Key_S);
     QVERIFY(on.mode().sketch());
-    QVERIFY(near(on.mode().sketch()->place.origin, {20, 10, 10}));
+    QVERIFY(nearby(on.mode().sketch()->place.origin, {20, 10, 10}));
     QCOMPARE(on.mode().whereItLies(), u"On a face of Extrude 1"_s);
     QCOMPARE(on.window.findChild<QLabel *>(u"propertiesOf"_s)->text(), u"Sketch 1"_s);
     QCOMPARE(on.window.findChild<QLabel *>(u"propertiesText"_s)->text(), u"On a face of Extrude 1"_s);
@@ -195,7 +195,7 @@ void ViewportSketchTest::aLostFaceIsReplaced() {
     on.mode().open(u"sketch-1"_s);
     QVERIFY(on.mode().sketch());
     QVERIFY(on.shows(u"lostFaceBanner"_s));
-    QVERIFY(near(on.mode().sketch()->place.origin, {6, 6, 20})); // where the face was
+    QVERIFY(nearby(on.mode().sketch()->place.origin, {6, 6, 20})); // where the face was
     QCOMPARE(on.mode().sketch()->entities.size(), 4);
     QVERIFY(on.arrives());
 
@@ -209,7 +209,7 @@ void ViewportSketchTest::aLostFaceIsReplaced() {
     on.look(0, 60, {20, 10, 10}, 60);
     on.click(on.seen({30, 8, 10}));
     QVERIFY(!on.shows(u"lostFaceBanner"_s));
-    QVERIFY(near(on.mode().sketch()->place.origin, {20, 10, 10}));
+    QVERIFY(nearby(on.mode().sketch()->place.origin, {20, 10, 10}));
     QCOMPARE(on.mode().sketch()->entities.size(), 4);
     QVERIFY(on.arrives());
     QVERIFY(on.looksStraight());
@@ -256,7 +256,7 @@ void ViewportSketchTest::aNarrowFaceOffersPlanes() {
     QCOMPARE(on.sketches(), 1);
     QVERIFY(on.mode().sketch());
     const auto &place = on.mode().sketch()->place;
-    QVERIFY(near(place.normal, {1, 0, 0}));
+    QVERIFY(nearby(place.normal, {1, 0, 0}));
     QVERIFY2(std::abs(dot(point - place.origin, place.normal)) < 2, "the plane goes through the point that was clicked");
     QCOMPARE(on.mode().whereItLies(), u"On a plane parallel to the Right plane"_s);
     QVERIFY(on.arrives());
@@ -283,7 +283,7 @@ void ViewportSketchTest::aFaceTurnedAwaySaysSo() {
     on.press(Qt::Key_S);
     QVERIFY(!QApplication::activePopupWidget());
     QVERIFY(on.mode().sketch());
-    QVERIFY(near(on.mode().sketch()->place.origin, middle));
+    QVERIFY(nearby(on.mode().sketch()->place.origin, middle));
 }
 
 // E3: straight on, also when the model was turned freely before, which comes back afterwards.
@@ -308,7 +308,7 @@ void ViewportSketchTest::aTiltedModelComesBack() {
     QVERIFY(on.arrives());
     QCOMPARE(on.view.camera().tilt, 25.0);
     QCOMPARE(on.view.camera().azimuth, 30.0);
-    QVERIFY(near(on.view.camera().centre, {20, 10, 5}));
+    QVERIFY(nearby(on.view.camera().centre, {20, 10, 5}));
 }
 
 // A tool of the model cannot start while a sketch is open, and says why.
@@ -384,11 +384,11 @@ void ViewportSketchTest::followsTheProject() {
                        R"({"part":"part-1","entities":[],"constraints":[],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"}}})"));
     on.mode().open(u"sketch-1"_s);
     QVERIFY(runCommand(on.project, "edit_extrude", R"({"feature":"extrude-1","distance":60})"));
-    QVERIFY(near(on.mode().sketch()->place.origin, {20, 10, 60}));
+    QVERIFY(nearby(on.mode().sketch()->place.origin, {20, 10, 60}));
     QVERIFY(on.arrives());
     QVERIFY(on.looksStraight());
     on.project.undo();
-    QVERIFY(near(on.mode().sketch()->place.origin, {20, 10, 10}));
+    QVERIFY(nearby(on.mode().sketch()->place.origin, {20, 10, 10}));
     on.project.undo(); // the sketch itself
     QVERIFY(!on.mode().sketch());
     QVERIFY(on.window.tools().held().isEmpty());
@@ -451,8 +451,8 @@ void ViewportSketchTest::inAndOut() {
     QVERIFY(!on.shows(u"SCR-SKETCH-01.E1"_s));
     QVERIFY(on.shows(u"SCR-SHELL-02.E4"_s));
     QVERIFY(on.arrives());
-    QVERIFY(near(on.view.camera().back(), before.back(), 1e-3));
-    QVERIFY(near(on.view.camera().centre, before.centre, 1e-3));
+    QVERIFY(nearby(on.view.camera().back(), before.back(), 1e-3));
+    QVERIFY(nearby(on.view.camera().centre, before.centre, 1e-3));
     QVERIFY(std::abs(on.view.camera().height - before.height) < 1e-3);
     QCOMPARE(on.view.camera().perspective, before.perspective);
 }
@@ -466,10 +466,10 @@ void ViewportSketchTest::theCameraFacesThePlane() {
     on.press(Qt::Key_S);
     QVERIFY(on.mode().sketch());
     const auto place = on.mode().sketch()->place;
-    QVERIFY(near(place.normal, {0, -1, 0}));
+    QVERIFY(nearby(place.normal, {0, -1, 0}));
     QVERIFY(on.arrives());
-    QVERIFY(near(on.view.camera().back(), place.normal, 1e-3));
-    QVERIFY(near(on.view.camera().right(), place.x, 1e-3));
+    QVERIFY(nearby(on.view.camera().back(), place.normal, 1e-3));
+    QVERIFY(nearby(on.view.camera().right(), place.x, 1e-3));
 }
 
 // R-SKT-015 TC-3, SCR-SKETCH-01.I2

@@ -107,9 +107,9 @@ double largest(double works, double fails, const std::function<bool(double)> &fi
         (fits(middle) ? works : fails) = middle;
     }
     for (const double part : {1.0, 10.0, 100.0, 1000.0})
-        for (const double near : {std::round(works * part) / part, std::floor(works * part) / part})
-            if (near > 0 && std::abs(near - works) <= (part < 1000 ? 1e-6 : 1e-3) && fits(near))
-                return near;
+        for (const double nearby : {std::round(works * part) / part, std::floor(works * part) / part})
+            if (nearby > 0 && std::abs(nearby - works) <= (part < 1000 ? 1e-6 : 1e-3) && fits(nearby))
+                return nearby;
     return works;
 }
 

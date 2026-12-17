@@ -147,7 +147,7 @@ QList<Place> placesIn(const QWidget &window) {
 }
 
 /** Where two windows differ by more than a number of pixels. */
-QStringList differences(const QList<Place> &now, const QList<Place> &wanted, int near) {
+QStringList differences(const QList<Place> &now, const QList<Place> &wanted, int nearby) {
     if (now.size() != wanted.size()) {
         QStringList more, missing; // by their names: which ones they are says what happened
         for (const auto &place : now)
@@ -160,7 +160,7 @@ QStringList differences(const QList<Place> &now, const QList<Place> &wanted, int
     QStringList found;
     for (qsizetype i = 0; i < now.size(); ++i) {
         const auto &a = now[i], &b = wanted[i];
-        const auto corners = [&](QPoint by) { return std::max(std::abs(by.x()), std::abs(by.y())) <= near; };
+        const auto corners = [&](QPoint by) { return std::max(std::abs(by.x()), std::abs(by.y())) <= nearby; };
         if (a.name != b.name || std::abs(a.letters - b.letters) > 0.01 || !corners(a.at.topLeft() - b.at.topLeft())
             || !corners(a.at.bottomRight() - b.at.bottomRight()))
             found << u"%1 at %2,%3 size %4x%5 letters %6, and not %7 at %8,%9"_s.arg(a.name).arg(a.at.x()).arg(a.at.y()).arg(a.at.width())

@@ -97,7 +97,7 @@ bool Model::patient(std::vector<std::string> &fighting) {
                 return true;
             tried = most;
         }
-        const double far = residual.squaredNorm();
+        const double distant = residual.squaredNorm();
         bool nearer = false;
         while (!nearer && damping < 1e9) {
             const auto change = detail::damped_change(jacobian, residual, damping);
@@ -105,13 +105,13 @@ bool Model::patient(std::vector<std::string> &fighting) {
                 break;
             put(kept + *change);
             linearise(ahead, next);
-            nearer = next.allFinite() && next.squaredNorm() < far;
+            nearer = next.allFinite() && next.squaredNorm() < distant;
             damping *= nearer ? 0.2 : 8;
         }
         if (!nearer)
             break;
         kept = now();
-        still = next.squaredNorm() > (1 - 1e-6) * far ? still + 1 : 0;
+        still = next.squaredNorm() > (1 - 1e-6) * distant ? still + 1 : 0;
         std::swap(residual, next);
         std::swap(jacobian, ahead);
     }
@@ -145,10 +145,10 @@ bool Model::closest(const Sketch *before, double *x, double *y, double to_x, dou
     };
     const auto was = now();
     auto kept = was;
-    double far = std::hypot(to_x - *x, to_y - *y), share = 1;
+    double distant = std::hypot(to_x - *x, to_y - *y), share = 1;
     Eigen::SparseMatrix<double> jacobian;
     Eigen::VectorXd residual; // not used: each round starts where the constraints are met
-    for (int round = 0; round < closest_rounds && share >= 1e-3 && far > 0; ++round) {
+    for (int round = 0; round < closest_rounds && share >= 1e-3 && distant > 0; ++round) {
         linearise(jacobian, residual);
         const auto pulled = detail::pull_along(jacobian, px, py, share * (to_x - *x), share * (to_y - *y));
         if (!pulled)
@@ -159,10 +159,10 @@ bool Model::closest(const Sketch *before, double *x, double *y, double to_x, dou
             break;
         for (Eigen::Index j = 0; j < n; ++j)
             *unknowns_[static_cast<std::size_t>(j)] += change(j);
-        const double nearer = newton(before) ? std::hypot(to_x - *x, to_y - *y) : far;
-        if (nearer < far) {
-            const bool little = far - nearer <= 1e-9 * (1 + far);
-            far = nearer;
+        const double nearer = newton(before) ? std::hypot(to_x - *x, to_y - *y) : distant;
+        if (nearer < distant) {
+            const bool little = distant - nearer <= 1e-9 * (1 + distant);
+            distant = nearer;
             kept = now();
             share = std::min(1.0, 2 * share);
             if (little)

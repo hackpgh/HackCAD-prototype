@@ -205,10 +205,10 @@ class Reader {
         std::string result;
         for (const char c : rest_) {
             const bool mark = c == '"' || c == '\'';
-            const char small = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
-            if (mark ? !result.empty() : small < 'a' || small > 'z')
+            const char lowered = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+            if (mark ? !result.empty() : lowered < 'a' || lowered > 'z')
                 break;
-            result += small;
+            result += lowered;
             if (mark)
                 break;
         }

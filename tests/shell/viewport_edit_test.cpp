@@ -223,10 +223,10 @@ void ViewportEditTest::offsetByKeyAndByMouse() {
     on.press(Qt::Key_Return);
     QCOMPARE(on.shapes(u"line"_s).size(), 8);
     QCOMPARE(on.rules().count(u"offset"_s), 1);
-    double far = 0;
+    double distant = 0;
     for (const auto &line : on.shapes(u"line"_s))
-        far = std::max(far, point(line["end"_L1]).y);
-    QVERIFY(std::abs(far - 23) < 1e-6);
+        distant = std::max(distant, point(line["end"_L1]).y);
+    QVERIFY(std::abs(distant - 23) < 1e-6);
     QCOMPARE(on.mode().tool(), u"offset"_s);
     on.project.undo();
     QCOMPARE(on.shapes(u"line"_s).size(), 4);

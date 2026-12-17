@@ -379,12 +379,12 @@ void ViewportRulesTest::oneMarkPerRule() {
             missing << kind;
     QVERIFY2(missing.isEmpty() && kinds.size() == wanted.size(), qPrintable(missing.join(u' ') + u" of "_s + QStringList(kinds.begin(), kinds.end()).join(u' ')));
     QCOMPARE(letters, (std::set<QString>{u"A"_s, u"B"_s}));
-    const auto near = [&](const char *kind, double x, double y) { return QLineF(on.mark(QLatin1String(kind))->box.center(), on.at(x, y)).length() < 30; };
-    QVERIFY(near("horizontal", -90, 60));
-    QVERIFY(near("vertical", -80, 50));
-    QVERIFY(near("coincident", -80, 60));
-    QVERIFY(near("concentric", -10, -40));
-    QVERIFY(near("lock", 100, -40));
+    const auto nearby = [&](const char *kind, double x, double y) { return QLineF(on.mark(QLatin1String(kind))->box.center(), on.at(x, y)).length() < 30; };
+    QVERIFY(nearby("horizontal", -90, 60));
+    QVERIFY(nearby("vertical", -80, 50));
+    QVERIFY(nearby("coincident", -80, 60));
+    QVERIFY(nearby("concentric", -10, -40));
+    QVERIFY(nearby("lock", 100, -40));
 }
 
 // R-SKT-018 TC-2

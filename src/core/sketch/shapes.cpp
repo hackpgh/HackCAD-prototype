@@ -347,25 +347,25 @@ class Draft {
         need(long_ - width > LEAST, "A slot must be longer than it is wide; use Circle for a round hole");
         const auto b = a + u * (long_ - width), r = n * (width / 2);
         const auto right = segment(a - r, b - r);
-        const auto far = entity(Kind::arc, arc_numbers(b, width / 2, r * -1, r));
+        const auto distant = entity(Kind::arc, arc_numbers(b, width / 2, r * -1, r));
         const auto over = segment(b + r, a + r);
-        const auto near = entity(Kind::arc, arc_numbers(a, width / 2, r, r * -1));
+        const auto nearby = entity(Kind::arc, arc_numbers(a, width / 2, r, r * -1));
         const auto middle = segment(a, b, true);
-        const std::string round[] = {right, far, over, near};
+        const std::string round[] = {right, distant, over, nearby};
         for (std::size_t i = 0; i < 4; ++i)
             rule("coincident", {end_of(round[i]), start_of(round[(i + 1) % 4])});
         for (std::size_t i = 0; i < 4; ++i)
             rule("tangent", {whole(round[i]), whole(round[(i + 1) % 4])});
         rule("parallel", {whole(right), whole(over)});
-        rule("coincident", {start_of(middle), centre_of(near)});
-        rule("coincident", {end_of(middle), centre_of(far)});
-        rule("overall_length", {whole(near), whole(far)}, long_);
+        rule("coincident", {start_of(middle), centre_of(nearby)});
+        rule("coincident", {end_of(middle), centre_of(distant)});
+        rule("overall_length", {whole(nearby), whole(distant)}, long_);
         drawn_.dimensions.push_back(drawn_.sketch.constraints.back().id);
-        rule("diameter", {whole(near)}, width);
+        rule("diameter", {whole(nearby)}, width);
         drawn_.dimensions.push_back(drawn_.sketch.constraints.back().id);
         drawn_.sizes = {long_, width};
-        stands(0, centre_of(near));
-        stands(1, centre_of(far));
+        stands(0, centre_of(nearby));
+        stands(1, centre_of(distant));
         straight_ = {middle};
     }
 

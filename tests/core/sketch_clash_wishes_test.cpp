@@ -151,9 +151,9 @@ TEST(clash_wishes, patient_solver) {
     s.entities = {line("line-1", 0, 0, 10, 1)};
     rule(s, "horizontal", {whole("line-1")});
     rule(s, "length", {whole("line-1")}, 30);
-    const auto far = sketch::solve_patiently(s);
-    ASSERT_EQ(far.status, sketch::Status::solved);
-    EXPECT_NEAR(far.sketch.entities[0].numbers[3], far.sketch.entities[0].numbers[1], 1e-6);
+    const auto distant = sketch::solve_patiently(s);
+    ASSERT_EQ(distant.status, sketch::Status::solved);
+    EXPECT_NEAR(distant.sketch.entities[0].numbers[3], distant.sketch.entities[0].numbers[1], 1e-6);
 
     rule(s, "vertical", {whole("line-1")});
     const auto none = sketch::solve_patiently(s);

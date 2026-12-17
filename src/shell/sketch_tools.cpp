@@ -228,20 +228,20 @@ std::optional<SketchTools::End> SketchTools::endNear(const QPointF &at) const {
     if (active() != QLatin1String("line") || !m_sketch)
         return {};
     const auto seen = sight();
-    const double near = scaled(REACH);
+    const double nearby = scaled(REACH);
     const auto away = [&](const Vec2 &place) { return QLineF(seen.seen(place), at).length(); };
     if (isDrawing()) {
         for (auto end = m_chain.rbegin(); end != m_chain.rend(); ++end)
             if (!end->entity.isEmpty() && length(end->place - m_shape.points.back()) <= SAME)
-                return away(end->place) <= near ? std::optional(*end) : std::nullopt;
+                return away(end->place) <= nearby ? std::optional(*end) : std::nullopt;
         return {};
     }
     std::optional<End> best;
-    double nearest = near;
+    double nearest = nearby;
     for (const auto &value : std::as_const(m_sketch->entities))
         for (const auto &spot : spotsOf(value.toObject()))
-            if (const double far = away(spot.place); (spot.at == QLatin1String("start") || spot.at == QLatin1String("end")) && far <= nearest) {
-                nearest = far;
+            if (const double distant = away(spot.place); (spot.at == QLatin1String("start") || spot.at == QLatin1String("end")) && distant <= nearest) {
+                nearest = distant;
                 best = End{spot.entity, spot.at, spot.place};
             }
     return best;

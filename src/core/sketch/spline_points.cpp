@@ -22,11 +22,11 @@ Edit add_point(const Sketch &sketch, const Ask &ask) {
     double least = INFINITY;
     Vec at;
     for (std::size_t i = 0; i < curves.size(); ++i) {
-        const auto near = curves[i].at(curves[i].nearest(ask.points[0]));
-        if (const double away = length(near - ask.points[0]); away < least) {
+        const auto nearby = curves[i].at(curves[i].nearest(ask.points[0]));
+        if (const double away = length(nearby - ask.points[0]); away < least) {
             least = away;
             best = i;
-            at = near;
+            at = nearby;
         }
     }
     for (const auto &id : spline.through)

@@ -128,12 +128,12 @@ double distance(const Chain &chain, Vec point) {
     return least;
 }
 
-/** Whether a point that is `near` from the outline, or farther, is inside it: how often the outline goes around it. */
-bool inside(const Chain &chain, Vec point, double near) {
+/** Whether a point that is `nearby` from the outline, or farther, is inside it: how often the outline goes around it. */
+bool inside(const Chain &chain, Vec point, double nearby) {
     double angle = 0;
     for (const auto &link : chain.links) {
         const auto &c = link.curve;
-        const int steps = c.straight ? 1 : 8 + static_cast<int>((c.to - c.from) * std::sqrt(length(c.along) / near));
+        const int steps = c.straight ? 1 : 8 + static_cast<int>((c.to - c.from) * std::sqrt(length(c.along) / nearby));
         for (int i = 0; i < steps; ++i) {
             const auto a = c.at(c.from + (c.to - c.from) * i / steps) - point, b = c.at(c.from + (c.to - c.from) * (i + 1) / steps) - point;
             angle += std::atan2(cross(a, b), dot(a, b)) * (link.forward ? 1 : -1);

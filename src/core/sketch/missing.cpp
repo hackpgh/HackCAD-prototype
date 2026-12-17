@@ -140,14 +140,14 @@ class Describer {
         if (mine.norm() <= negligible)
             return found;
         const auto at = position(sketch_, figure.anchor).value();
-        const Eigen::Vector2d near(at[0], at[1]);
+        const Eigen::Vector2d nearby(at[0], at[1]);
         // All that hangs together: the motions are orthonormal there, so they are a basis as they are.
         if (members_.at(part_.at(figure.entities[0])) == figure.entities.size())
-            return rigid([&](const Eigen::VectorXd &v) -> Eigen::VectorXd { return v - mine * (mine.transpose() * v); }, change.shift, change.turn, near, 3);
+            return rigid([&](const Eigen::VectorXd &v) -> Eigen::VectorXd { return v - mine * (mine.transpose() * v); }, change.shift, change.turn, nearby, 3);
         Eigen::ColPivHouseholderQR<Eigen::MatrixXd> qr(mine);
         qr.setThreshold(negligible);
         const Eigen::MatrixXd basis = qr.householderQ() * Eigen::MatrixXd::Identity(mine.rows(), qr.rank());
-        return rigid([&](const Eigen::VectorXd &v) -> Eigen::VectorXd { return v - basis * (basis.transpose() * v); }, change.shift, change.turn, near, 3);
+        return rigid([&](const Eigen::VectorXd &v) -> Eigen::VectorXd { return v - basis * (basis.transpose() * v); }, change.shift, change.turn, nearby, 3);
     }
 
     // --- what is missing

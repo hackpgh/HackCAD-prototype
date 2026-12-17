@@ -42,10 +42,10 @@ public:
     using QStyledItemDelegate::QStyledItemDelegate;
 
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override {
-        const QFontMetrics letters(option.font), small(smallFont(option.font));
+        const QFontMetrics letters(option.font), smaller(smallFont(option.font));
         int height = letters.height();
         if (!index.data(Line).toString().isEmpty())
-            height += small.height();
+            height += smaller.height();
         if (!index.data(PictureName).toString().isEmpty())
             height = std::max(height, scaled(PICTURE).height());
         if (!index.data(Reason).toString().isEmpty())
@@ -104,14 +104,14 @@ public:
             room.setRight(room.right() - width - scaled(GAP));
         }
         const auto line = index.data(Line).toString();
-        const auto small = smallFont(option.font);
+        const auto smaller = smallFont(option.font);
         if (line.isEmpty()) {
             text(room, tool ? bold(option.font) : option.font, QPalette::Text, name);
         } else {
-            const int above = letters.height(), both = above + QFontMetrics(small).height();
+            const int above = letters.height(), both = above + QFontMetrics(smaller).height();
             const int top = room.top() + (room.height() - both) / 2;
             text(QRect(room.left(), top, room.width(), above), bold(option.font), QPalette::Text, name);
-            text(QRect(room.left(), top + above, room.width(), both - above), small, QPalette::PlaceholderText, line);
+            text(QRect(room.left(), top + above, room.width(), both - above), smaller, QPalette::PlaceholderText, line);
         }
         painter->restore();
     }

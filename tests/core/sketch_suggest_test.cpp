@@ -112,15 +112,15 @@ TEST(SketchSuggest, nothing_is_proposed_twice_or_against_the_others) {
     const auto second = drawn(s, helped("line", {{140, 100}, away({140, 100}, 1, 40)}));
     EXPECT_EQ(added(second), (Types{"coincident", "horizontal"}));
 
-    const auto far = away({100, 200}, 1, 50);
+    const auto distant = away({100, 200}, 1, 50);
     Sketch locked;
-    locked.entities = {point("point-1", 100, 200), point("point-2", far.x, far.y)};
+    locked.entities = {point("point-1", 100, 200), point("point-2", distant.x, distant.y)};
     hold(locked, whole("point-1"));
     hold(locked, whole("point-2"));
-    EXPECT_EQ(added(drawn(locked, helped("line", {{100, 200}, far}))), (Types{"coincident", "coincident"}));
+    EXPECT_EQ(added(drawn(locked, helped("line", {{100, 200}, distant}))), (Types{"coincident", "coincident"}));
     locked.entities[1].numbers[1] = 200; // level already
     locked.constraints[1].locked[1] = 200;
-    EXPECT_EQ(added(drawn(locked, helped("line", {{100, 200}, {far.x, 200}}))), (Types{"coincident", "coincident"}));
+    EXPECT_EQ(added(drawn(locked, helped("line", {{100, 200}, {distant.x, 200}}))), (Types{"coincident", "coincident"}));
 }
 
 // R-SKT-010 C6: with Alt a chain still holds together, and the geometry stays as it is drawn.

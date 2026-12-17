@@ -252,19 +252,19 @@ class Walk {
         std::vector<std::size_t> next(2 * edges_.size());
         for (auto &[at, halves] : leaving) {
             // The order on a small circle around the corner, so that curves that touch there are told apart.
-            double small = 1e300;
+            double smaller = 1e300;
             for (const auto half : halves) {
                 const auto &c = curve(half);
                 const double size = c.cubic      ? length(c.at(c.to) - c.at(c.from))
                                     : c.straight ? length(c.along)
                                                  : std::min(length(c.along), length(c.across));
-                small = std::min(small, size * (c.round() ? 0.5 : 1) * std::min(1.0, std::abs(to(half) - from(half))));
+                smaller = std::min(smaller, size * (c.round() ? 0.5 : 1) * std::min(1.0, std::abs(to(half) - from(half))));
             }
-            small *= 1e-2;
+            smaller *= 1e-2;
             std::map<std::size_t, double> angle;
             for (const auto half : halves) {
                 const auto &c = curve(half);
-                const double t = from(half), by = std::copysign(small / length(c.towards(t)), to(half) - t);
+                const double t = from(half), by = std::copysign(smaller / length(c.towards(t)), to(half) - t);
                 const auto way = c.at(t + by) - c.at(t);
                 angle[half] = std::atan2(way.y, way.x);
             }

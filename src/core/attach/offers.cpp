@@ -41,8 +41,8 @@ const char *name_of(Fit fit) {
 }
 
 Fit fit_of(const kernel::FlatFace &face, Made made, const kernel::Vec3 &viewer) {
-    const double small = std::min(face.width, face.height), large = std::max(face.width, face.height);
-    if (small < NARROWEST || (made == Made::here && small * LONGEST_TO_WIDE < large))
+    const double smaller = std::min(face.width, face.height), large = std::max(face.width, face.height);
+    if (smaller < NARROWEST || (made == Made::here && smaller * LONGEST_TO_WIDE < large))
         return Fit::narrow;
     const double length = std::sqrt(dot(viewer, viewer));
     const double steepest = std::cos(STEEPEST * std::numbers::pi / 180);

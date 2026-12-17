@@ -44,7 +44,7 @@ Eigen::Vector2d anchor(Kind kind, const std::vector<double> &n) {
 
 } // namespace
 
-std::vector<Freedom> rigid(const Outside &outside, const Shifts &shift, const Eigen::VectorXd &about_origin, const Eigen::Vector2d &near, Eigen::Index most) {
+std::vector<Freedom> rigid(const Outside &outside, const Shifts &shift, const Eigen::VectorXd &about_origin, const Eigen::Vector2d &nearby, Eigen::Index most) {
     std::vector<Freedom> found;
     // Moves: the combinations a x + b y of the two shifts that are allowed.
     Eigen::MatrixXd shifts(shift.x.size(), 2);
@@ -70,7 +70,7 @@ std::vector<Freedom> rigid(const Outside &outside, const Shifts &shift, const Ei
         a.col(0) = -shifts.col(1);
         a.col(1) = shifts.col(0);
         const Eigen::VectorXd b = -outside(about_origin);
-        const Eigen::Vector2d c = near + a.completeOrthogonalDecomposition().solve(b - a * near);
+        const Eigen::Vector2d c = nearby + a.completeOrthogonalDecomposition().solve(b - a * nearby);
         const Eigen::VectorXd whole = about_origin + c.y() * shift.x - c.x() * shift.y;
         if (whole.norm() > 1e-6 && (a * c - b).norm() <= 1e-6 * std::max(1.0, whole.norm())) // a circle does not change when it turns
             found.push_back({Freedom::Kind::rotate, c.x(), c.y()});

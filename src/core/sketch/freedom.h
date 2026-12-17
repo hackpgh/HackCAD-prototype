@@ -29,10 +29,10 @@ struct Shifts {
 };
 
 /**
- * The moves that are allowed, two, one or none, and then the turn about the point nearest to `near` that works.
+ * The moves that are allowed, two, one or none, and then the turn about the point nearest to `nearby` that works.
  * `about_origin` is how the numbers change when they turn about the origin, one radian a unit; empty for what has no turn. No
  * more than `most` ways are looked for.
  */
-std::vector<Freedom> rigid(const Outside &outside, const Shifts &shift, const Eigen::VectorXd &about_origin, const Eigen::Vector2d &near, Eigen::Index most);
+std::vector<Freedom> rigid(const Outside &outside, const Shifts &shift, const Eigen::VectorXd &about_origin, const Eigen::Vector2d &nearby, Eigen::Index most);
 
 } // namespace sketch::detail

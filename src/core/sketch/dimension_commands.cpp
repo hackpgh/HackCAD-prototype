@@ -69,10 +69,10 @@ constexpr Wrap FROM_WHOLE{"360\xC2\xB0 - (", ")"}, FROM_HALF{"180\xC2\xB0 - (", 
 
 /** Another angle for the value of one: how the formula changes with it. */
 std::pair<Wrap, Wrap> between(double was, double is) {
-    const auto near = [](double a, double b) { return std::abs(a - b) < 1e-6; };
-    if (near(was + is, 2 * HALF))
+    const auto nearby = [](double a, double b) { return std::abs(a - b) < 1e-6; };
+    if (nearby(was + is, 2 * HALF))
         return {FROM_WHOLE, FROM_WHOLE};
-    if (near(was + is, HALF))
+    if (nearby(was + is, HALF))
         return {FROM_HALF, FROM_HALF};
     return is < was ? std::pair{LESS, MORE} : std::pair{MORE, LESS};
 }

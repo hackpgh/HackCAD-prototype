@@ -60,7 +60,7 @@ Characters characters(std::string_view text) {
 bool is_digit(char32_t c) { return c >= U'0' && c <= U'9'; }
 bool is_letter(char32_t c) { return (c >= U'a' && c <= U'z') || (c >= U'A' && c <= U'Z'); }
 bool is_name_part(char32_t c) { return is_letter(c) || is_digit(c) || c == U'_'; }
-char32_t small(char32_t c) { return c >= U'A' && c <= U'Z' ? c - U'A' + U'a' : c; }
+char32_t lowered(char32_t c) { return c >= U'A' && c <= U'Z' ? c - U'A' + U'a' : c; }
 
 /** A unit after a number. */
 struct Unit {
@@ -116,7 +116,7 @@ bool is_dashed_mixed(const std::u32string &text, std::size_t from) {
     const auto rest = std::u32string_view(text).substr(i);
     return rest.empty() || std::any_of(UNITS.begin(), UNITS.end(), [&](const Unit &unit) {
         return rest.size() == unit.word.size() && std::equal(rest.begin(), rest.end(), unit.word.begin(),
-                                                             [](char32_t a, char32_t b) { return small(a) == b; });
+                                                             [](char32_t a, char32_t b) { return lowered(a) == b; });
     });
 }
 
@@ -224,7 +224,7 @@ class Lexer {
             if (end > text.size() || (is_letter(unit.word[0]) && end < text.size() && is_name_part(text[end])))
                 continue;
             if (std::equal(unit.word.begin(), unit.word.end(), text.begin() + static_cast<std::ptrdiff_t>(j),
-                           [](char32_t a, char32_t b) { return a == small(b); })) {
+                           [](char32_t a, char32_t b) { return a == lowered(b); })) {
                 token.unit = &unit;
                 i = token.last = end;
                 break;
@@ -333,7 +333,7 @@ class Parser {
             std::string name(token.name.begin(), token.name.end());
             std::string lower;
             for (const auto c : name)
-                lower += static_cast<char>(small(static_cast<char32_t>(c)));
+                lower += static_cast<char>(lowered(static_cast<char32_t>(c)));
             if (lower == "yes" || lower == "no")
                 return Quantity{Kind::yes_no, lower == "yes" ? 1.0 : 0.0, 1};
             auto found = lookup_ ? lookup_(name) : std::nullopt;
@@ -462,7 +462,7 @@ std::vector<std::string> names_in(std::string_view formula) {
         std::string name(token.name.begin(), token.name.end());
         std::string lower;
         for (const auto c : name)
-            lower += static_cast<char>(small(static_cast<char32_t>(c)));
+            lower += static_cast<char>(lowered(static_cast<char32_t>(c)));
         if (lower != "yes" && lower != "no" && std::find(result.begin(), result.end(), name) == result.end())
             result.push_back(std::move(name));
     }
@@ -516,7 +516,7 @@ std::optional<std::string> name_problem(std::string_view name) {
         return "A name has at most 64 characters";
     std::string lower;
     for (const char c : name)
-        lower += static_cast<char>(small(static_cast<unsigned char>(c)));
+        lower += static_cast<char>(lowered(static_cast<unsigned char>(c)));
     if (lower == "yes" || lower == "no")
         return lower + " means yes or no and cannot be a name";
     for (const auto &unit : UNITS)

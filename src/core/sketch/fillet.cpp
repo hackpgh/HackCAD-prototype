@@ -14,7 +14,7 @@ constexpr double SAME = 2e-6; // mm: ends that a rule joins are this near
 
 /** A line or arc with the end of it that is at the corner. */
 struct Side {
-    Ref corner, far;
+    Ref corner, distant;
     Curve curve;
     double from, to; ///< The t at the corner and at the far end.
 
@@ -128,7 +128,7 @@ void move_rules(Sketch &sketch, const Side (&sides)[2], const bool (&whole)[2], 
             if (whole[i] || !sides[i].curve.straight || named == rule.refs.end())
                 continue;
             const bool from_corner = sides[i].corner.spot == Spot::start;
-            const Ref first = from_corner ? point : sides[i].far, second = from_corner ? sides[i].far : point;
+            const Ref first = from_corner ? point : sides[i].distant, second = from_corner ? sides[i].distant : point;
             if (rule.type == "length") {
                 rule.type = "distance";
                 rule.refs = {first, second};
@@ -203,7 +203,7 @@ Edit fillet(const Sketch &sketch, const Ask &ask) {
         touched.push_back(entity.id);
         if (fitted->whole[i]) { // nothing of it is left to draw; it still carries the corner
             entity.construction = true;
-            ends[i] = side.far;
+            ends[i] = side.distant;
             rule("coincident", {{point, Spot::whole}, side.corner});
             continue;
         }

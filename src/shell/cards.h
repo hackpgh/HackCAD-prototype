@@ -71,7 +71,7 @@ CardButton *pictureCard(const QString &picture, const QString &name);
 CardButton *recentRow(const QString &picture, const QString &name, const QString &folder, const QString &opened);
 
 /** A label in the grey of things that are less important. */
-QLabel *quietLabel(const QString &text, bool small = false);
+QLabel *quietLabel(const QString &text, bool smaller = false);
 
 /** A label in bold letters, larger than usual by some points. */
 QLabel *boldLabel(const QString &text, int larger = 0);

@@ -33,9 +33,9 @@ void drawCard(QWidget &card, bool chosen, bool framed) {
 }
 
 /** Makes the text of a label grey. */
-void makeQuiet(QLabel &label, bool small) {
+void makeQuiet(QLabel &label, bool smaller) {
     label.setForegroundRole(QPalette::PlaceholderText);
-    if (small)
+    if (smaller)
         whenScaled(label, [&label] { label.setFont(smallFont(QApplication::font(&label))); });
 }
 
@@ -57,10 +57,10 @@ QColor separatorColour(const QPalette &palette) {
     return QColor::fromRgbF(mixed(text.redF(), below.redF()), mixed(text.greenF(), below.greenF()), mixed(text.blueF(), below.blueF()));
 }
 
-QLabel *quietLabel(const QString &text, bool small) {
+QLabel *quietLabel(const QString &text, bool smaller) {
     auto *label = new QLabel(text);
     label->setTextFormat(Qt::PlainText);
-    makeQuiet(*label, small);
+    makeQuiet(*label, smaller);
     return label;
 }
 

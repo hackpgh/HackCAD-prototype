@@ -235,8 +235,8 @@ TEST(projection, follows_a_rail_that_grows) {
         double least = 1e9;
         for (const auto &entity : sketch.entities)
             if (entity.source && (std::abs(entity.numbers[1] - entity.numbers[3]) < 1e-9) == level)
-                if (const double far = std::abs(entity.numbers[level ? 1 : 0] - side.numbers[level ? 1 : 0]); far < least) {
-                    least = far;
+                if (const double distant = std::abs(entity.numbers[level ? 1 : 0] - side.numbers[level ? 1 : 0]); distant < least) {
+                    least = distant;
                     beside = &entity;
                 }
         ASSERT_TRUE(beside);
@@ -706,12 +706,12 @@ TEST(projection, two_hundred_edges_stay_quick) {
     sketch.entities = {fixtures::circle("circle-1", 3, 3, 5), fixtures::line("line-1", 3, 3, 60, 70)};
     const double projecting = timed([&] { sketch = projected(sketch, edges, shelf); });
     ASSERT_EQ(sketch.entities.size(), 202U);
-    const std::string near = std::find_if(sketch.entities.begin(), sketch.entities.end(), [](const auto &one) { return one.source && one.kind == Kind::circle; })->id;
-    rule(sketch, "concentric", {whole("circle-1"), whole(near)});
+    const std::string nearby = std::find_if(sketch.entities.begin(), sketch.entities.end(), [](const auto &one) { return one.source && one.kind == Kind::circle; })->id;
+    rule(sketch, "concentric", {whole("circle-1"), whole(nearby)});
     rule(sketch, "coincident", {fixtures::start("line-1"), center("circle-1")});
     shelf.put("plate", plate(2.5), "Plate");
     const double rebuilding = timed([&] { EXPECT_TRUE(attach::refresh(sketch, TOP, shelf.all(), always)); });
-    EXPECT_NEAR(sketch.find(near)->numbers[2], 2.5, 1e-9);
+    EXPECT_NEAR(sketch.find(nearby)->numbers[2], 2.5, 1e-9);
     sketch::Drag drag(sketch, fixtures::end("line-1"));
     double worst = 0;
     for (int i = 1; i <= 50; ++i)
