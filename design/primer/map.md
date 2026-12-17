@@ -158,7 +158,7 @@ SCR-SHELL-10 | screens | active | 0.4.0 r1 | - | Measure panel
 SCR-SKETCH-01 | screens | active | 0.8.9 r9 | - | Sketch mode
 SCR-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.4.0 r1 | - | Corners panel
-SCR-SKETCH-04 | screens | active | 0.8.9 r3 | - | Dimension tool and labels
+SCR-SKETCH-04 | screens | active | 0.8.16 r4 | - | Dimension tool and labels
 SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
 SCR-SKETCH-06 | screens | active | 0.4.0 r1 | - | Sketches panel
 SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
@@ -294,5 +294,5 @@ UXR-SKETCH-001 | requirements | active | 0.1.0 r0 | - | Sketch states never rely
 UXR-SKETCH-002 | requirements | active | 0.1.0 r0 | - | Keys inside sketch mode
 UXR-SKETCH-003 | requirements | active | 0.8.4 r1 | - | Nothing in a sketch changes silently
 UXR-SKETCH-004 | requirements | active | 0.1.0 r0 | - | Plain names for sketch items and rules
-UXR-SKETCH-005 | requirements | active | 0.1.0 r0 | - | Linked values light up together
+UXR-SKETCH-005 | requirements | active | 0.8.16 r1 | - | Linked values light up together
 UXR-WOOD-001 | requirements | active | 0.1.0 r0 | - | Shop words, true sizes

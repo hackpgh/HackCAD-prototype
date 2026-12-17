@@ -4,11 +4,10 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (8)
+## Changes pending (7)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
-| R-APP-007 | Autosave | 0.10.25 | 0.10.28 | 2026-12-17 | #217 |
 | R-APP-026 | Scale, themes, contrast and motion | 0.10.24 | 0.10.28 | 2026-12-17 | #189 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
@@ -17,10 +16,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.10.15 | 2026-12-16 | #24 |
 
-## Partly implemented (23)
+## Partly implemented (25)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
+| R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-17 | #218 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
@@ -38,6 +38,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
 | R-SKT-023 | A clash is explained before anything changes | 0.10.29 | 0.10.29 | 2026-12-17 | #191 |
+| R-SKT-033 | Guided and Standard dimension labels | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -45,7 +46,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (291)
+## Not started (289)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -281,8 +282,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
 | R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
-| R-SKT-032 | Dimensions are laid out like a technical drawing | — | 0.2.0 |  |  |
-| R-SKT-033 | Guided and Standard dimension labels | — | 0.2.0 |  |  |
 | R-SKT-034 | Corner groups: one value for many corners | — | 0.2.0 |  |  |
 | R-SKT-035 | The Corners panel and the corner badges | — | 0.2.0 |  |  |
 | R-SKT-036 | A corner that is too large names the largest that fits | — | 0.2.0 |  |  |
@@ -341,7 +340,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (62)
+## Implemented (63)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -395,6 +394,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-029 | All four angles are shown before one is placed | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
+| R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |

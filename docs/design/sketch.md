@@ -1290,7 +1290,7 @@ SketchWindow() tools: {
 
 Both styles use the same lines, arrows and places. Only the words change, so switching never moves anything.
 
-Built (#22, #24): the tool with its ghost, the four angles, the value field on the label, the lines and arrows, moving a label, and the whole menu. Labels are in the Guided style, a pill. The tag on the other members of an equal group (E5), the Standard style and its switch (E6, I4) belong to R-SKT-033 and come with issue 25.
+Built (#22, #24, #25): the tool with its ghost, the four angles, the value field on the label, the lines and arrows, moving a label, and the whole menu. Since #25 both styles: Guided with pills, the letter of an equal group in a ring at its arc's centre and the = A tags (E5); Standard as on a drawing, with a count such as "2X R12" and the parameter on hover. The switch (E6) is two small buttons in the hint bar under the view rather than a box over its bottom left corner, so it covers nothing of the sketch; until the member chooses, it follows guided mode (I4).
 
 A field that opens after placing holds the present value with its unit, so Enter alone keeps it. One that opens on a double-click holds what was typed before. "Make parameter" and "Use one parameter" still ask in their own dialogs (DLG-PARAM-01), as a new name needs more than a value.
 
@@ -1314,11 +1314,6 @@ SketchWindow() tools: {
     Area(width: 190, height: 130).position(x: 250, y: 415).id("E2")
     Area(width: 100, height: 26).position(x: 660, y: 322).id("E4")
     Area(width: 42, height: 26).position(x: 284, y: 142).id("E5")
-    HStack(spacing: 6) {
-      HStack(spacing: 6) { Text("Dimensions"); HStack(spacing: 0) { PushButton("Guided", checked: true); PushButton("Standard") } }.padding(4).background(.surface).border(.separator).cornerRadius(3).id("E6")
-      Callout(6)
-    }
-    .position(x: 150, y: 652)
     OtherState(caption: "Next: after the click", width: 232) {
       HStack(spacing: 6) { LineEdit("=bend_angle").state(.focused).id("E3"); Callout(3) }
     }
@@ -1338,6 +1333,8 @@ SketchWindow() tools: {
   Label("Angle 105°: move into the corner that you mean, and click")
   Spacer()
   ShowToggle()
+  HStack(spacing: 2) { PushButton("Guided", checked: true); PushButton("Standard") }.id("E6")
+  Callout(6)
 } right: {
   RulesPanel(count: 5) {
     Text("Base").bold(); RuleRow(glyph: "—", rule: "Base is horizontal"); RuleRow(glyph: "↔", rule: "Base is 40"); RuleRow(glyph: "↕", rule: "Thickness is 4")
@@ -1367,9 +1364,9 @@ SketchWindow() tools: {
 | Ghost dimension | follows the mouse after the first click | dashed lines, arrows and label of the kind it would place, with its present value; the hint bar names the kind and what else can be clicked |
 | Four angle labels | the four candidate angles between two lines | the one under the mouse is bold; a click places it |
 | Value field | opens on the placed label (SCR-PARAM-02) | accepts a number, a name or a formula |
-| Dimension label | Guided: a pill such as "r_corner = R12"; Standard: plain text "R12" | double-click edits; drag moves the label, also away from its line; its place beside the dimension is saved in the project |
+| Dimension label | Guided: a pill such as "r_corner = R12 mm"; Standard: plain text "R12" on a white halo, "2X R12" for an equal group | double-click edits; drag moves the label, also away from its line; its place beside the dimension is saved in the project |
 | = A tag | on the other members of an equal group, Guided only | hovering it highlights the group's dimension and all its tags, and the other way round |
-| Dimensions switch | Guided · Standard, at the bottom left of the viewport | changes every label at once; saved for this member |
+| Dimensions switch | Guided · Standard, two small buttons in the hint bar after the switch of the marks, while a sketch is open | changes every label at once, and the sketches opened afterwards; saved for this member |
 | Context menu on a label | Make parameter…, Use one parameter ▸, Change r_corner…, Change size…, Show uses ▸, Flip to 75°, Flip to 255°, Switch R / Ø, Make reference or Make driving, Remove | Flip, Switch and Change r_corner only where they apply; another entry that cannot be used is greyed and says why; each is one undo step |
 
 </div>
@@ -1771,6 +1768,8 @@ The words are the feature here: SRC-18 says members give up because they cannot 
 ### UXR-SKETCH-005 Linked values light up together { #uxr-sketch-005 }
 
 The 100 ms are assumed.
+
+As built (#25): the highlight is shared with the list of rules, so hovering a row lights the group as well; in a test it appears within a few milliseconds.
 
 | | Statement |
 |---|---|

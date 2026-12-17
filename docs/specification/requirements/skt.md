@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.10.29
+spec_version: 0.10.34
 status: draft
 updated: 2026-12-17
 page_id: REQ.SKT
@@ -729,18 +729,18 @@ A size that the other sizes already give is placed as a reference at once, with 
 - **A diameter** has a leader through the centre to a label outside.
 - **An angle** is an arc with arrows, and its label stands in the angle.
 
-Text is always horizontal. No label covers the shape or another label. Equal corners or holes are dimensioned once. A label dragged elsewhere stays there.
+Text is always horizontal; beside an upright dimension line it stands 4 px clear of it. No label covers the shape or another label. Equal corners or holes are dimensioned once. A label dragged elsewhere stays there.
 
-The exact distances are assumed, at 100% scale: 3 px clear, 6 px past, the first line 28 px out, the next ones 22 px apart, and arrows outside below 40 px. The 12 px text on a halo is from SRC-16.
+The exact distances are assumed, at 100% scale: 3 px clear, 6 px past, the first line 28 px out, the next ones 22 px apart, and arrows outside below 40 px. The 12 px text on a halo is from SRC-16. As built (#25), the lines take the colour of the sketch's defined lines at 70 % opacity, a slate in the light theme; Standard text stands on a 3 px white halo, and Guided keeps its pills (R-SKT-033).
 
 **Rationale.** The rules come from SRC-15's "Dimension display" and SRC-18's table. A sketch that reads like a drawing teaches members to read drawings.
 
 **Verification.** A layout of twenty dimensions is checked for overlaps, tier distances and the position of every extension line.
 
-- TC-1 (GoogleTest): Tiers and extension lines.
-- TC-2 (GoogleTest): Text direction.
-- TC-3 (GoogleTest): Radius, diameter and angle.
-- TC-4 (GoogleTest): No overlaps.
+- TC-1 (Qt Test): Tiers and extension lines.
+- TC-2 (Qt Test): Text direction.
+- TC-3 (Qt Test): Radius, diameter and angle.
+- TC-4 (Qt Test): No overlaps.
 - TC-5 (Qt Test): Quiet lines, and a moved label.
 
 ---
@@ -751,7 +751,7 @@ The exact distances are assumed, at 100% scale: 3 px clear, 6 px past, the first
 
 **Requirement.** There are two ways to label the same dimensions. Guided, for new members, uses highlighted pills with the name and the number ("r_corner = R12"), puts the group letter at the arc's centre, and marks the other equal corners "= A". Standard is plain drafting text: "R12", or "2X R30" for two equal features; names appear on hover. Lines, arrows and positions are the same in both, so switching moves nothing.
 
-The Dimensions switch is at the bottom left of the viewport. The choice belongs to the member, not to the project. It starts as Guided when guided mode is on and as Standard when it is off. Hovering an = A tag, or the dimension itself, lights up the whole group. Drawings and exports always use Standard.
+The Dimensions switch is a small Guided · Standard pair in the hint bar under the viewport, after the switch of the marks, shown while a sketch is open. One sketch is open at a time; the choice applies to it at once and to every sketch opened afterwards. The choice belongs to the member, not to the project. It starts as Guided when guided mode is on and as Standard when it is off, and follows guided mode until the member chooses. Hovering an = A tag, or the dimension itself, lights up the whole group. Drawings and exports always use Standard.
 
 **Rationale.** Beginners need to see where a number comes from; experienced members find the same information in the way. Because only the labels differ, two people can look at one sketch and mean the same thing.
 
@@ -761,7 +761,7 @@ The Dimensions switch is at the bottom left of the viewport. The choice belongs 
 - TC-2 (Qt Test): Nothing moves.
 - TC-3 (Qt Test): Per member.
 - TC-4 (Qt Test): Hover.
-- TC-5 (GoogleTest): Exports are Standard.
+- TC-5 (Qt Test): Exports are Standard.
 
 ---
 
@@ -1012,6 +1012,7 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |
 | 0.10.29 | 2026-12-17 | as built (#191): TC-5 multiplies the limits by how many times slower the computer runs (timing::slower()), counts every card in the mean, holds the known slow cards to 3 s and does not judge times in the simulator |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
 | 0.10.27 | 2026-12-17 | as built (#191): the clash time, every way out and the note of a measured size are tested by clash_wishes.cards_in_time, every_way_out_holds and all_440 (with HACKCAD_LONG_TESTS=1) and ViewportDimensionTest::aMeasuredHeightFollows; the known slow clashes and 3/24 without a way out are listed by name |
@@ -1029,6 +1030,7 @@ If one side cannot be built, for example because the cut would break through, th
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.29 | 2026-12-17 | as built (#191): TC-5 multiplies the limits by how many times slower the computer runs (timing::slower()), counts every card in the mean, holds the known slow cards to 3 s and does not judge times in the simulator |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
 | 0.10.27 | 2026-12-17 | as built (#191): the clash time, every way out and the note of a measured size are tested by clash_wishes.cards_in_time, every_way_out_holds and all_440 (with HACKCAD_LONG_TESTS=1) and ViewportDimensionTest::aMeasuredHeightFollows; the known slow clashes and 3/24 without a way out are listed by name |
 | 0.10.26 | 2026-12-17 | as built (#177): the conflict card opens with the first way out and the other ways are looked for beside the window (R-SKT-023 C8 and TC-7, DLG-SKETCH-03 E7 and S3, A-API-1 P19 views read apart, A-UI-1 the card as LatestJob's second user) |

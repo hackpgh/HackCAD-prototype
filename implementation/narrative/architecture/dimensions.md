@@ -5,7 +5,7 @@ title: Dimensions of a sketch
 # Dimensions of a sketch
 
 How the one Dimension tool finds out which size somebody means, how a size is typed on its label, how it is drawn, and what its menu does. It realizes part of
-A-SOLV-1 and A-UI-1, implements R-SKT-028 to R-SKT-031, and builds SCR-SKETCH-04 without E5, E6 and I4, which belong to R-SKT-033 (issue 25).
+A-SOLV-1 and A-UI-1, implements R-SKT-028 to R-SKT-033, and builds SCR-SKETCH-04 (E5, E6 and I4 since #25).
 How a size clashes, is listed and is marked as a rule is on [Rules of a sketch](sketch-rules.md); names and formulas are on [Parameters and formulas](parameters.md).
 
 ## From the clicks to a size
@@ -95,6 +95,22 @@ Enter never ends the sketch while the field is open: `SketchMode::enter()` asks 
 - **Place.** A label that nobody moved stands outside all shapes, the first line 28 px away and the next ones 22 px. `DimensionRoom` knows the outlines, the labels and the lines that are there; the first free place is taken. If none is free of lines and outlines, the first that covers no other label; if there is none either, the first.
 - **Moved labels** keep their place beside what they measure, as `label` of the rule, so they go along when the shape changes. `place_label` is the command; it takes no solve and changes nothing else.
 - The controls of the view lie above the labels, as their own windows do.
+- **Pieces.** `piecesOf()` in `dimension_lines.cpp` gives the lines, dashes and arrows of one size; drawing and tests use the same. A radius has a centre mark, two dashed lines from the centre to the ends of its arc (when the arc is less than a full turn) and a leader through the arc; a diameter a leader through the centre. `besideLine()` puts the label of an upright size beside its line, half its width and 4 px clear, on the far side from the shape; the ghost uses it too.
+- **Quiet lines.** The lines are drawn 1 px wide in `sketchDefined` at 70 % opacity, thinner than the sketch's own lines (R-SKT-032 C9).
+
+## Two styles
+
+R-SKT-033: the same sizes are labelled in two ways, and only the words differ, so switching moves nothing and changes nothing in the project.
+
+| | Guided | Standard |
+|---|---|---|
+| A size | A pill, `r_corner = R12 mm` | Text on a 3 px white halo, `R12` (`SketchSign::drafted`) |
+| An equal group | The size once, its letter in a ring at the centre of its arc, `= A` on each other member | `2X R12`, nothing on the others |
+| Hover | Group size and tags light together | The popup gives the whole formula, `r_side = R8 mm` |
+
+- **Groups.** `SketchMarks::findGroups()` takes the sets of equal rules that the core joins in its rows (chained equal rules between two items each make one set), and the one size among the members of a set; `groupOf()` gives the group of a size or a tag. `toneOf()` lights the size and its tags when either is lit, and the list of rules lights through the same `lit()`.
+- **The setting.** `Settings::dimensionStyle()` is per member, under `dimensionStyle`; until it is set it follows `isGuided()` (C6), and it signals `dimensionStyleChanged()`. `StyleToggle` (`mark_toggle.cpp`, `SCR-SKETCH-04.E6`) is two small buttons in the hint bar after the switch of the marks, shown while a sketch is open; `SketchPart` hands the setting to `SketchMarks::setStyle()`.
+- **Drawings and exports.** `SketchMarks::labels(style)` gives the labels of either style without changing the view; `drawingLabels()` gives the Standard ones, which every drawing sheet and export is to use (C9). None exists yet.
 
 ## Keyboard
 
@@ -110,6 +126,7 @@ D switches the tool on. With labels: Tab and Shift+Tab go from one to the next i
 |---|---|
 | `sketch_dimension.*` in `tests/core/sketch_dimension_test.cpp` | Every kind from its picks, the hints, four angles, flips, formulas that are restated, slots, references, the kept place, trim |
 | `viewport_dimension_test`, also at 200 % | The tool and the labels in the window: clicks, keys, field, menu, drag, clash, projected edges, the time with 200 sizes; the note of a size the others give, "The other sizes give (4.964 in) already, so it only measures" (#191). Needs a graphics device, no display |
+| `dimension_styles_test`, partly also at 200 % | R-SKT-032 TC-1 to TC-5 and R-SKT-033 TC-1 to TC-5: tiers and extension lines, level text, radius, diameter and angle, a case of twenty sizes at three zooms without overlaps, a dragged label and the quiet looks; both styles, nothing moving, the setting per member, the group lit together, Standard for drawings |
 | `screens_test` | SCR-SKETCH-04 while pointing, with four angles, and with a placed size |
 | `dimension_pictures` | No test. With `HACKCAD_DIMENSION_PICTURES` set to a folder it saves pictures of every kind of size there |
 
@@ -122,4 +139,5 @@ D switches the tool on. With labels: Tab and Shift+Tab go from one to the next i
 - **Four angles** can cover labels that are there already while one is being placed.
 - **A moved label** has no entry in the menu to go back to its own place; undo does it, and `place_label` without `at`.
 - **The distance of an offset** cannot become a reference, as nothing measures it.
-- R-SKT-032 is met in part only: the order of the tiers, the leader of a radius and equal features are not (issue 25).
+- **Drawings and exports** do not exist yet; when they come they take `drawingLabels()` (R-SKT-033 C9).
+- **One sketch is open at a time,** so "every open sketch" (R-SKT-033 C4) is the open one and those opened afterwards.

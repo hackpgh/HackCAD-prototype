@@ -362,8 +362,8 @@ R-SKT-028 | requirements | active | 0.10.15 r1 | REQ.SKT | One Dimension tool pi
 R-SKT-029 | requirements | active | 0.2.0 r0 | REQ.SKT | All four angles are shown before one is placed
 R-SKT-030 | requirements | active | 0.2.0 r0 | REQ.SKT | Distances to a slot go to its centre line
 R-SKT-031 | requirements | active | 0.10.27 r3 | REQ.SKT | Driving and reference dimensions
-R-SKT-032 | requirements | active | 0.2.0 r0 | REQ.SKT | Dimensions are laid out like a technical drawing
-R-SKT-033 | requirements | active | 0.2.0 r0 | REQ.SKT | Guided and Standard dimension labels
+R-SKT-032 | requirements | active | 0.10.34 r1 | REQ.SKT | Dimensions are laid out like a technical drawing
+R-SKT-033 | requirements | active | 0.10.34 r1 | REQ.SKT | Guided and Standard dimension labels
 R-SKT-034 | requirements | active | 0.2.0 r0 | REQ.SKT | Corner groups: one value for many corners
 R-SKT-035 | requirements | active | 0.2.0 r0 | REQ.SKT | The Corners panel and the corner badges
 R-SKT-036 | requirements | active | 0.2.0 r0 | REQ.SKT | A corner that is too large names the largest that fits

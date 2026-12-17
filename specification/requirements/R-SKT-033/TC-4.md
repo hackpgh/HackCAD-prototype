@@ -10,4 +10,4 @@ Framework: Qt Test.
 
 **When** one "= A" tag is hovered in Guided, and then "4X R8" in Standard.
 
-**Then** the R8 pill and all three tags have the highlight state; then the tooltip reads "r_side = 8 mm".
+**Then** the R8 pill and all three tags have the highlight state; then the tooltip reads "r_side = R8 mm".

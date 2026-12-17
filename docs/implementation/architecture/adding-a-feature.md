@@ -103,7 +103,9 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 2. Core: its function and its one entry in `registry()` with its sizes and place, commands and views, one module line, schema, examples and walks.
 3. Shell: its tool line and picture, a `WorkspaceMode` that calls `tools.build(...)` and builds its bar, hint and card, listed in `buildModes()`; a field for a
    number is a `ValueField` ([Window and projects](window.md#a-field-for-a-value)).
-4. Tests of each part, and a mockup check if the feature has a screen ([Screens and mockups](screens.md)).
+4. Tests of each part, and a mockup check if the feature has a screen ([Screens and mockups](screens.md)): a part of a screen that is now built goes in
+   `tests/shell/screens/built.json`, and after its E clauses change as built, `python3 tools/screen_clauses.py` copies them, or `screen_clauses` fails.
+   A choice of the member goes in `Settings` with its own signal, never in the project; the part of the window that shows it listens to that signal.
 5. Pages: its own page here or a section of the nearest one, a line in [Architecture](index.md), and the table of views or commands of
    [Document store and C interface](document.md) if either changed.
 
@@ -115,3 +117,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | 2 | 2026-12-17 | As built (#226): a command or view that needs the bodies, and a view read apart, are declared in the module's own tables |
 | 3 | 2026-12-17 | As built (#224): a type of step states its sizes and its place in `registry()`; `plan.cpp` and `sizes.cpp` no longer name `extrude` |
 | 4 | 2026-12-17 | As built (#225): the document tests name the module with no walk, and the module and command a walk leaves out |
+| 5 | 2026-12-17 | As built (#25): step 4 names `built.json`, `tools/screen_clauses.py` and where a choice of the member is kept |

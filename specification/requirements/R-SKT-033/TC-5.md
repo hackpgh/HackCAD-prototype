@@ -4,10 +4,10 @@ title: Exports are Standard
 verifies: [C9]
 ---
 
-Framework: GoogleTest.
+Framework: Qt Test.
 
 **Given** a member whose style is Guided.
 
-**When** the label set for an export is requested.
+**When** the label set for a drawing or an export is requested.
 
-**Then** it equals the Standard set of the first test.
+**Then** it equals the Standard set of the first test, and the member's style stays Guided.
