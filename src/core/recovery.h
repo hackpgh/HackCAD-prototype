@@ -90,7 +90,10 @@ class Keeper {
     std::size_t count() const { return count_; }
     /** The newest copy and the number of changes it has. */
     std::optional<std::pair<std::string, std::size_t>> copy() const;
-    /** Writes a copy and removes the older ones; returns the reason when that fails. Any thread may do it. */
+    /**
+     * Writes a copy and removes the older ones, keeping the newest of them as the spare that the next copy is written
+     * over; returns the reason when that fails. Any thread may do it.
+     */
     std::optional<core::Refusal> write_copy(std::string_view bytes, std::size_t count) const;
 
     /** Deletes the folder. */

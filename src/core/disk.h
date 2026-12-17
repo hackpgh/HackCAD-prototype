@@ -55,8 +55,13 @@ std::variant<std::string, core::Refusal> read(const std::string &path);
 /**
  * Puts bytes in the place of a file, or makes it. They go to another file in the same folder first, which takes the
  * place in one step: whatever happens, the file is either as before or complete. Returns the reason when it failed.
+ *
+ * With `spare`, a file in the same folder that is no longer needed, the bytes are written over it instead of into a new
+ * file, and it is gone afterwards. That reuses its space on the disk: after a large file is deleted, the system can
+ * hold up writes to other files for tens of milliseconds while it frees the space (#218).
  */
-std::optional<core::Refusal> replace(const std::string &path, std::string_view bytes, Disk &disk);
+std::optional<core::Refusal> replace(const std::string &path, std::string_view bytes, Disk &disk,
+                                     const std::string &spare = {});
 
 /** Waits until what was written to a file so far would survive a power cut, as far as the system can say. */
 void settle(const std::filesystem::path &path);

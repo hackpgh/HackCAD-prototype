@@ -93,6 +93,16 @@ std::error_code settle(std::FILE *file) {
 #endif
 }
 
+/** Ends a file after `size` bytes. */
+std::error_code cut(std::FILE *file, std::uintmax_t size) {
+    errno = 0;
+#ifdef _WIN32
+    return _chsize_s(_fileno(file), static_cast<long long>(size)) ? last_error() : std::error_code();
+#else
+    return ftruncate(fileno(file), static_cast<off_t>(size)) ? last_error() : std::error_code();
+#endif
+}
+
 /** Moves a file over another one. */
 std::error_code move(const std::filesystem::path &from, const std::filesystem::path &to) {
     std::error_code error;
@@ -182,7 +192,8 @@ std::variant<std::string, core::Refusal> read(const std::string &path) {
     return result;
 }
 
-std::optional<core::Refusal> replace(const std::string &path, std::string_view bytes, Disk &disk) {
+std::optional<core::Refusal> replace(const std::string &path, std::string_view bytes, Disk &disk,
+                                     const std::string &spare) {
     namespace fs = std::filesystem;
     std::error_code error;
     auto target = native(path);
@@ -195,8 +206,21 @@ std::optional<core::Refusal> replace(const std::string &path, std::string_view b
         return core::Refusal{reason(error)};
 
     const auto other = target.parent_path() / native("." + utf8(target.filename()) + "." + unique_name() + ".tmp");
-    if (auto file = open(other, "wbx", error)) {
+    File file;
+    if (!spare.empty()) {
+        // Renamed first, so that a crash in the middle leaves no half-written file under the spare's name.
+        std::error_code moved;
+        fs::rename(native(spare), other, moved);
+        if (!moved && !(file = open(other, "r+b", moved)))
+            fs::remove(other, moved);
+    }
+    const bool reused = file != nullptr;
+    if (!reused)
+        file = open(other, "wbx", error);
+    if (file) {
         error = disk.write(file.get(), bytes);
+        if (!error && reused)
+            error = cut(file.get(), bytes.size()); // the spare may have been longer
         if (!error)
             error = settle(file.get());
         if (std::fclose(file.release()) && !error)

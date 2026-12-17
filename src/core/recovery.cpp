@@ -21,7 +21,7 @@ namespace {
 
 namespace fs = std::filesystem;
 
-constexpr const char *LOCK = "lock", *JOURNAL = "journal.jsonl";
+constexpr const char *LOCK = "lock", *JOURNAL = "journal.jsonl", *SPARE = "spare";
 
 /** All complete lines of a journal, the first one included; none when that one cannot be read. */
 std::vector<Keeper::Line> read_journal(const fs::path &folder) {
@@ -207,13 +207,25 @@ std::optional<std::pair<std::string, std::size_t>> Keeper::copy() const {
 
 std::optional<Refusal> Keeper::write_copy(std::string_view bytes, std::size_t count) const {
     disk::settle(folder_ / JOURNAL); // after a power cut the journal must not be older than the copy
-    if (auto refusal = disk::replace(disk::utf8(folder_ / ("copy-" + std::to_string(count) + ".hackcad")), bytes, *disk_))
+    // The copy goes over the space of the one before the last, and the last one is kept for the next copy instead of
+    // being deleted: after a large file is deleted, the system can hold up the journal line of a change (#218).
+    const auto spare = folder_ / SPARE;
+    std::error_code ignored;
+    const auto there = fs::exists(spare, ignored) ? disk::utf8(spare) : std::string();
+    const auto name = disk::utf8(folder_ / ("copy-" + std::to_string(count) + ".hackcad"));
+    if (auto refusal = disk::replace(name, bytes, *disk_, there))
         return refusal;
-    for (const auto &[file, number] : copies(folder_))
-        if (number < count) {
-            std::error_code ignored;
-            fs::remove(file, ignored);
+    auto older = copies(folder_);
+    std::erase_if(older, [count](const auto &copy) { return copy.second >= count; });
+    std::sort(older.begin(), older.end(), [](const auto &a, const auto &b) { return a.second > b.second; });
+    for (const auto &older_copy : older) {
+        if (!fs::exists(spare, ignored)) {
+            fs::rename(older_copy.first, spare, ignored);
+            if (!ignored)
+                continue;
         }
+        fs::remove(older_copy.first, ignored);
+    }
     return {};
 }
 

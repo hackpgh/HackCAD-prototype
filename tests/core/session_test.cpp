@@ -137,7 +137,7 @@ TEST(session, copies_come_every_minute_and_only_when_needed) {
     EXPECT_EQ(copies, (std::vector<std::int64_t>{60, 130}));
     EXPECT_EQ(desk.files.names().size(), 1u);
     EXPECT_EQ(zip::crc32(bytes_of(path)), before);
-    EXPECT_EQ(desk.kept().size(), 3u) << "lock, journal and the newest copy";
+    EXPECT_EQ(desk.kept().size(), 4u) << "lock, journal, the newest copy and the spare that the next copy goes over";
     const auto copy = core::open(last);
     EXPECT_EQ(std::get<core::Project>(copy).model.parts.size(), 3u);
 
@@ -162,14 +162,71 @@ TEST(session, a_clock_that_is_set_back_does_not_stop_the_copies) {
     EXPECT_NE(desk.kept("copy-"), "");
 }
 
+// R-APP-007 TC-2. A copy is written over the space of the copy before the last one, which is kept as a spare instead of
+// being deleted: after a large file is deleted, the system can hold up the journal line of a change for 25 to 40 ms
+// (#218). The newest copy stays as it is until the next one is complete, so that a crash can always use one.
+TEST(session, a_copy_goes_over_the_space_of_the_one_before) {
+    Desk desk;
+    const auto path = desk.project("a.hackcad");
+    auto session = desk.open(path);
+    const auto copy = [&](const std::string &part) {
+        run(*session, commands::part(part));
+        desk.now += 60 * SECOND;
+        session->tick();
+        session->finish_copy();
+        return bytes_of(desk.kept("copy-"));
+    };
+    // A second name for the spare's file, to see what is written into it.
+    const auto link = [&](const std::string &name) {
+        std::error_code error;
+        std::filesystem::create_hard_link(disk::native(desk.kept("spare")), disk::native(desk.files.path(name)), error);
+        if (error)
+            std::printf("no hard links here (%s): where the copy goes is not checked\n", error.message().c_str());
+        return error ? std::string() : desk.files.path(name);
+    };
+
+    const auto first = copy("First");
+    EXPECT_EQ(desk.kept("spare"), "") << "nothing to keep yet";
+    const auto second = copy("Second, with a longer name");
+    ASSERT_NE(desk.kept("spare"), "");
+    EXPECT_EQ(bytes_of(desk.kept("spare")), first) << "the copy before is kept as it was";
+    EXPECT_EQ(desk.kept().size(), 4u) << "lock, journal, copy and spare";
+
+    const auto was_first = link("was first");
+    const auto third = copy("Third");
+    EXPECT_EQ(bytes_of(desk.kept("spare")), second);
+    EXPECT_EQ(desk.kept().size(), 4u);
+    if (!was_first.empty())
+        EXPECT_EQ(bytes_of(was_first), third) << "the copy went into a new file";
+
+    // A shorter copy over a longer spare: nothing of the spare is left at its end.
+    const auto was_second = link("was second");
+    ASSERT_TRUE(session->undo());
+    ASSERT_TRUE(session->undo());
+    const auto fourth = copy("4");
+    ASSERT_LT(fourth.size(), second.size());
+    EXPECT_TRUE(std::holds_alternative<core::Project>(core::open(desk.kept("copy-"))));
+    if (!was_second.empty())
+        EXPECT_EQ(bytes_of(was_second), fourth) << "the copy went into a new file";
+
+    // The copy that went into the spare is the one a crash starts from when the file is gone; the spare is never used.
+    const auto expected = text(*session);
+    crash(desk, std::move(session));
+    std::filesystem::remove(disk::native(path));
+    const auto restored = desk.restore();
+    EXPECT_EQ(restored.left_out, 0u);
+    EXPECT_TRUE(text(*restored.session) == expected);
+}
+
 // R-APP-007 TC-2. Computers have hiccups of their own, so the best of some runs counts. The 2,000 features alone are
 // written in less time than the limit, so a copy that holds up the window would pass: a large file in the project makes
 // it slow. The 5 ms are judged in the builds that members get. In a build with sanitizers or without optimisation and in
 // WebAssembly (see timing.h) the longest change has to take less than half of a change that waits for its copy: a copy
 // that holds up the window still fails there, the 6 to 13 ms that the sanitizers on Linux add to some runs do not. In
 // the simulator the times are only printed. That the copy is whole and no change is lost is checked everywhere. The
-// copy's thread shares no lock with the window, but the system can hold a journal line while it puts the copy on the
-// disk: on a Mac 1 run in 10 has a change that waits 25 to 39 ms for that (#218), which the best of 8 runs hides.
+// copy's thread shares no lock with the window. On a Mac the system held a journal line for 24 to 61 ms in 1 first run
+// in 13 while it freed the 128 MB of the copy before (#218): a copy now goes over the space of the one before, and the
+// runs start after a second copy, so that every copy of them does so, as in the app from its third copy on.
 TEST(session, autosave_does_not_get_in_the_way) {
     Desk desk;
     core::Project project;
@@ -218,6 +275,13 @@ TEST(session, autosave_does_not_get_in_the_way) {
                     static_cast<int>(how.size()), how.data(), limit, LIMIT);
     }
 
+    // A second copy, so that every copy of the runs goes over the spare, as in the app from its third copy on (#218).
+    change(2);
+    desk.now += 61 * SECOND;
+    session.tick();
+    session.finish_copy();
+    ASSERT_NE(desk.kept("spare"), "");
+
     double extra = 1e9;
     for (int attempt = 1; attempt <= 8 && extra > limit; ++attempt) {
         std::shared_ptr<const core::Model> copied;
@@ -262,16 +326,17 @@ TEST(session, recovery_data_goes_when_it_is_not_needed) {
     const auto first_path = desk.project("a.hackcad"), second_path = desk.project("b.hackcad");
     auto first = desk.open(first_path), second = desk.open(second_path);
     EXPECT_TRUE(desk.kept().empty()) << "nothing before the first change";
-    for (const auto *session : {&first, &second}) {
-        run(**session, commands::part("New"));
-        desk.now += 60 * SECOND;
-        (*session)->tick();
-        (*session)->finish_copy();
-    }
-    EXPECT_EQ(desk.kept().size(), 6u);
+    for (const auto *session : {&first, &second})
+        for (const auto *part : {"New", "Newer"}) { // two copies, so that the spare is there as well
+            run(**session, commands::part(part));
+            desk.now += 60 * SECOND;
+            (*session)->tick();
+            (*session)->finish_copy();
+        }
+    EXPECT_EQ(desk.kept().size(), 8u);
     ASSERT_FALSE(first->save(first_path));
     EXPECT_FALSE(first->state().copied);
-    EXPECT_EQ(desk.kept().size(), 3u);
+    EXPECT_EQ(desk.kept().size(), 4u);
     second.reset();
     EXPECT_TRUE(desk.kept().empty());
     EXPECT_TRUE(std::filesystem::is_empty(desk.recovery.folder() / "HackCAD"));
