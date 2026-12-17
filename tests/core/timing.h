@@ -18,6 +18,16 @@ inline constexpr bool SIMULATOR = true;
 inline constexpr bool SIMULATOR = false;
 #endif
 
+// Built for WebAssembly and run under Node (R-APP-908, the smoke build of the core). There a change waits 15 to 38 ms
+// while another thread writes a large file, most likely because Node makes the file calls of all threads on one thread
+// of its own (#218); until the web build settles how it writes files, a time that depends on that is not held to the
+// limits of the app.
+#if defined(__EMSCRIPTEN__)
+inline constexpr bool WEBASSEMBLY = true;
+#else
+inline constexpr bool WEBASSEMBLY = false;
+#endif
+
 // Why this build is slower than the app, for the limits that only the app's own speed can keep; empty when it is not.
 #if !defined(NDEBUG)
 inline constexpr std::string_view SLOW_BUILD = "without optimisation";

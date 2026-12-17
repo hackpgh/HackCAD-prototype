@@ -6,6 +6,7 @@
 #include <chrono>
 #include <cstdio>
 #include <random>
+#include <string_view>
 #include <thread>
 
 #include <gtest/gtest.h>
@@ -161,9 +162,14 @@ TEST(session, a_clock_that_is_set_back_does_not_stop_the_copies) {
     EXPECT_NE(desk.kept("copy-"), "");
 }
 
-// R-APP-007 TC-2. Computers have hiccups of their own, so the best of some runs counts. In the simulator the times are
-// only printed; that the copy is whole and no change is lost is checked everywhere. The 2,000 features alone are written
-// in less time than the limit, so a copy that holds up the window would pass: a large file in the project makes it slow.
+// R-APP-007 TC-2. Computers have hiccups of their own, so the best of some runs counts. The 2,000 features alone are
+// written in less time than the limit, so a copy that holds up the window would pass: a large file in the project makes
+// it slow. The 5 ms are judged in the builds that members get. In a build with sanitizers or without optimisation and in
+// WebAssembly (see timing.h) the longest change has to take less than half of a change that waits for its copy: a copy
+// that holds up the window still fails there, the 6 to 13 ms that the sanitizers on Linux add to some runs do not. In
+// the simulator the times are only printed. That the copy is whole and no change is lost is checked everywhere. The
+// copy's thread shares no lock with the window, but the system can hold a journal line while it puts the copy on the
+// disk: on a Mac 1 run in 10 has a change that waits 25 to 39 ms for that (#218), which the best of 8 runs hides.
 TEST(session, autosave_does_not_get_in_the_way) {
     Desk desk;
     core::Project project;
@@ -203,9 +209,17 @@ TEST(session, autosave_does_not_get_in_the_way) {
     const auto waiting = std::chrono::duration<double, std::milli>(Clock::now() - start).count();
     ASSERT_EQ(session.state().copied, desk.now);
     std::printf("a change that waits for its copy: %.3f ms\n", waiting);
+    // Where the 5 ms say nothing about the app, a change must still not wait for its copy.
+    constexpr bool JUDGED = timing::SLOW_BUILD.empty() && !timing::WEBASSEMBLY;
+    const double limit = JUDGED ? LIMIT : waiting / 2;
+    if (!JUDGED) {
+        const auto how = timing::WEBASSEMBLY ? std::string_view("for WebAssembly") : timing::SLOW_BUILD;
+        std::printf("built %.*s: held to half of a change that waits, %.3f ms, not to %.0f ms\n",
+                    static_cast<int>(how.size()), how.data(), limit, LIMIT);
+    }
 
     double extra = 1e9;
-    for (int attempt = 1; attempt <= 8 && extra > LIMIT; ++attempt) {
+    for (int attempt = 1; attempt <= 8 && extra > limit; ++attempt) {
         std::shared_ptr<const core::Model> copied;
         std::vector<double> before, during;
         auto next = Clock::now();
@@ -230,7 +244,7 @@ TEST(session, autosave_does_not_get_in_the_way) {
         EXPECT_GT(std::filesystem::file_size(disk::native(desk.kept("copy-"))), noise.size()) << "the large file is not in the copy";
     }
     if constexpr (!timing::SIMULATOR) {
-        EXPECT_LE(extra, LIMIT) << "milliseconds";
+        EXPECT_LE(extra, limit) << "milliseconds";
         EXPECT_GE(waiting, 2 * LIMIT) << "milliseconds: the copy is too quick to show that it holds up the window";
     }
 
