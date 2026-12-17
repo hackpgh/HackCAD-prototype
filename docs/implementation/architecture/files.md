@@ -121,6 +121,16 @@ On Apple silicon, 14 December 2026, optimised core:
   on the thread of the window passed. The test now measures a change that waits for its copy (about 27 ms on Apple
   silicon) and fails if that is under 10 ms. Tried with a copy written on the window's thread, and with a journal that
   leaves out the changes made during a copy: it fails with both. In the simulator the times are [not judged](smoke-builds.md).
+  The 5 ms hold for the optimised builds only. With the sanitizers (`HACKCAD_SANITIZE`), without optimisation and in
+  WebAssembly (`timing::SLOW_BUILD`, `timing::WEBASSEMBLY` in `tests/core/timing.h`) the longest change is held to half
+  of the change that waits for its copy, which still fails a copy written on the window's thread (#217). GitHub's
+  sanitizer job had failed now and then with 6 to 13 ms in every one of the 8 runs; a sanitizer build on a Mac shows
+  0.2 ms.
+- **A pause that is not HackCAD's.** The copy's thread shares no lock with the window, but the journal line of a change
+  is written on the window's thread, and the system can hold that write while it puts a large copy on the disk. With the
+  128 MB of the test, 1 first run in 10 on a Mac has a change that waits 25 to 39 ms for it, 16 to 30 ms after the
+  copy's thread has finished; the best of 8 runs hides it. In WebAssembly under Node it happens in every run (15 to
+  38 ms), most likely because Node makes the file calls of all threads on one thread. Open: #218.
 - The journal is text: to see what happened before a crash, read it.
 
 ## Known limits

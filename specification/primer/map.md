@@ -61,7 +61,7 @@ R-APP-003 | requirements | active | 0.5.0 r2 | REQ.APP | C interface, version 0
 R-APP-004 | requirements | active | 0.4.2 r1 | REQ.APP | The .hackcad file
 R-APP-005 | requirements | active | 0.4.2 r1 | REQ.APP | Saving is stable, complete and safe
 R-APP-006 | requirements | active | 0.4.5 r2 | REQ.APP | Old and newer files open
-R-APP-007 | requirements | active | 0.8.6 r2 | REQ.APP | Autosave
+R-APP-007 | requirements | active | 0.10.25 r3 | REQ.APP | Autosave
 R-APP-008 | requirements | active | 0.4.2 r1 | REQ.APP | Crash recovery by replay
 R-APP-009 | requirements | active | 0.4.4 r1 | REQ.APP | Project units and how values are shown
 R-APP-010 | requirements | active | 0.2.0 r0 | REQ.APP | Type a length in any unit

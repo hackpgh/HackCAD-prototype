@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.10.24
+spec_version: 0.10.25
 status: draft
 updated: 2026-12-17
 page_id: REQ.APP
@@ -584,6 +584,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.25 | 2026-12-17 | as built (#217): TC-2 judges the 5 ms in optimised builds; builds with sanitizers or without optimisation and WebAssembly are held to half of a change that waits for its copy |
 | 0.10.24 | 2026-12-17 | as built (#189): a top row too narrow for tabs, type chip and search turns the search field into a magnifier icon and then shortens tab names (SCR-SHELL-02.S11); TC-5 checks the row fits 1280 px at 200 % with wide letters (R-APP-026.C2) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-2 says how the time is measured, that a blocking copy is noticed, and that the simulator does not judge times; as built (#161): TC-4 has a server that answers only after the checks, the best of up to 5 rounds, and sending that holds up the window on purpose |
@@ -598,6 +599,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.24 | 2026-12-17 | as built (#189): a top row too narrow for tabs, type chip and search turns the search field into a magnifier icon and then shortens tab names (SCR-SHELL-02.S11); TC-5 checks the row fits 1280 px at 200 % with wide letters (R-APP-026.C2) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-2 says how the time is measured, that a blocking copy is noticed, and that the simulator does not judge times; as built (#161): TC-4 has a server that answers only after the checks, the best of up to 5 rounds, and sending that holds up the window on purpose |
 | 0.6.1 | 2026-12-14 | as built (#10): the stuck-step test shortens the wait and checks the 30 s default; Create's action is disconnected in a test, not a separate build; as built (#10): a step also fails when more than 64 pixels of one 32 x 32 square differ, so a moved button is caught; a baseline taken with another Qt, graphics device or font is not comparable (C9, TC-5); TC-2 compares with an empty view; the text cursor does not blink. CR-1 holds most of this under the summary meant for R-APP-906 |
