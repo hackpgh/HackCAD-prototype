@@ -389,8 +389,8 @@ R-TYPE-007 | requirements | active | 0.2.0 r0 | REQ.TYPE | Change the type, add 
 R-TYPE-008 | requirements | active | 0.7.1 r1 | REQ.TYPE | Command search
 R-TYPE-009 | requirements | active | 0.2.0 r0 | REQ.TYPE | Guided mode belongs to the member
 R-TYPE-010 | requirements | active | 0.2.0 r0 | REQ.TYPE | When the Print tab appears
-R-TYPE-011 | requirements | active | 0.2.0 r0 | REQ.TYPE | Show or hide toolbar pictures
-R-TYPE-012 | requirements | active | 0.2.0 r0 | REQ.TYPE | One picture per tool
+R-TYPE-011 | requirements | active | 0.11.1 r1 | REQ.TYPE | Show or hide toolbar pictures
+R-TYPE-012 | requirements | active | 0.11.1 r1 | REQ.TYPE | One picture per tool
 R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
 R-TYPE-015 | requirements | active | 0.8.9 r1 | REQ.TYPE | Shrink groups of the Show all tools bar

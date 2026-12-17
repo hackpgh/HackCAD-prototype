@@ -4,19 +4,26 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (7)
+## Changes pending (14)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-026 | Scale, themes, contrast and motion | 0.10.24 | 0.10.28 | 2026-12-17 | #189 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
-| R-HIST-006 | Repair a lost or likely reference | 0.10.14 | 0.10.15 | 2026-12-16 | #28 |
+| R-HIST-011 | Draw a picture of every step | 0.2.0 | 0.10.38 | 2026-12-17 | #33 |
+| R-HIST-012 | Enlarge a step and compare it side by side | 0.2.0 | 0.10.38 | 2026-12-17 | #33 |
 | R-SKT-024 | Three ways out of a clash | 0.10.27 | 0.10.28 | 2026-12-17 | #191 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.10.15 | 2026-12-16 | #24 |
+| R-SKT-034 | Corner groups: one value for many corners | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
+| R-SKT-035 | The Corners panel and the corner badges | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
+| R-SKT-036 | A corner that is too large names the largest that fits | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
+| R-SKT-037 | Pick a part's named features to project | 0.2.0 | 0.10.37 | 2026-12-17 | #37 |
+| R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
+| R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 
-## Partly implemented (28)
+## Partly implemented (31)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -27,7 +34,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
+| R-HIST-006 | Repair a lost or likely reference | 0.10.15 | 0.10.15 | 2026-12-17 | #32 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
+| R-HIST-008 | Show the history and roll it back | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
+| R-HIST-010 | Explain a failed step and offer fixes that work | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
@@ -49,7 +59,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (283)
+## Not started (278)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -215,11 +225,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-033 | Close an opening with a light diffuser | — | 0.2.0 |  |  |
 | R-FEAT-034 | Add a lip and groove to halves that are already split | — | 0.2.0 |  |  |
 | R-FEAT-035 | Combine bodies in a part | — | 0.2.0 |  |  |
-| R-HIST-008 | Show the history and roll it back | — | 0.2.0 |  |  |
-| R-HIST-009 | Reorder and suppress steps | — | 0.2.0 |  |  |
-| R-HIST-010 | Explain a failed step and offer fixes that work | — | 0.2.0 |  |  |
-| R-HIST-011 | Draw a picture of every step | — | 0.2.0 |  |  |
-| R-HIST-012 | Enlarge a step and compare it side by side | — | 0.2.0 |  |  |
 | R-HIST-013 | Say which step is being edited and offer the way back | — | 0.2.0 |  |  |
 | R-HIST-014 | List the steps built on an open sketch | — | 0.2.0 |  |  |
 | R-HIST-015 | List the steps that made a face | — | 0.2.0 |  |  |
@@ -282,7 +287,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
 | R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
-| R-SKT-037 | Pick a part's named features to project | — | 0.2.0 |  |  |
 | R-SKT-038 | The Sketches panel lists every sketch | — | 0.2.0 |  |  |
 | R-SKT-039 | Use a sketch again as an independent copy | — | 0.2.0 |  |  |
 | R-SKT-040 | Add to this sketch, or show as reference: always asked | — | 0.2.0 |  |  |
@@ -291,9 +295,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
+| R-SKT-046 | Marks and size labels give way where the sketch is too small to read | — | 0.11.0 |  |  |
+| R-SKT-047 | A selected sketch is drawn in place in the 3D view | — | 0.11.0 |  |  |
+| R-SKT-048 | Bodies can be hidden while a sketch is open | — | 0.11.0 |  |  |
 | R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
-| R-TYPE-011 | Show or hide toolbar pictures | — | 0.2.0 |  |  |
-| R-TYPE-012 | One picture per tool | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
@@ -337,7 +342,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (66)
+## Implemented (64)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -365,6 +370,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-HIST-004 | Name faces and edges by how they were made | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
+| R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |
@@ -392,9 +398,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
-| R-SKT-034 | Corner groups: one value for many corners | 0.2.0 | 0.2.0 | 2026-12-17 | #26 |
-| R-SKT-035 | The Corners panel and the corner badges | 0.2.0 | 0.2.0 | 2026-12-17 | #26 |
-| R-SKT-036 | A corner that is too large names the largest that fits | 0.2.0 | 0.2.0 | 2026-12-17 | #26 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |

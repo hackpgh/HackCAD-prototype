@@ -1417,9 +1417,9 @@ VStack(alignment: .leading, spacing: 8) {
 |---|---|---|
 | Tool-set switcher, such as "Model · Motion · Electronics" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled |
 | Tools of the current set | the selection and the type profile | only those that apply; a separator between groups |
-| Picture card | the tool's picture, name and description | before-and-after picture, name ("Fillet") and three to five words ("Round an edge"); the toolbar is about 76 px taller |
-| Compact button | the tool's icon and name | used when pictures are hidden |
-| "Show pictures" / "Hide pictures" toggle | the member's setting | at the right end of the toolbar, left of "Finish sketch" in a sketch |
+| Picture card | the tool's picture, name and description | a 56 × 40 px picture, the name ("Fillet") and three to five words ("Round an edge") in two lines at most; the toolbar is 65 px taller (34 to 99 px at 100 %; 70 px, 34 to 104 px, in the macOS window); a tool that cannot be used keeps its picture and has a grey name |
+| Compact button | the tool's name | used when pictures are hidden, and always on the sketch toolbar |
+| "Show pictures" / "Hide pictures" toggle | the member's setting | a small flat button at the right end of the Model toolbar; hidden in a window lower than 640 px at 100 %, where the toolbar shows compact buttons without changing the setting |
 | Offer "You know these tools now. Hide the pictures to see more of your model?" with "Hide pictures" and "Keep them" | the member's tool use | a strip under the toolbar, not a dialog |
 | Group header, such as "▾ Electronics" | a group of the toolbar while "Show all tools" is on (SCR-SHELL-02.I4) | before the group's first tool, where the grey group title was; "▾ ‹group›" while the group is open, "▸ ‹group› · ‹n›" with the number of its tools while it is shrunk; the same text size as the tool names; the tooltip has the whole name, the number and what a click does |
 
@@ -1430,7 +1430,7 @@ VStack(alignment: .leading, spacing: 8) {
 - entry: always visible in SCR-SHELL-02
 - clicking a segment of E1 swaps the tools and the library shelves; the workspace tab does not change
 - a change of selection changes E2; an active tool stays visible until it ends
-- pausing for half a second on E4 shows E3 as a card beside the button, with the shortcut
+- pausing for half a second on E4 shows E3 as a larger card (112 × 80 px picture) under the button, or above it where there is no room, with the shortcut and why the tool cannot be used; it replaces the tooltip and goes when the pointer leaves or presses
 - "Keep them" ends the offer for good; E5 still works at any time
 - clicking E7 shrinks or opens its group; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
 - Option (Alt) + click on E7 opens that group and shrinks every other; doing it again on the same header opens them all; Option (Alt) + Enter does the same

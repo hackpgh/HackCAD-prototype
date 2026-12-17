@@ -182,8 +182,8 @@ one that is there.
 ## To build a tool
 
 1. `window.tools().build("fillet", start, end)`. `start` runs when the tool is chosen, `end` when it stops without a result.
-2. Its description, other names, key and picture, and the selection it needs, are one row of the table in `tool_words.cpp`. Toolbar, menus,
-   tooltips and the command search follow.
+2. Its description, its `brief` of three to five words, other names, key and picture, and the selection it needs, are one row of the table in
+   `tool_words.cpp`. Toolbar cards, the hover card, menus, tooltips and the command search follow.
 3. A tool that is in no project type is added with `add()`. Better, give it a place in `data/`.
 
 Tools that no issue has built are shown as in the mockup, disabled, and their tooltip says that they come in a later version. The menus Insert and
@@ -227,10 +227,24 @@ flowchart LR
 ### Text on the toolbar
 
 - **Size:** `ToolBar::useFont()` gives the tools the size of the app's font, because macOS has a font of 10 pt for every `QToolButton`. The bar's height
-  comes from the font too: 34 px at 13 pt, more when the text is larger. It follows `QApplication::setFont()`, so never set a size or a style sheet on
+  comes from the font too: 34 px at 13 pt with compact buttons, 99 px with picture cards (104 px in the macOS window), more when the text is larger. It follows `QApplication::setFont()`, so never set a size or a style sheet on
   one of its buttons: a style sheet keeps the old font. The interface scale uses the same way.
 - **A tool that cannot be used** is drawn by `ToolButton` in the palette's `PlaceholderText`, without a reaction to the pointer; its tooltip says why. This is so for
   disabled actions, and with "Show all tools" on also for tools that start but first ask for a selection. The menus under "More ▾" use the same grey.
+### Pictures on the toolbar (#38)
+
+- **Cards or buttons:** `ToolBar::setPictures()` follows `Settings::showsPictures()` (guided mode until the member chooses, R-TYPE-011 C3) and sets
+  `ToolStrip::setCards()`: each `ToolButton` then draws its picture (56 × 40 px), its name and its `brief` itself in `paintEvent`. The sketch
+  toolbar never shows cards. In a window lower than `ToolBar::LOW_WINDOW` (640 px at 100 %) the bar shows buttons and hides its toggle, the setting unchanged.
+- **The toggle** "Hide pictures" / "Show pictures" (SCR-SHELL-05.E5) is a flat small button at the right end; it emits `picturesWanted`, which
+  `WorkspaceFrame` hands to `Settings::setShowsPictures`.
+- **The hover card** (`ToolCard`, a tool-tip window) shows after the pointer has rested 500 ms (`ToolStrip::REST_MS`) on a compact button, under it, or
+  above it at the bottom of the screen. It replaces the tooltip and goes on leave or press.
+- **The offer** (`PictureOffer`, SCR-SHELL-05.E6) is a strip under the toolbar. It counts `Settings::toolUses()`, which `StartWindow` adds to whenever a
+  tool starts, over the built tools on the bar (`ToolBar::shownTools()`), and shows once at 20 uses each; either answer sets `picturesOffered`.
+  While the row shows no card (a low window, or one so narrow that every tool is in its menu) it hides and waits. The screen tests open it
+  in the state "offer due" of SCR-SHELL-05 (`tests/shell/screens/shell_tools.cpp`).
+
 - **Smaller text**, such as a description, takes `smallFont()` from `theme.h`: 1.5 pt smaller, not below 11 pt on macOS or 8 pt elsewhere.
 
 To fill a region, put the content into it in `WorkspaceFrame`. Until then it shows its name or its empty text (R-TYPE-004.C6).
@@ -465,6 +479,6 @@ fonts differ in width between the systems, so a test of a layout tries a range o
 - **Interface scale:** with "Show all tools" on, the names of groups are shortened at 200 % in a narrow window; the tooltip has the whole name.
 - **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units
   in the status bar (22 px), the balls of the axis widget (16 and 10 px), and the rows of the tree, the library and lists.
-- **Toolbar:** icons and names only. Pictures, their switch and the hover card with the description (R-TYPE-016.C3) come with issue 38; a tooltip gives the name or the reason.
+- **Toolbar:** 32 tools have no picture yet and show the first letter of their name (the waiting list of `picture_toolbar_test`); the pictures are drawn in `pictures.cpp`, not rendered from sample models or kept as SVG files (R-TYPE-012 C2, C3); the sketch toolbar has no cards.
 - **Printer and bed check** (SCR-SHELL-04.E5) is missing, since there are no printers yet.
 - **Most tools cannot be used yet.** [Sketch](sketches.md) can; each other one comes with its own issue, so "Show all tools" is mostly a list of what is coming.

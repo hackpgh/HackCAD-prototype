@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.10.11
+spec_version: 0.11.1
 status: draft
-updated: 2026-12-16
+updated: 2026-12-17
 page_id: REQ.TYPE
 ---
 
@@ -153,7 +153,7 @@ The setting itself is needed from the first stage, because dimension styles and 
 
 **Requires:** R-TYPE-006, R-TYPE-009
 
-**Requirement.** With pictures shown, each tool is a card with a before-and-after picture, its name and a short description; the bar is about 76 px taller. With pictures hidden, tools are compact buttons, and resting the pointer on one for half a second shows the same card. Pictures show by default with guided mode on. Once a member has clicked "Show pictures" or "Hide pictures", that choice applies on every toolbar and on the history timeline. When every tool on the visible bar has been used 20 times, the app offers once to hide the pictures. It never asks again and never switches by itself.
+**Requirement.** With pictures shown, each tool is a card with a before-and-after picture, its name and a short description; the bar is 65 px taller (70 px in the macOS window). With pictures hidden, tools are compact buttons, and resting the pointer on one for half a second shows the same card. Pictures show by default with guided mode on. Once a member has clicked "Show pictures" or "Hide pictures", that choice applies on every toolbar and on the history timeline. When every tool on the visible bar has been used 20 times, the app offers once to hide the pictures. It never asks again and never switches by itself.
 
 **Rationale.** Pictures explain a tool faster than words, but cost room that experienced members want (UF-109).
 
@@ -231,6 +231,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11.1 | 2026-12-17 | as built (#38): picture cards 56 x 40 px, the bar 65 px taller (70 px on macOS); compact buttons show the name; hover card under the button; toggle at the right end, hidden below 640 px; sketch bar stays compact; the offer counts the built tools on the bar; a test, not the build, checks pictures and descriptions |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.8.10 | 2026-12-15 | as built (#157): the width below which the side panels become rails grows with the interface scale |
 | 0.8.9 | 2026-12-15 | as built (#156): headers of all groups stay on the bar and shrunk names get shorter before a tool goes into More, Option (Alt) + Enter; TC-1 checks every Electronics tool after the Option-click, since eight headers leave no room for it before; tool names on a Mac were 10 pt, not 13 pt |
@@ -240,6 +241,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.8.10 | 2026-12-15 | as built (#157): the width below which the side panels become rails grows with the interface scale |
 | 0.8.9 | 2026-12-15 | as built (#156): headers of all groups stay on the bar and shrunk names get shorter before a tool goes into More, Option (Alt) + Enter; TC-1 checks every Electronics tool after the Option-click, since eight headers leave no room for it before; tool names on a Mac were 10 pt, not 13 pt |
 | 0.8.6 | 2026-12-15 | as built (#161): TC-2 does not judge the time in the simulator |
