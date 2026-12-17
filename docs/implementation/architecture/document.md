@@ -210,7 +210,8 @@ must succeed, the reason of a refusal, the document of R-APP-001 TC-1, the membe
 | `document_walk_test.cpp` | `five_hundred_mixed_changes_there_and_back` (R-APP-002 TC-1), `every_example_there_and_back` |
 
 **The random walk** makes 500 commands from seed 1, undoes them all, redoes them all and replays the log, comparing the document after each
-step, and fails when a registered command was never made. `walks::Walker` (`tests/core/walks/walk.h`) makes one command a step from what
+step, and fails when a registered command was never made, naming its module (`the walk of the module params leaves out the command move_parameter`);
+`every_module_has_a_walk` in `tests/core/schema_test.cpp` fails when a module with commands has no entry in `walks/all.h`, or an entry has no module (#225). `walks::Walker` (`tests/core/walks/walk.h`) makes one command a step from what
 each module offers in its file of `tests/core/walks/` (`project.h`, `extrude.h`, `attach.h`, `sketch.h`, `params.h`, listed in `walks/all.h`):
 
 - changes of the document as a whole, taken one step in six (the parameters);

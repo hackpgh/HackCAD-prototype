@@ -29,7 +29,7 @@ A command is a function `Outcome (const Model &, const json::Value &args)` in th
 | `include/hackcad/hc_schema.json` | `command:<type>` with its arguments, and its name in the list under `command` |
 | `src/core/<module>/commands.cpp` (a table `commands()`) | The function. Arguments are read with `core::sketch_args` (`src/core/sketch/args.h`: `text`, `names_in`, `point_of`, `pair`, `problem`, `Outcome`, `Changed`); a change of a sketch goes through `with_sketch()` or `with_work()`, one of a part or feature through `with_part()` or `with_feature()` of `project_commands.h` |
 | `tests/core/examples/<module>.h` | An example of it, in an order in which the commands of the module can run in a new document; `every_module_has_examples_of_its_commands` and the schema test fail until it is there |
-| `tests/core/walks/<module>.h` | A change that makes it, for the random walk of undo, redo and replay |
+| `tests/core/walks/<module>.h` | A change that makes it, for the random walk of undo, redo and replay, and the module's `Walk` in `walks/all.h`; `schema.every_module_has_a_walk` fails by the module's name until the entry is there, and the walk test names the module and the command it leaves out (#225) |
 
 A command that takes a face or an edge of a body by name, or finds one from the bodies, says so in the same table, as a third field beside its
 function: `{"relink_edge", &relink_edge, &always_needs_bodies}`, or a function of its own that is given the arguments as they were sent, as
@@ -114,3 +114,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | 1 | 2026-12-17 | The page, from the audit of #221, written from the code at `main` |
 | 2 | 2026-12-17 | As built (#226): a command or view that needs the bodies, and a view read apart, are declared in the module's own tables |
 | 3 | 2026-12-17 | As built (#224): a type of step states its sizes and its place in `registry()`; `plan.cpp` and `sizes.cpp` no longer name `extrude` |
+| 4 | 2026-12-17 | As built (#225): the document tests name the module with no walk, and the module and command a walk leaves out |

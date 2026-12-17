@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.10.28
+spec_version: 0.10.33
 status: draft
 updated: 2026-12-17
 page_id: REQ.APP
@@ -110,7 +110,7 @@ That autosave uses a separate copy, rather than overwriting the project, is assu
 
 The app calls the core once a second, and the core decides whether a copy is due. A project that undo brought back to its saved state needs none. The journal of R-APP-008 is written to the same folder. The warning also appears when that cannot be written; the missing lines follow as soon as it is possible again.
 
-**Known gap (#218).** While a large recovery copy goes to the disk, the system sometimes holds up the journal line of a change on the window's thread for 25 to 39 ms (6 of 60 first runs in an optimised build on Apple silicon); the app holds no lock of its own while the copy is written, so C3 is not met on every computer and the fix waits for the developer.
+**The journal line during a copy (#218).** On a Mac the system sometimes held the journal line of a change for 24 to 61 ms (9 of 120 first runs of TC-2 in an optimised build) while it freed the space of the copy before, deleted a second earlier. The developer decided on 2026-12-17 that the journal stays on the window's thread, since R-APP-008 must lose no change in a crash; the copy was to be written differently first, and the hitch accepted under C3 only if that did not help. Writing past the system's cache or in flushed pieces did not help; keeping the old copy did. So the copy before the newest is kept as a spare and the next copy is written over its space, still under another name, flushed and then renamed, so that a crash always finds a whole copy. From the third copy of a session on, no change was held more than 5 ms in 120 first runs (longest 3.3 ms more than the median). The first two copies of a session still make new files: when the second one was measured, 1 run in 60 had a change held 40.7 ms.
 
 **Rationale.** Autosave must protect work without making decisions for the member or interrupting a drag (AP-1).
 
@@ -588,6 +588,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.33 | 2026-12-17 | as built (#218): a copy goes over the space of the copy before the last, so the journal line of a change is no longer held while the system frees an old copy; the developer's decision and the measured outcome |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
 | 0.10.25 | 2026-12-17 | as built (#217): TC-2 judges the 5 ms in optimised builds; builds with sanitizers or without optimisation and WebAssembly are held to half of a change that waits for its copy |
 | 0.10.24 | 2026-12-17 | as built (#189): a top row too narrow for tabs, type chip and search turns the search field into a magnifier icon and then shortens tab names (SCR-SHELL-02.S11); TC-5 checks the row fits 1280 px at 200 % with wide letters (R-APP-026.C2) |
@@ -604,6 +605,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
 | 0.10.25 | 2026-12-17 | as built (#217): TC-2 judges the 5 ms in optimised builds; builds with sanitizers or without optimisation and WebAssembly are held to half of a change that waits for its copy |
 | 0.10.24 | 2026-12-17 | as built (#189): a top row too narrow for tabs, type chip and search turns the search field into a magnifier icon and then shortens tab names (SCR-SHELL-02.S11); TC-5 checks the row fits 1280 px at 200 % with wide letters (R-APP-026.C2) |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
