@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.10.36
+spec_version: 0.10.37
 status: draft
 updated: 2026-12-17
 page_id: REQ.SKT
@@ -836,7 +836,7 @@ A round of radius r takes r / tan(θ/2) off each side of a corner with the insid
 
 **Requirement.** Project ▸ From part lists the named features of a part, so that the right slot or hole can be chosen by name. For a library part the names come from the library, such as "Outer V-slot, left" or "Mounting holes". For a part made in the project, they are its holes, slots and patterns and anything the member has named.
 
-Hovering a name lights up the feature on the part, even behind other parts. Ticking it copies its edges into the sketch, linked as with Project; unticking takes them out again. A search field appears for more than 10 features (an assumed limit). A part without named features says so and suggests clicking its edges.
+Hovering a name lights up the feature on the part, even behind other parts. Ticking it copies its edges into the sketch, linked as with Project; unticking takes them out again. A search field appears for more than 10 features (an assumed limit). A part without named features says so and suggests clicking its edges. A feature that is switched off, stands after the rollback bar, or is built from the sketch itself is not listed.
 
 **Rationale.** UF-42 came from SRC-22 step 4, where the rail's V-slots and the nut's holes sit deep inside an assembly and are hard to click.
 
@@ -1012,6 +1012,7 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.37 | 2026-12-17 | as built (#37): TC-1 uses parts made in the project with named cuts (no library parts yet, C1 not verified); C8 for what is not listed, verified by TC-2 |
 | 0.10.36 | 2026-12-17 | as built (#26): a group is one radius dimension and equal rules, a chamfer measured on a construction arc; one rule row per group, also for a chamfer; badges only while the shape is selected and no tool is on; colours after A and B; the refusal is said under the field; Own value offered beside Make equal; the panel above the rules |
 | 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |
 | 0.10.29 | 2026-12-17 | as built (#191): TC-5 multiplies the limits by how many times slower the computer runs (timing::slower()), counts every card in the mean, holds the known slow cards to 3 s and does not judge times in the simulator |
@@ -1031,6 +1032,7 @@ If one side cannot be built, for example because the cut would break through, th
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.36 | 2026-12-17 | as built (#26): a group is one radius dimension and equal rules, a chamfer measured on a construction arc; one rule row per group, also for a chamfer; badges only while the shape is selected and no tool is on; colours after A and B; the refusal is said under the field; Own value offered beside Make equal; the panel above the rules |
 | 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |
 | 0.10.29 | 2026-12-17 | as built (#191): TC-5 multiplies the limits by how many times slower the computer runs (timing::slower()), counts every card in the mean, holds the known slow cards to 3 s and does not judge times in the simulator |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |

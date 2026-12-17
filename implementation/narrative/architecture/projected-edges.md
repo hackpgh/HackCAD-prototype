@@ -4,8 +4,8 @@ title: Projected edges
 
 # Projected edges
 
-How edges of parts get into a sketch, how they follow their source, and what happens when it goes away. It realizes part of A-KERN-1, A-NAME-1, A-DOC-1 and A-UI-1, implements R-SKT-026 and R-SKT-027,
-and builds E9, S6, I17 and I18 of SCR-SKETCH-01. How they take rules is on [Rules of a sketch](sketch-rules.md).
+How edges of parts get into a sketch, one by one or a named feature at a time, how they follow their source, and what happens when it goes away. It realizes part of A-KERN-1, A-NAME-1, A-DOC-1 and A-UI-1, implements R-SKT-026, R-SKT-027 and
+R-SKT-037 (without C1), and builds E9, S6, I17 and I18 of SCR-SKETCH-01 and DLG-SKETCH-04 (without picking a part in the tree, I1). How they take rules is on [Rules of a sketch](sketch-rules.md).
 
 ## From a click to a linked edge
 
@@ -29,6 +29,8 @@ flowchart TD
 | `src/core/attach/projection_commands.h` | The commands `project_edges`, `relink_edge`, `break_link` |
 | `src/core/attach/views.h` | The view `sketch_projection` |
 | `src/shell/sketch_project.h` | `SketchProject`: the tool, its preview, and picking a new source. `linksOf()`: which shapes are linked, and which lost their source |
+| `src/core/attach/named_features.h` | `named_features()`: what a part offers by name. `edges_of_feature()`: the edges a feature made. The command `project_feature` and the views `named_features` and `feature_edges` |
+| `src/shell/sketch_from_part.h`, `named_features_card.h` | `SketchFromPart`: the tool Project ▸ From part and its outline in the view. `NamedFeaturesCard`: the card DLG-SKETCH-04 |
 
 ## What an edge becomes
 
@@ -46,7 +48,7 @@ flowchart TD
 ## The link
 
 `source` of an entity holds `feature` and `path`. The path is the two [faces](naming.md) that meet in the edge, sorted and joined: `extrude-1/line-2/side+extrude-1/region(line-1,line-2,line-3,line-4)/end`. The number of an edge is never stored,
-so an edge that gets another number keeps its link. `hole` is kept for the name (`Motor hole 1`), and `part` only while the source is lost.
+so an edge that gets another number keeps its link. `hole` is kept for the name (`Motor hole 1`), and `part` only while the source is lost. `named` is the ID of the feature that [Project ▸ From part](#by-name-project-from-part) brought the edge in with; it is left out for an edge that was clicked.
 
 These are refused, with the reason in the hint bar:
 
@@ -57,6 +59,44 @@ These are refused, with the reason in the hint bar:
 | The line where a round face closes on itself | This line only closes a round face. Pick an edge between two faces |
 | In the sketch already | This edge is projected already |
 | While the body is [being rebuilt](rebuilding.md#who-may-wait) | The model is still being rebuilt. Try again when that is done. |
+
+## By name: Project ▸ From part
+
+The arrow beside Project opens a menu with **Edges and faces** (the tool above) and **From part**; a click on Project itself is still Project. From part is also
+in the command search as "Project from part". With the tool on, a click on any face or edge of a part opens the card DLG-SKETCH-04 beside the click, a
+`FloatingCard` with `Edge::Line` (a 2 px line round it in the accent colour). The card keeps the point of the part it was opened at
+(`SketchFromPart::m_anchor`) and goes beside it again when the view gets another size; it stays inside the view, clear of the cube and
+its buttons in the corner (`keepClearOf`), and in a low view its list scrolls sooner, down to one row:
+
+| Part of the card | As built |
+|---|---|
+| E1, the part | A drop-down of all parts of the project, the clicked one chosen. A click on another part while the card is open lists that one in the same card |
+| E2, the list | A check box per named feature, ticked when the sketch has its edges (S2). It scrolls above 280 px, or sooner where the view is lower |
+| E3, the search | "Find a feature", only above 10 rows (C7); it hides the rows whose name does not have the text |
+| E4, Done | Ends the tool, as Esc and Enter do. What is ticked stays |
+| S1 | "This part has no named features · Click its edges or faces instead" in place of the list |
+
+**What a part offers** (`named_features()`): its features in their order, but sketches and planes, those after the rollback bar, those switched off,
+and those built from the sketch itself (C8). A hole, slot or pattern is always offered; another feature only when it has a name of the member's, not
+the one HackCAD gave it (`Extrude 1`). A feature that made several regions or positions shows how many: `End holes (4)`.
+
+**A tick** runs `project_feature` with the sketch, the feature and `on`. It finds the edges the feature made (`edges_of_feature()`: an edge belongs to the
+feature that made the later of its two faces), names them as `project_edges` does, and projects them in one undo step, each with `named` set. Unticking
+takes out every shape whose `named` is that feature, with its rules, in one step. Undo and redo fill the card again.
+
+**The outline (C4).** While the pointer or the keyboard focus is on a row, the view `feature_edges` gives the edges by their numbers, and the tool draws
+them 3 px wide in the accent colour over everything (`over`), so a feature behind another part shows through it. Measured in `viewport_named_features_test`:
+the plate's guide slot, under a cover, has 12 edges; at the slot, 0 pixels have the accent colour before the pointer is on its row and 65 after, 300 at 200 %.
+
+Refusals, in the hint bar or from the command:
+
+| When | What the member reads |
+|---|---|
+| A click on nothing | No part is there. Click a face or an edge of one |
+| The feature is built from this sketch | This feature is built from this sketch |
+| It is not offered | This feature has no name of its own to project it by |
+| Its edges are in the sketch already, by name | End holes is in this sketch already |
+| None of its edges has a name | End holes has no edges that HackCAD can keep track of |
 
 ## Following the source
 
@@ -108,7 +148,9 @@ The time of `refresh()` does not include making the body.
 | `projection.*` in `tests/core/projection_test.cpp` | Every kind of edge, faces, other parts, refusals; following; renumbered, divided and deleted sources; undo, saving, numbers that are not given out again; both repairs; the time with 200 edges |
 | `viewport_project_test`, three of its cases also at 200 % | The tool, its preview, dashes and marks in each theme, the motor that is deleted, both repairs, saving and opening. Needs a graphics device, no display |
 | `closing_test` | The view or the mode deleted while the tool is on |
-| `screens_test`, `appearance_test` | SCR-SKETCH-01 while a face is picked, with projected edges, and with lost ones |
+| `named_features.*` in `tests/core/named_features_test.cpp` | R-SKT-037 TC-2 and TC-3: what a part offers, behind the bar and switched off; a tick and an untick as one step each; refusals and both views |
+| `viewport_named_features_test`, two of its cases also at 200 % | R-SKT-037 TC-1 and TC-4: the ways in, rail, beam and nut ticked and undone, the hidden slot outlined, the search, a part with nothing named, a miss |
+| `screens_test`, `appearance_test` | SCR-SKETCH-01 while a face is picked, with projected edges, and with lost ones; DLG-SKETCH-04 with eleven features, three ticked, and empty (`screens/sketch_from_part.cpp`) |
 
 ## Known limits
 
@@ -116,3 +158,6 @@ The time of `refresh()` does not include making the body.
 - **Features that use a sketch (issue 29):** `follow_sources()` asks whether the source feature itself changed. It must then also ask for the features that this one is made from. `depends_on()` already follows them.
 - **Under the pointer.** The model's own edge lies beneath the projected one. While the pointer is on it or on its face, its highlight fills the gaps between the dashes; the mark of the link stays.
 - **In a narrow window at 200 %** the hint about lost edges is cut at its end, with "…".
+- **No library parts.** C1 of R-SKT-037 waits for the library: only parts made in the project have named features.
+- **No picking in the tree.** I1 of DLG-SKETCH-04 also takes a part from the model tree; for now the part is clicked in the view or chosen in E1.
+- **Edges by name only.** An edge of a feature that has no name of its own is left out without a word; only when none has one is the tick refused.

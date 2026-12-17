@@ -143,7 +143,7 @@ Undo works while a sketch is open. When the sketch itself is undone, the mode en
 
 ### Families of tools
 
-The tools of an open sketch come in four families: `SketchEdits` (Offset, Trim, Fillet, Mirror), `SketchTools` (the shapes), `SketchDimension` and `SketchProject`.
+The tools of an open sketch come in five families: `SketchEdits` (Offset, Trim, Fillet, Mirror), `SketchTools` (the shapes), `SketchDimension`, `SketchProject` and `SketchFromPart` (Project ▸ From part).
 Each implements `SketchTool`, and `SketchMode` knows them only through it and the list `SketchHelpers::tools()`, in this order:
 
 | Order | Family | Takes the selection | On top |
@@ -152,6 +152,7 @@ Each implements `SketchTool`, and `SketchMode` knows them only through it and th
 | 2 | `SketchTools` | No | No |
 | 3 | `SketchDimension` | Yes, shapes and points; the sizes can still be changed until something is clicked | No |
 | 4 | `SketchProject` | It lets go of it | No; Enter does what Esc does |
+| 5 | `SketchFromPart` | It lets go of it | No; Enter and Esc end it, as Done does |
 
 - **Which tool.** The first family with a tool on names the tool and the hint. Only one is on at a time, except Trim held over a tool that draws, which comes first.
 - **A tool is picked.** `SketchMode::useTool()` asks `familyOf()` for the one that `has()` it and switches the others off, from the last to the first. When that family takes the selection, the mode collects it, clears the picks and gives it to `use()`.
@@ -178,6 +179,7 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 | `SketchConstrain` | The project, the rules, `SketchPicks`, the view; its list of rules is a widget in the view, which it deletes |
 | `SketchEdits` | The project, the view, `SketchValues` |
 | `SketchProject` | The project, the view |
+| `SketchFromPart` | The project, the view; its card is a widget in the view, a member of it |
 | the action of Enter | The view |
 
 - **Choosing a place.** `SketchPlacement` is a child of the helpers, not a member, as it refers to the mode's note and canvas, which stay with the mode; it goes after the helpers' members, with the helpers. It deletes its pop-over.

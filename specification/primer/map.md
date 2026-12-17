@@ -367,7 +367,7 @@ R-SKT-033 | requirements | active | 0.10.34 r1 | REQ.SKT | Guided and Standard d
 R-SKT-034 | requirements | active | 0.10.36 r1 | REQ.SKT | Corner groups: one value for many corners
 R-SKT-035 | requirements | active | 0.10.36 r1 | REQ.SKT | The Corners panel and the corner badges
 R-SKT-036 | requirements | active | 0.10.36 r1 | REQ.SKT | A corner that is too large names the largest that fits
-R-SKT-037 | requirements | active | 0.2.0 r0 | REQ.SKT | Pick a part's named features to project
+R-SKT-037 | requirements | active | 0.10.37 r1 | REQ.SKT | Pick a part's named features to project
 R-SKT-038 | requirements | active | 0.2.0 r0 | REQ.SKT | The Sketches panel lists every sketch
 R-SKT-039 | requirements | active | 0.2.0 r0 | REQ.SKT | Use a sketch again as an independent copy
 R-SKT-040 | requirements | active | 0.2.0 r0 | REQ.SKT | Add to this sketch, or show as reference: always asked

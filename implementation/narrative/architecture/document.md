@@ -73,6 +73,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sketch_projection` | `feature`, `body`, and `edge` or `face`, numbered from 1 | What an edge or a face [becomes in a sketch](projected-edges.md), with the names of the edges, or why it cannot |
 | `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
 | `repair` | `feature` (a sketch) | What the sketch [is missing](naming.md), in words, with the candidates for each reference |
+| `named_features` | `sketch`, and `part` or `body` | The parts of the project, the one listed, and its [named features](projected-edges.md#by-name-project-from-part) with whether the sketch has them; or `problem` |
+| `feature_edges` | `feature` | The edges that feature made, per body, by their numbers from 1, to light them up |
 | `history` | `{}` | The steps of each part in their order, where the rollback bar stands, and what each step needs ([The history of a part](history.md)) |
 | `history_move` | The same as the command `move_steps` | Whether that move would be taken, and why not |
 | `rebuild` | `{}` | The steps and sketches of the [rebuild](rebuilding.md) that need someone: the only view that is read from the worker of the rebuild and not from the document |
@@ -151,6 +153,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `project_edges` | `feature`, `edges`: each the `feature` and the `path` of an edge ([Projected edges](projected-edges.md)) | Undo Sketch 1 |
 | `relink_edge` | `feature`, `entity`, `edge`: the new source of a projected edge | Undo Sketch 1 |
 | `break_link` | `feature`, `entities`: they become ordinary shapes, locked in place | Undo Sketch 1 |
+| `project_feature` | `feature` (the sketch), `named` (a feature of a part), `on`: all its edges in, or out again ([Projected edges](projected-edges.md#by-name-project-from-part)) | Undo Sketch 1 |
 
 - IDs are the sort and a number, `part-1` or `extrude-1`. Each sort counts on its own, and the last numbers are part of the
   document, so the ID of something deleted is not given out again. After an undo it is, because the document is then
@@ -170,7 +173,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 |---|---|---|---|
 | `project` | `project_commands.cpp`: parts, planes, names, type, units | `queries.cpp`: `project`, `outline` | `tests/core/examples/project.h` |
 | `extrude` | `features/extrude_commands.cpp`: `add_extrude`, `edit_extrude` | none | `tests/core/examples/extrude.h` |
-| `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp` | `attach/views.cpp` | `tests/core/examples/attach.h` |
+| `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp`, `attach/named_features.cpp` | `attach/views.cpp`, `attach/named_features.cpp` | `tests/core/examples/attach.h` |
 | `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
 | `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |
 | `history` | `history/history.cpp`: `roll_back`, `suppress_steps`, `move_steps` | `history/views.cpp`: `history`, `history_move` | `tests/core/examples/history.h` |
