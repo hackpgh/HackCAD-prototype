@@ -68,11 +68,11 @@ F-PRM-4 | requirements | active | 0.2.0 r0 | FEAT.PRM | Conditional features
 F-PRT-1 | requirements | active | 0.2.0 r0 | FEAT.PRT | Printer profiles, clearances, bed check
 F-PRT-2 | requirements | active | 0.2.0 r0 | FEAT.PRT | Colour and filament slot per body and face
 F-PRT-3 | requirements | active | 0.2.0 r0 | FEAT.PRT | Print prep: orient, supports, plate packing
-F-SKT-1 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch on any face or plane
+F-SKT-1 | requirements | active | 0.5.0 r1 | FEAT.SKT | Sketch on any face or plane
 F-SKT-10 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch reuse: Sketches panel, Copy, reference overlays
 F-SKT-11 | requirements | active | 0.2.0 r0 | FEAT.SKT | Linked and interface sketches
 F-SKT-2 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch tools
-F-SKT-3 | requirements | active | 0.2.0 r0 | FEAT.SKT | Constraints in plain words
+F-SKT-3 | requirements | active | 0.5.0 r1 | FEAT.SKT | Constraints in plain words
 F-SKT-4 | requirements | active | 0.2.0 r0 | FEAT.SKT | Degrees of freedom shown
 F-SKT-5 | requirements | active | 0.4.6 r3 | FEAT.SKT | Conflict card
 F-SKT-6 | requirements | active | 0.4.4 r1 | FEAT.SKT | Project model edges and part features

@@ -3,3 +3,7 @@
 **Change.** Any flat face can be drawn on: one of your own body, of another body, or of a bought part such as a motor or a rail. So can the Top, Front and Right planes. The sketch's origin is at the centre of the face, the view turns to face it, and the sketch follows the face when an earlier size changes. If the face disappears, the sketch is kept and flagged, never deleted.
 
 When a face is too small to draw on or faces away, HackCAD offers a plane through it instead. A curved face offers a tangent plane at the point you picked, or a projected sketch.
+
+Select a finished sketch, in the model tree or the Sketches tab, and the 3D view shows where it lies: its plane around its shapes, its shapes, and which way an extrude from it would go. You can see where the next step will happen before you choose it.
+
+While drawing, the solid model can be hidden with one click and shown again with the next. The model still follows every change you make in the sketch, so it is up to date when it comes back.

@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.10.37
+spec_version: 0.11.0
 status: draft
 updated: 2026-12-17
 page_id: REQ.SKT
@@ -1008,10 +1008,69 @@ If one side cannot be built, for example because the cut would break through, th
 - TC-4 (GoogleTest): In the history, and with the joint.
 - TC-5 (Qt Test): It does not fit.
 
+---
+
+### R-SKT-046 — Marks and size labels give way where the sketch is too small to read
+
+**Requires:** R-SKT-018, R-SKT-032
+
+**Requirement.** When a sketch is zoomed out, its marks give way rather than pile up. A rule's glyph is left out while the shortest curve it ties is under 36 px on screen, and a dimension while what it measures is under 24 px. They come back at 40 px and 28 px, a little later than they went, so a mark at the edge does not flicker while zooming. No glyph is drawn over another glyph or a label; one that finds no free place near its geometry is left out. The marks of a conflict, and those of the shapes the member selects or points at, always stay. The hint bar says how many marks are left out.
+
+Leaving a mark out is only drawing: the rules, the marks hidden in the rule list and the member's filter stay as they are. The filter of R-SKT-018 comes first, and only what it shows is thinned out and counted.
+
+**Rationale.** The developer saw the marks of a zoomed-out sketch overlap into a heap (SRC-37). A mark beside a curve shorter than two marks cannot say which curve it belongs to, and a label longer than what it measures cannot be read beside it; those are the thresholds. Selecting a shape is the way to see its marks without zooming.
+
+**Verification.** A sketch of 40 rules is zoomed out from 1:1 until it is about 150 px across and in again; at each step the drawn marks are counted and checked for overlaps, and the rules are compared with those before.
+
+- TC-1 (Qt Test): Glyphs of short curves give way.
+- TC-2 (Qt Test): Short dimensions give way.
+- TC-3 (Qt Test): No glyph over another.
+- TC-4 (Qt Test): Conflicts and the selection keep their marks.
+- TC-5 (Qt Test): The count, and nothing changes in the sketch.
+
+---
+
+### R-SKT-047 — A selected sketch is drawn in place in the 3D view
+
+**Requires:** R-SKT-005, R-SKT-006, R-VIEW-003
+
+**Requirement.** A finished sketch can be selected in the model tree or the Sketches tab, and the 3D view then draws it where it lies: its plane as a light rectangle around its shapes, its shapes in the accent colour with their regions lightly filled, red, green and blue arrows for its X and Y axes and its normal, and a label with its name and what it lies on. The blue arrow points to the side a positive extrude goes. Where a body is in front, those lines are dashed, so a sketch inside or behind the model can still be followed. The camera does not move. A sketch that lost its face is shown where it last was, and says so.
+
+**Rationale.** A sketch has no body, so before this nothing in the view showed where one was, and the member could not tell where an extrude from it would start (SRC-37). The arrows answer "which way is up and which way will it grow"; keeping the camera still keeps the member's own view of the model.
+
+**Notes for the builder.** The selection holds items of bodies only; a sketch has to become an item of the selection, so the tree, the Sketches tab and the view agree (R-VIEW-003 C7).
+
+**Verification.** A sketch on the side face of a box is selected from the model tree and from the Sketches tab; the drawn rectangle, curves, arrows and label are read from the view, the camera is compared before and after, and the normal arrow is compared with the direction of an extrude of the sketch.
+
+- TC-1 (Qt Test): Select a sketch from the tree and the Sketches tab.
+- TC-2 (Qt Test): The plane around the shapes.
+- TC-3 (Qt Test): Shapes and arrows.
+- TC-4 (Qt Test): What a body hides is dashed.
+- TC-5 (Qt Test): The label, also for a lost face.
+
+---
+
+### R-SKT-048 — Bodies can be hidden while a sketch is open
+
+**Requires:** R-SKT-015
+
+**Requirement.** While a sketch is open, a small button at the right end of the hint bar hides the solid model and shows it again. With the bodies hidden only the sketch is on screen: its grid, its projected edges and its marks. Nothing else changes: the camera, the tool and the selection stay, and the model is still rebuilt after every change, so it is current when it comes back. Project and From part need the bodies to pick from, so they show them while they are on. The choice is the member's, like the mark filter: it holds for every sketch and project, starts with the bodies shown, and never goes into the project file. Outside a sketch the bodies are always shown.
+
+**Rationale.** Editing a sketch with the model updating live is useful, but the solid can be in the way of the drawing (SRC-37). The button sits with the other sketch display switches in the hint bar; the row under the view cube holds the view controls that work everywhere (R-VIEW-015). It has no key, as in a sketch plain letters start tools (UXR-SKETCH-002).
+
+**Verification.** A sketch on a body is opened with the bodies shown and hidden; the bodies in the view, the camera, the tool, the rebuilt model and the member's setting are read after each click and after reopening.
+
+- TC-1 (Qt Test): The button and its words.
+- TC-2 (Qt Test): Only the sketch stays.
+- TC-3 (Qt Test): The model follows while hidden.
+- TC-4 (Qt Test): Project shows the bodies.
+- TC-5 (Qt Test): The choice is the member's.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11.0 | 2026-12-17 | New R-SKT-048: Bodies can be hidden while a sketch is open; New R-SKT-046: Marks and size labels give way where the sketch is too small to read; New R-SKT-047: A selected sketch is drawn in place in the 3D view |
 | 0.10.37 | 2026-12-17 | as built (#37): TC-1 uses parts made in the project with named cuts (no library parts yet, C1 not verified); C8 for what is not listed, verified by TC-2 |
 | 0.10.36 | 2026-12-17 | as built (#26): a group is one radius dimension and equal rules, a chamfer measured on a construction arc; one rule row per group, also for a chamfer; badges only while the shape is selected and no tool is on; colours after A and B; the refusal is said under the field; Own value offered beside Make equal; the panel above the rules |
 | 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |
@@ -1032,6 +1091,7 @@ If one side cannot be built, for example because the cut would break through, th
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.37 | 2026-12-17 | as built (#37): TC-1 uses parts made in the project with named cuts (no library parts yet, C1 not verified); C8 for what is not listed, verified by TC-2 |
 | 0.10.36 | 2026-12-17 | as built (#26): a group is one radius dimension and equal rules, a chamfer measured on a construction arc; one rule row per group, also for a chamfer; badges only while the shape is selected and no tool is on; colours after A and B; the refusal is said under the field; Own value offered beside Make equal; the panel above the rules |
 | 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |
 | 0.10.29 | 2026-12-17 | as built (#191): TC-5 multiplies the limits by how many times slower the computer runs (timing::slower()), counts every card in the mean, holds the known slow cards to 3 s and does not judge times in the simulator |

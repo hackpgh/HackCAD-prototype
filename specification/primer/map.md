@@ -376,6 +376,9 @@ R-SKT-042 | requirements | active | 0.2.0 r0 | REQ.SKT | Text in a sketch become
 R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow their source
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
 R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch shapes both sides of a join
+R-SKT-046 | requirements | active | 0.11.0 r0 | REQ.SKT | Marks and size labels give way where the sketch is too small to read
+R-SKT-047 | requirements | active | 0.11.0 r0 | REQ.SKT | A selected sketch is drawn in place in the 3D view
+R-SKT-048 | requirements | active | 0.11.0 r0 | REQ.SKT | Bodies can be hidden while a sketch is open
 R-TYPE-001 | requirements | active | 0.4.4 r1 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen

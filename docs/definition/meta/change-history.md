@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.5.0 | 2026-12-17 | `FEAT.SKT` | SRC-37: sketch marks give way when small on screen (F-SKT-3); a selected sketch shows where it lies, and bodies can be hidden while sketching (F-SKT-1) |
 | 0.4.6 | 2026-12-17 | `FEAT.APP`, `FEAT.SKT` | definition audit: conflict card, top row at wide letters and autosave bars as built (#221) |
 | 0.4.5 | 2026-12-16 | `FEAT.SKT` | definition audit: F-SKT-5 C5 trimmed to what is built (#178) |
 | 0.4.4 | 2026-12-16 | `FEAT.HIST`, `FEAT.SKT` | definition audit: measurable bars for built features (#178) |

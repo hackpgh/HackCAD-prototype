@@ -992,6 +992,10 @@ The tools that change a drawing mark under the pointer what a click would take a
 
 A projected edge carries no label beside it, which the mockup shows: the hint bar, the rule list and the conflict card name it instead, so many projected edges do not cover the drawing.
 
+Zoomed far out, the marks of a busy sketch would pile up on each other. They give way instead (S9): a mark whose geometry is too short on screen to read beside it is left out, and no mark is drawn over another. The thresholds come back a little higher than they go, so a mark at the edge does not flicker while zooming. What still matters stays: the marks of rules that fight, and those of the shapes the member is pointing at or has selected. The hint bar counts what was left out, so nothing seems lost.
+
+The bodies switch (E13) is for drawing without the solid model in the way. It sits in the hint bar with the other sketch display switches, the mark filter and Guided · Standard, rather than under the view cube, because it means something only while a sketch is open; the row under the cube holds the view controls that work everywhere and keeps its size budget (R-VIEW-015). It is a small picture without words, like those buttons. The model keeps following the sketch while it is hidden, so it is current when it comes back. It has no key: in a sketch plain letters start tools.
+
 **Mockup.**
 
 ```mockitdown
@@ -1027,6 +1031,7 @@ SketchWindow() tools: {
   Label("Click the centre, then drag the long axis").id("E11"); Callout(11)
   Spacer()
   Callout(6); ShowToggle().id("E6")
+  ToolButton("◼").id("E13"); Callout(13)
 } right: {
   Label("Constraints (1)").bold()
   VStack(alignment: .leading, spacing: 5) {
@@ -1052,6 +1057,8 @@ SketchWindow() tools: {
 - state source lost: a projected edge's source is gone → the edge is grey dashed with a broken-link mark; the hint bar reads "1 projected edge lost its source", or the number of edges, and that a right-click repairs it
 - state face lost: the sketch's face is gone → banner "This sketch lost its face" with the button Pick a new face; the sketch stays editable
 - state solving failed: the solver finds no solution → the last good geometry stays, and the hint bar reads "That move isn't possible with the rules you have"
+- state small on screen: the sketch is zoomed out until its marks would crowd → a glyph whose shortest curve is under 36 px on screen, and a size label whose measured length is under 24 px, are left out, and no mark is drawn over another; the marks of rules that fight and of the selected or hovered shapes stay; E14 shows the count; zooming in brings them back at 40 px and 28 px, so they do not flicker at the edge
+- state bodies hidden: E13 is off → the bodies of every part are gone from the view; the sketch, its grid, its projected geometry and its marks stay; every edit still rebuilds the model behind it; while Project or From part is on the bodies show, and they go again when it ends
 
 **Elements.**
 
@@ -1063,7 +1070,7 @@ SketchWindow() tools: {
 | Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch |
 | Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection |
 | Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas |
-| Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule |
+| Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule; while the sketch is small on screen some give way (S9) |
 | Show all / Show dimensions / Show none | three-way toggle in the hint bar, the chosen one with a bar at its foot | filters glyphs and dimension labels in the canvas, never the rules themselves; the marks of rules that fight stay |
 | Free-motion arrows | the remaining directions of the selected item, one arrow with two heads for each and a curved one for a turn, and none for a size | appear on selecting blue geometry, at most 12 at once with the last selected first; they are not handles and stand clear of marks and size labels |
 | Status bar text | "2 things free: height, position", "Fully defined" or "Two rules disagree" | underlined while something is free; click selects and highlights the free items |
@@ -1071,6 +1078,8 @@ SketchWindow() tools: {
 | Region shading | closed regions | light fill; hovering one thickens its outline |
 | Hint bar | one sentence for the active tool, or how the one selected shape can still move and what of it is not set yet | for example "Click the centre, then drag the long axis" |
 | From the centre | checkbox in the upper left corner of the canvas, only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same |
+| Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown; tooltip "Hide bodies: see only the sketch" or "Show bodies: see the sketch on the model"; no key, as plain letters start tools in a sketch |
+| Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks" |
 
 </div>
 
@@ -1094,6 +1103,7 @@ SketchWindow() tools: {
 - Mirror: begin with a selection, or click the shapes and press Enter; then click the line to mirror across
 - Project: click an edge, or a face for all its edges, of any part; what would come is shown first, and what cannot be projected says why; the tool stays on until Esc
 - right-click a projected edge ▸ Break link: makes it an ordinary shape that is locked in place; for one that lost its source also ▸ Pick a new source, then click the edge it follows from now on
+- click E13 → hides or shows the bodies at once (S10), keeping the camera, the tool and the selection; the choice is saved for the member and holds for every sketch and project, starting at shown; the Model workspace always shows the bodies
 
 ### SCR-SKETCH-02 Constraints list { #scr-sketch-02 }
 

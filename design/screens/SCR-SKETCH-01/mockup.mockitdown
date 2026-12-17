@@ -30,6 +30,7 @@ SketchWindow() tools: {
   Label("Click the centre, then drag the long axis").id("E11"); Callout(11)
   Spacer()
   Callout(6); ShowToggle().id("E6")
+  ToolButton("◼").id("E13"); Callout(13)
 } right: {
   Label("Constraints (1)").bold()
   VStack(alignment: .leading, spacing: 5) {

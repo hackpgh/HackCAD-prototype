@@ -1,6 +1,6 @@
 ---
 title: "Features: Sketching"
-def_version: 0.4.6
+def_version: 0.5.0
 status: draft
 updated: 2026-12-17
 page_id: FEAT.SKT
@@ -17,6 +17,10 @@ page_id: FEAT.SKT
 **Change.** Any flat face can be drawn on: one of your own body, of another body, or of a bought part such as a motor or a rail. So can the Top, Front and Right planes. The sketch's origin is at the centre of the face, the view turns to face it, and the sketch follows the face when an earlier size changes. If the face disappears, the sketch is kept and flagged, never deleted.
 
 When a face is too small to draw on or faces away, HackCAD offers a plane through it instead. A curved face offers a tangent plane at the point you picked, or a projected sketch.
+
+Select a finished sketch, in the model tree or the Sketches tab, and the 3D view shows where it lies: its plane around its shapes, its shapes, and which way an extrude from it would go. You can see where the next step will happen before you choose it.
+
+While drawing, the solid model can be hidden with one click and shown again with the next. The model still follows every change you make in the sketch, so it is up to date when it comes back.
 
 **F-SKT-1.UC-1 — Draw on a face of the model**
 
@@ -77,6 +81,8 @@ Closed shapes shade, which shows that they can be pushed or pulled into a solid.
 **Change.** HackCAD answers the first question on screen all the time. Obvious rules are added as you draw, and each shows a small mark beside its geometry. A list names every rule in plain words, such as "Top edge is horizontal", and any rule can be hidden or removed there. If you cannot remember what a rule is called, select the items and HackCAD lists only the rules that make sense for them.
 
 Free geometry is blue with open handles, and fully defined geometry is black with solid handles, so the state also reads without colour.
+
+Zoomed far out, a sketch with many rules turns into a heap of overlapping marks. The marks then give way: those whose geometry is too small on screen to read are left out, nothing is drawn over another mark or label, and a line in the hint bar says how many are left out. The marks of rules that fight stay, and everything comes back as you zoom in. Leaving a mark out never changes a rule.
 
 **F-SKT-3.UC-1 — Make a sketch keep its shape**
 
@@ -302,10 +308,12 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5.0 | 2026-12-17 | SRC-37 (#228 #229 #230): marks give way when the sketch is small on screen; a selected sketch shows where it lies; bodies can be hidden while sketching |
 | 0.4.6 | 2026-12-17 | definition audit: F-SKT-5 AC5 and AC8 as built (first way at once, others beside; slowest clash 4.7 s), F-APP-5 AC5 at wide letters, F-APP-2 AC4 measured (#221) |
 | 0.4.5 | 2026-12-16 | F-SKT-5 C5: only the 3 s bar, no claim about the window while it waits (#178) |
 | 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.6 | 2026-12-17 | definition audit: F-SKT-5 AC5 and AC8 as built (first way at once, others beside; slowest clash 4.7 s), F-APP-5 AC5 at wide letters, F-APP-2 AC4 measured (#221) |
 | 0.4.5 | 2026-12-16 | F-SKT-5 C5: only the 3 s bar, no claim about the window while it waits (#178) |
 | 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
 | 0.2.0 | 2026-12-14 | Page created |

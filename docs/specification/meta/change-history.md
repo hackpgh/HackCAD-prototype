@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.11.0 | 2026-12-17 | `REQ.SKT` | SRC-37: R-SKT-046 marks and size labels give way where the sketch is too small to read; R-SKT-047 a selected sketch is drawn in place in the 3D view; R-SKT-048 bodies can be hidden while a sketch is open |
 | 0.10.38 | 2026-12-17 | `ARCH.1`, `REQ.HIST` | As built (#33): step pictures and Split view (R-HIST-011, R-HIST-012, A-API-1 P20) |
 | 0.10.37 | 2026-12-17 | `REQ.SKT` | R-SKT-037 as built: C8 (no switched-off, rolled-back or dependent features in the list); TC-1 and TC-2 cover it (#37) |
 | 0.10.36 | 2026-12-17 | `REQ.SKT` | R-SKT-034, R-SKT-035, R-SKT-036 as built (#26): a group of corners is one radius dimension and equal rules, a chamfer measured on a construction arc, one rule row per group; badges while the shape is selected and no tool is on; the refusal under the field |

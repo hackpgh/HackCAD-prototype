@@ -122,7 +122,7 @@ SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.8.10 r3 | - | Model workspace
+SCR-MODEL-01 | screens | active | 0.9.0 r4 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.8.21 r3 | - | History bar
 SCR-MODEL-03 | screens | active | 0.8.21 r2 | - | Split view
 SCR-MODEL-04 | screens | active | 0.4.0 r1 | - | Editing banner and Used by strip
@@ -155,7 +155,7 @@ SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.4.0 r1 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.8.9 r9 | - | Sketch mode
+SCR-SKETCH-01 | screens | active | 0.9.0 r10 | - | Sketch mode
 SCR-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.8.16 r4 | - | Dimension tool and labels
