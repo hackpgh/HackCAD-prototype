@@ -29,6 +29,12 @@ The key rule: **once built, the code is the truth**. The documents describe it a
 it. This is rapid prototyping with periodic cleanup, not a specification the code must satisfy.
 An issue is done only when the project's tests pass and the document checks pass on every tier.
 
+## Following progress
+
+Progress is reported in the repository's GitHub Discussions, in the category **Status Updates**: one discussion per feature or topic,
+opened when the work starts and updated when there is something worth knowing. The rules for writing them are in `CLAUDE.md` of the code.
+The requirements and what implemented them are in [Requirements status](../requirements-status.md).
+
 ## Where things live
 
 | What | Where |

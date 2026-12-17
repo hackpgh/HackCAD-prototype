@@ -68,6 +68,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sketch_clash` | The same as the command `add_rule` or `change_rule` | [Which rules it fights](sketch-rules.md#when-a-rule-clashes), in words, and what each way out would do |
 | `sketch_projection` | `feature`, `body`, and `edge` or `face`, numbered from 1 | What an edge or a face [becomes in a sketch](projected-edges.md), with the names of the edges, or why it cannot |
 | `sketch_face` | `body`, `face`, `at`, `viewer` | Whether [a face can carry a sketch](sketches.md#faces-that-should-not-carry-a-sketch), and what to offer instead |
+| `repair` | `feature` (a sketch) | What the sketch [is missing](naming.md), in words, with the candidates for each reference |
+| `rebuild` | `{}` | The steps and sketches of the [rebuild](rebuilding.md) that need someone: the only view that is read from the worker of the rebuild and not from the document |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
 cannot disagree. An unknown view is `HC_NOT_FOUND`; arguments that are not JSON, or that the view does not accept, are
@@ -178,7 +180,7 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Nineteen views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection`, `sketch_face`, `sketch_dimension` and `rebuild`. History, warnings, tables, toolpaths and
+- **Twenty views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection`, `sketch_face`, `sketch_dimension`, `repair` and `rebuild`. History, warnings, tables, toolpaths and
   measurements come with the features that own them (R-APP-916.C6).
 - **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel send one; Sketch also makes the first part. The tests send the others.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.

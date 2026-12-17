@@ -78,6 +78,10 @@ is too old. vcpkg builds the libraries with GCC on Linux and Microsoft's compile
 switched on by name for the other compilers that know it, because Apple's Clang does not have it in `-Wextra`: a field
 left out of a designated initializer then stops the build on a Mac too.
 
+Argument order is the other difference that shows only on one system: C++ leaves the order in which the arguments of a call are
+evaluated open, and clang evaluates them from right to left when it compiles for Windows. Never read an object in one argument and
+move it in another (`f(x.name(), std::move(x))`): look the value up before the call. Issue #24 was this: a sketch had no lines on Windows.
+
 ## The cache of built libraries
 
 Qt is built by vcpkg here, so the first run on a system takes long. Its results are stored under

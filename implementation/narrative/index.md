@@ -27,8 +27,20 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - Build: `cmake -S . -B build && cmake --build build`, or `cmake --preset mac-arm64` and
   `cmake --build --preset mac-arm64` ([where the libraries come from](architecture/build.md))
 - Test: `ctest --test-dir build`
+- The plain command builds with the libraries that are installed on the computer. On a Mac none are (Homebrew's Open CASCADE is 7.9.3, too old), so it stops
+  and names what is missing; the preset needs `VCPKG_ROOT` and Ninja, and without `VCPKG_ROOT` it stops and says so.
 - Test with a preset: `ctest --preset mac-arm64` (also `linux-x64`, `win-x64`). The presets need Ninja and `VCPKG_ROOT`.
 - Qt 6.8 or newer that is installed is used when its folder is in `CMAKE_PREFIX_PATH`; otherwise vcpkg builds Qt too.
+- Tools of the developer, linked into nothing: **clang-tidy** comes with LLVM (Apache 2.0 with LLVM exception). Install it with `brew install llvm`.
+  Homebrew keeps LLVM off the PATH so that it does not shadow Apple's tools; add it with
+  `echo 'export PATH="$(brew --prefix llvm)/bin:$PATH"' >> ~/.zshrc` and open a new terminal. The build on a Mac keeps Apple's compiler:
+  the preset `mac-arm64` names none and CMake finds `/usr/bin/c++`, which LLVM on the PATH does not replace. clang-tidy is for a lint test
+  (issue #185: moved-from arguments and missing includes); without it that test is skipped, and the build and the other tests do not need it.
+- Progress is followed in the repository's GitHub Discussions, category Status Updates; see [Development process](learn/process.md#following-progress).
 - Followed on a Mac on 15 December 2026 (`cmake --preset mac-arm64`, `VCPKG_ROOT` set, Qt 6.12.1 in `CMAKE_PREFIX_PATH`): `ctest` with all tests passed except
   `build.comment_report`, which is skipped without Doxygen. The copy of the design in `tests/shell/screens/clauses.json` was made again with
   `python3 tools/screen_clauses.py` after the audit of #168 (see [Screens and mockups](architecture/screens.md)).
+- Followed again on 16 December 2026 in a new clone at `f39a2c8f` (`VCPKG_ROOT` set, Ninja from Qt's tools folder on the PATH, Qt 6.12.1 in `CMAKE_PREFIX_PATH`):
+  `cmake --preset mac-arm64` took 8 s with the libraries in vcpkg's cache, the build 523 steps, and `ctest --preset mac-arm64` ran 611 tests in 115 s, all passed;
+  `build.comment_report` and `screen_clauses` were skipped (no Doxygen, and no docs worktree beside the clone). The plain `cmake -S . -B build` without
+  `VCPKG_ROOT` stopped at once and named the six missing libraries, as the page says it does.

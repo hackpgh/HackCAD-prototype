@@ -33,6 +33,8 @@ flowchart TD
 | `cmake/HackCADWarnings.cmake` | Warnings for our own code, as errors. |
 | `cmake/HackCADChecks.cmake` | Memory checks and coverage; see [Automatic builds](ci.md). |
 | `cmake/HackCADData.cmake` | Builds `hc_schema.json` and the files in `data/` into the core; see [Document store](document.md) and [Units and project types](units-and-types.md). |
+| `cmake/HackCADLibraryList.cmake` | Writes the list of static libraries the core is made of, for the pack of the iPad ([Smoke builds](smoke-builds.md)). |
+| `cmake/HackCADSmoke.cmake`, `cmake/triplets/`, `cmake/ports-wasm/` | What only the builds for iPadOS and WebAssembly need ([Smoke builds](smoke-builds.md)). |
 | `cmake/HackCADTests.cmake` | The functions that register tests with their label. |
 
 ## Options

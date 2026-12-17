@@ -83,3 +83,7 @@ ctest --test-dir build
 With `VCPKG_ROOT` set, the first run builds the libraries, which can take a long time; after that vcpkg takes
 them from its cache. [Build and libraries](../architecture/build.md) has the presets, the options and what to do
 when a library is missing.
+
+**clang-tidy** is a tool of the developer and is linked into nothing. On a Mac, `brew install llvm` provides it; Homebrew keeps it off the PATH,
+so add `$(brew --prefix llvm)/bin` to it in `~/.zshrc` and open a new terminal (the commands are on the [home page](../index.md)). The build
+keeps Apple's compiler either way. The lint test of issue #185 uses it and is skipped without it.
