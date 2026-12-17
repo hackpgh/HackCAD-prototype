@@ -2,14 +2,14 @@
 id: F-APP-5
 title: Installers, offline use, accessibility, localisation
 status: active
-version: 0.4.1
-rev: 2
+version: 0.4.6
+rev: 3
 page: FEAT.APP
 slot: features
 order: 5
 source: [SRC-15#p57, SRC-15#p58, SRC-17#p10, SRC-16#p8, SRC-16#p10, SRC-16#p34, SRC-16#p35, SRC-34]
 requires: [F-APP-1]
-hash: ac95d49dc47b
+hash: 01aa8fca221b
 refs: [UC-1, UC-2, UC-3]
 ---
 
@@ -26,7 +26,7 @@ AC1: On a clean computer with each supported system, the installer runs without 
 AC2: With the network disconnected, all nine tutorial scenarios can be completed except sending a problem report (UC-1).
 AC3: On the hardware floor the app shows an empty project in under 3 seconds, and a model of 500,000 triangles turns at 60 frames per second (UC-1).
 AC4: A member can create a project, draw, push-pull and save using only the keyboard (UC-2).
-AC5: At 200 % scale in a 1280 × 800 window no control is cut off or unreachable, by scrolling or collapsing where needed (UC-2).
+AC5: At 200 % scale in a 1280 × 800 window no control is cut off or unreachable, by scrolling or collapsing where needed; this holds with the letters up to three times as wide as usual, where the window stays at most 1280 px wide, the search field becomes an icon whose tooltip names it and its shortcut, tab names are shortened with a tooltip giving the whole name, and every target is at least 24 × 24 px (UC-2).
 AC6: A changed or unsigned library or update package is refused with a reason (UC-3).
 AC7: On a high-density laptop screen at 100 % scale, the tool names above the viewport are at least the size of the system's standard control text, and the names of tools that cannot be used yet keep a contrast of at least 4.5:1 (SRC-34) (UC-2).
 N1: Releases 0.1 to 0.3 are unsigned test builds; signing starts with the beta.

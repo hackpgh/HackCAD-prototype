@@ -3,10 +3,10 @@
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
 F-APP-1 | requirements | active | 0.2.0 r0 | FEAT.APP | Projects and .hackcad documents
-F-APP-2 | requirements | active | 0.2.0 r0 | FEAT.APP | Undo, autosave and crash recovery
+F-APP-2 | requirements | active | 0.4.6 r1 | FEAT.APP | Undo, autosave and crash recovery
 F-APP-3 | requirements | active | 0.2.0 r0 | FEAT.APP | Problem reports from inside the app
 F-APP-4 | requirements | active | 0.2.0 r0 | FEAT.APP | Hints, error coach and built-in tutorial
-F-APP-5 | requirements | active | 0.4.1 r2 | FEAT.APP | Installers, offline use, accessibility, localisation
+F-APP-5 | requirements | active | 0.4.6 r3 | FEAT.APP | Installers, offline use, accessibility, localisation
 F-ASM-1 | requirements | active | 0.2.0 r0 | FEAT.ASM | Instances and sub-assemblies
 F-ASM-2 | requirements | active | 0.2.0 r0 | FEAT.ASM | Joints
 F-ASM-3 | requirements | active | 0.2.0 r0 | FEAT.ASM | Explode, interference, BOM by process and printed BOM
@@ -74,7 +74,7 @@ F-SKT-11 | requirements | active | 0.2.0 r0 | FEAT.SKT | Linked and interface sk
 F-SKT-2 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch tools
 F-SKT-3 | requirements | active | 0.2.0 r0 | FEAT.SKT | Constraints in plain words
 F-SKT-4 | requirements | active | 0.2.0 r0 | FEAT.SKT | Degrees of freedom shown
-F-SKT-5 | requirements | active | 0.4.5 r2 | FEAT.SKT | Conflict card
+F-SKT-5 | requirements | active | 0.4.6 r3 | FEAT.SKT | Conflict card
 F-SKT-6 | requirements | active | 0.4.4 r1 | FEAT.SKT | Project model edges and part features
 F-SKT-7 | requirements | active | 0.2.0 r0 | FEAT.SKT | Corners panel
 F-SKT-8 | requirements | active | 0.4.4 r1 | FEAT.SKT | Dimensions and dimension styles
