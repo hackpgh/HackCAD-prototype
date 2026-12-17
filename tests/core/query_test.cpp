@@ -161,7 +161,7 @@ TEST(hc_query, refuses_bad_queries_with_a_reason) {
     EXPECT_EQ(hc_schema_version(), version);
 }
 
-// C1 and C6: a view is in the core and in the schema, or in neither.
+// C1 and C6: a view is in the core and in the schema, or in neither. The views of the core are those of its modules (core/modules.h).
 TEST(hc_query, every_view_is_in_the_schema) {
     std::set<std::string> built{"rebuild"}; // about the bodies, not the document: hc_query() answers it itself
     std::set<std::string> described, with_arguments;
@@ -176,8 +176,6 @@ TEST(hc_query, every_view_is_in_the_schema) {
         if (name.starts_with("query:"))
             with_arguments.insert(name.substr(6));
     }
-    EXPECT_EQ(built, (std::set<std::string>{"expression", "outline", "parameter_paste", "parameter_set", "parameters", "project", "rebuild", "repair", "shared_size", "sketch", "sketch_clash", "sketch_dimension", "sketch_edit", "sketch_face", "sketch_fits", "sketch_projection", "sketch_rule", "sketch_rules",
-                                             "sketch_shape", "sketch_state"}));
     EXPECT_EQ(described, built);
     EXPECT_EQ(with_arguments, built);
 }

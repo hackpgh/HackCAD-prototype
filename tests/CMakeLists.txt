@@ -11,7 +11,8 @@ add_executable(core_tests core/attach_test.cpp core/document_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp
     core/model_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
-    core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
+    core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/examples/all.h core/examples/attach.h core/examples/example.h
+    core/examples/extrude.h core/examples/params.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
     core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp

@@ -1,0 +1,17 @@
+// The examples of every module of the core (core::modules()). A new module adds its file here, and nothing else.
+#pragma once
+
+#include "attach.h"
+#include "example.h"
+#include "extrude.h"
+#include "params.h"
+#include "project.h"
+#include "sketch.h"
+
+#include <vector>
+
+namespace examples {
+
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params()}; }
+
+} // namespace examples

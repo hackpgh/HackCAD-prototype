@@ -5,10 +5,12 @@
 #pragma once
 
 #include "core/params/parameters.h"
+#include "core/queries.h"
 #include "core/session.h"
 
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace core::params {
 
@@ -33,6 +35,9 @@ std::string shown_formula(const Model &model, const json::Value &formula, std::s
 
 /** A length or an angle as somebody would type it in the units a project has now: without a unit, and with all its places. */
 std::string written_size(const Model &model, const Quantity &size);
+
+/** The views of the module `params`: `parameters`, `expression`, `parameter_set`, `parameter_paste` and `shared_size`. */
+std::vector<NamedView> views();
 
 /** The view `parameters`. */
 json::Value read_parameters(const Session &session, const json::Value &args);

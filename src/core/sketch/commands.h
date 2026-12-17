@@ -12,14 +12,10 @@
 
 #include <functional>
 #include <string>
-#include <utility>
 #include <variant>
 #include <vector>
 
 namespace core::sketch_commands {
-
-/** A command type by name. */
-using Command = std::pair<const char *, std::variant<Applied, Refusal> (*)(const Model &, const json::Value &)>;
 
 /** The commands that change what is in a sketch. */
 std::vector<Command> commands();

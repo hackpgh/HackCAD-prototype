@@ -1,6 +1,8 @@
 #include "core/params/views.h"
 
 #include "core/params/commands.h"
+#include "core/params/reuse.h"
+#include "core/params/sets.h"
 #include "core/profiles.h"
 
 #include <algorithm>
@@ -198,6 +200,11 @@ json::Value read_expression(const Session &session, const json::Value &given) {
     auto members = *written.as<json::Object>();
     members["unknown"] = {std::move(unknown)};
     return {std::move(members)};
+}
+
+std::vector<NamedView> views() {
+    return {{"parameters", &read_parameters}, {"expression", &read_expression}, {"parameter_set", &read_set},
+            {"parameter_paste", &read_paste}, {"shared_size", &read_shared_size}};
 }
 
 } // namespace core::params

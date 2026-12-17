@@ -1,0 +1,98 @@
+#include "core/attach/commands.h"
+
+#include "core/attach/attachment.h"
+#include "core/attach/body.h"
+#include "core/attach/projection_commands.h"
+#include "core/project_commands.h"
+#include "core/sketch/args.h"
+#include "core/sketch/sketch.h"
+#include "core/sketch/solver.h"
+
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace core::attach {
+namespace {
+
+using project_commands::append;
+using project_commands::next_number;
+using project_commands::replace;
+using project_commands::take_params;
+using project_commands::with_feature;
+using project_commands::with_part;
+using sketch_args::Outcome;
+using sketch_args::text;
+
+/** What is wrong with what a sketch is to be attached to, in the arguments of a command. */
+std::optional<Refusal> attachment_problem(const Model &model, const json::Value &args) {
+    const auto refused = [](const char *name, const std::string &why) {
+        return Refusal{std::string("`args.") + name + "` cannot carry a sketch: " + why};
+    };
+    if (const auto *attachment = args.member("attachment")) {
+        const auto place = resolve(model, *attachment);
+        if (const auto *why = std::get_if<std::string>(&place))
+            return refused("attachment", *why);
+    }
+    if (const auto *onto = args.member("onto")) {
+        const auto name = part_name_from(onto);
+        const auto body = name ? bodies_of(model)(name->feature) : nullptr;
+        if (!body || body->find(kernel::Part::face, *name).state != naming::Outcome::State::found)
+            return refused("onto", "There is no such face.");
+    }
+    return {};
+}
+
+/** Adds a sketch to a part, solved; refused when its constraints do not fit its entities. */
+Outcome add_sketch(const Model &before, const json::Value &args) {
+    json::Object params;
+    take_params(params, args, "part");
+    auto read = sketch::from_json(params);
+    if (const auto *why = std::get_if<std::string>(&read))
+        return Refusal{"`args." + why->substr(1)};
+    const auto &drawn = std::get<sketch::Sketch>(read);
+    if (auto found = sketch::problem(drawn))
+        return Refusal{"The sketch cannot be solved: " + *found};
+    if (auto refused = attachment_problem(before, args))
+        return *refused;
+    const auto solved = sketch::solve(drawn);
+    return with_part(before, text(args, "part"), [&](Applied &result, std::size_t i) {
+        const auto number = next_number(result.model, "sketch");
+        Feature feature{"sketch-" + number, "sketch", "Sketch " + number,
+                        sketch::to_json(solved.status == sketch::Status::solved ? solved.sketch : drawn)};
+        for (const char *name : {"attachment", "onto"})
+            if (const auto *value = args.member(name))
+                feature.params.emplace(name, *value);
+        result.name = feature.name;
+        append(result, i, std::move(feature));
+    });
+}
+
+/** Puts a sketch on another plane or face. Its entities and constraints stay as they are (R-SKT-006 C5). */
+Outcome attach_sketch(const Model &before, const json::Value &args) {
+    const auto sketch = feature_of(before, text(args, "feature"));
+    if (sketch && sketch->type != "sketch")
+        return Refusal{"`args.feature` is not a sketch: " + sketch->id};
+    if (auto refused = attachment_problem(before, args))
+        return *refused;
+    return with_feature(before, text(args, "feature"), [&](Applied &, auto &features, std::size_t i) {
+        replace(features[i], [&](Feature &feature) {
+            feature.params.erase("lastPlane");
+            feature.params.insert_or_assign("attachment", *args.member("attachment"));
+        });
+    });
+}
+
+} // namespace
+
+std::vector<Command> commands() {
+    std::vector<Command> all{{"add_sketch", &add_sketch}, {"attach_sketch", &attach_sketch}};
+    for (const auto &command : projection_commands())
+        all.push_back(command);
+    return all;
+}
+
+} // namespace core::attach

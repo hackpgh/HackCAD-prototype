@@ -1,0 +1,77 @@
+/**
+ * @file
+ * The commands for the parts, features and settings of a project (A-DOC-1 P4): `create_part`, `rename_part`, `delete_part`,
+ * `add_plane`, `rename_feature`, `delete_feature`, `set_units` and `set_type`, and what commands that add or change a
+ * feature of a part have in common.
+ */
+#pragma once
+
+#include "core/commands.h"
+
+#include <algorithm>
+#include <cstddef>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
+
+namespace core::project_commands {
+
+/** The table of the module `project`. */
+std::vector<Command> commands();
+
+/** The refusal of an ID that is not in the document, such as `args.part` naming no part. */
+Refusal unknown(const std::string &field, const std::string &id);
+
+/** Gives out the next number for a sort of ID, such as `extrude` for `extrude-3`. */
+std::string next_number(Model &model, const std::string &sort);
+
+/** Puts every argument but `target`, the one that names a part or feature, into the settings. */
+void take_params(json::Object &params, const json::Value &args, std::string_view target);
+
+/** The place of the part or feature with an ID in a list; the length of the list when there is none. */
+template <typename T> std::size_t place(const std::vector<std::shared_ptr<const T>> &list, const std::string &id) {
+    const auto found = std::find_if(list.begin(), list.end(), [&](const auto &item) { return item->id == id; });
+    return static_cast<std::size_t>(found - list.begin());
+}
+
+/** Changes a copy of a part or feature and puts it in the place of the original. */
+template <typename T, typename Change> void replace(std::shared_ptr<const T> &original, Change change) {
+    T copy = *original;
+    change(copy);
+    original = std::make_shared<const T>(std::move(copy));
+}
+
+/** Runs `change(result, i)` for the part with the ID `id` that `args.part` gives, `i` being its place. */
+template <typename Change>
+std::variant<Applied, Refusal> with_part(const Model &before, const std::string &id, Change change) {
+    const auto i = place(before.parts, id);
+    if (i == before.parts.size())
+        return unknown("part", id);
+    Applied result{before, before.parts[i]->name};
+    change(result, i);
+    return result;
+}
+
+/** Runs `change(result, features, i)` for the feature with the ID `id` that `args.feature` gives, `i` being its place in its part. */
+template <typename Change>
+std::variant<Applied, Refusal> with_feature(const Model &before, const std::string &id, Change change) {
+    for (std::size_t p = 0; p < before.parts.size(); ++p) {
+        const auto i = place(before.parts[p]->features, id);
+        if (i == before.parts[p]->features.size())
+            continue;
+        Applied result{before, before.parts[p]->features[i]->name};
+        replace(result.model.parts[p], [&](Part &part) { change(result, part.features, i); });
+        return result;
+    }
+    return unknown("feature", id);
+}
+
+/** Adds a feature at the end of the part with the place `i` in `result`. */
+inline void append(Applied &result, std::size_t i, Feature feature) {
+    replace(result.model.parts[i], [&](Part &part) { part.features.push_back(std::make_shared<const Feature>(std::move(feature))); });
+}
+
+} // namespace core::project_commands

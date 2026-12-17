@@ -1,18 +1,10 @@
 #include "core/queries.h"
 
-#include "core/attach/repair.h"
-#include "core/attach/views.h"
-#include "core/params/reuse.h"
-#include "core/params/sets.h"
-#include "core/params/views.h"
-#include "core/schema.h"
-#include "core/sketch/dimension_commands.h"
-#include "core/sketch/views.h"
+#include "core/modules.h"
 
-#include <functional>
-#include <map>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace core {
 namespace {
@@ -45,27 +37,10 @@ json::Value outline_view(const Session &session) {
     return {std::move(result)};
 }
 
-const std::map<std::string, View, std::less<>> &views() {
-    static const std::map<std::string, View, std::less<>> all = [] {
-        std::map<std::string, View, std::less<>> result;
-        for (const auto &[name, read] : {std::pair{"project", &read_project}, {"outline", &read_outline},
-                                        {"parameters", &params::read_parameters}, {"expression", &params::read_expression},
-                                        {"parameter_set", &params::read_set}, {"parameter_paste", &params::read_paste},
-                                        {"shared_size", &params::read_shared_size},
-                                        {"sketch", &attach::read_sketch}, {"sketch_face", &attach::read_sketch_face},
-                                        {"sketch_projection", &attach::read_projection},
-                                        {"repair", &attach::read_repair},
-                                        {"sketch_shape", &sketch_views::read_shape},
-                                        {"sketch_edit", &sketch_views::read_edit},
-                                        {"sketch_state", &sketch_views::read_state},
-                                        {"sketch_rules", &sketch_views::read_rules},
-                                        {"sketch_fits", &sketch_views::read_fits},
-                                        {"sketch_rule", &sketch_views::read_rule},
-                                        {"sketch_clash", &sketch_views::read_clash},
-                                        {"sketch_dimension", &sketch_views::read_dimension}})
-            result.emplace(name, View{schema::definition(std::string("query:") + name), read});
-        return result;
-    }();
+std::vector<NamedView> project_views() { return {{"project", &read_project}, {"outline", &read_outline}}; }
+
+const Views &views() {
+    static const Views all = views_of(modules());
     return all;
 }
 

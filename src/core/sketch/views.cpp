@@ -375,4 +375,10 @@ json::Object facts_of(const Model &model, const sketch::Sketch &sketch) {
             {"dimensions", dimensions_of(model, sketch)}};
 }
 
+std::vector<NamedView> views() {
+    return {{"sketch_shape", &read_shape}, {"sketch_edit", &read_edit},   {"sketch_state", &read_state},
+            {"sketch_rules", &read_rules}, {"sketch_fits", &read_fits},   {"sketch_rule", &read_rule},
+            {"sketch_clash", &read_clash}, {"sketch_dimension", &read_dimension}};
+}
+
 } // namespace core::sketch_views

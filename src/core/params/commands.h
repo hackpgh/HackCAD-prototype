@@ -10,13 +10,10 @@
 #include <optional>
 #include <string>
 #include <string_view>
-#include <utility>
+#include <variant>
 #include <vector>
 
 namespace core::params {
-
-/** A command type by name. */
-using Command = std::pair<const char *, std::variant<Applied, Refusal> (*)(const Model &, const json::Value &)>;
 
 /** add_parameter, edit_parameter, rename_parameter, delete_parameter, move_parameter, set_printer, set_stock and paste_parameters. */
 std::vector<Command> commands();

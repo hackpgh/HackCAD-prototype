@@ -9,6 +9,8 @@
 
 #include <map>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace core {
 
@@ -34,7 +36,16 @@ struct View {
     json::Value (*read)(const Session &session, const json::Value &args);
 };
 
-/** All views by name. */
-const std::map<std::string, View, std::less<>> &views();
+/** Views by name. */
+using Views = std::map<std::string, View, std::less<>>;
+
+/** One view in the table of a module (core/modules.h): its name and what it reads. Its rule is found in the schema by the name. */
+using NamedView = std::pair<const char *, json::Value (*)(const Session &session, const json::Value &args)>;
+
+/** The views `project` and `outline`. */
+std::vector<NamedView> project_views();
+
+/** All views of hc_query() but `rebuild`, which hc_query() answers itself: those of every module (core/modules.h). */
+const Views &views();
 
 } // namespace core

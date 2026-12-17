@@ -68,7 +68,7 @@ Outcome break_links(const Model &before, const json::Value &args) {
 
 } // namespace
 
-std::vector<sketch_commands::Command> projection_commands() {
+std::vector<Command> projection_commands() {
     return {{"break_link", &break_links}, {"project_edges", &project_edges}, {"relink_edge", &relink_edge}};
 }
 

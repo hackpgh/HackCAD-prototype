@@ -8,6 +8,7 @@
 
 #include <map>
 #include <string>
+#include <utility>
 #include <variant>
 
 namespace core {
@@ -29,7 +30,10 @@ struct CommandType {
 /** Command types by name. */
 using Registry = std::map<std::string, CommandType, std::less<>>;
 
-/** All commands of HackCAD. */
+/** One command type in the table of a module (core/modules.h): its name and what it does. Its rule is found in the schema by the name. */
+using Command = std::pair<const char *, std::variant<Applied, Refusal> (*)(const Model &before, const json::Value &args)>;
+
+/** All commands of HackCAD: those of every module (core/modules.h). */
 const Registry &builtin_commands();
 
 } // namespace core

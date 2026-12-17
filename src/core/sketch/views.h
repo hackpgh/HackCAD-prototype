@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "core/queries.h"
 #include "core/session.h"
 #include "core/sketch/sketch.h"
 
@@ -12,6 +13,12 @@
 #include <vector>
 
 namespace core::sketch_views {
+
+/**
+ * The views of the module `sketch`: `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`,
+ * `sketch_clash` and `sketch_dimension`.
+ */
+std::vector<NamedView> views();
 
 /** The view `sketch_shape`: what `draw_shape` would add with the same arguments, without adding it. */
 json::Value read_shape(const Session &session, const json::Value &args);

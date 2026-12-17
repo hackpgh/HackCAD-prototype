@@ -1,6 +1,7 @@
 #include "core/attach/views.h"
 
 #include "core/attach/offers.h"
+#include "core/attach/repair.h"
 #include "core/bodies.h"
 #include "core/sketch/args.h"
 #include "core/sketch/sketch.h"
@@ -12,6 +13,7 @@
 #include <string>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace core::attach {
 namespace {
@@ -81,6 +83,11 @@ json::Value read_sketch_face(const Session &session, const json::Value &args) {
         list.push_back({std::move(one)});
     }
     return {json::Object{{"fit", {std::string(name_of(found->fit))}}, {"offers", {std::move(list)}}}};
+}
+
+std::vector<NamedView> views() {
+    return {{"sketch", &read_sketch}, {"sketch_face", &read_sketch_face}, {"sketch_projection", &read_projection},
+            {"repair", &read_repair}};
 }
 
 } // namespace core::attach

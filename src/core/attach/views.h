@@ -4,9 +4,15 @@
  */
 #pragma once
 
+#include "core/queries.h"
 #include "core/session.h"
 
+#include <vector>
+
 namespace core::attach {
+
+/** The views of the module `attach`: `sketch`, `sketch_face`, `sketch_projection` and `repair`. */
+std::vector<NamedView> views();
 
 /** The view `sketch`: one sketch, with the plane it lies on now. */
 json::Value read_sketch(const Session &session, const json::Value &args);

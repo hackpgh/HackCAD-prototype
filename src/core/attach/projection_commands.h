@@ -11,6 +11,6 @@
 namespace core::attach {
 
 /** `project_edges`, `relink_edge` and `break_link`. */
-std::vector<sketch_commands::Command> projection_commands();
+std::vector<Command> projection_commands();
 
 } // namespace core::attach
