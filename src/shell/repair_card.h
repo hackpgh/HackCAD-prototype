@@ -89,6 +89,8 @@ signals:
     /** The shape is to stay as it is and follow nothing. */
     void letGo();
     void editWanted();
+    /** The step is to be switched off, so that the later ones are built without it (DLG-MODEL-01.E5). */
+    void suppressWanted();
     void undoWanted();
     void closeWanted();
 

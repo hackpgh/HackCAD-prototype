@@ -70,6 +70,7 @@ RepairMode::RepairMode(const ModeHost &host, RebuildMode &steps)
     connect(&m_card, &RepairCard::accepted, this, &RepairMode::accept, Qt::QueuedConnection);
     connect(&m_card, &RepairCard::letGo, this, &RepairMode::letGo, Qt::QueuedConnection);
     connect(&m_card, &RepairCard::editWanted, this, &RepairMode::edit, Qt::QueuedConnection);
+    connect(&m_card, &RepairCard::suppressWanted, this, &RepairMode::suppress, Qt::QueuedConnection);
     connect(&m_card, &RepairCard::undoWanted, &host.project, &Project::undo, Qt::QueuedConnection);
     connect(&m_card, &RepairCard::closeWanted, this, &RepairMode::close, Qt::QueuedConnection);
     whenScaled(*this, [this] { placeLater(); });
@@ -161,6 +162,15 @@ void RepairMode::letGo() {
         return;
     const QJsonObject args{{QStringLiteral("feature"), m_card.state().step.id}, {QStringLiteral("entities"), QJsonArray{part->entity}}};
     if (!m_host.project.execute(commandText(QStringLiteral("break_link"), args, newId())))
+        m_card.say(m_host.project.problem());
+}
+
+/** Switches the step off (DLG-MODEL-01.E5); the card then goes to the next step to fix, or goes. */
+void RepairMode::suppress() {
+    if (!isOpenNow())
+        return;
+    const QJsonObject args{{QStringLiteral("features"), QJsonArray{m_card.state().step.id}}, {QStringLiteral("suppressed"), true}};
+    if (!m_host.project.execute(commandText(QStringLiteral("suppress_steps"), args, newId())))
         m_card.say(m_host.project.problem());
 }
 

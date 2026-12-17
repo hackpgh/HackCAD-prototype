@@ -136,7 +136,7 @@ TEST(hc_query, refuses_bad_queries_with_a_reason) {
         {open.get(), "projects", "{}", HC_NOT_FOUND, "`projects`"},
         {open.get(), "", "{}", HC_NOT_FOUND, "view"},
         {open.get(), "Project", "{}", HC_NOT_FOUND, "`Project`"},
-        {open.get(), "history", "{}", HC_NOT_FOUND, "`history`"},
+        {open.get(), "timeline", "{}", HC_NOT_FOUND, "`timeline`"},
         {open.get(), "project", "", HC_BAD_ARGUMENT, "JSON"},
         {open.get(), "outline", "{\"a\":", HC_BAD_ARGUMENT, "JSON"},
         {open.get(), "project", "[]", HC_BAD_ARGUMENT, "`args`"},

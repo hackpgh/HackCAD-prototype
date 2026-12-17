@@ -69,9 +69,20 @@ std::variant<Applied, Refusal> with_feature(const Model &before, const std::stri
     return unknown("feature", id);
 }
 
-/** Adds a feature at the end of the part with the place `i` in `result`. */
+/**
+ * Adds a feature to the part with the place `i` in `result`: at the rollback bar, which then stands after it (R-HIST-008 C3), or at
+ * the end when the bar is there.
+ */
 inline void append(Applied &result, std::size_t i, Feature feature) {
-    replace(result.model.parts[i], [&](Part &part) { part.features.push_back(std::make_shared<const Feature>(std::move(feature))); });
+    replace(result.model.parts[i], [&](Part &part) {
+        auto added = std::make_shared<const Feature>(std::move(feature));
+        if (!part.marker) {
+            part.features.push_back(std::move(added));
+            return;
+        }
+        part.features.insert(part.features.begin() + static_cast<std::ptrdiff_t>(*part.marker), std::move(added));
+        ++*part.marker;
+    });
 }
 
 } // namespace core::project_commands

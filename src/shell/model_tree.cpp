@@ -4,11 +4,8 @@
 #include "screen_part.h"
 
 #include <QEvent>
-#include <QHBoxLayout>
-#include <QKeyEvent>
 #include <QLabel>
 #include <QScopedValueRollback>
-#include <QScrollBar>
 #include <QSet>
 #include <QSignalBlocker>
 #include <QTimer>
@@ -223,104 +220,4 @@ void ModelTree::select() {
             take(row->child(i));
     }
     m_selection.set(std::move(items));
-}
-
-Timeline::Timeline(Project &project, Selection &selection, QWidget *parent)
-    : QWidget(parent), m_project(project), m_selection(selection), m_view(new QScrollArea), m_bar(new QWidget) {
-    nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E11"), tr("History timeline"));
-    auto *layout = new QHBoxLayout(this);
-    setScaledMargins(*layout, 8, 2, 8, 2);
-    auto *heading = new QLabel(tr("History"));
-    auto bold = heading->font();
-    bold.setBold(true);
-    heading->setFont(bold);
-    layout->addWidget(heading);
-    m_view->setFrameShape(QFrame::NoFrame);
-    m_view->setWidgetResizable(true);
-    m_view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff); // the last step is kept in view, and Tab reaches all others
-    m_view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    m_view->setFocusPolicy(Qt::NoFocus);
-    auto *steps = new QWidget;
-    m_row = new QHBoxLayout(steps);
-    m_row->setContentsMargins(0, 0, 0, 0);
-    setScaledSpacing(*m_row, 4);
-    m_bar->setObjectName(QStringLiteral("rollbackBar"));
-    setScaledFixedSize(*m_bar, {4, 22});
-    m_bar->setBackgroundRole(QPalette::Highlight);
-    m_bar->setAutoFillBackground(true);
-    addScaledSpace(*m_row, 8);
-    m_row->addWidget(m_bar);
-    m_row->addStretch();
-    m_view->setWidget(steps);
-    layout->addWidget(m_view, 1);
-    whenScaled(*this, [this] { setFixedHeight(scaled(36)); });
-    connect(&project, &Project::changed, this, &Timeline::showSteps);
-    connect(&selection, &Selection::changed, this, &Timeline::showSelection);
-    showSteps();
-}
-
-void Timeline::showSteps() {
-    QStringList shown;
-    for (const auto &part : m_project.parts())
-        for (const auto &feature : part.features)
-            shown << feature.id << feature.name;
-    if (shown == m_shown)
-        return;
-    m_shown = shown;
-    m_sketches.clear();
-    for (auto *step : std::exchange(m_steps, {})) {
-        step->hide();
-        step->setParent(nullptr);
-        step->deleteLater();
-    }
-    int at = 0;
-    for (const auto &part : m_project.parts())
-        for (const auto &feature : part.features) {
-            auto *step = new StepButton(feature.name, tr("%1 in %2").arg(feature.name, part.name));
-            step->setObjectName(QStringLiteral("step-") + feature.id);
-            if (feature.type == QLatin1String("sketch")) {
-                m_sketches << feature.id;
-                step->installEventFilter(this);
-            }
-            connect(step, &QToolButton::clicked, this, [this, id = feature.id, in = part.id] {
-                emit partChosen(in);
-                m_selection.set({bodyOf(id)});
-                showSelection(); // a second click unchecks the button but changes no selection
-            });
-            m_row->insertWidget(at++, step);
-            m_steps[feature.id] = step;
-        }
-    showMarks(m_marks);
-    showSelection();
-    QTimer::singleShot(0, m_bar, [this] { m_view->ensureWidgetVisible(m_bar); });
-}
-
-void Timeline::showSelection() {
-    for (auto it = m_steps.cbegin(); it != m_steps.cend(); ++it)
-        it.value()->setChecked(it.key() == m_open || m_selection.contains(bodyOf(it.key())));
-}
-
-void Timeline::showMarks(const StepMarks &marks) {
-    m_marks = marks;
-    for (auto it = m_steps.cbegin(); it != m_steps.cend(); ++it) {
-        const auto mark = marks.constFind(it.key());
-        it.value()->setMark(mark == marks.constEnd() ? std::nullopt : std::optional(*mark));
-    }
-}
-
-void Timeline::showOpen(const QString &sketch) {
-    m_open = sketch;
-    showSelection();
-}
-
-/** Opens a sketch that is double-clicked. Enter does so as well, because Space chooses a step. */
-bool Timeline::eventFilter(QObject *object, QEvent *event) {
-    const bool twice = event->type() == QEvent::MouseButtonDblClick;
-    const bool enter = event->type() == QEvent::KeyPress
-                       && (static_cast<QKeyEvent *>(event)->key() == Qt::Key_Return || static_cast<QKeyEvent *>(event)->key() == Qt::Key_Enter);
-    if (!twice && !enter)
-        return QWidget::eventFilter(object, event);
-    const auto id = object->objectName().mid(int(qstrlen("step-")));
-    QTimer::singleShot(0, this, [this, id] { emit openWanted(id); });
-    return true;
 }

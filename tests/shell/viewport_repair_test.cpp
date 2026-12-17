@@ -36,6 +36,7 @@ private slots:
     void aShapeKeepsItsForm();
     void theKeysAreEnough();
     void aFailedStep();
+    void suppressSkipsIt();
     void itGoesWhenSomethingElseStarts();
     void theViewShowsWhereItWas();
     void aCandidateIsOutlined();
@@ -241,13 +242,30 @@ void ViewportRepairTest::aFailedStep() {
     QCOMPARE(on.text(u"DLG-MODEL-01.E1"_s), u"Extrude 1 could not be built"_s);
     QVERIFY(on.text(u"DLG-MODEL-01.E2"_s).contains(u"distance"_s));
     QVERIFY(!on.card().findChild<QWidget *>(u"DLG-MODEL-01.E7"_s)->isVisible());
-    for (const auto *name : {"DLG-MODEL-01.E4", "DLG-MODEL-01.E5"}) { // they say why not
-        const auto *button = on.find(QString::fromLatin1(name));
-        QVERIFY(!button->isEnabled() && !button->toolTip().isEmpty());
-    }
+    const auto *edit = on.find(u"DLG-MODEL-01.E4"_s); // it says why not
+    QVERIFY(!edit->isEnabled() && !edit->toolTip().isEmpty());
+    const auto *suppress = on.find(u"DLG-MODEL-01.E5"_s);
+    QVERIFY(suppress->isEnabled() && suppress->toolTip().contains(u"Extrude 1"_s));
     on.press(u"DLG-MODEL-01.E6"_s);
     QVERIFY(!on.card().isVisible());
     QVERIFY(on.window.findChild<RebuildMode *>()->state().toFix.isEmpty());
+}
+
+// DLG-MODEL-01.E5: Suppress skips the step, as one change, and the card goes as there is nothing left to fix.
+void ViewportRepairTest::suppressSkipsIt() {
+    Broken on([](Project &project) {
+        return runCommand(project, "create_part", R"({"name":"Lid"})") && runCommand(project, "add_parameter", R"({"name":"lid","formula":"10 mm"})") &&
+               runCommand(project, "add_extrude", R"({"part":"part-1","width":40.37,"depth":20,"distance":"lid"})") &&
+               runCommand(project, "edit_parameter", R"({"parameter":"parameter-1","formula":"-5 mm"})");
+    });
+    on.window.findChild<QPushButton *>(u"fixStep"_s)->click();
+    on.settle();
+    on.press(u"DLG-MODEL-01.E5"_s);
+    on.settle();
+    QVERIFY(!on.card().isVisible());
+    QVERIFY(on.window.findChild<RebuildMode *>()->state().toFix.isEmpty());
+    const auto history = on.project.query(u"history"_s, "{}").value_or(QByteArray());
+    QVERIFY2(history.contains(R"("suppressed":true)"), history.constData());
 }
 
 // DLG-MODEL-01.I1 and I3

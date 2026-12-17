@@ -7,13 +7,13 @@ target_include_directories(crash_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
 add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp core/document_log_test.cpp core/document_walk_test.cpp
-    core/document_work.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/params.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
+    core/document_work.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/params.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
-    core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp
+    core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/history_test.cpp
     core/model_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
     core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/examples/all.h core/examples/attach.h core/examples/example.h
-    core/examples/extrude.h core/examples/params.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
+    core/examples/extrude.h core/examples/history.h core/examples/params.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
     core/sketch_corners_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
@@ -104,6 +104,9 @@ if(HACKCAD_BUILD_SHELL)
     add_executable(workspaces_test shell/model.h shell/workspaces_test.cpp)
     target_link_libraries(workspaces_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(workspaces_test)
+    add_executable(timeline_test shell/model.h shell/timeline_test.cpp)
+    target_link_libraries(timeline_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(timeline_test)
     add_executable(tool_bar_test shell/model.h shell/tool_bar_test.cpp)
     target_link_libraries(tool_bar_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(tool_bar_test)

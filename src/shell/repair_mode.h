@@ -64,6 +64,7 @@ private:
     void pick(bool on);
     void accept();
     void letGo();
+    void suppress();
     void edit();
     void take(const render::Hit &hit);
     bool replace(const QJsonObject &target);

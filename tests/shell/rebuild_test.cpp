@@ -5,6 +5,7 @@
 
 #include "left_behind.h"
 #include "model_tree.h"
+#include "timeline.h"
 #include "rebuild_mode.h"
 #include "rebuild_state.h"
 #include "start_window.h"
@@ -67,7 +68,14 @@ struct App {
         auto *item = find<QTreeWidget>(u"parts"_s)->topLevelItem(part);
         return step < 0 ? item : item->child(step);
     }
-    QToolButton *step(const char *id) const { return find<QToolButton>(u"step-"_s + QLatin1StringView(id)); }
+    // The button of a step, with its part brought to the timeline, which shows one part at a time.
+    QToolButton *step(const char *id) const {
+        const auto name = u"step-"_s + QLatin1StringView(id);
+        auto *timeline = find<Timeline>(u"SCR-SHELL-02.E11"_s);
+        for (int part = 1; part <= 3 && !find<QToolButton>(name); ++part)
+            timeline->showPart(u"part-"_s + QString::number(part));
+        return find<QToolButton>(name);
+    }
 };
 
 // Holds every step that is computed until release(), which also happens at the end of the test.

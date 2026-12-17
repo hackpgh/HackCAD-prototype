@@ -32,6 +32,7 @@
         { "$ref": "#/$defs/command:hide_rules" },
         { "$ref": "#/$defs/command:lock_position" },
         { "$ref": "#/$defs/command:move_parameter" },
+        { "$ref": "#/$defs/command:move_steps" },
         { "$ref": "#/$defs/command:paste_parameters" },
         { "$ref": "#/$defs/command:place_label" },
         { "$ref": "#/$defs/command:project_edges" },
@@ -42,11 +43,13 @@
         { "$ref": "#/$defs/command:rename_parameter" },
         { "$ref": "#/$defs/command:rename_part" },
         { "$ref": "#/$defs/command:restate_rule" },
+        { "$ref": "#/$defs/command:roll_back" },
         { "$ref": "#/$defs/command:set_construction" },
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" },
+        { "$ref": "#/$defs/command:suppress_steps" },
         { "$ref": "#/$defs/command:use_parameter" }
       ]
     },
@@ -485,6 +488,48 @@
           "required": ["feature"],
           "additionalProperties": false,
           "properties": { "feature": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+
+    "command:roll_back": {
+      "description": "Puts the rollback bar of a part after a step, before the first one (`start`) or at the end (`end`); only the steps before it are built, and new steps go in at it (R-HIST-008).",
+      "properties": {
+        "type": { "const": "roll_back" },
+        "args": {
+          "type": "object",
+          "required": ["part", "at"],
+          "additionalProperties": false,
+          "properties": { "part": { "$ref": "#/$defs/id" }, "at": { "description": "`start`, `end` or the ID of the step that it follows.", "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+
+    "command:suppress_steps": {
+      "description": "Switches steps off or on again; they keep all their settings (R-HIST-009 C3). One undo step for all.",
+      "properties": {
+        "type": { "const": "suppress_steps" },
+        "args": {
+          "type": "object",
+          "required": ["features", "suppressed"],
+          "additionalProperties": false,
+          "properties": { "features": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "suppressed": { "type": "boolean" } }
+        }
+      }
+    },
+
+    "command:move_steps": {
+      "description": "Moves steps of one part, in their order, before another step or to the end. Refused when a step would come before one that it needs (R-HIST-009 C2). One undo step for all.",
+      "properties": {
+        "type": { "const": "move_steps" },
+        "args": {
+          "type": "object",
+          "required": ["features"],
+          "additionalProperties": false,
+          "properties": {
+            "features": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "before": { "description": "The step that they go before; the end of the part when missing.", "$ref": "#/$defs/id" }
+          }
         }
       }
     },
@@ -949,7 +994,8 @@
               "id": { "$ref": "#/$defs/id" },
               "name": { "$ref": "#/$defs/name" },
               "features": { "type": "array", "items": { "$ref": "#/$defs/feature" } },
-              "stock": { "description": "What it is made from. Missing when none is chosen.", "$ref": "#/$defs/source" }
+              "stock": { "description": "What it is made from. Missing when none is chosen.", "$ref": "#/$defs/source" },
+              "historyMarker": { "description": "Where the rollback bar stands: how many of the features are built, fewer than all. Missing when it stands at the end.", "type": "integer", "minimum": 0, "maximum": 1000000 }
             }
           }
         },
@@ -970,7 +1016,8 @@
           "description": "The formulas of those `params` that have one, by name; `params` then has the last length that fitted. Missing when there are none.",
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/typed_formula" }
-        }
+        },
+        "suppressed": { "description": "Switched off: kept, and not built. Missing when it is on.", "type": "boolean" }
       }
     },
     "typed_formula": {
@@ -1433,6 +1480,73 @@
         "face": { "$ref": "#/$defs/face_name" },
         "flat": { "type": "boolean" }
       }
+    },
+    "query:history": { "description": "The arguments of the view `history` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:history": {
+      "description": "What hc_query() gives for `history`: the steps of each part in their order, with where the rollback bar stands, what each needs (R-HIST-009 C1) and its key value (R-HIST-008 C1).",
+      "type": "object",
+      "required": ["parts"],
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "marker", "steps"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "marker": { "description": "How many steps are built: the number of the steps when the bar stands at the end.", "type": "integer", "minimum": 0 },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "type", "name", "needs"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": { "$ref": "#/$defs/id" },
+                    "type": { "type": "string" },
+                    "name": { "type": "string" },
+                    "suppressed": { "description": "Present and true when it is switched off.", "type": "boolean" },
+                    "free": { "description": "Present and true for a sketch that is not fully defined (R-HIST-008 C7).", "type": "boolean" },
+                    "value": {
+                      "description": "Its key value; missing for a step without one.",
+                      "type": "object",
+                      "required": ["name", "mm"],
+                      "additionalProperties": false,
+                      "properties": { "name": { "type": "string" }, "mm": { "type": "number" }, "formula": { "type": "string" } }
+                    },
+                    "needs": {
+                      "description": "The steps that it needs, before it in the part, with what it takes from each: `sketch`, `plane`, `face`, `edge`, `body`.",
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "what"],
+                        "additionalProperties": false,
+                        "properties": { "id": { "$ref": "#/$defs/id" }, "what": { "type": "string" } }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "query:history_move": {
+      "description": "The arguments of the view `history_move` of hc_query(): those of the command move_steps.",
+      "type": "object",
+      "required": ["features"],
+      "additionalProperties": false,
+      "properties": { "features": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "before": { "$ref": "#/$defs/id" } }
+    },
+    "view:history_move": {
+      "description": "What hc_query() gives for `history_move`: whether move_steps would take the move, and why not.",
+      "type": "object",
+      "required": ["allowed"],
+      "additionalProperties": false,
+      "properties": { "allowed": { "type": "boolean" }, "reason": { "type": "string" } }
     },
     "query:matching_regions": {
       "description": "The arguments of the view `matching_regions` of hc_query(): a sketch and the name of one of its regions.",

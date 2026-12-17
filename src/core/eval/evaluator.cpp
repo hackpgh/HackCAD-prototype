@@ -69,12 +69,17 @@ class Run {
     /** Finds the parts that a step works on; why it cannot be computed when one is lost. */
     std::optional<kernel::Failure> find_picks(const Step &step, const std::shared_ptr<const Solid> &body,
                                               std::optional<naming::Index> &names, StepReport &now) const {
-        if (!body)
+        // A body that a step switched off has no shape: what it made is lost for that reason (R-HIST-009 C3, R-HIST-005 C8).
+        const bool switched_off = std::any_of(step.picks.begin(), step.picks.end(),
+                                              [&](const auto &reference) { return !off(reference.path).first.empty(); });
+        if (!body && !switched_off)
             return kernel::Failure{kernel::Error::bad_input, "There is no body before it."};
-        auto index = naming::Index::of(body->shape, {body, &body->faces});
-        if (!index)
-            return index.failure();
-        names.emplace(std::move(*index));
+        if (body) {
+            auto index = naming::Index::of(body->shape, {body, &body->faces});
+            if (!index)
+                return index.failure();
+            names.emplace(std::move(*index));
+        }
         std::size_t lost = 0, likely = 0;
         std::string reason;
         for (const auto &reference : step.picks) {
@@ -82,6 +87,8 @@ class Run {
             if (auto maker = off(reference.path); !maker.first.empty()) {
                 pick.outcome.maker = std::move(maker.first);
                 pick.outcome.reason = std::move(maker.second);
+            } else if (!names) {
+                pick.outcome.reason = "There is no body before it";
             } else {
                 auto outcome = how_.resolve(*names, reference);
                 if (!outcome)

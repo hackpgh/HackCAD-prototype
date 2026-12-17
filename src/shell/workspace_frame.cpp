@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "library_rail.h"
 #include "model_tree.h"
+#include "timeline.h"
 #include "screen_part.h"
 #include "short_label.h"
 #include "side_panel.h"
@@ -92,6 +93,7 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
 
     m_timeline = new Timeline(project, selection);
     layout->addWidget(m_timeline);
+    connect(m_tree, &ModelTree::partChosen, m_timeline, &Timeline::showPart); // the timeline shows the part chosen in the tree
 
     makeKeys();
     m_aboveView = middle;

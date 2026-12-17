@@ -57,9 +57,22 @@ Outcome rename_feature(const Model &before, const json::Value &args) {
 
 /** Deletes one feature. */
 Outcome delete_feature(const Model &before, const json::Value &args) {
-    return with_feature(before, text(args, "feature"), [](Applied &, auto &features, std::size_t i) {
-        features.erase(features.begin() + static_cast<std::ptrdiff_t>(i));
-    });
+    const auto &id = text(args, "feature");
+    for (std::size_t p = 0; p < before.parts.size(); ++p) {
+        const auto i = place(before.parts[p]->features, id);
+        if (i == before.parts[p]->features.size())
+            continue;
+        Applied result{before, before.parts[p]->features[i]->name};
+        replace(result.model.parts[p], [&](Part &part) {
+            part.features.erase(part.features.begin() + static_cast<std::ptrdiff_t>(i));
+            if (part.marker && i < *part.marker)
+                --*part.marker; // the bar stays after the same step (R-HIST-008 C3)
+            if (part.marker && *part.marker >= part.features.size())
+                part.marker.reset();
+        });
+        return result;
+    }
+    return unknown("feature", id);
 }
 
 /** Adds a datum plane to a part. */

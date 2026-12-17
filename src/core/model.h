@@ -9,6 +9,7 @@
 #include "core/refusal.h"
 #include "core/units.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
@@ -35,6 +36,8 @@ struct Feature {
      * last one that a body could have; the formula decides (R-PRM-003 C7).
      */
     json::Object formulas = {};
+    /** Switched off: kept with all its settings, and passes on what it is given (R-HIST-009 C3). */
+    bool suppressed = false;
 };
 
 /** A value with a name, which formulas use (M-PARAM-1, R-PRM-001). */
@@ -71,6 +74,11 @@ struct Part {
     std::vector<std::shared_ptr<const Feature>> features; ///< In the order they were added.
     json::Object unknown = {}; ///< As in Feature.
     std::shared_ptr<const Source> stock = {}; ///< What it is made from; null when none is chosen.
+    /**
+     * Where the rollback bar stands: how many of the features are built (R-HIST-008 C3). None when it stands at the end; never
+     * the number of the features.
+     */
+    std::optional<std::size_t> marker = {};
 };
 
 /**

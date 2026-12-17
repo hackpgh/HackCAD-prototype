@@ -212,6 +212,7 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
     connect(m_pick, &QPushButton::toggled, this, &RepairCard::pickWanted);
     connect(m_letGo, &QPushButton::clicked, this, &RepairCard::letGo);
     connect(m_edit, &QPushButton::clicked, this, &RepairCard::editWanted);
+    connect(m_suppress, &QPushButton::clicked, this, &RepairCard::suppressWanted);
     connect(m_undo, &QPushButton::clicked, this, &RepairCard::undoWanted);
     connect(m_close, &QToolButton::clicked, this, &RepairCard::closeWanted);
     hide();
@@ -235,7 +236,7 @@ void RepairCard::show(const RepairState &state, const QString &undo) {
     m_title->showText(isSketch ? tr("Check %1").arg(state.step.name) : tr("%1 could not be built").arg(state.step.name));
     setAccessibleName(m_title->text());
     allow(*m_edit, tr("Opens the sketch"), isSketch ? QString() : tr("Not built yet: changing a step after it was made. Undo takes the change back"));
-    allow(*m_suppress, {}, tr("Not built yet: switching a step off"));
+    allow(*m_suppress, tr("Skips %1 and builds the later steps").arg(state.step.name), {});
     allow(*m_undo, tr("Takes back: %1").arg(undo), undo.isEmpty() ? tr("There is nothing to take back") : QString());
     {
         const QSignalBlocker quiet(m_parts);

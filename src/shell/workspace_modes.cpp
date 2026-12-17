@@ -3,6 +3,7 @@
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
 #include "bottom_view.h"
 #include "extrude_mode.h"
+#include "history_mode.h"
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
 #include "rebuild_mode.h"
@@ -17,6 +18,7 @@ void buildModes(const ModeHost &host) {
     new RepairMode(host, *new RebuildMode(host));
     new ExtrudeMode(host);
     new BottomView(host.viewport);
+    new HistoryMode(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

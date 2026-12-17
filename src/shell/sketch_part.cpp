@@ -3,6 +3,7 @@
 #include "corners_panel.h"
 #include "mark_toggle.h"
 #include "model_tree.h"
+#include "timeline.h"
 #include "rule_list.h"
 #include "settings.h"
 #include "sketch_bar.h"

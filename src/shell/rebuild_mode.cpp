@@ -2,6 +2,7 @@
 
 #include "interface_scale.h"
 #include "model_tree.h"
+#include "timeline.h"
 #include "project.h"
 #include "screen_part.h"
 #include "viewport.h"

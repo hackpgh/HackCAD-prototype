@@ -163,6 +163,8 @@ void read_extrude(Step &step, const core::Feature &feature, const core::Model &m
     const auto drawing = core::attach::feature_of(model, *sketch_id);
     if (!drawing || drawing->type != "sketch")
         return refuse(step, kernel::Error::lost_reference, "There is no sketch " + *sketch_id + ".");
+    if (drawing->suppressed)
+        return refuse(step, kernel::Error::lost_reference, drawing->name + " is suppressed."); // R-HIST-009 C3
     take_regions(step, feature, *drawing);
     take_plane(step, model, *drawing);
     if (step.references["operation"] != "new_body") {

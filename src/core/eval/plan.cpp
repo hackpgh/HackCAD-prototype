@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstddef>
 #include <cstdio>
 #include <functional>
 #include <set>
@@ -92,12 +93,16 @@ Plan plan_of(const core::Model &model, std::string_view only) {
     };
     const auto &types = registry();
     for (const auto &part : model.parts)
-        for (const auto &feature : part->features) {
+        for (std::size_t i = 0; i < part->features.size(); ++i) {
+            if (part->marker && i >= *part->marker)
+                break; // after the rollback bar (R-HIST-008 C3)
+            const auto &feature = part->features[i];
             const auto type = types.find(feature->type);
             if (type == types.end())
                 continue;
             const auto &how = type->second;
             Step step{feature->id, feature->name, feature->type, {}, {}};
+            step.suppressed = feature->suppressed;
             for (const auto &name : how.sizes)
                 add_length(step, *feature, *part, names_of, name,
                            std::find(how.either_way.begin(), how.either_way.end(), name) != how.either_way.end());

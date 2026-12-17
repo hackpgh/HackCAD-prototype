@@ -114,7 +114,8 @@ Changes compare(const Model &before, const Model &after) {
             result.added.push_back(item.entity);
             continue;
         }
-        if (item.part ? (item.part->name != found->second.part->name || item.part->stock != found->second.part->stock) : item.feature != found->second.feature)
+        if (item.part ? (item.part->name != found->second.part->name || item.part->stock != found->second.part->stock ||
+                         item.part->marker != found->second.part->marker) : item.feature != found->second.feature)
             result.changed.push_back(item.entity);
         old.erase(found);
     }
@@ -158,11 +159,15 @@ json::Value to_json(const Model &model) {
             json::Object known{{"id", {feature->id}}, {"type", {feature->type}}, {"name", {feature->name}}, {"params", {feature->params}}};
             if (!feature->formulas.empty())
                 known.emplace("formulas", json::Value{feature->formulas});
+            if (feature->suppressed)
+                known.emplace("suppressed", json::Value{true});
             features.push_back(with(feature->unknown, std::move(known)));
         }
         json::Object known{{"id", {part->id}}, {"name", {part->name}}, {"features", {std::move(features)}}};
         if (part->stock)
             known.emplace("stock", source_to_json(*part->stock));
+        if (part->marker)
+            known.emplace("historyMarker", json::Value{static_cast<double>(*part->marker)});
         parts.push_back(with(part->unknown, std::move(known)));
     }
     json::Object known{{"lastNumbers", {std::move(last_numbers)}}, {"parts", {std::move(parts)}}};
@@ -224,7 +229,7 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
     std::set<std::string> seen;
     std::size_t place = 0;
     for (const auto &part_value : *document.member("parts")->as<json::Array>()) {
-        Part part{text(part_value, "id"), text(part_value, "name"), {}, without(part_value, {"id", "name", "features", "stock"})};
+        Part part{text(part_value, "id"), text(part_value, "name"), {}, without(part_value, {"id", "name", "features", "stock", "historyMarker"})};
         if (const auto *stock = part_value.member("stock"))
             part.stock = read_source(*stock);
         if (!was_given(part.id, "part", model) || !seen.insert(part.id).second)
@@ -232,9 +237,11 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         for (const auto &value : *part_value.member("features")->as<json::Array>()) {
             Feature feature{text(value, "id"), text(value, "type"), text(value, "name"),
                             *value.member("params")->as<json::Object>(),
-                            without(value, {"id", "type", "name", "params", "formulas"})};
+                            without(value, {"id", "type", "name", "params", "formulas", "suppressed"})};
             if (const auto *formulas = value.member("formulas"))
                 feature.formulas = *formulas->as<json::Object>();
+            if (const auto *suppressed = value.member("suppressed"))
+                feature.suppressed = *suppressed->as<bool>();
             const auto *rule = schema::definition("feature:" + feature.type); // none for a type from a newer HackCAD
             if (rule)
                 if (auto problem = schema::check(value, *rule, "parts[" + std::to_string(place) + "]." + feature.id))
@@ -242,6 +249,12 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
             if ((rule && !was_given(feature.id, feature.type, model)) || !seen.insert(feature.id).second)
                 return Refusal{"`id` of a feature is used twice or does not fit `lastNumbers`: " + feature.id};
             part.features.push_back(std::make_shared<const Feature>(std::move(feature)));
+        }
+        if (const auto *marker = part_value.member("historyMarker")) {
+            const auto count = static_cast<std::size_t>(*marker->as<double>());
+            if (count >= part.features.size())
+                return Refusal{"`historyMarker` of the part " + part.id + " is not below the number of its features."};
+            part.marker = count;
         }
         model.parts.push_back(std::make_shared<const Part>(std::move(part)));
         ++place;

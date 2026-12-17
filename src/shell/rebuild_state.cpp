@@ -135,7 +135,7 @@ RebuildState readRebuildState(const QByteArray &view) {
             } else if (state == QLatin1String("check")) {
                 check(part, {.id = id, .name = name, .reason = sentence(reason), .advice = {}});
             } else if (state == QLatin1String("suppressed")) {
-                mark(id, Kind::Suppressed, text("Suppressed: the model is built without it"));
+                mark(id, Kind::Suppressed, text("Suppressed · right-click to switch on"));
             }
         }
     }

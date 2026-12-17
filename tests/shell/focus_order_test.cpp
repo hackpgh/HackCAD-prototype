@@ -4,6 +4,7 @@
 #include "mark_toggle.h"
 #include "model.h"
 #include "model_tree.h"
+#include "timeline.h"
 #include "parameters_panel.h"
 #include "rule_list.h"
 #include "sketch_bar.h"
