@@ -37,16 +37,19 @@ flowchart TD
 | `start_screen.h`, `cards.h`, `pictures.h` | The start screen, its cards, and the pictures on them, drawn by code in the colours of the theme |
 | `project_files.h` | `ProjectFiles`: everything that replaces or closes the open project, with its questions |
 | `project_name.h` | Which names a project may have |
-| `workspace_frame.h` | `WorkspaceFrame`: the tabs, the regions, and the shortcuts between them |
+| `workspace_frame.h` | `WorkspaceFrame`: the regions, and the shortcuts between them |
+| `workspace_tabs.h` | `WorkspaceTabs` and `WorkspaceSwitch`: the workspace tabs, their shortcuts Ctrl+1 to Ctrl+5, and the camera place each workspace keeps |
+| `type_chip.h`, `library_rail.h` | `TypeChip`: the project type button and its menu, with "Show all tools" and "Tool sets…". `LibraryRail`: the shelves of the type or tool set |
 | `workspace_mode.h`, `workspace_mode.cpp` | `WorkspaceMode`, the [interface of a mode](#modes), and `WorkspaceModes`, the list that the frame and the window ask |
 | `workspace_modes.cpp` | `buildModes()`: the one place that lists the modes of the window, one line each |
 | `sketch_part.h`, `parameters_mode.h` | The modes that exist: the sketch (with its bar, banner, marks and rule list) and the parameters panel |
+| `model_selection_mode.h` | `ModelSelectionMode`: what the hint and the properties say when no other mode does, the active tool and the selection. It joins last and stays last |
 | `side_panel.h` | `PanelArea`: the panels, their widths, and the rails below 1440 px |
 | `model_tree.h` | The model tree and the history timeline. Both show and change the selection |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
 | `tool_button.h` | A button for a tool, and the header of a group |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
-| `sketch_tools.h`, `sketch_shape.h`, `sketch_values.h`, `sketch_glyphs.h`, `sketch_picks.h` | [Drawing in a sketch](sketch-drawing.md): the tools, the fields, the signs of rules, selecting and dragging |
+| `sketch_tools.h`, `sketch_shape.h`, `sketch_values.h`, `floating_card.h`, `sketch_glyphs.h`, `sketch_picks.h` | [Drawing in a sketch](sketch-drawing.md): the tools, the fields, the signs of rules, selecting and dragging |
 | `sketch_rules.h`, `sketch_rule_kinds.h`, `sketch_marks.h`, `sketch_sizes.h`, `sketch_constrain.h`, `rule_list.h`, `rule_picker.h`, `mark_toggle.h` | [Rules of a sketch](sketch-rules.md): the list, the marks and their filter, the picker |
 | `sketch_placement.h`, `sketch_mode.h`, `sketch_canvas.h`, `sketch_bar.h`, `sketch_offer.h` | [Sketches](sketches.md): choosing a place, the open sketch, its toolbar, the pop-over |
 | `command_search.h`, `search_index.h` | The command search, and what it finds in which order. `setMore()` adds what is no tool of the project, such as the rules while a sketch is open |
@@ -242,7 +245,7 @@ without it. A mode with another owner, as in a test, may outlive the window: the
 **Tab order (R-APP-025.C2).** `WorkspaceFrame::arrangeFocus()` sets it after the modes are built and whenever they or the panels change: the toolbar or the bar of the open mode, the tree, what is above the view, the view, what a mode put after the hint (the mark filter), the properties and what a mode put into them (the rule list), what lies over the view (the parameters panel), the timeline. It goes by the layout each part was built into, so a mode does nothing for its place; inside a part the order is its own. `focus_order_test` walks it.
 
 **To add a mode** (such as #18, the history timeline, extrude or measure): write its class in files of its own, override what it has to say, and add
-`new XMode(host);` to `buildModes()` in `workspace_modes.cpp`. The order there is the order in which modes win. Neither `workspace_frame.cpp` nor
+`new XMode(host);` to `buildModes()` in `workspace_modes.cpp`. The order there is the order in which modes win. `ModelSelectionMode` joins with `joinLast()`, so it stays behind every mode that joins after it, also one of a test. Neither `workspace_frame.cpp` nor
 `start_window.cpp` changes. `workspace_modes_test` shows a mode of the kind with fakes; `frame_texts_test` fixes what the three places say in each state.
 
 ## A field for a value
