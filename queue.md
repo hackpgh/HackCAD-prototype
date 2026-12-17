@@ -1732,11 +1732,11 @@ entries:
   - seq: 193
     issue: 222
     action: implement
-    state: waiting
+    state: in-progress
     run: vibe-20261214-013149
     queued: 2026-12-17T08:46:27Z
     queued-by: agent:code-auditor
-    started:
+    started: 2026-12-17T13:06:25Z
     finished:
   - seq: 194
     issue: 225
