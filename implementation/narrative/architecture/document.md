@@ -177,11 +177,43 @@ flowchart LR
 
 **To add a command:** describe it in `hc_schema.json` as `command:<type>` and name it in the list under `command`; write its
 function in its module and add it to that module's table `commands()`; add an example to the module's file in `tests/core/examples/`,
-and the type to the random test in `document_test.cpp`. The tests of the schema and the random test fail until all of this is done.
+and a change that makes it to the module's file in `tests/core/walks/`. The tests of the schema and the random walk fail until all of this is done.
 
 **To add a module** (a new feature such as Hole or Fillet): write its own `commands()` (and `views()` if it has any) in its own files,
-add them to `hackcad_core` in `CMakeLists.txt`, give it one line in `modules.cpp`, and its examples one file in `tests/core/examples/`
-with one line in `all.h`. It leaves `commands.cpp`, `queries.cpp`, `schema_test.cpp` and `query_test.cpp` alone.
+add them to `hackcad_core` in `CMakeLists.txt`, give it one line in `modules.cpp`, its examples one file in `tests/core/examples/`
+and its changes for the random walk one file in `tests/core/walks/`, each with one line in its folder's `all.h`, and the files to `core_tests`
+in `tests/CMakeLists.txt`. It leaves `commands.cpp`, `queries.cpp`, `schema_test.cpp`, `query_test.cpp` and the tests of the document alone.
+
+## The tests of the document
+
+The document store is tested in three files of `tests/core/` (#187), which share `document_work.h` (the text of a document, a command that
+must succeed, the reason of a refusal, the document of R-APP-001 TC-1, the members of an event):
+
+| File | Tests |
+|---|---|
+| `document_log_test.cpp` | the log replays (R-APP-001 TC-1), refused commands change nothing (TC-2), the redo list and groups (R-APP-002 TC-2), IDs after a deletion (A-DOC-1 K5), snapshots |
+| `document_events_test.cpp` | events and previews (R-APP-001 TC-3), the events of undo and redo |
+| `document_walk_test.cpp` | `five_hundred_mixed_changes_there_and_back` (R-APP-002 TC-1), `every_example_there_and_back` |
+
+**The random walk** makes 500 commands from seed 1, undoes them all, redoes them all and replays the log, comparing the document after each
+step, and fails when a registered command was never made. `walks::Walker` (`tests/core/walks/walk.h`) makes one command a step from what
+each module offers in its file of `tests/core/walks/` (`project.h`, `extrude.h`, `attach.h`, `sketch.h`, `params.h`, listed in `walks/all.h`):
+
+- changes of the document as a whole, taken one step in six (the parameters);
+- changes of a part on a wheel of places `0, 1, 2 …` that chance turns; a place is a change of the part (rename it, add a plane, a block, a
+  sketch, set the stock), of one of its features (delete or rename it), or the change a feature makes of itself by its type (`own`: a
+  sketch takes the next of its eight changes in turn, a block a new distance, a plane a new name). A new change takes the next free place;
+  a gap or a place taken twice throws;
+- changes at steps of their own whatever chance says (groups of parameters, sizes that share one, changes of rules and circles);
+- changes that wait for their turn and then take the place of the command chance chose (after step 300, the attach module projects an
+  edge into a sketch, gives it another source and sets it free).
+
+A new feature whose commands are on features of a new type adds its `own` change and takes no place. The walk makes the same 500 commands
+and the same 501 documents as the single function it replaced: compared byte for byte when it was split.
+
+**Every example there and back** runs each module's examples in a new document, undoes them one by one to the empty document, redoes
+them and replays the log, comparing the text after each. A new command is covered by undo, redo and replay as soon as it has its example,
+before the random walk makes it.
 
 **A command or view of a sketch** reads its arguments with the helpers of `src/core/sketch/args.h` (namespace `core::sketch_args`):
 `text`, `names_in`, `point_of`, `pair`, `problem`, and the types `Outcome` and `Changed`; the commands of `src/core/project_commands.cpp` and the

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.19 | 2026-12-16 | `ARCH.1` | A-TEST-1 as built: the tests of the document store in three files and a random walk with one file of changes per module (#187) |
 | 0.10.18 | 2026-12-16 | `ARCH.1` | Each core module offers its commands and views as tables, joined from the list of modules (#186) |
 | 0.10.17 | 2026-12-16 | `ARCH.1` | As built (#180): the commands and views of sketches share their argument helpers and their opening; A-DOC-1 and A-API-1 say so |
 | 0.10.16 | 2026-12-16 | `ARCH.1` | as built (#184): A-TEST-1 names the shared test fixtures that replace helper code copied between tests |
