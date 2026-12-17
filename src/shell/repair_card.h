@@ -4,12 +4,12 @@
  */
 #pragma once
 
+#include "floating_card.h"
 #include "repair_state.h"
 
 #include <QFrame>
 #include <QPointer>
 #include <QList>
-#include <QMouseEvent>
 #include <QRect>
 #include <QSize>
 #include <QString>
@@ -52,7 +52,7 @@ private:
  * The error coach, DLG-MODEL-01: the cause in plain words, what the step misses, one at a time, the closest match for it, and a button
  * for each way out. It is no window, so the view can still be turned.
  */
-class RepairCard : public QFrame {
+class RepairCard : public FloatingCard {
     Q_OBJECT
 public:
     /** A hidden card over a view. `needsWindow`: over a picture that is drawn into the view's own window. */
@@ -78,8 +78,6 @@ public:
     QSize sizeIn(const QSize &view, const QRect &corner = {});
     /** Takes the focus and says what it is about. */
     void enter();
-    /** Whether the focus is in it, or comes back here when the window is active again. */
-    bool isEntered() const;
 
 signals:
     /** Another missing part or candidate is in front. */
@@ -95,23 +93,21 @@ signals:
     void closeWanted();
 
 protected:
+    QList<QAbstractButton *> buttons() const override;
+    QColor lineColour() const override;
+    /** Left and Right go round the buttons, Up and Down through the candidates. */
+    bool arrowKey(int key) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
-    bool focusNextPrevChild(bool next) override;
     void changeEvent(QEvent *event) override;
-    void paintEvent(QPaintEvent *event) override;
-    void mousePressEvent(QMouseEvent *event) override { event->accept(); } // a click beside a button is none in the view
-    void mouseReleaseEvent(QMouseEvent *event) override { event->accept(); }
 
 private:
     void writePart();
     void colour();
-    void step(int by);
     void announce(const QString &text);
     void bringIntoView(QWidget *part);
     void arrange(int lines, bool isNarrow);
     int leastWidth() const;
     int heightIn(int width) const;
-    QList<QAbstractButton *> buttons() const;
 
     RepairState m_state;
     QLabel *m_sign;

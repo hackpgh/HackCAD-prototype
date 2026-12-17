@@ -107,7 +107,7 @@ public:
     /** Puts the focus into the first field. */
     void enter();
     /** Whether a field has the focus. */
-    bool isEntered() const;
+    bool isEntered() const override;
     /** Moves beside the pointer, inside the view; stays where it is while somebody types in it. */
     void follow(const QPointF &pointer);
 

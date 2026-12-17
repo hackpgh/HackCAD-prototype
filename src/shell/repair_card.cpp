@@ -12,7 +12,6 @@
 #include <QAccessibleAnnouncementEvent>
 #include <QEvent>
 #include <QHBoxLayout>
-#include <QKeyEvent>
 #include <QLabel>
 #include <QPainter>
 #include <QScrollBar>
@@ -114,7 +113,7 @@ void Pager::write() {
 QList<QAbstractButton *> Pager::buttons() const { return {m_previous, m_next}; }
 
 RepairCard::RepairCard(QWidget &view, bool needsWindow)
-    : QFrame(&view), m_sign(new QLabel), m_title(sentences(QLatin1StringView("DLG-MODEL-01.E1"), Qt::ElideMiddle)),
+    : FloatingCard(view, needsWindow, Edge::Line), m_sign(new QLabel), m_title(sentences(QLatin1StringView("DLG-MODEL-01.E1"), Qt::ElideMiddle)),
       m_cause(sentences(QLatin1StringView("DLG-MODEL-01.E2"), Qt::ElideRight)), m_what(sentences(QLatin1StringView("missingPart"), Qt::ElideMiddle)),
       m_match(sentences(QLatin1StringView("closestMatch"), Qt::ElideMiddle)),
       m_said(sentences(QLatin1StringView("repairSaid"), Qt::ElideRight)), m_close(new QToolButton),
@@ -124,14 +123,7 @@ RepairCard::RepairCard(QWidget &view, bool needsWindow)
       m_edit(button(QLatin1StringView("DLG-MODEL-01.E4"), tr("Edit"))), m_suppress(button(QLatin1StringView("DLG-MODEL-01.E5"), tr("Suppress"))),
       m_undo(button(QLatin1StringView("DLG-MODEL-01.E6"), tr("Undo last change"))) {
     nameScreenPart(*this, QLatin1StringView("DLG-MODEL-01"), tr("A step needs attention"));
-    if (needsWindow) {
-        setAttribute(Qt::WA_DontCreateNativeAncestors);
-        setAttribute(Qt::WA_NativeWindow);
-    }
-    setBackgroundRole(QPalette::Base);
-    setAutoFillBackground(true);
     m_title->setForegroundRole(QPalette::WindowText); // not that of the card, which colour() leaves alone
-    setCursor(Qt::ArrowCursor);
     m_parts->setObjectName(QStringLiteral("missingParts"));
     m_candidates->setObjectName(QStringLiteral("candidates"));
     m_close->setObjectName(QStringLiteral("closeRepair"));
@@ -256,7 +248,7 @@ void RepairCard::show(const RepairState &state, const QString &undo) {
     writePart();
     colour();
     update();
-    QFrame::show();
+    FloatingCard::show();
 }
 
 /** Writes what is known of the missing part in front. */
@@ -390,11 +382,6 @@ void RepairCard::enter() {
     announce(tr("%1. %2").arg(m_title->text(), m_cause->text()));
 }
 
-bool RepairCard::isEntered() const {
-    const auto *focus = window()->focusWidget();
-    return focus && isAncestorOf(focus);
-}
-
 /** Those that can be used now, in the order in which they are read. */
 QList<QAbstractButton *> RepairCard::buttons() const {
     QList<QAbstractButton *> all = m_parts->buttons() + m_candidates->buttons();
@@ -403,15 +390,12 @@ QList<QAbstractButton *> RepairCard::buttons() const {
     return all;
 }
 
-/** Moves the focus; a Mac leaves buttons out when Tab looks for the next control. */
-void RepairCard::step(int by) {
-    const auto all = buttons();
-    const auto i = all.indexOf(qobject_cast<QAbstractButton *>(window()->focusWidget()));
-    all[i < 0 ? 0 : (i + by + all.size()) % all.size()]->setFocus(Qt::TabFocusReason);
-}
+QColor RepairCard::lineColour() const { return m_state.step.failed ? wrongColour(palette()) : checkColour(palette()); }
 
-bool RepairCard::focusNextPrevChild(bool next) {
-    step(next ? 1 : -1);
+bool RepairCard::arrowKey(int key) {
+    if (key != Qt::Key_Up && key != Qt::Key_Down)
+        return FloatingCard::arrowKey(key);
+    m_candidates->step(key == Qt::Key_Down ? 1 : -1);
     return true;
 }
 
@@ -434,18 +418,7 @@ bool RepairCard::eventFilter(QObject *watched, QEvent *event) {
     }
     if (event->type() == QEvent::FocusIn && m_area->widget()->isAncestorOf(static_cast<QWidget *>(watched)))
         bringIntoView(static_cast<QWidget *>(watched));
-    if (event->type() == QEvent::KeyPress) {
-        const int key = static_cast<QKeyEvent *>(event)->key();
-        if (key == Qt::Key_Left || key == Qt::Key_Right) {
-            step(key == Qt::Key_Right ? 1 : -1);
-            return true;
-        }
-        if (key == Qt::Key_Up || key == Qt::Key_Down) {
-            m_candidates->step(key == Qt::Key_Down ? 1 : -1);
-            return true;
-        }
-    }
-    return QFrame::eventFilter(watched, event);
+    return FloatingCard::eventFilter(watched, event);
 }
 
 /** The sign and the title are in the colour of what they say; a label keeps its picture. */
@@ -461,14 +434,7 @@ void RepairCard::colour() {
 }
 
 void RepairCard::changeEvent(QEvent *event) {
-    QFrame::changeEvent(event);
+    FloatingCard::changeEvent(event);
     if (event->type() == QEvent::PaletteChange)
         QMetaObject::invokeMethod(this, &RepairCard::colour, Qt::QueuedConnection);
-}
-
-void RepairCard::paintEvent(QPaintEvent *) {
-    QPainter painter(this);
-    const int wide = scaled(2);
-    painter.setPen(QPen(m_state.step.failed ? wrongColour(palette()) : checkColour(palette()), wide, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
-    painter.drawRect(QRectF(rect()).adjusted(wide / 2.0, wide / 2.0, -wide / 2.0, -wide / 2.0));
 }

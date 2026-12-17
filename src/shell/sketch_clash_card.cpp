@@ -12,7 +12,6 @@
 #include <QEvent>
 #include <QFocusEvent>
 #include <QHBoxLayout>
-#include <QKeyEvent>
 #include <QLabel>
 #include <QMenu>
 #include <QPainter>
@@ -81,19 +80,12 @@ void SentenceButton::paintEvent(QPaintEvent *) {
 }
 
 SketchClashCard::SketchClashCard(SketchRules &rules, QWidget &view, bool needsWindow)
-    : QFrame(&view), m_rules(rules), m_title(new QLabel(tr("These rules disagree"))), m_why(new QLabel), m_new(new SentenceButton),
+    : FloatingCard(view, needsWindow, Edge::Line), m_rules(rules), m_title(new QLabel(tr("These rules disagree"))), m_why(new QLabel), m_new(new SentenceButton),
       m_old(new SentenceButton), m_measure(new SentenceButton), m_others(new QPushButton(tr("Remove another rule instead"))),
       m_menu(new QMenu(m_others)) {
     m_looking = quietLabel({}, true);
     m_looking->setWordWrap(true);
     nameScreenPart(*this, QLatin1StringView("DLG-SKETCH-03"), m_title->text());
-    if (needsWindow) {
-        setAttribute(Qt::WA_DontCreateNativeAncestors);
-        setAttribute(Qt::WA_NativeWindow);
-    }
-    setBackgroundRole(QPalette::Base);
-    setAutoFillBackground(true);
-    setCursor(Qt::ArrowCursor);
     auto *layout = new QVBoxLayout(this);
     setScaledMargins(*layout, 12, 10, 12, 12);
     setScaledSpacing(*layout, 8);
@@ -198,57 +190,29 @@ void SketchClashCard::enter() {
     QAccessible::updateAccessibility(&event);
 }
 
-bool SketchClashCard::isEntered() const {
-    const auto *focus = window()->focusWidget();
-    return focus && isAncestorOf(focus);
-}
-
-QList<QPushButton *> SketchClashCard::buttons() const {
-    QList<QPushButton *> shown;
+/** The shown ones, in the order in which they are read. */
+QList<QAbstractButton *> SketchClashCard::buttons() const {
+    QList<QAbstractButton *> shown;
     for (auto *button : {static_cast<QPushButton *>(m_new), m_others, static_cast<QPushButton *>(m_old), static_cast<QPushButton *>(m_measure)})
         if (!button->isHidden())
             shown << button;
     return shown;
 }
 
-/** Moves the focus; a Mac leaves buttons out when Tab and the arrow keys look for the next control. */
-void SketchClashCard::step(int by) {
-    const auto all = buttons();
-    const auto i = std::find_if(all.begin(), all.end(), [this](const QPushButton *button) { return window()->focusWidget() == button; }) - all.begin();
-    all[i == all.size() ? 0 : (i + by + all.size()) % all.size()]->setFocus(Qt::TabFocusReason);
-}
+QColor SketchClashCard::lineColour() const { return wrongColour(palette()); }
 
-bool SketchClashCard::focusNextPrevChild(bool next) {
-    step(next ? 1 : -1);
-    return true;
-}
-
+/** Previews the first way while the pointer or the focus is on it; the arrow keys are the card's. */
 bool SketchClashCard::eventFilter(QObject *watched, QEvent *event) {
-    if (event->type() == QEvent::KeyPress) {
-        const int key = static_cast<QKeyEvent *>(event)->key();
-        const int by = key == Qt::Key_Down || key == Qt::Key_Right ? 1 : key == Qt::Key_Up || key == Qt::Key_Left ? -1 : 0;
-        if (by != 0) {
-            step(by);
-            return true;
-        }
-    }
     const bool isReached = event->type() == QEvent::FocusIn && static_cast<QFocusEvent *>(event)->reason() != Qt::OtherFocusReason;
     if (event->type() == QEvent::Enter || isReached)
         emit previewed(watched == m_new ? 0 : -1);
     if (event->type() == QEvent::Leave)
         emit previewed(-1);
-    return QFrame::eventFilter(watched, event);
+    return FloatingCard::eventFilter(watched, event);
 }
 
 void SketchClashCard::changeEvent(QEvent *event) {
-    QFrame::changeEvent(event);
+    FloatingCard::changeEvent(event);
     if (event->type() == QEvent::PaletteChange)
         write();
-}
-
-void SketchClashCard::paintEvent(QPaintEvent *) {
-    QPainter painter(this);
-    const int wide = scaled(2);
-    painter.setPen(QPen(wrongColour(palette()), wide, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
-    painter.drawRect(QRectF(rect()).adjusted(wide / 2.0, wide / 2.0, -wide / 2.0, -wide / 2.0));
 }
