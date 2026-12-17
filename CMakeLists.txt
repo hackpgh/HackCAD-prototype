@@ -80,7 +80,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/name_list.cpp src/shell/name_list.h src/shell/popups.cpp src/shell/popups.h src/shell/uses_popup.cpp src/shell/uses_popup.h
         src/shell/new_parameter_dialog.cpp src/shell/new_parameter_dialog.h src/shell/value_dialog.cpp src/shell/value_dialog.h
         src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h src/shell/dimension_lines.cpp src/shell/dimension_lines.h
-        src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
+        src/shell/latest_job.h src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
         src/shell/parameters_tree.cpp src/shell/parameters_tree.h src/shell/parameters_editor.cpp src/shell/parameters_editor.h
         src/shell/choice_button.cpp src/shell/choice_button.h
         src/shell/paste_parameters_dialog.cpp src/shell/paste_parameters_dialog.h
@@ -115,7 +115,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/sketch_targets.cpp src/shell/sketch_targets.h src/shell/click_label.cpp src/shell/click_label.h
         src/shell/sketch_tool.h src/shell/sketch_tools.cpp src/shell/sketch_tools.h src/shell/sketch_values.cpp src/shell/sketch_values.h src/shell/axis_widget.cpp
         src/shell/axis_widget.h src/shell/camera_turn.cpp src/shell/camera_turn.h src/shell/picture_button.cpp src/shell/picture_button.h
-        src/shell/view_corner.cpp src/shell/view_corner.h src/shell/view_layer.cpp src/shell/view_layer.h src/shell/view_cube.cpp src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h
+        src/shell/view_corner.cpp src/shell/view_corner.h src/shell/view_layer.cpp src/shell/view_layer.h src/shell/window_thread.h src/shell/view_cube.cpp src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h
         src/shell/view_pictures.cpp src/shell/view_pictures.h src/shell/view_row.cpp src/shell/view_row.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h
         src/shell/wrapped_label.cpp src/shell/wrapped_label.h
         src/shell/workspace_mode.cpp src/shell/workspace_mode.h src/shell/workspace_modes.cpp src/shell/sketch_part.cpp src/shell/sketch_part.h

@@ -22,7 +22,14 @@
 
 class QJsonArray;
 
-/** Holds the core's document, sends it commands and tells the windows what its events say. */
+/**
+ * Holds the core's document, sends it commands and tells the windows what its events say.
+ *
+ * It is the one owner of the copies of the model that the windows read (features(), bodies(), rebuild(), parts() and the rest): they
+ * are written by the read functions alone, on the window's thread, from the core's events, and the windows never write them. The
+ * thread of the core only wakes it, through hc_on_rebuild(), and the events are then read on the window's thread (A-UI-1 K6). Work
+ * that the shell itself does beside the window goes through a LatestJob.
+ */
 class Project : public QObject {
     Q_OBJECT
 public:

@@ -16,7 +16,6 @@
 #include <QThread>
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <initializer_list>
@@ -58,28 +57,10 @@ std::optional<QRectF> firstFree(const std::vector<QRectF> &places, const QRectF 
 
 } // namespace
 
-struct BottomView::Job {
-    render::Scene scene;
-    double unit = 0;
-    std::shared_ptr<const render::Ghosts> ghosts; ///< Already there when only the dashes are to be cut again.
-    std::shared_ptr<const render::Body> outlines, pockets;
-    std::atomic<bool> cancelled = false;
-
-    void run() {
-        try {
-            if (!ghosts)
-                ghosts = std::make_shared<const render::Ghosts>(render::find_ghosts(scene, cancelled));
-            if (cancelled)
-                return;
-            outlines = render::dashes(ghosts->outlines, DOT * unit, DOT_GAP * unit);
-            pockets = render::dashes(ghosts->pockets, DASH * unit, DASH_GAP * unit);
-        } catch (const std::bad_alloc &) { // a model that large is shown without ghosts
-            ghosts = std::make_shared<const render::Ghosts>();
-        }
-    }
-};
-
-BottomView::BottomView(Viewport &view) : QObject(&view), m_view(view) {
+BottomView::BottomView(Viewport &view)
+    : QObject(&view), m_view(view),
+      m_job(&BottomView::look, [this](const Wanted &wanted) { return wanted.scene.bodies() == m_view.scene().bodies(); },
+            [this](const Wanted &wanted, Found result) { found(wanted, std::move(result)); }, QThread::LowPriority) {
     const auto silent = [](QWidget &widget) {
         widget.setAttribute(Qt::WA_TransparentForMouseEvents);
         widget.hide();
@@ -102,14 +83,7 @@ BottomView::BottomView(Viewport &view) : QObject(&view), m_view(view) {
     });
 }
 
-BottomView::~BottomView() {
-    if (m_job)
-        m_job->cancelled = true;
-    if (m_thread) {
-        m_thread->wait();
-        delete m_thread;
-    }
-}
+BottomView::~BottomView() = default; // m_job waits for its thread
 
 bool BottomView::isFlipped(const render::Camera &camera) {
     return camera.is_upright() && camera.elevation <= -90 + STRAIGHT && std::abs(std::remainder(camera.azimuth, 360)) <= STRAIGHT;
@@ -130,8 +104,7 @@ void BottomView::draw(render::View &view, const ViewColours &colours) {
         m_outlines.reset();
         m_pockets.reset();
     }
-    if (m_job && m_job->scene.bodies() != m_view.scene().bodies())
-        m_job->cancelled = true;
+    m_job.cancelIfOutdated(); // so that it stops early
     if (!shows)
         return;
     drawGhosts(view, colours);
@@ -163,32 +136,37 @@ void BottomView::drawGhosts(render::View &view, const ViewColours &colours) {
 
 /** Looks for the ghosts of the bodies in the view, or cuts those there are into other dashes; one thing after the other. */
 void BottomView::find(double unit) {
-    if (m_job)
+    if (m_job.isRunning())
         return; // found() asks for another picture, which comes here again
     const bool isKnown = isCurrent();
     if (isKnown && unit == m_unit)
         return;
-    m_job = std::make_shared<Job>();
-    m_job->scene = m_view.scene();
-    m_job->unit = unit;
-    if (isKnown)
-        m_job->ghosts = m_ghosts;
-    m_thread = QThread::create([job = m_job] { job->run(); });
-    connect(m_thread, &QThread::finished, this, &BottomView::found);
-    m_thread->start(QThread::LowPriority);
+    m_job.start({.scene = m_view.scene(), .unit = unit, .ghosts = isKnown ? m_ghosts : nullptr});
 }
 
-void BottomView::found() {
-    m_thread->deleteLater();
-    m_thread.clear();
-    const auto job = std::exchange(m_job, nullptr);
-    if (!job->cancelled && job->scene.bodies() == m_view.scene().bodies()) {
-        m_bodies = job->scene.bodies();
-        m_ghosts = job->ghosts;
-        m_outlines = job->outlines;
-        m_pockets = job->pockets;
-        m_unit = job->unit;
+/** On the thread of the job: the ghosts, unless they are known, and their dashes. */
+BottomView::Found BottomView::look(const Wanted &wanted, const JobToken &token) {
+    Found found{.ghosts = wanted.ghosts, .outlines = nullptr, .pockets = nullptr};
+    try {
+        if (!found.ghosts)
+            found.ghosts = std::make_shared<const render::Ghosts>(render::find_ghosts(wanted.scene, token.flag()));
+        if (token.isCancelled())
+            return found;
+        found.outlines = render::dashes(found.ghosts->outlines, DOT * wanted.unit, DOT_GAP * wanted.unit);
+        found.pockets = render::dashes(found.ghosts->pockets, DASH * wanted.unit, DASH_GAP * wanted.unit);
+    } catch (const std::bad_alloc &) { // a model that large is shown without ghosts
+        found.ghosts = std::make_shared<const render::Ghosts>();
     }
+    return found;
+}
+
+/** Keeps what was found in the bodies that the view still has. */
+void BottomView::found(const Wanted &wanted, Found result) {
+    m_bodies = wanted.scene.bodies();
+    m_ghosts = std::move(result.ghosts);
+    m_outlines = std::move(result.outlines);
+    m_pockets = std::move(result.pockets);
+    m_unit = wanted.unit;
     m_view.update();
 }
 

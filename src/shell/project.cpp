@@ -1,5 +1,7 @@
 #include "project.h"
 
+#include "window_thread.h"
+
 #include <QDebug>
 #include <QDir>
 #include <QElapsedTimer>
@@ -45,7 +47,7 @@ Project::Project(Recovery recovery, QObject *parent)
     }
     hc_on_rebuild(
         m_context,
-        [](void *project) { // on the thread of the core, which must not wait for this one
+        [](void *project) { // on the thread of the core, which must not wait for this one and touches nothing but the flag
             auto *self = static_cast<Project *>(project);
             if (!self->m_isWoken.exchange(true))
                 QMetaObject::invokeMethod(self, &Project::poll, Qt::QueuedConnection);
@@ -256,6 +258,7 @@ bool Project::finish(int status) {
 
 /** Passes on what the core did since the last time. */
 void Project::readEvents() {
+    Q_ASSERT(onWindowThread()); // Project alone writes the copies of the model, and only there
     const char *text = nullptr;
     if (hc_poll_events(m_context, &text) != HC_OK) {
         qWarning() << "The core gave no events:" << hc_last_error();
@@ -272,6 +275,7 @@ void Project::readEvents() {
 
 /** Passes on which features are different. Every event says what can be undone after it, so there the last one counts. */
 void Project::readDocument(const QJsonArray &events) {
+    Q_ASSERT(onWindowThread());
     const auto before = m_features;
     QSet<QString> different;
     bool another = false;
@@ -325,6 +329,7 @@ void Project::readDocument(const QJsonArray &events) {
 
 /** Passes on how far the rebuild is, and which bodies it made. */
 void Project::readRebuild(const QJsonArray &events) {
+    Q_ASSERT(onWindowThread());
     QElapsedTimer shown;
     shown.start();
     auto rebuild = m_rebuild;
@@ -365,6 +370,7 @@ void Project::readRebuild(const QJsonArray &events) {
 
 /** Asks the core for the name, the tool sets and the parts. */
 void Project::readOutline() {
+    Q_ASSERT(onWindowThread());
     const char *text = nullptr;
     if (hc_get_outline(m_context, &text) != HC_OK) {
         qWarning() << "The core gave no outline:" << hc_last_error();
@@ -391,6 +397,7 @@ void Project::readOutline() {
 
 /** Asks the core for the units. */
 void Project::readUnits() {
+    Q_ASSERT(onWindowThread());
     hc_project project;
     if (hc_get_project(m_context, nullptr, &project) != HC_OK) {
         qWarning() << "The core gave no units:" << hc_last_error();
@@ -405,6 +412,7 @@ void Project::readUnits() {
 
 /** Asks the core whether the project is saved. */
 void Project::readSaveState() {
+    Q_ASSERT(onWindowThread());
     hc_save_state state;
     if (hc_get_save_state(m_context, &state) != HC_OK) {
         qWarning() << "The core gave no save state:" << hc_last_error();
