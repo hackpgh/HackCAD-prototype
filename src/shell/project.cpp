@@ -158,6 +158,11 @@ Project::Mesh Project::mesh(const QString &body) {
     return Mesh(mesh);
 }
 
+Project::Mesh Project::shapeMesh(const QByteArray &shape) {
+    const hc_mesh *mesh = nullptr;
+    return hc_fetch_shape_mesh(shape.constData(), 0.05, 12, &mesh) == HC_OK ? Mesh(mesh) : nullptr;
+}
+
 void Project::tick() {
     hc_tick(m_context);
     readSaveState();

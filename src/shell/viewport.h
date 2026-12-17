@@ -40,7 +40,8 @@ public:
     /** For tests: what the view does without. */
     enum class Without {
         Nothing,
-        Graphics, ///< As on a computer without a graphics device.
+        Graphics,      ///< As on a computer without a graphics device.
+        ProjectBodies, ///< It shows only what setBodies() gives it, as the left side of the Split view.
     };
 
     /** Shows a project and its selection, which must both live longer. */
@@ -71,6 +72,8 @@ public:
 
     /** Shows a body that is in no project, or takes it away when the mesh is null. */
     void setBody(const QString &id, const hc_mesh *mesh);
+    /** Shows these bodies instead of those it has. */
+    void setBodies(const render::Scene &scene);
 
     /** Where the model is seen from, also while the view still turns. */
     const render::Camera &camera() const { return m_camera; }
@@ -129,6 +132,8 @@ signals:
     void drawn();
     /** hovered() is different. */
     void hoverChanged();
+    /** camera() is different. */
+    void cameraChanged();
 
 protected:
     bool event(QEvent *event) override;

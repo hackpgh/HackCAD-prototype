@@ -79,8 +79,11 @@ json::Value read_history_move(const Session &session, const json::Value &args) {
 } // namespace
 
 std::vector<NamedView> views() {
-    return {{.name = "history", .read = &read_history, .needs_bodies = false},
-            {.name = "history_move", .read = &read_history_move, .needs_bodies = false}};
+    std::vector<NamedView> all{{.name = "history", .read = &read_history, .needs_bodies = false},
+                               {.name = "history_move", .read = &read_history_move, .needs_bodies = false}};
+    for (auto &one : picture_views())
+        all.push_back(one);
+    return all;
 }
 
 } // namespace core::history

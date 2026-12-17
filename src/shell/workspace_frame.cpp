@@ -257,13 +257,17 @@ void WorkspaceFrame::showModes() {
 void WorkspaceFrame::arrangeFocus() {
     if (!m_propertiesFrame)
         return;
-    const auto widgetsOf = [](const QBoxLayout *layout, const QWidget *except = nullptr) {
+    // The widgets of a layout and of the layouts in it, such as the two views of the Split view.
+    const std::function<QList<QWidget *>(const QLayout *, const QWidget *)> widgetsIn = [&](const QLayout *layout, const QWidget *except) {
         QList<QWidget *> found;
         for (int i = 0; layout && i < layout->count(); ++i)
             if (auto *widget = layout->itemAt(i)->widget(); widget && widget != except)
                 found << widget;
+            else if (const auto *inner = layout->itemAt(i)->layout())
+                found << widgetsIn(inner, except);
         return found;
     };
+    const auto widgetsOf = [&](const QLayout *layout, const QWidget *except = nullptr) { return widgetsIn(layout, except); };
     QList<QWidget *> roots; // in the order of Tab; the deepest root that holds a widget is its region
     roots << m_toolBar;
     for (const auto *mode : m_modes.all())

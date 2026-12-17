@@ -50,6 +50,8 @@ struct StepReport {
     std::vector<Pick> picks = {};                ///< Of a step that works on parts of the body, unless it was not looked at.
     std::size_t unnamed = 0;                     ///< As in Solid.
     std::map<std::string, double> values = {};   ///< What it was computed with.
+    std::shared_ptr<const Solid> solid = {};     ///< With How::steps: the body after it, or before it when it made nothing.
+    std::optional<Key> key = {};                 ///< Of `solid`.
 };
 
 /** What became of a body. */
@@ -86,6 +88,7 @@ struct How {
     std::function<void(const Body &, const StepReport &)> finished = {}; ///< Called after each step.
     naming::Resolver resolve = &naming::resolve; ///< For the tests of the corpus, which must notice a wrong one.
     bool renew = false;                          ///< Whether found picks get a new fingerprint.
+    bool steps = false; ///< Whether each StepReport keeps the shape after it, for the pictures of the timeline (R-HIST-011).
 };
 
 /** The key of a step that gets these results: everything it depends on (R-HIST-001 C2). Of a pick that is its path and

@@ -135,6 +135,7 @@ void HarnessTest::theViewIsInThePicture() {
     };
     Project empty;
     Settings settings;
+    settings.setShowsPictures(false); // pictures of the steps make the timeline higher once there are steps (#33), and the view lower
     StartWindow emptyWindow(empty, settings);
     empty.create(u"print3d"_s);
     const auto background = takeWindowPicture(emptyWindow);

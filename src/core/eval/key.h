@@ -7,6 +7,7 @@
 #include <array>
 #include <compare>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -21,6 +22,9 @@ struct Key {
 
 /** As 64 hexadecimal digits. */
 std::string text_of(const Key &key);
+
+/** The key that text_of() gave; nothing when the text is not 64 hexadecimal digits in small letters. */
+std::optional<Key> key_from(std::string_view text);
 
 /** Collects what a result depends on. Each piece is told apart from the next, so "ab", "c" is not "a", "bc". */
 class Hasher {

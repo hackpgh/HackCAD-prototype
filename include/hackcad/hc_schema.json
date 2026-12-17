@@ -1566,6 +1566,54 @@
       "additionalProperties": false,
       "properties": { "allowed": { "type": "boolean" }, "reason": { "type": "string" } }
     },
+    "query:step_shapes": {
+      "description": "The arguments of the view `step_shapes` of hc_query() and hc_query_apart(): the part, by its ID.",
+      "type": "object",
+      "required": ["part"],
+      "additionalProperties": false,
+      "properties": { "part": { "$ref": "#/$defs/id" } }
+    },
+    "view:step_shapes": {
+      "description": "What hc_query() gives for `step_shapes`: the shape of a part after each of its features, also those after the rollback bar, for the pictures of the timeline and the Split view (R-HIST-011, R-HIST-012). A part that is not there has no steps. Read it apart: it builds the steps after the bar.",
+      "type": "object",
+      "required": ["part", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "part": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "name", "type", "state", "key", "bodies"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "name": { "type": "string" },
+              "type": { "type": "string" },
+              "state": { "description": "As in the events of a rebuild; `built` for a feature that makes no step, such as a sketch.", "enum": ["built", "check", "failed", "not_built", "suppressed"] },
+              "reason": { "description": "Why it failed.", "type": "string" },
+              "waitsFor": { "description": "Of one not built: the name of the step that failed.", "type": "string" },
+              "key": { "description": "Changes only when the picture of the step would: its state, the shapes and the changed faces (C4).", "type": "string" },
+              "bodies": {
+                "description": "The bodies of the part after it; of a failed step those as they were last built.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["body", "shape", "changed", "makers"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "body": { "$ref": "#/$defs/id" },
+                    "shape": { "description": "The key of its shape, for hc_fetch_shape_mesh(): 64 hexadecimal digits.", "type": "string" },
+                    "changed": { "description": "The faces, numbered as in hc_mesh, that this step made or changed (C3).", "type": "array", "items": { "type": "integer", "minimum": 1 } },
+                    "makers": { "description": "For each face, as numbered in hc_mesh, the ID of the step that made it; empty when it has no name.", "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "query:matching_regions": {
       "description": "The arguments of the view `matching_regions` of hc_query(): a sketch and the name of one of its regions.",
       "type": "object",

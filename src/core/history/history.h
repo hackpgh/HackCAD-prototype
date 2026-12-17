@@ -2,7 +2,7 @@
  * @file
  * The history of a part (R-HIST-008, R-HIST-009): what each step needs, where the rollback bar stands, and whether steps can
  * go in another order. The commands `roll_back`, `suppress_steps` and `move_steps`, and the views `history` and
- * `history_move`.
+ * `history_move`, and `step_shapes` for the pictures of the steps (R-HIST-011).
  */
 #pragma once
 
@@ -47,5 +47,11 @@ std::vector<Command> commands();
 
 /** The views of the module `history`. */
 std::vector<NamedView> views();
+
+/** The view `step_shapes` (step_shapes.cpp), which views() has too. */
+std::vector<NamedView> picture_views();
+
+/** The views of the module that can be read apart: `step_shapes`. */
+std::vector<ApartView> apart_views();
 
 } // namespace core::history

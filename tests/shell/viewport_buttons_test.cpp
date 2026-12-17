@@ -367,6 +367,7 @@ void ViewportButtonsTest::namesKeysAndToolTips() {
 // R-VIEW-015 TC-3: C11
 void ViewportButtonsTest::theRowIsSmallInASmallWindow() {
     Corner on(QSize(1280, 800));
+    on.settings.setShowsPictures(false); // the bar of names only, as before the pictures of the steps (#33)
     QVERIFY(on.found());
     QVERIFY(on.axes);
     for (const bool withAxes : {false, true}) {

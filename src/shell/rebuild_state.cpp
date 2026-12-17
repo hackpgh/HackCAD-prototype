@@ -177,11 +177,18 @@ void StepButton::setMark(const std::optional<StepMark> &mark) {
 
 void StepButton::paintEvent(QPaintEvent *event) {
     QToolButton::paintEvent(event);
+    QPainter painter(this);
+    paintMarkFrame(painter);
+}
+
+void StepButton::paintMarkFrame(QPainter &painter) const {
     if (!m_mark || (m_mark->kind != Kind::Failed && m_mark->kind != Kind::NotBuilt))
         return;
-    QPainter painter(this);
+    painter.save();
     painter.setRenderHint(QPainter::Antialiasing);
     const double width = scaled(1.5);
     painter.setPen(QPen(colourOf(m_mark->kind, palette()), width, m_mark->kind == Kind::Failed ? Qt::SolidLine : Qt::DashLine));
+    painter.setBrush(Qt::NoBrush);
     painter.drawRoundedRect(QRectF(rect()).adjusted(width / 2, width / 2, -width / 2, -width / 2), scaled(3.0), scaled(3.0));
+    painter.restore();
 }

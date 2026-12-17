@@ -45,7 +45,7 @@ const std::vector<Module> &modules() {
         {"attach", attach::commands(), attach::views(), {}},
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
         {"params", params::commands(), params::views(), {}},
-        {"history", history::commands(), history::views(), {}},
+        {"history", history::commands(), history::views(), history::apart_views()},
     };
     return all;
 }

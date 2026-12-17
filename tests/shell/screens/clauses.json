@@ -157,6 +157,16 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MODEL-03": {
+    "title": "Split view",
+    "clauses": {
+      "E1": "Left pane | the part after the chosen step, with that step's change in orange | label \"Step 4 of 7 · Shell 1\" at the left of the row above the panes; read-only.",
+      "E2": "Right pane | the 3D view itself, which shows the part at the end of the history, or as rolled back while the history is rolled back | label \"Finished part\", or \"Part as rolled back\", at the right of the row above the panes.",
+      "E3": "\"Cameras linked\" chip | in the middle of the row above the panes | click to unlink; then it reads \"Cameras separate\".",
+      "E4": "\"Close split (V)\" button | at the right end of the row above the panes | returns to the single view."
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-05": {
     "title": "Extrude and Push-pull",
     "clauses": {

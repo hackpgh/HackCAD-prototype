@@ -98,19 +98,19 @@ private slots:
 
 void FocusOrderTest::withNoSketch() {
     Order on;
-    QCOMPARE(on.walk(), u"toolbar tree view properties"_s);
+    QCOMPARE(on.walk(), u"toolbar tree view properties timeline"_s);
 }
 
 void FocusOrderTest::withASketchOpen() {
     Order on;
     on.mode().open(u"sketch-1"_s);
-    QCOMPARE(on.walk(), u"sketchbar tree view marks properties rules"_s);
+    QCOMPARE(on.walk(), u"sketchbar tree view marks properties rules timeline"_s);
 }
 
 void FocusOrderTest::withTheParametersPanelOpen() {
     Order on;
     on.window.tools().action(u"parameters"_s)->trigger();
-    QCOMPARE(on.walk(), u"toolbar tree view properties parameters"_s);
+    QCOMPARE(on.walk(), u"toolbar tree view properties parameters timeline"_s);
 }
 
 void FocusOrderTest::aRuleAddedStaysInItsRegion() {
@@ -139,7 +139,7 @@ void FocusOrderTest::groupsAddedToTheToolbarStayInIt() {
     QCOMPARE(on.walk(), before);
     on.mode().open(u"sketch-1"_s);
     on.settings.setShowsAllTools(false);
-    QCOMPARE(on.walk(), u"sketchbar tree view marks properties rules"_s);
+    QCOMPARE(on.walk(), u"sketchbar tree view marks properties rules timeline"_s);
 }
 
 QTEST_MAIN(FocusOrderTest)

@@ -159,6 +159,8 @@ public:
     const QSet<QString> &bodies() const { return m_bodies; }
     /** The mesh of one of them; null when it never had a shape. While a rebuild runs or a step fails, it is the last good one. */
     Mesh mesh(const QString &body);
+    /** The mesh of a shape by its key, as the view `step_shapes` gives it, as fine as mesh(); on any thread. Null when the core no longer has it. */
+    static Mesh shapeMesh(const QByteArray &shape);
     /** How far the rebuild is. */
     const Rebuild &rebuild() const { return m_rebuild; }
     /**

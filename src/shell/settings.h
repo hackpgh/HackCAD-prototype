@@ -83,6 +83,10 @@ public:
     bool showsAllTools() const;
     /** Shows the tools of all types, or those of the project. */
     void setShowsAllTools(bool all);
+    /** Whether the history shows a picture of each step: as guided mode until the member chose (R-TYPE-011 C3, R-HIST-011 C8). */
+    bool showsPictures() const;
+    /** Shows the pictures or hides them, from now on whatever guided mode is. */
+    void setShowsPictures(bool shown);
     /** The groups of those tools that show only their header, by name; some may be names that no group has. */
     QStringList shrunkGroups() const;
     /** Chooses the groups that show only their header. */
@@ -153,6 +157,8 @@ signals:
     void guidedChanged();
     /** showsAllTools() is different. */
     void allToolsChanged();
+    /** showsPictures() is different. */
+    void picturesChanged();
     /** shrunkGroups() is different. */
     void shrunkGroupsChanged();
     /** The profile folder is another one, or it can be reached now and could not before, or the other way round. */

@@ -8,6 +8,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 
@@ -84,6 +85,20 @@ std::string text_of(const Key &key) {
         for (const int digit : {byte >> 4, byte & 15})
             text.push_back("0123456789abcdef"[digit]);
     return text;
+}
+
+std::optional<Key> key_from(std::string_view text) {
+    if (text.size() != 64)
+        return std::nullopt;
+    const auto digit = [](char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1; };
+    Key key;
+    for (std::size_t i = 0; i < key.bytes.size(); ++i) {
+        const int high = digit(text[2 * i]), low = digit(text[2 * i + 1]);
+        if (high < 0 || low < 0)
+            return std::nullopt;
+        key.bytes[i] = static_cast<std::uint8_t>(high * 16 + low);
+    }
+    return key;
 }
 
 Hasher &Hasher::add(std::string_view text) {

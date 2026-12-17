@@ -39,7 +39,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
     src/core/eval/model_reads.cpp src/core/eval/model_steps.cpp src/core/eval/plan.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp
-    src/core/features/extrude_views.cpp src/core/files.cpp src/core/hc_api.cpp src/core/history/history.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
+    src/core/features/extrude_views.cpp src/core/files.cpp src/core/hc_api.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
     src/core/naming/names.cpp src/core/naming/reference.cpp
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
     src/core/modules.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
@@ -86,7 +86,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/choice_button.cpp src/shell/choice_button.h src/shell/extrude_mode.cpp src/shell/extrude_mode.h
         src/shell/extrude_panel.cpp src/shell/extrude_panel.h src/shell/matching_card.cpp src/shell/matching_card.h src/shell/named_features_card.cpp src/shell/named_features_card.h
         src/shell/paste_parameters_dialog.cpp src/shell/paste_parameters_dialog.h
-        src/shell/model_tree.cpp src/shell/model_tree.h src/shell/timeline.cpp src/shell/timeline.h src/shell/history_mode.cpp src/shell/history_mode.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
+        src/shell/model_tree.cpp src/shell/model_tree.h src/shell/timeline.cpp src/shell/timeline.h src/shell/history_mode.cpp src/shell/history_mode.h src/shell/step_pictures.cpp src/shell/step_pictures.h src/shell/timeline_step.cpp src/shell/timeline_step.h src/shell/step_views.cpp src/shell/step_views.h src/shell/split_view.cpp src/shell/split_view.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h
         src/shell/type_dialog.cpp src/shell/type_dialog.h src/shell/search_index.cpp src/shell/search_index.h
         src/shell/camera_keys.h src/shell/command_search.cpp src/shell/command_search.h src/shell/credential_store.h src/shell/feedback_sink.h

@@ -12,6 +12,8 @@
 #include <QStringList>
 #include <QToolButton>
 
+class QPainter;
+
 #include <optional>
 
 /** A mark beside the name of a step or a part. A step that is as it should be has none. */
@@ -59,9 +61,13 @@ public:
 
     /** Shows a mark, or takes it away. */
     void setMark(const std::optional<StepMark> &mark);
+    /** The mark it shows. */
+    const std::optional<StepMark> &mark() const { return m_mark; }
 
 protected:
     void paintEvent(QPaintEvent *event) override;
+    /** Draws the border of a failed step, solid, or of one that is not built, dashed, around the button. */
+    void paintMarkFrame(QPainter &painter) const;
 
 private:
     QString m_description;

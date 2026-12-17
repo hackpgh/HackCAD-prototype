@@ -13,13 +13,16 @@
 #include <QJsonObject>
 #include <QList>
 #include <QPoint>
+#include <QPointer>
 #include <QString>
 #include <QStringList>
 #include <QWidget>
 
+#include <functional>
 #include <optional>
 
 class QHBoxLayout;
+class StepPictures;
 class QKeyEvent;
 class QLabel;
 class QMenu;
@@ -88,17 +91,50 @@ public:
     void rollBackTo(const QString &step);
     /** Moves the bar to the end. */
     void rollToEnd();
+    /** Opens a step: a sketch, or the panel of another step. */
+    void edit(const QString &step);
+
+    /** Below this height of the window, at 100 %, the steps show no pictures, whatever the setting, and the bar is low. */
+    static constexpr int LOW_WINDOW = 640;
+
+    /** Shows the pictures of the steps, or none for null; they must live as long as they are shown (R-HIST-011). */
+    void setPictures(StepPictures *pictures);
+    /** The step under the pointer; empty when there is none. */
+    const QString &hoveredStep() const { return m_hovered; }
+    /** The step chosen last, or the one that is open; empty when there is none. */
+    QString chosenStep() const;
+    /** The steps that can be seen now, from left to right. */
+    QStringList visibleSteps() const;
+    /** The button of a step; null when it has none. */
+    QWidget *button(const QString &step) const;
+    /** The name of a step and where it stands: "Step 4 of 7 · Shell 1"; empty when there is no such step. */
+    QString placeOf(const QString &step) const;
+    /** The value a step shows after its name, such as "2 mm"; empty when it has none. */
+    QString valueOf(const QString &step) const;
+    /**
+     * Decides what a click on a step does instead of choosing it and rolling back: true when it did something. While the Split view
+     * is open, a click only changes its left side (R-HIST-012 C7).
+     */
+    void setClickHandler(std::function<bool(const QString &)> handler) { m_clickHandler = std::move(handler); }
 
 signals:
     /** A sketch was double-clicked. */
     void openWanted(const QString &sketch);
     /** A step of this part was chosen here. */
     void partChosen(const QString &part);
+    /** The steps of this part are shown, again or for the first time. */
+    void partShown(const QString &part);
     /** hint() or isDragging() is different. */
     void hintChanged();
+    /** The pointer came onto a step, or left one: then for an empty ID. */
+    void stepHovered(const QString &step);
+    /** "Show pictures" or "Hide pictures" was clicked. */
+    void picturesWanted(bool shown);
 
 protected:
     bool eventFilter(QObject *object, QEvent *event) override;
+    void showEvent(QShowEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     void read();
@@ -106,7 +142,13 @@ private:
     void showSelection();
     void showHover(const QString &step);
     void choose(const QString &step);
-    void edit(const QString &step);
+    void showPictures();
+    void showPicture(const QString &step);
+    void fitHeight();
+    void fitRoom();
+    void keepBarInView();
+    bool picturesOn() const { return m_pictures && m_roomy; }
+    void settle() const;
     void rename(const QString &step);
     void land(const QPoint &global);
     void drop();
@@ -125,6 +167,12 @@ private:
     QHBoxLayout *m_row;
     QWidget *m_bar;
     QToolButton *m_toEnd;
+    QToolButton *m_pictureToggle;
+    StepPictures *m_pictures = nullptr;
+    bool m_roomy = true;            // the window is high enough for the pictures
+    QPointer<QWidget> m_watched;    // the window whose height decides it
+    QString m_hovered, m_chosen;
+    std::function<bool(const QString &)> m_clickHandler;
     QLabel *m_empty;
     QWidget *m_insert;
     QList<HistoryPart> m_parts;

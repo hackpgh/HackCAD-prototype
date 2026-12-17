@@ -3,7 +3,9 @@
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "sketch_command.h"
+#include "step_pictures.h"
 #include "theme.h"
+#include "timeline_step.h"
 
 #include <QApplication>
 #include <QEvent>
@@ -21,6 +23,7 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QTimer>
 #include <QToolButton>
 
@@ -46,50 +49,6 @@ bool isFormula(const QString &typed) {
 }
 
 } // namespace
-
-/** A step of the timeline: a StepButton that also shows the blue dot of a free sketch (E5) and the link of a step that needs the hovered one (E8). */
-class TimelineStep : public StepButton {
-public:
-    TimelineStep(const QString &name, const QString &description) : StepButton(name, description) {}
-
-    void setFree(bool free) {
-        m_free = free;
-        setProperty("free", free); // for the tests
-        update();
-    }
-    void setLinked(bool linked) {
-        if (m_linked == linked)
-            return;
-        m_linked = linked;
-        update();
-    }
-    bool isLinked() const { return m_linked; }
-
-protected:
-    void paintEvent(QPaintEvent *event) override {
-        StepButton::paintEvent(event);
-        if (!m_free && !m_linked)
-            return;
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing);
-        if (m_free) { // a dot of 6 px in the upper right corner, in the blue of free sketch lines
-            const double size = scaled(6.0);
-            painter.setPen(Qt::NoPen);
-            painter.setBrush(viewColours(palette()).sketchFree);
-            painter.drawEllipse(QRectF(width() - size - scaled(2.0), scaled(2.0), size, size));
-        }
-        if (m_linked) { // two links of a chain, 7 × 4 px, in the upper left corner
-            painter.setPen(QPen(palette().color(QPalette::Highlight), scaled(1.2)));
-            painter.setBrush(Qt::NoBrush);
-            const double w = scaled(5.0), h = scaled(4.0), at = scaled(2.0);
-            painter.drawRoundedRect(QRectF(at, at, w, h), h / 2, h / 2);
-            painter.drawRoundedRect(QRectF(at + w * 0.6, at + h * 0.5, w, h), h / 2, h / 2);
-        }
-    }
-
-private:
-    bool m_free = false, m_linked = false;
-};
 
 QList<HistoryPart> readHistory(const QByteArray &view) {
     QList<HistoryPart> parts;
@@ -122,7 +81,7 @@ QList<HistoryPart> readHistory(const QByteArray &view) {
 
 Timeline::Timeline(Project &project, Selection &selection, QWidget *parent)
     : QWidget(parent), m_project(project), m_selection(selection), m_view(new QScrollArea), m_steps(new QWidget), m_bar(new QWidget),
-      m_toEnd(new QToolButton), m_empty(new QLabel(tr("No steps yet · Click a plane and press S to sketch"))), m_insert(new QWidget) {
+      m_toEnd(new QToolButton), m_pictureToggle(new QToolButton), m_empty(new QLabel(tr("No steps yet · Click a plane and press S to sketch"))), m_insert(new QWidget) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E11"), tr("History timeline"));
     auto *layout = new QHBoxLayout(this);
     setScaledMargins(*layout, 8, 2, 8, 2);
@@ -164,7 +123,21 @@ Timeline::Timeline(Project &project, Selection &selection, QWidget *parent)
     m_insert->hide();
     m_view->setWidget(m_steps);
     layout->addWidget(m_view, 1);
-    whenScaled(*this, [this] { setFixedHeight(scaled(36)); });
+    m_pictureToggle->setObjectName(QStringLiteral("pictureToggle")); // SCR-MODEL-02 E7: small, at the right end
+    m_pictureToggle->setAutoRaise(true);
+    m_pictureToggle->setText(tr("Show pictures"));
+    connect(m_pictureToggle, &QToolButton::clicked, this, [this] { emit picturesWanted(m_pictures == nullptr); });
+    layout->addWidget(m_pictureToggle, 0, Qt::AlignBottom);
+    connect(m_view->horizontalScrollBar(), &QScrollBar::valueChanged, this, [this] {
+        if (picturesOn())
+            m_pictures->setFirst(visibleSteps());
+    });
+    whenScaled(*this, [this] {
+        fitRoom();
+        fitHeight();
+        m_view->horizontalScrollBar()->setValue(0); // as when the window opens at this size
+        keepBarInView();
+    });
     connect(&project, &Project::changed, this, &Timeline::read);
     connect(&selection, &Selection::changed, this, [this] {
         for (const auto &item : m_selection.items()) // the part of what was chosen comes to the timeline
@@ -232,6 +205,7 @@ std::optional<QString> Timeline::hint() const {
 
 /** Builds the buttons again when what they show has changed. */
 void Timeline::showSteps() {
+    emit partShown(m_part);
     const auto *part = shownPart();
     QByteArray shown = m_part.toUtf8();
     if (part) {
@@ -254,6 +228,7 @@ void Timeline::showSteps() {
     if (!part) {
         m_bar->hide();
         m_toEnd->hide();
+        fitHeight();
         emit hintChanged();
         return;
     }
@@ -298,6 +273,7 @@ void Timeline::showSteps() {
             button->setGraphicsEffect(fade);
             button->setAccessibleName(button->accessibleName() + tr(", after the rollback bar"));
         }
+        button->setShowsPicture(picturesOn());
         connect(button, &QToolButton::clicked, this, [this, id = step.id] { choose(id); });
         m_row->insertWidget(i + (i >= part->marker ? 1 : 0), button); // the empty text stays first and hidden
         m_buttons[step.id] = button;
@@ -312,8 +288,20 @@ void Timeline::showSteps() {
     m_toEnd->setVisible(part->marker < count);
     showMarks(m_marks);
     showSelection();
-    QTimer::singleShot(0, m_bar, [this] { m_view->ensureWidgetVisible(m_bar); });
+    showPictures();
+    fitHeight();
+    keepBarInView();
     emit hintChanged();
+}
+
+/** Once the steps have their new places, scrolls the bar into sight, and asks for the pictures of the steps then in sight. */
+void Timeline::keepBarInView() {
+    QTimer::singleShot(0, m_bar, [this] {
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest); // the bar's place after all layouts have changed
+        m_view->ensureWidgetVisible(m_bar);
+        if (picturesOn())
+            m_pictures->setFirst(visibleSteps());
+    });
 }
 
 void Timeline::showSelection() {
@@ -368,6 +356,10 @@ bool Timeline::run(const QString &type, const QJsonObject &args) {
 
 /** A click: selects what the step made and rolls the part back to it (C6); where the bar already stands nothing changes. */
 void Timeline::choose(const QString &step) {
+    if (m_clickHandler && m_clickHandler(step)) {
+        showSelection();
+        return;
+    }
     emit partChosen(m_part);
     m_selection.set({bodyOf(step)});
     showSelection(); // a second click unchecks the button but changes no selection
@@ -611,6 +603,11 @@ bool Timeline::key(TimelineStep &button, const QKeyEvent &event) {
 }
 
 bool Timeline::eventFilter(QObject *object, QEvent *event) {
+    if (object == m_watched) {
+        if (event->type() == QEvent::Resize)
+            fitRoom();
+        return false;
+    }
     auto *button = dynamic_cast<TimelineStep *>(object);
     if (!button && object != m_bar)
         return QWidget::eventFilter(object, event);
@@ -643,8 +640,16 @@ bool Timeline::eventFilter(QObject *object, QEvent *event) {
         if (button)
             edit(id);
         return button != nullptr;
-    case QEvent::Enter: showHover(id == u"bar" ? QString() : id); return false;
-    case QEvent::Leave: showHover({}); return false;
+    case QEvent::Enter:
+        showHover(id == u"bar" ? QString() : id);
+        m_hovered = button ? id : QString();
+        emit stepHovered(m_hovered);
+        return false;
+    case QEvent::Leave:
+        showHover({});
+        if (std::exchange(m_hovered, {}) == id)
+            emit stepHovered({});
+        return false;
     case QEvent::KeyPress: return button && key(*button, *static_cast<QKeyEvent *>(event));
     case QEvent::ContextMenu: {
         if (!button)
@@ -655,4 +660,125 @@ bool Timeline::eventFilter(QObject *object, QEvent *event) {
     }
     default: return false;
     }
+}
+
+void Timeline::setPictures(StepPictures *pictures) {
+    if (m_pictures == pictures)
+        return;
+    if (m_pictures)
+        disconnect(m_pictures, nullptr, this, nullptr);
+    m_pictures = pictures;
+    m_pictureToggle->setText(pictures ? tr("Hide pictures") : tr("Show pictures"));
+    m_pictureToggle->setToolTip(pictures ? tr("Show only the names of the steps") : tr("Show a picture of the part after each step"));
+    if (pictures) {
+        connect(pictures, &StepPictures::pictureChanged, this, &Timeline::showPicture);
+        connect(pictures, &StepPictures::shapesChanged, this, &Timeline::showPictures);
+    }
+    for (auto *button : std::as_const(m_buttons))
+        button->setShowsPicture(picturesOn());
+    showPictures();
+    fitHeight();
+    if (picturesOn())
+        QTimer::singleShot(0, this, [this] {
+            if (picturesOn())
+                m_pictures->setFirst(visibleSteps());
+        });
+}
+
+void Timeline::showEvent(QShowEvent *event) {
+    QWidget::showEvent(event);
+    if (window() != m_watched) {
+        if (m_watched)
+            m_watched->removeEventFilter(this);
+        m_watched = window() == this ? nullptr : window();
+        if (m_watched)
+            m_watched->installEventFilter(this);
+    }
+    fitRoom();
+    keepBarInView();
+}
+
+void Timeline::resizeEvent(QResizeEvent *event) {
+    QWidget::resizeEvent(event);
+    keepBarInView(); // a narrower bar may hide it
+}
+
+/** In a low window the pictures give their room to the view, and the bar shows names and values only. */
+void Timeline::fitRoom() {
+    const bool roomy = window() == this || window()->height() >= scaled(LOW_WINDOW);
+    m_pictureToggle->setVisible(roomy);
+    if (roomy == std::exchange(m_roomy, roomy))
+        return;
+    for (auto *button : std::as_const(m_buttons))
+        button->setShowsPicture(picturesOn());
+    showPictures();
+    fitHeight();
+    keepBarInView();
+}
+
+void Timeline::showPictures() {
+    for (const auto &id : std::as_const(m_order))
+        showPicture(id);
+}
+
+void Timeline::showPicture(const QString &step) {
+    auto *button = m_buttons.value(step);
+    if (!button || !m_pictures)
+        return;
+    const auto picture = m_pictures->picture(step);
+    button->setPicture(picture.image, picture.pending);
+}
+
+/** As high as a step: with pictures, the picture and the name under it. */
+void Timeline::fitHeight() {
+    const auto *part = shownPart();
+    if (!picturesOn() || !part || part->steps.isEmpty()) {
+        setFixedHeight(scaled(36));
+        return;
+    }
+    TimelineStep probe(u"Step"_s, {});
+    probe.setFont(font());
+    probe.setShowsPicture(true);
+    setFixedHeight(std::max(scaled(36), probe.sizeHint().height() + scaled(6)));
+}
+
+QString Timeline::chosenStep() const {
+    QString chosen;
+    for (const auto &id : m_order)
+        if (m_selection.contains(bodyOf(id)))
+            chosen = id;
+    return chosen.isEmpty() ? m_open : chosen;
+}
+
+/** Gives buttons just made their place, and the row of them its width in the scroll area, which both wait for an event otherwise. */
+void Timeline::settle() const {
+    QCoreApplication::sendPostedEvents(m_steps, QEvent::LayoutRequest);
+}
+
+QStringList Timeline::visibleSteps() const {
+    settle();
+    QStringList seen;
+    const QRect shown(m_steps->mapFrom(m_view->viewport(), QPoint()), m_view->viewport()->size());
+    for (const auto &id : m_order)
+        if (const auto *button = m_buttons.value(id); button && shown.intersects(button->geometry()))
+            seen << id;
+    return seen;
+}
+
+QWidget *Timeline::button(const QString &step) const { return m_buttons.value(step); }
+
+QString Timeline::placeOf(const QString &step) const {
+    const auto *part = shownPart();
+    const auto *one = find(step);
+    if (!part || !one)
+        return {};
+    const auto at = std::ranges::find(part->steps, step, &HistoryStep::id) - part->steps.begin();
+    return tr("Step %1 of %2 · %3").arg(at + 1).arg(part->steps.size()).arg(one->name);
+}
+
+QString Timeline::valueOf(const QString &step) const {
+    const auto *one = find(step);
+    if (!one || one->field.isEmpty())
+        return {};
+    return one->field + u' ' + m_project.show(one->mm).text;
 }

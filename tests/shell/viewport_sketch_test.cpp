@@ -404,6 +404,7 @@ void ViewportSketchTest::followsTheProject() {
 // E3 and the shapes: the grid, the origin and the lines are in the picture.
 void ViewportSketchTest::drawsTheSketch() {
     Sketching on;
+    on.settings.setShowsPictures(false); // the view as high as it was before the pictures of the steps (#33)
     QVERIFY(runCommand(on.project, "add_sketch", R"({"part":"part-1","entities":[
         {"id":"line-1","kind":"line","start":[60,20],"end":[90,20]}],"constraints":[]})"));
     on.look(StandardView::top, {20, 10, 5}, 200, false);

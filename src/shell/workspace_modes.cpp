@@ -10,6 +10,7 @@
 #include "repair_mode.h"
 #include "sketch_mode.h"
 #include "sketch_part.h"
+#include "step_views.h"
 #include "workspace_frame.h"
 
 void buildModes(const ModeHost &host) {
@@ -19,6 +20,7 @@ void buildModes(const ModeHost &host) {
     new ExtrudeMode(host);
     new BottomView(host.viewport);
     new HistoryMode(host);
+    new StepViews(host);
     new ModelSelectionMode(host); // stays last, whatever joins later
 }
 

@@ -461,6 +461,24 @@
       "state": "matched by likeness"
     }
   },
+  "SCR-MODEL-03": {
+    "E1": {
+      "except": {
+        "Step 4 of 7 · Shell 1": "an example: the label names the step shown, in the row above the panes; viewport_step_views_test checks it"
+      }
+    },
+    "E2": {
+      "except": {
+        "Part as rolled back": "only while the history is rolled back; viewport_step_views_test checks it"
+      }
+    },
+    "E3": {
+      "except": {
+        "Cameras separate": "after a click; viewport_step_views_test checks it"
+      }
+    },
+    "E4": {}
+  },
   "SCR-MODEL-05": {
     "E1": {},
     "E2": {},

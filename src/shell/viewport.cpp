@@ -75,10 +75,12 @@ Viewport::Viewport(Project &project, Selection &selection, QWidget *parent, With
         m_selection.clear(); // the other project may use the same IDs
         m_untouched = true;
     });
-    connect(&project, &Project::bodiesChanged, this, &Viewport::takeBodies);
+    if (without != Without::ProjectBodies)
+        connect(&project, &Project::bodiesChanged, this, &Viewport::takeBodies);
 
     startGraphics(without == Without::Graphics);
-    takeBodies(QStringList(project.bodies().begin(), project.bodies().end()), {});
+    if (without != Without::ProjectBodies)
+        takeBodies(QStringList(project.bodies().begin(), project.bodies().end()), {});
     m_camera.perspective = true;
     cameraMoved();
 }
@@ -233,6 +235,12 @@ void Viewport::setBody(const QString &id, const hc_mesh *mesh) {
     bodiesChanged(wasEmpty);
 }
 
+void Viewport::setBodies(const render::Scene &scene) {
+    const bool wasEmpty = m_scene.bodies().empty();
+    m_scene = scene;
+    bodiesChanged(wasEmpty);
+}
+
 /** Drops what is gone from the selection, and frames a first body. */
 void Viewport::bodiesChanged(bool wasEmpty) {
     auto items = m_selection.items();
@@ -374,6 +382,7 @@ void Viewport::cameraMoved() {
     m_perspective->setChecked(m_camera.perspective);
     m_corner->row().showProjection(m_camera.perspective);
     update();
+    emit cameraChanged();
 }
 
 void Viewport::announce(const QString &text) {

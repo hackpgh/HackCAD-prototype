@@ -8,6 +8,8 @@
 #include "core/bodies.h"
 #include "core/commands.h"
 #include "core/context.h"
+#include "core/eval/cache.h"
+#include "core/eval/key.h"
 #include "core/eval/views.h"
 #include "core/queries.h"
 #include "core/schema.h"
@@ -635,6 +637,34 @@ hc_status hc_fetch_mesh(hc_context *context, const char *body, double chord, dou
             return fail(made.failure().error == kernel::Error::bad_input ? HC_BAD_ARGUMENT : HC_NO_SHAPE,
                         made.failure().reason.c_str());
         *mesh = new OwnedMesh(*made);
+        return HC_OK;
+    });
+}
+
+hc_status hc_fetch_shape_mesh(const char *shape, double chord, double angle, const hc_mesh **mesh) {
+    if (mesh)
+        *mesh = nullptr;
+    if (!shape || !mesh)
+        return fail(HC_BAD_ARGUMENT, "hc_fetch_shape_mesh needs the key of a shape and a place for the mesh.");
+    const auto key = eval::key_from(shape);
+    if (!key)
+        return fail(HC_BAD_ARGUMENT, "The key of a shape is 64 hexadecimal digits.");
+    return run([&] {
+        auto &cache = eval::shared_cache();
+        const auto mesh_key = eval::Hasher().add("mesh").add(*key).add(chord).add(angle).key();
+        if (const auto known = cache.find(mesh_key); known.mesh) {
+            *mesh = new OwnedMesh(*known.mesh);
+            return HC_OK;
+        }
+        const auto found = cache.find(*key);
+        if (!found.solid)
+            return fail(HC_NOT_FOUND, "The shape is no longer kept.");
+        const auto made = kernel::tessellate(found.solid->shape, chord, angle);
+        if (!made)
+            return fail(made.failure().error == kernel::Error::bad_input ? HC_BAD_ARGUMENT : HC_NO_SHAPE, made.failure().reason.c_str());
+        auto kept = std::make_shared<const kernel::Mesh>(*made);
+        cache.keep(mesh_key, {{}, kept, {}});
+        *mesh = new OwnedMesh(*kept);
         return HC_OK;
     });
 }

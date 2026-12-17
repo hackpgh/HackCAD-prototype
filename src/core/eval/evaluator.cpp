@@ -233,6 +233,10 @@ class Run {
                 off_.emplace(step.id, step.name + " is suppressed");
             else if (now.state == State::failed || now.state == State::not_built)
                 off_.emplace(step.id, step.name + " is not built");
+            if (how_.steps) {
+                now.solid = solid;
+                now.key = key;
+            }
             if (how_.finished)
                 how_.finished(body, now);
             report.steps.push_back(std::move(now));

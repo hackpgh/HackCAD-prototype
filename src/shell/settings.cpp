@@ -18,7 +18,7 @@
 namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
-    ALL_TOOLS("allTools"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
+    ALL_TOOLS("allTools"), PICTURES("pictures"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
     THEME("theme"), SCALE("interfaceScale"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
@@ -54,7 +54,11 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit guidedChanged();
             if (m_profile.value(STYLE, QJsonValue::Undefined).isUndefined()) // it follows guided mode until it is chosen
                 emit dimensionStyleChanged();
-        } else if (name == ALL_TOOLS)
+            if (m_profile.value(PICTURES, QJsonValue::Undefined).isUndefined()) // so do the pictures
+                emit picturesChanged();
+        } else if (name == PICTURES)
+            emit picturesChanged();
+        else if (name == ALL_TOOLS)
             emit allToolsChanged();
         else if (name == SHRUNK)
             emit shrunkGroupsChanged();
@@ -113,6 +117,14 @@ bool Settings::showsAllTools() const { return m_profile.value(ALL_TOOLS, false).
 void Settings::setShowsAllTools(bool all) {
     if (all != showsAllTools())
         m_profile.set(ALL_TOOLS, all);
+}
+
+bool Settings::showsPictures() const {
+    return m_profile.value(PICTURES, isGuided()).toBool(); // follows guided mode until it is chosen
+}
+
+void Settings::setShowsPictures(bool shown) {
+    m_profile.set(PICTURES, shown); // also when it is what guided mode shows, so that it no longer follows it
 }
 
 QStringList Settings::shrunkGroups() const {
