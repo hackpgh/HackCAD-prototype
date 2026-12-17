@@ -4,22 +4,24 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (5)
+## Changes pending (8)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
+| R-APP-007 | Autosave | 0.10.25 | 0.10.28 | 2026-12-17 | #217 |
+| R-APP-026 | Scale, themes, contrast and motion | 0.10.24 | 0.10.28 | 2026-12-17 | #189 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
 | R-HIST-006 | Repair a lost or likely reference | 0.10.14 | 0.10.15 | 2026-12-16 | #28 |
+| R-SKT-024 | Three ways out of a clash | 0.10.27 | 0.10.28 | 2026-12-17 | #191 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.10.15 | 2026-12-16 | #24 |
 
-## Partly implemented (25)
+## Partly implemented (23)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
-| R-APP-026 | Scale, themes, contrast and motion | 0.10.24 | 0.10.24 | 2026-12-17 | #189 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
@@ -35,8 +37,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-015 | Enter and leave sketch mode | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
-| R-SKT-023 | A clash is explained before anything changes | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
-| R-SKT-024 | Three ways out of a clash | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
+| R-SKT-023 | A clash is explained before anything changes | 0.10.29 | 0.10.29 | 2026-12-17 | #191 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -340,7 +341,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (63)
+## Implemented (62)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -350,7 +351,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-004 | The .hackcad file | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-005 | Saving is stable, complete and safe | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-006 | Old and newer files open | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
-| R-APP-007 | Autosave | 0.10.25 | 0.10.25 | 2026-12-17 | #217 |
 | R-APP-008 | Crash recovery by replay | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-010 | Type a length in any unit | 0.2.0 | 0.2.0 | 2026-12-14 | #7 |
 | R-APP-011 | Save, close and the status bar | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
