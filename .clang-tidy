@@ -11,8 +11,9 @@
 # - UnusedIncludes: an include that is not needed costs build time, never a build on another system; and an include
 #   used only on one system looks unused on the others.
 # - IgnoreHeaders: names declared in files with an extension (our own headers, Open CASCADE, Qt, Dawn, the C
-#   headers of the system) and Eigen's: those headers are the same on every system, so their way of bringing in each
-#   other cannot differ between them, and the self-containment check (build.header_self_contained) covers our own.
+#   headers of the system) and Eigen's (matched with / or \ in the path, as Windows writes a
+#   backslash): those headers are the same on every system, so their way of bringing in each other cannot differ
+#   between them, and the self-containment check (build.header_self_contained) covers our own.
 #
 # All other checks stay off: this is a check for mistakes that pass on one system, not a style guide.
 Checks: '-*,bugprone-use-after-move,misc-include-cleaner'
@@ -20,4 +21,4 @@ WarningsAsErrors: '*'
 HeaderFilterRegex: '.*[/\\](src|include)[/\\].*'
 CheckOptions:
   misc-include-cleaner.UnusedIncludes: false
-  misc-include-cleaner.IgnoreHeaders: '.*\.(h|hh|hpp|hxx|lxx|gxx|inl|ipp)$;Eigen/.*'
+  misc-include-cleaner.IgnoreHeaders: '.*\.(h|hh|hpp|hxx|lxx|gxx|inl|ipp)$;.*[Ee]igen3?[/\\].*'

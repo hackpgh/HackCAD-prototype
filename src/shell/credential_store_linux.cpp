@@ -4,7 +4,10 @@
 
 #include <dlfcn.h>
 
+#include <cstddef>
 #include <cstring>
+#include <memory>
+#include <optional>
 
 namespace {
 

@@ -5,6 +5,8 @@
 
 #include <wincred.h>
 
+#include <memory>
+#include <optional>
 #include <string>
 
 namespace {
