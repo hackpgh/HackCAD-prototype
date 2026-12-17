@@ -18,6 +18,12 @@ void WorkspaceMode::join(WorkspaceModes &modes) {
     modes.changed();
 }
 
+void WorkspaceMode::joinLast(WorkspaceModes &modes) {
+    if (!m_modes)
+        m_isLast = true;
+    join(modes);
+}
+
 void WorkspaceMode::announce() {
     if (m_modes)
         m_modes->changed();
@@ -28,6 +34,9 @@ WorkspaceModes::~WorkspaceModes() {
         mode->m_modes = nullptr;
 }
 
-void WorkspaceModes::add(WorkspaceMode &mode) { m_modes.push_back(&mode); }
+void WorkspaceModes::add(WorkspaceMode &mode) {
+    const auto before = mode.m_isLast ? m_modes.end() : std::find_if(m_modes.begin(), m_modes.end(), [](const auto *each) { return each->m_isLast; });
+    m_modes.insert(before, &mode);
+}
 
 void WorkspaceModes::remove(WorkspaceMode &mode) { m_modes.erase(std::remove(m_modes.begin(), m_modes.end(), &mode), m_modes.end()); }

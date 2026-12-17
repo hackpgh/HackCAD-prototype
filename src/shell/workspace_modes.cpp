@@ -1,7 +1,8 @@
 // The modes of the window: the one place that lists them. A mode that an issue adds is built here, with one line, and brings its
 // own files; WorkspaceFrame and StartWindow ask the list (workspace_mode.h) and are not changed for it. What only adds to the 3D view
-// is built here too.
+// is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
 #include "bottom_view.h"
+#include "model_selection_mode.h"
 #include "parameters_mode.h"
 #include "rebuild_mode.h"
 #include "repair_mode.h"
@@ -14,6 +15,7 @@ void buildModes(const ModeHost &host) {
     new ParametersMode(host);
     new RepairMode(host, *new RebuildMode(host));
     new BottomView(host.viewport);
+    new ModelSelectionMode(host); // stays last, whatever joins later
 }
 
 SketchMode &WorkspaceFrame::sketchMode() const { return modes().find<SketchPart>()->mode(); }

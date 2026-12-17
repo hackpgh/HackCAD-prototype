@@ -13,22 +13,13 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
-#include <QMouseEvent>
 #include <QVBoxLayout>
 
 #include <algorithm>
 
 ValueInPlace::ValueInPlace(Project &project, QWidget &view, bool needsWindow)
-    : QFrame(&view), m_project(project), m_layout(new QVBoxLayout(this)), m_title(new QLabel), m_note(quietLabel({})) {
+    : FloatingCard(view, needsWindow), m_project(project), m_layout(new QVBoxLayout(this)), m_title(new QLabel), m_note(quietLabel({})) {
     nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-04.E3"), tr("Size"));
-    if (needsWindow) { // over a picture that the graphics card draws into the view's own window
-        setAttribute(Qt::WA_DontCreateNativeAncestors);
-        setAttribute(Qt::WA_NativeWindow);
-    }
-    setFrameShape(QFrame::StyledPanel);
-    setBackgroundRole(QPalette::Base);
-    setAutoFillBackground(true);
-    setCursor(Qt::ArrowCursor);
     setScaledMargins(*m_layout, 8, 6, 8, 8);
     setScaledSpacing(*m_layout, 4);
     m_title->setTextFormat(Qt::PlainText);
@@ -214,5 +205,3 @@ bool ValueInPlace::eventFilter(QObject *watched, QEvent *event) {
     return true;
 }
 
-void ValueInPlace::mousePressEvent(QMouseEvent *event) { event->accept(); } // a click beside the field is not for the view
-void ValueInPlace::mouseReleaseEvent(QMouseEvent *event) { event->accept(); }

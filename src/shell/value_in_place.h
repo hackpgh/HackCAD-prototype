@@ -4,9 +4,9 @@
  */
 #pragma once
 
+#include "floating_card.h"
 #include "value_dialog.h"
 
-#include <QFrame>
 #include <QPointer>
 #include <QRect>
 #include <QSize>
@@ -21,7 +21,7 @@ class ValueField;
  * Asks for a value on its own label in the view, SCR-SKETCH-04.E3: one ValueField with what it is called above it. Enter and Tab use
  * what is typed, Esc leaves all as it was. A value that cannot be used keeps the field open, which says why. One is enough for a view.
  */
-class ValueInPlace : public QFrame {
+class ValueInPlace : public FloatingCard {
     Q_OBJECT
 public:
     /**
@@ -53,8 +53,6 @@ signals:
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
-    void mousePressEvent(QMouseEvent *event) override;
-    void mouseReleaseEvent(QMouseEvent *event) override;
 
 private:
     void apply(const QString &formula);

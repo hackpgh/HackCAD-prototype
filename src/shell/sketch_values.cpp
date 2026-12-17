@@ -11,7 +11,6 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLocale>
-#include <QMouseEvent>
 #include <QPointer>
 #include <QRegularExpression>
 #include <QSize>
@@ -119,16 +118,8 @@ void SizeField::focusOutEvent(QFocusEvent *event) {
 }
 
 SketchValues::SketchValues(Project &project, QWidget &view, bool needsWindow)
-    : QFrame(&view), m_project(project), m_form(new QFormLayout(this)), m_reason(new QLabel) {
+    : FloatingCard(view, needsWindow), m_project(project), m_form(new QFormLayout(this)), m_reason(new QLabel) {
     nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-01.E4"), tr("Sizes of the shape"));
-    if (needsWindow) { // over a picture that the graphics card draws into the view's own window
-        setAttribute(Qt::WA_DontCreateNativeAncestors);
-        setAttribute(Qt::WA_NativeWindow);
-    }
-    setFrameShape(QFrame::StyledPanel);
-    setBackgroundRole(QPalette::Base);
-    setAutoFillBackground(true);
-    setCursor(Qt::ArrowCursor);
     setScaledMargins(*m_form, 8, 6, 8, 6);
     setScaledSpacing(*m_form, 4);
     m_form->setRowWrapPolicy(QFormLayout::DontWrapRows);
@@ -405,8 +396,6 @@ bool SketchValues::focusNextPrevChild(bool next) {
     return false;
 }
 
-void SketchValues::mousePressEvent(QMouseEvent *event) { event->accept(); } // a click beside a field places no point
-void SketchValues::mouseReleaseEvent(QMouseEvent *event) { event->accept(); }
 void SketchValues::keyPressEvent(QKeyEvent *event) {
     if (event->key() == Qt::Key_Escape)
         return event->ignore();

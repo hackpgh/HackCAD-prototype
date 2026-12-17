@@ -4,11 +4,11 @@
  */
 #pragma once
 
+#include "floating_card.h"
 #include "parameters.h"
 #include "project.h"
 #include "sketch_shape.h"
 
-#include <QFrame>
 #include <QJsonArray>
 #include <QJsonValue>
 #include <QLineEdit>
@@ -65,7 +65,7 @@ private:
  * The fields at the pointer while a shape is drawn, SCR-SKETCH-01.E4: typing replaces the size that the mouse gives, Tab goes to the
  * next one and Enter accepts. Why a size cannot be is said under them, and else what a formula comes to.
  */
-class SketchValues : public QFrame {
+class SketchValues : public FloatingCard {
     Q_OBJECT
 public:
     /** Fields over a view, for a project. Both must live as long. */
@@ -122,8 +122,6 @@ signals:
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
     bool focusNextPrevChild(bool next) override;
-    void mousePressEvent(QMouseEvent *event) override;
-    void mouseReleaseEvent(QMouseEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
 
 private:

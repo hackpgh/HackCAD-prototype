@@ -91,12 +91,15 @@ public:
 protected:
     /** Puts the mode on the list; the last thing a constructor does. */
     void join(WorkspaceModes &modes);
+    /** Puts the mode at the end of the list, where it stays when others join later: for the answers when no other mode has one. */
+    void joinLast(WorkspaceModes &modes);
     /** Says that one of the answers has changed. */
     void announce();
 
 private:
     friend class WorkspaceModes;
     WorkspaceModes *m_modes = nullptr;
+    bool m_isLast = false; ///< Joined with joinLast().
 };
 
 /**
@@ -111,7 +114,7 @@ public:
     /** Lets every mode go on without a list. */
     ~WorkspaceModes();
 
-    /** The modes, in the order that decides which one wins. */
+    /** The modes, in the order that decides which one wins: as they joined, those that joined last at the end. */
     const std::vector<WorkspaceMode *> &all() const { return m_modes; }
     /** The first mode of this type, or null. */
     template <typename Mode> Mode *find() const {
