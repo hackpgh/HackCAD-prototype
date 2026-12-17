@@ -30,6 +30,7 @@
 #include <QScrollBar>
 #include <QMainWindow>
 #include <QSignalSpy>
+#include <QTabBar>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -215,6 +216,7 @@ private slots:
     void everyScreen_data();
     void everyScreen();
     void startScreenIsNotOfTheClock();
+    void theTopRowFits();
     void theSameWhicheverWay_data();
     void theSameWhicheverWay();
     void noSizeIsLeftFromTheScaleBefore_data();
@@ -263,7 +265,6 @@ void AppearanceTest::everyScreen() {
         if (screen.startsWith(u"DLG") && !qobject_cast<QMainWindow *>(&window) && isControl(*part) && !isControl(*part->parentWidget()))
             QVERIFY2(part->width() >= 24 && part->height() >= 24, qPrintable(nameOf(*part) + u" is %1x%2"_s.arg(part->width()).arg(part->height())));
     const bool isDialog = screen.startsWith(u"DLG");
-    bool grew = false; // beyond the screen, which only a run about one part allows
     for (const int percent : {100, 125, 150, 175, 200, 150, 200, 175, 125}) {
         setInterfaceScale(percent);
         settleLayout();
@@ -272,12 +273,6 @@ void AppearanceTest::everyScreen() {
         if (!isScreen)
             continue;
         const bool fits = window.width() <= window.screen()->size().width() && window.height() <= window.screen()->size().height();
-        // A run that is about one part may let the window grow beyond the screen. It checks the parts then, as above; a window opened
-        // again is as large as the screen, and one that grew does not shrink back, so neither can be compared.
-        if (!fits && qEnvironmentVariableIsSet("HACKCAD_TEST_WINDOW_MAY_GROW")) {
-            grew = true;
-            continue;
-        }
         QVERIFY2(fits, qPrintable(u"At %1 %: %2x%3"_s.arg(percent).arg(window.width()).arg(window.height())));
         const auto fresh = openSmall(screen, state);
         if (isDialog)
@@ -290,7 +285,7 @@ void AppearanceTest::everyScreen() {
     setInterfaceScale(100);
     settleLayout();
     const auto others = differences(placesIn(window), atFirst, scaled(24));
-    QVERIFY2(others.isEmpty() || !isScreen || grew, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
+    QVERIFY2(others.isEmpty() || !isScreen, qPrintable(u"Back at 100 %:\n   "_s + others.join(u"\n   "_s)));
 }
 
 // The test screens compare two start screens opened one after the other: neither may read the time of day
@@ -305,6 +300,48 @@ void AppearanceTest::startScreenIsNotOfTheClock() {
             ++dates;
     }
     QVERIFY2(dates > 0, "the recent projects show their fixed old dates");
+}
+
+// R-APP-026 TC-5. The tabs, the type and the search (SCR-SHELL-02.E1 to E3) of a 3D print project at 200 % in the smallest window, with
+// the letters of each run, up to three times as wide: the search becomes its icon first, then the tabs shorten their names (#189).
+void AppearanceTest::theTopRowFits() {
+    const int letters = qEnvironmentVariableIntValue("HACKCAD_TEST_LETTERS");
+    const auto opened = openSmall(u"SCR-SHELL-02"_s, {});
+    QVERIFY(opened.window);
+    auto &window = *opened.window;
+    QVERIFY(opened.project->create(u"print3d"_s)); // which has all five workspaces
+    setInterfaceScale(200);
+    settleLayout();
+    QVERIFY2(window.width() <= SMALLEST.width(), qPrintable(u"%1 px wide"_s.arg(window.width())));
+    const auto problems = problemsOf(window);
+    QVERIFY2(problems.isEmpty(), qPrintable(problems.join(u"\n   "_s)));
+    auto *tabs = window.findChild<QTabBar *>(u"SCR-SHELL-02.E1"_s);
+    auto *type = window.findChild<QWidget *>(u"SCR-SHELL-02.E2"_s);
+    auto *search = window.findChild<QLineEdit *>(u"SCR-SHELL-02.E3"_s);
+    QVERIFY(tabs && type && search);
+    QRect last;
+    for (const auto *part : {static_cast<QWidget *>(tabs), type, static_cast<QWidget *>(search)}) {
+        const auto at = placeIn(*part, window);
+        QVERIFY2(part->isVisible() && window.rect().contains(at) && at.left() >= last.right(), qPrintable(nameOf(*part)));
+        QVERIFY(part->width() >= 24 && part->height() >= 24);
+        last = at;
+    }
+    for (int i = 0; i < tabs->count(); ++i) // every tab is there to click, its whole name to read
+        if (tabs->isTabVisible(i))
+            QVERIFY2(tabs->rect().contains(tabs->tabRect(i)) && tabs->tabRect(i).width() >= 24, qPrintable(tabs->tabText(i)));
+    if (letters <= 130)
+        QVERIFY2(search->placeholderText().contains(u"Search"_s) && tabs->width() >= tabs->sizeHint().width(), "whole while there is room");
+    if (letters >= 300)
+        QVERIFY2(search->placeholderText().isEmpty() && search->toolTip().contains(u"Search"_s) && tabs->width() < tabs->sizeHint().width(),
+                 "an icon that says what it is for, and shortened names");
+    QVERIFY(search->focusPolicy() & Qt::TabFocus);
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    QTest::mouseClick(search, Qt::LeftButton, {}, search->rect().center());
+    auto *found = window.findChild<QWidget *>(u"SCR-SHELL-03"_s);
+    QVERIFY(found && found->isVisible());
+    found->close();
+    QTest::mouseClick(tabs, Qt::LeftButton, {}, tabs->tabRect(2).center());
+    QCOMPARE(tabs->currentIndex(), 2);
 }
 
 void AppearanceTest::noSizeIsLeftFromTheScaleBefore_data() {

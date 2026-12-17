@@ -22,7 +22,10 @@
 class QListWidget;
 class QListWidgetItem;
 
-/** The field in the window that opens the command search. Nothing is typed into it: the search has a field of its own. */
+/**
+ * The field in the window that opens the command search. Nothing is typed into it: the search has a field of its own. Given less
+ * than its least width it is only a magnifying glass, which opens the search as the field does (#189).
+ */
 class SearchField : public QLineEdit {
     Q_OBJECT
 public:
@@ -31,6 +34,14 @@ public:
 
     /** Says what can be searched and with which keys; with larger letters as much of it as fits, and at least `brief`. */
     void setWords(const QString &words, const QString &keys, const QString &brief);
+    /** The least width of the field with words in it, which layouts take for its least width; narrower, it is an icon. */
+    void setLeastWidth(int width);
+    /** The width of the field as an icon, square. */
+    int iconWidth() const { return sizeHint().height(); }
+    /** Whether it is narrower than the field with words, and shows the icon. */
+    bool isIcon() const { return width() < m_least; }
+
+    QSize minimumSizeHint() const override;
 
 signals:
     /** Somebody clicked the field or typed this text into it, which is empty for a click or Enter. */
@@ -41,11 +52,14 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    void paintEvent(QPaintEvent *event) override;
 
 private:
     void showWords();
 
     QStringList m_words; // the longest first
+    QString m_keys;
+    int m_least = 0;
 };
 
 /**

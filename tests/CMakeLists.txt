@@ -289,15 +289,19 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(appearance_test)
     hackcad_set_shell_environment(shell.appearance_test "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json")
     add_test(NAME shell.appearance_test_with_wide_letters COMMAND appearance_test everyScreen theSameWhicheverWay
-        noSizeIsLeftFromTheScaleBefore)
+        noSizeIsLeftFromTheScaleBefore theTopRowFits)
     hackcad_set_shell_environment(shell.appearance_test_with_wide_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
         "HACKCAD_TEST_LETTERS=130")
-    # The card over the view holds names that people type, beside the widget of the view. At these letters the row of the workspace
-    # tabs, SCR-SHELL-02.E1 to E3, makes the window wider than the smallest screen on some systems; this run is about the card alone.
+    # The card over the view holds names that people type, beside the widget of the view; with letters this wide the window around it
+    # still fits the smallest screen, as the row of the workspace tabs gives way (#189).
     add_test(NAME shell.repair_card_with_wider_letters COMMAND appearance_test "everyScreen:DLG-MODEL-01 "
-        "everyScreen:DLG-MODEL-01 matched by likeness")
+        "everyScreen:DLG-MODEL-01 matched by likeness" theTopRowFits)
     hackcad_set_shell_environment(shell.repair_card_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
-        "HACKCAD_TEST_LETTERS=165" "HACKCAD_TEST_WINDOW_MAY_GROW=1")
+        "HACKCAD_TEST_LETTERS=200")
+    # Wider still, so that the workspace tabs shorten their names too.
+    add_test(NAME shell.top_row_with_widest_letters COMMAND appearance_test theTopRowFits)
+    hackcad_set_shell_environment(shell.top_row_with_widest_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
+        "HACKCAD_TEST_LETTERS=300")
 
     add_subdirectory(acceptance)
 endif()

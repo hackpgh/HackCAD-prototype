@@ -6,6 +6,7 @@
 #include <QAccessible>
 #include <QActionGroup>
 #include <QFrame>
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
@@ -42,6 +43,14 @@ private:
 void announce(QWidget *from, const QString &text) {
     QAccessibleAnnouncementEvent event(from, text); // polite unless told otherwise
     QAccessible::updateAccessibility(&event);
+}
+
+/// Tells a layout and every layout inside it that their sizes are to be asked again.
+void invalidateAll(QLayout &layout) {
+    layout.invalidate();
+    for (int i = 0; i < layout.count(); ++i)
+        if (auto *inner = layout.itemAt(i)->layout())
+            invalidateAll(*inner);
 }
 
 } // namespace
@@ -100,6 +109,15 @@ QFrame *StatusBar::addLine() {
     line->setFrameShadow(QFrame::Sunken);
     addWidget(line);
     return line;
+}
+
+// QStatusBar keeps its parts in a layout inside its own, and Qt tells only the outer one that a part changed its size; the inner
+// one gave the least width for the letters before until the next round of events, which was the window's least width once the
+// top row could be narrower (#189, as #172 for the bars).
+void StatusBar::changeEvent(QEvent *event) {
+    if (event->type() == QEvent::FontChange && layout())
+        invalidateAll(*layout());
+    QStatusBar::changeEvent(event);
 }
 
 void StatusBar::setMessage(const QString &message, const QString &use) {

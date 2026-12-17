@@ -5,18 +5,58 @@
 
 #include <QAction>
 #include <QFontMetrics>
+#include <QHelpEvent>
 #include <QKeySequence>
 #include <QPainter>
 #include <QSignalBlocker>
 #include <QStyle>
 #include <QStyleOptionFocusRect>
+#include <QToolTip>
 
 #include <algorithm>
+
+namespace {
+
+/** The room beside the name on a tab: with large letters little. */
+int besideName() { return std::min(scaled(24), 32); }
+
+} // namespace
+
+WorkspaceTabs::WorkspaceTabs(QWidget *parent) : QTabBar(parent) {
+    setElideMode(Qt::ElideRight); // which gives each tab a least width with the first letters of its name
+}
 
 QSize WorkspaceTabs::tabSizeHint(int index) const {
     auto bold = font();
     bold.setBold(true); // always, so that the tabs stay where they are when another one gets bold
-    return {QFontMetrics(bold).horizontalAdvance(tabText(index)) + std::min(scaled(24), 32), scaled(30)}; // with large letters little around them
+    return {QFontMetrics(bold).horizontalAdvance(tabText(index)) + besideName(), scaled(30)};
+}
+
+QSize WorkspaceTabs::minimumSizeHint() const { return sizeHint(); }
+
+int WorkspaceTabs::leastWidth() const {
+    int width = 0;
+    for (int i = 0; i < count(); ++i)
+        if (isTabVisible(i))
+            width += minimumTabSizeHint(i).width();
+    return width;
+}
+
+QString WorkspaceTabs::shownText(int index) const {
+    auto bold = font();
+    bold.setBold(true);
+    return QFontMetrics(bold).elidedText(tabText(index), Qt::ElideRight, tabRect(index).width() - besideName());
+}
+
+bool WorkspaceTabs::event(QEvent *event) {
+    if (event->type() == QEvent::ToolTip) { // a shortened name, whole beside its keys
+        const auto *help = static_cast<QHelpEvent *>(event);
+        if (const int tab = tabAt(help->pos()); tab >= 0 && shownText(tab) != tabText(tab)) {
+            QToolTip::showText(help->globalPos(), tabText(tab) + QStringLiteral("   ") + tabToolTip(tab), this, tabRect(tab));
+            return true;
+        }
+    }
+    return QTabBar::event(event);
 }
 
 void WorkspaceTabs::paintEvent(QPaintEvent *) {
@@ -28,7 +68,7 @@ void WorkspaceTabs::paintEvent(QPaintEvent *) {
         letters.setBold(current);
         painter.setFont(letters);
         painter.setPen(palette().color(QPalette::WindowText));
-        painter.drawText(place, Qt::AlignCenter, tabText(i));
+        painter.drawText(place, Qt::AlignCenter, shownText(i));
         if (current) {
             painter.fillRect(QRect(place.left() + scaled(6), place.bottom() + 1 - scaled(3), place.width() - scaled(12), scaled(3)), palette().highlight());
             if (hasFocus()) {

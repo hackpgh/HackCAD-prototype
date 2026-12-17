@@ -16,15 +16,28 @@
 
 class QAction;
 
-/** The tabs of the workspaces. The current one is bold and underlined. */
+/**
+ * The tabs of the workspaces. The current one is bold and underlined. Given less than their whole names need, they shorten each
+ * name with "…" (#189); the whole name is still that of the tab for screen readers, and its tooltip.
+ */
 class WorkspaceTabs : public QTabBar {
     Q_OBJECT
 public:
-    using QTabBar::QTabBar;
+    explicit WorkspaceTabs(QWidget *parent = nullptr);
+
+    /** As wide as the whole names, so that a layout gives them that width while it has it. */
+    QSize minimumSizeHint() const override;
+    /** The least width of the tabs, with each name shortened to its first letters. */
+    int leastWidth() const;
 
 protected:
     QSize tabSizeHint(int index) const override;
+    bool event(QEvent *event) override;
     void paintEvent(QPaintEvent *event) override;
+
+private:
+    /** The name of a tab as it fits on it. */
+    QString shownText(int index) const;
 };
 
 /**

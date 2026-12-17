@@ -34,6 +34,9 @@ signals:
     /** The message of the workspace was clicked, or chosen with the keys. */
     void messageUsed();
 
+protected:
+    void changeEvent(QEvent *event) override;
+
 private:
     QFrame *addLine();
     void showSaveState();

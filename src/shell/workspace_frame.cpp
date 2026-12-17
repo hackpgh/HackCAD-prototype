@@ -8,6 +8,7 @@
 #include "short_label.h"
 #include "side_panel.h"
 #include "tool_bar.h"
+#include "top_row.h"
 #include "type_chip.h"
 #include "type_dialog.h"
 
@@ -153,9 +154,6 @@ const QString &WorkspaceFrame::toolSet() const { return m_toolBar->set(); }
 /** Makes the line with the tabs, the type and the command search. */
 QWidget *WorkspaceFrame::makeTop() {
     auto *top = new QWidget;
-    auto *row = new QHBoxLayout(top);
-    setScaledMargins(*row, 6, 2, 6, 2);
-    setScaledSpacing(*row, 8);
     m_switch = new WorkspaceSwitch(this);
     auto *tabs = m_switch->tabs();
     nameScreenPart(*tabs, QLatin1StringView("SCR-SHELL-02.E1"), tr("Workspace tabs"));
@@ -169,22 +167,21 @@ QWidget *WorkspaceFrame::makeTop() {
         showSelection();
         emit workspaceChanged();
     });
-    row->addWidget(tabs);
 
     m_type = new TypeChip(m_project, m_types, m_choices);
     connect(m_type, &TypeChip::toolSetsWanted, this, &WorkspaceFrame::changeTypeAndSets);
-    row->addWidget(m_type);
-    row->addStretch(1);
 
     m_searchField = new SearchField;
     nameScreenPart(*m_searchField, QLatin1StringView("SCR-SHELL-02.E3"), tr("Command search"));
     m_searchField->setWords(tr("Search tools, parts, settings, help"), QKeySequence(Qt::CTRL | Qt::Key_K).toString(QKeySequence::NativeText),
                             tr("Search"));
     setScaledMaximumWidth(*m_searchField, 330);
-    whenScaled(*m_searchField, [this] { m_searchField->setMinimumWidth(std::min(scaled(120), 160)); }); // "Search" in large letters
+    whenScaled(*m_searchField, [this] { m_searchField->setLeastWidth(std::min(scaled(120), 160)); }); // "Search" in large letters
     connect(m_searchField, &SearchField::searchWanted, this, &WorkspaceFrame::searchFor);
-    row->addWidget(m_searchField, 4);
-    row->addStretch(1);
+
+    auto *row = new TopRow(*tabs, *m_type, *m_searchField, top); // in this order, which is also that of the focus
+    setScaledMargins(*row, 6, 2, 6, 2);
+    setScaledSpacing(*row, 8);
     return top;
 }
 

@@ -15,12 +15,14 @@
 #include <QListWidget>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPen>
 #include <QScreen>
 #include <QScrollBar>
 #include <QStyledItemDelegate>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 namespace {
@@ -130,8 +132,34 @@ SearchField::SearchField(QWidget *parent) : QLineEdit(parent) {
 
 void SearchField::setWords(const QString &words, const QString &keys, const QString &brief) {
     m_words = {words + QStringLiteral("   ") + keys, words, brief + QStringLiteral("   ") + keys, brief};
-    setToolTip(words);
+    m_keys = keys;
     showWords();
+}
+
+void SearchField::setLeastWidth(int width) {
+    if (width == m_least)
+        return;
+    m_least = width;
+    updateGeometry();
+    showWords();
+}
+
+QSize SearchField::minimumSizeHint() const { return {m_least, QLineEdit::minimumSizeHint().height()}; }
+
+void SearchField::paintEvent(QPaintEvent *event) {
+    QLineEdit::paintEvent(event);
+    if (!isIcon())
+        return;
+    QPainter painter(this); // a magnifying glass in the middle, in the colour of the words it stands for
+    painter.setRenderHint(QPainter::Antialiasing);
+    const double size = std::min(width(), height()) * 0.42, line = std::max(1.0, scaled(1.5));
+    const QPointF middle = QRectF(rect()).center();
+    const double ring = size * 0.36;
+    const QPointF glass = middle - QPointF(size * 0.14, size * 0.14);
+    painter.setPen(QPen(palette().color(QPalette::PlaceholderText), line, Qt::SolidLine, Qt::RoundCap));
+    painter.drawEllipse(glass, ring, ring);
+    const double out = ring / std::sqrt(2.0);
+    painter.drawLine(glass + QPointF(out, out), middle + QPointF(size / 2, size / 2));
 }
 
 void SearchField::resizeEvent(QResizeEvent *event) {
@@ -142,6 +170,11 @@ void SearchField::resizeEvent(QResizeEvent *event) {
 void SearchField::showWords() {
     if (m_words.isEmpty())
         return;
+    setToolTip(isIcon() ? m_words[1] + QStringLiteral("   ") + m_keys : m_words[1]);
+    if (isIcon()) {
+        setPlaceholderText({});
+        return;
+    }
     const int room = width() - scaled(12); // within the border, with the place of the text cursor
     const auto fits = [&](const QString &words) { return interfaceScale() == 1 || fontMetrics().horizontalAdvance(words) <= room; };
     const auto found = std::find_if(m_words.cbegin(), m_words.cend() - 1, fits);
