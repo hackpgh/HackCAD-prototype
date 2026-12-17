@@ -29,9 +29,12 @@ struct Plan {
     friend bool operator==(const Plan &, const Plan &) = default;
 };
 
+/** Places a step as a body of its own, which starts with it: a Place for StepType. */
+void own_body(Plan &plan, Step step, std::string_view part);
+
 /**
- * The plan of a model: the formulas are worked out, and everything that has no part in a shape is left out. Every
- * extrude is a body of its own until features can change a body (#29).
+ * The plan of a model: the formulas are worked out, and everything that has no part in a shape is left out. A feature
+ * makes a step when its type is in registry(); the type says which of its settings are worked out and where the step goes.
  * @param only the ID of the one body to look at; empty for all
  */
 Plan plan_of(const core::Model &model, std::string_view only = {});

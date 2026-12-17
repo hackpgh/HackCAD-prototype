@@ -1,5 +1,6 @@
 #include "core/params/sizes.h"
 
+#include "core/eval/steps.h"
 #include "core/params/edits.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/measure.h"
@@ -94,7 +95,10 @@ std::optional<double> size_of(const Feature &feature, const std::string &field) 
                 return std::abs(rule.type == "angle" ? *rule.value / DEGREE : *rule.value);
         return std::nullopt;
     }
-    if (feature.type != "extrude" || (field != "width" && field != "depth" && field != "distance"))
+    // The lengths that its type states (eval::StepType::sizes).
+    const auto &types = eval::registry();
+    const auto type = types.find(feature.type);
+    if (type == types.end() || std::ranges::find(type->second.sizes, field) == type->second.sizes.end())
         return std::nullopt;
     const auto found = feature.params.find(field);
     const auto *size = found == feature.params.end() ? nullptr : found->second.as<double>();

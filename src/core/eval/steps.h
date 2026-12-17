@@ -42,10 +42,25 @@ struct Inputs {
     const naming::Index *names = nullptr;    ///< Of the body; null when the step picks nothing.
 };
 
-/** How one type of step is computed. */
+struct Plan;
+
+/** Puts the step of a feature into the plan: as a body of its own, or onto a body before it. */
+using Place = void (*)(Plan &plan, Step step, std::string_view part);
+
+/**
+ * How one type of step is computed, and what plan_of() and the parameters need to know of a feature of the type
+ * (A-EVAL-1 P3). A new type is one entry in registry(); nothing else names it.
+ */
 struct StepType {
     int version; ///< Of its code. Raise it when the same inputs give another result.
     std::function<kernel::Result<Solid>(const Inputs &)> evaluate;
+    /**
+     * The settings of its feature that are lengths in mm, which a formula, a parameter or an edit in place can give.
+     * plan_of() works them out into Step::values, and params::size_of() reads them. When several cannot be worked out,
+     * the step tells of the first.
+     */
+    std::vector<std::string> sizes = {};
+    Place place = nullptr; ///< Where plan_of() puts its step. Null only in types that tests feed plans written by hand.
 };
 
 using Registry = std::map<std::string, StepType, std::less<>>;

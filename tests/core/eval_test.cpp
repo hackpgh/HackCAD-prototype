@@ -1,11 +1,17 @@
 // Computing the steps of a model (R-HIST-001) and what becomes of failures (R-HIST-003).
 #include "core/document.h"
 #include "core/eval/evaluator.h"
+#include "core/eval/plan.h"
+#include "core/eval/steps.h"
+#include "core/json.h"
 #include "core/kernel/retry.h"
+#include "core/model.h"
+#include "core/params/sizes.h"
 
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -328,4 +334,37 @@ TEST(eval_plan, holds_what_shapes_depend_on) {
     run("edit_parameter", R"({"parameter":"parameter-1","formula":"11 mm"})");
     EXPECT_EQ(plan_of(*document.snapshot()).bodies[0].steps[0].values.at("distance"), 22);
     EXPECT_TRUE(plan_of(*document.snapshot(), "extrude-7").bodies.empty());
+}
+
+// A type of step states the lengths of its feature and where its step goes (#224): plan_of() and params::size_of() read
+// them from registry(), and nothing else names the type. A type that leaves out either fails here by its name.
+TEST(eval_plan, every_type_states_its_sizes_and_where_its_step_goes) {
+    for (const auto &[name, type] : registry()) {
+        SCOPED_TRACE("type " + name);
+        ASSERT_NE(type.place, nullptr) << "The type " << name << " does not say where plan_of() puts its step (StepType::place)";
+        core::Feature feature{name + "-1", name, "A " + name, {}};
+        for (const auto &size : type.sizes)
+            feature.params[size] = json::Value{10.0};
+        const auto made = std::make_shared<const core::Feature>(feature);
+        core::Model model;
+        model.parts.push_back(std::make_shared<const core::Part>(core::Part{"part-1", "Part 1", {made}}));
+
+        const auto plan = plan_of(model);
+        ASSERT_EQ(plan.bodies.size(), 1u) << "The type " << name << " places no step, or more than one";
+        ASSERT_EQ(plan.bodies[0].steps.size(), 1u);
+        const auto &step = plan.bodies[0].steps[0];
+        EXPECT_EQ(step.type, name);
+        EXPECT_FALSE(step.problem) << step.problem->reason;
+        EXPECT_EQ(step.values.size(), type.sizes.size());
+        for (const auto &size : type.sizes) {
+            EXPECT_EQ(step.values.count(size), 1u) << size;
+            EXPECT_EQ(core::params::size_of(*made, size), 10.0) << "The parameters cannot give the " << size << " of " << name;
+        }
+        // A setting that the function reads and the type does not state is missing from the step, and what is thrown
+        // for it ("map::at") becomes a failure that says the step stopped. A type that needs a body before it gets none
+        // here, and must say so as a failure of its own.
+        const auto computed = run(type, {step, nullptr, {}});
+        EXPECT_TRUE(computed || !computed.failure().reason.starts_with("The step stopped"))
+            << "The type " << name << " reads a setting that it does not state in StepType::sizes: " << computed.failure().reason;
+    }
 }

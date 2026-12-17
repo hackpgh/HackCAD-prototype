@@ -1,7 +1,7 @@
 /**
  * @file
- * The fields of features that a formula can give: the lengths of an extrude, and the dimensions of a sketch by the IDs of
- * their rules (R-PRM-006). Feature::formulas holds the formulas of both.
+ * The fields of features that a formula can give: the lengths that the type of a step states (eval::StepType::sizes), such
+ * as those of an extrude, and the dimensions of a sketch by the IDs of their rules (R-PRM-006). Feature::formulas holds the formulas of both.
  */
 #pragma once
 

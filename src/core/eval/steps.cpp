@@ -4,6 +4,7 @@
  */
 #include "core/eval/steps.h"
 
+#include "core/eval/plan.h"
 #include "core/features/extrude.h"
 
 #include <exception>
@@ -37,7 +38,8 @@ kernel::Result<Solid> extrude(const Inputs &inputs) {
 } // namespace
 
 const Registry &registry() {
-    static const Registry types{{"extrude", {2, &extrude}}};
+    static const Registry types{
+        {"extrude", {.version = 2, .evaluate = &extrude, .sizes = {"width", "depth", "distance"}, .place = &own_body}}};
     return types;
 }
 

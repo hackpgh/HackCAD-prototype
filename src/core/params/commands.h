@@ -30,7 +30,7 @@ std::optional<Refusal> delete_part(const Model &before, Model &model, const std:
  * as a number loses its formula. `part` is the ID of the part that the feature is in, whose names count first. A plain-number parameter that is a whole formula becomes a length (R-PRM-002 C5).
  */
 std::optional<Refusal> take_formulas(Model &model, std::string_view part, Feature &feature, const json::Value &args,
-                                     std::initializer_list<std::string_view> fields);
+                                     const std::vector<std::string> &fields);
 
 /** The arguments of a command or a view after its `create`, and the model with those parameters. */
 struct Begun {

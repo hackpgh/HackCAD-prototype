@@ -1,11 +1,11 @@
 #include "core/features/extrude_commands.h"
 
+#include "core/eval/steps.h"
 #include "core/params/commands.h"
 #include "core/project_commands.h"
 #include "core/sketch/args.h"
 
 #include <cstddef>
-#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <string>
@@ -24,8 +24,8 @@ using project_commands::with_part;
 using sketch_args::Outcome;
 using sketch_args::text;
 
-/** The length settings of an extrude, which may be formulas. */
-constexpr std::initializer_list<std::string_view> EXTRUDE_LENGTHS = {"width", "depth", "distance"};
+/** The length settings of an extrude, which may be formulas: as its type states them. */
+const std::vector<std::string> &lengths() { return eval::registry().at("extrude").sizes; }
 
 /** Adds a block to a part. */
 Outcome add_extrude(const Model &before, const json::Value &args) {
@@ -35,7 +35,7 @@ Outcome add_extrude(const Model &before, const json::Value &args) {
         Feature feature{"extrude-" + number, "extrude", "Extrude " + number, {}};
         result.name = feature.name;
         take_params(feature.params, args, "part");
-        refused = params::take_formulas(result.model, text(args, "part"), feature, args, EXTRUDE_LENGTHS);
+        refused = params::take_formulas(result.model, text(args, "part"), feature, args, lengths());
         append(result, i, std::move(feature));
     });
     return refused ? Outcome{*refused} : outcome;
@@ -55,7 +55,7 @@ Outcome edit_extrude(const Model &before, const json::Value &args) {
     auto outcome = with_feature(before, text(args, "feature"), [&](Applied &result, auto &features, std::size_t i) {
         Feature feature = *features[i];
         take_params(feature.params, args, "feature");
-        refused = params::take_formulas(result.model, in, feature, args, EXTRUDE_LENGTHS);
+        refused = params::take_formulas(result.model, in, feature, args, lengths());
         features[i] = std::make_shared<const Feature>(std::move(feature));
     });
     return refused ? Outcome{*refused} : outcome;

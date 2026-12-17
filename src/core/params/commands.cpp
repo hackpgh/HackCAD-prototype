@@ -341,12 +341,12 @@ std::optional<Refusal> delete_part(const Model &before, Model &model, const std:
 }
 
 std::optional<Refusal> take_formulas(Model &model, std::string_view part, Feature &feature, const json::Value &args,
-                                     std::initializer_list<std::string_view> fields) {
-    for (const auto field : fields) {
+                                     const std::vector<std::string> &fields) {
+    for (const auto &field : fields) {
         const auto *value = args.member(field);
         if (!value)
             continue;
-        const std::string name(field);
+        const std::string &name = field;
         const auto *formula = value->as<std::string>();
         if (!formula) {
             feature.formulas.erase(name);
