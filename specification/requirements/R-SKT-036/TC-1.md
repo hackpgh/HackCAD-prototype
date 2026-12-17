@@ -10,4 +10,4 @@ Framework: Qt Test.
 
 **When** 60 is typed; then "Largest that fits" is clicked.
 
-**Then** the field, the corners and the two 105 sides are red, the button reads "Largest that fits: 52.5" and the radii are still 12; after the click they are 52.5 and nothing is red.
+**Then** the field says "Too large: the corners take more than their side", the four corners and the two 105 sides are marked red, the button reads "Largest that fits: 52.5" and the radii are still 12; after the click they are 52.5, nothing is marked and the button is gone.

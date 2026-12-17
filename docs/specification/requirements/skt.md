@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.10.34
+spec_version: 0.10.36
 status: draft
 updated: 2026-12-17
 page_id: REQ.SKT
@@ -773,7 +773,7 @@ The Dimensions switch is a small Guided · Standard pair in the hint bar under t
 
 For a shape with four corners there are five ways to group: all the same, top and bottom, left and right, diagonals, or each on its own. Other shapes have the first and the last. A new group starts with the value of the group it came from, so nothing moves until a new value is typed. A corner that joins a group takes over its value. Letters stay with their groups.
 
-The shape's width and height do not change when its corners do. In the rule list a group is one line: "Corners A (top) equal · R = r_corner". Each change is one undo step.
+The shape's width and height do not change when its corners do. In the rule list a group is one line: "Corners A (top) equal · R = r_corner", or "· chamfer = 2" for a chamfer; the arcs, tangents and equal rules that hold its corners are not listed apart. A group is kept as one radius dimension and equal rules from its first corner to the others; a chamfer is measured as the radius of a construction arc about its corner point, so that it too has a radius to be equal to. Each change is one undo step.
 
 **Rationale.** SRC-18 notes that a group is only an equal rule plus one radius, "so the constraint list and solver need nothing new". Starting a new group at the old value lets the member explore groupings without damage.
 
@@ -791,7 +791,7 @@ The shape's width and height do not change when its corners do. In the rule list
 
 **Requires:** R-SKT-034, R-SKT-033
 
-**Requirement.** Selecting a closed shape opens the Corners panel. It shows a small map of the shape with one button per corner, carrying the letter and colour of its group: A is blue and B is green. The corners in the viewport carry the same letters, and everything below works on both.
+**Requirement.** Selecting a closed shape opens the Corners panel. It shows a small map of the shape with one button per corner, carrying the letter and colour of its group: A is blue and B is green, and further groups are orange, purple, brown and dark red. While the shape is selected and no tool is active, the corners in the viewport carry the same letters as small badges just outside them, and everything below works on both. The panel stands in the Properties above the rules.
 
 - Alt-click a corner, or click it and choose Own value, to break it out of its group.
 - Shift-click two or more corners and choose Make equal to join them to the first one's group.
@@ -815,7 +815,7 @@ Each group has one row with its type and value. Only one corner of a group shows
 
 **Requires:** R-SKT-034
 
-**Requirement.** Two corners on one side cannot take up more than the side's length. When a value is too large, the corners and the side turn red and the card offers the largest value that fits, for example "Largest that fits: 52.5" for two equal corners on a 105 mm side. Clicking it fills it in. The former value stays in force until then.
+**Requirement.** Two corners on one side cannot take up more than the side's length. When a value is too large, the corners and the side turn red, the field says "Too large: the corners take more than their side", and the panel offers the largest value that fits, for example "Largest that fits: 52.5" for two equal corners on a 105 mm side. Clicking it fills it in. The former value stays in force until then.
 
 A round of radius r takes r / tan(θ/2) off each side of a corner with the inside angle θ, which is simply r at a square corner; a chamfer takes its distance. The largest value allows for this and for the values of the other groups, and is rounded down so that it always fits. If a later change makes the shape smaller than its corners allow, the change is kept and the corner group is marked instead.
 
@@ -1012,6 +1012,7 @@ If one side cannot be built, for example because the cut would break through, th
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.36 | 2026-12-17 | as built (#26): a group is one radius dimension and equal rules, a chamfer measured on a construction arc; one rule row per group, also for a chamfer; badges only while the shape is selected and no tool is on; colours after A and B; the refusal is said under the field; Own value offered beside Make equal; the panel above the rules |
 | 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |
 | 0.10.29 | 2026-12-17 | as built (#191): TC-5 multiplies the limits by how many times slower the computer runs (timing::slower()), counts every card in the mean, holds the known slow cards to 3 s and does not judge times in the simulator |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
@@ -1030,6 +1031,7 @@ If one side cannot be built, for example because the cut would break through, th
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |
 | 0.10.29 | 2026-12-17 | as built (#191): TC-5 multiplies the limits by how many times slower the computer runs (timing::slower()), counts every card in the mean, holds the known slow cards to 3 s and does not judge times in the simulator |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
 | 0.10.27 | 2026-12-17 | as built (#191): the clash time, every way out and the note of a measured size are tested by clash_wishes.cards_in_time, every_way_out_holds and all_440 (with HACKCAD_LONG_TESTS=1) and ViewportDimensionTest::aMeasuredHeightFollows; the known slow clashes and 3/24 without a way out are listed by name |

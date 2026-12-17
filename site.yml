@@ -112,6 +112,7 @@ nav:
       - Changing a sketch: implementation/architecture/sketch-editing.md
       - Rules of a sketch: implementation/architecture/sketch-rules.md
       - Dimensions of a sketch: implementation/architecture/dimensions.md
+      - Corners of a shape: implementation/architecture/corners.md
       - Projected edges: implementation/architecture/projected-edges.md
       - Parameters and formulas: implementation/architecture/parameters.md
       - Window and projects: implementation/architecture/window.md

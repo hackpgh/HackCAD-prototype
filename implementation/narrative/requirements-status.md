@@ -49,7 +49,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (286)
+## Not started (283)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -282,9 +282,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRT-007 | Support check | — | 0.2.0 |  |  |
 | R-PRT-008 | Plate packing by quantity | — | 0.2.0 |  |  |
 | R-PRT-009 | The Print tab | — | 0.2.0 |  |  |
-| R-SKT-034 | Corner groups: one value for many corners | — | 0.2.0 |  |  |
-| R-SKT-035 | The Corners panel and the corner badges | — | 0.2.0 |  |  |
-| R-SKT-036 | A corner that is too large names the largest that fits | — | 0.2.0 |  |  |
 | R-SKT-037 | Pick a part's named features to project | — | 0.2.0 |  |  |
 | R-SKT-038 | The Sketches panel lists every sketch | — | 0.2.0 |  |  |
 | R-SKT-039 | Use a sketch again as an independent copy | — | 0.2.0 |  |  |
@@ -340,7 +337,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (63)
+## Implemented (66)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -395,6 +392,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
+| R-SKT-034 | Corner groups: one value for many corners | 0.2.0 | 0.2.0 | 2026-12-17 | #26 |
+| R-SKT-035 | The Corners panel and the corner badges | 0.2.0 | 0.2.0 | 2026-12-17 | #26 |
+| R-SKT-036 | A corner that is too large names the largest that fits | 0.2.0 | 0.2.0 | 2026-12-17 | #26 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |

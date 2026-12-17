@@ -67,6 +67,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sketch_fits` | `feature`, `items` | Which rules can be given to these shapes and points (`fitting`), and which hold `already` |
 | `sketch_rule` | The same as the command `add_rule` | [Where the shapes would go](sketch-rules.md#adding-a-rule), or why it cannot and which `rules` it would fight |
 | `sketch_dimension` | `feature`, `items` that were clicked, `at` the pointer; optional `other`, `want` | [Which size it would be](dimensions.md#which-size-it-is), or a `hint` what to click |
+| `sketch_corners` | `feature`, `entity`; optional `group` and `value` | The `outline` (`none`, `open`, `closed`) and of a closed one its `corners`, `groups` and `presets`; with a group and a value, what would be `proposed` when it does not fit ([Corners of a shape](corners.md)) |
 | `sketch_clash` | The same as the command `add_rule` or `change_rule` | [Which rules it fights](sketch-rules.md#when-a-rule-clashes), in words, the first way out that holds, and `more` when there may be others |
 | `sketch_clash_ways` | The same | The same with all the ways out, in the order of before; in a large sketch it takes seconds, so it is read [apart](#reading-apart) |
 | `sketch_projection` | `feature`, `body`, and `edge` or `face`, numbered from 1 | What an edge or a face [becomes in a sketch](projected-edges.md), with the names of the edges, or why it cannot |
@@ -139,6 +140,7 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 | `change_rule` | `feature`, `rule`, and `value` for another size or `measure` to only show it; optional `remove`, the rules that give way | Undo Sketch 1 |
 | `place_label` | `feature`, `rule`, and `at`, the place of its label; without it the label finds its own ([Dimensions of a sketch](dimensions.md)) | Undo Sketch 1 |
 | `restate_rule` | `feature`, `rule`, and `type` for radius or diameter, or `flip` for another angle; nothing moves | Undo Sketch 1 |
+| `set_corners` | `feature`, `entity` (a line of the closed shape), and one of `preset`, `own`, `join`, `corner` with `to`, or `group` with `finish`; `value` with a preset or a group ([Corners of a shape](corners.md#the-command-set_corners)) | Undo Sketch 1 |
 | `remove_rules` | `feature`, `rules` | Undo Sketch 1 |
 | `hide_rules` | `feature`, `rules`, `hidden`; only their marks | Undo Sketch 1 |
 | `project_edges` | `feature`, `edges`: each the `feature` and the `path` of an edge ([Projected edges](projected-edges.md)) | Undo Sketch 1 |

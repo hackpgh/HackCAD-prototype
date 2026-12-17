@@ -1,4 +1,4 @@
-**Requirement.** Selecting a closed shape opens the Corners panel. It shows a small map of the shape with one button per corner, carrying the letter and colour of its group: A is blue and B is green. The corners in the viewport carry the same letters, and everything below works on both.
+**Requirement.** Selecting a closed shape opens the Corners panel. It shows a small map of the shape with one button per corner, carrying the letter and colour of its group: A is blue and B is green, and further groups are orange, purple, brown and dark red. While the shape is selected and no tool is active, the corners in the viewport carry the same letters as small badges just outside them, and everything below works on both. The panel stands in the Properties above the rules.
 
 - Alt-click a corner, or click it and choose Own value, to break it out of its group.
 - Shift-click two or more corners and choose Make equal to join them to the first one's group.

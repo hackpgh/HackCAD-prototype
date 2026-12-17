@@ -81,6 +81,7 @@ a test in `tests/shell/` (`workspace_modes_test` shows one with fakes). A new wo
 | A tool that **changes** shapes (Fillet, Offset, Trim, Mirror) | `hc_schema.json` (the `tool` of `edit_sketch` and `sketch_edit`); a function in the table of `sketch/edit.cpp` and its own file | `sketch_edits.cpp` (`has()`, the clicks), `sketch_bar.cpp` | `sketch_<tool>_test`, listed in `tests/CMakeLists.txt`; `viewport_edit_test` |
 | A **family** of tools of its own (as Dimension) | what it asks | a class that implements `SketchTool` (`sketch_tool.h`), a member of `SketchHelpers` and one `add()` in its constructor, buttons in `sketch_bar.cpp` | `viewport_family_test` shows the mode asking a family it does not know; see [Sketches on planes and faces](sketches.md#families-of-tools) |
 | A kind of **rule** | [Rules of a sketch](sketch-rules.md#to-add-a-kind-of-rule) | the same page | the same page |
+| A **panel** for what is selected, with no tool on (as Corners) | a command and a view in `sketch/<name>_commands.*`, listed in `commands()` of `sketch/commands.cpp` and `views()` of `sketch/views.cpp`; what the sketch keeps beside its entities goes in `Sketch` and `sketch_json.cpp`, and is erased in `with_drawing()` when it is optional. A part that has to follow every change of the sketch hooks into `with_sketch()` and, for new parameter values, `with_sizes()` (`with_corners()`, `resized_corners()`) | a `SketchCorners`-like member of `SketchHelpers` that reads the view and is a `ViewLayer` for what it draws in the view, told by `SketchMode` whether a tool is on; the panel itself is made by `SketchPart` and put into the Properties with `host.properties.insertWidget()` above the rules | `sketch_<name>_test`; `viewport_<name>_test` in a window of 1600 × 1000, since a window less wide than 1440 px has rails instead of the side panels; offscreen `QApplication::widgetAt()` finds nothing, so tests use `window()->childAt()`; a widget added to a layout that is already shown needs `show()`. See [Corners of a shape](corners.md) |
 
 ## A new type of step (a feature that makes a shape)
 
@@ -106,6 +107,8 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
    number is a `ValueField` ([Window and projects](window.md#a-field-for-a-value)).
 4. Tests of each part, and a mockup check if the feature has a screen ([Screens and mockups](screens.md)): a part of a screen that is now built goes in
    `tests/shell/screens/built.json`, and after its E clauses change as built, `python3 tools/screen_clauses.py` copies them, or `screen_clauses` fails.
+   Each built E clause needs exactly one visible control of that name: a part that repeats (a row for each group) is named on its holder, and the
+   controls inside it are given as `{"in": "E3"}`; one shown only in a state is given as `{"state": "…"}`, the state the screen's file names.
    A choice of the member goes in `Settings` with its own signal, never in the project; the part of the window that shows it listens to that signal.
 5. Pages: its own page here or a section of the nearest one, a line in [Architecture](index.md), and the table of views or commands of
    [Document store and C interface](document.md) if either changed.
@@ -120,3 +123,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | 4 | 2026-12-17 | As built (#225): the document tests name the module with no walk, and the module and command a walk leaves out |
 | 5 | 2026-12-17 | As built (#25): step 4 names `built.json`, `tools/screen_clauses.py` and where a choice of the member is kept |
 | 6 | 2026-12-17 | As built (#29), from Extrude and Push-pull: `read`, `either_way` and `onto_body` of a type of step, two types in one module, `ToolWords::onFlatFaces`, `ExtrudeMode` as the example of a model tool, `ModeHost::openProperties`, a card from `FloatingCard`, the shell test and its screen |
+| 7 | 2026-12-17 | As built (#26), from the Corners panel: a panel for what is selected in a sketch, a part that follows every change of the sketch, a part of a screen that repeats, and what shell tests of the Properties need |

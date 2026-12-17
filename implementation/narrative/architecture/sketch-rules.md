@@ -119,7 +119,7 @@ These rules are one undo step and one row, `Position is locked to the origin` or
   A projected edge is called by its part, `projected edge 2 of Motor`, and a round hole `Motor hole 1`.
   With several rectangles in a sketch, each edge also says by number which one it belongs to. The core makes the names, so list, messages and hints agree.
 - **Sentences.** `english()` is a map from a key to a template such as `{A} is horizontal`. Another language needs another map and no code. The core's own message texts use the same templates.
-- **Rows.** The rules of an equal set are one row with one letter, `=A`. So are the radii of corners that are rounded alike. A dimension that only measures has its value in brackets.
+- **Rows.** The rules of an equal set are one row with one letter, `=A`. So are the radii of corners that are rounded alike. The radius and the equal rules of a group of corners set in the Corners panel are one row of their own, `Corners A (top) equal · R = r_corner`; its bin opens the group in the panel instead of removing anything ([Corners of a shape](corners.md#in-the-window)). A dimension that only measures has its value in brackets.
 
 ## Adding a rule
 
