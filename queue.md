@@ -1675,6 +1675,15 @@ entries:
     queued-by: agent:specification-auditor
     started:
     finished:
+  - seq: 187
+    issue: 217
+    action: implement
+    state: planned
+    run:
+    queued: 2026-12-17T03:48:39Z
+    queued-by: agent:claude
+    started:
+    finished:
 ---
 
 Written only by the issue client. See R-ISSUE-015.
