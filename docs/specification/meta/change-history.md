@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.10.24 | 2026-12-17 | `REQ.APP` | R-APP-026 as built (#189): TC-5, the top row fits the smallest window |
 | 0.10.23 | 2026-12-16 | `ARCH.1` | A-UI-1 as built: background work of the shell goes through LatestJob, and Project's read functions assert the window's thread (#183) |
 | 0.10.22 | 2026-12-16 | `ARCH.1` | As built (#182): A-UI-1 names the parts the workspace frame was split into and the mode that has the last word |
 | 0.10.21 | 2026-12-16 | `ARCH.1` | As built (#188): choosing where a sketch lies is a layer of its own, SketchPlacement, that the sketch mode asks (A-UI-1) |

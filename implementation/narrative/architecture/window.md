@@ -39,6 +39,7 @@ flowchart TD
 | `project_name.h` | Which names a project may have |
 | `workspace_frame.h` | `WorkspaceFrame`: the regions, and the shortcuts between them |
 | `workspace_tabs.h` | `WorkspaceTabs` and `WorkspaceSwitch`: the workspace tabs, their shortcuts Ctrl+1 to Ctrl+5, and the camera place each workspace keeps |
+| `top_row.h` | `TopRow`: the layout of the tabs, the type chip and the search field, which [always fits](#interface-scale) |
 | `type_chip.h`, `library_rail.h` | `TypeChip`: the project type button and its menu, with "Show all tools" and "Tool sets…". `LibraryRail`: the shelves of the type or tool set |
 | `workspace_mode.h`, `workspace_mode.cpp` | `WorkspaceMode`, the [interface of a mode](#modes), and `WorkspaceModes`, the list that the frame and the window ask |
 | `workspace_modes.cpp` | `buildModes()`: the one place that lists the modes of the window, one line each |
@@ -266,6 +267,15 @@ flowchart LR
   `makeRoomToHit()` makes them ask again. Where "Theme" and its choices do not fit beside each other, the choices go below the word.
 - **When there is little room**, at more than 100 % only: the start screen puts its parts below one another, tabs lose
   some of their padding, the search field shows as much of its words as fits, headers of groups show fewer letters, and the report dialog shows fewer lines.
+- **The top row always fits** (#189, SCR-SHELL-02.S11). `TopRow` (`top_row.h`) is the layout of the tabs, the type chip and the search field. While the row is as
+  wide as its usual least width it lays them out as a plain `QHBoxLayout`, so nothing changes for normal letters. Below that it places them itself, because
+  `QHBoxLayout` would take the missing room from every part alike: the search field shrinks to `SearchField::iconWidth()` and draws only a magnifier, with
+  the search's name and shortcut in its tooltip, and the tabs get what is left, down to `WorkspaceTabs::leastWidth()`. There the tab bar shortens names with
+  "…" (`QTabBar`'s elide mode) and shows the whole name and shortcut in the tooltip of a shortened tab. Measured at 200 % in a 3D print project with letters
+  twice as wide: tabs 891, chip 205, search icon 40, window 1280 (it was 1312 with a search field of 160).
+  Once the top row could be that narrow, the status bar set the window's least width, and it kept the one for the letters before
+  for a round of events: `QStatusBar` keeps its parts in a layout inside its own, which Qt does not tell of a part's new size.
+  `StatusBar::changeEvent` asks every layout of the bar again when the letters change (as #172 did for the bars).
 - **Not scaled:** the menu bar at the top of the screen on macOS, title bars, and the dialogs for files. The system draws them.
 - macOS has fonts of its own for some sorts of widgets. `QApplication::setFont()` takes them away, so `applyInterfaceFonts()` gives each back at its new size.
 

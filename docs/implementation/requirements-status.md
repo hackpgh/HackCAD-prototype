@@ -4,17 +4,27 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Partly implemented (27)
+## Changes pending (8)
+
+| Requirement | Title | Implemented | Specification | Date | Issue |
+|---|---|---|---|---|---|
+| R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
+| R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
+| R-HIST-006 | Repair a lost or likely reference | 0.10.14 | 0.10.15 | 2026-12-16 | #28 |
+| R-SKT-023 | A clash is explained before anything changes | 0.10.8 | 0.10.15 | 2026-12-16 | #177 |
+| R-SKT-024 | Three ways out of a clash | 0.10.8 | 0.10.15 | 2026-12-16 | #177 |
+| R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
+| R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.10.15 | 2026-12-16 | #24 |
+| R-SKT-031 | Driving and reference dimensions | 0.10.13 | 0.10.15 | 2026-12-16 | #24 |
+
+## Partly implemented (23)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
-| R-APP-026 | Scale, themes, contrast and motion | 0.2.0 | 0.2.0 | 2026-12-15 | #157 |
-| R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.2.0 | 2026-12-16 | #158 |
+| R-APP-026 | Scale, themes, contrast and motion | 0.10.24 | 0.10.24 | 2026-12-17 | #189 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
-| R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
-| R-HIST-006 | Repair a lost or likely reference | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-PRM-004 | Rename and delete without breaking uses | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-006 | Type a name in any number field | 0.10.10 | 0.10.10 | 2026-12-16 | #24 |
@@ -28,7 +38,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-015 | Enter and leave sketch mode | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
-| R-SKT-024 | Three ways out of a clash | 0.10.8 | 0.10.8 | 2026-12-16 | #177 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -213,7 +222,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-013 | Say which step is being edited and offer the way back | — | 0.2.0 |  |  |
 | R-HIST-014 | List the steps built on an open sketch | — | 0.2.0 |  |  |
 | R-HIST-015 | List the steps that made a face | — | 0.2.0 |  |  |
-| R-HIST-016 | Show the finished part while its sketch is edited | — | 0.2.0 |  |  |
+| R-HIST-016 | Show the finished part while its sketch is edited | — | 0.10.15 |  |  |
 | R-HIST-017 | Rebuild on release when a part is heavy | — | 0.2.0 |  |  |
 | R-LIB-001 | Store library parts as data only | — | 0.2.0 |  |  |
 | R-LIB-002 | Find parts in the Library rail | — | 0.2.0 |  |  |
@@ -332,7 +341,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (66)
+## Implemented (62)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -382,14 +391,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-019 | Only the rules that fit the selection are offered | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-020 | Arrows show how free geometry can move | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-022 | Lock position in one step | 0.2.0 | 0.2.0 | 2026-12-16 | #20 |
-| R-SKT-023 | A clash is explained before anything changes | 0.10.8 | 0.10.8 | 2026-12-16 | #177 |
-| R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.8 | 2026-12-16 | #19 |
 | R-SKT-026 | Project edges and faces into a sketch, linked | 0.10.9 | 0.10.9 | 2026-12-16 | #20 |
 | R-SKT-027 | Projected geometry outlives its source | 0.10.9 | 0.10.9 | 2026-12-16 | #28 |
-| R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-029 | All four angles are shown before one is placed | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
-| R-SKT-031 | Driving and reference dimensions | 0.10.13 | 0.10.13 | 2026-12-16 | #24 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |

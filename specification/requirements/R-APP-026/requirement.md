@@ -2,8 +2,8 @@
 id: R-APP-026
 title: Scale, themes, contrast and motion
 status: active
-version: 0.2.0
-rev: 0
+version: 0.10.24
+rev: 1
 page: REQ.APP
 slot: reqs
 order: 26
@@ -11,8 +11,9 @@ source: [F-APP-5.AC5, F-APP-5.C5, SRC-15#p58, SRC-16#p8, SRC-16#p10, SRC-16#p35]
 constrained_by: [A-UI-1, A-REND-1]
 design: [UXR-SHELL-002, UXR-SHELL-004, DLG-SHELL-03.E1]
 requires: [R-TYPE-004]
-hash: 359816cfa23b
+hash: 5989cac5f31d
 pins: [specification@0.10.15]
+refs: [A-REND-1, A-UI-1]
 ---
 
 C1: A-UI-1 MUST scale the interface from 100 % to 200 % in steps of 25 %, on top of the system's own scaling, at once and without a restart.

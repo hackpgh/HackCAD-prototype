@@ -80,7 +80,7 @@ R-APP-022 | requirements | active | 0.2.0 r0 | REQ.APP | A 10-minute tutorial fo
 R-APP-023 | requirements | active | 0.2.0 r0 | REQ.APP | Hints for eccentric spacers and belt tension
 R-APP-024 | requirements | active | 0.2.0 r0 | REQ.APP | Speed on the hardware floor
 R-APP-025 | requirements | active | 0.2.0 r0 | REQ.APP | Everything from the keyboard, announced to screen readers
-R-APP-026 | requirements | active | 0.2.0 r0 | REQ.APP | Scale, themes, contrast and motion
+R-APP-026 | requirements | active | 0.10.24 r1 | REQ.APP | Scale, themes, contrast and motion
 R-APP-027 | requirements | active | 0.2.0 r0 | REQ.APP | All wording can be translated
 R-APP-901 | requirements | active | 0.3.1 r1 | REQ.APP | One build description with pinned libraries
 R-APP-902 | requirements | active | 0.2.0 r0 | REQ.APP | Core tests run with GoogleTest

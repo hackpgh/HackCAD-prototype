@@ -1046,6 +1046,8 @@ The one window every workspace shares. The twelve regions are numbered as in the
 
 Regions stay in place in every workspace; only their contents change. The minimum window is 1280 × 800.
 
+The top row fits that window at 200 % with letters up to twice their usual width. While there is room it is laid out as always; when there is not, the search field gives way first and becomes a magnifier icon, and only then are tab names shortened (S11). The view's own controls never grow for this.
+
 F6 for moving between regions is an assumption; the sources fix only the focus order.
 
 **Mockup.**
@@ -1109,6 +1111,7 @@ AppWindow(type: "Woodworking", selected: "2 parts selected", hint: "Type the dad
 - state graphics unavailable: no Direct3D 12, Metal or Vulkan device → the viewport shows "HackCAD can't use this computer's graphics" with the reason and "Copy details"; menus and Save still work
 - state saving failed: the project could not be written → "Can't save: ‹reason›" and "Your changes are still here" with "Save as…" and "Cancel"
 - state unknown project type: this computer lacks the type that a space added → a notice says "‹name› opens as ‹type›" and that the project keeps its own type; it waits for nothing
+- state narrow top row: the tabs, the type chip and the search field do not fit side by side (wide letters at a large interface scale) → the search field becomes a magnifier icon after the type chip, which opens SCR-SHELL-03 as the field does and names the search and its shortcut in its tooltip; if the row is still too narrow, the tab names are shortened with "…" and each shortened tab shows its whole name and shortcut in its tooltip; every tab, the chip and the icon stay visible, clickable and in the focus order
 
 **Elements.**
 
