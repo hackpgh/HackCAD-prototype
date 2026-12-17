@@ -262,43 +262,76 @@ inline constexpr std::array<Known, 8> SLOW{{{10, 14, 4878}, {3, 24, 1471}, {2, 3
 
 /**
  * A card that is not on the list and takes longer than this is a new slow one: twice the 0.5 s from which #177 counted a card as
- * slow, so that a slower computer does not make one of the cards that took up to 452 ms new. Lower than the 3 s of C8, so that
- * a clash that becomes slow is seen before it reaches the limit.
+ * slow, so that a busy moment does not make one of the cards that took up to 452 ms new (a slower computer is allowed for by
+ * timing::slower()). Lower than the 3 s of C8, so that a clash that becomes slow is seen before it reaches the limit.
  */
 inline constexpr double NEW_SLOW_MS = 1000;
 
-/** The times of the cards of the clashes, judged against R-SKT-023.C8 and the list of the known slow ones. */
+/**
+ * The times of the cards of the clashes, judged against R-SKT-023.C8 and the list of the known slow ones. Each limit holds on the
+ * computer where it was measured (timing::CALIBRATION_MS) and is multiplied by `slower`, how many times slower this one runs
+ * (timing::slower()), so that a slower machine is held to the same measure.
+ */
 class Times {
   public:
-    void add(int k, int i, double ms) {
-        all_.push_back(ms);
-        const auto known = std::find_if(SLOW.begin(), SLOW.end(), [&](const Known &one) { return one.sketch == k && one.wish == i; });
-        std::array<char, 160> line{};
-        if (known != SLOW.end()) {
-            std::snprintf(line.data(), line.size(), "%s: %.0f ms (%.0f ms at #191)%s", named(k, i).c_str(), ms, known->ms,
-                          ms > CARD_MOST_MS ? ", over the 3 s of R-SKT-023.C8" : ms < 500 ? ", no longer slow: it may leave the list" : "");
-            known_.emplace_back(line.data());
-        } else if (ms > NEW_SLOW_MS) {
-            std::snprintf(line.data(), line.size(), "%s: %.0f ms, a new slow card", named(k, i).c_str(), ms);
-            new_.emplace_back(line.data());
-        }
-    }
+    void add(int k, int i, double ms) { all_.push_back({k, i, ms}); }
+    /** The mean over every card, the known slow ones too, as F-SKT-5 AC5 counts it. */
     double mean() const {
         double sum = 0;
-        for (const double ms : all_)
-            sum += ms;
+        for (const auto &one : all_)
+            sum += one.ms;
         return all_.empty() ? 0.0 : sum / static_cast<double>(all_.size());
     }
-    double slowest() const { return all_.empty() ? 0.0 : *std::max_element(all_.begin(), all_.end()); }
+    double slowest() const {
+        double out = 0;
+        for (const auto &one : all_)
+            out = std::max(out, one.ms);
+        return out;
+    }
     std::size_t count() const { return all_.size(); }
-    /** The known slow ones that were timed, each with its time now and then. */
-    const std::vector<std::string> &known() const { return known_; }
-    /** Those that are not on the list and took longer than NEW_SLOW_MS. */
-    const std::vector<std::string> &new_slow() const { return new_; }
+
+    /** What was found, with the limits multiplied by `slower`: the lines to print, and what fails. */
+    struct Verdict {
+        std::vector<std::string> known, failed;
+    };
+    Verdict judged(double slower) const {
+        Verdict out;
+        std::array<char, 200> line{};
+        if (mean() >= CARD_MEAN_MS * slower) {
+            std::snprintf(line.data(), line.size(), "the mean of the %zu cards is %.0f ms, not under %.0f ms", all_.size(), mean(),
+                          CARD_MEAN_MS * slower);
+            out.failed.emplace_back(line.data());
+        }
+        for (const auto &one : all_) {
+            const auto known = std::find_if(SLOW.begin(), SLOW.end(), [&](const Known &slow) { return slow.sketch == one.k && slow.wish == one.i; });
+            if (known == SLOW.end()) {
+                if (one.ms > NEW_SLOW_MS * slower) {
+                    std::snprintf(line.data(), line.size(), "%s: %.0f ms, a new slow card: not on the list of the known slow ones (wishes::SLOW), "
+                                  "and over %.0f ms", named(one.k, one.i).c_str(), one.ms, NEW_SLOW_MS * slower);
+                    out.failed.emplace_back(line.data());
+                }
+                continue;
+            }
+            // A known slow card is held to the 3 s of C8, unless it was over them already when it was put on the list (10/14).
+            const bool over = one.ms > CARD_MOST_MS * slower;
+            std::snprintf(line.data(), line.size(), "%s: %.0f ms (%.0f ms at #191)%s", named(one.k, one.i).c_str(), one.ms, known->ms,
+                          over ? ", over the 3 s of R-SKT-023.C8" : one.ms < 500 * slower ? ", no longer slow: it may leave the list" : "");
+            out.known.emplace_back(line.data());
+            if (over && known->ms <= CARD_MOST_MS) {
+                std::snprintf(line.data(), line.size(), "%s: %.0f ms, a known slow card over %.0f ms", named(one.k, one.i).c_str(), one.ms,
+                              CARD_MOST_MS * slower);
+                out.failed.emplace_back(line.data());
+            }
+        }
+        return out;
+    }
 
   private:
-    std::vector<double> all_;
-    std::vector<std::string> known_, new_;
+    struct One {
+        int k, i;
+        double ms;
+    };
+    std::vector<One> all_;
 };
 
 /**

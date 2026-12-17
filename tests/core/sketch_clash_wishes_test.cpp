@@ -6,11 +6,13 @@
 #include "core/sketch/fits.h"
 #include "core/sketch/solver.h"
 
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
+#include <ratio>
 #include <string>
 #include <thread>
 #include <utility>
@@ -54,6 +56,8 @@ std::size_t ways_of(const Tried &one) {
  */
 void judge(int count, bool times_too, bool ways) {
     wishes::Times times;
+    // How much slower this computer runs than the one the limits were measured on, before the cards and after them.
+    const double before = times_too && timing::SLOW_BUILD.empty() ? timing::slower() : 1.0;
     std::size_t clashes = 0, chosen = 0;
     for (int k = 0; k < wishes::SKETCHES; ++k) {
         const auto s = wishes::sketch(k);
@@ -95,21 +99,30 @@ void judge(int count, bool times_too, bool ways) {
     EXPECT_GT(clashes, 0u);
     if (!times_too)
         return;
-    for (const auto &one : times.known())
+    const double slower = timing::SLOW_BUILD.empty() ? std::max(before, timing::slower()) : 1.0;
+    const auto verdict = times.judged(slower);
+    for (const auto &one : verdict.known)
         std::printf("known slow %s\n", one.c_str());
     if (!timing::SLOW_BUILD.empty()) {
         std::printf("the times are not judged in a build %.*s\n", static_cast<int>(timing::SLOW_BUILD.size()), timing::SLOW_BUILD.data());
         return;
     }
-    EXPECT_LT(times.mean(), wishes::CARD_MEAN_MS);
-    for (const auto &one : times.new_slow())
-        ADD_FAILURE() << one << ": not on the list of the known slow ones (wishes::SLOW), and over " << wishes::NEW_SLOW_MS << " ms";
+    std::printf("this computer runs %.2f times as long as the one the limits were measured on (at least 1): a mean under %.0f ms, a new "
+                "card under %.0f ms, a known one under %.0f ms\n",
+                slower, wishes::CARD_MEAN_MS * slower, wishes::NEW_SLOW_MS * slower, wishes::CARD_MOST_MS * slower);
+    if (timing::SIMULATOR) {
+        std::printf("the times are not judged in the simulator\n");
+        return;
+    }
+    for (const auto &one : verdict.failed)
+        ADD_FAILURE() << one;
 }
 
 } // namespace
 
 // R-SKT-023 TC-5: the card of each clash of the first four wishes of each sketch, with the frame and one of the known slow
-// ones (10/0), within the time of C8; a slow card that is not on the list fails.
+// ones (10/0), within the time of C8; a slow card that is not on the list fails. On a computer slower than the one the limits were
+// measured on, each limit is multiplied by timing::slower().
 TEST(clash_wishes, cards_in_time) { judge(4, true, false); }
 
 // R-SKT-024 TC-6: every way out of each clash of the first four wishes of each sketch leaves a sketch with every rule met.
