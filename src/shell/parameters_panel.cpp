@@ -31,6 +31,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 ParametersPanel::ParametersPanel(Project &project, Selection &selection, QWidget &view, bool needsWindow)

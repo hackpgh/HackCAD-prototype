@@ -1,5 +1,9 @@
 #include "core/features/extrude.h"
 
+#include <string>
+#include <string_view>
+#include <vector>
+
 kernel::Result<kernel::Made> features::evaluate(const ExtrudeInputs &inputs, const ExtrudeParams &params) {
     return kernel::extrude_traced(inputs.profile, inputs.profile.plane.normal, params.distance);
 }

@@ -7,7 +7,9 @@
 #include "core/features/extrude.h"
 
 #include <exception>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace eval {
 namespace {

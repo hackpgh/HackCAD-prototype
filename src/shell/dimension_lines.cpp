@@ -7,10 +7,13 @@
 #include <QPointF>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <numbers>
+#include <optional>
 #include <utility>
+#include <vector>
 
 using render::Vec2;
 using Form = DimensionShape::Form;
@@ -35,7 +38,7 @@ Vec2 left(const Vec2 &way) { return {-way.y, way.x}; }
 Vec2 towards(double angle) { return {std::cos(angle), std::sin(angle)}; }
 double angleOf(const Vec2 &way) { return std::atan2(way.y, way.x); }
 /** The same angle between 0 and a whole turn. */
-double open(double angle) {
+double wrapped(double angle) {
     const double rest = std::fmod(angle, TURN);
     return rest < 0 ? rest + TURN : rest;
 }
@@ -139,7 +142,7 @@ void drawRound(Pen &pen, const DimensionShape &shape, const Vec2 &at, const Pixe
     if (!isRadius)
         pen.arrow(shape.middle - way * radius, isTight ? way : way * -1);
     if (shape.sweep < TURN - 1e-6) { // the arc goes on to where the arrow is
-        const double beyond = open(angleOf(way) - shape.start);
+        const double beyond = wrapped(angleOf(way) - shape.start);
         if (beyond > shape.sweep) {
             const double after = beyond - shape.sweep, before = TURN - beyond;
             if (after <= before)
@@ -171,7 +174,7 @@ void drawBent(Pen &pen, const DimensionShape &shape, const Vec2 &at, const Pixel
     }
     const bool isTight = radius * shape.sweep < px(TIGHT);
     const double behind = isTight ? px(TAIL) / radius : 0;
-    const double place = open(angleOf(at - shape.middle) - shape.start); // of the label
+    const double place = wrapped(angleOf(at - shape.middle) - shape.start); // of the label
     double before = behind, after = behind;
     if (place > shape.sweep) { // the line goes on to it
         if (place - shape.sweep <= TURN - place)

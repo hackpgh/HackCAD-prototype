@@ -23,7 +23,7 @@ std::string shown(double length, const Display &display) {
     return result.text + (result.rounded ? " (rounded)" : "");
 }
 
-double read(const std::string &text, Units units) {
+double read_text(const std::string &text, Units units) {
     const auto result = core::read_length(text, units);
     if (const auto *problem = std::get_if<core::NotALength>(&result)) {
         ADD_FAILURE() << text << ": " << problem->reason;
@@ -133,12 +133,12 @@ TEST(units, typed_lengths) {
         {"0", 0}, {"1\xC2\xA0" "3/8\xE2\x80\xB3", 34.925}, {"\xE2\x88\x92" "1", -25.4}, {"1 1/2 mm", 1.5},
     };
     for (const auto &[text, expected] : inches) {
-        EXPECT_NEAR(read(text, Units::inch_fractions), expected, 1e-9) << text;
-        EXPECT_NEAR(read(text, Units::inch_decimals), expected, 1e-9) << text;
+        EXPECT_NEAR(read_text(text, Units::inch_fractions), expected, 1e-9) << text;
+        EXPECT_NEAR(read_text(text, Units::inch_decimals), expected, 1e-9) << text;
     }
-    EXPECT_EQ(read("2", Units::mm), 2);
-    EXPECT_EQ(read("0.1", Units::mm), 0.1);
-    EXPECT_EQ(read("3/4\"", Units::mm), 19.05);
+    EXPECT_EQ(read_text("2", Units::mm), 2);
+    EXPECT_EQ(read_text("0.1", Units::mm), 0.1);
+    EXPECT_EQ(read_text("3/4\"", Units::mm), 19.05);
 }
 
 // R-APP-010 TC-2, without the field
@@ -167,6 +167,6 @@ TEST(units, an_exact_text_gives_the_same_length_again) {
             const auto text = core::show_length(length, display);
             if (text.rounded)
                 continue;
-            ASSERT_NEAR(read(text.text, display.units), length, 1e-9) << text.text;
+            ASSERT_NEAR(read_text(text.text, display.units), length, 1e-9) << text.text;
         }
 }

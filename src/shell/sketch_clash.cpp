@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <utility>
 
 SketchClash::SketchClash(SketchRules &rules, SketchMarks &marks, Viewport &viewport, QObject *parent)

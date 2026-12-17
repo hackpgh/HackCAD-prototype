@@ -4,6 +4,8 @@
 #include <QStyleHints>
 #include <QWidget>
 
+#include <functional>
+#include <optional>
 #include <utility>
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 12, 0)

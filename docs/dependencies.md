@@ -293,3 +293,17 @@ reading it, so that macOS does not ask the member's permission each time the app
   and C++ libraries go into the module under the same licences. The smoke builds of iPadOS and WebAssembly link Open
   CASCADE statically; nothing of them is shipped, and an app built from them (S17, S18) must settle this first.
 - **Version:** 7.0.5, emsdk commit `5ae2b4675db7bf3f066f9b2c74f6e45837e2c0dd`, in `tools/ci/get_emsdk.sh`.
+
+## clang-tidy
+
+- **Purpose:** Reads the code for the test `lint` (`tests/buildsystem/test_lint.py`, #185): a variable read after it was
+  moved, and a name of the standard library used without its header. Both pass on one compiler and fail on another;
+  telling them apart needs the compiler's own reading of C++.
+- **Stability:** Part of LLVM, developed in the open since 2013 ([LLVM releases](https://github.com/llvm/llvm-project/releases));
+  a major release every six months.
+- **Own dependencies:** Those of LLVM's package (Homebrew's `llvm` on the Mac, Ubuntu's `clang-tidy-<version>`).
+- **Share used:** Two checks, `bugprone-use-after-move` and `misc-include-cleaner`, named in `.clang-tidy`.
+- **Licence:** `Apache-2.0 WITH LLVM-exception`. A tool of the build computer, never linked with HackCAD and never shipped.
+- **Version:** Not pinned, 18 or later: found by CMake on the PATH, then in Homebrew's `llvm` (23.1.7 on 16 December
+  2026); in CI, Ubuntu's package of the compiler's version. Where it is missing the test is skipped, except on GitHub's
+  Linux job, where it must run.

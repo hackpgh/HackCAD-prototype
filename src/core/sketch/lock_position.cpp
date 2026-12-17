@@ -12,6 +12,8 @@
 #include <optional>
 #include <set>
 #include <utility>
+#include <variant>
+#include <vector>
 
 namespace sketch {
 namespace {

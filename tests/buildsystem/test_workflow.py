@@ -61,6 +61,14 @@ class Workflow(unittest.TestCase):
             self.assertIn(package, packages)
         self.assertIn("-DHACKCAD_BUILD_SHELL=OFF", job(self.text, "sanitizers"))  # which leaves Dawn out
 
+    def test_linux_job_installs_clang_tidy_and_requires_the_lint(self):  # #185
+        build = job(self.text, "build")
+        self.assertIn("HACKCAD_REQUIRE_LINT: ${{ matrix.preset == 'linux-x64' && '1' || '0' }}", build)
+        step = build.split("- name: clang-tidy for the test lint (Linux)")[1].split("- uses:")[0]
+        self.assertIn("if: runner.os == 'Linux'", step)
+        self.assertIn('clang-tidy-$(clang++ -dumpversion | cut -d. -f1)', step)
+        self.assertLess(build.index("clang-tidy for the test lint"), build.index("uses: ./.github/actions/configure"))
+
     def test_cache_key_names_preset_baseline_and_manifest(self):
         keys = re.findall(r"\bkey: (.*)", self.configure)
         self.assertEqual(len(keys), 2)

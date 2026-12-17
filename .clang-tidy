@@ -1,0 +1,23 @@
+# What the compiler does not see, checked by the test `lint` (tests/buildsystem/test_lint.py, #185).
+#
+# bugprone-use-after-move: an object read after it was moved, and a read and a move of the same object in one call,
+#   such as f(x.lookup(), std::move(x)). Clang evaluates the arguments of a call from right to left for Windows and
+#   from left to right elsewhere, so the read finds the object empty on Windows only (1799f243).
+# misc-include-cleaner: a name of the standard library used in a file that does not include its header. Each
+#   standard library brings in other headers by chance, so the file compiles on one system and not on another
+#   (16946cd6, #28).
+#
+# Left out of misc-include-cleaner, with the reason:
+# - UnusedIncludes: an include that is not needed costs build time, never a build on another system; and an include
+#   used only on one system looks unused on the others.
+# - IgnoreHeaders: names declared in files with an extension (our own headers, Open CASCADE, Qt, Dawn, the C
+#   headers of the system) and Eigen's: those headers are the same on every system, so their way of bringing in each
+#   other cannot differ between them, and the self-containment check (build.header_self_contained) covers our own.
+#
+# All other checks stay off: this is a check for mistakes that pass on one system, not a style guide.
+Checks: '-*,bugprone-use-after-move,misc-include-cleaner'
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*[/\\](src|include)[/\\].*'
+CheckOptions:
+  misc-include-cleaner.UnusedIncludes: false
+  misc-include-cleaner.IgnoreHeaders: '.*\.(h|hh|hpp|hxx|lxx|gxx|inl|ipp)$;Eigen/.*'

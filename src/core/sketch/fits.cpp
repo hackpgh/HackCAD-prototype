@@ -13,8 +13,12 @@
 #include <functional>
 #include <iterator>
 #include <numbers>
+#include <optional>
 #include <set>
+#include <string>
 #include <utility>
+#include <variant>
+#include <vector>
 
 namespace sketch {
 namespace {

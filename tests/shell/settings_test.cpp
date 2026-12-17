@@ -20,7 +20,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-bool write(const QString &path, const QByteArray &content) {
+bool writeFile(const QString &path, const QByteArray &content) {
     QFile file(path);
     return file.open(QIODevice::WriteOnly) && file.write(content) == content.size();
 }
@@ -55,7 +55,7 @@ private:
     // A space folder with one new type, in a folder whose name is not ASCII.
     QString space(const QByteArray &jewelry = R"({"id":"jewelry","name":"Jewelry","basedOn":"print3d"})") const {
         const auto folder = m_folder->filePath(u"Werkstatt Köln"_s);
-        return QDir().mkpath(folder + u"/profiles"_s) && write(folder + u"/profiles/jewelry.json"_s, jewelry) ? folder
+        return QDir().mkpath(folder + u"/profiles"_s) && writeFile(folder + u"/profiles/jewelry.json"_s, jewelry) ? folder
                                                                                                               : QString();
     }
     std::unique_ptr<QTemporaryDir> m_folder;

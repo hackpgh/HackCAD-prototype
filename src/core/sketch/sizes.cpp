@@ -5,9 +5,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <numbers>
+#include <optional>
 #include <set>
+#include <string>
 #include <utility>
+#include <variant>
 
 namespace core::sketch_commands {
 

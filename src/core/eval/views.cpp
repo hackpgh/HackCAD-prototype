@@ -7,7 +7,10 @@
 #include "core/naming/words.h"
 #include "core/schema.h"
 
+#include <cstdint>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace eval {
 namespace {

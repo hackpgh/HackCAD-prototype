@@ -10,7 +10,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &state) {
+void openState(Opened &opened, const QString &state) {
     opened.project->create(Project::Start{u"print3d"_s, u"parts box"_s, {}, {}});
     addParameter(*opened.project, "lid", "12 mm");
     runCommand(*opened.project, "create_part", R"({"name":"Box"})");
@@ -27,7 +27,7 @@ const ScreenRegistration registration([] {
     screen.id = u"SCR-MODEL-01"_s;
     screen.needsGraphics = true;
     screen.states = QStringList{u"a step failed"_s};
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 

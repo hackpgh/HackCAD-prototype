@@ -42,7 +42,7 @@ struct HalfDisk : disk::Disk {
     }
 };
 
-std::unique_ptr<core::Session> open(const std::string &path, const core::Recovery &recovery) {
+std::unique_ptr<core::Session> open_session(const std::string &path, const core::Recovery &recovery) {
     auto opened = core::Session::open(path, {}, recovery);
     auto session = std::get<std::unique_ptr<core::Session>>(std::move(opened));
     if (!std::holds_alternative<std::uint64_t>(session->execute(commands::part("Unsaved"))))
@@ -57,13 +57,13 @@ void run(const std::vector<std::string> &arguments) {
         HalfDisk half;
         half.report_path = arguments.at(2);
         recovery.disk = &half;
-        open(arguments.at(1), recovery)->save(arguments.at(1));
+        open_session(arguments.at(1), recovery)->save(arguments.at(1));
         return;
     }
     recovery.folder = arguments.at(1);
     recovery.interval = 2000;
     if (mode == "hold") {
-        const auto session = open(arguments.at(3), recovery);
+        const auto session = open_session(arguments.at(3), recovery);
         report(arguments.at(2), "open");
         wait_for_the_end();
     }

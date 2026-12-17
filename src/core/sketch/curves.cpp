@@ -1,8 +1,11 @@
 #include "core/sketch/curves.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdlib>
 #include <functional>
 #include <numbers>
+#include <vector>
 
 namespace sketch {
 namespace {

@@ -35,7 +35,7 @@ Context bins_with_a_block() {
 }
 
 // A view as text, which must fit the schema.
-std::string read(const Context &context, const std::string &view) {
+std::string read_view(const Context &context, const std::string &view) {
     const char *text = nullptr;
     EXPECT_EQ(hc_query(context.get(), view.c_str(), "{}", &text), HC_OK) << hc_last_error();
     if (!text)
@@ -55,10 +55,10 @@ TEST(hc_query, gives_the_project_and_the_outline) {
     const auto empty = bins(), block = bins_with_a_block();
     const std::string project = R"({"name":"bit-bins","precision":"0.01","toolSets":["motion","electronics"],)"
                                 R"("type":"print3d","units":"mm","usedType":"print3d"})";
-    EXPECT_EQ(read(empty, "project"), project);
-    EXPECT_EQ(read(block, "project"), project);
-    EXPECT_EQ(read(empty, "outline"), R"({"name":"bit-bins","parts":[],"toolSets":["motion","electronics"]})");
-    EXPECT_EQ(read(block, "outline"),
+    EXPECT_EQ(read_view(empty, "project"), project);
+    EXPECT_EQ(read_view(block, "project"), project);
+    EXPECT_EQ(read_view(empty, "outline"), R"({"name":"bit-bins","parts":[],"toolSets":["motion","electronics"]})");
+    EXPECT_EQ(read_view(block, "outline"),
               R"({"name":"bit-bins","parts":[{"features":[{"id":"extrude-1","name":"Extrude 1","type":"extrude"}],)"
               R"("id":"part-1","name":"Bin"}],"toolSets":["motion","electronics"]})");
 }
@@ -72,22 +72,22 @@ TEST(hc_query, agrees_with_the_functions_for_one_view) {
         ASSERT_EQ(hc_execute(context.get(), command.c_str(), nullptr), HC_OK) << hc_last_error();
         const char *outline = nullptr;
         ASSERT_EQ(hc_get_outline(context.get(), &outline), HC_OK);
-        EXPECT_EQ(read(context, "outline"), outline);
+        EXPECT_EQ(read_view(context, "outline"), outline);
         hc_project project;
         ASSERT_EQ(hc_get_project(context.get(), nullptr, &project), HC_OK);
-        const auto view = json::parse(read(context, "project")).value();
+        const auto view = json::parse(read_view(context, "project")).value();
         EXPECT_EQ(*view.member("type")->as<std::string>(), project.type);
         EXPECT_EQ(*view.member("usedType")->as<std::string>(), project.used_type);
         EXPECT_EQ(*view.member("units")->as<std::string>(), project.units);
         EXPECT_EQ(*view.member("precision")->as<std::string>(), project.precision);
         EXPECT_EQ(json::write(*view.member("toolSets")), json::write(*json::parse(outline)->member("toolSets")));
     }
-    EXPECT_NE(read(context, "project").find(R"("type":"jewelry","units":"in_fractions","usedType":"machining")"), std::string::npos);
+    EXPECT_NE(read_view(context, "project").find(R"("type":"jewelry","units":"in_fractions","usedType":"machining")"), std::string::npos);
 
     // A file names the project.
     Temporary folder;
     ASSERT_EQ(hc_save(context.get(), folder.path("ring 2.hackcad").c_str()), HC_OK) << hc_last_error();
-    EXPECT_NE(read(context, "project").find(R"("name":"ring 2")"), std::string::npos);
+    EXPECT_NE(read_view(context, "project").find(R"("name":"ring 2")"), std::string::npos);
 }
 
 // TC-2
@@ -100,9 +100,9 @@ TEST(hc_query, changes_nothing) {
     ASSERT_EQ(log.size(), 2u);
     const auto events = json::write({document.events()});
     for (const std::string view : {"project", "outline"}) {
-        const auto first = read(context, view);
-        EXPECT_EQ(read(context, view), first);
-        EXPECT_EQ(read(context, view), first);
+        const auto first = read_view(context, view);
+        EXPECT_EQ(read_view(context, view), first);
+        EXPECT_EQ(read_view(context, view), first);
     }
     EXPECT_EQ(document.snapshot(), model);
     EXPECT_EQ(document.revision(), revision);
@@ -111,12 +111,12 @@ TEST(hc_query, changes_nothing) {
     const char *polled = nullptr;
     ASSERT_EQ(hc_poll_events(context.get(), &polled), HC_OK);
     EXPECT_TRUE(std::string(polled).starts_with(events.substr(0, events.size() - 1))) << "those of the rebuild follow";
-    read(context, "outline");
+    read_view(context, "outline");
     ASSERT_EQ(hc_poll_events(context.get(), &polled), HC_OK);
     EXPECT_STREQ(polled, "[]");
     hc_save_state state;
     const auto untouched = bins();
-    read(untouched, "project");
+    read_view(untouched, "project");
     ASSERT_EQ(hc_get_save_state(untouched.get(), &state), HC_OK);
     EXPECT_FALSE(state.unsaved);
 }
@@ -157,7 +157,7 @@ TEST(hc_query, refuses_bad_queries_with_a_reason) {
         EXPECT_NE(std::string(hc_last_error()).find(c.named), std::string::npos) << what << ": " << hc_last_error();
     }
     EXPECT_EQ(hc_query(open.get(), "project", "{}", nullptr), HC_BAD_ARGUMENT);
-    EXPECT_NE(read(open, "project"), "") << "the context still works";
+    EXPECT_NE(read_view(open, "project"), "") << "the context still works";
     EXPECT_EQ(hc_schema_version(), version);
 }
 

@@ -10,7 +10,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &) {
+void openState(Opened &opened, const QString &) {
     opened.window = std::make_unique<RestoreDialog>(*opened.project,
         Project::Recoverable{u"id"_s, u"bookshelf"_s, u"bookshelf.hackcad"_s, 7, QDateTime(QDate::currentDate(), QTime(14, 32))});
 }
@@ -18,7 +18,7 @@ void open(Opened &opened, const QString &) {
 const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"DLG-SHELL-02"_s;
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 

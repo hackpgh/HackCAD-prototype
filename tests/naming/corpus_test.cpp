@@ -30,7 +30,7 @@ std::string text_of(const std::string &name) {
     return result;
 }
 
-void write(const std::string &name, const std::string &text) { std::ofstream(name, std::ios::binary) << text; }
+void write_file(const std::string &name, const std::string &text) { std::ofstream(name, std::ios::binary) << text; }
 
 const std::string TOP = steps::cap("extrude-1", "end");
 
@@ -60,7 +60,7 @@ corpus::Model sample(const std::string &name, int good, int bad) {
 TEST(corpus, finds_every_part_where_it_must_be) {
     const auto report = corpus::run(corpus::models());
     const auto text = report.text();
-    write("corpus-report.txt", text);
+    write_file("corpus-report.txt", text);
     EXPECT_TRUE(report.wrong.empty()) << text;
     EXPECT_TRUE(report.faults.empty()) << text;
     EXPECT_TRUE(report.passes()) << text;
@@ -157,7 +157,7 @@ TEST(corpus, the_names_of_the_bin_are_the_golden_ones) {
         std::string text;
         for (const auto &name : names)
             text += name + "\n";
-        write("bin-names.txt", text);
+        write_file("bin-names.txt", text);
         EXPECT_TRUE(text == golden) << "The names are in bin-names.txt where the test ran. A new rule for names needs a new version in scheme.h.";
     }
 }

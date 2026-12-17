@@ -5,7 +5,14 @@
 #include "core/eval/evaluator.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace eval {
 namespace {

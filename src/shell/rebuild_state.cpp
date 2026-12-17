@@ -13,6 +13,7 @@
 #include <QPainterPath>
 
 #include <algorithm>
+#include <optional>
 
 using Kind = StepMark::Kind;
 

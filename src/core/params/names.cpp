@@ -1,8 +1,13 @@
 #include "core/params/names.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 namespace core::params {
 namespace {

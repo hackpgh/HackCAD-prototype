@@ -2,6 +2,7 @@
 
 #include <Eigen/SparseCholesky>
 
+#include <optional>
 #include <vector>
 
 namespace sketch::detail {

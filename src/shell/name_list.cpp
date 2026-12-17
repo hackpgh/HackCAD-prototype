@@ -9,6 +9,7 @@
 #include <QScrollBar>
 
 #include <algorithm>
+#include <functional>
 #include <optional>
 #include <utility>
 

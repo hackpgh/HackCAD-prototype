@@ -2,8 +2,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <numbers>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace core::attach {
 namespace {

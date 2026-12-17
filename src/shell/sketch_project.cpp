@@ -12,6 +12,7 @@
 #include <QLineF>
 #include <QMouseEvent>
 
+#include <optional>
 #include <utility>
 
 QList<SketchLink> linksOf(const SketchState &sketch, const QStringList &entities) {

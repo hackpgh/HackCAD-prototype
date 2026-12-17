@@ -13,7 +13,10 @@
 #include <gp_Trsf.hxx>
 #include <gp_Vec.hxx>
 
+#include <cstdint>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace {
 

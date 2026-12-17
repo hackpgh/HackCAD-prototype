@@ -7,8 +7,11 @@
 #include "core/naming/names.h"
 
 #include <cmath>
+#include <cstddef>
+#include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 
 namespace naming {
 namespace {

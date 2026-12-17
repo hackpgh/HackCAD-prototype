@@ -2,10 +2,15 @@
 
 #include <charconv>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <locale>
+#include <optional>
 #include <sstream>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <variant>
 
 namespace json {
 namespace {

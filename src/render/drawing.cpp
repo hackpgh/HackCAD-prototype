@@ -3,8 +3,12 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <memory>
 #include <numbers>
 #include <numeric>
+#include <optional>
+#include <vector>
 
 namespace render {
 

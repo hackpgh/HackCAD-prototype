@@ -5,6 +5,7 @@
 #include <QMouseEvent>
 
 #include <algorithm>
+#include <functional>
 #include <utility>
 
 ViewLayer::~ViewLayer() {

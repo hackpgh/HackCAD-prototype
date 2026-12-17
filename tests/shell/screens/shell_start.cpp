@@ -15,7 +15,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &) {
+void openState(Opened &opened, const QString &) {
     opened.folder = std::make_unique<QTemporaryDir>();
     // Fixed dates long ago, so that two start screens read the same whatever the time of day, midnight and New Year included:
     // the screen counts from the real clock, and 'Today 19:33' would be 'Today 19:34' a minute later.
@@ -34,7 +34,7 @@ void open(Opened &opened, const QString &) {
 const ScreenRegistration reg([] {
     ScreenSetup screen;
     screen.id = u"SCR-SHELL-01"_s;
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 

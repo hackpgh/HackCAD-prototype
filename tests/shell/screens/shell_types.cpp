@@ -12,7 +12,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &) {
+void openState(Opened &opened, const QString &) {
     opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {u"motion"_s}});
     opened.types = std::make_unique<ProjectTypes>(*opened.settings);
     opened.window = std::make_unique<TypeDialog>(*opened.project, *opened.types);
@@ -21,7 +21,7 @@ void open(Opened &opened, const QString &) {
 const ScreenRegistration reg([] {
     ScreenSetup screen;
     screen.id = u"DLG-SHELL-01"_s;
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 

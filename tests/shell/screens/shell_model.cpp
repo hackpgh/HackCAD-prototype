@@ -18,7 +18,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &state) {
+void openState(Opened &opened, const QString &state) {
     if (state == u"axes chosen"_s)
         opened.settings->setCornerWidget(CornerWidget::Axes);
     opened.project->create(Project::Start{u"woodworking"_s, u"bookshelf"_s, {}, {}});
@@ -44,7 +44,7 @@ const ScreenRegistration cube([] {
     ScreenSetup screen;
     screen.id = u"SCR-SHELL-02"_s;
     screen.needsGraphics = true;
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 
@@ -53,7 +53,7 @@ const ScreenRegistration buttons([] {
     screen.id = u"SCR-SHELL-06"_s;
     screen.needsGraphics = true;
     screen.states = QStringList{u"axes chosen"_s, u"bottom view"_s};
-    screen.open = open;
+    screen.open = openState;
     screen.morePictures = [](const QString &state, const QString &name, const QDir &pictures) {
     if (state == u"bottom view"_s)
         return;

@@ -15,7 +15,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &state) {
+void openState(Opened &opened, const QString &state) {
     opened.project->create(Project::Start{u"print3d"_s, u"flying toaster"_s, {}, {}});
     auto window = std::make_unique<StartWindow>(*opened.project, *opened.settings);
     window->tools().build(u"edges"_s, [] {}, [] {}); // a later issue will; the mockup has it
@@ -32,7 +32,7 @@ const ScreenRegistration reg([] {
     screen.id = u"SCR-SHELL-03"_s;
     screen.needsGraphics = true;
     screen.states = QStringList{u"no match"_s};
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 

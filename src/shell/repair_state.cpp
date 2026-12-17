@@ -6,6 +6,8 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 
+#include <cstdint>
+
 RepairState readRepair(const Project &project, const StepToFix &step) {
     RepairState result{.step = step, .missing = {}};
     if (step.failed)

@@ -10,6 +10,9 @@
 #include <QMetaObject>
 #include <QTimer>
 
+#include <cstdint>
+#include <functional>
+#include <optional>
 #include <utility>
 #include <vector>
 

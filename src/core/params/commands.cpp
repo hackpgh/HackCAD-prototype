@@ -6,9 +6,15 @@
 #include "core/params/sizes.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <initializer_list>
+#include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
+#include <variant>
+#include <vector>
 
 namespace core::params {
 namespace {

@@ -5,9 +5,11 @@
 #include "core/sketch/args.h"
 #include "core/sketch/views.h"
 
+#include <cstdint>
 #include <string>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace core::attach {
 namespace {

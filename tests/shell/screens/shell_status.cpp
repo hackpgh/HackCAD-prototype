@@ -17,7 +17,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &) {
+void openState(Opened &opened, const QString &) {
     opened.folder = std::make_unique<QTemporaryDir>();
     auto now = std::make_shared<QDateTime>(QDate::currentDate(), QTime(14, 31));
     opened.project = std::make_unique<Project>(Project::Recovery{opened.folder->path(), [now] { return *now; }});
@@ -43,7 +43,7 @@ const ScreenRegistration reg([] {
     ScreenSetup screen;
     screen.id = u"SCR-SHELL-04"_s;
     screen.keepsRebuiltTimer = true;
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 

@@ -3,6 +3,10 @@
 #include <NCollection_List.hxx>
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <utility>
+#include <vector>
 
 namespace kernel {
 

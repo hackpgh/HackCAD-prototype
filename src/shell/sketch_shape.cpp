@@ -2,7 +2,10 @@
 
 #include <QKeySequence>
 
+#include <cstddef>
 #include <limits>
+#include <optional>
+#include <vector>
 
 using render::Vec2;
 

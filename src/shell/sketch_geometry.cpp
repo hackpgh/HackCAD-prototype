@@ -5,6 +5,8 @@
 #include <cstddef>
 #include <limits>
 #include <numbers>
+#include <optional>
+#include <vector>
 
 using render::Vec2;
 

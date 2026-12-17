@@ -8,10 +8,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <iterator>
 #include <numeric>
+#include <string_view>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 namespace naming {
 namespace {

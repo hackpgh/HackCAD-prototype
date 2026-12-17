@@ -1,6 +1,9 @@
 #include "renderer_inside.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
 
 namespace render {
 

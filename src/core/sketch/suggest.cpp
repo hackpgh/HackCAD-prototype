@@ -9,7 +9,10 @@
 #include <cstddef>
 #include <initializer_list>
 #include <numbers>
+#include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace sketch {
 

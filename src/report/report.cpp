@@ -1,6 +1,10 @@
 #include "report.h"
 
 #include <cctype>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
 
 namespace {

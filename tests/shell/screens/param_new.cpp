@@ -40,7 +40,7 @@ std::unique_ptr<QDialog> question(Project &project, const QString &state, QWidge
     return dialog;
 }
 
-void open(Opened &opened, const QString &state) {
+void openState(Opened &opened, const QString &state) {
     auto &project = *opened.project;
     addParameter(project, "wall", "2");
     if (state != u"under its field") {
@@ -72,7 +72,7 @@ const ScreenRegistration registration([] {
     screen.id = u"DLG-PARAM-01"_s;
     screen.states = QStringList{u"make parameter"_s, u"two sizes"_s, u"name taken"_s, u"name not allowed"_s, u"several names"_s, u"under its field"_s};
     screen.pictureStates = QStringList{u"two sizes"_s, u"name taken"_s, u"name not allowed"_s, u"several names"_s, u"under its field"_s};
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 

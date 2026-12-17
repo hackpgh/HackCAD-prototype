@@ -12,7 +12,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &) {
+void openState(Opened &opened, const QString &) {
     opened.store = std::make_unique<FakeStore>();
     opened.store->saved = u"ghp_EXAMPLE"_s;
     opened.sink = std::make_unique<RecordingSink>();
@@ -29,7 +29,7 @@ void open(Opened &opened, const QString &) {
 const ScreenRegistration reg([] {
     ScreenSetup screen;
     screen.id = u"DLG-HELP-01"_s;
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 

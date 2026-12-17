@@ -4,6 +4,9 @@
 #include <CoreFoundation/CoreFoundation.h>
 #include <Security/Security.h>
 
+#include <memory>
+#include <optional>
+
 namespace {
 
 constexpr auto service = "HackCAD tester reports";

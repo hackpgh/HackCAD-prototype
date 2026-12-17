@@ -3,9 +3,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <map>
 #include <numbers>
+#include <string>
 #include <utility>
+#include <vector>
 
 namespace sketch {
 namespace {

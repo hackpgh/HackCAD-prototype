@@ -7,6 +7,8 @@
 #include <QThread>
 
 #include <algorithm>
+#include <cstddef>
+#include <memory>
 #include <utility>
 
 ProjectTypes::ProjectTypes(const Settings &settings, QObject *parent)

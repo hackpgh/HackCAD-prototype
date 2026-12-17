@@ -14,6 +14,7 @@
 #include <QToolTip>
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 namespace {

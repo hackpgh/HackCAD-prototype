@@ -25,7 +25,7 @@
 namespace {
 
 // The mesh as the adapter would give it, read only through the pointers of the interface.
-kernel::Mesh read(const hc_mesh &mesh) {
+kernel::Mesh mesh_of(const hc_mesh &mesh) {
     const auto at = [](const float *numbers, std::size_t i) {
         return kernel::Vec3{numbers[3 * i], numbers[3 * i + 1], numbers[3 * i + 2]};
     };
@@ -87,7 +87,7 @@ TEST(hc_api, a_box_from_plain_c) {
     EXPECT_EQ(fetched->line_count, 12u);
     hc_destroy(context); // the mesh outlives it
 
-    const auto mesh = read(*fetched);
+    const auto mesh = mesh_of(*fetched);
     hc_free_mesh(fetched);
     const auto facts = checks::look_at(mesh);
     EXPECT_NEAR(facts.volume, 32000, 0.001);
@@ -126,7 +126,7 @@ TEST(hc_api, the_life_of_a_document_from_plain_c) {
     EXPECT_EQ(mesh->line_count, 12u);
     EXPECT_EQ(std::set<std::uint32_t>(mesh->triangle_faces, mesh->triangle_faces + 12).size(), 6u);
     EXPECT_EQ(std::set<std::uint32_t>(mesh->line_edges, mesh->line_edges + 12).size(), 12u);
-    const auto facts = checks::look_at(read(*mesh));
+    const auto facts = checks::look_at(mesh_of(*mesh));
     hc_free_mesh(mesh);
     EXPECT_NEAR(facts.volume, 8000, 0.001);
     EXPECT_LT(facts.worst_normal_length, 1e-6);
@@ -231,7 +231,7 @@ TEST(hc_api, every_extrude_is_a_body_of_its_own) {
     wait(context);
     const hc_mesh *mesh = nullptr;
     ASSERT_EQ(hc_fetch_mesh(context, "extrude-2", 0.1, 15, &mesh), HC_OK);
-    EXPECT_NEAR(checks::look_at(read(*mesh)).volume, 6, 1e-6);
+    EXPECT_NEAR(checks::look_at(mesh_of(*mesh)).volume, 6, 1e-6);
     hc_free_mesh(mesh);
     hc_destroy(context);
 }

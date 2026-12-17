@@ -12,6 +12,8 @@
 #include <QBoxLayout>
 #include <QStringList>
 
+#include <optional>
+
 SketchPart::SketchPart(const ModeHost &host)
     : m_mode(new SketchMode(host.project, host.selection, host.tools, host.viewport)), m_tools(host.tools), m_tree(host.tree), m_timeline(host.timeline),
       m_viewport(host.viewport) {

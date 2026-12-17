@@ -11,7 +11,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &state) {
+void openState(Opened &opened, const QString &state) {
     if (!state.isEmpty()) {
         opened.settings->setShowsAllTools(true);
         opened.settings->setShrunkGroups({u"Woodworking"_s, u"Motion"_s});
@@ -27,7 +27,7 @@ const ScreenRegistration reg([] {
     screen.id = u"SCR-SHELL-05"_s;
     screen.needsGraphics = true;
     screen.states = QStringList{u"all tools"_s};
-    screen.open = open;
+    screen.open = openState;
     screen.morePictures = [](const QString &state, const QString &name, const QDir &pictures) {
     if (state.isEmpty())
         return;

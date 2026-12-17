@@ -15,8 +15,12 @@
 #include <TopoDS.hxx>
 #include <TopoDS_Face.hxx>
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
 #include <numbers>
 #include <utility>
+#include <vector>
 
 namespace kernel {
 namespace {

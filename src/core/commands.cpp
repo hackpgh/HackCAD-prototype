@@ -10,7 +10,14 @@
 #include "core/sketch/solver.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <initializer_list>
+#include <memory>
+#include <optional>
+#include <string>
 #include <utility>
+#include <variant>
+#include <vector>
 
 namespace core {
 namespace {

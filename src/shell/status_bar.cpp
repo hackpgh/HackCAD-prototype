@@ -15,6 +15,8 @@
 #include <QUuid>
 
 #include <array>
+#include <cstddef>
+#include <utility>
 
 namespace {
 

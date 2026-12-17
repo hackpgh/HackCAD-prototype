@@ -13,7 +13,7 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 
 // An edge that a shape follows was made by a block that is gone; or its line was drawn again, and one edge is much like it.
-void open(Opened &opened, const QString &state) {
+void openState(Opened &opened, const QString &state) {
     opened.project->create(Project::Start{u"print3d"_s, u"parts box"_s, {}, {}});
     if (!loseTheEdge(*opened.project, state == u"matched by likeness"))
         return;
@@ -29,7 +29,7 @@ const ScreenRegistration registration([] {
     screen.id = u"DLG-MODEL-01"_s;
     screen.needsGraphics = true;
     screen.states = QStringList{u"matched by likeness"_s};
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 

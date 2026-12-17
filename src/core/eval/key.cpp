@@ -4,8 +4,12 @@
  */
 #include "core/eval/key.h"
 
+#include <array>
 #include <bit>
 #include <cstddef>
+#include <cstdint>
+#include <string>
+#include <string_view>
 
 namespace eval {
 namespace {

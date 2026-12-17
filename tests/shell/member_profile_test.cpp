@@ -34,19 +34,19 @@ constexpr int LONGER = 15000; // than a busy computer needs for a small file
 
 const QString STORED = u"hackcad-settings.json"_s;
 
-QByteArray read(const QString &path) {
+QByteArray readFile(const QString &path) {
     QFile file(path);
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
 }
 
-bool write(const QString &path, const QByteArray &text) {
+bool writeFile(const QString &path, const QByteArray &text) {
     QFile file(path);
     return file.open(QIODevice::WriteOnly) && file.write(text) == text.size();
 }
 
 // The value of a setting in the profile folder.
 QJsonValue stored(const QString &folder, const QString &name) {
-    return QJsonDocument::fromJson(read(QDir(folder).filePath(STORED)))[u"settings"][name][u"value"];
+    return QJsonDocument::fromJson(readFile(QDir(folder).filePath(STORED)))[u"settings"][name][u"value"];
 }
 
 QString hintOf(const StartWindow &window) { return window.findChild<QLabel *>(u"hint"_s)->text(); }
@@ -119,7 +119,7 @@ void MemberProfileTest::twoMembersOneComputer() {
         settings.setProfileFolder(m_folder->filePath(u"Ana Müller"_s));
         QVERIFY(!settings.isGuided());
     }
-    const auto content = read(file);
+    const auto content = readFile(file);
     QVERIFY(content.contains("print3d")); // nothing in it is packed, so the words below would be found
     for (const char *word : {"guided", "navigation", "allTools", "profile"})
         QVERIFY2(!content.contains(word), word);
@@ -150,7 +150,7 @@ void MemberProfileTest::aFolderThatWasAway() {
         other.set(u"guided"_s, true);
         *now = 9000;
         other.set(u"theme"_s, u"dark"_s);
-        QVERIFY(write(elsewhere + u'/' + STORED,
+        QVERIFY(writeFile(elsewhere + u'/' + STORED,
                       profileText({{u"guided"_s, {true, 2000}}, {u"theme"_s, {u"dark"_s, 9000}}})));
     }
     QVERIFY(QDir().rename(elsewhere, away));
@@ -248,7 +248,7 @@ void MemberProfileTest::theSamePartEitherWay() {
         if (!addBlock(project, 1) || !addBlock(project, 2) || !runCommand(project, "rename_feature", R"({"feature":"extrude-2","name":"Lid"})") ||
             !runCommand(project, "set_type", R"({"type":"woodworking","basedOn":"woodworking","toolSets":["casting"]})") || !project.save(file))
             return QByteArray();
-        return read(file);
+        return readFile(file);
     };
     const auto guided = build(true);
     QVERIFY(guided.contains("Lid") && // nothing in the file is packed
@@ -282,7 +282,7 @@ void MemberProfileTest::theLastChangeCounts() {
 
     // A change here wins over one from a computer whose clock is ahead.
     const auto ana = folder(u"Ana"_s);
-    QVERIFY(write(ana + u'/' + STORED, profileText({{u"guided"_s, {false, 999999}}})));
+    QVERIFY(writeFile(ana + u'/' + STORED, profileText({{u"guided"_s, {false, 999999}}})));
     ProfileStore store({}, [] { return qint64(1000); });
     store.setFolder(ana);
     QTRY_VERIFY_WITH_TIMEOUT(store.isStored(), LONGER);
@@ -294,7 +294,7 @@ void MemberProfileTest::theLastChangeCounts() {
 
 void MemberProfileTest::aDamagedFile() {
     const auto ana = folder(u"Ana"_s), path = ana + u'/' + STORED;
-    QVERIFY(write(path, "{ not settings"));
+    QVERIFY(writeFile(path, "{ not settings"));
     Settings settings(computer(u"one"_s));
     settings.setGuided(false);
     QTest::ignoreMessage(QtWarningMsg, QRegularExpression(u"can't be read and are replaced"_s));
@@ -302,20 +302,20 @@ void MemberProfileTest::aDamagedFile() {
     QTRY_VERIFY_WITH_TIMEOUT(settings.profile().isStored(), LONGER);
     QVERIFY(!settings.isGuided());
     QCOMPARE(stored(ana, u"guided"_s), QJsonValue(false));
-    QCOMPARE(read(path + u".damaged"_s), "{ not settings");
+    QCOMPARE(readFile(path + u".damaged"_s), "{ not settings");
 }
 
 void MemberProfileTest::aFileOfANewerVersion() {
     const auto ana = folder(u"Ana"_s), path = ana + u'/' + STORED;
     const QByteArray text = R"({"schema":2,"more":true,"settings":{"guided":{"value":false,"changed":5}}})";
-    QVERIFY(write(path, text));
+    QVERIFY(writeFile(path, text));
     Settings settings(computer(u"one"_s));
     settings.setProfileFolder(ana);
     QTRY_VERIFY_WITH_TIMEOUT(!settings.isGuided(), LONGER);
     settings.setNavigation(Navigation::Fusion);
     QTRY_VERIFY_WITH_TIMEOUT(settings.profile().isStored(), LONGER);
     QCOMPARE(settings.navigation(), Navigation::Fusion);
-    QCOMPARE(read(path), text); // its other content would be lost
+    QCOMPARE(readFile(path), text); // its other content would be lost
 }
 
 // Until this version the navigation was in the settings of the computer.

@@ -8,8 +8,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <numbers>
+#include <optional>
+#include <string>
 #include <utility>
+#include <variant>
 
 namespace core::params {
 namespace {

@@ -8,8 +8,12 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <functional>
+#include <memory>
 #include <numbers>
+#include <optional>
 #include <utility>
+#include <vector>
 
 namespace {
 

@@ -14,9 +14,16 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <exception>
+#include <functional>
 #include <memory>
 #include <new>
+#include <string>
+#include <utility>
+#include <variant>
+#include <vector>
 
 namespace {
 
@@ -115,7 +122,7 @@ const core::Profiles &types_in(const hc_profiles *profiles) {
 }
 
 /** Opens a file. */
-hc_status open(hc_context *context, const char *path, bool even_if_newer) {
+hc_status open_project(hc_context *context, const char *path, bool even_if_newer) {
     if (!context || !path)
         return fail(HC_BAD_ARGUMENT, "Opening needs a context and a path.");
     return run([&] {
@@ -373,9 +380,9 @@ hc_status hc_read_length(hc_context *context, const char *text, double *length) 
     });
 }
 
-hc_status hc_open(hc_context *context, const char *path) { return open(context, path, false); }
+hc_status hc_open(hc_context *context, const char *path) { return open_project(context, path, false); }
 
-hc_status hc_open_newer(hc_context *context, const char *path) { return open(context, path, true); }
+hc_status hc_open_newer(hc_context *context, const char *path) { return open_project(context, path, true); }
 
 const char *hc_newer_app_version(void) { return newer_version.c_str(); }
 

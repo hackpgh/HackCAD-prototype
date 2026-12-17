@@ -26,10 +26,18 @@ jobs:
       # The tests of the 3D view fail here without graphics, instead of being skipped. Linux and Windows draw with the
       # processor; whether GitHub's Macs offer Metal is not up to us.
       HACKCAD_REQUIRE_GRAPHICS: ${{ matrix.preset != 'mac-arm64' && '1' || '0' }}
+      # The test lint (clang-tidy, #185) runs here on Linux, always: without clang-tidy it fails instead of skipping.
+      HACKCAD_REQUIRE_LINT: ${{ matrix.preset == 'linux-x64' && '1' || '0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Before CMake configures: it looks for clang-tidy then. The version of the compiler, for the same reading of the code.
+      - name: clang-tidy for the test lint (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends "clang-tidy-$(clang++ -dumpversion | cut -d. -f1)"
       - uses: ./.github/actions/configure
         with:
           preset: ${{ matrix.preset }}

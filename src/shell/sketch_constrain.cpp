@@ -16,6 +16,7 @@
 #include <QMenu>
 #include <QMouseEvent>
 
+#include <optional>
 #include <utility>
 
 SketchConstrain::SketchConstrain(Project &project, SketchRules &rules, SketchPicks &picks, Viewport &viewport, QObject *parent)

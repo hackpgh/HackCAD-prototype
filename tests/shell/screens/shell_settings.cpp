@@ -16,7 +16,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &state, bool ofHelp) {
+void openState(Opened &opened, const QString &state, bool ofHelp) {
     opened.types = std::make_unique<ProjectTypes>(*opened.settings);
     opened.store = std::make_unique<FakeStore>();
     opened.sink = std::make_unique<RecordingSink>();
@@ -39,14 +39,14 @@ const ScreenRegistration settings([] {
     ScreenSetup screen;
     screen.id = u"DLG-SHELL-03"_s;
     screen.states = QStringList{u"page Navigation"_s, u"page Learning"_s, u"page Files"_s, u"page Tester reports"_s};
-    screen.open = [](Opened &opened, const QString &state) { open(opened, state, false); };
+    screen.open = [](Opened &opened, const QString &state) { openState(opened, state, false); };
     return screen;
 }());
 
 const ScreenRegistration help([] {
     ScreenSetup screen;
     screen.id = u"DLG-HELP-02"_s;
-    screen.open = [](Opened &opened, const QString &state) { open(opened, state, true); };
+    screen.open = [](Opened &opened, const QString &state) { openState(opened, state, true); };
     return screen;
 }());
 

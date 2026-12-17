@@ -9,6 +9,9 @@
 #include "core/sketch/dimension_commands.h"
 #include "core/sketch/views.h"
 
+#include <functional>
+#include <map>
+#include <string>
 #include <utility>
 
 namespace core {

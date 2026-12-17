@@ -4,7 +4,11 @@
 #include <cmath>
 #include <cstddef>
 #include <iterator>
+#include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
+#include <variant>
 
 namespace core {
 namespace {

@@ -6,7 +6,11 @@
 #include <QImage>
 
 #include <algorithm>
+#include <cstdint>
 #include <initializer_list>
+#include <memory>
+#include <optional>
+#include <utility>
 
 namespace {
 

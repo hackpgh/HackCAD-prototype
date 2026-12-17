@@ -15,6 +15,7 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <optional>
 
 LastGoodBanner::LastGoodBanner(QWidget *parent) : QFrame(parent), m_sign(new QLabel), m_title(new QLabel), m_reason(new QLabel) {
     nameScreenPart(*this, QLatin1StringView("SCR-MODEL-01.E5"), tr("A step needs attention"));

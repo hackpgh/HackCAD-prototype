@@ -316,7 +316,8 @@ add_library(noisy_library INTERFACE IMPORTED)
 set_target_properties(noisy_library PROPERTIES
     INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/buildsystem/fixtures/noisy_library")
 foreach(probe IN ITEMS own_warning library_warning
-        designated_field system_name windows_name missing_include array_iterator) # what Linux or Windows refused (#179)
+        designated_field system_name windows_name missing_include array_iterator # what Linux or Windows refused (#179)
+        read_and_move unlisted_include) # what the test lint refuses; only in the compile database (#185)
     add_library(probe_${probe} OBJECT EXCLUDE_FROM_ALL buildsystem/probes/${probe}.cpp)
     target_link_libraries(probe_${probe} PRIVATE hackcad_warnings noisy_library)
 endforeach()
@@ -365,6 +366,10 @@ hackcad_add_build_test(build.baselines buildsystem/test_baselines.py)
 hackcad_add_build_test(build.acceptance_scripts buildsystem/test_acceptance_scripts.py)
 hackcad_add_build_test(build.dependency_check buildsystem/test_dependency_check.py)
 hackcad_add_build_test(build.benchmarks buildsystem/test_benchmarks.py)
+hackcad_add_build_test(build.portable_names buildsystem/test_portable_names.py)
+# clang-tidy on every file of src/ (#185); skipped where it is missing. It uses all processors, so it runs alone.
+hackcad_add_build_test(lint buildsystem/test_lint.py "BUILD_DIR=${CMAKE_BINARY_DIR}" "CLANG_TIDY=${HACKCAD_CLANG_TIDY}")
+set_tests_properties(lint PROPERTIES SKIP_RETURN_CODE 77 RUN_SERIAL ON)
 
 # The record of libraries, with what this build really links.
 set(built --built "opencascade=$<TARGET_PROPERTY:TKernel,TYPE>"

@@ -4,7 +4,10 @@
  */
 #include "core/eval/cache.h"
 
+#include <cstddef>
 #include <iterator>
+#include <list>
+#include <mutex>
 #include <utility>
 
 namespace eval {

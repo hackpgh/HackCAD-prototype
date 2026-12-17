@@ -1,7 +1,13 @@
 #include "camera.h"
 
 #include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstddef>
+#include <cstdlib>
 #include <numbers>
+#include <optional>
+#include <span>
 #include <utility>
 
 namespace render {

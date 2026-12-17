@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iterator>
 #include <utility>
+#include <vector>
 
 bool Selection::contains(const render::Item &item) const {
     return std::find(m_items.begin(), m_items.end(), item) != m_items.end();

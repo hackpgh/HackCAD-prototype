@@ -18,7 +18,9 @@
 #include <QLineF>
 #include <QMouseEvent>
 
+#include <algorithm>
 #include <cmath>
+#include <optional>
 #include <utility>
 #include <vector>
 

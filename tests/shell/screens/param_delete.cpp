@@ -14,7 +14,7 @@ namespace {
 
 using Qt::StringLiterals::operator""_s;
 
-void open(Opened &opened, const QString &state) {
+void openState(Opened &opened, const QString &state) {
     addParameter(*opened.project, "wall", "2");
     if (state != u"no other")
         addParameter(*opened.project, "fit_slip", "0.2"), addParameter(*opened.project, "lid_h", "12");
@@ -33,7 +33,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"DLG-PARAM-02"_s;
     screen.states = QStringList{u"places open"_s, u"no other"_s};
-    screen.open = open;
+    screen.open = openState;
     return screen;
 }());
 
