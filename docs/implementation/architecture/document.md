@@ -34,6 +34,7 @@ flowchart TD
 | `src/core/json.h` | Reads and writes JSON |
 | `src/core/attach/` | Where [a sketch lies](sketches.md), worked out again after every command, and the views `sketch` and `sketch_face` |
 | `src/core/sketch/` | [Drawing](sketch-drawing.md) and [solving](sketch-solver.md) sketches, with their commands and views |
+| `src/core/sketch/args.h` | What commands and views read from their arguments: a text, a list of names, a point; and the `problem` of a view |
 | `src/core/bodies.h` | The shape of one body, from the cache or computed |
 | `src/core/session.h` | `Session`: the document with its file and its [recovery data](files.md) |
 | `src/core/context.h` | What is behind an `hc_context` |
@@ -147,6 +148,14 @@ A command is JSON with `schema`, `id`, `type`, `args` and, if it belongs to a dr
 **To add a command:** describe it in `hc_schema.json` as `command:<type>` and name it in the list under `command`; write its
 function in `commands.cpp` and add it to `builtin_commands()`; add an example to `tests/core/schema_test.cpp`, and the type
 to the random test in `document_test.cpp`. Both tests fail until all of this is done.
+
+**A command or view of a sketch** reads its arguments with the helpers of `src/core/sketch/args.h` (namespace `core::sketch_args`):
+`text`, `names_in`, `point_of`, `pair`, `problem`, and the types `Outcome` and `Changed`; the commands of `src/core/commands.cpp` and the
+views of `src/core/attach/` use them too, so there is one copy of each (#180). A command that changes the drawing goes through
+`sketch_commands::with_sketch()`; one that takes formulas for its sizes through `with_work()` in `sketch/commands.cpp`, which works the formulas out
+first and lets the change give the formulas to keep. A view of `sketch/views.cpp` that answers what a command would do (`sketch_shape`,
+`sketch_edit`, `sketch_rule`, `sketch_clash`) goes through `with_sketch_view()`, which works the formulas out, reads the sketch, and answers with
+the `problem` when either fails.
 
 ## The schema
 

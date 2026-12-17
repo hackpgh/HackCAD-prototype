@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.16
+spec_version: 0.10.17
 status: draft
 updated: 2026-12-16
 page_id: ARCH.1
@@ -142,7 +142,7 @@ The functions are declared in one header, `hackcad/hc_api.h`, and start with `hc
 
 Commands that only change intent return at once. Geometry is computed on the core's worker threads and announced later by events, so a shell polls events from its own loop, when the core has woken it, and never waits inside a call. Shapes, meshes and measures change for the caller only with those events. The contract tests call these functions directly and check every command and event against the schema (SRC-15#p59).
 
-**As built.** `include/hackcad/` holds the header; `hc_wait_rebuild` and `hc_on_rebuild` are for callers that have no window or that must be woken. Views are the read-only JSON queries behind `hc_query`, for instance `sketch_clash` and `sketch_rule` for conflicts, `rebuild` for the state of the steps and `sketch_face` and `sketch_projection`, which are refused at once while a rebuild runs.
+**As built.** `include/hackcad/` holds the header; `hc_wait_rebuild` and `hc_on_rebuild` are for callers that have no window or that must be woken. Views are the read-only JSON queries behind `hc_query`, for instance `sketch_clash` and `sketch_rule` for conflicts, `rebuild` for the state of the steps and `sketch_face` and `sketch_projection`, which are refused at once while a rebuild runs. The views that answer what a sketch command would do (`sketch_shape`, `sketch_edit`, `sketch_rule`, `sketch_clash`) work the formulas out and read the sketch in one shared opening, and answer with the same `problem` as the commands refuse with (#180).
 
 **Level.** component · **Realizes.** F-APP-1, F-APP-2
 
@@ -203,7 +203,7 @@ A command names its type and arguments, is checked, then applied as a whole or n
 
 Readers get an immutable snapshot of the document at a revision. That is what lets the evaluator work on another thread while the user keeps editing. The modules (woodworking, electronics, CAM and so on) register their own commands here, which is how every tool stays available in every project type (SRC-15#p45).
 
-**As built.** The document is `src/core/document.*` with the commands of `src/core/commands.cpp`, of `params/`, of `sketch/` and of `attach/`, each module offering a table `commands()` to the registry; a command that refuses leaves nothing behind, and a command can carry `remove` or `measure` to settle a clash of a sketch in the same step (R-SKT-024). Names of faces and edges are stored with each reference as the name and a fingerprint, and a repair command replaces or confirms them in one undo step (R-HIST-006).
+**As built.** The document is `src/core/document.*` with the commands of `src/core/commands.cpp`, of `params/`, of `sketch/` and of `attach/`, each module offering a table `commands()` to the registry; a command that refuses leaves nothing behind, and a command can carry `remove` or `measure` to settle a clash of a sketch in the same step (R-SKT-024). Names of faces and edges are stored with each reference as the name and a fingerprint, and a repair command replaces or confirms them in one undo step (R-HIST-006). The commands of these modules read their arguments with one set of helpers, `src/core/sketch/args.h`, and the sketch commands that take formulas share one opening that works them out (#180).
 
 **Level.** component · **Realizes.** F-APP-1, F-APP-2, F-TYPE-1, F-HIST-1, F-FAB-1, F-SKT-10, F-SKT-11
 
@@ -936,6 +936,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.17 | 2026-12-16 | as built (#180): the commands and views of sketches share their argument helpers and their opening |
 | 0.10.16 | 2026-12-16 | as built (#184): what several tests do alike is shared in test fixtures (app window, dialogs, waiting, sketch window, command work) instead of copied |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
@@ -956,6 +957,7 @@ Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas an
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.16 | 2026-12-16 | as built (#184): what several tests do alike is shared in test fixtures (app window, dialogs, waiting, sketch window, command work) instead of copied |
 | 0.10.15 | 2026-12-16 | as built (#178): audit of the specification against the code at cdc21fa8; clauses, tests and prose of the card, naming, rebuild, dimension, files and shell as built |
 | 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
