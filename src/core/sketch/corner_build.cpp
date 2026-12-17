@@ -112,6 +112,35 @@ struct Built {
     std::string measured; ///< What its group's dimension and equal rules name: the arc, or the chamfer's construction arc.
 };
 
+/// The solver meets a radius within 1e-6 and the last digits differ from one compiler to the next; the radius of a corner is
+/// the size its group was given, so a radius that is as good as that takes it exactly (52.5, not 52.49999999999999). That
+/// holds for every arc of the group: the one its dimension names and those its equal rules tie to it.
+void snap_radii(Sketch &sketch, const Corners &shape) {
+    for (const auto &group : shape.groups) {
+        if (group.finish == Finish::sharp)
+            continue;
+        const auto rule = std::find_if(sketch.constraints.begin(), sketch.constraints.end(), [&](const Constraint &one) { return one.id == group.rule; });
+        if (rule == sketch.constraints.end() || rule->type != "radius" || rule->refs.size() != 1 || !rule->value)
+            continue;
+        const double size = *rule->value;
+        std::set<std::string> tied{rule->refs[0].entity};
+        for (bool more = true; more;) {
+            more = false;
+            for (const auto &equal : sketch.constraints)
+                if (equal.type == "equal" && equal.refs.size() == 2 && equal.refs[0].spot == Spot::whole && equal.refs[1].spot == Spot::whole &&
+                    tied.contains(equal.refs[0].entity) != tied.contains(equal.refs[1].entity)) {
+                    tied.insert(equal.refs[0].entity);
+                    tied.insert(equal.refs[1].entity);
+                    more = true;
+                }
+        }
+        for (auto &arc : sketch.entities)
+            if ((arc.kind == Kind::arc || arc.kind == Kind::circle) && tied.contains(arc.id) && arc.numbers.size() > 2 &&
+                std::abs(arc.numbers[2] - size) < 1e-6)
+                arc.numbers[2] = size;
+    }
+}
+
 } // namespace
 
 Edit build_corners(const Sketch &sketch, Corners wanted, std::optional<std::size_t> kept) {
@@ -294,6 +323,7 @@ Edit build_corners(const Sketch &sketch, Corners wanted, std::optional<std::size
     out.entities = touched;
     if (!settle(out, touched))
         return Refused{"The rules of this sketch don't allow these corners"};
+    snap_radii(out.sketch, wanted);
     return out;
 }
 

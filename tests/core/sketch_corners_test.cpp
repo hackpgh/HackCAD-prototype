@@ -122,6 +122,14 @@ struct Bench {
             sum += region.area;
         return sum;
     }
+    /** The radius of every arc of the sketch as it is stored, the construction arcs of chamfers too. */
+    std::vector<double> radii() const {
+        std::vector<double> out;
+        for (const auto &e : sketch().entities)
+            if (e.kind == Kind::arc)
+                out.push_back(e.numbers[2]);
+        return out;
+    }
     std::size_t arcs(double radius) const {
         const auto s = sketch();
         return static_cast<std::size_t>(std::count_if(s.entities.begin(), s.entities.end(), [&](const Entity &e) {
@@ -236,6 +244,31 @@ TEST(sketch_corners, too_large_is_refused_with_what_fits) {
     EXPECT_EQ(bench.set(R"("group":"A","value":75.01)"), "Largest that fits: 75");
     EXPECT_EQ(bench.set(R"("group":"A","value":75)"), "");
     expect_sizes(bench, {75, 75, 30, 30});
+}
+
+// R-SKT-034 TC-1: a size lands on every arc of its group exactly, whatever the last digits of the solver (52.49999999999999 on
+// MSVC): the arc its dimension names and the arcs its equal rules tie to it.
+TEST(sketch_corners, a_size_is_met_to_the_last_digit) {
+    Bench bench(box(240, 105));
+    for (const double size : {52.5, 0.07, 12.34, 8.1}) {
+        ASSERT_EQ(bench.set(std::string(R"("preset":"all","value":)") + std::to_string(size)), "");
+        const double exact = std::stod(std::to_string(size));
+        for (const double got : bench.sizes())
+            EXPECT_EQ(got, exact) << size;
+        ASSERT_EQ(bench.radii().size(), 4U) << size;
+        for (const double got : bench.radii())
+            EXPECT_EQ(got, exact) << size;
+    }
+    ASSERT_EQ(bench.set(R"("preset":"all","value":60)"), "Largest that fits: 52.5");
+    ASSERT_EQ(bench.set(R"("preset":"all","value":52.5)"), "");
+    for (const double got : bench.sizes())
+        EXPECT_EQ(got, 52.5);
+    EXPECT_EQ(bench.radii(), std::vector<double>(4, 52.5));
+    ASSERT_EQ(bench.set(R"("preset":"top_bottom")"), "");
+    ASSERT_EQ(bench.set(R"("group":"B","value":30.3)"), "");
+    EXPECT_EQ(bench.radii().size(), 4U);
+    for (const double got : bench.radii())
+        EXPECT_TRUE(got == 52.5 || got == 30.3) << got;
 }
 
 // R-SKT-036 TC-1 in the core: the whole height taken by two corners
