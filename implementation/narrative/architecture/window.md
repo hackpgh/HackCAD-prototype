@@ -313,8 +313,19 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `rebuild_test` | The window during a rebuild, and what it says of a step that failed |
 | `status_bar_test` | What is selected, areas and lengths, the message and the time of a rebuild, shortened texts |
 
-`tests/shell/answer.h` presses the buttons of questions and cancels one that nobody expected, so a test fails instead of waiting. The dialogs for
-files belong to the system, so a test replaces `askWhereToSave` and `askWhatToOpen`.
+What the shell tests do alike lives in shared files, not in each test:
+
+| File | What it does |
+|---|---|
+| `tests/shell/app_window.h` | `AppWindow`: the main window on a new project of a type, with tool sets, 1600 × 1000; `find()` and `shelves()`. `AppFont` makes the app's letters larger for one test and puts them back |
+| `tests/shell/dialogs.h` | `dialogCame()` acts in the dialog that a step opens, closes it if it is still open, and says whether one came; `inTheDialog()` waits for a dialog that opens later; `pressInDialog()`; `Answers` presses the buttons of questions and cancels one that nobody expected, so a test fails instead of waiting |
+| `tests/shell/waiting.h` | `settleLayout()` lets the layout settle, `windowHasKeys()` waits until a window has the keyboard, `rebuilt()` waits for a rebuild |
+| `tests/shell/sketch_window.h` | `openSketchWindow()`: a window with a sketch of given shapes and rules, open in sketch mode, for the screens of sketch mode |
+| `tests/shell/value_form.h` | A window with a value field, for the tests of such fields |
+| `tests/shell/drawn_fixture.h` | `Drawn`: a window with an open sketch to draw in with the pointer and the keys; `rectangles()` for a large sketch |
+| `tests/core/command_work.h` | `commands::Work`: a document that core tests give commands to as a member would |
+
+The dialogs for files belong to the system, so a test replaces `askWhereToSave` and `askWhatToOpen`.
 
 Things that cost time here: a `QTabBar` gives tabs without text an empty place; a card has to leave its parent before `deleteLater()`, or it
 is still found for a moment; a `QScrollArea` takes the keyboard focus without showing it; a window with a project cannot be narrower than about 760 px;

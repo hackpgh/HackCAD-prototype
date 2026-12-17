@@ -2,14 +2,14 @@
 id: A-TEST-1
 title: Acceptance test harness
 status: active
-version: 0.10.7
-rev: 2
+version: 0.10.16
+rev: 3
 page: ARCH.1
 slot: elements
 order: 27
 level: component
 realizes: [F-APP-5]
-hash: ee23d071060b
+hash: c2226496f935
 refs: [A-API-1, A-BLD-1, A-REND-1, A-UI-1]
 ---
 
