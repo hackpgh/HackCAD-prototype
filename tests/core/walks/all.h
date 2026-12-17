@@ -1,0 +1,17 @@
+// The changes that every module of the core (core::modules()) offers the random walk. A new module adds its file here, and nothing else.
+#pragma once
+
+#include "attach.h"
+#include "extrude.h"
+#include "params.h"
+#include "project.h"
+#include "sketch.h"
+#include "walk.h"
+
+#include <vector>
+
+namespace walks {
+
+inline std::vector<Walk> all() { return {project(), extrude(), attach(), sketch(), params()}; }
+
+} // namespace walks

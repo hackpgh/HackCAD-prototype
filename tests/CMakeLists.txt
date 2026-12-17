@@ -6,7 +6,8 @@ add_executable(crash_child core/crash_child.cpp)
 target_include_directories(crash_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
-add_executable(core_tests core/attach_test.cpp core/document_test.cpp
+add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp core/document_log_test.cpp core/document_walk_test.cpp
+    core/document_work.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/params.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp
     core/model_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp

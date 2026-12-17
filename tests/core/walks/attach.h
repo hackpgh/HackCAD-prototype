@@ -1,0 +1,75 @@
+// The changes of the module attach in the random walk: new sketches, and edges of bodies projected into one, given another source and
+// set free.
+#pragma once
+
+#include "core/attach/projection.h"
+#include "core/json.h"
+#include "core/model.h"
+
+#include "walk.h"
+
+#include <algorithm>
+#include <memory>
+#include <optional>
+#include <string>
+#include <variant>
+#include <vector>
+
+namespace walks {
+
+// What a sketch with line-1 begins with, after the place where the line ends.
+inline const std::string FIRST_RULES[] = {
+    R"(,3]}],"constraints":[]})", R"(,3]}],"constraints":[{"id":"c-1","type":"horizontal","refs":[{"entity":"line-1"}]}]})",
+    R"(,3]}],"constraints":[{"id":"c-1","type":"length","refs":[{"entity":"line-1"}],"value":5,"driving":false}]})"};
+
+// Projects an edge of the first body into a sketch; with one in it already, gives that another source or breaks its link.
+inline std::string change_of_projection(const core::Model &model, const core::Feature &sketch, bool breaks) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    const auto drawn = std::get<sketch::Sketch>(sketch::from_json(sketch.params));
+    const auto linked = std::find_if(drawn.entities.begin(), drawn.entities.end(), [](const auto &entity) { return entity.source.has_value(); });
+    if (linked != drawn.entities.end() && breaks)
+        return commands::make("break_link", feature + R"(,"entities":[")" + linked->id + "\"]}");
+    const auto plane = core::attach::place_of(model, sketch).face.plane;
+    const auto bodies = core::attach::bodies_of(model);
+    for (const auto &part : model.parts)
+        for (const auto &body : part->features)
+            if (body->type == "extrude")
+                for (const char *side : {"line-1", "line-2", "line-3", "line-4"}) {
+                    const core::attach::Edge edge{body->id, body->id + "/" + side + "/side+" + body->id + "/region(line-1,line-2,line-3,line-4)/end"};
+                    const auto named = R"({"feature":")" + edge.feature + R"(","path":")" + edge.path + "\"}";
+                    if (linked == drawn.entities.end() && core::attach::project(drawn, plane, {edge}, bodies).index() == 0)
+                        return commands::make("project_edges", feature + R"(,"edges":[)" + named + "]}");
+                    if (linked != drawn.entities.end() && core::attach::relink(drawn, plane, linked->id, edge, bodies).index() == 0)
+                        return commands::make("relink_edge", feature + R"(,"entity":")" + linked->id + R"(","edge":)" + named + "}");
+                }
+    return commands::make("rename_feature", feature + R"(,"name":"Nothing to project"})");
+}
+
+inline Walk attach() {
+    Walk walk{.module = "attach", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
+    walk.places = {{.place = 12, .part = [](const Step &step, const Part &part) -> std::optional<std::string> {
+                        return commands::make("add_sketch", part.arg + R"(,"entities":[{"id":"line-1","kind":"line","start":[0,0],"end":[)" +
+                                                                part.length + FIRST_RULES[step.below(3)]);
+                    }, .feature = {}}};
+    // The first sketch that can be gets an edge, then that another source, and then its link is broken; each takes the place of a
+    // command of a type that came before, after step 300.
+    const auto projecting = std::make_shared<std::vector<std::string>>(std::vector<std::string>{"project_edges", "relink_edge", "break_link"});
+    walk.waiting.emplace_back([projecting](const Step &step, const std::string &chosen) -> std::optional<std::string> {
+        std::optional<std::string> command;
+        if (const std::string wanted = projecting->empty() ? "" : projecting->front();
+            !wanted.empty() && step.number > 300 && step.types.count(*json::parse(chosen)->member("type")->as<std::string>()))
+            for (const auto &part : step.model.parts)
+                for (const auto &feature : part->features)
+                    if (feature->type == "sketch" && !projecting->empty() && projecting->front() == wanted) {
+                        const auto next = change_of_projection(step.model, *feature, wanted == "break_link");
+                        if (*json::parse(next)->member("type")->as<std::string>() == wanted) {
+                            command = next;
+                            projecting->erase(projecting->begin());
+                        }
+                    }
+        return command;
+    });
+    return walk;
+}
+
+} // namespace walks

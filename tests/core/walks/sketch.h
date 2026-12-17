@@ -1,0 +1,101 @@
+// The changes of the module sketch in the random walk: shapes, edits, rules and their labels, in turn on a sketch that chance picks,
+// and changes of rules and of circles at steps of their own.
+#pragma once
+
+#include "core/json.h"
+#include "core/model.h"
+
+#include "walk.h"
+
+#include <cstddef>
+#include <memory>
+#include <optional>
+#include <string>
+
+namespace walks {
+
+// The upper face of the first body as an attachment, or a plane when there is none.
+inline std::string top_of_a_body(const core::Model &model) {
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features)
+            if (feature->type == "extrude")
+                return R"({"face":{"feature":")" + feature->id + R"(","path":")" + feature->id + R"(/region(line-1,line-2,line-3,line-4)/end"}})";
+    return R"({"plane":"front","offset":12})";
+}
+
+// Takes the rule away that keeps line-1 level, or hides its mark; gives the line one when it has none. A length that the line has
+// measures only from then on, which no other rule stands in the way of.
+inline std::string change_of_rule(const core::Feature &sketch, bool remove) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    if (const auto rules = sketch.params.find("constraints"); rules != sketch.params.end()) {
+        for (const auto &rule : *rules->second.as<json::Array>())
+            if (*rule.member("type")->as<std::string>() == "horizontal") {
+                const auto named = feature + R"(,"rules":[)" + json::write(*rule.member("id")) + "]";
+                return remove ? commands::make("remove_rules", named + "}") : commands::make("hide_rules", named + R"(,"hidden":true})");
+            } else if (*rule.member("type")->as<std::string>() == "length" && remove) {
+                return commands::make("place_label", feature + R"(,"rule":)" + json::write(*rule.member("id")) + R"(,"at":[3,-8]})");
+            } else if (*rule.member("type")->as<std::string>() == "length") {
+                return commands::make("change_rule", feature + R"(,"rule":)" + json::write(*rule.member("id")) + R"(,"measure":true})");
+            }
+    }
+    return commands::make("add_rule", feature + R"(,"type":"horizontal","items":[{"entity":"line-1"}]})");
+}
+
+// Says the size of the last circle as its radius or its diameter; draws one when there is none.
+inline std::string change_of_circle(const core::Feature &sketch, const std::string &length) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    if (const auto rules = sketch.params.find("constraints"); rules != sketch.params.end())
+        for (const auto &rule : *rules->second.as<json::Array>())
+            if (const auto type = *rule.member("type")->as<std::string>(); type == "diameter" || type == "radius")
+                return commands::make("restate_rule", feature + R"(,"rule":)" + json::write(*rule.member("id")) + R"(,"type":")" + (type == "radius" ? "diameter" : "radius") + "\"}");
+    return commands::make("draw_shape", feature + R"(,"shape":"circle","points":[[0,0],[9,7]],"values":[)" + length + "]}");
+}
+
+inline std::string change_of_sketch(const core::Feature &sketch, std::size_t choice, const std::string &length, bool either, const std::string &top) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    switch (choice) {
+    case 0: return commands::make("attach_sketch", feature + R"(,"attachment":)" + top + "}"); // a body that later commands change or delete
+    case 1: return commands::make("draw_shape", feature + R"(,"shape":"circle","points":[[0,0],[)" + length + ",7]]}");
+    case 2: return commands::make("edit_sketch", feature + R"(,"tool":"offset","entities":["line-1"],"size":)" + length + "}");
+    case 3: return commands::make("set_construction", feature + R"(,"entities":["line-1"],"construction":)" + (either ? "true}" : "false}"));
+    case 4: return commands::make("drag_sketch", feature + R"(,"entity":"line-1","at":"end","to":[)" + length + ",7]}");
+    case 5: return commands::make("lock_position", feature + R"(,"items":[{"entity":"line-1"}]})");
+    case 6: return change_of_circle(sketch, length);
+    default: return change_of_rule(sketch, either);
+    }
+}
+
+// The changes of the last sketch of the document, if there is one, at the steps `when` picks.
+template <typename When, typename Change>
+std::optional<std::string> of_sketches(const Step &step, When when, Change change) {
+    std::optional<std::string> command;
+    if (when(step.number))
+        for (const auto &part : step.model.parts)
+            for (const auto &feature : part->features)
+                if (feature->type == "sketch")
+                    command = change(*feature);
+    return command;
+}
+
+inline Walk sketch() {
+    Walk walk{.module = "sketch", .document = {}, .places = {}, .own = {}, .scheduled = {}, .waiting = {}};
+    // The changes of sketches take turns: there are too few to leave each kind to chance.
+    const auto turn = std::make_shared<std::size_t>(0);
+    walk.own["sketch"] = [turn](const Step &step, const Part &part, const core::Feature &feature) -> std::optional<std::string> {
+        return change_of_sketch(feature, (*turn)++ % 8, part.length, step.below(2) == 0, top_of_a_body(step.model));
+    };
+    // What chance could leave out comes now and then whatever it says: changes of rules, and of circles.
+    walk.scheduled = {
+        [](const Step &step) {
+            return of_sketches(step, [](std::size_t number) { return number % 25 == 10; },
+                               [&](const core::Feature &feature) { return change_of_rule(feature, step.number % 2 == 0); });
+        },
+        [](const Step &step) {
+            return of_sketches(step, [](std::size_t number) { return number % 25 == 3; },
+                               [](const core::Feature &feature) { return change_of_circle(feature, "12"); });
+        },
+    };
+    return walk;
+}
+
+} // namespace walks
