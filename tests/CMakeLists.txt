@@ -316,6 +316,11 @@ hackcad_add_shell_test(focus_order_test)
         "everyScreen:DLG-MODEL-01 matched by likeness" theTopRowFits)
     hackcad_set_shell_environment(shell.repair_card_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
         "HACKCAD_TEST_LETTERS=200")
+    # The extrude properties in their narrow panel: the result under the distance wraps beside "To face" and keeps its text, as
+    # Linux's wider letters showed (#29). Letters at 130 % on the Mac did not.
+    add_test(NAME shell.extrude_panel_with_wider_letters COMMAND appearance_test "everyScreen:SCR-MODEL-05 ")
+    hackcad_set_shell_environment(shell.extrude_panel_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
+        "HACKCAD_TEST_LETTERS=200")
     # Wider still, so that the workspace tabs shorten their names too.
     add_test(NAME shell.top_row_with_widest_letters COMMAND appearance_test theTopRowFits)
     hackcad_set_shell_environment(shell.top_row_with_widest_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"

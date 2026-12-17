@@ -82,6 +82,7 @@ ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
     setScaledSpacing(*layout, 6);
     layout->addWidget(m_line);
     layout->addWidget(m_below);
+    layout->addStretch(1); // what a row gives beyond the two stays below them
     setFocusProxy(m_line);
     // Only now: setFocusProxy() of a widget that has popups already cuts the line off from what Tab goes to next.
     m_names = new NameList(*m_line, [this] {
@@ -90,7 +91,8 @@ ValueField::ValueField(Project &project, const QString &kind, QWidget *parent)
         return names;
     }, this);
     m_hover = new UsesPopup(project, *this);
-    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    // Not Fixed: a layout holds a Fixed widget to its size hint, and the result below, wrapped in a narrow row, would be cut off.
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 
     m_line->setObjectName(QLatin1StringView("SCR-PARAM-02.E1"));
     m_line->installEventFilter(this);
