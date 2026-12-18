@@ -11,7 +11,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
     core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/revolve_test.cpp core/solids.h core/sweep_test.cpp core/loft_test.cpp core/shapes_test.cpp core/history_test.cpp core/step_shapes_test.cpp
     core/model_test.cpp core/named_features_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
-    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/process.cpp
+    core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/preview_test.cpp core/preview_work.h core/process.cpp
     core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/examples/all.h core/examples/attach.h core/examples/example.h
     core/examples/extrude.h core/examples/history.h core/examples/params.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
@@ -60,6 +60,14 @@ target_include_directories(rebuild_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src"
 target_link_libraries(rebuild_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
 hackcad_program_options(rebuild_benchmark)
 gtest_discover_tests(rebuild_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
+
+# How long the ghost of a step takes (R-FEAT-008), in the same way.
+add_executable(preview_benchmark benchmarks/preview_benchmark_test.cpp)
+target_compile_definitions(preview_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"${PROJECT_BINARY_DIR}/benchmarks\"")
+target_include_directories(preview_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(preview_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
+hackcad_program_options(preview_benchmark)
+gtest_discover_tests(preview_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
 add_executable(scene_tests render/camera_test.cpp render/drawing_test.cpp render/ghosts_test.cpp render/scene_test.cpp)
@@ -183,6 +191,11 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_extrude_test)
     add_test(NAME shell.viewport_extrude_test_at_200_percent COMMAND viewport_extrude_test)
     hackcad_set_shell_environment(shell.viewport_extrude_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_ghost_test shell/graphics.h shell/viewport_fixture.h shell/viewport_ghost_test.cpp)
+    target_link_libraries(viewport_ghost_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_ghost_test)
+    add_test(NAME shell.viewport_ghost_test_at_200_percent COMMAND viewport_ghost_test)
+    hackcad_set_shell_environment(shell.viewport_ghost_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_shape_test shell/graphics.h shell/viewport_fixture.h shell/viewport_shape_test.cpp)
     target_link_libraries(viewport_shape_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_shape_test)
@@ -320,7 +333,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent
         shell.viewport_repair_test shell.viewport_repair_test_at_200_percent shell.viewport_extrude_test
-        shell.viewport_extrude_test_at_200_percent shell.viewport_shape_test shell.viewport_shape_test_at_200_percent shell.viewport_step_views_test shell.viewport_step_views_test_at_200_percent
+        shell.viewport_extrude_test_at_200_percent shell.viewport_ghost_test shell.viewport_ghost_test_at_200_percent shell.viewport_shape_test shell.viewport_shape_test_at_200_percent shell.viewport_step_views_test shell.viewport_step_views_test_at_200_percent
         shell.viewport_bodies_test shell.viewport_bodies_test_at_200_percent shell.viewport_sketch_place_test
         shell.viewport_sketch_place_test_at_200_percent shell.viewport_marks_zoom_test shell.viewport_marks_zoom_test_at_200_percent
         shell.viewport_window_test PROPERTIES

@@ -238,4 +238,11 @@ Result<double> edge_length(const Shape &shape, std::uint32_t edge);
  */
 Result<Mesh> tessellate(const Shape &shape, double chord, double angle);
 
+/**
+ * The faces of `after` that are new against `before`: neither the same as one of its faces nor in the surface of one, which a
+ * face that a boolean only cut down or merged is; and the faces of `before` that are gone in that way, such as the top of a slab
+ * that a cut takes off. Cheaper than a boolean, for a ghost of what a step adds or takes away.
+ */
+Result<Shape> changed_faces(const Shape &before, const Shape &after);
+
 } // namespace kernel

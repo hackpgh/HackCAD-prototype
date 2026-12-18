@@ -89,6 +89,7 @@ struct How {
     naming::Resolver resolve = &naming::resolve; ///< For the tests of the corpus, which must notice a wrong one.
     bool renew = false;                          ///< Whether found picks get a new fingerprint.
     bool steps = false; ///< Whether each StepReport keeps the shape after it, for the pictures of the timeline (R-HIST-011).
+    std::string unkept = {}; ///< A step whose result is computed but never kept in the cache: the one of a preview (R-FEAT-008 C2).
 };
 
 /** The key of a step that gets these results: everything it depends on (R-HIST-001 C2). Of a pick that is its path and

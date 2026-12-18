@@ -79,7 +79,7 @@ ShapeMode::ShapeMode(Kind kind, const ModeHost &host)
     }
     m_type = u"add_"_s + tool;
     setUp(tool, *m_panel, host);
-    connect(m_panel, &ShapePanel::accepted, this, &ShapeMode::commit);
+    connect(m_panel, &ShapePanel::accepted, this, [this] { commit(); });
     connect(m_panel, &ShapePanel::cancelled, this, [this] { m_tools.endActive(); });
     connect(m_panel, &ShapePanel::clearWanted, this, &ShapeMode::clear);
     connect(m_panel, &ShapePanel::clearPathWanted, this, [this] {
@@ -90,6 +90,7 @@ ShapeMode::ShapeMode(Kind kind, const ModeHost &host)
     connect(m_panel, &ShapePanel::edited, this, [this] {
         if (isOn())
             outline();
+        preview(); // R-FEAT-009 C1
         announce();
     });
     join(host.modes);
@@ -265,6 +266,7 @@ void ShapeMode::show() {
     if (openOver(picked))
         m_panel->enter(); // as in Extrude: typing goes on into the first field
     outline();
+    preview();
     announce();
 }
 
@@ -411,12 +413,13 @@ std::optional<QString> ShapeMode::hint() const {
 bool ShapeMode::hintIsNeeded() const { return isOn() && (!missing().isEmpty() || m_wrong); }
 
 /** Adds the step: Enter or OK. */
-void ShapeMode::commit() {
-    if (!mayAdd() || !m_panel->read())
-        return;
+bool ShapeMode::readFields() { return m_panel->read(); }
+
+std::optional<ModelOperationMode::Command> ShapeMode::command(QString *why) const {
     if (const auto what = missing(); !what.isEmpty()) {
-        m_panel->refuse(what);
-        return;
+        if (why)
+            *why = what;
+        return std::nullopt;
     }
     QJsonObject args = m_panel->arguments(m_kind == Kind::Sweep && m_regions.isEmpty());
     if (m_kind == Kind::Loft) {
@@ -430,14 +433,15 @@ void ShapeMode::commit() {
     }
     if (m_kind == Kind::Revolve)
         args.insert(u"axis"_s, m_axis);
+    auto part = m_part;
     if (m_kind == Kind::Sweep) {
         args.insert(u"path"_s, QJsonObject{{u"sketch"_s, m_pathSketch}, {u"curves"_s, QJsonArray::fromStringList(m_path)}});
-        if (m_part.isEmpty())
+        if (part.isEmpty())
             if (const auto *sketch = sketchOf(m_pathSketch))
-                m_part = sketch->part;
+                part = sketch->part;
     }
-    args.insert(u"part"_s, m_part);
-    add(m_type, args);
+    args.insert(u"part"_s, part);
+    return Command{.type = m_type, .args = args};
 }
 
 void ShapeMode::refuse(const QString &reason) { m_panel->refuse(reason); }

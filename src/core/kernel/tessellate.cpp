@@ -5,19 +5,26 @@
 #include "core/kernel/inside.h"
 
 #include <BRepBuilderAPI_Copy.hxx>
+#include <BRep_Builder.hxx>
 #include <BRepGProp_Face.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRep_Tool.hxx>
+#include <Geom_Surface.hxx>
 #include <Poly_PolygonOnTriangulation.hxx>
 #include <Poly_Triangulation.hxx>
 #include <Precision.hxx>
 #include <TopExp_Explorer.hxx>
+#include <TopLoc_Location.hxx>
 #include <TopoDS.hxx>
+#include <TopoDS_Compound.hxx>
 #include <TopoDS_Face.hxx>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <map>
+#include <memory>
 #include <numbers>
 #include <utility>
 #include <vector>
@@ -117,6 +124,57 @@ Result<Mesh> tessellate(const Shape &shape, double chord, double angle) {
             }
         }
         return mesh;
+    });
+}
+
+namespace {
+
+using Faces = NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher>;
+
+/** The surfaces that the faces of a shape lie in, each with the places it is put at: a prism puts the surface of its base at its top. */
+using Surfaces = std::map<const Geom_Surface *, std::vector<TopLoc_Location>>;
+
+/** The surface of a face and where it is put. */
+std::pair<const Geom_Surface *, TopLoc_Location> surface_of(const TopoDS_Shape &face) {
+    TopLoc_Location location;
+    const auto *surface = BRep_Tool::Surface(TopoDS::Face(face), location).get();
+    return {surface, location};
+}
+
+Surfaces surfaces_of(const Faces &faces) {
+    Surfaces surfaces;
+    for (int f = 1; f <= faces.Extent(); ++f) {
+        auto [surface, location] = surface_of(faces(f));
+        surfaces[surface].push_back(location);
+    }
+    return surfaces;
+}
+
+/** Adds the faces of one map that are neither in the other nor in a surface of it: a face that the kernel only cut down or merged keeps
+ * the surface it lay in. */
+void add_new_faces(const BRep_Builder &builder, TopoDS_Compound &changed, const Faces &faces, const Faces &other) {
+    const auto surfaces = surfaces_of(other);
+    for (int f = 1; f <= faces.Extent(); ++f) {
+        if (other.Contains(faces(f)))
+            continue;
+        const auto [surface, location] = surface_of(faces(f));
+        const auto found = surfaces.find(surface);
+        if (found == surfaces.end() || std::ranges::none_of(found->second, [&](const TopLoc_Location &at) { return at.IsEqual(location); }))
+            builder.Add(changed, faces(f));
+    }
+}
+
+} // namespace
+
+Result<Shape> changed_faces(const Shape &before, const Shape &after) {
+    return guarded([&]() -> Result<Shape> {
+        const auto old = parts(before.content().shape, TopAbs_FACE), faces = parts(after.content().shape, TopAbs_FACE);
+        const BRep_Builder builder;
+        TopoDS_Compound changed;
+        builder.MakeCompound(changed);
+        add_new_faces(builder, changed, faces, old);
+        add_new_faces(builder, changed, old, faces); // the faces it took away whole, such as the top of a slab that is cut off
+        return Shape(std::make_shared<const Shape::Content>(Shape::Content{changed}));
     });
 }
 

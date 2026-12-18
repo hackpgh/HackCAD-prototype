@@ -232,6 +232,13 @@ TEST(schema, every_event_of_a_rebuild_fits_and_needs_its_fields) {
         expect_all_needed(event, "event", required(*schema::definition(type)));
     }
     types.insert("event:document_changed");
+    // R-FEAT-008: a ghost that is ready, outside the rebuild but among its events.
+    const json::Value ready{json::Object{{"schema", json::Value{static_cast<double>(schema::version())}},
+                                         {"type", json::Value{std::string("preview_ready")}},
+                                         {"number", json::Value{4.0}}}};
+    EXPECT_EQ(check({json::Array{ready}}, "events").value_or(""), "");
+    expect_all_needed(ready, "event", required(*schema::definition("event:preview_ready")));
+    types.insert("event:preview_ready");
     std::set<std::string> in_schema;
     for (const auto &[name, rule] : *schema::published().member("$defs")->as<json::Object>())
         if (name.starts_with("event:"))

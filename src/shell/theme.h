@@ -44,6 +44,7 @@ struct ViewColours {
     std::array<Axis, 3> axes; ///< X red, Y green, Z blue.
     QColor axisLetter;        ///< On the positive ends.
     QColor changedFace, changed; ///< What a step changed, in the pictures of the history (UXR-MODEL-003): its faces, and their edges.
+    QColor ghost, ghostFailed;   ///< The ghost of a step before it is added, and of one that cannot be built (R-FEAT-009 C2, C6).
 };
 
 /** The colours of the 3D view that go with a palette: those of the theme it is from. */

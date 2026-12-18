@@ -8,6 +8,7 @@
 #include "core/bodies.h"
 #include "core/commands.h"
 #include "core/context.h"
+#include "core/hc_support.h"
 #include "core/eval/cache.h"
 #include "core/eval/key.h"
 #include "core/eval/views.h"
@@ -34,29 +35,10 @@ namespace {
 thread_local std::string last_error;
 thread_local std::string newer_version; ///< For hc_newer_app_version().
 
-/** Keeps the reason for hc_last_error() and returns the status. */
-hc_status fail(hc_status status, const char *reason) noexcept {
-    try {
-        last_error = reason;
-    } catch (...) {
-        last_error.clear();
-    }
-    return status;
-}
-
-/** Runs the body of an interface function; no exception gets past it. */
-template <typename Function> hc_status run(Function function) noexcept {
-    try {
-        return function();
-    } catch (const std::exception &problem) {
-        return fail(HC_INTERNAL, problem.what());
-    } catch (...) {
-        return fail(HC_INTERNAL, "HackCAD stopped for an unknown reason.");
-    }
-}
-
-/** The answer to a call for a document that was closed. */
-hc_status no_document() noexcept { return fail(HC_NO_DOCUMENT, "The document is closed."); }
+using hc_support::fail;
+using hc_support::no_document;
+using hc_support::OwnedMesh;
+using hc_support::run;
 
 /** Has the model of the document rebuilt, when a shape may be different now. Returns at once. */
 void rebuild(hc_context &context) {
@@ -69,6 +51,8 @@ void replace(hc_context &context, std::unique_ptr<core::Session> session) {
     context.session = std::move(session);
     context.worker.clear();
     context.rebuild_events.clear();
+    context.previewer.cancel();
+    context.ghost.reset();
     if (context.session)
         rebuild(context);
 }
@@ -170,46 +154,16 @@ template <typename Function> hc_status with_body(hc_context *context, const char
     });
 }
 
-/** A mesh with the arrays its pointers lead to. */
-struct OwnedMesh : hc_mesh {
-    std::vector<float> position_data, normal_data, line_data;
-    std::vector<std::uint32_t> triangle_data, face_data, start_data, edge_data;
-
-    /** Packs the kernel's mesh. */
-    explicit OwnedMesh(const kernel::Mesh &mesh) : hc_mesh{} {
-        const auto add = [](std::vector<float> &to, const kernel::Vec3 &v) {
-            for (const double number : {v.x, v.y, v.z})
-                to.push_back(static_cast<float>(number));
-        };
-        for (const auto &point : mesh.points) {
-            add(position_data, point.position);
-            add(normal_data, point.normal);
-        }
-        for (const auto &triangle : mesh.triangles) {
-            triangle_data.insert(triangle_data.end(), triangle.points.begin(), triangle.points.end());
-            face_data.push_back(triangle.face);
-        }
-        start_data.push_back(0);
-        for (const auto &line : mesh.edges) {
-            for (const auto &point : line.points)
-                add(line_data, point);
-            start_data.push_back(static_cast<std::uint32_t>(line_data.size() / 3));
-            edge_data.push_back(line.edge);
-        }
-        point_count = mesh.points.size();
-        positions = position_data.data();
-        normals = normal_data.data();
-        triangle_count = mesh.triangles.size();
-        triangles = triangle_data.data();
-        triangle_faces = face_data.data();
-        line_count = mesh.edges.size();
-        line_starts = start_data.data();
-        line_edges = edge_data.data();
-        line_positions = line_data.data();
-    }
-};
-
 } // namespace
+
+hc_status hc_support::fail(hc_status status, const char *reason) noexcept {
+    try {
+        last_error = reason;
+    } catch (...) {
+        last_error.clear();
+    }
+    return status;
+}
 
 const char *hc_app_name(void) {
     static const std::string name = core::title();
@@ -500,6 +454,7 @@ hc_status hc_poll_events(hc_context *context, const char **events) {
         take(*context);
         auto all = context->session->document().events();
         all.insert(all.end(), context->rebuild_events.begin(), context->rebuild_events.end());
+        hc_support::preview_events(*context, all);
         context->events = json::write({std::move(all)});
         context->session->clear_events();
         context->rebuild_events.clear();
@@ -526,6 +481,7 @@ hc_status hc_on_rebuild(hc_context *context, hc_wake wake, void *user) {
         return fail(HC_BAD_ARGUMENT, "hc_on_rebuild needs a context.");
     return run([&] {
         context->worker.set_listener(wake ? std::function<void()>([wake, user] { wake(user); }) : nullptr);
+        context->previewer.set_listener(wake ? std::function<void()>([wake, user] { wake(user); }) : nullptr);
         return HC_OK;
     });
 }

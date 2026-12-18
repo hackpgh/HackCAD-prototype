@@ -78,7 +78,8 @@ private:
     void pickRegion(const RegionHit &hit);
     void pickCurve(const CurveHit &hit);
     void outline();
-    void commit();
+    bool readFields() override;
+    std::optional<Command> command(QString *why) const override;
     const SketchState *sketchOf(const QString &id) const;
     QString missing() const;
 

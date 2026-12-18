@@ -42,8 +42,8 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/attach/commands.cpp src/core/attach/named_features.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
-    src/core/eval/model_reads.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_steps.cpp src/core/eval/plan.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp
-    src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
+    src/core/eval/model_reads.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_steps.cpp src/core/eval/plan.cpp src/core/eval/preview.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp
+    src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/hc_preview.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
     src/core/naming/names.cpp src/core/naming/reference.cpp
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
     src/core/modules.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
@@ -87,7 +87,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h src/shell/dimension_lines.cpp src/shell/dimension_lines.h
         src/shell/latest_job.h src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
         src/shell/parameters_tree.cpp src/shell/parameters_tree.h src/shell/parameters_editor.cpp src/shell/parameters_editor.h
-        src/shell/choice_button.cpp src/shell/choice_button.h src/shell/compact_button.cpp src/shell/compact_button.h src/shell/extrude_mode.cpp src/shell/extrude_mode.h
+        src/shell/choice_button.cpp src/shell/choice_button.h src/shell/compact_button.cpp src/shell/compact_button.h src/shell/extrude_arrow.cpp src/shell/extrude_arrow.h src/shell/extrude_mode.cpp src/shell/extrude_mode.h
         src/shell/extrude_panel.cpp src/shell/extrude_panel.h src/shell/operation_panel_parts.cpp src/shell/operation_panel_parts.h src/shell/matching_card.cpp src/shell/matching_card.h src/shell/named_features_card.cpp src/shell/named_features_card.h
         src/shell/paste_parameters_dialog.cpp src/shell/paste_parameters_dialog.h
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/timeline.cpp src/shell/timeline.h src/shell/history_mode.cpp src/shell/history_mode.h src/shell/step_pictures.cpp src/shell/step_pictures.h src/shell/timeline_step.cpp src/shell/timeline_step.h src/shell/step_views.cpp src/shell/step_views.h src/shell/split_view.cpp src/shell/split_view.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
@@ -131,7 +131,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/model_selection_mode.cpp src/shell/model_selection_mode.h src/shell/floating_card.cpp src/shell/floating_card.h
         src/shell/model_operation_mode.cpp src/shell/model_operation_mode.h
         src/shell/parameters_mode.cpp src/shell/parameters_mode.h src/shell/region_pick.cpp src/shell/region_pick.h
-        src/shell/shape_mode.cpp src/shell/shape_mode.h src/shell/shape_panel.cpp src/shell/shape_panel.h src/shell/shape_ghost.cpp src/shell/shape_ghost.h)
+        src/shell/shape_mode.cpp src/shell/shape_mode.h src/shell/shape_panel.cpp src/shell/shape_panel.h src/shell/shape_ghost.cpp src/shell/shape_ghost.h
+        src/shell/preview_ghost.cpp src/shell/preview_ghost.h)
     if(APPLE)
         enable_language(OBJCXX)
         target_sources(hackcad_shell PRIVATE src/shell/native_window.mm src/shell/credential_store_mac.cpp)

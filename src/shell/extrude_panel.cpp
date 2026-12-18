@@ -16,6 +16,7 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <cmath>
 #include <optional>
 
 namespace {
@@ -126,6 +127,7 @@ ExtrudePanel::ExtrudePanel(Project &project, QWidget *parent)
                           static_cast<QWidget *>(m_taper)})
         each->installEventFilter(this);
     connect(m_operation, &QComboBox::currentIndexChanged, this, &ExtrudePanel::edited);
+    connect(m_operation, &QComboBox::activated, this, [this] { m_operationChosen = true; });
     connect(m_taper, &QDoubleSpinBox::valueChanged, this, &ExtrudePanel::edited);
     setTabOrder(m_distance->line(), m_toFaceButton);
     reset();
@@ -142,6 +144,7 @@ void ExtrudePanel::reset() {
     m_start->setCurrentIndex(0);
     m_taper->setValue(0);
     m_operation->setCurrentIndex(0);
+    m_operationChosen = false;
     refuse({});
     showPicked(Kind::Regions, 0);
 }
@@ -210,11 +213,12 @@ std::optional<QString> ExtrudePanel::turnedRound(const QString &formula) const {
 
 QJsonObject ExtrudePanel::arguments() const {
     QList<NewParameter> create = m_distance->create();
-    QJsonObject args{{u"distance"_s, m_distance->formula()}};
+    const auto distance = m_distance->liveFormula();
+    QJsonObject args{{u"distance"_s, distance}};
     if (m_kind == Kind::Regions) {
         const auto direction = m_direction->currentData().toString();
         // An extrude goes a length; one below 0, such as "-3/8 in" for a cut into the face it is drawn on, goes the other way.
-        if (const auto turned = turnedRound(m_distance->formula()); direction == u"one_side" && turned) {
+        if (const auto turned = turnedRound(distance); direction == u"one_side" && turned) {
             args.insert(u"distance"_s, *turned);
             args.insert(u"reverse"_s, true);
         }
@@ -240,7 +244,33 @@ QJsonObject ExtrudePanel::arguments() const {
     return args;
 }
 
-QString ExtrudePanel::shownDistance() const { return readFormula(m_project, m_distance->formula(), u"length"_s, {}, m_distance->create()).shown; }
+QString ExtrudePanel::shownDistance() const {
+    return readFormula(m_project, m_distance->liveFormula(), u"length"_s, {}, m_distance->create()).shown;
+}
+
+std::optional<double> ExtrudePanel::distanceInMm() const {
+    if (!m_toFace.isEmpty())
+        return std::nullopt;
+    auto shown = shownDistance();
+    shown.replace(u'\u2212', u'-');
+    return m_project.readLength(shown);
+}
+
+void ExtrudePanel::setDistance(double millimetres) {
+    const auto shown = m_project.show(std::abs(millimetres)).text;
+    m_distance->setFormula(millimetres < 0 ? u"-"_s + shown : shown);
+    if (m_distance->line()->hasFocus())
+        m_distance->line()->selectAll(); // typing replaces it still (I2)
+}
+
+bool ExtrudePanel::goesOneSide() const { return m_kind == Kind::Regions && m_direction->currentData().toString() == u"one_side"; }
+
+QString ExtrudePanel::operation() const { return m_operation->currentData().toString(); }
+
+void ExtrudePanel::setOperation(const QString &operation) {
+    if (const auto index = m_operation->findData(operation); index >= 0)
+        m_operation->setCurrentIndex(index);
+}
 
 void ExtrudePanel::refuse(const QString &reason) {
     showProblem(*m_problem, *this, *static_cast<QFormLayout *>(m_fields->layout()), reason);

@@ -178,10 +178,10 @@
       "E3": "Direction | One side, Symmetric, Two distances | Two distances adds a second field.",
       "E4": "Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face.",
       "E5": "Taper | angle, default 0° | + leans the sides in, − leans them out.",
-      "E6": "Operation | New body, Join, Cut, Intersect, in a drop-down | preselected from the drag direction and shown by its icon on the value.",
+      "E6": "Operation | New body, Join, Cut, Intersect, in a drop-down | on a sketch that lies on a face of a body, preselected from the side the extrude goes to (Join out of the body, Cut into it) until one is chosen in the list; a cut shows its icon on the value.",
       "E7": "Socket | section with \"Part it holds\", Depth and Fit | empty by default; not built yet, the panel has no Socket section.",
-      "E8": "Arrow and floating value | on the region in the viewport | drag, or type to replace the value; not built yet: the distance is typed in the panel.",
-      "E9": "Ghost | dashed translucent blue shape of the result | follows every input; not built yet: the step shows in the view once it is added.",
+      "E8": "Arrow and floating value | a small arrow at the middle of the picked regions, along the normal of their sketch, with the distance in a small box beside its tip | drag the arrow, or type to replace the value; none on picked faces, and an arrow seen end on cannot be grabbed, so a click there picks.",
+      "E9": "Ghost | translucent blue faces with dashed edges: the faces the step makes, and those it takes away whole | follows every input from the first valid one; also shown by Revolve, Sweep and Loft.",
       "E10": "OK and Cancel | at the bottom of the panel, always in the same place | Enter and Esc."
     },
     "not_in_mockup": []

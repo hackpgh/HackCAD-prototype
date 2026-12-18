@@ -1,0 +1,237 @@
+/**
+ * @file
+ * Previews beside the rebuild.
+ */
+#include "core/eval/preview.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <exception>
+#include <functional>
+#include <iterator>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <utility>
+#include <vector>
+
+namespace eval {
+namespace {
+
+/** The length of the diagonal of the box around a shape; 0 when it has none. */
+double diagonal(const kernel::Measures &measures) {
+    const double x = measures.high.x - measures.low.x, y = measures.high.y - measures.low.y, z = measures.high.z - measures.low.z;
+    return std::sqrt(x * x + y * y + z * z);
+}
+
+/** A failure in the words of a step that waits for another one. */
+kernel::Failure waiting_for(const StepReport &step) {
+    return {kernel::Error::bad_input, "It needs " + step.waits_for + ", which cannot be built."};
+}
+
+} // namespace
+
+std::string changed_feature(const core::Model &before, const core::Model &after) {
+    std::set<std::string> old;
+    std::map<std::string, const core::Feature *> was;
+    for (const auto &part : before.parts)
+        for (const auto &feature : part->features) {
+            old.insert(feature->id);
+            was.emplace(feature->id, feature.get());
+        }
+    std::string different;
+    for (const auto &part : after.parts)
+        for (const auto &feature : part->features) {
+            if (!old.contains(feature->id))
+                return feature->id;
+            if (different.empty() && was.at(feature->id) != feature.get())
+                different = feature->id;
+        }
+    return different;
+}
+
+std::optional<PreviewPlan> preview_plan(const core::Model &model, std::string_view step) {
+    const auto all = plan_of(model);
+    const auto holds = [&](const Body &body) { return std::ranges::any_of(body.steps, [&](const Step &one) { return one.id == step; }); };
+    const auto found = std::ranges::find_if(all.bodies, holds);
+    if (found == all.bodies.end())
+        return {};
+    PreviewPlan preview{plan_of(model, found->id), found->id, std::string(step)};
+    for (auto &body : preview.plan.bodies)
+        if (body.id == preview.body) {
+            const auto it = std::ranges::find_if(body.steps, [&](const Step &one) { return one.id == step; });
+            body.steps.erase(it + 1, body.steps.end()); // what comes after it is not being set
+        }
+    return preview;
+}
+
+Ghost ghost_of(const Results &results, const PreviewPlan &plan) {
+    Ghost ghost{.number = 0, .body = plan.body, .step = plan.step};
+    ghost.evaluated = results.evaluated;
+    const auto *body = results.body(plan.body);
+    const auto it = body ? std::ranges::find(body->steps, plan.step, &StepReport::id) : std::vector<StepReport>::const_iterator{};
+    if (!body || it == body->steps.end()) {
+        ghost.failure = kernel::Failure{kernel::Error::bad_input, "This step makes no shape."};
+        return ghost;
+    }
+    if (it->state == State::failed) {
+        ghost.failure = it->failure;
+        return ghost;
+    }
+    if (it->state == State::not_built) {
+        ghost.failure = waiting_for(*it);
+        return ghost;
+    }
+    if (it->state == State::suppressed || !it->solid)
+        return ghost;
+    const auto before = it == body->steps.begin() ? nullptr : std::prev(it)->solid;
+    const auto &after = it->solid->shape;
+    const auto after_size = kernel::measure(after);
+    if (!after_size) {
+        ghost.failure = after_size.failure();
+        return ghost;
+    }
+    kernel::Shape shape = after;
+    double reach = diagonal(*after_size);
+    if (before && before.get() != it->solid.get()) {
+        const auto before_size = kernel::measure(before->shape);
+        if (!before_size) {
+            ghost.failure = before_size.failure();
+            return ghost;
+        }
+        // The faces that the step made: the walls of what it adds, or of the hole that it leaves (R-FEAT-009 C2). Cheaper
+        // than a boolean of before and after, which would take as long as the step (R-FEAT-008 C1).
+        ghost.removes = after_size->volume < before_size->volume;
+        reach = std::max(reach, diagonal(*before_size));
+        const auto made = kernel::changed_faces(before->shape, after);
+        if (!made) {
+            ghost.failure = made.failure();
+            return ghost;
+        }
+        shape = *made;
+    } else if (before) {
+        return ghost; // it changes nothing
+    }
+    const auto mesh = kernel::tessellate(shape, std::max(reach * PREVIEW_CHORD_SHARE, 0.001), PREVIEW_ANGLE);
+    if (!mesh) {
+        ghost.failure = mesh.failure();
+        return ghost;
+    }
+    if (!mesh->triangles.empty())
+        ghost.mesh = std::make_shared<const kernel::Mesh>(*mesh);
+    return ghost;
+}
+
+Previewer::~Previewer() {
+    {
+        const std::scoped_lock guard(lock_);
+        closing_ = true;
+        listener_ = nullptr;
+        drop();
+    }
+    changed_.notify_all();
+    if (thread_.joinable())
+        thread_.join();
+}
+
+void Previewer::drop() {
+    if (running_)
+        running_->stop = true;
+    waiting_.reset();
+    running_.reset();
+    ready_.reset();
+}
+
+std::uint64_t Previewer::request(PreviewPlan plan) {
+    auto job = std::make_shared<Job>();
+    job->plan = std::move(plan);
+    job->number = ++last_;
+    job->asked = std::chrono::steady_clock::now();
+    {
+        const std::scoped_lock guard(lock_);
+        drop();
+        waiting_ = job;
+        if (!thread_.joinable())
+            try {
+                thread_ = std::thread(&Previewer::work, this);
+            } catch (const std::system_error &) { // no preview this time; the next one tries again
+                waiting_.reset();
+                ready_ = Ghost{.number = job->number, .body = job->plan.body, .step = job->plan.step,
+                               .failure = kernel::Failure{kernel::Error::out_of_memory, "The computer could not start another thread."}};
+            }
+    }
+    changed_.notify_all();
+    return job->number;
+}
+
+void Previewer::cancel() {
+    {
+        const std::scoped_lock guard(lock_);
+        drop();
+    }
+    changed_.notify_all();
+}
+
+std::optional<Ghost> Previewer::take() {
+    const std::scoped_lock guard(lock_);
+    return std::exchange(ready_, std::nullopt);
+}
+
+bool Previewer::wait(std::chrono::milliseconds longest) const {
+    std::unique_lock guard(lock_);
+    return changed_.wait_for(guard, longest, [&] { return !waiting_ && !running_; });
+}
+
+void Previewer::set_listener(std::function<void()> listener) {
+    const std::scoped_lock guard(lock_);
+    listener_ = std::move(listener);
+}
+
+void Previewer::work() {
+    while (true) {
+        std::shared_ptr<Job> job;
+        {
+            std::unique_lock guard(lock_);
+            changed_.wait(guard, [&] { return closing_ || waiting_; });
+            if (closing_)
+                return;
+            job = running_ = std::exchange(waiting_, nullptr);
+        }
+        How how{cache_, types_};
+        how.stop = &job->stop;
+        how.steps = true;
+        how.unkept = job->plan.step;
+        std::optional<Ghost> ghost;
+        try {
+            if (const auto results = evaluate(job->plan.plan, how))
+                ghost = ghost_of(*results, job->plan);
+        } catch (const std::exception &problem) {
+            ghost = Ghost{.number = 0, .body = job->plan.body, .step = job->plan.step,
+                          .failure = kernel::Failure{kernel::Error::out_of_memory, std::string("The preview stopped: ") + problem.what()}};
+        }
+        {
+            const std::scoped_lock guard(lock_);
+            // One that a newer one replaced, or that was cancelled meanwhile, is of no use (R-FEAT-008 C4).
+            if (running_ == job) {
+                running_.reset();
+                if (ghost) {
+                    ghost->number = job->number;
+                    ghost->time = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - job->asked);
+                    ready_ = std::move(ghost);
+                    if (listener_)
+                        listener_();
+                }
+            }
+        }
+        changed_.notify_all();
+    }
+}
+
+} // namespace eval

@@ -41,6 +41,8 @@ public:
     void setFormula(const QString &formula);
     /** The formula in use. */
     const QString &formula() const { return m_formula; }
+    /** What is typed, while it has a value and names nothing new, for a ghost that follows the keys (R-FEAT-009 C1); else formula(). */
+    QString liveFormula() const;
 
     /**
      * Says what the value belongs to, a parameter or a feature, which then does not count as another use of a name. The

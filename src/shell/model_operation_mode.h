@@ -14,6 +14,7 @@
 #include <functional>
 #include <optional>
 
+class PreviewGhost;
 class Project;
 class QWidget;
 class Selection;
@@ -22,7 +23,8 @@ class Viewport;
 
 /**
  * A tool of the Model tab with a panel in the properties, which adds one step (A-UI-1 P2, P8). It turns the tool on and off, opens the
- * properties over a narrow window while something is picked and closes only what it opened, sends the command and waits for the rebuild:
+ * properties over a narrow window while something is picked and closes only what it opened, shows a ghost of the step from the first
+ * valid input and renews it with every change (R-FEAT-009 C1), ignores Enter while the ghost is red (C6), sends the command and waits for the rebuild:
  * a step the core takes but cannot build is taken back and its reason stands in the panel; a step that could be built is said to
  * screen readers, ends the tool and is selected. What a tool picks in the 3D view, its panel and its command are its own.
  */
@@ -50,11 +52,32 @@ protected:
     void setUp(const QString &tool, QWidget &panel, const ModeHost &host);
     /** Whether a step may be added now: the tool is on, and no step it added waits for its rebuild. */
     bool mayAdd() const { return m_on && m_waiting.isEmpty(); }
-    /** Sends the command that adds the step; a refusal of the core stands in the panel. The rest follows the rebuild. */
-    void add(const QString &type, const QJsonObject &args);
+    /** The command of the step: its type and its arguments. */
+    struct Command {
+        QString type;
+        QJsonObject args;
+    };
+    /**
+     * Adds the step, Enter or OK (I4): reads the fields and sends command(); a refusal of the core, or the reason of a red ghost, stands
+     * in the panel. The rest follows the rebuild.
+     */
+    void commit();
+    /** Asks for a ghost of the step as the values are now, or takes it away while there is no step to add. Call it on every change. */
+    void preview();
+    /** Adds the ghost to the picture. */
+    void drawGhost(render::View &view, const ViewColours &colours) const;
+    /** The ghost of the step. */
+    const PreviewGhost &ghost() const { return *m_preview; }
     /** Opens the properties over a narrow window when something is picked; true when it did, so that the fields take the keys. */
     bool openOver(bool picked);
 
+    /** Puts what was typed in the fields to use; false, with the focus on the field, when one has no value. */
+    virtual bool readFields() = 0;
+    /**
+     * The step as the panel and the picks are now, with what is being typed (R-FEAT-009 C1); nothing while there is none, and then
+     * `why` says what is missing when it is not null.
+     */
+    virtual std::optional<Command> command(QString *why) const = 0;
     /** The tool was turned on: clears the panel and what was picked, reads the sketches and shows. */
     virtual void begin() = 0;
     /** The tool was turned off and its panel hidden: forgets what was picked and what it draws. */
@@ -82,6 +105,7 @@ private:
     void finish(const QString &step);
 
     QWidget *m_panel = nullptr;
+    PreviewGhost *m_preview;
     bool m_on = false;
     bool m_opened = false; ///< Whether it opened the properties over the view, which it then closes again.
     QString m_waiting;     ///< The step that was added, until the rebuild tells whether it could be built.

@@ -147,7 +147,8 @@ class Run {
                 picks.push_back(pick.outcome);
         }
         key = key_of(step, type->second, body_key, others.keys, picks);
-        if (const auto known = how_.cache.find(key); known.solid)
+        const bool keep = step.id != how_.unkept;
+        if (const auto known = keep ? how_.cache.find(key) : Kept{}; known.solid)
             return known.solid;
         else if (known.failure)
             return *known.failure;
@@ -160,12 +161,13 @@ class Run {
         auto result = run(type->second, inputs, &probed);
         if (!result) {
             // The same inputs fail again, except when there was no memory.
-            if (!probed && result.failure().error != kernel::Error::out_of_memory)
+            if (keep && !probed && result.failure().error != kernel::Error::out_of_memory)
                 how_.cache.keep(key, {{}, {}, std::make_shared<const kernel::Failure>(result.failure())});
             return result.failure();
         }
         auto solid = std::make_shared<const Solid>(*result);
-        how_.cache.keep(key, {solid, {}, {}});
+        if (keep)
+            how_.cache.keep(key, {solid, {}, {}});
         return solid;
     }
 

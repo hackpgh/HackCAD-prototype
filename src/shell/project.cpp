@@ -291,13 +291,38 @@ void Project::readEvents() {
         return;
     }
     QJsonArray document, rebuild;
+    std::optional<quint64> preview;
     for (const auto &event : QJsonDocument::fromJson(text).array())
-        (event[QStringLiteral("type")] == QLatin1String("document_changed") ? document : rebuild).append(event);
+        if (const auto type = event[QStringLiteral("type")]; type == QLatin1String("preview_ready"))
+            preview = quint64(event[QStringLiteral("number")].toInteger());
+        else
+            (type == QLatin1String("document_changed") ? document : rebuild).append(event);
     if (!document.isEmpty())
         readDocument(document);
     if (!rebuild.isEmpty())
         readRebuild(rebuild);
+    if (preview) // only the newest one can be taken
+        emit previewReady(*preview);
 }
+
+quint64 Project::requestPreview(const QByteArray &command) {
+    std::uint64_t number = 0;
+    if (hc_request_preview(m_context, command.constData(), &number) != HC_OK) {
+        m_problem = QString::fromUtf8(hc_last_error());
+        return 0;
+    }
+    return number;
+}
+
+std::optional<Project::Preview> Project::takePreview() {
+    const char *result = nullptr;
+    const hc_mesh *mesh = nullptr;
+    if (hc_take_preview(m_context, &result, &mesh) != HC_OK)
+        return std::nullopt;
+    return Preview{.result = QJsonDocument::fromJson(result).object(), .mesh = Mesh(mesh)};
+}
+
+void Project::cancelPreview() { hc_cancel_preview(m_context); }
 
 /** Passes on which features are different. Every event says what can be undone after it, so there the last one counts. */
 void Project::readDocument(const QJsonArray &events) {

@@ -206,7 +206,7 @@ QJsonObject ShapePanel::arguments(bool roundProfile) const {
         if (m_upright->isChecked())
             args.insert(u"upright"_s, true);
         if (roundProfile) {
-            args.insert(u"diameter"_s, m_diameter->formula());
+            args.insert(u"diameter"_s, m_diameter->liveFormula());
             if (!m_diameter->create().isEmpty())
                 args.insert(u"create"_s, createArgument(m_diameter->create()));
         }

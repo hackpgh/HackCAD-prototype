@@ -342,6 +342,14 @@ bool ValueField::use(const QString &text, const QList<NewParameter> &create) {
 bool ValueField::enter(bool asks) { return accept(asks); }
 
 /** Works out what is in the line. A problem is only shown when somebody already wanted to use the text. */
+QString ValueField::liveFormula() const {
+    if (!m_edited)
+        return m_formula;
+    const auto text = m_line->text().trimmed();
+    const auto result = read(text);
+    return text.isEmpty() || !result.reason.isEmpty() || !result.unknown.isEmpty() ? m_formula : text;
+}
+
 void ValueField::typed() {
     m_edited = true;
     const auto result = read(m_line->text());

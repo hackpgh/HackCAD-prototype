@@ -47,8 +47,20 @@ public:
     bool read();
     /** The arguments of add_extrude (Kind::Regions) or add_push_pull (Kind::Faces), without what is picked. */
     QJsonObject arguments() const;
-    /** The distance in the units of the project, as "12 mm". */
+    /** The distance in the units of the project, as "12 mm"; while one is typed, that one (R-FEAT-009 C3). */
     QString shownDistance() const;
+    /** The same in millimetres, below 0 the other way; nothing while it is no length, as "To face". */
+    std::optional<double> distanceInMm() const;
+    /** Puts a dragged distance in millimetres into the field, in the units of the project (R-FEAT-009 C3). */
+    void setDistance(double millimetres);
+    /** Whether an extrude of regions goes one side, as the arrow of the view drags it. */
+    bool goesOneSide() const;
+    /** The operation, as `new_body`, `join`, `cut` or `intersect`. */
+    QString operation() const;
+    /** Whether somebody chose the operation in the list, which dragging then leaves as it is (R-FEAT-009 C5). */
+    bool operationChosen() const { return m_operationChosen; }
+    /** Chooses an operation, as dragging does. */
+    void setOperation(const QString &operation);
     /** Shows under the distance why the step cannot be added (S3, S6); an empty text takes it away. */
     void refuse(const QString &reason);
     /** Puts the focus in the distance, all of it chosen, so that typing replaces it (I2). */
@@ -82,6 +94,7 @@ private:
     ValueField *m_distance, *m_distance2, *m_offset;
     QComboBox *m_direction, *m_start, *m_operation;
     QDoubleSpinBox *m_taper;
+    bool m_operationChosen = false;
     QWidget *m_fields;
     QList<QWidget *> m_regionRows; ///< What only an extrude of regions has.
     QWidget *m_secondRow, *m_offsetRow;

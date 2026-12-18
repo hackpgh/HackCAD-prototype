@@ -263,9 +263,12 @@ void ViewportExtrudeTest::typingAnswersNo() {
     on.type(u"3"_s);
     QVERIFY(!on.card().isVisible());
     QCOMPARE(on.picked(), u"1 region"_s);
+    const auto operation = on.panel().operation();
     on.enter();
     QVERIFY2(!on.mode().isOn(), qPrintable(on.problem() + on.panel().distance().problem()));
-    QVERIFY(std::abs(on.top(on.features().last()) - 13) < 1e-6);
+    // A sketch on a face of the block, going out of it: the step joins the block (E6).
+    QCOMPARE(operation, u"join"_s);
+    QVERIFY(std::abs(on.top(u"extrude-1"_s) - 13) < 1e-6);
 }
 
 // S3 and S6: a cut that touches nothing is taken back, and the reason stands under the distance.

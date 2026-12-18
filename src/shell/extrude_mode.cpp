@@ -34,11 +34,13 @@ ExtrudeMode::ExtrudeMode(const ModeHost &host)
     : ModelOperationMode(host), m_panel(new ExtrudePanel(host.project, host.properties.parentWidget())),
       m_card(new MatchingCard(host.viewport, host.viewport.drawsIntoWindow())) {
     setUp(QStringLiteral("extrude"), *m_panel, host);
-    connect(m_panel, &ExtrudePanel::accepted, this, &ExtrudeMode::commit);
+    connect(m_panel, &ExtrudePanel::accepted, this, [this] { commit(); });
     connect(m_panel, &ExtrudePanel::cancelled, this, [this] { m_tools.endActive(); });
     connect(m_panel, &ExtrudePanel::clearWanted, this, &ExtrudeMode::clear);
     connect(m_panel, &ExtrudePanel::edited, this, [this] {
         m_card->close(); // typing answers no (R-FEAT-004 C3)
+        preview();       // every keystroke renews the ghost (R-FEAT-009 C1)
+        m_viewport.update();
         announce();
     });
     connect(m_card, &MatchingCard::accepted, this, [this](const QStringList &regions) {
@@ -78,6 +80,8 @@ void ExtrudeMode::forget() {
     m_all.clear();
     m_picked.reset();
     m_hovered.reset();
+    m_arrow.forget();
+    m_dragged.reset();
 }
 
 void ExtrudeMode::readSketches() {
@@ -105,7 +109,86 @@ void ExtrudeMode::show() {
     if (openOver(!m_regions.isEmpty() || std::ranges::any_of(m_selection.items(), isFace)))
         m_panel->enter(); // the panel put the focus on its first control: typing goes on into the distance
     outline();
+    placeArrow();
+    if (const auto distance = m_panel->distanceInMm())
+        followSide(*distance); // preselected by the side the extrude goes to
+    preview();
     announce();
+}
+
+/** Puts the arrow at the middle of the picked regions, on the normal of their sketch (E8); none on faces. */
+void ExtrudeMode::placeArrow() {
+    m_arrow.forget();
+    m_onBody = false;
+    const auto sketch = std::ranges::find(m_sketches, m_sketch, &SketchState::id);
+    if (m_regions.isEmpty() || sketch == m_sketches.end())
+        return;
+    render::Vec2 sum{};
+    std::size_t count = 0;
+    for (const auto &region : sketch->regions)
+        if (m_regions.contains(region.name) && !region.outlines.empty())
+            for (const auto &point : region.outlines.front()) {
+                sum = sum + point;
+                ++count;
+            }
+    if (count == 0)
+        return;
+    m_arrow.place(sketch->place.at(sum * (1.0 / double(count))), sketch->place.normal);
+    m_onBody = sketch->attachment.contains(QLatin1String("face")); // on a face of a body, not on a plane
+}
+
+/** How far the end is that the arrow stands on: as dragged, else as in the field; 0 while there is no length. */
+double ExtrudeMode::arrowDistance() const {
+    if (m_dragged)
+        return *m_dragged;
+    const auto distance = m_panel->distanceInMm().value_or(0);
+    return m_panel->goesOneSide() || distance >= 0 ? distance : -distance;
+}
+
+double ExtrudeMode::dragStep() const {
+    return ExtrudeArrow::step(m_arrow.pixel(m_viewport.camera(), {double(m_viewport.width()), double(m_viewport.height())}),
+                              m_project.units().id.startsWith(QLatin1String("in")));
+}
+
+std::optional<QPointF> ExtrudeMode::arrowTip() const {
+    if (!isOn() || !m_arrow.isPlaced())
+        return std::nullopt;
+    const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
+    const auto tip = m_arrow.tip(m_viewport.camera(), size, arrowDistance());
+    return QPointF(tip.x, tip.y);
+}
+
+/** The arrow is dragged to a point of the view: the distance follows in steps of the zoom, and Join or Cut by its side (C4, C5). */
+void ExtrudeMode::drag(const QPointF &at) {
+    const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
+    const auto along = m_arrow.distanceAt(at, m_viewport.camera(), size);
+    if (!along)
+        return;
+    const double step = dragStep();
+    const double wanted = *along - m_grab;
+    double distance = std::round(wanted / step) * step;
+    if (distance == 0) // an extrude goes some way: it stays on the side the pointer is
+        distance = wanted < 0 ? -step : step;
+    if (!m_panel->goesOneSide())
+        distance = std::max(distance, step); // only one side goes the other way
+    if (m_dragged && std::abs(distance - *m_dragged) < step / 2)
+        return;
+    m_dragged = distance;
+    m_panel->setDistance(distance);
+    followSide(distance);
+    preview();
+    m_viewport.update();
+}
+
+/** On a body, and unless it was chosen in the list, the operation is Join out of the body and Cut into it (E6, I3). */
+void ExtrudeMode::followSide(double distance) {
+    if (!m_onBody || m_panel->operationChosen())
+        return;
+    const auto operation = m_panel->operation();
+    if (distance < 0 && (operation == QLatin1String("join") || operation == QLatin1String("new_body")))
+        m_panel->setOperation(QStringLiteral("cut"));
+    else if (distance > 0 && (operation == QLatin1String("cut") || operation == QLatin1String("new_body")))
+        m_panel->setOperation(QStringLiteral("join"));
 }
 
 /** The thin outlines of all regions, the picked ones, and the one under the pointer; each in the plane of its sketch. */
@@ -148,6 +231,10 @@ void ExtrudeMode::draw(render::View &view, const ViewColours &colours) {
         view.layers.push_back({.body = m_hovered, .fill = {}, .line = colour(colours.hoverEdge, 1), .width = 3, .over = true});
     if (m_picked)
         view.layers.push_back({.body = m_picked, .fill = colour(colours.accentFace, 0.5F), .line = colour(colours.accent, 1), .width = 2, .over = true});
+    drawGhost(view, colours);
+    if (m_arrow.isPlaced() && m_panel->distanceInMm())
+        m_arrow.draw(view, colours, {double(m_viewport.width()), double(m_viewport.height())}, m_viewport.devicePixelRatio(), arrowDistance(),
+                     m_panel->shownDistance(), m_panel->operation() == QLatin1String("cut"));
 }
 
 void ExtrudeMode::hover(const std::optional<QPointF> &at) {
@@ -161,10 +248,35 @@ void ExtrudeMode::hover(const std::optional<QPointF> &at) {
     outline();
 }
 
-bool ExtrudeMode::press(const QMouseEvent &, bool) {
-    if (isOn())
-        m_card->close(); // a drag answers no too
-    return false;
+bool ExtrudeMode::press(const QMouseEvent &event, bool) {
+    if (!isOn())
+        return false;
+    m_card->close(); // a drag answers no too
+    const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
+    if (event.button() != Qt::LeftButton || !m_panel->distanceInMm() || !m_arrow.isOn(event.position(), m_viewport.camera(), size, arrowDistance()))
+        return false;
+    const auto along = m_arrow.distanceAt(event.position(), m_viewport.camera(), size);
+    if (!along)
+        return false;
+    m_dragged = arrowDistance();
+    m_grab = *along - *m_dragged; // the arrow keeps the point that was grabbed under the pointer
+    return true;
+}
+
+bool ExtrudeMode::move(const QMouseEvent &event) {
+    if (!isOn() || !m_dragged)
+        return false;
+    drag(event.position());
+    return true;
+}
+
+bool ExtrudeMode::release(const QMouseEvent &event) {
+    if (!isOn() || !m_dragged)
+        return false;
+    drag(event.position());
+    m_dragged.reset();
+    m_panel->enter(); // typing replaces the dragged value (I2)
+    return true;
 }
 
 bool ExtrudeMode::click(const QPointF &at) {
@@ -261,37 +373,35 @@ std::optional<QJsonObject> ExtrudeMode::faceName(const render::Item &face, QStri
     return answer[QLatin1String("face")].toObject();
 }
 
-/** Adds the step: Enter or OK (I4). */
-void ExtrudeMode::commit() {
-    if (!mayAdd() || !m_panel->read())
-        return;
+bool ExtrudeMode::readFields() { return m_panel->read(); }
+
+std::optional<ModelOperationMode::Command> ExtrudeMode::command(QString *why) const {
     QJsonObject args = m_panel->arguments();
-    QString type;
     if (!m_regions.isEmpty()) {
-        type = QStringLiteral("add_extrude");
         args.insert(QStringLiteral("part"), m_part);
         args.insert(QStringLiteral("sketch"), m_sketch);
         args.insert(QStringLiteral("regions"), QJsonArray::fromStringList(m_regions));
-    } else {
-        QJsonArray faces;
-        for (const auto &item : m_selection.items())
-            if (isFace(item)) {
-                QString why;
-                const auto name = faceName(item, &why);
-                if (!name) {
-                    m_panel->refuse(why);
-                    return;
-                }
-                faces.append(*name);
-            }
-        if (faces.isEmpty()) {
-            m_panel->refuse(tr("Click a closed region or a flat face first"));
-            return;
-        }
-        type = QStringLiteral("add_push_pull");
-        args.insert(QStringLiteral("faces"), faces);
+        return Command{.type = QStringLiteral("add_extrude"), .args = args};
     }
-    add(type, args);
+    QJsonArray faces;
+    QString reason;
+    for (const auto &item : m_selection.items())
+        if (isFace(item)) {
+            const auto name = faceName(item, &reason);
+            if (!name) {
+                if (why)
+                    *why = reason;
+                return std::nullopt;
+            }
+            faces.append(*name);
+        }
+    if (faces.isEmpty()) {
+        if (why)
+            *why = tr("Click a closed region or a flat face first");
+        return std::nullopt;
+    }
+    args.insert(QStringLiteral("faces"), faces);
+    return Command{.type = QStringLiteral("add_push_pull"), .args = args};
 }
 
 void ExtrudeMode::refuse(const QString &reason) { m_panel->refuse(reason); }
@@ -315,7 +425,7 @@ std::optional<QString> ExtrudeMode::hint() const {
         return tr("Click the face where it ends");
     if (isWaitingForPick())
         return tr("Click a closed region or a flat face");
-    return tr("Click more to add them · Enter adds the step · Esc cancels");
+    return tr("Click more to add them · drag the arrow or type the distance · Enter adds the step · Esc cancels");
 }
 
 bool ExtrudeMode::hintIsNeeded() const { return isWaitingForPick(); }

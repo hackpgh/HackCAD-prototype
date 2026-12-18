@@ -344,7 +344,7 @@ hc_status hc_wait_rebuild(hc_context *context, int milliseconds);
 /** Told on a thread of the core that hc_poll_events() has news. It must not call the core, only wake its own thread. */
 typedef void (*hc_wake)(void *user);
 
-/** Sets who is told of news from a rebuild; null for nobody. Nobody is told any more after hc_destroy(). */
+/** Sets who is told of news from a rebuild or a preview; null for nobody. Nobody is told any more after hc_destroy(). */
 hc_status hc_on_rebuild(hc_context *context, hc_wake wake, void *user);
 
 /**
@@ -368,6 +368,29 @@ hc_status hc_fetch_mesh(hc_context *context, const char *body, double chord, dou
  * @param mesh receives the mesh, or null when the call fails. Free it with hc_free_mesh()
  */
 hc_status hc_fetch_shape_mesh(const char *shape, double chord, double angle, const hc_mesh **mesh);
+
+/**
+ * Asks for a ghost of what a command would make (R-FEAT-008): the one step it adds or changes is computed on a thread of the
+ * core's own, against the shapes before it, and nothing is kept. The document, its revision and its undo list stay as they are.
+ * Returns at once; the event `preview_ready` tells when the ghost can be taken with hc_take_preview(). A newer request drops an
+ * older one that is not ready yet. HC_BAD_COMMAND when the core refuses the command, HC_NOTHING_TO_DO when it makes no step that
+ * has a shape.
+ * @param command as for hc_execute()
+ * @param number receives the number of the preview; may be null
+ */
+hc_status hc_request_preview(hc_context *context, const char *command, uint64_t *number);
+
+/**
+ * Takes the ghost that is ready, once; HC_NOT_FOUND when none is.
+ * @param result receives JSON as `preview` in hc_schema.json: which step, whether it can be built and why not, and whether the
+ * mesh is what it takes away. It belongs to the context and lasts until the next call of this function
+ * @param mesh receives the coarse mesh of the ghost, null when the step cannot be built or changes nothing. Free it with
+ * hc_free_mesh()
+ */
+hc_status hc_take_preview(hc_context *context, const char **result, const hc_mesh **mesh);
+
+/** Drops the previews that wait, run or are ready: the tool has ended. */
+hc_status hc_cancel_preview(hc_context *context);
 
 /** Measures a face of a body as hc_fetch_mesh() shows it; HC_NOT_FOUND when there is none. Faces are numbered as in hc_mesh. */
 hc_status hc_measure_face(hc_context *context, const char *body, uint32_t face, hc_face *measured);

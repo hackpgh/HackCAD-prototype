@@ -1,5 +1,6 @@
 #include "model_operation_mode.h"
 
+#include "preview_ghost.h"
 #include "project.h"
 #include "rebuild_state.h"
 #include "selection.h"
@@ -31,8 +32,16 @@ QSet<QString> featureIds(const Project &project) {
 } // namespace
 
 ModelOperationMode::ModelOperationMode(const ModeHost &host)
-    : m_project(host.project), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport), m_openProperties(host.openProperties) {
+    : m_project(host.project), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
+      m_preview(new PreviewGhost(host.project, this)), m_openProperties(host.openProperties) {
     setParent(&host.owner);
+    connect(m_preview, &PreviewGhost::changed, this, [this] {
+        if (m_on && m_preview->blocks() && m_waiting.isEmpty())
+            refuse(m_preview->reason()); // the red ghost says why in one line (C6)
+        else if (m_on && m_preview->isCurrent() && !m_preview->isFailed())
+            refuse({});
+        m_viewport.update();
+    });
 }
 
 ModelOperationMode::~ModelOperationMode() = default;
@@ -68,6 +77,7 @@ void ModelOperationMode::end() {
         m_openProperties(false);
     m_opened = false;
     m_panel->hide();
+    m_preview->clear();
     forget();
     m_viewport.update();
     announce();
@@ -81,9 +91,21 @@ bool ModelOperationMode::openOver(bool picked) {
     return true;
 }
 
-void ModelOperationMode::add(const QString &type, const QJsonObject &args) {
+void ModelOperationMode::commit() {
+    if (!mayAdd() || !readFields())
+        return;
+    QString why;
+    const auto step = command(&why);
+    if (!step) {
+        refuse(why);
+        return;
+    }
+    if (m_preview->blocks()) { // Enter does nothing while the ghost is red (C6)
+        refuse(m_preview->reason());
+        return;
+    }
     const auto before = featureIds(m_project);
-    if (!m_project.execute(commandText(type, args, {}))) {
+    if (!m_project.execute(commandText(step->type, step->args, {}))) {
         refuse(m_project.problem());
         return;
     }
@@ -93,6 +115,20 @@ void ModelOperationMode::add(const QString &type, const QJsonObject &args) {
             m_waiting = id;
     if (!m_project.rebuild().isRunning)
         rebuilt();
+}
+
+void ModelOperationMode::preview() {
+    if (!m_on || !m_waiting.isEmpty())
+        return;
+    if (const auto step = command(nullptr))
+        m_preview->request(step->type, step->args);
+    else if (m_preview->body() || m_preview->isFailed())
+        m_preview->clear();
+}
+
+void ModelOperationMode::drawGhost(render::View &view, const ViewColours &colours) const {
+    if (m_on && m_waiting.isEmpty())
+        m_preview->draw(view, colours);
 }
 
 /** After a rebuild: the step that was added is taken back when it could not be built, and kept otherwise. */

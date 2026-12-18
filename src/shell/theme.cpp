@@ -84,7 +84,8 @@ ViewColours viewColours(const QPalette &palette) {
                 .plane = QColor(255, 255, 255, 24), .planeEdge = QColor(0xc8c8c8), .cube = QColor(0x2a2a2a), .cubeCurrent = QColor(0x1f5a7a),
                 .cubeEdge = QColor(0xffffff), .cubeText = QColor(0xffffff), .corner = QColor(Qt::black),
                 .axes = {{{QColor(0xff8f8f), QColor(0x8f3f45)}, {QColor(0x7cf08f), QColor(0x33804a)}, {QColor(0x8fd0ff), QColor(0x3a70a8)}}},
-                .axisLetter = QColor(Qt::black), .changedFace = QColor(0xb85c00), .changed = QColor(0xffb347)};
+                .axisLetter = QColor(Qt::black), .changedFace = QColor(0xb85c00), .changed = QColor(0xffb347),
+                .ghost = QColor(0x7fd4ff), .ghostFailed = QColor(0xff8080)};
     if (palette.window().color().lightness() < 128)
         return {.background = QColor(0x26292d), .face = QColor(0x5a626b), .edge = QColor(0xe4e8ec),
                 .hoverFace = QColor(0x55788f), .hoverEdge = QColor(0x9ad4f7), .accentFace = QColor(0x2c5f9e), .accent = QColor(0x6fb4ff),
@@ -92,14 +93,16 @@ ViewColours viewColours(const QPalette &palette) {
                 .plane = QColor(200, 208, 216, 28), .planeEdge = QColor(0xa9b1ba), .cube = QColor(0x59616a), .cubeCurrent = QColor(0x2f4a66),
                 .cubeEdge = QColor(0xa9b1ba), .cubeText = QColor(0xf5f5f5), .corner = QColor(0x26292d),
                 .axes = {{{QColor(0xff8787), QColor(0x7a3b3f)}, {QColor(0x69db7c), QColor(0x2f6a3c)}, {QColor(0x74c0fc), QColor(0x2f5f8a)}}},
-                .axisLetter = QColor(0x1a1a1a), .changedFace = QColor(0xc8752e), .changed = QColor(0xffa94d)};
+                .axisLetter = QColor(0x1a1a1a), .changedFace = QColor(0xc8752e), .changed = QColor(0xffa94d),
+                .ghost = QColor(0x4dabf7), .ghostFailed = QColor(0xff6b6b)};
     return {.background = QColor(0xf7f8fa), .face = QColor(0xd3d8dd), .edge = QColor(0x3b4046),
             .hoverFace = QColor(0xc4e4fa), .hoverEdge = QColor(0x2b86c5), .accentFace = QColor(0x86b6ee), .accent = QColor(0x1758ad),
             .grid = QColor(0xe1e5ea), .sketchFree = QColor(0x1a6fe0), .sketchDefined = QColor(0x111111), .sketchConflict = QColor(0xc62828),
             .plane = QColor(90, 98, 107, 28), .planeEdge = QColor(0x7b828a), .cube = QColor(0xe3e6ea), .cubeCurrent = QColor(0xdcebfb),
             .cubeEdge = QColor(0x7b828a), .cubeText = QColor(0x222222), .corner = QColor(0xffffff),
             .axes = {{{QColor(0xd62f2f), QColor(0xf4a3a3)}, {QColor(0x28813a), QColor(0xa8dbb4)}, {QColor(0x1971c2), QColor(0xa5c8ec)}}},
-            .axisLetter = QColor(0xffffff), .changedFace = QColor(0xf6b27a), .changed = QColor(0xe8730c)};
+            .axisLetter = QColor(0xffffff), .changedFace = QColor(0xf6b27a), .changed = QColor(0xe8730c),
+            .ghost = QColor(0x1c7ed6), .ghostFailed = QColor(0xd32f2f)};
 }
 
 namespace {

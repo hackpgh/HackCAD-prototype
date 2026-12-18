@@ -930,7 +930,7 @@
       "type": "array",
       "items": { "$ref": "#/$defs/event" }
     },
-    "event": { "oneOf": [{ "$ref": "#/$defs/event:document_changed" }, { "$ref": "#/$defs/event:rebuild_started" }, { "$ref": "#/$defs/event:rebuild_step" }, { "$ref": "#/$defs/event:rebuild_ended" }, { "$ref": "#/$defs/event:rebuild_cancelled" }] },
+    "event": { "oneOf": [{ "$ref": "#/$defs/event:document_changed" }, { "$ref": "#/$defs/event:rebuild_started" }, { "$ref": "#/$defs/event:rebuild_step" }, { "$ref": "#/$defs/event:rebuild_ended" }, { "$ref": "#/$defs/event:rebuild_cancelled" }, { "$ref": "#/$defs/event:preview_ready" }] },
     "event:document_changed": {
       "description": "The document is different from before. The first event of a document has the cause `opened` and lists all that is in it.",
       "type": "object",
@@ -1002,6 +1002,35 @@
         "type": { "const": "rebuild_cancelled" },
         "job": { "$ref": "#/$defs/count" },
         "revision": { "$ref": "#/$defs/rebuilt_revision" }
+      }
+    },
+    "event:preview_ready": {
+      "description": "The ghost that hc_request_preview() asked for with this number can be taken with hc_take_preview().",
+      "type": "object",
+      "required": ["schema", "type", "number"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/$defs/version" },
+        "type": { "const": "preview_ready" },
+        "number": { "$ref": "#/$defs/count" }
+      }
+    },
+    "preview": {
+      "description": "What hc_take_preview() gives: the ghost of the one step that a command adds or changes, computed and not kept (R-FEAT-008).",
+      "type": "object",
+      "required": ["schema", "number", "feature", "body", "state", "removes", "evaluated", "milliseconds"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": { "$ref": "#/$defs/version" },
+        "number": { "$ref": "#/$defs/count" },
+        "feature": { "description": "The step, as it will be called when the command is run.", "$ref": "#/$defs/id" },
+        "body": { "$ref": "#/$defs/id" },
+        "state": { "description": "`failed`: the step cannot be built as it is; `reason` and `advice` say why.", "enum": ["built", "failed"] },
+        "removes": { "description": "Whether the mesh is the material that the step takes away, not what it adds.", "type": "boolean" },
+        "reason": { "type": "string" },
+        "advice": { "type": "string" },
+        "evaluated": { "description": "Steps that were computed for it; the others came from the cache.", "type": "integer", "minimum": 0 },
+        "milliseconds": { "description": "From the request to the end.", "type": "integer", "minimum": 0 }
       }
     },
     "rebuilt_revision": { "description": "The revision of the document that the rebuild is for.", "type": "integer", "minimum": 0 },

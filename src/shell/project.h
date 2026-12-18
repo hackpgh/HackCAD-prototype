@@ -7,6 +7,7 @@
 #include "hackcad/hc_api.h"
 
 #include <QDateTime>
+#include <QJsonObject>
 #include <QList>
 #include <QObject>
 #include <QSet>
@@ -163,6 +164,21 @@ public:
     static Mesh shapeMesh(const QByteArray &shape);
     /** How far the rebuild is. */
     const Rebuild &rebuild() const { return m_rebuild; }
+
+    /** A ghost of what a command would make (R-FEAT-008): `preview` in hc_schema.json, and its mesh, null when there is none. */
+    struct Preview {
+        QJsonObject result;
+        Mesh mesh;
+    };
+    /**
+     * Asks for a ghost of what a command would make, which changes nothing; previewReady() tells when it can be taken. A newer request
+     * drops an older one. 0 when the core refused the command or it makes no step with a shape; then problem() says why.
+     */
+    quint64 requestPreview(const QByteArray &command);
+    /** Takes the ghost that is ready, once; nothing when none is. */
+    std::optional<Preview> takePreview();
+    /** Drops the ghosts that are asked for or ready: the tool has ended. */
+    void cancelPreview();
     /**
      * Waits until the bodies are those of the project as it is now, and passes that on; false when it takes longer. For tests:
      * the window never waits, it hears bodiesChanged().
@@ -251,6 +267,8 @@ signals:
     void nameChanged();
     /** A change of the project is on the screen, which took this many milliseconds; not after opening one. Comes after bodiesChanged(). */
     void rebuilt(qint64 milliseconds);
+    /** The ghost that requestPreview() gave this number can be taken. */
+    void previewReady(quint64 number);
 
 private:
     bool finish(int status);
