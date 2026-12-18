@@ -14,7 +14,7 @@ on the screens SCR-MODEL-05 (Extrude, Push-pull) and SCR-MODEL-13 (Revolve, Swee
 
 ```mermaid
 flowchart TD
-  pick["Click in the 3D view<br/><small>region_pick.h: a region, a curve, a face</small>"] --> mode["ExtrudeMode or ShapeMode<br/><small>a WorkspaceMode and a ViewLayer</small>"]
+  pick["Click in the 3D view<br/><small>region_pick.h: a region, a curve, a face</small>"] --> mode["ExtrudeMode or ShapeMode<br/><small>a ModelOperationMode: a WorkspaceMode and a ViewLayer</small>"]
   mode --> panel["ExtrudePanel or ShapePanel<br/><small>fields in the properties</small>"]
   mode --> ghost["The ghost<br/><small>shape_ghost.h, ghosts of the view</small>"]
   panel -->|"Enter or OK: arguments()"| cmd["add_extrude, add_push_pull,<br/>add_revolve, add_sweep, add_loft"]
@@ -31,6 +31,7 @@ panel (S3 of SCR-MODEL-05, S3 of SCR-MODEL-13); the project is as it was.
 
 | File in `src/shell/` | What it does |
 |---|---|
+| `model_operation_mode.h` | `ModelOperationMode`, the base of both modes (#234): it turns the tool on and off (`begin()` and `forget()` are the mode's own), puts the panel into the properties, opens it over a narrow window once something is picked and closes only what it opened (`openOver()`), sends the command (`add()`), finds the new step and waits for its rebuild; a step that cannot be built is undone and its reason goes to the panel (`notBuilt()`), one that could is said to screen readers (`saying()`), ends the tool and is selected. It answers the properties, a new project and leaving the workspace. What a mode picks in the view, its panel and its arguments stay in the mode. A new model tool that adds one step from a panel derives from it |
 | `extrude_mode.h` | `ExtrudeMode`: the tool `extrude`, called Push-pull while only flat faces are selected (`ToolWords::onFlatFaces`). Picks closed regions of sketches, or faces of one body; sends `add_extrude` for regions and `add_push_pull` for faces |
 | `extrude_panel.h` | `ExtrudePanel`: what is picked (E1), the distance and "To face" (E2), the direction (E3), where it starts (E4), the taper (E5), the operation (E6), OK and Cancel (E10). It changes nothing in the project; `arguments()` is what the mode sends |
 | `matching_card.h` | `MatchingCard`, a `FloatingCard`: "Select the matching one too?" with Yes and No, beside the pointer, once for each region that has others of its shape in its sketch (R-FEAT-004 C2). It closes when another region is picked, the view is dragged or somebody types (C3) |
@@ -40,7 +41,7 @@ panel (S3 of SCR-MODEL-05, S3 of SCR-MODEL-13); the project is as it was.
 | `shape_ghost.h` | The thin lines of the ghost of a revolve (the profile at its start, end and every 90° between, and the paths of some points) and of a loft, and what they tell before the step is added: whether a profile lies across its axis (S2, shown red) and whether a loft folds back on itself. It knows nothing of windows |
 | `region_pick.h` | What the four modes share: the region of a sketch under the pointer (the smallest where sketches lie over each other), the face of the model in front of it, the curve of a sketch near it, and the construction lines |
 
-The hint bar asks for what is still missing (S1), in the words of `ShapeMode::needs()`, and ends "Enter adds the step · Esc cancels". Each panel
+The hint bar asks for what is still missing (S1), in the words of `ShapeMode::missing()`, and ends "Enter adds the step · Esc cancels". Each panel
 opens over the view when the window is narrow, as [Window and projects](window.md#to-build-a-tool) describes. Both modes are listed once in
 `buildModes()`.
 
@@ -82,3 +83,4 @@ The settings of a step are in the project file as for any step ([Project files a
 |---|---|---|
 | 1 | 2026-12-18 | The page, from the audit of #232, written from the code at `main` |
 | 2 | 2026-12-18 | `operation_panel_parts.h`: the parts `ExtrudePanel` and `ShapePanel` share, moved into one unit; nothing visible changed (#233) |
+| 3 | 2026-12-18 | `model_operation_mode.h`: what `ExtrudeMode` and `ShapeMode` share, moved into one base; nothing visible changed (#234). The hint of a shape tool comes from `missing()` |

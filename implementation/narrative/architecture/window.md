@@ -51,7 +51,7 @@ flowchart TD
 | `timeline.h`, `history_mode.h` | The history timeline, and the mode that gives its hint: [The history of a part](history.md) |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
 | `tool_button.h`, `tool_card.h`, `picture_toggle.h`, `picture_offer.h` | A button for a tool, and the header of a group; the hover card of a tool; the button that shows or hides the pictures; the one offer to hide them ([Pictures on the toolbar](#pictures-on-the-toolbar-38)) |
-| `extrude_mode.h`, `shape_mode.h` and their panels | The modes of Extrude, Push-pull, Revolve, Sweep and Loft: [Extrude, Revolve, Sweep and Loft](model-tools.md) |
+| `extrude_mode.h`, `shape_mode.h`, their base `model_operation_mode.h` and their panels | The modes of Extrude, Push-pull, Revolve, Sweep and Loft: [Extrude, Revolve, Sweep and Loft](model-tools.md) |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
 | `sketch_tools.h`, `sketch_shape.h`, `sketch_values.h`, `sketch_glyphs.h`, `sketch_picks.h` | [Drawing in a sketch](sketch-drawing.md): the tools, the fields, the signs of rules, selecting and dragging |
 | `sketch_rules.h`, `sketch_rule_kinds.h`, `sketch_marks.h`, `sketch_sizes.h`, `sketch_constrain.h`, `rule_list.h`, `rule_picker.h`, `mark_toggle.h` | [Rules of a sketch](sketch-rules.md): the list, the marks and their filter, the picker |
