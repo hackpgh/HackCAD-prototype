@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.11.0
+spec_version: 0.12.1
 status: draft
 updated: 2026-12-17
 page_id: REQ.SKT
@@ -1054,7 +1054,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 **Requires:** R-SKT-015
 
-**Requirement.** While a sketch is open, a small button at the right end of the hint bar hides the solid model and shows it again. With the bodies hidden only the sketch is on screen: its grid, its projected edges and its marks. Nothing else changes: the camera, the tool and the selection stay, and the model is still rebuilt after every change, so it is current when it comes back. Project and From part need the bodies to pick from, so they show them while they are on. The choice is the member's, like the mark filter: it holds for every sketch and project, starts with the bodies shown, and never goes into the project file. Outside a sketch the bodies are always shown.
+**Requirement.** While a sketch is open, a small button at the right end of the hint bar (24 × 24 px at 100 %) hides the solid model and shows it again. With the bodies hidden only the sketch is on screen: its grid, its projected edges and its marks. Nothing else changes: the camera, the tool and the selection stay, and the model is still rebuilt after every change, so it is current when it comes back. Project and From part need the bodies to pick from, so they show them while they are on; so do Pick a new source and picking a new face for a lost face. The choice is the member's, like the mark filter: it holds for every sketch and project, starts with the bodies shown, and never goes into the project file. Outside a sketch the bodies are always shown.
 
 **Rationale.** Editing a sketch with the model updating live is useful, but the solid can be in the way of the drawing (SRC-37). The button sits with the other sketch display switches in the hint bar; the row under the view cube holds the view controls that work everywhere (R-VIEW-015). It has no key, as in a sketch plain letters start tools (UXR-SKETCH-002).
 
@@ -1070,7 +1070,8 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
-| 0.11.0 | 2026-12-17 | New R-SKT-048: Bodies can be hidden while a sketch is open; New R-SKT-046: Marks and size labels give way where the sketch is too small to read; New R-SKT-047: A selected sketch is drawn in place in the 3D view |
+| 0.12.1 | 2026-12-17 | as built (#230): C6, S10 and the TC Givens as built — Pick a new source and picking a new face for a lost face also show the bodies; Sketch 1 is a rectangle on the Top plane that the extrude uses, the projecting tests use Sketch 2 drawn after it; E13 off has no frame or fill under the pointer |
+| 0.11.0 | 2026-12-17 | New R-SKT-046: Marks and size labels give way where the sketch is too small to read; New R-SKT-047: A selected sketch is drawn in place in the 3D view |
 | 0.10.37 | 2026-12-17 | as built (#37): TC-1 uses parts made in the project with named cuts (no library parts yet, C1 not verified); C8 for what is not listed, verified by TC-2 |
 | 0.10.36 | 2026-12-17 | as built (#26): a group is one radius dimension and equal rules, a chamfer measured on a construction arc; one rule row per group, also for a chamfer; badges only while the shape is selected and no tool is on; colours after A and B; the refusal is said under the field; Own value offered beside Make equal; the panel above the rules |
 | 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |
@@ -1091,6 +1092,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.11.0 | 2026-12-17 | New R-SKT-046: Marks and size labels give way where the sketch is too small to read; New R-SKT-047: A selected sketch is drawn in place in the 3D view |
 | 0.10.37 | 2026-12-17 | as built (#37): TC-1 uses parts made in the project with named cuts (no library parts yet, C1 not verified); C8 for what is not listed, verified by TC-2 |
 | 0.10.36 | 2026-12-17 | as built (#26): a group is one radius dimension and equal rules, a chamfer measured on a construction arc; one rule row per group, also for a chamfer; badges only while the shape is selected and no tool is on; colours after A and B; the refusal is said under the field; Own value offered beside Make equal; the panel above the rules |
 | 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |

@@ -6,7 +6,7 @@ verifies: [C3, C4, C8]
 
 Framework: Qt Test.
 
-**Given** Sketch 1 of TC-1 open with a rectangle, one projected edge, the Line tool on and one line selected.
+**Given** Sketch 2, opened on the Top plane after the extrude of TC-1, open with a rectangle, one projected edge of the body, the Line tool on and one line beside the body selected.
 
 **When** the button is clicked, the pointer rests over where the body was, and then Finish sketch is clicked.
 

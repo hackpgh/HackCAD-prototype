@@ -6,7 +6,7 @@ verifies: [C1, C2, C9]
 
 Framework: Qt Test.
 
-**Given** Sketch 1 open on the top face of a 100 × 60 × 20 mm extrude, at 100 % and at 200 % interface scale.
+**Given** Sketch 1, a 100 × 60 mm rectangle on the Top plane that an extrude of 20 mm uses, open, at 100 % and at 200 % interface scale.
 
 **When** the hint bar is read, the pointer rests on the button, Tab reaches it, and it is clicked.
 

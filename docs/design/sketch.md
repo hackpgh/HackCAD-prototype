@@ -1058,7 +1058,7 @@ SketchWindow() tools: {
 - state face lost: the sketch's face is gone → banner "This sketch lost its face" with the button Pick a new face; the sketch stays editable
 - state solving failed: the solver finds no solution → the last good geometry stays, and the hint bar reads "That move isn't possible with the rules you have"
 - state small on screen: the sketch is zoomed out until its marks would crowd → a glyph whose shortest curve is under 36 px on screen, and a size label whose measured length is under 24 px, are left out, and no mark is drawn over another; the marks of rules that fight and of the selected or hovered shapes stay; E14 shows the count; zooming in brings them back at 40 px and 28 px, so they do not flicker at the edge
-- state bodies hidden: E13 is off → the bodies of every part are gone from the view; the sketch, its grid, its projected geometry and its marks stay; every edit still rebuilds the model behind it; while Project or From part is on the bodies show, and they go again when it ends
+- state bodies hidden: E13 is off → the bodies of every part are gone from the view; the sketch, its grid, its projected geometry and its marks stay; every edit still rebuilds the model behind it; while Project, From part, Pick a new source or the picking of a new face for a lost face is on the bodies show, and they go again when it ends
 
 **Elements.**
 
@@ -1078,7 +1078,7 @@ SketchWindow() tools: {
 | Region shading | closed regions | light fill; hovering one thickens its outline |
 | Hint bar | one sentence for the active tool, or how the one selected shape can still move and what of it is not set yet | for example "Click the centre, then drag the long axis" |
 | From the centre | checkbox in the upper left corner of the canvas, only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same |
-| Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown; tooltip "Hide bodies: see only the sketch" or "Show bodies: see the sketch on the model"; no key, as plain letters start tools in a sketch |
+| Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown, with neither while hidden, also under the pointer (a press fills it); tooltip "Hide bodies: see only the sketch" or "Show bodies: see the sketch on the model"; no key, as plain letters start tools in a sketch |
 | Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks" |
 
 </div>

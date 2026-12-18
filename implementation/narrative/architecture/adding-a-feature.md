@@ -121,6 +121,10 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
    controls inside it are given as `{"in": "E3"}`; one shown only in a state is given as `{"state": "…"}`, the state the screen's file names. A state that no E clause shows (an empty list, S1) goes in `pictureStates` of the screen's file, so that it is pictured too.
    Every text in quotes in an E clause is something the control must show, its tooltip not counted: a tooltip is written there without quotes, or the text is given under `"except"` with the reason.
    A choice of the member goes in `Settings` with its own signal, never in the project; the part of the window that shows it listens to that signal.
+   A switch that leaves something out of the view for a while hides it in what `Viewport::scene()` gives, not in the project: the bodies hidden in a sketch
+   (`setShowsBodies()`) are then neither drawn, hovered nor picked, and the model is kept and rebuilt behind them. Code that has to know the whole model
+   (the middle of it, fitting) reads the view's own scene, not `scene()`. A tool that picks from what is hidden turns it back on while it is on
+   (`SketchPart::showBodies()`).
    A choice that follows another until the member makes it (pictures follow guided mode) reads `m_profile.value(NAME, other)` and always stores what was
    chosen: `ProfileStore::value()` gives the fallback also when the stored value has another type, so a fallback of `QJsonValue::Undefined` never sees one.
    A test that reads which children of a scroll area are in sight sends the posted `LayoutRequest` first (`Timeline::settle()`): the area sizes its widget
@@ -145,3 +149,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | 9 | 2026-12-17 | As built (#37), from Project ▸ From part: a family of sketch tools reached from a menu on a button (`ToolStrip::CLICK_TOO`), with its card as its own member and a view that gives edges to light up; Qt's words that cannot be names; `pictureStates` for a state that no E clause shows |
 | 10 | 2026-12-17 | As built (#33), from the step pictures and Split view: a C function for a mesh named by a view, a module's views read apart, a mode that adds an action and Esc, a choice of the member that follows another, a scroll area in tests |
 | 11 | 2026-12-17 | As built (#38), from the picture toolbar: a new tool needs a `brief` and a picture, or it stays in the waiting list of `picture_toolbar_test` |
+| 12 | 2026-12-17 | As built (#230), from the bodies switch: a switch that leaves something out of the view hides it in `Viewport::scene()`, and a tool that picks from it shows it again |

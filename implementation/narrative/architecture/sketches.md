@@ -138,6 +138,14 @@ A projected sketch lies on the tangent plane and also stores the curved face, as
 - **Tools.** The sketch has its own toolbar. The tools of the model are held with `ToolRegister::hold(why)`: disabled, and each says "Finish the sketch first". The tools that work are on [Drawing in a sketch](sketch-drawing.md), [Changing a sketch](sketch-editing.md) and [Projected edges](projected-edges.md); the others are disabled and say that they come later.
 - **Ways out.** Finish sketch, another workspace, and Enter or Esc when there is [nothing else for them to end](sketch-drawing.md#in-the-middle-of-a-shape). Another project ends it too. Each finished shape is already in the document, so leaving loses none of them. A sketch in which nothing was drawn goes away again: by an undo when making it was the last step, else with `delete_feature`.
 - **Ways in.** A double click on a sketch in the model tree or the timeline, or Enter there. Both mark the open one.
+- **The bodies, hidden or shown** (R-SKT-048, SCR-SKETCH-01.E13). `BodiesButton` (`bodies_button.h`), a 24 × 24 px icon button at 100 %, is the last
+  widget of the hint bar; `SketchPart` makes it and shows it only while a sketch is open. A click stores `Settings::setShowsBodiesInSketch()`, a choice of
+  the member (key `sketchBodies`, shown by default), and `bodiesInSketchChanged` sets the button and the view. `SketchPart::showBodies()` then calls
+  `Viewport::setShowsBodies()`: off only while a sketch is open, the choice is off, and none of Project, From part, Pick a new source (`relink`) or the
+  picking of a new face for a lost face (`SketchMode::isPicking()`) is on; it runs again after every change of the mode (`refresh()`). Hiding drops
+  only what the view shows: the project still rebuilds and the view still keeps the bodies, so the camera, the tool, the selection and the links stay.
+  Its tooltip shows also when Tab reaches it, posted after the key is let go, as `ViewRow` does. On is framed and filled with the highlight colour, off
+  has neither, also under the pointer.
 
 Undo works while a sketch is open. When the sketch itself is undone, the mode ends.
 
@@ -195,6 +203,7 @@ outlives what it uses, and none has to ask whether that is still there. `SketchH
 | `attachment.*` in `tests/core/attach_test.cpp` | Origin, normal and axes; other parts; names; following, losing and finding a face; saving; refusals (R-SKT-005, R-SKT-006) |
 | `sketch_offers.*`, `sketch_views.*` | Narrow, turned away and curved faces, the order of the offers (R-SKT-007) |
 | `tests/render/drawing_test.cpp` | Lines, arcs and the grid on a plane |
+| `viewport_bodies_test` | R-SKT-048 TC-1 to TC-5: the bodies switch, its place, look and tooltips by pointer and Tab, the view without bodies, the model rebuilt behind it, Project and From part, and the choice of two members; TC-1 and TC-2 a second time at 200 % as `shell.viewport_bodies_test_at_200_percent`. Needs a graphics device, no display |
 | `viewport_sketch_test` | Picking, the pop-over, the banner, a tilted view, held tools, the lists, undo, all in the window. Needs a graphics device, no display |
 | `closing_test` | The view, the sketch mode and the window deleted in either order, in the middle of something; no helper left over, with a key and a mouse event to each; a call that still waits in the queue. Best run with the address sanitizer |
 | `screens_test`, `appearance_test` | SCR-SKETCH-01 empty, with shapes and with a lost face, DLG-SKETCH-01 flat and curved, at every [scale](window.md#interface-scale) and in every theme |

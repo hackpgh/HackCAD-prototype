@@ -45,6 +45,7 @@ flowchart TD
 | `src/shell/view_pictures.h` | The pictures on the buttons: the cube, the hand, the turning arrows and the two floor grids of the projection button |
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
 | `src/shell/axis_widget.h` | `AxisWidget`: the ring with the balls, SCR-SHELL-06.E7 |
+| `src/shell/bodies_button.h` | `BodiesButton`: the switch that hides the bodies in an open sketch, SCR-SKETCH-01.E13 |
 | `src/shell/picture_button.h` | `PictureButton`: a button with a drawn picture beside its words, for "Finish sketch" |
 | `src/shell/view_modes.h` | `ViewModes`: what the buttons Pan and Orbit do, which of them is on, and the pointer for orbiting; SCR-SHELL-06.E9 and E10 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
@@ -52,6 +53,9 @@ flowchart TD
 | `src/shell/split_view.h`, `step_pictures.h` | A second `Viewport` beside the first for the [Split view](history.md#pictures-of-the-steps-and-split-view), and pictures of the steps drawn off-screen by a `Renderer` of their own |
 
 A `Viewport` made with `Without::ProjectBodies` shows only what `setBodies()` gives it, not the bodies of the project; the left side of the Split view is one.
+`setShowsBodies(false)` leaves the bodies out of the view while a sketch hides them ([the open sketch](sketches.md#the-open-sketch)): `scene()` then
+gives an empty scene, and everything that draws, hovers or picks reads `scene()`, so no body is drawn, hovered or picked, and the view from below
+has no ghosts. The bodies stay in the view meanwhile, for the selection, the middle of the model, fitting and the origin planes, and come back at once.
 `cameraChanged()` is sent whenever the camera moves, also during an animated turn, so that a second view can follow it.
 
 Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the memory checks test it with the core's tests.
@@ -302,6 +306,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_order_test` | A graphics device, no display. Who gets the pointer and the keys while a sketch is open, and that the camera gets the rest |
 | `view_layer_test` | Nothing. The rules of the [layers](#layers): order, keeping a press, and either side deleted first |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
+| `viewport_bodies_test` | A graphics device, no display. The bodies hidden in a sketch (R-SKT-048); a second time at 200 % |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
 Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
