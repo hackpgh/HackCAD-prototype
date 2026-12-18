@@ -2,16 +2,12 @@
 
 #include "project.h"
 #include "region_pick.h"
-#include "rebuild_state.h"
 #include "selection.h"
-#include "sketch_command.h"
 #include "sketch_geometry.h"
 #include "theme.h"
 #include "tool_register.h"
 #include "viewport.h"
 
-#include <QAccessible>
-#include <QAccessibleAnnouncementEvent>
 #include <QBoxLayout>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -30,35 +26,15 @@ namespace {
 
 render::Colour colour(const QColor &c, float alpha) { return {c.redF(), c.greenF(), c.blueF(), alpha}; }
 
-/** The IDs of the features of a project. */
-QSet<QString> featureIds(const Project &project) {
-    QSet<QString> ids;
-    for (const auto &part : project.parts())
-        for (const auto &feature : part.features)
-            ids.insert(feature.id);
-    return ids;
-}
-
 bool isFace(const render::Item &item) { return item.kind == render::Kind::face; }
 
 } // namespace
 
 ExtrudeMode::ExtrudeMode(const ModeHost &host)
-    : m_project(host.project), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
-      m_panel(new ExtrudePanel(host.project, host.properties.parentWidget())), m_card(new MatchingCard(host.viewport, host.viewport.drawsIntoWindow())),
-      m_openProperties(host.openProperties) {
-    setParent(&host.owner);
-    host.properties.insertWidget(host.properties.count() - 1, m_panel, 1);
-    m_panel->hide();
-    m_tools.build(QStringLiteral("extrude"), [this] { start(); }, [this] { end(); }, this);
-    m_viewport.addLayer(*this, Rank::ModelTool);
-    m_viewport.keep(*this);
+    : ModelOperationMode(host), m_panel(new ExtrudePanel(host.project, host.properties.parentWidget())),
+      m_card(new MatchingCard(host.viewport, host.viewport.drawsIntoWindow())) {
+    setUp(QStringLiteral("extrude"), *m_panel, host);
     connect(m_panel, &ExtrudePanel::accepted, this, &ExtrudeMode::commit);
-    // The panels over the view close when the window becomes narrow or wide: the fields come back over the view if they are in use.
-    host.onNarrowChanged([this] {
-        m_opened = false;
-        show();
-    });
     connect(m_panel, &ExtrudePanel::cancelled, this, [this] { m_tools.endActive(); });
     connect(m_panel, &ExtrudePanel::clearWanted, this, &ExtrudeMode::clear);
     connect(m_panel, &ExtrudePanel::edited, this, [this] {
@@ -71,13 +47,8 @@ ExtrudeMode::ExtrudeMode(const ModeHost &host)
                 m_regions << region;
         show();
     });
-    connect(&m_project, &Project::bodiesChanged, this, &ExtrudeMode::rebuilt);
-    connect(&m_project, &Project::featuresChanged, this, [this] {
-        if (m_on)
-            readSketches();
-    });
     connect(&m_selection, &Selection::changed, this, [this] {
-        if (m_on && m_regions.isEmpty())
+        if (isOn() && m_regions.isEmpty())
             show();
     });
     join(host.modes);
@@ -85,16 +56,12 @@ ExtrudeMode::ExtrudeMode(const ModeHost &host)
 
 ExtrudeMode::~ExtrudeMode() = default;
 
-bool ExtrudeMode::isOn() const { return m_on; }
-
-void ExtrudeMode::start() {
-    m_on = true;
+void ExtrudeMode::begin() {
     m_panel->reset();
     m_regions.clear();
     m_sketch.clear();
     m_part.clear();
     m_asked.clear();
-    m_waiting.clear();
     readSketches();
     m_panel->show();
     show();
@@ -102,12 +69,7 @@ void ExtrudeMode::start() {
         m_panel->enter();
 }
 
-void ExtrudeMode::end() {
-    m_on = false;
-    if (m_opened)
-        m_openProperties(false);
-    m_opened = false;
-    m_panel->hide();
+void ExtrudeMode::forget() {
     m_card->close();
     m_regions.clear();
     m_sketch.clear();
@@ -116,8 +78,6 @@ void ExtrudeMode::end() {
     m_all.clear();
     m_picked.reset();
     m_hovered.reset();
-    m_viewport.update();
-    announce();
 }
 
 void ExtrudeMode::readSketches() {
@@ -134,7 +94,7 @@ void ExtrudeMode::readSketches() {
 
 /** Says in the panel what is picked, and draws it. */
 void ExtrudeMode::show() {
-    if (!m_on)
+    if (!isOn())
         return;
     if (!m_regions.isEmpty()) {
         m_panel->showPicked(ExtrudePanel::Kind::Regions, int(m_regions.size()));
@@ -142,11 +102,8 @@ void ExtrudeMode::show() {
         const auto faces = std::ranges::count_if(m_selection.items(), isFace);
         m_panel->showPicked(faces ? ExtrudePanel::Kind::Faces : ExtrudePanel::Kind::Regions, int(faces));
     }
-    // In a narrow window the fields are behind the rail: they come over the view once something is picked.
-    if ((!m_regions.isEmpty() || std::ranges::any_of(m_selection.items(), isFace)) && m_openProperties(true)) {
-        m_opened = true;
+    if (openOver(!m_regions.isEmpty() || std::ranges::any_of(m_selection.items(), isFace)))
         m_panel->enter(); // the panel put the focus on its first control: typing goes on into the distance
-    }
     outline();
     announce();
 }
@@ -156,7 +113,7 @@ void ExtrudeMode::outline() {
     m_all.clear();
     m_picked.reset();
     m_hovered.reset();
-    if (!m_on)
+    if (!isOn())
         return;
     for (const auto &sketch : m_sketches) {
         render::Drawing all(sketch.place), picked(sketch.place), lit(sketch.place);
@@ -181,7 +138,7 @@ void ExtrudeMode::outline() {
 }
 
 void ExtrudeMode::draw(render::View &view, const ViewColours &colours) {
-    if (!m_on)
+    if (!isOn())
         return;
     if (m_lit)
         view.hovered.reset(); // the region is lit, not the face under it
@@ -194,7 +151,7 @@ void ExtrudeMode::draw(render::View &view, const ViewColours &colours) {
 }
 
 void ExtrudeMode::hover(const std::optional<QPointF> &at) {
-    if (!m_on)
+    if (!isOn())
         return;
     const auto lit = at && !m_panel->wantsFace() ? visibleRegionAt(m_viewport, m_sketches, *at) : std::nullopt;
     const auto key = [](const std::optional<RegionHit> &hit) { return hit ? hit->sketch + u'/' + hit->region : QString(); };
@@ -205,13 +162,13 @@ void ExtrudeMode::hover(const std::optional<QPointF> &at) {
 }
 
 bool ExtrudeMode::press(const QMouseEvent &, bool) {
-    if (m_on)
+    if (isOn())
         m_card->close(); // a drag answers no too
     return false;
 }
 
 bool ExtrudeMode::click(const QPointF &at) {
-    if (!m_on)
+    if (!isOn())
         return false;
     if (m_panel->wantsFace()) {
         if (const auto face = faceAt(m_viewport, at)) {
@@ -306,7 +263,7 @@ std::optional<QJsonObject> ExtrudeMode::faceName(const render::Item &face, QStri
 
 /** Adds the step: Enter or OK (I4). */
 void ExtrudeMode::commit() {
-    if (!m_on || !m_waiting.isEmpty() || !m_panel->read())
+    if (!mayAdd() || !m_panel->read())
         return;
     QJsonObject args = m_panel->arguments();
     QString type;
@@ -334,55 +291,25 @@ void ExtrudeMode::commit() {
         type = QStringLiteral("add_push_pull");
         args.insert(QStringLiteral("faces"), faces);
     }
-    const auto before = featureIds(m_project);
-    if (!m_project.execute(commandText(type, args, {}))) {
-        m_panel->refuse(m_project.problem());
-        return;
-    }
-    m_panel->refuse({});
-    for (const auto &id : featureIds(m_project))
-        if (!before.contains(id))
-            m_waiting = id;
-    if (!m_project.rebuild().isRunning)
-        rebuilt();
+    add(type, args);
 }
 
-/** After a rebuild: the step that was added is taken back when it could not be built (S3, S6), and kept otherwise. */
-void ExtrudeMode::rebuilt() {
-    if (m_waiting.isEmpty() || m_project.rebuild().isRunning)
-        return;
-    const auto step = std::exchange(m_waiting, {});
-    const auto state = readRebuildState(m_project.query(QStringLiteral("rebuild")).value_or(QByteArray()));
-    const auto found = std::ranges::find(state.toFix, step, &StepToFix::id);
-    if (found != state.toFix.end() && found->failed) {
-        const auto reason = (found->reason + u' ' + found->advice).trimmed();
-        m_project.undo();
-        m_panel->refuse(reason.isEmpty() ? tr("This step cannot be built.") : reason);
-        m_panel->enter();
-        return;
-    }
-    finish(step);
+void ExtrudeMode::refuse(const QString &reason) { m_panel->refuse(reason); }
+
+/** The step could not be built (S3, S6): its reason stands under the distance, which takes the keys again. */
+void ExtrudeMode::notBuilt(const QString &reason) {
+    m_panel->refuse(reason);
+    m_panel->enter();
 }
 
-void ExtrudeMode::finish(const QString &step) {
-    QString name = step;
-    for (const auto &part : m_project.parts())
-        for (const auto &feature : part.features)
-            if (feature.id == step)
-                name = feature.name;
-    m_said = tr("%1 added, %2").arg(name, m_panel->shownDistance());
-    QAccessibleAnnouncementEvent event(&m_viewport, m_said);
-    QAccessible::updateAccessibility(&event);
-    m_tools.endActive();
-    m_selection.set({render::Item{.body = step.toStdString(), .kind = render::Kind::body, .number = 0}});
-}
+QString ExtrudeMode::saying(const QString &name) const { return tr("%1 added, %2").arg(name, m_panel->shownDistance()); }
 
 bool ExtrudeMode::isWaitingForPick() const {
-    return m_on && (m_panel->wantsFace() || (m_regions.isEmpty() && std::ranges::none_of(m_selection.items(), isFace)));
+    return isOn() && (m_panel->wantsFace() || (m_regions.isEmpty() && std::ranges::none_of(m_selection.items(), isFace)));
 }
 
 std::optional<QString> ExtrudeMode::hint() const {
-    if (!m_on)
+    if (!isOn())
         return {};
     if (m_panel->wantsFace())
         return tr("Click the face where it ends");
@@ -393,19 +320,7 @@ std::optional<QString> ExtrudeMode::hint() const {
 
 bool ExtrudeMode::hintIsNeeded() const { return isWaitingForPick(); }
 
-std::optional<QString> ExtrudeMode::properties() const {
-    if (!m_on)
-        return {};
-    return QString();
-}
-
 void ExtrudeMode::projectStarted() {
-    if (m_on)
-        m_tools.endActive();
+    ModelOperationMode::projectStarted();
     m_asked.clear();
-}
-
-void ExtrudeMode::workspaceLeft() {
-    if (m_on)
-        m_tools.endActive();
 }

@@ -4,26 +4,18 @@
  */
 #pragma once
 
+#include "model_operation_mode.h"
 #include "region_pick.h"
 #include "shape_panel.h"
 #include "sketch_canvas.h"
-#include "view_layer.h"
-#include "workspace_mode.h"
 
-#include <QObject>
 #include <QPointF>
 #include <QString>
 #include <QStringList>
 
-#include <functional>
 #include <memory>
 #include <optional>
 #include <vector>
-
-class Project;
-class Selection;
-class ToolRegister;
-class Viewport;
 
 namespace render {
 class Body;
@@ -39,7 +31,7 @@ class Body;
  * Sweep takes a closed region, or a circle of the diameter in the panel, and connected curves of a sketch as its path. Loft takes
  * two or more regions, in the order of the list in the panel.
  */
-class ShapeMode : public QObject, public WorkspaceMode, public ViewLayer {
+class ShapeMode : public ModelOperationMode {
     Q_OBJECT
 public:
     using Kind = ShapePanel::Kind;
@@ -48,7 +40,6 @@ public:
     ShapeMode(Kind kind, const ModeHost &host);
     ~ShapeMode() override;
 
-    bool isOn() const { return m_on; }
     Kind kind() const { return m_kind; }
     ShapePanel &panel() const { return *m_panel; }
     /** The picked regions of a revolve or a sweep. */
@@ -61,14 +52,9 @@ public:
     bool hasGhost() const { return m_ghost != nullptr; }
     /** Whether the ghost is red: the profile crosses the axis (S2), or a loft folds back on itself. */
     bool ghostIsWrong() const { return m_wrong; }
-    /** What it said last to screen readers, as "Revolve 1 added". */
-    const QString &said() const { return m_said; }
 
     std::optional<QString> hint() const override;
     bool hintIsNeeded() const override;
-    std::optional<QString> properties() const override;
-    void projectStarted() override;
-    void workspaceLeft() override;
 
     void draw(render::View &view, const ViewColours &colours) override;
     void hover(const std::optional<QPointF> &at) override;
@@ -81,28 +67,24 @@ private:
         std::optional<CurveHit> curve;
     };
 
-    void start();
-    void end();
+    void begin() override;
+    void forget() override;
+    void show() override;
+    void readSketches() override;
+    void refuse(const QString &reason) override;
+    QString saying(const QString &name) const override;
     void clear();
-    void readSketches();
     Pick pickAt(const QPointF &at) const;
     void pickRegion(const RegionHit &hit);
     void pickCurve(const CurveHit &hit);
-    void show();
     void outline();
     void commit();
-    void rebuilt();
     const SketchState *sketchOf(const QString &id) const;
     QString missing() const;
 
     Kind m_kind;
     QString m_type; ///< The command it sends.
-    Project &m_project;
-    Selection &m_selection;
-    ToolRegister &m_tools;
-    Viewport &m_viewport;
     ShapePanel *m_panel;
-    bool m_on = false;
     std::vector<SketchState> m_sketches;
     QString m_sketch, m_part, m_axis, m_pathSketch;
     QStringList m_regions, m_path;
@@ -110,7 +92,4 @@ private:
     std::vector<std::shared_ptr<const render::Body>> m_all;
     std::shared_ptr<const render::Body> m_picked, m_hovered, m_ghost;
     bool m_wrong = false;
-    QString m_waiting, m_said;
-    std::function<bool(bool)> m_openProperties;
-    bool m_opened = false;
 };

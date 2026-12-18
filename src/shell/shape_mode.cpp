@@ -2,22 +2,17 @@
 
 #include "interface_scale.h"
 #include "project.h"
-#include "rebuild_state.h"
 #include "selection.h"
 #include "shape_ghost.h"
-#include "sketch_command.h"
 #include "sketch_geometry.h"
 #include "theme.h"
 #include "tool_register.h"
 #include "viewport.h"
 
-#include <QAccessible>
-#include <QAccessibleAnnouncementEvent>
 #include <QBoxLayout>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QListWidget>
-#include <QSet>
 
 #include <algorithm>
 #include <optional>
@@ -31,14 +26,6 @@ using Qt::StringLiterals::operator""_s;
 constexpr double CURVE_REACH = 6; ///< In pixels at 100 %: how near a curve the pointer must be to pick it.
 
 render::Colour colour(const QColor &c, float alpha) { return {c.redF(), c.greenF(), c.blueF(), alpha}; }
-
-QSet<QString> featureIds(const Project &project) {
-    QSet<QString> ids;
-    for (const auto &part : project.parts())
-        for (const auto &feature : part.features)
-            ids.insert(feature.id);
-    return ids;
-}
 
 /** An entity of a sketch by its ID; empty when there is none. */
 QJsonObject entityOf(const SketchState &sketch, const QString &id) {
@@ -77,9 +64,7 @@ const SketchState::Region *regionOf(const SketchState &sketch, const QString &na
 } // namespace
 
 ShapeMode::ShapeMode(Kind kind, const ModeHost &host)
-    : m_kind(kind), m_project(host.project), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
-      m_panel(new ShapePanel(kind, host.project, host.properties.parentWidget())), m_openProperties(host.openProperties) {
-    setParent(&host.owner);
+    : ModelOperationMode(host), m_kind(kind), m_panel(new ShapePanel(kind, host.project, host.properties.parentWidget())) {
     QString tool;
     switch (kind) {
     case Kind::Revolve:
@@ -93,11 +78,7 @@ ShapeMode::ShapeMode(Kind kind, const ModeHost &host)
         break;
     }
     m_type = u"add_"_s + tool;
-    host.properties.insertWidget(host.properties.count() - 1, m_panel, 1);
-    m_panel->hide();
-    m_tools.build(tool, [this] { start(); }, [this] { end(); }, this);
-    m_viewport.addLayer(*this, Rank::ModelTool);
-    m_viewport.keep(*this);
+    setUp(tool, *m_panel, host);
     connect(m_panel, &ShapePanel::accepted, this, &ShapeMode::commit);
     connect(m_panel, &ShapePanel::cancelled, this, [this] { m_tools.endActive(); });
     connect(m_panel, &ShapePanel::clearWanted, this, &ShapeMode::clear);
@@ -107,26 +88,16 @@ ShapeMode::ShapeMode(Kind kind, const ModeHost &host)
         show();
     });
     connect(m_panel, &ShapePanel::edited, this, [this] {
-        if (m_on)
+        if (isOn())
             outline();
         announce();
-    });
-    host.onNarrowChanged([this] {
-        m_opened = false;
-        show();
-    });
-    connect(&m_project, &Project::bodiesChanged, this, &ShapeMode::rebuilt);
-    connect(&m_project, &Project::featuresChanged, this, [this] {
-        if (m_on)
-            readSketches();
     });
     join(host.modes);
 }
 
 ShapeMode::~ShapeMode() = default;
 
-void ShapeMode::start() {
-    m_on = true;
+void ShapeMode::begin() {
     m_panel->reset();
     m_regions.clear();
     m_path.clear();
@@ -134,19 +105,13 @@ void ShapeMode::start() {
     m_pathSketch.clear();
     m_part.clear();
     m_axis.clear();
-    m_waiting.clear();
     readSketches();
     m_panel->nameParts(true);
     m_panel->show();
     show();
 }
 
-void ShapeMode::end() {
-    m_on = false;
-    if (m_opened)
-        m_openProperties(false);
-    m_opened = false;
-    m_panel->hide();
+void ShapeMode::forget() {
     m_panel->nameParts(false);
     m_sketches.clear();
     m_regions.clear();
@@ -156,8 +121,6 @@ void ShapeMode::end() {
     m_picked.reset();
     m_hovered.reset();
     m_ghost.reset();
-    m_viewport.update();
-    announce();
 }
 
 void ShapeMode::clear() {
@@ -214,7 +177,7 @@ ShapeMode::Pick ShapeMode::pickAt(const QPointF &at) const {
 }
 
 void ShapeMode::hover(const std::optional<QPointF> &at) {
-    if (!m_on)
+    if (!isOn())
         return;
     std::optional<QString> lit;
     if (at) {
@@ -231,7 +194,7 @@ void ShapeMode::hover(const std::optional<QPointF> &at) {
 }
 
 bool ShapeMode::click(const QPointF &at) {
-    if (!m_on)
+    if (!isOn())
         return false;
     const auto pick = pickAt(at);
     if (pick.curve)
@@ -293,17 +256,14 @@ void ShapeMode::pickCurve(const CurveHit &hit) {
 
 /** Says in the panel what is picked, opens the panel over a narrow window, and draws it. */
 void ShapeMode::show() {
-    if (!m_on)
+    if (!isOn())
         return;
     m_panel->showProfile(m_kind == Kind::Loft ? int(m_panel->profiles().size()) : int(m_regions.size()));
     m_panel->showAxis(m_axis.isEmpty() ? QString() : wordsOf(m_axis));
     m_panel->showPath(int(m_path.size()));
     const bool picked = !m_regions.isEmpty() || !m_path.isEmpty() || !m_panel->profiles().isEmpty();
-    // In a narrow window the fields are behind the rail: they come over the view once something is picked.
-    if (picked && m_openProperties(true)) {
-        m_opened = true;
+    if (openOver(picked))
         m_panel->enter(); // as in Extrude: typing goes on into the first field
-    }
     outline();
     announce();
 }
@@ -315,7 +275,7 @@ void ShapeMode::outline() {
     m_hovered.reset();
     m_ghost.reset();
     m_wrong = false;
-    if (!m_on)
+    if (!isOn())
         return;
     render::Drawing picked(render::Plane{}), ghost(render::Plane{});
     const auto put = [](render::Drawing &drawing, const SketchState &sketch, const std::vector<render::Vec2> &line) {
@@ -398,7 +358,7 @@ void ShapeMode::outline() {
 }
 
 void ShapeMode::draw(render::View &view, const ViewColours &colours) {
-    if (!m_on)
+    if (!isOn())
         return;
     if (m_lit)
         view.hovered.reset(); // what the tool would pick is lit, not the face under it
@@ -436,7 +396,7 @@ QString ShapeMode::missing() const {
 }
 
 std::optional<QString> ShapeMode::hint() const {
-    if (!m_on)
+    if (!isOn())
         return {};
     if (const auto what = missing(); !what.isEmpty())
         return what;
@@ -448,11 +408,11 @@ std::optional<QString> ShapeMode::hint() const {
     return tr("Click more to add them · Enter adds the step · Esc cancels");
 }
 
-bool ShapeMode::hintIsNeeded() const { return m_on && (!missing().isEmpty() || m_wrong); }
+bool ShapeMode::hintIsNeeded() const { return isOn() && (!missing().isEmpty() || m_wrong); }
 
 /** Adds the step: Enter or OK. */
 void ShapeMode::commit() {
-    if (!m_on || !m_waiting.isEmpty() || !m_panel->read())
+    if (!mayAdd() || !m_panel->read())
         return;
     if (const auto what = missing(); !what.isEmpty()) {
         m_panel->refuse(what);
@@ -477,56 +437,9 @@ void ShapeMode::commit() {
                 m_part = sketch->part;
     }
     args.insert(u"part"_s, m_part);
-    const auto before = featureIds(m_project);
-    if (!m_project.execute(commandText(m_type, args, {}))) {
-        m_panel->refuse(m_project.problem());
-        return;
-    }
-    m_panel->refuse({});
-    for (const auto &id : featureIds(m_project))
-        if (!before.contains(id))
-            m_waiting = id;
-    if (!m_project.rebuild().isRunning)
-        rebuilt();
+    add(m_type, args);
 }
 
-/** After a rebuild: the step that was added is taken back when it could not be built, and kept otherwise. */
-void ShapeMode::rebuilt() {
-    if (m_waiting.isEmpty() || m_project.rebuild().isRunning)
-        return;
-    const auto step = std::exchange(m_waiting, {});
-    const auto state = readRebuildState(m_project.query(u"rebuild"_s).value_or(QByteArray()));
-    const auto found = std::ranges::find(state.toFix, step, &StepToFix::id);
-    if (found != state.toFix.end() && found->failed) {
-        const auto reason = (found->reason + u' ' + found->advice).trimmed();
-        m_project.undo();
-        m_panel->refuse(reason.isEmpty() ? tr("This step cannot be built.") : reason);
-        return;
-    }
-    QString name = step;
-    for (const auto &part : m_project.parts())
-        for (const auto &feature : part.features)
-            if (feature.id == step)
-                name = feature.name;
-    m_said = tr("%1 added").arg(name);
-    QAccessibleAnnouncementEvent event(&m_viewport, m_said);
-    QAccessible::updateAccessibility(&event);
-    m_tools.endActive();
-    m_selection.set({render::Item{.body = step.toStdString(), .kind = render::Kind::body, .number = 0}});
-}
+void ShapeMode::refuse(const QString &reason) { m_panel->refuse(reason); }
 
-std::optional<QString> ShapeMode::properties() const {
-    if (!m_on)
-        return {};
-    return QString();
-}
-
-void ShapeMode::projectStarted() {
-    if (m_on)
-        m_tools.endActive();
-}
-
-void ShapeMode::workspaceLeft() {
-    if (m_on)
-        m_tools.endActive();
-}
+QString ShapeMode::saying(const QString &name) const { return tr("%1 added").arg(name); }

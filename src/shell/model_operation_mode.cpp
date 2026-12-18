@@ -1,0 +1,142 @@
+#include "model_operation_mode.h"
+
+#include "project.h"
+#include "rebuild_state.h"
+#include "selection.h"
+#include "sketch_command.h"
+#include "tool_register.h"
+#include "viewport.h"
+
+#include <QAccessible>
+#include <QAccessibleAnnouncementEvent>
+#include <QBoxLayout>
+#include <QSet>
+#include <QWidget>
+
+#include <algorithm>
+#include <optional>
+#include <utility>
+
+namespace {
+
+/** The IDs of the features of a project. */
+QSet<QString> featureIds(const Project &project) {
+    QSet<QString> ids;
+    for (const auto &part : project.parts())
+        for (const auto &feature : part.features)
+            ids.insert(feature.id);
+    return ids;
+}
+
+} // namespace
+
+ModelOperationMode::ModelOperationMode(const ModeHost &host)
+    : m_project(host.project), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport), m_openProperties(host.openProperties) {
+    setParent(&host.owner);
+}
+
+ModelOperationMode::~ModelOperationMode() = default;
+
+void ModelOperationMode::setUp(const QString &tool, QWidget &panel, const ModeHost &host) {
+    m_panel = &panel;
+    host.properties.insertWidget(host.properties.count() - 1, &panel, 1);
+    panel.hide();
+    m_tools.build(tool, [this] { start(); }, [this] { end(); }, this);
+    m_viewport.addLayer(*this, Rank::ModelTool);
+    m_viewport.keep(*this);
+    // The panels over the view close when the window becomes narrow or wide: the fields come back over the view if they are in use.
+    host.onNarrowChanged([this] {
+        m_opened = false;
+        show();
+    });
+    connect(&m_project, &Project::bodiesChanged, this, &ModelOperationMode::rebuilt);
+    connect(&m_project, &Project::featuresChanged, this, [this] {
+        if (m_on)
+            readSketches();
+    });
+}
+
+void ModelOperationMode::start() {
+    m_on = true;
+    m_waiting.clear();
+    begin();
+}
+
+void ModelOperationMode::end() {
+    m_on = false;
+    if (m_opened)
+        m_openProperties(false);
+    m_opened = false;
+    m_panel->hide();
+    forget();
+    m_viewport.update();
+    announce();
+}
+
+bool ModelOperationMode::openOver(bool picked) {
+    // In a narrow window the fields are behind the rail: they come over the view once something is picked.
+    if (!picked || !m_openProperties(true))
+        return false;
+    m_opened = true;
+    return true;
+}
+
+void ModelOperationMode::add(const QString &type, const QJsonObject &args) {
+    const auto before = featureIds(m_project);
+    if (!m_project.execute(commandText(type, args, {}))) {
+        refuse(m_project.problem());
+        return;
+    }
+    refuse({});
+    for (const auto &id : featureIds(m_project))
+        if (!before.contains(id))
+            m_waiting = id;
+    if (!m_project.rebuild().isRunning)
+        rebuilt();
+}
+
+/** After a rebuild: the step that was added is taken back when it could not be built, and kept otherwise. */
+void ModelOperationMode::rebuilt() {
+    if (m_waiting.isEmpty() || m_project.rebuild().isRunning)
+        return;
+    const auto step = std::exchange(m_waiting, {});
+    const auto state = readRebuildState(m_project.query(QStringLiteral("rebuild")).value_or(QByteArray()));
+    const auto found = std::ranges::find(state.toFix, step, &StepToFix::id);
+    if (found != state.toFix.end() && found->failed) {
+        const auto reason = (found->reason + u' ' + found->advice).trimmed();
+        m_project.undo();
+        notBuilt(reason.isEmpty() ? tr("This step cannot be built.") : reason);
+        return;
+    }
+    finish(step);
+}
+
+/** The step could be built: says so, ends the tool and selects the step. */
+void ModelOperationMode::finish(const QString &step) {
+    QString name = step;
+    for (const auto &part : m_project.parts())
+        for (const auto &feature : part.features)
+            if (feature.id == step)
+                name = feature.name;
+    m_said = saying(name);
+    QAccessibleAnnouncementEvent event(&m_viewport, m_said);
+    QAccessible::updateAccessibility(&event);
+    m_tools.endActive();
+    m_selection.set({render::Item{.body = step.toStdString(), .kind = render::Kind::body, .number = 0}});
+}
+
+std::optional<QString> ModelOperationMode::properties() const {
+    if (!m_on)
+        return {};
+    return QString();
+}
+
+void ModelOperationMode::projectStarted() {
+    if (m_on)
+        m_tools.endActive();
+}
+
+void ModelOperationMode::workspaceLeft() {
+    if (m_on)
+        m_tools.endActive();
+}
