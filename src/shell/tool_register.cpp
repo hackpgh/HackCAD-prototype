@@ -105,9 +105,12 @@ void ToolRegister::showTool(const QString &id) {
     auto name = onFlatFaces.isEmpty() ? tool.name : onFlatFaces;
     tool.action->setIconText(name);
     tool.action->setText(name.replace(QLatin1Char('&'), QLatin1String("&&")));
-    tool.action->setEnabled(tool.start && m_held.isEmpty() && (canUse(tool) || id == m_active));
+    const bool free = heldFor(id).isEmpty();
+    if (const auto key = m_held.isEmpty() ? QKeySequence(wordsOf(id).key) : QKeySequence(); m_free.contains(id) && tool.action->shortcut() != key)
+        tool.action->setShortcut(key); // the keys inside a sketch are the sketch's, such as Shift+M for Midpoint (UXR-SHELL-003 C2)
+    tool.action->setEnabled(tool.start && free && (canUse(tool) || id == m_active));
     tool.action->setToolTip(!tool.start      ? tr("%1 comes in a later version").arg(tool.action->iconText())
-                            : m_held.isEmpty() && canUse(tool) ? (needs(id).isEmpty() ? tool.action->iconText() : needs(id))
+                            : free && canUse(tool) ? (needs(id).isEmpty() ? tool.action->iconText() : needs(id))
                                            : whyNot(id));
 }
 
@@ -185,8 +188,8 @@ QString ToolRegister::whyNot(const QString &id) const {
     const auto found = m_tools.constFind(id);
     if (found == m_tools.cend())
         return {};
-    if (!m_held.isEmpty())
-        return m_held;
+    if (const auto held = heldFor(id); !held.isEmpty())
+        return held;
     return canUse(*found) ? QString() : askFor(found->uses);
 }
 
@@ -203,7 +206,7 @@ bool ToolRegister::isBuilt(const QString &id) const {
 }
 
 void ToolRegister::start(const QString &id) {
-    if (!isBuilt(id) || !m_held.isEmpty())
+    if (!isBuilt(id) || !heldFor(id).isEmpty())
         return;
     if (!whyNot(id).isEmpty())
         m_selection.clear();

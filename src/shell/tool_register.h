@@ -11,6 +11,7 @@
 #include <QFlags>
 #include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -44,6 +45,8 @@ public:
     void hold(const QString &why);
     /** Why no tool can start now; empty when they can. */
     const QString &held() const { return m_held; }
+    /** Lets a tool start also while the others are held, as Measure does in an open sketch (R-VIEW-012 C1), but without its key then. hold() still ends it. */
+    void keepFree(const QString &id) { m_free.insert(id); }
 
     /** Tools of one craft. */
     struct Group {
@@ -109,6 +112,8 @@ private:
     QAction *makeAction(const QString &id);
     void toggle(const QString &id, bool on);
     bool canUse(const Tool &tool) const;
+    /** Why the tool with this ID cannot start because the tools are held; empty when they are not, or it is kept free. */
+    QString heldFor(const QString &id) const { return m_free.contains(id) ? QString() : m_held; }
 
     Project &m_project;
     const ProjectTypes &m_types;
@@ -116,6 +121,7 @@ private:
     QHash<QString, Tool> m_tools;
     QStringList m_added;
     QString m_held;
+    QSet<QString> m_free; ///< Tools that hold() does not keep from starting.
     Uses m_selected = Nothing; ///< Everything that is selected, or Nothing.
     QString m_active;
 };

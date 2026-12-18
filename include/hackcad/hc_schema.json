@@ -2423,6 +2423,76 @@
         }
       }
     },
+    "query:measure": {
+      "description": "The arguments of the view `measure` of hc_query(): one pick or two (R-VIEW-011).",
+      "type": "object",
+      "required": ["picks"],
+      "additionalProperties": false,
+      "properties": { "picks": { "type": "array", "items": { "$ref": "#/$defs/measure_pick" } } }
+    },
+    "measure_pick": {
+      "description": "A picked face, edge or corner of a body: by its number in the mesh, as a click gives it, or by the `name` that `measure` gave back for it, to find it again after the model changed. A corner is found by `at`, where it is, and its `name` is that of an edge through it.",
+      "type": "object",
+      "required": ["body", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "body": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/part_kind" },
+        "number": { "description": "Its number in the mesh, from 1; not for a corner.", "type": "number", "minimum": 1 },
+        "name": { "$ref": "#/$defs/edge_name" },
+        "at": { "$ref": "#/$defs/coordinates" }
+      }
+    },
+    "view:measure": {
+      "description": "What hc_query() gives for `measure`: the size of each pick and, for two, what lies between them, all in mm and degrees; or `problem`, with `gone` when a picked part no longer exists.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "gone": {
+          "type": "object",
+          "required": ["pick", "kind"],
+          "additionalProperties": false,
+          "properties": { "pick": { "type": "integer", "minimum": 1, "maximum": 2 }, "kind": { "$ref": "#/$defs/part_kind" } }
+        },
+        "picks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["body", "kind", "number", "form", "at"],
+            "additionalProperties": false,
+            "properties": {
+              "body": { "$ref": "#/$defs/id" },
+              "kind": { "$ref": "#/$defs/part_kind" },
+              "number": { "type": "integer", "minimum": 1 },
+              "name": { "$ref": "#/$defs/edge_name" },
+              "form": { "enum": ["flat", "cylinder", "cone", "sphere", "torus", "surface", "line", "circle", "ellipse", "curve", "point"] },
+              "at": { "description": "Where a corner is; the centre of mass of a face or an edge.", "$ref": "#/$defs/coordinates" },
+              "length": { "type": "number", "minimum": 0 },
+              "area": { "type": "number", "minimum": 0 },
+              "radius": { "type": "number", "minimum": 0 },
+              "diameter": { "type": "number", "minimum": 0 },
+              "centre": { "description": "Of a circle or a sphere; a point on the axis of a cylinder.", "$ref": "#/$defs/coordinates" }
+            }
+          }
+        },
+        "between": {
+          "type": "object",
+          "required": ["distance", "from", "to", "along", "contact"],
+          "additionalProperties": false,
+          "properties": {
+            "distance": { "description": "The smallest distance; 0 where they touch.", "type": "number", "minimum": 0 },
+            "from": { "description": "The nearest point on the first pick.", "$ref": "#/$defs/coordinates" },
+            "to": { "description": "The nearest point on the second pick.", "$ref": "#/$defs/coordinates" },
+            "along": { "description": "`to` less `from`, along X, Y and Z.", "$ref": "#/$defs/coordinates" },
+            "centres": { "description": "Between the centres of two circles, or the axes of two cylinders whose axes are parallel.", "type": "number", "minimum": 0 },
+            "angle": { "description": "Of straight edges and flat faces, from 0 to 90 degrees; none when they are parallel.", "type": "number", "minimum": 0, "maximum": 90 },
+            "other": { "description": "180 degrees less `angle`.", "type": "number", "minimum": 90, "maximum": 180 },
+            "contact": { "description": "Of the two bodies: `apart` also when both picks are on one body.", "enum": ["apart", "touching", "overlapping"] }
+          }
+        }
+      }
+    },
     "no_arguments": { "type": "object", "additionalProperties": false },
     "view:project": {
       "description": "What hc_query() gives for `project`.",

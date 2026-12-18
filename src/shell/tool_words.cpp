@@ -59,7 +59,8 @@ const Entry ENTRIES[] = {
      QT_TRANSLATE_NOOP("ToolWords", "union, join, subtract, difference, intersect, boolean, merge")},
     {"measure", QT_TRANSLATE_NOOP("ToolWords", "Read lengths, angles and distances"),
      QT_TRANSLATE_NOOP("ToolWords", "Measure lengths and angles"),
-     QT_TRANSLATE_NOOP("ToolWords", "ruler, distance, length, calipers"), int(Qt::SHIFT) | int(Qt::Key_M)},
+     QT_TRANSLATE_NOOP("ToolWords", "ruler, distance, length, calipers"), int(Qt::SHIFT) | int(Qt::Key_M), "",
+     NOTHING | FACE | EDGE | ToolRegister::Vertex | ToolRegister::Body}, // whatever is selected, it measures (R-VIEW-012 C1)
     {"text", QT_TRANSLATE_NOOP("ToolWords", "Put letters on a face"),
      QT_TRANSLATE_NOOP("ToolWords", "Put letters on faces"),
      QT_TRANSLATE_NOOP("ToolWords", "letters, label, engrave, emboss, font")},

@@ -28,7 +28,7 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
-add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/follow.cpp src/core/kernel/loft.cpp src/core/kernel/outline.cpp src/core/kernel/path.cpp src/core/kernel/project.cpp src/core/kernel/push.cpp src/core/kernel/revolve.cpp
+add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/follow.cpp src/core/kernel/loft.cpp src/core/kernel/measure.cpp src/core/kernel/outline.cpp src/core/kernel/path.cpp src/core/kernel/project.cpp src/core/kernel/push.cpp src/core/kernel/revolve.cpp
     src/core/kernel/round.cpp src/core/kernel/solid.cpp src/core/kernel/sweep.cpp src/core/kernel/tessellate.cpp src/core/kernel/trace.cpp)
 target_include_directories(hackcad_kernel PRIVATE src)
 target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat TKFillet TKMesh TKOffset TKPrim TKTopAlgo)
@@ -46,7 +46,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/hc_preview.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
     src/core/naming/names.cpp src/core/naming/reference.cpp
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
-    src/core/modules.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
+    src/core/measure_views.cpp src/core/modules.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
     src/core/sketch/dimension_commands.cpp src/core/sketch/dimensions.cpp
     src/core/sketch/corners.cpp src/core/sketch/corner_build.cpp src/core/sketch/corner_commands.cpp src/core/sketch/edit.cpp src/core/sketch/fillet.cpp src/core/sketch/mirror.cpp src/core/sketch/offset.cpp src/core/sketch/spline_points.cpp src/core/sketch/trim.cpp
     src/core/sketch/clash.cpp src/core/sketch/fits.cpp src/core/sketch/measure.cpp src/core/sketch/freedom.cpp src/core/sketch/gcs_model.cpp src/core/sketch/gcs_rules.cpp src/core/sketch/part.cpp src/core/sketch/regions.cpp src/core/sketch/matching.cpp
@@ -97,6 +97,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/github_sink.cpp src/shell/github_sink.h src/shell/report_details.cpp src/shell/report_details.h
         src/shell/report_dialog.cpp src/shell/report_dialog.h src/shell/tester_reports.cpp src/shell/tester_reports.h
         src/shell/tester_reports_page.cpp src/shell/tester_reports_page.h
+        src/shell/measure_mode.cpp src/shell/measure_mode.h src/shell/measure_panel.cpp src/shell/measure_panel.h
         src/shell/project.cpp src/shell/project.h src/shell/project_files.cpp src/shell/project_files.h src/shell/project_name.cpp
         src/shell/project_name.h src/shell/project_types.cpp src/shell/project_types.h src/shell/rebuild_mode.cpp src/shell/rebuild_mode.h
         src/shell/rebuild_state.cpp src/shell/rebuild_state.h src/shell/render_image.cpp src/shell/render_image.h src/shell/repair_card.cpp src/shell/repair_card.h

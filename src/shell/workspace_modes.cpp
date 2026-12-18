@@ -5,6 +5,7 @@
 #include "extrude_mode.h"
 #include "shape_mode.h"
 #include "history_mode.h"
+#include "measure_mode.h"
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
 #include "rebuild_mode.h"
@@ -15,6 +16,7 @@
 #include "workspace_frame.h"
 
 void buildModes(const ModeHost &host) {
+    new MeasureMode(host); // first: its Esc and its hint win over those of an open sketch
     new SketchPart(host);
     new ParametersMode(host);
     new RepairMode(host, *new RebuildMode(host));

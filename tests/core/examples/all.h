@@ -5,6 +5,7 @@
 #include "example.h"
 #include "extrude.h"
 #include "history.h"
+#include "measure.h"
 #include "params.h"
 #include "project.h"
 #include "shapes.h"
@@ -14,6 +15,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), measure()}; }
 
 } // namespace examples

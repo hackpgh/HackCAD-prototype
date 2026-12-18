@@ -318,6 +318,18 @@
     },
     "not_in_mockup": []
   },
+  "SCR-SHELL-10": {
+    "title": "Measure panel",
+    "clauses": {
+      "E1": "Pick list | the first and second pick, by name, such as \"Edge of Base\" | each has a clear button; the next click fills the first empty place",
+      "E2": "Main value | distance, angle, length or diameter, in the project's units | large; names what it is, such as \"Distance\" or \"Diameter\"",
+      "E3": "More values | along X, Y and Z; centre to centre; radius; the angle's other side | only those that apply to the picks",
+      "E4": "\"Copy\" button beside each value | the value with its unit | puts it on the clipboard",
+      "E5": "Measurement line in the viewport | the two nearest points, or the arc of the angle, with the value on a label | grey like a reference dimension; always drawn in front of the model",
+      "E6": "\"Clear\" and \"Done\" buttons | — | Clear empties both picks; Done closes the tool"
+    },
+    "not_in_mockup": []
+  },
   "SCR-SKETCH-01": {
     "title": "Sketch mode",
     "clauses": {

@@ -527,5 +527,20 @@
     },
     "E7": {},
     "E9": {}
+  },
+  "SCR-SHELL-10": {
+    "E1": {
+      "except": {
+        "Edge of Base": "an example; the picks are named by what was clicked"
+      }
+    },
+    "E2": {
+      "except": {
+        "Diameter": "for a round edge or face; viewport_measure_test checks it"
+      }
+    },
+    "E3": {},
+    "E4": {},
+    "E6": {}
   }
 }

@@ -213,7 +213,7 @@ TEST(schema, what_names_faces_or_edges_says_it_needs_the_bodies) {
         else
             EXPECT_TRUE(view.needs_bodies) << name << " gives faces or edges by name and does not say it needs the bodies";
     }
-    EXPECT_EQ(views_naming, (std::set<std::string>{"face_name", "repair", "sketch", "sketch_face", "sketch_projection"}));
+    EXPECT_EQ(views_naming, (std::set<std::string>{"face_name", "measure", "repair", "sketch", "sketch_face", "sketch_projection"}));
 
     for (const auto &[name, read] : core::apart_views())
         EXPECT_TRUE(core::views().contains(name)) << name << " is read apart but is no view";

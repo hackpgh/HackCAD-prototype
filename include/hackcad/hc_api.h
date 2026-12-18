@@ -195,8 +195,10 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `rebuild`: how each step of the model on the screen stands: built, failed and why, or waiting for one that failed.
  * - `step_shapes`: the shape of a part after each of its steps, also those after the rollback bar, with the faces each step made
  *   or changed, for the pictures of the timeline. It builds what is not built yet: read it with hc_query_apart().
+ * - `measure`: the size of a picked face, edge or corner, and for two picks the distance, the nearest points, the distance
+ *   between centres or axes and the angle, worked out on the exact shapes.
  *
- * `sketch_face`, `sketch_projection` and `repair` give HC_BUSY while a rebuild runs, and when the body they name has another shape
+ * `sketch_face`, `sketch_projection`, `repair` and `measure` give HC_BUSY while a rebuild runs, and when the body they name has another shape
  * than the one that was taken over last. They do not wait, because a window asks them while the pointer moves.
  *
  * In the schema, `query:<view>` is what a view takes and `view:<view>` what it gives. A new view does not change the
