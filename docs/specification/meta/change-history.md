@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.13.0 | 2026-12-18 | `REQ.SKT`, `REQ.TYPE`, `REQ.VIEW` | SRC-38: no second size where the sketch has one, a click on a drawn sketch keeps it selected, a hovered rule stands out, a ground grid in the 3D view, common tools in every type, sketch on a base plane without a selection (#239-#244) |
 | 0.12.7 | 2026-12-18 | `ARCH.1`, `REQ.SKT` | audit (#232): A-BLD-1 hidden inline functions of the kernel, R-SKT-046 C9 and TC-6; specification suspects settled |
 | 0.12.6 | 2026-12-18 | `REQ.SKT` | As built (#220): every clash that names its rules offers a way out; 3/24 offers two |
 | 0.12.5 | 2026-12-18 | `REQ.APP` | As built (#219): R-APP-026 says which screens keep their text with letters twice as wide, and which still do not |

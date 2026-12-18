@@ -65,7 +65,8 @@ Three libraries keep this apart. `hackcad_scene` has neither Qt nor Dawn, so the
 ## What A-REND-1 and A-UI-1 say, and what is built
 
 The functions of A-REND-1 are `Renderer::start(window)` and `draw(scene, view)` (P1), `Scene::pick(camera, size, point)` (P4) and `Renderer::picture(scene, view)` (P5).
-The scene (P2) holds bodies with the hovered and selected items, the origin planes, layers and the ghosts of the view from below; ghost previews, toolpaths, height fields and display modes are not
+The scene (P2) holds bodies with the hovered and selected items, the origin planes, layers and the ghosts of the view from below. The ghost of a model tool (#31) is two layers of the view: its faces in the theme's `ghost` colour at 30 %, and its
+edges as dashes over the model (`ghostFailed`, red, when the step cannot be built); see [Extrude, Revolve, Sweep and Loft](model-tools.md). Toolpaths, height fields and display modes are not
 built. The camera (P3) orbits, pans, zooms, turns like a trackball and tilts, has the standard views and both projections; two views link their cameras only in the Split view, where each follows the other's `cameraChanged()`.
 `picture()` serves the tests and a window without a display; history step pictures and thumbnails are not built. In the shell (A-UI-1 P5) the corner,
 its row of buttons, the keys and gestures and the selection by click and box are on this page.
@@ -330,6 +331,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_bodies_test` | A graphics device, no display. The bodies hidden in a sketch (R-SKT-048); a second time at 200 % |
 | `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5); all but TC-1 a second time at 200 % |
+| `viewport_ghost_test` | A graphics device, no display. The ghost and the arrow of the model tools (R-FEAT-009); a second time at 200 % |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
 Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see

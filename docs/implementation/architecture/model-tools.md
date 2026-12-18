@@ -7,7 +7,8 @@ title: Extrude, Revolve, Sweep and Loft
 How the four tools that make a body from sketches work in the window and in the core, as the code on `main` is built (#29 for Extrude and
 Push-pull, #30 for Revolve, Sweep and Loft). It realizes the shell part of A-UI-1 and the commands of A-DOC-1 for these steps, and implements
 R-FEAT-004 (the offer to take the matching regions too), R-FEAT-005 (Revolve), R-FEAT-006 (Sweep, also along a curved face) and R-FEAT-007 (Loft)
-on the screens SCR-MODEL-05 (Extrude, Push-pull) and SCR-MODEL-13 (Revolve, Sweep, Loft). The solid itself comes from the
+on the screens SCR-MODEL-05 (Extrude, Push-pull) and SCR-MODEL-13 (Revolve, Sweep, Loft). The live ghost of all four tools, the arrow of Extrude and the
+operation that follows the side of a drag are from #31 (R-FEAT-008, R-FEAT-009). The solid itself comes from the
 [kernel adapter](kernel.md); the step is rebuilt as [Rebuilding the model](rebuilding.md) says.
 
 ## From a click to a step
@@ -16,7 +17,8 @@ on the screens SCR-MODEL-05 (Extrude, Push-pull) and SCR-MODEL-13 (Revolve, Swee
 flowchart TD
   pick["Click in the 3D view<br/><small>region_pick.h: a region, a curve, a face</small>"] --> mode["ExtrudeMode or ShapeMode<br/><small>a ModelOperationMode: a WorkspaceMode and a ViewLayer</small>"]
   mode --> panel["ExtrudePanel or ShapePanel<br/><small>fields in the properties</small>"]
-  mode --> ghost["The ghost<br/><small>shape_ghost.h, ghosts of the view</small>"]
+  mode --> ghost["The ghost<br/><small>preview_ghost.h: a preview of the core; shape_ghost.h: lines</small>"]
+  mode --> arrow["The arrow<br/><small>extrude_arrow.h: drag to set the distance</small>"]
   panel -->|"Enter or OK: arguments()"| cmd["add_extrude, add_push_pull,<br/>add_revolve, add_sweep, add_loft"]
   cmd --> doc["core::Document<br/><small>one step in the part, at the history bar</small>"]
   doc --> worker["eval::Worker<br/><small>model_shapes.cpp, kernel</small>"]
@@ -38,6 +40,8 @@ panel (S3 of SCR-MODEL-05, S3 of SCR-MODEL-13); the project is as it was.
 | `shape_mode.h` | `ShapeMode`: one class for the three tools `revolve`, `sweep` and `loft`, told which by its `Kind`. Revolve takes closed regions of one sketch and a line of it as the axis, which it takes by itself when the sketch has one construction line (R-FEAT-005 TC-4). Sweep takes a closed region, or a circle of the diameter in the panel, and connected curves of a sketch as its path. Loft takes two or more regions in the order of the panel's list |
 | `shape_panel.h` | `ShapePanel`: the profile (E1) as a list in loft order, the axis (E2) and the angle (E3) of a revolve, the path (E4), following it or upright (E5), a round profile (E7), the operation (E9), OK and Cancel. It is a panel of one of three kinds, and names its parts for the screen check only while it is shown |
 | `operation_panel_parts.h` | What the two panels share (#233): the panel and form layouts, a row of a field and what stands beside it (`rowOf`), the clear cross (`crossOf`), a row named by its clause (`addNamedRow`), the operation list (New body, Join, Cut, Intersect: `fillOperations`), the fields in a scroll area above OK and Cancel (`addScrolled`, `addOkCancel`, which names the buttons `<prefix>Ok` and `<prefix>Cancel`), the problem row in the colour of what is wrong (`showProblem`) and Enter outside an open list (`isEnter`). A new panel of a model tool builds on it rather than copying a panel |
+| `preview_ghost.h` | `PreviewGhost` (#31): whenever a field changes, `ModelOperationMode::preview()` hands it the command the tool would send (`command()`), and it asks the core for a preview (`hc_request_preview`, R-FEAT-008). The newest ghost that is ready is drawn as translucent blue faces with dashed edges (`theme.h`: `ghost`), the material a cut takes away the same way; a step that cannot be built keeps the last shape, turns red (`ghostFailed`) and gives its reason to the problem row, and Enter does nothing then (S3). The last ghost stays until the next is ready (S4). It is a child of the mode and is cleared when the tool ends |
+| `extrude_arrow.h` | `ExtrudeArrow`: the small arrow at the middle of the picked regions, along their normal, with the distance beside its tip (E8). It is drawn only for regions, not for faces, and cannot be grabbed when it is seen end on, so a click there picks what lies under it. `ExtrudeMode` drags it in steps that follow the zoom (`dragStep()`), keeps where on the arrow it was grabbed, writes the distance into the field (I3), and on a face sketch turns Join into Cut when the drag goes into the body and back when it comes out, unless the operation was chosen in the list (E6) |
 | `shape_ghost.h` | The thin lines of the ghost of a revolve (the profile at its start, end and every 90° between, and the paths of some points) and of a loft, and what they tell before the step is added: whether a profile lies across its axis (S2, shown red) and whether a loft folds back on itself. It knows nothing of windows |
 | `region_pick.h` | What the four modes share: the region of a sketch under the pointer (the smallest where sketches lie over each other), the face of the model in front of it, the curve of a sketch near it, and the construction lines |
 
@@ -68,6 +72,8 @@ The settings of a step are in the project file as for any step ([Project files a
 | `tests/core/revolve_test.cpp`, `sweep_test.cpp`, `loft_test.cpp` | The kernel operations and their errors; the follow of a face round a corner takes about 1 s, the loft with a guide 0.3 s, the others 0.02 to 0.07 s |
 | `tests/core/shapes_test.cpp` | The six commands: what they add, what they refuse, a revolve that joins a body |
 | `tests/shell/viewport_extrude_test.cpp` | The panel and the mode of SCR-MODEL-05: two regions with a formula, matching slots cut in one step, typing answers no, a step that cannot be built is taken back, Esc leaves the project as it was |
+| `tests/shell/viewport_ghost_test.cpp` | R-FEAT-009: a dragged and a typed distance agree (TC-1), a drag into the body cuts and out of it joins, a Cut chosen in the list stays (TC-2), a cut that takes nothing is red, Enter does nothing and Esc leaves the project as it was (TC-3, with Extrude instead of a fillet), each of the four tools shows a ghost within 1 s (TC-4); also at 200 % |
+| `tests/core/preview_test.cpp`, `tests/benchmarks/preview_benchmark_test.cpp` | R-FEAT-008: previews in the core ([Rebuilding the model](rebuilding.md#previews)) |
 | `tests/shell/viewport_shape_test.cpp` | SCR-MODEL-13: one construction line is the axis, a profile across the axis is red, a revolve is added, a pipe along two lines, the profiles of a loft are reordered |
 | `tests/shell/screens/model_extrude.cpp`, `model_shapes.cpp` | The screens of SCR-MODEL-05 and SCR-MODEL-13 against their mockups ([Screens and mockups](screens.md)) |
 
@@ -76,6 +82,9 @@ The settings of a step are in the project file as for any step ([Project files a
 - Revolve, Sweep and Loft take no edge of a body as an axis or a path, and a followed face must start flat ([Kernel adapter](kernel.md#known-limits)).
 - Their toolbar buttons crowd the Model toolbar in a narrow window, where the extra tools go under "More".
 - A sweep along a curved face is the slow one of the four.
+- Only Extrude of regions has an arrow; Push-pull of faces, Revolve, Sweep and Loft are set in their panels, with a ghost. The socket where a
+  picked region joins a body (SCR-MODEL-05 E7) is not built.
+- A ghost shows the faces a step makes and those it takes away whole; a face that is only cut smaller is shown by its new part.
 
 ## Revision history
 
@@ -86,3 +95,4 @@ The settings of a step are in the project file as for any step ([Project files a
 | 3 | 2026-12-18 | `model_operation_mode.h`: what `ExtrudeMode` and `ShapeMode` share, moved into one base; nothing visible changed (#234). The hint of a shape tool comes from `missing()` |
 | 4 | 2026-12-18 | The step readers that `model_reads.cpp` and `model_shape_reads.cpp` repeated (`numbers()`, `drawing_of()`, `take_plane_as()`, the sketch with its regions and plane, the body of the operation) are in `model_reads.cpp` once, declared in `model_steps.h`; nothing changed in what a step takes (#236) |
 | 5 | 2026-12-18 | The helpers `extrude_commands.cpp` and `shape_commands.cpp` repeated (the names they use, the type of a step, whether a setting names a sketch, the part of a feature, the refusal of an edit of another type) are in `command_support.h`; the views `face_name` and `matching_regions` share `clicked_face()` and `find_sketch()` with `sketch` and `sketch_face`; nothing a command or view answers changed (#235) |
+| 6 | 2026-12-18 | The live ghost (`preview_ghost.h`), the arrow of Extrude (`extrude_arrow.h`), the operation that follows the side of a drag, and `viewport_ghost_test` (#31) |

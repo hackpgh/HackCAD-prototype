@@ -1,6 +1,6 @@
 ---
 title: "Features: Project types and workspaces"
-def_version: 0.5.1
+def_version: 0.6.0
 status: draft
 updated: 2026-12-18
 page_id: FEAT.TYPE
@@ -17,6 +17,8 @@ page_id: FEAT.TYPE
 **Change.** A new project starts with one question: what are you making? Woodworking, 3D print, Electronics or Machining then sets the starting units, tools, library shelves, drawing style and export choices. The model underneath is the same for all four. The type can be changed at any time without changing the model, and every tool stays reachable from every type. A project that crosses crafts adds tool sets (for example Motion and Electronics on a 3D print project) when it is created or later. The type itself does not change.
 
 **Done when.** A 3D print project opens empty in millimetres; a woodworking one opens in inch fractions with Lumber, Sheet goods and Hardware; switching the type changes no size or feature; and a tool from another type can be used in fewer than three actions (assumed).
+
+**Common tools (SRC-38).** Every craft draws and models with the same basic tools: sketch, extrude, revolve, sweep, loft, fillet and chamfer, hole, pattern, combine and measure. They are at hand in every type, first, and the type adds its own after them; only the tools of other crafts wait behind Show all tools.
 
 **F-TYPE-1.UC-1 — Start a project for my craft**
 
@@ -138,10 +140,12 @@ There is no editing screen for profiles. Members see their effect when they crea
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6.0 | 2026-12-18 | SRC-38 (#243): common modelling tools at hand in every type, ahead of the type's own (C6, AC6) |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): groups of tools shown side by side can be shrunk to their names, kept per member (C6, AC6) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): groups of tools shown side by side can be shrunk to their names, kept per member (C6, AC6) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |

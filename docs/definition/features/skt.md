@@ -1,6 +1,6 @@
 ---
 title: "Features: Sketching"
-def_version: 0.5.1
+def_version: 0.6.0
 status: draft
 updated: 2026-12-18
 page_id: FEAT.SKT
@@ -14,11 +14,11 @@ page_id: FEAT.SKT
 
 **Problem.** In most CAD programs a newcomer must create and position a plane before drawing anything, and the drawing is left behind when the model changes.
 
-**Change.** Any flat face can be drawn on: one of your own body, of another body, or of a bought part such as a motor or a rail. So can the Top, Front and Right planes. The sketch's origin is at the centre of the face, the view turns to face it, and the sketch follows the face when an earlier size changes. If the face disappears, the sketch is kept and flagged, never deleted.
+**Change.** Any flat face can be drawn on: one of your own body, of another body, or of a bought part such as a motor or a rail. So can the Top, Front and Right planes, which can be chosen by name when nothing is selected, even where the model hides them. The sketch's origin is at the centre of the face, the view turns to face it, and the sketch follows the face when an earlier size changes. If the face disappears, the sketch is kept and flagged, never deleted.
 
 When a face is too small to draw on or faces away, HackCAD offers a plane through it instead. A curved face offers a tangent plane at the point you picked, or a projected sketch.
 
-Select a finished sketch, in the model tree or the Sketches tab, and the 3D view shows where it lies: its plane around its shapes, its shapes, and which way an extrude from it would go. You can see where the next step will happen before you choose it.
+Select a finished sketch, in the model tree or the Sketches tab, and the 3D view shows where it lies: its plane around its shapes, its shapes, and which way an extrude from it would go. You can see where the next step will happen before you choose it. Clicking the sketch where it is drawn keeps it selected, as clicking any other thing in the view does.
 
 While drawing, the solid model can be hidden with one click and shown again with the next. The model still follows every change you make in the sketch, so it is up to date when it comes back.
 
@@ -83,6 +83,8 @@ Closed shapes shade, which shows that they can be pushed or pulled into a solid.
 Free geometry is blue with open handles, and fully defined geometry is black with solid handles, so the state also reads without colour.
 
 Zoomed far out, a sketch with many rules turns into a heap of overlapping marks. The marks then give way: those whose geometry is too small on screen to read are left out, nothing is drawn over another mark or label, and a line in the hint bar says how many are left out. The marks of rules that fight stay, and everything comes back as you zoom in. Leaving a mark out never changes a rule.
+
+Pointing at a rule shows what it holds: that geometry stands out clearly and the rest of the sketch steps back, so the member sees it at a glance (SRC-38).
 
 **F-SKT-3.UC-1 — Make a sketch keep its shape**
 
@@ -204,6 +206,8 @@ A value can be a number, a parameter or a formula. When a radius is too big for 
 
 Dimensions are drawn as on a technical drawing: outside the shape, stacked so they never overlap, with equal features dimensioned once. Beginners see names with values ("r_corner = R12"). Experienced members can switch to plain drafting text, and drawings always use it.
 
+A shape that already has a size is not given a second one (SRC-38). Picking a line that already has its length offers that length to change, and a size that the other sizes already decide is shown in brackets before it is placed and only measures. So the Dimension tool itself never sets up a clash; the conflict card is left for the clashes that only a typed value or a new rule can make.
+
 **F-SKT-8.UC-1 — Set an angle and its lengths**
 
 **Actor.** A member drawing a bracket or a sloped panel.
@@ -308,12 +312,14 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6.0 | 2026-12-18 | SRC-38 (#240): clicking a sketch where the view shows it keeps it selected (AC10); SRC-38 (#244): an origin plane is offered by name when nothing, or a body, is selected (AC9); SRC-38 (#239): never a second size where the sketch has one or its other sizes give it (C8, AC10, AC11, N3); SRC-38 (#241): a hovered rule's geometry stands out at a glance, in every theme and without colour (AC8) |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.5.0 | 2026-12-17 | SRC-37 (#228 #229 #230): marks give way when the sketch is small on screen; a selected sketch shows where it lies; bodies can be hidden while sketching |
 | 0.4.6 | 2026-12-17 | definition audit: F-SKT-5 AC5 and AC8 as built (first way at once, others beside; slowest clash 4.7 s), F-APP-5 AC5 at wide letters, F-APP-2 AC4 measured (#221) |
 | 0.4.5 | 2026-12-16 | F-SKT-5 C5: only the 3 s bar, no claim about the window while it waits (#178) |
 | 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.5.0 | 2026-12-17 | SRC-37 (#228 #229 #230): marks give way when the sketch is small on screen; a selected sketch shows where it lies; bodies can be hidden while sketching |
 | 0.4.6 | 2026-12-17 | definition audit: F-SKT-5 AC5 and AC8 as built (first way at once, others beside; slowest clash 4.7 s), F-APP-5 AC5 at wide letters, F-APP-2 AC4 measured (#221) |
 | 0.4.5 | 2026-12-16 | F-SKT-5 C5: only the 3 s bar, no claim about the window while it waits (#178) |

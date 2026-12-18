@@ -746,6 +746,8 @@ The banner takes its own strip instead of covering the model, because the view i
 
 A sketch is flat and has no body, so nothing in the view used to show where it is. Selecting one now draws it in place (E7): its plane around its shapes, its shapes, its axes, and an arrow for the side an extrude goes, so the member sees where the next step will happen before choosing it. The camera stays where it is, so the member sees the sketch in the model as they were looking at it.
 
+The drawn sketch answers the pointer (I5, SRC-38): a click on it used to fall through to the empty space behind and deselect it, which confused the developer. It takes only its own lines, fills and label, and the rest of its plane only where no body is, so the faces of the model can still be picked around and in front of it.
+
 **Mockup.**
 
 ```mockitdown
@@ -836,7 +838,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 |---|---|---|
 | Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide. |
 | Body row menu | right-click a body | Rename, Hide, Make a copy, Combine…, Split…, Delete. |
-| Toolbar | tools that fit the selection, in the order of the project type | with nothing selected it shows Sketch, Extrude, Revolve, Fillet, Hole, Shell, Pattern, Mirror, Insert part. |
+| Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Combine, Measure, then the type's own tools. |
 | Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds. |
 | Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | "Showing the last good model · Shell 1 needs attention", under it the reason and what to do, with Fix; for several failed steps "Shell 1 and 2 more need attention"; without a last good model only "Shell 1 needs attention". |
 | Properties panel | the active tool or the selected step | fields, then OK and Cancel. |
@@ -849,7 +851,8 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - entry: the Model tab, or Ctrl/Cmd+1.
 - selecting a face, a body or a step selects it everywhere: tree, viewport and History bar.
 - Fix in E5 opens DLG-MODEL-01 for the first failed step.
-- a click on a sketch row of E1 or a sketch card of the Sketches tab selects that sketch (S5), and Shift+click adds another or takes a selected one out again, each with its own E7, in the model tree or the Sketches tab; at most two selected sketches are drawn at a time, a third is left out; a click on empty space, Esc or another selection ends it; a double-click opens the sketch, which ends it.
+- a click on a sketch row of E1 or a sketch card of the Sketches tab selects that sketch (S5), and Shift+click adds another or takes a selected one out again, each with its own E7, in the model tree or the Sketches tab; at most two selected sketches are drawn at a time, a third is left out; a click on empty space, Esc or another selection ends it, and a click on E7 itself is not on empty space (I5); a double-click opens the sketch, which ends it.
+- in the viewport, E7 of a selected sketch takes the pointer: its curves within 6 px, its filled regions and its label everywhere, its plane rectangle only where no body is under the pointer; hovering them draws the sketch's curves 3 px wide in the hover colour; a click selects that sketch alone and keeps it drawn, Shift+click takes it out of the selection, a double-click opens it; a body face that hides them (drawn dashed) takes the pointer first.
 
 ### SCR-MODEL-02 History bar { #scr-model-02 }
 
@@ -1213,11 +1216,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **States.**
 
 - nothing picked: the hint bar asks "Click a closed region or a flat face"; the panel shows no fields.
-- cut: the ghost is the removed volume and the value has a cut icon; not built yet, as E9.
-- cannot be built: the step is taken back after its rebuild, and the reason with what to do stands under the distance, for example "The sides meet before the end. Make the taper smaller, or the distance shorter."; no red ghost.
-- ghost pending: the last ghost stays until the next is ready; not built yet, as E9.
+- cut: the ghost is the removed volume and the value has a cut icon (a red disc with a white minus).
+- cannot be built: the ghost turns red, keeping the shape of the last one that could be built, the reason with what to do stands under the distance, for example "The sides meet before the end. Make the taper smaller, or the distance shorter.", and Enter does nothing; a step added before its ghost was ready is taken back after its rebuild with the same reason.
+- ghost pending: the last ghost stays until the next is ready.
 - matching regions: a card beside the pointer, "Select the matching one too?", with Yes and No.
-- cut without contact: the step is taken back and the panel says "Nothing to cut here." and "Turn the direction round, or move it onto the body."; a minus in the distance turns the direction round, there is no button for it.
+- cut without contact: as S3, the panel says "Nothing to cut here." and "Turn the direction round, or move it onto the body."; a minus in the distance turns the direction round, there is no button for it.
 
 **Elements.**
 
@@ -1230,10 +1233,10 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Direction | One side, Symmetric, Two distances | Two distances adds a second field. |
 | Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face. |
 | Taper | angle, default 0° | + leans the sides in, − leans them out. |
-| Operation | New body, Join, Cut, Intersect, in a drop-down | preselected from the drag direction and shown by its icon on the value. |
+| Operation | New body, Join, Cut, Intersect, in a drop-down | on a sketch that lies on a face of a body, preselected from the side the extrude goes to (Join out of the body, Cut into it) until one is chosen in the list; a cut shows its icon on the value. |
 | Socket | section with "Part it holds", Depth and Fit | empty by default; not built yet, the panel has no Socket section. |
-| Arrow and floating value | on the region in the viewport | drag, or type to replace the value; not built yet: the distance is typed in the panel. |
-| Ghost | dashed translucent blue shape of the result | follows every input; not built yet: the step shows in the view once it is added. |
+| Arrow and floating value | a small arrow at the middle of the picked regions, along the normal of their sketch, with the distance in a small box beside its tip | drag the arrow, or type to replace the value; none on picked faces, and an arrow seen end on cannot be grabbed, so a click there picks. |
+| Ghost | translucent blue faces with dashed edges: the faces the step makes, and those it takes away whole | follows every input from the first valid one; also shown by Revolve, Sweep and Loft. |
 | OK and Cancel | at the bottom of the panel, always in the same place | Enter and Esc. |
 
 </div>
@@ -1242,7 +1245,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 - entry: E, or Push-pull or Extrude on the toolbar, with a region or face selected.
 - Tab moves to the next field; typing replaces the value; clicking empty space never commits.
-- dragging into the body switches Join to Cut; dragging out switches back; an operation picked by hand is not changed by dragging; not built yet, the operation is chosen in the drop-down.
+- dragging into the body switches Join to Cut; dragging out switches back; an operation picked by hand is not changed by dragging. A drag moves in steps that fit the zoom (0.1, 0.5, 1 or 5 mm; 1/32, 1/16, 1/8 or 1/4 in) and puts the focus in the distance, so typing replaces the dragged value.
 - Enter or OK commits and selects the new step; Esc cancels the tool, after it has closed the properties where they lie over the view in a narrow window.
 
 ### SCR-MODEL-06 Fillet and Chamfer { #scr-model-06 }

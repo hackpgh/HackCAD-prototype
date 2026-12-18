@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.12.7
+spec_version: 0.13.0
 status: draft
 updated: 2026-12-18
 page_id: REQ.SKT
@@ -1041,7 +1041,9 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 **Notes for the builder.** The selection holds items of bodies only; a sketch has to become an item of the selection, so the tree, the Sketches tab and the view agree (R-VIEW-003 C7).
 
-**As built (#229).** A sketch in the selection is an item of kind body with the sketch's ID, as the model tree made it already; the view keeps it through a rebuild. The drawing is a layer of the view (`SketchInPlace`), not part of the scene: the plane, the fills, the curves and the three arrows are drawn depth-tested, and the same lines again in dashes at half strength over everything, so where nothing hides them the dashes lie on the solid lines. Each sketch takes 11 of the renderer's 24 layers, so at most two selected sketches are drawn at a time. The face in the label is named in the core's words (`naming::words`), such as "Side 1" or "Top face"; the model tree does not name faces. Sketches still cannot be picked in the view.
+**As built (#229).** A sketch in the selection is an item of kind body with the sketch's ID, as the model tree made it already; the view keeps it through a rebuild. The drawing is a layer of the view (`SketchInPlace`), not part of the scene: the plane, the fills, the curves and the three arrows are drawn depth-tested, and the same lines again in dashes at half strength over everything, so where nothing hides them the dashes lie on the solid lines. Each sketch takes 11 of the renderer's 24 layers, so at most two selected sketches are drawn at a time. The face in the label is named in the core's words (`naming::words`), such as "Side 1" or "Top face"; the model tree does not name faces. Sketches still cannot be picked in the view; a click on one fell through to the empty space behind and deselected it, reported as a bug in SRC-38 (#240).
+
+**Picking the drawn sketch (#240).** The drawing answers the pointer like the things of the model: a click on its curves, its filled regions or its label keeps the sketch selected, Shift+click takes it out, a double-click opens it, and hovering draws its curves thicker in the hover colour. The bare plane rectangle takes the pointer only where no body is under it, and a body face in front of the sketch is found first, so the model can still be picked around and in front of a selected sketch. Only a click where nothing is, neither a body nor the drawing, is a click on empty space (C8).
 
 **Verification.** A sketch on the side face of a box is selected from the model tree and from the Sketches tab; the drawn rectangle, curves, arrows and label are read from the view, the camera is compared before and after, and the normal arrow is compared with the direction of an extrude of the sketch.
 
@@ -1050,6 +1052,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 - TC-3 (Qt Test): Shapes and arrows.
 - TC-4 (Qt Test): What a body hides is dashed.
 - TC-5 (Qt Test): The label, also for a lost face.
+- TC-6 (Qt Test): A click on the drawn sketch keeps it selected.
 
 ---
 
@@ -1069,10 +1072,68 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 - TC-4 (Qt Test): Project shows the bodies.
 - TC-5 (Qt Test): The choice is the member's.
 
+---
+
+### R-SKT-049 — The Dimension tool never places a size twice
+
+**Requires:** R-SKT-028, R-SKT-031
+
+**Requirement.** The Dimension tool never puts a second size on a shape (SRC-38). When the picked items already carry the size the mouse points at, the tool lights that size instead of a ghost and a click opens it for a new value. When the other sizes and rules already decide the value, the ghost is shown before the click as a reference in grey brackets, and the click places it as a reference, which only measures. Either way nothing is added that could clash, so the conflict card does not open for a size the tool places.
+
+**Rationale.** The developer found that a shape that was already dimensioned took a second size, which then clashed. The conflict card explains a clash after the fact; it is better that the tool does not make one. A reference is still useful, to read a size that follows from the others (F-SKT-8.AC4), so the redundant case places one rather than refusing.
+
+**What stays with the conflict card.** A typed value the shape cannot take (a triangle side longer than the other two together), a rule added to geometry that sizes already fix, Make driving on a reference (R-SKT-031 C6), and a parameter whose new value clashes. These are clashes no pick can foresee.
+
+**Notes for the builder.** C3 asks the solver about a candidate constraint without adding it: the redundancy test that already turns a placed size into a reference (R-SKT-031 C8) can run on a copy, or on the Jacobian rank with and without the candidate. "The same kind" compares the constraint type and the entities, in either order. C4 is checked when the kind or the items change, not on every mouse move.
+
+**Verification.** For a line with a length, a rectangle with its width on the top edge, a circle with a diameter and two lines with an angle, each second pick is read for its ghost, hint and what the click adds; the conflict card never opens.
+
+- TC-1 (Qt Test): A size that is there is offered to change.
+- TC-2 (Qt Test): A size the others decide is placed as a reference.
+- TC-3 (Catch2): The solver tells a determined value without changing the sketch.
+- TC-4 (Qt Test): The conflict card stays for typed values.
+
+---
+
+### R-SKT-050 — A hovered rule stands out from the rest of the sketch
+
+**Requires:** R-SKT-017, R-SKT-018
+
+**Requirement.** Pointing at a rule, in the Constraints list or at its glyph, makes the geometry it ties together stand out: its curves are drawn thick in the hover colour on a soft halo, its points become dots, and everything else in the sketch steps back to a third of its strength. The rule's glyph and its row light together. It shows at once and goes when the pointer leaves.
+
+**Rationale.** The developer found the highlight too subtle to notice (SRC-38). It was the same line redrawn 3.5 px wide in a light blue, over free geometry that is itself blue and 2 px wide, so it differed by little more than a shade. Width, a halo, dots and the dimming of the rest make it a difference of shape and brightness, which also reads without colour (UXR-SHELL-002 C2).
+
+**Notes for the builder.** The geometry that a rule ties is found as for R-SKT-017 C4 (`SketchMarks::draw`, the lit layer). The dimming is the opacity of the other layers of the sketch canvas and the marks, not a veil over the view, so the bodies behind a sketch are not dimmed. Conflicting rules stay at full strength (R-SKT-018 C7).
+
+**Verification.** The layers of a sketch with a hovered rule are read for widths, colours and opacities in each theme; a greyscale screenshot shows the tied geometry apart from the rest.
+
+- TC-1 (Qt Test): Hovering a row makes its geometry stand out.
+- TC-2 (Qt Test): Hovering a glyph does the same, and the row lights.
+- TC-3 (Qt Test): Every theme, and without colour.
+
+---
+
+### R-SKT-051 — Sketch on an origin plane without selecting one first
+
+**Requires:** R-SKT-005, R-SKT-015
+
+**Requirement.** A sketch can always be put on one of the three origin planes, the Top (XY), Front (XZ) and Right (YZ) planes, without selecting anything first (SRC-38). The Sketch tool starts whatever is selected and drops a selection it cannot use. While it waits for a face or plane, the hint bar has a small button for each origin plane: hovering one lights the plane, a click starts the sketch on it. The planes are drawn large enough to reach around the model, so they can also be clicked beside it.
+
+**Rationale.** The developer could not put a sketch on a base plane. Sketch with nothing selected did wait for a click on a plane (SCR-SKETCH-01 I9), but the planes were drawn 100 mm across and a face is taken before a plane, so in a woodworking project the boards covered them; and with a body or a step selected, as after an extrude, the Sketch tool was greyed with "Select a face first". Buttons that name the planes reach them wherever they are, and give newcomers the words XY, XZ and YZ that other CAD programs use.
+
+**Notes for the builder.** The Sketch tool's usable selections are in `tool_words.cpp` (`NOTHING | FACE`); C1 makes it usable with any selection, and `SketchPlacement::begin()` already takes one face. The hint bar buttons belong to `SketchPlacement` beside its hint; their hover uses the same lit plane as `targetAt()`. C5 changes `PLANE`, the half side of 50 mm, into a size from the bodies' bounding box, in the view's origin planes and in `targetAt()` alike.
+
+**Verification.** With a body selected in a project whose boards cover the origin, Sketch starts, offers the three planes in the hint bar, lights each on hover and starts a sketch on the one clicked.
+
+- TC-1 (Qt Test): Sketch starts with a body selected.
+- TC-2 (Qt Test): The plane buttons.
+- TC-3 (Qt Test): The planes reach around the model.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.13.0 | 2026-12-18 | SRC-38 (#240): a click on the drawn sketch keeps it selected (C10-C12, C8 empty space), TC-6; New R-SKT-049: The Dimension tool never places a size twice; New R-SKT-050: A hovered rule stands out from the rest of the sketch; New R-SKT-051: Sketch on an origin plane without selecting one first |
 | 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.12.6 | 2026-12-18 | as built (#220): a clash that names its rules and finds no way out tries each rule alone again with the patient solver; 3/24 offers two ways and wishes::NO_WAY is empty |
 | 0.12.3 | 2026-12-18 | as built (#228): a closed curve counts by its widest extent on screen, a taken-over shape's mark by that shape, a rule that ties no curve does not give way by C1; TC-3, TC-5 and V1 start where every mark is drawn (5 px/mm for the test sketch) and TC-5 checks the count of one |
@@ -1098,6 +1159,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.12.6 | 2026-12-18 | as built (#220): a clash that names its rules and finds no way out tries each rule alone again with the patient solver; 3/24 offers two ways and wishes::NO_WAY is empty |
 | 0.12.3 | 2026-12-18 | as built (#228): a closed curve counts by its widest extent on screen, a taken-over shape's mark by that shape, a rule that ties no curve does not give way by C1; TC-3, TC-5 and V1 start where every mark is drawn (5 px/mm for the test sketch) and TC-5 checks the count of one |
 | 0.12.2 | 2026-12-18 | as built (#229): Shift+click adds or takes out a sketch in either list, marked in both; at most two selected sketches are drawn (11 of the view's 24 layers each); the label is centred under the lowest corner and names the face in the core's words, such as Side 1 |

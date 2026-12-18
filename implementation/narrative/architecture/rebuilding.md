@@ -134,6 +134,24 @@ that, about 40 % is the joining, a third Open CASCADE's check of every result an
 real joins the window stood still for 2 ms at the longest; a tab, a menu and a tree row react within 1 ms while a step is held. The tests of this page run clean under the thread
 sanitizer, which does not see into Open CASCADE, and under the address sanitizer.
 
+## Previews
+
+A tool that is being set asks for the shape of the step it would add before it adds it (A-EVAL-1 P2, R-FEAT-008, #31). `hc_request_preview`
+takes the command, applies it to a copy of the document and gives the plan of the part up to that step to `eval::Previewer` (`src/core/eval/preview.h`),
+a thread of its own beside the rebuild. Only the newest request counts: a waiting one is replaced, and what an older one made is dropped. The
+previewer evaluates against the shared cache, so it computes only the new step, and keeps nothing it made (`evaluate()` with `unkept`). The event
+`preview_ready` says that a ghost is ready; `hc_take_preview` hands it over, `hc_cancel_preview` drops it.
+
+`ghost_of()` makes the ghost from the body before and after the step: `kernel::changed_faces()` (`tessellate.cpp`) takes the faces that are new,
+and the faces of the body before that are gone whole (the top of a slab that is cut off); two faces are the same when they share their surface
+and its placement. `removes` is set when the body became smaller, and the mesh is coarse (`PREVIEW_CHORD_SHARE`, `PREVIEW_ANGLE`). A step that
+cannot be built gives its failure instead of a mesh.
+
+| Test | What it checks |
+|---|---|
+| `tests/core/preview_test.cpp` | The plan, the newest request wins, a failure, nothing is kept, a cut across the whole top shows the slab |
+| `tests/benchmarks/preview_benchmark_test.cpp` | 100 previews of an extrude on a body of 200 faces: 95 % within 100 ms. Measured on the same MacBook Pro with a test run beside it: median 53 ms, 95th 58 ms |
+
 ## iPadOS and WebAssembly
 
 Threads are assumed on both. The [smoke builds](smoke-builds.md) contain only the core. iPadOS has threads like the Mac, with the same 512 KB of stack. The `wasm` build is made with
@@ -146,5 +164,6 @@ started, the steps fail with that reason. All tests of this page pass under Node
 - **Some shapes are still computed on the thread of the window** (R-HIST-002.C1): finding the plane of a sketch on a face, and following projected edges, ask for the one body they need. It comes from the
   shared cache when it was built before. For blocks that is below a millisecond; with costly steps it will be felt, and belongs on the thread then.
 - **Short chains.** Extrudes and push-pulls are the only steps that make shapes, so waiting steps, suppressing and steps "to check" are tested with steps made for the tests. Only a sketch can be "to check" in the app. Steps are switched off with `suppress_steps` ([The history of a part](history.md)).
-- **No previews** (A-EVAL-1 P2) and no shape cache in the project file (U6).
+- No shape cache in the project file (U6).
+- A preview is measured for an extrude only; there are no fillet, hole or shell steps yet (R-FEAT-008 TC-1 in part).
 - A mesh in another fineness than that of the screen is made on the thread of the caller.

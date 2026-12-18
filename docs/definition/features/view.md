@@ -1,8 +1,8 @@
 ---
 title: "Features: Viewport and display"
-def_version: 0.4.3
+def_version: 0.6.0
 status: draft
-updated: 2026-12-15
+updated: 2026-12-18
 page_id: FEAT.VIEW
 ---
 
@@ -21,6 +21,8 @@ page_id: FEAT.VIEW
 **Free rotation and navigation without a middle button (SRC-34).** The standard views and the upright orbit suit most work, but a complex part sometimes has to be turned over like an object in the hand. A free-rotation widget lets the member tilt and turn the model to any orientation, and one action brings back an upright standard view. Scrolling zooms, as members expect from other applications; a modifier key turns scrolling into orbiting or panning, so a trackpad or a mouse without a middle button can do everything a three-button mouse can.
 
 **View controls (SRC-35, SRC-36).** Words on the view controls were large and distracting, so they take little room; but a picture alone does not explain itself to a beginner, so each one says in plain words what it does.
+
+**A grid on the ground (SRC-38).** Without a reference, a newcomer cannot tell whether a sketch is the size of a coin or of a table. A light grid on the ground plane, spaced in the project's units, gives that at a glance. Like the other newcomer aids it is on at first and can be turned off.
 
 **F-VIEW-1.UC-1 — Look around a part and pick a face**
 
@@ -176,6 +178,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6.0 | 2026-12-18 | SRC-38 (#242): a grid on the ground plane in the project's units, on at first, can be turned off (C10, AC15) |
 | 0.4.3 | 2026-12-15 | AC13 measures the buttons for the view, not the cube or the axis widget (#168) |
 | 0.4.2 | 2026-12-15 | audit (#168): F-VIEW-1 names no control: C8 and AC9-AC12 retired for C9, AC13, AC14 (little room, says what each does) |
 | 0.4.1 | 2026-12-15 | audit (#168): F-VIEW-1 cites SRC-35 and SRC-36, gains the icon row (C8, AC9-AC12) as built; smoothness and typical part replaced by 60 fps at 500,000 triangles; F-APP-5 AC5 gets the 1280 x 800 window; F-HIST-5 C2 and C4 get 150 ms and 1 second |
@@ -184,6 +187,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.3.0 | 2026-12-14 | New F-VIEW-7: Measure |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.3 | 2026-12-15 | AC13 measures the buttons for the view, not the cube or the axis widget (#168) |
 | 0.4.2 | 2026-12-15 | audit (#168): F-VIEW-1 names no control: C8 and AC9-AC12 retired for C9, AC13, AC14 (little room, says what each does) |
 | 0.4.1 | 2026-12-15 | audit (#168): F-VIEW-1 cites SRC-35 and SRC-36, gains the icon row (C8, AC9-AC12) as built; smoothness and typical part replaced by 60 fps at 500,000 triangles; F-APP-5 AC5 gets the 1280 x 800 window; F-HIST-5 C2 and C4 get 150 ms and 1 second |
 | 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): free rotation to any orientation (C5, AC5, AC8, UC-3), scroll zooms with modifiers to orbit and pan (C6, AC6), navigation without a middle button (C7, AC7) |

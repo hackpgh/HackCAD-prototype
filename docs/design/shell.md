@@ -1294,7 +1294,7 @@ VStack(alignment: .leading, spacing: 0) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Save state | the document | "Saved", "Unsaved changes" or "Saving…" |
-| Units and precision, such as "mm · 0.01" or "in · 1/32" | the document | a click opens a menu: "Millimetres", "Inches (fractions)", "Inches (decimals)" |
+| Units and precision, such as "mm · 0.01" or "in · 1/32", followed while the ground grid shows by its step, such as "mm · 0.01 · grid 10 mm" or "in · 1/32 · grid 1 in" (SCR-SHELL-06.E12) | the document and the camera | the step changes with the zoom; a click opens a menu: "Millimetres", "Inches (fractions)", "Inches (decimals)" |
 | Selection summary | the selection | such as "1 face · 1,600 mm²", "3 bodies"; blank with no selection |
 | Message area | the active workspace | what is still free in a sketch ("2 things free: height, position"), and for a few seconds the time of the last rebuild, after it or alone; where a click does something the text is underlined and its tooltip says what |
 | Printer and bed check | the chosen printer profile | such as "Prusa MK4 · fits"; only in projects with a printer |
@@ -1323,6 +1323,8 @@ The headers of open groups also stay on the bar when none of their tools fits, b
 **Readable tool names (SRC-34).** The tool names were too small and too pale: macOS gives tool buttons a font of 10 pt, not the standard 13 pt of other controls, and most names showed in the pale grey of disabled buttons when nothing was selected, which is hard to read on a laptop. A4 holds them to the sizes and the contrast of UXR-SHELL-004.
 
 **Pictures of the tools.** Each tool has its picture in this folder, drawn on the 56 x 40 sheet that the app draws them from (`tool-extrude.svg` and so on). Revolve (a turned leg with an arrow round its axis), Sweep (a bent pipe along its path) and Loft (a circle blended into a square) were added as built (#30).
+
+**Common tools first (SRC-38).** The developer found Extrude, Sketch, Fillet and Pattern behind Show all tools in a Woodworking project: Revolve, Sweep and Loft were in no woodworking list, and the woodworking tools came first, so in a narrow window the basic ones went into More. The basic modelling tools are now one common list ahead of every type's own tools, and they are the last to go into More.
 
 **Mockup.**
 
@@ -1408,7 +1410,7 @@ VStack(alignment: .leading, spacing: 8) {
 - state no tool sets: → E1 is not shown
 - state guided mode on and no choice made: → pictures are shown
 - state offer due: every tool on the bar has been used 20 times and the offer was never made → E6 shows once
-- state too many tools for the width: → the tools of open groups that do not fit move into a "More ▾" menu at the right, last group first, in a submenu per group; the names of shrunk groups get shorter first, with "…" and the number kept; no header and no active tool ever moves into it
+- state too many tools for the width: → the tools of open groups that do not fit move into a "More ▾" menu at the right, last group first, and in the Model set the type's own tools before any common tool, in a submenu per group; the names of shrunk groups get shorter first, with "…" and the number kept; no header and no active tool ever moves into it
 - state group shrunk: → only its E7 shows, with the count; its tools are neither on the bar nor in "More ▾", except an active tool, which shows right after the header until it ends
 
 **Elements.**
@@ -1418,7 +1420,7 @@ VStack(alignment: .leading, spacing: 8) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Tool-set switcher, such as "Model · Motion · Electronics" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled |
-| Tools of the current set | the selection and the type profile | only those that apply; a separator between groups |
+| Tools of the current set | the selection, the common tools and the type profile | only those that apply; in the Model set first the common tools, Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Combine, Measure, then the type's own, such as Cut from stock, Joinery, Arrange and Exploded view in Woodworking, each once; a separator between groups |
 | Picture card | the tool's picture, name and description | a 56 × 40 px picture, the name ("Fillet") and three to five words ("Round an edge") in two lines at most; the toolbar is 65 px taller (34 to 99 px at 100 %; 70 px, 34 to 104 px, in the macOS window); a tool that cannot be used keeps its picture and has a grey name |
 | Compact button | the tool's name | used when pictures are hidden, and always on the sketch toolbar |
 | "Show tool pictures" / "Hide tool pictures" toggle | the member's setting | a small flat button at the right end of the Model toolbar; hidden in a window lower than 640 px at 100 %, where the toolbar shows compact buttons without changing the setting; where the row has no room for every tool beside its words, a 24 px wide picture of a card whose words lead its tooltip and name it for screen readers |
@@ -1434,6 +1436,7 @@ VStack(alignment: .leading, spacing: 8) {
 - a change of selection changes E2; an active tool stays visible until it ends
 - pausing for half a second on E4 shows E3 as a larger card (112 × 80 px picture) under the button, or above it where there is no room, with the shortcut and why the tool cannot be used; it replaces the tooltip and goes when the pointer leaves or presses
 - "Keep them" ends the offer for good; E5 still works at any time
+- with "Show all tools" on, the first group, All crafts, begins with the common tools in the order of E2
 - clicking E7 shrinks or opens its group; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
 - Option (Alt) + click on E7 opens that group and shrinks every other; doing it again on the same header opens them all; Option (Alt) + Enter does the same
 
@@ -1458,6 +1461,8 @@ If macOS Accessibility zoom is set to use Control with scroll (it is off by defa
 **One row of icons (SRC-35).** The first build had buttons with words in three rows under the cube: "Show axes", "Pan" and "Orbit", "Perspective". The developer found them overly large and distracting, over the very thing a member looks at. Now four small pictures stand in one row directly under the widget, quiet until they are pointed at, and the words moved into the tooltips. A tooltip says what the button does and names the faster way, so it also teaches the gestures. 24 px is the smallest hit target the accessibility rules allow. The display mode button, which is not built yet, is to join the row as a fifth picture instead of a wide button with the mode's name; that is assumed, not asked.
 
 **The projection icon (SRC-36).** The first picture was a box, seen from the front for perspective and at an angle for orthographic. The developer doubted that members would see what it is for, and the box was easily taken for the view cube's picture on the switch. Of two drawn ideas, a floor grid and one box with two kinds of edges, the developer chose the grid, because the two boxes looked too similar. No picture explains this to a beginner, so the tooltip says in plain words what the member sees now and what a click brings.
+
+**The ground grid (SRC-38).** A grid on the Top plane gives a newcomer the size of things at a glance; the status bar names its step, so a square reads as an inch or ten millimetres. It is on at first, like the other newcomer aids, and is turned off in the View menu rather than with another button in the view, which keeps the controls inside the view few and small. Its lines are thin and fade at the edge and when the view looks along the ground, so it never competes with the model.
 
 **Mockup.**
 
@@ -1535,10 +1540,11 @@ ZStack(alignment: .topLeading) {
 **States.**
 
 - state bottom view: → E4 and E5 show, the outlines of the top's features are faint dotted ghosts, and slots hidden below the surface are dashed; a view turned, tilted or rolled by more than 1° has none of them
-- state empty project: → only the origin planes show; "Zoom to fit" frames them
+- state empty project: → the origin planes and E12 show; "Zoom to fit" frames the planes
 - state reduced motion: the system asks for less motion → the view cuts to the new direction instead of turning
 - state axes chosen: → E7 shows in place of E1, and E8 shows the cube's picture
 - state tilted: a drag on E7 left the model's up direction off the vertical of the screen, or turned the model over → E7 shows the tilt; a standard view, a ball or cube click, or the next orbit of any other kind (I2, I8, I9, E10) first turns the model upright again
+- state grid off: E13 unchecked → E12 is not drawn and the status bar shows no grid step; while a sketch is open E12 is not drawn either, as the sketch has its own grid
 - state Pan or Orbit on: E9 or E10 is checked → the pointer over the viewport is an open hand or turning arrows; a left drag pans or orbits; a left click selects nothing; the hint bar says "Drag to pan · Esc to stop" or "Drag to orbit · Esc to stop"
 
 **Elements.**
@@ -1557,6 +1563,8 @@ ZStack(alignment: .topLeading) {
 | Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Control + scroll)" |
 | Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view (Option + scroll)", with Alt on Windows and Linux |
 | Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on |
+| Ground grid | the camera and the project's units | on the Top plane (XY) behind the bodies, 1 px lines in the grid colour, the lines through the origin in the axis red (X) and green (Y) at half strength; the step is the smallest of the project's unit steps that keeps lines at least 20 px apart where the view looks at the plane, as the sketch grid does; it fades out over the outer quarter of its extent and while the view looks within 10° of along the plane |
+| View menu item "Show grid" | the member's setting | checked at first; no button in the viewport |
 | View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked |
 
 </div>
@@ -1577,6 +1585,7 @@ ZStack(alignment: .topLeading) {
 - clicking E8 swaps E1 and E7; the choice is saved for the member at once
 - clicking E9 or E10 turns its mode on and the other off (S6); clicking it again, Esc, or starting a tool ends it
 - resting the pointer on a button of E11, or reaching it with Tab, shows its tooltip: what it does and its key or gesture; a key that means something else at the moment, as O in a sketch, is left out
+- View ▸ Show grid turns E12 off and on at once; the choice is saved for the member and holds in every project they open
 
 ### SCR-SHELL-07 Section view panel { #scr-shell-07 }
 

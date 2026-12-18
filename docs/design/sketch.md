@@ -996,6 +996,10 @@ Zoomed far out, the marks of a busy sketch would pile up on each other. They giv
 
 The bodies switch (E13) is for drawing without the solid model in the way. It sits in the hint bar with the other sketch display switches, the mark filter and Guided · Standard, rather than under the view cube, because it means something only while a sketch is open; the row under the cube holds the view controls that work everywhere and keeps its size budget (R-VIEW-015). It is a small picture without words, like those buttons. The model keeps following the sketch while it is hidden, so it is current when it comes back. It has no key: in a sketch plain letters start tools.
 
+A hovered rule must be seen at a glance (S11, SRC-38). The thin highlight that was there lay blue on blue free geometry and was hardly seen; now the geometry of the rule is thick, haloed and dotted at its points, and everything else steps back to a third of its strength, so the difference is one of width and brightness as well as colour.
+
+**A base plane without a selection (SRC-38).** The origin planes were drawn 100 mm across and a face was taken before a plane, so in a woodworking project the boards hid them, and with a body selected Sketch was greyed. Now Sketch always starts, the planes reach around the model, and the hint bar names them (E15), so a plane can be chosen even when it cannot be clicked.
+
 **Mockup.**
 
 ```mockitdown
@@ -1059,6 +1063,7 @@ SketchWindow() tools: {
 - state solving failed: the solver finds no solution → the last good geometry stays, and the hint bar reads "That move isn't possible with the rules you have"
 - state small on screen: the sketch is zoomed out until its marks would crowd → a glyph whose shortest curve is under 36 px on screen, and a size label whose measured length is under 24 px, are left out, and no mark is drawn over another; the marks of rules that fight and of the selected or hovered shapes stay; E14 shows the count; zooming in brings them back at 40 px and 28 px, so they do not flicker at the edge
 - state bodies hidden: E13 is off → the bodies of every part are gone from the view; the sketch, its grid, its projected geometry and its marks stay; every edit still rebuilds the model behind it; while Project, From part, Pick a new source or the picking of a new face for a lost face is on the bodies show, and they go again when it ends
+- state rule hovered: the pointer rests on a glyph (E5) or a row of SCR-SKETCH-02 → the geometry the rule ties together is drawn 4 px wide in the hover colour over a 12 px halo of the hover colour at 35 % opacity, each point it ties is a 9 px dot of the hover colour ringed in the background colour, and the rest of the sketch, its glyphs and its size labels are drawn at 35 % opacity, except the marks of rules that fight; the rule's glyph and its row are lit together; it ends when the pointer leaves
 
 **Elements.**
 
@@ -1070,7 +1075,7 @@ SketchWindow() tools: {
 | Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch |
 | Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection |
 | Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas |
-| Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule; while the sketch is small on screen some give way (S9) |
+| Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together (S11); click selects the rule; while the sketch is small on screen some give way (S9) |
 | Show all / Show dimensions / Show none | three-way toggle in the hint bar, the chosen one with a bar at its foot | filters glyphs and dimension labels in the canvas, never the rules themselves; the marks of rules that fight stay; where the hint bar has no room for these words beside its other parts at their smallest, once E14 has its short form, the buttons say All / Dimensions / None and their tooltips start with their words, which screen readers still hear |
 | Free-motion arrows | the remaining directions of the selected item, one arrow with two heads for each and a curved one for a turn, and none for a size | appear on selecting blue geometry, at most 12 at once with the last selected first; they are not handles and stand clear of marks and size labels |
 | Status bar text | "2 things free: height, position", "Fully defined" or "Two rules disagree" | underlined while something is free; click selects and highlights the free items |
@@ -1079,13 +1084,14 @@ SketchWindow() tools: {
 | Hint bar | one sentence for the active tool, or how the one selected shape can still move and what of it is not set yet | for example "Click the centre, then drag the long axis" |
 | From the centre | checkbox in the upper left corner of the canvas, only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same |
 | Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown, with neither while hidden, also under the pointer (a press fills it); tooltip "Hide bodies: see only the sketch" or "Show bodies: see the sketch on the model"; no key, as plain letters start tools in a sketch |
+| Plane buttons "Top (XY)", "Front (XZ)", "Right (YZ)" | the origin planes | three small buttons in the hint bar after its sentence, only while Sketch waits for a face or plane (I9); hovering or focusing one lights that plane in the view as a face does under the pointer; a click or Enter starts the sketch on it; tooltips "Sketch on the Top plane (XY)" and so on |
 | Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks"; where the hint bar has no room for the words it says "14 hidden" and the tooltip starts with the words, so it never takes the room of E6 |
 
 </div>
 
 **Entry and exit.**
 
-- entry: S, or Sketch with a face or plane selected; or double-click a sketch in the history or the model tree
+- entry: S, or Sketch, whatever is selected: with one face selected the sketch starts there or offers a plane (DLG-SKETCH-01), otherwise a selection Sketch cannot use (a body, an edge, a corner, a sketch, several faces) is dropped and I9 follows; or double-click a sketch in the history or the model tree
 - exit: Finish sketch, or Enter when no tool or field is active; Esc undoes one thing at a time: the typed value, the unfinished shape, the tool, the selection, and then it finishes the sketch; Enter ends a chain of lines, accepts an unfinished shape where the pointer is, or ends the tool, before it finishes the sketch
 - drawing keys: L Line, R or Q Rectangle, C Circle, A Arc, O Offset, hold T Trim, X Construction, D Dimension
 - Line: click point to point, and stop with a double-click, Enter, Esc or a click on the first point; drag from the end of a line or arc for a tangent arc
@@ -1093,7 +1099,7 @@ SketchWindow() tools: {
 - right-click a shape, or an empty place for the whole sketch ▸ Lock position: pins it to the origin, or to a selected projected point; grey with "Already in place" when nothing there can move
 - rectangle: two corners, or hold Ctrl for centre then corner; selecting the finished rectangle opens SCR-SKETCH-03
 - hold T and click a piece or drag across several to remove them, with any tool, or use the Trim tool; press Shift after T to extend instead, as Shift and T together are the rule Tangent; what would go is marked first; while something is begun, T says to end it with Esc first
-- S or Sketch with nothing selected: the three planes are shown, and the next click on a flat face or a plane starts the sketch there; a face in front of or behind a plane is taken before the plane; Esc ends picking
+- S or Sketch with nothing selected: the three planes are shown, each reaching 10 % beyond the bodies on every side and at least 100 mm across, with E15 in the hint bar; the next click on a flat face or a plane, or a click on E15, starts the sketch there; a face in front of or behind a plane is taken before the plane, so E15 reaches a plane the bodies hide; Esc ends picking
 - the next point is placed by a click, or where a drag from the last one ends
 - panning, orbiting, zooming and scrolling keep the unfinished shape, also in Pan and Orbit mode; another tool drops it and keeps what is finished
 - undo in a chain of lines takes back its last line, and the chain goes on from the end that is left
@@ -1183,7 +1189,7 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 |---|---|---|
 | Panel title | "Constraints" with the number of rules | in the right panel while a sketch is open |
 | Group heading | the selected item in plain words, such as "Top edge" | with nothing selected, groups follow the sketch's shapes |
-| Rule row | a sentence such as "Top edge is horizontal" or "Corners A are equal" with the rule's glyph | hover highlights the geometry it ties together; click selects the rule |
+| Rule row | a sentence such as "Top edge is horizontal" or "Corners A are equal" with the rule's glyph | hover highlights the geometry it ties together as SCR-SKETCH-01.S11 shows it, and the row takes the hover background; click selects the rule |
 | Eye button | per row | hides or shows the rule's glyph; the rule stays in force |
 | Bin button | per row | removes the rule; the freed geometry turns blue |
 | Reference row | a measured value in grey brackets, such as "Rear height (4.96)" | listed last in its group |
@@ -1304,6 +1310,8 @@ Built (#22, #24, #25): the tool with its ghost, the four angles, the value field
 
 A field that opens after placing holds the present value with its unit, so Enter alone keeps it. One that opens on a double-click holds what was typed before. "Make parameter" and "Use one parameter" still ask in their own dialogs (DLG-PARAM-01), as a new name needs more than a value.
 
+A size is never placed twice (SRC-38). Before the click the tool knows whether the picked items already carry that size (S6), and whether the other sizes already decide it (S7): the first offers the size that is there to change, the second places a reference that only measures, as AC4 of F-SKT-8 needs for a rear height. So placing a size never opens the conflict card; it is left for the clashes a pick cannot foresee.
+
 **Mockup.**
 
 ```mockitdown
@@ -1364,6 +1372,8 @@ SketchWindow() tools: {
 - state reference: → grey value in brackets, "(42.5)"; not editable
 - state conflict: → red with a warning triangle and DLG-SKETCH-03
 - state invalid pick: the two items have no dimension → the hint bar says what to click instead
+- state already sized: the picked items already have a size of the kind the mouse points at (the same length, distance, diameter or radius, or the angle between the same two lines) → no ghost; that size's label is lit as on hover and the hint bar says "Width already has a size, 105. Click to change it"
+- state already given: the other sizes and rules already decide the value the ghost would set → the ghost is grey with its value in brackets, "(105)", and the hint bar says "The other sizes give 105 already, so this one would only measure"
 
 **Elements.**
 
@@ -1389,6 +1399,7 @@ SketchWindow() tools: {
 - first use: Guided when guided mode is on, Standard when it is off
 - Esc goes back one step at a time: the value field, what was clicked, the tool; a press elsewhere uses what is typed as Enter does, and a wrong value keeps the field open
 - by keyboard: Tab goes from label to label, F2 types, Alt with an arrow key moves the label, the menu key opens its menu, Delete removes the dimension
+- a click in S6 opens E3 on the size that is there and adds none; a click in S7 places a reference, S3, with no value field; neither opens DLG-SKETCH-03, which stays for a typed value the shape cannot take, a rule added later, Make driving and a changed parameter
 
 ### SCR-SKETCH-05 Text panel { #scr-sketch-05 }
 
