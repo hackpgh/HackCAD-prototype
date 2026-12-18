@@ -259,6 +259,16 @@ void Viewport::bodiesChanged(bool wasEmpty) {
     update();
 }
 
+void Viewport::setShowsBodies(bool shows) {
+    if (std::exchange(m_showsBodies, shows) == shows)
+        return;
+    m_hit.reset();
+    m_clicked.reset();
+    if (std::exchange(m_hovered, std::nullopt))
+        emit hoverChanged();
+    update();
+}
+
 Vec3 Viewport::modelCentre() const {
     const auto bounds = m_scene.bounds().value_or(render::ORIGIN_PLANES);
     return (bounds.low + bounds.high) * 0.5;
@@ -269,9 +279,9 @@ Vec3 Viewport::modelCentre() const {
  * the model, an edge or a corner in reach counts: who aims at it would see it slide away at the depth of the centre.
  */
 Vec3 Viewport::pivotAt(const QPointF &at) const {
-    if (const auto point = m_scene.surface(m_camera, viewSize(), vec(at)))
+    if (const auto point = scene().surface(m_camera, viewSize(), vec(at)))
         return *point;
-    if (const auto beside = m_scene.pick(m_camera, viewSize(), vec(at), scaled(render::Scene::REACH)))
+    if (const auto beside = scene().pick(m_camera, viewSize(), vec(at), scaled(render::Scene::REACH)))
         return m_camera.unproject(vec(at), beside->point, viewSize());
     return modelCentre();
 }
@@ -398,7 +408,7 @@ void Viewport::hoverAt(const std::optional<QPointF> &at) {
     m_corner->hover(at ? std::optional(m_corner->mapFromParent(*at)) : std::nullopt);
     showPointer();
     const auto place = at && !isOnCorner(*at) && !m_modes->isOn() ? at : std::nullopt;
-    m_hit = place ? m_scene.pick(m_camera, viewSize(), vec(*place), scaled(render::Scene::REACH)) : std::nullopt;
+    m_hit = place ? scene().pick(m_camera, viewSize(), vec(*place), scaled(render::Scene::REACH)) : std::nullopt;
     m_layers.hover(place);
     const auto now = m_hit ? std::optional(m_hit->item) : std::nullopt;
     if (now == m_hovered)
@@ -552,7 +562,7 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
     if (drag == Drag::Box) {
         const render::Rectangle area{{std::min(m_pressed.x(), at.x()), std::min(m_pressed.y(), at.y())},
                                      {std::max(m_pressed.x(), at.x()), std::max(m_pressed.y(), at.y())}};
-        select(m_scene.inside(m_camera, viewSize(), area, at.x() < m_pressed.x()));
+        select(scene().inside(m_camera, viewSize(), area, at.x() < m_pressed.x()));
         update(); // without the box
     }
     hoverAt(at);
@@ -567,7 +577,7 @@ void Viewport::mouseDoubleClickEvent(QMouseEvent *event) {
         return;
     std::vector<Item> items{*m_hovered};
     if (m_hovered->kind == Kind::edge)
-        items = m_scene.chain(*m_hovered);
+        items = scene().chain(*m_hovered);
     if (m_hovered->kind == Kind::face)
         items = {{m_hovered->body, Kind::body, 0}};
     m_selection.set(std::move(items));
@@ -579,7 +589,7 @@ void Viewport::leaveEvent(QEvent *) { hoverAt(std::nullopt); }
 void Viewport::zoomAt(const QPointF &at, double factor) {
     m_turn.stop();
     m_untouched = false;
-    m_camera.zoom(m_scene.surface(m_camera, viewSize(), vec(at)).value_or(m_camera.unproject(vec(at), m_camera.centre, viewSize())), factor);
+    m_camera.zoom(scene().surface(m_camera, viewSize(), vec(at)).value_or(m_camera.unproject(vec(at), m_camera.centre, viewSize())), factor);
     cameraMoved();
 }
 
@@ -740,7 +750,7 @@ void Viewport::paintEvent(QPaintEvent *) {
         return;
     const auto view = this->view();
     if (!drawsIntoWindow()) {
-        const auto image = m_renderer.picture(m_scene, view);
+        const auto image = m_renderer.picture(scene(), view);
         if (!image)
             return showProblem();
         auto picture = toQt(*image);
@@ -750,7 +760,7 @@ void Viewport::paintEvent(QPaintEvent *) {
         return;
     }
 
-    if (m_renderer.draw(m_scene, view)) {
+    if (m_renderer.draw(scene(), view)) {
         emit drawn();
         return;
     }
@@ -764,10 +774,10 @@ QImage Viewport::capture() {
     if (!drawsIntoWindow())
         return offScreen();
     render::Image image;
-    return m_renderer.draw(m_scene, view(), &image) ? toQt(image) : QImage();
+    return m_renderer.draw(scene(), view(), &image) ? toQt(image) : QImage();
 }
 
 QImage Viewport::offScreen() {
-    const auto image = m_renderer.picture(m_scene, view());
+    const auto image = m_renderer.picture(scene(), view());
     return image ? toQt(*image) : QImage();
 }

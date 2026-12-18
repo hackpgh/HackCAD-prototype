@@ -98,8 +98,12 @@ public:
     const std::optional<render::Hit> &clicked() const { return m_clicked; }
     /** Ends a box or a click that has begun; false when there was none. */
     bool cancelDrag();
-    /** The bodies in the view. */
-    const render::Scene &scene() const { return m_scene; }
+    /** The bodies in the view: none while they are hidden, though they go on changing (R-SKT-048 C3, C5). */
+    const render::Scene &scene() const { return m_showsBodies ? m_scene : m_none; }
+    /** Shows the bodies, or leaves them out so that nothing of them is drawn, hovered or picked; the camera and the selection stay. */
+    void setShowsBodies(bool shows);
+    /** Whether the bodies show. */
+    bool showsBodies() const { return m_showsBodies; }
     /** What draws the view. */
     render::Renderer &renderer() { return m_renderer; }
     /** The size of the view in pixels of the screen. */
@@ -181,6 +185,8 @@ private:
     render::Renderer m_renderer;
     render::Window m_window;
     render::Scene m_scene;
+    render::Scene m_none;       ///< What is shown of it while the bodies are hidden.
+    bool m_showsBodies = true;
 
     render::Camera m_camera;
     CameraTurn m_turn{m_camera, *this};

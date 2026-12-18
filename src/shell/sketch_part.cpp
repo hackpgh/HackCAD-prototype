@@ -1,5 +1,6 @@
 #include "sketch_part.h"
 
+#include "bodies_button.h"
 #include "corners_panel.h"
 #include "mark_toggle.h"
 #include "model_tree.h"
@@ -18,7 +19,7 @@
 
 SketchPart::SketchPart(const ModeHost &host)
     : m_mode(new SketchMode(host.project, host.selection, host.tools, host.viewport)), m_tools(host.tools), m_tree(host.tree), m_timeline(host.timeline),
-      m_viewport(host.viewport) {
+      m_viewport(host.viewport), m_settings(host.settings) {
     m_mode->setParent(this);
     setParent(&host.owner);
     m_bar = new SketchBar;
@@ -29,6 +30,9 @@ SketchPart::SketchPart(const ModeHost &host)
     host.hintRow.addWidget(m_marks);
     m_style = new StyleToggle(host.settings);
     host.hintRow.addWidget(m_style);
+    m_bodies = new BodiesButton(host.settings); // at the right end (R-SKT-048 C1)
+    host.hintRow.addWidget(m_bodies);
+    connect(&host.settings, &Settings::bodiesInSketchChanged, this, &SketchPart::showBodies);
     m_rules = new RuleList(m_mode->rules(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.count() - 1, m_rules, 1); // above the free space
     m_corners = new CornersPanel(m_mode->corners(), host.properties.parentWidget());
@@ -73,6 +77,7 @@ SketchPart::~SketchPart() {
     delete m_lostFace.data();
     delete m_marks.data();
     delete m_style.data();
+    delete m_bodies.data();
     delete m_rules.data();
     delete m_corners.data();
 }
@@ -85,6 +90,8 @@ void SketchPart::refresh() {
     m_lostFace->setVisible(sketch && sketch->lostFace);
     m_marks->setVisible(sketch.has_value());
     m_style->setVisible(sketch.has_value());
+    m_bodies->setVisible(sketch.has_value());
+    showBodies();
     m_rules->setVisible(sketch.has_value());
     m_corners->setOpen(sketch.has_value());
     QStringList shapes;
@@ -95,6 +102,17 @@ void SketchPart::refresh() {
     m_tree.showOpen(sketch ? sketch->id : QString());
     m_timeline.showOpen(sketch ? sketch->id : QString());
     announce();
+}
+
+/**
+ * Leaves the bodies out of the view while a sketch is open and the member hid them; but not while a tool or a pick needs them:
+ * Project and its new source, From part and a new face for a sketch whose face is lost (R-SKT-048 C3, C6, C8).
+ */
+void SketchPart::showBodies() {
+    const auto tool = m_mode->tool();
+    const bool needs = tool == QLatin1String("project") || tool == QLatin1String("relink") || tool == QLatin1String("project_from_part")
+                       || m_mode->isPicking();
+    m_viewport.setShowsBodies(!m_mode->sketch() || m_settings.showsBodiesInSketch() || needs);
 }
 
 std::optional<QString> SketchPart::hint() const {

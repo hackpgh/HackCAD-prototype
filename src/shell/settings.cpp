@@ -20,7 +20,7 @@ namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
     ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), OFFERED("picturesOffered"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
-    THEME("theme"), SCALE("interfaceScale"); // of the member
+    BODIES("sketchBodies"), THEME("theme"), SCALE("interfaceScale"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
     PANELS("panels");
@@ -71,6 +71,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit markFilterChanged();
         else if (name == STYLE)
             emit dimensionStyleChanged();
+        else if (name == BODIES)
+            emit bodiesInSketchChanged();
         else if (name == THEME)
             emit themeChanged();
         else if (name == SCALE)
@@ -202,6 +204,13 @@ void Settings::setMarkFilter(MarkFilter filter) {
     for (const auto &[each, name] : MARK_FILTERS)
         if (each == filter)
             m_profile.set(MARKS, QString(name));
+}
+
+bool Settings::showsBodiesInSketch() const { return m_profile.value(BODIES, true).toBool(); }
+
+void Settings::setShowsBodiesInSketch(bool shows) {
+    if (shows != showsBodiesInSketch())
+        m_profile.set(BODIES, shows);
 }
 
 DimensionStyle Settings::dimensionStyle() const {

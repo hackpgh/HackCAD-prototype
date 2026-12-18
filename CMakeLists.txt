@@ -111,7 +111,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/sketch_command.cpp src/shell/sketch_command.h
         src/shell/sketch_edits.cpp src/shell/sketch_edits.h src/shell/sketch_geometry.cpp src/shell/sketch_geometry.h src/shell/sketch_glyphs.cpp src/shell/sketch_glyphs.h src/shell/sketch_helpers.cpp src/shell/sketch_helpers.h
         src/shell/sketch_note.h src/shell/sketch_picks.cpp src/shell/sketch_picks.h src/shell/sketch_from_part.cpp src/shell/sketch_from_part.h src/shell/sketch_project.cpp src/shell/sketch_project.h src/shell/sketch_shape.cpp src/shell/sketch_shape.h
-        src/shell/mark_toggle.cpp src/shell/mark_toggle.h src/shell/rule_list.cpp src/shell/rule_list.h
+        src/shell/bodies_button.cpp src/shell/bodies_button.h src/shell/mark_toggle.cpp src/shell/mark_toggle.h src/shell/rule_list.cpp src/shell/rule_list.h
         src/shell/rule_picker.cpp src/shell/rule_picker.h src/shell/sketch_constrain.cpp src/shell/sketch_constrain.h
         src/shell/sketch_marks.cpp src/shell/sketch_marks.h src/shell/sketch_corners.cpp src/shell/sketch_corners.h src/shell/corners_panel.cpp src/shell/corners_panel.h src/shell/sketch_rule_kinds.cpp src/shell/sketch_rule_kinds.h
         src/shell/sketch_rules.cpp src/shell/sketch_rules.h src/shell/sketch_sizes.cpp src/shell/sketch_sizes.h

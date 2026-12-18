@@ -9,6 +9,7 @@
 #include <QObject>
 #include <QPointer>
 
+class BodiesButton;
 class CornersPanel;
 class LostFaceBanner;
 class MarkToggle;
@@ -49,16 +50,19 @@ public:
 
 private:
     void refresh();
+    void showBodies();
 
     SketchMode *m_mode;
     QPointer<SketchBar> m_bar;
     QPointer<LostFaceBanner> m_lostFace;
     QPointer<MarkToggle> m_marks;
     QPointer<StyleToggle> m_style;
+    QPointer<BodiesButton> m_bodies;
     QPointer<RuleList> m_rules;
     QPointer<CornersPanel> m_corners;
     ToolRegister &m_tools;
     ModelTree &m_tree;
     Timeline &m_timeline;
     Viewport &m_viewport;
+    Settings &m_settings;
 };

@@ -125,6 +125,10 @@ public:
     DimensionStyle dimensionStyle() const;
     /** Chooses how an open sketch labels its sizes; it is the member's, not the project's. */
     void setDimensionStyle(DimensionStyle style);
+    /** Whether the bodies show while a sketch is open, SCR-SKETCH-01.E13; true until the member hides them (R-SKT-048 C7). */
+    bool showsBodiesInSketch() const;
+    /** Shows or hides the bodies while a sketch is open; the member's, not the project's. */
+    void setShowsBodiesInSketch(bool shows);
 
     /** The colours of the app. */
     ThemeChoice theme() const;
@@ -183,6 +187,8 @@ signals:
     void markFilterChanged();
     /** dimensionStyle() is different. */
     void dimensionStyleChanged();
+    /** showsBodiesInSketch() is different. */
+    void bodiesInSketchChanged();
     /** theme() is different. */
     void themeChanged();
     /** scale() is different. */

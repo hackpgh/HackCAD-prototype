@@ -315,7 +315,7 @@
       "E10": "Region shading | closed regions | light fill; hovering one thickens its outline",
       "E11": "Hint bar | one sentence for the active tool, or how the one selected shape can still move and what of it is not set yet | for example \"Click the centre, then drag the long axis\"",
       "E12": "From the centre | checkbox in the upper left corner of the canvas, only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same",
-      "E13": "Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown; tooltip \"Hide bodies: see only the sketch\" or \"Show bodies: see the sketch on the model\"; no key, as plain letters start tools in a sketch",
+      "E13": "Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown, with neither while hidden, also under the pointer (a press fills it); tooltip \"Hide bodies: see only the sketch\" or \"Show bodies: see the sketch on the model\"; no key, as plain letters start tools in a sketch",
       "E14": "Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: \"14 marks hidden at this zoom\"; tooltip \"Zoom in to see them, or select a shape to see its marks\""
     },
     "not_in_mockup": [

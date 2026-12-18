@@ -340,7 +340,13 @@
     "E12": {
       "state": "drawing a rectangle"
     },
-    "E6": {}
+    "E6": {},
+    "E13": {
+      "except": {
+        "Hide bodies: see only the sketch": "the tooltip; viewport_bodies_test checks it",
+        "Show bodies: see the sketch on the model": "the tooltip; viewport_bodies_test checks it"
+      }
+    }
   },
   "DLG-SKETCH-01": {
     "E1": {
