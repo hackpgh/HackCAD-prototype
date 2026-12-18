@@ -116,6 +116,7 @@ nav:
       - Dimensions of a sketch: implementation/architecture/dimensions.md
       - Corners of a shape: implementation/architecture/corners.md
       - Projected edges: implementation/architecture/projected-edges.md
+      - Measure: implementation/architecture/measure.md
       - Parameters and formulas: implementation/architecture/parameters.md
       - Window and projects: implementation/architecture/window.md
       - 3D view: implementation/architecture/viewport.md

@@ -2,16 +2,16 @@
 id: SCR-SHELL-10
 title: Measure panel
 status: active
-version: 0.4.0
-rev: 1
+version: 0.12.1
+rev: 2
 area: SHELL
 maturity: draft
 serves: [F-VIEW-7]
 satisfies: [F-VIEW-7.AC1, F-VIEW-7.AC2, F-VIEW-7.AC3, F-VIEW-7.AC5]
 over: SCR-SHELL-02
 source: [SRC-18#p28, SRC-32]
-hash: fd5641f16459
-pins: [definition@0.3.0]
+hash: ab715bb68b6a
+pins: [definition@0.7.0]
 ---
 
 E1: Pick list | the first and second pick, by name, such as "Edge of Base" | each has a clear button; the next click fills the first empty place
@@ -25,11 +25,11 @@ S2: state one pick: → its own size, and "Click a second thing to measure betwe
 S3: state two picks: → the value between them
 S4: state touching: the distance is 0 → "Touching", or "Overlapping" when the bodies share space
 S5: state geometry gone: the model changed and a pick no longer exists → that pick is cleared and the panel says "The picked edge is gone"
-I1: entry: Measure in the toolbar's Check group, View ▸ Measure, "Measure" in command search, or Shift+M
+I1: entry: Measure in the toolbar's Check group, View ▸ Measure, "Measure" in command search, or Shift+M outside a sketch (in a sketch Shift+M is Midpoint)
 I2: pointing at geometry highlights it; points are preferred to edges and edges to faces
 I3: a click after two picks starts a new measurement with that pick
 I4: clicking a picked thing again removes it
-I5: Esc clears the picks; a second Esc closes the tool
+I5: Esc clears the picks; a second Esc closes the tool; in a narrow window, where the panel covers the view, the first Esc closes the panel, as everywhere in the window
 I6: orbit, pan, zoom, section and display modes work while measuring
 A1: each new value is announced to screen readers with its name and unit
 A2: Tab reaches every value and Copy button

@@ -409,8 +409,8 @@ R-VIEW-007 | requirements | active | 0.9.0 r1 | REQ.VIEW | Display modes
 R-VIEW-008 | requirements | active | 0.2.0 r0 | REQ.VIEW | See-through parts in front of the selection
 R-VIEW-009 | requirements | active | 0.2.0 r0 | REQ.VIEW | Appearance materials
 R-VIEW-010 | requirements | active | 0.2.0 r0 | REQ.VIEW | Show print colours or materials
-R-VIEW-011 | requirements | active | 0.3.0 r0 | REQ.VIEW | Exact measurements between picked geometry
-R-VIEW-012 | requirements | active | 0.3.0 r0 | REQ.VIEW | Measure tool
+R-VIEW-011 | requirements | active | 0.14.2 r1 | REQ.VIEW | Exact measurements between picked geometry
+R-VIEW-012 | requirements | active | 0.14.2 r1 | REQ.VIEW | Measure tool
 R-VIEW-013 | requirements | active | 0.9.0 r2 | REQ.VIEW | Pan and Orbit buttons
 R-VIEW-014 | requirements | active | 0.9.0 r2 | REQ.VIEW | Axis widget and free rotation
 R-VIEW-015 | requirements | active | 0.10.1 r3 | REQ.VIEW | Icon buttons under the corner widget

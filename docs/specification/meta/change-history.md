@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.14.2 | 2026-12-18 | `REQ.VIEW` | As built (#144, Measure): R-VIEW-011 TC-5 uses a cut hole; R-VIEW-012 C1 keeps Shift+M for Midpoint inside a sketch, its tests are named; SCR-SHELL-10 I1 and I5 say so and how Esc closes the panel in a narrow window. |
 | 0.14.1 | 2026-12-18 | `REQ.SKT` | As built (#240): a click on a selected sketch's drawing in the 3D view keeps it selected; R-SKT-047 C10 and TC-6 corrected |
 | 0.14.0 | 2026-12-18 | `REQ.TYPE` | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths), not common to every type; Shell stays with 3D print |
 | 0.13.0 | 2026-12-18 | `REQ.SKT`, `REQ.TYPE`, `REQ.VIEW` | SRC-38: no second size where the sketch has one, a click on a drawn sketch keeps it selected, a hovered rule stands out, a ground grid in the 3D view, common tools in every type, sketch on a base plane without a selection (#239-#244) |

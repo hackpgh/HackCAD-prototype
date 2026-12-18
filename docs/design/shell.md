@@ -1949,11 +1949,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **Entry and exit.**
 
-- entry: Measure in the toolbar's Check group, View ▸ Measure, "Measure" in command search, or Shift+M
+- entry: Measure in the toolbar's Check group, View ▸ Measure, "Measure" in command search, or Shift+M outside a sketch (in a sketch Shift+M is Midpoint)
 - pointing at geometry highlights it; points are preferred to edges and edges to faces
 - a click after two picks starts a new measurement with that pick
 - clicking a picked thing again removes it
-- Esc clears the picks; a second Esc closes the tool
+- Esc clears the picks; a second Esc closes the tool; in a narrow window, where the panel covers the view, the first Esc closes the panel, as everywhere in the window
 - orbit, pan, zoom, section and display modes work while measuring
 
 ## UX requirements
