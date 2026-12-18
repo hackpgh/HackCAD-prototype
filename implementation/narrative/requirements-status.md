@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (13)
+## Changes pending (15)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -19,10 +19,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-035 | The Corners panel and the corner badges | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
 | R-SKT-036 | A corner that is too large names the largest that fits | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
 | R-SKT-037 | Pick a part's named features to project | 0.2.0 | 0.10.37 | 2026-12-17 | #37 |
+| R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.3 | 0.12.7 | 2026-12-18 | #228 |
+| R-TYPE-001 | The four built-in project types | 0.4.4 | 0.13.0 | 2026-12-14 | #7 |
 | R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
 | R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 
-## Partly implemented (35)
+## Partly implemented (37)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -34,6 +36,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-005 | Revolve a profile | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-007 | Blend two or more profiles with a loft | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
+| R-FEAT-008 | Compute previews fast against cached results | 0.2.0 | 0.2.0 | 2026-12-18 | #31 |
+| R-FEAT-009 | Show a ghost while dragging or typing | 0.2.0 | 0.2.0 | 2026-12-18 | #31 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-006 | Repair a lost or likely reference | 0.10.15 | 0.10.15 | 2026-12-17 | #32 |
@@ -62,7 +66,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (272)
+## Not started (275)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -197,8 +201,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FAB-002 | Reference bodies stay out of everything that is made | — | 0.2.0 |  |  |
 | R-FAB-003 | Export by process | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
-| R-FEAT-008 | Compute previews fast against cached results | — | 0.2.0 |  |  |
-| R-FEAT-009 | Show a ghost while dragging or typing | — | 0.2.0 |  |  |
 | R-FEAT-010 | Fillet edges in groups | — | 0.2.0 |  |  |
 | R-FEAT-011 | Chamfer by distance, two distances or angle | — | 0.2.0 |  |  |
 | R-FEAT-012 | Blend corners smoothly | — | 0.2.0 |  |  |
@@ -295,9 +297,13 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
+| R-SKT-049 | The Dimension tool never places a size twice | — | 0.13.0 |  |  |
+| R-SKT-050 | A hovered rule stands out from the rest of the sketch | — | 0.13.0 |  |  |
+| R-SKT-051 | Sketch on an origin plane without selecting one first | — | 0.13.0 |  |  |
 | R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
+| R-TYPE-017 | Common tools in every project type | — | 0.14.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
 | R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |
 | R-VIEW-007 | Display modes | — | 0.9.0 |  |  |
@@ -306,6 +312,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
 | R-VIEW-011 | Exact measurements between picked geometry | — | 0.3.0 |  |  |
 | R-VIEW-012 | Measure tool | — | 0.3.0 |  |  |
+| R-VIEW-016 | A grid on the ground plane shows the size of things | — | 0.13.0 |  |  |
 | R-WOOD-001 | Lumber and sheet stock with true sizes | — | 0.2.0 |  |  |
 | R-WOOD-002 | Use a stock in a project | — | 0.2.0 |  |  |
 | R-WOOD-003 | Cut a part from stock | — | 0.2.0 |  |  |
@@ -339,7 +346,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (67)
+## Implemented (65)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -395,10 +402,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
-| R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.3 | 0.12.3 | 2026-12-18 | #228 |
-| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.12.2 | 0.12.2 | 2026-12-18 | #229 |
+| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.14.1 | 0.14.1 | 2026-12-18 | #240 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
-| R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |

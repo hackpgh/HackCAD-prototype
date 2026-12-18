@@ -12,8 +12,8 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.14.1 | 2026-12-18 | `REQ.SKT` | As built (#240): a click on a selected sketch's drawing in the 3D view keeps it selected; R-SKT-047 C10 and TC-6 corrected |
 | 0.14.0 | 2026-12-18 | `REQ.TYPE` | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths), not common to every type; Shell stays with 3D print |
-| 0.13.1 | 2026-12-18 | `REQ.SKT` | As built (#240): a click on a selected sketch's drawing in the 3D view keeps it selected; R-SKT-047 C10 and TC-6 corrected |
 | 0.13.0 | 2026-12-18 | `REQ.SKT`, `REQ.TYPE`, `REQ.VIEW` | SRC-38: no second size where the sketch has one, a click on a drawn sketch keeps it selected, a hovered rule stands out, a ground grid in the 3D view, common tools in every type, sketch on a base plane without a selection (#239-#244) |
 | 0.12.7 | 2026-12-18 | `ARCH.1`, `REQ.SKT` | audit (#232): A-BLD-1 hidden inline functions of the kernel, R-SKT-046 C9 and TC-6; specification suspects settled |
 | 0.12.6 | 2026-12-18 | `REQ.SKT` | As built (#220): every clash that names its rules offers a way out; 3/24 offers two |

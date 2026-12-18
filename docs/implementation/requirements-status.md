@@ -303,7 +303,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
-| R-TYPE-017 | Common tools in every project type | — | 0.13.0 |  |  |
+| R-TYPE-017 | Common tools in every project type | — | 0.14.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
 | R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |
 | R-VIEW-007 | Display modes | — | 0.9.0 |  |  |
@@ -402,7 +402,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
-| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.13.1 | 0.13.1 | 2026-12-18 | #240 |
+| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.14.1 | 0.14.1 | 2026-12-18 | #240 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |

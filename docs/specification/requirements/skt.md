@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.13.1
+spec_version: 0.14.1
 status: draft
 updated: 2026-12-18
 page_id: REQ.SKT
@@ -1133,7 +1133,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
-| 0.13.1 | 2026-12-18 | as built (#240): the bare rectangle yields to anything of a body the view would pick, a face or an edge or vertex within 6 px (C10); TC-6 clicks Sketch 3's rectangle beside and behind the box, as Sketch 2's lies wholly on its face |
+| 0.14.1 | 2026-12-18 | as built (#240): the bare rectangle yields to anything of a body the view would pick, a face or an edge or vertex within 6 px (C10); TC-6 clicks Sketch 3's rectangle beside and behind the box, as Sketch 2's lies wholly on its face |
 | 0.13.0 | 2026-12-18 | SRC-38 (#240): a click on the drawn sketch keeps it selected (C10-C12, C8 empty space), TC-6; New R-SKT-049: The Dimension tool never places a size twice; New R-SKT-050: A hovered rule stands out from the rest of the sketch; New R-SKT-051: Sketch on an origin plane without selecting one first |
 | 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.12.6 | 2026-12-18 | as built (#220): a clash that names its rules and finds no way out tries each rule alone again with the patient solver; 3/24 offers two ways and wishes::NO_WAY is empty |
