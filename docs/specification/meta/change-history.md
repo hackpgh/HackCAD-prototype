@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.12.3 | 2026-12-18 | `REQ.SKT` | R-SKT-046 as built (#228): what a closed curve and a taken-over shape count by; TC-3, TC-5 and V1 start where every mark is drawn |
 | 0.12.2 | 2026-12-18 | `REQ.SKT` | R-SKT-047 as built: Shift+click in either list, at most two sketches drawn, the label under the lowest corner with the face in the core's words (#229) |
 | 0.12.1 | 2026-12-17 | `REQ.SKT` | As built (#230): bodies switch in a sketch — C6 and S10 also show the bodies for Pick a new source and a new face for a lost face; TC Givens as built; E13 off has no frame or fill |
 | 0.12.0 | 2026-12-17 | `REQ.HIST`, `REQ.TYPE` | The picture buttons are named for what they show: Hide/Show tool pictures on the toolbar, Hide/Show step pictures on the history bar (developer's decision); a low window hides the step pictures and their button, as built (R-HIST-011 C8, SCR-MODEL-02 E7) (#38) |

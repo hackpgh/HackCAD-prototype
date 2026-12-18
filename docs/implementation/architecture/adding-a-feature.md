@@ -21,8 +21,8 @@ first).
   `tests/shell/screens/*.cpp`, which is found by a glob ([Screens and mockups](screens.md)).
 - The two checks that every new file passes without being asked: `lint` (clang-tidy; skipped without it) and `build.portable_names`, which refuses a
   function named like one of POSIX or Windows (`write`, `open`, `index`, `near`, ...); see [Build and libraries](build.md#tests).
-- Not a check, but the compiler says it less clearly: in the shell and its tests `slots`, `signals` and `emit` are Qt's words, and `near` is a word of
-  Windows, so none of them can name a variable; a fixture that derives from `Drawn` must not name a member `tool()` or `at()`, which hide its own.
+- Not a check, but the compiler says it less clearly: in the shell and its tests `slots`, `signals` and `emit` are Qt's words, and `near`, `far`,
+  `small` and `interface` are macros of Windows headers (`cmake/portability_prelude.h` defines them on the other platforms too), so none of them can name a variable or a function; a fixture that derives from `Drawn` must not name a member `tool()` or `at()`, which hide its own.
 - A `FloatingCard` that watches another widget (the view, to follow its size) returns false for that widget before it calls
   `FloatingCard::eventFilter`, which takes the arrow keys for the card's buttons: else Alt+Up no longer moves a size label in the view
   (`viewport_dimension_test` finds it).
@@ -131,6 +131,11 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
    (a sketch is `Kind::body` with the sketch's ID) must be kept by `Viewport`'s `bodiesChanged` handler, which otherwise drops what
    the new scene does not hold (`isSketch()` there). The model tree and the Sketches tab mark the one selection in both lists
    (`ModelTree::showSelection()`).
+   Something drawn in the view that gives way when there is no room for it (the marks of a sketch, #228) decides it where it is laid out, keeps its
+   thresholds as named constants in one header (`markRoom` in `mark_room.h`, in pixels at 100 %, through `scaled()`), and says how much it left out
+   with a signal sent after the picture; the label in a bar that shows it listens through a queued connection, since the picture is drawn while Qt
+   paints. A test reads it after `layOut()`, and a screen state that shows such a label waits for it to come (`small on screen` in
+   `tests/shell/screens/sketch.cpp`).
    A choice that follows another until the member makes it (pictures follow guided mode) reads `m_profile.value(NAME, other)` and always stores what was
    chosen: `ProfileStore::value()` gives the fallback also when the stored value has another type, so a fallback of `QJsonValue::Undefined` never sees one.
    A test that reads which children of a scroll area are in sight sends the posted `LayoutRequest` first (`Timeline::settle()`): the area sizes its widget
@@ -157,3 +162,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | 11 | 2026-12-17 | As built (#38), from the picture toolbar: a new tool needs a `brief` and a picture, or it stays in the waiting list of `picture_toolbar_test` |
 | 12 | 2026-12-17 | As built (#230), from the bodies switch: a switch that leaves something out of the view hides it in `Viewport::scene()`, and a tool that picks from it shows it again |
 | 13 | 2026-12-18 | As built (#229), from the sketch in place: something without a body that is shown in addition is a `ViewLayer`, not part of `scene()`; the layer budget; a selection item that is not a body survives a rebuild |
+| 14 | 2026-12-18 | As built (#228), from the marks that give way: thresholds in one header, a count sent after the picture, `far`, `small` and `interface` cannot be names |

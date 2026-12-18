@@ -59,7 +59,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (276)
+## Not started (275)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -295,7 +295,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
-| R-SKT-046 | Marks and size labels give way where the sketch is too small to read | — | 0.11.0 |  |  |
 | R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
@@ -340,7 +339,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (66)
+## Implemented (67)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -396,6 +395,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
+| R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.3 | 0.12.3 | 2026-12-18 | #228 |
 | R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.12.2 | 0.12.2 | 2026-12-18 | #229 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |

@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.12.2
+spec_version: 0.12.3
 status: draft
 updated: 2026-12-18
 page_id: REQ.SKT
@@ -1014,13 +1014,13 @@ If one side cannot be built, for example because the cut would break through, th
 
 **Requires:** R-SKT-018, R-SKT-032
 
-**Requirement.** When a sketch is zoomed out, its marks give way rather than pile up. A rule's glyph is left out while the shortest curve it ties is under 36 px on screen, and a dimension while what it measures is under 24 px. They come back at 40 px and 28 px, a little later than they went, so a mark at the edge does not flicker while zooming. No glyph is drawn over another glyph or a label; one that finds no free place near its geometry is left out. The marks of a conflict, and those of the shapes the member selects or points at, always stay. The hint bar says how many marks are left out.
+**Requirement.** When a sketch is zoomed out, its marks give way rather than pile up. A rule's glyph is left out while the shortest curve it ties is under 36 px on screen (a circle counts by its diameter), and a dimension while what it measures is under 24 px. They come back at 40 px and 28 px, a little later than they went, so a mark at the edge does not flicker while zooming. No glyph is drawn over another glyph or a label; one that finds no free place near its geometry is left out. The marks of a conflict, and those of the shapes the member selects or points at, always stay. The hint bar says how many marks are left out.
 
 Leaving a mark out is only drawing: the rules, the marks hidden in the rule list and the member's filter stay as they are. The filter of R-SKT-018 comes first, and only what it shows is thinned out and counted.
 
 **Rationale.** The developer saw the marks of a zoomed-out sketch overlap into a heap (SRC-37). A mark beside a curve shorter than two marks cannot say which curve it belongs to, and a label longer than what it measures cannot be read beside it; those are the thresholds. Selecting a shape is the way to see its marks without zooming.
 
-**Verification.** A sketch of 40 rules is zoomed out from 1:1 until it is about 150 px across and in again; at each step the drawn marks are counted and checked for overlaps, and the rules are compared with those before.
+**Verification.** A sketch of 40 rules is zoomed out from where every mark is drawn until it is about 150 px across and in again; at each step the drawn marks are counted and checked for overlaps, and the rules are compared with those before.
 
 - TC-1 (Qt Test): Glyphs of short curves give way.
 - TC-2 (Qt Test): Short dimensions give way.
@@ -1072,9 +1072,9 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.3 | 2026-12-18 | as built (#228): a closed curve counts by its widest extent on screen, a taken-over shape's mark by that shape, a rule that ties no curve does not give way by C1; TC-3, TC-5 and V1 start where every mark is drawn (5 px/mm for the test sketch) and TC-5 checks the count of one |
 | 0.12.2 | 2026-12-18 | as built (#229): Shift+click adds or takes out a sketch in either list, marked in both; at most two selected sketches are drawn (11 of the view's 24 layers each); the label is centred under the lowest corner and names the face in the core's words, such as Side 1 |
 | 0.12.1 | 2026-12-17 | as built (#230): C6, S10 and the TC Givens as built — Pick a new source and picking a new face for a lost face also show the bodies; Sketch 1 is a rectangle on the Top plane that the extrude uses, the projecting tests use Sketch 2 drawn after it; E13 off has no frame or fill under the pointer |
-| 0.11.0 | 2026-12-17 | New R-SKT-046: Marks and size labels give way where the sketch is too small to read |
 | 0.10.37 | 2026-12-17 | as built (#37): TC-1 uses parts made in the project with named cuts (no library parts yet, C1 not verified); C8 for what is not listed, verified by TC-2 |
 | 0.10.36 | 2026-12-17 | as built (#26): a group is one radius dimension and equal rules, a chamfer measured on a construction arc; one rule row per group, also for a chamfer; badges only while the shape is selected and no tool is on; colours after A and B; the refusal is said under the field; Own value offered beside Make equal; the panel above the rules |
 | 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |
@@ -1095,8 +1095,8 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.2 | 2026-12-18 | as built (#229): Shift+click adds or takes out a sketch in either list, marked in both; at most two selected sketches are drawn (11 of the view's 24 layers each); the label is centred under the lowest corner and names the face in the core's words, such as Side 1 |
 | 0.12.1 | 2026-12-17 | as built (#230): C6, S10 and the TC Givens as built — Pick a new source and picking a new face for a lost face also show the bodies; Sketch 1 is a rectangle on the Top plane that the extrude uses, the projecting tests use Sketch 2 drawn after it; E13 off has no frame or fill under the pointer |
-| 0.11.0 | 2026-12-17 | New R-SKT-046: Marks and size labels give way where the sketch is too small to read |
 | 0.10.37 | 2026-12-17 | as built (#37): TC-1 uses parts made in the project with named cuts (no library parts yet, C1 not verified); C8 for what is not listed, verified by TC-2 |
 | 0.10.36 | 2026-12-17 | as built (#26): a group is one radius dimension and equal rules, a chamfer measured on a construction arc; one rule row per group, also for a chamfer; badges only while the shape is selected and no tool is on; colours after A and B; the refusal is said under the field; Own value offered beside Make equal; the panel above the rules |
 | 0.10.34 | 2026-12-17 | as built (#25): the Guided · Standard switch in the hint bar under the view, following guided mode until chosen; the lines in the colour of defined sketch lines at 70 %; labels beside upright lines 4 px clear; the tests in Qt Test on the sketches they build |

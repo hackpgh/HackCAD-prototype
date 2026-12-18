@@ -5,7 +5,7 @@ title: Rules of a sketch
 # Rules of a sketch
 
 How a sketch says what is still free, how its rules are read out in words and marked in the view, and how a member adds and removes them. It realizes part of A-SOLV-1,
-A-DOC-1 and A-UI-1, implements R-SKT-015 to R-SKT-025 (R-SKT-015 together with [Sketches on planes and faces](sketches.md)), and builds SCR-SKETCH-02, DLG-SKETCH-02, DLG-SKETCH-03 and E5 to E8 and I6 of SCR-SKETCH-01.
+A-DOC-1 and A-UI-1, implements R-SKT-015 to R-SKT-025 (R-SKT-015 together with [Sketches on planes and faces](sketches.md)) and R-SKT-046, and builds SCR-SKETCH-02, DLG-SKETCH-02, DLG-SKETCH-03 and E5 to E8, E14, S9 and I6 of SCR-SKETCH-01.
 The rules that a shape gets while it is drawn are on [Drawing in a sketch](sketch-drawing.md#rules-that-are-added-by-themselves).
 
 ## Everything goes through SketchRules
@@ -50,7 +50,8 @@ The marks and the list do not know each other. Both light and choose a row in `S
 | `src/shell/sketch_clash_card.h` | `SketchClashCard`: the card itself, DLG-SKETCH-03 |
 | `src/shell/place_beside.h` | `placeBeside()`: where a frame over the view covers nothing. For the card and for the fields of `SketchValues` |
 | `src/shell/sketch_rule_kinds.h` | The table of rules for menu, picker, keys and hints |
-| `src/shell/mark_toggle.h` | Show all, Show dimensions, Show none |
+| `src/shell/mark_toggle.h` | Show all, Show dimensions, Show none; `HiddenMarks`, the count of marks left out at this zoom (E14) |
+| `src/shell/mark_room.h` | `markRoom`: the thresholds of R-SKT-046; `MarkRoom`, which remembers what is out; how long a rule's curves and a dimension's span are on screen |
 
 ## Sizes with names
 
@@ -209,6 +210,46 @@ Shift+T is Tangent. Trim with Shift therefore needs T first, then Shift.
 - The marks of rules that disagree are shown whatever the filter and the eye say.
 - A click on a mark takes the selection away, so that the list has all rules and scrolls to this one.
 
+### When the sketch is small on screen
+
+Zoomed out, the marks give way instead of piling up (R-SKT-046, SCR-SKETCH-01 S9). `SketchMarks::layOut()` decides it each time it lays the marks
+out, after the filter and the eye: what they leave out is neither drawn nor counted.
+
+- **The thresholds** are in one place, `markRoom` in `src/shell/mark_room.h`, in pixels at 100 % and grown with the interface scale (`scaled()`):
+  a glyph goes below 36 px (`GLYPH_GOES`) and comes back at 40 px (`GLYPH_COMES`); a dimension, with its lines and arrows, goes below 24 px
+  (`SIZE_GOES`) and comes back at 28 px (`SIZE_COMES`); a glyph stands at most `REACH` = 2 glyph boxes (2 × 18 px) from its place. The developer
+  may tune them there; nothing else has these numbers.
+- **What is measured.** For a glyph, the shortest curve its rule ties (`shortestCurve()`): an open curve by its length on screen, a closed one
+  (circle, ellipse, closed outline) by its widest extent, a named point by its own curve, a point shape by the shortest open curve that ends there.
+  A rule that ties no curve never goes by length. The mark of a shape taken over from elsewhere counts by that shape. For a dimension, the span it
+  measures (`measuredOnScreen()`): a distance along its direction, a radius or diameter by the diameter, an angle by its shorter line (a side
+  without a line, as the level an angle is measured from, does not count), an arc by its length.
+- **Between the two thresholds** a mark stays as it was: `MarkRoom` keeps the keys that are out (`g:` rule, `s:` dimension, `l:` linked shape)
+  and forgets those not asked in a layout (filtered out) and all of them when another sketch opens.
+- **No glyph over another** (C4): `placeSigns()` in `sketch_glyphs.cpp` places the marks that stay first, as before (they slide right past
+  others without a limit), then tries each glyph that may give way right and left of its place, above and below, sliding away from it while it
+  is within reach; one that finds no free place is left out. A centred mark that may give way (the letter of an equal set) is left out where it
+  would cover another.
+- **What always stays** (C5): marks of rules in conflict and lit ones (`toneOf()` not plain), a mark being dragged, warnings and broken links,
+  the size the Dimension tool asks for, and the marks of rules on a shape that is selected or under the pointer: `SketchHelpers` gives
+  `SketchMarks::setHeld()` a function that asks `SketchPicks` (`hovered()`, `items()`).
+- **The count** is `hidden()`; `SketchMarks` sends `hiddenChanged(count)` after a picture in which it changed, and `SketchPart` passes it, queued,
+  to `HiddenMarks`, a `ShortLabel` left of the mark filter in the hint bar: "1 mark hidden at this zoom" or "N marks hidden at this zoom", tooltip
+  "Zoom in to see them, or select a shape to see its marks", its accessible name its text. Where the hint bar has no room for the words (at
+  175 % in the smallest window the mark filter lost room to them) it says "N hidden" (`shownWords()`; `minimumSizeHint()` is that width) and the
+  tooltip starts with the words (SCR-SKETCH-01 E14 as built, design 0.10.4). It is hidden while nothing is left out and outside a sketch.
+  Nothing of the project or of the member's settings changes (C7).
+- **Older tests whose shapes are small** were changed as built, since their marks now give way at the zoom they used: `viewport_rules_test`
+  oneMarkPerRule draws its second equal set as circles of 10 mm (40 px at its 4 px/mm) instead of 8 mm; `viewport_dimension_test`
+  aSlotWhileItIsDrawn zooms in by 1.5 before it reads the sizes (the 3/4 in width of the slot is 17 px on the whole sheet);
+  `viewport_names_test` oneParameterForSeveral looks at its 3.4 mm holes at 8 px/mm (14 px across at 4 px/mm). `appearance_test` leaves the count,
+  and the width of the hint beside it, out of the comparison of a window whose scale changed with one opened at that scale: whether marks
+  give way goes with the camera and with the sizes before.
+
+With the five rectangles of `viewport_marks_zoom_test` (40 rules, 186 mm long, shortest side 8 mm), measured on the Mac: at 5 px/mm all 38 glyphs
+and 2 sizes are drawn; 4 and 3 px/mm leave out 6; 2 px/mm 14; 1.5 px/mm 22; 1.2 px/mm 27; 1 px/mm 29; at 150 px across (0.81 px/mm) 37 of 40,
+with 2 glyphs and one size still drawn.
+
 ## Large sketches
 
 With 200 shapes, `rows()` takes under a millisecond and the states with sentence and directions about 42 ms on an Apple M-series Mac in a release build, and Lock position of everything 0.2 to 0.6 s. A drag step of the whole window took 8.5 to 8.7 ms (median), with and without arrows. Therefore the rules are read once after a change and never while the pointer moves, and `sketch_fits` runs only
@@ -231,6 +272,7 @@ when it is asked for. `RuleList` gives 60 lines their widgets and makes more whe
 | `viewport_rules_test` | All of it in the window: states and contrast in each theme, the list, the marks, the filters, the keys, the menu, the picker. Needs a graphics device, no display |
 | `sketch_free.*`, `sketch_lock_position.*` in `tests/core/sketch_free_test.cpp` | The sentence from free to defined, several shapes, directions as a whole, Lock position with each kind of shape, undo, the saved form, the time with 200 shapes |
 | `viewport_freedom_test` | Arrows, sentence, hint and Lock position in the window: marks, sides of the view, 200 %, a drag, the cap, keys, one undo, the time. Needs a graphics device, no display |
+| `viewport_marks_zoom_test`, also at 200 % | R-SKT-046: glyphs of short curves and short dimensions give way and come back later (TC-1 also at 200 % interface scale), no glyph over another or far from its place from 5 px/mm out to 150 px across, conflicts, selection and hover stay, the filter goes first, the count in the hint bar and its short form, nothing saved changes. Needs a graphics device, no display |
 | `viewport_sketch_test` | Entering and leaving, also from Pan, Orbit and a tilted view; an empty sketch |
 | `screens_test`, `appearance_test` | SCR-SKETCH-02, DLG-SKETCH-02 and DLG-SKETCH-03 in all their states, at every scale and in every theme |
 

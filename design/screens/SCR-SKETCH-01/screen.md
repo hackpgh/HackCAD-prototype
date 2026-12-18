@@ -2,14 +2,14 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.10.2
-rev: 11
+version: 0.10.4
+rev: 12
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-SKT-3 (E5 E6 E14 S2 S9 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6)]
 satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4, F-SKT-3.AC7, F-SKT-1.AC8]
 source: [SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7, SRC-37]
 maturity: draft
-hash: 688d3c46f134
+hash: 35aacabc07ea
 pins: [definition@0.5.0]
 refs: [DLG-SKETCH-03, SCR-SKETCH-03]
 ---
@@ -27,7 +27,7 @@ E10: Region shading | closed regions | light fill; hovering one thickens its out
 E11: Hint bar | one sentence for the active tool, or how the one selected shape can still move and what of it is not set yet | for example "Click the centre, then drag the long axis"
 E12: From the centre | checkbox in the upper left corner of the canvas, only while Rectangle or Arc is active | the first click is the centre; holding Ctrl does the same
 E13: Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown, with neither while hidden, also under the pointer (a press fills it); tooltip "Hide bodies: see only the sketch" or "Show bodies: see the sketch on the model"; no key, as plain letters start tools in a sketch
-E14: Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks"
+E14: Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks"; where the hint bar has no room for the words it says "14 hidden" and the tooltip starts with the words, so it never takes the room of E6
 S1: state empty: the sketch has no geometry → grid and origin only; the hint bar reads "Pick a tool and draw your first shape"
 S2: state free or defined: while editing → free geometry is blue with open handles, fully defined geometry is ink with solid handles
 S3: state fully defined: nothing can move → all geometry is ink and the status bar reads "Fully defined"
