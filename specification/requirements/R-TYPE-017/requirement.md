@@ -2,20 +2,21 @@
 id: R-TYPE-017
 title: Common tools in every project type
 status: active
-version: 0.13.0
-rev: 0
+version: 0.14.0
+rev: 1
 page: REQ.TYPE
 slot: reqs
 order: 17
-source: [F-TYPE-1.C6, F-TYPE-1.AC6, F-TYPE-1.C4, SRC-38]
+source: [F-TYPE-1.C6, F-TYPE-1.AC6, F-TYPE-1.C4, F-TYPE-1.N1, SRC-38, SRC-39]
 constrained_by: [A-PROF-1, A-UI-1]
 requires: [R-TYPE-001, R-TYPE-006, R-TYPE-007]
 design: [SCR-SHELL-05.E2, SCR-SHELL-05.S4, SCR-SHELL-05.I8, SCR-MODEL-01.E3]
-hash: db4fb12a4aab
+hash: ebb3d11938fc
+refs: [A-PROF-1, A-UI-1, R-TYPE-006]
 ---
 
 C1: A-PROF-1 MUST ship one list of common tools, shared by every project type, as data: `sketch`, `extrude`, `revolve`, `sweep`, `loft`, `edges`, `hole`, `pattern`, `combine` and `measure`, in this order.
-C2: A-PROF-1 MUST list in each built-in type profile only its own tools: woodworking `cut_from_stock`, `joinery`, `arrange`, `exploded_view`; print3d `split`, `shell`, `fits`, `colour`, `orient`, `text`; electronics `board`, `place_part`, `route`, `enclosure`, `design_check`; machining `hole_wizard`, `thread`, `pocket`, `chamfer`, `tolerance`.
+C2: A-PROF-1 MUST list in each built-in type profile only its own tools: woodworking `cut_from_stock`, `joinery`, `arrange`, `exploded_view`, `text`; print3d `split`, `shell`, `fits`, `colour`, `orient`, `text`; electronics `board`, `place_part`, `route`, `enclosure`, `design_check`; machining `hole_wizard`, `thread`, `pocket`, `chamfer`, `tolerance`.
 C3: A-UI-1 MUST offer, in the Model set of the toolbar of every project type while "Show all tools" is off, the common tools first, then the type's own tools, each tool once, of each only those that can use the selection (R-TYPE-006 C3).
 C4: A-UI-1 MUST move the type's own tools into "More ▾", last first, before any common tool, when the toolbar has no room for all of them.
 C5: A-UI-1 MUST begin the All crafts group shown while "Show all tools" is on with the common tools, in the order of C1.

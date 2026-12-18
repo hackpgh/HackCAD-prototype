@@ -242,7 +242,7 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 | `Sketch` | `SketchMode`: the open sketch | Nothing; it draws the shapes and the grid |
 | `SketchPlacement` | [Where a sketch lies](sketches.md#choosing-a-place) | A click that says where a sketch lies, while one is asked for; it lights the face or plane under the pointer below the shapes |
 | `BottomView` | [The view from below](#the-view-from-below) | Nothing; a sketch is drawn over its ghosts |
-| `SketchInPlace` | [A selected sketch](#a-selected-sketch), while no sketch is open | Nothing; it is the lowest |
+| `SketchInPlace` | [A selected sketch](#a-selected-sketch), while no sketch is open | A click or a double-click on the drawing of a selected sketch; it is the lowest |
 | | The view itself | Everything else: the corner, the camera, and selecting in the model |
 
 `Viewport::event()` gives an event to `ViewLayers::take()` before it looks at it itself. The table says who is first; this is what happens with each event:
@@ -288,6 +288,17 @@ its features, bodies or units change:
 A sketch takes 11 of the renderer's 24 layers (one fewer with no closed region), so at most two are drawn at a time. The camera does not move. A sketch
 whose face is lost is drawn where it last lay, labelled "· lost its face".
 
+**Picking the drawing** (C10 to C12, SCR-MODEL-01.I5, #240). `SketchInPlace::drawingAt()` finds the selected sketch under a point, among those
+draw() shows (the selection, at most two, also before the next picture): its curves within 6 units (`curveAt()` of `region_pick`, construction
+lines left out), then its closed regions (`visibleRegionAt()`), then its label, then its rectangle. A face of a body in front of a curve or a region
+wins (`isHiddenAt()` of `region_pick`, which `visibleRegionAt()` also uses); the rectangle counts only where the view's own `pick()` finds nothing of
+a body, so a face, edge or vertex seen through it is still selected. Of two rectangles the nearer one wins.
+
+- `hover()` keeps the sketch under the pointer; `draw()` then draws its curves 3 units wide in the hover colour and lights nothing of the model.
+- `press()` notes whether Shift is held; `click()` then sets the selection to that sketch alone, or with Shift takes it out (`Selection::toggle()`),
+  and the view does not clear it. A click beside the drawing still goes to the model or clears the selection.
+- A double-click (`press()` with `twice`) takes the press and emits `openWanted()`, on the next turn of the event loop; `SketchPart` opens the sketch as for the model tree.
+
 ## Selecting
 
 `pick()` looks for a vertex within 6 units of the desktop, times the [interface scale](window.md#interface-scale), then for an edge, then for a face. Vertices and edges hidden by a face are skipped. An
@@ -330,7 +341,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `view_layer_test` | Nothing. The rules of the [layers](#layers): order, keeping a press, and either side deleted first |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_bodies_test` | A graphics device, no display. The bodies hidden in a sketch (R-SKT-048); a second time at 200 % |
-| `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5); all but TC-1 a second time at 200 % |
+| `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5), and clicks on that drawing (TC-6); TC-2 to TC-5 a second time at 200 % |
 | `viewport_ghost_test` | A graphics device, no display. The ghost and the arrow of the model tools (R-FEAT-009); a second time at 200 % |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
@@ -353,5 +364,5 @@ Without a device the programs that need one are reported as skipped, with the re
 - A-UI-1.K2: meshes are made on the [thread of the core](rebuilding.md), but copied and given to the graphics card on that of the window. A very large body still holds it up for that long.
 - The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. How the names of faces work is on [Names of faces and edges](naming.md).
 - Two bodies with a common face flicker or show either one, because nothing joins them.
-- R-SKT-047: at most two selected sketches are drawn in place at a time (the renderer's 24 layers); a sketch cannot be picked in the view yet, only in the model tree and the Sketches tab.
+- R-SKT-047: at most two selected sketches are drawn in place at a time (the renderer's 24 layers). A sketch that is not selected cannot be picked in the view, only in the model tree and the Sketches tab.
 - Not built: display modes, looks, and stepping through faces with the arrow keys (SCR-SHELL-06.E3, E6 and A1).

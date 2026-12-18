@@ -79,7 +79,7 @@ F-SKT-6 | requirements | active | 0.4.4 r1 | FEAT.SKT | Project model edges and 
 F-SKT-7 | requirements | active | 0.5.1 r1 | FEAT.SKT | Corners panel
 F-SKT-8 | requirements | active | 0.6.0 r3 | FEAT.SKT | Dimensions and dimension styles
 F-SKT-9 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch text
-F-TYPE-1 | requirements | active | 0.6.0 r1 | FEAT.TYPE | Project type at creation, switchable, Show all tools
+F-TYPE-1 | requirements | active | 0.7.0 r2 | FEAT.TYPE | Project type at creation, switchable, Show all tools
 F-TYPE-2 | requirements | active | 0.3.1 r1 | FEAT.TYPE | Type profiles as data files
 F-TYPE-3 | requirements | active | 0.4.0 r1 | FEAT.TYPE | Workspace tabs and tool sets
 F-TYPE-4 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Guided mode

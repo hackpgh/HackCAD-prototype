@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.13.0
+spec_version: 0.14.0
 status: draft
 updated: 2026-12-18
 page_id: REQ.TYPE
@@ -239,7 +239,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 **Rationale.** The developer found Extrude, Sketch, Fillet and Pattern ("repeat") only behind Show all tools in a Woodworking project (SRC-38). Each profile listed its own idea of the basic tools: Revolve, Sweep and Loft were in no woodworking list, and the woodworking tools came first, so in a narrow window the basic tools were the ones moved into More. One shared list puts them in every type in the same place.
 
-**Notes for the builder.** The list lives in the data beside the profiles (for example a `common` key of `tool_sets.json`, or its own file); the profiles drop those IDs. `ToolRegister::tools()` puts the common list before the type's own tools; `groups()` puts it first in All crafts. Tools no issue has built yet (Fillet and chamfer #40, Hole #42, Pattern #43, Combine, Measure #144) stay on the toolbar, greyed, saying they come in a later version (R-TYPE-006). Shell and Text stay with 3D print; Chamfer stays with Machining beside the common Fillet and chamfer.
+**Notes for the builder.** The list lives in the data beside the profiles (for example a `common` key of `tool_sets.json`, or its own file); the profiles drop those IDs. `ToolRegister::tools()` puts the common list before the type's own tools; `groups()` puts it first in All crafts. Tools no issue has built yet (Fillet and chamfer #40, Hole #42, Pattern #43, Combine, Measure #144) stay on the toolbar, greyed, saying they come in a later version (R-TYPE-006). Text belongs to Woodworking, for CNC toolpaths, as well as to 3D print, and is not common to every type; Shell stays with 3D print only (SRC-39). The Text tool is built by #80 (R-SKT-042); until then it shows greyed on the toolbar of both types, saying it comes in a later version (R-TYPE-006), like the other tools not built. Chamfer stays with Machining beside the common Fillet and chamfer.
 
 **Verification.** A new project of each type, with nothing selected, shows the common tools first and then its own; a narrow window moves its own tools into More first.
 
@@ -251,7 +251,8 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 | Version | Date | Change |
 |---|---|---|
-| 0.13.0 | 2026-12-18 | New R-TYPE-017: Common tools in every project type; SRC-38 (#243): a profile lists only its own toolbar tools, not the common ones (C2) |
+| 0.14.0 | 2026-12-18 | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths) as well as 3D print; not common to every type; Shell stays with 3D print |
+| 0.13.0 | 2026-12-18 | SRC-38 (#243): a profile lists only its own toolbar tools, not the common ones (C2) |
 | 0.12.0 | 2026-12-17 | The two picture buttons are named for what they show: Hide/Show tool pictures on the toolbar, Hide/Show step pictures on the history bar; a low window hides the step pictures and their button (developer's decision of 2026-12-17, #38) |
 | 0.11.1 | 2026-12-17 | as built (#38): picture cards 56 x 40 px, the bar 65 px taller (70 px on macOS); compact buttons show the name; hover card under the button; toggle at the right end, hidden below 640 px; sketch bar stays compact; the offer counts the built tools on the bar; a test, not the build, checks pictures and descriptions |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
@@ -263,6 +264,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.13.0 | 2026-12-18 | SRC-38 (#243): a profile lists only its own toolbar tools, not the common ones (C2) |
 | 0.12.0 | 2026-12-17 | The two picture buttons are named for what they show: Hide/Show tool pictures on the toolbar, Hide/Show step pictures on the history bar; a low window hides the step pictures and their button (developer's decision of 2026-12-17, #38) |
 | 0.11.1 | 2026-12-17 | as built (#38): picture cards 56 x 40 px, the bar 65 px taller (70 px on macOS); compact buttons show the name; hover card under the button; toggle at the right end, hidden below 640 px; sketch bar stays compact; the offer counts the built tools on the bar; a test, not the build, checks pictures and descriptions |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |

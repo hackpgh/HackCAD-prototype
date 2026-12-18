@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.13.0
+spec_version: 0.13.1
 status: draft
 updated: 2026-12-18
 page_id: REQ.SKT
@@ -1043,7 +1043,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 **As built (#229).** A sketch in the selection is an item of kind body with the sketch's ID, as the model tree made it already; the view keeps it through a rebuild. The drawing is a layer of the view (`SketchInPlace`), not part of the scene: the plane, the fills, the curves and the three arrows are drawn depth-tested, and the same lines again in dashes at half strength over everything, so where nothing hides them the dashes lie on the solid lines. Each sketch takes 11 of the renderer's 24 layers, so at most two selected sketches are drawn at a time. The face in the label is named in the core's words (`naming::words`), such as "Side 1" or "Top face"; the model tree does not name faces. Sketches still cannot be picked in the view; a click on one fell through to the empty space behind and deselected it, reported as a bug in SRC-38 (#240).
 
-**Picking the drawn sketch (#240).** The drawing answers the pointer like the things of the model: a click on its curves, its filled regions or its label keeps the sketch selected, Shift+click takes it out, a double-click opens it, and hovering draws its curves thicker in the hover colour. The bare plane rectangle takes the pointer only where no body is under it, and a body face in front of the sketch is found first, so the model can still be picked around and in front of a selected sketch. Only a click where nothing is, neither a body nor the drawing, is a click on empty space (C8).
+**Picking the drawn sketch (#240).** The drawing answers the pointer like the things of the model: a click on its curves, its filled regions or its label keeps the sketch selected, Shift+click takes it out, a double-click opens it, and hovering draws its curves thicker in the hover colour. The bare plane rectangle takes the pointer only where nothing of a body is under it (a face, or an edge or vertex within 6 px, as the view would pick it), and a body face in front of the sketch is found first, so the model can still be picked around and in front of a selected sketch. Only a click where nothing is, neither a body nor the drawing, is a click on empty space (C8).
 
 **Verification.** A sketch on the side face of a box is selected from the model tree and from the Sketches tab; the drawn rectangle, curves, arrows and label are read from the view, the camera is compared before and after, and the normal arrow is compared with the direction of an extrude of the sketch.
 
@@ -1133,6 +1133,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
+| 0.13.1 | 2026-12-18 | as built (#240): the bare rectangle yields to anything of a body the view would pick, a face or an edge or vertex within 6 px (C10); TC-6 clicks Sketch 3's rectangle beside and behind the box, as Sketch 2's lies wholly on its face |
 | 0.13.0 | 2026-12-18 | SRC-38 (#240): a click on the drawn sketch keeps it selected (C10-C12, C8 empty space), TC-6; New R-SKT-049: The Dimension tool never places a size twice; New R-SKT-050: A hovered rule stands out from the rest of the sketch; New R-SKT-051: Sketch on an origin plane without selecting one first |
 | 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.12.6 | 2026-12-18 | as built (#220): a clash that names its rules and finds no way out tries each rule alone again with the patient solver; 3/24 offers two ways and wishes::NO_WAY is empty |
@@ -1159,6 +1160,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.13.0 | 2026-12-18 | SRC-38 (#240): a click on the drawn sketch keeps it selected (C10-C12, C8 empty space), TC-6; New R-SKT-049: The Dimension tool never places a size twice; New R-SKT-050: A hovered rule stands out from the rest of the sketch; New R-SKT-051: Sketch on an origin plane without selecting one first |
 | 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.12.6 | 2026-12-18 | as built (#220): a clash that names its rules and finds no way out tries each rule alone again with the patient solver; 3/24 offers two ways and wishes::NO_WAY is empty |
 | 0.12.3 | 2026-12-18 | as built (#228): a closed curve counts by its widest extent on screen, a taken-over shape's mark by that shape, a rule that ties no curve does not give way by C1; TC-3, TC-5 and V1 start where every mark is drawn (5 px/mm for the test sketch) and TC-5 checks the count of one |

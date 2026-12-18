@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.7.0 | 2026-12-18 | `FEAT.TYPE` | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths), not common to every type; Shell stays with 3D print |
 | 0.6.0 | 2026-12-18 | `FEAT.SKT`, `FEAT.TYPE`, `FEAT.VIEW` | SRC-38: no second size where the sketch has one, a click on a drawn sketch keeps it selected, a hovered rule stands out, a ground grid in the 3D view, common tools in every type, sketch on a base plane without a selection (#239-#244) |
 | 0.5.1 | 2026-12-18 | `FEAT.FEAT`, `FEAT.HIST`, `FEAT.SKT`, `FEAT.TYPE` | definition audit: picture toolbar, step pictures, revolve/sweep/loft, drafting styles and corners as built (#232) |
 | 0.5.0 | 2026-12-17 | `FEAT.SKT` | SRC-37: sketch marks give way when small on screen (F-SKT-3); a selected sketch shows where it lies, and bodies can be hidden while sketching (F-SKT-1) |

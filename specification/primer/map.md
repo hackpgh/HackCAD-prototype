@@ -377,7 +377,7 @@ R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow 
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
 R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch shapes both sides of a join
 R-SKT-046 | requirements | active | 0.12.7 r2 | REQ.SKT | Marks and size labels give way where the sketch is too small to read
-R-SKT-047 | requirements | active | 0.13.0 r2 | REQ.SKT | A selected sketch is drawn in place in the 3D view
+R-SKT-047 | requirements | active | 0.13.1 r3 | REQ.SKT | A selected sketch is drawn in place in the 3D view
 R-SKT-048 | requirements | active | 0.12.1 r1 | REQ.SKT | Bodies can be hidden while a sketch is open
 R-SKT-049 | requirements | active | 0.13.0 r0 | REQ.SKT | The Dimension tool never places a size twice
 R-SKT-050 | requirements | active | 0.13.0 r0 | REQ.SKT | A hovered rule stands out from the rest of the sketch
@@ -398,7 +398,7 @@ R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
 R-TYPE-015 | requirements | active | 0.8.9 r1 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
-R-TYPE-017 | requirements | active | 0.13.0 r0 | REQ.TYPE | Common tools in every project type
+R-TYPE-017 | requirements | active | 0.14.0 r1 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.9.0 r5 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.4.3 r1 | REQ.VIEW | Highlight and select
