@@ -43,13 +43,15 @@ flowchart TD
 | `type_chip.h`, `library_rail.h` | `TypeChip`: the project type button and its menu, with "Show all tools" and "Tool sets…". `LibraryRail`: the shelves of the type or tool set |
 | `workspace_mode.h`, `workspace_mode.cpp` | `WorkspaceMode`, the [interface of a mode](#modes), and `WorkspaceModes`, the list that the frame and the window ask |
 | `workspace_modes.cpp` | `buildModes()`: the one place that lists the modes of the window, one line each |
+| `sketch_in_place.h`, `bodies_button.h` | The sketch that is selected and shown in the 3D view, and the switch for the bodies while a sketch is open: [3D view](viewport.md) |
 | `sketch_part.h`, `parameters_mode.h` | The modes that exist: the sketch (with its bar, banner, marks and rule list) and the parameters panel |
 | `model_selection_mode.h` | `ModelSelectionMode`: what the hint and the properties say when no other mode does, the active tool and the selection. It joins last and stays last |
 | `side_panel.h` | `PanelArea`: the panels, their widths, and the rails below 1440 px |
 | `model_tree.h` | The model tree. It shows and changes the selection |
 | `timeline.h`, `history_mode.h` | The history timeline, and the mode that gives its hint: [The history of a part](history.md) |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
-| `tool_button.h` | A button for a tool, and the header of a group |
+| `tool_button.h`, `tool_card.h`, `picture_toggle.h`, `picture_offer.h` | A button for a tool, and the header of a group; the hover card of a tool; the button that shows or hides the pictures; the one offer to hide them ([Pictures on the toolbar](#pictures-on-the-toolbar-38)) |
+| `extrude_mode.h`, `shape_mode.h` and their panels | The modes of Extrude, Push-pull, Revolve, Sweep and Loft: [Extrude, Revolve, Sweep and Loft](model-tools.md) |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
 | `sketch_tools.h`, `sketch_shape.h`, `sketch_values.h`, `sketch_glyphs.h`, `sketch_picks.h` | [Drawing in a sketch](sketch-drawing.md): the tools, the fields, the signs of rules, selecting and dragging |
 | `sketch_rules.h`, `sketch_rule_kinds.h`, `sketch_marks.h`, `sketch_sizes.h`, `sketch_constrain.h`, `rule_list.h`, `rule_picker.h`, `mark_toggle.h` | [Rules of a sketch](sketch-rules.md): the list, the marks and their filter, the picker |

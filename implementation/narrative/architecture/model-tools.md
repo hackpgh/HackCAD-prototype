@@ -1,0 +1,82 @@
+---
+title: Extrude, Revolve, Sweep and Loft
+---
+
+# Extrude, Revolve, Sweep and Loft
+
+How the four tools that make a body from sketches work in the window and in the core, as the code on `main` is built (#29 for Extrude and
+Push-pull, #30 for Revolve, Sweep and Loft). It realizes the shell part of A-UI-1 and the commands of A-DOC-1 for these steps, and implements
+R-FEAT-004 (the offer to take the matching regions too), R-FEAT-005 (Revolve), R-FEAT-006 (Sweep, also along a curved face) and R-FEAT-007 (Loft)
+on the screens SCR-MODEL-05 (Extrude, Push-pull) and SCR-MODEL-13 (Revolve, Sweep, Loft). The solid itself comes from the
+[kernel adapter](kernel.md); the step is rebuilt as [Rebuilding the model](rebuilding.md) says.
+
+## From a click to a step
+
+```mermaid
+flowchart TD
+  pick["Click in the 3D view<br/><small>region_pick.h: a region, a curve, a face</small>"] --> mode["ExtrudeMode or ShapeMode<br/><small>a WorkspaceMode and a ViewLayer</small>"]
+  mode --> panel["ExtrudePanel or ShapePanel<br/><small>fields in the properties</small>"]
+  mode --> ghost["The ghost<br/><small>shape_ghost.h, ghosts of the view</small>"]
+  panel -->|"Enter or OK: arguments()"| cmd["add_extrude, add_push_pull,<br/>add_revolve, add_sweep, add_loft"]
+  cmd --> doc["core::Document<br/><small>one step in the part, at the history bar</small>"]
+  doc --> worker["eval::Worker<br/><small>model_shapes.cpp, kernel</small>"]
+  worker -->|"rebuilt, or the reason it failed"| mode
+```
+
+One undo step per tool run: Enter or OK sends one `add_*` command and selects the new step; Esc or Cancel sends nothing. A step that the core
+takes but the kernel cannot build is taken back once the rebuild has said so, and its reason (with the advice of the error) stands in the
+panel (S3 of SCR-MODEL-05, S3 of SCR-MODEL-13); the project is as it was.
+
+## In the shell
+
+| File in `src/shell/` | What it does |
+|---|---|
+| `extrude_mode.h` | `ExtrudeMode`: the tool `extrude`, called Push-pull while only flat faces are selected (`ToolWords::onFlatFaces`). Picks closed regions of sketches, or faces of one body; sends `add_extrude` for regions and `add_push_pull` for faces |
+| `extrude_panel.h` | `ExtrudePanel`: what is picked (E1), the distance and "To face" (E2), the direction (E3), where it starts (E4), the taper (E5), the operation (E6), OK and Cancel (E10). It changes nothing in the project; `arguments()` is what the mode sends |
+| `matching_card.h` | `MatchingCard`, a `FloatingCard`: "Select the matching one too?" with Yes and No, beside the pointer, once for each region that has others of its shape in its sketch (R-FEAT-004 C2). It closes when another region is picked, the view is dragged or somebody types (C3) |
+| `shape_mode.h` | `ShapeMode`: one class for the three tools `revolve`, `sweep` and `loft`, told which by its `Kind`. Revolve takes closed regions of one sketch and a line of it as the axis, which it takes by itself when the sketch has one construction line (R-FEAT-005 TC-4). Sweep takes a closed region, or a circle of the diameter in the panel, and connected curves of a sketch as its path. Loft takes two or more regions in the order of the panel's list |
+| `shape_panel.h` | `ShapePanel`: the profile (E1) as a list in loft order, the axis (E2) and the angle (E3) of a revolve, the path (E4), following it or upright (E5), a round profile (E7), the operation (E9), OK and Cancel. It is a panel of one of three kinds, and names its parts for the screen check only while it is shown |
+| `shape_ghost.h` | The thin lines of the ghost of a revolve (the profile at its start, end and every 90° between, and the paths of some points) and of a loft, and what they tell before the step is added: whether a profile lies across its axis (S2, shown red) and whether a loft folds back on itself. It knows nothing of windows |
+| `region_pick.h` | What the four modes share: the region of a sketch under the pointer (the smallest where sketches lie over each other), the face of the model in front of it, the curve of a sketch near it, and the construction lines |
+
+The hint bar asks for what is still missing (S1), in the words of `ShapeMode::needs()`, and ends "Enter adds the step · Esc cancels". Each panel
+opens over the view when the window is narrow, as [Window and projects](window.md#to-build-a-tool) describes. Both modes are listed once in
+`buildModes()`.
+
+## In the core
+
+| File in `src/core/` | What it does |
+|---|---|
+| `features/extrude_commands.cpp` | `add_extrude`, `edit_extrude`, `add_push_pull`, `edit_push_pull`; the module `extrude`, with the views `face_name` and `matching_regions` (`extrude_views.cpp`) |
+| `features/shape_commands.cpp` | The module `shapes`: `add_revolve`, `edit_revolve`, `add_sweep`, `edit_sweep`, `add_loft`, `edit_loft`. Each adds a feature `revolve-N`, `sweep-N` or `loft-N` at the history bar, takes its settings as formulas where they are lengths, and refuses a revolve without a sketch and regions, a sweep with both or neither of a profile and a `diameter`, or without a path, and a loft of fewer than two profiles. A sweep that follows a face (`followFace`) says it needs the bodies |
+| `eval/steps.cpp` | The three entries in `registry()`, each at version 1: `revolve` and `loft` state no sizes, `sweep` states `diameter`; all three are placed like an extrude (`place_extrude`) |
+| `eval/model_shape_reads.cpp` | `read_revolve`, `read_sweep` and `read_loft`: what `plan_of()` takes from the feature and the model besides the sizes: the planes of the sketches, the curves of a path or guide as Bézier pieces, the face a sweep follows (with its body in `uses`), the operation and its body. It evaluates no shape |
+| `eval/model_shapes.cpp` | `revolve`, `sweep` and `loft`: the kernel call for each, each region made on its own, named and joined, then joined, cut or intersected onto the body of the operation |
+| `kernel/revolve.cpp`, `sweep.cpp`, `loft.cpp`, `path.cpp`, `follow.cpp` | The solids ([Kernel adapter](kernel.md#revolve-sweep-and-loft)) |
+
+The settings of a step are in the project file as for any step ([Project files and recovery](files.md)); `angle` (degrees, 360 for a full turn),
+`upright` (a sweep kept upright instead of following its path), `diameter`, `operation` and, for Extrude, `distance`, `offset`, `taper`,
+`direction`, `reverse` and `toFace` are the arguments of the commands. A length of the list may be a formula ([Parameters and formulas](parameters.md)).
+
+## Tests
+
+| Test | What it holds |
+|---|---|
+| `tests/core/extrude_test.cpp`, `push_pull_test.cpp` | Extrude and Push-pull as functions |
+| `tests/core/revolve_test.cpp`, `sweep_test.cpp`, `loft_test.cpp` | The kernel operations and their errors; the follow of a face round a corner takes about 1 s, the loft with a guide 0.3 s, the others 0.02 to 0.07 s |
+| `tests/core/shapes_test.cpp` | The six commands: what they add, what they refuse, a revolve that joins a body |
+| `tests/shell/viewport_extrude_test.cpp` | The panel and the mode of SCR-MODEL-05: two regions with a formula, matching slots cut in one step, typing answers no, a step that cannot be built is taken back, Esc leaves the project as it was |
+| `tests/shell/viewport_shape_test.cpp` | SCR-MODEL-13: one construction line is the axis, a profile across the axis is red, a revolve is added, a pipe along two lines, the profiles of a loft are reordered |
+| `tests/shell/screens/model_extrude.cpp`, `model_shapes.cpp` | The screens of SCR-MODEL-05 and SCR-MODEL-13 against their mockups ([Screens and mockups](screens.md)) |
+
+## Known limits
+
+- Revolve, Sweep and Loft take no edge of a body as an axis or a path, and a followed face must start flat ([Kernel adapter](kernel.md#known-limits)).
+- Their toolbar buttons crowd the Model toolbar in a narrow window, where the extra tools go under "More".
+- A sweep along a curved face is the slow one of the four.
+
+## Revision history
+
+| Version | Date | Change |
+|---|---|---|
+| 1 | 2026-12-18 | The page, from the audit of #232, written from the code at `main` |

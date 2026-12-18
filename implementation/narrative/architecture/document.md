@@ -173,7 +173,8 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | Module | Commands | Views | Examples for the tests |
 |---|---|---|---|
 | `project` | `project_commands.cpp`: parts, planes, names, type, units | `queries.cpp`: `project`, `outline` | `tests/core/examples/project.h` |
-| `extrude` | `features/extrude_commands.cpp`: `add_extrude`, `edit_extrude` | none | `tests/core/examples/extrude.h` |
+| `extrude` | `features/extrude_commands.cpp`: `add_extrude`, `edit_extrude`, `add_push_pull`, `edit_push_pull` | `features/extrude_views.cpp`: `face_name`, `matching_regions` | `tests/core/examples/extrude.h` |
+| `shapes` | `features/shape_commands.cpp`: `add_`/`edit_` `revolve`, `sweep`, `loft` ([Extrude, Revolve, Sweep and Loft](model-tools.md)) | none | `tests/core/examples/shapes.h` |
 | `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp`, `attach/named_features.cpp` | `attach/views.cpp`, `attach/named_features.cpp` | `tests/core/examples/attach.h` |
 | `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
 | `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |

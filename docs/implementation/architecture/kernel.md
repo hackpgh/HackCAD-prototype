@@ -43,6 +43,7 @@ flowchart TD
 | `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types |
 | `kernel/retry.h` | Trying an operation again with a wider tolerance |
 | `features/extrude.h` | The extrude feature: inputs and settings in, solid or reason out |
+| `features/shape_commands.h`, `eval/model_shapes.h` | The commands and the steps of Revolve, Sweep and Loft, which call the operations above ([Extrude, Revolve, Sweep and Loft](model-tools.md)) |
 | `bodies.h` | The shape of one body at once, from the cache or computed, for [sketches on faces](sketches.md) and [projected edges](projected-edges.md) |
 | `eval/` | The steps, the cache and the thread ([Rebuilding the model](rebuilding.md)) |
 | `hc_api.cpp` | The C interface: keeps exceptions in, packs meshes |

@@ -9,6 +9,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Document store and C interface](architecture/document.md)
 - [Project files and recovery](architecture/files.md)
 - [Kernel adapter](architecture/kernel.md)
+- [Extrude, Revolve, Sweep and Loft](architecture/model-tools.md)
 - [Parameters and formulas](architecture/parameters.md)
 - [Sketch solver](architecture/sketch-solver.md)
 - [Sketches on planes and faces](architecture/sketches.md)
@@ -56,3 +57,8 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
   **`build.header_self_contained` failed** because the clone was under `/tmp`, which on a Mac is a link to `/private/tmp`: the test names the headers by their real
   path and the generated checks by the path that CMake was given, so it finds no check for any header. It passed in a clone at a real path (tried under `/private/tmp`).
   Fixed in #227: the test compares real paths on both sides, so a clone behind a link passes.
+- Followed again on 18 December 2026 in a new clone of `main` (after #38), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named the missing
+  libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but without Ninja on the `PATH` it stopped as the line about Ninja says. With `VCPKG_ROOT`,
+  Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`: `cmake --preset mac-arm64` took 4 s, `cmake --build --preset mac-arm64` ran 647 steps in 65 s (the libraries came from
+  vcpkg's cache), and `ctest --preset mac-arm64` ran 714 tests in 593 s: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are
+  skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). Nothing needed correcting.
