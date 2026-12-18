@@ -86,7 +86,6 @@ private:
     void clear();
     void ask(const QString &region, const QPointF &at);
     bool isWaitingForPick() const;
-    std::optional<QJsonObject> faceName(const render::Item &face, QString *why) const;
     void outline();
 
     ExtrudePanel *m_panel;

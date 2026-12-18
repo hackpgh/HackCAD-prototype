@@ -71,6 +71,10 @@ const char *kernel::name(Error error) {
     case Error::too_large: return "too_large";
     case Error::cannot_round: return "cannot_round";
     case Error::blend_failed: return "blend_failed";
+    case Error::bad_count: return "bad_count";
+    case Error::bodies_do_not_touch: return "bodies_do_not_touch";
+    case Error::touches_on_edge_only: return "touches_on_edge_only";
+    case Error::nothing_left: return "nothing_left";
     case Error::kernel_failure: break;
     }
     return "kernel_failure";

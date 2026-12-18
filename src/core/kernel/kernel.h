@@ -46,6 +46,10 @@ enum class Error {
     too_large,            ///< A round or bevel is larger than the room beside its edge; Failure::value is that room.
     cannot_round,         ///< An edge cannot be rounded at a size that fits beside it.
     blend_failed,         ///< The corners where rounds meet cannot be blended, while standard corners can be made.
+    bad_count,            ///< A count of copies that is not a whole number from 0 to 1000, or more than 10000 in all.
+    bodies_do_not_touch,  ///< Bodies that are to be joined do not touch.
+    touches_on_edge_only, ///< Bodies that are to be joined touch only along an edge or at a point.
+    nothing_left,         ///< A cut or an intersection of bodies leaves nothing.
     kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
 };
 

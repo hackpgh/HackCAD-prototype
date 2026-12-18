@@ -11,6 +11,7 @@
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
 #include <QBoxLayout>
+#include <QJsonDocument>
 #include <QSet>
 #include <QWidget>
 
@@ -95,6 +96,19 @@ void ModelOperationMode::end() {
     announce();
 }
 
+std::optional<QJsonObject> ModelOperationMode::faceName(const render::Item &face, QString *why) const {
+    const QJsonObject args{{QStringLiteral("body"), QString::fromStdString(face.body)}, {QStringLiteral("face"), double(face.number)}};
+    const auto text = m_project.query(QStringLiteral("face_name"), QJsonDocument(args).toJson(), why);
+    if (!text)
+        return {};
+    const auto answer = QJsonDocument::fromJson(*text).object();
+    if (!answer[QLatin1String("flat")].toBool()) {
+        *why = tr("This face is not flat. Click a flat one");
+        return {};
+    }
+    return answer[QLatin1String("face")].toObject();
+}
+
 bool ModelOperationMode::openOver(bool picked) {
     // In a narrow window the fields are behind the rail: they come over the view once something is picked.
     if (!picked || !m_openProperties(true))
@@ -166,6 +180,7 @@ void ModelOperationMode::finish(const QString &step) {
         for (const auto &feature : part.features)
             if (feature.id == step)
                 name = feature.name;
+    added(step);
     m_said = saying(name);
     QAccessibleAnnouncementEvent event(&m_viewport, m_said);
     QAccessible::updateAccessibility(&event);

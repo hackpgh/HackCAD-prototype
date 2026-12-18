@@ -54,6 +54,9 @@ const Entry ENTRIES[] = {
     {"pattern", QT_TRANSLATE_NOOP("ToolWords", "Repeat something in rows or around a circle"),
      QT_TRANSLATE_NOOP("ToolWords", "Repeat a feature"),
      QT_TRANSLATE_NOOP("ToolWords", "array, repeat, copy, grid, mirror"), Qt::Key_P, "tool-pattern"},
+    {"mirror", QT_TRANSLATE_NOOP("ToolWords", "Makes a matching copy on the other side"), // R-FEAT-019 C6
+     QT_TRANSLATE_NOOP("ToolWords", "Copy to the other side"),
+     QT_TRANSLATE_NOOP("ToolWords", "mirror, flip, symmetry, symmetric, reflect"), 0, "tool-mirror"},
     {"combine", QT_TRANSLATE_NOOP("ToolWords", "Join bodies, or cut one with another"),
      QT_TRANSLATE_NOOP("ToolWords", "Join or cut bodies"),
      QT_TRANSLATE_NOOP("ToolWords", "union, join, subtract, difference, intersect, boolean, merge")},

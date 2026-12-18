@@ -79,7 +79,8 @@ kernel::Result<std::vector<features::Region>> regions_of(const Inputs &inputs, c
     return regions;
 }
 
-/** A path or a guide that references keep under a name, in space. */
+} // namespace
+
 kernel::Result<kernel::Path> path_of(const Inputs &inputs, const std::string &name) {
     const auto plane = plane_at(inputs, name + ".");
     if (!plane)
@@ -89,8 +90,6 @@ kernel::Result<kernel::Path> path_of(const Inputs &inputs, const std::string &na
         return Failure{Error::bad_input, "It has no path."};
     return path;
 }
-
-} // namespace
 
 kernel::Path path_on(const std::string &text, const kernel::Plane &plane) {
     kernel::Path path;

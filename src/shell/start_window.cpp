@@ -219,7 +219,8 @@ void StartWindow::showTitle() {
     setWindowTitle(title);
 }
 
-/** Puts the tools of the chosen set into the Insert menu, also those that cannot use the selection now. The keys of all work. */
+/** Puts the tools of the chosen set into the Insert menu, also those that cannot use the selection now, and with the model's own set
+ * the items of the modes. The keys of all work. */
 void StartWindow::showTools() {
     QList<QAction *> actions, all;
     if (!m_project.isClosed() && m_frame->workspace() == WorkspaceFrame::Model) {
@@ -234,7 +235,8 @@ void StartWindow::showTools() {
             removeAction(action);
         addActions(all);
     }
-    actions << modeItems(QStringLiteral("insertMenu"));
+    if (!m_project.isClosed() && m_frame->workspace() == WorkspaceFrame::Model && m_frame->toolSet().isEmpty())
+        actions << modeItems(QStringLiteral("insertMenu")); // such as "Make this an idler end…": the model's own, not a set's
     if (actions != m_insert->actions()) {
         for (auto *action : m_insert->actions())
             m_insert->removeAction(action); // clear() would delete those that belong to the menu, and these do not

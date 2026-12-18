@@ -6,6 +6,7 @@
 
 #include "core/eval/plan.h"
 #include "core/eval/model_holes.h"
+#include "core/eval/model_patterns.h"
 #include "core/eval/model_rounds.h"
 #include "core/eval/model_shapes.h"
 #include "core/eval/model_steps.h"
@@ -82,6 +83,35 @@ const Registry &registry() {
           .sizes = model_rounds::size_names(),
           .place = &onto_body,
           .read = &model_rounds::read_rounds,
+          .either_way = {}}},
+        {"pattern",
+         {.version = 1,
+          .evaluate = &model_patterns::pattern,
+          .sizes = {"spacing1", "spacing2", "length1", "length2"},
+          .place = &onto_body,
+          .read = &model_patterns::read_pattern,
+          .either_way = {},
+          .numbers = {"count", "count1", "count2", "angle"}}},
+        {"mirror",
+         {.version = 1,
+          .evaluate = &model_patterns::mirror,
+          .sizes = {},
+          .place = &model_patterns::place_mirror,
+          .read = &model_patterns::read_mirror,
+          .either_way = {}}},
+        {"combine",
+         {.version = 1,
+          .evaluate = &model_patterns::combine,
+          .sizes = {},
+          .place = &model_patterns::place_combine,
+          .read = &model_patterns::read_combine,
+          .either_way = {}}},
+        {"idler_end",
+         {.version = 1,
+          .evaluate = &model_patterns::idler_end,
+          .sizes = {"length"},
+          .place = &onto_body,
+          .read = &model_patterns::read_idler_end,
           .either_way = {}}}};
     return types;
 }

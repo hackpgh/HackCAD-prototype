@@ -54,6 +54,25 @@ void add_length(Step &step, const core::Feature &feature, const core::Part &part
     step.values.emplace(name, length);
 }
 
+/** Works out a plain number of a feature, such as a count, whatever it comes to; its step says what it cannot use. */
+void add_number(Step &step, const core::Feature &feature, const core::Part &part, const NamesOf &names_of, const std::string &name) {
+    const auto formula = feature.formulas.find(name);
+    if (formula == feature.formulas.end()) {
+        const auto given = feature.params.find(name);
+        if (given != feature.params.end())
+            if (const auto *number = given->second.as<double>())
+                step.values.emplace(name, *number);
+        return;
+    }
+    const auto value = core::params::field_value(names_of(), part.id, formula->second, Kind::number);
+    if (const auto *problem = std::get_if<core::params::Problem>(&value)) {
+        if (!step.problem)
+            step.problem = kernel::Failure{kernel::Error::bad_input, "The " + name + ": " + problem->reason};
+        return;
+    }
+    step.values.emplace(name, std::get<core::params::Quantity>(value).value);
+}
+
 } // namespace
 
 void own_body(Plan &plan, Step step, std::string_view part) {
@@ -106,6 +125,8 @@ Plan plan_of(const core::Model &model, std::string_view only) {
             for (const auto &name : how.sizes)
                 add_length(step, *feature, *part, names_of, name,
                            std::find(how.either_way.begin(), how.either_way.end(), name) != how.either_way.end());
+            for (const auto &name : how.numbers)
+                add_number(step, *feature, *part, names_of, name);
             if (how.read)
                 how.read(step, *feature, model, plan, part->id);
             how.place(plan, std::move(step), part->id);

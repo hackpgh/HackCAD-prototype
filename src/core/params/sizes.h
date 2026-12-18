@@ -17,14 +17,18 @@
 
 namespace core::params {
 
-/** What the fields of a feature take: an angle for an angle of a sketch, in degrees in formulas, and a length for all others. */
+/** What the fields of a feature take: an angle for an angle of a sketch, in degrees in formulas, a plain number for a count
+ * (eval::StepType::numbers), and a length for all others. */
 class Kinds {
   public:
     explicit Kinds(const Feature &feature);
-    Kind of(std::string_view field) const { return angles_.contains(field) ? Kind::angle : Kind::length; }
+    Kind of(std::string_view field) const {
+        return angles_.contains(field) ? Kind::angle : numbers_.contains(field) ? Kind::number : Kind::length;
+    }
 
   private:
     std::set<std::string, std::less<>> angles_;
+    std::set<std::string, std::less<>> numbers_; ///< The plain numbers that its type states (eval::StepType::numbers).
 };
 
 /** What people call the fields of a feature. */

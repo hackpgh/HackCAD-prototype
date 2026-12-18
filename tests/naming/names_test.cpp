@@ -196,6 +196,22 @@ TEST(names, every_step_names_every_face) {
         {"revolve", {steps::revolve(1, steps::rectangle(0, 0, 10, 20), 90), steps::revolve(2, steps::circle(10, 10, 4), 360, "join")}},
         {"sweep", {plate(), steps::sweep(2, 4, {{"line-1", 10, 20}, {"arc-1", 50, 20, {57.07106781186548, 22.928932188134524}}, {"", 60, 30}}, 10, "join")}},
         {"loft", {steps::loft(1, {{steps::rectangle(-10, -10, 20, 20), 0}, {steps::circle(0, 0, 10), 30}})}},
+        {"mirror", {plate(), steps::hole(2, 20, 20, 10, 3, 4), [] {
+             auto mirrored = steps::picking("mirror", 3, {});
+             mirrored.repeats = {"hole-2"};
+             mirrored.references = {{"plane", "right"}};
+             mirrored.values = {{"offset", 40}};
+             return mirrored;
+         }()}},
+        // A combine with no other body leaves the body as it was; its names when it joins one are in mirror_test.
+        {"combine", {plate(), [] {
+             auto combined = steps::picking("combine", 2, {});
+             combined.references = {{"operation", "join"}};
+             return combined;
+         }()}},
+        {"idler_end", {plate(), steps::hole(2, 40, 20, 10, 11, 10), steps::hole(3, 24.5, 4.5, 10, 1.6, 10),
+                       steps::hole(4, 55.5, 4.5, 10, 1.6, 10), steps::hole(5, 24.5, 35.5, 10, 1.6, 10),
+                       steps::hole(6, 55.5, 35.5, 10, 1.6, 10), steps::picking("idler_end", 7, {})}},
         {"push_pull", {plate(), [] {
              auto pushed = steps::picking("push_pull", 2, {steps::face(TOP, naming::Takes::several)});
              pushed.values = {{"distance", 3}};

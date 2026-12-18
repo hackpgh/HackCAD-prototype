@@ -32,6 +32,13 @@ std::optional<Refusal> delete_part(const Model &before, Model &model, const std:
 std::optional<Refusal> take_formulas(Model &model, std::string_view part, Feature &feature, const json::Value &args,
                                      const std::vector<std::string> &fields, const std::vector<std::string> &either_way = {});
 
+/**
+ * Takes the plain-number settings of a feature that the arguments give as formulas, such as the count of a pattern: refused
+ * only when one is no plain number; what it comes to is for the step to judge. A setting given as a number loses its formula.
+ */
+std::optional<Refusal> take_numbers(const Model &model, std::string_view part, Feature &feature, const json::Value &args,
+                                    const std::vector<std::string> &fields);
+
 /** The arguments of a command or a view after its `create`, and the model with those parameters. */
 struct Begun {
     Model model;

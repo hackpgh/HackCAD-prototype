@@ -34,6 +34,8 @@ class Run {
     const How &how_;
     Results results_;
     std::map<std::string, std::string> off_; ///< Steps that gave nothing, by ID, with that in words.
+    /** Of the body being computed, by the ID of each step that was built: the body before it and after it. */
+    std::map<std::string, std::pair<std::shared_ptr<const Solid>, std::shared_ptr<const Solid>>> done_;
 
     bool stopped() const { return how_.stop && how_.stop->load(); }
 
@@ -156,6 +158,12 @@ class Run {
         Inputs inputs{step, body.get(), {}, std::move(picks), names ? &*names : nullptr};
         for (const auto &other : others.solids)
             inputs.others.push_back(other.get());
+        for (const auto &id : step.repeats) {
+            const auto found = done_.find(id);
+            if (found == done_.end())
+                return kernel::Failure{kernel::Error::lost_reference, "A step that it repeats, " + id + ", is not built before it."};
+            inputs.repeated.emplace_back(found->second.first.get(), found->second.second.get());
+        }
         ++results_.evaluated;
         bool probed = false;
         auto result = run(type->second, inputs, &probed);
@@ -187,13 +195,14 @@ class Run {
 
     /** Computes a body; false when the run was stopped. */
     bool one(const Body &body) {
-        BodyReport report{body.id, body.part, {}, true, {}, {}, {}, {}};
+        BodyReport report{body.id, body.part, {}, true, {}, {}, {}, {}, body.merged_into};
         const auto fail = [&](const std::string &step) {
             if (report.up_to_date)
                 report.failed = step;
             report.up_to_date = false;
         };
         bool waiting = false; // for a step that failed
+        done_.clear();
         std::shared_ptr<const Solid> solid;
         std::optional<Key> key;
         for (const auto &step : body.steps) {
@@ -215,6 +224,7 @@ class Run {
                 Key its;
                 const auto result = made(step, solid, key, others, its, now);
                 if (result) {
+                    done_[step.id] = {solid, *result};
                     solid = *result;
                     key = its;
                     now.tolerance = solid->tolerance;
@@ -243,7 +253,7 @@ class Run {
                 how_.finished(body, now);
             report.steps.push_back(std::move(now));
         }
-        if (!waiting && solid && how_.meshes) {
+        if (!waiting && solid && how_.meshes && body.merged_into.empty()) {
             if (stopped())
                 return false;
             if (const auto mesh = mesh_of(*solid, *key)) {
@@ -301,6 +311,9 @@ Key key_of(const Step &step, const StepType &type, const std::optional<Key> &bod
     hasher.add(static_cast<std::uint64_t>(step.references.size()));
     for (const auto &[name, value] : step.references)
         hasher.add(name).add(value);
+    hasher.add(static_cast<std::uint64_t>(step.repeats.size()));
+    for (const auto &id : step.repeats)
+        hasher.add(id);
     hasher.add(static_cast<std::uint64_t>(body ? 1 : 0));
     if (body)
         hasher.add(*body);
@@ -342,6 +355,10 @@ std::string advice(const kernel::Failure &failure) {
     case Error::too_large: return "Make the size smaller.";
     case Error::cannot_round: return "Use a chamfer instead.";
     case Error::blend_failed: return "Use standard corners.";
+    case Error::bad_count: return "Give a whole number of copies from 0 to 1000.";
+    case Error::bodies_do_not_touch: return "Move the bodies so that they touch, or keep them apart.";
+    case Error::touches_on_edge_only: return "Move the bodies so that they share a face, not only an edge or a corner.";
+    case Error::nothing_left: return "Move the bodies, or choose another way to combine them.";
     case Error::out_of_memory: return "Close other projects or programs, then change a size.";
     case Error::kernel_failure: break;
     }

@@ -8,6 +8,7 @@
 #include "holes.h"
 #include "measure.h"
 #include "params.h"
+#include "patterns.h"
 #include "project.h"
 #include "rounds.h"
 #include "shapes.h"
@@ -17,6 +18,6 @@
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), measure(), rounds(), patterns()}; }
 
 } // namespace examples

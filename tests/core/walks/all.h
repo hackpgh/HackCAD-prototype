@@ -6,6 +6,7 @@
 #include "history.h"
 #include "holes.h"
 #include "params.h"
+#include "patterns.h"
 #include "project.h"
 #include "rounds.h"
 #include "shapes.h"
@@ -16,6 +17,6 @@
 
 namespace walks {
 
-inline std::vector<Walk> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), rounds()}; }
+inline std::vector<Walk> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes(), holes(), rounds(), patterns()}; }
 
 } // namespace walks

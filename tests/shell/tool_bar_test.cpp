@@ -258,7 +258,8 @@ void ToolBarTest::unbuiltToolsSaySo() {
         for (const auto &tool : app.window.tools().tools(set)) {
             const auto *action = app.window.tools().action(tool);
             QVERIFY2(action, qPrintable(tool));
-            QCOMPARE(app.window.tools().isBuilt(tool), QStringList({u"sketch"_s, u"parameters"_s, u"extrude"_s, u"revolve"_s, u"sweep"_s, u"loft"_s, u"measure"_s, u"hole"_s, u"edges"_s, u"chamfer"_s}).contains(tool));
+            QCOMPARE(app.window.tools().isBuilt(tool), QStringList({u"sketch"_s, u"parameters"_s, u"extrude"_s, u"revolve"_s, u"sweep"_s, u"loft"_s, u"measure"_s, u"hole"_s, u"edges"_s, u"chamfer"_s,
+                                                                  u"pattern"_s, u"mirror"_s, u"combine"_s}).contains(tool));
             if (app.window.tools().isBuilt(tool))
                 continue;
             QVERIFY(!action->isEnabled());
@@ -435,7 +436,7 @@ void ToolBarTest::unusableToolsAreReadable() {
                  qPrintable(button->toolTip()));
     }
     QVERIFY(usable > 0);
-    QVERIFY(unusable > 2);
+    QVERIFY(unusable >= 2); // with all tools: Hole and Fillet, which ask for a face or an edge first
 }
 
 // The same names under "More".

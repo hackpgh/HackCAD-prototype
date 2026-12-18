@@ -7,13 +7,13 @@ target_include_directories(crash_child PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(crash_child PRIVATE hackcad_core hackcad_warnings)
 
 add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp core/document_log_test.cpp core/document_walk_test.cpp
-    core/document_work.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
+    core/document_work.h core/walks/all.h core/walks/attach.h core/walks/extrude.h core/walks/history.h core/walks/holes.h core/walks/params.h core/walks/patterns.h core/walks/project.h core/walks/sketch.h core/walks/walk.h
     core/eval_cache_test.cpp core/eval_fixtures.h core/eval_test.cpp core/eval_worker_test.cpp core/extrude_test.cpp core/files_test.cpp core/hc_api_test.cpp
-    core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/history_test.cpp core/step_shapes_test.cpp
+    core/hc_contract.c core/json_test.cpp core/kernel_guard_test.cpp core/kernel_test.cpp core/libraries_test.cpp core/push_pull_test.cpp core/revolve_test.cpp core/thread_test.cpp core/hole_test.cpp core/fillet_test.cpp core/pattern_test.cpp core/mirror_test.cpp core/pattern_work.h core/solids.h core/sweep_test.cpp core/loft_test.cpp core/measure_test.cpp core/measure_view_test.cpp core/shapes_test.cpp core/history_test.cpp core/step_shapes_test.cpp
     core/model_test.cpp core/named_features_test.cpp core/params_deep_test.cpp core/params_scopes_test.cpp core/params_sets_test.cpp core/params_sizes_test.cpp
     core/params_sources_test.cpp core/params_test.cpp core/params_uses_test.cpp core/preview_test.cpp core/preview_work.h core/process.cpp
     core/profiles_test.cpp core/repair_test.cpp core/broken_links.h core/command_work.h core/examples/all.h core/examples/attach.h core/examples/example.h
-    core/examples/extrude.h core/examples/history.h core/examples/holes.h core/examples/measure.h core/examples/params.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
+    core/examples/extrude.h core/examples/history.h core/examples/holes.h core/examples/measure.h core/examples/params.h core/examples/patterns.h core/examples/project.h core/examples/sketch.h core/examples/start.h core/projection_test.cpp core/query_test.cpp core/schema_test.cpp core/session_test.cpp
     core/sketch_dimension_test.cpp core/sketch_drag_test.cpp core/sketch_free_test.cpp core/sketch_freedom_test.cpp core/sketch_regions_test.cpp core/sketch_rules_test.cpp core/sketch_clash_test.cpp
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
     core/sketch_corners_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
@@ -211,6 +211,11 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_hole_test)
     add_test(NAME shell.viewport_hole_test_at_200_percent COMMAND viewport_hole_test)
     hackcad_set_shell_environment(shell.viewport_hole_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_pattern_test shell/graphics.h shell/viewport_fixture.h shell/viewport_pattern_test.cpp)
+    target_link_libraries(viewport_pattern_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_pattern_test)
+    add_test(NAME shell.viewport_pattern_test_at_200_percent COMMAND viewport_pattern_test)
+    hackcad_set_shell_environment(shell.viewport_pattern_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_shape_test shell/graphics.h shell/viewport_fixture.h shell/viewport_shape_test.cpp)
     target_link_libraries(viewport_shape_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_shape_test)
@@ -348,7 +353,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent
         shell.viewport_repair_test shell.viewport_repair_test_at_200_percent shell.viewport_extrude_test
-        shell.viewport_extrude_test_at_200_percent shell.viewport_ghost_test shell.viewport_ghost_test_at_200_percent shell.viewport_fillet_test shell.viewport_fillet_test_at_200_percent shell.viewport_hole_test shell.viewport_hole_test_at_200_percent shell.viewport_measure_test shell.viewport_measure_test_at_200_percent shell.viewport_shape_test shell.viewport_shape_test_at_200_percent shell.viewport_step_views_test shell.viewport_step_views_test_at_200_percent
+        shell.viewport_extrude_test_at_200_percent shell.viewport_ghost_test shell.viewport_ghost_test_at_200_percent shell.viewport_fillet_test shell.viewport_fillet_test_at_200_percent shell.viewport_hole_test shell.viewport_hole_test_at_200_percent shell.viewport_pattern_test shell.viewport_pattern_test_at_200_percent shell.viewport_measure_test shell.viewport_measure_test_at_200_percent shell.viewport_shape_test shell.viewport_shape_test_at_200_percent shell.viewport_step_views_test shell.viewport_step_views_test_at_200_percent
         shell.viewport_bodies_test shell.viewport_bodies_test_at_200_percent shell.viewport_sketch_place_test
         shell.viewport_sketch_place_test_at_200_percent shell.viewport_marks_zoom_test shell.viewport_marks_zoom_test_at_200_percent
         shell.viewport_window_test PROPERTIES

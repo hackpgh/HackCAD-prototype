@@ -83,6 +83,8 @@ Outcome add_step(const Model &before, const json::Value &args, const std::string
         const auto &how = step_type(type);
         refusal = params::take_formulas(result.model, text(args, "part"), feature, args, how.sizes, how.either_way);
         if (!refusal)
+            refusal = params::take_numbers(result.model, text(args, "part"), feature, args, how.numbers);
+        if (!refusal)
             refusal = check(result.model, type, feature.params);
         append(result, i, std::move(feature));
     });
@@ -106,6 +108,8 @@ Outcome edit_step(const Model &before, const json::Value &args, const std::strin
         }
         const auto &how = step_type(type);
         refusal = params::take_formulas(result.model, in, feature, args, how.sizes, how.either_way);
+        if (!refusal)
+            refusal = params::take_numbers(result.model, in, feature, args, how.numbers);
         if (!refusal)
             refusal = check(result.model, type, feature.params);
         features[i] = std::make_shared<const Feature>(std::move(feature));

@@ -363,4 +363,25 @@ std::optional<Refusal> take_formulas(Model &model, std::string_view part, Featur
     return std::nullopt;
 }
 
+std::optional<Refusal> take_numbers(const Model &model, std::string_view part, Feature &feature, const json::Value &args,
+                                    const std::vector<std::string> &fields) {
+    for (const auto &field : fields) {
+        const auto *value = args.member(field);
+        if (!value)
+            continue;
+        const auto *formula = value->as<std::string>();
+        if (!formula) {
+            feature.formulas.erase(field);
+            continue;
+        }
+        json::Value kept{json::Object{{"formula", {*formula}}, {"typed", {std::string("mm")}}}};
+        const auto result = field_value(Names(model), part, kept, Kind::number);
+        if (const auto *problem = std::get_if<Problem>(&result))
+            return Refusal{"`args." + field + "`: " + problem->reason};
+        feature.params[field] = json::Value{std::get<Quantity>(result).value};
+        feature.formulas[field] = std::move(kept);
+    }
+    return std::nullopt;
+}
+
 } // namespace core::params

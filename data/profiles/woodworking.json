@@ -4,7 +4,7 @@
   "summary": "Boards, joinery and cut lists, in inches",
   "templates": ["bookshelf", "box", "bracket"],
   "units": "in_fractions",
-  "toolbar": ["cut_from_stock", "joinery", "arrange", "exploded_view", "sketch", "extrude", "hole", "edges", "pattern", "combine", "measure"],
+  "toolbar": ["cut_from_stock", "joinery", "arrange", "exploded_view", "sketch", "extrude", "hole", "edges", "pattern", "mirror", "combine", "measure"],
   "shelves": ["lumber", "sheet_goods", "hardware"],
   "toolSets": [],
   "drawingTemplate": "woodworking_plan",

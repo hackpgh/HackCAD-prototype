@@ -1,4 +1,10 @@
 chamfer: draw again
+combine: resize
+combine: divide
+combine: merge
+combine: draw again
+combine: reorder
+combine: suppress
 extrude: draw again
 extrude: reorder
 extrude: suppress
@@ -6,6 +12,18 @@ fillet: merge
 fillet: draw again
 hole: merge
 hole: draw again
+idler_end: resize
+idler_end: divide
+idler_end: merge
+idler_end: draw again
+idler_end: reorder
+idler_end: suppress
+mirror: resize
+mirror: divide
+mirror: merge
+mirror: draw again
+mirror: reorder
+mirror: suppress
 pattern: draw again
 push_pull: resize
 push_pull: divide

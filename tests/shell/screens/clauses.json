@@ -421,5 +421,23 @@
       "E9": "Edge badges | group letter beside the middle of each picked edge in the viewport, the edge drawn in the group's colour | drag a badge to move its edge to another group."
     },
     "not_in_mockup": []
+  },
+  "SCR-MODEL-11": {
+    "title": "Pattern, Mirror and Combine",
+    "clauses": {
+      "E1": "Items | the picked body | \"Cell (body)\"; steps are picked through the API only.",
+      "E2": "Kind | Linear, Circular, Along path | changes the fields below; Along path is grey, \"Along path comes in a later version; the API can do it already\".",
+      "E3": "Linear | Direction 1 and 2, each with Count and Spacing | the second direction is off by default.",
+      "E4": "Circular | Axis (X, Y or Z through the origin, Z by default), Count, Angle (360° by default) | equal spacing over the angle.",
+      "E5": "Along path | Path, Count, Keep upright or follow the path | —",
+      "E6": "Spacing | a value, or Fit evenly | with Fit evenly the field becomes Over: the length, from the origin, that the copies share.",
+      "E7": "Merge into one body | tick box | for bodies.",
+      "E8": "Mirror plane | Right, Front or Top plane with an offset, Mid-plane across X, Y or Z of the body, or A flat face | Mirror only.",
+      "E9": "Keep linked | switch, on by default | Mirror only.",
+      "E10": "Combine | Body, Other bodies, Join / Cut / Intersect, Keep the other bodies | Combine only.",
+      "E11": "Make this an idler end… | item of the Insert menu in the Model workspace, on a mirrored copy | asks for the slot length in the panel, default 10 mm.",
+      "E12": "Mirror help | on the tool | the card says \"Copy to the other side\"; the command search says \"Makes a matching copy on the other side\"."
+    },
+    "not_in_mockup": []
   }
 }

@@ -18,6 +18,7 @@ struct Body {
     std::string id;   ///< That of the feature it starts with.
     std::string part; ///< The ID of its part.
     std::vector<Step> steps;
+    std::string merged_into = {}; ///< The body that a step of it was combined into, which it is then part of (R-FEAT-035 C3).
 
     friend bool operator==(const Body &, const Body &) = default;
 };

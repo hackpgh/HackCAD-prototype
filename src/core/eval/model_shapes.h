@@ -39,4 +39,13 @@ void read_loft(Step &step, const core::Feature &feature, const core::Model &mode
 /** Curves in the coordinates of a sketch, as references keep them, put in space on its plane. */
 kernel::Path path_on(const std::string &text, const kernel::Plane &plane);
 
+/** A path or a guide that references keep under a name, in space: on the plane kept under the name and a dot. */
+kernel::Result<kernel::Path> path_of(const Inputs &inputs, const std::string &name);
+
+/**
+ * Takes the path that a feature gives under a name, as `{"sketch", "curves"}`: its curves into references under the name,
+ * where its sketch lies under the name and a dot. False, and a problem, when there is no such sketch.
+ */
+bool take_path(Step &step, const json::Object &params, const core::Model &model, const Plan &plan, const std::string &name);
+
 } // namespace eval::model_shapes

@@ -171,6 +171,19 @@ void read_revolve(Step &step, const core::Feature &feature, const core::Model &m
         step.references["axis"] = json::write(*axis);
 }
 
+bool take_path(Step &step, const json::Object &params, const core::Model &model, const Plan &plan, const std::string &name) {
+    const auto path = params.find(name);
+    const auto *of = path == params.end() ? nullptr : path->second.member("sketch");
+    const auto drawn = drawing_of(step, model, of ? of->as<std::string>() : nullptr);
+    if (!drawn)
+        return false;
+    take_plane_as(step, model, plan, *drawn, name + ".");
+    auto strokes = strokes_json(step, *drawn, path->second.member("curves"));
+    if (strokes.as<json::Array>())
+        step.references[name] = json::write(strokes);
+    return true;
+}
+
 void read_sweep(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part) {
     const auto &params = feature.params;
     if (const auto upright = params.find("upright"); upright != params.end())
@@ -178,15 +191,8 @@ void read_sweep(Step &step, const core::Feature &feature, const core::Model &mod
             step.references["upright"] = "yes";
     if (!params.contains("diameter") && !model_steps::take_drawing_regions(step, feature, model, plan))
         return;
-    const auto path = params.find("path");
-    const auto *of = path == params.end() ? nullptr : path->second.member("sketch");
-    const auto drawn = drawing_of(step, model, of ? of->as<std::string>() : nullptr);
-    if (!drawn)
+    if (!take_path(step, params, model, plan, "path"))
         return;
-    take_plane_as(step, model, plan, *drawn, "path.");
-    auto strokes = strokes_json(step, *drawn, path->second.member("curves"));
-    if (strokes.as<json::Array>())
-        step.references["path"] = json::write(strokes);
     take_face(step, params, plan, "followFace");
     take_operation(step, params, plan, part);
 }

@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "scene.h"
 #include "view_layer.h"
 #include "workspace_mode.h"
 
@@ -72,6 +73,10 @@ protected:
     void drawGhost(render::View &view, const ViewColours &colours) const;
     /** The ghost of the step. */
     const PreviewGhost &ghost() const { return *m_preview; }
+    /** The name of a flat face as the commands take it, `{feature, path}`; nothing, with `why`, when it is not flat or has no name. */
+    std::optional<QJsonObject> faceName(const render::Item &face, QString *why) const;
+    /** The step was added and built, just before the tool ends: what a tool still has to send about it. */
+    virtual void added(const QString &step) { static_cast<void>(step); }
     /** Opens the properties over a narrow window when something is picked; true when it did, so that the fields take the keys. */
     bool openOver(bool picked);
 

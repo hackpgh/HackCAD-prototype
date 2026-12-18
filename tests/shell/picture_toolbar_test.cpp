@@ -117,6 +117,7 @@ private slots:
     void initTestCase() { useTheme(Theme::Light); }
     void defaultsAndChoice();
     void theCardComesAfterHalfASecond();
+    void mirrorSaysWhatItDoes();
     void oneOffer();
     void hidePicturesInTheOffer();
     void noOfferWithoutReason();
@@ -198,6 +199,24 @@ void PictureToolbarTest::theCardComesAfterHalfASecond() {
     App::enter(fillet);
     QTest::qWait(700);
     QVERIFY(!app.strip()->hoverCard() || !app.strip()->hoverCard()->isVisible());
+}
+
+// R-FEAT-019 TC-3, SCR-MODEL-11 E12: resting on Mirror for 600 ms shows its card, which says what it does; the sentence
+// "Makes a matching copy on the other side" is its line in the command search, as built.
+void PictureToolbarTest::mirrorSaysWhatItDoes() {
+    App app;
+    app.settings.setShowsPictures(false);
+    settleLayout();
+    auto *mirror = app.button(u"mirror"_s);
+    QVERIFY(mirror);
+    App::enter(mirror);
+    QTest::qWait(600);
+    QTRY_VERIFY(app.strip()->hoverCard() && app.strip()->hoverCard()->isVisible());
+    auto *card = app.strip()->hoverCard();
+    QCOMPARE(card->property("tool").toString(), u"mirror"_s);
+    QCOMPARE(card->property("brief").toString(), wordsOf(u"mirror"_s).brief);
+    QCOMPARE(wordsOf(u"mirror"_s).line, u"Makes a matching copy on the other side"_s);
+    App::leave(mirror);
 }
 
 // R-TYPE-011 TC-2, C4 and C5: one offer, after the 20th use of the last tool; "Keep them" keeps the cards and ends it for good.
@@ -331,6 +350,8 @@ void PictureToolbarTest::aLowWindowHasNoPictures() {
 // tooltip and for the screen reader, and the window keeps fitting 1280 px (#38: Linux's wider letters).
 void PictureToolbarTest::aCrowdedRowHasTheToggleSmall() {
     App app;
+    app.window.resize(1800, 1000); // 15 tools with their cards (#43 added Mirror) need more than 1600 px for the toggle's words
+    settleLayout();
     auto *toggle = app.find<PictureToggle>(u"SCR-SHELL-05.E5"_s);
     QVERIFY(toggle && toggle->isVisible());
     QVERIFY(!toggle->isCompact());

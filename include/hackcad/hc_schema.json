@@ -10,11 +10,15 @@
       "allOf": [{ "$ref": "#/$defs/envelope" }],
       "oneOf": [
         { "$ref": "#/$defs/command:add_chamfer" },
+        { "$ref": "#/$defs/command:add_combine" },
         { "$ref": "#/$defs/command:add_extrude" },
         { "$ref": "#/$defs/command:add_fillet" },
         { "$ref": "#/$defs/command:add_hole" },
+        { "$ref": "#/$defs/command:add_idler_end" },
         { "$ref": "#/$defs/command:add_loft" },
+        { "$ref": "#/$defs/command:add_mirror" },
         { "$ref": "#/$defs/command:add_parameter" },
+        { "$ref": "#/$defs/command:add_pattern" },
         { "$ref": "#/$defs/command:add_plane" },
         { "$ref": "#/$defs/command:add_push_pull" },
         { "$ref": "#/$defs/command:add_revolve" },
@@ -32,11 +36,15 @@
         { "$ref": "#/$defs/command:drag_sketch" },
         { "$ref": "#/$defs/command:draw_shape" },
         { "$ref": "#/$defs/command:edit_chamfer" },
+        { "$ref": "#/$defs/command:edit_combine" },
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:edit_fillet" },
         { "$ref": "#/$defs/command:edit_hole" },
+        { "$ref": "#/$defs/command:edit_idler_end" },
         { "$ref": "#/$defs/command:edit_loft" },
+        { "$ref": "#/$defs/command:edit_mirror" },
         { "$ref": "#/$defs/command:edit_parameter" },
+        { "$ref": "#/$defs/command:edit_pattern" },
         { "$ref": "#/$defs/command:edit_push_pull" },
         { "$ref": "#/$defs/command:edit_revolve" },
         { "$ref": "#/$defs/command:edit_sketch" },
@@ -52,12 +60,12 @@
         { "$ref": "#/$defs/command:relink_edge" },
         { "$ref": "#/$defs/command:remove_rules" },
         { "$ref": "#/$defs/command:rename_feature" },
-        { "$ref": "#/$defs/command:set_corners" },
         { "$ref": "#/$defs/command:rename_parameter" },
         { "$ref": "#/$defs/command:rename_part" },
         { "$ref": "#/$defs/command:restate_rule" },
         { "$ref": "#/$defs/command:roll_back" },
         { "$ref": "#/$defs/command:set_construction" },
+        { "$ref": "#/$defs/command:set_corners" },
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
         { "$ref": "#/$defs/command:set_type" },
@@ -299,6 +307,213 @@
         "same": { "$ref": "#/$defs/group_letter" },
         "flip": { "type": "boolean" }
       }
+    },
+    "command:add_pattern": {
+      "description": "Adds a pattern (R-FEAT-018): copies of a body or of steps in one or two directions, around an axis or along a path. Its ID is pattern-1, pattern-2 and so on. A count that is not a whole number from 0 to 1000 is refused when it is computed (bad_count); copies that miss the part are left out and the step asks to be looked at.",
+      "properties": {
+        "type": { "const": "add_pattern" },
+        "args": {
+          "type": "object",
+          "required": ["part", "kind"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "items": { "description": "`body` (the default) repeats a whole body; `steps` repeats what `steps` did to their body.", "enum": ["body", "steps"] },
+            "body": { "description": "The body that is repeated, with `items` `body`; by default the last of the part.", "$ref": "#/$defs/id" },
+            "steps": { "description": "The steps that are repeated, with `items` `steps`; all on one body.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "kind": { "description": "Linear in one or two directions, circular around an axis, or along a path (R-FEAT-018 C1).", "enum": ["linear", "circular", "path"] },
+            "direction1": { "description": "Of a linear pattern.", "$ref": "#/$defs/vector" },
+            "count1": { "description": "In direction 1, the original included.", "$ref": "#/$defs/pattern_count" },
+            "spacing1": { "description": "From one copy to the next in direction 1.", "$ref": "#/$defs/length_or_formula" },
+            "fit1": { "description": "Fit evenly: the copies share `length1` from `from1` with equal gaps (C4); `spacing1` is then not used.", "type": "boolean" },
+            "length1": { "description": "The length that the copies fit into, with `fit1`.", "$ref": "#/$defs/length_or_formula" },
+            "from1": { "description": "Where that length starts along direction 1, in mm.", "type": "number" },
+            "direction2": { "description": "A second direction, for a grid; off when not given.", "$ref": "#/$defs/vector" },
+            "count2": { "description": "In direction 2.", "$ref": "#/$defs/pattern_count" },
+            "spacing2": { "description": "From one copy to the next in direction 2.", "$ref": "#/$defs/length_or_formula" },
+            "fit2": { "description": "Fit evenly in direction 2.", "type": "boolean" },
+            "length2": { "description": "The length the copies fit into, with `fit2`.", "$ref": "#/$defs/length_or_formula" },
+            "from2": { "description": "Where that length starts along direction 2, in mm.", "type": "number" },
+            "axis": { "description": "Of a circular pattern: a point on it and its direction; counter-clockwise looking against it.", "type": "object", "required": ["origin", "direction"], "additionalProperties": false, "properties": { "origin": { "$ref": "#/$defs/vector" }, "direction": { "$ref": "#/$defs/vector" } } },
+            "count": { "description": "Of a circular pattern or one along a path, the original included.", "$ref": "#/$defs/pattern_count" },
+            "angle": { "description": "Of a circular pattern, in degrees: 360 (the default) spaces the copies evenly; less puts copies at both ends (C5).", "type": ["number", "string"], "minLength": 1 },
+            "path": { "description": "Lines, arcs and splines of a sketch that meet end to end, in any order.", "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } },
+            "orient": { "description": "Along a path: `upright` (the default) keeps the copies' direction; `follow` turns them with the path.", "enum": ["upright", "follow"] },
+            "merge": { "description": "Joins copies of a body into one where they touch; those that do not stay separate, with a notice (C6).", "type": "boolean" },
+            "skip": { "description": "Copies switched off, by their place such as `3` or `2,1` (C7).", "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    },
+    "command:edit_pattern": {
+      "description": "Changes the settings of a pattern that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_pattern" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "items": { "description": "`body` (the default) repeats a whole body; `steps` repeats what `steps` did to their body.", "enum": ["body", "steps"] },
+            "body": { "description": "The body that is repeated, with `items` `body`; by default the last of the part.", "$ref": "#/$defs/id" },
+            "steps": { "description": "The steps that are repeated, with `items` `steps`; all on one body.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "kind": { "description": "Linear in one or two directions, circular around an axis, or along a path (R-FEAT-018 C1).", "enum": ["linear", "circular", "path"] },
+            "direction1": { "description": "Of a linear pattern.", "$ref": "#/$defs/vector" },
+            "count1": { "description": "In direction 1, the original included.", "$ref": "#/$defs/pattern_count" },
+            "spacing1": { "description": "From one copy to the next in direction 1.", "$ref": "#/$defs/length_or_formula" },
+            "fit1": { "description": "Fit evenly: the copies share `length1` from `from1` with equal gaps (C4); `spacing1` is then not used.", "type": "boolean" },
+            "length1": { "description": "The length that the copies fit into, with `fit1`.", "$ref": "#/$defs/length_or_formula" },
+            "from1": { "description": "Where that length starts along direction 1, in mm.", "type": "number" },
+            "direction2": { "description": "A second direction, for a grid; off when not given.", "$ref": "#/$defs/vector" },
+            "count2": { "description": "In direction 2.", "$ref": "#/$defs/pattern_count" },
+            "spacing2": { "description": "From one copy to the next in direction 2.", "$ref": "#/$defs/length_or_formula" },
+            "fit2": { "description": "Fit evenly in direction 2.", "type": "boolean" },
+            "length2": { "description": "The length the copies fit into, with `fit2`.", "$ref": "#/$defs/length_or_formula" },
+            "from2": { "description": "Where that length starts along direction 2, in mm.", "type": "number" },
+            "axis": { "description": "Of a circular pattern: a point on it and its direction; counter-clockwise looking against it.", "type": "object", "required": ["origin", "direction"], "additionalProperties": false, "properties": { "origin": { "$ref": "#/$defs/vector" }, "direction": { "$ref": "#/$defs/vector" } } },
+            "count": { "description": "Of a circular pattern or one along a path, the original included.", "$ref": "#/$defs/pattern_count" },
+            "angle": { "description": "Of a circular pattern, in degrees: 360 (the default) spaces the copies evenly; less puts copies at both ends (C5).", "type": ["number", "string"], "minLength": 1 },
+            "path": { "description": "Lines, arcs and splines of a sketch that meet end to end, in any order.", "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } },
+            "orient": { "description": "Along a path: `upright` (the default) keeps the copies' direction; `follow` turns them with the path.", "enum": ["upright", "follow"] },
+            "merge": { "description": "Joins copies of a body into one where they touch; those that do not stay separate, with a notice (C6).", "type": "boolean" },
+            "skip": { "description": "Copies switched off, by their place such as `3` or `2,1` (C7).", "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    },
+    "command:add_mirror": {
+      "description": "Adds a mirror (R-FEAT-019): an exact copy of a body, or of steps, on the other side of a plane, a flat face or the middle of a body. Its ID is mirror-1, mirror-2 and so on; a mirrored body has the same ID, and follows the original.",
+      "properties": {
+        "type": { "const": "add_mirror" },
+        "args": {
+          "type": "object",
+          "required": ["part"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "items": { "description": "`body` (the default) mirrors a whole body into a body of its own; `steps` mirrors what `steps` did onto their body.", "enum": ["body", "steps"] },
+            "body": { "description": "The body that is mirrored; by default the last of the part.", "$ref": "#/$defs/id" },
+            "steps": { "description": "The steps that are mirrored, with `items` `steps`.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "plane": { "description": "A plane of the project at an offset (R-FEAT-019 C1).", "type": "object", "required": ["plane"], "additionalProperties": false, "properties": { "plane": { "$ref": "#/$defs/origin_plane" }, "offset": { "$ref": "#/$defs/offset" } } },
+            "face": { "description": "A flat face to mirror about.", "$ref": "#/$defs/face_name" },
+            "midPlane": { "description": "The middle of a body across an axis, from its box each time it is built (C2).", "type": "object", "required": ["body", "axis"], "additionalProperties": false, "properties": { "body": { "$ref": "#/$defs/id" }, "axis": { "enum": ["x", "y", "z"] } } }
+          }
+        }
+      }
+    },
+    "command:edit_mirror": {
+      "description": "Changes the settings of a mirror that are given and keeps the others. With `keepLinked` false a mirrored body keeps the shape it has now.",
+      "properties": {
+        "type": { "const": "edit_mirror" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "items": { "description": "`body` (the default) mirrors a whole body into a body of its own; `steps` mirrors what `steps` did onto their body.", "enum": ["body", "steps"] },
+            "body": { "description": "The body that is mirrored; by default the last of the part.", "$ref": "#/$defs/id" },
+            "steps": { "description": "The steps that are mirrored, with `items` `steps`.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "plane": { "description": "A plane of the project at an offset (R-FEAT-019 C1).", "type": "object", "required": ["plane"], "additionalProperties": false, "properties": { "plane": { "$ref": "#/$defs/origin_plane" }, "offset": { "$ref": "#/$defs/offset" } } },
+            "face": { "description": "A flat face to mirror about.", "$ref": "#/$defs/face_name" },
+            "midPlane": { "description": "The middle of a body across an axis, from its box each time it is built (C2).", "type": "object", "required": ["body", "axis"], "additionalProperties": false, "properties": { "body": { "$ref": "#/$defs/id" }, "axis": { "enum": ["x", "y", "z"] } } },
+            "keepLinked": { "description": "On (the default) the copy follows the original; off it keeps the shape it has now as a body of its own (R-FEAT-019 C4, C5).", "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:add_combine": {
+      "description": "Joins, cuts or intersects bodies of a part with body A, as a step (R-FEAT-035). Its ID is combine-1, combine-2 and so on. Refused when it is computed: a join of bodies apart (bodies_do_not_touch), touching only along an edge or at a point (touches_on_edge_only), or nothing left (nothing_left).",
+      "properties": {
+        "type": { "const": "add_combine" },
+        "args": {
+          "type": "object",
+          "required": ["part", "body", "others"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "body": { "description": "Body A: the result keeps its ID (R-FEAT-035 C3).", "$ref": "#/$defs/id" },
+            "others": { "description": "The bodies joined to it, cut from it or intersected with it, in this order.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "operation": { "description": "Join (the default), cut or intersect (C2).", "enum": ["join", "cut", "intersect"] },
+            "keep": { "description": "Keep the other bodies as they are; by default they become part of A.", "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:edit_combine": {
+      "description": "Changes the settings of a combine that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_combine" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "body": { "description": "Body A: the result keeps its ID (R-FEAT-035 C3).", "$ref": "#/$defs/id" },
+            "others": { "description": "The bodies joined to it, cut from it or intersected with it, in this order.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "operation": { "description": "Join (the default), cut or intersect (C2).", "enum": ["join", "cut", "intersect"] },
+            "keep": { "description": "Keep the other bodies as they are; by default they become part of A.", "type": "boolean" }
+          }
+        }
+      }
+    },
+    "command:add_idler_end": {
+      "description": "Makes the mirrored copy of a motor mount an idler end (R-FEAT-020): its bore and screw holes become one slot centred on the shaft, along the belt, as a step of its own. Its ID is idler_end-1 and so on.",
+      "properties": {
+        "type": { "const": "add_idler_end" },
+        "args": {
+          "type": "object",
+          "required": ["part", "mirror"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "mirror": { "description": "The mirror whose copy of a motor mount becomes the idler end (R-FEAT-020 C4).", "$ref": "#/$defs/id" },
+            "belt": { "description": "Which way the belt runs; the slot is parallel to it (C1). Along x when not given.", "$ref": "#/$defs/vector" },
+            "bolt": { "description": "The screw of the library that goes through the slot; M5 when not given (C2).", "type": "string", "minLength": 1 },
+            "length": { "description": "Between the centres of the slot's ends; 10 mm when not given.", "$ref": "#/$defs/length_or_formula" }
+          }
+        }
+      }
+    },
+    "command:edit_idler_end": {
+      "description": "Changes the settings of an idler end that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_idler_end" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "mirror": { "description": "The mirror whose copy of a motor mount becomes the idler end (R-FEAT-020 C4).", "$ref": "#/$defs/id" },
+            "belt": { "description": "Which way the belt runs; the slot is parallel to it (C1). Along x when not given.", "$ref": "#/$defs/vector" },
+            "bolt": { "description": "The screw of the library that goes through the slot; M5 when not given (C2).", "type": "string", "minLength": 1 },
+            "length": { "description": "Between the centres of the slot's ends; 10 mm when not given.", "$ref": "#/$defs/length_or_formula" }
+          }
+        }
+      }
+    },
+    "vector": { "description": "x, y and z.", "type": "array", "items": { "type": "number" } },
+    "pattern_count": { "description": "A whole number from 0 to 1000, or the name of a parameter or a formula that gives one (R-FEAT-018 C2).", "type": ["number", "string"], "minLength": 1 },
+    "query:idler_offer": {
+      "description": "The arguments of the view `idler_offer` of hc_query(): the mirror whose copy might become an idler end.",
+      "type": "object",
+      "required": ["mirror"],
+      "additionalProperties": false,
+      "properties": { "mirror": { "$ref": "#/$defs/id" } }
+    },
+    "view:idler_offer": {
+      "description": "What hc_query() gives for `idler_offer`: whether Make idler end can be used on the mirror, and why not in words for people (R-FEAT-020 C4).",
+      "type": "object",
+      "required": ["enabled"],
+      "additionalProperties": false,
+      "properties": { "enabled": { "type": "boolean" }, "why": { "type": "string" } }
     },
     "command:add_hole": {
       "description": "Adds holes of one type and size at one or more positions on a flat face, cut into its body (R-FEAT-016). Its ID is hole-1, hole-2 and so on. A hole whose position is not on the face is refused when it is computed (touches_nothing, \"This hole misses the part.\"); a blind hole that breaks through is built and its step asks to be looked at.",
@@ -1511,6 +1726,86 @@
             "angle": { "description": "Of a slot: its direction in degrees from the x axis of the face.", "type": "number" },
             "thread": { "description": "Of a tapped hole: `shown` (the default) records it; `modelled` cuts the real thread (R-FEAT-017).", "enum": ["shown", "modelled"] },
             "hand": { "description": "Of the thread; right when not given.", "enum": ["right", "left"] }
+          }
+        }
+      }
+    },
+    "feature:pattern": {
+      "properties": {
+        "type": { "const": "pattern" },
+        "params": {
+          "type": "object",
+          "properties": {
+            "items": { "description": "`body` (the default) repeats a whole body; `steps` repeats what `steps` did to their body.", "enum": ["body", "steps"] },
+            "body": { "description": "The body that is repeated, with `items` `body`; by default the last of the part.", "$ref": "#/$defs/id" },
+            "steps": { "description": "The steps that are repeated, with `items` `steps`; all on one body.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "kind": { "description": "Linear in one or two directions, circular around an axis, or along a path (R-FEAT-018 C1).", "enum": ["linear", "circular", "path"] },
+            "direction1": { "description": "Of a linear pattern.", "$ref": "#/$defs/vector" },
+            "count1": { "description": "In direction 1, the original included.", "$ref": "#/$defs/pattern_count" },
+            "spacing1": { "description": "From one copy to the next in direction 1.", "$ref": "#/$defs/length_or_formula" },
+            "fit1": { "description": "Fit evenly: the copies share `length1` from `from1` with equal gaps (C4); `spacing1` is then not used.", "type": "boolean" },
+            "length1": { "description": "The length that the copies fit into, with `fit1`.", "$ref": "#/$defs/length_or_formula" },
+            "from1": { "description": "Where that length starts along direction 1, in mm.", "type": "number" },
+            "direction2": { "description": "A second direction, for a grid; off when not given.", "$ref": "#/$defs/vector" },
+            "count2": { "description": "In direction 2.", "$ref": "#/$defs/pattern_count" },
+            "spacing2": { "description": "From one copy to the next in direction 2.", "$ref": "#/$defs/length_or_formula" },
+            "fit2": { "description": "Fit evenly in direction 2.", "type": "boolean" },
+            "length2": { "description": "The length the copies fit into, with `fit2`.", "$ref": "#/$defs/length_or_formula" },
+            "from2": { "description": "Where that length starts along direction 2, in mm.", "type": "number" },
+            "axis": { "description": "Of a circular pattern: a point on it and its direction; counter-clockwise looking against it.", "type": "object", "required": ["origin", "direction"], "additionalProperties": false, "properties": { "origin": { "$ref": "#/$defs/vector" }, "direction": { "$ref": "#/$defs/vector" } } },
+            "count": { "description": "Of a circular pattern or one along a path, the original included.", "$ref": "#/$defs/pattern_count" },
+            "angle": { "description": "Of a circular pattern, in degrees: 360 (the default) spaces the copies evenly; less puts copies at both ends (C5).", "type": ["number", "string"], "minLength": 1 },
+            "path": { "description": "Lines, arcs and splines of a sketch that meet end to end, in any order.", "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } },
+            "orient": { "description": "Along a path: `upright` (the default) keeps the copies' direction; `follow` turns them with the path.", "enum": ["upright", "follow"] },
+            "merge": { "description": "Joins copies of a body into one where they touch; those that do not stay separate, with a notice (C6).", "type": "boolean" },
+            "skip": { "description": "Copies switched off, by their place such as `3` or `2,1` (C7).", "type": "array", "items": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    },
+    "feature:mirror": {
+      "properties": {
+        "type": { "const": "mirror" },
+        "params": {
+          "type": "object",
+          "properties": {
+            "items": { "description": "`body` (the default) mirrors a whole body into a body of its own; `steps` mirrors what `steps` did onto their body.", "enum": ["body", "steps"] },
+            "body": { "description": "The body that is mirrored; by default the last of the part.", "$ref": "#/$defs/id" },
+            "steps": { "description": "The steps that are mirrored, with `items` `steps`.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "plane": { "description": "A plane of the project at an offset (R-FEAT-019 C1).", "type": "object", "required": ["plane"], "additionalProperties": false, "properties": { "plane": { "$ref": "#/$defs/origin_plane" }, "offset": { "$ref": "#/$defs/offset" } } },
+            "face": { "description": "A flat face to mirror about.", "$ref": "#/$defs/face_name" },
+            "midPlane": { "description": "The middle of a body across an axis, from its box each time it is built (C2).", "type": "object", "required": ["body", "axis"], "additionalProperties": false, "properties": { "body": { "$ref": "#/$defs/id" }, "axis": { "enum": ["x", "y", "z"] } } },
+            "keepLinked": { "type": "boolean" },
+            "frozen": { "description": "The shape an unlinked mirror keeps, as text; empty when it is linked.", "type": "string" },
+            "frozenFaces": { "description": "The names of the faces of that shape, by its faces.", "type": "array", "items": { "type": "array", "items": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "feature:combine": {
+      "properties": {
+        "type": { "const": "combine" },
+        "params": {
+          "type": "object",
+          "properties": {
+            "body": { "description": "Body A: the result keeps its ID (R-FEAT-035 C3).", "$ref": "#/$defs/id" },
+            "others": { "description": "The bodies joined to it, cut from it or intersected with it, in this order.", "type": "array", "items": { "$ref": "#/$defs/id" } },
+            "operation": { "description": "Join (the default), cut or intersect (C2).", "enum": ["join", "cut", "intersect"] },
+            "keep": { "description": "Keep the other bodies as they are; by default they become part of A.", "type": "boolean" }
+          }
+        }
+      }
+    },
+    "feature:idler_end": {
+      "properties": {
+        "type": { "const": "idler_end" },
+        "params": {
+          "type": "object",
+          "properties": {
+            "mirror": { "description": "The mirror whose copy of a motor mount becomes the idler end (R-FEAT-020 C4).", "$ref": "#/$defs/id" },
+            "belt": { "description": "Which way the belt runs; the slot is parallel to it (C1). Along x when not given.", "$ref": "#/$defs/vector" },
+            "bolt": { "description": "The screw of the library that goes through the slot; M5 when not given (C2).", "type": "string", "minLength": 1 },
+            "length": { "description": "Between the centres of the slot's ends; 10 mm when not given.", "$ref": "#/$defs/length_or_formula" }
           }
         }
       }

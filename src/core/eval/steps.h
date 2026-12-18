@@ -14,6 +14,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace eval {
@@ -30,6 +31,8 @@ struct Step {
     /** The parts of the body before it that it works on, such as the edges of a fillet. Found again before it is computed. */
     std::vector<naming::Reference> picks = {};
     std::optional<kernel::Failure> problem = {};    ///< Why it cannot be computed, such as a formula without a value.
+    /** Steps before it on its body that it makes again elsewhere, as a pattern does: it gets what each changed. */
+    std::vector<std::string> repeats = {};
 
     friend bool operator==(const Step &, const Step &) = default;
 };
@@ -41,6 +44,8 @@ struct Inputs {
     std::vector<const Solid *> others;  ///< The shapes of `uses`, in its order.
     std::vector<naming::Outcome> picks = {}; ///< What became of the `picks` of the step, in their order; none is lost.
     const naming::Index *names = nullptr;    ///< Of the body; null when the step picks nothing.
+    /** For each of `repeats`: the body before that step (null for the first) and after it. */
+    std::vector<std::pair<const Solid *, const Solid *>> repeated = {};
 };
 
 struct Plan;
@@ -72,6 +77,9 @@ struct StepType {
     Read read = nullptr;   ///< What else plan_of() takes from its feature; null for nothing.
     /** Those of `sizes` that may be below 0 when a formula gives them, as a push into the body; not within 0.001 mm of 0. */
     std::vector<std::string> either_way = {};
+    /** Settings that are plain numbers, such as counts, which a formula can give: plan_of() works them out into Step::values
+     * whatever they come to, and the step says what it cannot use. */
+    std::vector<std::string> numbers = {};
 };
 
 using Registry = std::map<std::string, StepType, std::less<>>;

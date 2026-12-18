@@ -34,6 +34,8 @@ std::optional<sketch::Sketch> drawing(const Feature &feature) {
 } // namespace
 
 Kinds::Kinds(const Feature &feature) {
+    if (const auto type = eval::registry().find(feature.type); type != eval::registry().end())
+        numbers_.insert(type->second.numbers.begin(), type->second.numbers.end());
     const auto rules = feature.type == "sketch" ? feature.params.find("constraints") : feature.params.end();
     const auto *list = rules == feature.params.end() ? nullptr : rules->second.as<json::Array>();
     if (!list)

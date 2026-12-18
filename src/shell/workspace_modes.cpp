@@ -10,6 +10,7 @@
 #include "measure_mode.h"
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
+#include "pattern_mode.h"
 #include "rebuild_mode.h"
 #include "repair_mode.h"
 #include "sketch_mode.h"
@@ -28,6 +29,7 @@ void buildModes(const ModeHost &host) {
     new ShapeMode(ShapeMode::Kind::Loft, host);
     new HoleMode(host);
     new EdgesMode(host);
+    new PatternMode(host);
     new BottomView(host.viewport);
     new HistoryMode(host);
     new StepViews(host);
