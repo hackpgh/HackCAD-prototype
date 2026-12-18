@@ -6,6 +6,7 @@
 
 #include "extrude_panel.h"
 #include "matching_card.h"
+#include "region_pick.h"
 #include "sketch_canvas.h"
 #include "view_layer.h"
 #include "workspace_mode.h"
@@ -70,12 +71,6 @@ public:
     bool click(const QPointF &at) override;
 
 private:
-    /** A region under the pointer. */
-    struct RegionHit {
-        QString sketch, region;
-        double along = 0; ///< How far from the eye.
-    };
-
     void start();
     void end();
     void commit();
@@ -86,9 +81,6 @@ private:
     void clear();
     void ask(const QString &region, const QPointF &at);
     void show();
-    std::optional<RegionHit> regionAt(const QPointF &at) const;
-    std::optional<render::Hit> faceAt(const QPointF &at) const;
-    std::optional<RegionHit> visibleRegionAt(const QPointF &at) const;
     bool isWaitingForPick() const;
     std::optional<QJsonObject> faceName(const render::Item &face, QString *why) const;
     void outline();

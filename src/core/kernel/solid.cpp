@@ -60,6 +60,12 @@ const char *kernel::name(Error error) {
     case Error::touches_nothing: return "touches_nothing";
     case Error::end_not_met: return "end_not_met";
     case Error::face_vanishes: return "face_vanishes";
+    case Error::profile_crosses_axis: return "profile_crosses_axis";
+    case Error::axis_not_in_plane: return "axis_not_in_plane";
+    case Error::path_too_tight: return "path_too_tight";
+    case Error::path_leaves_face: return "path_leaves_face";
+    case Error::guide_misses_profile: return "guide_misses_profile";
+    case Error::same_plane: return "same_plane";
     case Error::kernel_failure: break;
     }
     return "kernel_failure";
@@ -186,6 +192,7 @@ kernel::Result<kernel::Measures> kernel::measure(const Shape &shape) {
         result.faces = parts(solid, TopAbs_FACE).Extent();
         result.edges = parts(solid, TopAbs_EDGE).Extent();
         result.corners = parts(solid, TopAbs_VERTEX).Extent();
+        result.solids = parts(solid, TopAbs_SOLID).Extent();
         return result;
     });
 }

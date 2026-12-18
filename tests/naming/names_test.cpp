@@ -193,6 +193,9 @@ TEST(names, every_step_names_every_face) {
         {"chamfer", {plate(), steps::picking("chamfer", 2, {round, steps::edge(side(1), TOP), steps::edge(side(2), TOP)}, 2)}},
         {"pattern", {plate(), steps::pattern(2, 2, 2, 80, 60)}},
         {"user", {plate(), steps::picking("user", 2, {steps::face(TOP)})}},
+        {"revolve", {steps::revolve(1, steps::rectangle(0, 0, 10, 20), 90), steps::revolve(2, steps::circle(10, 10, 4), 360, "join")}},
+        {"sweep", {plate(), steps::sweep(2, 4, {{"line-1", 10, 20}, {"arc-1", 50, 20, {57.07106781186548, 22.928932188134524}}, {"", 60, 30}}, 10, "join")}},
+        {"loft", {steps::loft(1, {{steps::rectangle(-10, -10, 20, 20), 0}, {steps::circle(0, 0, 10), 30}})}},
         {"push_pull", {plate(), [] {
              auto pushed = steps::picking("push_pull", 2, {steps::face(TOP, naming::Takes::several)});
              pushed.values = {{"distance", 3}};

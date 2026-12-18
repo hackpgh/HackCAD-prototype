@@ -42,6 +42,8 @@ public:
 
     /** Adds lines from each point to the next one. */
     void line(const std::vector<Vec2> &points);
+    /** Adds lines from each point to the next one, points in space that need not lie in the plane: a ghost of a shape. */
+    void line_in_space(const std::vector<Vec3> &points);
     /** Adds the same line as dashes of a length, with gaps that are two thirds as long. */
     void dashed(const std::vector<Vec2> &points, double dash);
     /** Adds the surface inside an outline that does not cross itself, whose last point may be the first one again. */

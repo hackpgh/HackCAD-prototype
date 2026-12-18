@@ -37,6 +37,12 @@ enum class Error {
     touches_nothing,    ///< A join, cut or intersect would not change the body it works on.
     end_not_met,        ///< The shape does not reach the face where it is to end.
     face_vanishes,      ///< A face would pass the opposite side or shrink to nothing; Failure::value is the largest distance.
+    profile_crosses_axis, ///< A revolved profile lies on both sides of its axis.
+    axis_not_in_plane,    ///< The axis of a revolve does not lie in the plane of its profile.
+    path_too_tight,       ///< A path bends more tightly than the profile allows; Failure::value is where, in mm along it.
+    path_leaves_face,     ///< A path followed on a face runs off it; Failure::value is where, in mm along it.
+    guide_misses_profile, ///< A guide curve of a loft does not touch every profile.
+    same_plane,           ///< Two neighbouring profiles of a loft lie in one plane.
     kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
 };
 
@@ -148,6 +154,7 @@ struct Measures {
     int faces = 0;
     int edges = 0; ///< The line where a round face closes on itself counts as an edge.
     int corners = 0;
+    int solids = 0; ///< Separate closed solids.
 };
 
 /** One corner of a triangle, with the direction the surface faces there. */

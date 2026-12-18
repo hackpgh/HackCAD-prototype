@@ -28,8 +28,8 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 # The kernel adapter: the only code that gets Open CASCADE's headers (A-KERN-1). Its objects become part of the core.
-add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/project.cpp src/core/kernel/push.cpp
-    src/core/kernel/round.cpp src/core/kernel/solid.cpp src/core/kernel/tessellate.cpp src/core/kernel/trace.cpp)
+add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/extrude.cpp src/core/kernel/face.cpp src/core/kernel/follow.cpp src/core/kernel/loft.cpp src/core/kernel/outline.cpp src/core/kernel/path.cpp src/core/kernel/project.cpp src/core/kernel/push.cpp src/core/kernel/revolve.cpp
+    src/core/kernel/round.cpp src/core/kernel/solid.cpp src/core/kernel/sweep.cpp src/core/kernel/tessellate.cpp src/core/kernel/trace.cpp)
 target_include_directories(hackcad_kernel PRIVATE src)
 target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat TKFillet TKMesh TKOffset TKPrim TKTopAlgo)
 
@@ -38,8 +38,8 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/attach/commands.cpp src/core/attach/named_features.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
-    src/core/eval/model_reads.cpp src/core/eval/model_steps.cpp src/core/eval/plan.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp
-    src/core/features/extrude_views.cpp src/core/files.cpp src/core/hc_api.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
+    src/core/eval/model_reads.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_steps.cpp src/core/eval/plan.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp
+    src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
     src/core/naming/names.cpp src/core/naming/reference.cpp
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
     src/core/modules.cpp src/core/profiles.cpp src/core/project_commands.cpp src/core/queries.cpp src/core/recovery.cpp src/core/schema.cpp src/core/session.cpp src/core/sketch/commands.cpp src/core/sketch/curves.cpp
@@ -125,7 +125,8 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/workspace_mode.cpp src/shell/workspace_mode.h src/shell/workspace_modes.cpp src/shell/sketch_part.cpp src/shell/sketch_part.h src/shell/sketch_in_place.cpp src/shell/sketch_in_place.h
         src/shell/workspace_tabs.cpp src/shell/workspace_tabs.h src/shell/top_row.cpp src/shell/top_row.h src/shell/type_chip.cpp src/shell/type_chip.h src/shell/library_rail.cpp src/shell/library_rail.h
         src/shell/model_selection_mode.cpp src/shell/model_selection_mode.h src/shell/floating_card.cpp src/shell/floating_card.h
-        src/shell/parameters_mode.cpp src/shell/parameters_mode.h)
+        src/shell/parameters_mode.cpp src/shell/parameters_mode.h src/shell/region_pick.cpp src/shell/region_pick.h
+        src/shell/shape_mode.cpp src/shell/shape_mode.h src/shell/shape_panel.cpp src/shell/shape_panel.h src/shell/shape_ghost.cpp src/shell/shape_ghost.h)
     if(APPLE)
         enable_language(OBJCXX)
         target_sources(hackcad_shell PRIVATE src/shell/native_window.mm src/shell/credential_store_mac.cpp)

@@ -23,7 +23,6 @@
 #include <vector>
 
 namespace eval::model_steps {
-namespace {
 
 const std::string *text_of(const json::Object &params, std::string_view name) {
     const auto found = params.find(std::string(name));
@@ -34,6 +33,8 @@ void refuse(Step &step, kernel::Error error, std::string reason) {
     if (!step.problem)
         step.problem = kernel::Failure{error, std::move(reason)};
 }
+
+namespace {
 
 json::Value numbers(std::initializer_list<double> list) {
     json::Array array;
@@ -54,7 +55,7 @@ std::variant<json::Value, std::string> piece_json(const sketch::Piece &piece, bo
     const double along = std::hypot(curve.along.x, curve.along.y), across = std::hypot(curve.across.x, curve.across.y);
     if (!curve.round() || std::abs(along - across) > 1e-9 * std::max(1.0, along) ||
         std::abs(sketch::dot(curve.along, curve.across)) > 1e-9 * std::max(1.0, along * across))
-        return "The extrude cannot take ellipses and splines yet: " + piece.entity + ".";
+        return "A profile cannot be an ellipse or a spline yet: " + piece.entity + ".";
     if (alone && std::abs(std::abs(piece.to - piece.from) - 2 * std::numbers::pi) < 1e-9) {
         made.emplace("circle", numbers({curve.middle.x, curve.middle.y, along}));
         return json::Value{std::move(made)};
@@ -64,32 +65,39 @@ std::variant<json::Value, std::string> piece_json(const sketch::Piece &piece, bo
     return json::Value{std::move(made)};
 }
 
-/** The regions of the sketch that the extrude names, for references["regions"]. */
-void take_regions(Step &step, const core::Feature &feature, const core::Feature &drawing) {
+} // namespace
+
+json::Value regions_json(Step &step, const core::Feature &drawing, const json::Array &names) {
     const auto read = sketch::from_json(drawing.params);
-    if (const auto *problem = std::get_if<std::string>(&read))
-        return refuse(step, kernel::Error::bad_input, "The sketch " + drawing.id + " cannot be read: " + *problem);
+    if (const auto *problem = std::get_if<std::string>(&read)) {
+        refuse(step, kernel::Error::bad_input, "The sketch " + drawing.id + " cannot be read: " + *problem);
+        return {};
+    }
     const auto found = sketch::regions(std::get<sketch::Sketch>(read));
-    const auto wanted = feature.params.find("regions");
-    const auto *names = wanted == feature.params.end() ? nullptr : wanted->second.as<json::Array>();
-    if (!names || names->empty())
-        return refuse(step, kernel::Error::bad_input, "It names no region of the sketch " + drawing.id + ".");
+    if (names.empty()) {
+        refuse(step, kernel::Error::bad_input, "It names no region of the sketch " + drawing.id + ".");
+        return {};
+    }
     json::Array regions;
-    for (const auto &name : *names) {
+    for (const auto &name : names) {
         const auto *text = name.as<std::string>();
         const auto region = std::find_if(found.list.begin(), found.list.end(),
                                          [&](const sketch::Region &one) { return text && one.name == *text; });
-        if (region == found.list.end())
-            return refuse(step, kernel::Error::lost_reference,
-                          "The region " + (text ? *text : std::string("?")) + " of " + drawing.name + " is not there any longer.");
+        if (region == found.list.end()) {
+            refuse(step, kernel::Error::lost_reference,
+                   "The region " + (text ? *text : std::string("?")) + " of " + drawing.name + " is not there any longer.");
+            return {};
+        }
         json::Array outlines;
         std::vector<std::string> outer;
         for (const auto &pieces : region->pieces) {
             json::Array outline;
             for (const auto &piece : pieces) {
                 auto made = piece_json(piece, pieces.size() == 1);
-                if (const auto *problem = std::get_if<std::string>(&made))
-                    return refuse(step, kernel::Error::bad_input, *problem);
+                if (const auto *problem = std::get_if<std::string>(&made)) {
+                    refuse(step, kernel::Error::bad_input, *problem);
+                    return {};
+                }
                 outline.push_back(std::move(std::get<json::Value>(made)));
                 if (outlines.empty())
                     outer.push_back(piece.entity);
@@ -98,7 +106,16 @@ void take_regions(Step &step, const core::Feature &feature, const core::Feature 
         }
         regions.emplace_back(json::Object{{"name", {naming::region(outer)}}, {"outlines", {std::move(outlines)}}});
     }
-    step.references["regions"] = json::write({std::move(regions)});
+    return {std::move(regions)};
+}
+
+/** The regions of the sketch that the extrude names, for references["regions"]. */
+void take_regions(Step &step, const core::Feature &feature, const core::Feature &drawing) {
+    const auto wanted = feature.params.find("regions");
+    const auto *names = wanted == feature.params.end() ? nullptr : wanted->second.as<json::Array>();
+    auto regions = regions_json(step, drawing, names ? *names : json::Array{});
+    if (regions.as<json::Array>())
+        step.references["regions"] = json::write(regions);
 }
 
 /** The last body of a part in the plan; empty when it has none yet. */
@@ -142,8 +159,6 @@ void use(Step &step, const Plan &plan, const std::string &body) {
         return refuse(step, kernel::Error::lost_reference, "The body " + body + " is not before it.");
     step.uses.push_back(body);
 }
-
-} // namespace
 
 void read_extrude(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part) {
     const auto &params = feature.params;

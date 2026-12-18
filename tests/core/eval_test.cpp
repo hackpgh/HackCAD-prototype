@@ -8,6 +8,7 @@
 #include "core/model.h"
 #include "core/params/sizes.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -361,7 +362,11 @@ TEST(eval_plan, every_type_states_its_sizes_and_where_its_step_goes) {
             for (const auto &size : type.sizes)
                 EXPECT_FALSE(step.problem->reason.starts_with("The " + size + " ")) << step.problem->reason;
         }
-        EXPECT_EQ(step.values.size(), type.sizes.size());
+        // Beside its sizes a type with a `read` may put settings that are no lengths into the values, as the angle of a
+        // revolve (#30); never one without a `read`.
+        for (const auto &[value, number] : step.values)
+            if (std::ranges::find(type.sizes, value) == type.sizes.end())
+                EXPECT_NE(type.read, nullptr) << value;
         for (const auto &size : type.sizes) {
             EXPECT_EQ(step.values.count(size), 1u) << size;
             EXPECT_EQ(core::params::size_of(*made, size), 10.0) << "The parameters cannot give the " << size << " of " << name;

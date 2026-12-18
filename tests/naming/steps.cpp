@@ -233,6 +233,66 @@ eval::Step picking(const std::string &type, int number, std::vector<naming::Refe
     return result;
 }
 
+namespace {
+
+/** The pieces from each corner to the next, as model_shapes reads them; `open` leaves out the piece from the last to the first. */
+std::string pieces(const std::vector<Corner> &corners, bool open) {
+    std::string text;
+    const auto count = open ? corners.size() - 1 : corners.size();
+    for (std::size_t i = 0; i < count; ++i) {
+        const auto &from = corners[i], &to = corners[(i + 1) % corners.size()];
+        text += (text.empty() ? R"({"id":")" : R"(,{"id":")") + from.id + "\",";
+        if (from.bulge.size() == 1)
+            text += R"("circle":[)" + number(from.x) + "," + number(from.y) + "," + number(from.bulge[0]) + "]}";
+        else if (from.bulge.size() == 2)
+            text += R"("arc":[)" + number(from.x) + "," + number(from.y) + "," + number(from.bulge[0]) + "," + number(from.bulge[1]) + "," +
+                    number(to.x) + "," + number(to.y) + "]}";
+        else
+            text += R"("line":[)" + number(from.x) + "," + number(from.y) + "," + number(to.x) + "," + number(to.y) + "]}";
+    }
+    return "[" + text + "]";
+}
+
+std::string region_of(const std::vector<Corner> &corners) {
+    std::vector<std::string> ids;
+    for (const auto &corner : corners)
+        ids.push_back(corner.id);
+    return R"([{"name":")" + naming::region(ids) + R"(","outlines":[)" + pieces(corners, false) + "]}]";
+}
+
+std::string top_at(double z) { return R"({"normal":[0,0,1],"origin":[0,0,)" + number(z) + R"(],"x":[1,0,0]})"; }
+
+} // namespace
+
+eval::Step revolve(int number, const std::vector<Corner> &corners, double angle, const std::string &how) {
+    auto result = step("revolve", "revolve", number);
+    result.values = {{"angle", angle}};
+    result.references = {{"axis", "[0,0,0,1]"},
+                         {"operation", how},
+                         {"plane", R"({"normal":[0,-1,0],"origin":[0,0,0],"x":[1,0,0]})"},
+                         {"regions", region_of(corners)}};
+    return result;
+}
+
+eval::Step sweep(int number, double diameter, const std::vector<Corner> &path, double z, const std::string &how) {
+    auto result = step("sweep", "sweep", number);
+    result.values = {{"diameter", diameter}};
+    result.references = {{"operation", how}, {"path", pieces(path, true)}, {"path.plane", top_at(z)}};
+    return result;
+}
+
+eval::Step loft(int number, const std::vector<std::pair<std::vector<Corner>, double>> &profiles, const std::string &how) {
+    auto result = step("loft", "loft", number);
+    result.values = {{"profiles", static_cast<double>(profiles.size())}, {"guides", 0}};
+    result.references = {{"operation", how}};
+    for (std::size_t i = 0; i < profiles.size(); ++i) {
+        const auto name = "profile-" + std::to_string(i + 1);
+        result.references[name] = region_of(profiles[i].first);
+        result.references[name + ".plane"] = top_at(profiles[i].second);
+    }
+    return result;
+}
+
 naming::Reference face(const std::string &path, naming::Takes takes) { return {kernel::Part::face, path, {}, takes}; }
 
 naming::Reference edge(const std::string &a, const std::string &b, naming::Takes takes) {

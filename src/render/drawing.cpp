@@ -32,6 +32,15 @@ void Drawing::line(const std::vector<Vec2> &points) {
     starts_.push_back(static_cast<std::uint32_t>(lines_.size() / 3));
 }
 
+void Drawing::line_in_space(const std::vector<Vec3> &points) {
+    if (points.size() < 2)
+        return;
+    for (const auto &point : points)
+        add(lines_, point);
+    edges_.push_back(static_cast<std::uint32_t>(starts_.size()));
+    starts_.push_back(static_cast<std::uint32_t>(lines_.size() / 3));
+}
+
 std::vector<Vec2> arc_points(const Vec2 &middle, const Vec2 &long_half, double short_half, double from, double by) {
     const double size = length(long_half);
     if (!(size > 0))

@@ -1,5 +1,6 @@
 #include "screen_check.h"
 
+#include <QAbstractSpinBox>
 #include <QAction>
 #include <QComboBox>
 #include <QFile>
@@ -93,6 +94,8 @@ void addWords(const QWidget &widget, QStringList &words) {
         words << field->placeholderText();
     if (const auto *field = qobject_cast<const QTextEdit *>(&widget))
         words << field->placeholderText();
+    if (const auto *field = qobject_cast<const QAbstractSpinBox *>(&widget))
+        words << field->toolTip().simplified(); // a number field says what it is for in the tooltip
     if (const auto *choice = qobject_cast<const QComboBox *>(&widget)) {
         for (int i = 0; i < choice->count(); ++i)
             words << choice->itemText(i);

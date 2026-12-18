@@ -7,12 +7,13 @@
 #include "history.h"
 #include "params.h"
 #include "project.h"
+#include "shapes.h"
 #include "sketch.h"
 
 #include <vector>
 
 namespace examples {
 
-inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history()}; }
+inline std::vector<Set> all() { return {project(), extrude(), attach(), sketch(), params(), history(), shapes()}; }
 
 } // namespace examples

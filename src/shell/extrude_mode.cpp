@@ -1,6 +1,7 @@
 #include "extrude_mode.h"
 
 #include "project.h"
+#include "region_pick.h"
 #include "rebuild_state.h"
 #include "selection.h"
 #include "sketch_command.h"
@@ -27,26 +28,7 @@
 
 namespace {
 
-constexpr double IN_FRONT = 0.01; ///< In mm: a region this close in front of a face lies on it, and wins.
-
 render::Colour colour(const QColor &c, float alpha) { return {c.redF(), c.greenF(), c.blueF(), alpha}; }
-
-/** The area inside an outline, without its sign. */
-double areaOf(const std::vector<render::Vec2> &outline) {
-    double twice = 0;
-    for (std::size_t i = 0; i < outline.size(); ++i) {
-        const auto &a = outline[i], &b = outline[(i + 1) % outline.size()];
-        twice += a.x * b.y - b.x * a.y;
-    }
-    return std::abs(twice) / 2;
-}
-
-/** Whether a point of a sketch lies in a region: inside its outer outline and in none of its holes. */
-bool isIn(const SketchState::Region &region, const render::Vec2 &point) {
-    if (region.outlines.empty() || !isInside(region.outlines[0], point))
-        return false;
-    return std::none_of(region.outlines.begin() + 1, region.outlines.end(), [&](const auto &hole) { return isInside(hole, point); });
-}
 
 /** The IDs of the features of a project. */
 QSet<QString> featureIds(const Project &project) {
@@ -58,14 +40,6 @@ QSet<QString> featureIds(const Project &project) {
 }
 
 bool isFace(const render::Item &item) { return item.kind == render::Kind::face; }
-
-/** Adds the outlines of a region to a drawing, each closed. */
-void addOutlines(render::Drawing &drawing, const SketchState::Region &region) {
-    for (auto line : region.outlines) {
-        line.push_back(line.front());
-        drawing.line(line);
-    }
-}
 
 } // namespace
 
@@ -219,59 +193,10 @@ void ExtrudeMode::draw(render::View &view, const ViewColours &colours) {
         view.layers.push_back({.body = m_picked, .fill = colour(colours.accentFace, 0.5F), .line = colour(colours.accent, 1), .width = 2, .over = true});
 }
 
-std::optional<ExtrudeMode::RegionHit> ExtrudeMode::regionAt(const QPointF &at) const {
-    const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
-    const auto ray = m_viewport.camera().ray({at.x(), at.y()}, size);
-    std::optional<RegionHit> best;
-    double bestArea = 0;
-    for (const auto &sketch : m_sketches) {
-        const auto point = render::meet(ray, sketch.place);
-        if (!point)
-            continue;
-        const double along = render::dot(*point - ray.from, ray.direction);
-        if (along < 0)
-            continue;
-        const auto in = sketch.place.from(*point);
-        for (const auto &region : sketch.regions) {
-            if (!isIn(region, in))
-                continue;
-            const double area = areaOf(region.outlines[0]);
-            // The nearest sketch; in one sketch the smallest region, as one may lie in another one that does not count it as a hole.
-            if (!best || along < best->along - IN_FRONT || (std::abs(along - best->along) <= IN_FRONT && area < bestArea)) {
-                best = RegionHit{.sketch = sketch.id, .region = region.name, .along = along};
-                bestArea = area;
-            }
-        }
-    }
-    return best;
-}
-
-std::optional<render::Hit> ExtrudeMode::faceAt(const QPointF &at) const {
-    const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
-    auto hit = m_viewport.scene().pick(m_viewport.camera(), size, {at.x(), at.y()}, 0);
-    if (!hit || !isFace(hit->item))
-        return {};
-    return hit;
-}
-
-/** The region under the pointer, when no face of the model lies in front of it. */
-std::optional<ExtrudeMode::RegionHit> ExtrudeMode::visibleRegionAt(const QPointF &at) const {
-    auto region = regionAt(at);
-    if (!region)
-        return {};
-    if (const auto face = faceAt(at)) {
-        const render::Size size{double(m_viewport.width()), double(m_viewport.height())};
-        const auto ray = m_viewport.camera().ray({at.x(), at.y()}, size);
-        if (region->along > render::dot(face->point - ray.from, ray.direction) + IN_FRONT)
-            return {};
-    }
-    return region;
-}
-
 void ExtrudeMode::hover(const std::optional<QPointF> &at) {
     if (!m_on)
         return;
-    const auto lit = at && !m_panel->wantsFace() ? visibleRegionAt(*at) : std::nullopt;
+    const auto lit = at && !m_panel->wantsFace() ? visibleRegionAt(m_viewport, m_sketches, *at) : std::nullopt;
     const auto key = [](const std::optional<RegionHit> &hit) { return hit ? hit->sketch + u'/' + hit->region : QString(); };
     if (key(lit) == key(m_lit))
         return;
@@ -289,7 +214,7 @@ bool ExtrudeMode::click(const QPointF &at) {
     if (!m_on)
         return false;
     if (m_panel->wantsFace()) {
-        if (const auto face = faceAt(at)) {
+        if (const auto face = faceAt(m_viewport, at)) {
             QString why;
             if (const auto name = faceName(face->item, &why))
                 m_panel->setToFace(*name);
@@ -298,9 +223,9 @@ bool ExtrudeMode::click(const QPointF &at) {
         }
         return true;
     }
-    if (const auto region = visibleRegionAt(at))
+    if (const auto region = visibleRegionAt(m_viewport, m_sketches, at))
         pickRegion(*region, at);
-    else if (const auto face = faceAt(at))
+    else if (const auto face = faceAt(m_viewport, at))
         pickFace(*face);
     return true;
 }

@@ -10,11 +10,14 @@
       "allOf": [{ "$ref": "#/$defs/envelope" }],
       "oneOf": [
         { "$ref": "#/$defs/command:add_extrude" },
+        { "$ref": "#/$defs/command:add_loft" },
         { "$ref": "#/$defs/command:add_parameter" },
         { "$ref": "#/$defs/command:add_plane" },
         { "$ref": "#/$defs/command:add_push_pull" },
+        { "$ref": "#/$defs/command:add_revolve" },
         { "$ref": "#/$defs/command:add_rule" },
         { "$ref": "#/$defs/command:add_sketch" },
+        { "$ref": "#/$defs/command:add_sweep" },
         { "$ref": "#/$defs/command:arrange_parameters" },
         { "$ref": "#/$defs/command:attach_sketch" },
         { "$ref": "#/$defs/command:break_link" },
@@ -26,9 +29,12 @@
         { "$ref": "#/$defs/command:drag_sketch" },
         { "$ref": "#/$defs/command:draw_shape" },
         { "$ref": "#/$defs/command:edit_extrude" },
+        { "$ref": "#/$defs/command:edit_loft" },
         { "$ref": "#/$defs/command:edit_parameter" },
         { "$ref": "#/$defs/command:edit_push_pull" },
+        { "$ref": "#/$defs/command:edit_revolve" },
         { "$ref": "#/$defs/command:edit_sketch" },
+        { "$ref": "#/$defs/command:edit_sweep" },
         { "$ref": "#/$defs/command:hide_rules" },
         { "$ref": "#/$defs/command:lock_position" },
         { "$ref": "#/$defs/command:move_parameter" },
@@ -130,6 +136,135 @@
             "operation": { "description": "New body (the default), or what it does to `body` (C5).", "enum": ["new_body", "join", "cut", "intersect"] },
             "body": { "description": "The body it joins, cuts or intersects; by default the one the sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
             "toFace": { "description": "Ends in this flat face, wherever it moves; `distance` is then the last length it had (C6).", "$ref": "#/$defs/face_name" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_revolve": {
+      "description": "Adds a revolve to a part (R-FEAT-005): regions of a sketch turned about an axis in its plane. Its ID is revolve-1, revolve-2 and so on; a new body has the same ID. A profile that touches the axis makes no hole; one on both sides of it is refused when it is computed (profile_crosses_axis).",
+      "properties": {
+        "type": { "const": "add_revolve" },
+        "args": {
+          "type": "object",
+          "required": ["part", "sketch", "regions"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "sketch": { "description": "The sketch whose regions it turns.", "$ref": "#/$defs/id" },
+            "regions": { "description": "Names of regions of the sketch, as its view gives them (C1).", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "axis": { "description": "A line of the sketch, or `x` or `y`, the axes of the sketch; by default its only construction line (C5).", "type": "string", "minLength": 1 },
+            "angle": { "description": "Degrees, more than 0 and up to 360 (the default), counter-clockwise looking against the axis.", "type": "number", "exclusiveMinimum": 0, "maximum": 360 },
+            "operation": { "description": "New body (the default), or what it does to `body`.", "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "description": "The body it joins, cuts or intersects; by default the one its sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_revolve": {
+      "description": "Changes the settings of a revolve that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_revolve" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "sketch": { "description": "The sketch whose regions it turns.", "$ref": "#/$defs/id" },
+            "regions": { "description": "Names of regions of the sketch, as its view gives them (C1).", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "axis": { "description": "A line of the sketch, or `x` or `y`, the axes of the sketch; by default its only construction line (C5).", "type": "string", "minLength": 1 },
+            "angle": { "description": "Degrees, more than 0 and up to 360 (the default), counter-clockwise looking against the axis.", "type": "number", "exclusiveMinimum": 0, "maximum": 360 },
+            "operation": { "description": "New body (the default), or what it does to `body`.", "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "description": "The body it joins, cuts or intersects; by default the one its sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_sweep": {
+      "description": "Adds a sweep to a part (R-FEAT-006): regions of a sketch, or a circle of `diameter`, moved along a path, with mitres at its corners. Its ID is sweep-1, sweep-2 and so on. A path that bends more tightly than the profile allows is refused when it is computed (path_too_tight), and so is one that leaves the face it follows (path_leaves_face), each with where.",
+      "properties": {
+        "type": { "const": "add_sweep" },
+        "args": {
+          "type": "object",
+          "required": ["part", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "sketch": { "description": "The sketch whose regions it moves; then `regions` and no `diameter`.", "$ref": "#/$defs/id" },
+            "regions": { "description": "Names of regions of the sketch, as its view gives them.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "diameter": { "description": "A circle of this diameter at the start of the path, at right angles to it, instead of regions (C5).", "$ref": "#/$defs/length_or_formula" },
+            "path": { "description": "Lines, arcs and splines of a sketch that meet end to end, in any order (C1).", "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } },
+            "upright": { "description": "Keep upright: the profile keeps its direction instead of turning with the path (C2).", "type": "boolean" },
+            "followFace": { "description": "Follow face: the path is laid onto this flat face and the faces that go on from it smoothly, and the profile stays at right angles to them (C4).", "$ref": "#/$defs/face_name" },
+            "operation": { "description": "New body (the default), or what it does to `body`.", "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "description": "The body it joins, cuts or intersects; by default the one its sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_sweep": {
+      "description": "Changes the settings of a sweep that are given and keeps the others; `diameter` replaces the regions, and `regions` the diameter.",
+      "properties": {
+        "type": { "const": "edit_sweep" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "sketch": { "description": "The sketch whose regions it moves; then `regions` and no `diameter`.", "$ref": "#/$defs/id" },
+            "regions": { "description": "Names of regions of the sketch, as its view gives them.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "diameter": { "description": "A circle of this diameter at the start of the path, at right angles to it, instead of regions (C5).", "$ref": "#/$defs/length_or_formula" },
+            "path": { "description": "Lines, arcs and splines of a sketch that meet end to end, in any order (C1).", "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } },
+            "upright": { "description": "Keep upright: the profile keeps its direction instead of turning with the path (C2).", "type": "boolean" },
+            "followFace": { "description": "Follow face: the path is laid onto this flat face and the faces that go on from it smoothly, and the profile stays at right angles to them (C4).", "$ref": "#/$defs/face_name" },
+            "operation": { "description": "New body (the default), or what it does to `body`.", "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "description": "The body it joins, cuts or intersects; by default the one its sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_loft": {
+      "description": "Adds a loft to a part (R-FEAT-007): a solid through profiles in their order, along guide curves. Its ID is loft-1, loft-2 and so on. Their start points are matched for the least twist. Refused when it is computed: two neighbouring profiles in one plane (same_plane), a guide that misses a profile (guide_misses_profile), a shape that crosses itself (self_crossing).",
+      "properties": {
+        "type": { "const": "add_loft" },
+        "args": {
+          "type": "object",
+          "required": ["part", "profiles"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "profiles": { "description": "Two regions or more, each of its own sketch, in the order the loft goes through them (C1).", "type": "array", "items": { "type": "object", "required": ["sketch", "region"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "region": { "type": "string", "minLength": 1 } } } },
+            "guides": { "description": "Curves of sketches that it follows between the profiles; each touches every profile (C3).", "type": "array", "items": { "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } } },
+            "operation": { "description": "New body (the default), or what it does to `body`.", "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "description": "The body it joins, cuts or intersects; by default the one its sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_loft": {
+      "description": "Changes the settings of a loft that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_loft" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "profiles": { "description": "Two regions or more, each of its own sketch, in the order the loft goes through them (C1).", "type": "array", "items": { "type": "object", "required": ["sketch", "region"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "region": { "type": "string", "minLength": 1 } } } },
+            "guides": { "description": "Curves of sketches that it follows between the profiles; each touches every profile (C3).", "type": "array", "items": { "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } } },
+            "operation": { "description": "New body (the default), or what it does to `body`.", "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "description": "The body it joins, cuts or intersects; by default the one its sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
             "create": { "$ref": "#/$defs/create" }
           }
         }
@@ -1078,6 +1213,57 @@
             "operation": { "enum": ["new_body", "join", "cut", "intersect"] },
             "body": { "$ref": "#/$defs/id" },
             "toFace": { "$ref": "#/$defs/face_name" }
+          }
+        }
+      }
+    },
+    "feature:revolve": {
+      "properties": {
+        "type": { "const": "revolve" },
+        "params": {
+          "type": "object",
+          "required": ["sketch", "regions"],
+          "properties": {
+            "sketch": { "$ref": "#/$defs/id" },
+            "regions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "axis": { "type": "string", "minLength": 1 },
+            "angle": { "type": "number", "exclusiveMinimum": 0, "maximum": 360 },
+            "operation": { "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "feature:sweep": {
+      "properties": {
+        "type": { "const": "sweep" },
+        "params": {
+          "type": "object",
+          "required": ["path"],
+          "properties": {
+            "sketch": { "$ref": "#/$defs/id" },
+            "regions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "diameter": { "$ref": "#/$defs/length" },
+            "path": { "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } },
+            "upright": { "type": "boolean" },
+            "followFace": { "$ref": "#/$defs/face_name" },
+            "operation": { "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "feature:loft": {
+      "properties": {
+        "type": { "const": "loft" },
+        "params": {
+          "type": "object",
+          "required": ["profiles"],
+          "properties": {
+            "profiles": { "type": "array", "items": { "type": "object", "required": ["sketch", "region"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "region": { "type": "string", "minLength": 1 } } } },
+            "guides": { "type": "array", "items": { "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } } },
+            "operation": { "enum": ["new_body", "join", "cut", "intersect"] },
+            "body": { "$ref": "#/$defs/id" }
           }
         }
       }

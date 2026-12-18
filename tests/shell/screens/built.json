@@ -509,5 +509,23 @@
     "E5": {},
     "E6": {},
     "E10": {}
+  },
+  "SCR-MODEL-13": {
+    "E1": {},
+    "E2": {
+      "state": "revolve"
+    },
+    "E3": {
+      "state": "revolve"
+    },
+    "E4": {},
+    "E5": {
+      "words": [
+        "Follow the path",
+        "Keep upright"
+      ]
+    },
+    "E7": {},
+    "E9": {}
   }
 }

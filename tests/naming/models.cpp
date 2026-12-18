@@ -3,10 +3,14 @@
 // Then run naming_tests and copy corpus-report.txt over accepted.txt, after reading what has changed.
 #include "corpus.h"
 
+#include "core/naming/names.h"
+
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace corpus {
 namespace {
@@ -233,6 +237,98 @@ std::vector<Step> row_of_blocks(const Sizes &v) {
     return all;
 }
 
+/** A step of #30 with one piece of its profile drawn again under another ID; the region keeps the name that was chosen. */
+eval::Step redrawn_in(eval::Step step, const std::string &reference, const std::string &line, double yes) {
+    auto &text = step.references.at(reference);
+    const auto id = R"("id":")" + line + "\"";
+    if (yes != 0)
+        text.replace(text.find(id), id.size(), R"("id":"line-9")");
+    return step;
+}
+
+/** A knob turned from a rectangle on the front plane, with a groove turned into its side, a hole in its top and a bevel. */
+std::vector<Step> knob(const Sizes &v) {
+    const double r = v.at("r"), h = v.at("h");
+    const auto top = side("revolve-1", "line-3");
+    const Step groove{suppressed(steps::revolve(2, rectangle(r - 1, h / 2 - 1, 2, 2), 360, "cut"), v.at("no_groove"))};
+    const std::vector<Step> drilled{{steps::hole(3, 0, 0, h, 2, h / 2)}, {picking("chamfer", 4, {edge(top, "hole-3/point-1/bore")}, 0.5), {{"circle", 'z', 0, 0, h, 4 * std::acos(-1.0)}}}};
+    std::vector<Step> all{{redrawn_in(steps::revolve(1, rectangle(0, 0, r, h), 360), "regions", "line-1", v.at("redraw"))}};
+    if (v.at("groove_last") != 0) {
+        all.insert(all.end(), drilled.begin(), drilled.end());
+        all.push_back(groove);
+    } else {
+        all.push_back(groove);
+        all.insert(all.end(), drilled.begin(), drilled.end());
+    }
+    if (v.at("slot") > 0) // across the top, beside the hole
+        all.push_back({outline(6, rectangle(-r - 1, r / 2, 2 * r + 2, 2), h - 2, 10, "cut")});
+    if (v.at("block") > 0) // as high as the top, beside it
+        all.push_back({outline(7, rectangle(0, -5, r + v.at("block"), 10), h - 2, 2, "join")});
+    const bool whole = v.at("slot") == 0 && v.at("block") == 0;
+    Step chosen{picking("user", 5, {face(top), face(side("revolve-1", "line-1")), face(side("revolve-2", "line-4"))}),
+                {{"flat", 'z', whole ? std::optional(0.0) : std::nullopt, whole ? std::optional(0.0) : std::nullopt, h},
+                 {"flat", 'z', 0, 0, 0},
+                 {"cylinder", 'z', 0, 0, h / 2}}};
+    if (v.at("no_groove") != 0)
+        chosen.places[2] = {""};
+    all.push_back(chosen);
+    return all;
+}
+
+/** A rail of round bar swept along a line and a quarter arc, half sunk into a plate, and a hole in the plate. */
+std::vector<Step> rail(const Sizes &v) {
+    const double t = 10, d = v.at("d"), length = v.at("length"), r = 10;
+    const double end_x = 10 + length + r, end_y = 20 + r;
+    const std::vector<steps::Corner> path{{"line-1", 10, 20}, {"arc-1", 10 + length, 20, {10 + length + r * std::sqrt(0.5), 20 + r * (1 - std::sqrt(0.5))}},
+                                          {"", end_x, end_y}};
+    const Step bar{suppressed(redrawn_in(steps::sweep(2, d, path, t, "join"), "path", "line-1", v.at("redraw")), v.at("no_bar"))};
+    const Step hole{steps::hole(3, 75, 5, t, 2, t)};
+    std::vector<Step> all{{outline(1, rectangle(0, 0, 80, 40), 0, t)}};
+    if (v.at("hole_first") != 0)
+        all.insert(all.end(), {hole, bar});
+    else
+        all.insert(all.end(), {bar, hole});
+    if (v.at("slot") > 0) // along the bar at its start, through the end face
+        all.push_back({outline(4, rectangle(5, 20 - 0.5, 10, 1), t - 0.5, 10, "cut")});
+    if (v.at("block") > 0) // a block whose front is the end face of the bar
+        all.push_back({outline(5, rectangle(end_x - 10, end_y - 5, 20, 5), t, d, "join")});
+    Step chosen{picking("user", 6, {face(cap("extrude-1", "end")), face("sweep-2/round/start"), face("sweep-2/round/end")}),
+                {{"flat", 'z', {}, {}, t},
+                 {"flat", 'x', 10, v.at("slot") > 0 ? std::nullopt : std::optional(20.0)},
+                 {"flat", 'y', v.at("block") > 0 ? std::nullopt : std::optional(end_x), end_y}}};
+    if (v.at("no_bar") != 0)
+        chosen.places[1] = chosen.places[2] = {""};
+    all.push_back(chosen);
+    return all;
+}
+
+/** A spout lofted from a square on a plate to a circle above it, with a hole into its top and one in the plate. */
+std::vector<Step> spout(const Sizes &v) {
+    const double a = v.at("a"), h = v.at("h");
+    const auto square = rectangle(-a / 2, -a / 2, a, a);
+    const auto end = "loft-2/" + naming::region({"line-1", "line-2", "line-3", "line-4"}) + "/end";
+    const Step lofted{suppressed(redrawn_in(steps::loft(2, {{square, 0}, {steps::circle(0, 0, a / 2), h}}, "join"), "profile-1", "line-3", v.at("redraw")),
+                                 v.at("no_loft"))};
+    const Step corner{steps::hole(3, 20, 20, 0, 2, 5)};
+    std::vector<Step> all{{outline(1, rectangle(-30, -30, 60, 60), -5, 5)}};
+    if (v.at("hole_first") != 0)
+        all.insert(all.end(), {corner, lofted});
+    else
+        all.insert(all.end(), {lofted, corner});
+    if (v.at("slot") > 0) // across the top
+        all.push_back({outline(4, rectangle(-a, -1, 2 * a, 2), h - 2, 10, "cut")});
+    if (v.at("block") > 0) // as high as the top, beside it
+        all.push_back({outline(5, rectangle(0, -2, a / 2 + v.at("block"), 4), h - 2, 2, "join")});
+    const bool whole = v.at("slot") == 0 && v.at("block") == 0;
+    // the plate's top by its height only: the hole in its corner moves its centre a little
+    Step chosen{picking("user", 7, {face(cap("extrude-1", "end")), face(end)}),
+                {{"flat", 'z', std::nullopt, std::nullopt, 0}, {"flat", 'z', whole ? std::optional(0.0) : std::nullopt, whole ? std::optional(0.0) : std::nullopt, h}}};
+    if (v.at("no_loft") != 0)
+        chosen.places[1] = {""};
+    all.push_back(chosen);
+    return all;
+}
+
 } // namespace
 
 std::vector<Model> models() {
@@ -314,6 +410,36 @@ std::vector<Model> models() {
           {Kind::reorder, "pattern", "the bevel after the copies", {{"bevel_last", 1}}},
           {Kind::suppress, "pattern", "no copies", {{"no_copies", 1}}},
           {Kind::suppress, "chamfer", "no bevels", {{"no_bevel", 1}}}}},
+        {"turned knob",
+         {{"r", 10}, {"h", 20}, {"redraw", 0}, {"slot", 0}, {"block", 0}, {"groove_last", 0}, {"no_groove", 0}},
+         &knob,
+         {{Kind::resize, "revolve", "radius 10 to 15", {{"r", 15}}},
+          {Kind::resize, "revolve", "height 20 to 30", {{"h", 30}}},
+          {Kind::divide, "revolve", "a slot across the top", {{"slot", 1}}},
+          {Kind::merge, "revolve", "a block as high as the top", {{"block", 10}}},
+          {Kind::draw_again, "revolve", "the bottom line drawn again", {{"redraw", 1}}},
+          {Kind::reorder, "revolve", "the groove after the hole", {{"groove_last", 1}}},
+          {Kind::suppress, "revolve", "no groove", {{"no_groove", 1}}}}},
+        {"rail",
+         {{"d", 4}, {"length", 40}, {"redraw", 0}, {"slot", 0}, {"block", 0}, {"hole_first", 0}, {"no_bar", 0}},
+         &rail,
+         {{Kind::resize, "sweep", "bar 4 to 6", {{"d", 6}}},
+          {Kind::resize, "sweep", "straight part 40 to 30", {{"length", 30}}},
+          {Kind::divide, "sweep", "a slot through the start of the bar", {{"slot", 1}}},
+          {Kind::merge, "sweep", "a block at the end of the bar", {{"block", 1}}},
+          {Kind::draw_again, "sweep", "the straight line drawn again", {{"redraw", 1}}},
+          {Kind::reorder, "sweep", "the hole before the bar", {{"hole_first", 1}}},
+          {Kind::suppress, "sweep", "no bar", {{"no_bar", 1}}}}},
+        {"spout",
+         {{"a", 20}, {"h", 30}, {"redraw", 0}, {"slot", 0}, {"block", 0}, {"hole_first", 0}, {"no_loft", 0}},
+         &spout,
+         {{Kind::resize, "loft", "height 30 to 45", {{"h", 45}}},
+          {Kind::resize, "loft", "square 20 to 30", {{"a", 30}}},
+          {Kind::divide, "loft", "a slot across the top", {{"slot", 1}}},
+          {Kind::merge, "loft", "a block as high as the top", {{"block", 10}}},
+          {Kind::draw_again, "loft", "a side of the square drawn again", {{"redraw", 1}}},
+          {Kind::reorder, "loft", "the hole before the spout", {{"hole_first", 1}}},
+          {Kind::suppress, "loft", "no spout", {{"no_loft", 1}}}}},
     };
 }
 

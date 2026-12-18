@@ -18,7 +18,8 @@ namespace steps {
  *  - `fillet` and `chamfer` (#40): on the edges that it picks
  *  - `pattern` (#43): `nx` by `ny` copies; the body itself is copy 1,1 and keeps its names
  *  - `user`: changes nothing and stands for whatever picks faces, edges or corners, as a sketch on a face
- *  - `teststep`: cuts a corner off and gives the new face no name, as a faulty step would */
+ *  - `teststep`: cuts a corner off and gives the new face no name, as a faulty step would
+ *  The revolve, sweep and loft of HackCAD are made here as their read functions make them from a sketch. */
 const eval::Registry &types();
 
 /** The types above that stand for a feature, so that the corpus must cover them. */
@@ -46,6 +47,13 @@ eval::Step outline(int number, const std::vector<Corner> &corners, double z, dou
 eval::Step hole(int number, double x, double y, double top, double radius, double depth);
 eval::Step pattern(int number, double nx, double ny, double dx, double dy);
 eval::Step picking(const std::string &type, int number, std::vector<naming::Reference> picks, double size = 0);
+
+/** HackCAD's revolve (#30) of a closed outline on the front plane, whose Y axis is the Z axis of the model, about that axis. */
+eval::Step revolve(int number, const std::vector<Corner> &corners, double angle, const std::string &how = "new_body");
+/** HackCAD's sweep (#30) of a circle along an open path on the top plane at `z`: the last corner is where it ends. */
+eval::Step sweep(int number, double diameter, const std::vector<Corner> &path, double z, const std::string &how = "new_body");
+/** HackCAD's loft (#30) through closed outlines, each on the top plane at its height. */
+eval::Step loft(int number, const std::vector<std::pair<std::vector<Corner>, double>> &profiles, const std::string &how = "new_body");
 
 naming::Reference face(const std::string &path, naming::Takes takes = naming::Takes::plane);
 naming::Reference edge(const std::string &a, const std::string &b, naming::Takes takes = naming::Takes::several);

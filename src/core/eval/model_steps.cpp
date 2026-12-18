@@ -21,7 +21,6 @@
 #include <vector>
 
 namespace eval::model_steps {
-namespace {
 
 using kernel::Error;
 using kernel::Failure;
@@ -31,7 +30,7 @@ std::string reference(const Step &step, const std::string &name) {
     return found == step.references.end() ? std::string() : found->second;
 }
 
-double value(const Step &step, const std::string &name, double otherwise = 0) {
+double value(const Step &step, const std::string &name, double otherwise) {
     const auto found = step.values.find(name);
     return found == step.values.end() ? otherwise : found->second;
 }
@@ -51,6 +50,8 @@ std::vector<double> numbers_of(const json::Value *value, std::size_t count) {
     return numbers;
 }
 
+namespace {
+
 /** The extrude of a rectangle with one corner in the origin, as files had it before sketches. */
 kernel::Result<Solid> block(const Inputs &inputs) {
     using kernel::Line;
@@ -65,6 +66,8 @@ kernel::Result<Solid> block(const Inputs &inputs) {
     static const std::vector<std::vector<std::string>> pieces{{"line-1", "line-2", "line-3", "line-4"}};
     return Solid{made->shape, features::names(*made, inputs.step.id, naming::region(pieces.front()), pieces)};
 }
+
+} // namespace
 
 /** The shape of a body that the step names: the one it works on, or one of those it uses; null when it has none. */
 const Solid *solid_of(const Inputs &inputs, const std::string &body) {
@@ -128,6 +131,8 @@ kernel::Result<kernel::Plane> plane_of(const Inputs &inputs) {
     return flat->plane;
 }
 
+namespace {
+
 /** How far it goes to end in the face that it is to end in; negative when that is behind the plane. */
 kernel::Result<double> to_face(const Inputs &inputs, const kernel::Profile &profile) {
     const auto *solid = solid_of(inputs, reference(inputs.step, "toFaceBody"));
@@ -146,6 +151,8 @@ features::Direction direction_of(const std::string &text) {
         return features::Direction::two_distances;
     return features::Direction::one_side;
 }
+
+} // namespace
 
 /** The tool with the body it works on, as the operation says. */
 kernel::Result<Solid> combined(const Inputs &inputs, const features::Named &tool) {
@@ -184,8 +191,6 @@ kernel::Result<Solid> combined(const Inputs &inputs, const features::Named &tool
     }
     return Solid{made->shape, naming::follow(made->faces, {&body.faces, &tool.faces}), std::max(tolerance, body.tolerance)};
 }
-
-} // namespace
 
 std::vector<features::Region> regions_from(const std::string &text, const kernel::Plane &plane) {
     std::vector<features::Region> regions;

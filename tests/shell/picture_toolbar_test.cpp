@@ -358,13 +358,13 @@ void PictureToolbarTest::completeAndFromOneSource() {
         for (const auto &id : ids)
             all << std::pair{id, wordsOf(id)};
     QVERIFY(all.size() >= 30);
-    // The 32 tools whose picture is not drawn yet; they show the first letter of their name. A tool that is added must come with one,
+    // The 31 tools whose picture is not drawn yet; they show the first letter of their name. A tool that is added must come with one,
     // and these lose their place here as they get theirs.
     const QStringList waiting{u"arrange"_s,       u"board"_s,          u"casting_states"_s, u"chamfer"_s,        u"colour"_s,
                               u"combine"_s,       u"cut_from_stock"_s, u"design_check"_s,   u"drive"_s,          u"enclosure"_s,
                               u"exploded_view"_s, u"hole_wizard"_s,    u"job_setup"_s,      u"joinery"_s,        u"joints"_s,
                               u"links"_s,         u"measure"_s,        u"orient"_s,         u"parameters"_s,     u"pattern_making"_s, u"place_part"_s,
-                              u"pocket"_s,        u"post"_s,           u"revolve"_s,        u"route"_s,          u"shell"_s,
+                              u"pocket"_s,        u"post"_s,           u"route"_s,          u"shell"_s,
                               u"simulate"_s,      u"split"_s,          u"text"_s,           u"thread"_s,         u"tolerance"_s,
                               u"toolpaths"_s};
     QStringList expected;

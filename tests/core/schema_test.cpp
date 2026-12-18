@@ -201,7 +201,7 @@ TEST(schema, what_names_faces_or_edges_says_it_needs_the_bodies) {
     }
     // draw_shape names no face: `across` asks for the one the sketch lies on, found from the bodies.
     EXPECT_TRUE(core::builtin_commands().at("draw_shape").needs_bodies) << "draw_shape across a face";
-    EXPECT_EQ(commands_naming, (std::set<std::string>{"add_extrude", "add_push_pull", "add_sketch", "attach_sketch", "edit_extrude", "edit_push_pull",
+    EXPECT_EQ(commands_naming, (std::set<std::string>{"add_extrude", "add_push_pull", "add_sketch", "add_sweep", "attach_sketch", "edit_extrude", "edit_push_pull", "edit_sweep",
                                                 "project_edges", "relink_edge"}));
 
     for (const auto &[name, view] : core::views()) {

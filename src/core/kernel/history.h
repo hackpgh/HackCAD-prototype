@@ -8,6 +8,7 @@
 #include "core/kernel/kernel.h"
 
 #include <cstdint>
+#include <variant>
 #include <vector>
 
 namespace kernel {
@@ -40,6 +41,65 @@ struct Made {
  *              or against it; `taper_closes` when the sides meet before the end.
  */
 Result<Made> extrude_traced(const Profile &profile, const Vec3 &direction, double distance, double taper = 0);
+/** A straight line in space. */
+struct Axis {
+    Vec3 origin;
+    Vec3 direction{0, 0, 1};
+};
+
+/**
+ * Turns a profile about an axis in its plane (R-FEAT-005). The sides come from the pieces as in extrude_traced(); a
+ * piece on the axis makes no face, and a full turn has no start and end.
+ * @param angle in degrees, more than 0 and at most 360, counter-clockwise looking against the direction of the axis
+ */
+Result<Made> revolve_traced(const Profile &profile, const Axis &axis, double angle);
+
+/** A straight piece of a path. */
+struct Segment {
+    Vec3 from, to;
+};
+/** An arc of a path through three points. */
+struct Bow {
+    Vec3 from, through, to;
+};
+/** A cubic piece of a path by its four Bézier points. */
+struct Cubic {
+    Vec3 a, b, c, d;
+};
+/** A piece of a path. */
+using Stroke = std::variant<Segment, Bow, Cubic>;
+/** Pieces that meet end to end, in any order and either way round: the kernel joins them. */
+using Path = std::vector<Stroke>;
+
+/** How a sweep holds its profile (R-FEAT-006 C2, C4). */
+struct Sweep {
+    bool upright = false;           ///< The profile keeps its direction instead of turning with the path.
+    const Shape *surface = nullptr; ///< Follow face: the body whose face the path follows, or none.
+    std::uint32_t face = 0;         ///< That flat face, from 1; the path is projected onto it and its smooth neighbours.
+};
+
+/**
+ * Moves a profile along a path (R-FEAT-006). An open path starts at the end nearer the profile; mitres at corners.
+ * The sides come from the pieces as in extrude_traced(); a closed path has no start and end.
+ */
+Result<Made> sweep_traced(const Profile &profile, const Path &path, const Sweep &how = {});
+
+/** A circle of a diameter at the start of the path, at right angles to it; on a followed face its centre is on it. */
+Result<Profile> round_profile(const Path &path, double diameter, const Sweep &how = {});
+
+/** For tests and pictures: points of the path as it follows the face of Sweep, every `step` mm. */
+Result<std::vector<Vec3>> followed(const Path &path, const Sweep &how, double step);
+
+/**
+ * A solid through profiles in their order (R-FEAT-007), with guide curves that each touch every profile. Start
+ * points are matched for the smallest sum of distances. The sides come from the pieces of the first profile; the
+ * start is the first profile and the end the last.
+ */
+Result<Made> loft_traced(const std::vector<Profile> &profiles, const std::vector<Path> &guides = {});
+
+/** The distance from a point to a shape, in mm. */
+Result<double> distance_to(const Shape &shape, const Vec3 &point);
+
 /** As push_faces(), with the history. */
 Result<Made> push_faces_traced(const Shape &shape, const std::vector<std::uint32_t> &faces, double distance);
 

@@ -5,6 +5,7 @@
 #include "core/eval/steps.h"
 
 #include "core/eval/plan.h"
+#include "core/eval/model_shapes.h"
 #include "core/eval/model_steps.h"
 
 #include <exception>
@@ -37,7 +38,28 @@ const Registry &registry() {
           .sizes = {"distance"},
           .place = &onto_body,
           .read = &model_steps::read_push_pull,
-          .either_way = {"distance"}}}};
+          .either_way = {"distance"}}},
+        {"revolve",
+         {.version = 1,
+          .evaluate = &model_shapes::revolve,
+          .sizes = {},
+          .place = &model_steps::place_extrude,
+          .read = &model_shapes::read_revolve,
+          .either_way = {}}},
+        {"sweep",
+         {.version = 1,
+          .evaluate = &model_shapes::sweep,
+          .sizes = {"diameter"},
+          .place = &model_steps::place_extrude,
+          .read = &model_shapes::read_sweep,
+          .either_way = {}}},
+        {"loft",
+         {.version = 1,
+          .evaluate = &model_shapes::loft,
+          .sizes = {},
+          .place = &model_steps::place_extrude,
+          .read = &model_shapes::read_loft,
+          .either_way = {}}}};
     return types;
 }
 

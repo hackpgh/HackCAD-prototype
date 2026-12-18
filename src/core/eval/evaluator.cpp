@@ -331,6 +331,12 @@ std::string advice(const kernel::Failure &failure) {
     case Error::touches_nothing: return "Turn the direction round, or move it onto the body.";
     case Error::end_not_met: return "Choose a face that the shape reaches, or give a distance.";
     case Error::face_vanishes: return "Make the distance smaller.";
+    case Error::profile_crosses_axis: return "Move the profile or the axis, so that the profile lies on one side of it.";
+    case Error::axis_not_in_plane: return "Choose an axis in the plane of the sketch.";
+    case Error::path_too_tight: return "Make the profile smaller, or the bends of the path wider.";
+    case Error::path_leaves_face: return "Keep the path on the face and the faces that continue it smoothly.";
+    case Error::guide_misses_profile: return "Draw the guide curve so that it touches every profile.";
+    case Error::same_plane: return "Put neighbouring profiles in different planes.";
     case Error::out_of_memory: return "Close other projects or programs, then change a size.";
     case Error::kernel_failure: break;
     }

@@ -13,7 +13,11 @@
 #include "core/eval/plan.h"
 #include "core/eval/steps.h"
 #include "core/features/extrude.h"
+#include "core/json.h"
+#include "core/naming/reference.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -34,6 +38,38 @@ kernel::Result<Solid> push_pull(const Inputs &inputs);
 
 /** Takes the faces of a push-pull and the body that has them. */
 void read_push_pull(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part);
+
+// Shared with the steps of revolve, sweep and loft (model_shapes.cpp, model_shape_reads.cpp).
+
+/** A reference of the step; empty when it has none. */
+std::string reference(const Step &step, const std::string &name);
+/** A value of the step, or `otherwise`. */
+double value(const Step &step, const std::string &name, double otherwise = 0);
+/** The numbers of a list in JSON, as many as wanted; empty when it is not that. */
+std::vector<double> numbers_of(const json::Value *value, std::size_t count);
+/** The shape of a body that the step names: the one it works on, or one of those it uses; null when it has none. */
+const Solid *solid_of(const Inputs &inputs, const std::string &body);
+/** The numbers of a face of a body by its name. */
+kernel::Result<std::vector<std::uint32_t>> face_of(const Solid &solid, const std::string &path, naming::Takes takes);
+/** The plane of the sketch of the step: of the face it lies on, or the one it was given. */
+kernel::Result<kernel::Plane> plane_of(const Inputs &inputs);
+/** The tool with the body it works on, as `references["operation"]` says. */
+kernel::Result<Solid> combined(const Inputs &inputs, const features::Named &tool);
+
+/** A text setting of a feature; null when it has none. */
+const std::string *text_of(const json::Object &params, std::string_view name);
+/** Gives the step a problem, unless it has one. */
+void refuse(Step &step, kernel::Error error, std::string reason);
+/** The regions of a sketch by their names, as references["regions"] has them; null, and a problem, when one is not there. */
+json::Value regions_json(Step &step, const core::Feature &drawing, const json::Array &names);
+/** The regions of the sketch that the feature names in `regions`, into references["regions"]. */
+void take_regions(Step &step, const core::Feature &feature, const core::Feature &drawing);
+/** The last body of a part in the plan; empty when it has none yet. */
+std::string last_body(const Plan &plan, std::string_view part);
+/** Where the sketch lies, into references: `plane`, or `sketchFace` and `sketchBody`. */
+void take_plane(Step &step, const core::Model &model, const core::Feature &drawing);
+/** Adds a body that the step takes a face from to `uses`, unless it is the one it works on. */
+void use(Step &step, const Plan &plan, const std::string &body);
 
 /** The regions of `references["regions"]` on a plane, as the extrude takes them. */
 std::vector<features::Region> regions_from(const std::string &text, const kernel::Plane &plane);

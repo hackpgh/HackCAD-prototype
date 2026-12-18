@@ -233,7 +233,7 @@ TEST(kernel_errors, every_error_has_its_own_name) {
     std::set<std::string> names;
     for (int i = 0; i <= static_cast<int>(Error::kernel_failure); ++i)
         names.insert(name(static_cast<Error>(i)));
-    EXPECT_EQ(names.size(), 14u);
+    EXPECT_EQ(names.size(), 20u); // six more for revolve, sweep and loft (#30)
 }
 
 // Create and combine
