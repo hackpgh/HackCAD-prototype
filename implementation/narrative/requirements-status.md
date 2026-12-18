@@ -8,11 +8,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
+| R-APP-026 | Scale, themes, contrast and motion | 0.10.28 | 0.12.5 | 2026-12-18 | #219 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
 | R-HIST-011 | Draw a picture of every step | 0.2.0 | 0.12.0 | 2026-12-17 | #33 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.2.0 | 0.10.38 | 2026-12-17 | #33 |
-| R-SKT-024 | Three ways out of a clash | 0.10.27 | 0.10.28 | 2026-12-17 | #191 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.10.15 | 2026-12-16 | #24 |
 | R-SKT-034 | Corner groups: one value for many corners | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
@@ -28,7 +28,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 |---|---|---|---|---|---|
 | R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-17 | #218 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
-| R-APP-026 | Scale, themes, contrast and motion | 0.10.28 | 0.10.28 | 2026-12-18 | #219 |
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
@@ -54,6 +53,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
 | R-SKT-023 | A clash is explained before anything changes | 0.10.29 | 0.10.29 | 2026-12-17 | #191 |
+| R-SKT-024 | Three ways out of a clash | 0.12.6 | 0.12.6 | 2026-12-18 | #220 |
 | R-SKT-033 | Guided and Standard dimension labels | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-008 | Command search | 0.7.1 | 0.7.1 | 2026-12-14 | #150 |

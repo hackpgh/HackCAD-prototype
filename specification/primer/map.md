@@ -354,7 +354,7 @@ R-SKT-020 | requirements | active | 0.2.0 r0 | REQ.SKT | Arrows show how free ge
 R-SKT-021 | requirements | active | 0.2.0 r0 | REQ.SKT | The status bar names what is missing
 R-SKT-022 | requirements | active | 0.2.0 r0 | REQ.SKT | Lock position in one step
 R-SKT-023 | requirements | active | 0.10.29 r6 | REQ.SKT | A clash is explained before anything changes
-R-SKT-024 | requirements | active | 0.10.28 r4 | REQ.SKT | Three ways out of a clash
+R-SKT-024 | requirements | active | 0.12.6 r5 | REQ.SKT | Three ways out of a clash
 R-SKT-025 | requirements | active | 0.10.15 r2 | REQ.SKT | Rules that are already implied are dropped
 R-SKT-026 | requirements | active | 0.10.9 r1 | REQ.SKT | Project edges and faces into a sketch, linked
 R-SKT-027 | requirements | active | 0.10.9 r1 | REQ.SKT | Projected geometry outlives its source

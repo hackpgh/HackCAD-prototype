@@ -2,8 +2,8 @@
 id: R-SKT-024
 title: Three ways out of a clash
 status: active
-version: 0.10.28
-rev: 4
+version: 0.12.6
+rev: 5
 page: REQ.SKT
 slot: reqs
 order: 24
@@ -11,7 +11,7 @@ source: [F-SKT-5.C2, F-SKT-5.AC2, F-SKT-5.AC4, F-SKT-5.AC6, F-SKT-5.AC7]
 constrained_by: [A-DOC-1, A-UI-1]
 requires: [R-SKT-023]
 design: [DLG-SKETCH-03.E3, DLG-SKETCH-03.E4, DLG-SKETCH-03.E5, DLG-SKETCH-03.S2, DLG-SKETCH-03.I1, DLG-SKETCH-03.I3]
-hash: 47eaaa0b872a
+hash: 652950de9274
 pins: [specification@0.10.1]
 refs: [A-DOC-1, A-SOLV-1, A-UI-1]
 ---

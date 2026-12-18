@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.12.3
+spec_version: 0.12.6
 status: draft
 updated: 2026-12-18
 page_id: REQ.SKT
@@ -543,7 +543,7 @@ Hovering a button previews the result. The choice is one undo step, back to the 
 
 Every way is solved before it is offered, so a way that is chosen cannot fail. Each clash offers at least one way, and at most 12 ways are tried; the others stay behind "Remove another rule instead". Where one way needs several rules to go, the button names every one of them.
 
-**Known gap (#220).** One clash of the test sketches, number 24 of sketch 3, names two rules and offers no way out, against the last sentence of C8; it is listed in `wishes::NO_WAY` in the tests and printed by them.
+**A way that has to move far (#220).** Where a rule going would let a large part of the sketch move far, such as a side of a triangle made shorter than the other two allow, with a chain of shapes behind it, the quick look does not find that it then holds. When no way out is found at all, each rule is therefore tried again alone with the patient solver, so that every clash that names its rules still offers one.
 
 **Rationale.** The three choices are SRC-15's. Naming the rule that will be removed matters most, because a rule that vanishes unseen is the very problem the card exists to solve.
 
@@ -1072,6 +1072,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.6 | 2026-12-18 | as built (#220): a clash that names its rules and finds no way out tries each rule alone again with the patient solver; 3/24 offers two ways and wishes::NO_WAY is empty |
 | 0.12.3 | 2026-12-18 | as built (#228): a closed curve counts by its widest extent on screen, a taken-over shape's mark by that shape, a rule that ties no curve does not give way by C1; TC-3, TC-5 and V1 start where every mark is drawn (5 px/mm for the test sketch) and TC-5 checks the count of one |
 | 0.12.2 | 2026-12-18 | as built (#229): Shift+click adds or takes out a sketch in either list, marked in both; at most two selected sketches are drawn (11 of the view's 24 layers each); the label is centred under the lowest corner and names the face in the core's words, such as Side 1 |
 | 0.12.1 | 2026-12-17 | as built (#230): C6, S10 and the TC Givens as built — Pick a new source and picking a new face for a lost face also show the bodies; Sketch 1 is a rectangle on the Top plane that the extrude uses, the projecting tests use Sketch 2 drawn after it; E13 off has no frame or fill under the pointer |
@@ -1095,6 +1096,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.3 | 2026-12-18 | as built (#228): a closed curve counts by its widest extent on screen, a taken-over shape's mark by that shape, a rule that ties no curve does not give way by C1; TC-3, TC-5 and V1 start where every mark is drawn (5 px/mm for the test sketch) and TC-5 checks the count of one |
 | 0.12.2 | 2026-12-18 | as built (#229): Shift+click adds or takes out a sketch in either list, marked in both; at most two selected sketches are drawn (11 of the view's 24 layers each); the label is centred under the lowest corner and names the face in the core's words, such as Side 1 |
 | 0.12.1 | 2026-12-17 | as built (#230): C6, S10 and the TC Givens as built — Pick a new source and picking a new face for a lost face also show the bodies; Sketch 1 is a rectangle on the Top plane that the extrude uses, the projecting tests use Sketch 2 drawn after it; E13 off has no frame or fill under the pointer |
 | 0.10.37 | 2026-12-17 | as built (#37): TC-1 uses parts made in the project with named cuts (no library parts yet, C1 not verified); C8 for what is not listed, verified by TC-2 |

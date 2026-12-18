@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.12.6 | 2026-12-18 | `REQ.SKT` | As built (#220): every clash that names its rules offers a way out; 3/24 offers two |
 | 0.12.5 | 2026-12-18 | `REQ.APP` | As built (#219): R-APP-026 says which screens keep their text with letters twice as wide, and which still do not |
 | 0.12.4 | 2026-12-18 | `REQ.FEAT` | As built (#30): Revolve turns about a line of its sketch or one of its axes (no edge yet); Sweep takes lines, arcs or splines of a sketch as its path and follows a face that starts flat; Loft matches start points itself (no moving them yet) |
 | 0.12.3 | 2026-12-18 | `REQ.SKT` | R-SKT-046 as built (#228): what a closed curve and a taken-over shape count by; TC-3, TC-5 and V1 start where every mark is drawn |
