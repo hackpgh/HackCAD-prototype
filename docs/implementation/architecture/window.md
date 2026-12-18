@@ -50,7 +50,7 @@ flowchart TD
 | `model_tree.h` | The model tree. It shows and changes the selection |
 | `timeline.h`, `history_mode.h` | The history timeline, and the mode that gives its hint: [The history of a part](history.md) |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
-| `tool_button.h`, `tool_card.h`, `picture_toggle.h`, `picture_offer.h` | A button for a tool, and the header of a group; the hover card of a tool; the button that shows or hides the pictures; the one offer to hide them ([Pictures on the toolbar](#pictures-on-the-toolbar-38)) |
+| `tool_button.h`, `tool_card.h`, `picture_toggle.h`, `picture_offer.h` | A button for a tool, and the header of a group; the hover card of a tool; the button that shows or hides the pictures (`PictureToggle`, a `CompactButton`); the one offer to hide them ([Pictures on the toolbar](#pictures-on-the-toolbar-38)) |
 | `extrude_mode.h`, `shape_mode.h`, their base `model_operation_mode.h` and their panels | The modes of Extrude, Push-pull, Revolve, Sweep and Loft: [Extrude, Revolve, Sweep and Loft](model-tools.md) |
 | `tool_words.h` | What a tool does in a few words, its other names, key and picture, and what it has to have selected |
 | `sketch_tools.h`, `sketch_shape.h`, `sketch_values.h`, `sketch_glyphs.h`, `sketch_picks.h` | [Drawing in a sketch](sketch-drawing.md): the tools, the fields, the signs of rules, selecting and dragging |
@@ -62,6 +62,9 @@ flowchart TD
 | `value_field.h`, `value_dialog.h`, `new_parameter_dialog.h`, `uses_popup.h`, `name_list.h`, `popups.h` | [The field for a value](#a-field-for-a-value) and all that belongs to it |
 | `floating_card.h` | `FloatingCard`: the base of [every card over the view](#a-card-over-the-view), fields and cards of buttons alike |
 | `choice_button.h` | `ChoiceButton`: one of a few buttons of which one is on, with a bar along its foot and not only another colour; it may have shorter words for a crowded row (`setShortText()`, `setCompact()`), its tooltip then starting with its words |
+| `compact_button.h` | `CompactButton<Button>`, the base of `ChoiceButton` (a `QPushButton`) and `PictureToggle` (a `QToolButton`) (#238): the compact form for a crowded row (`setCompact()`, `isCompact()`, `fullWidth()`), and the tooltip that then begins with the button's words (`compactTip()`). A button says what its compact form shows and whether it has one now (`hasCompactForm()`), and draws and measures it itself |
+| `window_watch.h` | `WindowWatch` (#238): the window a widget is in, with the widget as its event filter, so that it hears the window's resize. `follow(this)` in `showEvent`, `resized(object, event)` or `watches(object)` in `eventFilter`. The toolbar and the timeline watch the window's height this way |
+| `render_image.h` | `renderImage()` (#238): a picture painted with Qt (`Format_RGBA8888_Premultiplied`) as the renderer takes it (`render::Image`); the labels and marks drawn in the 3D view and the view corner use it |
 | `status_bar.h`, `click_label.h` | Save state, units, what is selected, one message: that of the mode, then for 5 s the time of a rebuild. `ClickLabel` is the text that can be clicked, also with the keyboard |
 | `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
 | `sketch_command.h` | `newId()` and `commandText()`: the text of a command and the ID that groups a drag or a tool's commands into one undo step |
@@ -237,7 +240,8 @@ flowchart LR
 
 - **Cards or buttons:** `ToolBar::setPictures()` follows `Settings::showsPictures()` (guided mode until the member chooses, R-TYPE-011 C3) and sets
   `ToolStrip::setCards()`: each `ToolButton` then draws its picture (56 × 40 px), its name and its `brief` itself in `paintEvent`. The sketch
-  toolbar never shows cards. In a window lower than `ToolBar::LOW_WINDOW` (640 px at 100 %) the bar shows buttons and hides its toggle, the setting unchanged.
+  toolbar never shows cards. In a window lower than `ToolBar::LOW_WINDOW` (640 px at 100 %) the bar shows buttons and hides its toggle, the setting unchanged;
+  the bar hears the window's resize through a `WindowWatch`.
 - **The toggle** "Hide tool pictures" / "Show tool pictures" (SCR-SHELL-05.E5) is a flat small button at the right end; it emits `picturesWanted`, which
   `WorkspaceFrame` hands to `Settings::setShowsPictures`.
 - **The hover card** (`ToolCard`, a tool-tip window) shows after the pointer has rested 500 ms (`ToolStrip::REST_MS`) on a compact button, under it, or

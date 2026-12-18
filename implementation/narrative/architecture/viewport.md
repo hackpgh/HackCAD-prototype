@@ -281,7 +281,7 @@ its features, bodies or units change:
 - **Hidden parts**: the same lines again in dashes of 6 with gaps of 4, at half strength and drawn over everything (`over`), so where a body is in front
   only the dashes show, and elsewhere they lie on the solid lines.
 - **The label**: the sketch's name and what it lies on, the face in the core's words (`face_words` of the view `sketch`, from `naming::words`), centred 4 units under the
-  corner lowest in the view, above it where there is no room, kept inside the view. It is a picture in the frame (`render::Label`); a hidden `QLabel`
+  corner lowest in the view, above it where there is no room, kept inside the view. It is a picture in the frame (`render::Label`, painted with Qt and handed over by `renderImage()`); a hidden `QLabel`
   named `SCR-MODEL-01.E7` with the same text, where the picture is, is for screen readers and tests.
 
 A sketch takes 11 of the renderer's 24 layers (one fewer with no closed region), so at most two are drawn at a time. The camera does not move. A sketch

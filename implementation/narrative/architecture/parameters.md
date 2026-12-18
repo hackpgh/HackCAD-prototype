@@ -34,7 +34,7 @@ SCR-PARAM-02, DLG-PARAM-01, DLG-PARAM-02 and DLG-PARAM-03.
 | `src/shell/delete_parameter_dialog.h` | `DeleteParameterDialog`, DLG-PARAM-02, and `deleteParameter()`, which asks only when it has to |
 | `src/shell/parameters_panel.h` | `ParametersPanel`, SCR-PARAM-01: its buttons, menus, search and messages |
 | `src/shell/parameters_tree.h` | `ParametersTree`: the rows and headings. It changes nothing in the project |
-| `src/shell/parameters_editor.h` | `ParametersEditor`: the fields in the rows, and the commands they send |
+| `src/shell/parameters_editor.h` | `ParametersEditor`: the fields in the rows, and the commands they send. `readyFor()` is the start of editing a value or a name: the row before is finished, and the parameter is there and chosen |
 | `src/shell/paste_parameters_dialog.h` | `PasteParametersDialog`, DLG-PARAM-03, and `pasteParameters()` |
 | `src/shell/lock.h` | The padlock beside values that cannot be changed here |
 

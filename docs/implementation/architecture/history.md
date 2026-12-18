@@ -97,7 +97,7 @@ a triangle and a cross over its last built shape, a step that is not built a gre
 step pictures" at the right end of the bar (E7) sets `Settings::showsPictures()`, which follows guided mode until the member chooses (C8). In a window lower than
 `Timeline::LOW_WINDOW` (640 px at 100 %, scaled with the interface) the steps show no pictures and the button is hidden, whatever the setting, so the
 view keeps its room; the setting is not changed, and the pictures come back when the window is high again (`Timeline::fitRoom()`, on the window's
-resize). After every change of the steps, of the timeline's size or of the interface scale, `keepBarInView()` scrolls the rollback bar into sight
+resize, which a `WindowWatch` passes on). After every change of the steps, of the timeline's size or of the interface scale, `keepBarInView()` scrolls the rollback bar into sight
 once all layouts are done.
 
 `StepViews` (`step_views.h`) is the mode that joins them. After 500 ms on a step it shows the preview card SCR-MODEL-02.E6 in the lower-right corner of
@@ -146,3 +146,4 @@ left pane only, with no roll back (C7). `WorkspaceFrame::arrangeFocus()` looks i
 | 1 | 2026-12-17 | The page, as built (#32) |
 | 2 | 2026-12-17 | As built (#33): pictures of the steps, the preview and Split view |
 | 3 | 2026-12-17 | The button of the pictures is "Show step pictures" / "Hide step pictures" (#38); C8 and E7 now say what a low window does |
+| 4 | 2026-12-18 | The timeline hears the window's resize through `WindowWatch`, as the toolbar does; nothing visible changed (#238) |
