@@ -1,7 +1,8 @@
 /**
  * @file
  * What plan_of() takes from an extrude and a push-pull beside their sizes (R-FEAT-002, R-FEAT-003). It reads the model
- * and the plan, and evaluates no shape.
+ * and the plan, and evaluates no shape. The readers that revolve, sweep and loft share with it (numbers(), drawing_of(),
+ * take_plane_as(), take_drawing_regions(), take_body()) are here too.
  */
 #include "core/eval/model_steps.h"
 
@@ -14,6 +15,7 @@
 #include <algorithm>
 #include <cmath>
 #include <initializer_list>
+#include <memory>
 #include <numbers>
 #include <optional>
 #include <string>
@@ -34,14 +36,14 @@ void refuse(Step &step, kernel::Error error, std::string reason) {
         step.problem = kernel::Failure{error, std::move(reason)};
 }
 
-namespace {
-
 json::Value numbers(std::initializer_list<double> list) {
     json::Array array;
     for (const double number : list)
         array.emplace_back(number);
     return {std::move(array)};
 }
+
+namespace {
 
 /** A piece of a region as the kernel takes it, or why it cannot be one. */
 std::variant<json::Value, std::string> piece_json(const sketch::Piece &piece, bool alone) {
@@ -160,6 +162,56 @@ void use(Step &step, const Plan &plan, const std::string &body) {
     step.uses.push_back(body);
 }
 
+std::shared_ptr<const core::Feature> drawing_of(Step &step, const core::Model &model, const std::string *id) {
+    if (!id) {
+        refuse(step, kernel::Error::bad_input, "It names no sketch.");
+        return nullptr;
+    }
+    auto drawing = core::attach::feature_of(model, *id);
+    if (!drawing || drawing->type != "sketch") {
+        refuse(step, kernel::Error::lost_reference, "There is no sketch " + *id + ".");
+        return nullptr;
+    }
+    if (drawing->suppressed) {
+        refuse(step, kernel::Error::lost_reference, drawing->name + " is suppressed."); // R-HIST-009 C3
+        return nullptr;
+    }
+    return drawing;
+}
+
+void take_plane_as(Step &step, const core::Model &model, const Plan &plan, const core::Feature &drawing, const std::string &prefix) {
+    Step alone{step.id, step.name, step.type, {}, {}};
+    take_plane(alone, model, drawing);
+    if (alone.problem)
+        refuse(step, alone.problem->error, alone.problem->reason);
+    for (const auto &[key, text] : alone.references)
+        step.references[prefix + key] = text;
+    if (const auto body = alone.references.find("sketchBody"); body != alone.references.end())
+        use(step, plan, body->second);
+}
+
+std::shared_ptr<const core::Feature> take_drawing_regions(Step &step, const core::Feature &feature, const core::Model &model,
+                                                          const Plan &plan) {
+    auto drawing = drawing_of(step, model, text_of(feature.params, "sketch"));
+    if (!drawing)
+        return nullptr;
+    take_regions(step, feature, *drawing);
+    take_plane_as(step, model, plan, *drawing, "");
+    return drawing;
+}
+
+std::string take_body(Step &step, const json::Object &params, const Plan &plan, std::string_view part) {
+    std::string body;
+    if (const auto *named = text_of(params, "body"))
+        body = *named;
+    else if (const auto on = step.references.find("sketchBody"); on != step.references.end())
+        body = on->second;
+    else
+        body = last_body(plan, part);
+    step.references["body"] = body;
+    return body;
+}
+
 void read_extrude(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part) {
     const auto &params = feature.params;
     const auto *operation = text_of(params, "operation");
@@ -175,23 +227,13 @@ void read_extrude(Step &step, const core::Feature &feature, const core::Model &m
     const auto *sketch_id = text_of(params, "sketch");
     if (!sketch_id)
         return; // a block, as before there were sketches
-    const auto drawing = core::attach::feature_of(model, *sketch_id);
-    if (!drawing || drawing->type != "sketch")
-        return refuse(step, kernel::Error::lost_reference, "There is no sketch " + *sketch_id + ".");
-    if (drawing->suppressed)
-        return refuse(step, kernel::Error::lost_reference, drawing->name + " is suppressed."); // R-HIST-009 C3
+    const auto drawing = drawing_of(step, model, sketch_id);
+    if (!drawing)
+        return;
     take_regions(step, feature, *drawing);
     take_plane(step, model, *drawing);
-    if (step.references["operation"] != "new_body") {
-        std::string body;
-        if (const auto *named = text_of(params, "body"))
-            body = *named;
-        else if (step.references.contains("sketchBody"))
-            body = step.references["sketchBody"];
-        else
-            body = last_body(plan, part);
-        step.references["body"] = body;
-    }
+    if (step.references["operation"] != "new_body")
+        take_body(step, params, plan, part);
     if (const auto to = params.find("toFace"); to != params.end()) {
         const auto face = core::attach::part_name_from(&to->second);
         if (!face)

@@ -14,7 +14,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <initializer_list>
 #include <memory>
 #include <optional>
 #include <string>
@@ -25,47 +24,13 @@
 
 namespace eval::model_shapes {
 
+using model_steps::drawing_of;
+using model_steps::numbers;
 using model_steps::refuse;
+using model_steps::take_plane_as;
 using model_steps::text_of;
 
 namespace {
-
-json::Value numbers(std::initializer_list<double> list) {
-    json::Array array;
-    for (const double number : list)
-        array.emplace_back(number);
-    return {std::move(array)};
-}
-
-/** The sketch a feature names, or null and a problem. */
-std::shared_ptr<const core::Feature> drawing_of(Step &step, const core::Model &model, const std::string *id) {
-    if (!id) {
-        refuse(step, kernel::Error::bad_input, "It names no sketch.");
-        return nullptr;
-    }
-    auto drawing = core::attach::feature_of(model, *id);
-    if (!drawing || drawing->type != "sketch") {
-        refuse(step, kernel::Error::lost_reference, "There is no sketch " + *id + ".");
-        return nullptr;
-    }
-    if (drawing->suppressed) {
-        refuse(step, kernel::Error::lost_reference, drawing->name + " is suppressed."); // R-HIST-009 C3
-        return nullptr;
-    }
-    return drawing;
-}
-
-/** Where a sketch lies, into references under a prefix, and the body of its face into `uses`. */
-void take_plane_as(Step &step, const core::Model &model, const Plan &plan, const core::Feature &drawing, const std::string &prefix) {
-    Step alone{step.id, step.name, step.type, {}, {}};
-    model_steps::take_plane(alone, model, drawing);
-    if (alone.problem)
-        refuse(step, alone.problem->error, alone.problem->reason);
-    for (const auto &[key, text] : alone.references)
-        step.references[prefix + key] = text;
-    if (const auto body = alone.references.find("sketchBody"); body != alone.references.end())
-        model_steps::use(step, plan, body->second);
-}
 
 /** The operation, and for Join, Cut and Intersect the body: as named, else the one the sketch lies on, else the last. */
 void take_operation(Step &step, const json::Object &params, const Plan &plan, std::string_view part) {
@@ -73,14 +38,7 @@ void take_operation(Step &step, const json::Object &params, const Plan &plan, st
     step.references["operation"] = operation ? *operation : "new_body";
     if (step.references["operation"] == "new_body")
         return;
-    std::string body;
-    if (const auto *named = text_of(params, "body"))
-        body = *named;
-    else if (step.references.contains("sketchBody"))
-        body = step.references["sketchBody"];
-    else
-        body = model_steps::last_body(plan, part);
-    step.references["body"] = body;
+    const auto body = model_steps::take_body(step, params, plan, part);
     // A face it took before the body was known may be on the body it works on: that one is not among those it uses.
     std::erase(step.uses, body);
 }
@@ -205,11 +163,9 @@ void read_revolve(Step &step, const core::Feature &feature, const core::Model &m
     const auto angle = params.find("angle");
     const auto *degrees = angle == params.end() ? nullptr : angle->second.as<double>();
     step.values["angle"] = degrees ? *degrees : 360;
-    const auto drawing = drawing_of(step, model, text_of(params, "sketch"));
+    const auto drawing = model_steps::take_drawing_regions(step, feature, model, plan);
     if (!drawing)
         return;
-    model_steps::take_regions(step, feature, *drawing);
-    take_plane_as(step, model, plan, *drawing, "");
     take_operation(step, params, plan, part);
     if (const auto axis = axis_json(step, *drawing, text_of(params, "axis")))
         step.references["axis"] = json::write(*axis);
@@ -220,13 +176,8 @@ void read_sweep(Step &step, const core::Feature &feature, const core::Model &mod
     if (const auto upright = params.find("upright"); upright != params.end())
         if (const auto *on = upright->second.as<bool>(); on && *on)
             step.references["upright"] = "yes";
-    if (!params.contains("diameter")) {
-        const auto drawing = drawing_of(step, model, text_of(params, "sketch"));
-        if (!drawing)
-            return;
-        model_steps::take_regions(step, feature, *drawing);
-        take_plane_as(step, model, plan, *drawing, "");
-    }
+    if (!params.contains("diameter") && !model_steps::take_drawing_regions(step, feature, model, plan))
+        return;
     const auto path = params.find("path");
     const auto *of = path == params.end() ? nullptr : path->second.member("sketch");
     const auto drawn = drawing_of(step, model, of ? of->as<std::string>() : nullptr);

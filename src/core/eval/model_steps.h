@@ -18,6 +18,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -64,6 +66,19 @@ void refuse(Step &step, kernel::Error error, std::string reason);
 json::Value regions_json(Step &step, const core::Feature &drawing, const json::Array &names);
 /** The regions of the sketch that the feature names in `regions`, into references["regions"]. */
 void take_regions(Step &step, const core::Feature &feature, const core::Feature &drawing);
+/** A list of numbers in JSON. */
+json::Value numbers(std::initializer_list<double> list);
+/** The sketch a feature names, or null and a problem. */
+std::shared_ptr<const core::Feature> drawing_of(Step &step, const core::Model &model, const std::string *id);
+/** Where a sketch lies, into references under a prefix, and the body of its face into `uses`. */
+void take_plane_as(Step &step, const core::Model &model, const Plan &plan, const core::Feature &drawing, const std::string &prefix);
+/** The sketch the feature names in `sketch`, its regions and where it lies (take_plane_as() with no prefix); null, and a
+ *  problem, when there is no such sketch. */
+std::shared_ptr<const core::Feature> take_drawing_regions(Step &step, const core::Feature &feature, const core::Model &model,
+                                                          const Plan &plan);
+/** The body that Join, Cut and Intersect work on, into references["body"]: as the feature names it, else the one the
+ *  sketch lies on (`sketchBody`), else the last body of the part. */
+std::string take_body(Step &step, const json::Object &params, const Plan &plan, std::string_view part);
 /** The last body of a part in the plan; empty when it has none yet. */
 std::string last_body(const Plan &plan, std::string_view part);
 /** Where the sketch lies, into references: `plane`, or `sketchFace` and `sketchBody`. */
