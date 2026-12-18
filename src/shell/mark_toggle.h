@@ -7,13 +7,35 @@
 #include "settings.h"
 #include "short_label.h"
 
+#include <QList>
 #include <QWidget>
 
-/** "Show all", "Show dimensions" and "Show none", SCR-SKETCH-01.E6. It keeps to the setting, which is the member's. */
+class ChoiceButton;
+
+/**
+ * "Show all", "Show dimensions" and "Show none", SCR-SKETCH-01.E6. It keeps to the setting, which is the member's. Where the row it is
+ * in has no room for these words beside everything else at its smallest, the count of hidden marks having shortened first, the buttons
+ * say "All", "Dimensions" and "None", and their tooltips begin with their words.
+ */
 class MarkToggle : public QWidget {
     Q_OBJECT
 public:
     explicit MarkToggle(Settings &settings, QWidget *parent = nullptr);
+
+    /** Whether the buttons say their shorter words. */
+    bool isCompact() const;
+    /** How wide it is with the buttons' words. */
+    int fullWidth() const;
+
+protected:
+    bool event(QEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+private:
+    /** Chooses the words from the width of the row alone, so that they never change back and forth. */
+    void fitRow();
+
+    QList<ChoiceButton *> m_buttons;
 };
 
 /** "Guided" and "Standard", SCR-SKETCH-04.E6: how the sizes of every open sketch are labelled (R-SKT-033 C4). It keeps to the member's setting. */

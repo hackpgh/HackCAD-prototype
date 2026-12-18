@@ -1,4 +1,5 @@
 // The marks of a sketch give way while it is too small on screen to read them (R-SKT-046, SCR-SKETCH-01.E5, E14, S9).
+#include "choice_button.h"
 #include "drawn_fixture.h"
 #include "interface_scale.h"
 #include "mark_room.h"
@@ -113,6 +114,7 @@ private slots:
     void noGlyphOverAnother();
     void conflictsAndTheSelectionStay();
     void theCountAndNothingChanges();
+    void theCountShortensFirst();
     void theThresholdsAreInOnePlace();
 };
 
@@ -284,6 +286,47 @@ void ViewportMarksZoomTest::theCountAndNothingChanges() {
     on.straight();
     on.mode().marks().layOut();
     QCOMPARE(on.counted(), u"1 mark hidden at this zoom"_s);
+}
+
+// SCR-SKETCH-01 E14 and E6: in a narrowing window the count says "14 hidden" before the buttons of the mark filter say "All", "Dimensions"
+// and "None"; every button keeps room for the words it shows, and compact, its tooltip begins with its words, which screen readers hear.
+void ViewportMarksZoomTest::theCountShortensFirst() {
+    Zoomed on;
+    on.openBusy();
+    QVERIFY(!on.counted().isEmpty());
+    const auto *filter = on.window.findChild<MarkToggle *>(u"SCR-SKETCH-01.E6"_s);
+    QVERIFY(filter);
+    const auto buttons = filter->findChildren<ChoiceButton *>();
+    QCOMPARE(buttons.size(), 3);
+    auto *dimensions = filter->findChild<ChoiceButton *>(u"showDimensions"_s);
+    QVERIFY(dimensions);
+    const int widest = on.window.width();
+    for (const int scale : {100, 200}) {
+        setInterfaceScale(scale);
+        bool full = false, compact = false;
+        for (int width = widest; width >= on.window.minimumSizeHint().width(); width -= 10) {
+            on.window.resize(width, on.window.height());
+            settleLayout();
+            if (filter->isCompact())
+                QVERIFY2(on.count().shownWords() != on.count().text(), qPrintable(u"%1 px at %2 %"_s.arg(width).arg(scale)));
+            for (const auto *button : buttons) {
+                QVERIFY2(button->width() >= button->sizeHint().width(), qPrintable(u"%1 at %2 px, %3 %"_s.arg(button->objectName()).arg(width).arg(scale)));
+                QCOMPARE(button->shownText(), filter->isCompact() ? button->text().mid(5, 1).toUpper() + button->text().mid(6) : button->text());
+                QCOMPARE(button->accessibleName(), button->text());
+            }
+            full = full || !filter->isCompact();
+            compact = compact || filter->isCompact();
+            if (filter->isCompact() && width < widest - 300)
+                break;
+        }
+        QVERIFY2(full && compact, qPrintable(u"at %1 %"_s.arg(scale)));
+        QCOMPARE(dimensions->shownText(), u"Dimensions"_s);
+        QCOMPARE(dimensions->toolTip(), u"Show dimensions: shows only the sizes. The other rules still hold."_s);
+        on.window.resize(widest, on.window.height());
+        settleLayout();
+        QVERIFY(!filter->isCompact());
+        QCOMPARE(dimensions->toolTip(), u"Shows only the sizes. The other rules still hold."_s);
+    }
 }
 
 // The thresholds are named in one place, where the developer may tune them.
