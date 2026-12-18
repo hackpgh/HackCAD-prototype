@@ -203,6 +203,35 @@ TEST(clash_wishes, slowest_before) {
     EXPECT_LE(one.effort.solves, 100u); // 8, and 3,668 before
 }
 
+// R-SKT-024 TC-6 (#220): a side of a triangle of sketch 3 made 2 mm long, shorter than the other two allow (3/24). Taking out either
+// length lets the whole chain behind the triangle move far, further than the quick solver reaches: no way was offered. Both ways
+// hold now, the newest rule first; the card has the first at once and says that there are more.
+TEST(clash_wishes, a_side_too_short_has_a_way_out) {
+    const auto s = wishes::sketch(3);
+    auto wish = wishes::all(s, 3, 25)[24];
+    ASSERT_EQ(wish.rule, "c-166");
+    const auto all = tried(s, wish);
+    ASSERT_TRUE(std::holds_alternative<sketch::Clash>(all.made));
+    const auto &full = std::get<sketch::Clash>(all.made);
+    EXPECT_EQ(full.rules, (std::vector<std::string>{"c-165", "c-167"}));
+    ASSERT_EQ(full.ways.size(), 2u);
+    EXPECT_EQ(full.ways[0].rules, std::vector<std::string>{"c-167"});
+    EXPECT_EQ(full.ways[1].rules, std::vector<std::string>{"c-165"});
+    EXPECT_FALSE(full.more);
+    for (const auto &why : wishes::unmet_ways(3, 24, s, wish, full))
+        ADD_FAILURE() << why;
+
+    wish.looking.most = 1;
+    const auto first = tried(s, wish);
+    ASSERT_TRUE(std::holds_alternative<sketch::Clash>(first.made));
+    const auto &card = std::get<sketch::Clash>(first.made);
+    ASSERT_EQ(card.ways.size(), 1u);
+    EXPECT_EQ(card.ways[0].rules, full.ways[0].rules);
+    EXPECT_EQ(card.ways[0].text, full.ways[0].text);
+    EXPECT_TRUE(card.more);
+    std::printf("3/24: the card %.0f ms, all ways %.0f ms\n", first.ms, all.ms);
+}
+
 // The same clash gives the same card, and without ways out it says the same.
 TEST(clash_wishes, same_card_twice_and_without_ways) {
     const auto s = wishes::sketch(1);

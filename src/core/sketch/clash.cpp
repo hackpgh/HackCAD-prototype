@@ -610,14 +610,14 @@ std::optional<Clash> explained(const Sketch &sketch, const Rules &added, std::op
         }
         Lines going{line};
         auto ids = line->rules;
-        auto then = without(ids);
+        auto then = without(ids, false);
         if (!then) {
             going = fight.room(*line, GOING);
             ids.clear();
             for (const auto *one : going)
                 ids.insert(ids.end(), one->rules.begin(), one->rules.end());
             if (!ids.empty())
-                then = without(ids);
+                then = without(ids, false);
             auto sorted = ids;
             std::sort(sorted.begin(), sorted.end());
             if (!then || known.count(sorted)) {
@@ -634,7 +634,7 @@ std::optional<Clash> explained(const Sketch &sketch, const Rules &added, std::op
                 break;
             going.push_back(*std::max_element(more.begin(), more.end()));
             ids.insert(ids.end(), going.back()->rules.begin(), going.back()->rules.end());
-            then = without(ids);
+            then = without(ids, false);
         }
         std::sort(going.begin(), going.end(), std::greater<>());
         auto sorted = ids;
@@ -646,6 +646,18 @@ std::optional<Clash> explained(const Sketch &sketch, const Rules &added, std::op
             texts.push_back(inside(*one));
         out.ways.push_back({std::move(ids), list(texts, texts.size()), std::move(*then)});
     }
+    // None was found: the quick solver may not reach what is left when a line goes, such as a triangle whose side is made shorter
+    // than the other two allow, so that the whole chain behind it has to move far (#220). Each line alone is then solved patiently.
+    // Only here, so that the ways of every other clash stay as they were.
+    if (out.ways.empty() && !out.more)
+        for (const auto *line : order) {
+            if ((looking.most > 0 && out.ways.size() == looking.most) || (looking.stop && looking.stop())) {
+                out.more = true;
+                break;
+            }
+            if (auto then = without(line->rules, true))
+                out.ways.push_back({line->rules, inside(*line), std::move(*then)});
+        }
     return out;
 }
 

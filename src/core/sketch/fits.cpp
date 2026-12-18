@@ -352,7 +352,7 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
         const auto part = hanging_on(out.sketch, entities_of(added));
         const bool large = part.entities.size() > LARGE, nearby = large && fight_nearby(out.sketch, added);
         auto done = nearby ? std::nullopt : solved(part, added[0], false);
-        bool sure = !large || nearby || wish.single;
+        bool sure = !large || nearby || (wish.single && !wish.patient);
         if (!done && !sure) {
             auto verdict = judged(part, added[0]);
             done = std::move(verdict.done);
@@ -361,12 +361,13 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
         if (!done) {
             if (wish.single)
                 return Clash{};
-            const auto without = [&](const std::vector<std::string> &ids) -> std::optional<Sketch> {
+            const auto without = [&](const std::vector<std::string> &ids, bool patient) -> std::optional<Sketch> {
                 if (wish.looking.stop && wish.looking.stop())
                     return std::nullopt; // the result is not wanted
                 auto other = wish;
                 other.remove.insert(other.remove.end(), ids.begin(), ids.end());
                 other.single = true;
+                other.patient = patient;
                 auto made = add_rule(sketch, other, length, words);
                 return std::holds_alternative<Ruled>(made) ? std::optional(std::move(std::get<Ruled>(made).sketch)) : std::nullopt;
             };

@@ -68,8 +68,11 @@ Verdict judged(const Sketch &part, const Constraint &added);
 /** The entities that some rules name, each once. */
 std::vector<std::string> entities_of(const std::vector<Constraint> &rules);
 
-/** The sketch with the new rule, after some others are taken out; nothing when it does not fit then either. */
-using Without = std::function<std::optional<Sketch>(const std::vector<std::string> &)>;
+/**
+ * The sketch with the new rule, after some others are taken out; nothing when it does not fit then either. `patient`: a large part
+ * that the quick solver does not settle is solved patiently too, which takes longer.
+ */
+using Without = std::function<std::optional<Sketch>(const std::vector<std::string> &, bool patient)>;
 
 /**
  * Explains why `added` cannot hold in `sketch`, which is without them. `was` is the size that the first one had or has now. Without

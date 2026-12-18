@@ -335,16 +335,11 @@ class Times {
 };
 
 /**
- * R-SKT-024.C8: what is wrong with the ways out of a clash, one line each; empty when there is at least one and each way, chosen
- * as Keep new chooses it, leaves a sketch that solves with every driving rule met, and the sketch shown while it is hovered meets
- * them too.
- */
-/**
  * The clashes, sketch and wish, that name the rules they fight with but offer no way out, against R-SKT-024.C8 ("at least one way
- * for each clash that it explains"): 3/24 at #191, also the second slowest card. A clash that names no rule (9/23 and 10/16) explains
+ * for each clash that it explains"): none since #220 (3/24 had none at #191). A clash that names no rule (9/23 and 10/16) explains
  * nothing and needs none.
  */
-inline constexpr std::array<std::array<int, 2>, 1> NO_WAY{{{3, 24}}};
+inline constexpr std::array<std::array<int, 2>, 0> NO_WAY{};
 
 inline bool no_way_known(int k, int i) {
     return std::find(NO_WAY.begin(), NO_WAY.end(), std::array{k, i}) != NO_WAY.end();
@@ -371,6 +366,11 @@ inline std::string worst_rule(const Sketch &now, const Sketch &before) {
     return out;
 }
 
+/**
+ * R-SKT-024.C8: what is wrong with the ways out of a clash, one line each; empty when there is at least one and each way, chosen
+ * as Keep new chooses it, leaves a sketch that solves with every driving rule met, and the sketch shown while it is hovered meets
+ * them too.
+ */
 inline std::vector<std::string> unmet_ways(int k, int i, const Sketch &s, const sketch::Wish &wish, const sketch::Clash &clash) {
     std::vector<std::string> out;
     if (clash.ways.empty() && !clash.rules.empty() && !no_way_known(k, i))
