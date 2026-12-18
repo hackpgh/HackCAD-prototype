@@ -125,7 +125,7 @@ Timeline::Timeline(Project &project, Selection &selection, QWidget *parent)
     layout->addWidget(m_view, 1);
     m_pictureToggle->setObjectName(QStringLiteral("pictureToggle")); // SCR-MODEL-02 E7: small, at the right end
     m_pictureToggle->setAutoRaise(true);
-    m_pictureToggle->setText(tr("Show pictures"));
+    m_pictureToggle->setText(tr("Show step pictures"));
     connect(m_pictureToggle, &QToolButton::clicked, this, [this] { emit picturesWanted(m_pictures == nullptr); });
     layout->addWidget(m_pictureToggle, 0, Qt::AlignBottom);
     connect(m_view->horizontalScrollBar(), &QScrollBar::valueChanged, this, [this] {
@@ -668,7 +668,7 @@ void Timeline::setPictures(StepPictures *pictures) {
     if (m_pictures)
         disconnect(m_pictures, nullptr, this, nullptr);
     m_pictures = pictures;
-    m_pictureToggle->setText(pictures ? tr("Hide pictures") : tr("Show pictures"));
+    m_pictureToggle->setText(pictures ? tr("Hide step pictures") : tr("Show step pictures"));
     m_pictureToggle->setToolTip(pictures ? tr("Show only the names of the steps") : tr("Show a picture of the part after each step"));
     if (pictures) {
         connect(pictures, &StepPictures::pictureChanged, this, &Timeline::showPicture);

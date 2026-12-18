@@ -204,7 +204,7 @@ void ToolGroupsTest::clicksShrinkAndOpen() {
 // TC-1
 void ToolGroupsTest::onlyOneGroup() {
     App app;
-    app.window.resize(1380, 900); // Electronics alone needs 1262 px of the row; at 1280 px the Hide pictures button (97 px, #38) leaves 1163
+    app.window.resize(1380, 900); // Electronics alone needs 1262 px of the row; at 1280 px the Show tool pictures button (123 px, #38) leaves 1137
     QApplication::processEvents();
     app.click(u"Motion"_s);
     app.click(u"Electronics"_s, Qt::AltModifier);

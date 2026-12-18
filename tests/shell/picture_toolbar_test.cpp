@@ -103,7 +103,7 @@ QImage drawn(const QString &picture, QSize size) {
 // Whether the timeline of a window shows names only.
 bool timelineCompact(const QWidget &window) {
     const auto *toggle = window.findChild<Timeline *>()->findChild<QToolButton *>(u"pictureToggle"_s);
-    return toggle && toggle->text() == u"Show pictures"_s;
+    return toggle && toggle->text() == u"Show step pictures"_s;
 }
 
 } // namespace
@@ -142,11 +142,11 @@ void PictureToolbarTest::defaultsAndChoice() {
     QVERIFY(app.cards());
 
     QVERIFY(app.toggle() && app.toggle()->isVisible());
-    QCOMPARE(app.toggle()->text(), u"Hide pictures"_s);
+    QCOMPARE(app.toggle()->text(), u"Hide tool pictures"_s);
     app.toggle()->click();
     settleLayout();
     QVERIFY(app.compact());
-    QCOMPARE(app.toggle()->text(), u"Show pictures"_s);
+    QCOMPARE(app.toggle()->text(), u"Show tool pictures"_s);
     app.settings.setGuided(false);
     app.settings.setGuided(true);
     settleLayout();

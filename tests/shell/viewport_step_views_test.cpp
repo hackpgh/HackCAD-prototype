@@ -258,7 +258,7 @@ void ViewportStepViewsTest::nothingIsDrawnDuringARebuild() {
 }
 
 // R-HIST-011 TC-4, C7, C8, SCR-MODEL-02 S3 and S4: a failed step has a cross and a triangle in red, those after it a dashed frame;
-// Hide pictures leaves names and values, and so does a low window.
+// Hide step pictures leaves names and values, and so does a low window.
 void ViewportStepViewsTest::failedAndNotBuiltSteps() {
     Steps app;
     QVERIFY(runCommand(app.project, "edit_extrude", R"({"feature":"extrude-2","offset":50})")); // far from the block
@@ -300,14 +300,14 @@ void ViewportStepViewsTest::failedAndNotBuiltSteps() {
     QVERIFY2(turns >= 8, qPrintable(QString::number(turns)));
     QVERIFY(app.button(u"extrude-1"_s)->showsPicture());
     auto *toggle = app.timeline().findChild<QToolButton *>(u"pictureToggle"_s);
-    QCOMPARE(toggle->text(), u"Hide pictures"_s);
+    QCOMPARE(toggle->text(), u"Hide step pictures"_s);
     const int high = app.timeline().height();
     toggle->click();
     QApplication::processEvents();
     QVERIFY(!app.settings.showsPictures());
     QVERIFY(!app.button(u"extrude-1"_s)->showsPicture());
     QVERIFY(app.timeline().height() < high / 2);
-    QCOMPARE(toggle->text(), u"Show pictures"_s);
+    QCOMPARE(toggle->text(), u"Show step pictures"_s);
     QVERIFY2(app.button(u"extrude-1"_s)->text().startsWith(u"Extrude 1"_s), qPrintable(app.button(u"extrude-1"_s)->text()));
     // In a low window the pictures give their room to the view, and come back when it is high again; the setting stays.
     toggle->click();

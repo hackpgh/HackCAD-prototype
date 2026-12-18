@@ -128,7 +128,7 @@ signals:
     void hintChanged();
     /** The pointer came onto a step, or left one: then for an empty ID. */
     void stepHovered(const QString &step);
-    /** "Show pictures" or "Hide pictures" was clicked. */
+    /** "Show step pictures" or "Hide step pictures" was clicked. */
     void picturesWanted(bool shown);
 
 protected:

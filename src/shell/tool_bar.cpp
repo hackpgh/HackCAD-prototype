@@ -344,7 +344,7 @@ ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tool
     layout->addWidget(m_strip, 1);
     layout->addWidget(m_none, 1);
     // Small and at the end, as the timeline's: those who use it once need it no more.
-    nameScreenPart(*m_toggle, QLatin1StringView("SCR-SHELL-05.E5"), tr("Show pictures"));
+    nameScreenPart(*m_toggle, QLatin1StringView("SCR-SHELL-05.E5"), tr("Show tool pictures"));
     m_toggle->setAutoRaise(true);
     m_toggle->setFocusPolicy(Qt::TabFocus);
     connect(m_toggle, &QToolButton::clicked, this, [this] { emit picturesWanted(!m_pictures); });
@@ -383,7 +383,7 @@ void ToolBar::useFont() {
 
 void ToolBar::setPictures(bool shown) {
     m_pictures = shown;
-    m_toggle->setText(shown ? tr("Hide pictures") : tr("Show pictures"));
+    m_toggle->setText(shown ? tr("Hide tool pictures") : tr("Show tool pictures"));
     m_toggle->setAccessibleName(m_toggle->text());
     m_toggle->setToolTip(shown ? tr("Show only the names of the tools") : tr("Show a picture and a few words for each tool"));
     fitRoom();
