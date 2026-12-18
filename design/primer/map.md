@@ -122,11 +122,11 @@ SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.10.9 r5 | - | Model workspace
+SCR-MODEL-01 | screens | active | 0.11.0 r7 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.10.0 r4 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.4.0 r1 | - | Editing banner and Used by strip
-SCR-MODEL-05 | screens | active | 0.10.9 r3 | - | Extrude and Push-pull
+SCR-MODEL-05 | screens | active | 0.11.0 r4 | - | Extrude and Push-pull
 SCR-MODEL-06 | screens | active | 0.4.0 r1 | - | Fillet and Chamfer
 SCR-MODEL-07 | screens | active | 0.4.0 r1 | - | Shell and Draft
 SCR-MODEL-08 | screens | active | 0.4.0 r1 | - | Hole
@@ -148,17 +148,17 @@ SCR-PRINT-02 | screens | active | 0.4.0 r1 | - | Compare orientations
 SCR-SHELL-01 | screens | active | 0.10.8 r3 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.8.13 r7 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
-SCR-SHELL-04 | screens | active | 0.8.3 r3 | - | Status bar
-SCR-SHELL-05 | screens | active | 0.10.6 r7 | - | Toolbar: tool-set switcher and pictures
-SCR-SHELL-06 | screens | active | 0.8.8 r9 | - | View controls
+SCR-SHELL-04 | screens | active | 0.11.0 r4 | - | Status bar
+SCR-SHELL-05 | screens | active | 0.11.0 r8 | - | Toolbar: tool-set switcher and pictures
+SCR-SHELL-06 | screens | active | 0.11.0 r10 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.4.0 r1 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.10.5 r13 | - | Sketch mode
-SCR-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints list
+SCR-SKETCH-01 | screens | active | 0.11.0 r15 | - | Sketch mode
+SCR-SKETCH-02 | screens | active | 0.11.0 r3 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
-SCR-SKETCH-04 | screens | active | 0.8.16 r4 | - | Dimension tool and labels
+SCR-SKETCH-04 | screens | active | 0.11.0 r5 | - | Dimension tool and labels
 SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
 SCR-SKETCH-06 | screens | active | 0.4.0 r1 | - | Sketches panel
 SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner

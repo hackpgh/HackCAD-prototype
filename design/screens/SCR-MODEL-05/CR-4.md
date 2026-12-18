@@ -2,7 +2,7 @@
 id: SCR-MODEL-05.CR-4
 target: SCR-MODEL-05
 kind: correction
-version: pending
+version: 0.11.0
 date: 2026-12-18
 issue: "#31"
 summary: "as built (#31): the arrow with its floating value, the ghost and the operation that follows the drag are built (E6, E8, E9, S2, S4, I3); a step that cannot be built turns the ghost red and Enter does nothing (S3, S6)"

@@ -14,3 +14,5 @@ Decimal inches for machining is assumed, because the design allows inches or mil
 **Rationale.** Types as data keep one core for four crafts (SRC-15#p45).
 
 **Verification.** GoogleTest reads the shipped files.
+
+**Common tools (SRC-38, #243).** A profile lists only its own tools; the tools every craft uses are one shared list (R-TYPE-017), shown before them.

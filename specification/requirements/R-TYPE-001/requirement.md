@@ -2,21 +2,21 @@
 id: R-TYPE-001
 title: The four built-in project types
 status: active
-version: 0.4.4
-rev: 1
+version: 0.13.0
+rev: 2
 page: REQ.TYPE
 slot: reqs
 order: 1
-source: [F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.C2, F-TYPE-2.C1, SRC-15#p5, SRC-15#p6, SRC-18#p30]
+source: [F-TYPE-1.AC6, F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.C2, F-TYPE-2.C1, SRC-15#p5, SRC-15#p6, SRC-18#p30]
 constrained_by: [A-PROF-1]
 design: [SCR-SHELL-01.E1, SCR-SHELL-01.E3]
 requires: [R-APP-009]
-hash: 7b1d5c6fc49b
-refs: [A-PROF-1]
+hash: a10b60179078
+refs: [A-PROF-1, R-TYPE-017]
 ---
 
 C1: A-PROF-1 MUST ship four type profiles with the IDs `woodworking`, `print3d`, `electronics` and `machining`, each as one data file.
-C2: A-PROF-1 MUST give each profile a name, start templates, default units, ordered toolbar groups, ordered library shelves, included tool sets, a drawing template and default export formats.
+C2: A-PROF-1 MUST give each profile a name, start templates, default units, its own ordered toolbar tools, which leave out the common tools of R-TYPE-017, ordered library shelves, included tool sets, a drawing template and default export formats.
 C3: A-PROF-1 MUST set the default units to inch fractions for woodworking, millimetres for 3D print and electronics, and decimal inches for machining.
 C4: A-PROF-1 MUST order the shelves as follows: woodworking Lumber, Sheet goods, Hardware; 3D print Printer profiles, Hardware; electronics Boards, Controls, Power, Motion; machining Metal stock, Profiles, Motion, Hardware.
 C5: A-PROF-1 MUST set the default exports as follows: woodworking PDF, CSV, DXF; 3D print STL, 3MF; electronics G-code, STL; machining PDF, DXF, STEP.

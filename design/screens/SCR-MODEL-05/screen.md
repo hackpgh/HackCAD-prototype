@@ -2,7 +2,7 @@
 id: SCR-MODEL-05
 title: Extrude and Push-pull
 status: active
-version: pending
+version: 0.11.0
 rev: 4
 area: MODEL
 maturity: draft

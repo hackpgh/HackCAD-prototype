@@ -2,14 +2,14 @@
 id: F-SKT-1
 title: Sketch on any face or plane
 status: active
-version: 0.5.0
-rev: 1
+version: 0.6.0
+rev: 3
 page: FEAT.SKT
 slot: features
 order: 1
-source: [SRC-15#p10, SRC-15#p14, SRC-15#p23, SRC-15#p45, SRC-16#p12, SRC-18#p19, SRC-20#p6, SRC-23#p8, SRC-27#p6, SRC-27#p8, SRC-37]
+source: [SRC-38, SRC-15#p10, SRC-15#p14, SRC-15#p23, SRC-15#p45, SRC-16#p12, SRC-18#p19, SRC-20#p6, SRC-23#p8, SRC-27#p6, SRC-27#p8, SRC-37]
 requires: [F-APP-1, F-VIEW-1]
-hash: 6ffd6c84b0f3
+hash: 37d4d2bc2eb0
 pins: [definition@0.4.3]
 refs: [UC-1, UC-2]
 ---
@@ -31,4 +31,6 @@ AC5: Picking the narrow front strip of a cabinet top offers a sketch on a plane 
 AC6: Picking a curved face offers a tangent plane at the picked point instead of refusing (UC-2).
 AC7: Selecting a finished sketch drawn on the side face of a box shows, without moving the view, that sketch's shapes on that side face, the extent of its plane, and the side an extrude would go to (UC-1). (SRC-37)
 AC8: While a sketch is open, one action hides every body of the model and the next shows them again; a size changed while they are hidden is already in the bodies when they come back, and the choice holds for the member's next sketch (UC-1). (SRC-37)
+AC9: With nothing selected, or with a body selected, in a project whose boards hide the origin planes, starting a sketch offers the Top, Front and Right planes by name, and choosing Front starts the sketch on the Front plane (UC-1). (SRC-38)
+AC10: Clicking a finished sketch where the 3D view shows it keeps it selected and shown in place; clicking beside it, on nothing, ends that (UC-1). (SRC-38)
 N1: The origin planes and datum planes are part of every part; sketching needs no set-up step.

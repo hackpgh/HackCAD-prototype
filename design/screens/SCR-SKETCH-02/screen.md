@@ -2,21 +2,21 @@
 id: SCR-SKETCH-02
 title: Constraints list
 status: active
-version: 0.8.2
-rev: 2
+version: 0.11.0
+rev: 3
 area: SKETCH
 serves: [F-SKT-3]
-satisfies: [F-SKT-3.AC2, F-SKT-3.AC3, F-SKT-3.AC6]
-source: [SRC-15#p40, SRC-18#p7]
+satisfies: [F-SKT-3.AC2, F-SKT-3.AC3, F-SKT-3.AC6, F-SKT-3.AC8]
+source: [SRC-38, SRC-15#p40, SRC-18#p7]
 maturity: draft
-hash: 2427f25ca960
-pins: [definition@0.5.1, design@0.10.8]
-refs: [DLG-SKETCH-02, DLG-SKETCH-03]
+hash: 31717c134587
+pins: [definition@0.5.1]
+refs: [DLG-SKETCH-02, DLG-SKETCH-03, SCR-SKETCH-01]
 ---
 
 E1: Panel title | "Constraints" with the number of rules | in the right panel while a sketch is open
 E2: Group heading | the selected item in plain words, such as "Top edge" | with nothing selected, groups follow the sketch's shapes
-E3: Rule row | a sentence such as "Top edge is horizontal" or "Corners A are equal" with the rule's glyph | hover highlights the geometry it ties together; click selects the rule
+E3: Rule row | a sentence such as "Top edge is horizontal" or "Corners A are equal" with the rule's glyph | hover highlights the geometry it ties together as SCR-SKETCH-01.S11 shows it, and the row takes the hover background; click selects the rule
 E4: Eye button | per row | hides or shows the rule's glyph; the rule stays in force
 E5: Bin button | per row | removes the rule; the freed geometry turns blue
 E6: Reference row | a measured value in grey brackets, such as "Rear height (4.96)" | listed last in its group

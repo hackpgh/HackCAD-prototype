@@ -1,0 +1,11 @@
+**Requirement.** Ten modelling tools are common to every project type: Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Combine and Measure. They are one shared list in the data, and the Model toolbar of every type shows them first, then the type's own tools. Where the toolbar is too narrow, the type's own tools go into "More ▾" before any of them.
+
+**Rationale.** The developer found Extrude, Sketch, Fillet and Pattern ("repeat") only behind Show all tools in a Woodworking project (SRC-38). Each profile listed its own idea of the basic tools: Revolve, Sweep and Loft were in no woodworking list, and the woodworking tools came first, so in a narrow window the basic tools were the ones moved into More. One shared list puts them in every type in the same place.
+
+**Notes for the builder.** The list lives in the data beside the profiles (for example a `common` key of `tool_sets.json`, or its own file); the profiles drop those IDs. `ToolRegister::tools()` puts the common list before the type's own tools; `groups()` puts it first in All crafts. Tools no issue has built yet (Fillet and chamfer #40, Hole #42, Pattern #43, Combine, Measure #144) stay on the toolbar, greyed, saying they come in a later version (R-TYPE-006). Shell and Text stay with 3D print; Chamfer stays with Machining beside the common Fillet and chamfer.
+
+**Verification.** A new project of each type, with nothing selected, shows the common tools first and then its own; a narrow window moves its own tools into More first.
+
+- TC-1 (GoogleTest): The common list and the profiles.
+- TC-2 (Qt Test): Common tools first in every type.
+- TC-3 (Qt Test): A narrow window keeps the common tools.

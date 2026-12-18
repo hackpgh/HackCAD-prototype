@@ -377,9 +377,12 @@ R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow 
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
 R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch shapes both sides of a join
 R-SKT-046 | requirements | active | 0.12.7 r2 | REQ.SKT | Marks and size labels give way where the sketch is too small to read
-R-SKT-047 | requirements | active | 0.12.2 r1 | REQ.SKT | A selected sketch is drawn in place in the 3D view
+R-SKT-047 | requirements | active | 0.13.0 r2 | REQ.SKT | A selected sketch is drawn in place in the 3D view
 R-SKT-048 | requirements | active | 0.12.1 r1 | REQ.SKT | Bodies can be hidden while a sketch is open
-R-TYPE-001 | requirements | active | 0.4.4 r1 | REQ.TYPE | The four built-in project types
+R-SKT-049 | requirements | active | 0.13.0 r0 | REQ.SKT | The Dimension tool never places a size twice
+R-SKT-050 | requirements | active | 0.13.0 r0 | REQ.SKT | A hovered rule stands out from the rest of the sketch
+R-SKT-051 | requirements | active | 0.13.0 r0 | REQ.SKT | Sketch on an origin plane without selecting one first
+R-TYPE-001 | requirements | active | 0.13.0 r2 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
 R-TYPE-004 | requirements | active | 0.10.11 r2 | REQ.TYPE | Main window with fixed regions
@@ -395,6 +398,7 @@ R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
 R-TYPE-015 | requirements | active | 0.8.9 r1 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
+R-TYPE-017 | requirements | active | 0.13.0 r0 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.9.0 r5 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.4.3 r1 | REQ.VIEW | Highlight and select
@@ -410,6 +414,7 @@ R-VIEW-012 | requirements | active | 0.3.0 r0 | REQ.VIEW | Measure tool
 R-VIEW-013 | requirements | active | 0.9.0 r2 | REQ.VIEW | Pan and Orbit buttons
 R-VIEW-014 | requirements | active | 0.9.0 r2 | REQ.VIEW | Axis widget and free rotation
 R-VIEW-015 | requirements | active | 0.10.1 r3 | REQ.VIEW | Icon buttons under the corner widget
+R-VIEW-016 | requirements | active | 0.13.0 r0 | REQ.VIEW | A grid on the ground plane shows the size of things
 R-WOOD-001 | requirements | active | 0.2.0 r0 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | 0.2.0 r0 | REQ.WOOD | Use a stock in a project
 R-WOOD-003 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut a part from stock
