@@ -2,6 +2,7 @@
 
 #include "drawing.h"
 #include "interface_scale.h"
+#include "region_pick.h"
 #include "render_image.h"
 #include "screen_part.h"
 #include "sketch_geometry.h"
@@ -12,8 +13,10 @@
 #include <QJsonObject>
 #include <QJsonValue>
 #include <QLabel>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QPalette>
+#include <QTimer>
 
 #include <algorithm>
 #include <array>
@@ -34,7 +37,7 @@ constexpr double HEAD_HALF = 3.5;            // units of the view: half the widt
 constexpr double DASH = 6, DASH_GAP = 4;     // units of the view, of what a body hides (C5)
 constexpr double APART = 4;                  // units of the view between the corner and the label
 constexpr float PLANE_FILL = 0.12F, REGION_FILL = 0.15F, HIDDEN = 0.5F;
-constexpr double PLANE_WIDTH = 1, LINE_WIDTH = 2;
+constexpr double PLANE_WIDTH = 1, LINE_WIDTH = 2, HOVER_WIDTH = 3;
 
 render::Colour colour(const QColor &c, float alpha = 1) { return {c.redF(), c.greenF(), c.blueF(), alpha}; }
 
@@ -222,7 +225,10 @@ void SketchInPlace::draw(render::View &view, const ViewColours &colours) {
         const render::Colour none{.red = 0, .green = 0, .blue = 0, .alpha = 0};
         layer(one->plane, colour(colours.plane, PLANE_FILL), colour(colours.planeEdge), PLANE_WIDTH, false);
         layer(one->fills, colour(colours.accent, REGION_FILL), none, LINE_WIDTH, false);
-        layer(one->curves, none, colour(colours.accent), LINE_WIDTH, false);
+        const bool hot = id == m_hot; // the pointer is on it (C12): its curves are lit, not the face under them
+        if (hot)
+            view.hovered.reset();
+        layer(one->curves, none, colour(hot ? colours.hoverEdge : colours.accent), hot ? HOVER_WIDTH : LINE_WIDTH, false);
         for (std::size_t i = 0; i < 3; ++i)
             layer(one->arrows[i], none, colour(colours.axes[i].strong), LINE_WIDTH, false);
         // Over the model, at half strength: where nothing hides them they lie on the solid lines of the same colour (C5).
@@ -329,4 +335,84 @@ void SketchInPlace::follow() {
         }
         label.setVisible(shows);
     }
+}
+
+QString SketchInPlace::drawingAt(const QPointF &at) {
+    if (m_open)
+        return {};
+    // What draw() shows of the selection, also when the selection has changed since the last picture.
+    auto selected = selectedSketches();
+    selected.resize(std::min(selected.size(), render::LAYERS / LAYERS_EACH));
+    std::vector<SketchState> sketches;
+    for (const auto &id : selected)
+        if (const auto *made = built(id))
+            sketches.push_back(made->sketch);
+    if (sketches.empty())
+        return {};
+    const auto &camera = m_view.camera();
+    const render::Size size{double(m_view.width()), double(m_view.height())};
+    const render::Vec2 place{at.x(), at.y()};
+    const auto ray = camera.ray(place, size);
+    const auto alongTo = [&ray](const SketchState &sketch) -> std::optional<double> {
+        const auto point = render::meet(ray, sketch.place);
+        return point ? std::optional(render::dot(*point - ray.from, ray.direction)) : std::nullopt;
+    };
+    if (const auto curve = curveAt(m_view, sketches, at, scaled(render::Scene::REACH)); curve && !curve->isConstruction) {
+        const auto sketch = std::find_if(sketches.begin(), sketches.end(), [&](const SketchState &one) { return one.id == curve->sketch; });
+        const auto along = alongTo(*sketch);
+        if (!along || !isHiddenAt(m_view, at, *along))
+            return curve->sketch;
+    }
+    if (const auto region = visibleRegionAt(m_view, sketches, at))
+        return region->sketch;
+    for (const auto &one : m_shown)
+        if (one.labelPlace.contains(at) && std::find(selected.begin(), selected.end(), one.id) != selected.end())
+            return one.id;
+    if (m_view.scene().pick(camera, size, place, scaled(render::Scene::REACH)))
+        return {}; // the rectangle lets the model show through, so it takes nothing from it
+    QString found;
+    double nearest = 0;
+    for (const auto &sketch : sketches) {
+        const auto along = alongTo(sketch);
+        if (!along || (camera.perspective && *along <= 0) || (!found.isEmpty() && *along >= nearest))
+            continue;
+        const auto &corners = built(sketch.id)->corners;
+        const auto on = sketch.place.from(ray.from + ray.direction * *along);
+        if (on.x < corners[0].x || on.x > corners[2].x || on.y < corners[0].y || on.y > corners[2].y)
+            continue;
+        found = sketch.id;
+        nearest = *along;
+    }
+    return found;
+}
+
+void SketchInPlace::hover(const std::optional<QPointF> &at) {
+    const auto now = at ? drawingAt(*at) : QString();
+    if (std::exchange(m_hot, now) != now)
+        m_view.update();
+}
+
+bool SketchInPlace::press(const QMouseEvent &event, bool twice) {
+    if (event.button() != Qt::LeftButton)
+        return false;
+    m_shift = event.modifiers().testFlag(Qt::ShiftModifier);
+    if (!twice)
+        return false; // the click comes to click()
+    const auto id = drawingAt(event.position());
+    if (id.isEmpty())
+        return false;
+    QTimer::singleShot(0, this, [this, id] { emit openWanted(id); }); // not while the view handles the event
+    return true;
+}
+
+bool SketchInPlace::click(const QPointF &at) {
+    const auto id = drawingAt(at);
+    if (id.isEmpty())
+        return false;
+    const std::vector<render::Item> item{{id.toStdString(), render::Kind::body, 0}};
+    if (m_shift)
+        m_selection.toggle(item);
+    else
+        m_selection.set(item);
+    return true;
 }

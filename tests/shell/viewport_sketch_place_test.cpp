@@ -132,6 +132,7 @@ private slots:
     void shapesAndArrows();
     void hiddenIsDashed();
     void theLabel();
+    void clickTheDrawing();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportSketchPlaceTest)
@@ -345,6 +346,88 @@ void ViewportSketchPlaceTest::theLabel() {
     QCOMPARE(layer.shown().size(), std::size_t(1));
     QCOMPARE(layer.shown()[0].label, u"%1 · lost its face"_s.arg(broken->name));
     QVERIFY(same(layer.shown()[0].origin, broken->place.origin)); // where it last lay
+}
+
+// R-SKT-047 TC-6, SCR-MODEL-01.I4 and I5: a click on the drawing is not on empty space.
+void ViewportSketchPlaceTest::clickTheDrawing() {
+    Placed on;
+    const auto side = on.sketch(on.side);
+    const auto bounds = *on.view.scene().bounds();
+    const auto middle = (bounds.low + bounds.high) * 0.5;
+    // From in front of the side face, a little from above and beside it, so that the face, the Top plane and space beside the box show.
+    const auto towards = normalized(side.place.normal + Vec3{0, 0, 0.7} + side.place.x * 0.5);
+    on.view.setCamera({middle, std::atan2(towards.x, -towards.y) * 57.29577951308232, std::asin(std::clamp(towards.z, -1.0, 1.0)) * 57.29577951308232, 300, false});
+    const auto camera = on.view.camera();
+    const auto colours = viewColours(on.view.palette());
+    const auto onCircle = on.seen(side.place.at({15, 0}));
+    const auto inCircle = on.seen(side.place.at({0, -6}));
+
+    on.clickRow(on.parts(), on.side);
+    QCOMPARE(on.drawn(), QStringList{on.side});
+    // Resting on the circle lights its curve, at once; beside the drawing it does not.
+    on.move(onCircle);
+    auto view = on.layers();
+    QVERIFY(sameColour(view.layers[2].line, colours.hoverEdge, 1));
+    QCOMPARE(view.layers[2].width, 3.0);
+    QVERIFY(!view.hovered);
+    on.move({8, 8});
+    view = on.layers();
+    QVERIFY(sameColour(view.layers[2].line, colours.accent, 1));
+    QCOMPARE(view.layers[2].width, 2.0);
+
+    on.click(onCircle);
+    QCOMPARE(on.selectedIds(), QStringList{on.side});
+    QCOMPARE(on.drawn(), QStringList{on.side});
+    on.click(inCircle); // its filled region, on the face it lies on
+    QCOMPARE(on.selectedIds(), QStringList{on.side});
+    QCOMPARE(on.drawn(), QStringList{on.side});
+    on.click(on.shownOf(on.side).labelPlace.center());
+    QCOMPARE(on.selectedIds(), QStringList{on.side});
+    QCOMPARE(on.drawn(), QStringList{on.side});
+
+    // The rectangle of the sketch on the Top plane: beside the box it keeps the sketch; inside the box, a face of it is in front.
+    on.clickRow(on.parts(), on.top);
+    QCOMPARE(on.drawn(), QStringList{on.top});
+    auto beside = on.seen({bounds.high.x + 30, middle.y + 20, 0});
+    if (on.view.scene().pick(on.view.camera(), on.size(), {beside.x(), beside.y()})) // the box is behind it there
+        beside = on.seen({bounds.low.x - 30, middle.y + 20, 0});
+    QVERIFY(!on.view.scene().pick(on.view.camera(), on.size(), {beside.x(), beside.y()}));
+    on.click(beside);
+    QCOMPARE(on.selectedIds(), QStringList{on.top});
+    QCOMPARE(on.drawn(), QStringList{on.top});
+    on.click(on.seen(side.place.origin + side.place.x * -35 + Vec3{0, 0, 10})); // the rectangle of Sketch 3 lies behind the side face there
+    QCOMPARE(on.selected().size(), std::size_t(1));
+    QCOMPARE(on.selected()[0].kind, Kind::face);
+    QVERIFY(on.drawn().isEmpty());
+    on.clickRow(on.parts(), on.top);
+    on.click(on.seen({middle.x, middle.y, 0})); // the line where the box hides it: the box is found first
+    QCOMPARE(on.selected().size(), std::size_t(1));
+    QVERIFY(on.selected()[0].kind != Kind::body);
+
+    on.clickRow(on.parts(), on.side);
+    on.click(onCircle, Qt::ShiftModifier);
+    QVERIFY(on.selected().empty());
+    QVERIFY(on.drawn().isEmpty());
+
+    on.clickRow(on.parts(), on.side);
+    QCOMPARE(on.drawn(), QStringList{on.side});
+    QVERIFY(sameCamera(on.view.camera(), camera));
+    on.doubleClick(onCircle);
+    QTRY_VERIFY(on.mode().sketch());
+    QCOMPARE(on.mode().sketch()->id, on.side);
+    QVERIFY(on.drawn().isEmpty());
+    on.mode().finish();
+    QTRY_VERIFY(!on.mode().sketch());
+    on.view.setCamera(camera);
+
+    on.clickRow(on.parts(), on.top);
+    QCOMPARE(on.drawn(), QStringList{on.top});
+    const QPointF nothing(8, on.view.height() - 8);
+    QVERIFY(!on.view.scene().pick(on.view.camera(), on.size(), {nothing.x(), nothing.y()}));
+    on.click(nothing);
+    QVERIFY(on.selected().empty());
+    QVERIFY(on.drawn().isEmpty());
+    QVERIFY(sameCamera(on.view.camera(), camera));
 }
 
 QTEST_MAIN(ViewportSketchPlaceTest)

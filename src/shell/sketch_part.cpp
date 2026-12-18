@@ -72,6 +72,7 @@ SketchPart::SketchPart(const ModeHost &host)
     }, Qt::QueuedConnection);
     connect(m_lostFace, &LostFaceBanner::pickWanted, m_mode, &SketchMode::pickFace);
     connect(&host.tree, &ModelTree::openWanted, this, open);
+    connect(m_inPlace, &SketchInPlace::openWanted, this, open);
     connect(&host.tree, &ModelTree::partChosen, m_mode, &SketchMode::setPart);
     connect(&host.timeline, &Timeline::openWanted, this, open);
     connect(&host.timeline, &Timeline::partChosen, m_mode, &SketchMode::setPart);

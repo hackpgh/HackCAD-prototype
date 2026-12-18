@@ -78,15 +78,18 @@ std::optional<render::Hit> faceAt(const Viewport &viewport, const QPointF &at) {
     return hit;
 }
 
+bool isHiddenAt(const Viewport &viewport, const QPointF &at, double along) {
+    const auto face = faceAt(viewport, at);
+    if (!face)
+        return false;
+    const auto ray = viewport.camera().ray({at.x(), at.y()}, sizeOf(viewport));
+    return along > render::dot(face->point - ray.from, ray.direction) + IN_FRONT;
+}
+
 std::optional<RegionHit> visibleRegionAt(const Viewport &viewport, const std::vector<SketchState> &sketches, const QPointF &at) {
     auto region = regionAt(viewport, sketches, at);
-    if (!region)
+    if (!region || isHiddenAt(viewport, at, region->along))
         return {};
-    if (const auto face = faceAt(viewport, at)) {
-        const auto ray = viewport.camera().ray({at.x(), at.y()}, sizeOf(viewport));
-        if (region->along > render::dot(face->point - ray.from, ray.direction) + IN_FRONT)
-            return {};
-    }
     return region;
 }
 
