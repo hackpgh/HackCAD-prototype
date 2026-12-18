@@ -53,8 +53,11 @@ SentenceButton::SentenceButton() {
     setSizePolicy(policy);
 }
 
+/** What the sentence keeps free on the right: the arrow of a menu, as the style draws it. */
+int SentenceButton::arrowRoom() const { return menu() ? style()->pixelMetric(QStyle::PM_MenuButtonIndicator, nullptr, this) : 0; }
+
 int SentenceButton::heightForWidth(int width) const {
-    const QRect room(0, 0, std::max(1, width - scaled(20)), 10000);
+    const QRect room(0, 0, std::max(1, width - scaled(20) - arrowRoom()), 10000);
     return std::max(fontMetrics().boundingRect(room, Qt::AlignCenter | Qt::TextWordWrap, text()).height() + scaled(10), scaled(26));
 }
 
@@ -75,13 +78,13 @@ void SentenceButton::paintEvent(QPaintEvent *) {
     option.text.clear();
     painter.drawControl(QStyle::CE_PushButton, option);
     const int aside = scaled(10);
-    style()->drawItemText(&painter, rect().adjusted(aside, 0, -aside, 0), Qt::AlignCenter | Qt::TextWordWrap, palette(), isEnabled(), text(),
+    style()->drawItemText(&painter, rect().adjusted(aside, 0, -aside - arrowRoom(), 0), Qt::AlignCenter | Qt::TextWordWrap, palette(), isEnabled(), text(),
                           QPalette::ButtonText);
 }
 
 SketchClashCard::SketchClashCard(SketchRules &rules, QWidget &view, bool needsWindow)
     : FloatingCard(view, needsWindow, Edge::Line), m_rules(rules), m_title(new QLabel(tr("These rules disagree"))), m_why(new QLabel), m_new(new SentenceButton),
-      m_old(new SentenceButton), m_measure(new SentenceButton), m_others(new QPushButton(tr("Remove another rule instead"))),
+      m_old(new SentenceButton), m_measure(new SentenceButton), m_others(new SentenceButton),
       m_menu(new QMenu(m_others)) {
     m_looking = quietLabel({}, true);
     m_looking->setWordWrap(true);
@@ -108,7 +111,7 @@ SketchClashCard::SketchClashCard(SketchRules &rules, QWidget &view, bool needsWi
     m_old->setObjectName(QStringLiteral("DLG-SKETCH-03.E4"));
     m_measure->setObjectName(QStringLiteral("DLG-SKETCH-03.E5"));
     m_others->setObjectName(QStringLiteral("DLG-SKETCH-03.E6"));
-    m_others->setAutoDefault(true);
+    m_others->setText(tr("Remove another rule instead")); // in two lines when the letters are wide
     m_others->setMenu(m_menu);
     m_menu->setObjectName(QStringLiteral("otherWaysMenu"));
     for (auto *button : {static_cast<QPushButton *>(m_new), m_others, static_cast<QPushButton *>(m_old), static_cast<QPushButton *>(m_measure)}) {

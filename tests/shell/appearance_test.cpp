@@ -91,17 +91,18 @@ bool covers(const QWidget &upper, const QWidget &lower) {
     return false;
 }
 
-/** The parts that can be seen, or scrolled to. What stands in a window of its own over this one is not among them. */
-QList<QWidget *> partsOf(const QWidget &window) {
+/** The parts that can be seen, or scrolled to, of all the window or only of one part of it. What stands in a window of its own over this
+ *  one is not among them. */
+QList<QWidget *> partsOf(const QWidget &window, const QWidget *within = nullptr) {
     auto parts = window.findChildren<QWidget *>();
-    parts.removeIf([&](const QWidget *part) { return !part->isVisible() || part->window() != &window; });
+    parts.removeIf([&](const QWidget *part) { return !part->isVisible() || part->window() != &window || (within && !within->isAncestorOf(part)); });
     return parts;
 }
 
-/** What is cut off, outside the window, or on top of something else. */
-QStringList problemsOf(const QWidget &window) {
+/** What is cut off, outside the window, or on top of something else; in all the window, or only among the parts of one part of it. */
+QStringList problemsOf(const QWidget &window, const QWidget *within = nullptr) {
     QStringList problems;
-    const auto parts = partsOf(window);
+    const auto parts = partsOf(window, within);
     for (const auto *part : parts) {
         const auto needed = part->sizeHint();
         if (const auto *label = qobject_cast<const QLabel *>(part); label && !label->text().isEmpty()) {
@@ -243,6 +244,8 @@ private slots:
     void everyScreen();
     void startScreenIsNotOfTheClock();
     void theTopRowFits();
+    void theConflictCardSaysAll_data();
+    void theConflictCardSaysAll();
     void theSameWhicheverWay_data();
     void theSameWhicheverWay();
     void noSizeIsLeftFromTheScaleBefore_data();
@@ -373,6 +376,40 @@ void AppearanceTest::theTopRowFits() {
     found->close();
     QTest::mouseClick(tabs, Qt::LeftButton, {}, tabs->tabRect(2).center());
     QCOMPARE(tabs->currentIndex(), 2);
+}
+
+void AppearanceTest::theConflictCardSaysAll_data() {
+    QTest::addColumn<QString>("state");
+    QTest::addColumn<bool>("otherWays");
+    QTest::newRow("another rule could go instead") << QString() << true;
+    QTest::newRow("several rules go") << u"several rules go"_s << false;
+}
+
+// DLG-SKETCH-03 at every scale, with the letters of each run: each button says all its sentence, in more lines where it must (#219).
+// everyScreen checks it with the sketch around it, whose hint bar is made to fit such letters apart (SCR-SKETCH-01).
+void AppearanceTest::theConflictCardSaysAll() {
+    QFETCH(const QString, state);
+    QFETCH(const bool, otherWays);
+    if (const auto missing = missingGraphics(); !missing.isEmpty()) {
+        QVERIFY2(!graphicsRequired(), qPrintable(missing));
+        QSKIP(qPrintable(missing));
+    }
+    const auto opened = openSmall(u"DLG-SKETCH-03"_s, state);
+    QVERIFY(opened.window);
+    for (const int percent : {100, 125, 150, 175, 200, 100}) {
+        setInterfaceScale(percent);
+        settleLayout();
+        const auto *card = opened.window->findChild<QWidget *>(u"DLG-SKETCH-03"_s);
+        QVERIFY(card && card->isVisible());
+        const auto *others = card->findChild<QAbstractButton *>(u"DLG-SKETCH-03.E6"_s);
+        QVERIFY2(others && others->isVisible() == otherWays, "the button of the other ways");
+        auto problems = problemsOf(*card->window(), card);
+        for (const auto *button : card->findChildren<QAbstractButton *>()) // a sentence takes the lines it needs
+            if (button->isVisible() && button->hasHeightForWidth() && button->heightForWidth(button->width()) > button->height())
+                problems << nameOf(*button) + u" has %1 px of the %2 its lines need"_s.arg(button->height()).arg(button->heightForWidth(button->width()));
+        QVERIFY2(problems.isEmpty(), qPrintable(u"At %1 %:\n   "_s.arg(percent) + problems.join(u"\n   "_s)));
+        QVERIFY2(card->window()->rect().contains(placeIn(*card, *card->window())), qPrintable(u"At %1 %"_s.arg(percent)));
+    }
 }
 
 void AppearanceTest::noSizeIsLeftFromTheScaleBefore_data() {

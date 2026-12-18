@@ -128,7 +128,7 @@
       "E3": "Keep new button | \"Keep 50 · removes: right half is 30\" | names every rule it would remove; for a rule without a size \"Keep the new rule · removes: ‹rules›\"",
       "E4": "Keep old button | \"Keep 60\" | discards the new rule; has the focus when the card opens, so that Enter changes nothing; \"Keep the drawing as it is\" for a rule without a size",
       "E5": "Make it a reference button | \"Show (60), don't enforce it\" | shown when the new rule is a dimension",
-      "E6": "Another rule button | \"Remove another rule instead\" | opens a menu of the other ways to make room; shown when there are any",
+      "E6": "Another rule button | \"Remove another rule instead\" with a menu arrow | opens a menu of the other ways to make room; shown when there are any; where the card has no room for the sentence it goes on in a second line, as E3 to E5 do",
       "E7": "Search note | \"Looking for other ways…\" in small grey letters, where E6 comes | stands there while the ways after the first are looked for; when they are all found, E6 takes its place, or it says \"No other rule can go instead\" when there are none; it takes no focus"
     },
     "not_in_mockup": [
@@ -214,7 +214,7 @@
       "E5": "Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group",
       "E6": "Where it lives link | on printer and material rows: \"From Prusa MK4\" | opens the printer profile or the stock",
       "E7": "Search field | \"Find a parameter\" | filters by name; with no hit the list says: No name has \"rale\" in it",
-      "E8": "Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants",
+      "E8": "Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling",
       "E9": "Done button | fixed label | closes the panel",
       "E10": "Uses list | after half a second on the count, or Show uses in the menu: \"Width of Sketch 1, Extrude 2 distance\" | a click goes to that use",
       "E11": "More button | \"More ▾\" | the menu of I2 for the chosen rows",
@@ -245,7 +245,7 @@
       "E7": "\"Open…\" button | — | opens the system file dialog for `.hackcad` files",
       "E8": "\"Templates\" row: \"Box\", \"Enclosure\", \"Bracket\" and the selected type's own, such as \"Bookshelf\" | the selected type profile | a click creates a project from the template with the name and units shown above",
       "E9": "\"Samples\" gallery | the space library | a card per published sample project; its content belongs to the library design",
-      "E10": "\"10-minute tutorial\" card | the selected type's tutorial | names the project it builds, such as \"Phone stand\"; starts SCR-HELP-04"
+      "E10": "\"10-minute tutorial\" card | the selected type's tutorial | names the project it builds, such as \"Phone stand\"; starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line"
     },
     "not_in_mockup": []
   },

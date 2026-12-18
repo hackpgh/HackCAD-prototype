@@ -22,6 +22,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <initializer_list>
 
 namespace {
 
@@ -268,8 +269,10 @@ QLayout *StartScreen::makeTutorial() {
     setScaledMargins(*inside, 10);
     setScaledSpacing(*inside, 8);
     inside->addWidget(new Picture(QStringLiteral("part-stand"), {196, 126}));
-    inside->addWidget(boldLabel(tr("10-minute tutorial")));
-    inside->addWidget(quietLabel(tr("Make a phone stand")));
+    for (auto *line : {boldLabel(tr("10-minute tutorial")), quietLabel(tr("Make a phone stand"))}) {
+        line->setWordWrap(true); // the card is as wide as its picture, and some letters are wider (#219)
+        inside->addWidget(line);
+    }
     auto *start = new QPushButton(tr("Start"));
     start->setObjectName(QStringLiteral("startTutorial"));
     start->setEnabled(false);

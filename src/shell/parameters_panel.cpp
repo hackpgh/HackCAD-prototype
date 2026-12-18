@@ -109,6 +109,8 @@ QWidget *ParametersPanel::makeTop() {
     nameScreenPart(*tabs, QLatin1StringView("SCR-PARAM-01.E8"), tr("Values or variants"));
     tabs->setDrawBase(false);
     tabs->setExpanding(false);
+    tabs->setUsesScrollButtons(false); // two tabs need all their room: with wide letters the search goes below them instead (#219)
+    tabs->setElideMode(Qt::ElideNone);
     tabs->addTab(tr("Values"));
     const int variants = tabs->addTab(tr("Variants"));
     tabs->setTabEnabled(variants, false);

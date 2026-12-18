@@ -375,6 +375,13 @@ hackcad_add_shell_test(focus_order_test)
     add_test(NAME shell.extrude_panel_with_wider_letters COMMAND appearance_test "everyScreen:SCR-MODEL-05 ")
     hackcad_set_shell_environment(shell.extrude_panel_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
         "HACKCAD_TEST_LETTERS=200")
+    # The conflict card, the parameters panel and the start screen with letters twice as wide, up to 200 % (#219): the button of the
+    # other ways wraps its sentence, the tabs of the panel go above the search instead of scrolling, and the tutorial card wraps its
+    # lines. The card is checked on its own: the hint bar of the sketch around it (SCR-SKETCH-01) is made to fit such letters apart.
+    add_test(NAME shell.three_screens_with_wider_letters COMMAND appearance_test theConflictCardSaysAll "everyScreen:SCR-PARAM-01 "
+        "everyScreen:SCR-PARAM-01 uses" "everyScreen:SCR-SHELL-01 " theSameWhicheverWay:SCR-SHELL-01)
+    hackcad_set_shell_environment(shell.three_screens_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
+        "HACKCAD_TEST_LETTERS=200")
     # Wider still, so that the workspace tabs shorten their names too.
     add_test(NAME shell.top_row_with_widest_letters COMMAND appearance_test theTopRowFits)
     hackcad_set_shell_environment(shell.top_row_with_widest_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
