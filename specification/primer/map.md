@@ -228,9 +228,9 @@ R-FEAT-014 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make a shell with two
 R-FEAT-015 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add draft to faces
 R-FEAT-016 | requirements | active | 0.14.3 r1 | REQ.FEAT | Make holes by screw or insert
 R-FEAT-017 | requirements | active | 0.14.3 r1 | REQ.FEAT | Show or model threads
-R-FEAT-018 | requirements | active | 0.2.0 r0 | REQ.FEAT | Repeat steps or bodies in a line, a circle or along a path
-R-FEAT-019 | requirements | active | 0.2.0 r0 | REQ.FEAT | Mirror a step or body and keep it linked
-R-FEAT-020 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make an idler end from a mirrored motor mount
+R-FEAT-018 | requirements | active | 0.14.5 r1 | REQ.FEAT | Repeat steps or bodies in a line, a circle or along a path
+R-FEAT-019 | requirements | active | 0.14.5 r1 | REQ.FEAT | Mirror a step or body and keep it linked
+R-FEAT-020 | requirements | active | 0.14.5 r1 | REQ.FEAT | Make an idler end from a mirrored motor mount
 R-FEAT-021 | requirements | active | 0.2.0 r0 | REQ.FEAT | Split a body with pins, dovetails or screw bosses
 R-FEAT-022 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make a two-part enclosure in one go
 R-FEAT-023 | requirements | active | 0.2.0 r0 | REQ.FEAT | Size a hole from the part and a named fit
@@ -245,7 +245,7 @@ R-FEAT-031 | requirements | active | 0.2.0 r0 | REQ.FEAT | Join two bodies with 
 R-FEAT-032 | requirements | active | 0.2.0 r0 | REQ.FEAT | Print a zigzag spring in place
 R-FEAT-033 | requirements | active | 0.2.0 r0 | REQ.FEAT | Close an opening with a light diffuser
 R-FEAT-034 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add a lip and groove to halves that are already split
-R-FEAT-035 | requirements | active | 0.2.0 r0 | REQ.FEAT | Combine bodies in a part
+R-FEAT-035 | requirements | active | 0.14.5 r1 | REQ.FEAT | Combine bodies in a part
 R-HIST-001 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild from the first changed step, reusing cached results
 R-HIST-002 | requirements | active | 0.10.15 r2 | REQ.HIST | Rebuild in the background and drop outdated jobs
 R-HIST-003 | requirements | active | 0.10.11 r1 | REQ.HIST | Contain failures and keep the last good model

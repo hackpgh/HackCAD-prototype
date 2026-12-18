@@ -2,8 +2,8 @@
 id: R-FEAT-020
 title: Make an idler end from a mirrored motor mount
 status: active
-version: 0.2.0
-rev: 0
+version: 0.14.5
+rev: 1
 page: REQ.FEAT
 slot: reqs
 order: 20
@@ -11,8 +11,9 @@ requires: [R-FEAT-019, R-FEAT-016]
 source: [F-FEAT-6.AC4]
 constrained_by: [A-EVAL-1, A-LIB-1, A-UI-1, M-FEAT-1, A-DOC-1]
 design: [SCR-MODEL-11.E11, SCR-MODEL-11.S5]
-hash: b17a6517a612
+hash: 7fe499915a55
 pins: [specification@0.12.6]
+refs: [A-DOC-1, A-EVAL-1, A-UI-1]
 ---
 
 C1: A-EVAL-1 MUST replace, in the copy only, the motor's bore and mounting holes by one slot for the idler's bolt, centred on the motor shaft and parallel to the belt.

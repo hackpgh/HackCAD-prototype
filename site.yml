@@ -108,6 +108,7 @@ nav:
       - Extrude, Revolve, Sweep and Loft: implementation/architecture/model-tools.md
       - Holes and threads: implementation/architecture/holes.md
       - Fillets and chamfers: implementation/architecture/rounds.md
+      - Patterns, mirror and combine: implementation/architecture/patterns.md
       - The history of a part: implementation/architecture/history.md
       - Names of faces and edges: implementation/architecture/naming.md
       - Sketch solver: implementation/architecture/sketch-solver.md

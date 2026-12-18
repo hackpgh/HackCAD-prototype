@@ -43,9 +43,9 @@ Operation (on Extrude, Revolve, Sweep, Loft) decides what the new shape does to 
 | Socket | The part it holds · Depth · Fit | A pocket shaped like another part, with clearance from the fit |
 | Fit | A hole or socket · Part that goes in · Slip, Press or Clearance | Sizes the hole from the part plus your printer's or machine's allowance |
 | Split | Body · Plane or face · Lip and groove, alignment pins or screw bosses · Clearance | Cuts a body into two parts. Lip and groove makes them interlock |
-| Pattern | Items · Linear (count, spacing, 1 or 2 directions) · Circular (count, angle) · Along path | Copies features or bodies. Changing the original changes every copy |
-| Mirror | Items · Plane · Keep linked | Mirror image: a matching copy on the other side. Linked copies follow the original. To turn a mirrored motor end into an idler end, use Make this an idler end |
-| Combine | Bodies · Join, Cut or Intersect | Boolean between existing bodies |
+| Pattern (P) | A body, clicked or selected · Linear (count and spacing, or Fit evenly over a length; Direction 2 for a grid) · Circular (axis X, Y or Z, count, angle) · Merge into one body | Copies a body; the panel says how many ("3 by 2, 6 copies"). Counts can be parameters, so one model makes every size. Changing the original changes every copy. A count of 0 removes the original too. Along path is coming; the API does it already |
+| Mirror | A body · Plane: Right, Front or Top with an offset, the middle of the body across X, Y or Z, or a flat face · Keep linked | A matching copy on the other side. Linked copies follow the original; untick Keep linked to keep the copy as it is. On a mirrored motor mount, Insert › Make this an idler end… turns the motor holes into one slot for the idler bolt |
+| Combine | Click the body to keep, then the others · Join, Cut or Intersect · Keep the other bodies | Boolean between bodies of one part. Bodies that do not touch, or touch only on an edge, cannot be joined |
 | Engrave / emboss | Text or sketch on a face · Depth | Cuts in or raises up. Follows curved faces |
 
 ## Fits at a glance

@@ -10,4 +10,6 @@ Qt Test.
 
 **When** Mirror is hovered for 600 ms.
 
-**Then** the help card contains "Makes a matching copy on the other side".
+**Then** the help card names Mirror and says "Copy to the other side"; the description of Mirror is "Makes a matching copy on the other side".
+
+Test: `picture_toolbar_test` `mirrorSaysWhatItDoes`.

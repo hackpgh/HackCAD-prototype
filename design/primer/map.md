@@ -132,7 +132,7 @@ SCR-MODEL-07 | screens | active | 0.4.0 r1 | - | Shell and Draft
 SCR-MODEL-08 | screens | active | 0.12.2 r2 | - | Hole
 SCR-MODEL-09 | screens | active | 0.4.0 r1 | - | Fit
 SCR-MODEL-10 | screens | active | 0.4.0 r1 | - | Split, Lip and Two-part enclosure
-SCR-MODEL-11 | screens | active | 0.4.0 r1 | - | Pattern, Mirror and Combine
+SCR-MODEL-11 | screens | active | 0.12.4 r2 | - | Pattern, Mirror and Combine
 SCR-MODEL-12 | screens | active | 0.4.0 r1 | - | Edge profile
 SCR-MODEL-13 | screens | active | 0.10.7 r3 | - | Revolve, Sweep and Loft
 SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales

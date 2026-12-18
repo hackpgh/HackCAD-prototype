@@ -11,3 +11,5 @@ GoogleTest.
 **When** the original becomes Ø7.
 
 **Then** all four holes are Ø7.
+
+Test: `pattern_test` `copies_follow_the_original`.

@@ -2,8 +2,8 @@
 id: R-FEAT-035
 title: Combine bodies in a part
 status: active
-version: 0.2.0
-rev: 0
+version: 0.14.5
+rev: 1
 page: REQ.FEAT
 slot: reqs
 order: 35
@@ -11,8 +11,9 @@ requires: [R-HIST-004, R-FEAT-009]
 source: [F-FEAT-6.AC6, F-FEAT-6.C3]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, M-BODY-1, M-PART-1]
 design: [SCR-MODEL-11.E10]
-hash: 65b715a9d8b1
+hash: 4a71d8198c44
 pins: [specification@0.12.6]
+refs: [A-EVAL-1]
 ---
 
 C1: A-EVAL-1 MUST keep any number of separate bodies in a part, each with a lasting ID, name, material and visibility.

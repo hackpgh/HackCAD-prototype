@@ -1815,7 +1815,11 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 **Kind:** — · **Use cases:** [UC-MODEL-09](#uc-model-09) · **Status:** draft
 
-**Purpose.** Copies are always equal to the original. Mirror says what it does in its tooltip, because members expected more from it than a mirror image.
+**Purpose.**
+
+Copies are always equal to the original. Mirror says what it does in its tooltip, because members expected more from it than a mirror image.
+
+One tool serves Pattern, Mirror and Combine: the panel shows the fields of the one that is started. Keep linked switched off is a step of its own in the undo history.
 
 **Mockup.**
 
@@ -1931,10 +1935,10 @@ WindowWithStates(title: "bit-bins — HackCAD") window: {
 
 **States.**
 
-- count 0: no copies and no original; the step stays in the history, marked "0 copies".
-- count 1: only the original.
-- copies that miss the body: those copies are amber, "2 copies do not touch the part".
-- bodies that do not touch when merged: "These bodies do not touch, so they stay separate".
+- count 0: no copies and no original; the panel says "0 copies: the original goes too"; the step stays in the history, marked "0 copies".
+- count 1: only the original, "1 copy".
+- copies that miss the body: the step is amber, "2 copies do not touch the part."
+- bodies that do not touch when merged: "These bodies do not touch, so they stay separate."
 - no motor holes on the copy: E11 is grey with "Works on a copy of a motor mount".
 
 **Elements.**
@@ -1943,18 +1947,18 @@ WindowWithStates(title: "bit-bins — HackCAD") window: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Items | picked steps or bodies | "Cell (body)". |
-| Kind | Linear, Circular, Along path | changes the fields below. |
+| Items | the picked body | "Cell (body)"; steps are picked through the API only. |
+| Kind | Linear, Circular, Along path | changes the fields below; Along path is grey, "Along path comes in a later version; the API can do it already". |
 | Linear | Direction 1 and 2, each with Count and Spacing | the second direction is off by default. |
-| Circular | Axis, Count, Angle (360° by default) | equal spacing over the angle. |
+| Circular | Axis (X, Y or Z through the origin, Z by default), Count, Angle (360° by default) | equal spacing over the angle. |
 | Along path | Path, Count, Keep upright or follow the path | — |
-| Spacing | a value, or Fit evenly | Fit evenly needs a length: the body's inside or a picked edge. |
+| Spacing | a value, or Fit evenly | with Fit evenly the field becomes Over: the length, from the origin, that the copies share. |
 | Merge into one body | tick box | for bodies. |
-| Mirror plane | plane, flat face, or a part's Mid-plane | Mirror only. |
+| Mirror plane | Right, Front or Top plane with an offset, Mid-plane across X, Y or Z of the body, or A flat face | Mirror only. |
 | Keep linked | switch, on by default | Mirror only. |
 | Combine | Body, Other bodies, Join / Cut / Intersect, Keep the other bodies | Combine only. |
-| Make this an idler end | menu item on a mirrored copy | asks for the slot length, default 10 mm. |
-| Mirror tooltip | on the tool | "Makes a matching copy on the other side". |
+| Make this an idler end… | item of the Insert menu in the Model workspace, on a mirrored copy | asks for the slot length in the panel, default 10 mm. |
+| Mirror help | on the tool | the card says "Copy to the other side"; the command search says "Makes a matching copy on the other side". |
 
 </div>
 

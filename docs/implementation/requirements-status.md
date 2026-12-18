@@ -4,12 +4,15 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (15)
+## Changes pending (18)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-026 | Scale, themes, contrast and motion | 0.10.28 | 0.12.5 | 2026-12-18 | #219 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
+| R-FEAT-010 | Fillet edges in groups | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
+| R-FEAT-011 | Chamfer by distance, two distances or angle | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
+| R-FEAT-012 | Blend corners smoothly | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
 | R-HIST-011 | Draw a picture of every step | 0.2.0 | 0.12.0 | 2026-12-17 | #33 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.2.0 | 0.10.38 | 2026-12-17 | #33 |
@@ -24,7 +27,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
 | R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 
-## Partly implemented (41)
+## Partly implemented (43)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -40,6 +43,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-009 | Show a ghost while dragging or typing | 0.2.0 | 0.2.0 | 2026-12-18 | #31 |
 | R-FEAT-016 | Make holes by screw or insert | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-017 | Show or model threads | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
+| R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
+| R-FEAT-019 | Mirror a step or body and keep it linked | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-006 | Repair a lost or likely reference | 0.10.15 | 0.10.15 | 2026-12-17 | #32 |
@@ -70,7 +75,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (271)
+## Not started (264)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -205,15 +210,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FAB-002 | Reference bodies stay out of everything that is made | — | 0.2.0 |  |  |
 | R-FAB-003 | Export by process | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
-| R-FEAT-010 | Fillet edges in groups | — | 0.2.0 |  |  |
-| R-FEAT-011 | Chamfer by distance, two distances or angle | — | 0.2.0 |  |  |
-| R-FEAT-012 | Blend corners smoothly | — | 0.2.0 |  |  |
 | R-FEAT-013 | Hollow a body | — | 0.2.0 |  |  |
 | R-FEAT-014 | Make a shell with two layers | — | 0.2.0 |  |  |
 | R-FEAT-015 | Add draft to faces | — | 0.2.0 |  |  |
-| R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | — | 0.2.0 |  |  |
-| R-FEAT-019 | Mirror a step or body and keep it linked | — | 0.2.0 |  |  |
-| R-FEAT-020 | Make an idler end from a mirrored motor mount | — | 0.2.0 |  |  |
 | R-FEAT-021 | Split a body with pins, dovetails or screw bosses | — | 0.2.0 |  |  |
 | R-FEAT-022 | Make a two-part enclosure in one go | — | 0.2.0 |  |  |
 | R-FEAT-023 | Size a hole from the part and a named fit | — | 0.2.0 |  |  |
@@ -228,7 +227,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-032 | Print a zigzag spring in place | — | 0.2.0 |  |  |
 | R-FEAT-033 | Close an opening with a light diffuser | — | 0.2.0 |  |  |
 | R-FEAT-034 | Add a lip and groove to halves that are already split | — | 0.2.0 |  |  |
-| R-FEAT-035 | Combine bodies in a part | — | 0.2.0 |  |  |
 | R-HIST-013 | Say which step is being edited and offer the way back | — | 0.2.0 |  |  |
 | R-HIST-014 | List the steps built on an open sketch | — | 0.2.0 |  |  |
 | R-HIST-015 | List the steps that made a face | — | 0.2.0 |  |  |
@@ -346,7 +344,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (65)
+## Implemented (67)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -372,6 +370,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
+| R-FEAT-020 | Make an idler end from a mirrored motor mount | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
+| R-FEAT-035 | Combine bodies in a part | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-HIST-004 | Name faces and edges by how they were made | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |

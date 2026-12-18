@@ -10,4 +10,6 @@ GoogleTest.
 
 **When** the body is repeated with Merge; then plate_x becomes 4; then the spacing becomes 50.
 
-**Then** there is one body of 126 × 84 mm, then of 168 × 84 mm; with 50 mm there are 8 bodies and the notice "These bodies do not touch, so they stay separate".
+**Then** there is one body of 126 × 84 mm, then of 168 × 84 mm; with 50 mm there are 8 bodies and the notice "These bodies do not touch, so they stay separate.".
+
+Test: `pattern_test` `a_baseplate_from_a_cell`; in the window `viewport_pattern_test` `aGridSaysHowMany` and `mergedCopiesThatStayApart`.

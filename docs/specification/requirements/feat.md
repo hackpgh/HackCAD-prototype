@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.14.4
+spec_version: 0.14.5
 status: draft
 updated: 2026-12-18
 page_id: REQ.FEAT
@@ -230,7 +230,7 @@ The first tables hold M2 to M8, #4 to 1/4 in, #10, M2 to M5 heat-set inserts and
 
 **Requires:** R-HIST-004, R-FEAT-009
 
-**Requirement.** Mirror makes a matching copy on the other side of a plane, a flat face or the middle plane of a part, such as a rail. The middle plane is taken from the part's size, so a longer rail moves the copy. The copy is an exact mirror image and nothing more: holes stay holes of the same size. It follows the original until the member switches Keep linked off; it then keeps its present shape and can no longer be linked again (assumed). The tooltip says "Makes a matching copy on the other side".
+**Requirement.** Mirror makes a matching copy on the other side of a plane, a flat face or the middle plane of a body, such as a rail. The middle plane is taken from the body's size, so a longer rail moves the copy. The copy is an exact mirror image and nothing more: holes stay holes of the same size. It follows the original until the member switches Keep linked off; it then keeps its present shape and can no longer be linked again (assumed). Its description says "Makes a matching copy on the other side"; the card of its toolbar button says it in short, "Copy to the other side".
 
 **Rationale.** Earlier drafts made Mirror change the part, which surprised members (UF-13 in SRC-18#p32). Left and right parts that drift apart are a common mistake when copies are not linked.
 
@@ -441,12 +441,14 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.5 | 2026-12-18 | as built (#43): the middle plane is a body's; Mirror's words are its description and card; the notices are quoted; TC-2 of R-FEAT-035 uses blocks; the tests are named |
 | 0.14.4 | 2026-12-18 | as built (#40): badges beside the middle of each edge; Flip side per group; a size that fits is offered; Same as takes a group, a parameter is typed in the size; all picked edges turn red; the tests are named; R-FEAT-010 TC-3's last part is not met |
 | 0.14.3 | 2026-12-18 | as built (#42): the fine-thread warning marks the step and the hole is still made; the tests are named; as built (#42): insert and slot holes end flat; X and Y are measured from the project's origin as seen on the face; refusals are C9 and TC-7; TC-5 names the M4 head of 7.5 mm; the tests are named |
 | 0.12.4 | 2026-12-18 | as built (#30): Revolve turns about a line of its sketch or one of the sketch's axes, not an edge; Sweep follows curves of one sketch, not edges, and Follow face starts on a flat face; a loft's matches cannot be moved; the Revolve, Sweep and Loft panels as built (no angle arrow, Follow face or guide curves in the panel, Operation as a list, hints and the loft order line); pictures of the three tools |
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.14.4 | 2026-12-18 | as built (#40): badges beside the middle of each edge; Flip side per group; a size that fits is offered; Same as takes a group, a parameter is typed in the size; all picked edges turn red; the tests are named; R-FEAT-010 TC-3's last part is not met |
 | 0.14.3 | 2026-12-18 | as built (#42): the fine-thread warning marks the step and the hole is still made; the tests are named; as built (#42): insert and slot holes end flat; X and Y are measured from the project's origin as seen on the face; refusals are C9 and TC-7; TC-5 names the M4 head of 7.5 mm; the tests are named |
 | 0.12.4 | 2026-12-18 | as built (#30): Revolve turns about a line of its sketch or one of the sketch's axes, not an edge; Sweep follows curves of one sketch, not edges, and Follow face starts on a flat face; a loft's matches cannot be moved; the Revolve, Sweep and Loft panels as built (no angle arrow, Follow face or guide curves in the panel, Operation as a list, hints and the loft order line); pictures of the three tools |
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |

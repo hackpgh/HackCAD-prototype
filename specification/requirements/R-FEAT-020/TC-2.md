@@ -11,3 +11,5 @@ Qt Test.
 **When** the menu of each is opened.
 
 **Then** it is enabled on the first, and grey with "Works on a copy of a motor mount" on the second.
+
+Test: `viewport_pattern_test` `onlyAMirroredMotorMountBecomesAnIdlerEnd`. The action is "Make this an idler end…" in the Insert menu of the Model workspace.
