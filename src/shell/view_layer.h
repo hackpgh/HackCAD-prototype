@@ -38,6 +38,7 @@ public:
      */
     enum class Rank {
         BottomView,      ///< What is said and hinted at while the model is seen from below (BottomView).
+        SketchInPlace,   ///< The selected sketches where they lie, while none is open (SketchInPlace).
         SketchPlacement, ///< The question what a sketch lies on, lit under the shapes (SketchPlacement).
         Sketch,          ///< The open sketch itself (SketchMode).
         SketchPicks,     ///< Selecting and dragging shapes.

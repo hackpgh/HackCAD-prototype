@@ -240,6 +240,14 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_bodies_test)
     add_test(NAME shell.viewport_bodies_test_at_200_percent COMMAND viewport_bodies_test theButton onlyTheSketchStays)
     hackcad_set_shell_environment(shell.viewport_bodies_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_sketch_place_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/broken_project.h
+        core/broken_links.h core/temporary.h shell/viewport_sketch_place_test.cpp)
+    target_include_directories(viewport_sketch_place_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(viewport_sketch_place_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(viewport_sketch_place_test)
+    add_test(NAME shell.viewport_sketch_place_test_at_200_percent COMMAND viewport_sketch_place_test thePlaneAroundTheShapes shapesAndArrows
+        hiddenIsDashed theLabel)
+    hackcad_set_shell_environment(shell.viewport_sketch_place_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_named_features_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_named_features_test.cpp)
     target_link_libraries(viewport_named_features_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_named_features_test)
@@ -293,7 +301,8 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent
         shell.viewport_repair_test shell.viewport_repair_test_at_200_percent shell.viewport_extrude_test
         shell.viewport_extrude_test_at_200_percent shell.viewport_step_views_test shell.viewport_step_views_test_at_200_percent
-        shell.viewport_bodies_test shell.viewport_bodies_test_at_200_percent shell.viewport_window_test PROPERTIES
+        shell.viewport_bodies_test shell.viewport_bodies_test_at_200_percent shell.viewport_sketch_place_test
+        shell.viewport_sketch_place_test_at_200_percent shell.viewport_window_test PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
     # Skipped only where there is no openssl program (Git for Windows brings one); a server that does not start where

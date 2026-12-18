@@ -8,6 +8,7 @@
 #include "rule_list.h"
 #include "settings.h"
 #include "sketch_bar.h"
+#include "sketch_in_place.h"
 #include "sketch_mode.h"
 #include "tool_register.h"
 #include "viewport.h"
@@ -31,6 +32,7 @@ SketchPart::SketchPart(const ModeHost &host)
     m_style = new StyleToggle(host.settings);
     host.hintRow.addWidget(m_style);
     m_bodies = new BodiesButton(host.settings); // at the right end (R-SKT-048 C1)
+    m_inPlace = new SketchInPlace(host.project, host.selection, host.viewport); // which goes with the view
     host.hintRow.addWidget(m_bodies);
     connect(&host.settings, &Settings::bodiesInSketchChanged, this, &SketchPart::showBodies);
     m_rules = new RuleList(m_mode->rules(), host.properties.parentWidget());
@@ -87,6 +89,8 @@ void SketchPart::refresh() {
     const auto &sketch = m_mode->sketch();
     m_bar->showTool(m_mode->tool(), !m_mode->picks().selected().isEmpty());
     m_viewport.setProjectionKey(!sketch); // in a sketch O is the tool Offset (SCR-SHELL-06.I4)
+    if (m_inPlace)
+        m_inPlace->setSketchOpen(sketch.has_value());
     m_lostFace->setVisible(sketch && sketch->lostFace);
     m_marks->setVisible(sketch.has_value());
     m_style->setVisible(sketch.has_value());

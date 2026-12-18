@@ -4,6 +4,7 @@
 #include "core/attach/offers.h"
 #include "core/attach/repair.h"
 #include "core/bodies.h"
+#include "core/naming/words.h"
 #include "core/sketch/args.h"
 #include "core/sketch/sketch.h"
 #include "core/sketch/views.h"
@@ -42,6 +43,11 @@ json::Value read_sketch(const Session &session, const json::Value &args) {
             for (const char *name : {"entities", "constraints", "attachment", "onto"})
                 if (const auto found = feature->params.find(name); found != feature->params.end())
                     result.emplace(name, found->second);
+            // The face it lies on as people call it, such as "Side 2" (R-SKT-047 C6).
+            if (const auto found = feature->params.find("attachment"); found != feature->params.end())
+                if (const auto *face = found->second.member("face"))
+                    if (const auto *path = face->member("path"); path && path->as<std::string>())
+                        result.emplace("face_words", json::Value{naming::words(kernel::Part::face, *path->as<std::string>())});
             if (const auto read = sketch::from_json(feature->params); std::holds_alternative<sketch::Sketch>(read)) {
                 const auto &sketch = std::get<sketch::Sketch>(read);
                 result.insert_or_assign("entities", sketch_views::drawn(sketch, nullptr));

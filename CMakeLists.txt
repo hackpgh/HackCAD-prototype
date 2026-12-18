@@ -121,7 +121,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/view_corner.cpp src/shell/view_corner.h src/shell/view_layer.cpp src/shell/view_layer.h src/shell/window_thread.h src/shell/view_cube.cpp src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h
         src/shell/view_pictures.cpp src/shell/view_pictures.h src/shell/view_row.cpp src/shell/view_row.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h
         src/shell/wrapped_label.cpp src/shell/wrapped_label.h
-        src/shell/workspace_mode.cpp src/shell/workspace_mode.h src/shell/workspace_modes.cpp src/shell/sketch_part.cpp src/shell/sketch_part.h
+        src/shell/workspace_mode.cpp src/shell/workspace_mode.h src/shell/workspace_modes.cpp src/shell/sketch_part.cpp src/shell/sketch_part.h src/shell/sketch_in_place.cpp src/shell/sketch_in_place.h
         src/shell/workspace_tabs.cpp src/shell/workspace_tabs.h src/shell/top_row.cpp src/shell/top_row.h src/shell/type_chip.cpp src/shell/type_chip.h src/shell/library_rail.cpp src/shell/library_rail.h
         src/shell/model_selection_mode.cpp src/shell/model_selection_mode.h src/shell/floating_card.cpp src/shell/floating_card.h
         src/shell/parameters_mode.cpp src/shell/parameters_mode.h)

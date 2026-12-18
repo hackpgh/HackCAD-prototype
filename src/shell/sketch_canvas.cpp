@@ -40,24 +40,6 @@ void add(render::Drawing &drawing, const QJsonObject &entity, double dash) {
     }
 }
 
-/** The surfaces of all regions. A region inside another one is under the same coat, so that the colour is the same everywhere. */
-std::shared_ptr<const render::Body> fills(const SketchState &sketch) {
-    render::Drawing drawing(sketch.place);
-    for (const auto &region : sketch.regions) {
-        const auto inside = [&](const SketchState::Region &other) {
-            if (&other == &region)
-                return false;
-            // The outline of a neighbour may touch, so most of the points decide.
-            const auto &points = region.outlines[0];
-            const auto in = std::count_if(points.begin(), points.end(), [&](const render::Vec2 &p) { return isInside(other.outlines[0], p); });
-            return std::size_t(in) * 2 > points.size();
-        };
-        if (std::none_of(sketch.regions.begin(), sketch.regions.end(), inside))
-            drawing.fill(region.outlines[0]);
-    }
-    return drawing.body();
-}
-
 } // namespace
 
 render::Vec3 readVector(const QJsonArray &numbers) { return {numbers[0].toDouble(), numbers[1].toDouble(), numbers[2].toDouble()}; }
@@ -95,7 +77,26 @@ std::optional<SketchState> readSketch(const Project &project, const QString &id)
             sketch.regions.push_back(std::move(region));
     }
     sketch.attachment = json[QLatin1String("attachment")].toObject();
+    sketch.faceWords = json[QLatin1String("face_words")].toString();
     return sketch;
+}
+
+// A region inside another one is under the same coat, so that the colour is the same everywhere.
+std::shared_ptr<const render::Body> regionFills(const SketchState &sketch) {
+    render::Drawing drawing(sketch.place);
+    for (const auto &region : sketch.regions) {
+        const auto inside = [&](const SketchState::Region &other) {
+            if (&other == &region)
+                return false;
+            // The outline of a neighbour may touch, so most of the points decide.
+            const auto &points = region.outlines[0];
+            const auto in = std::count_if(points.begin(), points.end(), [&](const render::Vec2 &p) { return isInside(other.outlines[0], p); });
+            return std::size_t(in) * 2 > points.size();
+        };
+        if (std::none_of(sketch.regions.begin(), sketch.regions.end(), inside))
+            drawing.fill(region.outlines[0]);
+    }
+    return drawing.body();
 }
 
 render::GridSteps gridSteps(const Project &project) {
@@ -164,7 +165,7 @@ std::vector<SketchHandle> handlesOf(const SketchState &sketch, const std::functi
 
 void SketchCanvas::show(std::optional<SketchState> sketch) {
     m_sketch = std::move(sketch);
-    m_fills = m_sketch ? fills(*m_sketch) : nullptr;
+    m_fills = m_sketch ? regionFills(*m_sketch) : nullptr;
     m_shapes.clear();
     m_outline.reset();
     m_crossings.reset();

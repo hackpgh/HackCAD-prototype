@@ -2003,6 +2003,7 @@
         "width": { "description": "Of the face along x, in mm; 0 when it lies on no flat face.", "type": "number" },
         "height": { "type": "number" },
         "attachment": { "$ref": "#/$defs/attachment" },
+        "face_words": { "description": "The face of `attachment` as people call it, such as Side 2 or Top face (R-SKT-047 C6); missing on a plane.", "type": "string" },
         "onto": { "$ref": "#/$defs/face_name" },
         "entities": { "$ref": "#/$defs/sketch_entities" },
         "constraints": { "$ref": "#/$defs/sketch_constraints" },

@@ -16,6 +16,7 @@ class MarkToggle;
 class StyleToggle;
 class RuleList;
 class SketchBar;
+class SketchInPlace;
 class SketchMode;
 
 /**
@@ -58,6 +59,7 @@ private:
     QPointer<MarkToggle> m_marks;
     QPointer<StyleToggle> m_style;
     QPointer<BodiesButton> m_bodies;
+    QPointer<SketchInPlace> m_inPlace; ///< The selected sketches in the view, R-SKT-047.
     QPointer<RuleList> m_rules;
     QPointer<CornersPanel> m_corners;
     ToolRegister &m_tools;

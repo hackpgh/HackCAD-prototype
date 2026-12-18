@@ -4,6 +4,7 @@
 #include "screen_part.h"
 
 #include <QEvent>
+#include <QMouseEvent>
 #include <QLabel>
 #include <QScopedValueRollback>
 #include <QSet>
@@ -61,6 +62,7 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
     m_sketches->setHeaderHidden(true);
     m_sketches->setRootIsDecorated(false);
     m_sketches->setFrameShape(QFrame::NoFrame);
+    m_sketches->setSelectionMode(QAbstractItemView::ExtendedSelection);
     auto *sketches = new QWidget;
     auto *sketchesLayout = new QVBoxLayout(sketches);
     sketchesLayout->setContentsMargins(0, 0, 0, 0);
@@ -74,7 +76,10 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
     }
     connect(&project, &Project::changed, this, &ModelTree::showParts);
     connect(&selection, &Selection::changed, this, &ModelTree::showSelection);
-    connect(m_tree, &QTreeWidget::itemSelectionChanged, this, &ModelTree::select);
+    connect(m_tree, &QTreeWidget::itemSelectionChanged, this, [this] { select(*m_tree); });
+    connect(m_sketches, &QTreeWidget::itemSelectionChanged, this, [this] { select(*m_sketches); });
+    for (auto *list : {m_tree, m_sketches})
+        list->viewport()->installEventFilter(this); // Shift+click adds a row, or takes it out (R-SKT-047 C1)
     showParts();
 }
 
@@ -123,7 +128,11 @@ void ModelTree::showSketches() {
         row->setText(0, open ? tr("%1 (open)").arg(name) : name);
     };
     const auto current = m_sketches->currentItem() ? m_sketches->currentItem()->data(0, FEATURE).toString() : QString();
-    m_sketches->clear();
+    {
+        const QScopedValueRollback showing(m_showing, true);
+        m_sketches->clear();
+        m_cards.clear();
+    }
     for (const auto &part : m_project.parts())
         for (const auto &feature : part.features) {
             if (feature.type != QLatin1String("sketch"))
@@ -133,11 +142,14 @@ void ModelTree::showSketches() {
             auto *row = new QTreeWidgetItem(m_sketches);
             row->setData(0, FEATURE, feature.id);
             row->setData(0, TYPE, feature.type);
+            row->setData(0, PART, part.id);
+            m_cards[feature.id] = row;
             row->setToolTip(0, tr("%1 in %2").arg(feature.name, part.name));
             mark(row, feature.id, feature.name);
             if (feature.id == current)
                 m_sketches->setCurrentItem(row);
         }
+    showSelection();
     m_sketches->setVisible(m_sketches->topLevelItemCount() > 0);
     m_noSketches->setVisible(m_sketches->topLevelItemCount() == 0);
     markRows();
@@ -194,30 +206,55 @@ void ModelTree::showSelection() {
         return;
     const QScopedValueRollback showing(m_showing, true);
     m_tree->clearSelection();
-    for (const auto &item : m_selection.items())
+    m_sketches->clearSelection();
+    for (const auto &item : m_selection.items()) {
         if (auto *row = m_rows.value(QString::fromStdString(item.body))) {
             row->setSelected(true);
             m_tree->scrollToItem(row);
         }
+        if (auto *card = m_cards.value(QString::fromStdString(item.body)); card && item.kind == render::Kind::body) {
+            card->setSelected(true);
+            m_sketches->scrollToItem(card);
+        }
+    }
 }
 
-/** Selects the bodies of the marked rows; those of all its features for a part. */
-void ModelTree::select() {
+bool ModelTree::eventFilter(QObject *watched, QEvent *event) {
+    if (event->type() != QEvent::MouseButtonPress && event->type() != QEvent::MouseButtonDblClick)
+        return QTabWidget::eventFilter(watched, event);
+    const auto &press = static_cast<const QMouseEvent &>(*event);
+    if (press.button() != Qt::LeftButton || press.modifiers() != Qt::ShiftModifier)
+        return QTabWidget::eventFilter(watched, event);
+    for (auto *list : {m_tree, m_sketches})
+        if (watched == list->viewport())
+            if (auto *row = list->itemAt(press.position().toPoint())) {
+                row->setSelected(!row->isSelected()); // which selects it everywhere, through select()
+                list->setCurrentItem(row, 0, QItemSelectionModel::NoUpdate);
+                return true;
+            }
+    return QTabWidget::eventFilter(watched, event);
+}
+
+/** Selects the bodies of the marked rows of a list; those of all its features for a part. */
+void ModelTree::select(const QTreeWidget &list) {
     if (m_showing)
         return;
-    const QScopedValueRollback showing(m_showing, true);
     std::vector<render::Item> items;
     const auto take = [&](const QTreeWidgetItem *row) {
         const auto item = bodyOf(row->data(0, FEATURE).toString());
         if (std::find(items.begin(), items.end(), item) == items.end())
             items.push_back(item);
     };
-    for (const auto *row : m_tree->selectedItems()) {
-        emit partChosen(row->data(0, PART).toString());
-        if (row->parent())
-            take(row);
-        for (int i = 0; i < row->childCount(); ++i)
-            take(row->child(i));
+    {
+        const QScopedValueRollback showing(m_showing, true);
+        for (const auto *row : list.selectedItems()) {
+            emit partChosen(row->data(0, PART).toString());
+            if (row->parent() || &list == m_sketches)
+                take(row);
+            for (int i = 0; i < row->childCount(); ++i)
+                take(row->child(i));
+        }
+        m_selection.set(std::move(items));
     }
-    m_selection.set(std::move(items));
+    showSelection(); // in the other list too
 }

@@ -37,6 +37,7 @@ struct SketchState {
     };
     std::vector<Region> regions;
     QJsonObject attachment; ///< Empty for the Top plane.
+    QString faceWords;      ///< The face of the attachment as people call it, such as "Side 2"; empty on a plane.
 };
 
 /** Reads a sketch; nothing when there is none with this ID. */
@@ -48,6 +49,9 @@ struct SketchHandle {
 };
 /** The handles of a sketch, one at each place: where a shape is in conflict or held, that counts for the place. */
 std::vector<SketchHandle> handlesOf(const SketchState &sketch, const std::function<ShapeState(const QString &)> &stateOf);
+
+/** The surfaces of all regions of a sketch, in its plane; null when it has none. */
+std::shared_ptr<const render::Body> regionFills(const SketchState &sketch);
 
 /** A plane as the core writes it. */
 render::Plane readPlane(const QJsonObject &plane);

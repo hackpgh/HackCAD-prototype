@@ -39,6 +39,7 @@ signals:
 
 protected:
     void changeEvent(QEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:
     void showParts();
@@ -46,7 +47,7 @@ private:
     void markRows();
     void showSelection();
     void openRow(const QTreeWidgetItem *row);
-    void select();
+    void select(const QTreeWidget &list);
 
     Project &m_project;
     Selection &m_selection;
@@ -56,6 +57,7 @@ private:
     QLabel *m_noSketches;
     QString m_open;
     StepMarks m_marks;
-    QHash<QString, QTreeWidgetItem *> m_rows; ///< By the ID of the feature.
+    QHash<QString, QTreeWidgetItem *> m_rows;  ///< By the ID of the feature.
+    QHash<QString, QTreeWidgetItem *> m_cards; ///< Of the Sketches tab, by the ID of the sketch.
     bool m_showing = false;
 };
