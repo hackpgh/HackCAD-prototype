@@ -238,6 +238,12 @@ out, after the filter and the eye: what they leave out is neither drawn nor coun
   "Zoom in to see them, or select a shape to see its marks", its accessible name its text. Where the hint bar has no room for the words (at
   175 % in the smallest window the mark filter lost room to them) it says "N hidden" (`shownWords()`; `minimumSizeHint()` is that width) and the
   tooltip starts with the words (SCR-SKETCH-01 E14 as built, design 0.10.4). It is hidden while nothing is left out and outside a sketch.
+- **The mark filter gives way next** (SCR-SKETCH-01 E6 as built, design 0.10.5): with Linux's wider letters at 200 % in the smallest window the
+  count, the filter, Guided · Standard and the bodies switch did not fit even with the count short, and "Show dimensions" lost room. `MarkToggle`
+  watches the hint bar (an event filter on its parent, `Resize` and `LayoutRequest`) and, from the bar's width alone, gives its three
+  `ChoiceButton`s their shorter words "All", "Dimensions" and "None" (`setCompact()`) where the bar has no room for the full words beside every
+  other part at its smallest, so the count has said "N hidden" first. Compact, a button's tooltip starts with its words ("Show dimensions: shows
+  only the sizes. …") and its accessible name stays its words; its smallest width is always that of the words it shows.
   Nothing of the project or of the member's settings changes (C7).
 - **Older tests whose shapes are small** were changed as built, since their marks now give way at the zoom they used: `viewport_rules_test`
   oneMarkPerRule draws its second equal set as circles of 10 mm (40 px at its 4 px/mm) instead of 8 mm; `viewport_dimension_test`

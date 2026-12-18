@@ -59,7 +59,7 @@ flowchart TD
 | `parameters_panel.h`, `parameters_tree.h`, `parameters_editor.h`, `paste_parameters_dialog.h`, `lock.h` | The [Parameters panel](parameters.md#the-panel), its list and the fields in it, the dialog that adds a set, and the padlock |
 | `value_field.h`, `value_dialog.h`, `new_parameter_dialog.h`, `uses_popup.h`, `name_list.h`, `popups.h` | [The field for a value](#a-field-for-a-value) and all that belongs to it |
 | `floating_card.h` | `FloatingCard`: the base of [every card over the view](#a-card-over-the-view), fields and cards of buttons alike |
-| `choice_button.h` | `ChoiceButton`: one of a few buttons of which one is on, with a bar along its foot and not only another colour |
+| `choice_button.h` | `ChoiceButton`: one of a few buttons of which one is on, with a bar along its foot and not only another colour; it may have shorter words for a crowded row (`setShortText()`, `setCompact()`), its tooltip then starting with its words |
 | `status_bar.h`, `click_label.h` | Save state, units, what is selected, one message: that of the mode, then for 5 s the time of a rebuild. `ClickLabel` is the text that can be clicked, also with the keyboard |
 | `interface_scale.h`, `interface_style.h` | The [interface scale](#interface-scale), and the style that draws Qt's controls at it |
 | `sketch_command.h` | `newId()` and `commandText()`: the text of a command and the ID that groups a drag or a tool's commands into one undo step |

@@ -2,14 +2,14 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.10.4
-rev: 12
+version: 0.10.5
+rev: 13
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-SKT-3 (E5 E6 E14 S2 S9 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6)]
 satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4, F-SKT-3.AC7, F-SKT-1.AC8]
 source: [SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7, SRC-37]
 maturity: draft
-hash: 35aacabc07ea
+hash: 2be04b9c7f71
 pins: [definition@0.5.0]
 refs: [DLG-SKETCH-03, SCR-SKETCH-03]
 ---
@@ -19,7 +19,7 @@ E2: Finish sketch button | fixed label with a check mark and a green border | at
 E3: Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection
 E4: Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas
 E5: Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule; while the sketch is small on screen some give way (S9)
-E6: Show all / Show dimensions / Show none | three-way toggle in the hint bar, the chosen one with a bar at its foot | filters glyphs and dimension labels in the canvas, never the rules themselves; the marks of rules that fight stay
+E6: Show all / Show dimensions / Show none | three-way toggle in the hint bar, the chosen one with a bar at its foot | filters glyphs and dimension labels in the canvas, never the rules themselves; the marks of rules that fight stay; where the hint bar has no room for these words beside its other parts at their smallest, once E14 has its short form, the buttons say All / Dimensions / None and their tooltips start with their words, which screen readers still hear
 E7: Free-motion arrows | the remaining directions of the selected item, one arrow with two heads for each and a curved one for a turn, and none for a size | appear on selecting blue geometry, at most 12 at once with the last selected first; they are not handles and stand clear of marks and size labels
 E8: Status bar text | "2 things free: height, position", "Fully defined" or "Two rules disagree" | underlined while something is free; click selects and highlights the free items
 E9: Projected geometry | copied edges | long blue dashes with a link mark; takes rules and can be snapped to, cannot be dragged; the hint bar names a selected one with its part, for example "Projected edge 3 of Motor follows the part"
