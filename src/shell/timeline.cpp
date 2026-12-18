@@ -298,7 +298,10 @@ void Timeline::showSteps() {
 void Timeline::keepBarInView() {
     QTimer::singleShot(0, m_bar, [this] {
         QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest); // the bar's place after all layouts have changed
-        m_view->ensureWidgetVisible(m_bar);
+        if (m_bar->isHidden()) // no steps: the row starts with its message, and a hidden bar's place is that of an earlier layout
+            m_view->horizontalScrollBar()->setValue(0);
+        else
+            m_view->ensureWidgetVisible(m_bar);
         if (picturesOn())
             m_pictures->setFirst(visibleSteps());
     });
