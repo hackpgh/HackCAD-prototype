@@ -11,3 +11,5 @@ GoogleTest.
 **When** both are modelled.
 
 **Then** both solids are closed and valid; on a section the crests are 1.25 mm apart (± 0.005) and the flanks have moved by 0.125 mm.
+
+Test: `thread_test` `a_modelled_shaft_and_nut_are_closed_valid_and_measure_right` and `refuses_pitches_and_lengths_beyond_its_limits`; in a hole, `hole_test` `thread_modelled`.

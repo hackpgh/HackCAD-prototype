@@ -39,7 +39,7 @@ Operation (on Extrude, Revolve, Sweep, Loft) decides what the new shape does to 
 | Draft | Faces · Angle · Pull direction | Tilts walls so a casting or mould releases. Taper on Extrude does the same when you first make the shape |
 | Offset face | Faces · Distance | Thickens or thins just those faces |
 | Bend | Bend line · Angle · Radius · Fixed side | Folds a flat plate. Shows the flat pattern for cutting |
-| Hole | Type: Simple, Counterbore, Countersink, Tapped, Heat-set insert, Slot · Size from a screw or insert · Depth or through | Library sizes: pick M3 and the clearance, head and thread are set. Slots can follow a direction, for adjustment |
+| Hole (H) | Type: Simple, Counterbore, Countersink, Tapped, Heat-set insert, Slot · Size from a screw or insert, or Custom · Through or a depth · Click a flat face for each hole, then adjust X and Y · Thread: Shown only or Modelled · Slot length and angle | Library sizes: pick M3 and the clearance, head and thread are set. Slots let a screw slide, for adjustment. A modelled thread finer than your printer can make turns the preview amber: use a heat-set insert |
 | Socket | The part it holds · Depth · Fit | A pocket shaped like another part, with clearance from the fit |
 | Fit | A hole or socket · Part that goes in · Slip, Press or Clearance | Sizes the hole from the part plus your printer's or machine's allowance |
 | Split | Body · Plane or face · Lip and groove, alignment pins or screw bosses · Clearance | Cuts a body into two parts. Lip and groove makes them interlock |

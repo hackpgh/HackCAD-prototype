@@ -11,3 +11,5 @@ GoogleTest.
 **When** the large hole is moved by 20 mm in X.
 
 **Then** the four holes move by 20 mm too and keep their angles.
+
+Test: `hole_test` `positions_follow_a_round_edge`.

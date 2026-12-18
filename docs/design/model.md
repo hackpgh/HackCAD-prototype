@@ -1450,7 +1450,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 **Kind:** — · **Use cases:** [UC-MODEL-08](#uc-model-08) · **Status:** draft
 
-**Purpose.** The member chooses what goes in the hole. The numbers are always visible, so the member can check them, and locked unless Custom is chosen.
+**Purpose.** The member chooses what goes in the hole. The numbers are always visible, so the member can check them, and locked unless Custom is chosen. Only the sizes the type uses are shown: a head for Counterbore and Countersink, its depth for Counterbore.
 
 **Mockup.**
 
@@ -1476,13 +1476,17 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
     Label("Hole").bold().padding(.horizontal, 6)
     VBoxLayout(spacing: 7) {
       HStack(alignment: .top, spacing: 4) {
-        VStack(alignment: .leading, spacing: 3) {
-          PictureChoice(picture: "SCR-MODEL-08/simple.svg", name: "Simple")
-          PictureChoice(picture: "SCR-MODEL-08/bore.svg", name: "Counterbore")
-          PictureChoice(picture: "SCR-MODEL-08/sink.svg", name: "Countersink")
-          PictureChoice(picture: "SCR-MODEL-08/tapped.svg", name: "Tapped")
-          PictureChoice(picture: "SCR-MODEL-08/insert.svg", name: "Heat-set insert")
-          PictureChoice(picture: "SCR-MODEL-08/slot.svg", name: "Slot", checked: true)
+        HStack(alignment: .top, spacing: 3) {
+          VStack(alignment: .leading, spacing: 3) {
+            PictureChoice(picture: "SCR-MODEL-08/simple.svg", name: "Simple")
+            PictureChoice(picture: "SCR-MODEL-08/sink.svg", name: "Countersink")
+            PictureChoice(picture: "SCR-MODEL-08/insert.svg", name: "Heat-set insert")
+          }
+          VStack(alignment: .leading, spacing: 3) {
+            PictureChoice(picture: "SCR-MODEL-08/bore.svg", name: "Counterbore")
+            PictureChoice(picture: "SCR-MODEL-08/tapped.svg", name: "Tapped")
+            PictureChoice(picture: "SCR-MODEL-08/slot.svg", name: "Slot", checked: true)
+          }
         }
         .id("E1")
         Callout(1)
@@ -1493,15 +1497,14 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
       HStack(spacing: 6) {
         FormLayout {
           FormRow("Diameter:") { LineEdit("3.4 mm").disabled() }
-          FormRow("Head:") { LineEdit("5.5 mm").disabled() }
-          FormRow("Depth of head:") { LineEdit("3 mm").disabled() }
         }
         .id("E3")
         Callout(3)
       }
-      FormLayout { FormRow("Depth:") { ComboBox(items: ["Through", "Value"], currentText: "Through"); Callout(4) }.id("E4") }
+      FormLayout { FormRow("Depth:") { ComboBox(items: ["Through", "Depth"], currentText: "Through"); Callout(4) }.id("E4") }
       HStack(spacing: 6) {
         FormLayout {
+          FormRow("Position:") { Text("1 hole") }
           FormRow("Position X:") { LineEdit("70 mm").state(.focused) }
           FormRow("Position Y:") { LineEdit("40 mm") }
         }
@@ -1511,16 +1514,11 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
       HStack(spacing: 6) {
         FormLayout {
           FormRow("Length (±):") { LineEdit("1.5 mm") }
-          FormRow("Direction:") { LineEdit("Along X") }
+          FormRow("Direction:") { LineEdit("0°") }
         }
         .id("E7")
         Callout(7)
       }
-      VStack(alignment: .leading, spacing: 4) {
-        HStack(spacing: 6) { Text("Pattern from a part:"); Callout(8) }
-        LineEdit("NEMA 17 · 4 holes", clearButtonEnabled: true)
-      }
-      .id("E8")
       Spacer()
       OkCancel()
     }
@@ -1548,8 +1546,8 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
 **States.**
 
 - no position: "Click a face, a sketch point or a round edge".
-- off the face: the ghost is red, "This hole misses the part".
-- too deep for a blind hole: amber, "Breaks through the other side"; OK still works.
+- off the face: the ghost is red, "This hole misses the part"; OK is off and Enter adds nothing.
+- too deep for a blind hole: the ghost and the warning are amber, "Breaks through the other side"; OK still works.
 - modelled thread finer than the printer can make: amber, "This thread may not print: use a heat-set insert".
 
 **Elements.**
@@ -1558,20 +1556,20 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Type | Simple, Counterbore, Countersink, Tapped, Heat-set insert, Slot | picture of the section beside each. |
-| Screw or insert | list of sizes from the library | fills in the diameters; "Custom" unlocks them. |
-| Sizes | diameter, head, depth of head | shown for every type, editable only with Custom. |
-| Depth | value, or Through | Through is the default for Simple. |
-| Position | X and Y from the face's origin, sketch points, or "Centred on" a round edge | several positions make one step. |
+| Type | Simple, Counterbore, Countersink, Tapped, Heat-set insert, Slot | picture of the section beside each, in two columns. |
+| Screw or insert | list of sizes from the library, the inserts for Heat-set insert | fills in the diameters; "Custom" unlocks them. |
+| Sizes | diameter for every type; head for Counterbore and Countersink; depth of head for Counterbore | the library's values in mm, editable only with Custom. |
+| Depth | a list of Through or Depth, with the depth's value beside Depth; Insert length for a Heat-set insert | Through is the default for Simple, Counterbore, Countersink and Slot, a depth of 10 mm for Tapped, the insert's length for Heat-set insert. |
+| Position | how many holes are placed, with a cross that takes them away, and X and Y in mm of the last one, measured from the project's origin as seen on the face; sketch points and "Centred on" a round edge are not in the panel yet | each click on the same flat face adds a position, and several positions make one step; a click on another face starts again there. |
 | Thread | Shown only, or Modelled | Tapped only; Shown only is the default. |
-| Slot | Length (±) and Direction | Slot only. |
-| Pattern from a part | a library part's hole pattern | places all holes of that pattern. |
+| Slot | Length (±), 5 mm by default, and Direction as an angle in degrees from X | Slot only; a line or an edge cannot be picked for the direction yet. |
+| Pattern from a part | a library part's hole pattern | places all holes of that pattern; not in the panel yet. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: H, with or without a face selected.
+- entry: H, the toolbar or command search, with or without a face selected; the holes are placed by clicking the face.
 - changing the type keeps the position and, where the size exists for it, the screw.
 
 ### SCR-MODEL-09 Fit { #scr-model-09 }

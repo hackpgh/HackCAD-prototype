@@ -11,3 +11,5 @@ GoogleTest.
 **When** it is made.
 
 **Then** it is 3.4 mm wide, its centres are 3 mm apart, and it points at 30° (± 0.01°).
+
+Test: `hole_test` `slot`.

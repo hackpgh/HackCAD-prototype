@@ -1,1 +1,1 @@
-The member chooses what goes in the hole. The numbers are always visible, so the member can check them, and locked unless Custom is chosen.
+The member chooses what goes in the hole. The numbers are always visible, so the member can check them, and locked unless Custom is chosen. Only the sizes the type uses are shown: a head for Counterbore and Countersink, its depth for Counterbore.

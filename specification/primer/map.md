@@ -226,8 +226,8 @@ R-FEAT-012 | requirements | active | 0.2.0 r0 | REQ.FEAT | Blend corners smoothl
 R-FEAT-013 | requirements | active | 0.2.0 r0 | REQ.FEAT | Hollow a body
 R-FEAT-014 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make a shell with two layers
 R-FEAT-015 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add draft to faces
-R-FEAT-016 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make holes by screw or insert
-R-FEAT-017 | requirements | active | 0.2.0 r0 | REQ.FEAT | Show or model threads
+R-FEAT-016 | requirements | active | 0.14.3 r1 | REQ.FEAT | Make holes by screw or insert
+R-FEAT-017 | requirements | active | 0.14.3 r1 | REQ.FEAT | Show or model threads
 R-FEAT-018 | requirements | active | 0.2.0 r0 | REQ.FEAT | Repeat steps or bodies in a line, a circle or along a path
 R-FEAT-019 | requirements | active | 0.2.0 r0 | REQ.FEAT | Mirror a step or body and keep it linked
 R-FEAT-020 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make an idler end from a mirrored motor mount

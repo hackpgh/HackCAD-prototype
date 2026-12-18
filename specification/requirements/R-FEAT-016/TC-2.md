@@ -11,3 +11,5 @@ GoogleTest.
 **When** a countersunk hole is made.
 
 **Then** the cone has the head's diameter at the surface (± 0.01 mm) and the screw's angle of 82°.
+
+Test: `hole_test` `countersink`.

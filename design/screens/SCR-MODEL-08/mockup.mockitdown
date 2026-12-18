@@ -19,13 +19,17 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
     Label("Hole").bold().padding(.horizontal, 6)
     VBoxLayout(spacing: 7) {
       HStack(alignment: .top, spacing: 4) {
-        VStack(alignment: .leading, spacing: 3) {
-          PictureChoice(picture: "SCR-MODEL-08/simple.svg", name: "Simple")
-          PictureChoice(picture: "SCR-MODEL-08/bore.svg", name: "Counterbore")
-          PictureChoice(picture: "SCR-MODEL-08/sink.svg", name: "Countersink")
-          PictureChoice(picture: "SCR-MODEL-08/tapped.svg", name: "Tapped")
-          PictureChoice(picture: "SCR-MODEL-08/insert.svg", name: "Heat-set insert")
-          PictureChoice(picture: "SCR-MODEL-08/slot.svg", name: "Slot", checked: true)
+        HStack(alignment: .top, spacing: 3) {
+          VStack(alignment: .leading, spacing: 3) {
+            PictureChoice(picture: "SCR-MODEL-08/simple.svg", name: "Simple")
+            PictureChoice(picture: "SCR-MODEL-08/sink.svg", name: "Countersink")
+            PictureChoice(picture: "SCR-MODEL-08/insert.svg", name: "Heat-set insert")
+          }
+          VStack(alignment: .leading, spacing: 3) {
+            PictureChoice(picture: "SCR-MODEL-08/bore.svg", name: "Counterbore")
+            PictureChoice(picture: "SCR-MODEL-08/tapped.svg", name: "Tapped")
+            PictureChoice(picture: "SCR-MODEL-08/slot.svg", name: "Slot", checked: true)
+          }
         }
         .id("E1")
         Callout(1)
@@ -36,15 +40,14 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
       HStack(spacing: 6) {
         FormLayout {
           FormRow("Diameter:") { LineEdit("3.4 mm").disabled() }
-          FormRow("Head:") { LineEdit("5.5 mm").disabled() }
-          FormRow("Depth of head:") { LineEdit("3 mm").disabled() }
         }
         .id("E3")
         Callout(3)
       }
-      FormLayout { FormRow("Depth:") { ComboBox(items: ["Through", "Value"], currentText: "Through"); Callout(4) }.id("E4") }
+      FormLayout { FormRow("Depth:") { ComboBox(items: ["Through", "Depth"], currentText: "Through"); Callout(4) }.id("E4") }
       HStack(spacing: 6) {
         FormLayout {
+          FormRow("Position:") { Text("1 hole") }
           FormRow("Position X:") { LineEdit("70 mm").state(.focused) }
           FormRow("Position Y:") { LineEdit("40 mm") }
         }
@@ -54,16 +57,11 @@ WindowWithStates(title: "cam-slider — HackCAD") window: {
       HStack(spacing: 6) {
         FormLayout {
           FormRow("Length (±):") { LineEdit("1.5 mm") }
-          FormRow("Direction:") { LineEdit("Along X") }
+          FormRow("Direction:") { LineEdit("0°") }
         }
         .id("E7")
         Callout(7)
       }
-      VStack(alignment: .leading, spacing: 4) {
-        HStack(spacing: 6) { Text("Pattern from a part:"); Callout(8) }
-        LineEdit("NEMA 17 · 4 holes", clearButtonEnabled: true)
-      }
-      .id("E8")
       Spacer()
       OkCancel()
     }

@@ -24,7 +24,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
 | R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 
-## Partly implemented (39)
+## Partly implemented (41)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -36,8 +36,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-005 | Revolve a profile | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-007 | Blend two or more profiles with a loft | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
-| R-FEAT-008 | Compute previews fast against cached results | 0.2.0 | 0.2.0 | 2026-12-18 | #31 |
+| R-FEAT-008 | Compute previews fast against cached results | 0.2.0 | 0.2.0 | 2026-12-18 | #247 |
 | R-FEAT-009 | Show a ghost while dragging or typing | 0.2.0 | 0.2.0 | 2026-12-18 | #31 |
+| R-FEAT-016 | Make holes by screw or insert | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
+| R-FEAT-017 | Show or model threads | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-006 | Repair a lost or likely reference | 0.10.15 | 0.10.15 | 2026-12-17 | #32 |
@@ -68,7 +70,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (273)
+## Not started (271)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -209,8 +211,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-013 | Hollow a body | — | 0.2.0 |  |  |
 | R-FEAT-014 | Make a shell with two layers | — | 0.2.0 |  |  |
 | R-FEAT-015 | Add draft to faces | — | 0.2.0 |  |  |
-| R-FEAT-016 | Make holes by screw or insert | — | 0.2.0 |  |  |
-| R-FEAT-017 | Show or model threads | — | 0.2.0 |  |  |
 | R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | — | 0.2.0 |  |  |
 | R-FEAT-019 | Mirror a step or body and keep it linked | — | 0.2.0 |  |  |
 | R-FEAT-020 | Make an idler end from a mirrored motor mount | — | 0.2.0 |  |  |

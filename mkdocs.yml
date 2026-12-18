@@ -122,6 +122,7 @@ nav:
       - Kernel adapter: implementation/architecture/kernel.md
       - Rebuilding the model: implementation/architecture/rebuilding.md
       - Extrude, Revolve, Sweep and Loft: implementation/architecture/model-tools.md
+      - Holes and threads: implementation/architecture/holes.md
       - The history of a part: implementation/architecture/history.md
       - Names of faces and edges: implementation/architecture/naming.md
       - Sketch solver: implementation/architecture/sketch-solver.md

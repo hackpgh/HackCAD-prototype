@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.12.4
+spec_version: 0.14.3
 status: draft
 updated: 2026-12-18
 page_id: REQ.FEAT
@@ -190,7 +190,7 @@ page_id: REQ.FEAT
 
 **Requires:** R-HIST-005, R-FEAT-009
 
-**Requirement.** A hole step has a type (Simple, Counterbore, Countersink, Tapped, Heat-set insert or Slot), a screw or insert, a depth, and one or more positions. The sizes come from the library entry of the screw or insert, each with its source; the step remembers "M3 socket head", not the numbers, so changing to M4 changes every size. With Custom the member types them. A hole goes Through all material in its path or to a depth; the depth is measured where the hole has its full diameter, and a drilled hole ends in a 118° point. A countersink is just deep enough for the screw head to be level with the surface. Holes are placed by X and Y, on sketch points, or centred on a round edge, and follow these. A slot has the width of the hole, and "±1.5" lets the screw move 1.5 mm to each side.
+**Requirement.** A hole step has a type (Simple, Counterbore, Countersink, Tapped, Heat-set insert or Slot), a screw or insert, a depth, and one or more positions. The sizes come from the library entry of the screw or insert, each with its source; the step remembers "M3 socket head", not the numbers, so changing to M4 changes every size. With Custom the member types them. A hole goes Through all material in its path or to a depth; the depth is measured where the hole has its full diameter, and a drilled hole ends in a 118° point, while the hole for an insert and a slot end flat. A countersink is just deep enough for the screw head to be level with the surface. Holes are placed by X and Y on a flat face (measured from the project's origin, as seen on that face), on sketch points, or centred on a round edge, and follow these. A slot has the width of the hole, and "±1.5" lets the screw move 1.5 mm to each side.
 
 A blind hole that breaks through gets an amber warning; a hole that misses the part is red.
 
@@ -206,7 +206,7 @@ The first tables hold M2 to M8, #4 to 1/4 in, #10, M2 to M5 heat-set inserts and
 
 **Requires:** R-FEAT-016
 
-**Requirement.** A thread is normally only recorded and drawn as a texture: the model stays light, and drawings and CAM know that the hole is tapped. "Modelled" cuts the real 60° helix, for parts that are printed with their thread, and widens it by the printer's clearance, half on each flank. Modelled threads work for pitches of 0.4 to 4 mm and up to 20 turns (assumed limits). If the pitch is less than twice the nozzle width, HackCAD warns that the thread may not print and suggests a heat-set insert. Both kinds are also available on round shafts.
+**Requirement.** A thread is normally only recorded and drawn as a texture: the model stays light, and drawings and CAM know that the hole is tapped. "Modelled" cuts the real 60° helix, for parts that are printed with their thread, and widens it by the printer's clearance, half on each flank. Modelled threads work for pitches of 0.4 to 4 mm and up to 20 turns (assumed limits). If the pitch is less than twice the nozzle width, HackCAD warns that the thread may not print and suggests a heat-set insert; the hole is still made, and the step shows the warning like any other. Both kinds are also available on round shafts.
 
 **Rationale.** A modelled thread makes hundreds of faces and slows everything that follows, so it is a choice and not the default (SRC-15#p16, SRC-16#p24).
 
@@ -441,10 +441,12 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.3 | 2026-12-18 | as built (#42): the fine-thread warning marks the step and the hole is still made; the tests are named; as built (#42): insert and slot holes end flat; X and Y are measured from the project's origin as seen on the face; refusals are C9 and TC-7; TC-5 names the M4 head of 7.5 mm; the tests are named |
 | 0.12.4 | 2026-12-18 | as built (#30): Revolve turns about a line of its sketch or one of the sketch's axes, not an edge; Sweep follows curves of one sketch, not edges, and Follow face starts on a flat face; a loft's matches cannot be moved; the Revolve, Sweep and Loft panels as built (no angle arrow, Follow face or guide curves in the panel, Operation as a list, hints and the loft order line); pictures of the three tools |
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.4 | 2026-12-18 | as built (#30): Revolve turns about a line of its sketch or one of the sketch's axes, not an edge; Sweep follows curves of one sketch, not edges, and Follow face starts on a flat face; a loft's matches cannot be moved; the Revolve, Sweep and Loft panels as built (no angle arrow, Follow face or guide curves in the panel, Operation as a list, hints and the loft order line); pictures of the three tools |
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
