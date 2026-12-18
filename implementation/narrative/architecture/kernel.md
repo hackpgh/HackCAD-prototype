@@ -57,7 +57,11 @@ modules.
 
 Every operation returns a `kernel::Result<T>`: the value, or a `Failure` with an error and a sentence for people.
 `guarded()` turns every exception into a `Failure`, and `checked()` refuses a shape that fails Open CASCADE's own check or
-is not closed.
+is not closed. The check runs on all cores (`BRepCheck_Analyzer` in parallel); on one it took a fifth of a preview of a body of 200 faces (#247).
+
+`gap()` (`push.cpp`) is 0 when a corner of one shape lies in or within 0.0000001 mm of the other solid, tested with one classifier per solid;
+only when no corner does it measures the distance between the shells, so Open CASCADE does not classify the whole solid again for every
+pair of faces. A join that only touches the body is found this way in well under a millisecond instead of 13 ms.
 
 | Error | When |
 |---|---|

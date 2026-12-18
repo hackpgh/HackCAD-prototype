@@ -145,12 +145,23 @@ previewer evaluates against the shared cache, so it computes only the new step, 
 `ghost_of()` makes the ghost from the body before and after the step: `kernel::changed_faces()` (`tessellate.cpp`) takes the faces that are new,
 and the faces of the body before that are gone whole (the top of a slab that is cut off); two faces are the same when they share their surface
 and its placement. `removes` is set when the body became smaller, and the mesh is coarse (`PREVIEW_CHORD_SHARE`, `PREVIEW_ANGLE`). A step that
-cannot be built gives its failure instead of a mesh.
+cannot be built gives its failure instead of a mesh. The ghost needs only the volume and the box of each body (`kernel::volume_and_box()`, not
+the whole `measure()`), and the previewer keeps those of the body before the step while that body stays the same (`Measured`), so a run of
+previews measures it once (#247).
 
 | Test | What it checks |
 |---|---|
 | `tests/core/preview_test.cpp` | The plan, the newest request wins, a failure, nothing is kept, a cut across the whole top shows the slab |
-| `tests/benchmarks/preview_benchmark_test.cpp` | 100 previews of an extrude on a body of 200 faces: 95 % within 100 ms. Measured on the same MacBook Pro with a test run beside it: median 53 ms, 95th 58 ms |
+
+Where a preview's time goes, measured for #247 on the body of 200 faces: about three fifths is the join (Open CASCADE's boolean), a sixth the check of the
+result, and the rest the step's own shape, the merging of flat faces and the ghost. Two things cost more than they had to and were taken out: the
+test whether the new block touches the body (`kernel::gap()`, 13 ms) and the check on a single thread (11 ms, now 6 on all cores). On GitHub's
+shared Mac, with 3 cores, the preview was about three times as slow as here (median 163 ms), while the single-thread calibration of the
+[comparison of times](ci.md) counts that machine as only twice as slow, so the parallel parts of Open CASCADE weigh more there.
+
+The tests set up their body with `preview_work::tower_of()`, which waits for the rebuild of the block before it sketches on its top: a command that
+names a face waits only 100 ms for a rebuild and is then refused as busy, which under Node made the five preview tests fail once (#247).
+| `tests/benchmarks/preview_benchmark_test.cpp` | 100 previews of an extrude on a body of 200 faces: 95 % within 100 ms. Measured on the same MacBook Pro, optimised, nothing beside it: median 34 ms, 95th 36 ms (59 and 63 before #247) |
 
 ## iPadOS and WebAssembly
 
