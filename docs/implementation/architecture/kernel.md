@@ -30,7 +30,7 @@ flowchart TD
 |---|---|
 | `kernel/kernel.h` | All that the rest of HackCAD sees of the adapter: own types, no Open CASCADE |
 | `kernel/extrude.cpp` | Outlines to faces to a solid, and the checks of the outlines |
-| `kernel/outline.cpp` | Flat outlines as Open CASCADE wires and faces, shared by extrude, revolve, sweep and loft |
+| `kernel/outline.cpp` | Flat outlines as Open CASCADE wires and faces, shared by extrude, revolve, sweep and loft; `plane_and_face()` is the first step of a solid of one profile, with the one failure for an unusable plane |
 | `kernel/revolve.cpp` | A profile turned about an axis, and the faces each piece of it made ([Revolve, sweep and loft](#revolve-sweep-and-loft)) |
 | `kernel/path.cpp` | Paths: connected lines, arcs and splines joined into one chain, in any order |
 | `kernel/sweep.cpp` | A profile, or a circle of a diameter, moved along a path, following it or kept upright |
@@ -40,7 +40,7 @@ flowchart TD
 | `kernel/tessellate.cpp` | Solid to triangles and edge lines |
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
 | `kernel/project.cpp` | Which two faces meet in an edge, and what an edge becomes on a plane ([Projected edges](projected-edges.md)) |
-| `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types |
+| `kernel/inside.h` | Shared inside the adapter, with Open CASCADE types: `guarded()`, `checked()`, and `oriented_solid()`, which turns a solid the kernel made inside out (extrude, revolve, sweep and loft call it before `checked()`) |
 | `kernel/retry.h` | Trying an operation again with a wider tolerance |
 | `features/extrude.h` | The extrude feature: inputs and settings in, solid or reason out |
 | `features/shape_commands.h`, `eval/model_shapes.h` | The commands and the steps of Revolve, Sweep and Loft, which call the operations above ([Extrude, Revolve, Sweep and Loft](model-tools.md)) |
@@ -109,7 +109,9 @@ face, so a caller first finds the number that belongs to a [name](naming.md).
 
 Built with issue #30 (R-FEAT-005 to R-FEAT-007). The three take the outlines of [sketch](sketches.md) regions as
 extrude does (`outline.cpp`) and give a solid and a history, so the [names](naming.md) of their faces come from the
-pieces of the profile, its ends and the path.
+pieces of the profile, its ends and the path. Extrude, revolve and sweep start from `profile_plane()` or `plane_and_face()`, and all four
+orient their solid with `oriented_solid()` before `checked()`; the two loft branches, with and without guides, end in
+one `finish_loft()` (since #237).
 
 - **Revolve** turns the profile by `BRepPrimAPI_MakeRevol`. For a full turn Open CASCADE does not report the face that
   a piece touching the axis at one end made (it does for the other pieces), so `swept_by()` finds it as the face through
