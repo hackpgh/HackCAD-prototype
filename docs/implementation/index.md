@@ -54,5 +54,5 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
   `ctest --preset mac-arm64` ran 625 tests in about 6.5 minutes on the first run: 621 passed, `clash_wishes.all_440`, `build.comment_report` and `screen_clauses` were skipped
   (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone), and `lint` ran, since the clang-tidy of Homebrew's LLVM is found without being on the `PATH`.
   **`build.header_self_contained` failed** because the clone was under `/tmp`, which on a Mac is a link to `/private/tmp`: the test names the headers by their real
-  path and the generated checks by the path that CMake was given, so it finds no check for any header. It passes in a clone at a real path (tried under `/private/tmp`).
-  Clone into a folder without a link in its path, such as a folder in the home folder.
+  path and the generated checks by the path that CMake was given, so it finds no check for any header. It passed in a clone at a real path (tried under `/private/tmp`).
+  Fixed in #227: the test compares real paths on both sides, so a clone behind a link passes.

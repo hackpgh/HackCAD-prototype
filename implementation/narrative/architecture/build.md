@@ -134,8 +134,6 @@ compile in shell code.
   Qt has not been tried; it must also be on `PATH` when the tests run.
 - Linux needs many Ubuntu packages before vcpkg can build Qt; `tools/ci/linux_packages.sh` lists them. Some libraries
   compile with one job per processor whatever `VCPKG_MAX_CONCURRENCY` says: 18 jobs ran out of 8 GB of memory.
-- `build.header_self_contained` fails in a clone whose path goes through a link, such as `/tmp` on a Mac (a link to `/private/tmp`): the test compares the real path of each header
-  with the path in which CMake wrote its check, and finds none. It passes in a clone at a real path. Found by following [the home page](../index.md#build-and-run) on 17 December 2026; the test is the code to change.
 - `dependency_record` reads the licences of the libraries named in the manifest, not of those they pull in.
 - vcpkg's macOS and Linux triplets with shared libraries are community triplets: Microsoft does not test them with
   every library.
