@@ -295,7 +295,7 @@ void ViewportMarksZoomTest::theCountShortensFirst() {
     on.openBusy();
     on.allInView();
     QVERIFY(on.mode().marks().hidden() > 1);
-    QVERIFY(!on.counted().isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT(!on.counted().isEmpty(), 2000); // once the view was drawn, later on a busy runner
     const auto *filter = on.window.findChild<MarkToggle *>(u"SCR-SKETCH-01.E6"_s);
     QVERIFY(filter);
     const auto buttons = filter->findChildren<ChoiceButton *>();
