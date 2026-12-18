@@ -69,17 +69,11 @@ void MarkToggle::fitRow() {
     const auto *box = row ? row->layout() : nullptr;
     if (!box)
         return;
-    const auto margins = box->contentsMargins();
-    int needed = margins.left() + margins.right(), parts = 0;
-    for (int i = 0; i < box->count(); ++i) {
-        const auto *part = box->itemAt(i)->widget();
-        if (!part || part->isHidden())
-            continue;
-        ++parts;
-        const auto smallest = part->minimumSizeHint().expandedTo(part->minimumSize()).width();
-        needed += part == this ? fullWidth() : smallest > 0 ? smallest : part->sizeHint().width();
-    }
-    needed += box->spacing() * std::max(0, parts - 1);
+    const int at = box->indexOf(this);
+    if (at < 0)
+        return;
+    // The row's smallest width as its layout counts it (size policies, margins and spacing included), with this filter's words in full.
+    const int needed = box->minimumSize().width() - box->itemAt(at)->minimumSize().width() + fullWidth();
     const bool compact = row->width() < needed;
     for (auto *button : m_buttons)
         button->setCompact(compact);
