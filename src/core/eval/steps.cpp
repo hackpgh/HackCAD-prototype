@@ -6,6 +6,7 @@
 
 #include "core/eval/plan.h"
 #include "core/eval/model_holes.h"
+#include "core/eval/model_rounds.h"
 #include "core/eval/model_shapes.h"
 #include "core/eval/model_steps.h"
 
@@ -67,6 +68,20 @@ const Registry &registry() {
           .sizes = {"diameter", "head", "headDepth", "depth", "length"},
           .place = &onto_body,
           .read = &model_holes::read_hole,
+          .either_way = {}}},
+        {"fillet",
+         {.version = 1,
+          .evaluate = &model_rounds::fillet,
+          .sizes = model_rounds::size_names(),
+          .place = &onto_body,
+          .read = &model_rounds::read_rounds,
+          .either_way = {}}},
+        {"chamfer",
+         {.version = 1,
+          .evaluate = &model_rounds::chamfer,
+          .sizes = model_rounds::size_names(),
+          .place = &onto_body,
+          .read = &model_rounds::read_rounds,
           .either_way = {}}}};
     return types;
 }

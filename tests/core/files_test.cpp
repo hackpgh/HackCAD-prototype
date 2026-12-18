@@ -331,9 +331,9 @@ TEST(files, unknown_data_is_kept) {
     document = replaced(document, "\"name\": \"Extrude 2\"", "\"futureFlag\": true, \"name\": \"Extrude 2\"");
     document = replaced(document, "\"width\": 4", "\"twist\": {\"angle\": 3}, \"width\": 4");
     document = replaced(document, "\"name\": \"Box\"", "\"colour\": \"red\", \"name\": \"Box\"");
-    document = replaced(document, "\"lastNumbers\": {", "\"futureList\": [1, 2], \"lastNumbers\": {\"fillet\": 7,");
+    document = replaced(document, "\"lastNumbers\": {", "\"futureList\": [1, 2], \"lastNumbers\": {\"future_step\": 7,");
     document = replaced(document, "\"features\": [",
-                        "\"features\": [{\"id\": \"fillet-7\", \"type\": \"fillet\", \"name\": \"F\", \"params\": {\"r\": 1}},");
+                        "\"features\": [{\"id\": \"future_step-7\", \"type\": \"future_step\", \"name\": \"F\", \"params\": {\"r\": 1}},");
     manifest = replaced(manifest, "{", "{\"futureNote\": \"hello\",");
     std::string data;
     for (int i = 0; i < 64; ++i)
@@ -344,9 +344,9 @@ TEST(files, unknown_data_is_kept) {
     const auto second = open_session(path);
     run(*second, commands::distance("extrude-1", 9));
     run(*second, commands::distance("extrude-2", 7));
-    const auto refused = second->execute(commands::distance("fillet-7", 9));
+    const auto refused = second->execute(commands::distance("future_step-7", 9));
     ASSERT_TRUE(std::holds_alternative<core::Refusal>(refused));
-    EXPECT_FALSE(core::shape(*second->document().snapshot(), "fillet-7"));
+    EXPECT_FALSE(core::shape(*second->document().snapshot(), "future_step-7"));
     save(*second, path);
     auto expected = json::parse(replaced(replaced(document, "\"distance\": 3", "\"distance\": 9"), "\"distance\": 6",
                                          "\"distance\": 7"));

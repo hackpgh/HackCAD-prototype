@@ -46,7 +46,6 @@ private:
     bool readFields() override;
     std::optional<Command> command(QString *why) const override;
     void clear();
-    QString partOf(const QString &body) const;
 
     HolePanel *m_panel;
     QJsonObject m_face;

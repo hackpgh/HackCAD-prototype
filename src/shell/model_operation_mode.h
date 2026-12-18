@@ -50,6 +50,10 @@ protected:
      * a tool calls it once its panel is built, then connects the panel and joins the list.
      */
     void setUp(const QString &tool, QWidget &panel, const ModeHost &host);
+    /** Makes one more tool ID start and end this mode, as Chamfer does Fillet's: begin() tells them apart by the active tool. */
+    void alsoBuild(const QString &tool);
+    /** The part a body belongs to: the one with the step that started it; empty when there is none. */
+    QString partOf(const QString &body) const;
     /** Whether a step may be added now: the tool is on, and no step it added waits for its rebuild. */
     bool mayAdd() const { return m_on && m_waiting.isEmpty(); }
     /** The command of the step: its type and its arguments. */

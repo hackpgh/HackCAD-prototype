@@ -68,6 +68,9 @@ const char *kernel::name(Error error) {
     case Error::path_leaves_face: return "path_leaves_face";
     case Error::guide_misses_profile: return "guide_misses_profile";
     case Error::same_plane: return "same_plane";
+    case Error::too_large: return "too_large";
+    case Error::cannot_round: return "cannot_round";
+    case Error::blend_failed: return "blend_failed";
     case Error::kernel_failure: break;
     }
     return "kernel_failure";

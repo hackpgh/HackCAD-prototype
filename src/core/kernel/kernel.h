@@ -43,6 +43,9 @@ enum class Error {
     path_leaves_face,     ///< A path followed on a face runs off it; Failure::value is where, in mm along it.
     guide_misses_profile, ///< A guide curve of a loft does not touch every profile.
     same_plane,           ///< Two neighbouring profiles of a loft lie in one plane.
+    too_large,            ///< A round or bevel is larger than the room beside its edge; Failure::value is that room.
+    cannot_round,         ///< An edge cannot be rounded at a size that fits beside it.
+    blend_failed,         ///< The corners where rounds meet cannot be blended, while standard corners can be made.
     kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
 };
 
@@ -54,6 +57,7 @@ struct Failure {
     Error error;
     std::string reason;
     std::optional<double> value = {}; ///< A distance in mm that the error is about, where it has one.
+    std::uint32_t part = 0;           ///< The edge that the error is about, from 1, where it is about one; else 0.
     friend bool operator==(const Failure &, const Failure &) = default;
 };
 

@@ -406,5 +406,20 @@
       "E7": "Context menu on a label | Make parameter…, Use one parameter ▸, Change r_corner…, Change size…, Show uses ▸, Flip to 75°, Flip to 255°, Switch R / Ø, Make reference or Make driving, Remove | Flip, Switch and Change r_corner only where they apply; another entry that cannot be used is greyed and says why; each is one undo step"
     },
     "not_in_mockup": []
+  },
+  "SCR-MODEL-06": {
+    "title": "Fillet and Chamfer",
+    "clauses": {
+      "E1": "Group row | letter badge in the group's colour, number of edges, value | \"A · 8 edges ·\" and the size field, \"r_top = 12\"; a click on the badge makes it the active group. Above the rows, Fillet and Chamfer switch the kind of the step.",
+      "E2": "Add group | button | starts the next letter; edges picked next go to it.",
+      "E3": "Same as | per group: \"—\" or another group | shows \"= A\" in place of the size field; a parameter is typed by its name in the size field.",
+      "E4": "Tangent chain | switch, on by default | picks edges that meet smoothly together.",
+      "E5": "Inside corners | button | picks every inside edge of the body into the active group.",
+      "E6": "Corners | Standard or Smooth blend | Fillet only.",
+      "E7": "Type | Equal distance, Two distances, Distance + angle | Chamfer only; the second and third add a field.",
+      "E8": "Flip side | button | Chamfer only; swaps which face gets the first value.",
+      "E9": "Edge badges | group letter beside the middle of each picked edge in the viewport, the edge drawn in the group's colour | drag a badge to move its edge to another group."
+    },
+    "not_in_mockup": []
   }
 }

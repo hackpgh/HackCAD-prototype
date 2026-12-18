@@ -574,5 +574,36 @@
       ]
     },
     "E7": {}
+  },
+  "SCR-MODEL-06": {
+    "E1": {
+      "except": {
+        "A · 8 edges ·": "an example; the row says its own letter and count",
+        "r_top = 12": "an example; the size field holds the group's own size"
+      }
+    },
+    "E2": {},
+    "E3": {
+      "in": "E1"
+    },
+    "E4": {},
+    "E5": {},
+    "E6": {
+      "words": [
+        "Standard",
+        "Smooth blend"
+      ]
+    },
+    "E7": {
+      "state": "chamfer",
+      "words": [
+        "Equal distance",
+        "Two distances",
+        "Distance + angle"
+      ]
+    },
+    "E8": {
+      "state": "chamfer"
+    }
   }
 }

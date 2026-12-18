@@ -65,6 +65,18 @@ void ModelOperationMode::setUp(const QString &tool, QWidget &panel, const ModeHo
     });
 }
 
+void ModelOperationMode::alsoBuild(const QString &tool) {
+    m_tools.build(tool, [this] { start(); }, [this] { end(); }, this);
+}
+
+QString ModelOperationMode::partOf(const QString &body) const {
+    for (const auto &part : m_project.parts())
+        for (const auto &feature : part.features)
+            if (feature.id == body)
+                return part.id;
+    return {};
+}
+
 void ModelOperationMode::start() {
     m_on = true;
     m_waiting.clear();

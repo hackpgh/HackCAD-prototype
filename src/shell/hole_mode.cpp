@@ -65,15 +65,6 @@ void HoleMode::clear() {
     show();
 }
 
-/** The part a body belongs to: the one with the step that started it. */
-QString HoleMode::partOf(const QString &body) const {
-    for (const auto &part : m_project.parts())
-        for (const auto &feature : part.features)
-            if (feature.id == body)
-                return part.id;
-    return {};
-}
-
 /** A click on a flat face puts a hole there (C5): on the same face one more, on another face the first one there. */
 bool HoleMode::click(const QPointF &at) {
     if (!isOn())

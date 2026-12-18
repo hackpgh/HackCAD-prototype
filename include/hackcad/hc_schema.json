@@ -9,7 +9,9 @@
     "command": {
       "allOf": [{ "$ref": "#/$defs/envelope" }],
       "oneOf": [
+        { "$ref": "#/$defs/command:add_chamfer" },
         { "$ref": "#/$defs/command:add_extrude" },
+        { "$ref": "#/$defs/command:add_fillet" },
         { "$ref": "#/$defs/command:add_hole" },
         { "$ref": "#/$defs/command:add_loft" },
         { "$ref": "#/$defs/command:add_parameter" },
@@ -29,7 +31,9 @@
         { "$ref": "#/$defs/command:delete_part" },
         { "$ref": "#/$defs/command:drag_sketch" },
         { "$ref": "#/$defs/command:draw_shape" },
+        { "$ref": "#/$defs/command:edit_chamfer" },
         { "$ref": "#/$defs/command:edit_extrude" },
+        { "$ref": "#/$defs/command:edit_fillet" },
         { "$ref": "#/$defs/command:edit_hole" },
         { "$ref": "#/$defs/command:edit_loft" },
         { "$ref": "#/$defs/command:edit_parameter" },
@@ -207,6 +211,93 @@
             "create": { "$ref": "#/$defs/create" }
           }
         }
+      }
+    },
+    "command:add_chamfer": {
+      "description": "Adds a chamfer that bevels groups of edges of one body: `size<letter>` is the distance of a group along its first face, `size2<letter>` the distance along the other for `two`, and `angle<letter>` the angle in degrees from the first face for `angle` (R-FEAT-011). Its ID is chamfer-1, chamfer-2 and so on.",
+      "properties": {
+        "type": { "const": "add_chamfer" },
+        "args": {
+          "type": "object",
+          "required": ["part", "groups"],
+          "additionalProperties": { "description": "The sizes of the groups: size, size2 or angle with the letter of a group, as sizeA.", "$ref": "#/$defs/length_or_formula" },
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "groups": { "description": "The groups of edges, each with its letter, its edges and its size or the group it takes them from (R-FEAT-010 C1, C3, C6). An edge is in one group only.", "type": "array", "items": { "$ref": "#/$defs/edge_group" } },
+            "chain": { "description": "Tangent chain: whether a picked edge stands for all edges that go on from it smoothly, after every rebuild too (C4). On when not given.", "type": "boolean" },
+            "type": { "description": "Equal distance (the default), two distances, or a distance and an angle (R-FEAT-011 C1).", "enum": ["equal", "two", "angle"] },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_fillet": {
+      "description": "Adds a fillet that rounds groups of edges of one body, all together, each group with its radius `size<letter>` such as `sizeA` (R-FEAT-010, R-FEAT-012). Its ID is fillet-1, fillet-2 and so on. A radius the edge has no room for is refused when it is computed (too_large), naming the edge and the room beside it.",
+      "properties": {
+        "type": { "const": "add_fillet" },
+        "args": {
+          "type": "object",
+          "required": ["part", "groups"],
+          "additionalProperties": { "description": "The sizes of the groups: size, size2 or angle with the letter of a group, as sizeA.", "$ref": "#/$defs/length_or_formula" },
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "groups": { "description": "The groups of edges, each with its letter, its edges and its size or the group it takes them from (R-FEAT-010 C1, C3, C6). An edge is in one group only.", "type": "array", "items": { "$ref": "#/$defs/edge_group" } },
+            "chain": { "description": "Tangent chain: whether a picked edge stands for all edges that go on from it smoothly, after every rebuild too (C4). On when not given.", "type": "boolean" },
+            "corners": { "description": "Standard corners (the default) or one smooth patch where three or more rounds meet (R-FEAT-012).", "enum": ["standard", "smooth"] },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_chamfer": {
+      "description": "Changes the settings of a chamfer that are given and keeps the others; `groups` replaces all groups.",
+      "properties": {
+        "type": { "const": "edit_chamfer" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": { "description": "The sizes of the groups: size, size2 or angle with the letter of a group, as sizeA.", "$ref": "#/$defs/length_or_formula" },
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "groups": { "description": "The groups of edges, each with its letter, its edges and its size or the group it takes them from (R-FEAT-010 C1, C3, C6). An edge is in one group only.", "type": "array", "items": { "$ref": "#/$defs/edge_group" } },
+            "chain": { "description": "Tangent chain: whether a picked edge stands for all edges that go on from it smoothly, after every rebuild too (C4). On when not given.", "type": "boolean" },
+            "type": { "description": "Equal distance (the default), two distances, or a distance and an angle (R-FEAT-011 C1).", "enum": ["equal", "two", "angle"] },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_fillet": {
+      "description": "Changes the settings of a fillet that are given and keeps the others; `groups` replaces all groups.",
+      "properties": {
+        "type": { "const": "edit_fillet" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": { "description": "The sizes of the groups: size, size2 or angle with the letter of a group, as sizeA.", "$ref": "#/$defs/length_or_formula" },
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "groups": { "description": "The groups of edges, each with its letter, its edges and its size or the group it takes them from (R-FEAT-010 C1, C3, C6). An edge is in one group only.", "type": "array", "items": { "$ref": "#/$defs/edge_group" } },
+            "chain": { "description": "Tangent chain: whether a picked edge stands for all edges that go on from it smoothly, after every rebuild too (C4). On when not given.", "type": "boolean" },
+            "corners": { "description": "Standard corners (the default) or one smooth patch where three or more rounds meet (R-FEAT-012).", "enum": ["standard", "smooth"] },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "group_letter": { "description": "The letter of a group of edges.", "enum": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"] },
+    "edge_group": {
+      "description": "A group of edges of a fillet or chamfer: its letter, its edges, and `same` the letter of a group whose sizes it takes; `flip` exchanges the two faces of a chamfer (R-FEAT-011 C3).",
+      "type": "object",
+      "required": ["letter", "edges"],
+      "additionalProperties": false,
+      "properties": {
+        "letter": { "$ref": "#/$defs/group_letter" },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/edge_name" } },
+        "same": { "$ref": "#/$defs/group_letter" },
+        "flip": { "type": "boolean" }
       }
     },
     "command:add_hole": {
@@ -1371,6 +1462,34 @@
         }
       }
     },
+    "feature:fillet": {
+      "properties": {
+        "type": { "const": "fillet" },
+        "params": {
+          "type": "object",
+          "required": ["groups"],
+          "properties": {
+            "groups": { "type": "array", "items": { "$ref": "#/$defs/edge_group" } },
+            "chain": { "type": "boolean" },
+            "corners": { "enum": ["standard", "smooth"] }
+          }
+        }
+      }
+    },
+    "feature:chamfer": {
+      "properties": {
+        "type": { "const": "chamfer" },
+        "params": {
+          "type": "object",
+          "required": ["groups"],
+          "properties": {
+            "groups": { "type": "array", "items": { "$ref": "#/$defs/edge_group" } },
+            "chain": { "type": "boolean" },
+            "type": { "enum": ["equal", "two", "angle"] }
+          }
+        }
+      }
+    },
     "feature:hole": {
       "properties": {
         "type": { "const": "hole" },
@@ -2520,6 +2639,41 @@
             }
           }
         }
+      }
+    },
+    "query:edge_pick": {
+      "description": "The arguments of the view `edge_pick` of hc_query(): an edge of a body, by its number from 1, and whether the edges that go on from it smoothly come with it (Tangent chain, on when not given).",
+      "type": "object",
+      "required": ["body", "edge"],
+      "additionalProperties": false,
+      "properties": {
+        "body": { "$ref": "#/$defs/id" },
+        "edge": { "type": "number", "minimum": 1 },
+        "chain": { "type": "boolean" }
+      }
+    },
+    "view:edge_pick": {
+      "description": "What hc_query() gives for `edge_pick`: the names of the edges a click on the edge takes, as add_fillet and add_chamfer take them (R-FEAT-010 C4); or only `problem`.",
+      "$ref": "#/$defs/picked_edges"
+    },
+    "query:inside_edges": {
+      "description": "The arguments of the view `inside_edges` of hc_query(): a body.",
+      "type": "object",
+      "required": ["body"],
+      "additionalProperties": false,
+      "properties": { "body": { "$ref": "#/$defs/id" } }
+    },
+    "view:inside_edges": {
+      "description": "What hc_query() gives for `inside_edges`: the names of every inside edge of the body, where its faces meet at more than 180 degrees through the material (R-FEAT-010 C5); or only `problem`.",
+      "$ref": "#/$defs/picked_edges"
+    },
+    "picked_edges": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/edge_name" } },
+        "numbers": { "type": "array", "items": { "type": "number" }, "description": "The numbers of the same edges in the body, from 1, as its mesh has them." }
       }
     },
     "query:hole_sizes": { "description": "The arguments of the view `hole_sizes` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },

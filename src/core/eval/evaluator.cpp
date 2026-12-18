@@ -339,6 +339,9 @@ std::string advice(const kernel::Failure &failure) {
     case Error::path_leaves_face: return "Keep the path on the face and the faces that continue it smoothly.";
     case Error::guide_misses_profile: return "Draw the guide curve so that it touches every profile.";
     case Error::same_plane: return "Put neighbouring profiles in different planes.";
+    case Error::too_large: return "Make the size smaller.";
+    case Error::cannot_round: return "Use a chamfer instead.";
+    case Error::blend_failed: return "Use standard corners.";
     case Error::out_of_memory: return "Close other projects or programs, then change a size.";
     case Error::kernel_failure: break;
     }
