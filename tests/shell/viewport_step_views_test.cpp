@@ -1,5 +1,6 @@
 // The pictures of the steps in the timeline, their hover preview and the Split view (R-HIST-011 TC-1 to TC-4, R-HIST-012 TC-1 to
 // TC-3, SCR-MODEL-02 E2, E6, E7, S3, S4, S7, SCR-MODEL-03).
+#include "../core/timing.h"
 #include "settings.h"
 #include "step_views.h"
 #include "theme.h"
@@ -333,7 +334,10 @@ void ViewportStepViewsTest::thePreviewComesAfterHalfASecond() {
     app.hover(u"sketch-1"_s);
     QTRY_VERIFY_WITH_TIMEOUT(app.views.preview() && app.views.preview()->isVisible(), 2000);
     const auto waited = clock.elapsed();
-    QVERIFY2(waited >= 400 && waited <= 600, qPrintable(QString::number(waited)));
+    // The timer never fires early; how late the picture shows goes with the computer: 100 ms here, more on a slower one such as
+    // GitHub's shared Mac, which took 620 to 628 ms (timing::slower()).
+    const auto latest = StepViews::WAIT + std::lround(100 * timing::slower());
+    QVERIFY2(waited >= 400 && waited <= latest, qPrintable(u"%1 of at most %2 ms"_s.arg(waited).arg(latest)));
     QCOMPARE(app.views.previewed(), u"sketch-1"_s);
     auto *preview = app.views.preview();
     QCOMPARE(preview->findChild<QLabel *>(u"previewPlace"_s)->text(), u"Step 2 of 7 · Sketch 1"_s);

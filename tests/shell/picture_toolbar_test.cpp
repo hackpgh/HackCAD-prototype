@@ -1,4 +1,5 @@
 // Pictures on the toolbar, SCR-SHELL-05 E3 to E6 and FL-SHELL-06: R-TYPE-011 TC-1 to TC-3, R-TYPE-012 TC-1 and TC-3.
+#include "../core/timing.h"
 #include "app_window.h"
 #include "picture_toggle.h"
 #include "interface_scale.h"
@@ -17,6 +18,7 @@
 #include <QApplication>
 #include <QCryptographicHash>
 #include <QDirIterator>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QIcon>
 #include <QImage>
@@ -169,12 +171,17 @@ void PictureToolbarTest::theCardComesAfterHalfASecond() {
     auto *fillet = app.button(u"edges"_s);
     QVERIFY(fillet);
     QVERIFY(!fillet->isCard());
+    const auto shown = [&app] { return app.strip()->hoverCard() && app.strip()->hoverCard()->isVisible(); };
+    QElapsedTimer clock;
+    clock.start();
     App::enter(fillet);
     QTest::qWait(400);
-    QVERIFY(!app.strip()->hoverCard() || !app.strip()->hoverCard()->isVisible());
-    QTest::qWait(200);
+    QVERIFY(!shown() || clock.elapsed() >= ToolStrip::REST_MS); // a slow computer may wake up only after the card came
+    QTRY_VERIFY_WITH_TIMEOUT(shown(), 2000);
+    // How late it shows goes with the computer: 100 ms here, more on a slower one such as GitHub's shared Mac (timing::slower()).
+    const auto latest = ToolStrip::REST_MS + std::lround(100 * timing::slower());
+    QVERIFY2(clock.elapsed() <= latest, qPrintable(u"%1 of at most %2 ms"_s.arg(clock.elapsed()).arg(latest)));
     auto *card = app.strip()->hoverCard();
-    QVERIFY(card && card->isVisible());
     QCOMPARE(card->property("tool").toString(), u"edges"_s);
     QCOMPARE(card->property("picture").toString(), u"tool-fillet"_s);
     QCOMPARE(card->property("brief").toString(), wordsOf(u"edges"_s).brief);
