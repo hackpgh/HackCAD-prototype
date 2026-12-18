@@ -13,11 +13,13 @@
 #include <BRepOffset_MakeOffset.hxx>
 #include <BRepTools.hxx>
 #include <BRepTopAdaptor_FClass2d.hxx>
+#include <BRep_Builder.hxx>
 #include <BRep_Tool.hxx>
 #include <GProp_GProps.hxx>
 #include <IntCurvesFace_ShapeIntersector.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
+#include <TopoDS_Compound.hxx>
 #include <TopoDS_Face.hxx>
 #include <gp_Cylinder.hxx>
 #include <gp_Lin.hxx>
@@ -194,17 +196,44 @@ Result<double> reach(const Profile &profile, const Shape &shape, std::uint32_t f
 Result<double> gap(const Shape &first, const Shape &second) {
     return guarded([&]() -> Result<double> {
         const TopoDS_Shape &a = first.content().shape, &b = second.content().shape;
-        // One inside the other has its faces apart, yet they overlap.
-        const auto inside = [](const TopoDS_Shape &one, const TopoDS_Shape &other) {
-            const TopExp_Explorer corner(one, TopAbs_VERTEX);
+        const auto solid = [](const TopoDS_Shape &shape) {
+            return shape.ShapeType() == TopAbs_SOLID || shape.ShapeType() == TopAbs_COMPSOLID;
+        };
+        // One inside the other has its faces apart, yet they overlap; one that stands on the other has a corner on it. In a
+        // solid every corner of the other is looked at, with one classifier: a step usually starts on a face of the body, so
+        // this finds most that touch at once, without the search for the nearest points below.
+        const auto meets = [&](const TopoDS_Shape &one, const TopoDS_Shape &other) {
+            TopExp_Explorer corner(one, TopAbs_VERTEX);
             if (!corner.More())
                 return false;
-            BRepClass3d_SolidClassifier where(other, BRep_Tool::Pnt(TopoDS::Vertex(corner.Current())), 1e-7);
-            return where.State() == TopAbs_IN;
+            if (!solid(other)) {
+                const BRepClass3d_SolidClassifier where(other, BRep_Tool::Pnt(TopoDS::Vertex(corner.Current())), 1e-7);
+                return where.State() == TopAbs_IN;
+            }
+            BRepClass3d_SolidClassifier where(other);
+            for (; corner.More(); corner.Next()) {
+                where.Perform(BRep_Tool::Pnt(TopoDS::Vertex(corner.Current())), 1e-7);
+                if (where.State() == TopAbs_IN || where.State() == TopAbs_ON)
+                    return true;
+            }
+            return false;
         };
-        if (inside(a, b) || inside(b, a))
+        if (meets(a, b) || meets(b, a))
             return 0.0;
-        const BRepExtrema_DistShapeShape distance(a, b);
+        // Of a solid only its skin: every corner of the other one is outside it now, and the kernel would look at each
+        // again, with a classifier of the whole solid for each of its tasks. Two solids that neither holds the other
+        // overlap only where their skins meet, and then the distance is 0 all the same.
+        const auto skin = [&](const TopoDS_Shape &shape) {
+            if (!solid(shape))
+                return shape;
+            const BRep_Builder builder;
+            TopoDS_Compound shells;
+            builder.MakeCompound(shells);
+            for (TopExp_Explorer shell(shape, TopAbs_SHELL); shell.More(); shell.Next())
+                builder.Add(shells, shell.Current());
+            return TopoDS_Shape(shells);
+        };
+        const BRepExtrema_DistShapeShape distance(skin(a), skin(b));
         if (!distance.IsDone())
             return Failure{Error::kernel_failure, "The kernel could not measure how far the shapes are apart."};
         return distance.Value();

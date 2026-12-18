@@ -92,7 +92,8 @@ NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> kernel::parts(cons
 }
 
 kernel::Result<kernel::Shape> kernel::checked(const TopoDS_Shape &shape) {
-    bool good = !shape.IsNull() && BRepCheck_Analyzer(shape).IsValid();
+    // On all cores: the check of a body of 200 faces took a fifth of a preview on one (R-FEAT-008 C3).
+    bool good = !shape.IsNull() && BRepCheck_Analyzer(shape, true, true).IsValid();
     for (TopExp_Explorer shell(shape, TopAbs_SHELL); good && shell.More(); shell.Next())
         good = BRep_Tool::IsClosed(shell.Current());
     if (!good)
@@ -183,24 +184,35 @@ std::uint32_t kernel::face_count(const Shape &shape) {
 
 std::string_view kernel::version() { return "adapter 1, Open CASCADE " OCC_VERSION_COMPLETE; }
 
-kernel::Result<kernel::Measures> kernel::measure(const Shape &shape) {
+kernel::Result<kernel::Measures> kernel::volume_and_box(const Shape &shape) {
     return guarded([&]() -> Result<Measures> {
         const TopoDS_Shape &solid = shape.content().shape;
         Measures result;
-
-        GProp_GProps volume, surface;
+        GProp_GProps volume;
         // Of the kernel's ways to find a volume, this one is exact enough where round faces cut each other: plain
         // VolumeProperties() was off by 16 parts in a million there, this by less than one.
         if (BRepGProp::VolumePropertiesGK(solid, volume, 1e-8) < 0)
             return Failure{Error::kernel_failure, "The geometry kernel could not measure the shape."};
-        BRepGProp::SurfaceProperties(solid, surface);
         result.volume = volume.Mass();
-        result.surface = surface.Mass();
 
         Bnd_Box box;
         BRepBndLib::AddOptimal(solid, box, false, false); // from the surfaces, without the safety margin of Add()
         box.SetGap(0);
         box.Get(result.low.x, result.low.y, result.low.z, result.high.x, result.high.y, result.high.z);
+        return result;
+    });
+}
+
+kernel::Result<kernel::Measures> kernel::measure(const Shape &shape) {
+    return guarded([&]() -> Result<Measures> {
+        const TopoDS_Shape &solid = shape.content().shape;
+        auto bulk = volume_and_box(shape);
+        if (!bulk)
+            return bulk;
+        auto result = *bulk;
+        GProp_GProps surface;
+        BRepGProp::SurfaceProperties(solid, surface);
+        result.surface = surface.Mass();
 
         result.faces = parts(solid, TopAbs_FACE).Extent();
         result.edges = parts(solid, TopAbs_EDGE).Extent();

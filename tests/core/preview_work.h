@@ -36,6 +36,9 @@ inline hc_context *tower_of(int steps) {
     hc_context *context = hc_create();
     EXPECT_EQ(hc_execute(context, commands::part("Box").c_str(), nullptr), HC_OK) << hc_last_error();
     EXPECT_EQ(hc_execute(context, commands::extrude("part-1", 40, 20, 10).c_str(), nullptr), HC_OK) << hc_last_error();
+    // The sketch names a face of the block, which waits for the rebuild only 100 ms and is then refused as busy (A-API-1
+    // K5): under Node that was too short (#247).
+    EXPECT_EQ(hc_wait_rebuild(context, 60000), HC_OK) << hc_last_error();
     const std::string top = R"({"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"})";
     EXPECT_EQ(hc_execute(context,
                          commands::make("add_sketch", R"({"part":"part-1","attachment":{"face":)" + top +

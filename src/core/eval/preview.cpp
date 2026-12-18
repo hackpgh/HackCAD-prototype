@@ -72,7 +72,7 @@ std::optional<PreviewPlan> preview_plan(const core::Model &model, std::string_vi
     return preview;
 }
 
-Ghost ghost_of(const Results &results, const PreviewPlan &plan) {
+Ghost ghost_of(const Results &results, const PreviewPlan &plan, Measured *before_known) {
     Ghost ghost{.number = 0, .body = plan.body, .step = plan.step};
     ghost.evaluated = results.evaluated;
     const auto *body = results.body(plan.body);
@@ -95,7 +95,8 @@ Ghost ghost_of(const Results &results, const PreviewPlan &plan) {
         ghost.check = it->check;
     const auto before = it == body->steps.begin() ? nullptr : std::prev(it)->solid;
     const auto &after = it->solid->shape;
-    const auto after_size = kernel::measure(after);
+    // Only the volume and the box: the area and the counts of measure() are of no use here.
+    const auto after_size = kernel::volume_and_box(after);
     if (!after_size) {
         ghost.failure = after_size.failure();
         return ghost;
@@ -103,11 +104,15 @@ Ghost ghost_of(const Results &results, const PreviewPlan &plan) {
     kernel::Shape shape = after;
     double reach = diagonal(*after_size);
     if (before && before.get() != it->solid.get()) {
-        const auto before_size = kernel::measure(before->shape);
+        // The body before the step comes from the cache and stays the same while a value of the step is set: measured once.
+        const bool known = before_known && before_known->solid == before;
+        const auto before_size = known ? kernel::Result<kernel::Measures>(before_known->size) : kernel::volume_and_box(before->shape);
         if (!before_size) {
             ghost.failure = before_size.failure();
             return ghost;
         }
+        if (before_known && !known)
+            *before_known = Measured{.solid = before, .size = *before_size};
         // The faces that the step made: the walls of what it adds, or of the hole that it leaves (R-FEAT-009 C2). Cheaper
         // than a boolean of before and after, which would take as long as the step (R-FEAT-008 C1).
         ghost.removes = after_size->volume < before_size->volume;
@@ -213,7 +218,7 @@ void Previewer::work() {
         std::optional<Ghost> ghost;
         try {
             if (const auto results = evaluate(job->plan.plan, how))
-                ghost = ghost_of(*results, job->plan);
+                ghost = ghost_of(*results, job->plan, &measured_);
         } catch (const std::exception &problem) {
             ghost = Ghost{.number = 0, .body = job->plan.body, .step = job->plan.step,
                           .failure = kernel::Failure{kernel::Error::out_of_memory, std::string("The preview stopped: ") + problem.what()}};

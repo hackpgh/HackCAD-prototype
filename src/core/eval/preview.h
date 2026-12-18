@@ -53,8 +53,17 @@ struct Ghost {
     std::chrono::milliseconds time{0};           ///< From the request to the end.
 };
 
-/** The ghost of a step that was computed: the part that it adds, or the one that it takes away, as a coarse mesh. */
-Ghost ghost_of(const Results &results, const PreviewPlan &plan);
+/** The volume and box of a body before the step, kept from one preview to the next: while a value is set, that body stays the same. */
+struct Measured {
+    std::shared_ptr<const Solid> solid = {};
+    kernel::Measures size = {};
+};
+
+/**
+ * The ghost of a step that was computed: the part that it adds, or the one that it takes away, as a coarse mesh.
+ * @param before what an earlier call measured of the body before the step; used when it is that body, and then kept for the next
+ */
+Ghost ghost_of(const Results &results, const PreviewPlan &plan, Measured *before = nullptr);
 
 /** Computes one preview at a time, always the newest. All functions are for one thread, that of the document. */
 class Previewer {
@@ -95,6 +104,7 @@ class Previewer {
     Cache &cache_;
     const Registry &types_;
     std::uint64_t last_ = 0;
+    Measured measured_; ///< Only for the thread of the previewer.
 
     mutable std::mutex lock_; ///< For all that follows.
     mutable std::condition_variable changed_;

@@ -202,7 +202,7 @@ Result<Shape> push_faces(const Shape &shape, const std::vector<std::uint32_t> &f
  * does not overlap the face.
  */
 Result<double> reach(const Profile &profile, const Shape &shape, std::uint32_t face);
-/** The shortest distance between two shapes in mm: 0 when they touch or overlap. */
+/** The shortest distance between two shapes in mm: 0 when they touch or overlap, or a corner of one is within 0.0000001 mm of the other. */
 Result<double> gap(const Shape &first, const Shape &second);
 /**
  * Combines two shapes. The result may be several solids in one shape. When the kernel fails it is tried again with a
@@ -222,6 +222,9 @@ std::uint32_t face_count(const Shape &shape);
 
 /** Volume, surface, bounding box and counts. */
 Result<Measures> measure(const Shape &shape);
+
+/** Only the volume and the bounding box of measure(), the rest left 0: what a ghost needs, without measuring the surface. */
+Result<Measures> volume_and_box(const Shape &shape);
 
 /** Size and form of a face. */
 struct FaceMeasures {
