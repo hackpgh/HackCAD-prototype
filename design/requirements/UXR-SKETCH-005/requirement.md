@@ -10,7 +10,7 @@ applies_to: [SCR-SKETCH-02, SCR-SKETCH-03, SCR-SKETCH-04]
 source: [SRC-16#p33, SRC-18#p33, SRC-24#p4]
 maturity: draft
 hash: c22f4c206a9e
-pins: [definition@0.4.6]
+pins: [definition@0.5.1, design@0.10.8]
 ---
 
 C1: Hovering an = A tag, its group's dimension, its map button or its list row MUST highlight the dimension and every tag of that group.

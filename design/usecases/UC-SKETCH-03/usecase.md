@@ -14,7 +14,7 @@ flow: FL-SKETCH-02
 source: [SRC-15#p40, SRC-18#p7]
 maturity: draft
 hash: f566b060558e
-pins: [definition@0.4.6, design@0.8.14]
+pins: [definition@0.5.1, design@0.10.8]
 refs: [DLG-SKETCH-03]
 ---
 

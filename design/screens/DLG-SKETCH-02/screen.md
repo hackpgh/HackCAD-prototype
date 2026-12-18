@@ -11,7 +11,7 @@ over: SCR-SKETCH-01
 source: [SRC-15#p40, SRC-18#p8, SRC-18#p9]
 maturity: draft
 hash: b39b555767ee
-pins: [definition@0.4.3]
+pins: [definition@0.5.1, design@0.10.8]
 ---
 
 E1: Constraint list | only those valid for the selection, most likely first | each row shows the glyph, the name, its key and a few words, such as "⊥ Perpendicular · Shift+L · Keeps them at 90°"

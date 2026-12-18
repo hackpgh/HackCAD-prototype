@@ -10,7 +10,7 @@ satisfies: [F-SKT-7.AC1, F-SKT-7.AC2, F-SKT-7.AC3, F-SKT-7.AC4, F-SKT-7.AC6]
 source: [SRC-15#p40, SRC-18#p14, SRC-18#p15, SRC-18#p16]
 maturity: draft
 hash: 035055114185
-pins: [definition@0.4.6]
+pins: [definition@0.5.1, design@0.10.8]
 refs: [SCR-PARAM-02]
 ---
 

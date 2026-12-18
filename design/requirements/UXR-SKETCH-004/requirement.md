@@ -10,7 +10,7 @@ applies_to: [SCR-SKETCH-01, SCR-SKETCH-02, DLG-SKETCH-03]
 source: [SRC-15#p40, SRC-18#p7, SRC-18#p8, SRC-18#p9]
 maturity: draft
 hash: 875657fdc0c6
-pins: [definition@0.4.6, design@0.8.14]
+pins: [definition@0.5.1, design@0.10.8]
 ---
 
 C1: Text about a sketch MUST name items as a person sees them ("Top edge", "Left circle", "Corners A"), never by an internal number.

@@ -10,7 +10,7 @@ realizes: UC-SKETCH-01
 source: [SRC-15#p10 UC-01, SRC-15#p23, SRC-16#p12]
 maturity: draft
 hash: cd12fc91de34
-pins: [definition@0.2.0]
+pins: [definition@0.5.1, design@0.10.8]
 ---
 
 N1: start "Sketch with a face or plane selected" [SCR-SKETCH-01] → N2

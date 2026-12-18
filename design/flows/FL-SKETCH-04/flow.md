@@ -10,7 +10,7 @@ hash: 5f74a246a1f3
 serves: [F-SKT-8, F-SKT-5]
 realizes: [UC-SKETCH-06]
 source: [SRC-18#p10, SRC-18#p16, SRC-18#p17]
-pins: [definition@0.4.6, design@0.8.14]
+pins: [definition@0.5.1, design@0.10.8]
 ---
 
 N1: start "D or Dimension is chosen" [SCR-SKETCH-01] → N2

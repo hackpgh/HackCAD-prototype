@@ -2,16 +2,16 @@
 id: DLG-MODEL-01
 title: Error coach for a step
 status: active
-version: 0.8.20
-rev: 6
+version: 0.10.9
+rev: 7
 area: MODEL
 maturity: draft
 serves: [F-HIST-2]
 satisfies: [F-HIST-2.AC3, F-HIST-2.AC4, F-HIST-2.AC5, F-HIST-2.AC6]
 over: SCR-MODEL-02
 source: [SRC-16#p6, SRC-16#p11, SRC-16#p14, SRC-15#p61]
-hash: e2e7e559519e
-pins: [definition@0.4.6]
+hash: 7511f815e318
+pins: [definition@0.5.1]
 refs: [SCR-MODEL-01, SCR-MODEL-02]
 ---
 

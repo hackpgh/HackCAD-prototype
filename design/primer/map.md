@@ -28,7 +28,7 @@ DLG-LIB-01 | screens | active | 0.4.0 r1 | - | Publish as template
 DLG-LIB-02 | screens | active | 0.4.0 r1 | - | Publish as sample project
 DLG-LIB-03 | screens | active | 0.4.0 r1 | - | Measure from my plate
 DLG-LIB-04 | screens | active | 0.4.0 r1 | - | Review a request or a suggestion
-DLG-MODEL-01 | screens | active | 0.8.20 r6 | - | Error coach for a step
+DLG-MODEL-01 | screens | active | 0.10.9 r7 | - | Error coach for a step
 DLG-MOTION-01 | screens | active | 0.4.0 r1 | - | Gear pair
 DLG-MOTION-02 | screens | active | 0.4.0 r1 | - | Belt drive
 DLG-MOTION-03 | screens | active | 0.4.0 r1 | - | Linkage
@@ -46,7 +46,7 @@ DLG-SHELL-03 | screens | active | 0.5.0 r3 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.10.8 r5 | - | Conflict card
-DLG-SKETCH-04 | screens | active | 0.4.0 r1 | - | Project from part
+DLG-SKETCH-04 | screens | active | 0.10.9 r2 | - | Project from part
 DLG-SKETCH-05 | screens | active | 0.4.0 r1 | - | Add or reference chooser
 DLG-WOOD-01 | screens | active | 0.4.0 r1 | - | Cabinet and Drawers
 DLG-WOOD-02 | screens | active | 0.4.0 r1 | - | Turning template
@@ -122,11 +122,11 @@ SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.9.0 r4 | - | Model workspace
+SCR-MODEL-01 | screens | active | 0.10.9 r5 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.10.0 r4 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.4.0 r1 | - | Editing banner and Used by strip
-SCR-MODEL-05 | screens | active | 0.8.17 r2 | - | Extrude and Push-pull
+SCR-MODEL-05 | screens | active | 0.10.9 r3 | - | Extrude and Push-pull
 SCR-MODEL-06 | screens | active | 0.4.0 r1 | - | Fillet and Chamfer
 SCR-MODEL-07 | screens | active | 0.4.0 r1 | - | Shell and Draft
 SCR-MODEL-08 | screens | active | 0.4.0 r1 | - | Hole

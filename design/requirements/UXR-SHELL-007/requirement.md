@@ -11,7 +11,7 @@ satisfies: [F-VIEW-5.AC3]
 source: [SRC-16#p7, SRC-28#p6]
 applies_to: [SCR-SHELL-08, SCR-SHELL-05]
 hash: f3858a35a286
-pins: [definition@0.4.3, design@0.8.0]
+pins: [definition@0.5.1, design@0.10.8]
 ---
 
 C1: Interactive overlays MUST sit in the viewport's lower-right corner and stack upwards: the status block at the bottom, then any preview.

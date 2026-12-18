@@ -10,7 +10,7 @@ serves: [F-HIST-1, F-HIST-2 (S3 S4 S5 I7), F-HIST-3 (E2 E6 E7 S7 I2), F-HIST-4 (
 satisfies: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC3, F-HIST-3.AC5, F-HIST-2.AC4]
 source: [SRC-16#p5, SRC-16#p14, SRC-16#p28, SRC-18#p20, SRC-18#p21, SRC-28#p5, SRC-28#p6]
 hash: 1334a05863e6
-pins: [definition@0.5.0]
+pins: [definition@0.5.1, design@0.10.8]
 refs: [DLG-MODEL-01, SCR-MODEL-03, SCR-MODEL-04, SCR-PARAM-04]
 ---
 

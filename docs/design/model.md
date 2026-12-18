@@ -634,7 +634,7 @@ When a step lost a face or edge, the card says in plain words which one and whic
 
 An item is shown alone, not in a list, so that the card stays small and the view shows one old place and its candidates at a time.
 
-A repair of the card is pending on the branch fix/28-card and is not in the build yet: the card stays clear of the view widget and its buttons, long texts wrap or are shortened with the whole text in the tooltip and for the screen reader, and below the title the card scrolls when nothing else fits. This page describes the card as the main branch has it; the site audit or the next issue completes it when the repair lands.
+As built, the card stays clear of the widget in the view's corner and of its buttons, long texts wrap or are shortened with the whole text in the tooltip and for the screen reader, and below the title the card scrolls when nothing else fits (S7).
 
 **Mockup.**
 
@@ -840,7 +840,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds. |
 | Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | "Showing the last good model · Shell 1 needs attention", under it the reason and what to do, with Fix; for several failed steps "Shell 1 and 2 more need attention"; without a last good model only "Shell 1 needs attention". |
 | Properties panel | the active tool or the selected step | fields, then OK and Cancel. |
-| Sketch in place | the selected sketch, while no sketch is open | its plane as a rectangle in the plane colour, filled at 12 % with a 1 px border, reaching beyond the sketch's shapes by 15 % of their larger side on every side (an empty sketch: the size of the origin planes, about its origin); its shapes in the accent colour, closed regions lightly filled; at its origin a red X and a green Y arrow and a blue arrow along its normal, on the side a positive extrude goes, each 40 px long; beside the rectangle's corner nearest the bottom of the screen the label "Sketch 2 · on Top face of Extrude 1"; what a body hides of it is drawn dashed. |
+| Sketch in place | the selected sketch, while no sketch is open | its plane as a rectangle in the plane colour, filled at 12 % with a 1 px border, reaching beyond the sketch's shapes by 15 % of their larger side on every side (an empty sketch: the size of the origin planes, about its origin); its shapes in the accent colour, closed regions lightly filled; at its origin a red X and a green Y arrow and a blue arrow along its normal, on the side a positive extrude goes, each 40 px long; under the rectangle's corner nearest the bottom of the screen (above it where there is no room), centred, the label in the small font on a rounded box of the background colour, such as "Sketch 1 · on Side 1 of Extrude 1", in the words the core gives the face; what a body hides of it is drawn dashed at half strength. |
 
 </div>
 
@@ -849,7 +849,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - entry: the Model tab, or Ctrl/Cmd+1.
 - selecting a face, a body or a step selects it everywhere: tree, viewport and History bar.
 - Fix in E5 opens DLG-MODEL-01 for the first failed step.
-- a click on a sketch row of E1 or a sketch card of the Sketches tab selects that sketch (S5), and Shift+click adds another, each with its own E7; a click on empty space, Esc or another selection ends it; a double-click opens the sketch, which ends it.
+- a click on a sketch row of E1 or a sketch card of the Sketches tab selects that sketch (S5), and Shift+click adds another or takes a selected one out again, each with its own E7, in the model tree or the Sketches tab; at most two selected sketches are drawn at a time, a third is left out; a click on empty space, Esc or another selection ends it; a double-click opens the sketch, which ends it.
 
 ### SCR-MODEL-02 History bar { #scr-model-02 }
 
@@ -1213,11 +1213,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **States.**
 
 - nothing picked: the hint bar asks "Click a closed region or a flat face"; the panel shows no fields.
-- cut: the ghost is the removed volume and the value has a cut icon.
-- cannot be built: red ghost, and the reason under the field, for example "Taper too steep: the sides meet before 26 mm".
-- ghost pending: the last ghost stays until the next is ready.
+- cut: the ghost is the removed volume and the value has a cut icon; not built yet, as E9.
+- cannot be built: the step is taken back after its rebuild, and the reason with what to do stands under the distance, for example "The sides meet before the end. Make the taper smaller, or the distance shorter."; no red ghost.
+- ghost pending: the last ghost stays until the next is ready; not built yet, as E9.
 - matching regions: a card beside the pointer, "Select the matching one too?", with Yes and No.
-- cut without contact: "Nothing to cut here · Turn the direction round".
+- cut without contact: the step is taken back and the panel says "Nothing to cut here." and "Turn the direction round, or move it onto the body."; a minus in the distance turns the direction round, there is no button for it.
 
 **Elements.**
 
@@ -1231,9 +1231,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face. |
 | Taper | angle, default 0° | + leans the sides in, − leans them out. |
 | Operation | New body, Join, Cut, Intersect, in a drop-down | preselected from the drag direction and shown by its icon on the value. |
-| Socket | section with "Part it holds", Depth and Fit | empty by default. |
-| Arrow and floating value | on the region in the viewport | drag, or type to replace the value. |
-| Ghost | dashed translucent blue shape of the result | follows every input. |
+| Socket | section with "Part it holds", Depth and Fit | empty by default; not built yet, the panel has no Socket section. |
+| Arrow and floating value | on the region in the viewport | drag, or type to replace the value; not built yet: the distance is typed in the panel. |
+| Ghost | dashed translucent blue shape of the result | follows every input; not built yet: the step shows in the view once it is added. |
 | OK and Cancel | at the bottom of the panel, always in the same place | Enter and Esc. |
 
 </div>
@@ -1242,7 +1242,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 - entry: E, or Push-pull or Extrude on the toolbar, with a region or face selected.
 - Tab moves to the next field; typing replaces the value; clicking empty space never commits.
-- dragging into the body switches Join to Cut; dragging out switches back; an operation picked by hand is not changed by dragging.
+- dragging into the body switches Join to Cut; dragging out switches back; an operation picked by hand is not changed by dragging; not built yet, the operation is chosen in the drop-down.
 - Enter or OK commits and selects the new step; Esc cancels the tool, after it has closed the properties where they lie over the view in a narrow window.
 
 ### SCR-MODEL-06 Fillet and Chamfer { #scr-model-06 }

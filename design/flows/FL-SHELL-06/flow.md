@@ -9,7 +9,7 @@ area: SHELL
 realizes: [UC-SHELL-06]
 source: [SRC-16#p11, SRC-28#p22]
 hash: 6848a2f4ddcb
-pins: [definition@0.2.0]
+pins: [definition@0.5.1, design@0.10.8]
 ---
 
 N1: start "Toolbar appears" [SCR-SHELL-05] → N2

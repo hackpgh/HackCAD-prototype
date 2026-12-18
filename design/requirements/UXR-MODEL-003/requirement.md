@@ -10,7 +10,7 @@ serves: [F-HIST-3, F-HIST-4]
 satisfies: [F-HIST-3.AC2]
 source: [SRC-16#p8, SRC-16#p9, SRC-18#p2]
 hash: 3d9e50d7cbd5
-pins: [definition@0.2.0]
+pins: [definition@0.5.1, design@0.10.8]
 ---
 
 C1: Orange fill MUST mean "changed by this step" and nothing else in history pictures and Split view.

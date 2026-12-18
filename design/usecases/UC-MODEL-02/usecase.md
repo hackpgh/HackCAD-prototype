@@ -14,7 +14,7 @@ screens: [SCR-MODEL-01, SCR-MODEL-02, DLG-MODEL-01]
 flow: FL-MODEL-02
 source: [SRC-15#p9 UC-10, SRC-16#p13, SRC-16#p14]
 hash: 9ee4ca862296
-pins: [definition@0.4.6, design@0.8.15]
+pins: [definition@0.5.1, design@0.10.9]
 ---
 
 G1: Get back to a working model after an edit broke a later step.

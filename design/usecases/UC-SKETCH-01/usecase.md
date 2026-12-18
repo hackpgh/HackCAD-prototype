@@ -14,7 +14,7 @@ flow: FL-SKETCH-01
 source: [SRC-15#p10 UC-01, SRC-16#p12, SRC-18#p19, SRC-20#p6]
 maturity: draft
 hash: 63de61dc971a
-pins: [definition@0.4.5, design@0.8.10]
+pins: [definition@0.5.1, design@0.10.8]
 ---
 
 G1: Draw a closed outline where it belongs on the model and leave it ready to be made solid.
