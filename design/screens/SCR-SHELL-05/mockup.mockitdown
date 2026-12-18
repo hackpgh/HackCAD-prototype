@@ -4,7 +4,7 @@ import "hackcad/help"
 @Screen(title: "Toolbar: tool-set switcher and pictures", id: "SCR-SHELL-05", device: .fit, chrome: "none")
 
 VStack(alignment: .leading, spacing: 8) {
-  Text("Hide pictures: pausing on a tool shows its picture").bold()
+  Text("Tool pictures hidden: pausing on a tool shows its picture").bold()
   ToolBar {
     HStack(spacing: 2) { PushButton("Model", checked: true); PushButton("Motion"); PushButton("Electronics") }.id("E1").ref("F-TYPE-3.AC2"); Callout(1)
     Separator()
@@ -17,7 +17,7 @@ VStack(alignment: .leading, spacing: 8) {
     }
     .id("E2").ref("F-TYPE-3.AC4"); Callout(2)
     Spacer()
-    PushButton("Show pictures").id("E5"); Callout(5)
+    PushButton("Show tool pictures").id("E5"); Callout(5)
   }
   .frame(maxWidth: .infinity)
   At(x: 520, y: 0) {
@@ -32,7 +32,7 @@ VStack(alignment: .leading, spacing: 8) {
     }
   }
   Separator()
-  Text("Show pictures: every tool shows what it does").bold()
+  Text("Tool pictures shown: every tool shows what it does").bold()
   ToolBar {
     HStack(spacing: 2) { PushButton("Model", checked: true); PushButton("Motion"); PushButton("Electronics") }
     Separator()
@@ -48,7 +48,7 @@ VStack(alignment: .leading, spacing: 8) {
     ToolCard(picture: "SCR-SHELL-05/tool-gear.svg", name: "Gear", line: "Gear pair")
     ToolCard(picture: "SCR-SHELL-05/tool-testfit.svg", name: "Test fit", line: "Check it fits")
     Spacer()
-    PushButton("Hide pictures")
+    PushButton("Hide tool pictures")
   }
   .frame(maxWidth: .infinity)
   Separator()

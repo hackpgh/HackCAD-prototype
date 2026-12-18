@@ -55,6 +55,6 @@ Every number in every layer can be a parameter: a named value like `wall` or `r_
 | Orange fill in a history picture | What that step changed | The opening Shell 1 removed |
 | Blue dashed outline, "free" | A part with no position yet; auto layout may move it | The battery before you place it |
 
-Not sure what a tool does? Click **Show pictures** at the right end of the toolbar. Every tool then shows a small before/after picture and a few words ("Fillet · Round an edge"). These are the same pictures used in this guide. Click **Hide pictures** for compact buttons; hovering a button for a moment still shows its picture.
+Pictures are on when you start in guided mode. If they are off: click **Show tool pictures** at the right end of the toolbar. Every tool then shows a small before/after picture and a few words ("Fillet · Round an edge"). These are the same pictures used in this guide. Click **Hide tool pictures** for compact buttons; hovering a button for a moment still shows its picture.
 
 ![The compact toolbar with a hover picture, and the expanded toolbar with a picture on every tool](img/toolbar-pictures.jpg)

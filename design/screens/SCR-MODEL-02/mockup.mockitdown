@@ -56,5 +56,5 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   }
   VStack(spacing: 4) { Callout(3); VStack(spacing: 0) { Text("▶").foregroundStyle(.blue); Rectangle().fill(.blue).frame(width: 4, height: 96) }.id("E3") }.padding(.horizontal, 6)
   Spacer()
-  VStack(spacing: 6) { ToolButton("Hide pictures", checked: true).id("E7"); Callout(7) }
+  VStack(spacing: 6) { ToolButton("Hide step pictures", checked: true).id("E7"); Callout(7) }
 }

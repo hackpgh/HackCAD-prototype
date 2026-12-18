@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.12.0 | 2026-12-17 | `REQ.HIST`, `REQ.TYPE` | The picture buttons are named for what they show: Hide/Show tool pictures on the toolbar, Hide/Show step pictures on the history bar (developer's decision); a low window hides the step pictures and their button, as built (R-HIST-011 C8, SCR-MODEL-02 E7) (#38) |
 | 0.11.1 | 2026-12-17 | `REQ.TYPE` | As built (#38): R-TYPE-011 and R-TYPE-012 corrected to the picture toolbar |
 | 0.11.0 | 2026-12-17 | `REQ.SKT` | SRC-37: R-SKT-046 marks and size labels give way where the sketch is too small to read; R-SKT-047 a selected sketch is drawn in place in the 3D view; R-SKT-048 bodies can be hidden while a sketch is open |
 | 0.10.38 | 2026-12-17 | `ARCH.1`, `REQ.HIST` | As built (#33): step pictures and Split view (R-HIST-011, R-HIST-012, A-API-1 P20) |

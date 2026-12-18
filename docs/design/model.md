@@ -922,7 +922,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   }
   VStack(spacing: 4) { Callout(3); VStack(spacing: 0) { Text("▶").foregroundStyle(.blue); Rectangle().fill(.blue).frame(width: 4, height: 96) }.id("E3") }.padding(.horizontal, 6)
   Spacer()
-  VStack(spacing: 6) { ToolButton("Hide pictures", checked: true).id("E7"); Callout(7) }
+  VStack(spacing: 6) { ToolButton("Hide step pictures", checked: true).id("E7"); Callout(7) }
 }
 ```
 
@@ -949,7 +949,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Suppressed item | step with Suppress on | grey, name struck through, tooltip "Suppressed · right-click to switch on". |
 | Partly free dot | blue dot at the corner of a step whose sketch still has free directions | tooltip "Sketch 1 is partly free". |
 | Hover preview | enlarged picture of the hovered step in the viewport's lower-right corner, above the status pill | shows the step's place ("Step 2 of 7 · Sketch 1") and key value, a "Split view (V)" button and the line "Click the step to roll back to it". |
-| Show pictures / Hide pictures | small button at the right end of the bar; a setting of the member, on in guided mode until it is chosen | expanded cards or compact chips. |
+| "Show step pictures" / "Hide step pictures" | small flat button at the right end of the bar; a setting of the member, on in guided mode until it is chosen; hidden in a window lower than 640 px at 100 %, where the steps show name and value only, without changing the setting | expanded cards or compact chips. |
 | Dependency marks | small link icon on steps that depend on the hovered one | shown only while hovering. |
 | Context menu | on a step | Edit, Rename, Suppress / Switch on, Only when (SCR-PARAM-04), Roll back to here, Delete. |
 
@@ -1029,7 +1029,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   StepPicture(name: "Chamfer 1", value: "1 mm") picture: { Image("SCR-MODEL-03/chamfer.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
   VStack(spacing: 0) { Text("▶").foregroundStyle(.blue); Rectangle().fill(.blue).frame(width: 4, height: 110) }.padding(.horizontal, 6)
   Spacer()
-  ToolButton("Hide pictures", checked: true)
+  ToolButton("Hide step pictures", checked: true)
 }
 ```
 

@@ -2,15 +2,15 @@
 id: SCR-MODEL-02
 title: History bar
 status: active
-version: 0.8.21
-rev: 3
+version: 0.10.0
+rev: 4
 area: MODEL
 maturity: draft
 serves: [F-HIST-1, F-HIST-2 (S3 S4 S5 I7), F-HIST-3 (E2 E6 E7 S7 I2), F-HIST-4 (S6 I4)]
 satisfies: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC3, F-HIST-3.AC5, F-HIST-2.AC4]
 source: [SRC-16#p5, SRC-16#p14, SRC-16#p28, SRC-18#p20, SRC-18#p21, SRC-28#p5, SRC-28#p6]
-hash: 92b9fcd6b033
-pins: [definition@0.4.6]
+hash: 1334a05863e6
+pins: [definition@0.5.0]
 refs: [DLG-MODEL-01, SCR-MODEL-03, SCR-MODEL-04, SCR-PARAM-04]
 ---
 
@@ -20,7 +20,7 @@ E3: Rollback bar | vertical handle after the last built step | a narrow handle, 
 E4: Suppressed item | step with Suppress on | grey, name struck through, tooltip "Suppressed · right-click to switch on".
 E5: Partly free dot | blue dot at the corner of a step whose sketch still has free directions | tooltip "Sketch 1 is partly free".
 E6: Hover preview | enlarged picture of the hovered step in the viewport's lower-right corner, above the status pill | shows the step's place ("Step 2 of 7 · Sketch 1") and key value, a "Split view (V)" button and the line "Click the step to roll back to it".
-E7: Show pictures / Hide pictures | small button at the right end of the bar; a setting of the member, on in guided mode until it is chosen | expanded cards or compact chips.
+E7: "Show step pictures" / "Hide step pictures" | small flat button at the right end of the bar; a setting of the member, on in guided mode until it is chosen; hidden in a window lower than 640 px at 100 %, where the steps show name and value only, without changing the setting | expanded cards or compact chips.
 E8: Dependency marks | small link icon on steps that depend on the hovered one | shown only while hovering.
 E9: Context menu | on a step | Edit, Rename, Suppress / Switch on, Only when (SCR-PARAM-04), Roll back to here, Delete.
 S1: empty: the part has no steps → "No steps yet · Click a plane and press S to sketch".

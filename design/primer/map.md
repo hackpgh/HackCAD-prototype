@@ -123,8 +123,8 @@ SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
 SCR-MODEL-01 | screens | active | 0.9.0 r4 | - | Model workspace
-SCR-MODEL-02 | screens | active | 0.8.21 r3 | - | History bar
-SCR-MODEL-03 | screens | active | 0.8.21 r2 | - | Split view
+SCR-MODEL-02 | screens | active | 0.10.0 r4 | - | History bar
+SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.4.0 r1 | - | Editing banner and Used by strip
 SCR-MODEL-05 | screens | active | 0.8.17 r2 | - | Extrude and Push-pull
 SCR-MODEL-06 | screens | active | 0.4.0 r1 | - | Fillet and Chamfer
@@ -149,7 +149,7 @@ SCR-SHELL-01 | screens | active | 0.4.6 r2 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.8.13 r7 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.8.3 r3 | - | Status bar
-SCR-SHELL-05 | screens | active | 0.9.1 r4 | - | Toolbar: tool-set switcher and pictures
+SCR-SHELL-05 | screens | active | 0.10.0 r5 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.8.8 r9 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
@@ -240,7 +240,7 @@ UC-SHELL-02 | usecases | active | 0.1.0 r0 | - | Get work back after a crash
 UC-SHELL-03 | usecases | active | 0.1.0 r0 | - | Find a tool, switch workspace or change the type
 UC-SHELL-04 | usecases | active | 0.6.0 r1 | - | Look around and inside a model
 UC-SHELL-05 | usecases | active | 0.1.0 r0 | - | Keep the working part visible in an assembly
-UC-SHELL-06 | usecases | active | 0.1.0 r0 | - | Learn the toolbar from its pictures
+UC-SHELL-06 | usecases | active | 0.10.0 r1 | - | Learn the toolbar from its pictures
 UC-SHELL-07 | usecases | active | 0.1.0 r0 | - | Preview a finish
 UC-SHELL-08 | usecases | active | 0.1.0 r0 | - | Set HackCAD up for the way I work
 UC-SHELL-09 | usecases | active | 0.1.0 r0 | - | Undo an experiment

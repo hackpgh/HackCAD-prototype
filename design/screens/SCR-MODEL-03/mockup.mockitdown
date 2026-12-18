@@ -53,5 +53,5 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
   StepPicture(name: "Chamfer 1", value: "1 mm") picture: { Image("SCR-MODEL-03/chamfer.svg").resizable().frame(width: 130, height: 86) } mark: { Label("") }
   VStack(spacing: 0) { Text("▶").foregroundStyle(.blue); Rectangle().fill(.blue).frame(width: 4, height: 110) }.padding(.horizontal, 6)
   Spacer()
-  ToolButton("Hide pictures", checked: true)
+  ToolButton("Hide step pictures", checked: true)
 }

@@ -2,8 +2,8 @@
 id: UC-SHELL-06
 title: Learn the toolbar from its pictures
 status: active
-version: 0.1.0
-rev: 0
+version: 0.10.0
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-TYPE-5]
@@ -13,8 +13,9 @@ persona: [all]
 screens: [SCR-SHELL-05]
 flow: FL-SHELL-06
 source: [SRC-16#p33, SRC-28#p21, SRC-28#p22]
-hash: 92d2bf709edf
-pins: [definition@0.4.3, design@0.8.0]
+hash: 6745f592aba6
+pins: [definition@0.5.0]
+refs: [SCR-SHELL-05]
 ---
 
 G1: Choose the right tool from its picture, and later take the space back.
@@ -25,5 +26,5 @@ S2: After each tool on the bar has been used 20 times, the strip offers to hide 
 S3: The member clicks "Hide pictures"; the toolbar becomes compact.
 S4: Later the member pauses on a button for half a second and sees the same picture.
 X1: S2 — the member clicks "Keep them" → the pictures stay and the offer is not made again
-X2: S2 — the member clicks "Hide pictures" at the end of the toolbar before any offer → the toolbar is compact from then on
+X2: S2 — the member clicks "Hide tool pictures" at the end of the toolbar before any offer → the toolbar is compact from then on
 O1: The choice is stored for the member and used on every computer that shares their profile folder.

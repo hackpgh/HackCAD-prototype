@@ -236,7 +236,7 @@ flowchart LR
 - **Cards or buttons:** `ToolBar::setPictures()` follows `Settings::showsPictures()` (guided mode until the member chooses, R-TYPE-011 C3) and sets
   `ToolStrip::setCards()`: each `ToolButton` then draws its picture (56 × 40 px), its name and its `brief` itself in `paintEvent`. The sketch
   toolbar never shows cards. In a window lower than `ToolBar::LOW_WINDOW` (640 px at 100 %) the bar shows buttons and hides its toggle, the setting unchanged.
-- **The toggle** "Hide pictures" / "Show pictures" (SCR-SHELL-05.E5) is a flat small button at the right end; it emits `picturesWanted`, which
+- **The toggle** "Hide tool pictures" / "Show tool pictures" (SCR-SHELL-05.E5) is a flat small button at the right end; it emits `picturesWanted`, which
   `WorkspaceFrame` hands to `Settings::setShowsPictures`.
 - **The hover card** (`ToolCard`, a tool-tip window) shows after the pointer has rested 500 ms (`ToolStrip::REST_MS`) on a compact button, under it, or
   above it at the bottom of the screen. It replaces the tooltip and goes on leave or press.

@@ -93,8 +93,8 @@ Nothing is begun while a rebuild runs, and the steps in sight on the bar come fi
 keeps the old one with a small turning wheel (C6, S7).
 
 `TimelineStep` (`timeline_step.h`) is a step of the bar: with pictures on, the picture shown at 128 × 88 px above the name; a failed step has a red frame,
-a triangle and a cross over its last built shape, a step that is not built a grey dashed frame (C7, S3, S4). The small button "Show pictures" / "Hide
-pictures" at the right end of the bar (E7) sets `Settings::showsPictures()`, which follows guided mode until the member chooses (C8). In a window lower than
+a triangle and a cross over its last built shape, a step that is not built a grey dashed frame (C7, S3, S4). The small flat button "Show step pictures" / "Hide
+step pictures" at the right end of the bar (E7) sets `Settings::showsPictures()`, which follows guided mode until the member chooses (C8). In a window lower than
 `Timeline::LOW_WINDOW` (640 px at 100 %, scaled with the interface) the steps show no pictures and the button is hidden, whatever the setting, so the
 view keeps its room; the setting is not changed, and the pictures come back when the window is high again (`Timeline::fitRoom()`, on the window's
 resize). After every change of the steps, of the timeline's size or of the interface scale, `keepBarInView()` scrolls the rollback bar into sight
@@ -132,8 +132,7 @@ left pane only, with no roll back (C7). `WorkspaceFrame::arrangeFocus()` looks i
 - **Fillet, pattern, shell and hole do not exist**, so the tests use sketches, extrudes and push-pulls where the test cases name them.
 - **R-HIST-006:** a picked part is not checked to exist before the step, and while picking the view shows the whole model, not the part just before the step.
 - **R-HIST-010:** no search for a working value, no chamfer in place of a fillet; Edit in the card stays disabled.
-- **R-HIST-011:** there are no preview jobs yet, so C5 waits only for a rebuild. C8 and SCR-MODEL-02 E7 do not yet say that a low window hides the
-  pictures (see above); the next change to them should. A sketch is pictured as the shape before it, without its lines.
+- **R-HIST-011:** there are no preview jobs yet, so C5 waits only for a rebuild. A sketch is pictured as the shape before it, without its lines.
 - **R-HIST-012:** section and measure are not built in either pane (C6); a face in the left pane opens a sketch for editing, but another step is only
   shown where it is, as a double-click on it does (#34). SCR-MODEL-02 has no screen in the screens test, so its pictures are checked only by
   `viewport_step_views_test`.
@@ -146,3 +145,4 @@ left pane only, with no roll back (C7). `WorkspaceFrame::arrangeFocus()` looks i
 |---|---|---|
 | 1 | 2026-12-17 | The page, as built (#32) |
 | 2 | 2026-12-17 | As built (#33): pictures of the steps, the preview and Split view |
+| 3 | 2026-12-17 | The button of the pictures is "Show step pictures" / "Hide step pictures" (#38); C8 and E7 now say what a low window does |

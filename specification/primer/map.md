@@ -256,7 +256,7 @@ R-HIST-007 | requirements | active | 0.10.14 r1 | REQ.HIST | Test naming on a co
 R-HIST-008 | requirements | active | 0.2.0 r0 | REQ.HIST | Show the history and roll it back
 R-HIST-009 | requirements | active | 0.2.0 r0 | REQ.HIST | Reorder and suppress steps
 R-HIST-010 | requirements | active | 0.2.0 r0 | REQ.HIST | Explain a failed step and offer fixes that work
-R-HIST-011 | requirements | active | 0.10.38 r1 | REQ.HIST | Draw a picture of every step
+R-HIST-011 | requirements | active | 0.12.0 r2 | REQ.HIST | Draw a picture of every step
 R-HIST-012 | requirements | active | 0.10.38 r1 | REQ.HIST | Enlarge a step and compare it side by side
 R-HIST-013 | requirements | active | 0.2.0 r0 | REQ.HIST | Say which step is being edited and offer the way back
 R-HIST-014 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps built on an open sketch
@@ -389,7 +389,7 @@ R-TYPE-007 | requirements | active | 0.2.0 r0 | REQ.TYPE | Change the type, add 
 R-TYPE-008 | requirements | active | 0.7.1 r1 | REQ.TYPE | Command search
 R-TYPE-009 | requirements | active | 0.2.0 r0 | REQ.TYPE | Guided mode belongs to the member
 R-TYPE-010 | requirements | active | 0.2.0 r0 | REQ.TYPE | When the Print tab appears
-R-TYPE-011 | requirements | active | 0.11.1 r1 | REQ.TYPE | Show or hide toolbar pictures
+R-TYPE-011 | requirements | active | 0.12.0 r2 | REQ.TYPE | Show or hide toolbar pictures
 R-TYPE-012 | requirements | active | 0.11.1 r1 | REQ.TYPE | One picture per tool
 R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success

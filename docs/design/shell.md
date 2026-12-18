@@ -214,7 +214,7 @@
 **Alternatives and exceptions.**
 
 - **2a** the member clicks "Keep them" → the pictures stay and the offer is not made again
-- **2b** the member clicks "Hide pictures" at the end of the toolbar before any offer → the toolbar is compact from then on
+- **2b** the member clicks "Hide tool pictures" at the end of the toolbar before any offer → the toolbar is compact from then on
 
 **Postconditions and record.** The choice is stored for the member and used on every computer that shares their profile folder.
 
@@ -1314,7 +1314,7 @@ VStack(alignment: .leading, spacing: 0) {
 
 The toolbar changes with the selection and the tool set, so it must always say which group is showing. The switcher sits before the first tool for that reason. Print is never a segment: it is a workspace tab, with its own plates and exports.
 
-The same picture is used here, in command search, on hover cards and in right-click menus. The History timeline follows the same Show pictures setting.
+The same picture is used here, in command search, on hover cards and in right-click menus. The History timeline follows the same setting, which its own button names "Show step pictures" / "Hide step pictures".
 
 **Shrinking groups (SRC-34).** With tool sets on, the switcher (E1) already shows one set at a time, so the bar only overflows by set when "Show all tools" puts every group side by side. There each group's title becomes a header (E7) that shrinks the group to its name and the number of its tools, so a member keeps the group they work with in full and the rest take a few words each. Shrunk groups are not put into "More ▾": the menu is for open tools that did not fit, and a shrunk group opens with one click on its header. Option + click is the shortcut for "only this group". The choice belongs to the member, not the project, because "Show all tools" itself is the member's (SCR-SHELL-02.I4) and the crafts a person cares about follow them from project to project; a per-project choice would make every new project overflow again.
 
@@ -1331,7 +1331,7 @@ import "hackcad/help"
 @Screen(title: "Toolbar: tool-set switcher and pictures", id: "SCR-SHELL-05", device: .fit, chrome: "none")
 
 VStack(alignment: .leading, spacing: 8) {
-  Text("Hide pictures: pausing on a tool shows its picture").bold()
+  Text("Tool pictures hidden: pausing on a tool shows its picture").bold()
   ToolBar {
     HStack(spacing: 2) { PushButton("Model", checked: true); PushButton("Motion"); PushButton("Electronics") }.id("E1").ref("F-TYPE-3.AC2"); Callout(1)
     Separator()
@@ -1344,7 +1344,7 @@ VStack(alignment: .leading, spacing: 8) {
     }
     .id("E2").ref("F-TYPE-3.AC4"); Callout(2)
     Spacer()
-    PushButton("Show pictures").id("E5"); Callout(5)
+    PushButton("Show tool pictures").id("E5"); Callout(5)
   }
   .frame(maxWidth: .infinity)
   At(x: 520, y: 0) {
@@ -1359,7 +1359,7 @@ VStack(alignment: .leading, spacing: 8) {
     }
   }
   Separator()
-  Text("Show pictures: every tool shows what it does").bold()
+  Text("Tool pictures shown: every tool shows what it does").bold()
   ToolBar {
     HStack(spacing: 2) { PushButton("Model", checked: true); PushButton("Motion"); PushButton("Electronics") }
     Separator()
@@ -1375,7 +1375,7 @@ VStack(alignment: .leading, spacing: 8) {
     ToolCard(picture: "SCR-SHELL-05/tool-gear.svg", name: "Gear", line: "Gear pair")
     ToolCard(picture: "SCR-SHELL-05/tool-testfit.svg", name: "Test fit", line: "Check it fits")
     Spacer()
-    PushButton("Hide pictures")
+    PushButton("Hide tool pictures")
   }
   .frame(maxWidth: .infinity)
   Separator()
@@ -1419,7 +1419,7 @@ VStack(alignment: .leading, spacing: 8) {
 | Tools of the current set | the selection and the type profile | only those that apply; a separator between groups |
 | Picture card | the tool's picture, name and description | a 56 × 40 px picture, the name ("Fillet") and three to five words ("Round an edge") in two lines at most; the toolbar is 65 px taller (34 to 99 px at 100 %; 70 px, 34 to 104 px, in the macOS window); a tool that cannot be used keeps its picture and has a grey name |
 | Compact button | the tool's name | used when pictures are hidden, and always on the sketch toolbar |
-| "Show pictures" / "Hide pictures" toggle | the member's setting | a small flat button at the right end of the Model toolbar; hidden in a window lower than 640 px at 100 %, where the toolbar shows compact buttons without changing the setting |
+| "Show tool pictures" / "Hide tool pictures" toggle | the member's setting | a small flat button at the right end of the Model toolbar; hidden in a window lower than 640 px at 100 %, where the toolbar shows compact buttons without changing the setting |
 | Offer "You know these tools now. Hide the pictures to see more of your model?" with "Hide pictures" and "Keep them" | the member's tool use | a strip under the toolbar, not a dialog |
 | Group header, such as "▾ Electronics" | a group of the toolbar while "Show all tools" is on (SCR-SHELL-02.I4) | before the group's first tool, where the grey group title was; "▾ ‹group›" while the group is open, "▸ ‹group› · ‹n›" with the number of its tools while it is shrunk; the same text size as the tool names; the tooltip has the whole name, the number and what a click does |
 
