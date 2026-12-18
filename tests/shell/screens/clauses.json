@@ -138,8 +138,8 @@
   "DLG-SKETCH-04": {
     "title": "Project from part",
     "clauses": {
-      "E1": "Part name | the clicked part | a dropdown changes to another part",
-      "E2": "Feature list | the part's named features, such as \"Outer V-slot, left\", \"End holes\", \"Mounting holes (4)\" | a tick projects the feature at once; unticking removes it",
+      "E1": "Part name | the clicked part | a drop-down changes to another part",
+      "E2": "Feature list | the part's named features: its holes, slots and patterns, and any step the maker gave a name of its own, such as \"Outer V-slot, left\", \"End holes\", \"Mounting holes (4)\" (the number is how many shapes it has) | a tick brings all edges of the feature into the sketch at once, as one step to undo; unticking takes them out; a feature of a switched-off step, of a step after the rollback bar or of a step built from this sketch is not listed",
       "E3": "Search field | \"Find a feature\" | filters by name; shown when the list has more than 10 rows",
       "E4": "Done button | fixed label | closes the menu and keeps what is ticked"
     },
@@ -154,7 +154,7 @@
       "E4": "Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds.",
       "E5": "Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | \"Showing the last good model · Shell 1 needs attention\", under it the reason and what to do, with Fix; for several failed steps \"Shell 1 and 2 more need attention\"; without a last good model only \"Shell 1 needs attention\".",
       "E6": "Properties panel | the active tool or the selected step | fields, then OK and Cancel.",
-      "E7": "Sketch in place | the selected sketch, while no sketch is open | its plane as a rectangle in the plane colour, filled at 12 % with a 1 px border, reaching beyond the sketch's shapes by 15 % of their larger side on every side (an empty sketch: the size of the origin planes, about its origin); its shapes in the accent colour, closed regions lightly filled; at its origin a red X and a green Y arrow and a blue arrow along its normal, on the side a positive extrude goes, each 40 px long; beside the rectangle's corner nearest the bottom of the screen the label \"Sketch 2 · on Top face of Extrude 1\"; what a body hides of it is drawn dashed."
+      "E7": "Sketch in place | the selected sketch, while no sketch is open | its plane as a rectangle in the plane colour, filled at 12 % with a 1 px border, reaching beyond the sketch's shapes by 15 % of their larger side on every side (an empty sketch: the size of the origin planes, about its origin); its shapes in the accent colour, closed regions lightly filled; at its origin a red X and a green Y arrow and a blue arrow along its normal, on the side a positive extrude goes, each 40 px long; under the rectangle's corner nearest the bottom of the screen (above it where there is no room), centred, the label in the small font on a rounded box of the background colour, such as \"Sketch 1 · on Side 1 of Extrude 1\", in the words the core gives the face; what a body hides of it is drawn dashed at half strength."
     },
     "not_in_mockup": [
       "E7"
@@ -179,9 +179,9 @@
       "E4": "Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face.",
       "E5": "Taper | angle, default 0° | + leans the sides in, − leans them out.",
       "E6": "Operation | New body, Join, Cut, Intersect, in a drop-down | preselected from the drag direction and shown by its icon on the value.",
-      "E7": "Socket | section with \"Part it holds\", Depth and Fit | empty by default.",
-      "E8": "Arrow and floating value | on the region in the viewport | drag, or type to replace the value.",
-      "E9": "Ghost | dashed translucent blue shape of the result | follows every input.",
+      "E7": "Socket | section with \"Part it holds\", Depth and Fit | empty by default; not built yet, the panel has no Socket section.",
+      "E8": "Arrow and floating value | on the region in the viewport | drag, or type to replace the value; not built yet: the distance is typed in the panel.",
+      "E9": "Ghost | dashed translucent blue shape of the result | follows every input; not built yet: the step shows in the view once it is added.",
       "E10": "OK and Cancel | at the bottom of the panel, always in the same place | Enter and Esc."
     },
     "not_in_mockup": []

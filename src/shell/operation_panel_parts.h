@@ -1,0 +1,59 @@
+/**
+ * @file
+ * The parts that the panels of the model tools share: Extrude (SCR-MODEL-05) and Revolve, Sweep and Loft (SCR-MODEL-13).
+ */
+#pragma once
+
+#include <QLatin1StringView>
+#include <QString>
+
+class QComboBox;
+class QEvent;
+class QFormLayout;
+class QLabel;
+class QObject;
+class QPushButton;
+class QToolButton;
+class QVBoxLayout;
+class QWidget;
+
+namespace operation_panel {
+
+/** The layout of a panel: no margins, its parts 8 points apart. */
+QVBoxLayout *panelLayout(QWidget &panel);
+
+/** The form of the fields: no margins, the fields as wide as the panel, the names on the left. */
+QFormLayout *formOf(QWidget &fields);
+
+/** A row of a field and what stands beside it. */
+QWidget *rowOf(QWidget *field, QWidget *beside = nullptr);
+
+/** A small cross that takes away what a row picked; `words` are its tip and its spoken name. */
+QToolButton *crossOf(const QString &words);
+
+/** Adds a row named by its clause, with a name whose buddy is `field`; returns the row. */
+QWidget *addNamedRow(QFormLayout &form, const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause);
+
+/** Fills the list of the operation (SCR-MODEL-05 E6, SCR-MODEL-13 E9): a new body, join, cut or intersect. */
+void fillOperations(QComboBox &operation);
+
+/** The fields of a panel in a scroll area that takes the rest of its height, so that they scroll when the window is low. */
+void addScrolled(QVBoxLayout &layout, QWidget *fields);
+
+/** OK and Cancel at the bottom of a panel, named `<prefix>Ok` and `<prefix>Cancel`. */
+struct OkCancel {
+    QWidget *row;
+    QPushButton *ok;
+    QPushButton *cancel;
+};
+
+/** Adds OK and Cancel to the bottom of a panel's layout, OK the default. */
+OkCancel addOkCancel(QVBoxLayout &layout, QLatin1StringView prefix);
+
+/** Shows `reason` in the problem row of a form, in the colour of what is wrong; an empty reason hides the row. */
+void showProblem(QLabel &problem, const QWidget &panel, QFormLayout &form, const QString &reason);
+
+/** Whether an event is Enter or Return pressed in a field, but not in a list that is open. */
+bool isEnter(QObject *watched, QEvent *event);
+
+} // namespace operation_panel

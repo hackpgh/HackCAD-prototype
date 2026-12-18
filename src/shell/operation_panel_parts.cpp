@@ -1,0 +1,127 @@
+#include "operation_panel_parts.h"
+
+#include "interface_scale.h"
+#include "screen_part.h"
+#include "theme.h"
+
+#include <QAbstractItemView>
+#include <QComboBox>
+#include <QCoreApplication>
+#include <QEvent>
+#include <QFormLayout>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QPalette>
+#include <QPushButton>
+#include <QScrollArea>
+#include <QToolButton>
+#include <QVBoxLayout>
+
+namespace operation_panel {
+
+using Qt::StringLiterals::operator""_s;
+
+namespace {
+QString tr(const char *text) { return QCoreApplication::translate("OperationPanel", text); }
+} // namespace
+
+QVBoxLayout *panelLayout(QWidget &panel) {
+    auto *layout = new QVBoxLayout(&panel);
+    layout->setContentsMargins(0, 0, 0, 0);
+    setScaledSpacing(*layout, 8);
+    return layout;
+}
+
+QFormLayout *formOf(QWidget &fields) {
+    auto *form = new QFormLayout(&fields);
+    form->setContentsMargins(0, 0, 0, 0);
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    return form;
+}
+
+QWidget *rowOf(QWidget *field, QWidget *beside) {
+    auto *row = new QWidget;
+    auto *layout = new QHBoxLayout(row);
+    layout->setContentsMargins(0, 0, 0, 0);
+    setScaledSpacing(*layout, 6);
+    layout->addWidget(field, 1);
+    if (beside)
+        layout->addWidget(beside, 0, Qt::AlignTop);
+    return row;
+}
+
+QToolButton *crossOf(const QString &words) {
+    auto *cross = new QToolButton;
+    cross->setText(u"✕"_s);
+    cross->setAutoRaise(true);
+    cross->setToolTip(words);
+    cross->setAccessibleName(words);
+    return cross;
+}
+
+QWidget *addNamedRow(QFormLayout &form, const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause) {
+    nameScreenPart(*row, clause, label);
+    auto *name = new QLabel(label);
+    name->setBuddy(field);
+    form.addRow(name, row);
+    return row;
+}
+
+void fillOperations(QComboBox &operation) {
+    operation.addItem(tr("New body"), u"new_body"_s);
+    operation.addItem(tr("Join"), u"join"_s);
+    operation.addItem(tr("Cut"), u"cut"_s);
+    operation.addItem(tr("Intersect"), u"intersect"_s);
+    operation.setAccessibleName(tr("Operation"));
+}
+
+void addScrolled(QVBoxLayout &layout, QWidget *fields) {
+    auto *scroll = new QScrollArea;
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto *holder = new QWidget;
+    auto *held = new QVBoxLayout(holder);
+    held->setContentsMargins(0, 0, 0, 0);
+    held->addWidget(fields);
+    held->addStretch(1);
+    scroll->setWidget(holder);
+    layout.addWidget(scroll, 1);
+}
+
+OkCancel addOkCancel(QVBoxLayout &layout, QLatin1StringView prefix) {
+    auto *buttons = new QWidget;
+    auto *row = new QHBoxLayout(buttons);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->addStretch(1);
+    auto *cancel = new QPushButton(tr("Cancel"));
+    auto *ok = new QPushButton(tr("OK"));
+    ok->setDefault(true);
+    row->addWidget(cancel);
+    row->addWidget(ok);
+    ok->setObjectName(prefix + u"Ok"_s);
+    cancel->setObjectName(prefix + u"Cancel"_s);
+    layout.addWidget(buttons);
+    return {.row = buttons, .ok = ok, .cancel = cancel};
+}
+
+void showProblem(QLabel &problem, const QWidget &panel, QFormLayout &form, const QString &reason) {
+    problem.setText(reason);
+    QPalette palette = problem.palette();
+    palette.setColor(QPalette::WindowText, wrongColour(panel.palette()));
+    problem.setPalette(palette);
+    form.setRowVisible(&problem, !reason.isEmpty());
+}
+
+bool isEnter(QObject *watched, QEvent *event) {
+    if (event->type() != QEvent::KeyPress)
+        return false;
+    const auto key = static_cast<QKeyEvent *>(event)->key();
+    const auto *box = qobject_cast<QComboBox *>(watched);
+    return (key == Qt::Key_Return || key == Qt::Key_Enter) && !(box && box->view()->isVisible());
+}
+
+} // namespace operation_panel

@@ -1,26 +1,22 @@
 #include "shape_panel.h"
 
 #include "interface_scale.h"
+#include "operation_panel_parts.h"
 #include "parameters.h"
 #include "screen_part.h"
-#include "theme.h"
 #include "value_field.h"
 
-#include <QAbstractItemView>
 #include <QButtonGroup>
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QEvent>
 #include <QFormLayout>
-#include <QFrame>
-#include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
 #include <QRadioButton>
-#include <QScrollArea>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -29,31 +25,10 @@
 namespace {
 
 using Qt::StringLiterals::operator""_s;
+using namespace operation_panel;
 
-/** A row of a field and what stands beside it. */
-QWidget *rowOf(QWidget *field, QWidget *beside = nullptr) {
-    auto *row = new QWidget;
-    auto *layout = new QHBoxLayout(row);
-    layout->setContentsMargins(0, 0, 0, 0);
-    setScaledSpacing(*layout, 6);
-    layout->addWidget(field, 1);
-    if (beside)
-        layout->addWidget(beside, 0, Qt::AlignTop);
-    return row;
-}
-
-/** A small cross that takes away what a row picked. */
-QToolButton *crossOf(const QString &words) {
-    auto *cross = new QToolButton;
-    cross->setText(u"✕"_s);
-    cross->setAutoRaise(true);
-    cross->setToolTip(words);
-    cross->setAccessibleName(words);
-    return cross;
-}
-
-/** The name of the operation in a command, as for Extrude (SCR-MODEL-05 E6). */
-const char *const OPERATIONS[] = {"new_body", "join", "cut", "intersect"};
+/** The operation of a new body, which the command leaves out. */
+constexpr auto NEW_BODY = QLatin1StringView("new_body");
 
 } // namespace
 
@@ -62,20 +37,11 @@ ShapePanel::ShapePanel(Kind kind, Project &project, QWidget *parent)
       m_list(new QListWidget), m_angle(new QDoubleSpinBox), m_follow(new QRadioButton(tr("Follow the path"))),
       m_upright(new QRadioButton(tr("Keep upright"))), m_diameter(new ValueField(project, u"length"_s)), m_diameterRow(nullptr),
       m_operation(new QComboBox), m_fields(new QWidget) {
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    setScaledSpacing(*layout, 8);
-    auto *form = new QFormLayout(m_fields);
-    form->setContentsMargins(0, 0, 0, 0);
-    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    auto *layout = panelLayout(*this);
+    auto *form = formOf(*m_fields);
     const auto add = [&](const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause) {
-        nameScreenPart(*row, clause, label);
         m_parts.append({row, clause});
-        auto *name = new QLabel(label);
-        name->setBuddy(field);
-        form->addRow(name, row);
-        return row;
+        return addNamedRow(*form, label, field, row, clause);
     };
 
     // E1: the profile; for a loft a list in the order it goes through them (A1).
@@ -141,11 +107,7 @@ ShapePanel::ShapePanel(Kind kind, Project &project, QWidget *parent)
     }
 
     // E9: what it does to the body it touches.
-    m_operation->addItem(tr("New body"), QString::fromLatin1(OPERATIONS[0]));
-    m_operation->addItem(tr("Join"), QString::fromLatin1(OPERATIONS[1]));
-    m_operation->addItem(tr("Cut"), QString::fromLatin1(OPERATIONS[2]));
-    m_operation->addItem(tr("Intersect"), QString::fromLatin1(OPERATIONS[3]));
-    m_operation->setAccessibleName(tr("Operation"));
+    fillOperations(*m_operation);
     m_operation->installEventFilter(this);
     add(tr("Operation"), m_operation, rowOf(m_operation), QLatin1StringView("SCR-MODEL-13.E9"));
     connect(m_operation, &QComboBox::currentIndexChanged, this, &ShapePanel::edited);
@@ -154,31 +116,10 @@ ShapePanel::ShapePanel(Kind kind, Project &project, QWidget *parent)
     form->addRow(m_problem);
 
     // The fields scroll when the window is low; OK and Cancel stay at the bottom.
-    auto *scroll = new QScrollArea;
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidgetResizable(true);
-    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    auto *holder = new QWidget;
-    auto *held = new QVBoxLayout(holder);
-    held->setContentsMargins(0, 0, 0, 0);
-    held->addWidget(m_fields);
-    held->addStretch(1);
-    scroll->setWidget(holder);
-    layout->addWidget(scroll, 1);
-    auto *buttons = new QWidget;
-    auto *row = new QHBoxLayout(buttons);
-    row->setContentsMargins(0, 0, 0, 0);
-    row->addStretch(1);
-    auto *cancel = new QPushButton(tr("Cancel"));
-    auto *ok = new QPushButton(tr("OK"));
-    ok->setDefault(true);
-    row->addWidget(cancel);
-    row->addWidget(ok);
-    ok->setObjectName(u"shapeOk"_s);
-    cancel->setObjectName(u"shapeCancel"_s);
-    layout->addWidget(buttons);
-    connect(ok, &QPushButton::clicked, this, &ShapePanel::accepted);
-    connect(cancel, &QPushButton::clicked, this, &ShapePanel::cancelled);
+    addScrolled(*layout, m_fields);
+    const auto buttons = addOkCancel(*layout, QLatin1StringView("shape"));
+    connect(buttons.ok, &QPushButton::clicked, this, &ShapePanel::accepted);
+    connect(buttons.cancel, &QPushButton::clicked, this, &ShapePanel::cancelled);
     reset();
     nameParts(false);
 }
@@ -270,17 +211,13 @@ QJsonObject ShapePanel::arguments(bool roundProfile) const {
                 args.insert(u"create"_s, createArgument(m_diameter->create()));
         }
     }
-    if (const auto operation = m_operation->currentData().toString(); operation != QLatin1String(OPERATIONS[0]))
+    if (const auto operation = m_operation->currentData().toString(); operation != NEW_BODY)
         args.insert(u"operation"_s, operation);
     return args;
 }
 
 void ShapePanel::refuse(const QString &reason) {
-    m_problem->setText(reason);
-    QPalette palette = m_problem->palette();
-    palette.setColor(QPalette::WindowText, wrongColour(this->palette()));
-    m_problem->setPalette(palette);
-    static_cast<QFormLayout *>(m_fields->layout())->setRowVisible(m_problem, !reason.isEmpty());
+    showProblem(*m_problem, *this, *static_cast<QFormLayout *>(m_fields->layout()), reason);
 }
 
 void ShapePanel::nameParts(bool named) {
@@ -311,11 +248,10 @@ bool ShapePanel::eventFilter(QObject *watched, QEvent *event) {
             moveProfile(key->key() == Qt::Key_Up ? -1 : 1);
             return true;
         }
-        const auto *box = qobject_cast<QComboBox *>(watched);
-        if ((key->key() == Qt::Key_Return || key->key() == Qt::Key_Enter) && !(box && box->view()->isVisible())) {
-            emit accepted();
-            return true;
-        }
+    }
+    if (isEnter(watched, event)) {
+        emit accepted();
+        return true;
     }
     return QWidget::eventFilter(watched, event);
 }

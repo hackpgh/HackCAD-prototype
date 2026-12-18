@@ -88,7 +88,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/latest_job.h src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
         src/shell/parameters_tree.cpp src/shell/parameters_tree.h src/shell/parameters_editor.cpp src/shell/parameters_editor.h
         src/shell/choice_button.cpp src/shell/choice_button.h src/shell/extrude_mode.cpp src/shell/extrude_mode.h
-        src/shell/extrude_panel.cpp src/shell/extrude_panel.h src/shell/matching_card.cpp src/shell/matching_card.h src/shell/named_features_card.cpp src/shell/named_features_card.h
+        src/shell/extrude_panel.cpp src/shell/extrude_panel.h src/shell/operation_panel_parts.cpp src/shell/operation_panel_parts.h src/shell/matching_card.cpp src/shell/matching_card.h src/shell/named_features_card.cpp src/shell/named_features_card.h
         src/shell/paste_parameters_dialog.cpp src/shell/paste_parameters_dialog.h
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/timeline.cpp src/shell/timeline.h src/shell/history_mode.cpp src/shell/history_mode.h src/shell/step_pictures.cpp src/shell/step_pictures.h src/shell/timeline_step.cpp src/shell/timeline_step.h src/shell/step_views.cpp src/shell/step_views.h src/shell/split_view.cpp src/shell/split_view.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
         src/shell/profile_store.cpp src/shell/profile_store.h src/shell/tool_words.cpp src/shell/tool_words.h

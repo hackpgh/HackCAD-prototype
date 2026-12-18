@@ -1,24 +1,18 @@
 #include "extrude_panel.h"
 
-#include "interface_scale.h"
+#include "operation_panel_parts.h"
 #include "parameters.h"
 #include "screen_part.h"
-#include "theme.h"
 #include "value_field.h"
 
-#include <QAbstractItemView>
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QEvent>
 #include <QFormLayout>
-#include <QFrame>
-#include <QHBoxLayout>
 #include <QJsonArray>
-#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
-#include <QScrollArea>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -27,18 +21,7 @@
 namespace {
 
 using Qt::StringLiterals::operator""_s;
-
-/** A row of a field and what stands beside it. */
-QWidget *rowOf(QWidget *field, QWidget *beside = nullptr) {
-    auto *row = new QWidget;
-    auto *layout = new QHBoxLayout(row);
-    layout->setContentsMargins(0, 0, 0, 0);
-    setScaledSpacing(*layout, 6);
-    layout->addWidget(field, 1);
-    if (beside)
-        layout->addWidget(beside, 0, Qt::AlignTop);
-    return row;
-}
+using namespace operation_panel;
 
 /** A value field with what people call it, for screen readers (A1) and for a parameter made of it. */
 ValueField *valueField(Project &project, const QString &label, const QString &kind = u"length"_s) {
@@ -51,30 +34,18 @@ ValueField *valueField(Project &project, const QString &label, const QString &ki
 } // namespace
 
 ExtrudePanel::ExtrudePanel(Project &project, QWidget *parent)
-    : QWidget(parent), m_project(project), m_picked(new QLabel), m_problem(new QLabel), m_clear(new QToolButton),
+    : QWidget(parent), m_project(project), m_picked(new QLabel), m_problem(new QLabel), m_clear(crossOf(tr("Pick nothing"))),
       m_toFaceButton(new QToolButton), m_distance(valueField(project, tr("distance"))), m_distance2(valueField(project, tr("second distance"))),
       m_offset(valueField(project, tr("start offset"))), m_direction(new QComboBox), m_start(new QComboBox), m_operation(new QComboBox),
       m_taper(new QDoubleSpinBox), m_fields(new QWidget) {
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    setScaledSpacing(*layout, 8);
+    auto *layout = panelLayout(*this);
+
+    auto *form = formOf(*m_fields);
+    const auto add = [&](const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause) {
+        return addNamedRow(*form, label, field, row, clause);
+    };
 
     // E1: what is picked, and a cross that clears it.
-    m_clear->setText(u"✕"_s);
-    m_clear->setAutoRaise(true);
-    m_clear->setToolTip(tr("Pick nothing"));
-    m_clear->setAccessibleName(tr("Pick nothing"));
-    auto *form = new QFormLayout(m_fields);
-    form->setContentsMargins(0, 0, 0, 0);
-    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    const auto add = [&](const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause) {
-        nameScreenPart(*row, clause, label);
-        auto *name = new QLabel(label);
-        name->setBuddy(field);
-        form->addRow(name, row);
-        return row;
-    };
     m_picked->setAccessibleName(tr("Profile"));
     add(tr("Profile"), m_clear, rowOf(m_picked, m_clear), QLatin1StringView("SCR-MODEL-05.E1"));
     connect(m_clear, &QToolButton::clicked, this, &ExtrudePanel::clearWanted);
@@ -136,41 +107,16 @@ ExtrudePanel::ExtrudePanel(Project &project, QWidget *parent)
     m_regionRows << add(tr("Taper"), m_taper, rowOf(m_taper), QLatin1StringView("SCR-MODEL-05.E5"));
 
     // E6: what it does to the body it touches.
-    m_operation->addItem(tr("New body"), u"new_body"_s);
-    m_operation->addItem(tr("Join"), u"join"_s);
-    m_operation->addItem(tr("Cut"), u"cut"_s);
-    m_operation->addItem(tr("Intersect"), u"intersect"_s);
-    m_operation->setAccessibleName(tr("Operation"));
+    fillOperations(*m_operation);
     m_regionRows << add(tr("Operation"), m_operation, rowOf(m_operation), QLatin1StringView("SCR-MODEL-05.E6"));
     // The fields scroll when the window is low, as at 200 % in 1280 x 800; OK and Cancel stay at the bottom.
-    auto *scroll = new QScrollArea;
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidgetResizable(true);
-    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    auto *holder = new QWidget;
-    auto *held = new QVBoxLayout(holder);
-    held->setContentsMargins(0, 0, 0, 0);
-    held->addWidget(m_fields);
-    held->addStretch(1);
-    scroll->setWidget(holder);
-    layout->addWidget(scroll, 1);
+    addScrolled(*layout, m_fields);
 
     // E10: OK and Cancel, always at the bottom.
-    auto *buttons = new QWidget;
-    auto *row = new QHBoxLayout(buttons);
-    row->setContentsMargins(0, 0, 0, 0);
-    row->addStretch(1);
-    auto *cancel = new QPushButton(tr("Cancel"));
-    auto *ok = new QPushButton(tr("OK"));
-    ok->setDefault(true);
-    row->addWidget(cancel);
-    row->addWidget(ok);
-    nameScreenPart(*buttons, QLatin1StringView("SCR-MODEL-05.E10"), tr("OK and Cancel"));
-    ok->setObjectName(u"extrudeOk"_s);
-    cancel->setObjectName(u"extrudeCancel"_s);
-    layout->addWidget(buttons);
-    connect(ok, &QPushButton::clicked, this, &ExtrudePanel::accepted);
-    connect(cancel, &QPushButton::clicked, this, &ExtrudePanel::cancelled);
+    const auto buttons = addOkCancel(*layout, QLatin1StringView("extrude"));
+    nameScreenPart(*buttons.row, QLatin1StringView("SCR-MODEL-05.E10"), tr("OK and Cancel"));
+    connect(buttons.ok, &QPushButton::clicked, this, &ExtrudePanel::accepted);
+    connect(buttons.cancel, &QPushButton::clicked, this, &ExtrudePanel::cancelled);
 
     for (auto *field : {m_distance, m_distance2, m_offset}) {
         connect(field, &ValueField::entered, this, &ExtrudePanel::accepted);
@@ -297,11 +243,7 @@ QJsonObject ExtrudePanel::arguments() const {
 QString ExtrudePanel::shownDistance() const { return readFormula(m_project, m_distance->formula(), u"length"_s, {}, m_distance->create()).shown; }
 
 void ExtrudePanel::refuse(const QString &reason) {
-    m_problem->setText(reason);
-    QPalette palette = m_problem->palette();
-    palette.setColor(QPalette::WindowText, wrongColour(this->palette()));
-    m_problem->setPalette(palette);
-    static_cast<QFormLayout *>(m_fields->layout())->setRowVisible(m_problem, !reason.isEmpty());
+    showProblem(*m_problem, *this, *static_cast<QFormLayout *>(m_fields->layout()), reason);
 }
 
 void ExtrudePanel::enter() {
@@ -311,12 +253,9 @@ void ExtrudePanel::enter() {
 
 /** Enter in a list or in the taper adds the step, as it does in a value field (I4). */
 bool ExtrudePanel::eventFilter(QObject *watched, QEvent *event) {
-    if (event->type() == QEvent::KeyPress) {
-        const auto key = static_cast<QKeyEvent *>(event)->key();
-        if ((key == Qt::Key_Return || key == Qt::Key_Enter) && !(qobject_cast<QComboBox *>(watched) && qobject_cast<QComboBox *>(watched)->view()->isVisible())) {
-            emit accepted();
-            return true;
-        }
+    if (isEnter(watched, event)) {
+        emit accepted();
+        return true;
     }
     return QWidget::eventFilter(watched, event);
 }
