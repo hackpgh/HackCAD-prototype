@@ -10,7 +10,7 @@ order: 11
 requires: [F-FEAT-1, F-FEAT-2, F-XCH-4]
 source: [SRC-15#p13, SRC-15#p20, SRC-15#p25, SRC-18#p19, SRC-18#p25, SRC-20#p12, SRC-23#p12, SRC-24#p22, SRC-26#p15]
 hash: 82abd8213ee5
-pins: [definition@0.3.1]
+pins: [definition@0.5.1]
 ---
 
 G1: A member puts artwork, lettering and scales on a part as real geometry.

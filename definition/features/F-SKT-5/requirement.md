@@ -11,6 +11,7 @@ source: [SRC-15#p15, SRC-15#p40, SRC-18#p7, SRC-18#p11]
 requires: [F-SKT-3, F-SKT-4]
 hash: 8a6bfed003ae
 refs: [UC-1]
+pins: [definition@0.5.1]
 ---
 
 G1: A member is never stopped by an edit the sketch refuses without saying why.

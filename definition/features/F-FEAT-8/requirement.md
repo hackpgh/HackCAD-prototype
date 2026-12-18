@@ -10,7 +10,7 @@ order: 8
 requires: [F-FEAT-1, F-FEAT-5, F-PRM-2]
 source: [SRC-15#p19, SRC-15#p21, SRC-15#p24, SRC-18#p25, SRC-18#p26, SRC-25#p7, SRC-27#p7, SRC-27#p15]
 hash: c61a23c83e60
-pins: [definition@0.3.1]
+pins: [definition@0.5.1]
 ---
 
 G1: Printed parts fit together at the first try, because the gap comes from the member's own printer.

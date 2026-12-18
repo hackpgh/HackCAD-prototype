@@ -10,7 +10,7 @@ order: 3
 source: [SRC-15#p2, SRC-15#p18, SRC-15#p52, SRC-18#p28]
 requires: [F-FEAT-1]
 hash: ea18383be4d5
-pins: [definition@0.3.1]
+pins: [definition@0.5.1]
 ---
 
 G1: Members can bring in work from Fusion and Blender and hand precise parts to others.

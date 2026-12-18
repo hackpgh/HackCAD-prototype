@@ -10,6 +10,7 @@ order: 4
 source: [SRC-15#p15, SRC-15#p39, SRC-18#p6, SRC-18#p7, SRC-20#p7]
 requires: [F-SKT-3]
 hash: af251753b82f
+pins: [definition@0.5.1]
 ---
 
 G1: A member can see what in a sketch can still move and knows what to add to stop it.

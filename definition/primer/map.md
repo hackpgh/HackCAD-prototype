@@ -33,7 +33,7 @@ F-ELEC-7 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Electronics part check
 F-ELEC-8 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Printable build sheet
 F-ELEC-9 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Modules and measured boards on a mounting plate
 F-FAB-1 | requirements | active | 0.2.0 r0 | FEAT.FAB | Fabrication process per part
-F-FEAT-1 | requirements | active | 0.3.1 r1 | FEAT.FEAT | Push-pull, extrude, revolve, sweep, loft
+F-FEAT-1 | requirements | active | 0.5.1 r2 | FEAT.FEAT | Push-pull, extrude, revolve, sweep, loft
 F-FEAT-11 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Decoration: import, emboss, engrave, scales
 F-FEAT-12 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Print features: snap fit, living hinge, diffuser, lip
 F-FEAT-2 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Live ghost preview
@@ -46,7 +46,7 @@ F-FEAT-8 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Fits and sockets on fe
 F-FEAT-9 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Edge profile
 F-HIST-1 | requirements | active | 0.2.0 r0 | FEAT.HIST | Editable history timeline
 F-HIST-2 | requirements | active | 0.4.4 r1 | FEAT.HIST | Edits keep downstream references; failed rebuild recovery
-F-HIST-3 | requirements | active | 0.2.0 r0 | FEAT.HIST | Step pictures and Split view
+F-HIST-3 | requirements | active | 0.5.1 r1 | FEAT.HIST | Step pictures and Split view
 F-HIST-4 | requirements | active | 0.2.0 r0 | FEAT.HIST | Editing an earlier step
 F-HIST-5 | requirements | active | 0.4.4 r2 | FEAT.HIST | Final result while sketching
 F-LIB-1 | requirements | active | 0.2.0 r0 | FEAT.LIB | Built-in library and templates
@@ -76,14 +76,14 @@ F-SKT-3 | requirements | active | 0.5.0 r1 | FEAT.SKT | Constraints in plain wor
 F-SKT-4 | requirements | active | 0.2.0 r0 | FEAT.SKT | Degrees of freedom shown
 F-SKT-5 | requirements | active | 0.4.6 r3 | FEAT.SKT | Conflict card
 F-SKT-6 | requirements | active | 0.4.4 r1 | FEAT.SKT | Project model edges and part features
-F-SKT-7 | requirements | active | 0.2.0 r0 | FEAT.SKT | Corners panel
-F-SKT-8 | requirements | active | 0.4.4 r1 | FEAT.SKT | Dimensions and dimension styles
+F-SKT-7 | requirements | active | 0.5.1 r1 | FEAT.SKT | Corners panel
+F-SKT-8 | requirements | active | 0.5.1 r2 | FEAT.SKT | Dimensions and dimension styles
 F-SKT-9 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch text
 F-TYPE-1 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Project type at creation, switchable, Show all tools
 F-TYPE-2 | requirements | active | 0.3.1 r1 | FEAT.TYPE | Type profiles as data files
 F-TYPE-3 | requirements | active | 0.4.0 r1 | FEAT.TYPE | Workspace tabs and tool sets
 F-TYPE-4 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Guided mode
-F-TYPE-5 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Picture toolbar
+F-TYPE-5 | requirements | active | 0.5.1 r1 | FEAT.TYPE | Picture toolbar
 F-VIEW-1 | requirements | active | 0.4.3 r4 | FEAT.VIEW | 3D viewport, view cube, standard views
 F-VIEW-2 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Display modes
 F-VIEW-3 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Section view

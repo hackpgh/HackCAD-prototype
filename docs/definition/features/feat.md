@@ -1,8 +1,8 @@
 ---
 title: "Features: Modelling features"
-def_version: 0.3.1
+def_version: 0.5.1
 status: draft
-updated: 2026-12-14
+updated: 2026-12-18
 page_id: FEAT.FEAT
 ---
 
@@ -320,6 +320,8 @@ page_id: FEAT.FEAT
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |

@@ -10,7 +10,7 @@ order: 4
 source: [SRC-15#p9, SRC-15#p18, SRC-15#p23, SRC-15#p52, SRC-15#p59, SRC-16#p18, SRC-16#p19, SRC-20#p17, SRC-23#p17]
 requires: [F-FEAT-1, F-SKT-2]
 hash: 13d8f55f00d5
-pins: [definition@0.3.1]
+pins: [definition@0.5.1]
 ---
 
 G1: What leaves HackCAD for the laser, the CNC or the printer on paper is exactly the size that was drawn.

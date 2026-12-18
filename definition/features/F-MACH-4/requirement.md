@@ -10,7 +10,7 @@ order: 4
 source: [SRC-22#p8, SRC-22#p11, SRC-22#p22]
 requires: [F-FEAT-1]
 hash: f089a100e16b
-pins: [definition@0.3.1]
+pins: [definition@0.5.1]
 ---
 
 G1: On most parts only some faces need machining, and a model does not show which.
