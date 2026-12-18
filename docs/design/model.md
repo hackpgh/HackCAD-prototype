@@ -2053,7 +2053,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **Kind:** — · **Use cases:** [UC-MODEL-10](#uc-model-10) · **Status:** draft
 
-**Purpose.** Three tools with one layout: a profile, and what guides it.
+**Purpose.**
+
+Three tools with one layout: a profile, and what guides it.
+
+As built (#30), the panels are the plain form of the Extrude properties: one row per pick, with a cross that clears it, the Operation as a list, and the picks listed in words so that a member can follow them without the view. Picking an edge of a body (E2, E4), the angle arrow (E3), Follow face (E6), guide curves (E8), the red bend of a sweep (S3) and dragging the matching points of a loft (S4) are not built yet; the core has Follow face and guide curves.
 
 **Mockup.**
 
@@ -2080,25 +2084,18 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
     Label("Sweep").bold().padding(.horizontal, 6)
     VBoxLayout(spacing: 11) {
       FormLayout {
-        FormRow("Profile:") { LineEdit("Circle Ø2"); Callout(1) }.id("E1")
-        FormRow("Circle Ø:") { LineEdit("2 mm").state(.focused); Callout(7) }.id("E7")
-        FormRow("Path:") { LineEdit("Spline: swoosh", clearButtonEnabled: true); Callout(4) }.id("E4")
+        FormRow("Profile") { LineEdit("Circle (or click a region)", clearButtonEnabled: true); Callout(1) }.id("E1")
+        FormRow("Path") { LineEdit("1 curve", clearButtonEnabled: true); Callout(4) }.id("E4")
       }
       VStack(alignment: .leading, spacing: 5) {
-        HStack(spacing: 6) { Text("Profile along the path:"); Callout(5) }
+        HStack(spacing: 6) { Text("Profile along the path"); Callout(5) }
         RadioButton("Follow the path", checked: true); RadioButton("Keep upright")
       }
       .id("E5")
-      VStack(alignment: .leading, spacing: 5) {
-        HStack(spacing: 6) { Toggle("Follow face", isOn: true); Callout(6) }
-        LineEdit("Outer · 3 faces", clearButtonEnabled: true)
+      FormLayout {
+        FormRow("Circle Ø") { LineEdit("2 mm").state(.focused); Callout(7) }.id("E7")
+        FormRow("Operation") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "Join"); Callout(9) }.id("E9")
       }
-      .id("E6")
-      VStack(alignment: .leading, spacing: 5) {
-        HStack(spacing: 6) { Text("Operation:"); Callout(9) }
-        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "Join")
-      }
-      .id("E9")
       Spacer()
       OkCancel()
     }
@@ -2114,12 +2111,11 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       VStack(alignment: .leading, spacing: 10) {
         Label("Revolve").bold()
         FormLayout {
-          FormRow("Profile:") { LineEdit("1 region") }
-          FormRow("Axis:") { LineEdit("Centre line", clearButtonEnabled: true); Callout(2) }.id("E2")
-          FormRow("Angle:") { LineEdit("360°").state(.focused); Callout(3) }.id("E3")
+          FormRow("Profile") { LineEdit("1 region", clearButtonEnabled: true) }
+          FormRow("Axis") { LineEdit("Centre line"); Callout(2) }.id("E2")
+          FormRow("Angle") { LineEdit("360.00°").state(.focused); Callout(3) }.id("E3")
+          FormRow("Operation") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "Intersect") }
         }
-        Text("Operation:")
-        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "Intersect")
         OkCancel()
       }
       .frame(width: 310)
@@ -2130,11 +2126,10 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       Image("SCR-MODEL-13/loft.svg").resizable().frame(width: 330, height: 230)
       VStack(alignment: .leading, spacing: 10) {
         Label("Loft").bold()
-        Text("Profile:")
-        ListWidget { ListWidgetItem("1  Sketch 2 · circle").selected(); ListWidgetItem("2  Sketch 1 · square") }
-        FormLayout { FormRow("Guide curves:") { LineEdit("None"); Callout(8) }.id("E8") }
-        Text("Operation:")
-        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "New body")
+        FormLayout {
+          FormRow("Profiles") { ListWidget { ListWidgetItem("Sketch 2").selected(); ListWidgetItem("Sketch 1") } }
+          FormRow("Operation") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "New body") }
+        }
         OkCancel()
       }
       .frame(width: 310)
@@ -2145,10 +2140,11 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 **States.**
 
-- missing input: the hint bar asks for the next pick ("Now click the axis").
-- profile crosses the axis: red ghost, "The profile crosses the axis".
-- path too tight: red at the bend, "The path bends more tightly than the profile allows".
-- loft profiles twisted: lines between matching points are shown and can be dragged.
+- missing input: the hint bar asks for the next pick: "Click a closed region to turn" and "Now click the axis" (Revolve), "Click a closed region, or click the path for a round profile" and "Now click the path" (Sweep), "Click a closed region: the first profile" and "Now click the next profile" (Loft); then "Enter adds the step · Esc cancels", for Sweep and Loft "Click more to add them · Enter adds the step · Esc cancels".
+- profile crosses the axis: the ghost, thin lines of the profile turned through the angle, is drawn red, and the hint bar and the panel say "The profile crosses the axis"; Enter adds nothing.
+- path too tight: red at the bend, "The path bends more tightly than the profile allows"; as built only the panel says why the step could not be built, and the step is taken back.
+- loft profiles out of order: a thin line through the middles of the profiles, in order, is drawn, red when it turns back on itself, and the hint bar says "The profiles are out of order · Alt+Up and Alt+Down in the list move them"; matching points are not shown and cannot be dragged yet.
+- added: the panel closes, the new body is selected and "Revolve 1 added" is announced; a step the core cannot build is taken back and the panel says why.
 
 **Elements.**
 
@@ -2156,21 +2152,21 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Profile | picked region | Loft takes two or more, in order, and they can be reordered in a list. |
-| Axis | a sketch line or an edge | Revolve only. |
-| Angle | 360° by default | Revolve only; drag the arrow or type. |
-| Path | connected lines, arcs or splines, or edges | Sweep only. |
-| Profile along the path | Follow the path, or Keep upright | Sweep only. |
-| Follow face | switch with a face picker | Sweep only; keeps the profile on a curved face. |
-| Circle Ø | quick round profile without a sketch | Sweep only. |
-| Guide curves | optional | Loft only. |
-| Operation | New body, Join, Cut, Intersect | as for Extrude. |
+| Profile | picked region | Revolve and Sweep show how many regions are picked (1 region, 2 regions) with a cross that picks nothing; Sweep with none picked reads "Circle (or click a region)"; Loft takes two or more, each a region of its own sketch, in a list in order (named by the sketch, followed by · region 2 when it has several). |
+| Axis | a line of the profile's sketch, often its construction line | Revolve only; shows the line's name ("Line 5"); a straight edge of a body cannot be picked yet. |
+| Angle | 360° by default | Revolve only; typed in a number field from 0.01° to 360° (tooltip "360° makes a whole turn"); the ghost turns as it is typed; no arrow to drag yet. |
+| Path | connected lines, arcs or splines of one sketch | Sweep only; shows "2 curves" with a cross that picks no path; edges of a body cannot be picked yet. |
+| Profile along the path | the words "Profile along the path" above the choices Follow the path (checked) and Keep upright | Sweep only. |
+| Follow face | switch with a face picker | Sweep only; keeps the profile on a curved face; not in the panel yet (the project file and the core have it). |
+| Circle Ø | quick round profile without a sketch, 10 mm by default | Sweep only; shown while no region is picked; while it is typed in, the value shows below it ("= 10 mm"). |
+| Guide curves | optional | Loft only; not in the panel yet (the project file and the core have them). |
+| Operation | a list of New body, Join, Cut, Intersect | as for Extrude. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: R for Revolve outside a sketch; Sweep and Loft on the toolbar or in the search.
+- entry: R for Revolve outside a sketch; Sweep and Loft on the toolbar of a machining project, and in the search and More elsewhere.
 
 ### SCR-MODEL-14 Text, artwork and scales { #scr-model-14 }
 

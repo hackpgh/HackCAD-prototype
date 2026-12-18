@@ -23,7 +23,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
 | R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 
-## Partly implemented (31)
+## Partly implemented (34)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -32,6 +32,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
+| R-FEAT-005 | Revolve a profile | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
+| R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
+| R-FEAT-007 | Blend two or more profiles with a loft | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-006 | Repair a lost or likely reference | 0.10.15 | 0.10.15 | 2026-12-17 | #32 |
@@ -59,7 +62,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-002 | Move the camera | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
 
-## Not started (275)
+## Not started (272)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -194,9 +197,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FAB-002 | Reference bodies stay out of everything that is made | — | 0.2.0 |  |  |
 | R-FAB-003 | Export by process | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
-| R-FEAT-005 | Revolve a profile | — | 0.2.0 |  |  |
-| R-FEAT-006 | Sweep a profile along a path, also on a curved face | — | 0.2.0 |  |  |
-| R-FEAT-007 | Blend two or more profiles with a loft | — | 0.2.0 |  |  |
 | R-FEAT-008 | Compute previews fast against cached results | — | 0.2.0 |  |  |
 | R-FEAT-009 | Show a ghost while dragging or typing | — | 0.2.0 |  |  |
 | R-FEAT-010 | Fillet edges in groups | — | 0.2.0 |  |  |

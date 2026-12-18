@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.12.4 | 2026-12-18 | `REQ.FEAT` | As built (#30): Revolve turns about a line of its sketch or one of its axes (no edge yet); Sweep takes lines, arcs or splines of a sketch as its path and follows a face that starts flat; Loft matches start points itself (no moving them yet) |
 | 0.12.3 | 2026-12-18 | `REQ.SKT` | R-SKT-046 as built (#228): what a closed curve and a taken-over shape count by; TC-3, TC-5 and V1 start where every mark is drawn |
 | 0.12.2 | 2026-12-18 | `REQ.SKT` | R-SKT-047 as built: Shift+click in either list, at most two sketches drawn, the label under the lowest corner with the face in the core's words (#229) |
 | 0.12.1 | 2026-12-17 | `REQ.SKT` | As built (#230): bodies switch in a sketch — C6 and S10 also show the bodies for Pick a new source and a new face for a lost face; TC Givens as built; E13 off has no frame or fill |

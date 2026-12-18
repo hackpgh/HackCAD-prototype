@@ -215,9 +215,9 @@ R-FEAT-001 | requirements | active | 0.3.3 r1 | REQ.FEAT | Extrude a profile and
 R-FEAT-002 | requirements | active | 0.10.35 r1 | REQ.FEAT | Extrude regions with direction, start, taper and operation
 R-FEAT-003 | requirements | active | 0.10.35 r1 | REQ.FEAT | Push or pull a face and record it as a step
 R-FEAT-004 | requirements | active | 0.10.35 r1 | REQ.FEAT | Offer to take the matching regions too
-R-FEAT-005 | requirements | active | 0.2.0 r0 | REQ.FEAT | Revolve a profile
-R-FEAT-006 | requirements | active | 0.2.0 r0 | REQ.FEAT | Sweep a profile along a path, also on a curved face
-R-FEAT-007 | requirements | active | 0.2.0 r0 | REQ.FEAT | Blend two or more profiles with a loft
+R-FEAT-005 | requirements | active | 0.12.4 r1 | REQ.FEAT | Revolve a profile
+R-FEAT-006 | requirements | active | 0.12.4 r1 | REQ.FEAT | Sweep a profile along a path, also on a curved face
+R-FEAT-007 | requirements | active | 0.12.4 r1 | REQ.FEAT | Blend two or more profiles with a loft
 R-FEAT-008 | requirements | active | 0.2.0 r0 | REQ.FEAT | Compute previews fast against cached results
 R-FEAT-009 | requirements | active | 0.2.0 r0 | REQ.FEAT | Show a ghost while dragging or typing
 R-FEAT-010 | requirements | active | 0.2.0 r0 | REQ.FEAT | Fillet edges in groups

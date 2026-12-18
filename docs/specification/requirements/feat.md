@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.10.35
+spec_version: 0.12.4
 status: draft
-updated: 2026-12-17
+updated: 2026-12-18
 page_id: REQ.FEAT
 ---
 
@@ -58,7 +58,7 @@ page_id: REQ.FEAT
 
 **Requires:** R-FEAT-002
 
-**Requirement.** A closed profile is turned around a line by up to 360°. The line can be a sketch line, a straight edge or an axis, and must lie in the plane of the profile. The profile may touch it, which gives a solid middle, but not cross it. New body, Join, Cut and Intersect work as for Extrude; Intersect with a square blank leaves a turned leg square where the profile is wider than the blank. If the sketch has exactly one construction line, it is taken as the axis.
+**Requirement.** A closed profile is turned around a line by up to 360°. The line is a line of the profile's sketch, often a construction line, or one of the sketch's two axes, so it always lies in the plane of the profile; a straight edge of a body cannot be picked yet (as built, #30). The profile may touch it, which gives a solid middle, but not cross it. New body, Join, Cut and Intersect work as for Extrude; Intersect with a square blank leaves a turned leg square where the profile is wider than the blank. If the sketch has exactly one construction line, it is taken as the axis.
 
 **Rationale.** Legs, knobs and bushings need it (SRC-18#p23). The guided version for legs, with stations, is F-WOOD-5 and builds on this step.
 
@@ -70,7 +70,7 @@ page_id: REQ.FEAT
 
 **Requires:** R-FEAT-002
 
-**Requirement.** A closed profile is pushed along a path of connected lines, arcs, splines or edges. It turns with the path or, with Keep upright, keeps its direction. Sharp corners of the path are mitred. With Follow face the path is laid onto a curved face and the faces that join it smoothly, and the profile stays on the surface all the way round, as for the trim on the toaster. A round profile needs only a diameter. If the path bends too tightly for the profile, or leaves the face, the place is shown and nothing is built. New body, Join, Cut and Intersect work as for Extrude.
+**Requirement.** A closed profile is pushed along a path of connected lines, arcs or splines of a sketch; edges of a body cannot be picked as the path yet (as built, #30). It turns with the path or, with Keep upright, keeps its direction. Sharp corners of the path are mitred. With Follow face the path is laid like a sticker onto a flat face and the flat or round faces that join it smoothly, and the profile stays on the surface all the way round, as for the trim on the toaster. A round profile needs only a diameter. If the path bends too tightly for the profile, or leaves the face, the place is shown and nothing is built. New body, Join, Cut and Intersect work as for Extrude. As built (#30) Follow face is in the project file and the core; the Sweep panel does not offer it yet.
 
 **Rationale.** A flat sketch cannot run round a corner, which is why the tutorial needs Follow face (SRC-24#p10, SRC-18#p33).
 
@@ -82,7 +82,7 @@ page_id: REQ.FEAT
 
 **Requires:** R-FEAT-002
 
-**Requirement.** A loft blends two or more closed profiles on different planes into one solid, in the order of the list. Each profile appears exactly in the result. HackCAD chooses matching points so that the shape does not twist; the member can drag them. Optional guide curves shape the sides and must touch every profile. Two neighbouring profiles in one plane, a guide that misses, or a shape that crosses itself are refused. The list can be reordered from the keyboard. New body, Join, Cut and Intersect work as for Extrude.
+**Requirement.** A loft blends two or more closed profiles on different planes into one solid, in the order of the list. Each profile appears exactly in the result. HackCAD chooses matching points so that the shape does not twist; the member cannot move them yet (as built, #30). Optional guide curves shape the sides and must touch every profile. Two neighbouring profiles in one plane, a guide that misses, or a shape that crosses itself are refused. The list can be reordered from the keyboard (Alt+Up and Alt+Down). As built (#30) guide curves are in the project file and the core; the Loft panel does not offer them yet. New body, Join, Cut and Intersect work as for Extrude.
 
 **Rationale.** Adapters and ergonomic shapes need it (SRC-18#p23).
 
@@ -441,8 +441,10 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.4 | 2026-12-18 | as built (#30): Revolve turns about a line of its sketch or one of the sketch's axes, not an edge; Sweep follows curves of one sketch, not edges, and Follow face starts on a flat face; a loft's matches cannot be moved; the Revolve, Sweep and Loft panels as built (no angle arrow, Follow face or guide curves in the panel, Operation as a list, hints and the loft order line); pictures of the three tools |
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |

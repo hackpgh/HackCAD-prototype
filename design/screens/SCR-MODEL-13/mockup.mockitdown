@@ -20,25 +20,18 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
     Label("Sweep").bold().padding(.horizontal, 6)
     VBoxLayout(spacing: 11) {
       FormLayout {
-        FormRow("Profile:") { LineEdit("Circle Ø2"); Callout(1) }.id("E1")
-        FormRow("Circle Ø:") { LineEdit("2 mm").state(.focused); Callout(7) }.id("E7")
-        FormRow("Path:") { LineEdit("Spline: swoosh", clearButtonEnabled: true); Callout(4) }.id("E4")
+        FormRow("Profile") { LineEdit("Circle (or click a region)", clearButtonEnabled: true); Callout(1) }.id("E1")
+        FormRow("Path") { LineEdit("1 curve", clearButtonEnabled: true); Callout(4) }.id("E4")
       }
       VStack(alignment: .leading, spacing: 5) {
-        HStack(spacing: 6) { Text("Profile along the path:"); Callout(5) }
+        HStack(spacing: 6) { Text("Profile along the path"); Callout(5) }
         RadioButton("Follow the path", checked: true); RadioButton("Keep upright")
       }
       .id("E5")
-      VStack(alignment: .leading, spacing: 5) {
-        HStack(spacing: 6) { Toggle("Follow face", isOn: true); Callout(6) }
-        LineEdit("Outer · 3 faces", clearButtonEnabled: true)
+      FormLayout {
+        FormRow("Circle Ø") { LineEdit("2 mm").state(.focused); Callout(7) }.id("E7")
+        FormRow("Operation") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "Join"); Callout(9) }.id("E9")
       }
-      .id("E6")
-      VStack(alignment: .leading, spacing: 5) {
-        HStack(spacing: 6) { Text("Operation:"); Callout(9) }
-        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "Join")
-      }
-      .id("E9")
       Spacer()
       OkCancel()
     }
@@ -54,12 +47,11 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       VStack(alignment: .leading, spacing: 10) {
         Label("Revolve").bold()
         FormLayout {
-          FormRow("Profile:") { LineEdit("1 region") }
-          FormRow("Axis:") { LineEdit("Centre line", clearButtonEnabled: true); Callout(2) }.id("E2")
-          FormRow("Angle:") { LineEdit("360°").state(.focused); Callout(3) }.id("E3")
+          FormRow("Profile") { LineEdit("1 region", clearButtonEnabled: true) }
+          FormRow("Axis") { LineEdit("Centre line"); Callout(2) }.id("E2")
+          FormRow("Angle") { LineEdit("360.00°").state(.focused); Callout(3) }.id("E3")
+          FormRow("Operation") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "Intersect") }
         }
-        Text("Operation:")
-        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "Intersect")
         OkCancel()
       }
       .frame(width: 310)
@@ -70,11 +62,10 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       Image("SCR-MODEL-13/loft.svg").resizable().frame(width: 330, height: 230)
       VStack(alignment: .leading, spacing: 10) {
         Label("Loft").bold()
-        Text("Profile:")
-        ListWidget { ListWidgetItem("1  Sketch 2 · circle").selected(); ListWidgetItem("2  Sketch 1 · square") }
-        FormLayout { FormRow("Guide curves:") { LineEdit("None"); Callout(8) }.id("E8") }
-        Text("Operation:")
-        SegmentedControl(items: ["New body", "Join", "Cut", "Intersect"], selection: "New body")
+        FormLayout {
+          FormRow("Profiles") { ListWidget { ListWidgetItem("Sketch 2").selected(); ListWidgetItem("Sketch 1") } }
+          FormRow("Operation") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "New body") }
+        }
         OkCancel()
       }
       .frame(width: 310)

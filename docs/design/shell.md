@@ -1322,6 +1322,8 @@ The headers of open groups also stay on the bar when none of their tools fits, b
 
 **Readable tool names (SRC-34).** The tool names were too small and too pale: macOS gives tool buttons a font of 10 pt, not the standard 13 pt of other controls, and most names showed in the pale grey of disabled buttons when nothing was selected, which is hard to read on a laptop. A4 holds them to the sizes and the contrast of UXR-SHELL-004.
 
+**Pictures of the tools.** Each tool has its picture in this folder, drawn on the 56 x 40 sheet that the app draws them from (`tool-extrude.svg` and so on). Revolve (a turned leg with an arrow round its axis), Sweep (a bent pipe along its path) and Loft (a circle blended into a square) were added as built (#30).
+
 **Mockup.**
 
 ```mockitdown

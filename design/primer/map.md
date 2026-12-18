@@ -134,7 +134,7 @@ SCR-MODEL-09 | screens | active | 0.4.0 r1 | - | Fit
 SCR-MODEL-10 | screens | active | 0.4.0 r1 | - | Split, Lip and Two-part enclosure
 SCR-MODEL-11 | screens | active | 0.4.0 r1 | - | Pattern, Mirror and Combine
 SCR-MODEL-12 | screens | active | 0.4.0 r1 | - | Edge profile
-SCR-MODEL-13 | screens | active | 0.4.0 r1 | - | Revolve, Sweep and Loft
+SCR-MODEL-13 | screens | active | 0.10.7 r3 | - | Revolve, Sweep and Loft
 SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | 0.4.0 r1 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
@@ -149,7 +149,7 @@ SCR-SHELL-01 | screens | active | 0.4.6 r2 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.8.13 r7 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.8.3 r3 | - | Status bar
-SCR-SHELL-05 | screens | active | 0.10.3 r6 | - | Toolbar: tool-set switcher and pictures
+SCR-SHELL-05 | screens | active | 0.10.6 r7 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.8.8 r9 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block

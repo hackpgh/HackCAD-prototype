@@ -30,6 +30,12 @@ flowchart TD
 |---|---|
 | `kernel/kernel.h` | All that the rest of HackCAD sees of the adapter: own types, no Open CASCADE |
 | `kernel/extrude.cpp` | Outlines to faces to a solid, and the checks of the outlines |
+| `kernel/outline.cpp` | Flat outlines as Open CASCADE wires and faces, shared by extrude, revolve, sweep and loft |
+| `kernel/revolve.cpp` | A profile turned about an axis, and the faces each piece of it made ([Revolve, sweep and loft](#revolve-sweep-and-loft)) |
+| `kernel/path.cpp` | Paths: connected lines, arcs and splines joined into one chain, in any order |
+| `kernel/sweep.cpp` | A profile, or a circle of a diameter, moved along a path, following it or kept upright |
+| `kernel/follow.cpp` | A path laid onto a flat face and the flat or round faces that join it smoothly, as a sticker is put on |
+| `kernel/loft.cpp` | A solid through profiles in order, with guide curves |
 | `kernel/solid.cpp` | Box, join, cut, intersect, measuring, and the check of every shape that leaves the adapter |
 | `kernel/tessellate.cpp` | Solid to triangles and edge lines |
 | `kernel/face.cpp` | Origin and axes of a flat face, and the plane that touches a curved one |
@@ -63,6 +69,12 @@ is not closed.
 | `empty_result` | A cut or intersection leaves nothing |
 | `kernel_failure` | Open CASCADE failed or made a faulty shape, also with the wider tolerances |
 | `out_of_memory` | There was not enough memory |
+| `profile_crosses_axis` | A revolved profile lies on both sides of its axis (touching the axis is fine) |
+| `axis_not_in_plane` | The axis of a revolve does not lie in the plane of its profile |
+| `path_too_tight` | A path bends more tightly than the profile reaches across it; the failure says where, in mm along the path |
+| `path_leaves_face` | A path laid onto a face runs off it; the failure says where, in mm along the path |
+| `guide_misses_profile` | A guide curve of a loft passes a profile at more than 0.01 mm |
+| `same_plane` | Two neighbouring profiles of a loft lie in one plane |
 
 Open CASCADE's check accepts outlines that touch at a corner or run back over themselves, so `corners_touch()` and
 `folds_back()` look for those first.
@@ -92,6 +104,26 @@ The header is also compiled as C11, by `tests/core/hc_contract.c`. That is why t
 wide and high the face is along its axes. `tangent_plane()` gives the plane that touches a curved face at the point nearest to a given one. Both take the number of the
 face, so a caller first finds the number that belongs to a [name](naming.md).
 
+## Revolve, sweep and loft
+
+Built with issue #30 (R-FEAT-005 to R-FEAT-007). The three take the outlines of [sketch](sketches.md) regions as
+extrude does (`outline.cpp`) and give a solid and a history, so the [names](naming.md) of their faces come from the
+pieces of the profile, its ends and the path.
+
+- **Revolve** turns the profile by `BRepPrimAPI_MakeRevol`. For a full turn Open CASCADE does not report the face that
+  a piece touching the axis at one end made (it does for the other pieces), so `swept_by()` finds it as the face through
+  the middle of that piece. A piece lying on the axis makes no face.
+- **Sweep** moves the profile with `BRepOffsetAPI_MakePipeShell`: following the path (corrected Frenet) or kept upright
+  (a fixed direction), with sharp corners mitred. Before it, the profile's reach across the path is compared with the
+  radius of each bend (`path_too_tight`). On a followed face the path is first laid onto the faces (`follow.cpp`), and
+  a second wire along their normals keeps the profile upright to them (falling back to following the path when that
+  fails); there the kernel may leave the ends open, so `capped()` closes them with flat
+  faces from the open outlines.
+- **Loft** goes through the profiles with `BRepOffsetAPI_ThruSections`, its own `CheckCompatibility` matching the start points
+  of the profiles for the least twist. A guide
+  curve is honoured by lofting each neighbouring pair through 8 extra sections taken from the plain loft and widened to
+  touch the guides (`guided_section()`).
+
 ## Known limits
 
 - **Mesh tolerances on leaning or cut round faces.** In a trial with 1,500 random solids, all 375 cylinders extruded
@@ -102,5 +134,8 @@ face, so a caller first finds the number that belongs to a [name](naming.md).
   cut each other, in 300 random pairs. The surface area uses the plain method and was not compared there.
 - **Speed.** An outline of 1,000 straight pieces takes 0.2 s to extrude, one of 4,000 takes 1.7 s (Apple silicon): the check
   for crossings compares every pair.
+- **Revolve, sweep and loft:** no edge of a body as an axis or a path yet; a followed face must start flat. Laying a
+  path onto faces is the slow part: the test that follows a face round a corner takes about 1 s, the loft with a guide
+  0.3 s, every other revolve, sweep and loft test 0.02 to 0.07 s (Apple silicon, `ctest`).
 - **Not there yet:** the history of faces through an operation (A-KERN-1 P6).
 - The memory checks cover HackCAD's code, not the inside of Open CASCADE.

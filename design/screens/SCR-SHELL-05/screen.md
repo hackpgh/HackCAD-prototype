@@ -2,15 +2,15 @@
 id: SCR-SHELL-05
 title: "Toolbar: tool-set switcher and pictures"
 status: active
-version: 0.10.3
-rev: 6
+version: 0.10.6
+rev: 7
 maturity: draft
 area: SHELL
 serves: [F-TYPE-3 (E1 E2 E7 S4 S5 I2 I3 I6 I7 A3), F-TYPE-5 (E3 E4 E5 E6 S2 S3 I4 I5), F-APP-5 (A4)]
 satisfies: [F-TYPE-3.AC2, F-TYPE-3.AC4, F-TYPE-3.AC6, F-TYPE-5.AC1, F-TYPE-5.AC2, F-TYPE-5.AC3, F-APP-5.AC7]
 over: SCR-SHELL-02
 source: [SRC-16#p33, SRC-16#p8, SRC-28#p21, SRC-28#p22, SRC-15#p23, SRC-15#p33, SRC-34]
-hash: 68d6a8f10a9e
+hash: 4ae81c9236a2
 pins: [definition@0.5.0]
 refs: [SCR-SHELL-02, UXR-SHELL-004]
 ---
