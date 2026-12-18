@@ -7,9 +7,11 @@
 
 #include "core/commands.h"
 #include "core/json.h"
+#include "core/model.h"
 #include "core/sketch/curves.h"
 #include "core/sketch/sketch.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -49,5 +51,20 @@ inline json::Value pair(sketch::Vec at) { return {json::Array{{at.x}, {at.y}}}; 
 
 /** The answer of a view that cannot be given, with the reason. */
 inline json::Value problem(std::string text) { return {json::Object{{"problem", {std::move(text)}}}}; }
+
+/** A sketch of a model and the part it is in. */
+struct FoundSketch {
+    std::shared_ptr<const Feature> feature; ///< Null when the model has no sketch with the ID.
+    std::shared_ptr<const Part> part;       ///< Null with it.
+};
+
+/** The sketch with an ID, in any part; nothing found when there is none, or when the feature with the ID is no sketch. */
+inline FoundSketch find_sketch(const Model &model, std::string_view id) {
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features)
+            if (feature->id == id && feature->type == "sketch")
+                return {feature, part};
+    return {nullptr, nullptr};
+}
 
 } // namespace core::sketch_args

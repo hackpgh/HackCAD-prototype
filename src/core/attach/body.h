@@ -15,6 +15,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 namespace core::attach {
@@ -67,5 +68,18 @@ Bodies bodies_of(const Model &model);
 
 /** The part that has a feature; null when there is none. */
 const Part *part_of(const Model &model, std::string_view feature);
+
+/** A face of a body that someone clicked, with the shape of the body and the name of the face. */
+struct ClickedFace {
+    kernel::Shape shape;
+    std::uint32_t face = 0; ///< Its number, the first face being 1.
+    PartName name;
+};
+
+/**
+ * The face with a number of a body, as views that are given a click read it; why not, in words for people, when there
+ * is no such body, it has no shape, it has no such face, or its face has no name by which it would be found again.
+ */
+std::variant<ClickedFace, std::string> clicked_face(const Model &model, const std::string &body, double number);
 
 } // namespace core::attach

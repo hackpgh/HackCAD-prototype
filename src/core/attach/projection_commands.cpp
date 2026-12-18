@@ -2,6 +2,7 @@
 
 #include "core/attach/projection.h"
 #include "core/attach/views.h"
+#include "core/command_support.h"
 #include "core/sketch/args.h"
 #include "core/sketch/views.h"
 
@@ -14,10 +15,7 @@
 namespace core::attach {
 namespace {
 
-using sketch_args::Changed;
-using sketch_args::Outcome;
-using sketch_args::problem;
-using sketch_args::text;
+using namespace command_support;
 
 const char *const FROM_THIS_SKETCH = "This edge is built from this sketch";
 

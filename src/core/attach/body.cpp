@@ -8,6 +8,7 @@
 #include "core/naming/stored.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -15,6 +16,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace core::attach {
@@ -102,6 +104,22 @@ const Part *part_of(const Model &model, std::string_view feature) {
             if (one->id == feature)
                 return part.get();
     return nullptr;
+}
+
+std::variant<ClickedFace, std::string> clicked_face(const Model &model, const std::string &body, double number) {
+    const auto made = shape(model, body);
+    if (!made)
+        return "There is no body " + body + ".";
+    if (!*made)
+        return made->failure().reason;
+    if (number != std::floor(number) || number < 1 || number > kernel::face_count(**made))
+        return std::string("The body has no such face.");
+    const auto face = static_cast<std::uint32_t>(number);
+    const auto named = bodies_of(model)(body);
+    auto name = named ? named->name_of(kernel::Part::face, face, body) : std::nullopt;
+    if (!name)
+        return std::string("HackCAD cannot keep track of this face yet.");
+    return ClickedFace{**made, face, std::move(*name)};
 }
 
 } // namespace core::attach

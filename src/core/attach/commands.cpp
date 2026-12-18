@@ -4,8 +4,8 @@
 #include "core/attach/body.h"
 #include "core/attach/named_features.h"
 #include "core/attach/projection_commands.h"
+#include "core/command_support.h"
 #include "core/project_commands.h"
-#include "core/sketch/args.h"
 #include "core/sketch/sketch.h"
 #include "core/sketch/solver.h"
 
@@ -19,14 +19,8 @@
 namespace core::attach {
 namespace {
 
-using project_commands::append;
-using project_commands::next_number;
+using namespace command_support;
 using project_commands::replace;
-using project_commands::take_params;
-using project_commands::with_feature;
-using project_commands::with_part;
-using sketch_args::Outcome;
-using sketch_args::text;
 
 /** What is wrong with what a sketch is to be attached to, in the arguments of a command. */
 std::optional<Refusal> attachment_problem(const Model &model, const json::Value &args) {

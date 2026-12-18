@@ -4,10 +4,8 @@
  */
 #include "core/features/shape_commands.h"
 
-#include "core/eval/steps.h"
+#include "core/command_support.h"
 #include "core/params/commands.h"
-#include "core/project_commands.h"
-#include "core/sketch/args.h"
 
 #include <cstddef>
 #include <memory>
@@ -19,23 +17,7 @@
 namespace core::shape_commands {
 namespace {
 
-using project_commands::append;
-using project_commands::next_number;
-using project_commands::take_params;
-using project_commands::with_feature;
-using project_commands::with_part;
-using sketch_args::Outcome;
-using sketch_args::text;
-
-/** Whether a feature of the model is a sketch. */
-bool is_sketch(const Model &model, const json::Value *id) {
-    const auto *wanted = id ? id->as<std::string>() : nullptr;
-    for (const auto &part : model.parts)
-        for (const auto &feature : part->features)
-            if (wanted && feature->id == *wanted && feature->type == "sketch")
-                return true;
-    return false;
-}
+using namespace command_support;
 
 /** A setting of the feature; null when it has none. */
 const json::Value *param(const json::Object &params, const char *name) {
@@ -81,7 +63,7 @@ Outcome add(const Model &before, const json::Value &args, const std::string &typ
         Feature feature{type + "-" + number, type, called + " " + number, {}};
         result.name = feature.name;
         take_params(feature.params, args, "part");
-        const auto &how = eval::registry().at(type);
+        const auto &how = step_type(type);
         refusal = params::take_formulas(result.model, text(args, "part"), feature, args, how.sizes, how.either_way);
         if (!refusal)
             refusal = refused(result.model, type, feature.params);
@@ -92,14 +74,9 @@ Outcome add(const Model &before, const json::Value &args, const std::string &typ
 
 /** Changes the settings of a step of a type that are given. */
 Outcome edit(const Model &before, const json::Value &args, const std::string &type) {
-    std::string in;
-    for (const auto &part : before.parts)
-        for (const auto &feature : part->features)
-            if (feature->id == text(args, "feature")) {
-                if (feature->type != type)
-                    return Refusal{"`args.feature` is not a " + type + ": " + feature->id};
-                in = part->id;
-            }
+    if (auto refused = not_of_type(before, text(args, "feature"), type, "a " + type))
+        return *refused;
+    const auto in = part_id_of(before, text(args, "feature"));
     std::optional<Refusal> refusal;
     auto outcome = with_feature(before, text(args, "feature"), [&](Applied &result, auto &features, std::size_t i) {
         Feature feature = *features[i];
@@ -111,7 +88,7 @@ Outcome edit(const Model &before, const json::Value &args, const std::string &ty
             feature.params.erase("diameter");
             feature.formulas.erase("diameter");
         }
-        const auto &how = eval::registry().at(type);
+        const auto &how = step_type(type);
         refusal = params::take_formulas(result.model, in, feature, args, how.sizes, how.either_way);
         if (!refusal)
             refusal = refused(result.model, type, feature.params);

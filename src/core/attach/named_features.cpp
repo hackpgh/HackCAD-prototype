@@ -6,6 +6,7 @@
 
 #include "core/attach/attachment.h"
 #include "core/attach/projection.h"
+#include "core/command_support.h"
 #include "core/eval/plan.h"
 #include "core/sketch/args.h"
 #include "core/sketch/edit.h"
@@ -23,10 +24,7 @@
 namespace core::attach {
 namespace {
 
-using sketch_args::Changed;
-using sketch_args::Outcome;
-using sketch_args::problem;
-using sketch_args::text;
+using namespace command_support;
 
 /** Types whose steps are always listed, whatever they are called (C2). */
 bool is_always_named(std::string_view type) { return type == "hole" || type == "slot" || type == "pattern"; }
