@@ -4,6 +4,8 @@
 
 **Notes for the builder.** The selection holds items of bodies only; a sketch has to become an item of the selection, so the tree, the Sketches tab and the view agree (R-VIEW-003 C7).
 
+**As built (#229).** A sketch in the selection is an item of kind body with the sketch's ID, as the model tree made it already; the view keeps it through a rebuild. The drawing is a layer of the view (`SketchInPlace`), not part of the scene: the plane, the fills, the curves and the three arrows are drawn depth-tested, and the same lines again in dashes at half strength over everything, so where nothing hides them the dashes lie on the solid lines. Each sketch takes 11 of the renderer's 24 layers, so at most two selected sketches are drawn at a time. The face in the label is named in the core's words (`naming::words`), such as "Side 1" or "Top face"; the model tree does not name faces. Sketches still cannot be picked in the view.
+
 **Verification.** A sketch on the side face of a box is selected from the model tree and from the Sketches tab; the drawn rectangle, curves, arrows and label are read from the view, the camera is compared before and after, and the normal arrow is compared with the direction of an extrude of the sketch.
 
 - TC-1 (Qt Test): Select a sketch from the tree and the Sketches tab.

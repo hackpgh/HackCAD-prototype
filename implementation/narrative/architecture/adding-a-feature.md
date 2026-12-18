@@ -125,6 +125,12 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
    (`setShowsBodies()`) are then neither drawn, hovered nor picked, and the model is kept and rebuilt behind them. Code that has to know the whole model
    (the middle of it, fitting) reads the view's own scene, not `scene()`. A tool that picks from what is hidden turns it back on while it is on
    (`SketchPart::showBodies()`).
+   What is shown *in addition*, and has no body, does not go through `scene()`: a selected sketch (#229) is drawn by a `ViewLayer`
+   (`SketchInPlace`, rank `SketchInPlace`) that adds `render::Layer`s and `render::Label`s to the picture in `draw()`. Such a layer
+   counts its layers against `render::LAYERS` (24 in all) and draws no more than fit. An item of the selection that is not a body
+   (a sketch is `Kind::body` with the sketch's ID) must be kept by `Viewport`'s `bodiesChanged` handler, which otherwise drops what
+   the new scene does not hold (`isSketch()` there). The model tree and the Sketches tab mark the one selection in both lists
+   (`ModelTree::showSelection()`).
    A choice that follows another until the member makes it (pictures follow guided mode) reads `m_profile.value(NAME, other)` and always stores what was
    chosen: `ProfileStore::value()` gives the fallback also when the stored value has another type, so a fallback of `QJsonValue::Undefined` never sees one.
    A test that reads which children of a scroll area are in sight sends the posted `LayoutRequest` first (`Timeline::settle()`): the area sizes its widget
@@ -150,3 +156,4 @@ A feature in the document is a `core::Feature` with a `type` and `params` (`src/
 | 10 | 2026-12-17 | As built (#33), from the step pictures and Split view: a C function for a mesh named by a view, a module's views read apart, a mode that adds an action and Esc, a choice of the member that follows another, a scroll area in tests |
 | 11 | 2026-12-17 | As built (#38), from the picture toolbar: a new tool needs a `brief` and a picture, or it stays in the waiting list of `picture_toolbar_test` |
 | 12 | 2026-12-17 | As built (#230), from the bodies switch: a switch that leaves something out of the view hides it in `Viewport::scene()`, and a tool that picks from it shows it again |
+| 13 | 2026-12-18 | As built (#229), from the sketch in place: something without a body that is shown in addition is a `ViewLayer`, not part of `scene()`; the layer budget; a selection item that is not a body survives a rebuild |

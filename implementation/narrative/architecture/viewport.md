@@ -46,6 +46,7 @@ flowchart TD
 | `src/shell/view_cube.h` | `ViewCube`, SCR-SHELL-06.E1 |
 | `src/shell/axis_widget.h` | `AxisWidget`: the ring with the balls, SCR-SHELL-06.E7 |
 | `src/shell/bodies_button.h` | `BodiesButton`: the switch that hides the bodies in an open sketch, SCR-SKETCH-01.E13 |
+| `src/shell/sketch_in_place.h` | `SketchInPlace`: [a selected sketch drawn where it lies](#a-selected-sketch), SCR-MODEL-01.E7, S5 and I4 (R-SKT-047) |
 | `src/shell/picture_button.h` | `PictureButton`: a button with a drawn picture beside its words, for "Finish sketch" |
 | `src/shell/view_modes.h` | `ViewModes`: what the buttons Pan and Orbit do, which of them is on, and the pointer for orbiting; SCR-SHELL-06.E9 and E10 |
 | `src/shell/selection.h` | `Selection`: what is selected, the same for the view, the tree, the timeline and every workspace |
@@ -239,7 +240,8 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 | `SketchPicks` | Selecting and dragging shapes | The left button on a shape while no tool is on; Delete for points of splines |
 | `Sketch` | `SketchMode`: the open sketch | Nothing; it draws the shapes and the grid |
 | `SketchPlacement` | [Where a sketch lies](sketches.md#choosing-a-place) | A click that says where a sketch lies, while one is asked for; it lights the face or plane under the pointer below the shapes |
-| `BottomView` | [The view from below](#the-view-from-below) | Nothing; it is the lowest, so a sketch is drawn over its ghosts |
+| `BottomView` | [The view from below](#the-view-from-below) | Nothing; a sketch is drawn over its ghosts |
+| `SketchInPlace` | [A selected sketch](#a-selected-sketch), while no sketch is open | Nothing; it is the lowest |
 | | The view itself | Everything else: the corner, the camera, and selecting in the model |
 
 `Viewport::event()` gives an event to `ViewLayers::take()` before it looks at it itself. The table says who is first; this is what happens with each event:
@@ -264,6 +266,26 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 - **Esc and Enter** are shortcuts and not a matter of the layers. Esc ends the mode, then a panel over the view, then asks `SketchMode::escape()`; Enter in the view asks `SketchMode::enter()`.
 
 A further tool needs a class with the functions it uses, its name at its place in `Rank`, and one `addLayer()`. A tool of the sketch is a member of `SketchHelpers`. `SketchValues` and the parameters panel only follow the size of the view, so they are not layers and keep an event filter for that.
+
+## A selected sketch
+
+A sketch chosen in the model tree or on its card in the Sketches tab (Shift+click adds it or takes it out, in either list) is an item of the selection,
+of kind body with the sketch's ID. `SketchInPlace` draws each selected sketch while no sketch is open (R-SKT-047), from `readSketch()`, kept until the project,
+its features, bodies or units change:
+
+- **The plane**: a rectangle along the sketch's axes, 15 % of the larger side of its shapes beyond them, or 100 × 100 mm about the origin for an empty
+  sketch (`render::ORIGIN_PLANES`); the plane colour at 12 % with a 1 px border. Construction lines do not count.
+- **The shapes**: the curves 2 px wide in the accent colour, the closed regions (`regionFills()` of `sketch_canvas`) at 15 %.
+- **The arrows**: X red, Y green, the normal blue, each 40 units of the view long at the depth of the origin, with a head of 8; they are made again
+  when the size of a unit changes.
+- **Hidden parts**: the same lines again in dashes of 6 with gaps of 4, at half strength and drawn over everything (`over`), so where a body is in front
+  only the dashes show, and elsewhere they lie on the solid lines.
+- **The label**: the sketch's name and what it lies on, the face in the core's words (`face_words` of the view `sketch`, from `naming::words`), centred 4 units under the
+  corner lowest in the view, above it where there is no room, kept inside the view. It is a picture in the frame (`render::Label`); a hidden `QLabel`
+  named `SCR-MODEL-01.E7` with the same text, where the picture is, is for screen readers and tests.
+
+A sketch takes 11 of the renderer's 24 layers (one fewer with no closed region), so at most two are drawn at a time. The camera does not move. A sketch
+whose face is lost is drawn where it last lay, labelled "· lost its face".
 
 ## Selecting
 
@@ -307,6 +329,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `view_layer_test` | Nothing. The rules of the [layers](#layers): order, keeping a press, and either side deleted first |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_bodies_test` | A graphics device, no display. The bodies hidden in a sketch (R-SKT-048); a second time at 200 % |
+| `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5); all but TC-1 a second time at 200 % |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
 
 Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
@@ -328,4 +351,5 @@ Without a device the programs that need one are reported as skipped, with the re
 - A-UI-1.K2: meshes are made on the [thread of the core](rebuilding.md), but copied and given to the graphics card on that of the window. A very large body still holds it up for that long.
 - The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. How the names of faces work is on [Names of faces and edges](naming.md).
 - Two bodies with a common face flicker or show either one, because nothing joins them.
+- R-SKT-047: at most two selected sketches are drawn in place at a time (the renderer's 24 layers); a sketch cannot be picked in the view yet, only in the model tree and the Sketches tab.
 - Not built: display modes, looks, and stepping through faces with the arrow keys (SCR-SHELL-06.E3, E6 and A1).

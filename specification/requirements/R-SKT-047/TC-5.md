@@ -10,4 +10,4 @@ Framework: Qt Test.
 
 **When** each is selected in turn.
 
-**Then** Sketch 2's label names it and its face as the model tree names that face, such as "Sketch 2 · on Right face of Extrude 1", beside the rectangle's corner nearest the bottom of the view; Sketch 5 is drawn where its face was, labelled "Sketch 5 · lost its face".
+**Then** Sketch 2's label names it and its face in the core's words for that face, such as "Sketch 2 · on Side 1 of Extrude 1", centred under the rectangle's corner nearest the bottom of the view; Sketch 5 is drawn where its face was, labelled "Sketch 5 · lost its face".
