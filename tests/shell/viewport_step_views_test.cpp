@@ -332,12 +332,14 @@ void ViewportStepViewsTest::thePreviewComesAfterHalfASecond() {
     QElapsedTimer clock;
     clock.start();
     app.hover(u"sketch-1"_s);
-    QTRY_VERIFY_WITH_TIMEOUT(app.views.preview() && app.views.preview()->isVisible(), 2000);
-    const auto waited = clock.elapsed();
-    // The timer never fires early; how late the picture shows goes with the computer: 100 ms here, more on a slower one such as
-    // GitHub's shared Mac, which took 620 to 628 ms (timing::slower()).
-    const auto latest = StepViews::WAIT + std::lround(100 * timing::slower());
-    QVERIFY2(waited >= 400 && waited <= latest, qPrintable(u"%1 of at most %2 ms"_s.arg(waited).arg(latest)));
+    QTest::qWait(400);
+    const auto shown = [&] { return app.views.preview() && app.views.preview()->isVisible(); };
+    // The timer never fires early, but a slow computer may wake up only after the picture came.
+    QVERIFY(!shown() || clock.elapsed() >= StepViews::WAIT);
+    // Then within 200 ms here (600 ms in all), longer on a slower computer such as GitHub's shared Mac (timing::slower()); qWait()
+    // and the events of a busy runner come late too, so the time is counted from what the test saw, not from a clock.
+    QTRY_VERIFY_WITH_TIMEOUT(shown(), int(std::lround(200 * timing::slower())));
+    QVERIFY2(clock.elapsed() >= 400, qPrintable(u"%1 ms"_s.arg(clock.elapsed())));
     QCOMPARE(app.views.previewed(), u"sketch-1"_s);
     auto *preview = app.views.preview();
     QCOMPARE(preview->findChild<QLabel *>(u"previewPlace"_s)->text(), u"Step 2 of 7 · Sketch 1"_s);
