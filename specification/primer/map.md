@@ -220,9 +220,9 @@ R-FEAT-006 | requirements | active | 0.12.4 r1 | REQ.FEAT | Sweep a profile alon
 R-FEAT-007 | requirements | active | 0.12.4 r1 | REQ.FEAT | Blend two or more profiles with a loft
 R-FEAT-008 | requirements | active | 0.2.0 r0 | REQ.FEAT | Compute previews fast against cached results
 R-FEAT-009 | requirements | active | 0.2.0 r0 | REQ.FEAT | Show a ghost while dragging or typing
-R-FEAT-010 | requirements | active | 0.2.0 r0 | REQ.FEAT | Fillet edges in groups
-R-FEAT-011 | requirements | active | 0.2.0 r0 | REQ.FEAT | Chamfer by distance, two distances or angle
-R-FEAT-012 | requirements | active | 0.2.0 r0 | REQ.FEAT | Blend corners smoothly
+R-FEAT-010 | requirements | active | 0.14.4 r1 | REQ.FEAT | Fillet edges in groups
+R-FEAT-011 | requirements | active | 0.14.4 r1 | REQ.FEAT | Chamfer by distance, two distances or angle
+R-FEAT-012 | requirements | active | 0.14.4 r1 | REQ.FEAT | Blend corners smoothly
 R-FEAT-013 | requirements | active | 0.2.0 r0 | REQ.FEAT | Hollow a body
 R-FEAT-014 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make a shell with two layers
 R-FEAT-015 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add draft to faces

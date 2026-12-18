@@ -16,7 +16,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       HStack(spacing: 6) {
         VStack(alignment: .leading, spacing: 7) {
           HStack(spacing: 6) { Circle().fill(.blue).frame(width: 10, height: 10); Text("A · 8 edges ·").bold().frame(width: 78); LineEdit("r_top = 12").state(.focused).frame(width: 104) }
-          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "B", "Parameter"], currentText: "—").frame(width: 104) }
+          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "B"], currentText: "—").frame(width: 104) }
         }
         .padding(7).border(.blue, width: 2).cornerRadius(3).id("E1")
         Callout(1)
@@ -24,7 +24,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       HStack(spacing: 6) {
         VStack(alignment: .leading, spacing: 7) {
           HStack(spacing: 6) { Circle().fill(.green).frame(width: 10, height: 10); Text("B · 4 edges ·").frame(width: 78); LineEdit("= A").disabled().frame(width: 104) }
-          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "A", "Parameter"], currentText: "A").frame(width: 104) }.id("E3")
+          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "A"], currentText: "A").frame(width: 104) }.id("E3")
         }
         .padding(7).border(.separator).cornerRadius(3)
         Callout(3)

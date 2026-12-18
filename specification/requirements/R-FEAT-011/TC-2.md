@@ -11,3 +11,5 @@ GoogleTest.
 **When** the lower edge is bevelled with 11 mm and 45°.
 
 **Then** the new face makes 45.0° (± 0.01°) with the horizontal.
+
+Test: `fillet_test` `chamfer.the_label_tab_slopes_at_the_angle`.

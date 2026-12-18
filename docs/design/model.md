@@ -1275,7 +1275,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       HStack(spacing: 6) {
         VStack(alignment: .leading, spacing: 7) {
           HStack(spacing: 6) { Circle().fill(.blue).frame(width: 10, height: 10); Text("A · 8 edges ·").bold().frame(width: 78); LineEdit("r_top = 12").state(.focused).frame(width: 104) }
-          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "B", "Parameter"], currentText: "—").frame(width: 104) }
+          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "B"], currentText: "—").frame(width: 104) }
         }
         .padding(7).border(.blue, width: 2).cornerRadius(3).id("E1")
         Callout(1)
@@ -1283,7 +1283,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
       HStack(spacing: 6) {
         VStack(alignment: .leading, spacing: 7) {
           HStack(spacing: 6) { Circle().fill(.green).frame(width: 10, height: 10); Text("B · 4 edges ·").frame(width: 78); LineEdit("= A").disabled().frame(width: 104) }
-          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "A", "Parameter"], currentText: "A").frame(width: 104) }.id("E3")
+          HStack(spacing: 6) { Text("Same as:").frame(width: 94); ComboBox(items: ["—", "A"], currentText: "A").frame(width: 104) }.id("E3")
         }
         .padding(7).border(.separator).cornerRadius(3)
         Callout(3)
@@ -1319,7 +1319,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 **States.**
 
 - empty: "Click the edges to round".
-- too large: the edges concerned are red and the card reads "Too large for this edge · Try 1.5 mm".
+- too large: the picked edges and the ghost are red and the card reads "Too large for this edge: 5 mm on <edge>, which has room for 3 mm beside it. Try 1.5 mm."; Enter does nothing.
 - cannot be built at any size: "This edge cannot be rounded · Use a chamfer instead".
 - last edge of a group removed: the group disappears and the letters of the others stay.
 
@@ -1329,15 +1329,15 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Group row | letter, colour, number of edges, value | "A · 8 edges · r_top = 12"; click to make it the active group. |
+| Group row | letter badge in the group's colour, number of edges, value | "A · 8 edges ·" and the size field, "r_top = 12"; a click on the badge makes it the active group. Above the rows, Fillet and Chamfer switch the kind of the step. |
 | Add group | button | starts the next letter; edges picked next go to it. |
-| Same as | per group: another group or a parameter | shows "= A" and locks the value. |
+| Same as | per group: "—" or another group | shows "= A" in place of the size field; a parameter is typed by its name in the size field. |
 | Tangent chain | switch, on by default | picks edges that meet smoothly together. |
 | Inside corners | button | picks every inside edge of the body into the active group. |
 | Corners | Standard or Smooth blend | Fillet only. |
 | Type | Equal distance, Two distances, Distance + angle | Chamfer only; the second and third add a field. |
 | Flip side | button | Chamfer only; swaps which face gets the first value. |
-| Edge badges | group letter on each picked edge in the viewport | drag a badge to move its edge to another group. |
+| Edge badges | group letter beside the middle of each picked edge in the viewport, the edge drawn in the group's colour | drag a badge to move its edge to another group. |
 
 </div>
 

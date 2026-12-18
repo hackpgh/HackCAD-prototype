@@ -11,3 +11,5 @@ GoogleTest.
 **When** it is bevelled by 2; by 2 and 4; by 3 at 30°.
 
 **Then** the removed volumes are 80, 160 and 103.923 mm³ (± 0.01).
+
+Test: `fillet_test` `chamfer.by_distance_two_distances_and_angle`.

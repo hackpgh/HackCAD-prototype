@@ -33,8 +33,8 @@ Operation (on Extrude, Revolve, Sweep, Loft) decides what the new shape does to 
 
 | Modifier | Settings | Result |
 |---|---|---|
-| Fillet (F) | Edges, gathered into groups A, B, C · Radius per group · Same as another group or parameter | Rounds edges. Edges that meet smoothly are picked together (tangent chain); turn that off to pick one edge |
-| Chamfer | Edges in groups · Type: Equal distance, Two distances, or Distance + angle · Flip side | Bevels edges. Distance + angle gives, say, a 45° × 1 mm countersink-like edge |
+| Fillet (F) | Edges, gathered into groups A, B, C · Radius per group, a number or a parameter's name · Same as another group · Corners: Standard or Smooth blend | Rounds edges. Edges that meet smoothly are picked together (tangent chain); turn that off to pick one edge. Drag a group's letter in the view onto another to move an edge. Too large a radius turns the edges red and says what would fit |
+| Chamfer (C) | Edges in groups · Type: Equal distance, Two distances, or Distance + angle · Flip side per group | Bevels edges. Distance + angle gives, say, a 45° × 1 mm countersink-like edge |
 | Shell | Thickness · Faces to open · Inside or outside | Hollows a solid to a wall thickness. Faces you pick are removed, leaving it open |
 | Draft | Faces · Angle · Pull direction | Tilts walls so a casting or mould releases. Taper on Extrude does the same when you first make the shape |
 | Offset face | Faces · Distance | Thickens or thins just those faces |
