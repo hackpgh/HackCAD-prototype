@@ -1,5 +1,6 @@
 // Pictures on the toolbar, SCR-SHELL-05 E3 to E6 and FL-SHELL-06: R-TYPE-011 TC-1 to TC-3, R-TYPE-012 TC-1 and TC-3.
 #include "app_window.h"
+#include "picture_toggle.h"
 #include "interface_scale.h"
 #include "model.h"
 #include "pictures.h"
@@ -120,6 +121,7 @@ private slots:
     void startingAToolCountsIt();
     void theTimelineFollows();
     void aLowWindowHasNoPictures();
+    void aCrowdedRowHasTheToggleSmall();
     void completeAndFromOneSource();
     void aCopyWithMistakesFails();
     void sharpAndReadable_data();
@@ -317,6 +319,34 @@ void PictureToolbarTest::aLowWindowHasNoPictures() {
     settleLayout();
     QVERIFY(app.cards());
     QVERIFY(app.toggle()->isVisible());
+}
+
+// SCR-SHELL-05 E5 and A2: where the tools need the room, the toggle is a small picture of a card that keeps its words for the
+// tooltip and for the screen reader, and the window keeps fitting 1280 px (#38: Linux's wider letters).
+void PictureToolbarTest::aCrowdedRowHasTheToggleSmall() {
+    App app;
+    auto *toggle = app.find<PictureToggle>(u"SCR-SHELL-05.E5"_s);
+    QVERIFY(toggle && toggle->isVisible());
+    QVERIFY(!toggle->isCompact());
+    const int wide = toggle->width();
+    app.find<QAction>(u"showAllTools"_s)->trigger();
+    settleLayout();
+    QVERIFY(toggle->isCompact());
+    QVERIFY(toggle->isVisible());
+    QVERIFY2(toggle->width() >= scaled(24) && toggle->height() >= scaled(24), qPrintable(u"%1 x %2"_s.arg(toggle->width()).arg(toggle->height())));
+    QVERIFY(toggle->width() < wide);
+    QCOMPARE(toggle->text(), u"Hide tool pictures"_s);
+    QCOMPARE(toggle->accessibleName(), u"Hide tool pictures"_s);
+    QVERIFY2(toggle->toolTip().startsWith(u"Hide tool pictures: "_s), qPrintable(toggle->toolTip()));
+    QVERIFY(app.window.minimumSizeHint().width() <= 1280);
+    toggle->click();
+    settleLayout();
+    QVERIFY(app.compact());
+    QCOMPARE(toggle->text(), u"Show tool pictures"_s);
+    app.find<QAction>(u"showAllTools"_s)->trigger();
+    settleLayout();
+    QVERIFY(!toggle->isCompact());
+    QCOMPARE(toggle->toolTip(), u"Show a picture and a few words for each tool"_s);
 }
 
 // R-TYPE-012 TC-1, C1 and C6: the words and pictures of every tool come from one entry, and are the same where they show.

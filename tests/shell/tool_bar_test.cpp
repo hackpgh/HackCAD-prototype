@@ -95,7 +95,15 @@ QColor letters(const QImage &picture) {
 class ToolBarTest : public QObject {
     Q_OBJECT
 private slots:
-    void initTestCase() { useTheme(Theme::Light); } // as the app does
+    void initTestCase() {
+        useTheme(Theme::Light); // as the app does
+        // Letters as wide as those of another system, in percent: Linux's are wider than the Mac's (#38).
+        if (const int percent = qEnvironmentVariableIntValue("HACKCAD_TEST_LETTERS"); percent > 0) {
+            auto letters = QApplication::font();
+            letters.setLetterSpacing(QFont::PercentageSpacing, percent);
+            QApplication::setFont(letters);
+        }
+    }
     void theSwitcher();
     void toolsFollowTheSelection();
     void theActiveToolStays();

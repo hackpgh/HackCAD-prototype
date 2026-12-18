@@ -165,7 +165,15 @@ bool hasColour(const QImage &picture, const QColor &colour) {
 class ToolGroupsTest : public QObject {
     Q_OBJECT
 private slots:
-    void initTestCase() { useTheme(Theme::Light); } // as the app does
+    void initTestCase() {
+        useTheme(Theme::Light); // as the app does
+        // Letters as wide as those of another system, in percent: Linux's are wider than the Mac's (#38).
+        if (const int percent = qEnvironmentVariableIntValue("HACKCAD_TEST_LETTERS"); percent > 0) {
+            auto letters = QApplication::font();
+            letters.setLetterSpacing(QFont::PercentageSpacing, percent);
+            QApplication::setFont(letters);
+        }
+    }
     void clicksShrinkAndOpen();
     void onlyOneGroup();
     void keysShrinkAndOpen();
@@ -204,7 +212,7 @@ void ToolGroupsTest::clicksShrinkAndOpen() {
 // TC-1
 void ToolGroupsTest::onlyOneGroup() {
     App app;
-    app.window.resize(1380, 900); // Electronics alone needs 1262 px of the row; at 1280 px the Show tool pictures button (123 px, #38) leaves 1137
+    app.window.resize(1380, 900); // Electronics alone needs 1262 px of the row on the Mac, more on Linux; the toggle of the pictures is then its small picture (#38)
     QApplication::processEvents();
     app.click(u"Motion"_s);
     app.click(u"Electronics"_s, Qt::AltModifier);

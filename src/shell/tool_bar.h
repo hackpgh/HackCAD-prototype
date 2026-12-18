@@ -14,6 +14,7 @@
 #include <QWidget>
 
 class QButtonGroup;
+class PictureToggle;
 class QToolButton;
 class ToolCard;
 class QHBoxLayout;
@@ -153,10 +154,12 @@ protected:
     void changeEvent(QEvent *event) override;
     bool eventFilter(QObject *object, QEvent *event) override;
     void showEvent(QShowEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     void useFont();
     void fitRoom();
+    void fitToggle();
     void showSets();
     void showTools();
     void choose(const QString &set);
@@ -172,7 +175,7 @@ private:
     QButtonGroup *m_group;
     ToolStrip *m_strip;
     QLabel *m_none;
-    QToolButton *m_toggle;
+    PictureToggle *m_toggle;
     QPointer<QWidget> m_watched; ///< The window whose height decides whether there is room for the pictures.
     bool m_hasTools = true, m_all = false, m_pictures = false, m_roomy = true;
 };

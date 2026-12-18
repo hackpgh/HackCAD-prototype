@@ -1,6 +1,7 @@
 #include "tool_bar.h"
 
 #include "interface_scale.h"
+#include "picture_toggle.h"
 #include "screen_part.h"
 #include "theme.h"
 #include "tool_button.h"
@@ -328,7 +329,7 @@ int toolBarHeight(const QFontMetrics &letters) { return namesRowHeight(letters) 
 
 ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tools, QWidget *parent)
     : QWidget(parent), m_project(project), m_types(types), m_tools(tools), m_switcher(new QWidget), m_group(new QButtonGroup(this)),
-      m_strip(new ToolStrip), m_none(new QLabel), m_toggle(new QToolButton) {
+      m_strip(new ToolStrip), m_none(new QLabel), m_toggle(new PictureToggle) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-02.E4"), tr("Context toolbar"));
     nameScreenPart(*m_switcher, QLatin1StringView("SCR-SHELL-05.E1"), tr("Tool sets"));
     nameScreenPart(*m_strip, QLatin1StringView("SCR-SHELL-05.E2"), tr("Tools"));
@@ -343,12 +344,12 @@ ToolBar::ToolBar(Project &project, const ProjectTypes &types, ToolRegister &tool
     layout->addWidget(m_switcher);
     layout->addWidget(m_strip, 1);
     layout->addWidget(m_none, 1);
-    // Small and at the end, as the timeline's: those who use it once need it no more.
+    // Small and at the end, as the timeline's: those who use it once need it no more. Where the tools need its room it is a picture.
     nameScreenPart(*m_toggle, QLatin1StringView("SCR-SHELL-05.E5"), tr("Show tool pictures"));
-    m_toggle->setAutoRaise(true);
     m_toggle->setFocusPolicy(Qt::TabFocus);
     connect(m_toggle, &QToolButton::clicked, this, [this] { emit picturesWanted(!m_pictures); });
     layout->addWidget(m_toggle);
+    connect(m_strip, &ToolStrip::arranged, this, &ToolBar::fitToggle); // other tools, other letters
     connect(m_strip, &ToolStrip::arranged, this, &ToolBar::toolsShown);
     whenScaled(*this, [this] {
         useFont();
@@ -379,14 +380,35 @@ void ToolBar::useFont() {
     m_toggle->setFont(font); // text on the toolbar is never smaller than the app's (R-TYPE-016); flat, it stays quiet
     // With cards the bar keeps their height in a workspace without tools, so that no region moves (R-TYPE-004).
     setFixedHeight(m_hasTools || m_strip->hasCards() ? m_strip->sizeHint().height() + 2 * scaled(AROUND) : toolBarHeight(fontMetrics()));
+    fitToggle();
 }
 
 void ToolBar::setPictures(bool shown) {
     m_pictures = shown;
-    m_toggle->setText(shown ? tr("Hide tool pictures") : tr("Show tool pictures"));
-    m_toggle->setAccessibleName(m_toggle->text());
-    m_toggle->setToolTip(shown ? tr("Show only the names of the tools") : tr("Show a picture and a few words for each tool"));
+    m_toggle->say(shown ? tr("Hide tool pictures") : tr("Show tool pictures"),
+                  shown ? tr("Show only the names of the tools") : tr("Show a picture and a few words for each tool"));
     fitRoom();
+    fitToggle();
+}
+
+/**
+ * The toggle has its words only where every tool and header of the row fits beside them; otherwise it is a picture and the room is
+ * the tools'. The choice follows from the width of the bar alone, so that it never changes back and forth.
+ */
+void ToolBar::fitToggle() {
+    if (m_toggle->isHidden())
+        return;
+    const auto *box = layout();
+    const auto margins = box->contentsMargins();
+    int needed = margins.left() + margins.right() + m_strip->sizeHint().width() + box->spacing() + m_toggle->fullWidth();
+    if (!m_switcher->isHidden())
+        needed += m_switcher->sizeHint().width() + box->spacing();
+    m_toggle->setCompact(width() < needed);
+}
+
+void ToolBar::resizeEvent(QResizeEvent *event) {
+    QWidget::resizeEvent(event);
+    fitToggle();
 }
 
 bool ToolBar::hasCards() const { return m_strip->hasCards(); }
@@ -405,6 +427,7 @@ QStringList ToolBar::shownTools() const {
 void ToolBar::fitRoom() {
     m_roomy = window() == this || window()->height() >= scaled(LOW_WINDOW);
     m_toggle->setVisible(m_roomy && m_hasTools);
+    fitToggle();
     const bool cards = m_pictures && m_roomy;
     if (cards != m_strip->hasCards()) {
         m_strip->setCards(cards);

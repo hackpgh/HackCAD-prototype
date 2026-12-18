@@ -32,7 +32,7 @@ constexpr double STRAIGHT = 1;                            // degrees that the vi
 constexpr double EDGE = 8, APART = 4;                     // from the border of the view, and between a text and what is beside it
 constexpr double DASH = 5, DASH_GAP = 4;                  // of a pocket: shorter than construction lines, and closer
 constexpr double DOT = 1.5, DOT_GAP = 3.5;                // of an outline
-constexpr double DASH_WIDTH = 1.5, DOT_WIDTH = 1.5;       // of their lines
+constexpr double DASH_WIDTH = 2, DOT_WIDTH = 2; // of their lines: wide enough that one row of pixels has all of the colour wherever a line falls
 constexpr float DASH_STRENGTH = 0.8F, DOT_STRENGTH = 0.6F; // how much of the colour of an edge they have
 
 render::Colour colour(const QColor &c, float strength) { return {c.redF(), c.greenF(), c.blueF(), strength}; }
