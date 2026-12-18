@@ -64,6 +64,8 @@ private:
     enum class Doing { adding, value, name, group, newGroup };
 
     bool ready();
+    /** The parameter, chosen in the tree, when the editor is ready for another row and the parameter is there; otherwise nothing. */
+    const ParameterShown *readyFor(const QString &parameter);
     void begin(Doing doing);
     void end();
     void cancel();

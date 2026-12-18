@@ -3,6 +3,7 @@
 #include "drawing.h"
 #include "interface_scale.h"
 #include "parameters.h"
+#include "render_image.h"
 #include "sketch_command.h"
 #include "sketch_geometry.h"
 #include "sketch_picks.h"
@@ -20,7 +21,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdint>
 #include <map>
 #include <memory>
 #include <optional>
@@ -52,11 +52,7 @@ std::shared_ptr<const render::Image> badge(const QString &letter, bool chosen, b
     painter.scale(side / BADGE, side / BADGE);
     paintCornerBadge(painter, QRectF(0, 0, BADGE, BADGE), letter, chosen, wrong);
     painter.end();
-    auto image = std::make_shared<render::Image>();
-    image->width = std::uint32_t(side);
-    image->height = std::uint32_t(side);
-    for (int y = 0; y < side; ++y)
-        image->pixels.insert(image->pixels.end(), box.constScanLine(y), box.constScanLine(y) + side * 4);
+    auto image = renderImage(box);
     return known = std::move(image);
 }
 

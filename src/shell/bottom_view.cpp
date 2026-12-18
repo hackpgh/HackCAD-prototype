@@ -1,8 +1,9 @@
 #include "bottom_view.h"
 
 #include "interface_scale.h"
-#include "screen_part.h"
+#include "render_image.h"
 #include "repair_card.h"
+#include "screen_part.h"
 #include "sketch_clash_card.h"
 #include "view_corner.h"
 #include "viewport.h"
@@ -17,7 +18,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdint>
 #include <initializer_list>
 #include <limits>
 #include <memory>
@@ -221,11 +221,7 @@ BottomView::Text BottomView::paint(Words words) const {
     }
     painter.end();
 
-    auto image = std::make_shared<render::Image>();
-    image->width = std::uint32_t(picture.width());
-    image->height = std::uint32_t(picture.height());
-    for (int y = 0; y < picture.height(); ++y)
-        image->pixels.insert(image->pixels.end(), picture.constScanLine(y), picture.constScanLine(y) + picture.width() * 4);
+    auto image = renderImage(picture);
     return {std::move(image), size};
 }
 

@@ -2,6 +2,7 @@
 
 #include "interface_scale.h"
 #include "mark_room.h"
+#include "render_image.h"
 
 #include <QFontMetricsF>
 #include <QGuiApplication>
@@ -14,7 +15,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <map>
 #include <memory>
 #include <optional>
@@ -163,11 +163,7 @@ std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixe
             painter.drawText(QRectF(before, 0, units - before, SIZE), Qt::AlignLeft | Qt::AlignVCenter, sign.text);
     }
     painter.end();
-    auto image = std::make_shared<render::Image>();
-    image->width = std::uint32_t(width);
-    image->height = std::uint32_t(side);
-    for (int y = 0; y < side; ++y)
-        image->pixels.insert(image->pixels.end(), box.constScanLine(y), box.constScanLine(y) + width * 4);
+    auto image = renderImage(box);
     return known = std::move(image);
 }
 

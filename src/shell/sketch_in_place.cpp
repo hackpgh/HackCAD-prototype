@@ -2,6 +2,7 @@
 
 #include "drawing.h"
 #include "interface_scale.h"
+#include "render_image.h"
 #include "screen_part.h"
 #include "sketch_geometry.h"
 #include "viewport.h"
@@ -18,7 +19,6 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
-#include <cstdint>
 #include <limits>
 #include <memory>
 #include <optional>
@@ -304,11 +304,7 @@ const SketchInPlace::Text &SketchInPlace::paint(const QString &id, const QString
     painter.setFont(font);
     painter.drawText(QRectF(QPointF(), size), Qt::AlignCenter, words);
     painter.end();
-    auto image = std::make_shared<render::Image>();
-    image->width = std::uint32_t(picture.width());
-    image->height = std::uint32_t(picture.height());
-    for (int y = 0; y < picture.height(); ++y)
-        image->pixels.insert(image->pixels.end(), picture.constScanLine(y), picture.constScanLine(y) + picture.width() * 4);
+    auto image = renderImage(picture);
     kept = {.words = words, .pixels = pixels, .scale = scale, .font = font, .text = text, .ground = ground, .edge = edge, .image = std::move(image), .size = size};
     return kept;
 }

@@ -606,7 +606,7 @@ bool Timeline::key(TimelineStep &button, const QKeyEvent &event) {
 }
 
 bool Timeline::eventFilter(QObject *object, QEvent *event) {
-    if (object == m_watched) {
+    if (m_window.watches(object)) {
         if (event->type() == QEvent::Resize)
             fitRoom();
         return false;
@@ -690,13 +690,7 @@ void Timeline::setPictures(StepPictures *pictures) {
 
 void Timeline::showEvent(QShowEvent *event) {
     QWidget::showEvent(event);
-    if (window() != m_watched) {
-        if (m_watched)
-            m_watched->removeEventFilter(this);
-        m_watched = window() == this ? nullptr : window();
-        if (m_watched)
-            m_watched->installEventFilter(this);
-    }
+    m_window.follow(this);
     fitRoom();
     keepBarInView();
 }

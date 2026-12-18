@@ -15,7 +15,7 @@ constexpr int SMALLEST = 24; ///< The side of the picture's button at 100 % at l
 
 } // namespace
 
-PictureToggle::PictureToggle(QWidget *parent) : QToolButton(parent) {
+PictureToggle::PictureToggle(QWidget *parent) : CompactButton(parent) {
     setAutoRaise(true);
     setToolButtonStyle(Qt::ToolButtonTextOnly); // the picture is drawn instead of the words, so the words keep their width
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
@@ -24,42 +24,19 @@ PictureToggle::PictureToggle(QWidget *parent) : QToolButton(parent) {
 void PictureToggle::say(const QString &words, const QString &tip) {
     setText(words);
     setAccessibleName(words);
-    m_tip = tip;
-    useTip();
+    setTip(tip);
 }
-
-void PictureToggle::setCompact(bool compact) {
-    if (m_compact == compact)
-        return;
-    m_compact = compact;
-    useTip();
-    updateGeometry();
-    update();
-}
-
-/** Without its words on it, the tooltip begins with them. */
-void PictureToggle::useTip() {
-    if (!m_compact || m_tip.isEmpty()) {
-        setToolTip(m_tip);
-        return;
-    }
-    auto rest = m_tip;
-    rest[0] = rest[0].toLower();
-    setToolTip(tr("%1: %2").arg(text(), rest));
-}
-
-int PictureToggle::fullWidth() const { return QToolButton::sizeHint().width(); }
 
 /** As narrow as a hit target may be, since it is compact for want of room; as high as the button with its words. */
 QSize PictureToggle::compactSize() const { return {scaled(SMALLEST), std::max(scaled(SMALLEST), QToolButton::sizeHint().height())}; }
 
-QSize PictureToggle::sizeHint() const { return m_compact ? compactSize() : QToolButton::sizeHint(); }
+QSize PictureToggle::sizeHint() const { return isCompact() ? compactSize() : QToolButton::sizeHint(); }
 
 QSize PictureToggle::minimumSizeHint() const { return compactSize(); }
 
 /** The button as the style draws it; without its words, a card with a picture on it in the colour of the words. */
 void PictureToggle::paintEvent(QPaintEvent *event) {
-    if (!m_compact) {
+    if (!isCompact()) {
         QToolButton::paintEvent(event);
         return;
     }

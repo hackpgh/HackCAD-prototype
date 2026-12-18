@@ -68,6 +68,15 @@ bool ParametersEditor::ready() {
     return false;
 }
 
+const ParameterShown *ParametersEditor::readyFor(const QString &parameter) {
+    if (!ready())
+        return nullptr;
+    const auto *one = m_tree.parameter(parameter);
+    if (one)
+        m_tree.choose(parameter);
+    return one;
+}
+
 void ParametersEditor::begin(Doing doing) {
     m_doing = doing;
     m_box = new Box(m_tree.viewport(), [this](bool next) { return tab(next); }, [this] { place(); });
@@ -172,12 +181,9 @@ void ParametersEditor::editValue(const QString &parameter) {
         resume();
         return;
     }
-    if (!ready())
-        return;
-    const auto *one = m_tree.parameter(parameter);
+    const auto *one = readyFor(parameter);
     if (!one)
         return;
-    m_tree.choose(parameter);
     if (ParametersTree::isSwitch(*one)) {
         m_tree.setFocus();
         return;
@@ -191,12 +197,9 @@ void ParametersEditor::editValue(const QString &parameter) {
 }
 
 void ParametersEditor::rename(const QString &parameter) {
-    if (!ready())
-        return;
-    const auto *one = m_tree.parameter(parameter);
+    const auto *one = readyFor(parameter);
     if (!one)
         return;
-    m_tree.choose(parameter);
     begin(Doing::name);
     m_parameter = parameter;
     makeName(one->name, tr("New name of %1").arg(one->name));

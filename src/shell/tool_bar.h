@@ -5,6 +5,7 @@
 #pragma once
 
 #include "tool_register.h"
+#include "window_watch.h"
 
 #include <QFontMetrics>
 #include <QList>
@@ -176,6 +177,6 @@ private:
     ToolStrip *m_strip;
     QLabel *m_none;
     PictureToggle *m_toggle;
-    QPointer<QWidget> m_watched; ///< The window whose height decides whether there is room for the pictures.
+    WindowWatch m_window; ///< The window whose height decides whether there is room for the pictures.
     bool m_hasTools = true, m_all = false, m_pictures = false, m_roomy = true;
 };

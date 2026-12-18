@@ -1,12 +1,12 @@
 #include "view_corner.h"
 
 #include "interface_scale.h"
+#include "render_image.h"
 #include "screen_part.h"
 
 #include <QImage>
 
 #include <algorithm>
-#include <cstdint>
 #include <initializer_list>
 #include <memory>
 #include <optional>
@@ -98,10 +98,6 @@ std::shared_ptr<const render::Image> ViewCorner::picture() {
     picture.setDevicePixelRatio(scale);
     picture.fill(Qt::transparent);
     render(&picture, QPoint(), QRegion(), QWidget::DrawChildren);
-    auto image = std::make_shared<render::Image>();
-    image->width = std::uint32_t(picture.width());
-    image->height = std::uint32_t(picture.height());
-    for (int y = 0; y < picture.height(); ++y)
-        image->pixels.insert(image->pixels.end(), picture.constScanLine(y), picture.constScanLine(y) + picture.width() * 4);
+    auto image = renderImage(picture);
     return m_picture = std::move(image);
 }

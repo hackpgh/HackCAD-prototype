@@ -87,7 +87,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/delete_parameter_dialog.cpp src/shell/delete_parameter_dialog.h src/shell/dimension_lines.cpp src/shell/dimension_lines.h
         src/shell/latest_job.h src/shell/lock.cpp src/shell/lock.h src/shell/parameters_panel.cpp src/shell/parameters_panel.h
         src/shell/parameters_tree.cpp src/shell/parameters_tree.h src/shell/parameters_editor.cpp src/shell/parameters_editor.h
-        src/shell/choice_button.cpp src/shell/choice_button.h src/shell/extrude_mode.cpp src/shell/extrude_mode.h
+        src/shell/choice_button.cpp src/shell/choice_button.h src/shell/compact_button.cpp src/shell/compact_button.h src/shell/extrude_mode.cpp src/shell/extrude_mode.h
         src/shell/extrude_panel.cpp src/shell/extrude_panel.h src/shell/operation_panel_parts.cpp src/shell/operation_panel_parts.h src/shell/matching_card.cpp src/shell/matching_card.h src/shell/named_features_card.cpp src/shell/named_features_card.h
         src/shell/paste_parameters_dialog.cpp src/shell/paste_parameters_dialog.h
         src/shell/model_tree.cpp src/shell/model_tree.h src/shell/timeline.cpp src/shell/timeline.h src/shell/history_mode.cpp src/shell/history_mode.h src/shell/step_pictures.cpp src/shell/step_pictures.h src/shell/timeline_step.cpp src/shell/timeline_step.h src/shell/step_views.cpp src/shell/step_views.h src/shell/split_view.cpp src/shell/split_view.h src/shell/native_window.h src/shell/pictures.cpp src/shell/pictures.h
@@ -99,7 +99,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/tester_reports_page.cpp src/shell/tester_reports_page.h
         src/shell/project.cpp src/shell/project.h src/shell/project_files.cpp src/shell/project_files.h src/shell/project_name.cpp
         src/shell/project_name.h src/shell/project_types.cpp src/shell/project_types.h src/shell/rebuild_mode.cpp src/shell/rebuild_mode.h
-        src/shell/rebuild_state.cpp src/shell/rebuild_state.h src/shell/repair_card.cpp src/shell/repair_card.h
+        src/shell/rebuild_state.cpp src/shell/rebuild_state.h src/shell/render_image.cpp src/shell/render_image.h src/shell/repair_card.cpp src/shell/repair_card.h
         src/shell/repair_mode.cpp src/shell/repair_mode.h src/shell/repair_state.cpp src/shell/repair_state.h src/shell/restore_dialog.cpp
         src/shell/restore_dialog.h src/shell/screen_part.h src/shell/selection.cpp src/shell/selection.h src/shell/settings.cpp
         src/shell/settings.h src/shell/settings_dialog.cpp src/shell/settings_dialog.h src/shell/side_panel.cpp
@@ -125,7 +125,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/axis_widget.h src/shell/camera_turn.cpp src/shell/camera_turn.h src/shell/picture_button.cpp src/shell/picture_button.h
         src/shell/view_corner.cpp src/shell/view_corner.h src/shell/view_layer.cpp src/shell/view_layer.h src/shell/window_thread.h src/shell/view_cube.cpp src/shell/view_cube.h src/shell/view_modes.cpp src/shell/view_modes.h
         src/shell/view_pictures.cpp src/shell/view_pictures.h src/shell/view_row.cpp src/shell/view_row.h src/shell/viewport.cpp src/shell/viewport.h src/shell/workspace_frame.cpp src/shell/workspace_frame.h
-        src/shell/wrapped_label.cpp src/shell/wrapped_label.h
+        src/shell/window_watch.cpp src/shell/window_watch.h src/shell/wrapped_label.cpp src/shell/wrapped_label.h
         src/shell/workspace_mode.cpp src/shell/workspace_mode.h src/shell/workspace_modes.cpp src/shell/sketch_part.cpp src/shell/sketch_part.h src/shell/sketch_in_place.cpp src/shell/sketch_in_place.h
         src/shell/workspace_tabs.cpp src/shell/workspace_tabs.h src/shell/top_row.cpp src/shell/top_row.h src/shell/type_chip.cpp src/shell/type_chip.h src/shell/library_rail.cpp src/shell/library_rail.h
         src/shell/model_selection_mode.cpp src/shell/model_selection_mode.h src/shell/floating_card.cpp src/shell/floating_card.h

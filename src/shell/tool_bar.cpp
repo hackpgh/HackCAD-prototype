@@ -437,20 +437,14 @@ void ToolBar::fitRoom() {
 }
 
 bool ToolBar::eventFilter(QObject *object, QEvent *event) {
-    if (object == m_watched && event->type() == QEvent::Resize)
+    if (m_window.resized(object, event))
         fitRoom();
     return QWidget::eventFilter(object, event);
 }
 
 void ToolBar::showEvent(QShowEvent *event) {
     QWidget::showEvent(event);
-    if (window() != m_watched) {
-        if (m_watched)
-            m_watched->removeEventFilter(this);
-        m_watched = window() == this ? nullptr : window();
-        if (m_watched)
-            m_watched->installEventFilter(this);
-    }
+    m_window.follow(this);
     fitRoom();
 }
 

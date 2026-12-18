@@ -7,13 +7,13 @@
 #include "project.h"
 #include "rebuild_state.h"
 #include "selection.h"
+#include "window_watch.h"
 
 #include <QByteArray>
 #include <QHash>
 #include <QJsonObject>
 #include <QList>
 #include <QPoint>
-#include <QPointer>
 #include <QString>
 #include <QStringList>
 #include <QWidget>
@@ -170,7 +170,7 @@ private:
     QToolButton *m_pictureToggle;
     StepPictures *m_pictures = nullptr;
     bool m_roomy = true;            // the window is high enough for the pictures
-    QPointer<QWidget> m_watched;    // the window whose height decides it
+    WindowWatch m_window;           // the window whose height decides it
     QString m_hovered, m_chosen;
     std::function<bool(const QString &)> m_clickHandler;
     QLabel *m_empty;
