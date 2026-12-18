@@ -293,6 +293,8 @@ void ViewportMarksZoomTest::theCountAndNothingChanges() {
 void ViewportMarksZoomTest::theCountShortensFirst() {
     Zoomed on;
     on.openBusy();
+    on.allInView();
+    QVERIFY(on.mode().marks().hidden() > 1);
     QVERIFY(!on.counted().isEmpty());
     const auto *filter = on.window.findChild<MarkToggle *>(u"SCR-SKETCH-01.E6"_s);
     QVERIFY(filter);
@@ -310,7 +312,8 @@ void ViewportMarksZoomTest::theCountShortensFirst() {
             if (filter->isCompact())
                 QVERIFY2(on.count().shownWords() != on.count().text(), qPrintable(u"%1 px at %2 %"_s.arg(width).arg(scale)));
             for (const auto *button : buttons) {
-                QVERIFY2(button->width() >= button->sizeHint().width(), qPrintable(u"%1 at %2 px, %3 %"_s.arg(button->objectName()).arg(width).arg(scale)));
+                // Down to the smallest supported window; below it the side panels leave the view less than the bar needs at its smallest.
+                QVERIFY2(width < 1280 || button->width() >= button->sizeHint().width(), qPrintable(u"%1 at %2 px, %3 %"_s.arg(button->objectName()).arg(width).arg(scale)));
                 QCOMPARE(button->shownText(), filter->isCompact() ? button->text().mid(5, 1).toUpper() + button->text().mid(6) : button->text());
                 QCOMPARE(button->accessibleName(), button->text());
             }
