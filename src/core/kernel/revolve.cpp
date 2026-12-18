@@ -10,7 +10,6 @@
 #include <BRepAdaptor_Curve.hxx>
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
-#include <BRepLib.hxx>
 #include <BRepPrimAPI_MakeRevol.hxx>
 #include <ElSLib.hxx>
 #include <TopExp_Explorer.hxx>
@@ -19,7 +18,6 @@
 #include <TopoDS_Shape.hxx>
 #include <TopoDS_Vertex.hxx>
 #include <TopoDS_Face.hxx>
-#include <TopoDS_Solid.hxx>
 #include <gp_Ax1.hxx>
 #include <gp_Lin.hxx>
 #include <gp_Pnt.hxx>
@@ -110,9 +108,9 @@ std::vector<TopoDS_Shape> swept_by(const TopoDS_Shape &made, const TopoDS_Edge &
 
 Result<Made> revolve_traced(const Profile &profile, const Axis &axis, double angle) {
     return guarded([&]() -> Result<Made> {
-        const auto plane = plane_of(profile.plane);
+        const auto plane = profile_plane(profile);
         if (!plane)
-            return Failure{Error::bad_input, "The plane of the profile needs an x axis and a normal that differ."};
+            return plane.failure();
         if (!is_direction(axis.direction) || !usable(axis.origin.x) || !usable(axis.origin.y) || !usable(axis.origin.z))
             return Failure{Error::bad_input, "The axis cannot be used."};
         if (!(angle > 0 && angle <= 360) || angle < 1e-6)
@@ -146,13 +144,7 @@ Result<Made> revolve_traced(const Profile &profile, const Axis &axis, double ang
         turn.Build();
         if (!turn.IsDone())
             return Failure{Error::kernel_failure, "The geometry kernel could not turn the profile."};
-        TopoDS_Shape made = turn.Shape();
-        if (made.ShapeType() == TopAbs_SOLID) {
-            TopoDS_Solid solid = TopoDS::Solid(made);
-            BRepLib::OrientClosedSolid(solid);
-            made = solid;
-        }
-        const auto good = checked(made);
+        const auto good = checked(oriented_solid(turn.Shape()));
         if (!good)
             return good.failure();
 

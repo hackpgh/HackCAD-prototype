@@ -49,6 +49,9 @@ template <typename Function> auto guarded(Function function) -> decltype(functio
 /** The shape, if it is valid and all its solids are closed. */
 Result<Shape> checked(const TopoDS_Shape &shape);
 
+/** The shape with a solid turned outside out where the kernel made it inside out; any other shape as it is. */
+TopoDS_Shape oriented_solid(const TopoDS_Shape &shape);
+
 /** The different faces, edges or corners of a shape, counted from 1. The numbers of a mesh are from this list. */
 NCollection_IndexedMap<TopoDS_Shape, TopTools_ShapeMapHasher> parts(const TopoDS_Shape &shape, TopAbs_ShapeEnum kind);
 

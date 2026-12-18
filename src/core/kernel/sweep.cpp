@@ -16,7 +16,6 @@
 #include <BRepBuilderAPI_MakeWire.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepGProp.hxx>
-#include <BRepLib.hxx>
 #include <BRepLib_FindSurface.hxx>
 #include <BRepOffsetAPI_MakePipeShell.hxx>
 #include <GProp_GProps.hxx>
@@ -204,12 +203,7 @@ Result<Made> piped(const Spine &spine, const Drawn &outline, std::uint32_t numbe
     if (!tried)
         return Failure{Error::kernel_failure, "The geometry kernel could not move the profile along the path."};
     BRepOffsetAPI_MakePipeShell &pipe = *tried;
-    if (made.ShapeType() == TopAbs_SOLID) {
-        TopoDS_Solid solid = TopoDS::Solid(made);
-        BRepLib::OrientClosedSolid(solid);
-        made = solid;
-    }
-    const auto good = checked(made);
+    const auto good = checked(oriented_solid(made));
     if (!good)
         return Failure{Error::self_crossing, "The swept profile runs into itself."};
     const auto now = [&](const TopoDS_Shape &face) { return healed.IsNull() ? face : healed->Value(face); };
@@ -245,22 +239,20 @@ Made through_cut(const Made &cut, const Made &first, const Made &second) {
 
 Result<Made> sweep_traced(const Profile &profile, const Path &path, const Sweep &how) {
     return guarded([&]() -> Result<Made> {
-        const auto plane = plane_of(profile.plane);
-        if (!plane)
-            return Failure{Error::bad_input, "The plane of the profile needs an x axis and a normal that differ."};
         std::vector<std::vector<TopoDS_Edge>> pieces;
-        const auto face = face_of(profile, *plane, pieces);
-        if (!face)
-            return face.failure();
+        const auto flat = plane_and_face(profile, pieces);
+        if (!flat)
+            return flat.failure();
+        const auto &[plane, face] = *flat;
         GProp_GProps area;
-        BRepGProp::SurfaceProperties(*face, area);
+        BRepGProp::SurfaceProperties(face, area);
         const auto spine = spine_of(path, how, area.CentreOfMass());
         if (!spine)
             return spine.failure();
 
         // How far the profile reaches from the path, across it.
         double reach = 0;
-        for (TopExp_Explorer edges(*face, TopAbs_EDGE); edges.More(); edges.Next()) {
+        for (TopExp_Explorer edges(face, TopAbs_EDGE); edges.More(); edges.Next()) {
             const BRepAdaptor_Curve curve(TopoDS::Edge(edges.Current()));
             for (int i = 0; i <= 32; ++i) {
                 const gp_Vec v(spine->start,
@@ -277,15 +269,15 @@ Result<Made> sweep_traced(const Profile &profile, const Path &path, const Sweep 
                                *at};
         }
 
-        const gp_Ax2 held(spine->start, plane->Axis().Direction(), plane->XAxis().Direction());
-        const auto outer = wire_of(profile.outer, *plane);
+        const gp_Ax2 held(spine->start, plane.Axis().Direction(), plane.XAxis().Direction());
+        const auto outer = wire_of(profile.outer, plane);
         if (!outer)
             return outer.failure();
         auto made = piped(*spine, *outer, 0, how, held);
         if (!made)
             return made.failure();
         for (std::size_t i = 0; i < profile.holes.size(); ++i) {
-            const auto hole = wire_of(profile.holes[i], *plane);
+            const auto hole = wire_of(profile.holes[i], plane);
             if (!hole)
                 return hole.failure();
             const auto inside = piped(*spine, *hole, static_cast<std::uint32_t>(i + 1), how, held);

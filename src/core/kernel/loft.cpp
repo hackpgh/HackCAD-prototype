@@ -11,7 +11,6 @@
 #include <BRepBuilderAPI_MakeEdge.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
 #include <BRepGProp.hxx>
-#include <BRepLib.hxx>
 #include <BRepOffsetAPI_ThruSections.hxx>
 #include <GProp_GProps.hxx>
 #include <BRepAlgoAPI_Section.hxx>
@@ -30,7 +29,6 @@
 #include <gp_Trsf.hxx>
 #include <gp_Vec.hxx>
 #include <TopoDS.hxx>
-#include <TopoDS_Solid.hxx>
 
 #include <cmath>
 #include <cstddef>
@@ -103,12 +101,18 @@ std::optional<TopoDS_Wire> guided_section(BRepOffsetAPI_ThruSections &pair, doub
     return TopoDS::Wire(BRepBuilderAPI_Transform(section, grow, true).Shape());
 }
 
-TopoDS_Shape oriented(const TopoDS_Shape &shape) {
-    if (shape.ShapeType() != TopAbs_SOLID)
-        return shape;
-    TopoDS_Solid solid = TopoDS::Solid(shape);
-    BRepLib::OrientClosedSolid(solid);
-    return solid;
+/** The built loft as a checked solid, with what each face comes from: the first profile's pieces, its start and end. */
+Result<Made> finish_loft(BRepOffsetAPI_ThruSections &loft, const std::vector<Drawn> &drawn) {
+    const auto good = checked(oriented_solid(loft.Shape()));
+    if (!good)
+        return Failure{Error::self_crossing, "The loft runs into itself."};
+    Trace trace(good->content().shape);
+    for (std::size_t i = 0; i < drawn.front().edges.size(); ++i)
+        for (const auto &side : loft.Generated(drawn.front().edges[i]))
+            trace.add(side, {From::What::piece, 0, static_cast<std::uint32_t>(i)});
+    trace.add(loft.FirstShape(), {From::What::start, 0, 0});
+    trace.add(loft.LastShape(), {From::What::end, 0, 0});
+    return Made{*good, std::move(trace).faces()};
 }
 
 } // namespace
@@ -164,16 +168,7 @@ Result<Made> loft_traced(const std::vector<Profile> &profiles, const std::vector
             loft.Build();
             if (!loft.IsDone())
                 return Failure{Error::kernel_failure, "The geometry kernel could not loft the profiles."};
-            const auto good = checked(oriented(loft.Shape()));
-            if (!good)
-                return Failure{Error::self_crossing, "The loft runs into itself."};
-            Trace trace(good->content().shape);
-            for (std::size_t i = 0; i < drawn.front().edges.size(); ++i)
-                for (const auto &side : loft.Generated(drawn.front().edges[i]))
-                    trace.add(side, {From::What::piece, 0, static_cast<std::uint32_t>(i)});
-            trace.add(loft.FirstShape(), {From::What::start, 0, 0});
-            trace.add(loft.LastShape(), {From::What::end, 0, 0});
-            return Made{*good, std::move(trace).faces()};
+            return finish_loft(loft, drawn);
         }
 
         // With guides: the plain loft of each two neighbouring profiles is cut at stations between them, each
@@ -207,16 +202,7 @@ Result<Made> loft_traced(const std::vector<Profile> &profiles, const std::vector
         loft.Build();
         if (!loft.IsDone())
             return Failure{Error::kernel_failure, "The geometry kernel could not loft the profiles along the guide."};
-        const auto good = checked(oriented(loft.Shape()));
-        if (!good)
-            return Failure{Error::self_crossing, "The loft runs into itself."};
-        Trace trace(good->content().shape);
-        for (std::size_t i = 0; i < drawn.front().edges.size(); ++i)
-            for (const auto &side : loft.Generated(drawn.front().edges[i]))
-                trace.add(side, {From::What::piece, 0, static_cast<std::uint32_t>(i)});
-        trace.add(loft.FirstShape(), {From::What::start, 0, 0});
-        trace.add(loft.LastShape(), {From::What::end, 0, 0});
-        return Made{*good, std::move(trace).faces()};
+        return finish_loft(loft, drawn);
     });
 }
 

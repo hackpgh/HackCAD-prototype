@@ -32,7 +32,15 @@ bool is_direction(const Vec3 &v);
 /** The plane as the kernel has it, or nothing when its axes do not make one. */
 std::optional<gp_Pln> plane_of(const Plane &plane);
 
-/** A failure when a number of the outline cannot be used. */
+/** The plane of a profile as the kernel has it, or the failure every step that makes a solid of one profile gives. */
+Result<gp_Pln> profile_plane(const Profile &profile);
+
+/** A profile's plane and the flat area it draws there. */
+struct Flat {
+    gp_Pln plane;      ///< The plane of the profile.
+    TopoDS_Face face;  ///< The area inside the outline and outside the holes.
+};
+
 std::optional<Failure> bad_number(const Outline &outline);
 
 /** Whether two corners of a shape are in the same place. The kernel's check lets outlines touch there. */
@@ -55,5 +63,11 @@ Result<Drawn> wire_of(const Outline &outline, const gp_Pln &plane);
  * @param pieces receives the edges of each outline, the outer one first
  */
 Result<TopoDS_Face> face_of(const Profile &profile, const gp_Pln &plane, std::vector<std::vector<TopoDS_Edge>> &pieces);
+
+/**
+ * The plane of the profile, then its face: the first step of a solid made of one profile.
+ * @param pieces receives the edges of each outline, the outer one first
+ */
+Result<Flat> plane_and_face(const Profile &profile, std::vector<std::vector<TopoDS_Edge>> &pieces);
 
 } // namespace kernel

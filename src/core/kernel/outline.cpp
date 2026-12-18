@@ -51,6 +51,14 @@ std::optional<gp_Pln> plane_of(const Plane &plane) {
     return gp_Pln(gp_Ax3(gp_Pnt(origin.x, origin.y, origin.z), up, x));
 }
 
+/** The plane of a profile as the kernel has it, or the failure every step that makes a solid of one profile gives. */
+Result<gp_Pln> profile_plane(const Profile &profile) {
+    const auto plane = plane_of(profile.plane);
+    if (!plane)
+        return Failure{Error::bad_input, "The plane of the profile needs an x axis and a normal that differ."};
+    return *plane;
+}
+
 /** A failure when a number of the outline cannot be used. */
 std::optional<Failure> bad_number(const Outline &outline) {
     for (const Curve &curve : outline) {
@@ -193,6 +201,17 @@ Result<TopoDS_Face> face_of(const Profile &profile, const gp_Pln &plane, std::ve
     if (std::find(found.begin(), found.end(), BRepCheck_IntersectingWires) != found.end())
         return Failure{Error::self_crossing, "A hole crosses or touches the outline or another hole."};
     return Failure{Error::hole_outside, "A hole is outside the outline or inside another hole."};
+}
+
+/** The plane of the profile, then its face: the first step of a solid made of one profile. */
+Result<Flat> plane_and_face(const Profile &profile, std::vector<std::vector<TopoDS_Edge>> &pieces) {
+    const auto plane = profile_plane(profile);
+    if (!plane)
+        return plane.failure();
+    const auto face = face_of(profile, *plane, pieces);
+    if (!face)
+        return face.failure();
+    return Flat{*plane, *face};
 }
 
 } // namespace kernel

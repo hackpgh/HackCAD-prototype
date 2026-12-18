@@ -13,7 +13,6 @@
 #include <BRepBuilderAPI_MakeVertex.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepExtrema_DistShapeShape.hxx>
-#include <BRepLib.hxx>
 #include <BRepOffsetAPI_MakeOffset.hxx>
 #include <BRepPrimAPI_MakePrism.hxx>
 #include <BRep_Builder.hxx>
@@ -24,7 +23,6 @@
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Edge.hxx>
-#include <TopoDS_Solid.hxx>
 #include <TopoDS_Vertex.hxx>
 #include <TopoDS_Wire.hxx>
 #include <gp_Circ.hxx>
@@ -98,18 +96,16 @@ std::optional<double> closing(const TopoDS_Face &face, double distance, double a
 
 /** The extrude of a profile with a taper, straight out of the plane, the direction of its normal. */
 Result<Made> tapered(const Profile &profile, double distance, double taper) {
-    const auto plane = plane_of(profile.plane);
-    if (!plane)
-        return Failure{Error::bad_input, "The plane of the profile needs an x axis and a normal that differ."};
     std::vector<std::vector<TopoDS_Edge>> pieces;
-    const auto face = face_of(profile, *plane, pieces);
-    if (!face)
-        return face.failure();
+    const auto flat = plane_and_face(profile, pieces);
+    if (!flat)
+        return flat.failure();
+    const auto &[plane, face] = *flat;
     const double angle = taper * std::numbers::pi / 180;
     if (taper > 0)
-        if (const auto closes = closing(*face, distance, angle))
+        if (const auto closes = closing(face, distance, angle))
             return Failure{Error::taper_closes, "The sides meet before the end.", std::round(*closes * 1000) / 1000};
-    LocOpe_DPrism prism(*face, distance / std::cos(angle), angle);
+    LocOpe_DPrism prism(face, distance / std::cos(angle), angle);
     if (!prism.IsDone())
         return Failure{Error::kernel_failure, "The kernel could not make the tapered sides."};
     const auto good = checked(prism.Shape());
@@ -124,9 +120,9 @@ Result<Made> tapered(const Profile &profile, double distance, double taper) {
     const auto faces = parts(good->content().shape, TopAbs_FACE);
     for (int i = 1; i <= faces.Extent(); ++i) {
         const BRepAdaptor_Surface surface(TopoDS::Face(faces(i)));
-        if (surface.GetType() != GeomAbs_Plane || !surface.Plane().Axis().IsParallel(plane->Axis(), 1e-9))
+        if (surface.GetType() != GeomAbs_Plane || !surface.Plane().Axis().IsParallel(plane.Axis(), 1e-9))
             continue;
-        const double height = gp_Vec(plane->Location(), surface.Plane().Location()).Dot(plane->Axis().Direction());
+        const double height = gp_Vec(plane.Location(), surface.Plane().Location()).Dot(plane.Axis().Direction());
         if (std::abs(height) < 1e-6)
             trace.add(faces(i), {From::What::start, 0, 0});
         else if (std::abs(height - distance) < 1e-6)
@@ -144,9 +140,9 @@ Result<Shape> extrude(const Profile &profile, const Vec3 &direction, double dist
 
 Result<Made> extrude_traced(const Profile &profile, const Vec3 &direction, double distance, double taper) {
     return guarded([&]() -> Result<Made> {
-        const auto plane = plane_of(profile.plane);
+        const auto plane = profile_plane(profile);
         if (!plane)
-            return Failure{Error::bad_input, "The plane of the profile needs an x axis and a normal that differ."};
+            return plane.failure();
         if (!is_direction(direction) || !usable(distance))
             return Failure{Error::bad_input, "The direction or the distance cannot be used."};
 
@@ -170,9 +166,7 @@ Result<Made> extrude_traced(const Profile &profile, const Vec3 &direction, doubl
         if (!face)
             return face.failure();
         BRepPrimAPI_MakePrism prism(*face, gp_Vec(along) * distance);
-        TopoDS_Solid solid = TopoDS::Solid(prism.Shape());
-        BRepLib::OrientClosedSolid(solid); // inside out when the direction goes below the plane
-        const auto good = checked(solid);
+        const auto good = checked(oriented_solid(prism.Shape())); // inside out when the direction goes below the plane
         if (!good)
             return good.failure();
 

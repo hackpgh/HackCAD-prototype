@@ -12,6 +12,7 @@
 #include <BRepBndLib.hxx>
 #include <BRepCheck_Analyzer.hxx>
 #include <BRepGProp.hxx>
+#include <BRepLib.hxx>
 #include <BRepPrimAPI_MakeBox.hxx>
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
@@ -24,6 +25,7 @@
 #include <TopExp.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
+#include <TopoDS_Solid.hxx>
 
 #include <atomic>
 #include <cstddef>
@@ -93,6 +95,14 @@ kernel::Result<kernel::Shape> kernel::checked(const TopoDS_Shape &shape) {
     if (!good)
         return Failure{Error::kernel_failure, "The geometry kernel made a shape that is not a proper solid."};
     return Shape(std::make_shared<const Shape::Content>(Shape::Content{shape}));
+}
+
+TopoDS_Shape kernel::oriented_solid(const TopoDS_Shape &shape) {
+    if (shape.ShapeType() != TopAbs_SOLID)
+        return shape;
+    TopoDS_Solid solid = TopoDS::Solid(shape);
+    BRepLib::OrientClosedSolid(solid);
+    return solid;
 }
 
 kernel::Result<kernel::Shape> kernel::box(double width, double depth, double height) {
