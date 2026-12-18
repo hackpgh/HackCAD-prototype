@@ -177,10 +177,9 @@ void PictureToolbarTest::theCardComesAfterHalfASecond() {
     App::enter(fillet);
     QTest::qWait(400);
     QVERIFY(!shown() || clock.elapsed() >= ToolStrip::REST_MS); // a slow computer may wake up only after the card came
-    QTRY_VERIFY_WITH_TIMEOUT(shown(), 2000);
-    // How late it shows goes with the computer: 100 ms here, more on a slower one such as GitHub's shared Mac (timing::slower()).
-    const auto latest = ToolStrip::REST_MS + std::lround(100 * timing::slower());
-    QVERIFY2(clock.elapsed() <= latest, qPrintable(u"%1 of at most %2 ms"_s.arg(clock.elapsed()).arg(latest)));
+    // Then within 200 ms here, longer on a slower computer such as GitHub's shared Mac (timing::slower()); qWait() and the
+    // events of a busy runner come late too, so the time is counted from what the test saw, not from a clock.
+    QTRY_VERIFY_WITH_TIMEOUT(shown(), int(std::lround(200 * timing::slower())));
     auto *card = app.strip()->hoverCard();
     QCOMPARE(card->property("tool").toString(), u"edges"_s);
     QCOMPARE(card->property("picture").toString(), u"tool-fillet"_s);
