@@ -32,6 +32,10 @@ add_library(hackcad_kernel OBJECT src/core/kernel/anatomy.cpp src/core/kernel/ex
     src/core/kernel/round.cpp src/core/kernel/solid.cpp src/core/kernel/sweep.cpp src/core/kernel/tessellate.cpp src/core/kernel/trace.cpp)
 target_include_directories(hackcad_kernel PRIVATE src)
 target_link_libraries(hackcad_kernel PRIVATE hackcad_warnings TKBO TKBool TKFeat TKFillet TKMesh TKOffset TKPrim TKTopAlgo)
+# Our copies of Open CASCADE's inline functions stay ours. On Linux an executable exports such a copy when a library
+# also has one, and the library then calls ours: under the sanitizers, loft.cpp's NCollection_TListNode<int>::delNode
+# (from BRepOffsetAPI_ThruSections' destructor) freed BRepMesh's list nodes, which its allocator places 4 bytes apart.
+set_target_properties(hackcad_kernel PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
 
 # The core: no Qt. Shells see include/ only.
 add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/body.cpp src/core/attach/offers.cpp
