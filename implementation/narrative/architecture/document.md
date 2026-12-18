@@ -35,7 +35,8 @@ flowchart TD
 | `src/core/json.h` | Reads and writes JSON |
 | `src/core/attach/` | Where [a sketch lies](sketches.md), worked out again after every command, and the views `sketch` and `sketch_face` |
 | `src/core/sketch/` | [Drawing](sketch-drawing.md) and [solving](sketch-solver.md) sketches, with their commands and views |
-| `src/core/sketch/args.h` | What commands and views read from their arguments: a text, a list of names, a point; and the `problem` of a view |
+| `src/core/sketch/args.h` | What commands and views read from their arguments: a text, a list of names, a point; the `problem` of a view; and `find_sketch()`, the sketch with an ID and its part |
+| `src/core/command_support.h` | What the commands of steps and sketches share (#235): the names they take from `project_commands` and `sketch_args`, `step_type()`, `is_sketch()`, `part_id_of()` and `not_of_type()` |
 | `src/core/bodies.h` | The shape of one body, from the cache or computed |
 | `src/core/session.h` | `Session`: the document with its file and its [recovery data](files.md) |
 | `src/core/context.h` | What is behind an `hc_context` |
@@ -245,7 +246,12 @@ before the random walk makes it.
 
 **A command or view of a sketch** reads its arguments with the helpers of `src/core/sketch/args.h` (namespace `core::sketch_args`):
 `text`, `names_in`, `point_of`, `pair`, `problem`, and the types `Outcome` and `Changed`; the commands of `src/core/project_commands.cpp` and the
-views of `src/core/attach/` use them too, so there is one copy of each (#180). A command that changes the drawing goes through
+views of `src/core/attach/` use them too, so there is one copy of each (#180). A view finds a sketch by its ID with `find_sketch()`
+there, and a clicked face of a body with `attach::clicked_face()` (`attach/body.h`), which also gives the refusals "There is no body …", the
+kernel's reason, "The body has no such face." and "HackCAD cannot keep track of this face yet." (#235). The commands of `features/` and
+`attach/` say `using namespace command_support;` (`src/core/command_support.h`) instead of naming each helper of `project_commands` and
+`sketch_args`; it also has `step_type()` (the entry of the registry), `is_sketch()`, `part_id_of()` and `not_of_type()`, the refusal of an edit
+of a feature of another type. A command that changes the drawing goes through
 `sketch_commands::with_sketch()`; one that takes formulas for its sizes through `with_work()` in `sketch/commands.cpp`, which works the formulas out
 first and lets the change give the formulas to keep. A view of `sketch/views.cpp` that answers what a command would do (`sketch_shape`,
 `sketch_edit`, `sketch_rule`, `sketch_clash`) goes through `with_sketch_view()`, which works the formulas out, reads the sketch, and answers with

@@ -192,7 +192,7 @@ On the model with 50 steps of the [rebuild benchmark](rebuilding.md#tests-and-ti
 | `src/core/naming/names.h` | Makes names, and `Index`, all names of one body |
 | `src/core/naming/reference.h` | `resolve()`, the fingerprint, and all its limits as constants |
 | `src/core/naming/stored.h`, `scheme.h`, `words.h` | Fingerprints in files; versions of the rules; names in words |
-| `src/core/attach/body.h`, `repair.h` | Bodies as sketches see them; the view `repair` |
+| `src/core/attach/body.h`, `repair.h` | Bodies as sketches see them; `clicked_face()`, a face of a body by its number with its name, for the views `sketch_face` and `face_name`; the view `repair` |
 | `src/shell/repair_mode.h`, `repair_card.h`, `repair_state.h` | The repair in the window |
 
 | Test | What it checks |

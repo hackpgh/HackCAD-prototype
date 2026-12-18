@@ -28,7 +28,7 @@ flowchart TD
 |---|---|
 | `src/core/attach/attachment.h` | The names of faces, `place_of()` for where a sketch lies, `settle()` after every change |
 | `src/core/attach/offers.h` | `offers()`: whether a face can carry a sketch, and what to offer when it should not |
-| `src/core/attach/views.h` | The views `sketch` and `sketch_face` |
+| `src/core/attach/views.h` | The views `sketch` and `sketch_face`; they find the sketch with `sketch_args::find_sketch()` and the clicked face with `clicked_face()` of `attach/body.h` |
 | `src/core/kernel/face.h` | `flat_face()` with origin and axes, `tangent_plane()` |
 | `src/render/drawing.h` | `Drawing`: lines, arcs and filled shapes on a plane, as a layer of the 3D view; the grid |
 | `src/shell/sketch_placement.h` | `SketchPlacement`: [choosing a place](#choosing-a-place) for a new sketch or the open one, the offer, and `Target`/`targetAt()` for what a click lands on |
