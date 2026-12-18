@@ -12,7 +12,7 @@ constrained_by: [A-PRM-1, A-UI-1]
 requires: [R-PRM-006]
 design: [SCR-PARAM-02.E4, SCR-PARAM-01.E10, UXR-PARAM-001.C2]
 hash: 0a95266be455
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST show a value driven by one parameter in purple as name = value, and a value from a longer formula in purple as the formula with its value, whenever the field is not being edited.

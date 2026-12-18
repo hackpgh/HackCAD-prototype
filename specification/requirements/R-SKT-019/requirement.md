@@ -12,7 +12,7 @@ constrained_by: [A-SOLV-1, A-UI-1]
 requires: [R-SKT-001, R-SKT-010]
 design: [DLG-SKETCH-02, UXR-SKETCH-002]
 hash: 0b34d09891f0
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-SOLV-1 MUST return, for a selection, exactly the constraint types that accept it: coincident for 2 points or a point and a line; horizontal and vertical for a line or 2 points; parallel, perpendicular and collinear for 2 lines; tangent for a line and an arc or circle, or 2 arcs or circles; equal for 2 or more lines, or 2 or more arcs or circles; symmetric for 2 points or like items and then a line; midpoint for a point and a line; concentric for 2 arcs or circles; on curve for a point and a curve; lock for a point or the whole sketch; construction for anything.

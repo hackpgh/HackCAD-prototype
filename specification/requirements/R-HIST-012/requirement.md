@@ -12,7 +12,7 @@ source: [F-HIST-3.AC3, F-HIST-3.AC4]
 constrained_by: [A-UI-1, A-REND-1, A-EVAL-1]
 design: [SCR-MODEL-02.E6, SCR-MODEL-02.I2, SCR-MODEL-02.I6, SCR-MODEL-03]
 hash: 0c54494e4d24
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 refs: [A-REND-1, A-UI-1]
 ---
 

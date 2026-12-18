@@ -12,7 +12,7 @@ requires: [R-ELEC-012]
 constrained_by: [A-LIB-1, A-ELEC-1, A-UI-1]
 design: [SCR-ELEC-02.E20]
 hash: e31e07e9be3d
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-LIB-1 MUST ship a controller board template with a D-pad, ABXY, Start, Select, an analog stick with its ADC, and a Raspberry Pi Zero 2 W, with every control mapped to a pin.

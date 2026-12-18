@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-DOC-1]
 design: [SCR-PRINT-01.E1, SCR-PRINT-01.E4, SCR-PRINT-01.S1, SCR-PRINT-01.I1, SCR-PRINT-02.E4, SCR-PRINT-02.I1, SCR-PRINT-02.I2, SCR-PRINT-02.S1, SCR-PRINT-02.A1]
 requires: [R-PRT-003, R-PRT-005, R-PRT-006, R-PRT-008]
 hash: 0e4f13c2d84a
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST show on the Print tab the printer, the filament list, the list of bodies with the process print and their quantities, and the plates.

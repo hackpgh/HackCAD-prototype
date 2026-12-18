@@ -12,7 +12,7 @@ constrained_by: [A-PRT-1, A-REND-1, A-UI-1]
 design: [SCR-PRINT-01.S3, SCR-PRINT-01.A1]
 requires: [R-PRT-001]
 hash: ed0fac5bbb7a
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-PRT-1 MUST mark as overhang every downward-facing surface whose angle from vertical is more than 45.5°, except surfaces within 0.05 mm of the bed.

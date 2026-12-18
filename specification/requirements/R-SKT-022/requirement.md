@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-002]
 design: [SCR-SKETCH-01.I6]
 hash: 6943099e1a55
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST offer Lock position on the right-click menu of a sketch and of any shape in it.

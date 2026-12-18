@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-SOLV-1, A-UI-1]
 requires: [R-SKT-001, R-SKT-017]
 design: [DLG-SKETCH-03.E1, DLG-SKETCH-03.E2, DLG-SKETCH-03.E7, DLG-SKETCH-03.S1, SCR-SKETCH-01.S4]
 hash: fc2f00a4b20d
-pins: [specification@0.10.1]
+pins: [specification@0.12.6]
 refs: [A-DOC-1, A-SOLV-1, A-UI-1]
 ---
 

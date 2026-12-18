@@ -12,7 +12,7 @@ requires: [R-ELEC-009]
 constrained_by: [A-ELEC-1, A-UI-1]
 design: [SCR-ELEC-02.E7, SCR-ELEC-02.E8, SCR-ELEC-02.E9, SCR-ELEC-02.S3, SCR-ELEC-02.I4, SCR-ELEC-02.I6, SCR-ELEC-02.A2, UXR-ELEC-003]
 hash: e54efc28cc53
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-ELEC-1 MUST store a trace as a chain of straight segments on one copper layer with a width and a net, starting and ending on a pad, a via or another trace of the same net.

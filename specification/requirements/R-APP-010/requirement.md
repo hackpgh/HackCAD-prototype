@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1]
 design: [UXR-SHELL-005.C2]
 requires: [R-APP-009]
 hash: 58dc6bbf7da3
-pins: [specification@0.10.27]
+pins: [specification@0.12.6]
 ---
 
 C1: A-DOC-1 MUST read a number followed by `mm`, `cm`, `m`, `in`, `"`, `ft` or `'`, with or without a space and in any letter case, as a length in that unit.

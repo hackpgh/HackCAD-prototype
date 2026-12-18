@@ -12,7 +12,7 @@ constrained_by: [A-HELP-1, A-UI-1]
 design: [SCR-HELP-04, FL-HELP-02, UC-HELP-02]
 requires: [R-APP-016]
 hash: 3e56767d51d0
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-HELP-1 MUST run a tutorial from a data file that gives, for each step, the text, the reason, the control to point at, and the condition on the document that makes it done.

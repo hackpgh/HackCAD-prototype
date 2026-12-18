@@ -11,7 +11,7 @@ source: [A-TEST-1.P5, F-APP-5, SRC-15#p57]
 constrained_by: [A-UI-1, A-EVAL-1, A-SOLV-1]
 requires: [R-APP-909]
 hash: 055d240ef72f
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST show an interactive empty document in under 3.0 s from process start on the hardware floor, as the median of five starts

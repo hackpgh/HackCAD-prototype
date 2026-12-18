@@ -12,7 +12,7 @@ requires: [R-ELEC-011]
 constrained_by: [A-EVAL-1, A-ELEC-1, A-REND-1, A-UI-1]
 design: [DLG-ELEC-04.E1, DLG-ELEC-04.E2, DLG-ELEC-04.E3, DLG-ELEC-04.E4, DLG-ELEC-04.E5, DLG-ELEC-04.E6, DLG-ELEC-04.S1, DLG-ELEC-04.S2, DLG-ELEC-04.S3, DLG-ELEC-04.I1, DLG-ELEC-04.I2, DLG-ELEC-04.A1]
 hash: b149fbee4404
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-EVAL-1 MUST cut in the picked shell one opening per control of the board, with the shape of the control's cap (round, cross or stick) and the cap's size plus the clearance, 0.4 mm to start, across its full width.

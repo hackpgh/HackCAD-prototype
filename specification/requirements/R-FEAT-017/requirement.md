@@ -12,7 +12,7 @@ source: [F-FEAT-5.AC3]
 constrained_by: [A-EVAL-1, A-KERN-1, A-REND-1, A-LIB-1, A-PROF-1, M-FEAT-1, A-UI-1]
 design: [SCR-MODEL-08.E6, SCR-MODEL-08.S4]
 hash: 2be5472df4dc
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-EVAL-1 MUST record a thread (standard, size, pitch, depth, hand) on a tapped hole or a round shaft without changing the solid when it is Shown only, which is the default.

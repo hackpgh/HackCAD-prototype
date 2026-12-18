@@ -12,7 +12,7 @@ requires: [R-ELEC-020, R-ELEC-010]
 constrained_by: [A-ELEC-1, A-XCH-1, A-UI-1]
 design: [SCR-ELEC-04.E4, SCR-ELEC-04.S5, SCR-ELEC-04.I3]
 hash: c3582a00dc3e
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-ELEC-1 MUST create from a linked `.kicad_pcb` board with one or two copper layers an editable board with its outline, holes, parts, nets, traces and vias, as one undoable command.

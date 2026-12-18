@@ -13,7 +13,7 @@ constrained_by: [A-ELEC-1, A-CAM-1, A-CAM-3, A-UI-1]
 design: [SCR-ELEC-02.E17, SCR-ELEC-02.E18, SCR-ELEC-02.S6, SCR-ELEC-02.S9]
 hash: 81b4ab29d2d6
 refs: [A-CAM-1, A-CAM-3, A-ELEC-1, A-UI-1]
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-ELEC-1 MUST hand A-CAM-1 one snapshot of the board: per copper side the copper areas by net, the list of holes with position and diameter, the outline, the thickness, the rules, the bit and depth, and a revision hash of all of these.

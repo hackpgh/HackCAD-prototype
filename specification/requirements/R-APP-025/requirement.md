@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-HELP-1]
 design: [UXR-SHELL-003, SCR-SHELL-02.A1, SCR-SHELL-02.A2, SCR-SHELL-06.A1, UXR-SHELL-004.C5]
 requires: [R-TYPE-004, R-VIEW-003]
 hash: 55fb7ab9b3ce
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST make every command available from the keyboard, by a shortcut, a menu or command search.

@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-REND-1, A-UI-1]
 requires: [R-SKT-017]
 design: [SCR-SKETCH-01.E5, SCR-SKETCH-01.E6, SCR-SKETCH-02.E4]
 hash: 42d9ac0fa488
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-REND-1 MUST draw one glyph per constraint beside its geometry: ● coincident, — horizontal, | vertical, ∥ parallel, ⊥ perpendicular, ◠ tangent, = equal, ↔ symmetric, △ midpoint, ◎ concentric, ═ collinear, • on curve and 🔒 lock.

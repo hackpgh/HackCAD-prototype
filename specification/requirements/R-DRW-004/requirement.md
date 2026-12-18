@@ -12,7 +12,7 @@ constrained_by: [A-DRW-1, A-NAME-1, A-UI-1, M-DRW-1]
 design: [SCR-DRAW-01.I2, SCR-DRAW-01.I8, SCR-DRAW-01.S3, SCR-DRAW-01.A1, UXR-DRAW-001]
 requires: [R-DRW-002]
 hash: 2e11875fc2b0
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST create, from the picked geometry, a length for one straight edge, a diameter for a full circle, a radius for an arc, a distance for two parallel edges or two points, and an angle for two edges that are not parallel.

@@ -12,7 +12,7 @@ constrained_by: [A-PRM-1, A-UI-1]
 requires: [R-PRM-001]
 design: [UXR-PARAM-002, SCR-PARAM-02.S4]
 hash: 2779136c9e4f
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-PRM-1 MUST accept the length units mm, cm, m, in, ", ft, ' and mil, and the angle units deg and °, after a number, with or without a space.

@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, M-BODY-1]
 design: [SCR-WOOD-09.E3, SCR-WOOD-09.S2]
 requires: [R-FAB-001]
 hash: 99694de261bc
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST offer a filter above the model tree with All and each process that occurs in the project.

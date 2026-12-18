@@ -12,7 +12,7 @@ source: [F-FEAT-12.AC3, F-FEAT-12.C1, F-FEAT-12.C6]
 constrained_by: [A-EVAL-1, A-KERN-1, A-PRM-1, A-PROF-1, A-UI-1]
 design: [SCR-MODEL-15.E1, SCR-MODEL-15.E5, SCR-MODEL-15.E6, SCR-MODEL-15.I1, SCR-MODEL-15.I2]
 hash: fcad5ee1be81
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-EVAL-1 MUST add the given number of cantilever hooks to one body and matching catches to the other, along the edge they share.

@@ -12,7 +12,7 @@ constrained_by: [A-RPT-1, A-UI-1]
 design: [DLG-HELP-01, DLG-HELP-02, UC-HELP-04]
 requires: [R-APP-013]
 hash: f6e3e7001ce2
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-RPT-1 MUST keep the token only in the system credential store: Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux.

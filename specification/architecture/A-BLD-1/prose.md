@@ -6,3 +6,5 @@ The commands from the project template, `cmake -S . -B build && cmake --build bu
 
 
 **As built.** The checks of P6 exist because three of the four systems of CI found mistakes that the Mac let pass (#179, #185). The lint is skipped where clang-tidy is not found (CMake looks on the PATH and then in Homebrew's llvm); GitHub's Linux job installs it and must run it. The checks are described on the implementation pages for the build and for CI.
+
+The kernel is built with hidden inline functions (P7, K6) because on Linux an executable exports a weak inline function when a shared library it links also defines it, and the library's calls then bind to the executable's copy; under the sanitizers, a destructor instantiated in the loft code freed the mesher's list nodes through that copy (#30).

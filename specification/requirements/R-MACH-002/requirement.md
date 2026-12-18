@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-PRM-1, A-UI-1, A-DRW-1]
 design: [SCR-MACH-02.E1, SCR-MACH-02.E2, SCR-MACH-02.S2, SCR-MACH-02.I3]
 requires: [R-DRW-004]
 hash: 42b338240ed8
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-DOC-1 MUST store on any driving sketch or feature dimension one tolerance: none, ± value, upper and lower deviation, two limits, or a fit code.

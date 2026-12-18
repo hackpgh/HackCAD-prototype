@@ -12,7 +12,7 @@ source: [F-FEAT-4.AC4]
 constrained_by: [A-EVAL-1, A-KERN-1, A-NAME-1, A-UI-1]
 design: [SCR-MODEL-07.E6, SCR-MODEL-07.E7, SCR-MODEL-07.E8, SCR-MODEL-07.S3]
 hash: 62f784e9d9c9
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-EVAL-1 MUST tilt each picked face by an angle from more than 0° to 45° against the pull direction, turning it about its line in a neutral plane.

@@ -12,7 +12,7 @@ requires: [R-ELEC-035]
 constrained_by: [A-EVAL-1, A-ELEC-1, A-UI-1]
 design: [SCR-ELEC-09.E3, SCR-ELEC-09.S3, SCR-ELEC-09.I3]
 hash: 9f24e27fd57b
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-EVAL-1 MUST build a pocket for a battery reference on a floor with ribs 4 mm high and two strap slots, with 1 mm of clearance to the battery on each side to start.

@@ -12,7 +12,7 @@ source: [F-FEAT-12.AC2, F-FEAT-12.C4]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, M-BODY-1]
 design: [SCR-MODEL-15.E4, SCR-MODEL-15.S4]
 hash: 6eeac09702b3
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-EVAL-1 MUST make a new body that fills the picked closed opening, smaller by the inset all round, with the given thickness measured from the outer surface inwards.

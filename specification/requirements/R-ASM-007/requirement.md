@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-LIB-1, A-ASM-1]
 design: [SCR-ASM-01.I1]
 requires: [R-ASM-001]
 hash: df94dce3bc83
-pins: [specification@0.10.15]
+pins: [specification@0.12.6]
 ---
 
 C1: A-EVAL-1 MUST add the mount as one step in the host's history, named after the part, such as "Motor mount", holding its holes and its added shapes.

@@ -12,7 +12,7 @@ requires: [R-ELEC-023]
 constrained_by: [A-LIB-1, A-EVAL-1, A-UI-1]
 design: [DLG-ELEC-08.E1, DLG-ELEC-08.E2, DLG-ELEC-08.E3, DLG-ELEC-08.E4, DLG-ELEC-08.S1, DLG-ELEC-08.S2, DLG-ELEC-08.I1, DLG-ELEC-08.I2, DLG-ELEC-08.I3, DLG-ELEC-08.A1]
 hash: 681d94d4d90f
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-LIB-1 MUST give every display part the width and height of its picture area and the offset of its centre from the module's centre.

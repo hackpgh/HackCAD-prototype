@@ -12,7 +12,7 @@ constrained_by: [A-DRW-1, A-UI-1]
 design: [SCR-DRAW-01.E5]
 requires: [R-DRW-006]
 hash: 78055d26f664
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-DRW-1 MUST find a hidden depth when a pocket or blind hole of the drawn part has its floor visible in no view as a solid edge seen from the side, and no section passes through it.

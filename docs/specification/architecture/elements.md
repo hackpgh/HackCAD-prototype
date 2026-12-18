@@ -1,8 +1,8 @@
 ---
 title: "Architecture elements"
-spec_version: 0.10.38
+spec_version: 0.12.7
 status: draft
-updated: 2026-12-17
+updated: 2026-12-18
 page_id: ARCH.1
 ---
 
@@ -895,6 +895,8 @@ The commands from the project template, `cmake -S . -B build && cmake --build bu
 
 **As built.** The checks of P6 exist because three of the four systems of CI found mistakes that the Mac let pass (#179, #185). The lint is skipped where clang-tidy is not found (CMake looks on the PATH and then in Homebrew's llvm); GitHub's Linux job installs it and must run it. The checks are described on the implementation pages for the build and for CI.
 
+The kernel is built with hidden inline functions (P7, K6) because on Linux an executable exports a weak inline function when a shared library it links also defines it, and the library's calls then bind to the executable's copy; under the sanitizers, a destructor instantiated in the loft code freed the mesher's list nodes through that copy (#30).
+
 **Level.** component · **Realizes.** F-APP-5
 
 | | Statement |
@@ -905,12 +907,14 @@ The commands from the project template, `cmake -S . -B build && cmake --build bu
 | P4 | provides: CI workflow — build, tests, sanitizers, screenshots, benchmarks and reports |
 | P5 | provides: release packages with licence texts, per operating system |
 | P6 | provides: portability checks run by `ctest` on every machine that has the tools — `lint` (clang-tidy over `src/`: a variable read after a move, a standard name used without its header), `build.portable_names` (names that POSIX or Windows define), `build.warnings` (a small file for each kind of warning that must fail) and a compile of every header alone; the Mac build also includes the system headers Linux brings in by itself, so that a mistake found only on Linux or Windows fails there too |
+| P7 | provides: `hackcad_kernel` built with hidden inline functions (`VISIBILITY_INLINES_HIDDEN`), so that the copies of Open CASCADE's inline functions in the kernel are private to it |
 | U1 | uses A-UI-1 — the app that is built and packaged |
 | K1 | `hackcad_core` MUST build and pass its tests without Qt and without a display |
 | K2 | Every library MUST be pinned, and MUST be added only with a recorded evaluation |
 | K3 | LGPL libraries MUST be shipped as shared libraries on the desktop, and GPL code MUST NOT be linked |
 | K4 | The code MUST compile without warnings on Clang, with no compiler extensions, and use `std::filesystem` for paths |
 | K5 | `cmake -S . -B build && cmake --build build` and `ctest --test-dir build` MUST keep working |
+| K6 | `hackcad_kernel` MUST be built with `VISIBILITY_INLINES_HIDDEN`, so that no library calls the kernel's copy of an Open CASCADE inline function, which on Linux an executable would otherwise export and the dynamic linker bind to, with the sanitizers reporting a misaligned `NCollection_TListNode<int>` |
 
 ---
 
@@ -950,6 +954,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.10.38 | 2026-12-17 | as built (#33): step pictures and Split view — the pictures button at the end of the bar, the right pane is the 3D view itself (Part as rolled back), a face click closes the split, hc_fetch_shape_mesh, 128 x 88 in the bar |
 | 0.10.32 | 2026-12-17 | as built (#222): the repair card and the conflict card derive from FloatingCard, which holds the clicks, the focus going round the buttons and the 2 px line |
 | 0.10.31 | 2026-12-17 | as built (#224): each step type states its sized fields and where its step goes in the plan; plan_of() and params::size_of() read them from the registry |
@@ -983,6 +988,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.38 | 2026-12-17 | as built (#33): step pictures and Split view — the pictures button at the end of the bar, the right pane is the 3D view itself (Part as rolled back), a face click closes the split, hc_fetch_shape_mesh, 128 x 88 in the bar |
 | 0.10.32 | 2026-12-17 | as built (#222): the repair card and the conflict card derive from FloatingCard, which holds the clicks, the focus going round the buttons and the 2 px line |
 | 0.10.31 | 2026-12-17 | as built (#224): each step type states its sized fields and where its step goes in the plan; plan_of() and params::size_of() read them from the registry |
 | 0.10.30 | 2026-12-17 | as built (#226): each module declares in its own tables which commands and views need the bodies and which views are read apart; hc_api.cpp and modules.cpp keep no lists |

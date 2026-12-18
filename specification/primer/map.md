@@ -4,7 +4,7 @@ id | kind | status | version r# | page | title
 ---|---|---|---|---|---
 A-API-1 | architecture | active | 0.10.38 r13 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
-A-BLD-1 | architecture | active | 0.10.28 r1 | ARCH.1 | Build, CI and packaging
+A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
 A-CAM-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Stock simulation
 A-CAM-3 | architecture | active | 0.3.0 r1 | ARCH.1 | G-code post
@@ -376,7 +376,7 @@ R-SKT-042 | requirements | active | 0.2.0 r0 | REQ.SKT | Text in a sketch become
 R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow their source
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
 R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch shapes both sides of a join
-R-SKT-046 | requirements | active | 0.12.3 r1 | REQ.SKT | Marks and size labels give way where the sketch is too small to read
+R-SKT-046 | requirements | active | 0.12.7 r2 | REQ.SKT | Marks and size labels give way where the sketch is too small to read
 R-SKT-047 | requirements | active | 0.12.2 r1 | REQ.SKT | A selected sketch is drawn in place in the 3D view
 R-SKT-048 | requirements | active | 0.12.1 r1 | REQ.SKT | Bodies can be hidden while a sketch is open
 R-TYPE-001 | requirements | active | 0.4.4 r1 | REQ.TYPE | The four built-in project types

@@ -12,7 +12,7 @@ source: [F-FEAT-6.AC4]
 constrained_by: [A-EVAL-1, A-LIB-1, A-UI-1, M-FEAT-1, A-DOC-1]
 design: [SCR-MODEL-11.E11, SCR-MODEL-11.S5]
 hash: b17a6517a612
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-EVAL-1 MUST replace, in the copy only, the motor's bore and mounting holes by one slot for the idler's bolt, centred on the motor shaft and parallel to the belt.

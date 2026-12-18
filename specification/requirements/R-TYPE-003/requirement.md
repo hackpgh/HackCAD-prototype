@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-PROF-1]
 design: [SCR-SHELL-01, UC-SHELL-01]
 requires: [R-TYPE-001]
 hash: e49e3b6a7bd1
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST show the start screen when the app starts without a file and after a project is closed.

@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-UI-1]
 requires: [R-SKT-038]
 design: [SCR-SKETCH-06.E4, DLG-SKETCH-05, FL-SKETCH-03, UXR-SKETCH-003.C3]
 hash: e35088de5039
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST offer Add to this sketch and Show as reference on a selected card while a sketch is open.

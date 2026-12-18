@@ -12,7 +12,7 @@ constrained_by: [A-PRT-1, A-KERN-1, A-UI-1, A-DOC-1]
 design: [SCR-PRINT-02.E1, SCR-PRINT-02.E2, SCR-PRINT-02.E3, SCR-PRINT-02.E5, SCR-PRINT-02.S2, SCR-PRINT-02.S3, SCR-PRINT-02.I3]
 requires: [R-PRT-001, R-PRT-007]
 hash: 04313303de34
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-PRT-1 MUST propose up to six orientations of a body, taken from the planar faces of its convex hull on which it rests stably (its centre of mass projects inside the face), largest contact area first, leaving out orientations that do not fit the printer and repeats of a symmetric one.

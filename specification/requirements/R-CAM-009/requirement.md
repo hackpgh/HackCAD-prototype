@@ -12,7 +12,7 @@ constrained_by: [A-CAM-1, A-EVAL-1, A-NAME-1]
 design: [SCR-CAM-01.E3, SCR-CAM-01.E7, SCR-CAM-02.E2, SCR-CAM-01.I4, SCR-CAM-01.S4]
 requires: [R-CAM-001, R-CAM-006]
 hash: 4c9adbc7abbe
-pins: [specification@0.10.15]
+pins: [specification@0.12.6]
 ---
 
 C1: A-CAM-1 MUST create one operation for each machining feature that can be reached from the setup's side, taking the shape, the depth and the side from the feature.

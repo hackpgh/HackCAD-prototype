@@ -12,7 +12,7 @@ source: [F-FEAT-6.AC6, F-FEAT-6.C3]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, M-BODY-1, M-PART-1]
 design: [SCR-MODEL-11.E10]
 hash: 65b715a9d8b1
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-EVAL-1 MUST keep any number of separate bodies in a part, each with a lasting ID, name, material and visibility.

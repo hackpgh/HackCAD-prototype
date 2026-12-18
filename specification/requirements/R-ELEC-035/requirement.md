@@ -12,7 +12,7 @@ requires: [R-ELEC-023, R-ELEC-031]
 constrained_by: [A-ELEC-1, A-LIB-1, A-UI-1]
 design: [SCR-ELEC-09.E1, SCR-ELEC-09.E2, SCR-ELEC-09.S1, SCR-ELEC-09.S2, SCR-ELEC-09.S4, SCR-ELEC-09.I1, SCR-ELEC-09.I2, SCR-ELEC-09.A1]
 hash: c22261bd0989
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-LIB-1 MUST mark emergency-stop parts with the rule `breaks_motor_power` and give relays and power parts the pin roles that the rule needs (supply in, switched out, coil).

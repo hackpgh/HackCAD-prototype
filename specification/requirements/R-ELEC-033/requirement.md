@@ -12,7 +12,7 @@ requires: [R-ELEC-032]
 constrained_by: [A-ELEC-1, A-XCH-1, A-UI-1]
 design: [SCR-ELEC-06.E3, SCR-ELEC-06.S3, SCR-ELEC-07.E5, SCR-ELEC-07.E6, SCR-ELEC-07.S5]
 hash: 900cd5c4fa2e
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-ELEC-1 MUST read a pasted list with one connection per line, two pins written as part and pin ("U1 D9", "U1.D9") separated by a tab, comma, "->", "→" or " to ", with an optional net name after a colon, and skip empty lines and lines that start with #.

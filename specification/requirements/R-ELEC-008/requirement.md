@@ -12,7 +12,7 @@ requires: [R-ELEC-001]
 constrained_by: [A-ELEC-1, A-LIB-1, A-UI-1]
 design: [DLG-ELEC-01.E2, DLG-ELEC-01.I2, SCR-ELEC-02.E2, SCR-ELEC-02.E3, SCR-ELEC-02.E4, SCR-ELEC-02.E5, SCR-ELEC-02.S1, SCR-ELEC-02.I1, SCR-ELEC-02.I2, SCR-ELEC-02.I3, SCR-ELEC-02.A1]
 hash: d491da3b7391
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-ELEC-1 MUST create a milled board with an outline, one or two copper layers, two silkscreen layers, one drill layer and a thickness of 1.6 mm unless another is given, and refuse more than two copper layers.

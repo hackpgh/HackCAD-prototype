@@ -12,7 +12,7 @@ requires: [R-ELEC-010]
 constrained_by: [A-ELEC-2, A-UI-1]
 design: [SCR-ELEC-02.E7, SCR-ELEC-02.S4, SCR-ELEC-02.I5, UXR-ELEC-003]
 hash: 984fa0c73bfe
-pins: [specification@0.10.28]
+pins: [specification@0.12.6]
 ---
 
 C1: A-ELEC-2 MUST route every open connection of one chosen net on the board's copper layers at the board's rules, on a grid of 0.1 mm or finer.

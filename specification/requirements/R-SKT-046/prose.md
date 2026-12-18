@@ -11,3 +11,4 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 - TC-3 (Qt Test): No glyph over another.
 - TC-4 (Qt Test): Conflicts and the selection keep their marks.
 - TC-5 (Qt Test): The count, and nothing changes in the sketch.
+- TC-6 (Qt Test): The count shortens first, then the filter's words.

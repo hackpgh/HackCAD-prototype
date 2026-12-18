@@ -10,7 +10,7 @@ order: 1
 source: [F-HIST-1.AC6, F-HIST-1.AC2, F-HIST-2.AC1]
 constrained_by: [A-EVAL-1, A-KERN-1, M-FEAT-1, M-PART-1, ADR-6]
 hash: b63897e910c8
-pins: [specification@0.10.15]
+pins: [specification@0.12.6]
 refs: [A-EVAL-1, A-KERN-1]
 ---
 
