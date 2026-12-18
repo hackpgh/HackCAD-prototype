@@ -4,6 +4,7 @@
 #include "core/attach/views.h"
 #include "core/features/extrude_commands.h"
 #include "core/features/extrude_views.h"
+#include "core/features/hole_commands.h"
 #include "core/features/shape_commands.h"
 #include "core/history/history.h"
 #include "core/measure_views.h"
@@ -45,6 +46,7 @@ const std::vector<Module> &modules() {
         {"project", project_commands::commands(), project_views(), {}},
         {"extrude", extrude_commands::commands(), extrude_views::views(), {}},
         {"shapes", shape_commands::commands(), {}, {}},
+        {"holes", hole_commands::commands(), hole_commands::views(), {}},
         {"attach", attach::commands(), attach::views(), {}},
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
         {"params", params::commands(), params::views(), {}},

@@ -3,6 +3,7 @@
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
 #include "bottom_view.h"
 #include "extrude_mode.h"
+#include "hole_mode.h"
 #include "shape_mode.h"
 #include "history_mode.h"
 #include "measure_mode.h"
@@ -24,6 +25,7 @@ void buildModes(const ModeHost &host) {
     new ShapeMode(ShapeMode::Kind::Revolve, host);
     new ShapeMode(ShapeMode::Kind::Sweep, host);
     new ShapeMode(ShapeMode::Kind::Loft, host);
+    new HoleMode(host);
     new BottomView(host.viewport);
     new HistoryMode(host);
     new StepViews(host);

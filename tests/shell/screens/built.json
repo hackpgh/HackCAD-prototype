@@ -542,5 +542,37 @@
     "E3": {},
     "E4": {},
     "E6": {}
+  },
+  "SCR-MODEL-08": {
+    "E1": {
+      "words": [
+        "Simple",
+        "Counterbore",
+        "Countersink",
+        "Tapped",
+        "Heat-set insert",
+        "Slot"
+      ]
+    },
+    "E2": {},
+    "E3": {},
+    "E4": {
+      "words": [
+        "Through"
+      ]
+    },
+    "E5": {
+      "except": {
+        "Centred on": "not built yet: places are clicked on a face and moved in X and Y"
+      }
+    },
+    "E6": {
+      "state": "tapped",
+      "words": [
+        "Shown only",
+        "Modelled"
+      ]
+    },
+    "E7": {}
   }
 }

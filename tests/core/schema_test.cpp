@@ -201,7 +201,8 @@ TEST(schema, what_names_faces_or_edges_says_it_needs_the_bodies) {
     }
     // draw_shape names no face: `across` asks for the one the sketch lies on, found from the bodies.
     EXPECT_TRUE(core::builtin_commands().at("draw_shape").needs_bodies) << "draw_shape across a face";
-    EXPECT_EQ(commands_naming, (std::set<std::string>{"add_extrude", "add_push_pull", "add_sketch", "add_sweep", "attach_sketch", "edit_extrude", "edit_push_pull", "edit_sweep",
+    EXPECT_EQ(commands_naming, (std::set<std::string>{"add_extrude", "add_hole", "add_push_pull", "add_sketch", "add_sweep", "attach_sketch", "edit_extrude", "edit_hole",
+                                                "edit_push_pull", "edit_sweep",
                                                 "project_edges", "relink_edge"}));
 
     for (const auto &[name, view] : core::views()) {
@@ -213,7 +214,7 @@ TEST(schema, what_names_faces_or_edges_says_it_needs_the_bodies) {
         else
             EXPECT_TRUE(view.needs_bodies) << name << " gives faces or edges by name and does not say it needs the bodies";
     }
-    EXPECT_EQ(views_naming, (std::set<std::string>{"face_name", "measure", "repair", "sketch", "sketch_face", "sketch_projection"}));
+    EXPECT_EQ(views_naming, (std::set<std::string>{"face_name", "hole_place", "measure", "repair", "sketch", "sketch_face", "sketch_projection"}));
 
     for (const auto &[name, read] : core::apart_views())
         EXPECT_TRUE(core::views().contains(name)) << name << " is read apart but is no view";

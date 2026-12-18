@@ -10,6 +10,7 @@
       "allOf": [{ "$ref": "#/$defs/envelope" }],
       "oneOf": [
         { "$ref": "#/$defs/command:add_extrude" },
+        { "$ref": "#/$defs/command:add_hole" },
         { "$ref": "#/$defs/command:add_loft" },
         { "$ref": "#/$defs/command:add_parameter" },
         { "$ref": "#/$defs/command:add_plane" },
@@ -29,6 +30,7 @@
         { "$ref": "#/$defs/command:drag_sketch" },
         { "$ref": "#/$defs/command:draw_shape" },
         { "$ref": "#/$defs/command:edit_extrude" },
+        { "$ref": "#/$defs/command:edit_hole" },
         { "$ref": "#/$defs/command:edit_loft" },
         { "$ref": "#/$defs/command:edit_parameter" },
         { "$ref": "#/$defs/command:edit_push_pull" },
@@ -206,6 +208,77 @@
           }
         }
       }
+    },
+    "command:add_hole": {
+      "description": "Adds holes of one type and size at one or more positions on a flat face, cut into its body (R-FEAT-016). Its ID is hole-1, hole-2 and so on. A hole whose position is not on the face is refused when it is computed (touches_nothing, \"This hole misses the part.\"); a blind hole that breaks through is built and its step asks to be looked at.",
+      "properties": {
+        "type": { "const": "add_hole" },
+        "args": {
+          "type": "object",
+          "required": ["part", "kind", "size", "face", "positions"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "kind": { "description": "Simple, Counterbore, Countersink, Tapped, Heat-set insert or Slot (R-FEAT-016 C1).", "enum": ["simple", "counterbore", "countersink", "tapped", "insert", "slot"] },
+            "size": { "description": "The ID of a screw or insert of the library (view `hole_sizes`), such as M3 or insert-M3; the sizes then come from it (C2). `custom` for sizes of its own.", "type": "string", "minLength": 1 },
+            "face": { "description": "The flat face the holes start on; its body is the one they are cut into.", "$ref": "#/$defs/face_name" },
+            "positions": { "type": "array", "items": { "$ref": "#/$defs/hole_position" } },
+            "diameter": { "description": "Of the bore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "head": { "description": "Of the counterbore or of the countersunk head at the surface, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "headDepth": { "description": "Of the counterbore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "sinkAngle": { "description": "Of the countersink in degrees, for `custom`; 90 when not given.", "type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179 },
+            "through": { "description": "Through all material in its path (C3); else to `depth`.", "type": "boolean" },
+            "depth": { "description": "Where the bore has its full diameter; a drilled hole ends in a 118 degree point below it. An insert's hole is as deep as the insert unless given.", "$ref": "#/$defs/length_or_formula" },
+            "length": { "description": "Of a slot: how far the screw may move to each side (plus or minus), so its centres are twice this apart (C6).", "$ref": "#/$defs/length_or_formula" },
+            "angle": { "description": "Of a slot: its direction in degrees from the x axis of the face.", "type": "number" },
+            "thread": { "description": "Of a tapped hole: `shown` (the default) records it; `modelled` cuts the real thread (R-FEAT-017).", "enum": ["shown", "modelled"] },
+            "hand": { "description": "Of the thread; right when not given.", "enum": ["right", "left"] },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_hole": {
+      "description": "Changes the settings of a hole that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_hole" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "kind": { "description": "Simple, Counterbore, Countersink, Tapped, Heat-set insert or Slot (R-FEAT-016 C1).", "enum": ["simple", "counterbore", "countersink", "tapped", "insert", "slot"] },
+            "size": { "description": "The ID of a screw or insert of the library (view `hole_sizes`), such as M3 or insert-M3; the sizes then come from it (C2). `custom` for sizes of its own.", "type": "string", "minLength": 1 },
+            "face": { "description": "The flat face the holes start on; its body is the one they are cut into.", "$ref": "#/$defs/face_name" },
+            "positions": { "type": "array", "items": { "$ref": "#/$defs/hole_position" } },
+            "diameter": { "description": "Of the bore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "head": { "description": "Of the counterbore or of the countersunk head at the surface, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "headDepth": { "description": "Of the counterbore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "sinkAngle": { "description": "Of the countersink in degrees, for `custom`; 90 when not given.", "type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179 },
+            "through": { "description": "Through all material in its path (C3); else to `depth`.", "type": "boolean" },
+            "depth": { "description": "Where the bore has its full diameter; a drilled hole ends in a 118 degree point below it. An insert's hole is as deep as the insert unless given.", "$ref": "#/$defs/length_or_formula" },
+            "length": { "description": "Of a slot: how far the screw may move to each side (plus or minus), so its centres are twice this apart (C6).", "$ref": "#/$defs/length_or_formula" },
+            "angle": { "description": "Of a slot: its direction in degrees from the x axis of the face.", "type": "number" },
+            "thread": { "description": "Of a tapped hole: `shown` (the default) records it; `modelled` cuts the real thread (R-FEAT-017).", "enum": ["shown", "modelled"] },
+            "hand": { "description": "Of the thread; right when not given.", "enum": ["right", "left"] },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "hole_position": {
+      "description": "Where a hole is: `x` and `y` in mm on the face, from the project's origin seen on it along the project's X seen on it (its Y when X runs along the normal); or `radius` mm at `angle` degrees from the centre of a round edge of the same body, which it follows (R-FEAT-016 C5).",
+      "oneOf": [
+        { "type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" } } },
+        {
+          "type": "object",
+          "required": ["edge"],
+          "additionalProperties": false,
+          "properties": { "edge": { "$ref": "#/$defs/edge_name" }, "radius": { "type": "number", "minimum": 0 }, "angle": { "type": "number" } }
+        }
+      ]
     },
     "command:edit_sweep": {
       "description": "Changes the settings of a sweep that are given and keeps the others; `diameter` replaces the regions, and `regions` the diameter.",
@@ -1027,6 +1100,7 @@
         "body": { "$ref": "#/$defs/id" },
         "state": { "description": "`failed`: the step cannot be built as it is; `reason` and `advice` say why.", "enum": ["built", "failed"] },
         "removes": { "description": "Whether the mesh is the material that the step takes away, not what it adds.", "type": "boolean" },
+        "check": { "description": "Of a step that can be built but is worth a look: what to look at, as a hole that breaks through the other side.", "type": "string" },
         "reason": { "type": "string" },
         "advice": { "type": "string" },
         "evaluated": { "description": "Steps that were computed for it; the others came from the cache.", "type": "integer", "minimum": 0 },
@@ -1293,6 +1367,31 @@
             "guides": { "type": "array", "items": { "type": "object", "required": ["sketch", "curves"], "additionalProperties": false, "properties": { "sketch": { "$ref": "#/$defs/id" }, "curves": { "type": "array", "items": { "$ref": "#/$defs/id" } } } } },
             "operation": { "enum": ["new_body", "join", "cut", "intersect"] },
             "body": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "feature:hole": {
+      "properties": {
+        "type": { "const": "hole" },
+        "params": {
+          "type": "object",
+          "required": ["kind", "size", "face", "positions"],
+          "properties": {
+            "kind": { "description": "Simple, Counterbore, Countersink, Tapped, Heat-set insert or Slot (R-FEAT-016 C1).", "enum": ["simple", "counterbore", "countersink", "tapped", "insert", "slot"] },
+            "size": { "description": "The ID of a screw or insert of the library (view `hole_sizes`), such as M3 or insert-M3; the sizes then come from it (C2). `custom` for sizes of its own.", "type": "string", "minLength": 1 },
+            "face": { "description": "The flat face the holes start on; its body is the one they are cut into.", "$ref": "#/$defs/face_name" },
+            "positions": { "type": "array", "items": { "$ref": "#/$defs/hole_position" } },
+            "diameter": { "description": "Of the bore, for `custom`.", "$ref": "#/$defs/length" },
+            "head": { "description": "Of the counterbore or of the countersunk head at the surface, for `custom`.", "$ref": "#/$defs/length" },
+            "headDepth": { "description": "Of the counterbore, for `custom`.", "$ref": "#/$defs/length" },
+            "sinkAngle": { "description": "Of the countersink in degrees, for `custom`; 90 when not given.", "type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179 },
+            "through": { "description": "Through all material in its path (C3); else to `depth`.", "type": "boolean" },
+            "depth": { "description": "Where the bore has its full diameter; a drilled hole ends in a 118 degree point below it. An insert's hole is as deep as the insert unless given.", "$ref": "#/$defs/length" },
+            "length": { "description": "Of a slot: how far the screw may move to each side (plus or minus), so its centres are twice this apart (C6).", "$ref": "#/$defs/length" },
+            "angle": { "description": "Of a slot: its direction in degrees from the x axis of the face.", "type": "number" },
+            "thread": { "description": "Of a tapped hole: `shown` (the default) records it; `modelled` cuts the real thread (R-FEAT-017).", "enum": ["shown", "modelled"] },
+            "hand": { "description": "Of the thread; right when not given.", "enum": ["right", "left"] }
           }
         }
       }
@@ -2418,6 +2517,76 @@
                   }
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    "query:hole_sizes": { "description": "The arguments of the view `hole_sizes` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:hole_sizes": {
+      "description": "What hc_query() gives for `hole_sizes`: the screws and heat-set inserts of the library, in the order of the list, all in mm, each with its source (R-FEAT-016 C2). For an insert, `clearance` is the hole it is pressed into and `head` its length.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sizes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" }, "label": { "type": "string" }, "insert": { "type": "boolean" }, "inch": { "type": "boolean" },
+              "nominal": { "type": "number" }, "pitch": { "type": "number" }, "clearance": { "type": "number" }, "head": { "type": "number" },
+              "headDepth": { "type": "number" }, "flatHead": { "type": "number" }, "sinkAngle": { "type": "number" }, "tapDrill": { "type": "number" },
+              "source": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "query:hole_place": {
+      "description": "The arguments of the view `hole_place` of hc_query(): a face of a body, by its number in the mesh from 1, and the point on it that was clicked, in mm.",
+      "type": "object",
+      "required": ["body", "face", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "body": { "$ref": "#/$defs/id" },
+        "face": { "type": "number", "minimum": 1 },
+        "at": { "type": "array", "items": { "type": "number" } }
+      }
+    },
+    "view:hole_place": {
+      "description": "What hc_query() gives for `hole_place`: the name of the face, as add_hole takes it, and where the click is in `x` and `y` of a hole_position on it; or only `problem`, as for a face that is not flat.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "face": { "$ref": "#/$defs/face_name" },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
+      }
+    },
+    "query:threads": {
+      "description": "The arguments of the view `threads` of hc_query(): the part whose threads are wanted.",
+      "type": "object",
+      "required": ["part"],
+      "additionalProperties": false,
+      "properties": { "part": { "$ref": "#/$defs/id" } }
+    },
+    "view:threads": {
+      "description": "What hc_query() gives for `threads`: the thread each tapped hole of the part records, for drawings and toolpaths (R-FEAT-017 C1, C2): its standard, size, pitch, hand, whether it is modelled, and its depth, or `through`; or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "threads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "feature": { "$ref": "#/$defs/id" }, "standard": { "enum": ["ISO metric", "Unified"] }, "size": { "type": "string" },
+              "pitch": { "type": "number" }, "hand": { "enum": ["right", "left"] }, "modelled": { "type": "boolean" },
+              "through": { "type": "boolean" }, "depth": { "type": "number" }
             }
           }
         }

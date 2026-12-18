@@ -25,8 +25,24 @@ struct Shape {
 };
 
 // The drawings of the design: design/mockups/shared/, and for the tools design/screens/SCR-SHELL-05/. Types are on a sheet of
-// 280 x 110, tools on one of 56 x 40, all others on one of 112 x 72.
+// 280 x 110, tools on one of 56 x 40, the types of a hole (design/screens/SCR-MODEL-08/) on one of 36 x 24, all others on one of
+// 112 x 72.
 constexpr Shape SHAPES[] = {
+    {"hole-simple", "M1 4L35 4L35 21L1 21z", 0x9cc3ee, LINE},
+    {"hole-simple", "M14 4L22 4L22 21L14 21z", 0xffffff, LINE},
+    {"hole-bore", "M1 4L35 4L35 21L1 21z", 0x9cc3ee, LINE},
+    {"hole-bore", "M9 4L27 4L27 10L22 10L22 21L14 21L14 10L9 10z", 0xffffff, LINE},
+    {"hole-sink", "M1 4L35 4L35 21L1 21z", 0x9cc3ee, LINE},
+    {"hole-sink", "M9 4L27 4L22 10L22 21L14 21L14 10z", 0xffffff, LINE},
+    {"hole-tapped", "M1 4L35 4L35 21L1 21z", 0x9cc3ee, LINE},
+    {"hole-tapped", "M14 4L22 4L22 18L18 21L14 18z", 0xffffff, LINE},
+    {"hole-tapped", "M12 7l12 3M12 11l12 3M12 15l12 3", NONE, LINE},
+    {"hole-insert", "M1 4L35 4L35 21L1 21z", 0x9cc3ee, LINE},
+    {"hole-insert", "M12 4L24 4L24 19L12 19z", 0xffffff, LINE},
+    {"hole-insert", "M12 4h3v12h-3zM21 4h3v12h-3z", 0xc9a24a, LINE},
+    {"hole-slot", "M1 4L35 4L35 21L1 21z", 0x9cc3ee, LINE},
+    {"hole-slot", "M7 4L29 4L29 21L7 21z", 0xffffff, LINE},
+    {"hole-slot", "M11 12.5h14M13 10l-3 2.5 3 2.5M23 10l3 2.5-3 2.5", NONE, 0x1f6fd0},
     {"part-bin", "M22 26h68l-6 34H28z", 0xd7e6f7, LINE},
     {"part-bin", "M18 20h76v8H18zM45 28l1 32M67 28l-1 32", NONE, LINE},
     {"part-box", "M26 28l30-12 30 12v26L56 64 26 54z", 0xd7e6f7, LINE},
@@ -240,8 +256,19 @@ void drawToolPicture(QPainter &painter, const QRectF &into, const QString &pictu
 QIcon pictureIcon(const QString &name) { return QIcon(new PictureEngine(name)); }
 
 void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
-    const bool tool = name.startsWith(QLatin1String("tool-"));
-    const QSizeF sheet = tool ? QSizeF(56, 40) : name.startsWith(QLatin1String("type-")) ? QSizeF(280, 110) : QSizeF(112, 72);
+    const bool tool = name.startsWith(QLatin1String("tool-")), hole = name.startsWith(QLatin1String("hole-"));
+    QSizeF sheet(112, 72);
+    if (tool)
+        sheet = QSizeF(56, 40);
+    else if (hole)
+        sheet = QSizeF(36, 24);
+    else if (name.startsWith(QLatin1String("type-")))
+        sheet = QSizeF(280, 110);
+    double width = 2;
+    if (tool)
+        width = 1.3;
+    else if (hole)
+        width = 1;
     const double scale = std::min(into.width() / sheet.width(), into.height() / sheet.height());
     painter.save();
     painter.setRenderHint(QPainter::Antialiasing);
@@ -252,7 +279,7 @@ void drawPicture(QPainter &painter, const QRectF &into, const QString &name) {
     for (const auto &shape : SHAPES) {
         if (name != QLatin1StringView(shape.picture))
             continue;
-        painter.setPen(QPen(QColor(shape.line), tool ? 1.3 : 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.setPen(QPen(QColor(shape.line), width, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
         painter.setBrush(shape.fill == NONE ? QBrush(Qt::NoBrush) : QBrush(QColor(shape.fill)));
         painter.drawPath(pathOf(shape.path));
     }

@@ -5,6 +5,7 @@
 #include "core/eval/steps.h"
 
 #include "core/eval/plan.h"
+#include "core/eval/model_holes.h"
 #include "core/eval/model_shapes.h"
 #include "core/eval/model_steps.h"
 
@@ -59,6 +60,13 @@ const Registry &registry() {
           .sizes = {},
           .place = &model_steps::place_extrude,
           .read = &model_shapes::read_loft,
+          .either_way = {}}},
+        {"hole",
+         {.version = 1,
+          .evaluate = &model_holes::hole,
+          .sizes = {"diameter", "head", "headDepth", "depth", "length"},
+          .place = &onto_body,
+          .read = &model_holes::read_hole,
           .either_way = {}}}};
     return types;
 }

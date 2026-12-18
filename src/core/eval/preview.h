@@ -47,6 +47,7 @@ struct Ghost {
     std::string body, step;
     std::optional<kernel::Failure> failure = {}; ///< Why the step cannot be built; then there is no mesh.
     bool removes = false;                        ///< Whether the mesh is the material that the step takes away.
+    std::string check = {};                      ///< Of a step that is built but worth a look: what to look at.
     std::shared_ptr<const kernel::Mesh> mesh = {}; ///< Coarse; null when the step fails or changes nothing.
     std::size_t evaluated = 0;                   ///< Steps that were computed for it.
     std::chrono::milliseconds time{0};           ///< From the request to the end.

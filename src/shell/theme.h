@@ -45,6 +45,7 @@ struct ViewColours {
     QColor axisLetter;        ///< On the positive ends.
     QColor changedFace, changed; ///< What a step changed, in the pictures of the history (UXR-MODEL-003): its faces, and their edges.
     QColor ghost, ghostFailed;   ///< The ghost of a step before it is added, and of one that cannot be built (R-FEAT-009 C2, C6).
+    QColor ghostCheck;           ///< The ghost of a step that can be built but is worth a look, in amber (SCR-MODEL-08 S3, S4).
 };
 
 /** The colours of the 3D view that go with a palette: those of the theme it is from. */

@@ -91,6 +91,8 @@ Ghost ghost_of(const Results &results, const PreviewPlan &plan) {
     }
     if (it->state == State::suppressed || !it->solid)
         return ghost;
+    if (it->state == State::check)
+        ghost.check = it->check;
     const auto before = it == body->steps.begin() ? nullptr : std::prev(it)->solid;
     const auto &after = it->solid->shape;
     const auto after_size = kernel::measure(after);

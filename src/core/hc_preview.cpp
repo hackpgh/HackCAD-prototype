@@ -36,6 +36,8 @@ json::Value describe(const eval::Ghost &ghost) {
                         {"removes", json::Value{ghost.removes}},
                         {"evaluated", number(ghost.evaluated)},
                         {"milliseconds", number(static_cast<std::uint64_t>(ghost.time.count()))}};
+    if (!ghost.check.empty())
+        result.emplace("check", json::Value{ghost.check});
     if (ghost.failure) {
         result.emplace("reason", json::Value{ghost.failure->reason});
         result.emplace("advice", json::Value{eval::advice(*ghost.failure)});

@@ -55,8 +55,25 @@ std::optional<Refusal> refused(const Model &model, const std::string &type, cons
     return std::nullopt;
 }
 
-/** Adds a step of a type to a part. */
 Outcome add(const Model &before, const json::Value &args, const std::string &type, const std::string &called) {
+    return add_step(before, args, type, called, &refused);
+}
+
+Outcome edit(const Model &before, const json::Value &args, const std::string &type) { return edit_step(before, args, type, &refused); }
+
+Outcome add_revolve(const Model &before, const json::Value &args) { return add(before, args, "revolve", "Revolve"); }
+Outcome edit_revolve(const Model &before, const json::Value &args) { return edit(before, args, "revolve"); }
+Outcome add_sweep(const Model &before, const json::Value &args) { return add(before, args, "sweep", "Sweep"); }
+Outcome edit_sweep(const Model &before, const json::Value &args) { return edit(before, args, "sweep"); }
+Outcome add_loft(const Model &before, const json::Value &args) { return add(before, args, "loft", "Loft"); }
+Outcome edit_loft(const Model &before, const json::Value &args) { return edit(before, args, "loft"); }
+
+/** A sweep names a face when it follows one. */
+bool sweep_needs_bodies(const json::Value &args) { return args.member("followFace") != nullptr; }
+
+} // namespace
+
+Outcome add_step(const Model &before, const json::Value &args, const std::string &type, const std::string &called, Refused check) {
     std::optional<Refusal> refusal;
     auto outcome = with_part(before, text(args, "part"), [&](Applied &result, std::size_t i) {
         const auto number = next_number(result.model, type);
@@ -66,16 +83,15 @@ Outcome add(const Model &before, const json::Value &args, const std::string &typ
         const auto &how = step_type(type);
         refusal = params::take_formulas(result.model, text(args, "part"), feature, args, how.sizes, how.either_way);
         if (!refusal)
-            refusal = refused(result.model, type, feature.params);
+            refusal = check(result.model, type, feature.params);
         append(result, i, std::move(feature));
     });
     return refusal ? Outcome{*refusal} : outcome;
 }
 
-/** Changes the settings of a step of a type that are given. */
-Outcome edit(const Model &before, const json::Value &args, const std::string &type) {
-    if (auto refused = not_of_type(before, text(args, "feature"), type, "a " + type))
-        return *refused;
+Outcome edit_step(const Model &before, const json::Value &args, const std::string &type, Refused check) {
+    if (auto wrong = not_of_type(before, text(args, "feature"), type, "a " + type))
+        return *wrong;
     const auto in = part_id_of(before, text(args, "feature"));
     std::optional<Refusal> refusal;
     auto outcome = with_feature(before, text(args, "feature"), [&](Applied &result, auto &features, std::size_t i) {
@@ -91,23 +107,11 @@ Outcome edit(const Model &before, const json::Value &args, const std::string &ty
         const auto &how = step_type(type);
         refusal = params::take_formulas(result.model, in, feature, args, how.sizes, how.either_way);
         if (!refusal)
-            refusal = refused(result.model, type, feature.params);
+            refusal = check(result.model, type, feature.params);
         features[i] = std::make_shared<const Feature>(std::move(feature));
     });
     return refusal ? Outcome{*refusal} : outcome;
 }
-
-Outcome add_revolve(const Model &before, const json::Value &args) { return add(before, args, "revolve", "Revolve"); }
-Outcome edit_revolve(const Model &before, const json::Value &args) { return edit(before, args, "revolve"); }
-Outcome add_sweep(const Model &before, const json::Value &args) { return add(before, args, "sweep", "Sweep"); }
-Outcome edit_sweep(const Model &before, const json::Value &args) { return edit(before, args, "sweep"); }
-Outcome add_loft(const Model &before, const json::Value &args) { return add(before, args, "loft", "Loft"); }
-Outcome edit_loft(const Model &before, const json::Value &args) { return edit(before, args, "loft"); }
-
-/** A sweep names a face when it follows one. */
-bool sweep_needs_bodies(const json::Value &args) { return args.member("followFace") != nullptr; }
-
-} // namespace
 
 std::vector<Command> commands() {
     return {{"add_revolve", &add_revolve, nullptr},     {"edit_revolve", &edit_revolve, nullptr},

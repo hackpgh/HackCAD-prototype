@@ -40,6 +40,8 @@ public:
     bool isFailed() const { return m_failed; }
     /** Why, with what to do; empty while it can be built. */
     const QString &reason() const { return m_reason; }
+    /** Of a ghost that can be built but is worth a look, what to look at, as "Breaks through the other side."; empty otherwise. */
+    const QString &check() const { return m_check; }
     /** Whether the ghost is what a cut takes away. */
     bool removes() const { return m_removes; }
     /** The shape of the ghost; null before the first one is ready. */
@@ -59,6 +61,6 @@ private:
     Project &m_project;
     quint64 m_asked = 0, m_shown = 0; ///< The numbers of the last request and of the ghost that is shown; 0 for a refused request.
     bool m_failed = false, m_removes = false;
-    QString m_reason;
+    QString m_reason, m_check;
     std::shared_ptr<const render::Body> m_body, m_edges;
 };

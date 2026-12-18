@@ -40,6 +40,7 @@ void PreviewGhost::request(const QString &type, const QJsonObject &args) {
     m_shown = 0;
     m_failed = true;
     m_reason = m_project.problem();
+    m_check.clear();
     emit changed();
 }
 
@@ -48,6 +49,7 @@ void PreviewGhost::clear() {
     m_asked = m_shown = 0;
     m_failed = m_removes = false;
     m_reason.clear();
+    m_check.clear();
     m_body.reset();
     m_edges.reset();
     emit changed();
@@ -65,6 +67,7 @@ void PreviewGhost::take(quint64 number) {
                         : QString();
     if (m_failed && m_reason.isEmpty())
         m_reason = tr("This step cannot be built.");
+    m_check = m_failed ? QString() : preview->result[QLatin1String("check")].toString();
     if (!m_failed) {
         m_removes = preview->result[QLatin1String("removes")].toBool();
         show(preview->mesh ? std::make_shared<const render::Body>(*preview->mesh) : nullptr);
@@ -80,7 +83,7 @@ void PreviewGhost::show(const std::shared_ptr<const render::Body> &body) {
 void PreviewGhost::draw(render::View &view, const ViewColours &colours) const {
     if (!m_body)
         return;
-    const auto &tint = m_failed ? colours.ghostFailed : colours.ghost;
+    const auto &tint = m_failed ? colours.ghostFailed : m_check.isEmpty() ? colours.ghost : colours.ghostCheck;
     view.layers.push_back({.body = m_body, .fill = colour(tint, 0.3F), .line = colour(tint, 0), .width = 1, .over = false});
     if (m_edges)
         view.layers.push_back({.body = m_edges, .fill = {}, .line = colour(tint, 1), .width = 1.5, .over = true});

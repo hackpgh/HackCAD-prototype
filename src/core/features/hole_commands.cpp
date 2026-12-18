@@ -1,0 +1,157 @@
+/**
+ * @file
+ * The commands and views of holes (R-FEAT-016, R-FEAT-017 C1, C2).
+ */
+#include "core/features/hole_commands.h"
+
+#include "core/attach/body.h"
+#include "core/features/hole.h"
+#include "core/features/hole_sizes.h"
+#include "core/features/shape_commands.h"
+#include "core/kernel/face.h"
+#include "core/session.h"
+#include "core/sketch/args.h"
+
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <variant>
+#include <utility>
+#include <vector>
+
+namespace core::hole_commands {
+namespace {
+
+using Outcome = std::variant<Applied, Refusal>;
+
+/** A text setting of a feature; empty when it has none. */
+std::string text_in(const json::Object &params, const char *name) {
+    const auto found = params.find(name);
+    const auto *text = found == params.end() ? nullptr : found->second.as<std::string>();
+    return text ? *text : std::string();
+}
+
+/** Why the settings of a hole do not go together; nothing when they do. */
+std::optional<Refusal> refused(const Model &, const std::string &, const json::Object &params) {
+    const auto kind = features::hole_kind(text_in(params, "kind"));
+    if (!kind)
+        return Refusal{"`args.kind` is not a type of hole."};
+    const auto size = text_in(params, "size");
+    // An insert hole takes the insert for the screw it names, any other hole the screw of an insert it names.
+    const auto *found = size == "custom" ? nullptr : features::matching_size(size, *kind == features::HoleKind::insert);
+    if (size != "custom" && !found)
+        return Refusal{"The library has no size " + size + "."};
+    if (size == "custom" && !params.contains("diameter"))
+        return Refusal{"A hole of custom size takes a `diameter`."};
+    const auto through = params.find("through");
+    const auto *goes = through == params.end() ? nullptr : through->second.as<bool>();
+    if (!(goes && *goes) && !params.contains("depth") && !(found && found->insert))
+        return Refusal{"A hole goes `through` or to a `depth`."};
+    const auto positions = params.find("positions");
+    const auto *list = positions == params.end() ? nullptr : positions->second.as<json::Array>();
+    if (!list || list->empty())
+        return Refusal{"A hole takes one or more `positions`."};
+    if (text_in(params, "thread") == "modelled" && (*kind != features::HoleKind::tapped || !found))
+        return Refusal{"Only a tapped hole for a screw of the library can have a modelled thread."};
+    return std::nullopt;
+}
+
+Outcome add_hole(const Model &before, const json::Value &args) {
+    return shape_commands::add_step(before, args, "hole", "Hole", &refused);
+}
+
+Outcome edit_hole(const Model &before, const json::Value &args) { return shape_commands::edit_step(before, args, "hole", &refused); }
+
+/** The screws and inserts of the library, in the order of the list. */
+json::Value read_hole_sizes(const Session &, const json::Value &) {
+    json::Array sizes;
+    for (const auto &size : features::hole_sizes())
+        sizes.push_back({json::Object{{"id", {size.id}},
+                                      {"label", {size.label}},
+                                      {"insert", {size.insert}},
+                                      {"inch", {size.inch}},
+                                      {"nominal", {size.nominal}},
+                                      {"pitch", {size.pitch}},
+                                      {"clearance", {size.clearance}},
+                                      {"head", {size.head}},
+                                      {"headDepth", {size.head_depth}},
+                                      {"flatHead", {size.flat_head}},
+                                      {"sinkAngle", {size.sink_angle}},
+                                      {"tapDrill", {size.tap_drill}},
+                                      {"source", {size.source}}}});
+    return {json::Object{{"sizes", {std::move(sizes)}}}};
+}
+
+/** A number setting of a feature, or 0. */
+double number_in(const json::Object &params, const char *name) {
+    const auto found = params.find(name);
+    const auto *number = found == params.end() ? nullptr : found->second.as<double>();
+    return number ? *number : 0;
+}
+
+/** The threads that the tapped holes of a part record (R-FEAT-017 C1, C2): for drawings, toolpaths and the view. */
+json::Value read_threads(const Session &session, const json::Value &args) {
+    const auto model = session.document().snapshot();
+    const auto &id = sketch_args::text(args, "part");
+    const Part *part = nullptr;
+    for (const auto &one : model->parts)
+        if (one->id == id)
+            part = one.get();
+    if (!part)
+        return sketch_args::problem("There is no part " + id + ".");
+    json::Array threads;
+    for (const auto &feature : part->features) {
+        if (feature->type != "hole" || text_in(feature->params, "kind") != "tapped")
+            continue;
+        const auto *size = features::matching_size(text_in(feature->params, "size"), false);
+        if (!size)
+            continue;
+        const auto through = feature->params.find("through");
+        const auto *goes = through == feature->params.end() ? nullptr : through->second.as<bool>();
+        json::Object thread{{"feature", {feature->id}},
+                            {"standard", {std::string(size->inch ? "Unified" : "ISO metric")}},
+                            {"size", {size->id}},
+                            {"pitch", {size->pitch}},
+                            {"hand", {std::string(text_in(feature->params, "hand") == "left" ? "left" : "right")}},
+                            {"modelled", {text_in(feature->params, "thread") == "modelled"}},
+                            {"through", {goes && *goes}}};
+        if (!(goes && *goes))
+            thread.emplace("depth", json::Value{number_in(feature->params, "depth")});
+        threads.push_back({std::move(thread)});
+    }
+    return {json::Object{{"threads", {std::move(threads)}}}};
+}
+
+/**
+ * Where a click on a face of a body puts a hole (C5): the name of the face, and the click's x and y in the frame that holes
+ * on it are placed in; or why there can be none, as on a round face.
+ */
+json::Value read_hole_place(const Session &session, const json::Value &args) {
+    const auto model = session.document().snapshot();
+    const auto clicked = attach::clicked_face(*model, sketch_args::text(args, "body"), *args.member("face")->as<double>());
+    if (const auto *why = std::get_if<std::string>(&clicked))
+        return sketch_args::problem(*why);
+    const auto &[made, face, name] = std::get<attach::ClickedFace>(clicked);
+    const auto flat = kernel::flat_face(made, face);
+    if (!flat)
+        return sketch_args::problem("Holes start on a flat face.");
+    const auto *at = args.member("at")->as<json::Array>();
+    const auto coordinate = [&](std::size_t i) {
+        const auto *value = i < at->size() ? (*at)[i].as<double>() : nullptr;
+        return value ? *value : 0.0;
+    };
+    const auto place = features::in_frame(features::hole_frame(flat->plane), {coordinate(0), coordinate(1), coordinate(2)});
+    return {json::Object{{"face", attach::to_json(name)}, {"x", {place.x}}, {"y", {place.y}}}};
+}
+
+} // namespace
+
+std::vector<Command> commands() {
+    return {{"add_hole", &add_hole, &always_needs_bodies}, {"edit_hole", &edit_hole, &always_needs_bodies}};
+}
+
+std::vector<NamedView> views() {
+    return {{"hole_sizes", &read_hole_sizes}, {"threads", &read_threads}, {"hole_place", &read_hole_place, true}};
+}
+
+} // namespace core::hole_commands
