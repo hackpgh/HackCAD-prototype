@@ -6,6 +6,7 @@
 
 #include <QButtonGroup>
 #include <QHBoxLayout>
+#include <QPainter>
 
 MarkToggle::MarkToggle(Settings &settings, QWidget *parent) : QWidget(parent) {
     nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-01.E6"), tr("Marks in the sketch"));
@@ -50,4 +51,39 @@ StyleToggle::StyleToggle(Settings &settings, QWidget *parent) : QWidget(parent) 
     connect(group, &QButtonGroup::idClicked, &settings, [&settings](int id) { settings.setDimensionStyle(DimensionStyle(id)); });
     connect(&settings, &Settings::dimensionStyleChanged, this, show);
     show();
+}
+
+HiddenMarks::HiddenMarks(QWidget *parent) : ShortLabel(Asks, Qt::ElideRight, parent) {
+    nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-01.E14"), tr("Hidden marks"));
+    setVisible(false);
+}
+
+void HiddenMarks::showCount(int count) {
+    m_count = count;
+    showText(count == 1 ? tr("1 mark hidden at this zoom") : tr("%1 marks hidden at this zoom").arg(count)); // there are no translations for %n
+    setAccessibleName(text()); // read out as part of the status (SCR-SKETCH-01.A4)
+    updateGeometry();
+    setVisible(count > 0);
+}
+
+QString HiddenMarks::shortWords() const { return tr("%1 hidden").arg(m_count); }
+
+QString HiddenMarks::shownWords() const {
+    return fontMetrics().horizontalAdvance(text()) <= contentsRect().width() ? text() : shortWords();
+}
+
+QSize HiddenMarks::minimumSizeHint() const {
+    const auto margins = contentsMargins();
+    return {fontMetrics().horizontalAdvance(shortWords()) + margins.left() + margins.right(), QLabel::sizeHint().height()};
+}
+
+void HiddenMarks::paintEvent(QPaintEvent *) {
+    QPainter painter(this);
+    painter.setPen(palette().color(foregroundRole()));
+    painter.drawText(contentsRect(), int(alignment()) | Qt::TextSingleLine, shownWords());
+}
+
+QString HiddenMarks::tip() const {
+    const auto how = tr("Zoom in to see them, or select a shape to see its marks");
+    return shownWords() == text() ? how : text() + QStringLiteral(". ") + how; // the short form leaves out what the tooltip then says
 }

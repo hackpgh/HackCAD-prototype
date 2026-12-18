@@ -2,6 +2,7 @@
 
 #include "drawing.h"
 #include "interface_scale.h"
+#include "mark_room.h"
 #include "sketch_geometry.h"
 #include "theme.h"
 #include "view_modes.h"
@@ -64,6 +65,14 @@ QString sizeText(const SketchRow &row, const QString &now) {
 
 SketchMarks::SketchMarks(SketchRules &rules, Viewport &viewport, QObject *parent) : QObject(parent), m_rules(rules), m_viewport(viewport) {
     viewport.addLayer(*this, Rank::SketchMarks);
+}
+
+void SketchMarks::setSketch(const std::optional<SketchState> &sketch) {
+    if (!sketch || !m_sketch || sketch->id != m_sketch->id)
+        m_room.clear(); // what was out in another sketch says nothing here
+    m_sketch = sketch;
+    if (!m_sketch && std::exchange(m_hidden, 0) != m_told)
+        emit hiddenChanged(m_told = 0);
 }
 
 void SketchMarks::setActive(bool active) {
@@ -166,6 +175,8 @@ std::vector<Vec2> SketchMarks::placesOf(const SketchRow &row) const {
 
 void SketchMarks::draw(render::View &view, const ViewColours &colours) {
     layOut(view);
+    if (m_hidden != m_told)
+        emit hiddenChanged(m_told = m_hidden);
     if (!m_sketch)
         return;
     render::Drawing lit(m_sketch->place);
@@ -185,9 +196,12 @@ void SketchMarks::layOut() {
 void SketchMarks::layOut(render::View &view) {
     m_marks.clear();
     m_sizes.clear();
+    m_gone.clear();
+    m_hidden = 0;
     if (!m_sketch)
         return;
     const auto sight = this->sight();
+    m_room.begin();
     findGroups();
     addSizes(sight);
     std::vector<Vec2> warned;
@@ -215,7 +229,7 @@ void SketchMarks::layOut(render::View &view) {
         const auto *group = row.isDimension() ? nullptr : groupOf(row.id());
         const auto *size = group ? m_rules.row(group->size) : nullptr;
         const bool isTagged = size && isShown(*size); // the tags of a group are part of its size (R-SKT-033 C1)
-        if (hasLines || !(isShown(row) || isTagged))
+        if (hasLines || m_gone.contains(row.id()) || !(isShown(row) || isTagged))
             return;
         const auto tone = toneOf(row);
         const bool isWrong = tone == SketchSign::Tone::wrong;
@@ -246,15 +260,58 @@ void SketchMarks::layOut(render::View &view) {
         if (state == ShapeState::Conflict)
             warn(middleOf(entity), {});
         else if (isLinked(state))
-            m_marks.push_back({{}, {state == ShapeState::Lost ? QStringLiteral("broken link") : QStringLiteral("link"), sight.seen(middleOf(entity))}, {}});
+            m_marks.push_back({.rule = {},
+                               .sign = {state == ShapeState::Lost ? QStringLiteral("broken link") : QStringLiteral("link"), sight.seen(middleOf(entity))},
+                               .box = {},
+                               .isSize = false,
+                               .shape = entity[QLatin1String("id")].toString()});
     }
+    giveWay(view, sight);
+    m_room.end();
+}
+
+void SketchMarks::giveWay(render::View &view, const SketchSight &sight) {
+    const auto &question = m_rules.question();
+    QHash<QString, bool> isOut; // by the rule, or by the shape of a link (R-SKT-046 C1, C3)
+    std::vector<Mark> marks;
     std::vector<SketchSign> signs;
-    signs.reserve(m_marks.size());
-    for (const auto &mark : m_marks)
+    std::vector<bool> mayGiveWay;
+    for (auto &mark : m_marks) {
+        const bool isLink = mark.rule.isEmpty() && mark.sign.rule == QLatin1String("link");
+        const auto *row = mark.rule.isEmpty() ? nullptr : question && mark.rule == question->added.id() ? &question->added : m_rules.row(mark.rule);
+        bool gives = !mark.isSize && mark.sign.tone == SketchSign::Tone::plain && (isLink || row) && mark.sign.rule != QLatin1String("warning");
+        if (gives) {
+            const auto key = isLink ? QStringLiteral("l:") + mark.shape : QStringLiteral("g:") + mark.rule;
+            if (!isOut.contains(key)) {
+                const double length = isLink ? curveOnScreen(entityOf(m_sketch->entities, mark.shape), sight) : shortestCurve(*row, m_sketch->entities, sight);
+                isOut[key] = m_room.isOut(key, length, scaled(markRoom::GLYPH_GOES), scaled(markRoom::GLYPH_COMES));
+            }
+            gives = isLink ? !(m_isHeld && m_isHeld(mark.shape)) : !isKept(*row);
+            if (gives && isOut[key]) {
+                ++m_hidden;
+                continue;
+            }
+        }
         signs.push_back(mark.sign);
-    const auto boxes = addSigns(view, signs, m_viewport.devicePixelRatio());
-    for (std::size_t i = 0; i < boxes.size(); ++i)
-        m_marks[i].box = boxes[i];
+        mayGiveWay.push_back(gives);
+        marks.push_back(std::move(mark));
+    }
+    const auto boxes = placeSigns(view, signs, mayGiveWay, m_viewport.devicePixelRatio());
+    m_marks.clear();
+    for (std::size_t i = 0; i < boxes.size(); ++i) {
+        if (boxes[i].isNull()) { // no room near its geometry (C4)
+            ++m_hidden;
+            continue;
+        }
+        marks[i].box = boxes[i];
+        m_marks.push_back(std::move(marks[i]));
+    }
+}
+
+bool SketchMarks::isKept(const SketchRow &row) const {
+    if (toneOf(row) != SketchSign::Tone::plain || m_dragged == row.id())
+        return true;
+    return m_isHeld && std::any_of(row.items.begin(), row.items.end(), [&](const SketchItem &item) { return m_isHeld(item.entity); });
 }
 
 SketchSign::Tone SketchMarks::toneOf(const SketchRow &row) const {
@@ -286,6 +343,14 @@ void SketchMarks::addSizes(const SketchSight &sight) {
             return;
         if (!m_dragged.isEmpty() && shape.rule == m_dragged)
             shape.at = m_place;
+        const bool isAsked = question && row == &question->added;
+        if (!isAsked && !row->id().isEmpty() &&
+            m_room.isOut(QStringLiteral("s:") + row->id(), measuredOnScreen(shape, sight), scaled(markRoom::SIZE_GOES), scaled(markRoom::SIZE_COMES)) &&
+            !isKept(*row)) { // too short on screen to read its label beside it (R-SKT-046 C2)
+            ++m_hidden;
+            m_gone.insert(row->id());
+            return;
+        }
         const double length = shape.at ? -1 : shape.form == DimensionShape::Form::Straight ? std::abs(dot(shape.to - shape.from, shape.way)) : 0;
         all.push_back({row, std::move(shape), length});
     };

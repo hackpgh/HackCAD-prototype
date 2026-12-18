@@ -54,3 +54,10 @@ void drawRule(QPainter &painter, const QString &rule);
  * @return where they are in the view
  */
 std::vector<QRectF> addSigns(render::View &view, const std::vector<SketchSign> &signs, double pixels);
+/**
+ * Adds the signs as addSigns() does, but one for which `mayGiveWay` is true is never drawn over another sign or a centred one, and stands
+ * within markRoom::REACH boxes of its place: beside it to the right and up, or else down, or on the left; where there is no room it is left
+ * out (R-SKT-046 C4). A centred one that gives way is left out where it would lie over one that is there already.
+ * @return where they are in the view; an empty box for one that is left out
+ */
+std::vector<QRectF> placeSigns(render::View &view, const std::vector<SketchSign> &signs, const std::vector<bool> &mayGiveWay, double pixels);

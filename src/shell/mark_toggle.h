@@ -5,6 +5,7 @@
 #pragma once
 
 #include "settings.h"
+#include "short_label.h"
 
 #include <QWidget>
 
@@ -20,4 +21,32 @@ class StyleToggle : public QWidget {
     Q_OBJECT
 public:
     explicit StyleToggle(Settings &settings, QWidget *parent = nullptr);
+};
+
+/**
+ * "14 marks hidden at this zoom", SCR-SKETCH-01.E14: how many marks the view leaves out while the sketch is small on screen (R-SKT-046 C6).
+ * It is there only while some are, left of the mark filter, and is read out with the status. Where the hint bar has no room for the
+ * words it says "14 hidden", and the tooltip says the rest; it never takes the room the mark filter needs.
+ */
+class HiddenMarks : public ShortLabel {
+    Q_OBJECT
+public:
+    explicit HiddenMarks(QWidget *parent = nullptr);
+
+    /** Says how many there are now; nothing for none. */
+    void showCount(int count);
+    int count() const { return m_count; }
+    /** The words it shows: all of them, or the short form when they do not fit. */
+    QString shownWords() const;
+
+    QSize minimumSizeHint() const override;
+
+protected:
+    void paintEvent(QPaintEvent *event) override;
+    QString tip() const override;
+
+private:
+    QString shortWords() const;
+
+    int m_count = 0;
 };

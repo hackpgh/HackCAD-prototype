@@ -2,6 +2,8 @@
 
 #include <QKeySequence>
 
+#include <algorithm>
+
 SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &viewport, QObject *parent)
     : QObject(parent), view(viewport), values(project, viewport, viewport.drawsIntoWindow()), field(project, viewport, viewport.drawsIntoWindow()), drawing(project, viewport, values, this),
       picks(project, viewport, this), marks(rules, viewport, this), corners(project, picks, viewport, this), clash(rules, marks, viewport, this), arrows(rules, picks, marks, viewport, this),
@@ -10,6 +12,10 @@ SketchHelpers::SketchHelpers(Project &project, SketchRules &rules, Viewport &vie
       fromPart(project, viewport, this),
       enter(&viewport) {
     picks.setCover([this](const QPointF &at) { return marks.covers(at); });
+    marks.setHeld([this](const QString &shape) { // their marks stay at any zoom (R-SKT-046 C5)
+        const auto &items = picks.items();
+        return (!shape.isEmpty() && shape == picks.hovered()) || std::any_of(items.begin(), items.end(), [&](const SketchItem &item) { return item.entity == shape; });
+    });
     enter.setObjectName(QStringLiteral("finishSketch"));
     enter.setShortcuts({QKeySequence(Qt::Key_Return), QKeySequence(Qt::Key_Enter)});
     enter.setShortcutContext(Qt::WidgetShortcut); // a button or a field takes it first

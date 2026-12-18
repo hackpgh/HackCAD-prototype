@@ -46,6 +46,8 @@ public:
     const QList<SketchItem> &items() const { return m_items; }
     /** The IDs of the shapes that are selected as a whole. */
     QSet<QString> selected() const;
+    /** The shape under the pointer, or one of whose points is; empty when there is none. */
+    QString hovered() const { return m_lit ? m_lit->entity : QString(); }
     /** Whether a spline, or one of its points, is selected. */
     bool hasSpline() const;
     /** Selects what is at a place, unless it is selected already; false when nothing is there. */

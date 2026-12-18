@@ -333,6 +333,10 @@ void ViewportDimensionTest::aSlotWhileItIsDrawn() {
     QCOMPARE(sides.size(), 2);
     QVERIFY(std::abs(sides[0] - 2.125) < 1e-6);
     QVERIFY(std::abs(sides[1] - 2.875) < 1e-6);
+    // The 3/4 is 17 px across on the whole sheet and gives way (R-SKT-046): closer, it is drawn.
+    auto camera = on.view.camera();
+    camera.height /= 1.5;
+    on.view.setCamera(camera);
     QStringList sizes = on.sizes();
     QVERIFY2(sizes.contains(u"2 1/2"_s) && sizes.contains(u"3/4"_s), qPrintable(sizes.join(u'|')));
     // It ends on the centre line.

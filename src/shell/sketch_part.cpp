@@ -27,6 +27,8 @@ SketchPart::SketchPart(const ModeHost &host)
     host.addBar(m_bar);
     m_lostFace = new LostFaceBanner;
     host.aboveView.insertWidget(0, m_lostFace);
+    m_hidden = new HiddenMarks; // left of the filter (R-SKT-046 C6)
+    host.hintRow.addWidget(m_hidden);
     m_marks = new MarkToggle(host.settings);
     host.hintRow.addWidget(m_marks);
     m_style = new StyleToggle(host.settings);
@@ -65,6 +67,9 @@ SketchPart::SketchPart(const ModeHost &host)
     const auto style = [this, &settings = host.settings] { m_mode->marks().setStyle(settings.dimensionStyle()); };
     connect(&host.settings, &Settings::dimensionStyleChanged, this, style);
     style();
+    connect(&m_mode->marks(), &SketchMarks::hiddenChanged, m_hidden, [this](int count) { // after the picture, not while it is drawn
+        m_hidden->showCount(m_mode->sketch() ? count : 0);
+    }, Qt::QueuedConnection);
     connect(m_lostFace, &LostFaceBanner::pickWanted, m_mode, &SketchMode::pickFace);
     connect(&host.tree, &ModelTree::openWanted, this, open);
     connect(&host.tree, &ModelTree::partChosen, m_mode, &SketchMode::setPart);
@@ -77,6 +82,7 @@ SketchPart::SketchPart(const ModeHost &host)
 SketchPart::~SketchPart() {
     delete m_bar.data(); // the window may be deleting them already
     delete m_lostFace.data();
+    delete m_hidden.data();
     delete m_marks.data();
     delete m_style.data();
     delete m_bodies.data();
@@ -92,6 +98,7 @@ void SketchPart::refresh() {
     if (m_inPlace)
         m_inPlace->setSketchOpen(sketch.has_value());
     m_lostFace->setVisible(sketch && sketch->lostFace);
+    m_hidden->setVisible(sketch && m_hidden->count() > 0);
     m_marks->setVisible(sketch.has_value());
     m_style->setVisible(sketch.has_value());
     m_bodies->setVisible(sketch.has_value());

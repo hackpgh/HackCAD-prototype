@@ -346,6 +346,14 @@
         "Hide bodies: see only the sketch": "the tooltip; viewport_bodies_test checks it",
         "Show bodies: see the sketch on the model": "the tooltip; viewport_bodies_test checks it"
       }
+    },
+    "E14": {
+      "state": "small on screen",
+      "except": {
+        "14 marks hidden at this zoom": "an example count; viewport_marks_zoom_test checks the words for the count",
+        "Zoom in to see them, or select a shape to see its marks": "the tooltip; viewport_marks_zoom_test checks it",
+        "14 hidden": "the short form where the hint bar has no room; viewport_marks_zoom_test checks it"
+      }
     }
   },
   "DLG-SKETCH-01": {

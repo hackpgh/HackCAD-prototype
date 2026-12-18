@@ -12,6 +12,7 @@
 class BodiesButton;
 class CornersPanel;
 class LostFaceBanner;
+class HiddenMarks;
 class MarkToggle;
 class StyleToggle;
 class RuleList;
@@ -56,6 +57,7 @@ private:
     SketchMode *m_mode;
     QPointer<SketchBar> m_bar;
     QPointer<LostFaceBanner> m_lostFace;
+    QPointer<HiddenMarks> m_hidden;
     QPointer<MarkToggle> m_marks;
     QPointer<StyleToggle> m_style;
     QPointer<BodiesButton> m_bodies;

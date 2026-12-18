@@ -168,8 +168,17 @@ QList<Place> placesIn(const QWidget &window) {
     for (const auto *part : partsOf(window)) {
         if (part->inherits("QScrollBar") || part->objectName().startsWith(u"qt_scrollarea_"))
             continue; // barsOf() and sizes() compare them
+        // Whether marks give way goes with the camera, which was set at another size, and with the sizes before (R-SKT-046 C5);
+        // so does the count of them, and the room it leaves the hint beside it, which takes what there is.
+        if (part->inherits("HiddenMarks"))
+            continue;
+        const auto *counted = part->parentWidget() ? part->parentWidget()->findChild<const QWidget *>(u"SCR-SKETCH-01.E14"_s, Qt::FindDirectChildrenOnly) : nullptr;
+        const bool besideCount = counted && part->inherits("ShortLabel") && part->sizePolicy().horizontalPolicy() == QSizePolicy::Ignored;
         const bool random = part->inherits("ShortLabel") && part->objectName().isEmpty(); // the path of a test's own folder
-        places << Place{random ? QString() : nameOf(*part), placeIn(*part, window), part->font().pointSizeF()};
+        auto at = placeIn(*part, window);
+        if (besideCount)
+            at.setWidth(0);
+        places << Place{random ? QString() : nameOf(*part), at, part->font().pointSizeF()};
     }
     return places;
 }

@@ -5,6 +5,7 @@
 #pragma once
 
 #include "dimension_lines.h"
+#include "mark_room.h"
 #include "settings.h"
 #include "sketch_canvas.h"
 #include "sketch_geometry.h"
@@ -16,10 +17,13 @@
 #include <QObject>
 #include <QPointF>
 #include <QRectF>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
+#include <functional>
 #include <optional>
+#include <utility>
 #include <vector>
 
 class QKeyEvent;
@@ -41,7 +45,11 @@ public:
     SketchMarks(SketchRules &rules, Viewport &viewport, QObject *parent);
 
     /** Shows the rules of a sketch as it is now, or nothing. */
-    void setSketch(const std::optional<SketchState> &sketch) { m_sketch = sketch; }
+    void setSketch(const std::optional<SketchState> &sketch);
+    /** Says which shapes are selected or under the pointer: their marks stay however small the sketch is (R-SKT-046 C5). */
+    void setHeld(std::function<bool(const QString &shape)> isHeld) { m_isHeld = std::move(isHeld); }
+    /** How many marks the filter shows that the view leaves out, as the sketch is too small on screen for them (R-SKT-046). */
+    int hidden() const { return m_hidden; }
     /** Shows the label of a dimension somewhere else while it is dragged, or where it belongs for an empty rule. */
     void drag(const QString &rule, const render::Vec2 &at);
     /** Whether the pointer and the keys are for this now. */
@@ -65,6 +73,7 @@ public:
         SketchSign sign;
         QRectF box; ///< In the view, since it was drawn.
         bool isSize = false; ///< The label of a dimension, with lines of its own.
+        QString shape = {};  ///< Of a link, the shape that is taken over.
     };
     /** Those that were drawn last. */
     const std::vector<Mark> &marks() const { return m_marks; }
@@ -95,10 +104,16 @@ public:
 signals:
     /** A mark was clicked, by the rule; with Shift it is chosen besides the others. */
     void clicked(const QString &rule, bool also);
+    /** hidden() is different since the view was drawn last. */
+    void hiddenChanged(int count);
 
 private:
     void layOut(render::View &view);
     void addSizes(const SketchSight &sight);
+    /** Leaves out what is too small on screen, or finds no room, and places the others (R-SKT-046 C1, C4, C5). */
+    void giveWay(render::View &view, const SketchSight &sight);
+    /** Whether the marks of a row stay whatever the zoom: those of a rule that fights or is lit, or of a shape that is held (C5). */
+    bool isKept(const SketchRow &row) const;
     void addSize(const SketchRow &row, const DimensionShape &shape, const SketchSight &sight, DimensionRoom &room);
     void drawSizes(render::View &view, const ViewColours &colours) const;
     SketchSign::Tone toneOf(const SketchRow &row) const;
@@ -132,4 +147,8 @@ private:
     render::Vec2 m_place; ///< and where that is.
     QString m_pressed;
     bool m_active = false;
+    std::function<bool(const QString &)> m_isHeld;
+    MarkRoom m_room;
+    QSet<QString> m_gone; ///< The dimensions that are left out.
+    int m_hidden = 0, m_told = 0;
 };

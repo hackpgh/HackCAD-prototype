@@ -340,6 +340,8 @@ void ViewportNamesTest::oneParameterForSeveral() {
     Drawn on;
     for (const auto *points : {"[-40,0],[-38,0]", "[0,0],[2,0]", "[40,0],[42,0]"})
         on.have("circle", points, "3.4");
+    // 3.4 mm holes are 14 px across at the usual 4 px/mm and their sizes give way (R-SKT-046): closer, at 8 px/mm, they are drawn.
+    on.view.setCamera({{0, 20, 0}, 0, 90, on.view.height() / 8.0, false});
     const auto hole = [&](int which) { return sizeOf(on, u"diameter"_s, which); };
     on.click(markOf(on, hole(0)));
     on.click(markOf(on, hole(1)), Qt::ShiftModifier);
@@ -383,6 +385,8 @@ void ViewportNamesTest::unequalSizesSayWhy() {
     QVERIFY(add(on.project, "tilt", "15", "angle"));
     on.have("circle", "[-30,0],[-26,0]", "8");
     on.have("circle", "[30,0],[35,0]", "10");
+    // 3.4 mm holes are 14 px across at the usual 4 px/mm and their sizes give way (R-SKT-046): closer, at 8 px/mm, they are drawn.
+    on.view.setCamera({{0, 20, 0}, 0, 90, on.view.height() / 8.0, false});
     const auto hole = [&](int which) { return sizeOf(on, u"diameter"_s, which); };
     on.click(markOf(on, hole(0)));
     on.click(markOf(on, hole(1)), Qt::ShiftModifier);

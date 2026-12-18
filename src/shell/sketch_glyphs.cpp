@@ -1,6 +1,7 @@
 #include "sketch_glyphs.h"
 
 #include "interface_scale.h"
+#include "mark_room.h"
 
 #include <QFontMetricsF>
 #include <QGuiApplication>
@@ -10,11 +11,13 @@
 #include <QPainter>
 #include <QPainterPath>
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -176,32 +179,81 @@ QSizeF sizeOf(const SketchSign &sign, double pixels) {
 }
 
 std::vector<QRectF> addSigns(render::View &view, const std::vector<SketchSign> &signs, double pixels) {
-    std::vector<QRectF> taken;
-    const double size = scaled(SIZE), beside = scaled(BESIDE);
+    return placeSigns(view, signs, std::vector<bool>(signs.size(), false), pixels);
+}
+
+std::vector<QRectF> placeSigns(render::View &view, const std::vector<SketchSign> &signs, const std::vector<bool> &mayGiveWay, double pixels) {
+    std::vector<QRectF> taken, out(signs.size());
+    const double size = scaled(SIZE), beside = scaled(BESIDE), gap = scaled(2.0), reach = markRoom::REACH * size;
     QHash<std::pair<int, int>, std::vector<std::size_t>> cells; // as large as a sign, so that only near ones are compared
     const auto inCells = [&](const QRectF &box, const auto &use) {
         for (int x = int(std::floor(box.left() / size)); x <= int(std::floor(box.right() / size)); ++x)
             for (int y = int(std::floor(box.top() / size)); y <= int(std::floor(box.bottom() / size)); ++y)
                 use(cells[{x, y}]);
     };
-    for (const auto &sign : signs) {
-        const auto image = picture(sign, pixels);
-        QRectF box(sign.at + QPointF(beside, -beside - size), QSizeF(image->width / pixels, size));
-        if (sign.centred)
+    /** What a box lies over of those that are there already; null when nothing. */
+    const auto overlapped = [&](const QRectF &box) {
+        const QRectF *over = nullptr;
+        inCells(box, [&](const std::vector<std::size_t> &others) {
+            for (const auto other : others)
+                if (!over && taken[other].intersects(box))
+                    over = &taken[other];
+        });
+        return over;
+    };
+    std::vector<QRectF> fixed; // the centred ones, which a sign that gives way keeps clear of also before they are placed (R-SKT-046 C4)
+    for (const auto &sign : signs)
+        if (sign.centred) {
+            const auto image = picture(sign, pixels);
+            QRectF box(QPointF(), QSizeF(image->width / pixels, size));
             box.moveCenter(sign.at);
-        for (bool isFree = sign.centred; !isFree;) { // next to those that are there already
-            isFree = true;
-            inCells(box, [&](const std::vector<std::size_t> &others) {
-                for (const auto other : others)
-                    if (isFree && taken[other].intersects(box)) {
-                        box.moveLeft(taken[other].right() + scaled(2.0));
-                        isFree = false;
-                    }
-            });
+            fixed.push_back(box);
+        }
+    const auto isNear = [&](const QRectF &box, const QPointF &at) {
+        const double dx = std::max({box.left() - at.x(), 0.0, at.x() - box.right()}), dy = std::max({box.top() - at.y(), 0.0, at.y() - box.bottom()});
+        return std::hypot(dx, dy) <= reach + 1e-9;
+    };
+    /** A free place beside a sign that gives way, first right and up as for the others, then right and down, left and up, left and down. */
+    const auto findPlace = [&](const SketchSign &sign, double width) -> std::optional<QRectF> {
+        for (const auto &[right, up] : {std::pair(true, true), {true, false}, {false, true}, {false, false}}) {
+            QRectF box(sign.at + QPointF(right ? beside : -beside - width, up ? -beside - size : beside), QSizeF(width, size));
+            while (isNear(box, sign.at)) {
+                const QRectF *over = overlapped(box);
+                for (const auto &other : fixed)
+                    if (!over && other.intersects(box))
+                        over = &other;
+                if (!over)
+                    return box;
+                if (right)
+                    box.moveLeft(over->right() + gap);
+                else
+                    box.moveRight(over->left() - gap);
+            }
+        }
+        return std::nullopt;
+    };
+    for (std::size_t i = 0; i < signs.size(); ++i) {
+        const auto &sign = signs[i];
+        const auto image = picture(sign, pixels);
+        const bool givesWay = i < mayGiveWay.size() && mayGiveWay[i];
+        QRectF box(sign.at + QPointF(beside, -beside - size), QSizeF(image->width / pixels, size));
+        if (sign.centred) {
+            box.moveCenter(sign.at);
+            if (givesWay && overlapped(box))
+                continue;
+        } else if (givesWay) {
+            const auto place = findPlace(sign, box.width());
+            if (!place)
+                continue;
+            box = *place;
+        } else {
+            while (const QRectF *over = overlapped(box)) // next to those that are there already
+                box.moveLeft(over->right() + gap);
         }
         inCells(box, [&](std::vector<std::size_t> &others) { others.push_back(taken.size()); });
         taken.push_back(box);
+        out[i] = box;
         view.labels.push_back({{std::round(box.x() * pixels), std::round(box.y() * pixels)}, image});
     }
-    return taken;
+    return out;
 }

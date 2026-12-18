@@ -335,13 +335,14 @@ void ViewportRulesTest::anEmptyListSaysHowToGoOn() {
 // R-SKT-018 TC-1
 void ViewportRulesTest::oneMarkPerRule() {
     Ruled on;
+    // At 4 px/mm the circles of the second equal set are 10 mm across, 40 px: smaller, their mark would give way (R-SKT-046).
     on.openWith(
         R"({"id":"a1","kind":"line","start":[-100,60],"end":[-80,60]},{"id":"a2","kind":"line","start":[-80,60],"end":[-80,40]},
            {"id":"b1","kind":"line","start":[-60,40],"end":[-50,60]},{"id":"b2","kind":"line","start":[-50,40],"end":[-40,60]},
            {"id":"c1","kind":"line","start":[-30,40],"end":[-20,50]},{"id":"c2","kind":"line","start":[-10,40],"end":[-20,50]},
            {"id":"d1","kind":"line","start":[0,40],"end":[20,40]},{"id":"d2","kind":"circle","center":[10,50],"radius":10},
            {"id":"e1","kind":"circle","center":[40,50],"radius":5},{"id":"e2","kind":"circle","center":[60,50],"radius":5},
-           {"id":"f1","kind":"circle","center":[80,50],"radius":4},{"id":"f2","kind":"circle","center":[100,50],"radius":4},
+           {"id":"f1","kind":"circle","center":[80,50],"radius":5},{"id":"f2","kind":"circle","center":[100,50],"radius":5},
            {"id":"g0","kind":"line","start":[-90,-60],"end":[-90,-20]},{"id":"g1","kind":"point","position":[-100,-40]},{"id":"g2","kind":"point","position":[-80,-40]},
            {"id":"h1","kind":"line","start":[-60,-40],"end":[-40,-30]},{"id":"h2","kind":"point","position":[-50,-35]},
            {"id":"i1","kind":"circle","center":[-10,-40],"radius":5},{"id":"i2","kind":"circle","center":[-10,-40],"radius":10},
