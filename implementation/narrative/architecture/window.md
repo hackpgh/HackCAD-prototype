@@ -302,6 +302,13 @@ flowchart LR
   Once the top row could be that narrow, the status bar set the window's least width, and it kept the one for the letters before
   for a round of events: `QStatusBar` keeps its parts in a layout inside its own, which Qt does not tell of a part's new size.
   `StatusBar::changeEvent` asks every layout of the bar again when the letters change (as #172 did for the bars).
+- **Sentences go on in a second line** (#219). With letters twice as wide, three screens kept their words only by wrapping them. On the conflict card
+  (DLG-SKETCH-03) "Remove another rule instead" is a `SentenceButton` like the three buttons above it, which takes the menu arrow out of the room of its
+  text (`arrowRoom()`): with such letters it is 326 × 40 px at 100 % in two lines, and with normal letters 326 × 26, one pixel higher than the
+  `QPushButton` it was, as high as its neighbours. The two lines of the tutorial card on the start screen (SCR-SHELL-01.E10) wrap, since the card is
+  as wide as its picture: 218 × 257 px at 100 %. The tabs of the parameters panel (SCR-PARAM-01) no longer scroll, whose two arrows lay on top of
+  each other at 200 %: they keep their whole names, and where the search field and + Add do not fit beside them the panel's existing flip puts those
+  in a row below (tabs 416 px wide at 200 %). With normal letters all three look as before.
 - **Not scaled:** the menu bar at the top of the screen on macOS, title bars, and the dialogs for files. The system draws them.
 - macOS has fonts of its own for some sorts of widgets. `QApplication::setFont()` takes them away, so `applyInterfaceFonts()` gives each back at its new size.
 
@@ -445,7 +452,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice. Runs a second time at 200% |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
-| `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live, up and down, and opened so: nothing cut off or overlapping, dialogs the same to the pixel; what scrolls, made larger and smaller to the same size, over a range of widths; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion. Runs a second time with letters 30 % further apart, as other systems have wider ones |
+| `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live, up and down, and opened so: nothing cut off or overlapping, dialogs the same to the pixel; what scrolls, made larger and smaller to the same size, over a range of widths; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion. Runs a second time with letters 30 % further apart, as other systems have wider ones, and the conflict card, the parameters panel and the start screen with letters twice as wide (`shell.three_screens_with_wider_letters`); the card is checked on its own there, without the sketch's hint bar |
 | `rebuild_test` | The window during a rebuild, and what it says of a step that failed |
 | `latest_job_test` | [Work beside the window](#state-and-threads): one hand-over on the window's thread, outdated and cancelled results dropped, a second start cancels the first, the destructor joins every thread |
 | `status_bar_test` | What is selected, areas and lengths, the message and the time of a rebuild, shortened texts |
@@ -477,6 +484,7 @@ fonts differ in width between the systems, so a test of a layout tries a range o
   the properties name only what is selected and what a sketch lies on, and the hint bar has a few fixed sentences. The tree has no process chips, no right-click
   and no dragging. The timeline has no step pictures and no tool icons ([The history of a part](history.md#known-limits)).
 - **Interface scale:** with "Show all tools" on, the names of groups are shortened at 200 % in a narrow window; the tooltip has the whole name.
+- **Letters twice as wide:** the sketch's hint bar (SCR-SKETCH-01) loses words, and at 175 % the label of the left side of the split panel (SCR-MODEL-03).
 - **Targets of 24 × 24 px (R-APP-026.C7):** dialogs have them. Smaller at 100 % are the name field and the units on the start screen (23 and 20 px high), the units
   in the status bar (22 px), the balls of the axis widget (16 and 10 px), and the rows of the tree, the library and lists.
 - **Toolbar:** 32 tools have no picture yet and show the first letter of their name (the waiting list of `picture_toolbar_test`); the pictures are drawn in `pictures.cpp`, not rendered from sample models or kept as SVG files (R-TYPE-012 C2, C3); the sketch toolbar has no cards.

@@ -592,7 +592,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group |
 | Where it lives link | on printer and material rows: "From Prusa MK4" | opens the printer profile or the stock |
 | Search field | "Find a parameter" | filters by name; with no hit the list says: No name has "rale" in it |
-| Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants |
+| Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling |
 | Done button | fixed label | closes the panel |
 | Uses list | after half a second on the count, or Show uses in the menu: "Width of Sketch 1, Extrude 2 distance" | a click goes to that use |
 | More button | "More ▾" | the menu of I2 for the chosen rows |

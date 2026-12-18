@@ -2,15 +2,15 @@
 id: SCR-SHELL-01
 title: Start screen
 status: active
-version: 0.4.6
-rev: 2
+version: 0.10.8
+rev: 3
 maturity: draft
 area: SHELL
 serves: [F-TYPE-1, F-APP-1 (E2 E3 E6 E7 E8), F-TYPE-3 (E4), F-LIB-3 (E9), F-APP-4 (E10)]
 satisfies: [F-TYPE-1.AC1, F-TYPE-1.AC2, F-TYPE-1.AC5, F-APP-1.AC6]
 source: [SRC-15#p5, SRC-15#p38, SRC-16#p2, SRC-24#p2, SRC-25#p2, SRC-27#p2]
-hash: 28cc12b10f65
-pins: [definition@0.4.0, design@0.5.0]
+hash: 5c0f6fa8572b
+pins: [definition@0.5.0]
 refs: [SCR-HELP-04, SCR-SHELL-02]
 ---
 
@@ -23,7 +23,7 @@ E6: "Recent" list | the member's last ten projects | newest first; thumbnail, na
 E7: "Open…" button | — | opens the system file dialog for `.hackcad` files
 E8: "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a project from the template with the name and units shown above
 E9: "Samples" gallery | the space library | a card per published sample project; its content belongs to the library design
-E10: "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Phone stand"; starts SCR-HELP-04
+E10: "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Phone stand"; starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line
 S1: state first run: no recent projects → "Recent" shows "No projects yet · Choose what you're making to start one"
 S2: state nothing chosen: no card selected → "Create" is disabled and its tooltip says "Choose what you're making first"
 S3: state invalid name: the name contains \ / : * ? " < > or | → red outline and a message naming the character, such as "A name can't contain :"; "Create" is disabled

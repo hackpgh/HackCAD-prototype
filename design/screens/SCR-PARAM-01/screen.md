@@ -2,15 +2,15 @@
 id: SCR-PARAM-01
 title: Parameters panel
 status: active
-version: 0.8.6
-rev: 4
+version: 0.10.8
+rev: 5
 area: PARAM
 serves: [F-PRM-1, F-PRM-2 (E4 E6 S3 S4)]
 satisfies: [F-PRM-1.AC1, F-PRM-1.AC2, F-PRM-1.AC5, F-PRM-2.AC1, F-PRM-2.AC2, F-PRM-2.AC3]
 source: [SRC-15#p39, SRC-16#p13, SRC-18#p4, SRC-18#p5, SRC-23#p3, SRC-25#p3, SRC-27#p3]
 maturity: draft
-hash: 0e551af84800
-pins: [definition@0.4.3]
+hash: 5b88cd7400da
+pins: [definition@0.5.0]
 refs: [DLG-PARAM-03, SCR-PARAM-02, SCR-PARAM-03]
 ---
 
@@ -21,7 +21,7 @@ E4: Scope headings | Project first, then each part that has its own by its name,
 E5: Group headings | named by the member, such as System and Bin | drag a row to another group, or a heading among the others; a group's menu has Rename, Move up, Move down, Copy set and Remove group
 E6: Where it lives link | on printer and material rows: "From Prusa MK4" | opens the printer profile or the stock
 E7: Search field | "Find a parameter" | filters by name; with no hit the list says: No name has "rale" in it
-E8: Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants
+E8: Variants tab | beside Values | opens SCR-PARAM-03; disabled with the reason until there are variants; Values and Variants always show their whole names: where the search field and + Add have no room beside them, those go in a row of their own below, rather than the tabs scrolling
 E9: Done button | fixed label | closes the panel
 E10: Uses list | after half a second on the count, or Show uses in the menu: "Width of Sketch 1, Extrude 2 distance" | a click goes to that use
 E11: More button | "More ▾" | the menu of I2 for the chosen rows

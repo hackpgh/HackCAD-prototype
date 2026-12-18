@@ -2,8 +2,8 @@
 id: R-APP-026
 title: Scale, themes, contrast and motion
 status: active
-version: 0.10.28
-rev: 2
+version: 0.12.5
+rev: 3
 page: REQ.APP
 slot: reqs
 order: 26
@@ -11,7 +11,7 @@ source: [F-APP-5.AC5, F-APP-5.C5, SRC-15#p58, SRC-16#p8, SRC-16#p10, SRC-16#p35]
 constrained_by: [A-UI-1, A-REND-1]
 design: [UXR-SHELL-002, UXR-SHELL-004, DLG-SHELL-03.E1]
 requires: [R-TYPE-004]
-hash: 5f06b0574447
+hash: 04632a1b54f7
 pins: [specification@0.10.15]
 refs: [A-REND-1, A-UI-1]
 ---

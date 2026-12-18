@@ -45,7 +45,7 @@ DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
 DLG-SHELL-03 | screens | active | 0.5.0 r3 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
-DLG-SKETCH-03 | screens | active | 0.8.14 r4 | - | Conflict card
+DLG-SKETCH-03 | screens | active | 0.10.8 r5 | - | Conflict card
 DLG-SKETCH-04 | screens | active | 0.4.0 r1 | - | Project from part
 DLG-SKETCH-05 | screens | active | 0.4.0 r1 | - | Add or reference chooser
 DLG-WOOD-01 | screens | active | 0.4.0 r1 | - | Cabinet and Drawers
@@ -139,13 +139,13 @@ SCR-MODEL-14 | screens | active | 0.4.0 r1 | - | Text, artwork and scales
 SCR-MODEL-15 | screens | active | 0.4.0 r1 | - | Print features
 SCR-MOTION-01 | screens | active | 0.4.0 r1 | - | Motion panel
 SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
-SCR-PARAM-01 | screens | active | 0.8.6 r4 | - | Parameters panel
+SCR-PARAM-01 | screens | active | 0.10.8 r5 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
 SCR-PARAM-03 | screens | active | 0.4.0 r1 | - | Variant table
 SCR-PARAM-04 | screens | active | 0.4.0 r1 | - | Condition row
 SCR-PRINT-01 | screens | active | 0.4.0 r1 | - | Print tab
 SCR-PRINT-02 | screens | active | 0.4.0 r1 | - | Compare orientations
-SCR-SHELL-01 | screens | active | 0.4.6 r2 | - | Start screen
+SCR-SHELL-01 | screens | active | 0.10.8 r3 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.8.13 r7 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.8.3 r3 | - | Status bar

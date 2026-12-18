@@ -790,7 +790,7 @@ SketchWindow() tools: {
 | Keep new button | "Keep 50 · removes: right half is 30" | names every rule it would remove; for a rule without a size "Keep the new rule · removes: ‹rules›" |
 | Keep old button | "Keep 60" | discards the new rule; has the focus when the card opens, so that Enter changes nothing; "Keep the drawing as it is" for a rule without a size |
 | Make it a reference button | "Show (60), don't enforce it" | shown when the new rule is a dimension |
-| Another rule button | "Remove another rule instead" | opens a menu of the other ways to make room; shown when there are any |
+| Another rule button | "Remove another rule instead" with a menu arrow | opens a menu of the other ways to make room; shown when there are any; where the card has no room for the sentence it goes on in a second line, as E3 to E5 do |
 | Search note | "Looking for other ways…" in small grey letters, where E6 comes | stands there while the ways after the first are looked for; when they are all found, E6 takes its place, or it says "No other rule can go instead" when there are none; it takes no focus |
 
 </div>

@@ -1024,7 +1024,7 @@ MainWindow {
 | "Open…" button | — | opens the system file dialog for `.hackcad` files |
 | "Templates" row: "Box", "Enclosure", "Bracket" and the selected type's own, such as "Bookshelf" | the selected type profile | a click creates a project from the template with the name and units shown above |
 | "Samples" gallery | the space library | a card per published sample project; its content belongs to the library design |
-| "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Phone stand"; starts SCR-HELP-04 |
+| "10-minute tutorial" card | the selected type's tutorial | names the project it builds, such as "Phone stand"; starts SCR-HELP-04; the card is as wide as its picture, and a line too long for it goes on in a second line |
 
 </div>
 

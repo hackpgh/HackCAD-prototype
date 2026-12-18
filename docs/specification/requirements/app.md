@@ -1,8 +1,8 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.10.33
+spec_version: 0.12.5
 status: draft
-updated: 2026-12-17
+updated: 2026-12-18
 page_id: REQ.APP
 ---
 
@@ -356,7 +356,7 @@ The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 second
 
 **Requirement.** The interface scales from 100 to 200 % in steps of 25 % (steps assumed), in addition to the system's scaling and without a restart. At 200 % in the smallest window, 1280 × 800, everything can still be reached and no text is cut off. The themes are light, dark, high contrast and "System", and the 3D view follows them. Text has a contrast of at least 4.5:1 and outlines in the view at least 3:1. Every colour state also has a shape, line style or icon: dashes for previews, a triangle for errors, open dots for free sketch lines. If the system asks for reduced motion, the camera jumps rather than turns, and playback goes in steps. Buttons are at least 24 × 24 px.
 
-**Wide letters.** C2 is met with the letters as they are and, for the top row, with letters up to three times as wide (TC-5): the workspace tabs show their whole names while the window has room and shorten them when it has not, and the search becomes an icon. Three screens still lose text or overlap at 200 % with letters twice as wide (#219: the button of DLG-SKETCH-03.E6, the scroll arrows of SCR-PARAM-01 and two labels of SCR-SHELL-01).
+**Wide letters.** C2 is met with the letters as they are and, for the top row, with letters up to three times as wide (TC-5): the workspace tabs show their whole names while the window has room and shorten them when it has not, and the search becomes an icon. With letters twice as wide the conflict card (DLG-SKETCH-03), the parameters panel (SCR-PARAM-01) and the start screen (SCR-SHELL-01) keep all their text at every scale from 100 to 200 % (#219): their sentences go on in a second line, and the tabs of the panel take a row of their own above the search instead of scrolling. With such letters the hint bar of the sketch (SCR-SKETCH-01) and the label of the left side of the split panel (SCR-MODEL-03, at 175 %) still lose text; the conflict card is checked on its own until the hint bar fits.
 
 **Rationale.** Colour-blind members and people with low vision must be able to read the same screen (SRC-16#p8).
 
@@ -588,6 +588,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12.5 | 2026-12-18 | as built (#219): the three screens keep their text with letters twice as wide; the hint bar and the split label still lose some |
 | 0.10.33 | 2026-12-17 | as built (#218): a copy goes over the space of the copy before the last, so the journal line of a change is no longer held while the system frees an old copy; the developer's decision and the measured outcome |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
 | 0.10.25 | 2026-12-17 | as built (#217): TC-2 judges the 5 ms in optimised builds; builds with sanitizers or without optimisation and WebAssembly are held to half of a change that waits for its copy |
@@ -605,6 +606,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.33 | 2026-12-17 | as built (#218): a copy goes over the space of the copy before the last, so the journal line of a change is no longer held while the system frees an old copy; the developer's decision and the measured outcome |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
 | 0.10.25 | 2026-12-17 | as built (#217): TC-2 judges the 5 ms in optimised builds; builds with sanitizers or without optimisation and WebAssembly are held to half of a change that waits for its copy |
 | 0.10.24 | 2026-12-17 | as built (#189): a top row too narrow for tabs, type chip and search turns the search field into a magnifier icon and then shortens tab names (SCR-SHELL-02.S11); TC-5 checks the row fits 1280 px at 200 % with wide letters (R-APP-026.C2) |
