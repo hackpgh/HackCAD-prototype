@@ -178,3 +178,57 @@ TEST(repair, a_projected_edge_is_followed_again) {
     bench.good(commands::make("break_link", R"({"feature":"sketch-1","entities":[")" + entity + "\"]}"));
     EXPECT_EQ(bench.missing(), "[]");
 }
+
+// R-HIST-005 C15: a sketch keeps its plane, and a projected shape its form, through rebuilds until a person accepts a likely match.
+TEST(repair, a_step_with_its_own_state_does_not_follow_a_likely_match) {
+    const Bench made;
+    made.good(add_sketch(on_face("extrude-1", "line-2/side")));
+    const auto was = made.plane();
+    const Bench sketch(with_other_names(made.model(), "sketch-1", "extrude-1/line-2/side", "extrude-1/line-9/side"));
+    ASSERT_EQ(text(sketch.first(), "state"), "likely");
+    ASSERT_FALSE(candidates(sketch.first()).empty());
+    const auto params = sketch.params();
+    // The block under it is made longer: rebuilds follow, and the sketch is where it was.
+    sketch.good(commands::make("edit_extrude", R"({"feature":"extrude-1","distance":25})"));
+    sketch.good(commands::part("Other"));
+    const auto is = sketch.plane();
+    EXPECT_NEAR(is.origin.x, was.origin.x, 1e-9);
+    EXPECT_NEAR(is.origin.y, was.origin.y, 1e-9);
+    EXPECT_NEAR(is.origin.z, was.origin.z, 1e-9);
+    EXPECT_NEAR(is.normal.x, was.normal.x, 1e-9);
+    EXPECT_NEAR(is.normal.y, was.normal.y, 1e-9);
+    EXPECT_EQ(sketch.params(), params);
+    EXPECT_NE(sketch.missing(), "[]") << "still waiting for a person; the block moved away from it";
+
+    // The same for the form of a projected edge.
+    const Bench edged;
+    edged.good(add_sketch(on_face("extrude-1", TOP)));
+    edged.good(commands::make("project_edges", R"({"feature":"sketch-1","edges":[{"feature":"extrude-1","path":"extrude-1/line-2/side+extrude-1/)" + TOP + R"("}]})"));
+    const Bench projected(with_other_names(edged.model(), "sketch-1", "extrude-1/line-2/side+", "extrude-1/line-9/side+"));
+    ASSERT_EQ(text(projected.first(), "kind"), "edge");
+    const auto form = json::write(*json::Value{attach::feature_of(projected.model(), "sketch-1")->params}.member("entities"));
+    projected.good(commands::make("edit_extrude", R"({"feature":"extrude-1","distance":25})"));
+    EXPECT_EQ(json::write(*json::Value{attach::feature_of(projected.model(), "sketch-1")->params}.member("entities")), form);
+    EXPECT_NE(projected.params().find("line-9"), std::string::npos);
+    EXPECT_EQ(text(projected.first(), "kind"), "edge");
+}
+
+// R-HIST-006 C11: opening a file whose sketch does not find its face keeps it where it was, to check, and is no change of the file.
+TEST(repair, a_face_not_found_at_opening_is_to_check_and_no_change) {
+    const Bench made;
+    made.good(add_sketch(on_face("extrude-1", "line-2/side")));
+    const auto was = made.plane();
+    EXPECT_EQ(json::write(attach::sketches_to_check(made.model())), "[]");
+    for (const auto *now : {"extrude-1/line-9/side", "extrude-9/line-2/side"}) {
+        const Bench bench(with_other_names(made.model(), "sketch-1", "extrude-1/line-2/side", now));
+        const auto waiting = json::write(attach::sketches_to_check(bench.model()));
+        EXPECT_NE(waiting.find("sketch-1"), std::string::npos) << now << ": " << waiting;
+        EXPECT_NE(waiting.find("What it lies on cannot be found."), std::string::npos) << waiting;
+        const auto is = bench.plane();
+        EXPECT_NEAR(is.origin.x, was.origin.x, 1e-9) << now;
+        EXPECT_NEAR(is.origin.y, was.origin.y, 1e-9) << now;
+        EXPECT_NEAR(is.origin.z, was.origin.z, 1e-9) << now;
+        EXPECT_FALSE(bench.session->state().unsaved) << now;
+        EXPECT_FALSE(bench.session->undo()) << now << ": opening is no step of the history";
+    }
+}

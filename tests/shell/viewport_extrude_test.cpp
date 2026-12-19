@@ -13,6 +13,8 @@
 #include "value_field.h"
 
 #include <QComboBox>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -27,6 +29,7 @@ class ViewportExtrudeTest : public QObject {
 private slots:
     void initTestCase();
     void twoRegionsWithAFormula();
+    void aNegativeDistanceGoesTheOtherWay();
     void nothingPickedAsksForSomething();
     void aTopIsPulledByAParameter();
     void matchingSlotsAreCutInOneStep();
@@ -136,6 +139,29 @@ void ViewportExtrudeTest::twoRegionsWithAFormula() {
     QVERIFY(std::abs(on.top(u"extrude-1"_s) - 14.7) < 1e-6);
     QCOMPARE(on.mode().said(), u"Extrude 1 added, 14.7 mm"_s); // A1
     QCOMPARE(on.selected(), (std::vector<Item>{{"extrude-1", Kind::body, 0}})); // I4
+}
+
+// R-FEAT-002 C9: a negative distance on One side is that distance in the other direction, the field showing it as typed.
+void ViewportExtrudeTest::aNegativeDistanceGoesTheOtherWay() {
+    Tool on;
+    QVERIFY(runCommand(on.project, "create_part", R"({"name":"Plate"})"));
+    QVERIFY(runCommand(on.project, "add_sketch", TWO_RECTANGLES));
+    on.look(StandardView::top, {14, 4, 0}, 40, false);
+    on.pressE();
+    on.click(on.onSketch(5, 2.5));
+    on.type(u"-6"_s);
+    on.enter();
+    QVERIFY2(!on.mode().isOn(), qPrintable(on.problem() + on.panel().distance().problem()));
+    const auto *made = on.view.scene().find("extrude-1");
+    QVERIFY(made);
+    QVERIFY(std::abs(made->bounds.low.z + 6) < 1e-6);
+    QVERIFY(std::abs(made->bounds.high.z) < 1e-6);
+    // The step holds the length and the way, not a negative length.
+    const auto text = on.project.query(u"step_settings"_s, R"({"feature":"extrude-1"})");
+    QVERIFY(text.has_value());
+    const auto settings = QJsonDocument::fromJson(*text).object()["settings"_L1].toObject();
+    QCOMPARE(settings["distance"_L1].toDouble(), 6.0);
+    QVERIFY(settings["reverse"_L1].toBool());
 }
 
 // S1: the hint bar asks for something, and the panel shows no fields.

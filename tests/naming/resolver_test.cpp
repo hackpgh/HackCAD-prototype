@@ -251,3 +251,19 @@ TEST(resolver, of_a_guess_gives_the_same_key) {
     EXPECT_TRUE(naming::is_weak("a+b#2"));
     EXPECT_TRUE(steps::index_of(first).find(Part::edge, "a#1+b").empty());
 }
+
+// R-HIST-005 C14: no fingerprint is stored, so a name that is not found is lost, and nothing is offered in its place.
+TEST(resolver, is_lost_without_a_fingerprint) {
+    Rounded part;
+    part.all[1].picks[0].seen.reset(); // as stored by a file that never had a complete rebuild
+    part.all[0] = with_outline(part.all[0], drawn_again(0));
+    const auto body = part.build();
+    const auto &outcome = part.outcome(body);
+    EXPECT_EQ(outcome.state, Outcome::State::lost);
+    EXPECT_TRUE(outcome.candidates.empty());
+    EXPECT_EQ(body.steps[1].state, State::failed);
+    // With one stored the same change is only a guess, with candidates.
+    Rounded kept;
+    kept.all[0] = with_outline(kept.all[0], drawn_again(0));
+    EXPECT_EQ(kept.outcome(kept.build()).state, Outcome::State::likely);
+}
