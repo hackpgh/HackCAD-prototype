@@ -90,6 +90,10 @@ class Previewer {
     /** Called from the other thread when take() has something new. It must only wake its own thread. */
     void set_listener(std::function<void()> listener);
 
+  protected:
+    /** Starts the thread of the previewer; a test replaces it with one that fails. */
+    virtual void start_thread();
+
   private:
     struct Job {
         PreviewPlan plan;

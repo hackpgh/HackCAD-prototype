@@ -15,6 +15,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <system_error>
 #include <thread>
 
 #include <gtest/gtest.h>
@@ -173,4 +174,28 @@ TEST(preview, refuses_what_is_no_step_and_forgets_what_is_cancelled) {
     EXPECT_EQ(hc_take_preview(context, &result, &mesh), HC_NOT_FOUND);
     EXPECT_EQ(hc_take_preview(nullptr, &result, &mesh), HC_BAD_ARGUMENT);
     hc_destroy(context);
+}
+
+namespace {
+/** A previewer whose thread cannot start. */
+class NoThreadPreviewer : public eval::Previewer {
+  protected:
+    void start_thread() override { throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again)); }
+};
+} // namespace
+
+TEST(preview, a_thread_that_cannot_start_is_announced_with_its_failure) {
+    NoThreadPreviewer previewer;
+    int told = 0;
+    previewer.set_listener([&] { ++told; });
+    eval::PreviewPlan plan;
+    plan.body = "body-1";
+    plan.step = "extrude-1";
+    const auto number = previewer.request(std::move(plan));
+    EXPECT_EQ(told, 1);
+    const auto ghost = previewer.take();
+    ASSERT_TRUE(ghost);
+    EXPECT_EQ(ghost->number, number);
+    ASSERT_TRUE(ghost->failure);
+    EXPECT_FALSE(previewer.take());
 }

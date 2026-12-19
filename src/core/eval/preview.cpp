@@ -157,25 +157,36 @@ void Previewer::drop() {
     ready_.reset();
 }
 
+void Previewer::start_thread() {
+    thread_ = std::thread(&Previewer::work, this);
+}
+
 std::uint64_t Previewer::request(PreviewPlan plan) {
     auto job = std::make_shared<Job>();
     job->plan = std::move(plan);
     job->number = ++last_;
     job->asked = std::chrono::steady_clock::now();
+    bool failed = false;
     {
         const std::scoped_lock guard(lock_);
         drop();
         waiting_ = job;
         if (!thread_.joinable())
             try {
-                thread_ = std::thread(&Previewer::work, this);
+                start_thread();
             } catch (const std::system_error &) { // no preview this time; the next one tries again
                 waiting_.reset();
                 ready_ = Ghost{.number = job->number, .body = job->plan.body, .step = job->plan.step,
                                .failure = kernel::Failure{kernel::Error::out_of_memory, "The computer could not start another thread."}};
+                failed = true;
             }
     }
     changed_.notify_all();
+    if (failed) { // the shell wakes only through the listener, as for the failure of the worker
+        const std::scoped_lock guard(lock_);
+        if (listener_)
+            listener_();
+    }
     return job->number;
 }
 
