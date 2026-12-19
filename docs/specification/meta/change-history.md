@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.14.6 | 2026-12-18 | `REQ.VIEW` | As built (#242): R-VIEW-016, the ground grid |
 | 0.14.5 | 2026-12-18 | `REQ.FEAT` | As built (#43): pattern, mirror, idler end and combine (R-FEAT-018, R-FEAT-019, R-FEAT-020, R-FEAT-035) |
 | 0.14.4 | 2026-12-18 | `REQ.FEAT` | Fillet and chamfer as built (#40): R-FEAT-010 CR-1, R-FEAT-011 CR-1, R-FEAT-012 CR-1 |
 | 0.14.3 | 2026-12-18 | `REQ.FEAT` | As built (#42): R-FEAT-016 and R-FEAT-017 corrected to the Hole tool and threads as built |

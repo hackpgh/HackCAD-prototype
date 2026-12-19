@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.14.2
+spec_version: 0.14.6
 status: draft
 updated: 2026-12-18
 page_id: REQ.VIEW
@@ -242,8 +242,8 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.6 | 2026-12-18 | as built (#242): the grid square is about the nearest crossing, rounded up to whole steps, and fades in four bands; the axis lines fade with it; the tests are named |
 | 0.14.2 | 2026-12-18 | as built (#144): TC-5 measures the rim of a cut 8 mm hole and deletes the cut, as HackCAD has no fillet yet; the test is named |
-| 0.13.0 | 2026-12-18 | New R-VIEW-016: A grid on the ground plane shows the size of things |
 | 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.10.0 | 2026-12-15 | the projection icon is a floor grid, with plainer tooltips (SRC-36, #165) |
@@ -256,7 +256,7 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 | 0.7.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): scroll and two-finger drag zoom, Option (Alt) orbits, Control pans (C3, C10, C11); Option (Alt) + left drag as the middle button (C12); Navigation page lists the gestures (C13); TC-2 changed, TC-5 and TC-6 added |
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.2.0 | 2026-12-14 | Page created |
-| 0.13.0 | 2026-12-18 | New R-VIEW-016: A grid on the ground plane shows the size of things |
+| 0.14.2 | 2026-12-18 | as built (#144): TC-5 measures the rim of a cut 8 mm hole and deletes the cut, as HackCAD has no fillet yet; the test is named |
 | 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |
 | 0.10.0 | 2026-12-15 | the projection icon is a floor grid, with plainer tooltips (SRC-36, #165) |

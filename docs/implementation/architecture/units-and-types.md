@@ -101,7 +101,7 @@ reaches the windows at once. File ▸ Settings… opens the dialog; on macOS it 
 
 ### The profile of a member
 
-Theme, interface scale, guided mode, "Show all tools", the [groups of the toolbar that are shrunk](window.md#groups-that-shrink) and the navigation belong to the member. `ProfileStore` keeps them in `hackcad-settings.json` in the profile folder that page Files
+Theme, interface scale, guided mode, "Show all tools", the [groups of the toolbar that are shrunk](window.md#groups-that-shrink), the navigation and whether the [ground grid](viewport.md#the-ground-grid) shows belong to the member. `ProfileStore` keeps them in `hackcad-settings.json` in the profile folder that page Files
 names, each with the time of its last change:
 
 `{"schema":1,"settings":{"guided":{"value":false,"changed":1797206400000}}}`

@@ -414,7 +414,7 @@ R-VIEW-012 | requirements | active | 0.14.2 r1 | REQ.VIEW | Measure tool
 R-VIEW-013 | requirements | active | 0.9.0 r2 | REQ.VIEW | Pan and Orbit buttons
 R-VIEW-014 | requirements | active | 0.9.0 r2 | REQ.VIEW | Axis widget and free rotation
 R-VIEW-015 | requirements | active | 0.10.1 r3 | REQ.VIEW | Icon buttons under the corner widget
-R-VIEW-016 | requirements | active | 0.13.0 r0 | REQ.VIEW | A grid on the ground plane shows the size of things
+R-VIEW-016 | requirements | active | 0.14.6 r1 | REQ.VIEW | A grid on the ground plane shows the size of things
 R-WOOD-001 | requirements | active | 0.2.0 r0 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | 0.2.0 r0 | REQ.WOOD | Use a stock in a project
 R-WOOD-003 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut a part from stock

@@ -34,10 +34,11 @@ flowchart TD
 | `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
 | `src/render/render_support.h`, `.cpp` | What is worked out on the processor, with no WebGPU: view and paint tables, marked items, corner dots, flat shapes, the origin planes |
 | `src/render/vec.h` | `Vec2` and `Vec3`: points and directions in millimetres or pixels |
-| `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch |
+| `src/render/drawing.h` | `Plane` and `Drawing`: lines, dashed lines and filled areas on a plane; the grid of a sketch and of the ground (`grid_step()`, `grid_span()`, `grid_band()`) |
 | `src/render/ghosts.h` | `find_ghosts()`: the edges of the top that the model hides from below; `dashes()`: lines cut into dashes |
 | `src/shell/viewport.h` | `Viewport`: the widget, its mouse, trackpad and keys, the actions of the View menu, the message when there are no graphics |
 | `src/shell/view_layer.h` | `ViewLayer` and `ViewLayers`: what works in the view on top of the camera, [in which order](#layers) |
+| `src/shell/ground_grid.h` | `GroundGrid`: [the grid on the ground plane](#the-ground-grid), SCR-SHELL-06.E12 and E13 (R-VIEW-016) |
 | `src/shell/bottom_view.h` | `BottomView`: the label, the marks and the ghosts of the [view from below](#the-view-from-below), SCR-SHELL-06.E4, E5 and S1 |
 | `src/shell/camera_keys.h` | What scrolling and a middle drag do by the keys held; the only place that says so. Settings takes its names of the keys from here too |
 | `src/shell/view_corner.h` | `ViewCorner`: the place in the corner, which of the two widgets is in it, and the row of buttons under it |
@@ -242,7 +243,8 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 | `Sketch` | `SketchMode`: the open sketch | Nothing; it draws the shapes and the grid |
 | `SketchPlacement` | [Where a sketch lies](sketches.md#choosing-a-place) | A click that says where a sketch lies, while one is asked for; it lights the face or plane under the pointer below the shapes |
 | `BottomView` | [The view from below](#the-view-from-below) | Nothing; a sketch is drawn over its ghosts |
-| `SketchInPlace` | [A selected sketch](#a-selected-sketch), while no sketch is open | A click or a double-click on the drawing of a selected sketch; it is the lowest |
+| `SketchInPlace` | [A selected sketch](#a-selected-sketch), while no sketch is open | A click or a double-click on the drawing of a selected sketch |
+| `Ground` | `GroundGrid`: [the ground grid](#the-ground-grid) | Nothing; it is the lowest, so everything else is drawn over it |
 | | The view itself | Everything else: the corner, the camera, and selecting in the model |
 
 `Viewport::event()` gives an event to `ViewLayers::take()` before it looks at it itself. The table says who is first; this is what happens with each event:
@@ -268,6 +270,43 @@ A tool that needs the pointer or the keys of the view, or adds to its picture, i
 
 A further tool needs a class with the functions it uses, its name at its place in `Rank`, and one `addLayer()`. A tool of the sketch is a member of `SketchHelpers`. `SketchValues` and the parameters panel only follow the size of the view, so they are not layers and keep an event filter for that.
 
+## The ground grid
+
+While no sketch is open, `GroundGrid` draws a grid on the Top plane (z = 0) through the origin, behind the bodies (R-VIEW-016, SCR-SHELL-06.E12).
+It is a `ViewLayer` of the lowest rank and a `WorkspaceMode`, made in `workspace_modes.cpp` after `SketchPart`, whose open sketch hides it.
+
+```mermaid
+flowchart LR
+  camera["The camera"] --> span["grid_span()<br/><small>step, crossing, lines</small>"]
+  units["The project's units<br/><small>gridSteps()</small>"] --> span
+  span -->|changed| bands["grid_band() four times<br/><small>and the axes outside</small>"]
+  bands --> layers["Eight layers at most<br/><small>1 px, depth-tested</small>"]
+  layers -->|after the picture| status["StatusBar::setGridStep()<br/><small>\"in · 1/32 · grid 1 in\"</small>"]
+```
+
+- **The step** (C3) is that of a sketch: `render::grid_span()` takes the point where the middle of the view meets the plane, the size of a pixel there
+  (`Camera::pixel()`), and the smallest step of `grid_step()` that keeps 20 px of the desktop between lines (times the interface scale), in the steps
+  that `gridSteps()` of `sketch_canvas.h` gives for the project's units. `SketchCanvas::drawGrid()` and `GroundGrid` share it; the sketch asks for 1.5
+  times the diagonal, the ground for 0.75 of it on each side.
+- **The extent** (C4) is a square of 1.5 times the view's diagonal about the crossing nearest to that point, rounded up to a whole step. It fades in
+  four bands (`BANDS`, `FADE`): the inner three quarters whole, then 5/6, 1/2 and 1/6 of its strength out to the edge. `render::grid_band()` makes the
+  lines of a band between two squares, a line through the inner square cut in two, and keeps the lines through the origin apart.
+- **The colours** (C1, C2): the lines in the theme's `grid` colour; the X line in the axis red and the Y line in the axis green at half strength, a
+  quarter in the outer quarter. A `Layer` has one colour, so the grid is at most eight layers: four bands and four axis pieces. The renderer's table
+  therefore has 32 layers now, so that two sketches drawn in place (11 each) still fit.
+- **Behind the bodies**: the layers are not `over`, so the depth test hides them where a body is nearer; they are only pulled 1.5 px towards the eye, as
+  every line is.
+- **Near the plane** (C5): `GroundGrid::strength()` is 1 while the view looks at the plane at 10° or more, 0 below 3°, and in between in proportion.
+  At 0 nothing is drawn, nor when the middle of the view does not meet the plane in front of the camera.
+- **Made again only when it changes**: the bands are kept while `grid_span()` gives the same step, crossing and number of lines. A picture then only
+  adds the layers (C9; under 0.2 ms on the computer of [Measured](#measured)).
+- **The status bar** (C6, SCR-SHELL-04.E2): the step of the last picture, in the project's units ("1/4 in", "20 mm"), is handed on after the picture by
+  a queued call and `announce()`; `StartWindow::showStatus()` gives it to `StatusBar::setGridStep()`, which writes "in · 1/32 · grid 1/4 in". No
+  grid drawn, no step.
+- **View ▸ Show grid** (C7, C8, SCR-SHELL-06.E13) is a checkable `QAction` of `GroundGrid`, on the View menu through `menuItems()`. It sets
+  `Settings::setShowsGrid()`, a setting of the member's [profile](units-and-types.md#the-profile-of-a-member) (`groundGrid`, on at first); the project
+  file knows nothing of it. There is no button in the view.
+
 ## A selected sketch
 
 A sketch chosen in the model tree or on its card in the Sketches tab (Shift+click adds it or takes it out, in either list) is an item of the selection,
@@ -285,7 +324,7 @@ its features, bodies or units change:
   corner lowest in the view, above it where there is no room, kept inside the view. It is a picture in the frame (`render::Label`, painted with Qt and handed over by `renderImage()`); a hidden `QLabel`
   named `SCR-MODEL-01.E7` with the same text, where the picture is, is for screen readers and tests.
 
-A sketch takes 11 of the renderer's 24 layers (one fewer with no closed region), so at most two are drawn at a time. The camera does not move. A sketch
+A sketch takes 11 of the renderer's 32 layers (one fewer with no closed region), so at most two are drawn at a time. The camera does not move. A sketch
 whose face is lost is drawn where it last lay, labelled "· lost its face".
 
 **Picking the drawing** (C10 to C12, SCR-MODEL-01.I5, #240). `SketchInPlace::drawingAt()` finds the selected sketch under a point, among those
@@ -319,6 +358,7 @@ On an Apple M5 Pro with macOS 27.2, a release build:
 | Finding the ghosts of 100 blind holes, on their own thread | - | 9.8 ms |
 | The same in 500,000 triangles, the first time | - | 40 ms |
 | What the label, marks and ghosts add to a picture on the thread of the window | - | 0.001 ms |
+| What the ground grid adds to a picture while the view turns and zooms | 60 pictures per second | 0.18 ms (median) |
 | A lost device, until the model is drawn again | 2 s | 10 ms |
 | 501,264 triangles in a window of 3840 × 2110 pixels | 60 pictures per second | 114, about as fast as the screen |
 
@@ -343,7 +383,8 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_bodies_test` | A graphics device, no display. The bodies hidden in a sketch (R-SKT-048); a second time at 200 % |
 | `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5), and clicks on that drawing (TC-6); TC-2 to TC-5 a second time at 200 % |
 | `viewport_ghost_test` | A graphics device, no display. The ghost and the arrow of the model tools (R-FEAT-009); a second time at 200 % |
-| `viewport_window_test` | A graphics device and a display. Opens windows for two seconds |
+| `viewport_grid_test` | A graphics device, no display. The ground grid (R-VIEW-016 TC-1 to TC-4): its layers and colours, that a board hides it, the steps and the status bar at four zooms, the fade near the plane and in a sketch, and the member's setting across a restart; TC-1 and TC-2 a second time at 200 %. The window of `viewport_fixture.h`, which the other viewport tests share, turns the grid off, as they read the bodies from the picture |
+| `viewport_window_test` | A graphics device and a display. Opens windows for two seconds; with the ground grid on, its orbit at 60 pictures per second covers R-VIEW-016 C9 |
 
 Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
 [Automatic builds](ci.md). Bodies that no command can make yet come from `tests/render/meshes.h`, or from the kernel by `tests/render/solids.h`.
@@ -364,5 +405,5 @@ Without a device the programs that need one are reported as skipped, with the re
 - A-UI-1.K2: meshes are made on the [thread of the core](rebuilding.md), but copied and given to the graphics card on that of the window. A very large body still holds it up for that long.
 - The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. How the names of faces work is on [Names of faces and edges](naming.md).
 - Two bodies with a common face flicker or show either one, because nothing joins them.
-- R-SKT-047: at most two selected sketches are drawn in place at a time (the renderer's 24 layers). A sketch that is not selected cannot be picked in the view, only in the model tree and the Sketches tab.
+- R-SKT-047: at most two selected sketches are drawn in place at a time (11 of the renderer's 32 layers each, and 8 for the ground grid). A sketch that is not selected cannot be picked in the view, only in the model tree and the Sketches tab.
 - Not built: display modes, looks, and stepping through faces with the arrow keys (SCR-SHELL-06.E3, E6 and A1).
