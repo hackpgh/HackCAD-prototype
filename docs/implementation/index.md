@@ -73,7 +73,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
   Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`: `cmake --preset mac-arm64` took 4 s, `cmake --build --preset mac-arm64` ran 647 steps in 65 s (the libraries came from
   vcpkg's cache), and `ctest --preset mac-arm64` ran 714 tests in 593 s: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are
   skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). Nothing needed correcting.
-- Followed again on 19 December 2026 in a new clone at `33d0ba0b`, under `/private/tmp` (removed afterwards), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named
+- Followed again on 19 December 2026 in a new clone at `33d0ba0b`, in a temporary folder (removed afterwards), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named
   the missing libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but without Ninja on the `PATH` it stopped as the line about Ninja says. With `VCPKG_ROOT`,
   Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`: `cmake --preset mac-arm64` took 7 s, `cmake --build --preset mac-arm64` ran 754 steps in 69 s (the libraries came from vcpkg's cache), and
   `ctest --preset mac-arm64` ran 805 tests in 626 s: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen,
