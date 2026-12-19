@@ -75,11 +75,11 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
-| R-VIEW-002 | Move the camera | 0.19.5 | 0.19.5 | 2026-12-19 | #268 |
+| R-VIEW-002 | Move the camera | 0.19.5 | 0.19.5 | 2026-12-19 | #271 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (256)
+## Not started (255)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -305,7 +305,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-008 | See-through parts in front of the selection | — | 0.2.0 |  |  |
 | R-VIEW-009 | Appearance materials | — | 0.2.0 |  |  |
 | R-VIEW-010 | Show print colours or materials | — | 0.2.0 |  |  |
-| R-VIEW-017 | Bring a chosen step into view | — | 0.19.0 |  |  |
 | R-VIEW-018 | Bring into view on demand, and turn the automatic move off | — | 0.19.0 |  |  |
 | R-WOOD-001 | Lumber and sheet stock with true sizes | — | 0.2.0 |  |  |
 | R-WOOD-002 | Use a stock in a project | — | 0.2.0 |  |  |
@@ -340,7 +339,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (77)
+## Implemented (78)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -421,3 +420,4 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-16 | #36 |
 | R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |
 | R-VIEW-016 | A grid on the ground plane shows the size of things | 0.14.6 | 0.14.6 | 2026-12-18 | #242 |
+| R-VIEW-017 | Bring a chosen step into view | 0.19.0 | 0.19.0 | 2026-12-19 | #271 |

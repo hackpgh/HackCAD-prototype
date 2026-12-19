@@ -63,7 +63,7 @@ work goes on (a new part, or one that got a new step).
 | Delete a step others use | "Push-pull 1 uses Extrude 1. Delete it anyway?" with Delete, Suppress instead and Cancel (I7) |
 | Hover | Small link marks on the steps that need the hovered one (E8) |
 | A sketch that is not fully defined | A blue dot on it and on the first step built on it, tooltip "Sketch 1 is partly free" (E5) |
-| Keys (A1) | Left and Right go between the steps, Enter edits, Space switches off or on, Ctrl or Cmd with Left or Right moves the step |
+| Keys (A1) | Left and Right go between the steps and choose the step reached, as a click does, so the view [brings it into view](viewport.md#bringing-a-chosen-step-into-view); Enter edits, Space switches off or on, Ctrl or Cmd with Left or Right moves the step |
 
 Suppress and move take all chosen steps with them when the step is one of them (`chosenWith()`), as one change; Delete takes one step. A switched-off step is grey with its name
 struck through, tooltip "Suppressed · right-click to switch on". A change the core refuses leaves its reason in the hint bar until the next change of the project.

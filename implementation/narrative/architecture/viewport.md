@@ -5,7 +5,7 @@ title: 3D view
 # 3D view
 
 How the model gets onto the screen, how the camera moves and how something is selected. It realizes A-REND-1 and part of A-UI-1
-as far as they are built, and implements R-VIEW-001 to R-VIEW-004, R-VIEW-013, R-VIEW-014 and R-VIEW-015.
+as far as they are built, and implements R-VIEW-001 to R-VIEW-004, R-VIEW-013, R-VIEW-014, R-VIEW-015 and R-VIEW-017.
 
 On 14 December 2026 every test of the 3D view passed on GitHub's Mac, Windows and Linux computers (run 49374607812) and on a Mac here.
 GitHub's Windows and Linux computers have no graphics hardware and draw with the processor: 500,000 triangles take 144 ms a picture on
@@ -29,6 +29,7 @@ flowchart TD
 |---|---|
 | `src/render/camera.h` | `Camera`: where the model is seen from; orbit, pan, zoom, fit, the standard views, free rotation and the way back to upright |
 | `src/shell/camera_turn.h` | `CameraTurn`: the animated jumps, and an orbit that stands a tilted model up first |
+| `src/shell/step_framing.h` | `StepFraming`: [brings a chosen step into view](#bringing-a-chosen-step-into-view) (R-VIEW-017); `framedCamera()`: where the camera goes for an area |
 | `src/render/scene.h` | `Scene` and `Body`: copies of the meshes, `pick()`, `inside()` for boxes, `chain()` for tangent edges |
 | `src/render/renderer.h`, `shaders.h` | `Renderer`: draws a scene into a window or a picture |
 | `src/render/renderer.cpp`, `renderer_pen.cpp`, `renderer_inside.h` | The device, the surface and the pipelines; one picture is a sequence of named steps (canvas, view and paint tables, marked items, flat shapes, the render pass whose faces, edges, dots and flats are drawn by `Inside::Pen`) |
@@ -124,6 +125,26 @@ fraction of a pixel beside an edge moved the model about a tenth less or more th
 buttons, as page Navigation of the [settings](units-and-types.md) says. A jump takes 200 ms, and none when the system asks for less motion and Qt is 6.12 or newer.
 
 Each workspace has its own camera: `place()` and `setPlace()` keep and restore it.
+
+### Bringing a chosen step into view
+
+When steps become the chosen ones, the view moves so that what they drew or changed is in its middle (R-VIEW-017). `Timeline` and `ModelTree`
+both send `stepsChosen(part, steps)`: a click or the arrow keys in the history bar, Roll back to here, Roll to end, the rollback bar dropped after a
+step, and rows selected in the model tree. `StepViews` passes it to its `StepFraming`, one per window.
+
+- **When.** A choice that rolls back starts a rebuild. `bring()` then waits for `Project::bodiesChanged`, so the area is taken from the shape that
+  the next picture shows (C8); otherwise it waits for the steps' shapes, or moves at once. The first choice also ends the whole-model fit that a new
+  or opened project starts with (R-VIEW-002 C9), as a move by the member does.
+- **The area.** `areaOf()` reads the view `step_shapes` that the step pictures read: a sketch's curves, as the sketch is drawn in place; the faces
+  a feature changed on the bodies after it, which for a join are faces of the body it joined; several steps together, their union. Where that gives
+  no point (a failed, suppressed or unbuilt step, a sketch without curves, a part's row, Roll to end) it is the eight corners of the box around the
+  part's bodies as shown.
+- **Where the camera goes.** `framedCamera()` returns nothing when the rectangle of the projected points has its centre within 15 % of the width and
+  height of the view's middle and lies inside the view less a margin of 7.5 % of its smaller side (C4). Otherwise it pans the rectangle's centre to the
+  middle and backs off, never in, until the rectangle fits with that margin, repeating both because in perspective each changes the other (C5, C6).
+  The direction, tilt and projection stay.
+- **The move.** `Viewport::goTo()` is the eased 200 ms jump of the standard views, and at once with less motion. A drag, scroll or key of the member
+  stops it where it is. Hovering a step and a click that only changes the left side of the Split view send nothing (C10).
 
 ### Free rotation
 
@@ -409,6 +430,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5), clicks and boxes on that drawing (TC-6, TC-8, TC-9), and the sketch just left kept selected (TC-10); TC-2 to TC-5 a second time at 200 % |
 | `viewport_ghost_test` | A graphics device, no display. The ghost and the arrow of the model tools (R-FEAT-009); a second time at 200 % |
 | `viewport_grid_test` | A graphics device, no display. The ground grid (R-VIEW-016 TC-1 to TC-4): its layers and colours, that a board hides it, the steps and the status bar at four zooms, the fade near the plane and in a sketch, and the member's setting across a restart; TC-1 and TC-2 a second time at 200 %. The window of `viewport_fixture.h`, which the other viewport tests share, turns the grid off, as they read the bodies from the picture |
+| `viewport_step_framing_test` | A graphics device, no display. R-VIEW-017 TC-1 to TC-5 on a board with a block: every way of choosing a step, a step near the middle, backing out and not in, the area of each kind of step, less motion, the member's own move, hover and the Split view. The 300 ms of C7 is checked only where the build is optimised |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds; with the ground grid on, its orbit at 60 pictures per second covers R-VIEW-016 C9 |
 
 Without a device the programs that need one are reported as skipped, with the reason. Where `HACKCAD_REQUIRE_GRAPHICS=1` is set, they fail instead; see
@@ -431,4 +453,6 @@ Without a device the programs that need one are reported as skipped, with the re
 - The number of a face may belong to another face after a change of shape. A [sketch](sketches.md) therefore keeps a name, not a number. How the names of faces work is on [Names of faces and edges](naming.md).
 - Two bodies with a common face flicker or show either one, because nothing joins them.
 - R-SKT-047: at most two selected sketches are drawn in place at a time (11 of the renderer's 32 layers each, and 8 for the ground grid). A sketch that is not selected cannot be picked in the view, only in the model tree and the Sketches tab.
+- R-VIEW-017: tested with made events. A sketch on a face that a later step changes is drawn a few millimetres elsewhere at the end of the history than
+  when rolled back to it, and a face sketch before a failed step falls back to the default plane; the area follows the sketch as it is drawn then.
 - Not built: display modes, looks, and stepping through faces with the arrow keys (SCR-SHELL-06.E3, E6 and A1).

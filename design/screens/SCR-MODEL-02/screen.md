@@ -2,14 +2,14 @@
 id: SCR-MODEL-02
 title: History bar
 status: active
-version: 0.15.0
-rev: 7
+version: 0.15.4
+rev: 8
 area: MODEL
 maturity: draft
 serves: [F-HIST-1, F-HIST-2 (S3 S4 S5 I7), F-HIST-3 (E2 E6 E7 S7 I2), F-HIST-4 (S6 I4), F-VIEW-1 (I1)]
 satisfies: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC3, F-HIST-3.AC5, F-HIST-2.AC4, F-VIEW-1.AC17]
 source: [SRC-42, SRC-16#p5, SRC-16#p14, SRC-16#p28, SRC-18#p20, SRC-18#p21, SRC-28#p5, SRC-28#p6]
-hash: d25cddfc24cd
+hash: 23ec41cd5749
 pins: [definition@0.10.0]
 refs: [DLG-MODEL-01, SCR-MODEL-03, SCR-MODEL-04, SCR-PARAM-04, SCR-SHELL-06]
 ---
@@ -38,5 +38,5 @@ I4: right-click a face in the viewport ▸ Edit → a list of the steps that mad
 I5: drag a step → an insertion bar follows; it is red where the step cannot go, and releasing there does nothing; the hint bar names the dependency.
 I6: V with a step hovered or selected → Split view (SCR-MODEL-03).
 I7: Delete on a step that others use → "Fillet 2 uses Extrude 1. Delete it anyway?" with Delete, Suppress instead, Cancel.
-A1: the bar is a list in the tab order after the properties panel; Left and Right move between steps, Enter edits, Space suppresses, and Ctrl/Cmd+Left or Right moves the step.
+A1: the bar is a list in the tab order after the properties panel; Left and Right move between steps and choose the step reached, as a click does (I1), Enter edits, Space suppresses, and Ctrl/Cmd+Left or Right moves the step.
 A2: each item is announced with its name, value, position and state: "Shell 1, wall 2 mm, step 4 of 7, failed".
