@@ -86,9 +86,12 @@ shapes on any thread, with no context, from the cache that the whole app shares.
 
 **In the window.** `StepPictures` (`src/shell/step_pictures.h`) reads `step_shapes` for the part the timeline shows, after each change, in a `LatestJob`, and
 fetches the meshes it does not have yet. It draws one picture at a time with a `Renderer` of its own, off-screen, at 160 × 110 px times the display scale,
-from front, right and above, with one camera fitted to the box of the finished part (C1, C2, UXR-MODEL-003 C3); the faces a step changed are drawn as
-selected, in the colours `changedFace` and `changed` of `ViewColours` (orange in every theme). A picture is kept in a `QCache` of 600 by the step's `key`,
-the camera, the size and the theme (C4), so after an edit only the changed steps are drawn again, and a sketch takes the picture of the step before it.
+from front, right and above, with one camera fitted to the box of the finished part, or of the sketches while there is no body (C1, C2, UXR-MODEL-003 C3);
+the faces a step changed are drawn as selected, in the colours `changedFace` and `changed` of `ViewColours` (orange in every theme). A sketch step adds its
+drawing as layers of the view over the shape before it (C9): `drawSketch()` (`sketch_canvas.h`), which `SketchInPlace` uses too, gives its plane's
+rectangle, its regions and its shapes, drawn in `plane`, `accent` at 15 % and `accent`; an empty sketch is its plane alone. `StepPictures` reads each
+sketch with `readSketch()` when the shapes come and keeps a hash of its drawing. A picture is kept in a `QCache` of 600 by the step's `key` (and, for a
+sketch, that hash), the camera, the size and the theme (C4), so after an edit only the changed steps are drawn again.
 Nothing is begun while a rebuild runs, and the steps in sight on the bar come first (`Timeline::visibleSteps()`, C5). Until its new picture comes, a step
 keeps the old one with a small turning wheel (C6, S7).
 
@@ -132,7 +135,8 @@ left pane only, with no roll back (C7). `WorkspaceFrame::arrangeFocus()` looks i
 - **Fillet, pattern, shell and hole do not exist**, so the tests use sketches, extrudes and push-pulls where the test cases name them.
 - **R-HIST-006:** a picked part is not checked to exist before the step, and while picking the view shows the whole model, not the part just before the step.
 - **R-HIST-010:** no search for a working value, no chamfer in place of a fillet; Edit in the card stays disabled.
-- **R-HIST-011:** there are no preview jobs yet, so C5 waits only for a rebuild. A sketch is pictured as the shape before it, without its lines.
+- **R-HIST-011:** there are no preview jobs yet, so C5 waits only for a rebuild. A sketch is read again for its picture after every change of the project,
+  on the window's thread.
 - **R-HIST-012:** section and measure are not built in either pane (C6); a face in the left pane opens a sketch for editing, but another step is only
   shown where it is, as a double-click on it does (#34). SCR-MODEL-02 has no screen in the screens test, so its pictures are checked only by
   `viewport_step_views_test`.
