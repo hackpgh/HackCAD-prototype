@@ -12,6 +12,7 @@
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
 #include "pattern_mode.h"
+#include "properties_name.h"
 #include "rebuild_mode.h"
 #include "repair_mode.h"
 #include "sketch_mode.h"
@@ -22,7 +23,8 @@
 
 void buildModes(const ModeHost &host) {
     new MeasureMode(host); // first: its Esc and its hint win over those of an open sketch
-    new SketchPart(host);
+    auto *sketch = new SketchPart(host);
+    new PropertiesName(host, sketch->mode()); // after SketchPart, so that it stays above the Constraints
     new StepEdit(host); // after SketchPart, before the tools that open steps again
     new ParametersMode(host);
     new RepairMode(host, *new RebuildMode(host));

@@ -39,6 +39,8 @@ public:
     void rename(const QString &id);
     /** The right-click menu of the row of a part, step or sketch (SCR-MODEL-01.E2); the caller owns it. */
     QMenu *rowMenu(const QString &id);
+    /** The part whose row alone is selected in the tree, not one of its steps; none otherwise (R-APP-029 C1). */
+    const QString &chosenPart() const { return m_chosenPart; }
 
 signals:
     /** A sketch is to be opened: Enter on its row, or Edit sketch in its menu (R-APP-028 C9). */
@@ -49,6 +51,8 @@ signals:
     void removeWanted(const QString &step);
     /** A part or something in it was chosen here. */
     void partChosen(const QString &part);
+    /** chosenPart() changed. */
+    void chosenChanged();
 
 protected:
     void changeEvent(QEvent *event) override;
@@ -63,7 +67,6 @@ private:
     void select(const QTreeWidget &list);
     bool keyOfList(QTreeWidget &list, const QKeyEvent &key);
     QTreeWidgetItem *rowOf(const QString &id) const;
-    QString renamed(const QString &id, const QString &name);
     void placeField();
 
     Project &m_project;
@@ -79,4 +82,5 @@ private:
     bool m_showing = false;
     QPointer<NameField> m_field; ///< Over the row that is renamed, while it is.
     QString m_renaming;          ///< The ID of that row.
+    QString m_chosenPart;
 };

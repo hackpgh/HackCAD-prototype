@@ -1,6 +1,9 @@
 // Renaming parts, sketches and steps in place in the model tree and the Sketches tab, and opening a sketch from them (R-APP-028,
-// R-SKT-038 TC-5, SCR-MODEL-01.E1 E2 I4 I6, SCR-SKETCH-06.I2 I4).
+// R-SKT-038 TC-5, SCR-MODEL-01.E1 E2 I4 I6, SCR-SKETCH-06.I2 I4); and in the Name field of Properties (R-APP-029,
+// SCR-MODEL-01.E6, SCR-SKETCH-02.E7 I3).
 #include "model_tree.h"
+#include "rule_list.h"
+#include "tool_register.h"
 #include "sketch_canvas.h"
 #include "sketch_in_place.h"
 #include "sketch_mode.h"
@@ -15,6 +18,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QSignalSpy>
 #include <QTabWidget>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -133,6 +137,28 @@ struct Named : Opened {
                 action->trigger();
     }
     void undo() { window.findChild<QAction *>(u"editUndo"_s)->trigger(); }
+    // The Name field of the Properties panel, while it is shown (R-APP-029).
+    QLineEdit *panelName() {
+        auto *found = window.findChild<QLineEdit *>(u"propertiesName"_s);
+        return found && found->isVisibleTo(&window) ? found : nullptr;
+    }
+    QLabel *panelReason() { return window.findChild<QLabel *>(u"propertiesNameReason"_s); }
+    // Selects the row of a list as a click does.
+    void choose(QTreeWidget &list, const QString &id) {
+        showList(list);
+        QTest::mouseClick(list.viewport(), Qt::LeftButton, {}, centre(list, id));
+        QTest::qWait(QApplication::doubleClickInterval() + 50); // no double-click with the next one
+    }
+    // Types a name into the Name field of Properties over what it has.
+    void typeName(const QString &name) {
+        auto *edit = panelName();
+        QVERIFY(edit);
+        edit->setFocus(Qt::MouseFocusReason);
+        edit->selectAll();
+        QTest::keyClick(edit, Qt::Key_Backspace);
+        QTest::keyClicks(edit, name);
+    }
+    int top(const QWidget &widget) { return widget.mapTo(&window, QPoint()).y(); }
 };
 
 } // namespace
@@ -145,6 +171,8 @@ private slots:
     void refusedNames();
     void arrowEnterF2AndMenu();
     void sketchOpensWithEnterNotDoubleClick();
+    void renameInProperties();
+    void propertiesNameFollowsTheSelection();
 };
 
 VIEWPORT_INIT_TEST_CASE(ModelTreeRenameTest)
@@ -321,6 +349,109 @@ void ModelTreeRenameTest::sketchOpensWithEnterNotDoubleClick() {
     QCOMPARE(on.mode().sketch()->id, u"sketch-2"_s);
     on.mode().finish();
     QTRY_VERIFY(!on.mode().sketch());
+}
+
+// R-APP-029 TC-1: the Name field of Properties renames the selected sketch and part, and the open sketch above its rules.
+void ModelTreeRenameTest::renameInProperties() {
+    Named on;
+    on.choose(on.parts(), u"sketch-1"_s);
+    QTRY_VERIFY(on.panelName());
+    QCOMPARE(on.panelName()->text(), u"Sketch 1"_s);
+    QCOMPARE(on.panelName()->accessibleName(), u"Name"_s);
+    const auto *label = on.window.findChild<QLabel *>(u"propertiesNameLabel"_s);
+    QVERIFY(label && label->isVisibleTo(&on.window));
+    QCOMPARE(label->text().remove(u'&'), u"Name"_s);
+    QCOMPARE(label->buddy(), on.panelName());
+    QVERIFY(on.top(*on.panelName()) < on.top(*on.window.findChild<QLabel *>(u"propertiesOf"_s))); // at the top of the panel
+    on.typeName(u"Holes"_s);
+    QTest::keyClick(on.panelName(), Qt::Key_Return);
+    QTRY_COMPARE(on.text(on.parts(), u"sketch-1"_s), u"Holes"_s);
+    QCOMPARE(on.name(u"sketch-1"_s), u"Holes"_s);
+    QCOMPARE(on.panelName()->text(), u"Holes"_s);
+    QVERIFY(!on.mode().sketch());
+
+    on.choose(on.parts(), u"part-1"_s);
+    QTRY_COMPARE(on.panelName() ? on.panelName()->text() : QString(), u"Part 1"_s);
+    on.typeName(u"Lid"_s);
+    on.view.setFocus(Qt::MouseFocusReason); // a click in the view
+    QTRY_COMPARE(on.name(u"part-1"_s), u"Lid"_s);
+    QCOMPARE(on.text(on.parts(), u"part-1"_s), u"Lid"_s);
+
+    // Two selected: no field.
+    on.choose(on.parts(), u"sketch-1"_s);
+    QTRY_VERIFY(on.panelName());
+    QTest::mouseClick(on.parts().viewport(), Qt::LeftButton, Qt::ShiftModifier, on.centre(on.parts(), u"part-1"_s));
+    QTRY_VERIFY(!on.panelName());
+
+    // The open sketch: above Constraints; Esc puts the name back; an empty name is refused when the field is left.
+    on.mode().open(u"sketch-1"_s);
+    QTRY_VERIFY(on.panelName());
+    QCOMPARE(on.panelName()->text(), u"Holes"_s);
+    const auto *rules = on.window.findChild<RuleList *>();
+    QVERIFY(rules && rules->isVisibleTo(&on.window));
+    QVERIFY(on.top(*on.panelName()) < on.top(*rules));
+    on.typeName(u"Holes 2"_s);
+    QTest::keyClick(on.panelName(), Qt::Key_Escape);
+    QCOMPARE(on.panelName()->text(), u"Holes"_s);
+    QVERIFY(on.mode().sketch()); // Esc was the field's, not the sketch's
+    QCOMPARE(on.name(u"sketch-1"_s), u"Holes"_s);
+    on.typeName({});
+    on.view.setFocus(Qt::MouseFocusReason);
+    QTRY_VERIFY(on.panelReason()->isVisibleTo(&on.window));
+    QCOMPARE(on.panelReason()->text(), u"A name can't be empty"_s);
+    QCOMPARE(on.panelName()->text(), u"Holes"_s);
+    QCOMPARE(on.name(u"sketch-1"_s), u"Holes"_s);
+    auto *alert = QAccessible::queryAccessibleInterface(on.panelReason());
+    QVERIFY(alert);
+    QCOMPARE(alert->role(), QAccessible::AlertMessage);
+    QCOMPARE(alert->text(QAccessible::Name), u"A name can't be empty"_s);
+    on.mode().finish();
+    QTRY_VERIFY(!on.mode().sketch());
+
+    // Undo is shown in the field at once.
+    on.choose(on.parts(), u"part-1"_s);
+    QTRY_COMPARE(on.panelName() ? on.panelName()->text() : QString(), u"Lid"_s);
+    on.undo();
+    QTRY_COMPARE(on.name(u"part-1"_s), u"Part 1"_s);
+    QCOMPARE(on.panelName()->text(), u"Part 1"_s);
+}
+
+// R-APP-029 C1, C3, C4: a step, a taken name, a name changed in the tree, no field while a tool is on or nothing is selected.
+void ModelTreeRenameTest::propertiesNameFollowsTheSelection() {
+    Named on;
+    QVERIFY(!on.panelName());
+    on.choose(on.parts(), u"extrude-1"_s);
+    QTRY_COMPARE(on.panelName() ? on.panelName()->text() : QString(), u"Extrude 1"_s);
+    on.typeName(u"sketch 1"_s);
+    QTest::keyClick(on.panelName(), Qt::Key_Return);
+    QCOMPARE(on.panelReason()->text(), u"Another sketch is called Sketch 1"_s);
+    QVERIFY(on.panelReason()->isVisibleTo(&on.window));
+    QCOMPARE(on.name(u"extrude-1"_s), u"Extrude 1"_s);
+    on.typeName(u"Plate"_s); // typing takes the reason away
+    QVERIFY(!on.panelReason()->isVisibleTo(&on.window));
+    QTest::keyClick(on.panelName(), Qt::Key_Return);
+    QTRY_COMPARE(on.name(u"extrude-1"_s), u"Plate"_s);
+    QCOMPARE(on.stepName(u"extrude-1"_s), u"Plate"_s);
+    // The same name sends no command.
+    const QSignalSpy changed(&on.project, &Project::changed);
+    QTest::keyClick(on.panelName(), Qt::Key_Return);
+    QTest::qWait(50);
+    QCOMPARE(changed.count(), 0);
+
+    // Renamed in the tree: the field follows at once.
+    QVERIFY(on.doubleClick(on.parts(), u"extrude-1"_s));
+    on.type(u"Base"_s, Qt::Key_Return);
+    QTRY_VERIFY(!on.field());
+    QTRY_COMPARE(on.panelName() ? on.panelName()->text() : QString(), u"Base"_s);
+
+    on.window.tools().action(u"revolve"_s)->trigger(); // a tool that keeps the selected step
+    QCOMPARE(on.window.tools().active(), u"revolve"_s);
+    QCOMPARE(on.window.selection().items().size(), std::size_t{1});
+    QTRY_VERIFY(!on.panelName());
+    on.window.tools().endActive();
+    QTRY_VERIFY(on.panelName());
+    on.window.selection().clear();
+    QTRY_VERIFY(!on.panelName());
 }
 
 QTEST_MAIN(ModelTreeRenameTest)

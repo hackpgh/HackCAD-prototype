@@ -95,7 +95,13 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
         connect(list->verticalScrollBar(), &QScrollBar::valueChanged, this, &ModelTree::placeField);
     }
     connect(&project, &Project::changed, this, &ModelTree::showParts);
-    connect(&selection, &Selection::changed, this, &ModelTree::showSelection);
+    connect(&selection, &Selection::changed, this, [this] {
+        if (!m_showing && !m_chosenPart.isEmpty()) { // chosen elsewhere: no longer the part of the tree
+            m_chosenPart.clear();
+            emit chosenChanged();
+        }
+        showSelection();
+    });
     connect(m_tree, &QTreeWidget::itemSelectionChanged, this, [this] { select(*m_tree); });
     connect(m_sketches, &QTreeWidget::itemSelectionChanged, this, [this] { select(*m_sketches); });
     for (auto *list : {m_tree, m_sketches})
@@ -263,6 +269,8 @@ bool ModelTree::eventFilter(QObject *watched, QEvent *event) {
 void ModelTree::select(const QTreeWidget &list) {
     if (m_showing)
         return;
+    const auto rows = list.selectedItems(); // before showSelection() marks the steps of a part too
+    const auto chosen = &list == m_tree && rows.size() == 1 && !rows.front()->parent() ? rows.front()->data(0, FEATURE).toString() : QString();
     std::vector<render::Item> items;
     const auto take = [&](const QTreeWidgetItem *row) {
         const auto item = bodyOf(row->data(0, FEATURE).toString());
@@ -281,6 +289,10 @@ void ModelTree::select(const QTreeWidget &list) {
         m_selection.set(std::move(items));
     }
     showSelection(); // in the other list too
+    if (chosen != m_chosenPart) {
+        m_chosenPart = chosen;
+        emit chosenChanged();
+    }
 }
 
 /** Enter opens the sketch of the current row (C9); F2 renames the row (C1). True when the key did that. */
@@ -327,21 +339,12 @@ void ModelTree::rename(const QString &id) {
         return row->text(0);
     }();
     m_renaming = id;
-    m_field = new NameField(name, list->visualItemRect(row), [this, id](const QString &newName) { return renamed(id, newName); }, list->viewport());
+    m_field = new NameField(name, list->visualItemRect(row), [this, id](const QString &newName) { return renameIn(m_project, id, newName); }, list->viewport());
     connect(m_field, &NameField::closed, this, [this, list] {
         m_renaming.clear();
         if (list->isVisible())
             list->setFocus(Qt::OtherFocusReason);
     });
-}
-
-/** Renames a part or a feature as one step of undo (C7); why not, when the core refuses the name (C5). */
-QString ModelTree::renamed(const QString &id, const QString &name) {
-    const bool isPart = std::any_of(m_project.parts().begin(), m_project.parts().end(), [&](const auto &part) { return part.id == id; });
-    const QJsonObject args{{isPart ? QStringLiteral("part") : QStringLiteral("feature"), id}, {QStringLiteral("name"), name}};
-    if (m_project.execute(commandText(isPart ? QStringLiteral("rename_part") : QStringLiteral("rename_feature"), args, newId())))
-        return {};
-    return m_project.problem();
 }
 
 /** Keeps the name field over its row when the rows are listed again or scroll; closes it when the row went. */

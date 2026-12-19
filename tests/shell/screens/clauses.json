@@ -429,9 +429,14 @@
       "E3": "Rule row | a sentence such as \"Top edge is horizontal\" or \"Corners A are equal\" with the rule's glyph | hover highlights the geometry it ties together as SCR-SKETCH-01.S11 shows it, and the row takes the hover background; click selects the rule",
       "E4": "Eye button | per row | hides or shows the rule's glyph; the rule stays in force",
       "E5": "Bin button | per row | removes the rule; the freed geometry turns blue",
-      "E6": "Reference row | a measured value in grey brackets, such as \"Rear height (4.96)\" | listed last in its group"
+      "E6": "Reference row | a measured value in grey brackets, such as \"Rear height (4.96)\" | listed last in its group",
+      "E7": "Name field | the open sketch's name | at the top of the right panel, above E1 and any shape section (E8), labelled \"Name\"; renames the sketch as SCR-MODEL-01.I6 does (I3)",
+      "E8": "Polygon section | the selected polygon's number of sides and width | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading \"Polygon\", then \"Sides\" (3 to 64, with − and + buttons) and \"Width\" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) (I4)"
     },
-    "not_in_mockup": []
+    "not_in_mockup": [
+      "E7",
+      "E8"
+    ]
   },
   "SCR-SKETCH-03": {
     "title": "Corners panel",
