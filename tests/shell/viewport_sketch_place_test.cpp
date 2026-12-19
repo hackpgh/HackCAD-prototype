@@ -3,6 +3,7 @@
 #include "sketch_canvas.h"
 #include "sketch_in_place.h"
 #include "sketch_mode.h"
+#include "sketch_placement.h"
 #include "theme.h"
 #include "viewport_fixture.h"
 #include "waiting.h"
@@ -135,6 +136,7 @@ private slots:
     void clickTheDrawing();
     void emptySpaceKeepsIt();
     void aBoxKeepsIt();
+    void theEditedSketchStaysSelected();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportSketchPlaceTest)
@@ -500,6 +502,60 @@ void ViewportSketchPlaceTest::aBoxKeepsIt() {
     QVERIFY(on.drawn().isEmpty());
     on.drag(Qt::LeftButton, {8, 8}, {60, 60}); // with no sketch selected, a box of nothing selects nothing as before
     QVERIFY(on.selected().empty());
+}
+
+// R-SKT-047 TC-10, SCR-MODEL-01 I4 (#256): leaving a sketch by Finish sketch, Esc or another workspace keeps that sketch selected in the tree and the
+// Sketches tab and drawn in place, not the first sketch; for one that was opened again and for a new one.
+void ViewportSketchPlaceTest::theEditedSketchStaysSelected() {
+    Placed on;
+    const auto kept = [&](const QString &id) {
+        QCOMPARE(on.selectedIds(), QStringList{id});
+        QCOMPARE(on.drawn(), QStringList{id});
+        QVERIFY(on.row(on.parts(), id) && on.row(on.parts(), id)->isSelected());
+        QVERIFY(on.row(on.cards(), id) && on.row(on.cards(), id)->isSelected());
+        QVERIFY(!on.row(on.cards(), on.side)->isSelected());
+    };
+    auto &frame = *on.window.findChild<WorkspaceFrame *>();
+    const auto reopen = [&](QTreeWidget &list) {
+        on.clickRow(list, on.top);
+        emit list.itemDoubleClicked(on.row(list, on.top), 0);
+        QTRY_VERIFY(on.mode().sketch());
+        QCOMPARE(on.mode().sketch()->id, on.top);
+    };
+    // Finish sketch, from the tree and from the Sketches tab.
+    for (auto *list : {&on.parts(), &on.cards()}) {
+        reopen(*list);
+        on.mode().finish();
+        QTRY_VERIFY(!on.mode().sketch());
+        kept(on.top);
+    }
+    // Esc with nothing selected in the sketch.
+    reopen(on.cards());
+    on.view.setFocus();
+    QTest::keyClick(&on.view, Qt::Key_Escape);
+    QTRY_VERIFY(!on.mode().sketch());
+    kept(on.top);
+    // Another workspace and back.
+    reopen(on.parts());
+    frame.setWorkspace(WorkspaceFrame::Drawing);
+    QTRY_VERIFY(!on.mode().sketch());
+    frame.setWorkspace(WorkspaceFrame::Model);
+    kept(on.top);
+    // A new sketch, the last one.
+    on.view.setFocus();
+    QTest::keyClick(&on.view, Qt::Key_Escape); // nothing selected, so Sketch waits for a plane
+    QVERIFY(on.selected().empty());
+    QTest::keyClick(&on.view, Qt::Key_S);
+    QTRY_VERIFY(on.mode().isPicking());
+    on.mode().placement()->choosePlane(u"right"_s);
+    QTRY_VERIFY(on.mode().sketch());
+    const auto made = on.mode().sketch()->id;
+    QVERIFY(made != on.side && made != on.top && made != on.empty);
+    QVERIFY(runCommand(on.project, "draw_shape", R"({"feature":")" + made.toUtf8() +
+                                                     R"(","shape":"circle","points":[[0,0],[10,0]],"values":[],"automatic":true,"reach":0.5})"));
+    on.mode().finish();
+    QTRY_VERIFY(!on.mode().sketch());
+    kept(made);
 }
 
 QTEST_MAIN(ViewportSketchPlaceTest)

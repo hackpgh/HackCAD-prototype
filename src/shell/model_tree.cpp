@@ -146,8 +146,8 @@ void ModelTree::showSketches() {
             m_cards[feature.id] = row;
             row->setToolTip(0, tr("%1 in %2").arg(feature.name, part.name));
             mark(row, feature.id, feature.name);
-            if (feature.id == current)
-                m_sketches->setCurrentItem(row);
+            if (feature.id == current) // only the current row: selecting it would select that sketch in the model (#256)
+                m_sketches->setCurrentItem(row, 0, QItemSelectionModel::NoUpdate);
         }
     showSelection();
     m_sketches->setVisible(m_sketches->topLevelItemCount() > 0);

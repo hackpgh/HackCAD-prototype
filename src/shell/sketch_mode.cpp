@@ -335,9 +335,12 @@ void SketchMode::finish() {
         return;
     const auto before = std::exchange(m_before, {});
     const auto unused = m_sketch->entities.isEmpty() ? m_sketch->id : QString();
+    const auto left = m_sketch->id;
     leave();
     if (!unused.isEmpty())
         m_placement->removeUnused(unused);
+    else if (readSketch(m_project, left)) // the sketch just edited stays selected, in the lists and drawn in place (R-SKT-047 C10)
+        m_selection.set({render::Item{.body = left.toStdString(), .kind = render::Kind::body, .number = 0}});
     if (before)
         m_helpers->view.goTo(*before);
 }
