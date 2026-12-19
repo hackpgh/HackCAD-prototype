@@ -418,7 +418,7 @@ void ViewportStepViewsTest::splitView() {
 void ViewportStepViewsTest::theLeftPaneCannotBeEdited() {
     Steps app;
     QSignalSpy changes(&app.project, &Project::changed);
-    QSignalSpy opened(&app.project, &Project::placeWanted);
+    QSignalSpy opened(&app.timeline(), &Timeline::editWanted); // its panel opens again (#34)
     app.hover(u"extrude-4"_s);
     app.key(Qt::Key_V);
     QApplication::processEvents();
@@ -450,6 +450,9 @@ void ViewportStepViewsTest::theLeftPaneCannotBeEdited() {
     QTRY_COMPARE(opened.count(), 1);
     QCOMPARE(opened.first().first().toString(), u"extrude-2"_s);
     QVERIFY(!app.views.split().isOpen());
+    const auto *banner = app.window.findChild<QLabel *>(u"editedStep"_s);
+    QVERIFY(banner);
+    QTRY_VERIFY(banner->isVisible() && banner->text().contains(u"Extrude 2"_s));
     QCOMPARE(changes.count(), 0);
 }
 

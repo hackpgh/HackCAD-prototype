@@ -20,6 +20,7 @@ using Qt::StringLiterals::operator""_s;
 
 HoleMode::HoleMode(const ModeHost &host) : ModelOperationMode(host), m_panel(new HolePanel(host.project, host.properties.parentWidget())) {
     setUp(u"hole"_s, *m_panel, host);
+    opens(u"hole"_s, u"hole"_s); // R-HIST-013
     connect(m_panel, &HolePanel::accepted, this, [this] { commit(); });
     connect(m_panel, &HolePanel::cancelled, this, [this] { m_tools.endActive(); });
     connect(m_panel, &HolePanel::clearWanted, this, &HoleMode::clear);
@@ -50,6 +51,16 @@ void HoleMode::begin() {
     m_panel->nameParts(true);
     m_panel->show();
     show();
+}
+
+/** The step opened again: its face and the places of its holes are what is picked (R-HIST-013). */
+bool HoleMode::load(const QJsonObject &step) {
+    const auto settings = step[QLatin1String("settings")].toObject();
+    m_panel->load(m_project, settings, step[QLatin1String("formulas")].toObject());
+    m_face = settings[QLatin1String("face")].toObject();
+    m_part = step[QLatin1String("part")].toString();
+    show();
+    return true;
 }
 
 void HoleMode::forget() {

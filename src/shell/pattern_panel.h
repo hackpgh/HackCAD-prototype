@@ -42,6 +42,11 @@ public:
     /** Starts again with what a new step of the tool has: a linear pattern of 3 by 20 mm, the right plane, Join, a slot of 10 mm. */
     void reset(Tool tool);
     Tool tool() const { return m_tool; }
+    /**
+     * Shows the settings of a step of the tool that is opened again (R-HIST-013), with the formulas that the numbers came from; false
+     * when the panel cannot show them all: an idler end, a pattern of steps or a mirror that no longer follows its original.
+     */
+    bool load(const Project &project, const QJsonObject &settings, const QJsonObject &formulas);
 
     /** Says what is repeated or mirrored, as "Cell (body)"; empty while nothing is picked (E1). Of Combine, body A. */
     void showItems(const QString &words);

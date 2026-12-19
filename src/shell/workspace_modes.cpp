@@ -16,12 +16,14 @@
 #include "repair_mode.h"
 #include "sketch_mode.h"
 #include "sketch_part.h"
+#include "step_edit.h"
 #include "step_views.h"
 #include "workspace_frame.h"
 
 void buildModes(const ModeHost &host) {
     new MeasureMode(host); // first: its Esc and its hint win over those of an open sketch
     new SketchPart(host);
+    new StepEdit(host); // after SketchPart, before the tools that open steps again
     new ParametersMode(host);
     new RepairMode(host, *new RebuildMode(host));
     new ExtrudeMode(host);

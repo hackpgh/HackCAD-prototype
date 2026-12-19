@@ -286,9 +286,12 @@ std::optional<std::string> move_problem(const Model &model, const json::Value &a
 std::size_t built_count(const Part &part) { return part.marker ? *part.marker : part.features.size(); }
 
 std::vector<Command> commands() {
-    return {{.name = "roll_back", .apply = &roll_back, .needs_bodies = nullptr},
-            {.name = "suppress_steps", .apply = &suppress_steps, .needs_bodies = nullptr},
-            {.name = "move_steps", .apply = &move_steps, .needs_bodies = nullptr}};
+    std::vector<Command> all{{.name = "roll_back", .apply = &roll_back, .needs_bodies = nullptr},
+                             {.name = "suppress_steps", .apply = &suppress_steps, .needs_bodies = nullptr},
+                             {.name = "move_steps", .apply = &move_steps, .needs_bodies = nullptr}};
+    for (auto &command : edit_commands())
+        all.push_back(command);
+    return all;
 }
 
 } // namespace core::history

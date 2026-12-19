@@ -4,6 +4,7 @@
 #include "operation_panel_parts.h"
 #include "parameters.h"
 #include "screen_part.h"
+#include "step_edit.h"
 #include "value_field.h"
 
 #include <QButtonGroup>
@@ -11,6 +12,7 @@
 #include <QDoubleSpinBox>
 #include <QEvent>
 #include <QFormLayout>
+#include <QJsonObject>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
@@ -20,6 +22,7 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <utility>
 
 namespace {
@@ -133,6 +136,14 @@ void ShapePanel::reset() {
     showAxis({});
     showPath(0);
     refuse({});
+}
+
+void ShapePanel::load(const Project &project, const QJsonObject &settings, const QJsonObject &formulas) {
+    m_angle->setValue(settings[QLatin1String("angle")].toDouble(360));
+    (settings[QLatin1String("upright")].toBool() ? m_upright : m_follow)->setChecked(true);
+    if (settings.contains(u"diameter"_s))
+        m_diameter->setFormula(settingText(project, settings, formulas, u"diameter"_s));
+    m_operation->setCurrentIndex(std::max(0, m_operation->findData(settings[QLatin1String("operation")].toString(NEW_BODY))));
 }
 
 void ShapePanel::showProfile(int regions) {

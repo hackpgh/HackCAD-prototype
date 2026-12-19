@@ -5,6 +5,7 @@
 #include "rebuild_state.h"
 #include "selection.h"
 #include "sketch_command.h"
+#include "step_edit.h"
 #include "tool_register.h"
 #include "viewport.h"
 
@@ -12,12 +13,16 @@
 #include <QAccessibleAnnouncementEvent>
 #include <QBoxLayout>
 #include <QJsonDocument>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QSet>
 #include <QWidget>
 
 #include <algorithm>
 #include <optional>
 #include <utility>
+
+using namespace Qt::StringLiterals;
 
 namespace {
 
@@ -34,7 +39,8 @@ QSet<QString> featureIds(const Project &project) {
 
 ModelOperationMode::ModelOperationMode(const ModeHost &host)
     : m_project(host.project), m_selection(host.selection), m_tools(host.tools), m_viewport(host.viewport),
-      m_preview(new PreviewGhost(host.project, this)), m_openProperties(host.openProperties) {
+      m_preview(new PreviewGhost(host.project, this)), m_openProperties(host.openProperties),
+      m_hub(host.modes.find<StepEdit>()) {
     setParent(&host.owner);
     connect(m_preview, &PreviewGhost::changed, this, [this] {
         if (m_on && m_preview->blocks() && m_waiting.isEmpty())
@@ -86,6 +92,9 @@ void ModelOperationMode::start() {
 
 void ModelOperationMode::end() {
     m_on = false;
+    delete std::exchange(m_question, nullptr);
+    if (!std::exchange(m_edited, {}).isEmpty() && m_hub)
+        m_hub->closed();
     if (m_opened)
         m_openProperties(false);
     m_opened = false;
@@ -118,33 +127,57 @@ bool ModelOperationMode::openOver(bool picked) {
 }
 
 void ModelOperationMode::commit() {
-    if (!mayAdd() || !readFields())
-        return;
-    QString why;
-    const auto step = command(&why);
-    if (!step) {
-        refuse(why);
+    if (!m_edited.isEmpty()) {
+        change();
         return;
     }
+    if (!mayAdd() || !readFields())
+        return;
+    const auto step = wanted();
+    if (!step)
+        return;
     if (m_preview->blocks()) { // Enter does nothing while the ghost is red (C6)
         refuse(m_preview->reason());
         return;
     }
     const auto before = featureIds(m_project);
-    if (!m_project.execute(commandText(step->type, step->args, {}))) {
-        refuse(m_project.problem());
+    if (!run(step->type, step->args))
         return;
-    }
-    refuse({});
+    QString added;
     for (const auto &id : featureIds(m_project))
         if (!before.contains(id))
-            m_waiting = id;
+            added = id;
+    waitFor(added);
+}
+
+/** The command the panel shows, or none with the reason in the panel. */
+std::optional<ModelOperationMode::Command> ModelOperationMode::wanted() {
+    QString why;
+    auto step = command(&why);
+    if (!step)
+        refuse(why);
+    return step;
+}
+
+/** Runs a command on the project; the project's reason goes into the panel when it refuses. */
+bool ModelOperationMode::run(const QString &type, const QJsonObject &args) {
+    if (!m_project.execute(commandText(type, args, {}))) {
+        refuse(m_project.problem());
+        return false;
+    }
+    refuse({});
+    return true;
+}
+
+/** Waits for the rebuild to tell whether the step could be built. */
+void ModelOperationMode::waitFor(const QString &step) {
+    m_waiting = step;
     if (!m_project.rebuild().isRunning)
         rebuilt();
 }
 
 void ModelOperationMode::preview() {
-    if (!m_on || !m_waiting.isEmpty())
+    if (!m_on || !m_waiting.isEmpty() || !m_edited.isEmpty()) // a step opened again shows in the model itself
         return;
     if (const auto step = command(nullptr))
         m_preview->request(step->type, step->args);
@@ -166,6 +199,10 @@ void ModelOperationMode::rebuilt() {
     const auto found = std::ranges::find(state.toFix, step, &StepToFix::id);
     if (found != state.toFix.end() && found->failed) {
         const auto reason = (found->reason + u' ' + found->advice).trimmed();
+        if (!m_edited.isEmpty()) {
+            notChanged(step, reason.isEmpty() ? tr("This step cannot be built.") : reason);
+            return;
+        }
         m_project.undo();
         notBuilt(reason.isEmpty() ? tr("This step cannot be built.") : reason);
         return;
@@ -180,12 +217,105 @@ void ModelOperationMode::finish(const QString &step) {
         for (const auto &feature : part.features)
             if (feature.id == step)
                 name = feature.name;
-    added(step);
-    m_said = saying(name);
+    if (m_edited.isEmpty())
+        added(step);
+    m_said = m_edited.isEmpty() ? saying(name) : tr("%1 changed").arg(name);
     QAccessibleAnnouncementEvent event(&m_viewport, m_said);
     QAccessible::updateAccessibility(&event);
     m_tools.endActive();
     m_selection.set({render::Item{.body = step.toStdString(), .kind = render::Kind::body, .number = 0}});
+}
+
+void ModelOperationMode::opens(const QString &type, const QString &tool) {
+    if (m_hub)
+        m_hub->offer(type, [this, type, tool](const QString &step) { return editStep(step, type, tool); });
+}
+
+bool ModelOperationMode::editStep(const QString &step, const QString &type, const QString &tool) {
+    const auto text = m_project.query(QStringLiteral("step_settings"), QJsonDocument(QJsonObject{{u"feature"_s, step}}).toJson());
+    const auto read = QJsonDocument::fromJson(text.value_or(QByteArray())).object();
+    if (read[QLatin1String("type")].toString() != type)
+        return false;
+    if (!m_tools.active().isEmpty())
+        m_tools.endActive();
+    m_selection.clear();
+    m_edited = step;
+    m_editType = type;
+    m_tools.start(tool);
+    if (!m_on || !load(read)) {
+        if (m_on)
+            m_tools.endActive();
+        m_edited.clear();
+        return false;
+    }
+    const auto shown = command(nullptr);
+    m_loaded = shown ? shown->args : QJsonObject();
+    m_loaded.remove(u"part"_s);
+    refuse({});
+    if (m_hub)
+        m_hub->opened(step, [this] { commit(); });
+    return true;
+}
+
+/** OK or Back to latest on a step opened again: it gets what the panel shows, as one change (R-HIST-013 C3, C6); nothing changed ends it. */
+void ModelOperationMode::change() {
+    if (!m_on || !m_waiting.isEmpty() || m_question || !readFields())
+        return;
+    const auto step = wanted();
+    if (!step)
+        return;
+    if (step->type != u"add_"_s + m_editType) {
+        refuse(tr("A step opened again stays what it is"));
+        return;
+    }
+    auto settings = step->args;
+    settings.remove(u"part"_s);
+    if (settings == m_loaded) {
+        m_tools.endActive();
+        return;
+    }
+    const QJsonObject args{{u"feature"_s, m_edited}, {u"type"_s, m_editType}, {u"settings"_s, settings}};
+    if (run(QStringLiteral("replace_step"), args))
+        waitFor(m_edited);
+}
+
+/**
+ * The step opened again cannot be built with the change: Keep leaves it red and shows the last model that was built, Discard takes the
+ * change back, and Cancel too but leaves the panel open with the reason (R-HIST-013 C4).
+ */
+void ModelOperationMode::notChanged(const QString &step, const QString &reason) {
+    QString name = step;
+    for (const auto &part : m_project.parts())
+        for (const auto &feature : part.features)
+            if (feature.id == step)
+                name = feature.name;
+    m_question = new QMessageBox(QMessageBox::Question, tr("Keep the changes?"), tr("Keep the changes to %1?").arg(name),
+                                 QMessageBox::NoButton, m_panel->window());
+    m_question->setObjectName(QStringLiteral("keepChanges"));
+    m_question->setInformativeText(reason);
+    auto *keep = m_question->addButton(tr("Keep"), QMessageBox::AcceptRole);
+    keep->setObjectName(QStringLiteral("keep"));
+    auto *discard = m_question->addButton(tr("Discard"), QMessageBox::DestructiveRole);
+    discard->setObjectName(QStringLiteral("discard"));
+    auto *cancel = m_question->addButton(QMessageBox::Cancel);
+    cancel->setObjectName(QStringLiteral("cancel"));
+    m_question->setDefaultButton(cancel);
+    m_question->setEscapeButton(cancel);
+    connect(m_question, &QMessageBox::finished, this, [this, keep, discard, reason] {
+        const auto *chosen = m_question->clickedButton();
+        m_question->deleteLater();
+        m_question = nullptr;
+        if (chosen == keep) {
+            m_tools.endActive(); // the step stays red, and the last model that was built shows
+        } else if (chosen == discard) {
+            m_project.undo();
+            m_tools.endActive();
+        } else {
+            m_project.undo();
+            notBuilt(reason);
+        }
+    });
+    m_question->open();
 }
 
 std::optional<QString> ModelOperationMode::properties() const {

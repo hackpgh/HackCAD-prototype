@@ -310,6 +310,8 @@ void Timeline::keepBarInView() {
 void Timeline::showSelection() {
     for (auto it = m_buttons.cbegin(); it != m_buttons.cend(); ++it)
         it.value()->setChecked(it.key() == m_open || m_selection.contains(bodyOf(it.key())));
+    for (auto it = m_buttons.cbegin(); it != m_buttons.cend(); ++it)
+        it.value()->setEdited(it.key() == m_edited);
 }
 
 void Timeline::showMarks(const StepMarks &marks) {
@@ -391,7 +393,7 @@ void Timeline::edit(const QString &step) {
     if (one->type == u"sketch")
         QTimer::singleShot(0, this, [this, step] { emit openWanted(step); }); // not while the button works
     else
-        QTimer::singleShot(0, this, [this, step] { m_project.showPlace(step, {}); });
+        QTimer::singleShot(0, this, [this, step] { emit editWanted(step); }); // its panel, in StepEdit (R-HIST-013)
 }
 
 /** The steps that a change of this one takes with it: all that are chosen, when it is one of them (R-HIST-009 C4). */

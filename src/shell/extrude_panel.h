@@ -37,6 +37,8 @@ public:
 
     /** Starts again with the values that a new step has: 10 mm, one side, on the sketch, no taper, a new body. */
     void reset();
+    /** Shows the settings of an extrude that is opened again, with the formulas that were typed (R-HIST-013). */
+    void load(const QJsonObject &settings, const QJsonObject &formulas);
     /** Says what is picked, "2 regions" or "1 face"; with none it shows no fields (S1). */
     void showPicked(Kind kind, int count);
     /** The face where it ends, as the core names it; empty for none. */

@@ -58,6 +58,7 @@ private:
     bool readFields() override;
     std::optional<Command> command(QString *why) const override;
     void added(const QString &step) override;
+    bool load(const QJsonObject &step) override;
     void pickBody(const QString &body);
     void clear();
     void offerIdler();

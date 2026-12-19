@@ -4,6 +4,7 @@
 #include "operation_panel_parts.h"
 #include "parameters.h"
 #include "screen_part.h"
+#include "step_edit.h"
 #include "theme.h"
 #include "value_field.h"
 
@@ -199,6 +200,44 @@ void EdgesPanel::reset() {
     refuse({});
     warn({});
     setAcceptable(true);
+}
+
+void EdgesPanel::load(bool chamfer, const QJsonObject &settings, const QJsonObject &formulas) {
+    reset();
+    setChamfer(chamfer);
+    m_filling = true;
+    m_chain->setChecked(settings[u"chain"_s].toBool(true));
+    m_corners->setCurrentIndex(std::max(0, m_corners->findData(settings[u"corners"_s].toString(u"standard"_s))));
+    m_type->setCurrentIndex(std::max(0, m_type->findData(settings[u"type"_s].toString(u"equal"_s))));
+    std::uint32_t gone = 0x80000000u; // no body has so many edges
+    QList<std::pair<int, QString>> same;
+    for (const auto &value : settings[u"groups"_s].toArray()) {
+        const auto group = value.toObject();
+        const QString letter = group[u"letter"_s].toString();
+        if (letter.isEmpty())
+            continue;
+        if (m_groups.front().letter != letter.front() || !m_groups.front().edges.isEmpty())
+            makeGroup(letter.front());
+        auto &made = m_groups.back();
+        for (const auto &edge : group[u"edges"_s].toArray())
+            made.edges.append({.name = edge.toObject(), .number = gone++});
+        made.flip = group[u"flip"_s].toBool();
+        made.size->setFormula(settingText(m_project, settings, formulas, u"size"_s + letter));
+        if (settings.contains(u"size2"_s + letter))
+            made.size2->setFormula(settingText(m_project, settings, formulas, u"size2"_s + letter));
+        if (settings.contains(u"angle"_s + letter))
+            made.angle->setValue(settings[u"angle"_s + letter].toDouble());
+        if (const auto from = group[u"same"_s].toString(); !from.isEmpty())
+            same.append({int(m_groups.size()) - 1, from});
+    }
+    if (m_groups.size() > 1 && m_groups.front().edges.isEmpty())
+        dropGroup(0); // the first group of the step was not A
+    m_active = 0;
+    m_filling = false;
+    showKind();
+    showGroups();
+    for (const auto &[group, letter] : same)
+        setSameAs(group, letter);
 }
 
 bool EdgesPanel::isChamfer() const { return m_kinds->checkedId() == 1; }

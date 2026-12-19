@@ -60,6 +60,9 @@ PatternMode::PatternMode(const ModeHost &host)
         if (!m_idlerFor.isEmpty())
             m_tools.start(u"mirror"_s);
     });
+    opens(u"pattern"_s, u"pattern"_s); // R-HIST-013
+    opens(u"mirror"_s, u"mirror"_s);
+    opens(u"combine"_s, u"combine"_s);
     connect(&m_selection, &Selection::changed, this, &PatternMode::offerIdler);
     connect(&m_project, &Project::bodiesChanged, this, &PatternMode::offerIdler);
     offerIdler();
@@ -109,6 +112,21 @@ void PatternMode::begin() {
     m_panel->nameParts(true);
     m_panel->show();
     show();
+}
+
+/** The step opened again: its body, the others of Combine and the face of a mirror are what is picked (R-HIST-013). */
+bool PatternMode::load(const QJsonObject &step) {
+    const auto settings = step[QLatin1String("settings")].toObject();
+    if (!m_panel->load(m_project, settings, step[QLatin1String("formulas")].toObject()))
+        return false;
+    m_part = step[QLatin1String("part")].toString();
+    m_body = settings[QLatin1String("body")].toString();
+    m_others.clear();
+    for (const auto &other : settings[QLatin1String("others")].toArray())
+        m_others << other.toString();
+    m_face = settings[QLatin1String("face")].toObject();
+    show();
+    return true;
 }
 
 void PatternMode::forget() {

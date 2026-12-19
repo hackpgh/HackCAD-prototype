@@ -69,6 +69,7 @@ public:
 
 private:
     void begin() override;
+    bool load(const QJsonObject &step) override;
     void forget() override;
     void show() override;
     void readSketches() override;
@@ -92,6 +93,7 @@ private:
     MatchingCard *m_card;
     std::vector<SketchState> m_sketches; ///< Those of the project, while the tool is on.
     QString m_sketch, m_part;
+    QString m_body; ///< The body that an extrude opened again joins or cuts, which it keeps.
     QStringList m_regions;
     QSet<QString> m_asked;              ///< The regions it asked about.
     std::optional<RegionHit> m_lit;     ///< The region under the pointer.

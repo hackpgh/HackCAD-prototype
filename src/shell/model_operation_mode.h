@@ -18,7 +18,9 @@
 class PreviewGhost;
 class Project;
 class QWidget;
+class QMessageBox;
 class Selection;
+class StepEdit;
 class ToolRegister;
 class Viewport;
 
@@ -38,6 +40,15 @@ public:
     bool isOn() const { return m_on; }
     /** What it said last to screen readers, as "Extrude 2 added, 12 mm" or "Revolve 1 added". */
     const QString &said() const { return m_said; }
+    /**
+     * Opens the panel again for a step of this type that the tool with this ID added, with its settings (R-HIST-013); false when the
+     * panel cannot show them. OK or Back to latest then gives the step what the panel shows, as one change.
+     */
+    bool editStep(const QString &step, const QString &type, const QString &tool);
+    /** The step whose panel is open again; empty while the tool adds one. */
+    const QString &edited() const { return m_edited; }
+    /** While a step that was opened again cannot be built: the question whether to keep the changes (R-HIST-013 C4). */
+    QMessageBox *question() const { return m_question; }
 
     std::optional<QString> properties() const override;
     void projectStarted() override;
@@ -77,6 +88,16 @@ protected:
     std::optional<QJsonObject> faceName(const render::Item &face, QString *why) const;
     /** The step was added and built, just before the tool ends: what a tool still has to send about it. */
     virtual void added(const QString &step) { static_cast<void>(step); }
+    /** Says that this tool opens steps of the type again, with editStep(), from the timeline or a face (StepEdit). */
+    void opens(const QString &type, const QString &tool);
+    /**
+     * Puts the settings of a step that is opened again into the panel and what is picked: `step` is the view step_settings, with
+     * type, part, settings and formulas. False when the panel cannot show them; the default.
+     */
+    virtual bool load(const QJsonObject &step) {
+        static_cast<void>(step);
+        return false;
+    }
     /** Opens the properties over a narrow window when something is picked; true when it did, so that the fields take the keys. */
     bool openOver(bool picked);
 
@@ -112,6 +133,11 @@ private:
     void end();
     void rebuilt();
     void finish(const QString &step);
+    void change();
+    std::optional<Command> wanted();
+    bool run(const QString &type, const QJsonObject &args);
+    void waitFor(const QString &step);
+    void notChanged(const QString &step, const QString &reason);
 
     QWidget *m_panel = nullptr;
     PreviewGhost *m_preview;
@@ -120,4 +146,8 @@ private:
     QString m_waiting;     ///< The step that was added, until the rebuild tells whether it could be built.
     QString m_said;
     std::function<bool(bool)> m_openProperties;
+    StepEdit *m_hub;
+    QString m_edited, m_editType; ///< The step opened again, and its type.
+    QJsonObject m_loaded;         ///< What the panel showed of it when it opened: no change, no command.
+    QMessageBox *m_question = nullptr;
 };

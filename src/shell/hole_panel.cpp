@@ -5,6 +5,7 @@
 #include "parameters.h"
 #include "pictures.h"
 #include "screen_part.h"
+#include "step_edit.h"
 #include "theme.h"
 #include "value_field.h"
 
@@ -16,6 +17,8 @@
 #include <QFormLayout>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPalette>
@@ -251,6 +254,37 @@ void HolePanel::reset() {
     refuse({});
     warn({});
     setAcceptable(true);
+}
+
+void HolePanel::load(const Project &project, const QJsonObject &settings, const QJsonObject &formulas) {
+    const auto text = [&](const char *key) { return settingText(project, settings, formulas, QLatin1String(key)); };
+    m_filling = true;
+    m_depthWay->clear(); // the way of the step, not the one of a new hole
+    if (settings[QLatin1String("through")].toBool())
+        m_depthWay->addItem(QString(), u"through"_s);
+    else if (settings.contains(u"depth"_s))
+        m_depthWay->addItem(QString(), u"depth"_s);
+    setKind(settings[QLatin1String("kind")].toString());
+    setSize(settings[QLatin1String("size")].toString());
+    m_filling = true;
+    if (size() == CUSTOM) {
+        m_diameter->setFormula(text("diameter"));
+        if (settings.contains(u"head"_s))
+            m_head->setFormula(text("head"));
+        if (settings.contains(u"headDepth"_s))
+            m_headDepth->setFormula(text("headDepth"));
+    }
+    if (settings.contains(u"depth"_s))
+        m_depth->setFormula(text("depth"));
+    m_thread->setCurrentIndex(std::max(0, m_thread->findData(settings[QLatin1String("thread")].toString(u"shown"_s))));
+    if (settings.contains(u"length"_s))
+        m_length->setFormula(text("length"));
+    m_direction->setValue(settings[QLatin1String("angle")].toDouble());
+    m_positions.clear();
+    for (const auto &value : settings[QLatin1String("positions")].toArray())
+        m_positions.append({value[QLatin1String("x")].toDouble(), value[QLatin1String("y")].toDouble()});
+    m_filling = false;
+    showPositions();
 }
 
 QString HolePanel::kind() const {

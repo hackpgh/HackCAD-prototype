@@ -39,6 +39,8 @@ public:
 
     /** Starts again with what a new step has: 360°, following the path, a round profile of 10 mm, a new body, nothing picked. */
     void reset();
+    /** Shows the settings of a step that is opened again (R-HIST-013), with the formula of its diameter; the picks are the mode's. */
+    void load(const Project &project, const QJsonObject &settings, const QJsonObject &formulas);
     /** Says what the profile is: "1 region", or for a sweep "Circle" when none is picked. */
     void showProfile(int regions);
     /** Says which line is the axis, as "Line 3"; empty while there is none. */
@@ -55,6 +57,7 @@ public:
     /** Moves the chosen profile of a loft up or down the list (A1); Alt+Up and Alt+Down in the list do it too. */
     void moveProfile(int by);
     QListWidget &list() const { return *m_list; }
+    QDoubleSpinBox &angle() const { return *m_angle; }
 
     /** Puts what was typed in the fields to use; false, with the focus on it, when a field has no value. */
     bool read();

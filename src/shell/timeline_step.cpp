@@ -39,6 +39,14 @@ void TimelineStep::setLinked(bool linked) {
     update();
 }
 
+void TimelineStep::setEdited(bool edited) {
+    if (m_edited == edited)
+        return;
+    m_edited = edited;
+    setProperty("edited", edited); // for the tests
+    update();
+}
+
 void TimelineStep::setShowsPicture(bool shows) {
     if (m_showsPicture == shows)
         return;
@@ -96,7 +104,7 @@ void TimelineStep::paintEvent(QPaintEvent *event) {
         painter.drawText(line, Qt::AlignHCenter | Qt::AlignVCenter, QFontMetrics(font()).elidedText(text(), Qt::ElideRight, line.width()));
         paintMarkFrame(painter);
     }
-    if (m_free || m_linked) {
+    if (m_free || m_linked || m_edited) {
         QPainter painter(this);
         paintSigns(painter);
     }
@@ -153,6 +161,12 @@ void TimelineStep::paintPicture(QPainter &painter) {
 
 void TimelineStep::paintSigns(QPainter &painter) {
     painter.setRenderHint(QPainter::Antialiasing);
+    if (m_edited) { // an amber frame of 2 px, as the banner over the view has
+        const double width = scaled(2.0);
+        painter.setPen(QPen(checkColour(palette()), width));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawRoundedRect(QRectF(rect()).adjusted(width / 2, width / 2, -width / 2, -width / 2), scaled(3.0), scaled(3.0));
+    }
     if (m_free) { // a dot of 6 px in the upper right corner, in the blue of free sketch lines
         const double size = scaled(6.0);
         painter.setPen(Qt::NoPen);

@@ -60,6 +60,7 @@ private:
     void readSketches() override {}
     void show() override;
     void forget() override;
+    bool load(const QJsonObject &step) override;
     // The step
     bool readFields() override;
     std::optional<Command> command(QString *why) const override;

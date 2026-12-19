@@ -56,6 +56,11 @@ public:
 
     /** Starts again with one empty group A, which is the active one, and the sizes a new step has. */
     void reset();
+    /**
+     * Shows the settings of a fillet or chamfer that is opened again, with the formulas that were typed (R-HIST-013). Its edges are
+     * gone from the body it made, so they keep their names and get numbers past those of any body: they have no badges.
+     */
+    void load(bool chamfer, const QJsonObject &settings, const QJsonObject &formulas);
 
     /** Whether it makes a chamfer rather than a fillet. */
     bool isChamfer() const;

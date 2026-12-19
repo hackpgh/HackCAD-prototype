@@ -170,6 +170,18 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MODEL-04": {
+    "title": "Editing banner and Used by strip",
+    "clauses": {
+      "E1": "Amber banner | above the viewport while a step before the end is edited | \"Editing step 3 of 9 · Sketch 1\".",
+      "E2": "Back to latest | button in the banner | finishes the edit and returns to the end of the history.",
+      "E3": "Result / At this step | two-way switch in the banner, only for a sketch that feeds later steps | Result is the default.",
+      "E4": "Used by strip | under the toolbar while such a sketch is open | chips of the steps built on the sketch, in build order: \"Extrude 1 › Fillet 2 › Shell 1\".",
+      "E5": "Chip | one step | its name; a click finishes the sketch, opens the step's panel and opens the sketch again when the panel closes.",
+      "E6": "Old outline | dashed lines of the faces that changed since the sketch was opened | visible until the sketch is finished."
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-05": {
     "title": "Extrude and Push-pull",
     "clauses": {

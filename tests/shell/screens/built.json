@@ -651,5 +651,18 @@
       ]
     },
     "E11": {}
+  },
+  "SCR-MODEL-04": {
+    "E1": {
+      "except": {
+        "Editing step 3 of 9 · Sketch 1": "an example: the banner names the step open; viewport_step_edit_test checks it"
+      }
+    },
+    "E2": {},
+    "E4": {
+      "except": {
+        "Extrude 1 › Fillet 2 › Shell 1": "an example: one chip per step built on the sketch; viewport_used_by_test checks them"
+      }
+    }
   }
 }

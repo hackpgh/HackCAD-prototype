@@ -71,6 +71,7 @@ private:
     void forget() override;
     void show() override;
     void readSketches() override;
+    bool load(const QJsonObject &step) override;
     void refuse(const QString &reason) override;
     QString saying(const QString &name) const override;
     void clear();

@@ -44,6 +44,8 @@ public:
     /** Starts again with what a new step has: a simple hole for an M3 screw, through, no position. */
     void reset();
 
+    /** Shows the settings of a step that is opened again (R-HIST-013), with the formulas of its sizes; the face is the mode's. */
+    void load(const Project &project, const QJsonObject &settings, const QJsonObject &formulas);
     /** The type, as add_hole names it: "simple", "counterbore", … */
     QString kind() const;
     /** Chooses a type; the positions stay, and the screw where it exists for that type (I2). */

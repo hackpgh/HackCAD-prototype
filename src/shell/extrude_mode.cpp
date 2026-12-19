@@ -53,10 +53,28 @@ ExtrudeMode::ExtrudeMode(const ModeHost &host)
         if (isOn() && m_regions.isEmpty())
             show();
     });
+    opens(QStringLiteral("extrude"), QStringLiteral("extrude"));
     join(host.modes);
 }
 
 ExtrudeMode::~ExtrudeMode() = default;
+
+/** An extrude of regions opens again with them picked and its settings in the panel; a block or a push-pull does not yet. */
+bool ExtrudeMode::load(const QJsonObject &step) {
+    const auto settings = step[QLatin1String("settings")].toObject();
+    if (!settings.contains(QLatin1String("sketch")) || !settings.contains(QLatin1String("regions")))
+        return false;
+    m_sketch = settings[QLatin1String("sketch")].toString();
+    m_part = step[QLatin1String("part")].toString();
+    m_body = settings[QLatin1String("body")].toString();
+    m_regions.clear();
+    for (const auto &region : settings[QLatin1String("regions")].toArray())
+        m_regions << region.toString();
+    m_asked = QSet<QString>(m_regions.cbegin(), m_regions.cend()); // no question about matching regions
+    m_panel->load(settings, step[QLatin1String("formulas")].toObject());
+    show();
+    return true;
+}
 
 void ExtrudeMode::begin() {
     m_panel->reset();
@@ -73,6 +91,7 @@ void ExtrudeMode::begin() {
 
 void ExtrudeMode::forget() {
     m_card->close();
+    m_body.clear();
     m_regions.clear();
     m_sketch.clear();
     m_sketches.clear();
@@ -368,6 +387,8 @@ std::optional<ModelOperationMode::Command> ExtrudeMode::command(QString *why) co
         args.insert(QStringLiteral("part"), m_part);
         args.insert(QStringLiteral("sketch"), m_sketch);
         args.insert(QStringLiteral("regions"), QJsonArray::fromStringList(m_regions));
+        if (!m_body.isEmpty())
+            args.insert(QStringLiteral("body"), m_body);
         return Command{.type = QStringLiteral("add_extrude"), .args = args};
     }
     QJsonArray faces;

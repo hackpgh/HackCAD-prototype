@@ -14,22 +14,6 @@
 namespace core::history {
 namespace {
 
-/** The setting that the timeline shows beside the name of a step, such as the distance of an extrude (SCR-MODEL-02 E1). */
-json::Value key_value(const Feature &feature) {
-    static constexpr std::array names{"distance", "radius", "size", "thickness", "width"};
-    for (const auto *name : names) {
-        const auto found = feature.params.find(name);
-        if (found == feature.params.end() || !found->second.as<double>())
-            continue;
-        json::Object value{{"name", {std::string(name)}}, {"mm", {*found->second.as<double>()}}};
-        if (const auto formula = feature.formulas.find(name); formula != feature.formulas.end())
-            if (const auto *typed = formula->second.member("formula"); typed && typed->as<std::string>())
-                value.emplace("formula", *typed);
-        return {std::move(value)};
-    }
-    return {};
-}
-
 /** Whether a sketch can still move (SCR-MODEL-02 E5); not for a sketch that cannot be read. */
 bool free_sketch(const Model &model, const Feature &feature) {
     if (feature.type != "sketch")
@@ -78,10 +62,28 @@ json::Value read_history_move(const Session &session, const json::Value &args) {
 
 } // namespace
 
+/** As SCR-MODEL-02 E1 shows it. */
+json::Value key_value(const Feature &feature) {
+    static constexpr std::array names{"distance", "radius", "size", "thickness", "width"};
+    for (const auto *name : names) {
+        const auto found = feature.params.find(name);
+        if (found == feature.params.end() || !found->second.as<double>())
+            continue;
+        json::Object value{{"name", {std::string(name)}}, {"mm", {*found->second.as<double>()}}};
+        if (const auto formula = feature.formulas.find(name); formula != feature.formulas.end())
+            if (const auto *typed = formula->second.member("formula"); typed && typed->as<std::string>())
+                value.emplace("formula", *typed);
+        return {std::move(value)};
+    }
+    return {};
+}
+
 std::vector<NamedView> views() {
     std::vector<NamedView> all{{.name = "history", .read = &read_history, .needs_bodies = false},
                                {.name = "history_move", .read = &read_history_move, .needs_bodies = false}};
     for (auto &one : picture_views())
+        all.push_back(one);
+    for (auto &one : edit_views())
         all.push_back(one);
     return all;
 }

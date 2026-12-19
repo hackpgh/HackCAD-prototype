@@ -71,6 +71,7 @@
         { "$ref": "#/$defs/command:set_type" },
         { "$ref": "#/$defs/command:set_units" },
         { "$ref": "#/$defs/command:suppress_steps" },
+        { "$ref": "#/$defs/command:replace_step" },
         { "$ref": "#/$defs/command:use_parameter" }
       ]
     },
@@ -1032,6 +1033,23 @@
           "required": ["part", "at"],
           "additionalProperties": false,
           "properties": { "part": { "$ref": "#/$defs/id" }, "at": { "description": "`start`, `end` or the ID of the step that it follows.", "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+
+    "command:replace_step": {
+      "description": "Gives a step the settings its panel shows when it is opened again (R-HIST-013): they replace all its settings, as `edit_<type>` takes them with `feature`; what is not given goes back to its default. Its ID, name and place stay. Refused when the step is not of `type` or the settings do not fit `edit_<type>`.",
+      "properties": {
+        "type": { "const": "replace_step" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "type", "settings"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "type": { "description": "The type of the step, such as extrude or fillet.", "type": "string", "minLength": 1 },
+            "settings": { "description": "The arguments of `edit_<type>` without `feature`.", "type": "object" }
+          }
         }
       }
     },
@@ -2293,6 +2311,63 @@
       "required": ["allowed"],
       "additionalProperties": false,
       "properties": { "allowed": { "type": "boolean" }, "reason": { "type": "string" } }
+    },
+    "query:face_steps": {
+      "description": "The arguments of the view `face_steps` of hc_query(): a face of a body, by its number in the mesh, from 1.",
+      "type": "object",
+      "required": ["body", "face"],
+      "additionalProperties": false,
+      "properties": { "body": { "$ref": "#/$defs/id" }, "face": { "type": "number", "minimum": 1 } }
+    },
+    "view:face_steps": {
+      "description": "What hc_query() gives for `face_steps`: the steps that made or changed a face, newest first, followed by the sketch it came from; for a face of a copy the pattern or mirror first, then the steps of the original (R-HIST-015 C1, C2). Or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "name", "faces"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "type": { "type": "string" },
+              "name": { "type": "string" },
+              "faces": { "description": "The faces of the body, by their number in the mesh, that the step made.", "type": "array", "items": { "type": "integer", "minimum": 1 } },
+              "value": {
+                "description": "Its key value, or the first of its settings that a formula gives; missing for a step without one.",
+                "type": "object",
+                "required": ["name", "mm"],
+                "additionalProperties": false,
+                "properties": { "name": { "type": "string" }, "mm": { "type": "number" }, "formula": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "query:step_settings": {
+      "description": "The arguments of the view `step_settings` of hc_query(): the step, by its ID.",
+      "type": "object",
+      "required": ["feature"],
+      "additionalProperties": false,
+      "properties": { "feature": { "$ref": "#/$defs/id" } }
+    },
+    "view:step_settings": {
+      "description": "What hc_query() gives for `step_settings`: what a step was given, as its panel shows it when it is opened again (R-HIST-013), with the formulas of its settings. Or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "type": "string" },
+        "name": { "type": "string" },
+        "part": { "$ref": "#/$defs/id" },
+        "settings": { "description": "Its settings as the command that added it gave them, without `part`.", "type": "object" },
+        "formulas": { "description": "The settings that a formula gives, by name, as `{\"formula\": \"wall\", \"typed\": \"mm\"}`.", "type": "object" }
+      }
     },
     "query:step_shapes": {
       "description": "The arguments of the view `step_shapes` of hc_query() and hc_query_apart(): the part, by its ID.",

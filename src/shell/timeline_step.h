@@ -26,6 +26,9 @@ public:
     void setFree(bool free);
     void setLinked(bool linked);
     bool isLinked() const { return m_linked; }
+    /** Marks the step whose panel is open while it is not the last one: an amber frame (SCR-MODEL-02 S6). */
+    void setEdited(bool edited);
+    bool isEdited() const { return m_edited; }
     /** Shows pictures, or only names. */
     void setShowsPicture(bool shows);
     bool showsPicture() const { return m_showsPicture; }
@@ -46,7 +49,7 @@ private:
     void paintPicture(QPainter &painter);
     void paintSigns(QPainter &painter);
 
-    bool m_free = false, m_linked = false, m_showsPicture = false, m_pending = false;
+    bool m_free = false, m_linked = false, m_edited = false, m_showsPicture = false, m_pending = false;
     QPixmap m_picture;
     QTimer m_wheel; ///< Turns the wheel of a pending picture.
     int m_turn = 0;

@@ -3,6 +3,7 @@
 #include "operation_panel_parts.h"
 #include "parameters.h"
 #include "screen_part.h"
+#include "step_edit.h"
 #include "value_field.h"
 
 #include <QComboBox>
@@ -147,6 +148,29 @@ void ExtrudePanel::reset() {
     m_operationChosen = false;
     refuse({});
     showPicked(Kind::Regions, 0);
+}
+
+void ExtrudePanel::load(const QJsonObject &settings, const QJsonObject &formulas) {
+    reset();
+    auto distance = settingText(m_project, settings, formulas, u"distance"_s);
+    if (settings[u"reverse"_s].toBool()) // the other way: below 0, as it was typed
+        distance = formulas.contains(u"distance"_s) ? u"-(%1)"_s.arg(distance) : u"-"_s + distance;
+    m_distance->setFormula(distance);
+    if (const auto index = m_direction->findData(settings[u"direction"_s].toString()); index >= 0)
+        m_direction->setCurrentIndex(index);
+    if (settings.contains(u"distance2"_s))
+        m_distance2->setFormula(settingText(m_project, settings, formulas, u"distance2"_s));
+    if (settings.contains(u"offset"_s)) {
+        m_start->setCurrentIndex(1);
+        m_offset->setFormula(settingText(m_project, settings, formulas, u"offset"_s));
+    }
+    m_taper->setValue(settings[u"taper"_s].toDouble());
+    if (settings.contains(u"operation"_s)) {
+        setOperation(settings[u"operation"_s].toString());
+        m_operationChosen = true; // as it was chosen: a drag of the arrow leaves it
+    }
+    setToFace(settings[u"toFace"_s].toObject());
+    showRows();
 }
 
 void ExtrudePanel::showPicked(Kind kind, int count) {

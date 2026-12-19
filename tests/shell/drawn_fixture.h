@@ -10,6 +10,7 @@
 #include "workspace_frame.h"
 
 #include <QAction>
+#include <QApplication>
 #include <QByteArray>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -39,6 +40,7 @@ struct Drawn : Opened {
         QVERIFY2(runCommand(project, "add_sketch", R"({"part":"part-1","entities":[)" + entities + R"(],"constraints":[)" + constraints + "]}"),
                  qPrintable(project.problem()));
         mode().open(u"sketch-2"_s);
+        QApplication::processEvents(); // sketch-1 had the banner for a moment, as an earlier step: let the view take its place again
         straight();
     }
     // Draws a shape with a command, as a tool would.

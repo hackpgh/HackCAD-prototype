@@ -79,6 +79,7 @@ ShapeMode::ShapeMode(Kind kind, const ModeHost &host)
     }
     m_type = u"add_"_s + tool;
     setUp(tool, *m_panel, host);
+    opens(tool, tool); // R-HIST-013
     connect(m_panel, &ShapePanel::accepted, this, [this] { commit(); });
     connect(m_panel, &ShapePanel::cancelled, this, [this] { m_tools.endActive(); });
     connect(m_panel, &ShapePanel::clearWanted, this, &ShapeMode::clear);
@@ -110,6 +111,31 @@ void ShapeMode::begin() {
     m_panel->nameParts(true);
     m_panel->show();
     show();
+}
+
+/** The step opened again: its regions, axis, path or profiles are what is picked (R-HIST-013). */
+bool ShapeMode::load(const QJsonObject &step) {
+    const auto settings = step[QLatin1String("settings")].toObject();
+    const auto texts = [](const QJsonValue &list) {
+        QStringList all;
+        for (const auto &one : list.toArray())
+            all << one.toString();
+        return all;
+    };
+    m_panel->load(m_project, settings, step[QLatin1String("formulas")].toObject());
+    m_part = step[QLatin1String("part")].toString();
+    m_sketch = settings[QLatin1String("sketch")].toString();
+    m_regions = texts(settings[QLatin1String("regions")]);
+    m_axis = settings[QLatin1String("axis")].toString();
+    m_pathSketch = settings[QLatin1String("path")][QLatin1String("sketch")].toString();
+    m_path = texts(settings[QLatin1String("path")][QLatin1String("curves")]);
+    for (const auto &value : settings[QLatin1String("profiles")].toArray()) {
+        const auto sketch = value[QLatin1String("sketch")].toString(), region = value[QLatin1String("region")].toString();
+        const auto *state = sketchOf(sketch);
+        m_panel->addProfile(sketch + u'/' + region, state ? regionWords(*state, region) : region);
+    }
+    show();
+    return true;
 }
 
 void ShapeMode::forget() {

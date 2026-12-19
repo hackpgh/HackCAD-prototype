@@ -59,10 +59,25 @@ EdgesMode::EdgesMode(const ModeHost &host) : ModelOperationMode(host), m_panel(n
         m_panel->setAcceptable(!ghost().blocks());
         m_viewport.update(); // the picked edges turn red with a red ghost (S2)
     });
+    opens(u"fillet"_s, u"edges"_s); // R-HIST-013
+    opens(u"chamfer"_s, u"chamfer"_s);
     join(host.modes);
 }
 
 EdgesMode::~EdgesMode() = default;
+
+/** A fillet or chamfer opened again: its groups, edges and sizes; the body is the one its edges were on. */
+bool EdgesMode::load(const QJsonObject &step) {
+    const auto settings = step[QLatin1String("settings")].toObject();
+    const auto groups = settings[QLatin1String("groups")].toArray();
+    if (groups.isEmpty())
+        return false;
+    m_panel->load(step[QLatin1String("type")].toString() == u"chamfer"_s, settings, step[QLatin1String("formulas")].toObject());
+    m_part = step[QLatin1String("part")].toString();
+    m_body = groups[0][QLatin1String("edges")][0][QLatin1String("feature")].toString();
+    show();
+    return true;
+}
 
 void EdgesMode::begin() {
     const bool keep = std::exchange(m_keep, false) && !m_body.isEmpty();
@@ -270,7 +285,8 @@ void EdgesMode::draw(render::View &view, const ViewColours &colours) {
             (edge.number == m_dragged ? dragged : view.labels).push_back(label);
         }
         const auto line = failed ? colours.ghostFailed : EdgesPanel::colourOf(letter);
-        view.layers.push_back({.body = lines.body(), .fill = {}, .line = colour(line), .width = 3, .over = true});
+        if (auto body = lines.body()) // none for the edges of a step opened again, which are not on the shown body (load())
+            view.layers.push_back({.body = std::move(body), .fill = {}, .line = colour(line), .width = 3, .over = true});
     }
     view.labels.insert(view.labels.end(), dragged.begin(), dragged.end()); // the dragged badge over the others
 }

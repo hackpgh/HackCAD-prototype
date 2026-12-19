@@ -4,6 +4,7 @@
 #include "operation_panel_parts.h"
 #include "parameters.h"
 #include "screen_part.h"
+#include "step_edit.h"
 #include "theme.h"
 #include "value_field.h"
 
@@ -15,16 +16,20 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QJsonArray>
+#include <QJsonObject>
+#include <QJsonValue>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPalette>
 #include <QPushButton>
 #include <QStandardItemModel>
+#include <QStringList>
 #include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <utility>
 
 namespace {
@@ -337,6 +342,78 @@ void PatternPanel::showItems(const QString &words) {
 void PatternPanel::showOthers(const QString &words) { m_others->setText(words.isEmpty() ? tr("Click the other bodies") : words); }
 
 void PatternPanel::showFace(const QString &words) { m_face->setText(words.isEmpty() ? tr("Click a flat face") : words); }
+
+namespace {
+
+/** The axis of a direction of a step: `x`, `y` or `z`, by its largest part. */
+QString axisOf(const QJsonValue &direction) {
+    const auto parts = direction.toArray();
+    int largest = 0;
+    for (int i = 1; i < 3; ++i)
+        if (std::abs(parts[i].toDouble()) > std::abs(parts[largest].toDouble()))
+            largest = i;
+    return QStringList{u"x"_s, u"y"_s, u"z"_s}[largest];
+}
+
+/** A count of a step as it is shown: its formula, else the number. */
+QString countText(const QJsonObject &settings, const QJsonObject &formulas, const QString &key) {
+    const auto formula = formulas[key].toObject()[QLatin1String("formula")].toString();
+    return formula.isEmpty() ? QString::number(settings[key].toInt()) : formula;
+}
+
+} // namespace
+
+bool PatternPanel::load(const Project &project, const QJsonObject &settings, const QJsonObject &formulas) {
+    const auto text = [&](const QString &key) { return settingText(project, settings, formulas, key); };
+    const auto pick = [](QComboBox &box, const QString &data) { box.setCurrentIndex(std::max(0, box.findData(data))); };
+    m_filling = true;
+    bool shown = true;
+    switch (m_tool) {
+    case Tool::Pattern:
+        shown = settings[QLatin1String("items")].toString() == u"body"_s;
+        setKind(settings[QLatin1String("kind")].toString());
+        if (kind() == u"circular"_s) {
+            pick(*m_axis, axisOf(settings[QLatin1String("axis")][QLatin1String("direction")]));
+            m_circleCount->setFormula(countText(settings, formulas, u"count"_s));
+            m_angle->setValue(settings[QLatin1String("angle")].toDouble(360));
+        } else {
+            m_second->setChecked(settings.contains(u"direction2"_s));
+            for (int i = 0; i < 2; ++i) {
+                const auto n = QString::number(i + 1);
+                if (!settings.contains(u"direction"_s + n))
+                    continue;
+                auto &direction = m_directions[i];
+                pick(*direction.way, axisOf(settings[u"direction"_s + n]));
+                direction.count->setFormula(countText(settings, formulas, u"count"_s + n));
+                direction.fit->setChecked(settings[u"fit"_s + n].toBool());
+                direction.spacing->setFormula(text((direction.fit->isChecked() ? u"length"_s : u"spacing"_s) + n));
+            }
+        }
+        m_merge->setChecked(settings[QLatin1String("merge")].toBool());
+        break;
+    case Tool::Mirror:
+        shown = settings[QLatin1String("frozen")].toString().isEmpty(); // an unlinked mirror keeps a shape of its own (R-FEAT-019 C5)
+        if (settings.contains(u"midPlane"_s))
+            pick(*m_plane, u"mid-"_s + settings[QLatin1String("midPlane")][QLatin1String("axis")].toString());
+        else if (settings.contains(u"face"_s))
+            pick(*m_plane, u"face"_s);
+        else
+            pick(*m_plane, settings[QLatin1String("plane")][QLatin1String("plane")].toString());
+        m_offset->setValue(settings[QLatin1String("plane")][QLatin1String("offset")].toDouble());
+        m_merge->setChecked(settings[QLatin1String("merge")].toBool());
+        break;
+    case Tool::Combine:
+        pick(*m_operation, settings[QLatin1String("operation")].toString(u"join"_s));
+        m_keep->setChecked(settings[QLatin1String("keep")].toBool());
+        break;
+    case Tool::Idler: shown = false; break;
+    }
+    m_filling = false;
+    m_secondBox->setVisible(m_second->isChecked());
+    showTool();
+    showTotal();
+    return shown;
+}
 
 QString PatternPanel::kind() const { return m_kind->currentData().toString(); }
 

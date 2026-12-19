@@ -65,6 +65,11 @@ public:
 
     /** Marks the sketch that is open; none for an empty ID. */
     void showOpen(const QString &sketch);
+    /** Marks the earlier step that is open in amber (S6); none for an empty ID. */
+    void showEdited(const QString &step) {
+        m_edited = step;
+        showSelection();
+    }
     /** Shows how the steps stand after a rebuild. */
     void showMarks(const StepMarks &marks);
     /** Shows the steps of this part. */
@@ -120,6 +125,8 @@ public:
 signals:
     /** A sketch was double-clicked. */
     void openWanted(const QString &sketch);
+    /** Another step was double-clicked, or Edit chosen for it: its panel is wanted. */
+    void editWanted(const QString &step);
     /** A step of this part was chosen here. */
     void partChosen(const QString &part);
     /** The steps of this part are shown, again or for the first time. */
@@ -182,6 +189,7 @@ private:
     QByteArray m_shown;
     StepMarks m_marks;
     QString m_open;
+    QString m_edited; ///< The earlier step whose panel is open.
     QString m_dragged;  ///< The step that is dragged, `bar` for the bar; empty when nothing is.
     QPoint m_pressedAt; ///< Where it was pressed, global.
     int m_landing = -1; ///< Before which step it would land; the number of steps for the end; -1 for nowhere.

@@ -2,7 +2,8 @@
  * @file
  * The history of a part (R-HIST-008, R-HIST-009): what each step needs, where the rollback bar stands, and whether steps can
  * go in another order. The commands `roll_back`, `suppress_steps` and `move_steps`, and the views `history` and
- * `history_move`, and `step_shapes` for the pictures of the steps (R-HIST-011).
+ * `history_move`, `step_shapes` for the pictures of the steps (R-HIST-011), and `face_steps` and `step_settings` for editing
+ * an earlier step (R-HIST-013, R-HIST-015).
  */
 #pragma once
 
@@ -45,11 +46,26 @@ std::size_t built_count(const Part &part);
 /** The table of the module `history`. */
 std::vector<Command> commands();
 
+/** The command `replace_step` (replace_step.cpp), which commands() has too: all the settings of a step opened again (R-HIST-013). */
+std::vector<Command> edit_commands();
+
 /** The views of the module `history`. */
 std::vector<NamedView> views();
 
 /** The view `step_shapes` (step_shapes.cpp), which views() has too. */
 std::vector<NamedView> picture_views();
+
+/** The views `face_steps` and `step_settings` (face_steps.cpp), which views() has too. */
+std::vector<NamedView> edit_views();
+
+/** The view `face_steps`: the steps behind a face of a body, `args.face` of `args.body`, newest first, its sketch last (R-HIST-015). */
+json::Value face_steps(const Model &model, const json::Value &args);
+
+/** The view `step_settings`: what the step `args.feature` was given, as its panel shows it again (R-HIST-013). */
+json::Value step_settings(const Model &model, const json::Value &args);
+
+/** The setting that the timeline shows beside the name of a step, such as the distance of an extrude; null when it has none. */
+json::Value key_value(const Feature &feature);
 
 /** The views of the module that can be read apart: `step_shapes`. */
 std::vector<ApartView> apart_views();
