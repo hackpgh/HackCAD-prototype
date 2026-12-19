@@ -139,6 +139,57 @@ jobs:
             comments.md
           retention-days: 14
 
+  # The benchmarks of this version against the version it changes (R-APP-909): the merge base with main, or for a push to
+  # main the commit before it. Both are built optimised and run one after the other on this runner; a case fails when it
+  # is over its budget or more than 10% slower, in two runs in a row. The page of the run shows the table.
+  benchmarks:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Find the version before
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          PULL_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT:$REF" in
+            pull_request:*) before=$PULL_BASE ;;
+            push:refs/heads/main) before=$PUSH_BEFORE ;;
+            *) before=origin/main ;;
+          esac
+          base=
+          if [ -n "${before//0/}" ]; then base=$(git merge-base "$before" HEAD || true); fi
+          if [ -z "$base" ] || [ "$base" = "$(git rev-parse HEAD)" ]; then base=$(git rev-parse HEAD~1); fi
+          echo "Compared with $(git log -1 --format='%h %s' "$base")" | tee -a "$GITHUB_STEP_SUMMARY"
+          git worktree add --detach "$RUNNER_TEMP/base" "$base"
+      - uses: ./.github/actions/configure
+        with:
+          preset: linux-x64
+          options: -DHACKCAD_BUILD_SHELL=OFF
+      - name: Configure the version before
+        working-directory: ${{ runner.temp }}/base
+        run: cmake --preset linux-x64 -DVCPKG_INSTALL_OPTIONS=--clean-after-build -DHACKCAD_BUILD_SHELL=OFF
+      - name: Build both versions
+        run: |
+          python3 tools/benchmarks.py build build/linux-x64
+          python3 tools/benchmarks.py build "$RUNNER_TEMP/base/build/linux-x64"
+      - name: Compare
+        run: python3 tools/benchmarks.py run "$RUNNER_TEMP/base/build/linux-x64" build/linux-x64 --summary "$GITHUB_STEP_SUMMARY"
+      - name: Keep the times
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmarks
+          path: |
+            build/linux-x64/benchmarks
+            ${{ runner.temp }}/base/build/linux-x64/benchmarks
+          if-no-files-found: ignore
+          retention-days: 14
+
   # Smoke builds of the core for the iPad and the browser (R-APP-908): the core and its tests only, no window. A failure
   # shows on the run without failing it, and the page of the run gets the test counts and the size of the module.
   ios:

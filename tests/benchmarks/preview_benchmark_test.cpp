@@ -8,8 +8,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
-#include <filesystem>
-#include <fstream>
 #include <string>
 #include <thread>
 #include <vector>
@@ -19,6 +17,7 @@
 #include "../core/commands.h"
 #include "../core/preview_work.h"
 #include "../core/timing.h"
+#include "record.h"
 
 namespace {
 
@@ -110,7 +109,5 @@ TEST(preview_benchmark, of_an_extrude_on_a_body_of_200_faces) {
     if (!timing::SLOW_BUILD.empty() || timing::SIMULATOR || timing::WEBASSEMBLY)
         return; // no time to judge
     EXPECT_LT(p95, budget_ms * timing::slower()) << "95 of 100 previews within the budget";
-    std::filesystem::create_directories(HACKCAD_BENCHMARK_FOLDER);
-    std::ofstream(std::filesystem::path(HACKCAD_BENCHMARK_FOLDER) / "preview_extrude_200.json")
-        << R"({"benchmark": "preview_extrude_200", "median_ms": )" << ms[ms.size() / 2] << R"(, "p95_ms": )" << p95 << "}\n";
+    bench::record("preview_extrude_200", ms[ms.size() / 2], p95, budget_ms);
 }

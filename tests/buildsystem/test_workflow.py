@@ -1,4 +1,4 @@
-"""What can be read from the workflow without running it (R-APP-904 C1, C2, C4-C6; R-APP-905 C1, C4; R-APP-908 C3-C5; R-APP-915 C5; R-VIEW-001 TC-1).
+"""What can be read from the workflow without running it (R-APP-904 C1, C2, C4-C6; R-APP-905 C1, C4; R-APP-908 C3-C5; R-APP-909 C3-C5; R-APP-915 C5; R-VIEW-001 TC-1).
 
 Python has no YAML reader of its own, so these look at the text.
 """
@@ -111,6 +111,20 @@ class Workflow(unittest.TestCase):
         script = (ROOT / "tools" / "ci" / "get_emsdk.sh").read_text()
         self.assertRegex(script, r"(?m)^version=\d+\.\d+\.\d+$")
         self.assertRegex(script, r"(?m)^commit=[0-9a-f]{40} ")
+
+    def test_benchmarks_compare_with_the_merge_base_on_one_runner(self):  # R-APP-909 C3-C5
+        bench = job(self.text, "benchmarks")
+        self.assertIn("runs-on: ubuntu-", bench)
+        self.assertIn("fetch-depth: 0", bench)
+        self.assertIn("git merge-base", bench)
+        self.assertIn("-DHACKCAD_BUILD_SHELL=OFF", bench)
+        for folder in ("build/linux-x64", '"$RUNNER_TEMP/base/build/linux-x64"'):
+            self.assertIn("python3 tools/benchmarks.py build %s" % folder, bench)
+        self.assertIn('python3 tools/benchmarks.py run "$RUNNER_TEMP/base/build/linux-x64" build/linux-x64 '
+                      '--summary "$GITHUB_STEP_SUMMARY"', bench)
+        step = bench.split("- name: Keep the times")[1].split("- name:")[0]
+        for part in ("if: ${{ !cancelled() }}", "retention-days: 14"):
+            self.assertIn(part, step)
 
     def test_workflow_may_only_read(self):
         self.assertEqual(re.findall(r"(?m)^ *permissions:.*\n((?: +[\w-]+: \w+\n)*)", self.text), ["  contents: read\n"])

@@ -6,14 +6,13 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
-#include <filesystem>
-#include <fstream>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "../core/sketch_fixtures.h"
 #include "../core/timing.h"
+#include "record.h"
 
 using namespace fixtures;
 
@@ -64,10 +63,7 @@ TEST(sketch_benchmark, a_drag_step_of_200_entities_fits_in_a_frame) {
     if (timing::SIMULATOR)
         return; // the steps were solved, which is what the simulator can show
 
-    // What the comparison with the baseline reads (tools/benchmarks.py).
-    std::filesystem::create_directories(HACKCAD_BENCHMARK_FOLDER);
-    std::ofstream(std::filesystem::path(HACKCAD_BENCHMARK_FOLDER) / "sketch_drag_200.json")
-        << "{\"benchmark\": \"sketch_drag_200\", \"median_ms\": " << median << ", \"p95_ms\": " << p95 << "}\n";
+    bench::record("sketch_drag_200", median, p95, budget_ms);
 
     EXPECT_LT(p95, budget_ms);
 }

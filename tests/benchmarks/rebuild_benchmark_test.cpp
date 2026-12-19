@@ -1,15 +1,13 @@
 // How long a part of 50 steps takes to rebuild (R-HIST-001). A program of its own, so that nothing else runs beside it in
-// the same process. Only how many steps are computed is checked. The time is printed and compared with a baseline
-// (tools/benchmarks.py) but not held to the second of C8: that is a promise for the hardware floor, which no machine that
-// runs the tests is, and a shared one can take twice as long.
+// the same process. Only how many steps are computed is checked here. The times are printed and recorded: CI compares
+// them with the version before and holds the whole rebuild to the second of R-APP-909 C2, scaled by how slow the
+// computer is (tools/benchmarks.py).
 #include "core/eval/evaluator.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <cstdio>
-#include <filesystem>
-#include <fstream>
 #include <optional>
 #include <string>
 #include <vector>
@@ -18,6 +16,7 @@
 
 #include "../core/eval_fixtures.h"
 #include "../core/timing.h"
+#include "record.h"
 
 namespace {
 
@@ -62,9 +61,8 @@ TEST(rebuild_benchmark, of_a_part_of_50_steps) {
     if (!timing::SLOW_BUILD.empty() || timing::SIMULATOR)
         return; // no time to compare with
 
-    // What the comparison with the baseline reads (tools/benchmarks.py).
-    std::filesystem::create_directories(HACKCAD_BENCHMARK_FOLDER);
+    // Only the whole rebuild has a budget (R-APP-909 C2); the other two are compared with the version before.
     for (const auto &one : cases)
-        std::ofstream(std::filesystem::path(HACKCAD_BENCHMARK_FOLDER) / (std::string(one.name) + ".json"))
-            << "{\"benchmark\": \"" << one.name << "\", \"median_ms\": " << one.ms[runs / 2] << ", \"p95_ms\": " << one.ms.back() << "}\n";
+        bench::record(one.name, one.ms[runs / 2], one.ms.back(),
+                      &one == &cases[0] ? std::optional<double>(budget_ms) : std::nullopt);
 }

@@ -44,30 +44,18 @@ add_executable(sketch_clash_wishes core/sketch_clash_wishes.cpp core/clash_wishe
 target_include_directories(sketch_clash_wishes PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_link_libraries(sketch_clash_wishes PRIVATE hackcad_core hackcad_warnings)
 
-# How long a drag step of a 200-entity sketch takes (R-SKT-004); a build with sanitizers runs it but does not time it.
-# tools/benchmarks.py compares what it writes with a recorded baseline.
-add_executable(sketch_benchmark benchmarks/sketch_benchmark_test.cpp)
-target_compile_definitions(sketch_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"${PROJECT_BINARY_DIR}/benchmarks\"")
-target_include_directories(sketch_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
-target_link_libraries(sketch_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
-hackcad_program_options(sketch_benchmark)
-gtest_discover_tests(sketch_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
-
-# How long a part of 50 steps takes to rebuild (R-HIST-001), in the same way.
-add_executable(rebuild_benchmark benchmarks/rebuild_benchmark_test.cpp)
-target_compile_definitions(rebuild_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"${PROJECT_BINARY_DIR}/benchmarks\"")
-target_include_directories(rebuild_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
-target_link_libraries(rebuild_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
-hackcad_program_options(rebuild_benchmark)
-gtest_discover_tests(rebuild_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
-
-# How long the ghost of a step takes (R-FEAT-008), in the same way.
-add_executable(preview_benchmark benchmarks/preview_benchmark_test.cpp)
-target_compile_definitions(preview_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"${PROJECT_BINARY_DIR}/benchmarks\"")
-target_include_directories(preview_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
-target_link_libraries(preview_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
-hackcad_program_options(preview_benchmark)
-gtest_discover_tests(preview_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
+# The benchmarks, each a program of its own so that nothing else runs beside it in the same process: a drag step of a
+# 200-entity sketch (R-SKT-004), a part of 50 steps rebuilt (R-HIST-001) and the ghost of a step (R-FEAT-008). A build
+# with sanitizers or without optimisation runs them but does not time them. Each writes its medians into
+# build/<preset>/benchmarks, which tools/benchmarks.py compares with the version before (R-APP-909).
+foreach(benchmark sketch rebuild preview)
+    add_executable(${benchmark}_benchmark benchmarks/${benchmark}_benchmark_test.cpp benchmarks/record.h)
+    target_compile_definitions(${benchmark}_benchmark PRIVATE "HACKCAD_BENCHMARK_FOLDER=\"${PROJECT_BINARY_DIR}/benchmarks\"")
+    target_include_directories(${benchmark}_benchmark PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(${benchmark}_benchmark PRIVATE hackcad_core hackcad_warnings GTest::gtest_main)
+    hackcad_program_options(${benchmark}_benchmark)
+    gtest_discover_tests(${benchmark}_benchmark PROPERTIES LABELS core DISCOVERY_TIMEOUT 120)
+endforeach()
 
 # The camera and the search of the 3D view, which need neither Qt nor a graphics device.
 add_executable(scene_tests render/camera_test.cpp render/drawing_test.cpp render/ghosts_test.cpp render/scene_test.cpp)
