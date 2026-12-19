@@ -5,7 +5,7 @@ title: Rules of a sketch
 # Rules of a sketch
 
 How a sketch says what is still free, how its rules are read out in words and marked in the view, and how a member adds and removes them. It realizes part of A-SOLV-1,
-A-DOC-1 and A-UI-1, implements R-SKT-015 to R-SKT-025 (R-SKT-015 together with [Sketches on planes and faces](sketches.md)) and R-SKT-046, and builds SCR-SKETCH-02, DLG-SKETCH-02, DLG-SKETCH-03 and E5 to E8, E14, S9 and I6 of SCR-SKETCH-01.
+A-DOC-1 and A-UI-1, implements R-SKT-015 to R-SKT-025 (R-SKT-015 together with [Sketches on planes and faces](sketches.md)), R-SKT-046 and R-SKT-050, and builds SCR-SKETCH-02, DLG-SKETCH-02, DLG-SKETCH-03 and E5 to E8, E14, S9, S11 and I6 of SCR-SKETCH-01.
 The rules that a shape gets while it is drawn are on [Drawing in a sketch](sketch-drawing.md#rules-that-are-added-by-themselves).
 
 ## Everything goes through SketchRules
@@ -52,6 +52,20 @@ The marks and the list do not know each other. Both light and choose a row in `S
 | `src/shell/sketch_rule_kinds.h` | The table of rules for menu, picker, keys and hints |
 | `src/shell/mark_toggle.h` | Show all, Show dimensions, Show none; `HiddenMarks`, the count of marks left out at this zoom (E14) |
 | `src/shell/mark_room.h` | `markRoom`: the thresholds of R-SKT-046; `MarkRoom`, which remembers what is out; how long a rule's curves and a dimension's span are on screen |
+
+## A rule under the pointer
+
+While the pointer rests on a glyph or on a row of the list, that rule is `SketchRules::lit()`, and `hovered()` gives its row; it is null otherwise (R-SKT-050, SCR-SKETCH-01.S11, SCR-SKETCH-02.E3). The view is drawn again at once, so the highlight comes and goes with the pointer (C5).
+
+| What | Where | How |
+|---|---|---|
+| The shapes that the rule ties (C1) | `SketchMarks::draw()` | Their outlines in one body, drawn twice: 12 px in the hover edge colour at 35 %, then 4 px at full strength |
+| The points that it ties (C2) | `pointsOf()` in `sketch_marks.cpp` | The points it names, and the ends and corners of the shapes it ties as a whole (not their centres): one line of length 0 each, which the renderer draws round, 12 px in the background colour under 9 px in the hover edge colour, so a 1.5 px ring |
+| The rest of the sketch (C3) | `SketchCanvas::draw(…, dimmed)` from `SketchMode::draw()` | Shapes, handles and region fills at `DIMMED` (35 %) of their opacity, but for shapes in conflict; the grid and the origin stay |
+| Glyphs and size labels (C3) | `SketchMarks::giveWay()` | Plain marks get `SketchSign::faded` and are painted at `DIMMED`; lit marks and those of rules that fight (`wrong`) stay. Plain size lines go from 70 % to 70 % × 35 % in `drawSizes()` |
+| Row and glyph together (C4) | `RuleList` rows, `SketchMarks::hover()` | Both set `light()`; the row takes the AlternateBase background and the glyph the lit tone |
+
+`DIMMED` is in `sketch_glyphs.h`, which the canvas and the marks share. A hovered rule adds four layers to the view (halo, line, ring, dot); a chosen rule keeps its 3.5 px line. The hover edge colours of the three themes have a contrast of at least 3:1 with the canvas (C6).
 
 ## Sizes with names
 
@@ -277,6 +291,7 @@ when it is asked for. `RuleList` gives 60 lines their widgets and makes more whe
 | `sketch_rules.*` in `tests/core/sketch_rules_test.cpp` | Names, sentences, sets, what fits and in which order, clashes, locking, undo, the time with 200 shapes |
 | `viewport_rules_test` | All of it in the window: states and contrast in each theme, the list, the marks, the filters, the keys, the menu, the picker. Needs a graphics device, no display |
 | `sketch_free.*`, `sketch_lock_position.*` in `tests/core/sketch_free_test.cpp` | The sentence from free to defined, several shapes, directions as a whole, Lock position with each kind of shape, undo, the saved form, the time with 200 shapes |
+| `viewport_rule_hover_test`, also at 200 % | R-SKT-050: a hovered row (TC-1) and a hovered glyph (TC-2) give the 12 px halo, the 4 px line and the 9 px dots in the hover edge colour, the rest at 35 %, the row lit and nothing chosen, and the layers as before once the pointer leaves; in each theme (TC-3) the contrast, rules in conflict at full strength, and the tied edges apart from the dimmed ones in grey, measured over a 16 px band. Needs a graphics device, no display |
 | `viewport_freedom_test` | Arrows, sentence, hint and Lock position in the window: marks, sides of the view, 200 %, a drag, the cap, keys, one undo, the time. Needs a graphics device, no display |
 | `viewport_marks_zoom_test`, also at 200 % | R-SKT-046: glyphs of short curves and short dimensions give way and come back later (TC-1 also at 200 % interface scale), no glyph over another or far from its place from 5 px/mm out to 150 px across, conflicts, selection and hover stay, the filter goes first, the count in the hint bar and its short form, nothing saved changes. Needs a graphics device, no display |
 | `viewport_sketch_test` | Entering and leaving, also from Pan, Orbit and a tilted view; an empty sketch |
