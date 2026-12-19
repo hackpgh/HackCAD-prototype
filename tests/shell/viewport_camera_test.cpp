@@ -56,6 +56,7 @@ private slots:
     void cubeCorners();
     void orbitPanZoom();
     void trackpad();
+    void sidewaysFingersPan();
     void oneGestureKeepsItsMove();
     void wheelWithKeys();
     void altScrollOpensNoMenu();
@@ -227,6 +228,49 @@ void ViewportCameraTest::trackpad() {
     }
 }
 
+// R-VIEW-002 TC-8. The first movement of a two-finger drag with no key held decides: sideways pans, up or down zooms, to the end.
+void ViewportCameraTest::sidewaysFingersPan() {
+    for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
+        Cube opened(navigation);
+        auto &view = opened.view;
+        const Vec3 corner{100, 0, 100};
+        opened.lookAtTheFront();
+        const auto start = view.camera();
+        const auto corner_before = opened.seen(corner);
+        const QPointF at = corner_before + QPointF(-1, 1);
+        const auto where = [&] { return view.camera().project(corner, opened.size()).at; };
+
+        // Mostly sideways at first, then up, sideways, and on by itself after the fingers lift.
+        opened.finger(at, {}, Qt::ScrollBegin);
+        QPointF moved;
+        for (const auto &[by, phase] : {std::pair{QPoint(20, -5), Qt::ScrollUpdate}, {QPoint(0, -10), Qt::ScrollUpdate},
+                                        {QPoint(10, 0), Qt::ScrollUpdate}, {QPoint(0, 0), Qt::ScrollEnd},
+                                        {QPoint(-6, 4), Qt::ScrollMomentum}, {QPoint(0, 3), Qt::ScrollMomentum}}) {
+            opened.finger(at, by, phase);
+            moved += by;
+            QVERIFY(turned(start, view.camera(), 0, 0));
+            QCOMPARE(view.camera().height, start.height);
+            QVERIFY2(apart(corner_before + moved, where()) < 1, "the corner moves with the fingers");
+        }
+        opened.finger(at, {}, Qt::ScrollEnd);
+
+        // Mostly up at first, then sideways: it zooms all the way and never pans.
+        view.setCamera(start);
+        opened.finger(at, {}, Qt::ScrollBegin);
+        opened.finger(at, {5, -20}, Qt::ScrollUpdate);
+        const double zoomed = view.camera().height;
+        QVERIFY(zoomed > start.height);
+        for (const QPoint by : {QPoint(20, 0), QPoint(-15, 2), QPoint(20, 6)}) {
+            opened.finger(at, by, Qt::ScrollUpdate);
+            QVERIFY(turned(start, view.camera(), 0, 0));
+            QVERIFY2(apart(corner_before, where()) < 1, "the corner stays under the pointer");
+        }
+        QVERIFY(view.camera().height < zoomed); // the last ones went down a little
+        opened.finger(at, {}, Qt::ScrollEnd);
+        QVERIFY(opened.selected().empty());
+    }
+}
+
 // R-VIEW-002 TC-7, the gesture. The fingers lift and the scrolling runs on: a key pressed or released meanwhile changes nothing until the next gesture.
 void ViewportCameraTest::oneGestureKeepsItsMove() {
     Cube opened;
@@ -299,11 +343,21 @@ void ViewportCameraTest::wheelWithKeys() {
             const auto wanted = corner_before + QPointF(angle) / 120 * (view.height() / 10.0);
             QVERIFY(apart(wanted, view.camera().project(corner, opened.size()).at) < 1);
         }
-        for (const QPoint angle : {QPoint(0, 120), QPoint(120, 0)}) { // a Mac turns the step sideways while Shift is held
+        // Up and down zooms; a sideways step pans by a tenth of the width. A Mac turns the step sideways while Shift is held.
+        for (const auto keys : {Qt::KeyboardModifiers(), Qt::KeyboardModifiers(Qt::ShiftModifier)}) {
             view.setCamera(start);
-            opened.wheelBy(at, angle, Qt::ShiftModifier);
+            opened.wheelBy(at, {0, 120}, keys);
             QVERIFY(view.camera().height < start.height);
             QVERIFY(turned(start, view.camera(), 0, 0));
+            QVERIFY(apart(corner_before, view.camera().project(corner, opened.size()).at) < 2);
+            for (const int x : {120, -120}) {
+                view.setCamera(start);
+                opened.wheelBy(at, {x, 0}, keys);
+                QVERIFY(turned(start, view.camera(), 0, 0));
+                QCOMPARE(view.camera().height, start.height);
+                const auto wanted = corner_before + QPointF(x / 120 * (view.width() / 10.0), 0);
+                QVERIFY2(apart(wanted, view.camera().project(corner, opened.size()).at) < 1, "a tenth of the width");
+            }
         }
         QVERIFY(opened.selected().empty());
     }

@@ -16,6 +16,8 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
+
 namespace {
 
 using Qt::StringLiterals::operator""_s;
@@ -150,7 +152,7 @@ void SettingsTest::theGesturesAreListed() {
     const bool mac = false;
 #endif
     const auto option = mac ? u"Option"_s : u"Alt"_s, control = mac ? u"Control"_s : u"Ctrl"_s;
-    const QStringList wanted{u"Scroll"_s, u"Zoom at the pointer"_s, option + u" + scroll"_s, u"Orbit"_s, control + u" + scroll"_s, u"Pan"_s,
+    const QStringList wanted{u"Scroll up and down"_s, u"Zoom at the pointer"_s, u"Scroll sideways"_s, u"Pan"_s, option + u" + scroll"_s, u"Orbit"_s, control + u" + scroll"_s, u"Pan"_s,
                              u"Pinch"_s, u"Zoom at the pointer"_s, option + u" + left drag"_s, u"Same as the middle button"_s};
     Settings settings(file());
     ProjectTypes types(settings);
@@ -167,6 +169,8 @@ void SettingsTest::theGesturesAreListed() {
             texts << label->text();
         }
         QCOMPARE(texts, wanted);
+        const auto labels = dialog.findChildren<QLabel *>();
+        QVERIFY(std::ranges::any_of(labels, [](const QLabel *label) { return label->text() == u"Mouse and trackpad"_s; }));
         const auto *zoom = dialog.findChild<QLabel *>(u"macZoom"_s);
         QCOMPARE(zoom != nullptr, mac);
         if (zoom) {

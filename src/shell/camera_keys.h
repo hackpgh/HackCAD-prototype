@@ -1,6 +1,7 @@
 /**
  * @file
- * What scrolling and dragging do to the camera, by the keys held (R-VIEW-002 C1-C3, C10-C12). The only place that says so.
+ * What scrolling and dragging do to the camera, by the keys held and how scrolling begins (R-VIEW-002 C1-C3, C10-C12, C17).
+ * The only place that says so.
  */
 #pragma once
 
@@ -23,6 +24,11 @@ constexpr CameraMove scrollMove(Qt::KeyboardModifiers keys, bool mac = MAC_KEYS)
     if (keys.testFlag(Qt::AltModifier)) // Option on a Mac
         return CameraMove::Orbit;
     return keys.testFlag(mac ? Qt::MetaModifier : Qt::ControlModifier) ? CameraMove::Pan : CameraMove::Zoom;
+}
+
+/** What scrolling with no key held does, by how it first moved: up or down zooms, sideways (or as much) pans. */
+constexpr CameraMove plainScrollMove(double sideways, double upOrDown) {
+    return (upOrDown < 0 ? -upOrDown : upOrDown) > (sideways < 0 ? -sideways : sideways) ? CameraMove::Zoom : CameraMove::Pan;
 }
 
 /** What a drag with the middle button does, and with it a left drag while Option (Alt) is held. */

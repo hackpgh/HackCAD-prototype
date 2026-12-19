@@ -210,6 +210,7 @@ private:
     render::Vec3 m_pivot;
     CameraMove m_scrollMove = CameraMove::Zoom; // of the two-finger drag that is going on, or the last one
     bool m_scrollEnded = true;
+    bool m_scrollPlain = false; // no key held, and how it moves still chooses between zoom and pan (a wheel at every step)
     std::optional<render::Vec3> m_scrollPivot;
     std::optional<render::Item> m_hovered;
     std::optional<render::Hit> m_hit, m_clicked;

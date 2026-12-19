@@ -611,6 +611,7 @@ void Viewport::wheelEvent(QWheelEvent *event) {
     // before the momentum.
     if (!fingers || phase == Qt::ScrollBegin || (m_scrollEnded && phase != Qt::ScrollMomentum)) {
         m_scrollMove = scrollMove(event->modifiers());
+        m_scrollPlain = m_scrollMove == CameraMove::Zoom;
         m_scrollPivot.reset();
     }
     m_scrollEnded = !fingers || phase == Qt::ScrollEnd;
@@ -620,9 +621,12 @@ void Viewport::wheelEvent(QWheelEvent *event) {
     const QPointF pixels = event->hasPixelDelta() ? QPointF(event->pixelDelta()) : angle / 2;
     if (angle.isNull() && pixels.isNull())
         return; // a gesture begins or ends
+    if (m_scrollPlain) { // with no key held, up or down zooms and sideways pans: a wheel step by step, two fingers by how they begin
+        m_scrollMove = plainScrollMove(angle.x(), angle.y());
+        m_scrollPlain = !fingers;
+    }
     if (m_scrollMove == CameraMove::Zoom) {
-        const bool sideways = !fingers || event->modifiers().testFlag(Qt::ShiftModifier);
-        zoomAt(at, std::pow(ZOOM_PER_STEP, sideways ? stepsOf(angle) : angle.y() / 120));
+        zoomAt(at, std::pow(ZOOM_PER_STEP, angle.y() / 120));
         return hoverAt(at);
     }
     m_untouched = false;
@@ -630,8 +634,9 @@ void Viewport::wheelEvent(QWheelEvent *event) {
         m_turn.stop();
     if (!m_scrollPivot)
         m_scrollPivot = pivotAt(at);
+    const auto step = m_scrollPlain ? QPointF(angle.x() / 120 * PAN_PER_STEP * width(), 0) : angle / 120 * PAN_PER_STEP * height();
     if (m_scrollMove == CameraMove::Pan)
-        m_camera.pan(*m_scrollPivot, vec(at), vec(at + (fingers ? pixels : angle / 120 * PAN_PER_STEP * height())), viewSize());
+        m_camera.pan(*m_scrollPivot, vec(at), vec(at + (fingers ? pixels : step)), viewSize());
     else if (fingers)
         m_turn.orbit(*m_scrollPivot, -pixels.x() * DEGREES, pixels.y() * DEGREES);
     else

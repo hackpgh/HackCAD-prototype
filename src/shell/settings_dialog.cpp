@@ -272,7 +272,7 @@ QWidget *SettingsDialog::navigationPage() {
     add(Navigation::SketchUp, tr("SketchUp style"), "navigationSketchUp", false);
     add(Navigation::Fusion, tr("Fusion style"), "navigationFusion", true);
 
-    auto *title = new QLabel(tr("Scroll and trackpad"));
+    auto *title = new QLabel(tr("Mouse and trackpad"));
     auto bold = title->font();
     bold.setBold(true);
     title->setFont(bold);
@@ -287,7 +287,8 @@ QWidget *SettingsDialog::navigationPage() {
     });
     rows->setColumnStretch(1, 1);
     const std::pair<QString, QString> gestures[] = {
-        {tr("Scroll"), tr("Zoom at the pointer")},
+        {tr("Scroll up and down"), tr("Zoom at the pointer")},
+        {tr("Scroll sideways"), tr("Pan")},
         {MAC_KEYS ? tr("Option + scroll") : tr("Alt + scroll"), tr("Orbit")},
         {MAC_KEYS ? tr("Control + scroll") : tr("Ctrl + scroll"), tr("Pan")},
         {tr("Pinch"), tr("Zoom at the pointer")},
