@@ -17,6 +17,7 @@
 #include <QObject>
 #include <QPointF>
 #include <QRectF>
+#include <QSize>
 #include <QSet>
 #include <QString>
 #include <QStringList>
@@ -91,9 +92,9 @@ public:
     /** How the sketch is seen now. Only while there is one. */
     SketchSight sight() const;
     /** Whether a mark is at a place. */
-    bool covers(const QPointF &at) const { return m_active && find(at); }
-    /** The mark of a rule at a place; null when there is none. */
-    const Mark *find(const QPointF &at) const;
+    bool covers(const QPointF &at) { return m_active && find(at); }
+    /** The mark of a rule at a place, as the view is now (not only as it was drawn last); null when there is none. */
+    const Mark *find(const QPointF &at);
 
     void draw(render::View &view, const ViewColours &colours) override;
     void hover(const std::optional<QPointF> &at) override;
@@ -109,6 +110,19 @@ signals:
 
 private:
     void layOut(render::View &view);
+    /**
+     * What the marks were laid out for. A click may come before the view is drawn again after the camera moved or the view changed its
+     * size: a mark is then found where it is now (#270).
+     */
+    struct LaidOut {
+        render::Camera camera;
+        QSize size;
+        double scale = 0, pixels = 0; ///< Of the interface, and device pixels to a pixel.
+        bool operator==(const LaidOut &) const = default;
+    };
+    LaidOut laidOutNow() const;
+    /** Lays the marks out again when the view is no longer what they were laid out for. */
+    void keepUp();
     void addSizes(const SketchSight &sight);
     /** Leaves out what is too small on screen, or finds no room, and places the others (R-SKT-046 C1, C4, C5). */
     void giveWay(render::View &view, const SketchSight &sight);
@@ -147,6 +161,7 @@ private:
     render::Vec2 m_place; ///< and where that is.
     QString m_pressed;
     bool m_active = false;
+    std::optional<LaidOut> m_laidOut;
     QString m_hovered; ///< The rule whose mark the pointer is on, which this lit.
     std::function<bool(const QString &)> m_isHeld;
     MarkRoom m_room;

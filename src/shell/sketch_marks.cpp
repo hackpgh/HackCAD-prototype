@@ -239,6 +239,7 @@ void SketchMarks::layOut() {
 }
 
 void SketchMarks::layOut(render::View &view) {
+    m_laidOut = laidOutNow();
     m_marks.clear();
     m_sizes.clear();
     m_gone.clear();
@@ -471,7 +472,17 @@ SketchSight SketchMarks::sight() const {
     return {m_viewport.camera(), {double(m_viewport.width()), double(m_viewport.height())}, m_sketch->place};
 }
 
-const SketchMarks::Mark *SketchMarks::find(const QPointF &at) const {
+SketchMarks::LaidOut SketchMarks::laidOutNow() const {
+    return {.camera = m_viewport.camera(), .size = m_viewport.size(), .scale = interfaceScale(), .pixels = m_viewport.devicePixelRatio()};
+}
+
+void SketchMarks::keepUp() {
+    if (m_sketch && m_laidOut != laidOutNow())
+        layOut();
+}
+
+const SketchMarks::Mark *SketchMarks::find(const QPointF &at) {
+    keepUp();
     const auto found = std::find_if(m_marks.begin(), m_marks.end(), [&](const Mark &mark) { return !mark.rule.isEmpty() && mark.box.contains(at); });
     return found == m_marks.end() ? nullptr : &*found;
 }

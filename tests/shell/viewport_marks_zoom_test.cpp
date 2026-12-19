@@ -116,6 +116,7 @@ private slots:
     void theCountAndNothingChanges();
     void theCountShortensFirst();
     void theThresholdsAreInOnePlace();
+    void aClickFindsTheMarkWhereItIsNow();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportMarksZoomTest)
@@ -339,6 +340,26 @@ void ViewportMarksZoomTest::theThresholdsAreInOnePlace() {
     QCOMPARE(markRoom::SIZE_GOES, 24.0);
     QCOMPARE(markRoom::SIZE_COMES, 28.0);
     QCOMPARE(markRoom::REACH, 2.0);
+}
+
+// A click that comes after the camera moved, before the view is drawn again, finds a label where it is now, not where it was drawn (#270).
+void ViewportMarksZoomTest::aClickFindsTheMarkWhereItIsNow() {
+    Zoomed on;
+    on.openWith(R"({"id":"line-1","kind":"line","start":[0,0],"end":[100,0]})", R"({"id":"w","type":"length","refs":[{"entity":"line-1"}],"value":100})");
+    on.zoom(4, {50, 15});
+    const auto drawn = on.drawn();
+    const auto label = std::find_if(drawn.begin(), drawn.end(), [](const SketchMarks::Mark &mark) { return mark.isSize && mark.rule == u"w"_s; });
+    QVERIFY(label != drawn.end());
+    const auto was = label->box.center();
+    auto &marks = on.mode().marks();
+    QVERIFY(marks.covers(was));
+    on.view.setCamera({on.sketch().place.at({80, 15}), 0, 90, on.view.height() / 4.0, false}); // 30 mm to the right: the label is 120 px further left
+    const QPointF moved(120, 0);
+    QVERIFY(!marks.covers(was));
+    QVERIFY(marks.covers(was - moved));
+    const auto *found = marks.find(was - moved);
+    QVERIFY(found);
+    QCOMPARE(found->rule, u"w"_s);
 }
 
 QTEST_MAIN(ViewportMarksZoomTest)
