@@ -13,7 +13,10 @@
 #include <gp_Vec.hxx>
 
 #include <optional>
+#include <utility>
 #include <vector>
+
+class BRepAdaptor_Curve;
 
 namespace kernel {
 
@@ -40,6 +43,11 @@ std::vector<Station> stations(const Chain &chain, double step);
 
 /** Where the path first bends with a radius smaller than `reach`, in mm along it; nothing when it never does. */
 std::optional<double> too_tight(const Chain &chain, double reach);
+
+/** The point of a piece of a path `target` mm along its curve from the curve's start, and the way the path runs there (of
+ *  length 1; against the curve when `back`). Where the curve cannot be measured, the point is taken at `share` (0 to 1)
+ *  of the way along the path. Shared by stations() and the copies along a path (motion.cpp). */
+std::pair<gp_Pnt, gp_Vec> point_along(const BRepAdaptor_Curve &curve, bool back, double target, double share);
 
 } // namespace kernel
 

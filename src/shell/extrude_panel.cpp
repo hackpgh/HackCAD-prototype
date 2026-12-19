@@ -35,7 +35,7 @@ ValueField *valueField(Project &project, const QString &label, const QString &ki
 } // namespace
 
 ExtrudePanel::ExtrudePanel(Project &project, QWidget *parent)
-    : QWidget(parent), m_project(project), m_picked(new QLabel), m_problem(new QLabel), m_clear(crossOf(tr("Pick nothing"))),
+    : ToolPanel(parent), m_project(project), m_picked(new QLabel), m_problem(new QLabel), m_clear(crossOf(tr("Pick nothing"))),
       m_toFaceButton(new QToolButton), m_distance(valueField(project, tr("distance"))), m_distance2(valueField(project, tr("second distance"))),
       m_offset(valueField(project, tr("start offset"))), m_direction(new QComboBox), m_start(new QComboBox), m_operation(new QComboBox),
       m_taper(new QDoubleSpinBox), m_fields(new QWidget) {

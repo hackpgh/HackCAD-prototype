@@ -62,17 +62,7 @@ Spot spot_at(const Chain &chain, double at) {
         }
         const bool back = chain.edges[i].Orientation() == TopAbs_REVERSED;
         const double along = std::clamp(at - done, 0.0, length);
-        const double first = curve.FirstParameter(), last = curve.LastParameter();
-        const GCPnts_AbscissaPoint where(curve, back ? length - along : along, first);
-        const double share = length > 0 ? along / length : 0;
-        const double u = where.IsDone() ? where.Parameter() : first + (last - first) * (back ? 1 - share : share);
-        gp_Pnt p;
-        gp_Vec d;
-        curve.D1(u, p, d);
-        if (back)
-            d.Reverse();
-        if (d.Magnitude() > 1e-12)
-            d.Normalize();
+        const auto [p, d] = point_along(curve, back, back ? length - along : along, length > 0 ? along / length : 0);
         return {of(p), {d.X(), d.Y(), d.Z()}};
     }
     return {};

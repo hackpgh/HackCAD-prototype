@@ -6,6 +6,7 @@
 #pragma once
 
 #include "project.h"
+#include "tool_panel.h"
 
 #include <QJsonObject>
 #include <QLatin1StringView>
@@ -30,7 +31,7 @@ class ValueField;
  * the mirror plane (E8) and Keep linked (E9); the bodies of Combine and how (E10); the slot length of an idler end (E11); and OK
  * and Cancel. It changes nothing in the project; whoever has it sends the command with arguments().
  */
-class PatternPanel : public QWidget {
+class PatternPanel : public ToolPanel {
     Q_OBJECT
 public:
     /** Which tool it is for. */
@@ -92,16 +93,6 @@ public:
     QComboBox &operation() const { return *m_operation; }
     QCheckBox &keep() const { return *m_keep; }
     ValueField &slotLength() const { return *m_slot; }
-
-signals:
-    /** The cross of the items was clicked. */
-    void clearWanted();
-    /** OK, or Enter in a field. */
-    void accepted();
-    /** Cancel. */
-    void cancelled();
-    /** Somebody typed or chose something. */
-    void edited();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

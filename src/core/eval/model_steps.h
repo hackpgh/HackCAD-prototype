@@ -57,6 +57,8 @@ kernel::Result<std::vector<std::uint32_t>> face_of(const Solid &solid, const std
 kernel::Result<kernel::Plane> plane_of(const Inputs &inputs);
 /** The tool with the body it works on, as `references["operation"]` says. */
 kernel::Result<Solid> combined(const Inputs &inputs, const features::Named &tool);
+/** The body with the tool cut from it, its faces named after both. */
+kernel::Result<Solid> cut_by(const Solid &body, const features::Named &tool);
 
 /** A text setting of a feature; null when it has none. */
 const std::string *text_of(const json::Object &params, std::string_view name);

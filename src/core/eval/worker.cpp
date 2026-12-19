@@ -3,6 +3,7 @@
  * The thread that rebuilds the model.
  */
 #include "core/eval/worker.h"
+#include "core/eval/next_job.h"
 
 #include <algorithm>
 #include <chrono>
@@ -170,15 +171,9 @@ void Worker::tell() const {
 
 void Worker::work() {
     while (true) {
-        std::shared_ptr<Job> job;
-        {
-            std::unique_lock guard(lock_);
-            changed_.wait(guard, [&] { return closing_ || waiting_; });
-            if (closing_)
-                return;
-            job = running_ = std::move(waiting_);
-            waiting_.reset();
-        }
+        const auto job = next_job(lock_, changed_, closing_, waiting_, running_);
+        if (!job)
+            return;
         run(job);
     }
 }

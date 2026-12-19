@@ -159,26 +159,30 @@ std::vector<Station> stations(const Chain &chain, double step) {
     for (const TopoDS_Edge &edge : chain.edges) {
         const BRepAdaptor_Curve curve(edge);
         const bool back = edge.Orientation() == TopAbs_REVERSED;
-        const double first = curve.FirstParameter(), last = curve.LastParameter();
         const double length = GCPnts_AbscissaPoint::Length(curve);
         const int count = std::max(1, static_cast<int>(std::ceil(length / step)));
         for (int i = found.empty() ? 0 : 1; i <= count; ++i) {
             const double share = static_cast<double>(i) / count;
-            const double target = back ? length * (1 - share) : length * share;
-            const GCPnts_AbscissaPoint where(curve, target, first);
-            const double u = where.IsDone() ? where.Parameter() : first + (last - first) * (back ? 1 - share : share);
-            gp_Pnt p;
-            gp_Vec d;
-            curve.D1(u, p, d);
-            if (back)
-                d.Reverse();
-            if (d.Magnitude() > 1e-12)
-                d.Normalize();
+            const auto [p, d] = point_along(curve, back, back ? length * (1 - share) : length * share, share);
             found.push_back({p, d, done + length * share});
         }
         done += length;
     }
     return found;
+}
+
+std::pair<gp_Pnt, gp_Vec> point_along(const BRepAdaptor_Curve &curve, bool back, double target, double share) {
+    const double first = curve.FirstParameter(), last = curve.LastParameter();
+    const GCPnts_AbscissaPoint where(curve, target, first);
+    const double u = where.IsDone() ? where.Parameter() : first + (last - first) * (back ? 1 - share : share);
+    gp_Pnt p;
+    gp_Vec d;
+    curve.D1(u, p, d);
+    if (back)
+        d.Reverse();
+    if (d.Magnitude() > 1e-12)
+        d.Normalize();
+    return {p, d};
 }
 
 std::optional<double> too_tight(const Chain &chain, double reach) {

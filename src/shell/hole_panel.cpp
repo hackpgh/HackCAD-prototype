@@ -67,7 +67,7 @@ QDoubleSpinBox *spinBox(double low, double high, const QString &suffix, const QS
 } // namespace
 
 HolePanel::HolePanel(Project &project, QWidget *parent)
-    : QWidget(parent), m_kinds(new QButtonGroup(this)), m_size(new QComboBox), m_depthWay(new QComboBox), m_thread(new QComboBox),
+    : ToolPanel(parent), m_kinds(new QButtonGroup(this)), m_size(new QComboBox), m_depthWay(new QComboBox), m_thread(new QComboBox),
       m_diameter(new ValueField(project, u"length"_s)), m_head(new ValueField(project, u"length"_s)),
       m_headDepth(new ValueField(project, u"length"_s)), m_depth(new ValueField(project, u"length"_s)),
       m_length(new ValueField(project, u"length"_s)), m_x(spinBox(-100000, 100000, u" mm"_s, tr("Position X"))),
@@ -76,8 +76,7 @@ HolePanel::HolePanel(Project &project, QWidget *parent)
     auto *layout = panelLayout(*this);
     auto *form = formOf(*m_fields);
     const auto add = [&](const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause) {
-        m_parts.append({row, clause});
-        return addNamedRow(*form, label, field, row, clause);
+        return addPart(m_parts, *form, label, field, row, clause);
     };
     const auto edits = [this] {
         if (!m_filling)

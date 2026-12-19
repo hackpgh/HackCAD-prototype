@@ -5,7 +5,10 @@
 #pragma once
 
 #include <QLatin1StringView>
+#include <QList>
 #include <QString>
+
+#include <utility>
 
 class QComboBox;
 class QEvent;
@@ -33,6 +36,12 @@ QToolButton *crossOf(const QString &words);
 
 /** Adds a row named by its clause, with a name whose buddy is `field`; returns the row. */
 QWidget *addNamedRow(QFormLayout &form, const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause);
+
+/** The parts of a panel with the clauses that name them, which it names again when names are shown. */
+using NamedParts = QList<std::pair<QWidget *, QLatin1StringView>>;
+
+/** Adds a row as addNamedRow() does and keeps it in `parts`; returns the row. */
+QWidget *addPart(NamedParts &parts, QFormLayout &form, const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause);
 
 /** Fills the list of the operation (SCR-MODEL-05 E6, SCR-MODEL-13 E9): a new body, join, cut or intersect. */
 void fillOperations(QComboBox &operation);

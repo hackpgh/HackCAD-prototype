@@ -183,11 +183,10 @@ kernel::Result<Solid> hole(const Inputs &inputs) {
         const auto tool = features::hole_tool(form, frame, at, *reach + 2, prefix);
         if (!tool)
             return tool.failure();
-        double tolerance = 0;
-        const auto made = kernel::combine_traced(kernel::Boolean::cut, body.shape, tool->shape, &tolerance);
+        auto made = model_steps::cut_by(body, *tool);
         if (!made)
             return made.failure();
-        body = Solid{made->shape, naming::follow(made->faces, {&body.faces, &tool->faces}), std::max(tolerance, body.tolerance)};
+        body = std::move(*made);
         if (thread) {
             auto cut = threaded(body, inputs, frame, at, form.through ? **room : std::min(form.depth, **room), prefix);
             if (!cut)

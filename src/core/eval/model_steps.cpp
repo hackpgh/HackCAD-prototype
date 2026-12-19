@@ -192,6 +192,14 @@ kernel::Result<Solid> combined(const Inputs &inputs, const features::Named &tool
     return Solid{made->shape, naming::follow(made->faces, {&body.faces, &tool.faces}), std::max(tolerance, body.tolerance)};
 }
 
+kernel::Result<Solid> cut_by(const Solid &body, const features::Named &tool) {
+    double tolerance = 0;
+    const auto made = kernel::combine_traced(kernel::Boolean::cut, body.shape, tool.shape, &tolerance);
+    if (!made)
+        return made.failure();
+    return Solid{made->shape, naming::follow(made->faces, {&body.faces, &tool.faces}), std::max(tolerance, body.tolerance)};
+}
+
 std::vector<features::Region> regions_from(const std::string &text, const kernel::Plane &plane) {
     std::vector<features::Region> regions;
     const auto read = json::parse(text);

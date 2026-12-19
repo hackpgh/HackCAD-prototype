@@ -5,6 +5,7 @@
 #pragma once
 
 #include "project.h"
+#include "tool_panel.h"
 
 #include <QJsonObject>
 #include <QList>
@@ -25,7 +26,7 @@ class ValueField;
  * (E5), the operation (E6), and OK and Cancel at its bottom (E10). One panel serves both tools: on sketch regions it shows them all, on
  * faces of a body only the distance. It changes nothing in the project; whoever has it sends the command with arguments().
  */
-class ExtrudePanel : public QWidget {
+class ExtrudePanel : public ToolPanel {
     Q_OBJECT
 public:
     /** What is picked: regions of a sketch, or faces of a body. */
@@ -67,16 +68,6 @@ public:
     void enter();
 
     ValueField &distance() const { return *m_distance; }
-
-signals:
-    /** The cross of the profile was clicked. */
-    void clearWanted();
-    /** OK, or Enter in a field (I4). */
-    void accepted();
-    /** Cancel. */
-    void cancelled();
-    /** Somebody typed or chose something. */
-    void edited();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

@@ -5,6 +5,7 @@
 #pragma once
 
 #include "project.h"
+#include "tool_panel.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
@@ -31,7 +32,7 @@ class ValueField;
  * hole (E6), the length and direction of a slot (E7), a red line for what keeps the step from being added, an amber one for what is
  * worth a look (S3, S4), and OK and Cancel. It changes nothing in the project; whoever has it sends add_hole with arguments().
  */
-class HolePanel : public QWidget {
+class HolePanel : public ToolPanel {
     Q_OBJECT
 public:
     HolePanel(Project &project, QWidget *parent);
@@ -84,16 +85,6 @@ public:
     ValueField &sizeField(const QString &name) const;
     /** The field of the depth (E4). */
     ValueField &depthField() const { return *m_depth; }
-
-signals:
-    /** The cross of the positions was clicked. */
-    void clearWanted();
-    /** OK, or Enter in a field. */
-    void accepted();
-    /** The Cancel button. */
-    void cancelled();
-    /** A type, a size or a field changed, or a position was added or taken out. */
-    void edited();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

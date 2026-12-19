@@ -351,11 +351,7 @@ kernel::Result<Solid> idler_end(const Inputs &inputs) {
     const auto tool = features::hole_tool(form, frame, at, bore.length + 2, id + "/slot");
     if (!tool)
         return tool.failure();
-    double tolerance = 0;
-    const auto made = kernel::combine_traced(kernel::Boolean::cut, body.shape, tool->shape, &tolerance);
-    if (!made)
-        return made.failure();
-    return Solid{made->shape, naming::follow(made->faces, {&body.faces, &tool->faces}), std::max(tolerance, body.tolerance), {}, 0};
+    return model_steps::cut_by(body, *tool);
 }
 
 void read_idler_end(Step &step, const core::Feature &feature, const core::Model &, const Plan &plan, std::string_view part) {

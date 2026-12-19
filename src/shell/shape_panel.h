@@ -5,6 +5,7 @@
 #pragma once
 
 #include "project.h"
+#include "tool_panel.h"
 
 #include <QJsonObject>
 #include <QLatin1StringView>
@@ -28,7 +29,7 @@ class ValueField;
  * (E2) and the angle (E3) of a revolve; the path (E4), how the profile goes along it (E5) and a round profile (E7) of a sweep; the
  * operation (E9); and OK and Cancel. It changes nothing in the project; whoever has it sends the command with arguments().
  */
-class ShapePanel : public QWidget {
+class ShapePanel : public ToolPanel {
     Q_OBJECT
 public:
     /** Which tool it is for. */
@@ -73,16 +74,8 @@ public:
     void nameParts(bool named);
 
 signals:
-    /** The cross of the profile was clicked. */
-    void clearWanted();
     /** The cross of the path was clicked. */
     void clearPathWanted();
-    /** OK, or Enter in a field. */
-    void accepted();
-    /** Cancel. */
-    void cancelled();
-    /** Somebody typed, chose something or changed the order. */
-    void edited();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

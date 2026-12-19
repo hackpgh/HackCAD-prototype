@@ -55,7 +55,7 @@ int countIn(const ValueField &field) {
 } // namespace
 
 PatternPanel::PatternPanel(Project &project, QWidget *parent)
-    : QWidget(parent), m_items(new QLabel), m_others(new QLabel), m_face(new QLabel), m_total(new QLabel), m_problem(new QLabel),
+    : ToolPanel(parent), m_items(new QLabel), m_others(new QLabel), m_face(new QLabel), m_total(new QLabel), m_problem(new QLabel),
       m_warning(new QLabel), m_kind(new QComboBox), m_axis(new QComboBox), m_plane(new QComboBox), m_operation(new QComboBox),
       m_second(new QCheckBox(tr("Direction 2"))), m_merge(new QCheckBox(tr("Merge into one body"))),
       m_linked(new QCheckBox(tr("Keep linked"))), m_keep(new QCheckBox(tr("Keep the other bodies"))), m_secondBox(new QGroupBox),
@@ -71,8 +71,7 @@ PatternPanel::PatternPanel(Project &project, QWidget *parent)
     auto *layout = panelLayout(*this);
     auto *form = formOf(*m_fields);
     const auto add = [&](const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause) {
-        m_parts.append({row, clause});
-        return addNamedRow(*form, label, field, row, clause);
+        return addPart(m_parts, *form, label, field, row, clause);
     };
     const auto edits = [this] {
         if (!m_filling) {

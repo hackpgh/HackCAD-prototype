@@ -70,6 +70,11 @@ QWidget *addNamedRow(QFormLayout &form, const QString &label, QWidget *field, QW
     return row;
 }
 
+QWidget *addPart(NamedParts &parts, QFormLayout &form, const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause) {
+    parts.append({row, clause});
+    return addNamedRow(form, label, field, row, clause);
+}
+
 void fillOperations(QComboBox &operation) {
     operation.addItem(tr("New body"), u"new_body"_s);
     operation.addItem(tr("Join"), u"join"_s);

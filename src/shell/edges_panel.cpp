@@ -142,8 +142,7 @@ EdgesPanel::EdgesPanel(Project &project, QWidget *parent)
     m_corners->addItem(tr("Smooth blend"), u"smooth"_s);
     m_corners->setToolTip(tr("Smooth blend fills each corner where three or more rounds meet with one smooth patch"));
     m_corners->installEventFilter(this);
-    m_cornersRow = addNamedRow(*form, tr("Corners"), m_corners, rowOf(m_corners), QLatin1StringView("SCR-MODEL-06.E6"));
-    m_parts.append({m_cornersRow, QLatin1StringView("SCR-MODEL-06.E6")});
+    m_cornersRow = addPart(m_parts, *form, tr("Corners"), m_corners, rowOf(m_corners), QLatin1StringView("SCR-MODEL-06.E6"));
     connect(m_corners, &QComboBox::currentIndexChanged, this, [this] { changed(); });
 
     // E7 and E8, for a chamfer: a second distance or an angle, and which face gets the first.
@@ -151,8 +150,7 @@ EdgesPanel::EdgesPanel(Project &project, QWidget *parent)
     m_type->addItem(tr("Two distances"), u"two"_s);
     m_type->addItem(tr("Distance + angle"), u"angle"_s);
     m_type->installEventFilter(this);
-    m_typeRow = addNamedRow(*form, tr("Type"), m_type, rowOf(m_type), QLatin1StringView("SCR-MODEL-06.E7"));
-    m_parts.append({m_typeRow, QLatin1StringView("SCR-MODEL-06.E7")});
+    m_typeRow = addPart(m_parts, *form, tr("Type"), m_type, rowOf(m_type), QLatin1StringView("SCR-MODEL-06.E7"));
     connect(m_type, &QComboBox::currentIndexChanged, this, [this] {
         showGroups();
         changed();

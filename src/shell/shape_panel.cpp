@@ -33,15 +33,14 @@ constexpr auto NEW_BODY = QLatin1StringView("new_body");
 } // namespace
 
 ShapePanel::ShapePanel(Kind kind, Project &project, QWidget *parent)
-    : QWidget(parent), m_kind(kind), m_profile(new QLabel), m_axis(new QLabel), m_path(new QLabel), m_problem(new QLabel),
+    : ToolPanel(parent), m_kind(kind), m_profile(new QLabel), m_axis(new QLabel), m_path(new QLabel), m_problem(new QLabel),
       m_list(new QListWidget), m_angle(new QDoubleSpinBox), m_follow(new QRadioButton(tr("Follow the path"))),
       m_upright(new QRadioButton(tr("Keep upright"))), m_diameter(new ValueField(project, u"length"_s)), m_diameterRow(nullptr),
       m_operation(new QComboBox), m_fields(new QWidget) {
     auto *layout = panelLayout(*this);
     auto *form = formOf(*m_fields);
     const auto add = [&](const QString &label, QWidget *field, QWidget *row, QLatin1StringView clause) {
-        m_parts.append({row, clause});
-        return addNamedRow(*form, label, field, row, clause);
+        return addPart(m_parts, *form, label, field, row, clause);
     };
 
     // E1: the profile; for a loft a list in the order it goes through them (A1).

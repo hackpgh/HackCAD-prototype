@@ -3,6 +3,7 @@
  * Previews beside the rebuild.
  */
 #include "core/eval/preview.h"
+#include "core/eval/next_job.h"
 
 #include <algorithm>
 #include <chrono>
@@ -203,14 +204,9 @@ void Previewer::set_listener(std::function<void()> listener) {
 
 void Previewer::work() {
     while (true) {
-        std::shared_ptr<Job> job;
-        {
-            std::unique_lock guard(lock_);
-            changed_.wait(guard, [&] { return closing_ || waiting_; });
-            if (closing_)
-                return;
-            job = running_ = std::exchange(waiting_, nullptr);
-        }
+        const auto job = next_job(lock_, changed_, closing_, waiting_, running_);
+        if (!job)
+            return;
         How how{cache_, types_};
         how.stop = &job->stop;
         how.steps = true;
