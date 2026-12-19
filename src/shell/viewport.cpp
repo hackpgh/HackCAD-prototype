@@ -558,7 +558,7 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
         m_clicked = m_hit;
         if (m_hovered)
             select({*m_hovered});
-        else if (!shift)
+        else if (!shift && !m_layers.keepsSelection())
             m_selection.clear();
     }
     if (drag == Drag::Button)

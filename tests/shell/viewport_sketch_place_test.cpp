@@ -133,6 +133,7 @@ private slots:
     void hiddenIsDashed();
     void theLabel();
     void clickTheDrawing();
+    void emptySpaceKeepsIt();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportSketchPlaceTest)
@@ -169,9 +170,9 @@ void ViewportSketchPlaceTest::selectFromTheLists() {
 
     on.clickRow(on.cards(), on.side);
     QCOMPARE(on.drawn(), QStringList{on.side});
-    on.click({8, 8}); // empty space
-    QVERIFY(on.selected().empty());
-    QVERIFY(on.drawn().isEmpty());
+    on.click({8, 8}); // empty space keeps it (#257)
+    QCOMPARE(on.selectedIds(), QStringList{on.side});
+    QCOMPARE(on.drawn(), QStringList{on.side});
     QVERIFY(sameCamera(on.view.camera(), camera));
 
     on.clickRow(on.parts(), on.side); // a rebuild keeps it
@@ -424,9 +425,52 @@ void ViewportSketchPlaceTest::clickTheDrawing() {
     QCOMPARE(on.drawn(), QStringList{on.top});
     const QPointF nothing(8, on.view.height() - 8);
     QVERIFY(!on.view.scene().pick(on.view.camera(), on.size(), {nothing.x(), nothing.y()}));
+    on.click(nothing); // empty space keeps it (#257)
+    QCOMPARE(on.selectedIds(), QStringList{on.top});
+    QCOMPARE(on.drawn(), QStringList{on.top});
+    QVERIFY(sameCamera(on.view.camera(), camera));
+}
+
+// R-SKT-047 TC-8, SCR-MODEL-01.I4 (#257): a click where no part is keeps a selected sketch; only another pick, Shift+click on it, Esc or the
+// lists change it.
+void ViewportSketchPlaceTest::emptySpaceKeepsIt() {
+    Placed on;
+    const auto camera = on.view.camera();
+    const QPointF nothing(8, 8);
+    QVERIFY(!on.view.scene().pick(on.view.camera(), on.size(), {nothing.x(), nothing.y()}));
+    QVERIFY(on.inPlace().drawingAt(nothing).isEmpty());
+    const auto bounds = *on.view.scene().bounds();
+    const QPointF onTheBox = on.seen((bounds.low + bounds.high) * 0.5);
+    QVERIFY(on.view.scene().pick(on.view.camera(), on.size(), {onTheBox.x(), onTheBox.y()}));
+
+    on.clickRow(on.parts(), on.side);
+    for (const auto keys : {Qt::KeyboardModifiers{}, Qt::KeyboardModifiers{Qt::ShiftModifier}}) {
+        on.click(nothing, keys);
+        QCOMPARE(on.selectedIds(), QStringList{on.side});
+        QCOMPARE(on.drawn(), QStringList{on.side});
+        QTRY_VERIFY(on.view.findChild<QLabel *>(u"SCR-MODEL-01.E7"_s) && on.view.findChild<QLabel *>(u"SCR-MODEL-01.E7"_s)->isVisible());
+    }
+    on.clickRow(on.cards(), on.top, Qt::ShiftModifier); // two sketches stay too
     on.click(nothing);
+    QCOMPARE(on.selectedIds(), (QStringList{on.side, on.top}));
+    QCOMPARE(on.drawn(), (QStringList{on.side, on.top}));
+
+    on.view.setFocus();
+    QTest::keyClick(&on.view, Qt::Key_Escape); // Esc selects nothing
     QVERIFY(on.selected().empty());
     QVERIFY(on.drawn().isEmpty());
+
+    on.clickRow(on.parts(), on.side);
+    on.click(onTheBox); // a part takes the place of the sketch
+    QCOMPARE(on.selected().size(), std::size_t(1));
+    QVERIFY(on.selectedIds() != QStringList{on.side});
+    QVERIFY(on.drawn().isEmpty());
+    on.click(nothing); // with no sketch selected, empty space selects nothing as before
+    QVERIFY(on.selected().empty());
+
+    on.clickRow(on.parts(), on.side);
+    on.clickRow(on.parts(), on.top); // the lists change it
+    QCOMPARE(on.drawn(), QStringList{on.top});
     QVERIFY(sameCamera(on.view.camera(), camera));
 }
 

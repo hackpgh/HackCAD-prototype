@@ -78,6 +78,11 @@ public:
     virtual bool release(const QMouseEvent &) { return false; }
     /** A click that no layer took as a press, as with Alt, before it selects something in the model. True takes it. */
     virtual bool click(const QPointF &) { return false; }
+    /**
+     * Whether the layer shows something of the selection that a click or a box on no part of the model leaves selected, as a selected
+     * sketch (R-SKT-047 C8): the view then clears the selection only on another pick, Esc or the lists.
+     */
+    virtual bool keepsSelection() const { return false; }
     /** A key goes down or up, or asks whether it is a shortcut (QEvent::ShortcutOverride, which has to be accepted). True takes it. */
     virtual bool key(QKeyEvent &) { return false; }
     /** The keys go elsewhere from now on, so nobody will hear that one goes up. Every layer hears it. */
@@ -103,6 +108,8 @@ public:
     /** Gives the layers an event of the view before the view gets it; true when one of them took it. */
     bool take(QEvent &event);
     bool click(const QPointF &at);
+    /** Whether a shown layer keeps the selection from a click or a box on nothing (ViewLayer::keepsSelection()). */
+    bool keepsSelection() const;
     void hover(const std::optional<QPointF> &at);
     void draw(render::View &view, const ViewColours &colours);
 

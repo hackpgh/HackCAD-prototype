@@ -97,6 +97,10 @@ bool ViewLayers::click(const QPointF &at) {
     return anyOf([&](ViewLayer &layer) { return layer.isShown() && layer.click(at); });
 }
 
+bool ViewLayers::keepsSelection() const {
+    return anyOf([](ViewLayer &layer) { return layer.isShown() && layer.keepsSelection(); });
+}
+
 void ViewLayers::hover(const std::optional<QPointF> &at) {
     anyOf([&](ViewLayer &layer) {
         if (layer.isShown())

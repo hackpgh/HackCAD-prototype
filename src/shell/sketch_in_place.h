@@ -58,6 +58,8 @@ public:
     void hover(const std::optional<QPointF> &at) override;
     bool press(const QMouseEvent &event, bool twice) override;
     bool click(const QPointF &at) override;
+    /** A selected sketch stays selected on a click or a box on no part of the model, while no sketch is open (#257). */
+    bool keepsSelection() const override { return !m_open && !selectedSketches().empty(); }
 
     /** The drawn sketch whose drawing is under a point of the view (C10); empty for none. */
     QString drawingAt(const QPointF &at);
