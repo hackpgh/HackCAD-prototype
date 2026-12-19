@@ -22,12 +22,13 @@ constexpr auto NOTHING = ToolRegister::Nothing;
 constexpr auto FLAT = ToolRegister::FlatFace;
 constexpr auto FACE = ToolRegister::Face;
 constexpr auto EDGE = ToolRegister::Edge;
+constexpr auto ANYTHING = NOTHING | FACE | EDGE | ToolRegister::Vertex | ToolRegister::Body; ///< It starts whatever is selected.
 
 // The other names are searched for and never shown. A translation may have more or fewer of them.
 const Entry ENTRIES[] = {
     {"sketch", QT_TRANSLATE_NOOP("ToolWords", "Draw lines and shapes on a plane or a flat face"),
      QT_TRANSLATE_NOOP("ToolWords", "Draw on a plane"),
-     QT_TRANSLATE_NOOP("ToolWords", "draw, 2D, profile, outline"), Qt::Key_S, "tool-sketch", NOTHING | FACE},
+     QT_TRANSLATE_NOOP("ToolWords", "draw, 2D, profile, outline"), Qt::Key_S, "tool-sketch", ANYTHING}, // a selection it cannot use is dropped (R-SKT-051 C1)
     {"extrude", QT_TRANSLATE_NOOP("ToolWords", "Give a sketch or a flat face a height"),
      QT_TRANSLATE_NOOP("ToolWords", "Give a sketch height"),
      QT_TRANSLATE_NOOP("ToolWords", "push, pull, push-pull, pad, boss, thicken, raise"), Qt::Key_E, "tool-extrude", NOTHING | FLAT, {},
@@ -63,7 +64,7 @@ const Entry ENTRIES[] = {
     {"measure", QT_TRANSLATE_NOOP("ToolWords", "Read lengths, angles and distances"),
      QT_TRANSLATE_NOOP("ToolWords", "Measure lengths and angles"),
      QT_TRANSLATE_NOOP("ToolWords", "ruler, distance, length, calipers"), int(Qt::SHIFT) | int(Qt::Key_M), "",
-     NOTHING | FACE | EDGE | ToolRegister::Vertex | ToolRegister::Body}, // whatever is selected, it measures (R-VIEW-012 C1)
+     ANYTHING}, // whatever is selected, it measures (R-VIEW-012 C1)
     {"text", QT_TRANSLATE_NOOP("ToolWords", "Put letters on a face"),
      QT_TRANSLATE_NOOP("ToolWords", "Put letters on faces"),
      QT_TRANSLATE_NOOP("ToolWords", "letters, label, engrave, emboss, font")},

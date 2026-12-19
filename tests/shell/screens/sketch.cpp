@@ -163,6 +163,12 @@ void openSketch(Opened &opened, const QString &state) {
         return;
     auto window = std::make_unique<StartWindow>(project, *opened.settings);
     window->resize(1440, 900); // the view fits the sketch to its size
+    if (state == u"choosing a plane") { // the tool Sketch waits, with the plane buttons in the hint bar (E15)
+        window->show();
+        window->tools().start(u"sketch"_s);
+        opened.window = std::move(window);
+        return;
+    }
     window->frame().sketchMode().open(u"sketch-1"_s);
     if (!QTest::qWaitFor([&] { return !window->viewport().isMoving(); }))
         return;
@@ -185,7 +191,7 @@ const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"SCR-SKETCH-01"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{u"face lost"_s, u"with shapes"_s, u"small on screen"_s};
+    screen.states = QStringList{u"face lost"_s, u"with shapes"_s, u"small on screen"_s, u"choosing a plane"_s};
     screen.statePrefixes = QStringList{u"drawing"_s, u"changing"_s, u"projecting"_s};
     screen.pictureStates = QStringList{u"face lost"_s, u"with shapes"_s, u"drawing a rectangle"_s, u"drawing what cannot be"_s, u"drawing with a crossing"_s, u"changing a corner"_s, u"changing by an offset"_s, u"changing by a trim"_s, u"projecting a face"_s, u"projecting done"_s, u"projecting lost"_s};
     screen.open = openSketch;

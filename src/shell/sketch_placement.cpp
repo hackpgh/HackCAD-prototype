@@ -20,8 +20,6 @@
 
 namespace {
 
-constexpr double PLANE = 50; ///< From the middle of an origin plane to its sides, as the view draws them.
-
 /** The origin planes with their directions, as the core has them (R-SKT-005). */
 struct OriginPlane {
     const char *id;
@@ -110,10 +108,13 @@ QString SketchPlacement::partForNew() const {
 }
 
 void SketchPlacement::begin() {
-    m_picking = Picking::create;
     m_note.clear();
-    const auto &items = m_selection.items();
-    if (items.size() == 1 && items[0].kind == render::Kind::face) {
+    const auto items = m_selection.items();
+    const bool oneFace = items.size() == 1 && items[0].kind == render::Kind::face;
+    if (!oneFace)
+        m_selection.clear(); // nothing a sketch can lie on: it waits as with nothing selected (R-SKT-051 C1)
+    m_picking = Picking::create;
+    if (oneFace) {
         const auto &clicked = m_view.clicked();
         const auto point = clicked && clicked->item == items[0] ? std::optional(clicked->point) : pointOf(items[0]);
         if (point)
@@ -180,13 +181,14 @@ std::optional<SketchPlacement::Target> SketchPlacement::targetAt(const QPointF &
         return Target{std::move(hit), {}};
     std::optional<Target> found;
     double nearest = 0;
+    const double half = planeHalf();
     for (const auto &plane : ORIGIN_PLANES) {
         const auto point = render::meet(ray, plane.place);
         if (!point)
             continue;
         const auto on = plane.place.from(*point);
         const double depth = dot(*point - ray.from, ray.direction);
-        if (std::max(std::abs(on.x), std::abs(on.y)) > PLANE || (camera.perspective && depth <= 0) || (found && depth >= nearest))
+        if (std::max(std::abs(on.x), std::abs(on.y)) > half || (camera.perspective && depth <= 0) || (found && depth >= nearest))
             continue;
         nearest = depth;
         found = Target{{}, QLatin1String(plane.id)};
@@ -200,15 +202,36 @@ void SketchPlacement::hover(const std::optional<QPointF> &at) {
     const auto target = at ? targetAt(*at) : std::nullopt;
     if (target == m_target)
         return;
+    light(target);
+}
+
+void SketchPlacement::light(const std::optional<Target> &target) {
     m_target = target;
     m_lit.reset();
     if (m_target && !m_target->plane.isEmpty()) {
+        const double half = planeHalf();
         render::Drawing plane(originPlane(m_target->plane));
-        plane.rectangle({-PLANE, -PLANE}, {PLANE, PLANE});
+        plane.rectangle({-half, -half}, {half, half});
         m_lit = plane.body();
     }
     m_view.update();
 }
+
+QString SketchPlacement::litPlane() const { return m_target && !m_target->face ? m_target->plane : QString(); }
+
+void SketchPlacement::lightPlane(const QString &plane) {
+    if (m_picking != Picking::create || m_offer || litPlane() == plane)
+        return;
+    light(plane.isEmpty() ? std::nullopt : std::optional(Target{{}, plane}));
+}
+
+void SketchPlacement::choosePlane(const QString &plane) {
+    if (m_picking == Picking::create && !m_offer)
+        pick(Target{{}, plane});
+}
+
+/** The origin planes reach around the bodies, so that they can be clicked beside them (R-SKT-051 C5). */
+double SketchPlacement::planeHalf() const { return render::origin_plane_half(m_view.scene().bounds()); }
 
 bool SketchPlacement::click(const QPointF &at) {
     if (!isPicking())
@@ -347,6 +370,7 @@ void SketchPlacement::draw(render::View &view, const ViewColours &colours) {
     if (!isPicking() || m_offer)
         return;
     view.origin_planes = true;
+    view.plane_half = planeHalf();
     view.hovered.reset(); // only what a sketch can lie on is lit
     if (m_target && m_target->face)
         view.hovered = m_target->face->item;

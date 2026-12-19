@@ -94,6 +94,7 @@ struct View {
     std::optional<Item> hovered;
     std::vector<Item> selected;
     bool origin_planes = false;
+    double plane_half = 50;    ///< From the middle of each origin plane to its sides, in mm (origin_plane_half()).
     std::vector<Layer> layers; ///< Later ones over earlier ones.
     std::vector<Area> areas;
     std::vector<Label> labels; ///< Over the areas.
@@ -107,6 +108,12 @@ struct Problem {
 
 /** The box around the three origin planes, which are 100 mm wide. */
 inline constexpr Bounds ORIGIN_PLANES{{-50, -50, -50}, {50, 50, 50}};
+
+/**
+ * Half the side of the origin planes that reach around bodies with these bounds: 10 % of their largest extent beyond them on every
+ * side, and never less than the 100 mm planes of an empty project (R-SKT-051 C5).
+ */
+double origin_plane_half(const std::optional<Bounds> &bodies);
 
 /** Draws scenes on one graphics device. When that is lost, the next drawing starts it again. */
 class Renderer {

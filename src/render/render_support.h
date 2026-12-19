@@ -9,6 +9,7 @@
 
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <utility>
 #include <vector>
 
@@ -62,7 +63,7 @@ Dots corner_dots(const Scene &scene, const std::vector<Marked> &marked);
 /** The areas, then the labels, as rectangles. */
 std::vector<FlatData> flat_shapes(const View &view);
 
-/** The three origin planes: front (XZ), right (YZ) and top (XY). */
-const Body &origin_planes();
+/** The three origin planes, front (XZ), right (YZ) and top (XY), as squares with this half side; the last one is kept for the next picture. */
+std::shared_ptr<const Body> origin_planes(double half);
 
 } // namespace render

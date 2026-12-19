@@ -4,6 +4,7 @@
 #include "corners_panel.h"
 #include "mark_toggle.h"
 #include "model_tree.h"
+#include "plane_buttons.h"
 #include "timeline.h"
 #include "rule_list.h"
 #include "settings.h"
@@ -27,6 +28,8 @@ SketchPart::SketchPart(const ModeHost &host)
     host.addBar(m_bar);
     m_lostFace = new LostFaceBanner;
     host.aboveView.insertWidget(0, m_lostFace);
+    m_planes = new PlaneButtons; // after the sentence (SCR-SKETCH-01.E15)
+    host.hintRow.addWidget(m_planes);
     m_hidden = new HiddenMarks; // left of the filter (R-SKT-046 C6)
     host.hintRow.addWidget(m_hidden);
     m_marks = new MarkToggle(host.settings);
@@ -70,6 +73,14 @@ SketchPart::SketchPart(const ModeHost &host)
     connect(&m_mode->marks(), &SketchMarks::hiddenChanged, m_hidden, [this](int count) { // after the picture, not while it is drawn
         m_hidden->showCount(m_mode->sketch() ? count : 0);
     }, Qt::QueuedConnection);
+    connect(m_planes, &PlaneButtons::lit, this, [this](const QString &plane) {
+        if (auto *placement = m_mode->placement())
+            placement->lightPlane(plane);
+    });
+    connect(m_planes, &PlaneButtons::chosen, this, [this](const QString &plane) {
+        if (auto *placement = m_mode->placement())
+            placement->choosePlane(plane);
+    });
     connect(m_lostFace, &LostFaceBanner::pickWanted, m_mode, &SketchMode::pickFace);
     connect(&host.tree, &ModelTree::openWanted, this, open);
     connect(m_inPlace, &SketchInPlace::openWanted, this, open);
@@ -83,6 +94,7 @@ SketchPart::SketchPart(const ModeHost &host)
 SketchPart::~SketchPart() {
     delete m_bar.data(); // the window may be deleting them already
     delete m_lostFace.data();
+    delete m_planes.data();
     delete m_hidden.data();
     delete m_marks.data();
     delete m_style.data();
@@ -99,6 +111,8 @@ void SketchPart::refresh() {
     if (m_inPlace)
         m_inPlace->setSketchOpen(sketch.has_value());
     m_lostFace->setVisible(sketch && sketch->lostFace);
+    const auto *placement = m_mode->placement();
+    m_planes->setVisible(!sketch && placement && placement->isPicking() && !placement->isAttaching()); // only for a new sketch (I9)
     m_hidden->setVisible(sketch && m_hidden->count() > 0);
     m_marks->setVisible(sketch.has_value());
     m_style->setVisible(sketch.has_value());

@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <limits>
 #include <memory>
+#include <mutex>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -51,7 +53,7 @@ ViewData view_data(const Scene &scene, const View &view) {
     for (const auto &[id, body] : scene.bodies())
         boxes.push_back(body->bounds);
     if (view.origin_planes)
-        boxes.push_back(ORIGIN_PLANES);
+        boxes.push_back({{-view.plane_half, -view.plane_half, -view.plane_half}, {view.plane_half, view.plane_half, view.plane_half}});
     for (const Layer &layer : view.layers)
         boxes.push_back(layer.body->bounds);
     const auto [closest, farthest] = depths(view.camera, boxes);
@@ -131,22 +133,35 @@ std::vector<FlatData> flat_shapes(const View &view) {
     return flat;
 }
 
-/** The three origin planes: front (XZ), right (YZ) and top (XY). */
-const Body &origin_planes() {
-    static const std::unique_ptr<const Body> planes = [] {
-        constexpr float R = 50;
-        static_assert(R == ORIGIN_PLANES.high.x);
+double origin_plane_half(const std::optional<Bounds> &bodies) {
+    if (!bodies)
+        return ORIGIN_PLANES.high.x;
+    const Vec3 size = bodies->high - bodies->low;
+    const double farthest = std::max({std::abs(bodies->low.x), std::abs(bodies->low.y), std::abs(bodies->low.z), std::abs(bodies->high.x),
+                                      std::abs(bodies->high.y), std::abs(bodies->high.z)});
+    return std::max(ORIGIN_PLANES.high.x, farthest + 0.1 * std::max({size.x, size.y, size.z}));
+}
+
+std::shared_ptr<const Body> origin_planes(double half) {
+    static std::mutex guard; // pictures may be drawn on other threads
+    static std::shared_ptr<const Body> last; // the planes seldom change size, and the renderer keeps what it uploaded by its address
+    static double last_half = 0;
+    const std::lock_guard<std::mutex> lock(guard);
+    if (last && last_half == half)
+        return last;
+    last_half = half;
+    last = [R = static_cast<float>(half)] {
         std::vector<float> positions, normals, lines;
         std::vector<std::uint32_t> triangles, faces, starts{0}, edges;
         const auto add = [](std::vector<float> &to, const float (&p)[3]) { to.insert(to.end(), p, p + 3); };
         for (int axis = 0; axis < 3; ++axis) {
             float corners[4][3]{};
-            constexpr float SIDES[4][2] = {{-R, -R}, {R, -R}, {R, R}, {-R, R}};
+            const float sides[4][2] = {{-R, -R}, {R, -R}, {R, R}, {-R, R}};
             float normal[3]{};
             normal[axis] = 1;
             for (int i = 0; i < 4; ++i) {
-                corners[i][(axis + 1) % 3] = SIDES[i][0];
-                corners[i][(axis + 2) % 3] = SIDES[i][1];
+                corners[i][(axis + 1) % 3] = sides[i][0];
+                corners[i][(axis + 2) % 3] = sides[i][1];
             }
             const auto first = static_cast<std::uint32_t>(positions.size() / 3);
             for (int i = 0; i < 5; ++i) {
@@ -162,11 +177,11 @@ const Body &origin_planes() {
             starts.push_back(static_cast<std::uint32_t>(lines.size() / 3));
             edges.push_back(static_cast<std::uint32_t>(axis + 1));
         }
-        return std::make_unique<const Body>(hc_mesh{positions.size() / 3, positions.data(), normals.data(), faces.size(),
+        return std::make_shared<const Body>(hc_mesh{positions.size() / 3, positions.data(), normals.data(), faces.size(),
                                                     triangles.data(), faces.data(), edges.size(), starts.data(), edges.data(),
                                                     lines.data()});
     }();
-    return *planes;
+    return last;
 }
 
 } // namespace render

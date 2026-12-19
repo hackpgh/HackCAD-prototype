@@ -1,6 +1,7 @@
 // Attaching a sketch to a plane or a face in the 3D view, and the mode in which it is open (R-SKT-005 to R-SKT-007,
 // SCR-SKETCH-01, DLG-SKETCH-01, FL-SKETCH-01).
 #include "model.h"
+#include "plane_buttons.h"
 #include "sketch_bar.h"
 #include "sketch_mode.h"
 #include "theme.h"
@@ -8,12 +9,17 @@
 #include "viewport_fixture.h"
 #include "workspace_frame.h"
 
+#include <QEnterEvent>
 #include <QJsonDocument>
 #include <QLabel>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QToolButton>
 #include <QTreeWidget>
+
+#include <optional>
+#include <tuple>
+#include <vector>
 
 using namespace Qt::StringLiterals;
 
@@ -75,6 +81,9 @@ private slots:
     void startsOnAPlane();
     void startsOnAFace();
     void pointsAtWhatIsThere();
+    void startsWhateverIsSelected();
+    void planeButtons();
+    void planesReachAroundTheModel();
     void aLostFaceIsReplaced();
     void aNarrowFaceOffersPlanes();
     void aFaceTurnedAwaySaysSo();
@@ -149,13 +158,113 @@ void ViewportSketchTest::startsOnAFace() {
     on.press(Qt::Key_Return);
     QVERIFY(!on.mode().sketch());
 
-    // An edge is nothing to sketch on: the button says so, and the search starts it without the edge.
+    // An edge is nothing to sketch on: Sketch starts all the same, without the edge (R-SKT-051 C1).
     on.window.selection().set({edgeOf(on.project, "extrude-1", 40)});
-    QVERIFY(!on.window.tools().action(u"sketch"_s)->isEnabled());
-    QVERIFY(!on.window.tools().whyNot(u"sketch"_s).isEmpty());
+    QVERIFY(on.window.tools().action(u"sketch"_s)->isEnabled());
+    QVERIFY(on.window.tools().whyNot(u"sketch"_s).isEmpty());
     on.window.tools().start(u"sketch"_s);
     QVERIFY(on.mode().isPicking());
     QVERIFY(on.selected().empty());
+}
+
+// R-SKT-051 TC-1: whatever is selected after an extrude, Sketch starts; only a single flat face is kept to sketch on.
+void ViewportSketchTest::startsWhateverIsSelected() {
+    Sketching on(R"("width":508,"depth":254,"distance":19.05)"); // a board of 20 by 10 by 3/4 in
+    QVERIFY(runCommand(on.project, "set_type", R"({"type":"woodworking","basedOn":"woodworking","toolSets":[]})"));
+    auto &tools = on.window.tools();
+    const std::vector<std::vector<Item>> selections{{{"extrude-1", Kind::body, 0}}, {edgeOf(on.project, "extrude-1", 508)}, {}};
+    for (const auto &selection : selections) {
+        on.window.selection().set(selection);
+        QVERIFY(tools.action(u"sketch"_s)->isEnabled());
+        QVERIFY2(tools.whyNot(u"sketch"_s).isEmpty(), qPrintable(tools.whyNot(u"sketch"_s)));
+        tools.action(u"sketch"_s)->trigger(); // as the toolbar button does
+        QVERIFY(on.mode().isPicking());
+        QVERIFY(!on.mode().sketch());
+        QVERIFY(on.selected().empty());
+        QVERIFY2(on.hint().startsWith(u"Click a flat face or a plane"_s), qPrintable(on.hint()));
+        on.press(Qt::Key_Escape);
+        QVERIFY(!on.mode().isPicking());
+    }
+    on.look(StandardView::top, {254, 127, 19.05}, 400, false);
+    on.click(on.seen({254, 127, 19.05}));
+    QCOMPARE(on.selected().size(), std::size_t(1));
+    QCOMPARE(on.selected()[0].kind, Kind::face);
+    tools.action(u"sketch"_s)->trigger();
+    QVERIFY(on.mode().sketch());
+    QCOMPARE(on.mode().whereItLies(), u"On a face of Extrude 1"_s);
+}
+
+// R-SKT-051 TC-2: the planes are named in the hint bar while Sketch waits; pointing or focusing lights one, a click or Enter takes it.
+void ViewportSketchTest::planeButtons() {
+    Sketching on;
+    on.window.selection().clear();
+    QVERIFY(!on.shows(u"planeTop"_s));
+    on.press(Qt::Key_S);
+    QVERIFY(on.mode().isPicking());
+    auto *placement = on.mode().placement();
+    const auto button = [&](const char *name) { return on.window.findChild<QPushButton *>(QLatin1StringView(name)); };
+    for (const auto &[name, text, tip] : {std::tuple{"planeTop", u"Top (XY)"_s, u"Sketch on the Top plane (XY)"_s},
+                                          std::tuple{"planeFront", u"Front (XZ)"_s, u"Sketch on the Front plane (XZ)"_s},
+                                          std::tuple{"planeRight", u"Right (YZ)"_s, u"Sketch on the Right plane (YZ)"_s}}) {
+        QVERIFY2(on.shows(QLatin1StringView(name)), name);
+        QCOMPARE(button(name)->text(), text);
+        QCOMPARE(button(name)->toolTip(), tip);
+        QCOMPARE(button(name)->focusPolicy(), Qt::TabFocus);
+    }
+    QVERIFY(placement->litPlane().isEmpty());
+    QEnterEvent enter(QPointF(4, 4), QPointF(4, 4), button("planeFront")->mapToGlobal(QPointF(4, 4)));
+    QApplication::sendEvent(button("planeFront"), &enter);
+    QCOMPARE(placement->litPlane(), u"front"_s);
+    QEvent leave(QEvent::Leave);
+    QApplication::sendEvent(button("planeFront"), &leave);
+    QVERIFY(placement->litPlane().isEmpty());
+    button("planeRight")->setFocus(Qt::TabFocusReason);
+    QTRY_COMPARE(placement->litPlane(), u"right"_s);
+
+    QTest::mouseClick(button("planeFront"), Qt::LeftButton);
+    QVERIFY(on.mode().sketch());
+    QVERIFY(nearby(on.mode().sketch()->place.normal, {0, -1, 0}));
+    QCOMPARE(on.mode().whereItLies(), u"On the Front plane"_s);
+    QVERIFY(!on.shows(u"planeFront"_s));
+    on.mode().finish();
+    QVERIFY(!on.mode().sketch());
+
+    on.press(Qt::Key_S);
+    QVERIFY(on.shows(u"planeTop"_s));
+    button("planeTop")->setFocus(Qt::TabFocusReason);
+    QTRY_COMPARE(placement->litPlane(), u"top"_s);
+    QTest::keyClick(button("planeTop"), Qt::Key_Return);
+    QVERIFY(on.mode().sketch());
+    QVERIFY(nearby(on.mode().sketch()->place.normal, {0, 0, 1}));
+    QVERIFY(!on.shows(u"planeTop"_s));
+}
+
+// R-SKT-051 TC-3: the planes reach 10 % of the model beyond it, so they can be clicked beside a board; 100 mm across without bodies.
+void ViewportSketchTest::planesReachAroundTheModel() {
+    QCOMPARE(render::origin_plane_half(std::nullopt), 50.0);
+    QCOMPARE(render::origin_plane_half(render::Bounds{{0, 0, 0}, {508, 254, 19.05}}), 558.8);
+    QCOMPARE(render::origin_plane_half(render::Bounds{{-5, -5, 0}, {5, 5, 2}}), 50.0);
+    {
+        Sketching on(R"("width":508,"depth":254,"distance":19.05)");
+        QVERIFY(runCommand(on.project, "set_type", R"({"type":"woodworking","basedOn":"woodworking","toolSets":[]})"));
+        on.look(StandardView::top, {254, 127, 0}, 1400, false);
+        on.press(Qt::Key_S);
+        auto *placement = on.mode().placement();
+        QVERIFY(placement->targetAt(on.seen({550, -550, 0}))); // inside the corner of the planes
+        QVERIFY(!placement->targetAt(on.seen({570, -570, 0})));
+        on.click(on.seen({254, 254 + 50.8, 0})); // 2 in beyond the far end of the board
+        QVERIFY(on.mode().sketch());
+        QCOMPARE(on.mode().whereItLies(), u"On the Top plane"_s);
+    }
+    Sketching empty("");
+    empty.look(StandardView::top, {}, 300, false);
+    empty.press(Qt::Key_S);
+    auto *placement = empty.mode().placement();
+    QVERIFY(placement->targetAt(empty.seen({45, 45, 0})));
+    QVERIFY(!placement->targetAt(empty.seen({55, 55, 0})));
+    empty.click(empty.seen({20, -20, 0}));
+    QVERIFY(empty.mode().sketch());
+    QCOMPARE(empty.mode().whereItLies(), u"On the Top plane"_s);
 }
 
 // While it asks, a click takes what is nearest, and one beside everything explains what is needed.

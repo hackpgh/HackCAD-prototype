@@ -23,12 +23,12 @@ void Renderer::Inside::Pen::faces() const {
 }
 
 void Renderer::Inside::Pen::edges() const {
-    static const std::shared_ptr<const Body> planes(&origin_planes(), [](const Body *) {});
     pass.SetPipeline(in.lines);
     use(EDGE);
     for (const auto &[id, body] : scene.bodies())
         segments(in.upload(body), all_segments(*body));
     if (view.origin_planes) {
+        const auto planes = origin_planes(view.plane_half);
         use(PLANE_EDGE);
         segments(in.upload(planes), all_segments(*planes));
         pass.SetPipeline(in.glass);

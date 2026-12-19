@@ -173,7 +173,7 @@ void ToolBarTest::toolsFollowTheSelection() {
     app.window.selection().set({edgeOf(app.project, "extrude-1", 40)});
     QVERIFY(all().contains(u"Fillet and chamfer"_s));
     QVERIFY(all().contains(u"Test tool"_s));
-    QVERIFY(!all().contains(u"Sketch"_s));
+    QVERIFY(all().contains(u"Sketch"_s)); // it starts whatever is selected and drops the edge (R-SKT-051 C1)
     QVERIFY(tools.action(u"test"_s)->isEnabled());
     app.window.selection().clear();
     QCOMPARE(all(), starting);

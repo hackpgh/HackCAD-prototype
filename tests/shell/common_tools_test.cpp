@@ -77,6 +77,14 @@ void CommonToolsTest::commonToolsFirst() {
             QVERIFY2(!common.contains(tool) && own.count(tool) == 1, qPrintable(type + u' ' + tool));
         QVERIFY2(app.more().isEmpty(), qPrintable(type + u": "_s + app.more().join(u", "_s)));
         QCOMPARE(app.shown(), app.names(all));
+        // Every common tool is built and can be used from its button, Revolve, Sweep and Loft too (#30).
+        for (const auto &tool : common) {
+            const auto *action = app.tools.action(tool);
+            const auto buttons = app.strip()->findChildren<QToolButton *>();
+            const auto button = std::ranges::find_if(buttons, [action](const QToolButton *one) { return one->defaultAction() == action; });
+            QVERIFY2(app.tools.isBuilt(tool) && action->isEnabled(), qPrintable(type + u' ' + tool + u' ' + app.tools.whyNot(tool)));
+            QVERIFY2(button != buttons.cend() && (*button)->isEnabled(), qPrintable(type + u' ' + tool));
+        }
 
         // With a face selected only the tools that can use it, the common ones still first.
         QVERIFY(addBlock(app.project, 1));

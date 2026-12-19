@@ -39,6 +39,8 @@ public:
     const std::optional<SketchState> &sketch() const { return m_sketch; }
     /** Whether the next click in the view says where a sketch lies. */
     bool isPicking() const { return m_placement && m_placement->isPicking(); }
+    /** What asks where a new sketch lies; null once the view is gone. */
+    SketchPlacement *placement() const { return m_placement; }
     /** What the hint bar says now; empty when neither of both is going on. */
     QString hint() const;
     /** Whether the hint is for everybody, as it says how to go on or what is wrong. */

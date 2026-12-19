@@ -14,6 +14,7 @@ class CornersPanel;
 class LostFaceBanner;
 class HiddenMarks;
 class MarkToggle;
+class PlaneButtons;
 class StyleToggle;
 class RuleList;
 class SketchBar;
@@ -57,6 +58,7 @@ private:
     SketchMode *m_mode;
     QPointer<SketchBar> m_bar;
     QPointer<LostFaceBanner> m_lostFace;
+    QPointer<PlaneButtons> m_planes; ///< The origin planes while a new sketch waits for one, SCR-SKETCH-01.E15.
     QPointer<HiddenMarks> m_hidden;
     QPointer<MarkToggle> m_marks;
     QPointer<StyleToggle> m_style;

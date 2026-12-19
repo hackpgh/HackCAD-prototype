@@ -59,7 +59,14 @@ public:
     /** What is under a place: a face of the model, or else the nearest origin plane. */
     std::optional<Target> targetAt(const QPointF &at) const;
 
-    /** The tool Sketch starts: on the selected face, or it asks for one. */
+    /** The origin plane that is lit, by the pointer or a button; empty when none is. */
+    QString litPlane() const;
+    /** Lights an origin plane while a new sketch waits, as if the pointer were on it; an empty id lights none (R-SKT-051 C3). */
+    void lightPlane(const QString &plane);
+    /** Makes the new sketch on an origin plane, as a click on it does (R-SKT-051 C4). */
+    void choosePlane(const QString &plane);
+
+    /** The tool Sketch starts: on the selected face, or else it drops the selection and asks for one. */
     void begin();
     /** The tool Sketch ends without a sketch. */
     void end();
@@ -89,6 +96,8 @@ private:
     enum class Picking { nothing, create, attach };
 
     void pick(const Target &target);
+    void light(const std::optional<Target> &target);
+    double planeHalf() const;
     void take(const render::Hit &face);
     void create(const QJsonObject &attachment, const QJsonObject &onto, const std::optional<render::Vec3> &at = {});
     void attach(const QJsonObject &attachment);
