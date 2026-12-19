@@ -384,7 +384,7 @@ R-SKT-048 | requirements | active | 0.12.1 r1 | REQ.SKT | Bodies can be hidden w
 R-SKT-049 | requirements | active | 0.14.7 r1 | REQ.SKT | The Dimension tool never places a size twice
 R-SKT-050 | requirements | active | 0.13.0 r0 | REQ.SKT | A hovered rule stands out from the rest of the sketch
 R-SKT-051 | requirements | active | 0.13.0 r0 | REQ.SKT | Sketch on an origin plane without selecting one first
-R-SKT-052 | requirements | active | 0.18.0 r0 | REQ.SKT | A polygon keeps its number of sides and width
+R-SKT-052 | requirements | active | 0.19.3 r1 | REQ.SKT | A polygon keeps its number of sides and width
 R-SKT-053 | requirements | active | 0.18.0 r0 | REQ.SKT | The value fields show that they take typing
 R-TYPE-001 | requirements | active | 0.13.0 r2 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones

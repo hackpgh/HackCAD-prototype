@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.18.0
+spec_version: 0.19.3
 status: draft
 updated: 2026-12-19
 page_id: REQ.SKT
@@ -1151,6 +1151,8 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 **Rationale.** Testers found the number of sides hard to set while drawing and could not change it afterwards without drawing again (SRC-41). Until now the core made a polygon from a construction circle, lines and rules, and kept no count (Draft::polygon), so C1 adds a record of it. C9 lets polygons in existing projects be found from their shape.
 
+**As built (#265).** The polygon's record is kept in the sketch beside its lines (`polygons`: construction circle and count); a recognised polygon from before C1 gets one on its first change. Width is the diameter rule on the construction circle when there is one, and otherwise the circle as drawn. A polygon whose corners are rounded or chamfered keeps its count until its corners are set to Sharp in the Corners panel, which the refusal says. TC-2 has a length on its seventh side, not a second horizontal rule: sides 1 and 7 of an octagon are perpendicular, so two horizontal rules would fight.
+
 **Verification.** Qt Test on an open sketch, reading the entities and rules of the core.
 
 ---
@@ -1169,7 +1171,8 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
-| 0.18.0 | 2026-12-19 | SRC-41 (#269): rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038 C6 TC-2); polygon keeps sides and width (R-SKT-052); fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways two-finger drag and wheel pan, hint (R-VIEW-002 C3 C10 C12 C13 C16-C18, TC-2 TC-5 TC-6 TC-8 TC-9); Shift+drag box, provisional (R-VIEW-003 C6 TC-3, R-SKT-047 C8 TC-9); SRC-41 (#269): keep TC-2 (filters), the rename test is TC-5; TC-4 opens with Enter; New R-SKT-053: The value fields show that they take typing; New R-SKT-052: A polygon keeps its number of sides and width |
+| 0.19.3 | 2026-12-19 | as built (#265): TC-2 has a length on the seventh side, as two horizontal rules on sides 1 and 7 of an octagon fight; the prose says where the record is kept, what Width reads, and that rounded corners block a new count |
+| 0.18.0 | 2026-12-19 | SRC-41 (#269): rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038 C6 TC-2); polygon keeps sides and width (R-SKT-052); fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways two-finger drag and wheel pan, hint (R-VIEW-002 C3 C10 C12 C13 C16-C18, TC-2 TC-5 TC-6 TC-8 TC-9); Shift+drag box, provisional (R-VIEW-003 C6 TC-3, R-SKT-047 C8 TC-9); SRC-41 (#269): keep TC-2 (filters), the rename test is TC-5; TC-4 opens with Enter; New R-SKT-053: The value fields show that they take typing |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.17.0 | 2026-12-18 | as built (#256): leaving a sketch by Finish sketch, Esc or another workspace selects that sketch alone, marked in both lists and drawn in place; listing the sketches again does not change the selection (C13); TC-10 |
@@ -1204,6 +1207,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.18.0 | 2026-12-19 | SRC-41 (#269): rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038 C6 TC-2); polygon keeps sides and width (R-SKT-052); fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways two-finger drag and wheel pan, hint (R-VIEW-002 C3 C10 C12 C13 C16-C18, TC-2 TC-5 TC-6 TC-8 TC-9); Shift+drag box, provisional (R-VIEW-003 C6 TC-3, R-SKT-047 C8 TC-9); SRC-41 (#269): keep TC-2 (filters), the rename test is TC-5; TC-4 opens with Enter; New R-SKT-053: The value fields show that they take typing |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.17.0 | 2026-12-18 | as built (#256): leaving a sketch by Finish sketch, Esc or another workspace selects that sketch alone, marked in both lists and drawn in place; listing the sketches again does not change the selection (C13); TC-10 |

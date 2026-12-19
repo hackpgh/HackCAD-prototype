@@ -72,7 +72,7 @@ starts from the typed value, else from the one the pointer gives, keeps it withi
 | Circle | Centre, on it | Diameter | One circle |
 | Rectangle | Two corners, or centre and corner | Width, height | Four joined lines, two horizontal, two vertical; with a centre point and a symmetric rule when centred |
 | Slot | Two centres, the width | Length over all, width | Two lines, two arcs, a construction centre line, both dimensions |
-| Polygon | Centre, corner | Corner to corner, sides | 3 to 64 equal lines on a construction circle |
+| Polygon | Centre, corner | Corner to corner, sides | 3 to 64 equal lines on a construction circle, and a record of the polygon; its sides and width change afterwards in the right panel ([A polygon after it is drawn](polygons.md)) |
 | Ellipse | Centre, end of one axis, the other | Both full axes | One ellipse; the longer axis is the long one, whichever came first |
 | Spline | Point after point | None | One spline and a `point` entity for each of its points; a double-click or Enter ends it, a click on its first point closes it |
 

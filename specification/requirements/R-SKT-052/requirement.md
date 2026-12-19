@@ -2,8 +2,8 @@
 id: R-SKT-052
 title: A polygon keeps its number of sides and width
 status: active
-version: 0.18.0
-rev: 0
+version: 0.19.3
+rev: 1
 page: REQ.SKT
 slot: reqs
 order: 52
@@ -11,7 +11,8 @@ source: [F-SKT-2.C6, F-SKT-2.AC8, SRC-41]
 constrained_by: [A-DOC-1, A-UI-1]
 requires: [R-SKT-009, R-SKT-017, R-APP-029]
 design: [SCR-SKETCH-02.E8, SCR-SKETCH-02.S5, SCR-SKETCH-02.S6, SCR-SKETCH-02.I4, SCR-SKETCH-01.I20]
-hash: 111645d1cde1
+hash: c7540bc9a4a5
+refs: [A-DOC-1, A-UI-1]
 ---
 
 C1: A-DOC-1 MUST keep with each polygon drawn by the Polygon tool its number of sides, its centre point, its construction circle and its lines, so that they are found again as one polygon after the project is saved and opened.

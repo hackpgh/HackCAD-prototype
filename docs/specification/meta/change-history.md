@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.19.3 | 2026-12-19 | `REQ.SKT` | As built (#265): R-SKT-052 TC-2 holds a length on the octagon's seventh side; the prose says where a polygon's record is kept, what Width reads, and that rounded corners block a new count |
 | 0.19.2 | 2026-12-19 | `REQ.APP` | as built (#264): the Name field of Properties (R-APP-029) and C8 of R-APP-028 |
 | 0.19.1 | 2026-12-19 | `REQ.APP` | as built (#269): R-APP-028 C7, no command for the same name |
 | 0.19.0 | 2026-12-19 | `REQ.VIEW` | SRC-42: a chosen step comes to the middle of the 3D view (R-VIEW-017), on demand with Shift+F, Zoom to fit on a step and a setting (R-VIEW-018); choosing a step ends the first framing (R-VIEW-002 C9) |
