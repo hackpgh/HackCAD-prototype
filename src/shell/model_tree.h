@@ -53,6 +53,8 @@ signals:
     void partChosen(const QString &part);
     /** chosenPart() changed. */
     void chosenChanged();
+    /** Rows of steps of a part were selected here, or none for the part's own row (R-VIEW-017 C1, C3). */
+    void stepsChosen(const QString &part, const QStringList &steps);
 
 protected:
     void changeEvent(QEvent *event) override;

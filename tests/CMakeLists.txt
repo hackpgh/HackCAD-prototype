@@ -179,6 +179,9 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(viewport_camera_test shell/graphics.h shell/viewport_fixture.h shell/viewport_camera_test.cpp)
     target_link_libraries(viewport_camera_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_camera_test)
+    add_executable(viewport_step_framing_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/viewport_step_framing_test.cpp)
+    target_link_libraries(viewport_step_framing_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_step_framing_test)
     add_executable(viewport_pick_test shell/graphics.h shell/viewport_fixture.h shell/viewport_pick_test.cpp)
     target_link_libraries(viewport_pick_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_pick_test)
@@ -386,7 +389,7 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_set_shell_environment(shell.viewport_window_test "QT_QPA_PLATFORM=${platform}")
     add_test(NAME shell.viewport_label_test_in_window COMMAND viewport_label_test)
     hackcad_set_shell_environment(shell.viewport_label_test_in_window "QT_QPA_PLATFORM=${platform}")
-    set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
+    set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test shell.viewport_step_framing_test
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_typing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
         shell.viewport_rule_hover_test shell.viewport_rule_hover_test_at_200_percent

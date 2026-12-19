@@ -293,6 +293,12 @@ void ModelTree::select(const QTreeWidget &list) {
         m_chosenPart = chosen;
         emit chosenChanged();
     }
+    QStringList steps;
+    const bool part = &list == m_tree && std::ranges::any_of(rows, [](const QTreeWidgetItem *row) { return !row->parent(); });
+    for (const auto *row : rows)
+        steps << row->data(0, FEATURE).toString();
+    if (!rows.isEmpty())
+        emit stepsChosen(rows.front()->data(0, PART).toString(), part ? QStringList() : steps);
 }
 
 /** Enter opens the sketch of the current row (C9); F2 renames the row (C1). True when the key did that. */

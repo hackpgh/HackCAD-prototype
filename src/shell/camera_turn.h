@@ -11,6 +11,7 @@
 
 #include <functional>
 #include <optional>
+#include <utility>
 
 /**
  * Moves a camera to other views in steps, or at once when the system asks for less motion. It also sees to it that only the axis
@@ -27,6 +28,8 @@ public:
 
     /** Whether the system asks for less motion. */
     static bool systemWantsNoMotion();
+    /** Asks this instead whether less motion is wanted; for tests. */
+    void setWantsNoMotion(std::function<bool()> wants) { m_wantsNoMotion = std::move(wants); }
 
     /** Whether the camera is on its way. */
     bool isRunning() const { return m_steps.state() == QAbstractAnimation::Running; }

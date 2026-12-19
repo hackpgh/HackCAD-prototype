@@ -1,6 +1,7 @@
 #include "step_views.h"
 
 #include "floating_card.h"
+#include "model_tree.h"
 #include "interface_scale.h"
 #include "screen_part.h"
 #include "settings.h"
@@ -19,7 +20,7 @@
 
 StepViews::StepViews(const ModeHost &host)
     : m_settings(host.settings), m_timeline(host.timeline), m_viewport(host.viewport), m_pictures(host.project),
-      m_split(host, m_pictures), m_splitAction(new QAction(tr("Split view"), this)) {
+      m_split(host, m_pictures), m_framing(host.project, host.viewport, m_pictures), m_splitAction(new QAction(tr("Split view"), this)) {
     setParent(&host.owner);
     m_splitAction->setObjectName(QStringLiteral("viewSplit"));
     m_splitAction->setShortcut(QKeySequence(Qt::Key_V));
@@ -38,6 +39,8 @@ StepViews::StepViews(const ModeHost &host)
 
     connect(&m_timeline, &Timeline::partShown, &m_pictures, &StepPictures::showPart);
     connect(&m_timeline, &Timeline::stepHovered, this, &StepViews::hovered);
+    connect(&m_timeline, &Timeline::stepsChosen, &m_framing, &StepFraming::bring);
+    connect(&host.tree, &ModelTree::stepsChosen, &m_framing, [this](const QString &part, const QStringList &steps) { m_framing.bring(part, steps, false); });
     connect(&m_timeline, &Timeline::picturesWanted, &m_settings, &Settings::setShowsPictures);
     connect(&m_settings, &Settings::picturesChanged, this, &StepViews::followSetting);
     connect(&m_split, &SplitView::openChanged, this, [this] {

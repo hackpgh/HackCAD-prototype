@@ -370,6 +370,8 @@ void Timeline::choose(const QString &step) {
     showSelection(); // a second click unchecks the button but changes no selection
     if (const auto *part = shownPart(); part && m_order.indexOf(step) + 1 != part->marker)
         rollBackTo(step);
+    else
+        emit stepsChosen(m_part, {step}, false);
 }
 
 void Timeline::rollBackTo(const QString &step) {
@@ -377,12 +379,14 @@ void Timeline::rollBackTo(const QString &step) {
     const auto *part = shownPart();
     if (!part || at < 0)
         return;
-    run(QStringLiteral("roll_back"), {{u"part"_s, m_part}, {u"at"_s, at + 1 == part->steps.size() ? u"end"_s : step}});
+    const QString chosen = step; // the steps are read again meanwhile
+    const bool rolled = run(QStringLiteral("roll_back"), {{u"part"_s, m_part}, {u"at"_s, at + 1 == part->steps.size() ? u"end"_s : step}});
+    emit stepsChosen(m_part, {chosen}, rolled);
 }
 
 void Timeline::rollToEnd() {
-    if (isRolledBack())
-        run(QStringLiteral("roll_back"), {{u"part"_s, m_part}, {u"at"_s, u"end"_s}});
+    if (isRolledBack() && run(QStringLiteral("roll_back"), {{u"part"_s, m_part}, {u"at"_s, u"end"_s}}))
+        emit stepsChosen(m_part, {}, true);
 }
 
 /** A double-click or Enter: opens a sketch, or the panel of another step. */
@@ -550,8 +554,10 @@ void Timeline::drop() {
     if (!part || landing < 0)
         return;
     if (dragged == u"bar") {
-        if (landing != part->marker)
-            run(QStringLiteral("roll_back"), {{u"part"_s, m_part}, {u"at"_s, landing == 0 ? u"start"_s : landing == m_order.size() ? u"end"_s : m_order[landing - 1]}});
+        const auto after = landing > 0 ? m_order[landing - 1] : QString(); // the step that the bar now stands after
+        const auto at = landing == 0 ? u"start"_s : landing == m_order.size() ? u"end"_s : after;
+        if (landing != part->marker && run(QStringLiteral("roll_back"), {{u"part"_s, m_part}, {u"at"_s, at}}) && landing > 0)
+            emit stepsChosen(m_part, {after}, true);
         return;
     }
     const auto from = m_order.indexOf(dragged);
@@ -576,7 +582,7 @@ void Timeline::stopDragging() {
         emit hintChanged();
 }
 
-/** The keys of a step (A1): Left and Right go to the next step, Ctrl/Cmd with them moves it, Enter opens it, Space switches it off or on. */
+/** The keys of a step (A1): Left and Right go to the next step and choose it, Ctrl/Cmd with them moves it, Enter opens it, Space switches it off or on. */
 bool Timeline::key(TimelineStep &button, const QKeyEvent &event) {
     const auto id = button.objectName().mid(int(qstrlen("step-")));
     const auto at = m_order.indexOf(id);
@@ -598,8 +604,13 @@ bool Timeline::key(TimelineStep &button, const QKeyEvent &event) {
             run(QStringLiteral("move_steps"), args);
             if (auto *again = m_buttons.value(id))
                 again->setFocus();
-        } else if (auto *next = m_buttons.value(m_order[to])) {
-            next->setFocus();
+        } else {
+            const QString chosen = m_order[to];
+            choose(chosen); // which rolls back and brings it into view (R-VIEW-017 C1); the buttons may be new then
+            if (auto *again = m_buttons.value(chosen)) {
+                again->show(); // the layout would show a new one only later, and a hidden button takes no focus
+                again->setFocus();
+            }
         }
         return true;
     }

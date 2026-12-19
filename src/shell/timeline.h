@@ -129,6 +129,11 @@ signals:
     void editWanted(const QString &step);
     /** A step of this part was chosen here. */
     void partChosen(const QString &part);
+    /**
+     * Steps of a part became the chosen ones, or none for the finished part after Roll to end (R-VIEW-017 C1); `afterRebuild` when
+     * a rollback was started for them.
+     */
+    void stepsChosen(const QString &part, const QStringList &steps, bool afterRebuild);
     /** The steps of this part are shown, again or for the first time. */
     void partShown(const QString &part);
     /** hint() or isDragging() is different. */

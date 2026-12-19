@@ -5,6 +5,7 @@
 #pragma once
 
 #include "split_view.h"
+#include "step_framing.h"
 #include "step_pictures.h"
 #include "workspace_mode.h"
 
@@ -37,6 +38,8 @@ public:
 
     StepPictures &pictures() { return m_pictures; }
     SplitView &split() { return m_split; }
+    /** What brings a chosen step into view (R-VIEW-017). */
+    StepFraming &framing() { return m_framing; }
     /** The hover preview; null before it is first shown. */
     QWidget *preview() const;
     /** The step whose preview shows; empty when none does. */
@@ -65,6 +68,7 @@ private:
     Viewport &m_viewport;
     StepPictures m_pictures;
     SplitView m_split;
+    StepFraming m_framing;
     QAction *m_splitAction;
     QPointer<FloatingCard> m_card;
     QLabel *m_picture = nullptr, *m_place = nullptr, *m_value = nullptr;

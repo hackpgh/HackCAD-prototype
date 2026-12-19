@@ -21,6 +21,7 @@
 #include <QPointer>
 #include <QWidget>
 
+#include <functional>
 #include <optional>
 #include <utility>
 
@@ -103,6 +104,8 @@ public:
     void goTo(const Place &place);
     /** Whether the view is still turning. */
     bool isMoving() const { return m_turn.isRunning(); }
+    /** Asks this instead of the system whether less motion is wanted; for tests. */
+    void setWantsNoMotion(std::function<bool()> wants) { m_turn.setWantsNoMotion(std::move(wants)); }
     /** What the pointer is on. */
     const std::optional<render::Item> &hovered() const { return m_hovered; }
     /** What was clicked last, with the point of it; nothing after the bodies have changed. */

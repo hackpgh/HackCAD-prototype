@@ -629,6 +629,15 @@ void ViewportCameraTest::fitsUntilTheMemberMoves() {
     const auto moved = view.camera();
     QVERIFY(runCommand(opened.project, "edit_extrude", R"({"feature":"extrude-1","width":40})"));
     QCOMPARE(view.camera(), moved);
+
+    // A step chosen in the history bar is moving the camera too (C9)
+    Opened other;
+    QTRY_VERIFY(other.window.findChild<QAbstractButton *>(QStringLiteral("step-extrude-1")));
+    QTest::mouseClick(other.window.findChild<QAbstractButton *>(QStringLiteral("step-extrude-1")), Qt::LeftButton);
+    QTRY_VERIFY(!other.view.isMoving());
+    const auto chosen = other.view.camera();
+    QVERIFY(runCommand(other.project, "edit_extrude", R"({"feature":"extrude-1","width":400})"));
+    QCOMPARE(other.view.camera(), chosen);
 }
 
 
