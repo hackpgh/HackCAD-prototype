@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.8.0 | 2026-12-18 | `FEAT.SKT` | A selected sketch stays selected and shown on a click on empty space or on anything that is not a part; only another pick, Shift+click, Esc or the sketch lists end it (SRC-40, #257). (F-SKT-1 AC10) |
 | 0.7.1 | 2026-12-18 | `FEAT.FEAT` | as built (#254): Revolve takes the axes of the origin and of the sketch |
 | 0.7.0 | 2026-12-18 | `FEAT.TYPE` | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths), not common to every type; Shell stays with 3D print |
 | 0.6.0 | 2026-12-18 | `FEAT.SKT`, `FEAT.TYPE`, `FEAT.VIEW` | SRC-38: no second size where the sketch has one, a click on a drawn sketch keeps it selected, a hovered rule stands out, a ground grid in the 3D view, common tools in every type, sketch on a base plane without a selection (#239-#244) |

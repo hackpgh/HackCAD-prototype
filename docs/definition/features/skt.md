@@ -1,6 +1,6 @@
 ---
 title: "Features: Sketching"
-def_version: 0.6.0
+def_version: 0.8.0
 status: draft
 updated: 2026-12-18
 page_id: FEAT.SKT
@@ -18,7 +18,7 @@ page_id: FEAT.SKT
 
 When a face is too small to draw on or faces away, HackCAD offers a plane through it instead. A curved face offers a tangent plane at the point you picked, or a projected sketch.
 
-Select a finished sketch, in the model tree or the Sketches tab, and the 3D view shows where it lies: its plane around its shapes, its shapes, and which way an extrude from it would go. You can see where the next step will happen before you choose it. Clicking the sketch where it is drawn keeps it selected, as clicking any other thing in the view does.
+Select a finished sketch, in the model tree or the Sketches tab, and the 3D view shows where it lies: its plane around its shapes, its shapes, and which way an extrude from it would go. You can see where the next step will happen before you choose it. Clicking the sketch where it is drawn keeps it selected, as clicking any other thing in the view does. A click or a box on empty space beside it keeps it too, so that a stray click does not lose it; pick something else, press Esc or Shift+click it to let it go.
 
 While drawing, the solid model can be hidden with one click and shown again with the next. The model still follows every change you make in the sketch, so it is up to date when it comes back.
 
@@ -312,6 +312,7 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.0 | 2026-12-18 | SRC-40 (#257): a click or a box beside a selected sketch, on anything that is not a part, keeps it selected and shown; only another pick, Shift+click, Esc or the lists end it (AC10) |
 | 0.6.0 | 2026-12-18 | SRC-38 (#240): clicking a sketch where the view shows it keeps it selected (AC10); SRC-38 (#244): an origin plane is offered by name when nothing, or a body, is selected (AC9); SRC-38 (#239): never a second size where the sketch has one or its other sizes give it (C8, AC10, AC11, N3); SRC-38 (#241): a hovered rule's geometry stands out at a glance, in every theme and without colour (AC8) |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.5.0 | 2026-12-17 | SRC-37 (#228 #229 #230): marks give way when the sketch is small on screen; a selected sketch shows where it lies; bodies can be hidden while sketching |
@@ -319,6 +320,7 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 | 0.4.5 | 2026-12-16 | F-SKT-5 C5: only the 3 s bar, no claim about the window while it waits (#178) |
 | 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.6.0 | 2026-12-18 | SRC-38 (#240): clicking a sketch where the view shows it keeps it selected (AC10); SRC-38 (#244): an origin plane is offered by name when nothing, or a body, is selected (AC9); SRC-38 (#239): never a second size where the sketch has one or its other sizes give it (C8, AC10, AC11, N3); SRC-38 (#241): a hovered rule's geometry stands out at a glance, in every theme and without colour (AC8) |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.5.0 | 2026-12-17 | SRC-37 (#228 #229 #230): marks give way when the sketch is small on screen; a selected sketch shows where it lies; bodies can be hidden while sketching |
 | 0.4.6 | 2026-12-17 | definition audit: F-SKT-5 AC5 and AC8 as built (first way at once, others beside; slowest clash 4.7 s), F-APP-5 AC5 at wide letters, F-APP-2 AC4 measured (#221) |

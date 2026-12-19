@@ -338,7 +338,11 @@ a body, so a face, edge or vertex seen through it is still selected. Of two rect
 
 - `hover()` keeps the sketch under the pointer; `draw()` then draws its curves 3 units wide in the hover colour and lights nothing of the model.
 - `press()` notes whether Shift is held; `click()` then sets the selection to that sketch alone, or with Shift takes it out (`Selection::toggle()`),
-  and the view does not clear it. A click beside the drawing still goes to the model or clears the selection.
+  and the view does not clear it. A click beside the drawing goes to the model: on a part it
+  selects that, as any pick does.
+- A selected sketch is kept on a click where no part is (#257, SRC-40): a layer may answer `keepsSelection()`, and `SketchInPlace` does while no
+  sketch is open and one is selected; `ViewLayers::keepsSelection()` asks the shown layers, and `Viewport::mouseReleaseEvent()` then does not
+  clear the selection on a click, plain or with Shift, that picks nothing. Esc, another pick, Shift+click on the drawing and the lists still change it.
 - A double-click (`press()` with `twice`) takes the press and emits `openWanted()`, on the next turn of the event loop; `SketchPart` opens the sketch as for the model tree.
 
 ## Selecting
