@@ -2,8 +2,8 @@
 id: R-SKT-037
 title: Pick a part's named features to project
 status: active
-version: 0.10.37
-rev: 1
+version: 0.17.2
+rev: 2
 page: REQ.SKT
 slot: reqs
 order: 37
@@ -11,7 +11,7 @@ source: [F-SKT-6.C3, F-SKT-6.AC3]
 constrained_by: [A-DOC-1, A-LIB-1, A-UI-1]
 requires: [R-SKT-026]
 design: [DLG-SKETCH-04]
-hash: c087adea823d
+hash: f1e3842c40d1
 pins: [specification@0.10.28]
 refs: [A-DOC-1, A-LIB-1, A-UI-1]
 ---

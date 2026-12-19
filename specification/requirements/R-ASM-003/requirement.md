@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-ASM-1]
 design: [SCR-ASM-01.E4, SCR-ASM-01.S2]
 requires: [R-ASM-002]
 hash: a7678419d8bd
-pins: [specification@0.10.15]
+pins: [specification@0.17.2]
 ---
 
 C1: A-REND-1 MUST draw all instances of the same source and size from one mesh in memory.

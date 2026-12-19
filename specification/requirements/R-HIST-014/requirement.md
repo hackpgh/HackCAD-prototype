@@ -2,8 +2,8 @@
 id: R-HIST-014
 title: List the steps built on an open sketch
 status: active
-version: 0.14.11
-rev: 1
+version: 0.17.2
+rev: 2
 page: REQ.HIST
 slot: reqs
 order: 14
@@ -11,7 +11,7 @@ requires: [R-HIST-013, R-HIST-009, R-HIST-010]
 source: [F-HIST-4.AC2, F-HIST-4.AC3]
 constrained_by: [A-UI-1, A-EVAL-1, A-HELP-1, M-SKT-1, A-DOC-1]
 design: [SCR-MODEL-04.E4, SCR-MODEL-04.E5, SCR-MODEL-04.S2, SCR-MODEL-04.S3, SCR-MODEL-04.S6, SCR-MODEL-04.I4]
-hash: 7e5c068e4909
+hash: ccd3362df659
 pins: [specification@0.12.6]
 refs: [A-DOC-1, A-UI-1]
 ---

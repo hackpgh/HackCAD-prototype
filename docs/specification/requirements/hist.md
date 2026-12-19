@@ -1,8 +1,8 @@
 ---
 title: "Requirements: History and rebuild"
-spec_version: 0.16.0
+spec_version: 0.17.2
 status: draft
-updated: 2026-12-18
+updated: 2026-12-19
 page_id: REQ.HIST
 ---
 
@@ -224,7 +224,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 **Requirement.** When a sketch that already made something is opened, a strip under the toolbar shows the steps built on it, directly or through other steps, in build order: "Extrude 1 › Fillet 2 › Shell 1". A click on a chip opens that step's panel while the sketch stays open behind it; closing the panel returns to the sketch. If the sketch change makes a step impossible, its chip turns red with a one-line reason such as "wall thicker than the part" and offers Fix. The steps after it turn grey. The sketch change itself is always accepted. A spinner shows which steps are being rebuilt. If there are too many chips, the strip ends in "+3", which opens the full list.
 
-**As built (#34).** A chip finishes the sketch before it opens the step's panel, since one tool works at a time, and opens the sketch again when the panel closes with OK or Cancel; the change made in the panel is its own undo step. A red chip gives its reason beside the chips and in its tooltip, without Fix yet (SCR-MODEL-04 I4). Shell does not exist yet, so the tests use a Pattern and a pocket where the test cases name Shell 1.
+**As built (#34).** A chip finishes the sketch before it opens the step's panel, since one tool works at a time, and opens the sketch again when the panel closes with OK or Cancel; the change made in the panel is its own undo step. A red chip gives its reason beside the chips and in its tooltip, without Fix yet (SCR-MODEL-04 I4). Shell does not exist yet, so the tests use a Pattern and a pocket where the test cases name Shell 1. CR-1 was recorded for #34 but released in specification 0.14.11, the release of #250 (the release of #34 is 0.16.1 and carries no item).
 
 **Rationale.** The path from a sketch to the steps built on it is what members miss most in other tools (SRC-28#p5). Blocking the edit would leave them stuck between two steps that need each other.
 
@@ -272,6 +272,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 | Version | Date | Change |
 |---|---|---|
+| 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.16.0 | 2026-12-18 | A sketch step's picture shows its drawing on its plane over the shape of the step before it (C9, TC-5); while the part has no body the camera fits its sketches (C2). Was: a sketch took the picture of the step before it, an empty grey box for a first sketch (developer's bug report, #253) |
 | 0.14.11 | 2026-12-18 | as built (#34): a Used by chip finishes the sketch, opens the step's panel and opens the sketch again when it closes (R-HIST-014 C2, SCR-MODEL-04 E5); no Fix on a red chip yet; a step no tool's panel can show is selected and shown (SCR-MODEL-02 I3); the model changes at OK or Back to latest |
 | 0.12.0 | 2026-12-17 | The two picture buttons are named for what they show: Hide/Show tool pictures on the toolbar, Hide/Show step pictures on the history bar; a low window hides the step pictures and their button (developer's decision of 2026-12-17, #38) |
@@ -280,6 +281,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 | 0.10.14 | 2026-12-16 | as built (#28): names, references, their repair and the corpus as they are made; the dialog shows one missing item at a time |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.16.0 | 2026-12-18 | A sketch step's picture shows its drawing on its plane over the shape of the step before it (C9, TC-5); while the part has no body the camera fits its sketches (C2). Was: a sketch took the picture of the step before it, an empty grey box for a first sketch (developer's bug report, #253) |
 | 0.14.11 | 2026-12-18 | as built (#34): a Used by chip finishes the sketch, opens the step's panel and opens the sketch again when it closes (R-HIST-014 C2, SCR-MODEL-04 E5); no Fix on a red chip yet; a step no tool's panel can show is selected and shown (SCR-MODEL-02 I3); the model changes at OK or Back to latest |
 | 0.12.0 | 2026-12-17 | The two picture buttons are named for what they show: Hide/Show tool pictures on the toolbar, Hide/Show step pictures on the history bar; a low window hides the step pictures and their button (developer's decision of 2026-12-17, #38) |
 | 0.10.38 | 2026-12-17 | as built (#33): step pictures and Split view — the pictures button at the end of the bar, the right pane is the 3D view itself (Part as rolled back), a face click closes the split, hc_fetch_shape_mesh, 128 x 88 in the bar |

@@ -2,22 +2,22 @@
 id: A-REND-1
 title: Viewport renderer
 status: active
-version: 0.10.12
-rev: 3
+version: 0.17.2
+rev: 4
 page: ARCH.1
 slot: elements
 order: 22
 level: container
 realizes: [F-VIEW-1, F-VIEW-2, F-VIEW-3, F-VIEW-4, F-VIEW-6, F-HIST-3, F-HIST-5, F-FEAT-2, F-CAM-4]
-hash: 9ea7fc4d8e00
-refs: [A-API-1]
+hash: 2994fbf72ea7
+refs: [A-API-1, R-HIST-011]
 ---
 
 P1: provides: `start(window)` and `draw(scene, view)` — draw into a window the shell owns, at the size and scale given with each view
-P2: provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; ghost previews, toolpaths, height fields and display modes are not built yet
+P2: provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; a ghost preview as one more body drawn translucent; toolpaths, height fields and display modes are not built yet
 P3: provides: camera — orbit, pan, zoom, trackball turning and tilt, standard views, perspective and orthographic; linked cameras are not built yet
 P4: provides: `pick(camera, size, point)` of the scene — the vertex, edge or face under the pointer by name, the point of a face, and the bodies inside a rectangle
-P5: provides: `picture(scene, view)` — off-screen pictures, used by tests and where there is no display window; history step pictures and thumbnails are not built yet
+P5: provides: `picture(scene, view)` — off-screen pictures, used by tests and where there is no display window; the history step pictures are drawn this way (R-HIST-011); file thumbnails are not built yet
 U1: uses A-API-1 — meshes, edge polylines, overlays and simulation frames
 K1: The renderer MUST only use the WebGPU interface; no direct Direct3D, Metal, Vulkan or OpenGL calls
 K2: The view MUST run at 60 frames per second with 500,000 triangles on the hardware floor, using lighter meshes beyond that

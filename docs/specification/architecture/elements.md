@@ -1,6 +1,6 @@
 ---
 title: "Architecture elements"
-spec_version: 0.17.1
+spec_version: 0.17.2
 status: draft
 updated: 2026-12-19
 page_id: ARCH.1
@@ -187,6 +187,7 @@ Commands that only change intent return at once. Geometry is computed on the cor
 | U20 | uses A-RPT-1 — builds and sends problem reports |
 | P18 | provides: `hc_on_rebuild` and `hc_wait_rebuild` — wake the thread of a shell when a rebuild has news, and wait for a rebuild up to a given time, for callers without a window |
 | P20 | provides: `hc_fetch_shape_mesh` — the mesh of a shape that a view named by its key, on any thread and without a context, for the pictures of the steps of a part |
+| P21 | provides: `hc_request_preview`, `hc_take_preview` and `hc_cancel_preview` — ask for the ghost of what a command would make, computed beside the rebuild and announced by the event `preview_ready`, take it once with its mesh, and drop what waits; they change neither the document, its revision nor its undo list, and `HC_NOTHING_TO_DO` answers a command that makes no step with a shape |
 | P19 | provides: `hc_query_apart`, `hc_read_apart` and `hc_free_apart` — take what a slow view needs of the document as it is, read it on any thread with a way to stop it early (`HC_STOPPED`), and free it; the context goes on meanwhile |
 | K1 | Every function MUST have C linkage and use only C types; no C++ type, Qt type or kernel type crosses the interface |
 | K2 | A C++ exception MUST NOT cross the interface; a failure is returned as a status code with a plain-language message |
@@ -236,14 +237,14 @@ There are two kinds of job. A preview job evaluates only the feature being edite
 
 The built-in feature types live here: sketch-based solids, fillets, holes, patterns, fits, decoration, print features and casting states. Other modules register more types through the same interface. The cached result of every step also feeds the History bar pictures and the "final result while sketching" view.
 
-**As built** (#27, #28). `src/core/eval` has the cache (`cache.*`, at most 512 MB), the hash of a step (`key.*`), the plan from a document to bodies and steps (`plan.*`), the registry of step types and the guard that turns an exception into a failure of that step (`steps.*`; each type states its version, its function, the settings of its feature that are lengths and where its step goes in the plan, so that the plan and the parameters read a new type from its one entry, #224), the evaluator (`evaluator.*`) and the thread with its jobs (`worker.*`). Only one kind of job exists: the rebuild from the first changed step. The preview job, the pictures of the History bar and the fillet, hole and pattern types are not built; no step of a document yet takes a reference of a part except sketches (R-HIST-006). A step that fails keeps its settings and the last good shape of its body.
+**As built** (#27, #28). `src/core/eval` has the cache (`cache.*`, at most 512 MB), the hash of a step (`key.*`), the plan from a document to bodies and steps (`plan.*`), the registry of step types and the guard that turns an exception into a failure of that step (`steps.*`; each type states its version, its function, the settings of its feature that are lengths and where its step goes in the plan, so that the plan and the parameters read a new type from its one entry, #224), the evaluator (`evaluator.*`) and the thread with its jobs (`worker.*`). Two kinds of job exist. The rebuild runs from the first changed step. The preview (R-FEAT-008, `preview.*`, sped up in #247) is computed by a thread of its own, the `Previewer`: `request()` gives it a plan of one step with the bodies it uses and returns a number, an older request that waits or runs is dropped and what it makes is thrown away, and `take()` gives the ghost once. The ghost holds the coarse mesh (chord 0.5% of the body's diagonal, 20°), whether the mesh is the material a cut takes away, the check text, why the step cannot be built, how many steps were computed and the time taken; it is never stored in the cache as a result, and a step behind the rollback bar or without a shape gets no plan. The volume and box of the body before the step are kept from one preview to the next while the same body is being set, which is what makes a drag fast. The types registered are extrude, push_pull, revolve, sweep, loft, hole, fillet, chamfer, pattern, mirror, combine and the idler end (`steps.cpp`), their evaluation in `model_shapes`, `model_rounds`, `model_holes`, `model_patterns` and `model_mirrors`. The pictures of the History bar are drawn from the cached shapes through the view `step_shapes` (R-HIST-011). Steps of a document that take a reference of a part are the rounds, holes, patterns and mirrors as well as sketches (R-HIST-006). A step that fails keeps its settings and the last good shape of its body.
 
 **Level.** component · **Realizes.** F-HIST-1, F-HIST-2, F-HIST-3, F-HIST-4, F-HIST-5, F-FEAT-1, F-FEAT-2, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-6, F-FEAT-7, F-FEAT-8, F-FEAT-9, F-FEAT-11, F-FEAT-12, F-SKT-9, F-PRM-4, F-MACH-2, F-MACH-3, F-MACH-4, F-MACH-5
 
 | | Statement |
 |---|---|
 | P1 | provides: `rebuild(snapshot)` — full-quality shapes, names and per-feature status, as a cancellable job |
-| P2 | provides: `preview(snapshot, feature, params)` — a coarse mesh of one edited feature against cached parents (not built yet) |
+| P2 | provides: `Previewer` (`eval/preview.h`) — a ghost of what one command would make: only its step is computed, against the shapes before it, as a coarse mesh that is never kept; one job at a time, always the newest; through the C interface as `hc_request_preview` and `hc_take_preview` |
 | P3 | provides: feature-type registry — type name, parameter schema, and the pure `evaluate` function |
 | P4 | provides: `result(feature, revision)` — the cached shape, mesh, input hash and status after any history step |
 | P5 | provides: feature report — ok, warning or failed, with a reason in plain words and the references that were lost or guessed |
@@ -780,10 +781,10 @@ Large models are kept smooth by drawing repeated parts once with many transforms
 | | Statement |
 |---|---|
 | P1 | provides: `start(window)` and `draw(scene, view)` — draw into a window the shell owns, at the size and scale given with each view |
-| P2 | provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; ghost previews, toolpaths, height fields and display modes are not built yet |
+| P2 | provides: scene — bodies with the hovered and selected items, the origin planes, and layers (grids, sketch lines and fills), areas and pictures laid over the model; ghosts of the top's edges in the bottom view; a ghost preview as one more body drawn translucent; toolpaths, height fields and display modes are not built yet |
 | P3 | provides: camera — orbit, pan, zoom, trackball turning and tilt, standard views, perspective and orthographic; linked cameras are not built yet |
 | P4 | provides: `pick(camera, size, point)` of the scene — the vertex, edge or face under the pointer by name, the point of a face, and the bodies inside a rectangle |
-| P5 | provides: `picture(scene, view)` — off-screen pictures, used by tests and where there is no display window; history step pictures and thumbnails are not built yet |
+| P5 | provides: `picture(scene, view)` — off-screen pictures, used by tests and where there is no display window; the history step pictures are drawn this way (R-HIST-011); file thumbnails are not built yet |
 | U1 | uses A-API-1 — meshes, edge polylines, overlays and simulation frames |
 | K1 | The renderer MUST only use the WebGPU interface; no direct Direct3D, Metal, Vulkan or OpenGL calls |
 | K2 | The view MUST run at 60 frames per second with 500,000 triangles on the hardware floor, using lighter meshes beyond that |
@@ -954,6 +955,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.10.38 | 2026-12-17 | as built (#33): step pictures and Split view — the pictures button at the end of the bar, the right pane is the 3D view itself (Part as rolled back), a face click closes the split, hc_fetch_shape_mesh, 128 x 88 in the bar |
@@ -989,6 +991,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.10.38 | 2026-12-17 | as built (#33): step pictures and Split view — the pictures button at the end of the bar, the right pane is the 3D view itself (Part as rolled back), a face click closes the split, hc_fetch_shape_mesh, 128 x 88 in the bar |
 | 0.10.32 | 2026-12-17 | as built (#222): the repair card and the conflict card derive from FloatingCard, which holds the clicks, the focus going round the buttons and the 2 px line |

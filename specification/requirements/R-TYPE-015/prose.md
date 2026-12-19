@@ -6,6 +6,6 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 **As built.** "Show all tools" shows eight groups, whichever tool sets are on. Their headers alone take about 840 px of a window of 1280 px, so shrinking three groups is not enough to show all of Electronics there, as TC-1 first asked: 3D print comes before it. Option + click on Electronics shows it in full, also with the letters of a Mac, because the names "Woodworking" and "CNC toolpaths" get shorter.
 
-Opening a craft group while "All crafts" is open first showed only its header: the eleven common tools of All crafts come first and took the row, so every tool of the group went into "More ▾" (#255). A group opened by its header now shrinks the open groups before it, the nearest first, until its tools are on the bar (C8).
+Opening a craft group while "All crafts" is open first showed only its header: the eleven common tools of All crafts come first and took the row, so every tool of the group went into "More ▾" (#255). A group opened by its header now shrinks the open groups before it, the nearest first, until its tools are on the bar (C8). The change of C8 was recorded in CR-2 for #255 and released in specification 0.14.11, the release of #250; the code is of #255.
 
 **Verification.** Qt Test with the shipped tools in a narrow window, in every width with usual and large text.

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.17.2 | 2026-12-19 | `ARCH.1`, `REQ.HIST`, `REQ.SKT`, `REQ.TYPE` | Audit #258: as built — the preview in A-EVAL-1, A-API-1 and A-REND-1; test cases for R-HIST-004 C12 and R-SKT-037 C1; R-TYPE-015 CR-2 (#255) and R-HIST-014 CR-1 (#34) were released in 0.14.11 with #250; suspects reviewed and repinned |
 | 0.17.1 | 2026-12-19 | `ARCH.1`, `REQ.APP`, `REQ.SKT` | As built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.17.0 | 2026-12-18 | `REQ.SKT` | Leaving a sketch selects it (R-SKT-047 C13, TC-10; #256) |
 | 0.16.1 | 2026-12-18 |  | as built (#34): a Used by chip finishes the sketch, opens the step's panel and opens the sketch again when it closes (R-HIST-014 CR-1) |

@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-KERN-1, M-FEAT-1]
 design: [SCR-WOOD-03.E1, SCR-WOOD-03.E3, SCR-WOOD-03.E4]
 requires: [R-WOOD-005]
 hash: 066d7abd59d9
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-EVAL-1 MUST make for a mortise and tenon a tenon on the end of the second part, centred on its thickness, by default one third of its thickness rounded to 1/16 in thick, 1 in long and with shoulders of 1/4 in all round, and cut the matching mortise in the first part.

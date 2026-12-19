@@ -12,7 +12,7 @@ constrained_by: [A-CAM-1, A-REND-1, A-HELP-1]
 design: [DLG-CAM-01.E4, DLG-CAM-01.E5, SCR-CAM-01.E5, DLG-CAM-01.I2, UXR-CAM-002.C1]
 requires: [R-CAM-002]
 hash: f62a2a5d5c53
-pins: [specification@0.10.15]
+pins: [specification@0.17.2]
 ---
 
 C1: A-CAM-1 MUST let the zero be set to the top or the bottom of the stock at any of nine positions (four corners, four edge middles, the centre), or to a picked point on the stock.

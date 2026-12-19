@@ -13,6 +13,7 @@ design: [DLG-SHELL-03.E4]
 requires: [R-TYPE-001]
 hash: c91de5854e6f
 refs: [A-PROF-1]
+pins: [specification@0.17.2]
 ---
 
 C1: A-PROF-1 MUST read profiles from the built-in set and then from `profiles/` in the configured space folder, where a file with the same ID replaces only the keys it contains.

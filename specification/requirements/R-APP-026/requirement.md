@@ -12,7 +12,7 @@ constrained_by: [A-UI-1, A-REND-1]
 design: [UXR-SHELL-002, UXR-SHELL-004, DLG-SHELL-03.E1]
 requires: [R-TYPE-004]
 hash: 04632a1b54f7
-pins: [specification@0.10.15]
+pins: [specification@0.17.2]
 refs: [A-REND-1, A-UI-1]
 ---
 

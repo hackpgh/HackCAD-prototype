@@ -12,7 +12,7 @@ requires: [R-ELEC-031, R-ELEC-035]
 constrained_by: [A-LIB-1, A-ASM-1, A-ELEC-1, A-EVAL-1, A-UI-1]
 design: [SCR-ELEC-06.E6, SCR-ELEC-06.S4, SCR-ELEC-09.E4, SCR-ELEC-09.E6]
 hash: 56ba52c9fc0e
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-LIB-1 MUST provide cables as reference parts with a thickness, two connectors and a smallest bend radius.

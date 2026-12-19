@@ -11,7 +11,7 @@ requires: [R-HIST-004]
 source: [F-HIST-2.AC1, F-HIST-2.AC2, F-HIST-2.AC3]
 constrained_by: [A-NAME-1, A-EVAL-1, A-FILE-1, M-FEAT-1]
 hash: 264a23e551cf
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 refs: [A-EVAL-1, A-NAME-1]
 ---
 

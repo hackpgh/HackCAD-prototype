@@ -13,7 +13,7 @@ requires: [R-PRM-001]
 design: [SCR-PARAM-02.S3]
 hash: 84142fa16019
 refs: [A-EVAL-1, A-PRM-1]
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-PRM-1 MUST evaluate parameters in the order of their dependencies, whatever their order in the list.

@@ -12,7 +12,7 @@ source: [F-HIST-4.AC4]
 constrained_by: [A-NAME-1, A-UI-1]
 design: [SCR-MODEL-02.I4, SCR-MODEL-04.I1]
 hash: 99257e8a55ad
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-NAME-1 MUST list for any face the steps that made or changed it, newest first, followed by the sketch it came from.

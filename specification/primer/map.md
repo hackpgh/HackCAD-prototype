@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.10.38 r13 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.17.2 r14 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -12,7 +12,7 @@ A-DOC-1 | architecture | active | 0.10.30 r5 | ARCH.1 | Document store and comma
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
-A-EVAL-1 | architecture | active | 0.10.31 r2 | ARCH.1 | Feature evaluator and cache
+A-EVAL-1 | architecture | active | 0.17.2 r3 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.3.3 r1 | ARCH.1 | Kernel adapter
@@ -22,7 +22,7 @@ A-NAME-1 | architecture | active | 0.10.15 r1 | ARCH.1 | Persistent naming
 A-PRM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Parameter engine
 A-PROF-1 | architecture | active | 0.3.0 r1 | ARCH.1 | Type, printer and machine profiles
 A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
-A-REND-1 | architecture | active | 0.10.12 r3 | ARCH.1 | Viewport renderer
+A-REND-1 | architecture | active | 0.17.2 r4 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
 A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
@@ -249,7 +249,7 @@ R-FEAT-035 | requirements | active | 0.14.5 r1 | REQ.FEAT | Combine bodies in a 
 R-HIST-001 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild from the first changed step, reusing cached results
 R-HIST-002 | requirements | active | 0.10.15 r2 | REQ.HIST | Rebuild in the background and drop outdated jobs
 R-HIST-003 | requirements | active | 0.10.11 r1 | REQ.HIST | Contain failures and keep the last good model
-R-HIST-004 | requirements | active | 0.10.14 r1 | REQ.HIST | Name faces and edges by how they were made
+R-HIST-004 | requirements | active | 0.17.2 r2 | REQ.HIST | Name faces and edges by how they were made
 R-HIST-005 | requirements | active | 0.10.14 r1 | REQ.HIST | Find each reference again after a rebuild, or say that it is a guess
 R-HIST-006 | requirements | active | 0.10.15 r2 | REQ.HIST | Repair a lost or likely reference
 R-HIST-007 | requirements | active | 0.10.14 r1 | REQ.HIST | Test naming on a corpus of real models
@@ -259,7 +259,7 @@ R-HIST-010 | requirements | active | 0.2.0 r0 | REQ.HIST | Explain a failed step
 R-HIST-011 | requirements | active | 0.16.0 r3 | REQ.HIST | Draw a picture of every step
 R-HIST-012 | requirements | active | 0.10.38 r1 | REQ.HIST | Enlarge a step and compare it side by side
 R-HIST-013 | requirements | active | 0.2.0 r0 | REQ.HIST | Say which step is being edited and offer the way back
-R-HIST-014 | requirements | active | 0.14.11 r1 | REQ.HIST | List the steps built on an open sketch
+R-HIST-014 | requirements | active | 0.17.2 r2 | REQ.HIST | List the steps built on an open sketch
 R-HIST-015 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps that made a face
 R-HIST-016 | requirements | active | 0.10.15 r1 | REQ.HIST | Show the finished part while its sketch is edited
 R-HIST-017 | requirements | active | 0.2.0 r0 | REQ.HIST | Rebuild on release when a part is heavy
@@ -367,7 +367,7 @@ R-SKT-033 | requirements | active | 0.10.34 r1 | REQ.SKT | Guided and Standard d
 R-SKT-034 | requirements | active | 0.10.36 r1 | REQ.SKT | Corner groups: one value for many corners
 R-SKT-035 | requirements | active | 0.10.36 r1 | REQ.SKT | The Corners panel and the corner badges
 R-SKT-036 | requirements | active | 0.10.36 r1 | REQ.SKT | A corner that is too large names the largest that fits
-R-SKT-037 | requirements | active | 0.10.37 r1 | REQ.SKT | Pick a part's named features to project
+R-SKT-037 | requirements | active | 0.17.2 r2 | REQ.SKT | Pick a part's named features to project
 R-SKT-038 | requirements | active | 0.2.0 r0 | REQ.SKT | The Sketches panel lists every sketch
 R-SKT-039 | requirements | active | 0.2.0 r0 | REQ.SKT | Use a sketch again as an independent copy
 R-SKT-040 | requirements | active | 0.2.0 r0 | REQ.SKT | Add to this sketch, or show as reference: always asked
@@ -396,7 +396,7 @@ R-TYPE-011 | requirements | active | 0.12.0 r2 | REQ.TYPE | Show or hide toolbar
 R-TYPE-012 | requirements | active | 0.11.1 r1 | REQ.TYPE | One picture per tool
 R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
-R-TYPE-015 | requirements | active | 0.14.11 r2 | REQ.TYPE | Shrink groups of the Show all tools bar
+R-TYPE-015 | requirements | active | 0.17.2 r3 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-TYPE-017 | requirements | active | 0.14.9 r3 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window

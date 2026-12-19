@@ -12,7 +12,7 @@ requires: [R-ELEC-008]
 constrained_by: [A-ELEC-1, A-ASM-1, A-SOLV-1, A-REND-1, A-UI-1]
 design: [SCR-ELEC-02.E12, SCR-ELEC-02.E13, SCR-ELEC-02.I9, SCR-ELEC-02.I10]
 hash: 5afbfa1b92a1
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-REND-1 MUST show the outline of the project's case around the board in Board view as a violet dashed reference labelled REF, or, before a case exists, an outline 10 mm outside the board.

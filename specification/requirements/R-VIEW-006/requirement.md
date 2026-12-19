@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 design: [SCR-SHELL-07, UC-SHELL-04]
 requires: [R-VIEW-002]
 hash: 1d1ad45d98e1
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-UI-1 MUST offer the planes front, top, right and any picked flat face, with an offset and "Flip".

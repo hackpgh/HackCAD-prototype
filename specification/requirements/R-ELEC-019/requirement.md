@@ -11,7 +11,7 @@ source: [F-ELEC-4.C10, F-ELEC-4.AC10, SRC-15#p62, SRC-28#p13, SRC-29#p10]
 requires: [R-ELEC-012, R-ELEC-017, R-ELEC-018]
 constrained_by: [A-ELEC-2, A-TEST-1]
 hash: e05327c68a24
-pins: [specification@0.10.28]
+pins: [specification@0.17.2]
 ---
 
 C1: The spike build of A-ELEC-2 MUST run without a user interface on two stored boards: the night light (70 × 50 mm, single-sided, 10 connections) and the handheld controller (220 × 88 mm, its controls fixed in place, 22 connections).

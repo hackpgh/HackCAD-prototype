@@ -12,7 +12,7 @@ constrained_by: [A-XCH-1, A-DOC-1, A-REND-1]
 design: [DLG-EXPORT-04.E2, DLG-EXPORT-04.E3, DLG-EXPORT-04.S4, DLG-EXPORT-04.S5]
 requires: [R-XCH-006]
 hash: 36a8f14431de
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-XCH-1 MUST read binary and ASCII STL, OBJ and 3MF meshes of up to 2 million triangles.

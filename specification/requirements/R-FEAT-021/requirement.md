@@ -12,7 +12,7 @@ source: [F-FEAT-7.AC1, F-FEAT-7.AC2, F-FEAT-7.AC3, F-FEAT-7.AC4, F-FEAT-7.AC5]
 constrained_by: [A-EVAL-1, A-KERN-1, A-PRM-1, A-LIB-1, A-UI-1, M-BODY-1]
 design: [SCR-MODEL-10.E1, SCR-MODEL-10.E2, SCR-MODEL-10.E3, SCR-MODEL-10.E4, SCR-MODEL-10.E5, SCR-MODEL-10.S1, SCR-MODEL-10.S2, SCR-MODEL-10.I2, SCR-MODEL-10.A1]
 hash: ba12c3532e03
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-EVAL-1 MUST split one or more bodies on a plane or flat face, with an offset, into two sets of bodies that together have the volume of the original.

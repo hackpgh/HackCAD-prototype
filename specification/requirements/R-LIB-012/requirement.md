@@ -12,7 +12,7 @@ source: [F-LIB-2.AC6, F-LIB-2.C5]
 constrained_by: [A-LIB-1, A-PROF-1, A-REND-1, M-LIB-1]
 design: [SCR-LIB-02.E9, SCR-LIB-02.S4]
 hash: 7aff1b1cbe3c
-pins: [specification@0.10.15]
+pins: [specification@0.17.2]
 ---
 
 C1: A-LIB-1 MUST offer each machine of the space's profile that has a body, and insert it as a Reference only.

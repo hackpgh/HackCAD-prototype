@@ -11,7 +11,7 @@ source: [ADR-7, A-TEST-1.P1, SRC-29#p1, SRC-29#p4, SRC-21#p15]
 constrained_by: [A-TEST-1]
 requires: [R-APP-906, R-APP-907]
 hash: aa74a7032c52
-pins: [specification@0.10.28]
+pins: [specification@0.17.2]
 ---
 
 C1: A-TEST-1 MUST have a script for each of the 175 numbered steps of S1 to S9 and for step 2b of S6

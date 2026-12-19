@@ -2,8 +2,8 @@
 id: R-TYPE-015
 title: Shrink groups of the Show all tools bar
 status: active
-version: 0.14.11
-rev: 2
+version: 0.17.2
+rev: 3
 page: REQ.TYPE
 slot: reqs
 order: 15
@@ -11,7 +11,7 @@ source: [F-TYPE-3.AC6, F-TYPE-3.C6, SRC-34]
 constrained_by: [A-UI-1]
 design: [SCR-SHELL-05.E7, SCR-SHELL-05.S4, SCR-SHELL-05.S5, SCR-SHELL-05.I6, SCR-SHELL-05.I7, SCR-SHELL-05.A3]
 requires: [R-TYPE-007, R-TYPE-009]
-hash: c74de1d1f58f
+hash: 75d44e6c7484
 refs: [A-UI-1, R-TYPE-009]
 pins: [specification@0.12.6]
 ---

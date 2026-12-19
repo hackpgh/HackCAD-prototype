@@ -12,7 +12,7 @@ source: [F-FEAT-4.AC1, F-FEAT-4.AC6]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, A-REND-1]
 design: [SCR-MODEL-07.E1, SCR-MODEL-07.E2, SCR-MODEL-07.E3, SCR-MODEL-07.E5, SCR-MODEL-07.S1, SCR-MODEL-07.S2, SCR-MODEL-07.I2]
 hash: bf624fce4da0
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-EVAL-1 MUST hollow a body to a wall measured at right angles to each face, inwards or outwards, and remove the picked faces.

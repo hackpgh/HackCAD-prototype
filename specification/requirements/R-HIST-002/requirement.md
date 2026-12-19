@@ -11,7 +11,7 @@ requires: [R-HIST-001]
 source: [F-HIST-1.AC6, F-HIST-5.AC2, F-HIST-5.AC6, F-HIST-5.AC7, F-HIST-2.AC7]
 constrained_by: [A-EVAL-1, A-API-1, A-UI-1, ADR-2, ADR-6]
 hash: 59e308944e76
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 refs: [A-API-1, A-EVAL-1, A-UI-1]
 ---
 

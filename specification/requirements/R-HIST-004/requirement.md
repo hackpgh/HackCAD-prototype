@@ -2,15 +2,15 @@
 id: R-HIST-004
 title: Name faces and edges by how they were made
 status: active
-version: 0.10.14
-rev: 1
+version: 0.17.2
+rev: 2
 page: REQ.HIST
 slot: reqs
 order: 4
 requires: [R-HIST-001]
 source: [F-HIST-2.AC1, F-HIST-2.AC2]
 constrained_by: [A-NAME-1, A-EVAL-1, A-KERN-1, M-FEAT-1, M-SKT-1, A-FILE-1]
-hash: 2a70546b440d
+hash: b4de35d1cfa3
 pins: [specification@0.12.6]
 refs: [A-EVAL-1, A-FILE-1, A-NAME-1]
 ---

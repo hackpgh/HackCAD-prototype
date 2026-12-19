@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.17.1
+spec_version: 0.17.2
 status: draft
 updated: 2026-12-19
 page_id: REQ.SKT
@@ -1145,6 +1145,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
+| 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.17.0 | 2026-12-18 | as built (#256): leaving a sketch by Finish sketch, Esc or another workspace selects that sketch alone, marked in both lists and drawn in place; listing the sketches again does not change the selection (C13); TC-10 |
 | 0.15.1 | 2026-12-18 | as built (#251): a box drag that encloses or crosses no part of a body keeps a selected sketch, within its drawing or beside it; a box that holds parts selects them (C8); TC-9 |
@@ -1178,6 +1179,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.17.0 | 2026-12-18 | as built (#256): leaving a sketch by Finish sketch, Esc or another workspace selects that sketch alone, marked in both lists and drawn in place; listing the sketches again does not change the selection (C13); TC-10 |
 | 0.15.1 | 2026-12-18 | as built (#251): a box drag that encloses or crosses no part of a body keeps a selected sketch, within its drawing or beside it; a box that holds parts selects them (C8); TC-9 |
 | 0.15.0 | 2026-12-18 | SRC-40 (#257): a click where no part is keeps a selected sketch selected and drawn (C8, V1); TC-1 and TC-6 follow; TC-8 |

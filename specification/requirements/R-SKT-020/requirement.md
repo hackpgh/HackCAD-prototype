@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-002, R-SKT-016]
 design: [SCR-SKETCH-01.E7]
 hash: 611a1961b7a5
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-UI-1 MUST show on a selected free entity a double-headed arrow for each direction the solver reports, and a curved arrow for a rotation.

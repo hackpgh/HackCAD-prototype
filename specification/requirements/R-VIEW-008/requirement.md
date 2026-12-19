@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, A-UI-1]
 design: [SCR-SHELL-08.E5, UC-SHELL-05, FL-SHELL-05]
 requires: [R-VIEW-005, R-VIEW-007]
 hash: 6f1354985ec6
-pins: [specification@0.12.6]
+pins: [specification@0.17.2]
 ---
 
 C1: A-REND-1 MUST draw every part that covers any of the selected or moving part on screen with a fill of 12 % opacity in its own colour and dashed edges.

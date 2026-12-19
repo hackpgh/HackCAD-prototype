@@ -12,7 +12,7 @@ constrained_by: [A-REND-1, M-BODY-1]
 design: [SCR-SHELL-09, UC-SHELL-07]
 requires: [R-VIEW-007]
 hash: 31b8b1e32ae5
-pins: [specification@0.10.15]
+pins: [specification@0.17.2]
 ---
 
 C1: A-REND-1 MUST ship at least these appearances: walnut, maple, oak, cherry, pine, birch plywood and MDF; aluminium, steel and brass; translucent white PETG and translucent clear; and a glowing appearance with colour and brightness.
