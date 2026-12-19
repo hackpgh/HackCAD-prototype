@@ -2,8 +2,8 @@
 id: R-SKT-047
 title: A selected sketch is drawn in place in the 3D view
 status: active
-version: 0.15.0
-rev: 5
+version: 0.15.1
+rev: 6
 page: REQ.SKT
 slot: reqs
 order: 47
@@ -11,7 +11,7 @@ source: [F-SKT-1.C7, F-SKT-1.AC7, F-SKT-1.AC10, SRC-38, SRC-40]
 constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-005, R-SKT-006, R-VIEW-003]
 design: [SCR-MODEL-01.E7, SCR-MODEL-01.S5, SCR-MODEL-01.I4, SCR-MODEL-01.I5]
-hash: e11e83ae4aa8
+hash: d70b59acc622
 refs: [A-REND-1, A-UI-1]
 ---
 
@@ -22,7 +22,7 @@ C4: A-REND-1 MUST draw at the origin of a selected sketch a red arrow along its 
 C5: A-REND-1 MUST draw dashed, at 50 % opacity, the parts of the rectangle, curves and arrows of C2 to C4 that a body hides.
 C6: A-UI-1 MUST label the rectangle, centred under its corner nearest the bottom of the view (above it where there is no room), with the sketch's name and what it lies on, the face named in the core's words, such as "Sketch 2 · on Side 1 of Extrude 1", "Sketch 2 · on Top face of Extrude 1" or "Sketch 1 · on Front plane", drawn over everything in the view, the planes and bodies included, so that its whole text can be read from every side.
 C7: A-UI-1 MUST NOT move the camera when a sketch is selected.
-C8: A-UI-1 MUST keep a selected sketch selected and drawn in place on a click, plain or with Shift, where no part of a body is under the pointer (on empty space or on the drawing of C10), and stop drawing it only when it leaves the selection: on Esc, on another selection, on Shift+click on its drawing or in the lists, or when it is opened.
+C8: A-UI-1 MUST keep a selected sketch selected and drawn in place on a click, plain or with Shift, where no part of a body is under the pointer (on empty space or on the drawing of C10), and on a box drag that encloses or crosses no part of a body, wherever the box lies, and stop drawing it only when it leaves the selection: on Esc, on another selection, on Shift+click on its drawing or in the lists, or when it is opened.
 C9: A-REND-1 MUST draw a sketch that has lost its face where it last lay, and label it with its name and "· lost its face".
 C10: A-REND-1 MUST find under the pointer the drawing of a selected sketch: its curves within 6 px, its filled regions and its label anywhere, and its plane rectangle only where no face of a body, and no edge or vertex of a body within 6 px, is under the pointer; a body face that hides them, as in C5, is found first.
 C11: A-UI-1 MUST, on a click on the drawing of C10, select that sketch alone and keep it drawn in place, take it out of the selection on Shift+click, and open it on a double-click.

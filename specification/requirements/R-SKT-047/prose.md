@@ -10,7 +10,7 @@
 
 **The label in the window (#250).** The renderer draws the label's box and text last, over everything. The view also keeps a label widget at the same place for screen readers; where the renderer draws into the window itself (macOS, Windows, Linux with X11), Qt painted that widget's place as an empty white box over the picture, and as the widget follows the camera a moment late, part of the text showed beside the box while the view turned. The widget now has a window of its own that stays unseen, as the view corner has, and the bottom view's labels likewise.
 
-**A stray click keeps it (#257, SRC-40).** A click on empty space, or on anything that is not a part, used to deselect the sketch and hide it, which the developer found confusing and expected to happen often. A selected sketch now stays until something else is picked, it is Shift-clicked, Esc is pressed or the lists choose otherwise. With no sketch selected, a click on empty space still clears the selection (R-VIEW-003 C4).
+**A stray click keeps it (#257, SRC-40).** A click on empty space, or on anything that is not a part, used to deselect the sketch and hide it, which the developer found confusing and expected to happen often. A selected sketch now stays until something else is picked, it is Shift-clicked, Esc is pressed or the lists choose otherwise. With no sketch selected, a click on empty space still clears the selection (R-VIEW-003 C4). A box drag follows the same rule (#251): one that encloses or, from right to left, crosses no part of a body keeps the sketch, wherever it lies, within the sketch's drawing or beside it; one that holds parts selects them, as any other pick does, and so does a box from right to left over the label that crosses a face behind it.
 
 **Verification.** A sketch on the side face of a box is selected from the model tree and from the Sketches tab; the drawn rectangle, curves, arrows and label are read from the view, the camera is compared before and after, and the normal arrow is compared with the direction of an extrude of the sketch.
 
@@ -22,3 +22,4 @@
 - TC-6 (Qt Test): A click on the drawn sketch keeps it selected.
 - TC-7 (Qt Test): The label can be read over the planes, from every side.
 - TC-8 (Qt Test): A click where no part is keeps a selected sketch.
+- TC-9 (Qt Test): A box that holds no part keeps a selected sketch.

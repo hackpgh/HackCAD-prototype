@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.15.1 | 2026-12-18 | `REQ.SKT` | A box drag that holds no part keeps a selected sketch, within its drawing or beside it (R-SKT-047 C8, TC-9, #251). |
 | 0.15.0 | 2026-12-18 | `REQ.SKT` | A selected sketch stays selected and shown on a click on empty space or on anything that is not a part; only another pick, Shift+click, Esc or the sketch lists end it (SRC-40, #257). (R-SKT-047 C8, TC-8) |
 | 0.14.11 | 2026-12-18 | `REQ.HIST`, `REQ.SKT`, `REQ.TYPE` | The in-place sketch label can be read over the planes from every side (R-SKT-047 C6, #250): its screen-reader widget no longer shows as an empty box where the renderer draws into the window. |
 | 0.14.10 | 2026-12-18 | `REQ.FEAT` | as built (#254): Revolve takes the axes of the origin and of the sketch |

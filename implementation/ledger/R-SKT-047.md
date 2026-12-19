@@ -2,9 +2,9 @@
 requirement: R-SKT-047
 title: A selected sketch is drawn in place in the 3D view
 status: implemented
-version: 0.15.0
+version: 0.15.1
 date: 2026-12-18
-issue: 257
+issue: 251
 ---
 
 # R-SKT-047 — A selected sketch is drawn in place in the 3D view
@@ -13,6 +13,7 @@ issue: 257
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.15.1 | 2026-12-18 | implemented | #251 | A box drag that holds no part keeps a selected sketch (C8, #251) | [3D view](../narrative/architecture/viewport.md) |
 | 0.15.0 | 2026-12-18 | implemented | #257 | A click where no part is keeps a selected sketch selected and drawn (C8, #257) | [3D view](../narrative/architecture/viewport.md) |
 | 0.14.11 | 2026-12-18 | implemented | #250 | Label readable over the planes from every side; screen-reader widget kept unseen where the renderer draws into the window (#250) | [3D view](../narrative/architecture/viewport.md) |
 | 0.14.1 | 2026-12-18 | implemented | #240 | SketchInPlace takes the pointer on the drawing of a selected sketch (drawingAt): curves within 6 units (curveAt, no construction lines), closed regions (visibleRegionAt), the label, and the rectangle only where the view's pick finds nothing of a body; a face in front wins (isHiddenAt, shared with visibleRegionAt). Hovering draws the curves 3 units in the hover colour and lights nothing of the model; a click selects that sketch alone, Shift+click takes it out, a double-click opens it (openWanted, connected in SketchPart). Test viewport_sketch_place_test clickTheDrawing (TC-6). | [3D view](../narrative/architecture/viewport.md) |

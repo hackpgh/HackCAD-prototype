@@ -342,7 +342,9 @@ a body, so a face, edge or vertex seen through it is still selected. Of two rect
   selects that, as any pick does.
 - A selected sketch is kept on a click where no part is (#257, SRC-40): a layer may answer `keepsSelection()`, and `SketchInPlace` does while no
   sketch is open and one is selected; `ViewLayers::keepsSelection()` asks the shown layers, and `Viewport::mouseReleaseEvent()` then does not
-  clear the selection on a click, plain or with Shift, that picks nothing. Esc, another pick, Shift+click on the drawing and the lists still change it.
+  clear the selection on a click, plain or with Shift, that picks nothing, nor select the empty set of a box drag that encloses or crosses no part
+  (#251), also one within the sketch's label or drawing. A box that holds parts selects them. Esc, another pick, Shift+click on the drawing and the
+  lists still change it.
 - A double-click (`press()` with `twice`) takes the press and emits `openWanted()`, on the next turn of the event loop; `SketchPart` opens the sketch as for the model tree.
 
 ## Selecting
