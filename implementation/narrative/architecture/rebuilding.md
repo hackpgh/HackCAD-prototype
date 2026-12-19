@@ -153,6 +153,7 @@ previews measures it once (#247).
 | Test | What it checks |
 |---|---|
 | `tests/core/preview_test.cpp` | The plan, the newest request wins, a failure, nothing is kept, a cut across the whole top shows the slab |
+| `tests/benchmarks/preview_benchmark_test.cpp` | 100 previews of an extrude on a body of 200 faces: 95 % within 100 ms. Measured on the same MacBook Pro, optimised, nothing beside it: median 34 ms, 95th 36 ms (59 and 63 before #247) |
 
 Where a preview's time goes, measured for #247 on the body of 200 faces: about three fifths is the join (Open CASCADE's boolean), a sixth the check of the
 result, and the rest the step's own shape, the merging of flat faces and the ghost. Two things cost more than they had to and were taken out: the
@@ -162,7 +163,6 @@ shared Mac, with 3 cores, the preview was about three times as slow as here (med
 
 The tests set up their body with `preview_work::tower_of()`, which waits for the rebuild of the block before it sketches on its top: a command that
 names a face waits only 100 ms for a rebuild and is then refused as busy, which under Node made the five preview tests fail once (#247).
-| `tests/benchmarks/preview_benchmark_test.cpp` | 100 previews of an extrude on a body of 200 faces: 95 % within 100 ms. Measured on the same MacBook Pro, optimised, nothing beside it: median 34 ms, 95th 36 ms (59 and 63 before #247) |
 
 ## iPadOS and WebAssembly
 

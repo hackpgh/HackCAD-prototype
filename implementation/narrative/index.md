@@ -9,12 +9,23 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Document store and C interface](architecture/document.md)
 - [Project files and recovery](architecture/files.md)
 - [Kernel adapter](architecture/kernel.md)
+- [Rebuilding the model](architecture/rebuilding.md)
 - [Extrude, Revolve, Sweep and Loft](architecture/model-tools.md)
+- [Holes and threads](architecture/holes.md)
+- [Fillets and chamfers](architecture/rounds.md)
+- [Patterns, mirror and combine](architecture/patterns.md)
+- [The history of a part](architecture/history.md)
+- [Names of faces and edges](architecture/naming.md)
 - [Parameters and formulas](architecture/parameters.md)
 - [Sketch solver](architecture/sketch-solver.md)
 - [Sketches on planes and faces](architecture/sketches.md)
 - [Drawing in a sketch](architecture/sketch-drawing.md)
 - [Changing a sketch](architecture/sketch-editing.md)
+- [Rules of a sketch](architecture/sketch-rules.md)
+- [Dimensions of a sketch](architecture/dimensions.md)
+- [Corners of a shape](architecture/corners.md)
+- [Projected edges](architecture/projected-edges.md)
+- [Measure](architecture/measure.md)
 - [Window and projects](architecture/window.md)
 - [3D view](architecture/viewport.md)
 - [Tester reports](architecture/reports.md)
@@ -62,3 +73,8 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
   Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`: `cmake --preset mac-arm64` took 4 s, `cmake --build --preset mac-arm64` ran 647 steps in 65 s (the libraries came from
   vcpkg's cache), and `ctest --preset mac-arm64` ran 714 tests in 593 s: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are
   skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen, and a docs worktree beside the clone). Nothing needed correcting.
+- Followed again on 19 December 2026 in a new clone at `33d0ba0b`, under `/private/tmp` (removed afterwards), by the steps above, in this order: the plain `cmake -S . -B build` stopped at once and named
+  the missing libraries; the preset without `VCPKG_ROOT` stopped and said so; with `VCPKG_ROOT` but without Ninja on the `PATH` it stopped as the line about Ninja says. With `VCPKG_ROOT`,
+  Ninja from Qt's folder and Qt 6.12.1 in `CMAKE_PREFIX_PATH`: `cmake --preset mac-arm64` took 7 s, `cmake --build --preset mac-arm64` ran 754 steps in 69 s (the libraries came from vcpkg's cache), and
+  `ctest --preset mac-arm64` ran 805 tests in 626 s: all passed except `clash_wishes.all_440`, `build.comment_report` and `screen_clauses`, which are skipped (they need `HACKCAD_LONG_TESTS=1`, Doxygen,
+  and a docs worktree beside the clone). Nothing needed correcting.

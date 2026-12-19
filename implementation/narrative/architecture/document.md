@@ -79,6 +79,15 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `history` | `{}` | The steps of each part in their order, where the rollback bar stands, and what each step needs ([The history of a part](history.md)) |
 | `history_move` | The same as the command `move_steps` | Whether that move would be taken, and why not |
 | `step_shapes` | `part` | The shape of the part after each of its steps, also those after the rollback bar, with the faces each step made or changed and the step that made each face, for the [pictures of the steps](history.md#pictures-of-the-steps-and-split-view); it builds what is not built yet, so it is read [apart](#reading-apart) |
+| `face_steps` | `body`, `face` (its number in the mesh, from 1) | The steps that made or changed the face, newest first, then the sketch it came from; for a face of a copy the pattern or mirror first ([History](history.md), R-HIST-015) |
+| `step_settings` | `feature` | What a step was given, as its panel shows it when it is opened again, with the formulas of its settings (R-HIST-013) |
+| `edge_pick` | `body`, `edge`; optional `chain` (Tangent chain, on when not given) | The names of the edges a click takes, as `add_fillet` and `add_chamfer` take them ([Fillets and chamfers](rounds.md)) |
+| `inside_edges` | `body` | The names of every inside edge of the body, where its faces meet at more than 180 degrees through the material |
+| `hole_sizes` | `{}` | The screws and heat-set inserts of the library, in mm, each with its source ([Holes and threads](holes.md)) |
+| `hole_place` | `body`, `face`, `at` | The name of the face as `add_hole` takes it, and where the click is on it; or a `problem` for a face that is not flat |
+| `threads` | `part` | The thread each tapped hole of the part records: standard, size, pitch, hand, modelled or not, depth or `through` |
+| `idler_offer` | `mirror` | Whether Make idler end can be used on the mirror, and why not ([Patterns, mirror and combine](patterns.md)) |
+| `measure` | `picks`: one or two | The size of each pick and, for two, what lies between them, in mm and degrees; `gone` when a picked part no longer exists ([Measure](measure.md)) |
 | `rebuild` | `{}` | The steps and sketches of the [rebuild](rebuilding.md) that need someone: the only view that is read from the worker of the rebuild and not from the document |
 
 The views `project` and `outline` are built by the same functions in `queries.h` that `hc_get_project()` and `hc_get_outline()` use, so the two ways
@@ -96,6 +105,16 @@ thread; `hc_read_apart(apart, stop, user, &result)` reads it on any thread and d
 the table `views()` of the module it belongs to (for instance `sketch_views::views()` in `sketch/views.cpp`). `core::views()` in
 `queries.cpp` joins the tables of all modules; `every_view_is_in_the_schema` in `tests/core/query_test.cpp` compares that registry with
 the schema and fails until both are there. A new view does not change the schema version; changing the shape of an existing one does.
+
+### Previews
+
+`hc_request_preview(context, command, &number)` asks for the ghost of what a command would make (R-FEAT-008) without running it: `Document::preview()` applies the
+command to a copy, `eval::preview_plan()` picks the one step it adds or changes, and the `eval::Previewer` of the context computes it against the shapes the
+rebuild already has, on a thread of its own. The call returns at once; the event `preview_ready` (number) says when `hc_take_preview(context, &result, &mesh)` can hand
+the ghost over once, as `preview` in the schema: the step, whether it can be built and why not, and whether the mesh is what it takes away. A newer request drops an
+older one that is not ready; `hc_cancel_preview` drops all when the tool ends. The document, its revision and its undo list stay as they are. How the thread works is on
+[Rebuilding the model](rebuilding.md#previews); the window's side (`PreviewGhost`) is on [Extrude, Revolve, Sweep and Loft](model-tools.md). The code is in `src/core/hc_preview.cpp`
+and `src/core/eval/preview.cpp`.
 
 ## Models are replaced, never changed
 
@@ -176,10 +195,14 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `project` | `project_commands.cpp`: parts, planes, names, type, units | `queries.cpp`: `project`, `outline` | `tests/core/examples/project.h` |
 | `extrude` | `features/extrude_commands.cpp`: `add_extrude`, `edit_extrude`, `add_push_pull`, `edit_push_pull` | `features/extrude_views.cpp`: `face_name`, `matching_regions` | `tests/core/examples/extrude.h` |
 | `shapes` | `features/shape_commands.cpp`: `add_`/`edit_` `revolve`, `sweep`, `loft` ([Extrude, Revolve, Sweep and Loft](model-tools.md)) | none | `tests/core/examples/shapes.h` |
+| `holes` | `features/hole_commands.cpp`: `add_hole`, `edit_hole` ([Holes and threads](holes.md)) | `hole_sizes`, `threads`, `hole_place` | `tests/core/examples/holes.h` |
+| `patterns` | `features/pattern_commands.cpp`: `add_`/`edit_` `pattern`, `mirror`, `combine`, `idler_end` ([Patterns, mirror and combine](patterns.md)) | `idler_offer` | `tests/core/examples/patterns.h` |
+| `rounds` | `features/round_commands.cpp`: `add_`/`edit_` `fillet`, `chamfer` ([Fillets and chamfers](rounds.md)) | `edge_pick`, `inside_edges` | `tests/core/examples/rounds.h` |
 | `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp`, `attach/named_features.cpp` | `attach/views.cpp`, `attach/named_features.cpp` | `tests/core/examples/attach.h` |
 | `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |
 | `params` | `params/commands.cpp` | `params/views.cpp` | `tests/core/examples/params.h` |
-| `history` | `history/history.cpp`: `roll_back`, `suppress_steps`, `move_steps` | `history/views.cpp`: `history`, `history_move`; `history/step_shapes.cpp`: `step_shapes` (also read apart) | `tests/core/examples/history.h` |
+| `history` | `history/history.cpp`: `roll_back`, `suppress_steps`, `move_steps`, and `replace_step` (`history/replace_step.cpp`) | `history/views.cpp`: `history`, `history_move`; `history/face_steps.cpp`: `face_steps`, `step_settings`; `history/step_shapes.cpp`: `step_shapes` (also read apart) | `tests/core/examples/history.h` |
+| `measure` | none | `measure_views.cpp`: `measure` ([Measure](measure.md)) | `tests/core/examples/measure.h` |
 
 A line names the module, its commands, its views and its views read apart (`sketch` and `history` have some). A command or view that reads the bodies
 says so in its own row of the table: a command with a function given its arguments (`always_needs_bodies` when it always does), a view with `true`;
@@ -289,9 +312,8 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Twenty views.** `hc_query` reads only `project`, `outline`, `parameters`, `parameter_set`, `parameter_paste`, `expression`, `shared_size`, `sketch`, `sketch_shape`, `sketch_edit`, `sketch_state`, `sketch_rules`, `sketch_fits`, `sketch_rule`, `sketch_clash`, `sketch_projection`, `sketch_face`, `sketch_dimension`, `repair` and `rebuild`. History, warnings, tables, toolpaths and
-  measurements come with the features that own them (R-APP-916.C6).
-- **Few commands in the app.** Only the units, the project type, Sketch, the tools of a sketch and the Parameters panel send one; Sketch also makes the first part. The tests send the others.
+- **Views.** `hc_query` reads the views of the table above, 38 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
+- **Commands without a tool.** The schema has 64 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.
