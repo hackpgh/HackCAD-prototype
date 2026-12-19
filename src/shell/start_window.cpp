@@ -1,5 +1,6 @@
 #include "start_window.h"
 
+#include "ground_grid.h"
 #include "hackcad/hc_api.h"
 #include "project_name.h"
 #include "report_details.h"
@@ -276,6 +277,8 @@ void StartWindow::showModeMenus() {
 
 /** Shows what the first mode that has something to say tells about its work. */
 void StartWindow::showStatus() {
+    const auto *grid = m_frame->modes().find<GroundGrid>();
+    m_status->setGridStep(grid ? grid->step() : QString());
     for (const auto *mode : m_frame->modes().all())
         if (const auto status = mode->status())
             return m_status->setMessage(status->text, status->use);

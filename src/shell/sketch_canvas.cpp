@@ -300,11 +300,7 @@ void SketchCanvas::drawGrid(render::View &view, const ViewColours &colours, rend
     auto seen = place.origin; // when the view looks along the plane
     if (std::abs(dot(view.camera.back(), place.normal)) > 0.2)
         seen = render::meet(view.camera.ray(middle, view.size), place).value_or(seen);
-    const double pixel = view.camera.pixel(seen, view.size);
-    const double step = render::grid_step(DISTANCE * view.scale * pixel, steps);
-    const int lines = int(std::ceil(1.5 * std::hypot(view.size.width, view.size.height) * pixel / step));
-    const auto at = place.from(seen);
-    const render::Vec2 around{std::round(at.x / step) * step, std::round(at.y / step) * step};
+    const auto [step, around, lines] = render::grid_span(view.camera, view.size, place, seen, DISTANCE * view.scale, steps, 1.5);
     if (!m_grid || step != m_step || around != m_middle || lines > m_lines) {
         m_step = step;
         m_middle = around;

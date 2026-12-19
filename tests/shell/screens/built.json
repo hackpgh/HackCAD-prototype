@@ -246,7 +246,9 @@
     },
     "E2": {
       "except": {
-        "in · 1/32": "another unit; length_field_test checks it"
+        "in · 1/32": "another unit; length_field_test checks it",
+        "mm · 0.01 · grid 10 mm": "at another zoom; viewport_grid_test checks the step",
+        "in · 1/32 · grid 1 in": "another unit at another zoom; viewport_grid_test checks it"
       }
     },
     "E3": {
@@ -311,7 +313,10 @@
         "Orbit: drag to turn the view (Option + scroll)": "with Alt on Windows and Linux; viewport_row_test checks both"
       }
     },
-    "E11": {}
+    "E11": {},
+    "E13": {
+      "state": "grid off"
+    }
   },
   "DLG-HELP-01": {
     "E1": {},

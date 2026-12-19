@@ -4,6 +4,7 @@
 #include "bottom_view.h"
 #include "extrude_mode.h"
 #include "edges_mode.h"
+#include "ground_grid.h"
 #include "hole_mode.h"
 #include "shape_mode.h"
 #include "history_mode.h"
@@ -31,6 +32,7 @@ void buildModes(const ModeHost &host) {
     new EdgesMode(host);
     new PatternMode(host);
     new BottomView(host.viewport);
+    new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);
     new StepViews(host);
     new ModelSelectionMode(host); // stays last, whatever joins later

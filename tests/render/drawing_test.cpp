@@ -150,4 +150,52 @@ TEST(drawing, a_grid_goes_through_the_origin) {
     EXPECT_DOUBLE_EQ(grid->bounds.low.z, 3);
 }
 
+// The ground grid of R-VIEW-016: seen from the top, 20 px apart at least, and as wide as 1.5 times the diagonal (C3, C4).
+TEST(drawing, a_grid_spans_the_view_about_the_point_seen) {
+    const Plane ground;
+    render::Camera camera;
+    camera.centre = {12, 7, 0};
+    camera.azimuth = 0;
+    camera.elevation = 90;
+    camera.height = 100; // a millimetre is 8 px
+    camera.perspective = false;
+    const render::Size size{1000, 800};
+    const auto span = render::grid_span(camera, size, ground, camera.centre, 20, GridSteps::millimetres, 0.75);
+    EXPECT_DOUBLE_EQ(span.step, 5); // 2.5 mm is 20 px
+    EXPECT_DOUBLE_EQ(span.around.x, 10);
+    EXPECT_DOUBLE_EQ(span.around.y, 5);
+    const double half = 0.75 * std::hypot(1000.0, 800.0) / 8;
+    EXPECT_EQ(span.lines, int(std::ceil(half / 5)));
+    const auto inches = render::grid_span(camera, size, ground, camera.centre, 20, GridSteps::inch_fractions, 0.75);
+    EXPECT_DOUBLE_EQ(inches.step, 25.4 / 8);
+}
+
+// Bands of a grid share no line, and the lines through the origin come apart (R-VIEW-016 C2, C4).
+TEST(drawing, the_bands_of_a_grid_share_no_line) {
+    const Plane ground;
+    const auto whole = render::grid_band(ground, 10, {0, 0}, 0, 30);
+    ASSERT_TRUE(whole.lines && whole.along_x && whole.along_y);
+    EXPECT_EQ(whole.lines->segments.size(), 12U); // 6 lines each way, the two through the origin apart
+    EXPECT_EQ(whole.along_x->segments.size(), 1U);
+    EXPECT_FLOAT_EQ(whole.along_x->segments[0].from[1], 0);
+    EXPECT_FLOAT_EQ(whole.along_x->segments[0].from[0], -30);
+    EXPECT_FLOAT_EQ(whole.along_x->segments[0].to[0], 30);
+    EXPECT_FLOAT_EQ(whole.along_y->segments[0].from[0], 0);
+    const auto ring = render::grid_band(ground, 10, {0, 0}, 30, 50);
+    ASSERT_TRUE(ring.lines && ring.along_x && ring.along_y);
+    // Each way: 4 lines outside (+-40, +-50) whole, 7 inside cut into two, of which the one through the origin apart.
+    EXPECT_EQ(ring.lines->segments.size(), 2U * (4 + 2 * 6));
+    EXPECT_EQ(ring.along_x->segments.size(), 2U);
+    for (const auto &segment : ring.along_x->segments)
+        EXPECT_GE(std::min(std::abs(segment.from[0]), std::abs(segment.to[0])), 30 - 1e-6);
+    EXPECT_DOUBLE_EQ(ring.lines->bounds.low.x, -50);
+    EXPECT_DOUBLE_EQ(ring.lines->bounds.high.y, 50);
+    EXPECT_DOUBLE_EQ(ring.lines->bounds.low.z, 0);
+    // Away from the origin there is no line through it.
+    const auto away = render::grid_band(ground, 10, {1000, 1000}, 0, 30);
+    EXPECT_TRUE(away.lines);
+    EXPECT_FALSE(away.along_x);
+    EXPECT_FALSE(away.along_y);
+}
+
 } // namespace

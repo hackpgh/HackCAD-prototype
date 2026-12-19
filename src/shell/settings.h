@@ -129,6 +129,10 @@ public:
     bool showsBodiesInSketch() const;
     /** Shows or hides the bodies while a sketch is open; the member's, not the project's. */
     void setShowsBodiesInSketch(bool shows);
+    /** Whether the 3D view shows the grid on the ground, SCR-SHELL-06.E12; true until the member hides it (R-VIEW-016 C7). */
+    bool showsGrid() const;
+    /** Shows or hides the grid on the ground; the member's, not the project's (C8). */
+    void setShowsGrid(bool shows);
 
     /** The colours of the app. */
     ThemeChoice theme() const;
@@ -189,6 +193,8 @@ signals:
     void dimensionStyleChanged();
     /** showsBodiesInSketch() is different. */
     void bodiesInSketchChanged();
+    /** showsGrid() is different. */
+    void gridChanged();
     /** theme() is different. */
     void themeChanged();
     /** scale() is different. */

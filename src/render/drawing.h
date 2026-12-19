@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "camera.h"
 #include "scene.h"
 #include "vec.h"
 
@@ -78,5 +79,30 @@ double grid_step(double at_least, GridSteps steps);
 
 /** A square grid around a point of a plane, whose lines go through the origin of the plane, also when that is far away. */
 std::shared_ptr<const Body> grid(const Plane &plane, double step, const Vec2 &around, int lines_each_way);
+
+/** How a grid() is laid out about a point of its plane that a view shows. */
+struct GridSpan {
+    double step = 0;  ///< In millimetres.
+    Vec2 around;      ///< The crossing of two lines that is nearest to the point, in the plane.
+    int lines = 0;    ///< How many lines there are on each side of `around`.
+    bool operator==(const GridSpan &) const = default;
+};
+
+/**
+ * The grid of a plane about a point `seen` of it: the smallest step that is `apart` pixels wide there (R-SKT-015 C3, R-VIEW-016 C3), and
+ * as many lines each way as reach `reach` times the diagonal of the view from that point.
+ */
+GridSpan grid_span(const Camera &camera, const Size &size, const Plane &plane, const Vec3 &seen, double apart, GridSteps steps, double reach);
+
+/** A part of a grid: its lines, and apart from them the two that go through the origin of the plane; null where there are none. */
+struct GridBand {
+    std::shared_ptr<const Body> lines, along_x, along_y;
+};
+
+/**
+ * The lines of a grid that lie between two squares about `around`, whose half sides are `inner` and `outer` millimetres; with an
+ * `inner` of 0 the whole square. Bands that meet share no line.
+ */
+GridBand grid_band(const Plane &plane, double step, const Vec2 &around, double inner, double outer);
 
 } // namespace render

@@ -37,6 +37,7 @@ struct Opened {
     Viewport &view = window.viewport();
 
     explicit Opened(const QByteArray &sizes = R"("width":40,"depth":20,"distance":10)", QSize size = {1280, 800}) {
+        settings.setShowsGrid(false); // these tests read the bodies from the picture; viewport_grid_test has the ground grid
         project.create(QStringLiteral("print3d")); // otherwise the start screen shows
         if (!sizes.isEmpty()) {
             runCommand(project, "create_part", R"({"name":"Block"})");

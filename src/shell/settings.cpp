@@ -20,7 +20,7 @@ namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
     ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), OFFERED("picturesOffered"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
-    BODIES("sketchBodies"), THEME("theme"), SCALE("interfaceScale"); // of the member
+    BODIES("sketchBodies"), GRID("groundGrid"), THEME("theme"), SCALE("interfaceScale"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
     PANELS("panels");
@@ -73,6 +73,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit dimensionStyleChanged();
         else if (name == BODIES)
             emit bodiesInSketchChanged();
+        else if (name == GRID)
+            emit gridChanged();
         else if (name == THEME)
             emit themeChanged();
         else if (name == SCALE)
@@ -207,6 +209,13 @@ void Settings::setMarkFilter(MarkFilter filter) {
 }
 
 bool Settings::showsBodiesInSketch() const { return m_profile.value(BODIES, true).toBool(); }
+
+bool Settings::showsGrid() const { return m_profile.value(GRID, true).toBool(); }
+
+void Settings::setShowsGrid(bool shows) {
+    if (shows != showsGrid())
+        m_profile.set(GRID, shows);
+}
 
 void Settings::setShowsBodiesInSketch(bool shows) {
     if (shows != showsBodiesInSketch())

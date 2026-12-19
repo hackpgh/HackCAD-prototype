@@ -83,7 +83,7 @@ struct Layer {
 };
 
 /** How many layers a view can have; more are left out. */
-inline constexpr std::size_t LAYERS = 24;
+inline constexpr std::size_t LAYERS = 32;
 
 /** How a scene is shown. */
 struct View {

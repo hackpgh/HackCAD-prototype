@@ -5,6 +5,7 @@
 #include <QFrame>
 #include <QLabel>
 #include <QTimer>
+#include <QToolButton>
 #include <QtTest>
 
 namespace {
@@ -19,6 +20,7 @@ private slots:
     void init();
     void countsWhatIsSelected();
     void measuresInTheUnitsOfTheProject();
+    void theStepOfTheGrid();
     void theTimeOfARebuild();
     void longMessagesAreShortened();
     void linesOnlyBetweenWhatIsThere();
@@ -69,6 +71,19 @@ void StatusBarTest::measuresInTheUnitsOfTheProject() {
     QVERIFY(runCommand(*m_project, "edit_extrude", R"({"feature":"extrude-1","width":50})"));
     QCOMPARE(text(u"E3"_s).startsWith(u"1 face · "_s), true);
     QVERIFY(text(u"E3"_s) != u"1 face · 2.48 in²"_s);
+}
+
+// The step of the grid in the 3D view beside the units, while there is one (R-VIEW-016 C6, SCR-SHELL-04.E2).
+void StatusBarTest::theStepOfTheGrid() {
+    const auto units = [this] { return m_bar->findChild<QToolButton *>(u"SCR-SHELL-04.E2"_s)->text(); };
+    QCOMPARE(units(), u"mm · 0.01"_s);
+    m_bar->setGridStep(u"10 mm"_s);
+    QCOMPARE(units(), u"mm · 0.01 · grid 10 mm"_s);
+    QVERIFY(runCommand(*m_project, "set_units", R"({"units":"in_fractions"})"));
+    m_bar->setGridStep(u"1 in"_s);
+    QCOMPARE(units(), u"in · 1/32 · grid 1 in"_s);
+    m_bar->setGridStep({});
+    QCOMPARE(units(), u"in · 1/32"_s);
 }
 
 // TC-3, second half. The clock is the timer of the status bar, which the test lets run out.

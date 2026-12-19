@@ -37,6 +37,7 @@ public:
      * same rank the one that was added later is the higher one.
      */
     enum class Rank {
+        Ground,          ///< The grid on the ground plane, under everything else (GroundGrid).
         BottomView,      ///< What is said and hinted at while the model is seen from below (BottomView).
         SketchInPlace,   ///< The selected sketches where they lie, while none is open (SketchInPlace).
         SketchPlacement, ///< The question what a sketch lies on, lit under the shapes (SketchPlacement).

@@ -297,7 +297,7 @@
     "title": "Status bar",
     "clauses": {
       "E1": "Save state | the document | \"Saved\", \"Unsaved changes\" or \"Saving…\"",
-      "E2": "Units and precision, such as \"mm · 0.01\" or \"in · 1/32\" | the document | a click opens a menu: \"Millimetres\", \"Inches (fractions)\", \"Inches (decimals)\"",
+      "E2": "Units and precision, such as \"mm · 0.01\" or \"in · 1/32\", followed while the ground grid shows by its step, such as \"mm · 0.01 · grid 10 mm\" or \"in · 1/32 · grid 1 in\" (SCR-SHELL-06.E12) | the document and the camera | the step changes with the zoom; a click opens a menu: \"Millimetres\", \"Inches (fractions)\", \"Inches (decimals)\"",
       "E3": "Selection summary | the selection | such as \"1 face · 1,600 mm²\", \"3 bodies\"; blank with no selection",
       "E4": "Message area | the active workspace | what is still free in a sketch (\"2 things free: height, position\"), and for a few seconds the time of the last rebuild, after it or alone; where a click does something the text is underlined and its tooltip says what",
       "E5": "Printer and bed check | the chosen printer profile | such as \"Prusa MK4 · fits\"; only in projects with a printer"
@@ -330,9 +330,14 @@
       "E9": "Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip \"Pan: drag to move the view (Control + scroll)\"",
       "E10": "Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip \"Orbit: drag to turn the view (Option + scroll)\", with Alt on Windows and Linux",
       "E11": "Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on",
+      "E12": "Ground grid | the camera and the project's units | on the Top plane (XY) behind the bodies, 1 px lines in the grid colour, the lines through the origin in the axis red (X) and green (Y) at half strength; the step is the smallest of the project's unit steps that keeps lines at least 20 px apart where the view looks at the plane, as the sketch grid does; it fades out over the outer quarter of its extent and while the view looks within 10° of along the plane",
+      "E13": "View menu item \"Show grid\" | the member's setting | checked at first; no button in the viewport",
       "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked"
     },
-    "not_in_mockup": []
+    "not_in_mockup": [
+      "E12",
+      "E13"
+    ]
   },
   "SCR-SHELL-10": {
     "title": "Measure panel",

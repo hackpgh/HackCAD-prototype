@@ -334,6 +334,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_bottom_test)
     add_test(NAME shell.viewport_bottom_test_at_200_percent COMMAND viewport_bottom_test labelAndMarksOnlyFromBelow coversNoControl besideTheCard)
     hackcad_set_shell_environment(shell.viewport_bottom_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_grid_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/viewport_grid_test.cpp)
+    target_include_directories(viewport_grid_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(viewport_grid_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(viewport_grid_test)
+    add_test(NAME shell.viewport_grid_test_at_200_percent COMMAND viewport_grid_test onTheGroundBehindTheBoard stepsThatStayApart)
+    hackcad_set_shell_environment(shell.viewport_grid_test_at_200_percent "QT_SCALE_FACTOR=2")
     # The same in a real window. Not together with others, because it measures times and shares the display.
     add_executable(viewport_window_test shell/graphics.h shell/viewport_window_test.cpp)
     target_link_libraries(viewport_window_test PRIVATE hackcad_shell hackcad_warnings)
@@ -351,7 +357,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
         shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_family_test
         shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
-        shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent
+        shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent shell.viewport_grid_test shell.viewport_grid_test_at_200_percent
         shell.viewport_repair_test shell.viewport_repair_test_at_200_percent shell.viewport_extrude_test
         shell.viewport_extrude_test_at_200_percent shell.viewport_ghost_test shell.viewport_ghost_test_at_200_percent shell.viewport_fillet_test shell.viewport_fillet_test_at_200_percent shell.viewport_hole_test shell.viewport_hole_test_at_200_percent shell.viewport_pattern_test shell.viewport_pattern_test_at_200_percent shell.viewport_measure_test shell.viewport_measure_test_at_200_percent shell.viewport_shape_test shell.viewport_shape_test_at_200_percent shell.viewport_step_views_test shell.viewport_step_views_test_at_200_percent
         shell.viewport_bodies_test shell.viewport_bodies_test_at_200_percent shell.viewport_sketch_place_test

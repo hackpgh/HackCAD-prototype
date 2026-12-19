@@ -29,6 +29,8 @@ public:
      * tooltip tells, it can be clicked.
      */
     void setMessage(const QString &message, const QString &use = {});
+    /** Shows after the units the step of the grid on the ground, such as "1 in", while it is drawn; empty while it is not (R-VIEW-016 C6). */
+    void setGridStep(const QString &step);
 
 signals:
     /** The message of the workspace was clicked, or chosen with the keys. */
@@ -55,5 +57,5 @@ private:
     QFrame *m_selectedLine, *m_messageLine; ///< Before the two, and only there when those say something.
     const Selection *m_selection;
     QTimer m_rebuilt{this}; ///< Runs while the time of the last rebuild is shown.
-    QString m_said, m_workspaceMessage, m_use, m_rebuiltText, m_announced;
+    QString m_said, m_gridStep, m_workspaceMessage, m_use, m_rebuiltText, m_announced;
 };

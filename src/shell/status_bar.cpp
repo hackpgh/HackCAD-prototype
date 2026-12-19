@@ -227,10 +227,18 @@ void StatusBar::addUnits() {
     showUnits();
 }
 
-/** Writes the units and marks them in the menu. */
+void StatusBar::setGridStep(const QString &step) {
+    if (step == m_gridStep)
+        return;
+    m_gridStep = step;
+    showUnits();
+}
+
+/** Writes the units, and the step of the grid while it is drawn, and marks the units in the menu. */
 void StatusBar::showUnits() {
     const auto &units = m_project.units();
-    m_units->setText((units.id == QLatin1String("mm") ? tr("mm · %1") : tr("in · %1")).arg(units.precision));
+    const auto text = (units.id == QLatin1String("mm") ? tr("mm · %1") : tr("in · %1")).arg(units.precision);
+    m_units->setText(m_gridStep.isEmpty() ? text : tr("%1 · grid %2").arg(text, m_gridStep));
     m_units->setAccessibleDescription(m_units->text());
     for (auto *action : m_units->menu()->actions())
         action->setChecked(action->data().toString() == units.id);

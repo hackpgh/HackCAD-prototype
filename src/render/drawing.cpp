@@ -186,4 +186,37 @@ std::shared_ptr<const Body> grid(const Plane &plane, double step, const Vec2 &ar
     return drawing.body();
 }
 
+GridSpan grid_span(const Camera &camera, const Size &size, const Plane &plane, const Vec3 &seen, double apart, GridSteps steps, double reach) {
+    const double pixel = camera.pixel(seen, size);
+    const double step = grid_step(apart * pixel, steps);
+    const auto at = plane.from(seen);
+    return {.step = step,
+            .around = {std::round(at.x / step) * step, std::round(at.y / step) * step},
+            .lines = int(std::ceil(reach * std::hypot(size.width, size.height) * pixel / step))};
+}
+
+GridBand grid_band(const Plane &plane, double step, const Vec2 &around, double inner, double outer) {
+    constexpr double CLOSE = 1e-9; // of a step: a line on the inner square belongs to the band inside it
+    Drawing lines(plane), along_x(plane), along_y(plane);
+    // The lines along y (`vertical`) or along x; `middle` is the middle across them and `along_middle` the one along them.
+    const auto cross = [&](double middle, double along_middle, bool vertical) {
+        const auto first = long(std::ceil((middle - outer) / step - CLOSE)), last = long(std::floor((middle + outer) / step + CLOSE));
+        for (long k = first; k <= last; ++k) {
+            const double at = double(k) * step;
+            Drawing &into = k != 0 ? lines : vertical ? along_y : along_x;
+            const auto put = [&](double from, double to) {
+                into.line(vertical ? std::vector<Vec2>{{at, from}, {at, to}} : std::vector<Vec2>{{from, at}, {to, at}});
+            };
+            if (inner > 0 && std::abs(at - middle) <= inner + CLOSE * step) { // crosses the hole
+                put(along_middle - outer, along_middle - inner);
+                put(along_middle + inner, along_middle + outer);
+            } else
+                put(along_middle - outer, along_middle + outer);
+        }
+    };
+    cross(around.x, around.y, true);
+    cross(around.y, around.x, false);
+    return {.lines = lines.body(), .along_x = along_x.body(), .along_y = along_y.body()};
+}
+
 } // namespace render
