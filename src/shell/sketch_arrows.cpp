@@ -14,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <functional>
 #include <numbers>
 #include <optional>
 #include <utility>
@@ -157,6 +158,164 @@ Vec2 SketchArrows::pivotOf(const SketchTarget &target, const SketchDirection &tu
     return turn.at;
 }
 
+namespace {
+
+/** What placing the arrows of one draw shares: the sight, the room that is left, the shapes as they are seen, and what is already there. */
+struct Scene {
+    const SketchSight &sight;
+    const Viewport &viewport;
+    const SketchMarks &marks;
+    std::vector<SketchArrows::Arrow> &arrows;
+    std::function<Vec2(const SketchTarget &, const SketchDirection &)> pivotOf;
+    double clear, gap, wide;
+    QRectF room;
+    Seen seen;
+};
+
+/** What a target is in the view. */
+struct Shown {
+    QRectF box;    ///< Of what is in sight.
+    QPointF along; ///< An edge that is straight goes this way.
+    QRectF all;    ///< Of what is around.
+
+    void add(const QLineF &line) {
+        const auto part = QRectF(QPointF(std::min(line.x1(), line.x2()), std::min(line.y1(), line.y2())),
+                                 QPointF(std::max(line.x1(), line.x2()), std::max(line.y1(), line.y2())));
+        box = box.isNull() ? part.adjusted(-0.5, -0.5, 0.5, 0.5)
+                           : QRectF(QPointF(std::min(box.left(), part.left()), std::min(box.top(), part.top())),
+                                    QPointF(std::max(box.right(), part.right()), std::max(box.bottom(), part.bottom())));
+    }
+    /** How far it goes from the middle. */
+    double reach(const QPointF &way) const {
+        return along.isNull() ? (std::abs(way.x()) * box.width() + std::abs(way.y()) * box.height()) / 2 : 0.0;
+    }
+};
+
+bool isAllowed(const Scene &scene, const QPolygonF &shape) {
+    const auto box = shape.boundingRect();
+    const double clear = scene.clear;
+    const auto hits = [&](const QRectF &other) { return crosses(shape, QPolygonF(other.adjusted(-clear, -clear, clear, clear))); };
+    return scene.room.contains(box) && std::none_of(shape.begin(), shape.end(), [&](const QPointF &at) { return scene.viewport.isOnCorner(at); }) &&
+           std::none_of(scene.marks.marks().begin(), scene.marks.marks().end(), [&](const auto &mark) { return hits(mark.box); }) &&
+           std::none_of(scene.arrows.begin(), scene.arrows.end(), [&](const SketchArrows::Arrow &arrow) { return hits(arrow.shape.boundingRect()); });
+}
+
+/** Takes the first place that is free, or else one over another shape; none when marks are everywhere. */
+void put(Scene &scene, const QStringList &entities, bool isTurn, const std::vector<Place> &places) {
+    const Place *second = nullptr;
+    for (const auto &place : places)
+        if (isAllowed(scene, place.shape)) {
+            if (!scene.seen.isUnder(place.shape)) {
+                scene.arrows.push_back({entities, isTurn, place.from, place.to, place.shape});
+                return;
+            }
+            second = second ? second : &place;
+        }
+    if (second)
+        scene.arrows.push_back({entities, isTurn, second->from, second->to, second->shape});
+}
+
+/** What of a target is in sight; its box is null when none of it is. */
+Shown shownOf(Scene &scene, const SketchTarget &target) {
+    Shown shown;
+    for (const auto &id : target.entities) {
+        const auto &line = scene.seen.line(id);
+        if (line.size() == 1 && scene.room.contains(line[0]))
+            shown.add({line[0], line[0]});
+        for (qsizetype i = 0; i + 1 < line.size(); ++i)
+            if (const auto part = clipped({line[i], line[i + 1]}, scene.room))
+                shown.add(*part);
+        if (target.entities.size() == 1 && line.size() == 2 && size(line[1] - line[0]) > 1)
+            shown.along = (line[1] - line[0]) / size(line[1] - line[0]);
+    }
+    if (shown.box.isNull())
+        return shown;
+    for (const auto &id : target.around)
+        shown.all |= scene.seen.line(id).boundingRect().adjusted(0, 0, 0.01, 0.01);
+    return shown;
+}
+
+/** The places for the arrow that shows a turn; none when its point is not on the sketch. */
+std::vector<Place> turnPlaces(Scene &scene, const SketchTarget &target, const SketchDirection &way, const Shown &shown) {
+    std::vector<Place> places;
+    const auto middle = shown.box.center();
+    const auto about = scene.pivotOf(target, way);
+    const auto pivot = scene.sight.seen(about);
+    if (!scene.sight.under(pivot))
+        return places;
+    auto out = pivot - middle;
+    const double away = size(out);
+    out = away < 1 ? QPointF(std::numbers::sqrt2 / 2, -std::numbers::sqrt2 / 2) : out / away;
+    const double radius = scaled(RADIUS);
+    const double wanted = shown.reach(out) + scene.gap + scene.wide; // from the middle to the arc
+    const bool isFar = shown.along.isNull() ? away > wanted + radius : away > QLineF(middle, shown.box.topLeft()).length() + radius;
+    for (const double more : {0.0, 16.0, 32.0, 48.0})
+        for (const double turned : {0.0, 0.7, -0.7, 1.4, -1.4}) {
+            const double towards = std::atan2(out.y(), out.x()) + turned;
+            if (isFar) { // beside the shape, bent about that point
+                const double step = wanted + scaled(more);
+                places.push_back(curved(middle + (turned == 0 ? -out : QPointF(-std::cos(towards), -std::sin(towards))) * (step - radius), radius,
+                                        towards + std::numbers::pi));
+            } else {
+                places.push_back(curved(pivot, radius + scaled(more), towards));
+            }
+        }
+    return places;
+}
+
+/** The places for the arrow of a move; none when the shape is seen from the side or the move goes away from who looks. */
+std::vector<Place> movePlaces(const Scene &scene, const SketchDirection &way, const Shown &shown) {
+    std::vector<Place> places;
+    const auto middle = shown.box.center();
+    const auto centre = scene.sight.under(middle);
+    if (!centre)
+        return places; // seen from the side
+    const double step = 10 * scene.sight.pixel(*centre);
+    auto to = scene.sight.seen(*centre + way.at * step) - scene.sight.seen(*centre);
+    if (size(to) < 1)
+        return places; // it goes away from who looks
+    to = to / size(to);
+    const auto &along = shown.along;
+    QPointF side = across(to); // where it stands: above, or at the right
+    if (!along.isNull()) {
+        side = across(along);
+        if (const auto from = middle - shown.all.center(); std::abs(dot(side, from)) > 1) {
+            if (dot(side, from) < 0)
+                side = -side;
+        } else if (side.y() > 1e-6 || (std::abs(side.y()) <= 1e-6 && side.x() < 0)) {
+            side = -side;
+        }
+    } else if (std::abs(side.y()) > std::abs(side.x()) ? side.y() > 0 : side.x() < 0) {
+        side = -side;
+    }
+    const double thick = std::abs(dot(to, side)) * scaled(LENGTH) / 2 + std::abs(dot(across(to), side)) * scene.wide; // half of it, that way
+    const auto next = across(side);
+    const double reach = shown.reach(side);
+    for (const double more : {0.0, 24.0, 48.0, 72.0})
+        for (const double sign : {1.0, -1.0})
+            for (const double shift : {0.0, 44.0, -44.0, 88.0, -88.0})
+                places.push_back(straight(middle + side * sign * (reach + scene.gap + thick + scaled(more)) + next * scaled(shift), to));
+    for (const double sign : {1.0, -1.0}) // the shape fills the view
+        for (const double shift : {0.0, 44.0, -44.0, 88.0, -88.0})
+            places.push_back(straight(middle + side * sign * std::max(0.0, reach - scene.gap - thick) + next * scaled(shift), to));
+    return places;
+}
+
+/** The arrows of one target, one for each way it can move. */
+void show(Scene &scene, const SketchTarget &target) {
+    const auto shown = shownOf(scene, target);
+    if (shown.box.isNull())
+        return;
+    for (const auto &way : target.moves) {
+        const bool isTurn = way.kind == SketchDirection::Kind::Turn;
+        const auto places = isTurn ? turnPlaces(scene, target, way, shown) : movePlaces(scene, way, shown);
+        if (!places.empty())
+            put(scene, target.entities, isTurn, places);
+    }
+}
+
+} // namespace
+
 void SketchArrows::draw(render::View &view, const ViewColours &colours) {
     m_arrows.clear();
     if (!m_picks.isDragging())
@@ -164,124 +323,15 @@ void SketchArrows::draw(render::View &view, const ViewColours &colours) {
     if (!m_sketch || m_picks.items().isEmpty())
         return;
     const SketchSight sight(m_viewport.camera(), {double(m_viewport.width()), double(m_viewport.height())}, m_sketch->place);
-    const double margin = scaled(EDGE), clear = scaled(CLEAR), gap = scaled(GAP), wide = scaled(HEAD_WIDTH) / 2;
-    const auto room = QRectF(m_viewport.rect()).adjusted(margin, margin, -margin, -margin);
-    Seen seen(*m_sketch, sight);
-
-    const auto isAllowed = [&](const QPolygonF &shape) {
-        const auto box = shape.boundingRect();
-        const auto hits = [&](const QRectF &other) { return crosses(shape, QPolygonF(other.adjusted(-clear, -clear, clear, clear))); };
-        return room.contains(box) && std::none_of(shape.begin(), shape.end(), [&](const QPointF &at) { return m_viewport.isOnCorner(at); }) &&
-               std::none_of(m_marks.marks().begin(), m_marks.marks().end(), [&](const auto &mark) { return hits(mark.box); }) &&
-               std::none_of(m_arrows.begin(), m_arrows.end(), [&](const Arrow &arrow) { return hits(arrow.shape.boundingRect()); });
-    };
-    /** Takes the first place that is free, or else one over another shape; none when marks are everywhere. */
-    const auto put = [&](const QStringList &entities, bool isTurn, const std::vector<Place> &places) {
-        const Place *second = nullptr;
-        for (const auto &place : places)
-            if (isAllowed(place.shape)) {
-                if (!seen.isUnder(place.shape)) {
-                    m_arrows.push_back({entities, isTurn, place.from, place.to, place.shape});
-                    return;
-                }
-                second = second ? second : &place;
-            }
-        if (second)
-            m_arrows.push_back({entities, isTurn, second->from, second->to, second->shape});
-    };
-
-    const auto show = [&](const SketchTarget &target) {
-        QRectF box; // of what is in sight
-        QPointF along; // an edge that is straight goes this way
-        const auto add = [&](const QLineF &line) {
-            const auto part = QRectF(QPointF(std::min(line.x1(), line.x2()), std::min(line.y1(), line.y2())),
-                                     QPointF(std::max(line.x1(), line.x2()), std::max(line.y1(), line.y2())));
-            box = box.isNull() ? part.adjusted(-0.5, -0.5, 0.5, 0.5) : QRectF(QPointF(std::min(box.left(), part.left()), std::min(box.top(), part.top())),
-                                                  QPointF(std::max(box.right(), part.right()), std::max(box.bottom(), part.bottom())));
-        };
-        for (const auto &id : target.entities) {
-            const auto &line = seen.line(id);
-            if (line.size() == 1 && room.contains(line[0]))
-                add({line[0], line[0]});
-            for (qsizetype i = 0; i + 1 < line.size(); ++i)
-                if (const auto part = clipped({line[i], line[i + 1]}, room))
-                    add(*part);
-            if (target.entities.size() == 1 && line.size() == 2 && size(line[1] - line[0]) > 1)
-                along = (line[1] - line[0]) / size(line[1] - line[0]);
-        }
-        if (box.isNull())
-            return;
-        const auto middle = box.center();
-        QRectF all;
-        for (const auto &id : target.around)
-            all |= seen.line(id).boundingRect().adjusted(0, 0, 0.01, 0.01);
-        const auto reach = [&](const QPointF &way) { // how far it goes from the middle
-            return along.isNull() ? (std::abs(way.x()) * box.width() + std::abs(way.y()) * box.height()) / 2 : 0.0;
-        };
-        for (const auto &way : target.moves) {
-            std::vector<Place> places;
-            if (way.kind == SketchDirection::Kind::Turn) {
-                const auto about = pivotOf(target, way);
-                const auto pivot = sight.seen(about);
-                if (!sight.under(pivot))
-                    continue;
-                auto out = pivot - middle;
-                const double away = size(out);
-                out = away < 1 ? QPointF(std::numbers::sqrt2 / 2, -std::numbers::sqrt2 / 2) : out / away;
-                const double radius = scaled(RADIUS);
-                const double wanted = reach(out) + gap + wide; // from the middle to the arc
-                const bool isFar = along.isNull() ? away > wanted + radius : away > QLineF(middle, box.topLeft()).length() + radius;
-                for (const double more : {0.0, 16.0, 32.0, 48.0})
-                    for (const double turned : {0.0, 0.7, -0.7, 1.4, -1.4}) {
-                        const double towards = std::atan2(out.y(), out.x()) + turned;
-                        if (isFar) { // beside the shape, bent about that point
-                            const double step = wanted + scaled(more);
-                            places.push_back(curved(middle + (turned == 0 ? -out : QPointF(-std::cos(towards), -std::sin(towards))) * (step - radius), radius,
-                                                    towards + std::numbers::pi));
-                        } else {
-                            places.push_back(curved(pivot, radius + scaled(more), towards));
-                        }
-                    }
-                put(target.entities, true, places);
-                continue;
-            }
-            const auto centre = sight.under(middle);
-            if (!centre)
-                continue; // seen from the side
-            const double step = 10 * sight.pixel(*centre);
-            auto to = sight.seen(*centre + way.at * step) - sight.seen(*centre);
-            if (size(to) < 1)
-                continue; // it goes away from who looks
-            to = to / size(to);
-            QPointF side = across(to); // where it stands: above, or at the right
-            if (!along.isNull()) {
-                side = across(along);
-                if (const auto from = middle - all.center(); std::abs(dot(side, from)) > 1) {
-                    if (dot(side, from) < 0)
-                        side = -side;
-                } else if (side.y() > 1e-6 || (std::abs(side.y()) <= 1e-6 && side.x() < 0)) {
-                    side = -side;
-                }
-            } else if (std::abs(side.y()) > std::abs(side.x()) ? side.y() > 0 : side.x() < 0) {
-                side = -side;
-            }
-            const double thick = std::abs(dot(to, side)) * scaled(LENGTH) / 2 + std::abs(dot(across(to), side)) * wide; // half of it, that way
-            const auto next = across(side);
-            for (const double more : {0.0, 24.0, 48.0, 72.0})
-                for (const double sign : {1.0, -1.0})
-                    for (const double shift : {0.0, 44.0, -44.0, 88.0, -88.0})
-                        places.push_back(straight(middle + side * sign * (reach(side) + gap + thick + scaled(more)) + next * scaled(shift), to));
-            for (const double sign : {1.0, -1.0}) // the shape fills the view
-                for (const double shift : {0.0, 44.0, -44.0, 88.0, -88.0})
-                    places.push_back(straight(middle + side * sign * std::max(0.0, reach(side) - gap - thick) + next * scaled(shift), to));
-            put(target.entities, false, places);
-        }
-    };
+    const double margin = scaled(EDGE);
+    Scene scene{sight, m_viewport, m_marks, m_arrows, [this](const SketchTarget &target, const SketchDirection &turn) { return pivotOf(target, turn); },
+                scaled(CLEAR), scaled(GAP), scaled(HEAD_WIDTH) / 2, QRectF(m_viewport.rect()).adjusted(margin, margin, -margin, -margin),
+                Seen(*m_sketch, sight)};
     const auto targets = targetsOf(m_rules, m_picks.items());
     for (auto target = targets.crbegin(); target != targets.crend() && m_arrows.size() < MOST; ++target)
         for (const auto &part : movingPartsOf(m_rules, *target))
             if (m_arrows.size() + std::size_t(part.moves.size()) <= MOST)
-                show(part);
+                show(scene, part);
 
     render::Drawing drawing(m_sketch->place);
     for (const auto &arrow : m_arrows) {

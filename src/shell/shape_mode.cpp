@@ -342,44 +342,47 @@ void ShapeMode::show() {
     announce();
 }
 
-/** The thin curves of all sketches, what is picked, what lies under the pointer, and the ghost. */
-void ShapeMode::outline() {
-    m_all.clear();
-    m_picked.reset();
-    m_hovered.reset();
-    m_ghost.reset();
-    m_axisLines.clear();
-    m_wrong = false;
-    if (!isOn())
-        return;
-    render::Drawing picked(render::Plane{}), ghost(render::Plane{}), litAxis(render::Plane{});
-    if (m_kind == Kind::Revolve) {
-        // The axes it offers, one layer for each colour: X with the sketch's x, Y with its y, and Z.
-        m_axes = revolveAxes(axisHalf(m_viewport, m_sketches), sketchOf(m_sketch));
-        std::array<render::Drawing, 3> byColour{render::Drawing(render::Plane{}), render::Drawing(render::Plane{}), render::Drawing(render::Plane{})};
-        for (const auto &axis : m_axes) {
-            byColour.at(std::size_t(axis.colour)).line_in_space({axis.from, axis.to});
-            if (m_lit == u"axis:"_s + axis.name)
-                litAxis.line_in_space({axis.from, axis.to});
-            if (axis.name == m_axis)
-                picked.line_in_space({axis.from, axis.to});
-        }
-        for (std::size_t i = 0; i < byColour.size(); ++i)
-            if (!byColour[i].empty())
-                m_axisLines.emplace_back(byColour[i].body(), int(i));
+/** What is drawn on the way to the layers: the picked curves, the ghost, and the axis under the pointer. */
+struct ShapeMode::Lines {
+    render::Drawing picked{render::Plane{}}, ghost{render::Plane{}}, litAxis{render::Plane{}};
+};
+
+namespace {
+
+void putLine(render::Drawing &drawing, const SketchState &sketch, const std::vector<render::Vec2> &line) {
+    std::vector<render::Vec3> points;
+    for (const auto &point : line)
+        points.push_back(sketch.place.at(point));
+    drawing.line_in_space(points);
+}
+
+void putRegion(render::Drawing &drawing, const SketchState &sketch, const SketchState::Region &region) {
+    for (auto line : region.outlines) {
+        line.push_back(line.front());
+        putLine(drawing, sketch, line);
     }
-    const auto put = [](render::Drawing &drawing, const SketchState &sketch, const std::vector<render::Vec2> &line) {
-        std::vector<render::Vec3> points;
-        for (const auto &point : line)
-            points.push_back(sketch.place.at(point));
-        drawing.line_in_space(points);
-    };
-    const auto putRegion = [&](render::Drawing &drawing, const SketchState &sketch, const SketchState::Region &region) {
-        for (auto line : region.outlines) {
-            line.push_back(line.front());
-            put(drawing, sketch, line);
-        }
-    };
+}
+
+} // namespace
+
+/** The axes that Revolve offers, one layer for each colour: X with the sketch's x, Y with its y, and Z. */
+void ShapeMode::outlineAxes(Lines &lines) {
+    m_axes = revolveAxes(axisHalf(m_viewport, m_sketches), sketchOf(m_sketch));
+    std::array<render::Drawing, 3> byColour{render::Drawing(render::Plane{}), render::Drawing(render::Plane{}), render::Drawing(render::Plane{})};
+    for (const auto &axis : m_axes) {
+        byColour.at(std::size_t(axis.colour)).line_in_space({axis.from, axis.to});
+        if (m_lit == u"axis:"_s + axis.name)
+            lines.litAxis.line_in_space({axis.from, axis.to});
+        if (axis.name == m_axis)
+            lines.picked.line_in_space({axis.from, axis.to});
+    }
+    for (std::size_t i = 0; i < byColour.size(); ++i)
+        if (!byColour[i].empty())
+            m_axisLines.emplace_back(byColour[i].body(), int(i));
+}
+
+/** The thin curves of all sketches, with what is picked and what lies under the pointer. */
+void ShapeMode::outlineSketches(Lines &lines) {
     for (const auto &sketch : m_sketches) {
         render::Drawing all(sketch.place), lit(sketch.place), fill(sketch.place);
         for (const auto &value : sketch.entities) {
@@ -389,7 +392,7 @@ void ShapeMode::outline() {
             all.line(line);
             const bool isPicked = (sketch.id == m_sketch && id == m_axis) || (sketch.id == m_pathSketch && m_path.contains(id));
             if (isPicked)
-                put(picked, sketch, line);
+                putLine(lines.picked, sketch, line);
             if (m_lit == sketch.id + u"/#"_s + id)
                 lit.line(line);
         }
@@ -397,7 +400,7 @@ void ShapeMode::outline() {
             const auto key = sketch.id + u'/' + region.name;
             const bool isPicked = m_kind == Kind::Loft ? m_panel->profiles().contains(key) : sketch.id == m_sketch && m_regions.contains(region.name);
             if (isPicked) {
-                putRegion(picked, sketch, region);
+                putRegion(lines.picked, sketch, region);
                 if (region.outlines.size() == 1)
                     fill.fill(region.outlines[0]);
             }
@@ -411,9 +414,12 @@ void ShapeMode::outline() {
         if (!lit.empty())
             m_hovered = lit.body();
     }
-    if (!litAxis.empty())
-        m_hovered = litAxis.body();
-    // The ghost: the turned profile of a revolve, or the line a loft goes along.
+    if (!lines.litAxis.empty())
+        m_hovered = lines.litAxis.body();
+}
+
+/** The ghost: the turned profile of a revolve, or the line a loft goes along. */
+void ShapeMode::outlineGhost(Lines &lines) {
     const auto *profile = sketchOf(m_sketch);
     const auto ends = m_kind == Kind::Revolve && profile && !m_regions.isEmpty() && !m_axis.isEmpty() ? axisEnds(*profile) : std::nullopt;
     if (ends) {
@@ -427,7 +433,7 @@ void ShapeMode::outline() {
         // The angle is that of the panel: the ghost turns as it is typed.
         const double angle = m_panel->arguments(false)[QLatin1String("angle")].toDouble(360);
         for (const auto &points : revolveGhost(profile->place, outlines, from, to, angle))
-            ghost.line_in_space(points);
+            lines.ghost.line_in_space(points);
     }
     if (m_kind == Kind::Loft && m_panel->profiles().size() >= 2) {
         std::vector<render::Vec3> middles;
@@ -436,12 +442,28 @@ void ShapeMode::outline() {
                 if (const auto *region = regionOf(*sketch, key.section(u'/', 1)); region && !region->outlines.empty())
                     middles.push_back(middleOf(sketch->place, region->outlines[0]));
         m_wrong = foldsBack(middles);
-        ghost.line_in_space(middles);
+        lines.ghost.line_in_space(middles);
     }
-    if (!picked.empty())
-        m_picked = picked.body();
-    if (!ghost.empty())
-        m_ghost = ghost.body();
+}
+
+void ShapeMode::outline() {
+    m_all.clear();
+    m_picked.reset();
+    m_hovered.reset();
+    m_ghost.reset();
+    m_axisLines.clear();
+    m_wrong = false;
+    if (!isOn())
+        return;
+    Lines lines;
+    if (m_kind == Kind::Revolve)
+        outlineAxes(lines);
+    outlineSketches(lines);
+    outlineGhost(lines);
+    if (!lines.picked.empty())
+        m_picked = lines.picked.body();
+    if (!lines.ghost.empty())
+        m_ghost = lines.ghost.body();
     const QString crosses = tr("The profile crosses the axis");
     if (m_kind == Kind::Revolve && m_wrong)
         m_panel->refuse(crosses);

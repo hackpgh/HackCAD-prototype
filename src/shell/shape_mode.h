@@ -88,7 +88,11 @@ private:
     void pickCurve(const CurveHit &hit);
     void pickAxis(const RevolveAxis &axis);
     std::optional<std::pair<render::Vec2, render::Vec2>> axisEnds(const SketchState &sketch) const;
+    struct Lines;
     void outline();
+    void outlineAxes(Lines &lines);
+    void outlineSketches(Lines &lines);
+    void outlineGhost(Lines &lines);
     bool readFields() override;
     std::optional<Command> command(QString *why) const override;
     const SketchState *sketchOf(const QString &id) const;
