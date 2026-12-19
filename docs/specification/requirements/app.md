@@ -1,8 +1,8 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.15.2
+spec_version: 0.17.1
 status: draft
-updated: 2026-12-18
+updated: 2026-12-19
 page_id: REQ.APP
 ---
 
@@ -488,11 +488,11 @@ If there is no baseline yet, the step does not fail for that reason; it is liste
 
 **Requires:** R-APP-904
 
-**Requirement.** A benchmark program measures three things people feel: solving a sketch of 200 entities (budget 16 ms), previewing a typical extrude edit (100 ms), and rebuilding a part with 50 features (1 s). CI runs it on every push, for the new version and for the version it is compared with, one after the other on the same machine. The build fails when any result is over its budget or more than 10% slower than before. The results are kept and shown as a table.
+**Requirement.** Three benchmark programs measure what people feel: a drag step of a sketch of 200 entities (budget 16 ms), the preview of an extrude on a body of 200 faces (100 ms), and rebuilding a part with 50 steps (1 s). CI runs them on every push, for the new version and for the version it is compared with, one after the other on the same machine. The build fails when a result is over its budget or more than 10% slower than before. The results are kept and shown as a table on the page of the run.
 
-**Rationale.** These budgets are what makes dragging feel live (SRC-15#p57), and small losses add up unless someone counts them. Hosted CI machines differ from run to run, so comparing two versions on the same machine is fairer than comparing with a stored number. To calm the noise, each value is the median of 20 runs, and a slowdown must show twice. Those two rules are assumed; the budgets and the 10% come from the sources. The budgets on the slowest supported computer are checked separately before 1.0.
+**Rationale.** These budgets are what makes dragging feel live (SRC-15#p57), and small losses add up unless someone counts them. Hosted CI machines differ from run to run, so comparing two versions on the same machine is fairer than comparing with a stored number. A budget is set for a recent Mac; GitHub's machines are two to three times slower, so each budget is multiplied by how much longer a fixed piece of work takes there than on that Mac. Each value is a median of many runs (300 drag steps, 100 previews, 10 rebuilds), and a failure must show in a second run of both versions, since a shared machine is sometimes slow for a moment. Those rules are assumed; the budgets and the 10% come from the sources. The budgets on the slowest supported computer are checked separately before 1.0.
 
-**Verification.** The comparison is tested with made-up results, and a trial branch with an added delay fails.
+**Verification.** The comparison is tested with made-up results, and a trial version with an added delay fails.
 
 ---
 
@@ -590,6 +590,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.15.2 | 2026-12-18 | as built (#252): the summary counts solid bodies only; a selected sketch alone leaves it blank (C2); TC-5 |
 | 0.12.5 | 2026-12-18 | as built (#219): the three screens keep their text with letters twice as wide; the hint bar and the split label still lose some |
 | 0.10.33 | 2026-12-17 | as built (#218): a copy goes over the space of the copy before the last, so the journal line of a change is no longer held while the system frees an old copy; the developer's decision and the measured outcome |
@@ -609,6 +610,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.15.2 | 2026-12-18 | as built (#252): the summary counts solid bodies only; a selected sketch alone leaves it blank (C2); TC-5 |
 | 0.12.5 | 2026-12-18 | as built (#219): the three screens keep their text with letters twice as wide; the hint bar and the split label still lose some |
 | 0.10.33 | 2026-12-17 | as built (#218): a copy goes over the space of the copy before the last, so the journal line of a change is no longer held while the system frees an old copy; the developer's decision and the measured outcome |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |

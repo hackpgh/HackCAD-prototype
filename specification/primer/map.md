@@ -25,7 +25,7 @@ A-PRT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Print preparation
 A-REND-1 | architecture | active | 0.10.12 r3 | ARCH.1 | Viewport renderer
 A-RPT-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Problem report sink
 A-SOLV-1 | architecture | active | 0.10.15 r6 | ARCH.1 | Sketch solver
-A-TEST-1 | architecture | active | 0.10.28 r5 | ARCH.1 | Acceptance test harness
+A-TEST-1 | architecture | active | 0.17.1 r6 | ARCH.1 | Acceptance test harness
 A-UI-1 | architecture | active | 0.10.32 r11 | ARCH.1 | Qt desktop shell
 A-WOOD-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Cut list and sheet layout
 A-XCH-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Importers and exporters
@@ -90,7 +90,7 @@ R-APP-905 | requirements | active | 0.2.0 r0 | REQ.APP | Memory checks, coverage
 R-APP-906 | requirements | active | 0.6.1 r2 | REQ.APP | Tutorial steps run as scripts in the real window
 R-APP-907 | requirements | active | 0.6.1 r2 | REQ.APP | Window pictures are compared with accepted baselines
 R-APP-908 | requirements | active | 0.10.15 r1 | REQ.APP | The core also builds for iPadOS and WebAssembly
-R-APP-909 | requirements | active | 0.2.0 r0 | REQ.APP | Speed is measured on every change
+R-APP-909 | requirements | active | 0.17.1 r1 | REQ.APP | Speed is measured on every change
 R-APP-910 | requirements | active | 0.2.0 r0 | REQ.APP | Early releases are unsigned builds with an install note
 R-APP-911 | requirements | active | 0.2.0 r0 | REQ.APP | Fast start on the slowest supported computer
 R-APP-912 | requirements | active | 0.2.0 r0 | REQ.APP | Smooth view with large models
@@ -334,7 +334,7 @@ R-PRT-009 | requirements | active | 0.2.0 r0 | REQ.PRT | The Print tab
 R-SKT-001 | requirements | active | 0.2.0 r0 | REQ.SKT | Sketch entities and geometric rules are solved
 R-SKT-002 | requirements | active | 0.8.0 r1 | REQ.SKT | The solver reports what is still free
 R-SKT-003 | requirements | active | 0.2.0 r0 | REQ.SKT | Dragging moves geometry only where its rules allow
-R-SKT-004 | requirements | active | 0.8.6 r3 | REQ.SKT | A 200-entity sketch solves within one frame
+R-SKT-004 | requirements | active | 0.17.1 r4 | REQ.SKT | A 200-entity sketch solves within one frame
 R-SKT-005 | requirements | active | 0.8.11 r1 | REQ.SKT | A sketch attaches to a plane or to any flat face
 R-SKT-006 | requirements | active | 0.8.11 r1 | REQ.SKT | A sketch follows its face and survives losing it
 R-SKT-007 | requirements | active | 0.2.0 r0 | REQ.SKT | Unsuitable faces lead to an offer, not a refusal

@@ -1,8 +1,8 @@
 ---
 title: "Architecture elements"
-spec_version: 0.12.7
+spec_version: 0.17.1
 status: draft
-updated: 2026-12-18
+updated: 2026-12-19
 page_id: ARCH.1
 ---
 
@@ -926,7 +926,7 @@ After each step the script captures the window. The first capture a person accep
 
 Geometry is not judged by eye: core tests (GoogleTest) compare volumes, areas and counts with expected numbers, and exported files are read back and measured. Benchmarks watch the time budgets.
 
-**As built.** The harness is `tests/acceptance` (driver, steps, pictures and the tutorial scripts); baselines are in `tests/acceptance/baselines/<os>`, written only by `tools/baselines.py`. Apart from the tutorials, the Qt Test programs of `tests/shell` open single screens and widgets, and `screens_test` checks each built screen against the element clauses of its design (R-APP-915). What the tests need to know to open a screen (its states, whether it shows the model, how it opens) is one file of its own per screen in `tests/shell/screens/`, which registers it; a new screen adds that file and no line in a shared test or list. What several shell tests do alike is shared, not copied: `app_window.h` opens the main window on a new project, `dialogs.h` acts in the dialog a step opens and answers questions, so a test fails instead of waiting for one nobody expected, `waiting.h` waits for the layout, the keyboard focus and a rebuild, and `sketch_window.h` opens a window with a sketch in sketch mode; in the core tests `command_work.h` gives a document commands as a member would. The core tests of the document store are three files that share `document_work.h`: its log, its events, and its walk. The random walk of R-APP-002 TC-1 takes its changes from one file per module of the core in `tests/core/walks/`, so a new feature adds a file there and edits no shared test; `every_example_there_and_back` undoes, redoes and replays the examples of every module, so a new command goes there and back as soon as it has its example. Core tests use GoogleTest; build and tool scripts are tested in `tests/buildsystem`. Coverage and comment reports (`tools/coverage_report.py`, `tools/comment_report.py`) are run on request and never fail a build.
+**As built.** The harness is `tests/acceptance` (driver, steps, pictures and the tutorial scripts); baselines are in `tests/acceptance/baselines/<os>`, written only by `tools/baselines.py`. Apart from the tutorials, the Qt Test programs of `tests/shell` open single screens and widgets, and `screens_test` checks each built screen against the element clauses of its design (R-APP-915). What the tests need to know to open a screen (its states, whether it shows the model, how it opens) is one file of its own per screen in `tests/shell/screens/`, which registers it; a new screen adds that file and no line in a shared test or list. What several shell tests do alike is shared, not copied: `app_window.h` opens the main window on a new project, `dialogs.h` acts in the dialog a step opens and answers questions, so a test fails instead of waiting for one nobody expected, `waiting.h` waits for the layout, the keyboard focus and a rebuild, and `sketch_window.h` opens a window with a sketch in sketch mode; in the core tests `command_work.h` gives a document commands as a member would. The core tests of the document store are three files that share `document_work.h`: its log, its events, and its walk. The random walk of R-APP-002 TC-1 takes its changes from one file per module of the core in `tests/core/walks/`, so a new feature adds a file there and edits no shared test; `every_example_there_and_back` undoes, redoes and replays the examples of every module, so a new command goes there and back as soon as it has its example. Core tests use GoogleTest; build and tool scripts are tested in `tests/buildsystem`. Coverage and comment reports (`tools/coverage_report.py`, `tools/comment_report.py`) are run on request and never fail a build. The benchmark programs are in `tests/benchmarks`, one program per benchmark, and write their results through `record.h`; `tools/benchmarks.py` runs them for two versions and compares the medians (R-APP-909).
 
 
 The timing tests (autosave, the conflict card, parameters) judge the bars of their requirements only in optimised builds; in builds with sanitizers, without optimisation and for WebAssembly they hold to a bar relative to what they measure (R-APP-007 TC-2), and `tests/core/timing.h` says which build it is. A test that takes minutes (`clash_wishes.all_440`, R-SKT-023 TC-5) runs only with `HACKCAD_LONG_TESTS=1`. A refactor (#225) means to check that every module that has commands has a walk of its own in `tests/core/walks/`.
@@ -939,7 +939,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | P2 | provides: window driver — finds controls by object name, sends real mouse and key events, waits for a rebuild to finish |
 | P3 | provides: state checks — model, parameters and history read through the C interface |
 | P4 | provides: capture and compare — window pictures with the viewport included, baselines per operating system, a difference picture, and `tools/baselines.py` to accept them |
-| P5 | provides: benchmark runner, and `tools/benchmarks.py` to compare medians with recorded baselines |
+| P5 | provides: benchmark programs, and `tools/benchmarks.py` to build and run them for two versions and compare their medians |
 | P6 | provides: screen checks — every built screen is compared with the clauses of its design (`tests/shell/screens`, `tools/screen_clauses.py`), and the shell tests drive single widgets with real events |
 | U1 | uses A-UI-1 — the window it drives |
 | U2 | uses A-API-1 — the state it checks |
@@ -954,6 +954,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.10.38 | 2026-12-17 | as built (#33): step pictures and Split view — the pictures button at the end of the bar, the right pane is the 3D view itself (Part as rolled back), a face click closes the split, hc_fetch_shape_mesh, 128 x 88 in the bar |
 | 0.10.32 | 2026-12-17 | as built (#222): the repair card and the conflict card derive from FloatingCard, which holds the clicks, the focus going round the buttons and the 2 px line |
@@ -988,6 +989,7 @@ The timing tests (autosave, the conflict card, parameters) judge the bars of the
 | 0.3.1 | 2026-12-14 | as built (#1): hc_app_name gives the shell the app's name |
 | 0.3.0 | 2026-12-14 | The Genmitsu is out of scope until its controller exists (SRC-32) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.10.38 | 2026-12-17 | as built (#33): step pictures and Split view — the pictures button at the end of the bar, the right pane is the 3D view itself (Part as rolled back), a face click closes the split, hc_fetch_shape_mesh, 128 x 88 in the bar |
 | 0.10.32 | 2026-12-17 | as built (#222): the repair card and the conflict card derive from FloatingCard, which holds the clicks, the focus going round the buttons and the 2 px line |
 | 0.10.31 | 2026-12-17 | as built (#224): each step type states its sized fields and where its step goes in the plan; plan_of() and params::size_of() read them from the registry |

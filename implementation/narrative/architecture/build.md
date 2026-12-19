@@ -108,7 +108,7 @@ compile in shell code.
 | `build.comment_report` | An uncommented class or function missing from the report. Skipped without Doxygen |
 | `build.screen_clauses`, `screen_clauses` | A fault in the copy of the design that the mockup check reads; a copy that differs from the design. The second is skipped without the docs worktree; see [Screens and mockups](screens.md) |
 | `build.workflow` | A missing preset, trigger, cache key part or download in the workflow, or more than read access |
-| `build.benchmarks` | `tools/benchmarks.py` letting a median more than 10% over its baseline pass, or failing without naming the benchmark; see [Sketch solver](sketch-solver.md) |
+| `build.benchmarks` | `tools/benchmarks.py` letting a case over its budget or more than 10% slower than the version before pass, failing on a slowdown seen in one run only, or failing without naming the case; see [Automatic builds](ci.md#the-comparison-of-times) |
 | `build.dependency_check`, `dependency_record` | A library or GitHub action without a complete entry in `docs/dependencies.md`, a licence that is not allowed, a static LGPL library, an action not named by a commit hash |
 
 ## What changes how the tests run

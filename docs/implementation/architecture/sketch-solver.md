@@ -5,7 +5,7 @@ title: Sketch solver
 # Sketch solver
 
 How a sketch is solved, what is still free in it, and how a point is dragged. It realizes A-SOLV-1 and implements
-R-SKT-001, R-SKT-002, R-SKT-003 and, in part, R-SKT-004. The commands that use it are on
+R-SKT-001, R-SKT-002, R-SKT-003 and R-SKT-004. The commands that use it are on
 [Document store and C interface](document.md); where PlaneGCS comes from is on [Build and libraries](build.md).
 
 The solver is reached through the commands that [draw](sketch-drawing.md), [change](sketch-editing.md), [add rules](sketch-rules.md) and drag, and the tests.
@@ -136,7 +136,7 @@ of a Boost header whose constants it does not use. Eigen is its only other depen
 | `sketch_drag.*`, `fixture/sketch_drags.keep_the_rules_and_the_shapes/0` to `/19` | Drags keep the rules and the shapes; twenty random fixtures of 5 to 200 entities with 500 random drags each, 10,000 in all (R-SKT-003) |
 | `sketch_benchmark.a_drag_step_of_200_entities_fits_in_a_frame` | 300 drag steps of `sketch-200`, in up to 3 batches, each printed; the best 95th percentile (and its median) is recorded and fails above 16 ms (R-SKT-004 C1). Skipped in builds with sanitizers or without optimisation; in the simulator printed and [not judged](smoke-builds.md) |
 | `clash_wishes.patient_solver` | `solve_patiently()` from far away, and the rules it names when there is no solution |
-| `build.benchmarks` | `tools/benchmarks.py compare` fails a median more than 10% over its baseline and names the benchmark (R-SKT-004 C2) |
+| `build.benchmarks` | `tools/benchmarks.py compare` fails a median more than 10% over that of the version before and names the benchmark (R-SKT-004 C2); CI runs it on every push, see [the comparison of times](ci.md#the-comparison-of-times) |
 
 The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own program, so nothing runs beside it; it writes
 `build/<preset>/benchmarks/sketch_drag_200.json`. On an Apple M-series Mac the median was 0.46 ms and the 95th percentile
@@ -151,8 +151,6 @@ The fixtures are in `tests/core/sketch_fixtures.h`. The benchmark is its own pro
 
 ## Known limits
 
-- R-SKT-004 C2 is met only in part: `tools/benchmarks.py` compares a run with a baseline, but no baseline is recorded and
-  CI does not run the comparison yet. Issue S3-13 adds both.
 - The budget of R-SKT-004 C1 has been measured on a Mac only, not on the hardware floor.
 - A clash in a large, almost fully defined sketch can still take more than 0.5 s, and the window waits meanwhile: 21 of 261 clashes of `clash_wishes.h`, the worst 4.7 s, which is the whole `solve()` of the frame. #177 stays open for it.
 - In the iPadOS and WebAssembly [smoke builds](smoke-builds.md) PlaneGCS is a static library. The tests of the solver pass under Node.

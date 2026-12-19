@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.17.1 | 2026-12-19 | `ARCH.1`, `REQ.APP`, `REQ.SKT` | As built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.17.0 | 2026-12-18 | `REQ.SKT` | Leaving a sketch selects it (R-SKT-047 C13, TC-10; #256) |
 | 0.16.1 | 2026-12-18 |  | as built (#34): a Used by chip finishes the sketch, opens the step's panel and opens the sketch again when it closes (R-HIST-014 CR-1) |
 | 0.16.0 | 2026-12-18 | `REQ.HIST` | A sketch step's picture shows its drawing (R-HIST-011 C2, C9, TC-5; #253) |

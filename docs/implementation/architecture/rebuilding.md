@@ -128,7 +128,7 @@ window stays usable and can save, but no further shape appears, and ending the a
 | `tests/core/eval_worker_test.cpp` | R-HIST-002: 50 quick edits, events, dropped results, refusals, closing during a step |
 | `tests/shell/rebuild_test.cpp` | The window during a held rebuild: clicks, saving, another project, closing; banner, marks, progress line |
 | `tests/shell/viewport_rebuild_test.cpp` | The old model stays in the picture until the new one, and after a failure |
-| `tests/benchmarks/rebuild_benchmark_test.cpp` | 50 steps that each join a block to one body. It checks how many steps are computed and gives the times to the [comparison of times](ci.md) |
+| `tests/benchmarks/rebuild_benchmark_test.cpp` | 50 steps that each join a block to one body. It checks how many steps are computed and gives the times to the [comparison of times](ci.md#the-comparison-of-times), which holds the whole rebuild to 1 s |
 
 Measured on a MacBook Pro with an M5 Pro, optimised, median of 10: a change in the first of 50 steps 773 ms (50 steps computed), in the last one 39 ms (1 step), from an empty cache 773 ms. Before faces had names it was 757, 37 and 755. Of
 that, about 40 % is the joining, a third Open CASCADE's check of every result and a tenth the merging of flat faces; the time of each grows with the body. During a rebuild of 1.5 s with

@@ -4,7 +4,7 @@ title: Automatic builds
 
 # Automatic builds
 
-What GitHub does with every push and pull request. It realizes A-BLD-1 and implements R-APP-904 and R-APP-905.
+What GitHub does with every push and pull request. It realizes A-BLD-1 and implements R-APP-904, R-APP-905 and R-APP-909.
 
 All five jobs passed for the first time on 14 December 2026, in run 49243158561. The last run for issues 1 to 9 and 145, 49416743667, passed on macOS, Windows and Linux.
 
@@ -16,6 +16,7 @@ flowchart TD
   push["Push or pull request"] --> build
   push --> sanitizers["sanitizers<br/><small>Linux, core only</small>"]
   push --> reports["reports<br/><small>Linux, core only</small>"]
+  push --> benchmarks["benchmarks<br/><small>Linux, this version and the one before</small>"]
   subgraph build["build: each finishes on its own"]
     mac["mac-arm64"]
     linux["linux-x64"]
@@ -24,6 +25,7 @@ flowchart TD
   build --> results["Test results and pictures<br/>of the screens, 14 days"]
   sanitizers --> red["Red at any memory error"]
   reports --> page["Coverage and missing comments<br/>on the page of the run"]
+  benchmarks --> times["Table of times on the page of the run,<br/>red when a case is slower twice"]
 ```
 
 | Job | Computer | What it does |
@@ -31,6 +33,7 @@ flowchart TD
 | `mac-arm64`, `linux-x64`, `win-x64` | `macos-26`, `ubuntu-26.04`, `windows-2025` | Configures, builds and runs all tests with the preset of that name |
 | `sanitizers` | `ubuntu-26.04` | Runs the tests labelled `core` with `HACKCAD_SANITIZE` |
 | `reports` | `ubuntu-26.04` | Writes the two reports. A low number does not fail it; a failing test or a broken build does |
+| `benchmarks` | `ubuntu-26.04` | Builds the benchmark programs of this version and of the one before, runs both and compares them; see [The comparison of times](#the-comparison-of-times) |
 
 Two more jobs, `ios` and `wasm`, build only the core for the iPad simulator and for WebAssembly and may fail without
 failing the run; see [Smoke builds for iPadOS and WebAssembly](smoke-builds.md).
@@ -46,6 +49,7 @@ The branches `docs` and `issues` do not contain the workflow, so a push to them 
 | `tools/ci/msvc_environment.py` | On Windows, finds Visual Studio and passes its settings to the next steps |
 | `cmake/HackCADChecks.cmake` | The options `HACKCAD_SANITIZE` and `HACKCAD_COVERAGE`, and where clang-tidy is for the test `lint` |
 | `tools/coverage_report.py`, `tools/comment_report.py` | The reports |
+| `tools/benchmarks.py` | Builds, runs and compares the benchmarks of two versions |
 
 The download `screens-<preset>` has a picture of every built screen and a report of what is not built yet; see
 [Screens and mockups](screens.md). The download `acceptance-<preset>` has the picture of every [tutorial step](acceptance.md), and for a
@@ -119,6 +123,52 @@ libmount, libxcrypt, libcap and others. A trial on an ARM computer therefore doe
 The test `lint` (clang-tidy, #185) is skipped where clang-tidy is missing or older than 18. The Linux job installs Ubuntu's
 `clang-tidy` of the compiler's version before configuring and sets `HACKCAD_REQUIRE_LINT=1`, so there it fails instead of being
 skipped. On a Mac it runs when Homebrew's `llvm` is installed; on Windows when LLVM's clang-tidy is on the PATH.
+
+## The comparison of times
+
+R-APP-909 and R-SKT-004 C2, #39. Three benchmark programs measure what members feel; each is a program of its own, so nothing
+else runs beside it, and writes `<build>/benchmarks/<case>.json` through `tests/benchmarks/record.h`:
+
+| Case | Program | Median of | Budget |
+|---|---|---|---|
+| `sketch_drag_200` | `sketch_benchmark` | 300 drag steps of `sketch-200`, the best of up to 3 batches | 16 ms |
+| `preview_extrude_200` | `preview_benchmark` | 100 previews of an extrude on a body of 200 faces | 100 ms |
+| `rebuild_50` | `rebuild_benchmark` | 10 rebuilds of 50 steps from an empty cache | 1000 ms |
+| `rebuild_50_first_step`, `rebuild_50_last_step` | `rebuild_benchmark` | 10 rebuilds after a change in the first or the last step | none, compared only |
+
+A budget is set for a recent Mac. The file holds it multiplied by `timing::slower()`, which times a fixed piece of work that
+uses no code of HackCAD, so that GitHub's slower machines are held to the same measure. A build with sanitizers or without
+optimisation writes no result.
+
+The job `benchmarks` compares this version with the one before:
+
+1. **Which version.** For a pull request the merge base with its target; for a push to `main` the commit before the push;
+   for a push to another branch the merge base with `main`. When that is the commit itself, its parent. The page of the run
+   names it. It is checked out with `git worktree` under the runner's temporary folder.
+2. **Build.** Both are configured with `linux-x64` (optimised, `RelWithDebInfo`) without the window, and
+   `tools/benchmarks.py build` builds only the benchmark programs that each version has.
+3. **Run.** `tools/benchmarks.py run <old build> <new build>` runs each program of the old version, then the same of the new
+   one. A case fails when its median is over its budget or more than 10% slower than before. When any case fails, all
+   programs of both versions run a second time, and only a case that fails in both runs fails the job.
+4. **Report.** The table goes on the page of the run: each case with both medians, the change, the budget and the verdict.
+   A case the old version does not have is `new` and is held to its budget only; one the new version lost is an error.
+   The download `benchmarks` holds the result files of both versions.
+
+Proven on a Mac (R-APP-909 TC-3, without GitHub): a copy of the code with a sleep of 5 ms in `Drag::to` against this
+version, both built here.
+
+| Case | Before | Now | Change | Budget | Verdict |
+|---|---|---|---|---|---|
+| `sketch_drag_200` | 0.578 ms | 8.109 ms | +1303% | 16 ms | slower in both runs (+1303%, +1297%) |
+
+The other four cases stayed within 2%.
+
+To do the same on your computer, build a second copy of the code in its own folder and compare:
+
+```sh
+python3 tools/benchmarks.py build build/mac-arm64
+python3 tools/benchmarks.py run <other copy>/build/mac-arm64 build/mac-arm64
+```
 
 ## Doing the same on your computer
 

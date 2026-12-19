@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (20)
+## Changes pending (19)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -14,7 +14,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-011 | Chamfer by distance, two distances or angle | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
 | R-FEAT-012 | Blend corners smoothly | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
-| R-HIST-011 | Draw a picture of every step | 0.2.0 | 0.12.0 | 2026-12-17 | #33 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.2.0 | 0.10.38 | 2026-12-17 | #33 |
 | R-SKT-023 | A clash is explained before anything changes | 0.10.29 | 0.14.7 | 2026-12-18 | #239 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
@@ -56,7 +55,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-008 | A named value shows its name, its number and its uses | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-PRM-009 | Project and part scopes | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
 | R-PRM-010 | Printer, material and library values | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
-| R-SKT-004 | A 200-entity sketch solves within one frame | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
+| R-SKT-004 | A 200-entity sketch solves within one frame | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
 | R-SKT-005 | A sketch attaches to a plane or to any flat face | 0.8.11 | 0.8.11 | 2026-12-15 | #14 |
 | R-SKT-013 | Offset, trim and extend | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
 | R-SKT-014 | Mirrored and patterned shapes follow the original | 0.9.3 | 0.9.3 | 2026-12-15 | #16 |
@@ -74,7 +73,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (256)
+## Not started (255)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -90,7 +89,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-024 | Speed on the hardware floor | — | 0.2.0 |  |  |
 | R-APP-025 | Everything from the keyboard, announced to screen readers | — | 0.2.0 |  |  |
 | R-APP-027 | All wording can be translated | — | 0.2.0 |  |  |
-| R-APP-909 | Speed is measured on every change | — | 0.2.0 |  |  |
 | R-APP-910 | Early releases are unsigned builds with an install note | — | 0.2.0 |  |  |
 | R-APP-911 | Fast start on the slowest supported computer | — | 0.2.0 |  |  |
 | R-APP-912 | Smooth view with large models | — | 0.2.0 |  |  |
@@ -335,7 +333,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (76)
+## Implemented (78)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -358,6 +356,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-905 | Memory checks, coverage and comment reports | 0.2.0 | 0.2.0 | 2026-12-14 | #2 |
 | R-APP-906 | Tutorial steps run as scripts in the real window | 0.6.1 | 0.6.1 | 2026-12-15 | #168 |
 | R-APP-907 | Window pictures are compared with accepted baselines | 0.6.1 | 0.6.1 | 2026-12-14 | #10 |
+| R-APP-909 | Speed is measured on every change | 0.17.1 | 0.17.1 | 2026-12-19 | #39 |
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
@@ -368,6 +367,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-004 | Name faces and edges by how they were made | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
+| R-HIST-011 | Draw a picture of every step | 0.16.0 | 0.16.0 | 2026-12-18 | #253 |
 | R-HIST-013 | Say which step is being edited and offer the way back | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
 | R-HIST-014 | List the steps built on an open sketch | 0.14.11 | 0.14.11 | 2026-12-18 | #34 |
 | R-HIST-015 | List the steps that made a face | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
@@ -398,7 +398,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
-| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.15.1 | 0.15.1 | 2026-12-18 | #251 |
+| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.17.0 | 0.17.0 | 2026-12-18 | #256 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
 | R-SKT-050 | A hovered rule stands out from the rest of the sketch | 0.13.0 | 0.13.0 | 2026-12-18 | #241 |
 | R-SKT-051 | Sketch on an origin plane without selecting one first | 0.13.0 | 0.13.0 | 2026-12-18 | #244 |
