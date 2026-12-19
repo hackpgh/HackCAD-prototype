@@ -93,6 +93,13 @@
     },
     "E5": {
       "state": "page Tester reports"
+    },
+    "E7": {
+      "state": "page Navigation",
+      "except": {
+        "Navigation": "the page it is on",
+        "Mouse and trackpad": "the table above it; bringStepIntoViewSetting in settings_test checks the place"
+      }
     }
   },
   "SCR-MODEL-01": {
@@ -320,6 +327,12 @@
     "E11": {},
     "E13": {
       "state": "grid off"
+    },
+    "E14": {
+      "state": "grid off",
+      "except": {
+        "Zoom to fit": "the item it comes after; bringIntoViewOnDemand in viewport_step_framing_test checks the order"
+      }
     }
   },
   "DLG-HELP-01": {

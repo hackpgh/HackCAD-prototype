@@ -1,13 +1,18 @@
 /**
  * @file
- * Brings a chosen step into view (R-VIEW-017).
+ * Brings a chosen step into view (R-VIEW-017, R-VIEW-018).
  */
 #include "step_framing.h"
 
 #include "project.h"
+#include "selection.h"
+#include "settings.h"
 #include "sketch_canvas.h"
 #include "step_pictures.h"
 #include "viewport.h"
+
+#include <QAction>
+#include <QKeySequence>
 
 #include <algorithm>
 #include <cmath>
@@ -65,12 +70,12 @@ std::vector<Vec3> cornersOf(const render::Bounds &box) {
 
 } // namespace
 
-std::optional<Camera> framedCamera(const Camera &camera, const render::Size &size, const std::vector<Vec3> &points) {
+std::optional<Camera> framedCamera(const Camera &camera, const render::Size &size, const std::vector<Vec3> &points, bool evenNearMiddle) {
     if (points.empty() || size.width < 1 || size.height < 1)
         return std::nullopt;
     const double margin = MARGIN * std::min(size.width, size.height);
     const Vec2 middle{size.width / 2, size.height / 2};
-    if (const auto seen = onScreen(camera, size, points)) { // C4
+    if (const auto seen = evenNearMiddle ? std::nullopt : onScreen(camera, size, points)) { // C4
         const auto at = middleOf(*seen);
         if (std::abs(at.x - middle.x) <= NEAR_MIDDLE * size.width && std::abs(at.y - middle.y) <= NEAR_MIDDLE * size.height &&
             seen->from.x >= margin && seen->from.y >= margin && seen->to.x <= size.width - margin && seen->to.y <= size.height - margin)
@@ -98,8 +103,21 @@ std::optional<Camera> framedCamera(const Camera &camera, const render::Size &siz
     return to;
 }
 
-StepFraming::StepFraming(Project &project, Viewport &view, const StepPictures &pictures, QObject *parent)
-    : QObject(parent), m_project(project), m_view(view), m_pictures(pictures) {
+StepFraming::StepFraming(Project &project, Viewport &view, const StepPictures &pictures, Settings &settings, Selection &selection,
+                         QObject *parent)
+    : QObject(parent), m_project(project), m_view(view), m_pictures(pictures), m_settings(settings), m_selection(selection),
+      m_bringAction(new QAction(tr("Bring into view"), &view)) {
+    // Right after "Zoom to fit" in the View menu (R-VIEW-018 C1); no button in the view
+    m_bringAction->setObjectName(QStringLiteral("SCR-SHELL-06.E14"));
+    m_bringAction->setShortcut(QKeySequence(Qt::SHIFT | Qt::Key_F));
+    m_bringAction->setToolTip(tr("Bring the chosen steps, else what is selected, else the whole model to the middle of the view"));
+    connect(m_bringAction, &QAction::triggered, this, &StepFraming::bringIntoView);
+    m_view.addViewAction(m_bringAction);
+    m_view.setFramedPoints([this] { // C2
+        QString part;
+        const auto steps = chosenSteps(part);
+        return steps.isEmpty() ? std::vector<Vec3>{} : areaOf(part, steps);
+    });
     // Connected after the view, which takes the new bodies first: the move starts before they are first drawn (C8)
     connect(&m_project, &Project::bodiesChanged, this, [this] {
         if (!m_waits)
@@ -116,13 +134,54 @@ StepFraming::StepFraming(Project &project, Viewport &view, const StepPictures &p
 void StepFraming::bring(const QString &part, const QStringList &steps, bool afterRebuild) {
     if (const auto place = m_view.place(); place.untouched) // the first choice ends the framing of the whole model (R-VIEW-002 C9)
         m_view.setPlace({.camera = place.camera, .untouched = false});
+    if (!m_settings.bringsStepIntoView()) { // R-VIEW-018 C4: the camera stays where it is
+        m_pending = m_waits = false;
+        return;
+    }
     m_part = part;
     m_steps = steps;
     m_pending = true;
+    m_asked = false;
     // The core reports the start of a rebuild when it is asked for, so one that is not running any more has ended already
     m_waits = afterRebuild && m_project.rebuild().isRunning;
     if (!m_waits)
         bringNow();
+}
+
+void StepFraming::bringIntoView() {
+    QString part;
+    const auto steps = chosenSteps(part);
+    if (steps.isEmpty()) { // what is selected, else the whole model
+        m_pending = m_waits = false;
+        const render::Size size{.width = double(m_view.width()), .height = double(m_view.height())};
+        if (const auto to = framedCamera(m_view.place().camera, size, m_view.pointsToFit(), true))
+            m_view.goTo({.camera = *to, .untouched = false});
+        return;
+    }
+    m_part = part;
+    m_steps = steps;
+    m_pending = m_asked = true;
+    m_waits = m_project.rebuild().isRunning; // the steps of a rollback that is still being built
+    if (!m_waits)
+        bringNow();
+}
+
+QStringList StepFraming::chosenSteps(QString &part) const {
+    QStringList steps;
+    for (const auto &item : m_selection.items()) {
+        if (item.kind != render::Kind::body)
+            return {};
+        const auto id = QString::fromStdString(item.body);
+        const auto &parts = m_project.parts();
+        const auto in = std::ranges::find_if(parts, [&id](const Project::Part &one) {
+            return std::ranges::any_of(one.features, [&id](const auto &feature) { return feature.id == id; });
+        });
+        if (in == parts.end() || (!steps.isEmpty() && in->id != part))
+            return {};
+        part = in->id;
+        steps << id;
+    }
+    return steps;
 }
 
 void StepFraming::bringNow() {
@@ -133,7 +192,7 @@ void StepFraming::bringNow() {
         return; // until the shapes of the part are read
     m_pending = false;
     const render::Size size{.width = double(m_view.width()), .height = double(m_view.height())};
-    if (const auto to = framedCamera(m_view.place().camera, size, areaOf(m_part, m_steps)))
+    if (const auto to = framedCamera(m_view.place().camera, size, areaOf(m_part, m_steps), m_asked))
         m_view.goTo({.camera = *to, .untouched = false});
 }
 

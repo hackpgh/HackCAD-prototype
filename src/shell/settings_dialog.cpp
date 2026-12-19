@@ -146,6 +146,7 @@ QList<SearchEntry> SettingsDialog::searchEntries() {
             language,
             entry("navigationSketchUp", tr("SketchUp style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
             entry("navigationFusion", tr("Fusion style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
+            entry("bringStepIntoView", tr("Bring a chosen step into view"), tr("Navigation"), tr("camera, centre, center, focus, frame, move, timeline, history, step")),
             entry("guidedMode", tr("Guided mode"), tr("Learning"), tr("hints, help, tutorial, beginner, step by step")),
             entry("resetHints", tr("Reset hints"), tr("Learning"), tr("hints, tips, show again, newcomer, beginner")),
             entry("spaceFolder", tr("Space folder"), tr("Files"), tr("shared folder, network drive, makerspace")),
@@ -309,6 +310,27 @@ QWidget *SettingsDialog::navigationPage() {
         zoom->setForegroundRole(QPalette::PlaceholderText);
         layout->addWidget(zoom);
     }
+
+    // Whether a chosen step comes to the middle of the 3D view (R-VIEW-018 C3)
+    auto *step = new QWidget;
+    nameScreenPart(*step, QLatin1StringView("DLG-SHELL-03.E7"), tr("Bring a chosen step into view"));
+    auto *stepLayout = new QVBoxLayout(step);
+    setScaledMargins(*stepLayout, 0, 8, 0, 0);
+    setScaledSpacing(*stepLayout, 4);
+    auto *bring = new QCheckBox(tr("Bring a chosen step into view"));
+    bring->setObjectName(QStringLiteral("bringStepIntoView"));
+    auto *line = new QLabel(tr("When you choose a step, the view moves to it without zooming in. Shift+F does it any time."));
+    line->setObjectName(QStringLiteral("bringStepIntoViewLine"));
+    line->setWordWrap(true);
+    line->setForegroundRole(QPalette::PlaceholderText);
+    bring->setAccessibleDescription(line->text());
+    stepLayout->addWidget(bring);
+    stepLayout->addWidget(line);
+    layout->addWidget(step);
+    const auto show = [this, bring] { bring->setChecked(m_settings.bringsStepIntoView()); };
+    show();
+    connect(bring, &QCheckBox::toggled, &m_settings, &Settings::setBringsStepIntoView);
+    connect(&m_settings, &Settings::stepIntoViewChanged, bring, show);
     return page;
 }
 

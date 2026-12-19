@@ -140,6 +140,10 @@ public:
     bool showsGrid() const;
     /** Shows or hides the grid on the ground; the member's, not the project's (C8). */
     void setShowsGrid(bool shows);
+    /** Whether a chosen step comes to the middle of the 3D view, DLG-SHELL-03.E7; true until the member turns it off (R-VIEW-018 C3). */
+    bool bringsStepIntoView() const;
+    /** Turns that move on or off; the member's, not the project's (C5). */
+    void setBringsStepIntoView(bool brings);
 
     /** The colours of the app. */
     ThemeChoice theme() const;
@@ -204,6 +208,8 @@ signals:
     void bodiesInSketchChanged();
     /** showsGrid() is different. */
     void gridChanged();
+    /** bringsStepIntoView() is different. */
+    void stepIntoViewChanged();
     /** theme() is different. */
     void themeChanged();
     /** scale() is different. */

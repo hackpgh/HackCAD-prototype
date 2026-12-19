@@ -24,6 +24,7 @@
 #include <functional>
 #include <optional>
 #include <utility>
+#include <vector>
 
 class QAction;
 class QLabel;
@@ -49,8 +50,14 @@ public:
     Viewport(Project &project, Selection &selection, QWidget *parent = nullptr, Without without = Without::Nothing);
     ~Viewport() override;
 
-    /** The actions of the View menu: the standard views with the keys 1 to 7, the projection and "Zoom to fit". */
+    /** The actions of the View menu: the standard views with the keys 1 to 7, the projection, "Zoom to fit" and what was added. */
     const QList<QAction *> &viewActions() const { return m_actions; }
+    /** Puts an action at the end of those of the View menu; before the menu is made. */
+    void addViewAction(QAction *action) { m_actions << action; }
+    /** Lets Zoom to fit take these points, when there are any, instead of the selection's (R-VIEW-018 C2). */
+    void setFramedPoints(std::function<std::vector<render::Vec3>()> points) { m_framedPoints = std::move(points); }
+    /** The points of what is selected, else of the whole model, else of the origin planes. */
+    std::vector<render::Vec3> pointsToFit() const;
 
     /** Chooses which mouse buttons move the camera. */
     void setNavigation(Navigation navigation) { m_navigation = navigation; }
@@ -182,7 +189,10 @@ private:
     render::Size viewSize() const { return {double(width()), double(height())}; }
     render::Vec3 modelCentre() const;
     render::Vec3 pivotAt(const QPointF &at) const;
-    std::vector<render::Vec3> pointsToFit() const;
+    std::vector<render::Vec3> pointsToFrame() const {
+        auto points = m_framedPoints ? m_framedPoints() : std::vector<render::Vec3>{};
+        return points.empty() ? pointsToFit() : points;
+    }
     void fitAtOnce();
     void turnTo(const render::Direction &direction);
     void cameraMoved();
@@ -221,6 +231,7 @@ private:
     QList<QPointer<QObject>> m_helpers; ///< What goes with the view, the last one first.
 
     QList<QAction *> m_actions;
+    std::function<std::vector<render::Vec3>()> m_framedPoints;
     QAction *m_perspective = nullptr;
     QWidget *m_message = nullptr;
     QLabel *m_reason = nullptr;

@@ -97,9 +97,12 @@
       "E3": "Page \"Learning\": \"Guided mode\" switch, \"Show pictures on the toolbar\" switch, \"Reset hints\" button | the member's settings | —",
       "E4": "Page \"Files\": \"Space folder\", \"Member profile folder\" with \"Choose…\" | the computer's settings | where shared profiles, libraries and member settings live",
       "E5": "Page \"Tester reports\" | DLG-HELP-02 | —",
-      "E6": "Page \"Network\": \"Check for updates\" switch | the member's settings | off at first; a line says \"HackCAD sends nothing unless you ask it to\""
+      "E6": "Page \"Network\": \"Check for updates\" switch | the member's settings | off at first; a line says \"HackCAD sends nothing unless you ask it to\"",
+      "E7": "Checkbox \"Bring a chosen step into view\" on page \"Navigation\", under the table \"Mouse and trackpad\" | the member's setting | checked at first; below it the line \"When you choose a step, the view moves to it without zooming in. Shift+F does it any time.\"; unchecked, choosing a step leaves the view where it is"
     },
-    "not_in_mockup": []
+    "not_in_mockup": [
+      "E7"
+    ]
   },
   "DLG-SKETCH-01": {
     "title": "Sketch on a plane through this",
@@ -377,11 +380,13 @@
       "E11": "Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on",
       "E12": "Ground grid | the camera and the project's units | on the Top plane (XY) behind the bodies, 1 px lines in the grid colour, the lines through the origin in the axis red (X) and green (Y) at half strength; the step is the smallest of the project's unit steps that keeps lines at least 20 px apart where the view looks at the plane, as the sketch grid does; it fades out over the outer quarter of its extent and while the view looks within 10° of along the plane",
       "E13": "View menu item \"Show grid\" | the member's setting | checked at first; no button in the viewport",
-      "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked"
+      "E6": "View menu items \"Realistic\", \"Show print colours\", \"Show materials\" | the body appearances | one look at a time; the current one is checked",
+      "E14": "View menu item \"Bring into view\", key Shift+F | the chosen steps, else the selection, else the whole model | right after \"Zoom to fit\"; no button in the viewport"
     },
     "not_in_mockup": [
       "E12",
-      "E13"
+      "E13",
+      "E14"
     ]
   },
   "SCR-SHELL-10": {

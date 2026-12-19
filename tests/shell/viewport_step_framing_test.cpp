@@ -1,4 +1,5 @@
-// A chosen step comes to the middle of the 3D view (R-VIEW-017 TC-1 to TC-5, SCR-SHELL-06 S8 I17, SCR-MODEL-02 I1, UC-MODEL-14).
+// A chosen step comes to the middle of the 3D view (R-VIEW-017 TC-1 to TC-5, SCR-SHELL-06 S8 I17, SCR-MODEL-02 I1, UC-MODEL-14); Bring
+// into view, Zoom to fit on a step and the setting that turns the move off (R-VIEW-018 TC-1 to TC-3, SCR-SHELL-06 E14 I7 I18).
 #include "../core/timing.h"
 #include "model_tree.h"
 #include "settings.h"
@@ -131,9 +132,33 @@ struct Board {
         camera.pan(middle, camera.project(middle, size()).at, {.x = x * view->width(), .y = y * view->height()}, size());
         view->setCamera(camera);
     }
+    // Pans until the rectangle that holds an area on the screen has its centre at a place.
+    void shiftTo(const std::vector<Vec3> &points, Vec2 to) {
+        const auto like = boxOf(points);
+        const auto middle = (like.low + like.high) * 0.5;
+        for (int i = 0; i < 6; ++i) {
+            auto camera = view->camera();
+            const auto at = camera.project(middle, size()).at;
+            camera.pan(middle, at, at + (to - centreOf(points)), size());
+            view->setCamera(camera);
+        }
+    }
     Timeline &timeline() { return *window->findChild<Timeline *>(); }
     QToolButton *button(const QString &step) { return dynamic_cast<QToolButton *>(timeline().button(step)); }
     QTreeWidget &tree() { return *window->findChild<QTreeWidget *>(u"parts"_s); }
+    // Presses keys in the window, as the member does.
+    void press(Qt::Key key, Qt::KeyboardModifiers modifiers) {
+        QVERIFY(QTest::qWaitForWindowActive(window.get()));
+        QTest::keyClick(window.get(), key, modifiers);
+    }
+    // The points of the whole model, as Zoom to fit takes them with nothing selected.
+    std::vector<Vec3> model() const {
+        std::vector<Vec3> points;
+        for (const auto &[id, body] : view->scene().bodies())
+            for (const auto &vertex : body->vertices)
+                points.push_back({.x = vertex.position[0], .y = vertex.position[1], .z = vertex.position[2]});
+        return points;
+    }
     QTreeWidgetItem *row(const QString &id) {
         for (auto *one : tree().findItems(u"*"_s, Qt::MatchWildcard | Qt::MatchRecursive))
             if (one->data(0, Qt::UserRole).toString() == id)
@@ -182,6 +207,9 @@ private slots:
     void outForLargeNeverInForSmall();
     void areaOfEachKindOfStep();
     void lessMotionMemberMoveHoverSplit();
+    void bringIntoViewOnDemand();
+    void zoomToFitTakesTheStep();
+    void settingOff();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportStepFramingTest)
@@ -453,6 +481,113 @@ void ViewportStepFramingTest::lessMotionMemberMoveHoverSplit() {
     QCOMPARE(on.views->split().step(), u"sketch-2"_s);
     QTest::qWait(300);
     QCOMPARE(on.view->camera(), split);
+}
+
+namespace {
+
+// What a move to an area must keep: the direction, the tilt and the projection, and the camera no closer.
+void checkMove(const render::Camera &before, const render::Camera &now, const char *context) {
+    QVERIFY2(std::abs(now.azimuth - before.azimuth) <= 0.01 && std::abs(now.elevation - before.elevation) <= 0.01, context);
+    QVERIFY2(std::abs(now.tilt - before.tilt) <= 0.01 && now.perspective == before.perspective, context);
+    QVERIFY2(now.height >= before.height * 0.999, context);
+}
+
+} // namespace
+
+// R-VIEW-018 TC-1: Shift+F and View > Bring into view bring the chosen step, then two faces, then the whole model to the middle, also
+// from near it; the menu item comes right after Zoom to fit.
+void ViewportStepFramingTest::bringIntoViewOnDemand() {
+    Board on;
+    auto *found = on.window->findChild<QAction *>(u"SCR-SHELL-06.E14"_s);
+    QVERIFY(found);
+    auto &bring = *found;
+    QCOMPARE(bring.text(), u"Bring into view"_s);
+    QCOMPARE(bring.shortcut(), QKeySequence(Qt::SHIFT | Qt::Key_F));
+    const auto items = on.window->findChild<QMenu *>(u"viewMenu"_s)->actions();
+    const auto fit = std::ranges::find_if(items, [](const QAction *action) { return action->objectName() == u"viewZoomToFit"_s; });
+    QVERIFY(fit != items.end() && fit + 1 != items.end());
+    QCOMPARE(*(fit + 1), &bring);
+
+    QTest::mouseClick(on.button(u"extrude-2"_s), Qt::LeftButton);
+    on.settle();
+    const auto block = on.area({u"extrude-2"_s});
+    on.offCentre(block, 0.5, 0.5);
+    on.shiftTo(block, on.middle() + Vec2{.x = 100, .y = 0}); // near the middle: choosing it again would leave it (R-VIEW-017 C4)
+    QVERIFY(std::abs(on.centreOf(block).x - on.middle().x - 100) <= 2);
+    auto before = on.view->camera();
+    on.press(Qt::Key_F, Qt::ShiftModifier);
+    on.settle();
+    QVERIFY2(length(on.centreOf(block) - on.middle()) <= 2, "the chosen step");
+    checkMove(before, on.view->camera(), "the chosen step");
+
+    const auto &board = *on.view->scene().find("extrude-1");
+    std::vector<Vec3> faces;
+    for (const int face : {0, 1}) {
+        const auto range = board.faces[std::size_t(face)];
+        for (auto i = range.first; i < range.first + range.count; ++i) {
+            const auto &position = board.vertices[board.triangles[i]].position;
+            faces.push_back({.x = position[0], .y = position[1], .z = position[2]});
+        }
+    }
+    on.window->selection().set({{"extrude-1", Kind::face, 0}, {"extrude-1", Kind::face, 1}});
+    on.offCentre(faces, 0.2, 0.3);
+    before = on.view->camera();
+    bring.trigger();
+    on.settle();
+    QVERIFY2(length(on.centreOf(faces) - on.middle()) <= 2, "two faces");
+    checkMove(before, on.view->camera(), "two faces");
+
+    on.window->selection().clear();
+    const auto model = on.model();
+    on.offCentre(model, 0.6, 0.45);
+    before = on.view->camera();
+    on.press(Qt::Key_F, Qt::ShiftModifier);
+    on.settle();
+    QVERIFY2(length(on.centreOf(model) - on.middle()) <= 2, "the whole model");
+    checkMove(before, on.view->camera(), "the whole model");
+}
+
+// R-VIEW-018 TC-2: Zoom to fit on Extrude 2, which joined into the body of Extrude 1, fills the view with the faces it changed: chosen at
+// the end of the history, and chosen from a rollback, after which the part is built again.
+void ViewportStepFramingTest::zoomToFitTakesTheStep() {
+    Board on;
+    for (const bool rolledBack : {false, true}) {
+        const char *context = rolledBack ? "after a rollback" : "at the end";
+        if (rolledBack) {
+            QTest::mouseClick(on.button(u"sketch-2"_s), Qt::LeftButton);
+            on.settle();
+            on.view->setCamera(on.view->camera()); // touched: the whole model is not framed again
+        }
+        QTest::mouseClick(on.button(u"extrude-2"_s), Qt::LeftButton);
+        on.settle();
+        on.press(Qt::Key_Z, Qt::ShiftModifier);
+        on.settle();
+        const auto block = on.seen(on.area({u"extrude-2"_s}));
+        const double extent = std::max(block.to.x - block.from.x, block.to.y - block.from.y);
+        const double wanted = 0.85 * std::min(on.view->width(), on.view->height());
+        QVERIFY2(std::abs(extent - wanted) <= 2, qPrintable(u"%1: the block is %2 px across, not %3"_s.arg(QLatin1StringView(context)).arg(extent).arg(wanted)));
+        QVERIFY2(length((block.from + block.to) * 0.5 - on.middle()) <= 2, context);
+    }
+}
+
+// R-VIEW-018 TC-3, its second part: with the setting off, choosing Extrude 2 leaves the camera where it is, and Shift+F still brings it.
+void ViewportStepFramingTest::settingOff() {
+    Board on;
+    const auto block = on.area({u"extrude-2"_s});
+    QTest::mouseClick(on.button(u"sketch-2"_s), Qt::LeftButton);
+    on.settle();
+    on.settings.setBringsStepIntoView(false);
+    on.offCentre(block, 0.12, 0.5);
+    const auto before = on.view->camera();
+    QTest::mouseClick(on.button(u"extrude-2"_s), Qt::LeftButton);
+    on.settle();
+    QTest::qWait(300);
+    QCOMPARE(on.view->camera(), before);
+    QCOMPARE(on.window->selection().items().size(), std::size_t(1)); // the step, also after the rebuild
+    on.press(Qt::Key_F, Qt::ShiftModifier);
+    on.settle();
+    QVERIFY(length(on.centreOf(block) - on.middle()) <= 2);
+    checkMove(before, on.view->camera(), "Shift+F");
 }
 
 QTEST_MAIN(ViewportStepFramingTest)

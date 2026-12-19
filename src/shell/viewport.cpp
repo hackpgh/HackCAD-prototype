@@ -244,15 +244,15 @@ void Viewport::setBodies(const render::Scene &scene) {
 /** Drops what is gone from the selection, and frames a first body. */
 void Viewport::bodiesChanged(bool wasEmpty) {
     auto items = m_selection.items();
-    // A sketch has no body, but stays selected while the project has it (R-SKT-047 C1).
-    const auto isSketch = [this](const Item &item) {
+    // A step without a body of its own, a sketch or one joined into another's, stays selected while it exists (R-SKT-047 C1, R-VIEW-018)
+    const auto isStep = [this](const Item &item) {
         return item.kind == render::Kind::body && std::ranges::any_of(m_project.parts(), [&](const Project::Part &part) {
                    return std::ranges::any_of(part.features, [&](const Project::Feature &feature) {
-                       return feature.type == QLatin1String("sketch") && feature.id.toStdString() == item.body;
+                       return feature.id.toStdString() == item.body;
                    });
                });
     };
-    std::erase_if(items, [&](const Item &item) { return !m_scene.has(item) && !isSketch(item); });
+    std::erase_if(items, [&](const Item &item) { return !m_scene.has(item) && !isStep(item); });
     m_selection.set(std::move(items));
     if (m_hovered && !m_scene.has(*m_hovered)) {
         m_hovered.reset();
@@ -341,7 +341,7 @@ void Viewport::fitAtOnce() {
 }
 
 void Viewport::zoomToFit() {
-    const auto points = pointsToFit();
+    const auto points = pointsToFrame();
     Camera to = m_turn.target();
     if (points.size() == 1) // nothing to fill the view with: only bring it to the middle
         to.centre = points.front();

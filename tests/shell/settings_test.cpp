@@ -5,6 +5,7 @@
 #include "viewport.h"
 
 #include <QAction>
+#include <QCheckBox>
 #include <QDir>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -46,6 +47,7 @@ private slots:
     void oneProjectIsThereOnce();
     void theWindowFollowsTheNavigation();
     void theGesturesAreListed();
+    void bringStepIntoViewSetting();
     void typesOfTheSpaceFolder();
     void aFolderThatCannotBeReached();
     void faultyFilesAreNamed();
@@ -180,6 +182,49 @@ void SettingsTest::theGesturesAreListed() {
                                    "System Settings › Accessibility › Zoom, or pan with the Pan button."_s);
         }
     }
+}
+
+// R-VIEW-018 TC-3, its first part: the checkbox on the Navigation page, checked at first, with its line under it; the choice is the
+// member's, read back by settings made anew, and not in the project file.
+void SettingsTest::bringStepIntoViewSetting() {
+    const auto project = m_folder->filePath(u"board.hackcad"_s);
+    {
+        Settings settings(file());
+        QVERIFY(settings.bringsStepIntoView());
+        ProjectTypes types(settings);
+        SettingsDialog dialog(settings, types);
+        dialog.showSetting(u"bringStepIntoView"_s);
+        dialog.show();
+        auto *box = dialog.findChild<QCheckBox *>(u"bringStepIntoView"_s);
+        QVERIFY(box && box->isVisible());
+        QCOMPARE(box->text(), u"Bring a chosen step into view"_s);
+        QVERIFY(box->isChecked());
+        const auto *line = dialog.findChild<QLabel *>(u"bringStepIntoViewLine"_s);
+        QVERIFY(line && line->isVisible());
+        QCOMPARE(line->text(), u"When you choose a step, the view moves to it without zooming in. Shift+F does it any time."_s);
+        QVERIFY(line->mapTo(&dialog, QPoint()).y() > box->mapTo(&dialog, QPoint()).y()); // under it
+        const auto *table = dialog.findChild<QWidget *>(u"scrollTable"_s);
+        QVERIFY(box->mapTo(&dialog, QPoint()).y() > table->mapTo(&dialog, QPoint()).y()); // under the table
+        QSignalSpy changes(&settings, &Settings::stepIntoViewChanged);
+        box->click();
+        QVERIFY(!settings.bringsStepIntoView());
+        QCOMPARE(changes.count(), 1);
+        settings.setBringsStepIntoView(true); // the box follows the setting
+        QVERIFY(box->isChecked());
+        box->click();
+        Project made;
+        QVERIFY(made.create(u"woodworking"_s));
+        QVERIFY(made.save(project));
+    }
+    Settings again(file());
+    QVERIFY(!again.bringsStepIntoView());
+    ProjectTypes types(again);
+    SettingsDialog dialog(again, types);
+    QVERIFY(!dialog.findChild<QCheckBox *>(u"bringStepIntoView"_s)->isChecked());
+    QFile saved(project);
+    QVERIFY(saved.open(QIODevice::ReadOnly));
+    const auto text = saved.readAll().toLower();
+    QVERIFY(!text.contains("intoview") && !text.contains("bring"));
 }
 
 void SettingsTest::typesOfTheSpaceFolder() {
