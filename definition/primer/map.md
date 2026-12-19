@@ -33,7 +33,7 @@ F-ELEC-7 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Electronics part check
 F-ELEC-8 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Printable build sheet
 F-ELEC-9 | requirements | active | 0.2.0 r0 | FEAT.ELEC | Modules and measured boards on a mounting plate
 F-FAB-1 | requirements | active | 0.2.0 r0 | FEAT.FAB | Fabrication process per part
-F-FEAT-1 | requirements | active | 0.5.1 r2 | FEAT.FEAT | Push-pull, extrude, revolve, sweep, loft
+F-FEAT-1 | requirements | active | 0.7.1 r3 | FEAT.FEAT | Push-pull, extrude, revolve, sweep, loft
 F-FEAT-11 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Decoration: import, emboss, engrave, scales
 F-FEAT-12 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Print features: snap fit, living hinge, diffuser, lip
 F-FEAT-2 | requirements | active | 0.2.0 r0 | FEAT.FEAT | Live ghost preview

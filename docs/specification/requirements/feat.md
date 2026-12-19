@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.14.9
+spec_version: 0.14.10
 status: draft
 updated: 2026-12-18
 page_id: REQ.FEAT
@@ -60,7 +60,7 @@ With a finished sketch selected, Extrude starts on it at once (C10): the regions
 
 **Requires:** R-FEAT-002
 
-**Requirement.** A closed profile is turned around a line by up to 360°. The line is a line of the profile's sketch, often a construction line, or one of the sketch's two axes, so it always lies in the plane of the profile; a straight edge of a body cannot be picked yet (as built, #30). The profile may touch it, which gives a solid middle, but not cross it. New body, Join, Cut and Intersect work as for Extrude; Intersect with a square blank leaves a turned leg square where the profile is wider than the blank. If the sketch has exactly one construction line, it is taken as the axis.
+**Requirement.** A closed profile is turned around a line by up to 360°. The line is a line of the profile's sketch, often a construction line, one of the sketch's two axes, or the X, Y or Z line of the origin when it lies in the plane of the profile; a straight edge of a body cannot be picked yet (as built, #30). While Revolve is open the origin's three lines are drawn in their colours through the whole model, and the sketch's x and y through its origin; once the profile is picked the one under the pointer lights, and a click takes it (as built, #254). An origin line out of the profile's plane is refused with the reason in the hint bar ("Z does not lie in the plane of Sketch 1. Click an axis in it"), and a click on nothing says what can be clicked. The profile may touch it, which gives a solid middle, but not cross it. New body, Join, Cut and Intersect work as for Extrude; Intersect with a square blank leaves a turned leg square where the profile is wider than the blank. If the sketch has exactly one construction line, it is taken as the axis.
 
 **Rationale.** Legs, knobs and bushings need it (SRC-18#p23). The guided version for legs, with stations, is F-WOOD-5 and builds on this step.
 
@@ -443,6 +443,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.10 | 2026-12-18 | as built (#254): Revolve takes the X, Y or Z line of the origin in the profile's plane and the sketch's own x and y as its axis; they are drawn while Revolve is open, lit under the pointer and named in the panel, and a click that takes nothing says why in the hint bar |
 | 0.14.9 | 2026-12-18 | as built (#249): a selected finished sketch counts as a sketch, which Sketch, Extrude, Revolve, Sweep, Loft and Measure use (R-TYPE-017 C7); Extrude starts on its material regions (R-FEAT-002 C10) |
 | 0.14.5 | 2026-12-18 | as built (#43): the middle plane is a body's; Mirror's words are its description and card; the notices are quoted; TC-2 of R-FEAT-035 uses blocks; the tests are named |
 | 0.14.4 | 2026-12-18 | as built (#40): badges beside the middle of each edge; Flip side per group; a size that fits is offered; Same as takes a group, a parameter is typed in the size; all picked edges turn red; the tests are named; R-FEAT-010 TC-3's last part is not met |
@@ -451,6 +452,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.14.9 | 2026-12-18 | as built (#249): a selected finished sketch counts as a sketch, which Sketch, Extrude, Revolve, Sweep, Loft and Measure use (R-TYPE-017 C7); Extrude starts on its material regions (R-FEAT-002 C10) |
 | 0.14.5 | 2026-12-18 | as built (#43): the middle plane is a body's; Mirror's words are its description and card; the notices are quoted; TC-2 of R-FEAT-035 uses blocks; the tests are named |
 | 0.14.4 | 2026-12-18 | as built (#40): badges beside the middle of each edge; Flip side per group; a size that fits is offered; Same as takes a group, a parameter is typed in the size; all picked edges turn red; the tests are named; R-FEAT-010 TC-3's last part is not met |
 | 0.14.3 | 2026-12-18 | as built (#42): the fine-thread warning marks the step and the hole is still made; the tests are named; as built (#42): insert and slot holes end flat; X and Y are measured from the project's origin as seen on the face; refusals are C9 and TC-7; TC-5 names the M4 head of 7.5 mm; the tests are named |

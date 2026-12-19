@@ -1,6 +1,6 @@
 ---
 title: "Features: Modelling features"
-def_version: 0.5.1
+def_version: 0.7.1
 status: draft
 updated: 2026-12-18
 page_id: FEAT.FEAT
@@ -320,8 +320,10 @@ page_id: FEAT.FEAT
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7.1 | 2026-12-18 | as built (#254): Revolve takes the X, Y or Z line of the origin in the profile's plane and the sketch's own x and y as its axis; they are drawn while Revolve is open, lit under the pointer and named in the panel, and a click that takes nothing says why in the hint bar |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
