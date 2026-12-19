@@ -322,6 +322,7 @@ void SketchInPlace::follow() {
     while (m_labels.size() < qsizetype(m_shown.size())) {
         auto *label = new SilentLabel(&m_view);
         label->setAttribute(Qt::WA_TransparentForMouseEvents);
+        m_view.keepUnseen(*label); // the picture has the text
         m_labels << label;
     }
     for (qsizetype i = 0; i < m_labels.size(); ++i) {

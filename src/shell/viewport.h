@@ -63,6 +63,17 @@ public:
      * what is given here**: the view deletes it before anything of its own, unless its owner has done so already.
      */
     void keep(QObject &helper) { m_helpers << &helper; }
+    /**
+     * Keeps a widget over the view that only screen readers and tests meet, as the view corner: where the renderer draws into the window, Qt
+     * would paint its place as an empty box over the picture (#250), so it gets a window of its own that stays unseen.
+     */
+    void keepUnseen(QWidget &widget) const {
+        if (!drawsIntoWindow())
+            return;
+        widget.setAttribute(Qt::WA_DontShowOnScreen);
+        widget.setAttribute(Qt::WA_DontCreateNativeAncestors);
+        widget.setAttribute(Qt::WA_NativeWindow);
+    }
 
     /** The buttons "Pan" and "Orbit". */
     ViewModes &modes() const { return *m_modes; }

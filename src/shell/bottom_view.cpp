@@ -63,8 +63,9 @@ BottomView::BottomView(Viewport &view)
     : QObject(&view), m_view(view),
       m_job(&BottomView::look, [this](const Wanted &wanted) { return wanted.scene.bodies() == m_view.scene().bodies(); },
             [this](const Wanted &wanted, Found result) { found(wanted, std::move(result)); }, QThread::LowPriority) {
-    const auto silent = [](QWidget &widget) {
+    const auto silent = [&view](QWidget &widget) {
         widget.setAttribute(Qt::WA_TransparentForMouseEvents);
+        view.keepUnseen(widget); // the picture has the words
         widget.hide();
     };
     m_label = new SilentLabel(tr("Bottom (flipped on X)"), &view);

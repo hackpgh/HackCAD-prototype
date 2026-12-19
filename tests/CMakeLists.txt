@@ -315,6 +315,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_bodies_test)
     add_test(NAME shell.viewport_bodies_test_at_200_percent COMMAND viewport_bodies_test theButton onlyTheSketchStays)
     hackcad_set_shell_environment(shell.viewport_bodies_test_at_200_percent "QT_SCALE_FACTOR=2")
+    # The label of a sketch drawn in place, read from the picture in each theme over the origin planes (#250); also in a real window.
+    add_executable(viewport_label_test shell/graphics.h shell/viewport_fixture.h shell/viewport_label_test.cpp)
+    target_link_libraries(viewport_label_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_label_test)
+    add_test(NAME shell.viewport_label_test_at_200_percent COMMAND viewport_label_test)
+    hackcad_set_shell_environment(shell.viewport_label_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_sketch_place_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/broken_project.h
         core/broken_links.h core/temporary.h shell/viewport_sketch_place_test.cpp)
     target_include_directories(viewport_sketch_place_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
@@ -380,6 +386,8 @@ hackcad_add_shell_test(focus_order_test)
         set(platform xcb)
     endif()
     hackcad_set_shell_environment(shell.viewport_window_test "QT_QPA_PLATFORM=${platform}")
+    add_test(NAME shell.viewport_label_test_in_window COMMAND viewport_label_test)
+    hackcad_set_shell_environment(shell.viewport_label_test_in_window "QT_QPA_PLATFORM=${platform}")
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
@@ -391,7 +399,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_extrude_test_at_200_percent shell.viewport_ghost_test shell.viewport_ghost_test_at_200_percent shell.viewport_fillet_test shell.viewport_fillet_test_at_200_percent shell.viewport_hole_test shell.viewport_hole_test_at_200_percent shell.viewport_pattern_test shell.viewport_pattern_test_at_200_percent shell.viewport_measure_test shell.viewport_measure_test_at_200_percent shell.viewport_shape_test shell.viewport_shape_test_at_200_percent shell.viewport_step_views_test shell.viewport_step_views_test_at_200_percent shell.viewport_step_edit_test shell.viewport_step_edit_test_at_200_percent shell.viewport_used_by_test shell.viewport_used_by_test_at_200_percent
         shell.viewport_bodies_test shell.viewport_bodies_test_at_200_percent shell.viewport_sketch_place_test
         shell.viewport_sketch_place_test_at_200_percent shell.viewport_marks_zoom_test shell.viewport_marks_zoom_test_at_200_percent
-        shell.viewport_window_test PROPERTIES
+        shell.viewport_window_test shell.viewport_label_test shell.viewport_label_test_at_200_percent shell.viewport_label_test_in_window PROPERTIES
         RUN_SERIAL ON SKIP_REGULAR_EXPRESSION "SKIP   : Viewport[A-Za-z]*::initTestCase")
     # Tester reports, against tests/shell/fake_github.py on 127.0.0.1 with a certificate openssl makes for the run.
     # Skipped only where there is no openssl program (Git for Windows brings one); a server that does not start where
