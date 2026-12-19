@@ -147,7 +147,9 @@ view. Pan, zoom and "Zoom to fit" keep a tilt; a standard view ends it.
 | With Option (Alt) | Orbits; a wheel notch turns 15° about the vertical |
 | With Control | Pans; a wheel notch moves the picture by a tenth of the view's height |
 | Pinch | Zooms at the pointer |
-| Option (Alt) and left drag | The same as the middle button, with Shift too |
+| Left drag | Orbits about the point under the pointer, or the middle of the model over empty space, in both styles |
+| Option (Alt) and left drag | Pans in both styles, with Shift too, keeping the point under the pointer under it |
+| Shift and left drag | Draws the selection box, which replaces the selection |
 
 `scrollMove()`, `plainScrollMove()` and `middleDragMove()` choose the move. On a Mac Qt calls the Control key `MetaModifier`, because Command is `ControlModifier`.
 
@@ -158,16 +160,21 @@ view. Pan, zoom and "Zoom to fit" keep a tilt; a standard view ends it.
   their momentum, so a zoom that drifts sideways does not pan, and a pan follows the fingers up and down too. A wheel chooses again at every notch.
 - **Either axis.** macOS turns the wheel sideways while Shift is held, Windows and Linux while Alt is held. With Alt a wheel turns by the axis
   that moved; with no key a sideways notch pans, which is what Shift + wheel does on macOS. A zoom follows the vertical movement only.
-- **Left button.** A press is a click until the pointer has moved the drag distance. `m_clickBecomes`, set at the press, says what it is then: a
-  selection box, or with Option (Alt) an orbit or a pan. `startDrag()` is the one place where any of them begins.
+- **Left button.** A press is a click until the pointer has moved the drag distance. `m_clickBecomes`, set at the press, says what it is then: an
+  orbit, a pan with Option (Alt), which wins over Shift, or the selection box with Shift. `startDrag()` is the one place where any of them begins.
+  What takes the press first never gets here: the corner and its buttons, a tool's handle, and in an open sketch a shape, which a drag moves
+  (`SketchPicks::press()`). A press on empty space in an open sketch therefore orbits too. The box is provisional (SRC-41): which gesture draws it
+  is to be decided again with testers.
+- **The hint.** `ModelSelectionMode::hint()` says how the left button works while nothing is selected and no tool is on, once the project has a
+  step: "Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box", with Alt on Windows and Linux.
 - **Alt and the menu bar.** `QMenuBar` takes the keyboard when Alt is released, unless the mouse was used meanwhile, and a wheel does not count.
   After scrolling with Alt the view therefore sends itself a mouse move.
 
 ### The buttons Pan and Orbit
 
 While one is on, a press with the left button begins a pan or an orbit at once, with the same `startDrag()` as the middle button. There are no
-clicks then, so nothing is selected, and `hoverAt()` lights nothing. The cube, the projection, the middle button, scrolling, and Option (Alt)
-with a left drag work as before.
+clicks then, so nothing is selected, and `hoverAt()` lights nothing. The cube, the projection, the middle button and scrolling work as before;
+Option (Alt) with a left drag pans in both modes.
 
 The viewport owns the mode. `WorkspaceFrame` ends it when a tool starts, the workspace changes or another project opens. Esc ends the mode first, then a
 panel over the view, then the tool. The hint bar says so with guided mode off too, because the left button does something unusual.

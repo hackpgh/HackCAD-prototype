@@ -2,8 +2,8 @@
 id: R-VIEW-002
 title: Move the camera
 status: active
-version: 0.19.4
-rev: 8
+version: 0.19.5
+rev: 9
 page: REQ.VIEW
 slot: reqs
 order: 2
@@ -11,7 +11,7 @@ source: [SRC-42, SRC-41, F-VIEW-1.AC16, F-VIEW-1.C11, F-VIEW-1.AC1, F-VIEW-1.AC6
 constrained_by: [A-REND-1, A-UI-1, A-HELP-1]
 design: [SCR-SHELL-06.E1, SCR-SHELL-06.E2, SCR-SHELL-06.S3, SCR-SHELL-06.I2, SCR-SHELL-06.I3, SCR-SHELL-06.I4, SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I16, DLG-SHELL-03.E2]
 requires: [R-VIEW-001]
-hash: 6e4db0932950
+hash: 369297a2bf1a
 refs: [A-HELP-1, A-REND-1, A-UI-1, R-VIEW-003, R-VIEW-015, R-VIEW-017]
 pins: [specification@0.17.2]
 ---
@@ -33,5 +33,5 @@ C14: A-UI-1 MUST keep what a two-finger drag does, chosen by the keys held when 
 C15: A-UI-1 MUST keep the keyboard in the 3D view when Alt is released after scrolling with it, instead of passing it to the menu bar.
 C16: A-UI-1 MUST orbit as C1 and C4 say, in both styles, with a left drag and no modifier that moves more than the drag distance, wherever it starts in the 3D view, except where the press is taken first by the corner widget, the icon row, a tool's handle or, in an open sketch, a shape that the drag moves.
 C17: A-UI-1 MUST decide whether a two-finger drag with no modifier zooms or pans by its first movement, zooming when it is more up or down than sideways and panning otherwise, and keep that choice as C14 says; while it pans it MUST follow both directions of the fingers, keeping the point under the pointer under it.
-C18: A-HELP-1 MUST say in the hint bar, in the Model workspace with nothing selected and no tool on, "Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box", with Alt on Windows and Linux.
+C18: A-HELP-1 MUST say in the hint bar, in the Model workspace of a project that has at least one step, with nothing selected and no tool on, "Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box", with Alt on Windows and Linux.
 V1: After each standard view the camera direction equals the named axis within 0.01°.

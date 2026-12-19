@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (26)
+## Changes pending (24)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -26,14 +26,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-036 | A corner that is too large names the largest that fits | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
 | R-SKT-037 | Pick a part's named features to project | 0.2.0 | 0.17.2 | 2026-12-17 | #37 |
 | R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.3 | 0.12.7 | 2026-12-18 | #228 |
-| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.17.0 | 0.18.0 | 2026-12-18 | #256 |
 | R-SKT-049 | The Dimension tool never places a size twice | 0.13.0 | 0.14.7 | 2026-12-18 | #239 |
 | R-SKT-052 | A polygon keeps its number of sides and width | 0.18.0 | 0.19.3 | 2026-12-19 | #265 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.13.0 | 2026-12-14 | #7 |
 | R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
 | R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.14.11 | 0.17.2 | 2026-12-18 | #255 |
-| R-VIEW-003 | Highlight and select | 0.4.3 | 0.18.0 | 2026-12-14 | #8 |
 
 ## Partly implemented (41)
 
@@ -77,7 +75,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
-| R-VIEW-002 | Move the camera | 0.19.4 | 0.19.4 | 2026-12-19 | #267 |
+| R-VIEW-002 | Move the camera | 0.19.5 | 0.19.5 | 2026-12-19 | #268 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
@@ -342,7 +340,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (75)
+## Implemented (77)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -406,6 +404,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
+| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
 | R-SKT-050 | A hovered rule stands out from the rest of the sketch | 0.13.0 | 0.13.0 | 2026-12-18 | #241 |
 | R-SKT-051 | Sketch on an origin plane without selecting one first | 0.13.0 | 0.13.0 | 2026-12-18 | #244 |
@@ -416,8 +415,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-TYPE-017 | Common tools in every project type | 0.14.9 | 0.14.9 | 2026-12-18 | #249 |
+| R-VIEW-003 | Highlight and select | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
-| R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |
+| R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-19 | #268 |
 | R-VIEW-014 | Axis widget and free rotation | 0.9.0 | 0.9.0 | 2026-12-16 | #36 |
 | R-VIEW-015 | Icon buttons under the corner widget | 0.10.1 | 0.10.1 | 2026-12-15 | #175 |
 | R-VIEW-016 | A grid on the ground plane shows the size of things | 0.14.6 | 0.14.6 | 2026-12-18 | #242 |

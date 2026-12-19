@@ -2,9 +2,9 @@
 requirement: R-SKT-047
 title: A selected sketch is drawn in place in the 3D view
 status: implemented
-version: 0.17.0
-date: 2026-12-18
-issue: 256
+version: 0.18.0
+date: 2026-12-19
+issue: 268
 ---
 
 # R-SKT-047 — A selected sketch is drawn in place in the 3D view
@@ -13,6 +13,7 @@ issue: 256
 
 | Version | Date | Status | Issue | Change in the code | Pages |
 |---|---|---|---|---|---|
+| 0.18.0 | 2026-12-19 | implemented | #268 | The box that keeps a selected sketch is now Shift + drag (C8); a box of nothing still keeps it, and a plain drag on empty space orbits and keeps it too | [3D view](../narrative/architecture/viewport.md) |
 | 0.17.0 | 2026-12-18 | implemented | #256 | Leaving a sketch by Finish sketch, Esc or another workspace selects it (SketchMode::finish); ModelTree::showSketches sets the current card without selecting it (C13, #256). Test viewport_sketch_place_test theEditedSketchStaysSelected (TC-10). | [3D view](../narrative/architecture/viewport.md) |
 | 0.15.1 | 2026-12-18 | implemented | #251 | A box drag that holds no part keeps a selected sketch (C8, #251) | [3D view](../narrative/architecture/viewport.md) |
 | 0.15.0 | 2026-12-18 | implemented | #257 | A click where no part is keeps a selected sketch selected and drawn (C8, #257) | [3D view](../narrative/architecture/viewport.md) |

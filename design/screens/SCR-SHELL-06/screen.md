@@ -2,15 +2,15 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.15.0
-rev: 12
+version: 0.15.3
+rev: 13
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 E11 E12 E13 S1 S2 S4 S5 S6 S7 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 I14 I15 I16 I7 I17 I18 E14 S8 A3 A4), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
 satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-1.AC13, F-VIEW-1.AC14, F-VIEW-1.AC15, F-VIEW-1.AC16, F-VIEW-1.AC17, F-VIEW-1.AC18, F-VIEW-1.AC19, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
 source: [SRC-42, SRC-41, SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34, SRC-35, SRC-36, SRC-38]
-hash: 01ff64945552
+hash: b5b23bba4929
 pins: [definition@0.10.0]
 refs: [DLG-SHELL-03, SCR-MODEL-01, SCR-MODEL-02]
 ---
@@ -45,14 +45,14 @@ I5: hovering highlights in light blue with a thin outline; a click selects with 
 I6: choosing a display mode or look keeps the camera and the selection
 I7: Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, for a chosen step what it drew or changed (I17), or the whole model when nothing is selected, filling the viewport; the menu also lists the seven views, "Perspective" and "Bring into view" (E14)
 I8: scrolling, the same in both styles: a plain wheel notch up or down, or a two-finger drag that begins mostly up or down, zooms at the pointer; a two-finger drag that begins mostly sideways pans, following the fingers in both directions until it and its momentum end, and a sideways wheel notch (a tilt wheel, or Shift + wheel on macOS) pans sideways; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
-I9: Option (Alt) + left-drag pans, in both styles, keeping the point under the pointer under it; Option + left click without a drag selects as a plain click does
+I9: Option (Alt) + left-drag pans, in both styles, also with Shift held and while E9 or E10 is on, keeping the point under the pointer under it; Option + left click without a drag selects as a plain click does
 I10: dragging E7 turns the model freely like a ball in the hand, about the point in the middle of the view: any direction, the horizon may tilt and the model may turn over (S5); along the ring only the horizon tilts; a drag that begins on a ball turns the model too, once the pointer has moved 4 px, so a shaking hand still clicks (I11)
 I11: clicking a ball of E7 turns to the view from that side, upright, as the cube faces do: X right, −X left, −Y front, Y back, Z top, −Z bottom
 I12: clicking E8 swaps E1 and E7; the choice is saved for the member at once
 I13: clicking E9 or E10 turns its mode on and the other off (S6); clicking it again, Esc, or starting a tool ends it
 I14: resting the pointer on a button of E11, or reaching it with Tab, shows its tooltip: what it does and its key or gesture; a key that means something else at the moment, as O in a sketch, is left out
 I15: View ▸ Show grid turns E12 off and on at once; the choice is saved for the member and holds in every project they open
-I16: a left drag with no key held turns the view as the orbit of I2 does, in both styles, once the pointer has moved the system's drag distance; a press that moves less is a click (I5); it starts wherever the pointer is, over the model or empty space, except on what takes the press first: the corner widget and E11, a tool's handle, and in an open sketch its shapes, which a drag moves; with nothing selected and no tool on, the hint bar says "Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box", with Alt on Windows and Linux
+I16: a left drag with no key held turns the view as the orbit of I2 does, in both styles, once the pointer has moved the system's drag distance; a press that moves less is a click (I5); it starts wherever the pointer is, over the model or empty space, except on what takes the press first: the corner widget and E11, a tool's handle, and in an open sketch its shapes, which a drag moves; in a project that has at least one step, with nothing selected and no tool on, the hint bar says "Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box", with Alt on Windows and Linux
 I17: choosing a step — a click or the arrow keys in the history bar (SCR-MODEL-02.I1), Roll back to here in its menu, its row in the model tree (SCR-MODEL-01.I2), or dragging the rollback bar to just after it — brings what the step drew or changed into view (S8) once its shape shows: a sketch's curves, the faces a feature made or changed; the part's bodies when the step has none (failed, not built, suppressed); all of them for several steps chosen together, the part for a part's row, the finished part after Roll to end; nothing moves when the middle of that area is already within 15 % of the viewport's width and height of the middle and the area fits with the margin; hovering a step, or a click that only changes the Split view's left side, moves nothing; a drag, scroll or key that moves the view stops the glide where it is; "Bring a chosen step into view" in Settings (DLG-SHELL-03.E7), on at first, turns it off
 I18: Shift+F, or View ▸ Bring into view (E14) → S8 for the chosen steps, else for the selection, else for the whole model, even when the area is already near the middle
 A1: arrow keys step through the faces and edges of the hovered body, and each is announced, such as "Top face of Extrude 1"

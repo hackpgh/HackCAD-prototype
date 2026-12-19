@@ -37,7 +37,7 @@ flowchart TD
 | `src/shell/project_types.h` | `ProjectTypes`: reads the types on a thread and keeps what was wrong |
 | `src/shell/settings.h` | `Settings`: what a member or a computer chose |
 | `src/shell/profile_store.h` | `ProfileStore`: the settings that go with a member, in a folder and in a copy |
-| `src/shell/settings_dialog.h` | `SettingsDialog`: the pages Appearance (theme and [interface scale](window.md#interface-scale)), Navigation (the two styles, and the table "Mouse and trackpad", so far with the scrolling rows and Option (Alt) + left drag), Learning and Files so far. It opens as high as its highest page needs, and scrolls where the screen is smaller |
+| `src/shell/settings_dialog.h` | `SettingsDialog`: the pages Appearance (theme and [interface scale](window.md#interface-scale)), Navigation (the two styles, and the table "Mouse and trackpad": left drag, Option (Alt) + left drag, Shift + left drag, the scrolling rows and the pinch), Learning and Files so far. It opens as high as its highest page needs, and scrolls where the screen is smaller |
 | `src/shell/type_dialog.h` | `TypeDialog` and `changeType()`: another type or other tool sets for the open project |
 | `src/shell/length_field.h` | `LengthField`: the field for a length |
 
