@@ -14,7 +14,7 @@ screens: [SCR-SHELL-09, SCR-SHELL-06]
 flow: FL-SHELL-07
 source: [SRC-26#p16, SRC-24#p19]
 hash: 446ed497ecec
-pins: [definition@0.4.5, design@0.8.10]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 G1: Judge materials before buying or printing.

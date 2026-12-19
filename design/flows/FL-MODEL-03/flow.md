@@ -10,7 +10,7 @@ serves: [F-HIST-4, F-HIST-5]
 realizes: [UC-MODEL-03, UC-MODEL-04]
 source: [SRC-16#p28, SRC-16#p29, SRC-28#p8]
 hash: 67d713808973
-pins: [definition@0.4.5, design@0.8.12]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 N1: start "Step opened from the bar, a face or Split view" [SCR-MODEL-02] → N2

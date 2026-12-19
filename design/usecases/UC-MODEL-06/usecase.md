@@ -13,7 +13,7 @@ satisfies: [F-FEAT-3.AC1, F-FEAT-3.AC2, F-FEAT-3.AC3, F-FEAT-3.AC4, F-FEAT-3.AC5
 screens: [SCR-MODEL-06]
 source: [SRC-18#p24, SRC-19#p14, SRC-22#p8, SRC-24#p6, SRC-25#p10]
 hash: 28872523540b
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 G1: Give several sets of edges their own radius or bevel in one step.

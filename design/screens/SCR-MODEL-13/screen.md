@@ -10,7 +10,7 @@ serves: [F-FEAT-1]
 satisfies: [F-FEAT-1.AC5, F-FEAT-1.AC6, F-FEAT-1.AC7]
 source: [SRC-18#p23, SRC-18#p33, SRC-24#p10, SRC-26#p7]
 hash: c7919532290b
-pins: [definition@0.7.0]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 E1: Profile | picked region | Revolve and Sweep show how many regions are picked (1 region, 2 regions) with a cross that picks nothing; Sweep with none picked reads "Circle (or click a region)"; Loft takes two or more, each a region of its own sketch, in a list in order (named by the sketch, followed by · region 2 when it has several).

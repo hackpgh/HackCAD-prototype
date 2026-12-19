@@ -11,7 +11,7 @@ over: SCR-SKETCH-01
 source: [SRC-15#p10 UC-01, SRC-15#p23, SRC-18#p32, SRC-23#p8]
 maturity: draft
 hash: c6dd0877b156
-pins: [definition@0.5.1, design@0.10.8]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 E1: Reason line | "This face is too narrow to sketch on", "This face points away from you" or "This face is curved" | one line at the top of the pop-over, beside the clicked point

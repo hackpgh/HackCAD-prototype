@@ -149,7 +149,7 @@
 - **1a** the member wants the part as it was → "At this step" in the banner shows it.
 - **2a** a later step can no longer be built → its chip turns red with the reason; the sketch edit is kept.
 - **2b** the part is slow to rebuild → the sketch still follows the pointer; the solid is rebuilt in the background and only the newest result is shown; when one rebuild takes longer than 1 s it is rebuilt when the pointer is let go and the hint bar says so (not built yet).
-- **3a** another step needs changing → clicking its chip opens its panel while the sketch stays open.
+- **3a** another step needs changing → clicking its chip in the Used by strip finishes the sketch and opens that step's panel; the sketch opens again when the panel closes, as one tool works at a time.
 
 **Postconditions and record.** The sketch and the part are changed; the old outline disappears when the sketch is finished.
 
@@ -951,7 +951,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Element | Content source | Behaviour |
 |---|---|---|
 | Step item | one per step of the active part, left to right in build order | shows the tool icon, the name ("Fillet 2") and the key value ("r_top = 12"); Rename in its menu (E9) puts a field over the name, where Enter keeps the new name, and Esc or a click elsewhere keeps the old one. |
-| Step picture | off-screen render of the part just after the step, drawn at 160 × 110 px and shown at 128 × 88 px, 3/4 view from front-right-top | above the name when pictures are shown; the step's change is orange. |
+| Step picture | off-screen render of the part just after the step, drawn at 160 × 110 px and shown at 128 × 88 px, 3/4 view from front-right-top | above the name when pictures are shown; the step's change is orange. A sketch step shows its drawing as a selected sketch shows in the model (its plane's light rectangle, its regions lightly filled, its shapes in the accent colour) over the part before it; an empty sketch shows its plane as large as the origin planes, and while the part has no body yet the picture fits the sketches. The hover card of E6 draws sketch steps the same way. |
 | Rollback bar | vertical handle after the last built step | a narrow handle, 4 × 22 px; drag it between steps; Roll to end is a small arrow button (⇥) just after it, shown only while the history is rolled back. |
 | Suppressed item | step with Suppress on | grey, name struck through, tooltip "Suppressed · right-click to switch on". |
 | Partly free dot | blue dot at the corner of a step whose sketch still has free directions | tooltip "Sketch 1 is partly free". |

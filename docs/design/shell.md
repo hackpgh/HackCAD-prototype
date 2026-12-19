@@ -94,7 +94,7 @@
 
 **Main success scenario.**
 
-1. The member looks at the switcher in SCR-SHELL-05 and clicks "Electronics"; the tools and shelves change.
+1. The member looks at the switcher in SCR-SHELL-05 and clicks "Electronics"; the tools and shelves change. The common modelling tools stay first in every workspace of the Model set, the type's own after them.
 2. For a tool in another workspace, the member clicks its tab or presses Ctrl/Cmd+1 to 5; the selection stays.
 3. For a tool by name, the member presses Ctrl/Cmd+K, types "gear" in SCR-SHELL-03 and presses Enter.
 4. If the project has changed character, the member opens DLG-SHELL-01 from the type chip and changes the type or the sets.
@@ -143,6 +143,7 @@
 - **4b** the picked face is curved → the panel asks for a flat one
 - **1a** the part has features on many sides → the member shows the axis widget with the switch under the cube, drags it to turn the part over or tilt it, and clicks an axis ball to go back to an upright view (SCR-SHELL-06.I10, SCR-SHELL-06.I11)
 - **1b** no middle button, such as on a trackpad → the member scrolls with Option (Alt) to orbit and with Control to pan, drags with Option (Alt), or turns on "Orbit" or "Pan" and drags (SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I13)
+- **5a** the grid on the ground plane is in the way → View ▸ Show grid turns it off (SCR-SHELL-06.E13, SCR-SHELL-06.I15); its step in the project's units shows in the status bar (SCR-SHELL-04.E2).
 
 **Postconditions and record.** The wanted geometry is selected or has been inspected; the model and its history are unchanged.
 

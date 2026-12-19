@@ -9,7 +9,7 @@ area: SHELL
 realizes: [UC-SHELL-03]
 source: [SRC-16#p4, SRC-16#p33]
 hash: 911c041f0a6d
-pins: [definition@0.2.0]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 N1: start "Wanted tool is not on the toolbar" [SCR-SHELL-05] → N2

@@ -14,7 +14,7 @@ screens: [SCR-MODEL-08, SCR-MODEL-09]
 flow: FL-MODEL-04
 source: [SRC-20#p10, SRC-20#p11, SRC-22#p8, SRC-27#p7, SRC-27#p15]
 hash: b8beab6b58dd
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 G1: An opening that fits a chosen screw, insert or part.

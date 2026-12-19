@@ -123,7 +123,7 @@ SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
 SCR-MODEL-01 | screens | active | 0.13.3 r10 | - | Model workspace
-SCR-MODEL-02 | screens | active | 0.13.0 r5 | - | History bar
+SCR-MODEL-02 | screens | active | 0.13.4 r6 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.13.0 r2 | - | Editing banner and Used by strip
 SCR-MODEL-05 | screens | active | 0.11.0 r4 | - | Extrude and Push-pull
@@ -214,7 +214,7 @@ UC-MACH-02 | usecases | active | 0.8.11 r1 | - | From finished part to pattern
 UC-MODEL-01 | usecases | active | 0.1.0 r0 | - | Sketch on a face and push or pull it
 UC-MODEL-02 | usecases | active | 0.1.0 r0 | - | Recover from a step that cannot be rebuilt
 UC-MODEL-03 | usecases | active | 0.1.0 r0 | - | Find and fix the step that spoiled the shape
-UC-MODEL-04 | usecases | active | 0.8.12 r1 | - | Edit a sketch that already made a solid
+UC-MODEL-04 | usecases | active | 0.13.4 r2 | - | Edit a sketch that already made a solid
 UC-MODEL-05 | usecases | active | 0.1.0 r0 | - | Reorder or switch off a step
 UC-MODEL-06 | usecases | active | 0.1.0 r0 | - | Round and bevel edges
 UC-MODEL-07 | usecases | active | 0.1.0 r0 | - | Hollow a body or make a two-part case
@@ -237,8 +237,8 @@ UC-PRINT-01 | usecases | active | 0.8.11 r1 | - | Colour, lay out and check a mu
 UC-PRINT-02 | usecases | active | 0.8.11 r1 | - | Choose a printer and keep the part on its bed
 UC-SHELL-01 | usecases | active | 0.1.0 r0 | - | Start a project for my craft
 UC-SHELL-02 | usecases | active | 0.1.0 r0 | - | Get work back after a crash
-UC-SHELL-03 | usecases | active | 0.1.0 r0 | - | Find a tool, switch workspace or change the type
-UC-SHELL-04 | usecases | active | 0.6.0 r1 | - | Look around and inside a model
+UC-SHELL-03 | usecases | active | 0.13.4 r1 | - | Find a tool, switch workspace or change the type
+UC-SHELL-04 | usecases | active | 0.13.4 r2 | - | Look around and inside a model
 UC-SHELL-05 | usecases | active | 0.1.0 r0 | - | Keep the working part visible in an assembly
 UC-SHELL-06 | usecases | active | 0.10.0 r1 | - | Learn the toolbar from its pictures
 UC-SHELL-07 | usecases | active | 0.1.0 r0 | - | Preview a finish

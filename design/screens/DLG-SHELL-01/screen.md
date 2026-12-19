@@ -11,7 +11,7 @@ satisfies: [F-TYPE-1.AC3, F-TYPE-1.AC5]
 over: SCR-SHELL-02
 source: [SRC-15#p4, SRC-18#p29, SRC-16#p4, SRC-15#p21]
 hash: e8ba4a938a49
-pins: [definition@0.3.0]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 E1: "Project type" cards | the type profiles | the current type is selected

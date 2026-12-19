@@ -2,8 +2,8 @@
 id: UC-SHELL-04
 title: Look around and inside a model
 status: active
-version: 0.6.0
-rev: 1
+version: 0.13.4
+rev: 2
 maturity: draft
 area: SHELL
 serves: [F-VIEW-1, F-VIEW-2, F-VIEW-3]
@@ -13,9 +13,9 @@ persona: [all]
 screens: [SCR-SHELL-06, SCR-SHELL-07]
 flow: FL-SHELL-04
 source: [SRC-20#p13, SRC-18#p28, SRC-16#p34, SRC-34]
-hash: f8dc2437f2c9
-pins: [definition@0.4.5, design@0.8.10]
-refs: [SCR-SHELL-06, SCR-SHELL-07]
+hash: f59fe73b9633
+pins: [definition@0.8.1]
+refs: [SCR-SHELL-04, SCR-SHELL-06, SCR-SHELL-07]
 ---
 
 G1: See and select the right place, outside, underneath or inside.
@@ -30,4 +30,5 @@ X1: S4 — the plane misses the model → the panel says so and the model stays 
 X2: S4 — the picked face is curved → the panel asks for a flat one
 X3: S1 — the part has features on many sides → the member shows the axis widget with the switch under the cube, drags it to turn the part over or tilt it, and clicks an axis ball to go back to an upright view (SCR-SHELL-06.I10, SCR-SHELL-06.I11)
 X4: S1 — no middle button, such as on a trackpad → the member scrolls with Option (Alt) to orbit and with Control to pan, drags with Option (Alt), or turns on "Orbit" or "Pan" and drags (SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I13)
+X5: S5 — the grid on the ground plane is in the way → View ▸ Show grid turns it off (SCR-SHELL-06.E13, SCR-SHELL-06.I15); its step in the project's units shows in the status bar (SCR-SHELL-04.E2).
 O1: The wanted geometry is selected or has been inspected; the model and its history are unchanged.

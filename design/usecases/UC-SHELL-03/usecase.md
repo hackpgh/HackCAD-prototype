@@ -2,8 +2,8 @@
 id: UC-SHELL-03
 title: Find a tool, switch workspace or change the type
 status: active
-version: 0.1.0
-rev: 0
+version: 0.13.4
+rev: 1
 maturity: draft
 area: SHELL
 serves: [F-TYPE-3, F-TYPE-1]
@@ -13,14 +13,15 @@ persona: [all]
 screens: [SCR-SHELL-02, SCR-SHELL-03, SCR-SHELL-04, SCR-SHELL-05, DLG-SHELL-01]
 flow: FL-SHELL-03
 source: [SRC-15#p23, SRC-15#p35, SRC-16#p4, SRC-27#p25]
-hash: b398b74826fb
-pins: [definition@0.5.1, design@0.10.8]
+hash: ef9e682f8ce8
+pins: [definition@0.8.1]
+refs: [DLG-SHELL-01, SCR-SHELL-03, SCR-SHELL-05]
 ---
 
 G1: Reach the right tools without losing the place in the work.
 P1: A project is open.
 T1: The tool the member wants is not on the toolbar.
-S1: The member looks at the switcher in SCR-SHELL-05 and clicks "Electronics"; the tools and shelves change.
+S1: The member looks at the switcher in SCR-SHELL-05 and clicks "Electronics"; the tools and shelves change. The common modelling tools stay first in every workspace of the Model set, the type's own after them.
 S2: For a tool in another workspace, the member clicks its tab or presses Ctrl/Cmd+1 to 5; the selection stays.
 S3: For a tool by name, the member presses Ctrl/Cmd+K, types "gear" in SCR-SHELL-03 and presses Enter.
 S4: If the project has changed character, the member opens DLG-SHELL-01 from the type chip and changes the type or the sets.

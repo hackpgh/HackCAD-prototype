@@ -14,7 +14,7 @@ screens: [SCR-SHELL-02, SCR-SHELL-04]
 flow: FL-SHELL-01
 source: [SRC-15#p18, SRC-16#p6]
 hash: 97336d6aa428
-pins: [definition@0.4.6, design@0.8.14]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 G1: Try an idea and return to how things were.

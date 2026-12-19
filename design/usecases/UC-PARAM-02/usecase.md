@@ -14,7 +14,7 @@ flow: FL-PARAM-01
 source: [SRC-15#p39, SRC-18#p4, SRC-24#p4]
 maturity: draft
 hash: fe09f7234103
-pins: [definition@0.5.1, design@0.10.8]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 G1: Turn a number into a named value without leaving the drawing.

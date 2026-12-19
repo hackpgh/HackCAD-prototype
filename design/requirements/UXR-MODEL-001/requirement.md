@@ -10,7 +10,7 @@ serves: [F-FEAT-2, F-FEAT-1, F-FEAT-3, F-FEAT-4, F-FEAT-5, F-FEAT-6, F-FEAT-7, F
 satisfies: [F-FEAT-2.AC5]
 source: [SRC-16#p5, SRC-16#p6]
 hash: 69efd52e705a
-pins: [definition@0.5.1, design@0.10.8]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 C1: Every solid tool MUST follow select, preview, commit: a ghost on the first valid input, Enter or OK to commit, Esc to cancel.

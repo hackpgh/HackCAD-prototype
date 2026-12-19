@@ -13,7 +13,7 @@ satisfies: [F-FEAT-6.AC1, F-FEAT-6.AC2, F-FEAT-6.AC3, F-FEAT-6.AC4, F-FEAT-6.AC6
 screens: [SCR-MODEL-11]
 source: [SRC-25#p6, SRC-25#p11, SRC-27#p9]
 hash: 7e1475e9c49e
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 G1: Make copies that follow the original.

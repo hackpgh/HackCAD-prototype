@@ -11,7 +11,7 @@ satisfies: [F-VIEW-7.AC1, F-VIEW-7.AC2, F-VIEW-7.AC3, F-VIEW-7.AC5]
 over: SCR-SHELL-02
 source: [SRC-18#p28, SRC-32]
 hash: ab715bb68b6a
-pins: [definition@0.7.0]
+pins: [definition@0.8.1, design@0.13.4]
 ---
 
 E1: Pick list | the first and second pick, by name, such as "Edge of Base" | each has a clear button; the next click fills the first empty place

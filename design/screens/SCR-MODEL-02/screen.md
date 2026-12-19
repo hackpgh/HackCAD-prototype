@@ -2,20 +2,20 @@
 id: SCR-MODEL-02
 title: History bar
 status: active
-version: 0.13.0
-rev: 5
+version: 0.13.4
+rev: 6
 area: MODEL
 maturity: draft
 serves: [F-HIST-1, F-HIST-2 (S3 S4 S5 I7), F-HIST-3 (E2 E6 E7 S7 I2), F-HIST-4 (S6 I4)]
 satisfies: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC3, F-HIST-3.AC5, F-HIST-2.AC4]
 source: [SRC-16#p5, SRC-16#p14, SRC-16#p28, SRC-18#p20, SRC-18#p21, SRC-28#p5, SRC-28#p6]
-hash: c065b12dedfb
-pins: [definition@0.7.1]
+hash: 6f436c3afe82
+pins: [definition@0.8.1]
 refs: [DLG-MODEL-01, SCR-MODEL-03, SCR-MODEL-04, SCR-PARAM-04]
 ---
 
 E1: Step item | one per step of the active part, left to right in build order | shows the tool icon, the name ("Fillet 2") and the key value ("r_top = 12"); Rename in its menu (E9) puts a field over the name, where Enter keeps the new name, and Esc or a click elsewhere keeps the old one.
-E2: Step picture | off-screen render of the part just after the step, drawn at 160 × 110 px and shown at 128 × 88 px, 3/4 view from front-right-top | above the name when pictures are shown; the step's change is orange.
+E2: Step picture | off-screen render of the part just after the step, drawn at 160 × 110 px and shown at 128 × 88 px, 3/4 view from front-right-top | above the name when pictures are shown; the step's change is orange. A sketch step shows its drawing as a selected sketch shows in the model (its plane's light rectangle, its regions lightly filled, its shapes in the accent colour) over the part before it; an empty sketch shows its plane as large as the origin planes, and while the part has no body yet the picture fits the sketches. The hover card of E6 draws sketch steps the same way.
 E3: Rollback bar | vertical handle after the last built step | a narrow handle, 4 × 22 px; drag it between steps; Roll to end is a small arrow button (⇥) just after it, shown only while the history is rolled back.
 E4: Suppressed item | step with Suppress on | grey, name struck through, tooltip "Suppressed · right-click to switch on".
 E5: Partly free dot | blue dot at the corner of a step whose sketch still has free directions | tooltip "Sketch 1 is partly free".
