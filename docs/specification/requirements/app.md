@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.18.0
+spec_version: 0.19.1
 status: draft
 updated: 2026-12-19
 page_id: REQ.APP
@@ -388,6 +388,8 @@ The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 second
 
 **Verification.** Qt Test on the model tree and the Sketches tab with simulated double-clicks and keys, reading the names in each place.
 
+**As built (#269).** The shell compares the field with the old name and sends no command when they are the same, so no empty undo step is made; the commands themselves still accept the same name. The Name field of R-APP-029 named in C8 is not built yet.
+
 ---
 
 ### R-APP-029 — A Name field in Properties
@@ -614,7 +616,8 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
-| 0.18.0 | 2026-12-19 | New R-APP-028: Rename a part, a sketch or a step in place; New R-APP-029: A Name field in Properties |
+| 0.19.1 | 2026-12-19 | as built (#269): the shell sends no command when the name is the same (C7); the R-APP-029 Name field of C8 is not built yet |
+| 0.18.0 | 2026-12-19 | New R-APP-029: A Name field in Properties |
 | 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.15.2 | 2026-12-18 | as built (#252): the summary counts solid bodies only; a selected sketch alone leaves it blank (C2); TC-5 |
 | 0.12.5 | 2026-12-18 | as built (#219): the three screens keep their text with letters twice as wide; the hint bar and the split label still lose some |
@@ -635,6 +638,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.18.0 | 2026-12-19 | New R-APP-029: A Name field in Properties |
 | 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.15.2 | 2026-12-18 | as built (#252): the summary counts solid bodies only; a selected sketch alone leaves it blank (C2); TC-5 |
 | 0.12.5 | 2026-12-18 | as built (#219): the three screens keep their text with letters twice as wide; the hint bar and the split label still lose some |

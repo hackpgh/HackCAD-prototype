@@ -122,7 +122,7 @@ SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.14.0 r11 | - | Model workspace
+SCR-MODEL-01 | screens | active | 0.15.1 r12 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.15.0 r7 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.13.0 r2 | - | Editing banner and Used by strip

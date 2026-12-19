@@ -9,3 +9,5 @@ The drawn sketch answers the pointer (I5, SRC-38): a click on it used to fall th
 Leaving a sketch selects it again (#256): the developer finished a sketch and found the first sketch of the list selected instead of the one just edited, so the view showed the wrong sketch in place. The sketch just left is the one the member is thinking of, so it is the one marked in both lists and drawn.
 
 **Renaming in place (SRC-41).** A double-click on a name in the model tree or the Sketches tab renames it, as testers expected; the arrow still opens and closes a part with one click, and a sketch is opened from the lists with Enter or Edit sketch in the row's menu. The Properties panel has a Name field for the selected part, sketch or step.
+
+As built (#269): the row menu offers only what works today. A part has Rename and Delete; Hide, Make a copy, Combine and Split are left out rather than greyed until they exist, and deleting a part asks nothing because one undo brings it back. Pressing Enter on an unchanged name just closes the field, so the history gains no empty step. The Name field of E6 belongs to R-APP-029 and is not built yet.

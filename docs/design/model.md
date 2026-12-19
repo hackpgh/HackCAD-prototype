@@ -831,6 +831,8 @@ Leaving a sketch selects it again (#256): the developer finished a sketch and fo
 
 **Renaming in place (SRC-41).** A double-click on a name in the model tree or the Sketches tab renames it, as testers expected; the arrow still opens and closes a part with one click, and a sketch is opened from the lists with Enter or Edit sketch in the row's menu. The Properties panel has a Name field for the selected part, sketch or step.
 
+As built (#269): the row menu offers only what works today. A part has Rename and Delete; Hide, Make a copy, Combine and Split are left out rather than greyed until they exist, and deleting a part asks nothing because one undo brings it back. Pressing Enter on an unchanged name just closes the field, so the history gains no empty step. The Name field of E6 belongs to R-APP-029 and is not built yet.
+
 **Mockup.**
 
 ```mockitdown
@@ -879,7 +881,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     ModelView(picture: "SCR-MODEL-01/viewport.svg", cube: "shared/cube-iso.svg", height: 648).id("E4")
     HStack(alignment: .top, spacing: 6) {
       FloatCard(width: 130) {
-        Text("Rename"); Text("Hide"); Text("Make a copy"); Text("Combine…"); Text("Split…"); Divider(); Text("Delete")
+        Text("Rename    F2"); Divider(); Text("Delete")
       }
       .id("E2")
       Callout(2)
@@ -921,7 +923,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Element | Content source | Behaviour |
 |---|---|---|
 | Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide; a part row has the usual arrow that opens and closes it on a single click; a double-click on a row's name renames it in place (I6). |
-| Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Edit sketch, Rename (F2), Delete; for a part or a body: Rename (F2), Hide, Make a copy, Combine…, Split…, Delete; for a step: Edit, Rename (F2), Delete; an entry that cannot be used yet is greyed. |
+| Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Edit sketch, Rename (F2), Delete; for a part: Rename (F2), Delete; for a step: Edit, Rename (F2), Delete; Edit and Delete of a step and of a sketch do what they do in the history bar's menu, and Delete of a part takes it away at once as one undo step, or shows why not. |
 | Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own tools. |
 | Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds. |
 | Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | "Showing the last good model · Shell 1 needs attention", under it the reason and what to do, with Fix; for several failed steps "Shell 1 and 2 more need attention"; without a last good model only "Shell 1 needs attention". |
@@ -937,7 +939,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - Fix in E5 opens DLG-MODEL-01 for the first failed step.
 - a click on a sketch row of E1 or a sketch card of the Sketches tab selects that sketch (S5), and Shift+click adds another or takes a selected one out again, each with its own E7, in the model tree or the Sketches tab; at most two selected sketches are drawn at a time, a third is left out; it ends only on Esc, on another selection (a click on a part, or a box that encloses or crosses one), on Shift+click on it, or from E1 and the Sketches tab; a click or a box on empty space or on anything that is not a part keeps it, including a click or a box on E7 itself (I5); in E1 and the Sketches tab a double-click on the name renames it (I6), and Enter on the row or Edit sketch in E2 opens the sketch, which ends it; a double-click on E7 opens it (I5); leaving a sketch (Finish sketch, Esc, another workspace) selects that sketch again, so it is marked in E1 and the Sketches tab and drawn as E7.
 - in the viewport, E7 of a selected sketch takes the pointer: its curves within 6 px, its filled regions and its label everywhere, its plane rectangle only where no body is under the pointer; hovering them draws the sketch's curves 3 px wide in the hover colour; a click selects that sketch alone and keeps it drawn, Shift+click takes it out of the selection, a double-click opens it; a body face that hides them (drawn dashed) takes the pointer first.
-- a double-click on the name of a row of E1 or the Sketches tab, F2 on the selected row, or Rename in E2 → S6; Enter keeps a valid new name as one undo step, Esc or a click elsewhere keeps the old one; the new name shows at once in E1, the Sketches tab, the history bar, E7's label and E6; a single click on a part's arrow only opens or closes it
+- a double-click on the name of a row of E1 or the Sketches tab, F2 on the selected row, or Rename in E2 → S6; Enter keeps a valid new name as one undo step, and the same name closes the field with no undo step; Esc, a click elsewhere or the focus leaving the field keeps the old one; the new name shows at once in E1, the Sketches tab, the history bar, E7's label and E6; a single click on a part's arrow only opens or closes it
 
 ### SCR-MODEL-02 History bar { #scr-model-02 }
 

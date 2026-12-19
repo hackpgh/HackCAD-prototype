@@ -43,7 +43,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     ModelView(picture: "SCR-MODEL-01/viewport.svg", cube: "shared/cube-iso.svg", height: 648).id("E4")
     HStack(alignment: .top, spacing: 6) {
       FloatCard(width: 130) {
-        Text("Rename"); Text("Hide"); Text("Make a copy"); Text("Combine…"); Text("Split…"); Divider(); Text("Delete")
+        Text("Rename    F2"); Divider(); Text("Delete")
       }
       .id("E2")
       Callout(2)

@@ -47,7 +47,7 @@ flowchart TD
 | `sketch_part.h`, `parameters_mode.h` | The modes that exist: the sketch (with its bar, banner, marks and rule list) and the parameters panel |
 | `model_selection_mode.h` | `ModelSelectionMode`: what the hint and the properties say when no other mode does, the active tool and the selection. It joins last and stays last |
 | `side_panel.h` | `PanelArea`: the panels, their widths, and the rails below 1440 px |
-| `model_tree.h` | The model tree. It shows and changes the selection |
+| `model_tree.h`, `name_field.h` | The model tree and the Sketches tab. They show and change the selection. A double-click on a name, F2 or Rename in a row's menu (`rowMenu()`) puts a `NameField` over the row (#269). On Enter the field hands a changed name to the tree, which sends `rename_part` or `rename_feature`, and the core refuses an empty or taken name with the reason the field shows under itself. Enter on a sketch row opens the sketch. Edit and Delete in the menu go to the history bar's `Timeline::edit()` and `remove()` |
 | `timeline.h`, `history_mode.h` | The history timeline, and the mode that gives its hint: [The history of a part](history.md) |
 | `tool_register.h`, `tool_bar.h` | The tools and what they can work on; the toolbar with the switcher and "More ▾" |
 | `tool_button.h`, `tool_card.h`, `picture_toggle.h`, `picture_offer.h` | A button for a tool, and the header of a group; the hover card of a tool; the button that shows or hides the pictures (`PictureToggle`, a `CompactButton`); the one offer to hide them ([Pictures on the toolbar](#pictures-on-the-toolbar-38)) |
