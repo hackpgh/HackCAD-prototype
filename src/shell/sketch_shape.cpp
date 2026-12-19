@@ -49,7 +49,7 @@ QList<SketchShape::Size> SketchShape::sizes() const {
     if (is(tool, "slot"))
         return {{tr("Length")}, {tr("Width")}};
     if (is(tool, "polygon"))
-        return {{tr("Width")}, {tr("Sides"), true}};
+        return {{tr("Width")}, {tr("Sides"), true, 3, 64}}; // as the core allows
     if (is(tool, "ellipse"))
         return {{tr("Long axis")}, {tr("Short axis")}};
     return {};

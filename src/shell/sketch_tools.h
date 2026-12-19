@@ -71,6 +71,8 @@ public:
     QString hint() const override { return shape().hint(isGoingOn()); }
     /** The signs that can be seen: of the shape that is being drawn, or of the one that was finished last. */
     const std::vector<SketchMark> &marks() const { return m_marks; }
+    /** The entities of the shape as it would be with the pointer where it is; none while it cannot be. */
+    const QJsonArray &preview() const { return m_preview; }
     /** Adds the shape that is being drawn. */
     void draw(render::View &view, const ViewColours &colours) override;
 
@@ -81,6 +83,8 @@ signals:
     void said(const QString &note);
     /** A shape was added. */
     void drew();
+    /** The shape that was added had a size typed into the fields at the pointer (R-SKT-053 C3). */
+    void typedShape();
 
 private:
     /** The end of something in the sketch, or a free place. */
@@ -123,7 +127,8 @@ private:
     std::optional<End> m_from;      ///< What the arc that is drawn with a drag goes on from.
     bool m_across = false;          ///< The rectangle is a slot from one edge of its face to the opposite one.
     bool m_latched = false;         ///< Ctrl was down at the first click.
-    double m_sides = 6;             ///< Of the next polygon.
+    static constexpr double SIDES = 6;
+    double m_sides = SIDES;         ///< Of the next polygon, in this sketch.
     double m_swept = 0;             ///< How far the pointer went around the centre of an arc, counter-clockwise.
     Qt::KeyboardModifiers m_modifiers;
 

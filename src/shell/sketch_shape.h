@@ -18,10 +18,11 @@
 struct SketchShape {
     Q_DECLARE_TR_FUNCTIONS(SketchShape)
 public:
-    /** The name of a size, and whether it is a number of something instead of a length. */
+    /** The name of a size, and whether it is a number of something instead of a length, with the least and the most it can be. */
     struct Size {
         QString name;
         bool isCount = false;
+        int least = 0, most = 0;
     };
 
     QString tool; ///< Such as `line`; empty when none is on.

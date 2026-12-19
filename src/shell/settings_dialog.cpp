@@ -147,6 +147,7 @@ QList<SearchEntry> SettingsDialog::searchEntries() {
             entry("navigationSketchUp", tr("SketchUp style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
             entry("navigationFusion", tr("Fusion style"), tr("Navigation"), tr("mouse, orbit, pan, middle button, camera, scroll, wheel, trackpad, zoom, pinch")),
             entry("guidedMode", tr("Guided mode"), tr("Learning"), tr("hints, help, tutorial, beginner, step by step")),
+            entry("resetHints", tr("Reset hints"), tr("Learning"), tr("hints, tips, show again, newcomer, beginner")),
             entry("spaceFolder", tr("Space folder"), tr("Files"), tr("shared folder, network drive, makerspace")),
             entry("profileFolder", tr("Member profile folder"), tr("Files"), tr("my settings, roaming, user folder"))};
 }
@@ -326,6 +327,30 @@ QWidget *SettingsDialog::learningPage() {
     connect(guided, &QCheckBox::toggled, &m_settings, &Settings::setGuided);
     connect(&m_settings, &Settings::guidedChanged, guided, show);
     show();
+
+    // Brings back the hints that go away once the member has shown they know, such as the line under the fields at the pointer
+    // while a shape is drawn (R-SKT-053 C2, C3).
+    auto *reset = new QPushButton(tr("Reset hints"));
+    reset->setObjectName(QStringLiteral("resetHints"));
+    reset->setAccessibleName(reset->text());
+    auto *about = new QLabel(tr("Shows the hints for newcomers again, as on the first day"));
+    about->setWordWrap(true);
+    about->setForegroundRole(QPalette::PlaceholderText);
+    reset->setAccessibleDescription(about->text());
+    auto *done = new QLabel(tr("The hints are back"));
+    done->setObjectName(QStringLiteral("hintsReset"));
+    done->hide();
+    auto *row = new QHBoxLayout;
+    row->addWidget(reset);
+    row->addWidget(done);
+    row->addStretch();
+    setScaledMargins(*row, 0, 8, 0, 0); // follows the scale, where a spacing would keep the first one
+    layout->addLayout(row);
+    layout->addWidget(about);
+    connect(reset, &QPushButton::clicked, this, [this, done] {
+        m_settings.resetHints();
+        done->show(); // something to see, also when no hint had gone yet
+    });
     return page;
 }
 

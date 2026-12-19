@@ -82,6 +82,12 @@ SketchTools::SketchTools(Project &project, Viewport &viewport, SketchValues &val
     });
     connect(&values, &SketchValues::held, this, &SketchTools::modifiersAre);
     connect(&values, &SketchValues::accepted, this, &SketchTools::acceptValues);
+    connect(&values, &SketchValues::stepped, this, [this](int field, int count) {
+        if (active() != QLatin1String("polygon") || field != 1)
+            return; // the fields are for somebody else
+        m_sides = count; // and for the next polygon (R-SKT-053 C5)
+        refresh();
+    });
     connect(&viewport.modes(), &ViewModes::changed, this, [this] { m_down.reset(); });
     viewport.addLayer(*this, Rank::SketchTools);
 }
@@ -95,6 +101,8 @@ bool SketchTools::has(const QString &tool) const {
 }
 
 void SketchTools::setSketch(const std::optional<SketchState> &sketch) {
+    if (!sketch || !m_sketch || sketch->id != m_sketch->id)
+        m_sides = SIDES; // the number of sides lasts while the sketch is open (R-SKT-053 C5)
     m_sketch = sketch;
     if (m_busy || active().isEmpty())
         return;
@@ -126,7 +134,6 @@ void SketchTools::use(const QString &tool) {
     m_option->setChecked(false);
     m_shape = {};
     m_shape.tool = m_sketch ? next : QString();
-    m_sides = 6;
     if (!active().isEmpty()) {
         m_viewport.modes().set(ViewMode::Select);
         m_viewport.setFocus();
@@ -436,11 +443,14 @@ bool SketchTools::commit(const std::vector<Vec2> &points) {
         return refuse(m_project.problem());
     if (active() == QLatin1String("polygon"))
         m_sides = m_values.count(1).value_or(m_sides); // the next one is likely to have as many
+    const bool typed = m_values.isTyped();
     m_values.forget();
     m_marks.clear();
     for (const auto &rule : made[QLatin1String("rules")].toArray())
         m_marks.push_back({rule[QLatin1String("type")].toString(), readPoint(rule[QLatin1String("at")])});
     emit drew();
+    if (typed)
+        emit typedShape();
     goOn(made);
     return true;
 }

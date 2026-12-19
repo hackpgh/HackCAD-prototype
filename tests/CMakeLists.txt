@@ -241,6 +241,9 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(viewport_drawing_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_drawing_test.cpp)
     target_link_libraries(viewport_drawing_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_drawing_test)
+    add_executable(viewport_typing_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/dialogs.h shell/viewport_typing_test.cpp)
+    target_link_libraries(viewport_typing_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_typing_test)
     add_executable(viewport_edit_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_edit_test.cpp)
     target_link_libraries(viewport_edit_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_edit_test)
@@ -382,7 +385,7 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_set_shell_environment(shell.viewport_label_test_in_window "QT_QPA_PLATFORM=${platform}")
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
-        shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
+        shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_typing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
         shell.viewport_rule_hover_test shell.viewport_rule_hover_test_at_200_percent
         shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_family_test
         shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test

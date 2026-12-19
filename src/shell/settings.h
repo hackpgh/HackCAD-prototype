@@ -97,6 +97,13 @@ public:
     bool picturesOffered() const;
     /** Remembers that the offer was answered. */
     void setPicturesOffered();
+    /** On how many shapes the member typed into the fields at the pointer, up to ENOUGH_TYPED: the line under them shows until then (R-SKT-053 C3). */
+    int typedShapes() const;
+    static constexpr int ENOUGH_TYPED = 3;
+    /** Counts a shape that the member typed a size of. */
+    void addTypedShape();
+    /** Brings the hints back that went away once the member had shown they know: Reset hints, DLG-SHELL-03.E3 (R-SKT-053 C2, C3). */
+    void resetHints();
     /** The groups of those tools that show only their header, by name; some may be names that no group has. */
     QStringList shrunkGroups() const;
     /** Chooses the groups that show only their header. */
@@ -179,6 +186,8 @@ signals:
     void picturesChanged();
     /** toolUses() or picturesOffered() is different. */
     void toolUsesChanged();
+    /** typedShapes() is different. */
+    void hintsChanged();
     /** shrunkGroups() is different. */
     void shrunkGroupsChanged();
     /** The profile folder is another one, or it can be reached now and could not before, or the other way round. */

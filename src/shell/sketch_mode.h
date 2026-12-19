@@ -50,6 +50,8 @@ public:
     /** The tools, and what is selected in the sketch. These and the marks are there as long as the view is. */
     const SketchTools &drawing() const { return m_helpers->drawing; }
     const SketchEdits &edits() const { return m_helpers->edits; }
+    /** The fields at the pointer that the tools share, SCR-SKETCH-01.E4. */
+    SketchValues &values() const { return m_helpers->values; }
     const SketchPicks &picks() const { return m_helpers->picks; }
     /** The rules of the open sketch, their marks in the view, and the ways to more of them. */
     SketchRules &rules() const { return *m_rules; }

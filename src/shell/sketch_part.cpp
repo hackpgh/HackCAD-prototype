@@ -8,6 +8,8 @@
 #include "timeline.h"
 #include "rule_list.h"
 #include "settings.h"
+#include "sketch_tools.h"
+#include "sketch_values.h"
 #include "sketch_bar.h"
 #include "sketch_in_place.h"
 #include "sketch_mode.h"
@@ -70,6 +72,12 @@ SketchPart::SketchPart(const ModeHost &host)
     const auto style = [this, &settings = host.settings] { m_mode->marks().setStyle(settings.dimensionStyle()); };
     connect(&host.settings, &Settings::dimensionStyleChanged, this, style);
     style();
+    // The line under the fields says how to type, until the member has on three shapes; in guided mode always (R-SKT-053 C2, C3).
+    const auto teach = [this, &settings = host.settings] { m_mode->values().setTeaching(settings.isGuided() || settings.typedShapes() < Settings::ENOUGH_TYPED); };
+    connect(&host.settings, &Settings::guidedChanged, this, teach);
+    connect(&host.settings, &Settings::hintsChanged, this, teach);
+    connect(&m_mode->drawing(), &SketchTools::typedShape, &host.settings, &Settings::addTypedShape);
+    teach();
     connect(&m_mode->marks(), &SketchMarks::hiddenChanged, m_hidden, [this](int count) { // after the picture, not while it is drawn
         m_hidden->showCount(m_mode->sketch() ? count : 0);
     }, Qt::QueuedConnection);

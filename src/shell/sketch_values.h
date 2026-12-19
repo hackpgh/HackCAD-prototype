@@ -41,6 +41,8 @@ public:
     void forget();
     /** Types a character, as if it were the first one. */
     void start(const QString &character);
+    /** Makes Up and Down step the number in it, for a count. */
+    void setStepped(bool stepped) { m_stepped = stepped; }
 
 signals:
     /** The text that was typed, or whether it was, is different. */
@@ -49,21 +51,27 @@ signals:
     void accepted();
     /** A key went down or up, and these are down now. */
     void held(Qt::KeyboardModifiers modifiers);
+    /** Up (1) or Down (-1) in a field for a count. */
+    void stepped(int by);
 
 protected:
     bool event(QEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void focusOutEvent(QFocusEvent *event) override;
+    void paintEvent(QPaintEvent *event) override;
 
 private:
     QString m_measured;
     bool m_typed = false;
+    bool m_stepped = false;
     NameList *m_names;
 };
 
 /**
  * The fields at the pointer while a shape is drawn, SCR-SKETCH-01.E4: typing replaces the size that the mouse gives, Tab goes to the
- * next one and Enter accepts. Why a size cannot be is said under them, and else what a formula comes to.
+ * next one and Enter accepts. Why a size cannot be is said under them, and else what a formula comes to. Each field has a frame and
+ * its name before it; a count has − and + after it, which Up and Down press. The line SCR-SKETCH-01.E16 under them says how they are
+ * used, while setTeaching() asks for it (R-SKT-053).
  */
 class SketchValues : public FloatingCard {
     Q_OBJECT
@@ -77,6 +85,10 @@ public:
     void offer(const QList<SketchShape::Size> &sizes);
     /** Forgets what was typed. */
     void forget();
+    /** Forgets what was typed into one field. */
+    void forget(int field);
+    /** Shows the line that says how the fields are used, or hides it (R-SKT-053 C2). */
+    void setTeaching(bool teaching);
     /** Shows what the sizes are by the mouse. Those that it does not know yet are empty. */
     void measure(const std::vector<double> &sizes);
     /** The whole number that was typed into a field for one; nothing when that was nothing or cannot be read. */
@@ -118,6 +130,8 @@ signals:
     void accepted();
     /** A key went down or up in a field, and these are down now. */
     void held(Qt::KeyboardModifiers modifiers);
+    /** Up, Down, − or + made a count one more or one less: this is the number now, within its limits (R-SKT-053 C4). */
+    void stepped(int field, int count);
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -133,17 +147,22 @@ private:
 
     void read();
     QString readSize(int field);
+    void stepCount(int field, int by);
+    QWidget *withSteps(int field);
     void place();
     void placeLater();
 
     Project &m_project;
     QList<SketchShape::Size> m_sizes;
     QList<SizeField *> m_fields;
+    QList<QWidget *> m_rows; ///< What stands beside the name of each size: the field, or the field with its − and +.
     std::vector<Typed> m_typed;
     QList<NewParameter> m_create; ///< What somebody gave for new names in the fields.
     QString m_owner;
     QFormLayout *m_form;
     QLabel *m_reason;
+    QLabel *m_how; ///< SCR-SKETCH-01.E16.
+    bool m_teaching = true;
     QString m_problem;
     QString m_results; ///< What the formulas come to.
     QPointF m_pointer;

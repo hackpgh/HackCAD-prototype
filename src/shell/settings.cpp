@@ -19,7 +19,7 @@
 namespace {
 
 constexpr QLatin1StringView NAVIGATION("navigation"), FUSION("fusion"), SKETCHUP("sketchup"), GUIDED("guided"),
-    ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), OFFERED("picturesOffered"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
+    ALL_TOOLS("allTools"), PICTURES("pictures"), TOOL_USES("toolUses"), OFFERED("picturesOffered"), TYPED("typedShapes"), SHRUNK("shrunkGroups"), CORNER("cornerWidget"), CUBE("cube"), AXES("axes"), MARKS("sketchMarks"), STYLE("dimensionStyle"),
     BODIES("sketchBodies"), GRID("groundGrid"), THEME("theme"), SCALE("interfaceScale"); // of the member
 constexpr QLatin1StringView SPACE_FOLDER("spaceFolder"), PROFILE_FOLDER("profileFolder"), RECENT_TOOLS("recent/tools");
 constexpr QLatin1StringView RECENT("recent/paths"), RECENT_TIMES("recent/times"), PLACE("window/place"), MAXIMIZED("window/maximized"),
@@ -61,6 +61,8 @@ Settings::Settings(const QString &file, ProfileStore::Clock clock)
             emit picturesChanged();
         else if (name == TOOL_USES || name == OFFERED)
             emit toolUsesChanged();
+        else if (name == TYPED)
+            emit hintsChanged();
         else if (name == ALL_TOOLS)
             emit allToolsChanged();
         else if (name == SHRUNK)
@@ -151,6 +153,18 @@ bool Settings::picturesOffered() const { return m_profile.value(OFFERED, false).
 void Settings::setPicturesOffered() {
     if (!picturesOffered())
         m_profile.set(OFFERED, true);
+}
+
+int Settings::typedShapes() const { return std::clamp(m_profile.value(TYPED, 0).toInt(), 0, ENOUGH_TYPED); }
+
+void Settings::addTypedShape() {
+    if (typedShapes() < ENOUGH_TYPED)
+        m_profile.set(TYPED, typedShapes() + 1);
+}
+
+void Settings::resetHints() {
+    if (typedShapes() != 0)
+        m_profile.set(TYPED, 0);
 }
 
 QStringList Settings::shrunkGroups() const {

@@ -5,15 +5,22 @@
 #include "new_parameter_dialog.h"
 #include "place_beside.h"
 #include "screen_part.h"
+#include "theme.h"
 
 #include <QEvent>
 #include <QFormLayout>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QHBoxLayout>
+#include <QKeySequence>
 #include <QLocale>
+#include <QPainter>
+#include <QPaintEvent>
+#include <QPalette>
 #include <QPointer>
 #include <QRegularExpression>
 #include <QSize>
+#include <QToolButton>
 
 #include <algorithm>
 #include <cmath>
@@ -39,6 +46,8 @@ int widthFor(const SizeField &field) {
 SizeField::SizeField(std::function<QList<NameShown>()> names, QWidget *parent)
     : QLineEdit(parent), m_names(new NameList(*this, std::move(names), this)) {
     setObjectName(QStringLiteral("sketchValue"));
+    setFrame(false); // its own frame, which shows on the card as well as the field does (R-SKT-053 C1)
+    setTextMargins(scaled(3), scaled(1), scaled(3), scaled(1));
     connect(m_names, &NameList::inserted, this, [this] {
         m_typed = true;
         emit typed();
@@ -47,12 +56,12 @@ SizeField::SizeField(std::function<QList<NameShown>()> names, QWidget *parent)
 
 void SizeField::measure(const QString &text) {
     m_measured = text;
-    if (m_typed || this->text() == text)
+    if (m_typed)
         return;
-    const bool all = hasSelectedText() || isFocused(*this);
-    setText(text);
-    if (all)
-        selectAll(); // so that typing still replaces it
+    if (this->text() != text)
+        setText(text);
+    if (selectedText() != text)
+        selectAll(); // shows that typing replaces it (R-SKT-053 C1)
 }
 
 void SizeField::forget() {
@@ -93,6 +102,8 @@ void SizeField::keyPressEvent(QKeyEvent *event) {
         focusNextPrevChild(true);
         return;
     }
+    if (m_stepped && (event->key() == Qt::Key_Up || event->key() == Qt::Key_Down) && !event->modifiers().testAnyFlags(~Qt::KeyboardModifiers(Qt::KeypadModifier)))
+        return emit stepped(event->key() == Qt::Key_Up ? 1 : -1);
     if (event->key() == Qt::Key_Escape) {
         if (!m_typed)
             return event->ignore();
@@ -117,8 +128,16 @@ void SizeField::focusOutEvent(QFocusEvent *event) {
     QLineEdit::focusOutEvent(event);
 }
 
+/** A frame of 1 px: in the colour of the focus while it has it. */
+void SizeField::paintEvent(QPaintEvent *event) {
+    QLineEdit::paintEvent(event);
+    QPainter painter(this);
+    painter.setPen(palette().color(hasFocus() ? QPalette::Highlight : QPalette::Mid));
+    painter.drawRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5));
+}
+
 SketchValues::SketchValues(Project &project, QWidget &view, bool needsWindow)
-    : FloatingCard(view, needsWindow), m_project(project), m_form(new QFormLayout(this)), m_reason(new QLabel) {
+    : FloatingCard(view, needsWindow), m_project(project), m_form(new QFormLayout(this)), m_reason(new QLabel), m_how(new QLabel) {
     nameScreenPart(*this, QLatin1StringView("SCR-SKETCH-01.E4"), tr("Sizes of the shape"));
     setScaledMargins(*m_form, 8, 6, 8, 6);
     setScaledSpacing(*m_form, 4);
@@ -128,6 +147,12 @@ SketchValues::SketchValues(Project &project, QWidget &view, bool needsWindow)
     m_reason->setWordWrap(true);
     m_form->addRow(m_reason);
     m_reason->hide();
+    nameScreenPart(*m_how, QLatin1StringView("SCR-SKETCH-01.E16"), tr("How to type sizes"));
+    m_how->setText(tr("Type a value · Tab for the next · Enter to place"));
+    m_how->setForegroundRole(QPalette::PlaceholderText);
+    m_form->addRow(m_how);
+    m_how->hide();
+    whenScaled(*m_how, [how = m_how] { how->setFont(smallFont(how->parentWidget()->font())); });
     hide();
     view.installEventFilter(this);
     connect(&project, &Project::changed, this, [this] { // a name may have come, gone or got another value
@@ -157,18 +182,25 @@ void SketchValues::offer(const QList<SketchShape::Size> &sizes) {
         return;
     const bool entered = isEntered();
     m_sizes = sizes;
-    for (auto *field : std::as_const(m_fields)) {
+    for (auto *field : std::as_const(m_fields))
         disconnect(field, nullptr, this, nullptr);
-        m_form->removeRow(field);
-    }
+    for (auto *row : std::as_const(m_rows))
+        m_form->removeRow(row);
     m_fields.clear();
+    m_rows.clear();
     for (const auto &size : sizes) {
         auto *field = new SizeField([this] { return namesFor(m_project, m_owner); }, this);
         field->setAccessibleName(size.name);
         field->setFixedWidth(widthFor(*field));
-        m_form->insertRow(m_form->rowCount() - 1, size.name, field);
+        m_fields << field;
+        auto *row = size.isCount ? withSteps(int(m_fields.size()) - 1) : field;
+        auto *label = new QLabel(size.name, this);
+        label->setBuddy(field);
+        m_form->insertRow(m_form->rowCount() - 2, label, row); // above the reason and the line that says how
+        m_rows << row;
         if (isVisible()) { // or they take no room until the next turn of the event loop, and no keys
-            m_form->labelForField(field)->show();
+            label->show();
+            row->show();
             field->show();
         }
         connect(field, &SizeField::typed, this, [this] {
@@ -177,13 +209,13 @@ void SketchValues::offer(const QList<SketchShape::Size> &sizes) {
         });
         connect(field, &SizeField::held, this, &SketchValues::held);
         connect(field, &SizeField::accepted, this, &SketchValues::accepted);
-        m_fields << field;
     }
     m_typed.assign(std::size_t(sizes.size()), {});
     m_problem.clear();
     m_results.clear();
     m_create.clear();
     setReason({});
+    m_how->setVisible(m_teaching && !sizes.isEmpty());
     if (sizes.isEmpty()) {
         hide();
         if (entered)
@@ -202,6 +234,60 @@ void SketchValues::forget() {
         field->forget();
     read();
     setReason({});
+}
+
+void SketchValues::forget(int field) {
+    if (field < 0 || field >= m_fields.size())
+        return;
+    m_fields[field]->forget();
+    read();
+    setReason(m_problem);
+}
+
+void SketchValues::setTeaching(bool teaching) {
+    m_teaching = teaching;
+    if (m_how->isHidden() == (teaching && !m_fields.isEmpty())) {
+        m_how->setVisible(teaching && !m_fields.isEmpty());
+        place();
+    }
+}
+
+/** The field of a count in a row with − and + after it, which make it one less or one more (R-SKT-053 C4). */
+QWidget *SketchValues::withSteps(int field) {
+    auto *row = new QWidget(this);
+    auto *layout = new QHBoxLayout(row);
+    layout->setContentsMargins(0, 0, 0, 0);
+    setScaledSpacing(*layout, 2);
+    layout->addWidget(m_fields[field]);
+    const auto button = [&](const QString &text, const char *name, const QString &spoken, const QKeySequence &key, int by) {
+        auto *made = new QToolButton(row);
+        made->setText(text);
+        made->setObjectName(QLatin1StringView(name));
+        made->setAccessibleName(spoken);
+        made->setToolTip(tr("%1 (%2)").arg(spoken, key.toString(QKeySequence::NativeText)));
+        made->setFocusPolicy(Qt::NoFocus); // the keys stay where they are: Up and Down do the same
+        made->setCursor(Qt::ArrowCursor);
+        connect(made, &QToolButton::clicked, this, [this, field, by] { stepCount(field, by); });
+        layout->addWidget(made);
+    };
+    button(QStringLiteral("\u2212"), "countLess", tr("One less"), QKeySequence(Qt::Key_Down), -1);
+    button(QStringLiteral("+"), "countMore", tr("One more"), QKeySequence(Qt::Key_Up), 1);
+    m_fields[field]->setStepped(true);
+    connect(m_fields[field], &SizeField::stepped, this, [this, field](int by) { stepCount(field, by); });
+    return row;
+}
+
+/** Makes a count one more or one less than what was typed, or else what it shows, within its limits; what was typed is gone then. */
+void SketchValues::stepCount(int field, int by) {
+    if (field < 0 || field >= m_fields.size() || !m_sizes[field].isCount)
+        return;
+    const auto &size = m_sizes[field];
+    bool isShown = false;
+    const int shown = QLocale().toInt(m_fields[field]->measured(), &isShown);
+    const int now = count(field).value_or(isShown ? shown : size.least);
+    const int next = size.most > size.least ? std::clamp(now + by, size.least, size.most) : now + by;
+    forget(field);
+    emit stepped(field, next);
 }
 
 void SketchValues::measure(const std::vector<double> &sizes) {
@@ -339,6 +425,14 @@ bool SketchValues::take(QKeyEvent &event, bool negative) {
     // = begins a formula, wherever the keyboard has it.
     const bool isFormula = event.text() == QLatin1StringView("=") && !(event.modifiers() & (Qt::AltModifier | Qt::MetaModifier | Qt::ControlModifier));
     const bool isValue = isFormula || (plain && (isDigit || key == Qt::Key_Period || key == Qt::Key_Comma || (negative && key == Qt::Key_Minus)));
+    const auto counted = std::find_if(m_sizes.begin(), m_sizes.end(), [](const SketchShape::Size &size) { return size.isCount; });
+    const bool isStep = (key == Qt::Key_Up || key == Qt::Key_Down) && counted != m_sizes.end() && !event.modifiers().testAnyFlags(~Qt::KeyboardModifiers(Qt::KeypadModifier));
+    if (isStep) { // R-SKT-053 C4
+        event.accept();
+        if (event.type() != QEvent::ShortcutOverride)
+            stepCount(int(counted - m_sizes.begin()), key == Qt::Key_Up ? 1 : -1);
+        return true;
+    }
     if (!isValue && (key != Qt::Key_Tab || event.modifiers()))
         return false;
     event.accept(); // instead of the shortcuts for the standard views
@@ -380,7 +474,8 @@ void SketchValues::place() {
         m_reason->setFixedHeight(m_reason->heightForWidth(m_reason->width()));
     }
     m_form->invalidate();
-    setGeometry(placeBeside({m_pointer.toPoint(), QSize(1, 1)}, m_form->sizeHint(), parentWidget()->size(), pressedOver(*parentWidget(), *this)));
+    // the size of the form with the frame of the card around it, so that the line of E16 has the room it needs
+    setGeometry(placeBeside({m_pointer.toPoint(), QSize(1, 1)}, m_form->totalSizeHint(), parentWidget()->size(), pressedOver(*parentWidget(), *this)));
 }
 
 /** Tab goes around among the fields. */
