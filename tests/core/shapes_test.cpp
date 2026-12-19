@@ -115,6 +115,30 @@ TEST(revolve_command, refuses_a_profile_across_the_axis_and_a_missing_axis) {
     EXPECT_EQ(work.failure("revolve-2").error, Error::bad_input);
 }
 
+// R-FEAT-005 C1 and C3 through the commands (#254): an axis of the origin that lies in the plane of the profile turns it; one that does
+// not, or a sketch beside the origin, is refused as not in the plane.
+TEST(revolve_command, turns_regions_about_an_axis_of_the_origin) {
+    Work work;
+    work.good(commands::part("Turned"));
+    ASSERT_EQ(work.sketch(fixtures::rectangle(0, 0, 10, 20)), "ok"); // on the Top plane: x 0 to 10, y 0 to 20
+    ASSERT_EQ(work.run(add("add_revolve", R"("sketch":"sketch-1","regions":[)" + work.region("sketch-1") + R"(],"axis":"origin-x")")), "ok");
+    EXPECT_NEAR(work.measures("revolve-1").volume, PI * 20 * 20 * 10, 0.01);
+    ASSERT_EQ(work.run(add("add_revolve", R"("sketch":"sketch-1","regions":[)" + work.region("sketch-1") + R"(],"axis":"origin-y")")), "ok");
+    EXPECT_NEAR(work.measures("revolve-2").volume, PI * 10 * 10 * 20, 0.01);
+    ASSERT_EQ(work.run(add("add_revolve", R"("sketch":"sketch-1","regions":[)" + work.region("sketch-1") + R"(],"axis":"origin-z")")), "ok");
+    EXPECT_EQ(work.failure("revolve-3").error, Error::axis_not_in_plane);
+
+    ASSERT_EQ(work.sketch(fixtures::rectangle(0, 0, 5, 10), R"({"plane":"front"})"), "ok"); // X and Z lie in it
+    ASSERT_EQ(work.run(add("add_revolve", R"("sketch":"sketch-2","regions":[)" + work.region("sketch-2") + R"(],"axis":"origin-z")")), "ok");
+    EXPECT_NEAR(work.measures("revolve-4").volume, PI * 5 * 5 * 10, 0.01);
+    ASSERT_EQ(work.run(add("add_revolve", R"("sketch":"sketch-2","regions":[)" + work.region("sketch-2") + R"(],"axis":"origin-y")")), "ok");
+    EXPECT_EQ(work.failure("revolve-5").error, Error::axis_not_in_plane);
+
+    ASSERT_EQ(work.sketch(fixtures::rectangle(0, 0, 10, 20), R"({"plane":"top","offset":5})"), "ok");
+    ASSERT_EQ(work.run(add("add_revolve", R"("sketch":"sketch-3","regions":[)" + work.region("sketch-3") + R"(],"axis":"origin-x")")), "ok");
+    EXPECT_EQ(work.failure("revolve-6").error, Error::axis_not_in_plane);
+}
+
 // R-FEAT-005 C4 through the commands: joined to the block it stands on, one solid.
 TEST(revolve_command, joins_a_body) {
     Work work;

@@ -251,7 +251,7 @@
     "title": "Revolve, Sweep and Loft",
     "clauses": {
       "E1": "Profile | picked region | Revolve and Sweep show how many regions are picked (1 region, 2 regions) with a cross that picks nothing; Sweep with none picked reads \"Circle (or click a region)\"; Loft takes two or more, each a region of its own sketch, in a list in order (named by the sketch, followed by · region 2 when it has several).",
-      "E2": "Axis | a line of the profile's sketch, often its construction line | Revolve only; shows the line's name (\"Line 5\"); a straight edge of a body cannot be picked yet.",
+      "E2": "Axis | a line of the profile's sketch, often its construction line, the sketch's own x or y, or the X, Y or Z line of the origin in its plane | Revolve only; shows the line's name (\"Line 5\", \"Sketch x\", \"Y\"), \"Click a line or an axis\" while none is picked; while Revolve is open the origin's lines are drawn in their colours through the model and the sketch's x and y through its origin; once the profile is picked the one under the pointer lights and a click takes it; a straight edge of a body cannot be picked yet.",
       "E3": "Angle | 360° by default | Revolve only; typed in a number field from 0.01° to 360° (tooltip \"360° makes a whole turn\"); the ghost turns as it is typed; no arrow to drag yet.",
       "E4": "Path | connected lines, arcs or splines of one sketch | Sweep only; shows \"2 curves\" with a cross that picks no path; edges of a body cannot be picked yet.",
       "E5": "Profile along the path | the words \"Profile along the path\" above the choices Follow the path (checked) and Keep upright | Sweep only.",

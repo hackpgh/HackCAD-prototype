@@ -157,7 +157,7 @@ void ShapePanel::showProfile(int regions) {
         static_cast<QFormLayout *>(m_fields->layout())->setRowVisible(m_diameterRow, regions == 0);
 }
 
-void ShapePanel::showAxis(const QString &line) { m_axis->setText(line.isEmpty() ? tr("Click a line") : line); }
+void ShapePanel::showAxis(const QString &line) { m_axis->setText(line.isEmpty() ? tr("Click a line or an axis") : line); }
 
 void ShapePanel::showPath(int curves) {
     if (curves == 0)

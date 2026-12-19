@@ -132,7 +132,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/model_selection_mode.cpp src/shell/model_selection_mode.h src/shell/floating_card.cpp src/shell/floating_card.h
         src/shell/model_operation_mode.cpp src/shell/model_operation_mode.h
         src/shell/parameters_mode.cpp src/shell/parameters_mode.h src/shell/region_pick.cpp src/shell/region_pick.h
-        src/shell/shape_mode.cpp src/shell/shape_mode.h src/shell/shape_panel.cpp src/shell/shape_panel.h src/shell/shape_ghost.cpp src/shell/shape_ghost.h
+        src/shell/shape_mode.cpp src/shell/shape_mode.h src/shell/revolve_axes.cpp src/shell/revolve_axes.h src/shell/shape_panel.cpp src/shell/shape_panel.h src/shell/shape_ghost.cpp src/shell/shape_ghost.h
         src/shell/edges_mode.cpp src/shell/edges_mode.h src/shell/edges_panel.cpp src/shell/edges_panel.h
         src/shell/hole_mode.cpp src/shell/hole_mode.h src/shell/hole_panel.cpp src/shell/hole_panel.h
         src/shell/pattern_mode.cpp src/shell/pattern_mode.h src/shell/pattern_panel.cpp src/shell/pattern_panel.h

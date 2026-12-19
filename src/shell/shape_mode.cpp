@@ -15,6 +15,8 @@
 #include <QListWidget>
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -107,6 +109,7 @@ void ShapeMode::begin() {
     m_pathSketch.clear();
     m_part.clear();
     m_axis.clear();
+    m_note.clear();
     readSketches();
     m_panel->nameParts(true);
     m_panel->show();
@@ -144,6 +147,9 @@ void ShapeMode::forget() {
     m_regions.clear();
     m_path.clear();
     m_lit.reset();
+    m_note.clear();
+    m_axes.clear();
+    m_axisLines.clear();
     m_all.clear();
     m_picked.reset();
     m_hovered.reset();
@@ -154,6 +160,7 @@ void ShapeMode::clear() {
     m_regions.clear();
     m_sketch.clear();
     m_axis.clear();
+    m_note.clear();
     m_panel->list().clear();
     show();
 }
@@ -183,23 +190,29 @@ const SketchState *ShapeMode::sketchOf(const QString &id) const {
 }
 
 ShapeMode::Pick ShapeMode::pickAt(const QPointF &at) const {
-    Pick pick{.region = visibleRegionAt(m_viewport, m_sketches, at), .curve = std::nullopt};
+    Pick pick{.region = visibleRegionAt(m_viewport, m_sketches, at), .curve = std::nullopt, .axis = std::nullopt};
     if (m_kind == Kind::Loft)
         return pick;
     const auto curve = curveAt(m_viewport, m_sketches, at, scaled(CURVE_REACH));
-    if (!curve)
-        return pick;
     if (m_kind == Kind::Revolve) {
-        const auto *sketch = sketchOf(curve->sketch);
-        const bool isLine = sketch && entityOf(*sketch, curve->curve)[QLatin1String("kind")].toString() == QLatin1String("line");
-        const bool fits = m_sketch.isEmpty() || curve->sketch == m_sketch;
-        if (isLine && fits && (curve->isConstruction || (!m_regions.isEmpty() && m_axis.isEmpty())))
-            return {.region = std::nullopt, .curve = curve};
+        if (curve) {
+            const auto *sketch = sketchOf(curve->sketch);
+            const bool isLine = sketch && entityOf(*sketch, curve->curve)[QLatin1String("kind")].toString() == QLatin1String("line");
+            const bool fits = m_sketch.isEmpty() || curve->sketch == m_sketch;
+            if (isLine && fits && (curve->isConstruction || (!m_regions.isEmpty() && m_axis.isEmpty())))
+                return {.region = std::nullopt, .curve = curve, .axis = std::nullopt};
+        }
+        // The lines of the origin and the axes of the profile's sketch, once there is a profile (R-FEAT-005 C5: first the profile).
+        if (!m_regions.isEmpty())
+            if (auto axis = axisAt(m_viewport, m_axes, at, scaled(CURVE_REACH)))
+                return {.region = std::nullopt, .curve = std::nullopt, .axis = std::move(axis)};
         return pick;
     }
+    if (!curve)
+        return pick;
     // A sweep: a curve wins unless it is the edge of the region under the pointer, while no profile is picked yet.
     if (!pick.region || pick.region->sketch != curve->sketch || !m_regions.isEmpty())
-        return {.region = std::nullopt, .curve = curve};
+        return {.region = std::nullopt, .curve = curve, .axis = std::nullopt};
     return pick;
 }
 
@@ -209,7 +222,9 @@ void ShapeMode::hover(const std::optional<QPointF> &at) {
     std::optional<QString> lit;
     if (at) {
         const auto pick = pickAt(*at);
-        if (pick.curve)
+        if (pick.axis)
+            lit = u"axis:"_s + pick.axis->name;
+        else if (pick.curve)
             lit = pick.curve->sketch + u"/#"_s + pick.curve->curve;
         else if (pick.region)
             lit = pick.region->sketch + u'/' + pick.region->region;
@@ -224,11 +239,42 @@ bool ShapeMode::click(const QPointF &at) {
     if (!isOn())
         return false;
     const auto pick = pickAt(at);
-    if (pick.curve)
+    m_note.clear();
+    if (pick.axis) {
+        pickAxis(*pick.axis);
+    } else if (pick.curve) {
         pickCurve(*pick.curve);
-    else if (pick.region)
+    } else if (pick.region) {
         pickRegion(*pick.region);
+    } else if (m_kind == Kind::Revolve && !m_regions.isEmpty() && m_axis.isEmpty()) {
+        m_note = tr("That is not an axis. Click a line of the sketch, its x or y, or the X, Y or Z line of the origin");
+        show();
+    }
     return true;
+}
+
+/** An axis of the origin or of the sketch: taken when it lies in the plane of the profile, else the hint bar says why not (C3). */
+void ShapeMode::pickAxis(const RevolveAxis &axis) {
+    const auto *sketch = sketchOf(m_sketch);
+    if (!sketch)
+        return;
+    if (!axisInSketch(*sketch, axis.name)) {
+        m_note = tr("%1 does not lie in the plane of %2. Click an axis in it").arg(axisWords(axis.name), sketch->name);
+        show();
+        return;
+    }
+    m_axis = m_axis == axis.name ? QString() : axis.name;
+    show();
+}
+
+/** The two points of the axis in the profile's sketch; nothing when it has none, or it does not lie in its plane. */
+std::optional<std::pair<render::Vec2, render::Vec2>> ShapeMode::axisEnds(const SketchState &sketch) const {
+    if (isRevolveAxis(m_axis))
+        return axisInSketch(sketch, m_axis);
+    const auto line = entityOf(sketch, m_axis);
+    if (line.isEmpty())
+        return std::nullopt;
+    return std::pair{pointOf(line[QLatin1String("start")]), pointOf(line[QLatin1String("end")])};
 }
 
 void ShapeMode::pickRegion(const RegionHit &hit) {
@@ -286,7 +332,7 @@ void ShapeMode::show() {
     if (!isOn())
         return;
     m_panel->showProfile(m_kind == Kind::Loft ? int(m_panel->profiles().size()) : int(m_regions.size()));
-    m_panel->showAxis(m_axis.isEmpty() ? QString() : wordsOf(m_axis));
+    m_panel->showAxis(m_axis.isEmpty() ? QString() : isRevolveAxis(m_axis) ? axisWords(m_axis) : wordsOf(m_axis));
     m_panel->showPath(int(m_path.size()));
     const bool picked = !m_regions.isEmpty() || !m_path.isEmpty() || !m_panel->profiles().isEmpty();
     if (openOver(picked))
@@ -302,10 +348,26 @@ void ShapeMode::outline() {
     m_picked.reset();
     m_hovered.reset();
     m_ghost.reset();
+    m_axisLines.clear();
     m_wrong = false;
     if (!isOn())
         return;
-    render::Drawing picked(render::Plane{}), ghost(render::Plane{});
+    render::Drawing picked(render::Plane{}), ghost(render::Plane{}), litAxis(render::Plane{});
+    if (m_kind == Kind::Revolve) {
+        // The axes it offers, one layer for each colour: X with the sketch's x, Y with its y, and Z.
+        m_axes = revolveAxes(axisHalf(m_viewport, m_sketches), sketchOf(m_sketch));
+        std::array<render::Drawing, 3> byColour{render::Drawing(render::Plane{}), render::Drawing(render::Plane{}), render::Drawing(render::Plane{})};
+        for (const auto &axis : m_axes) {
+            byColour.at(std::size_t(axis.colour)).line_in_space({axis.from, axis.to});
+            if (m_lit == u"axis:"_s + axis.name)
+                litAxis.line_in_space({axis.from, axis.to});
+            if (axis.name == m_axis)
+                picked.line_in_space({axis.from, axis.to});
+        }
+        for (std::size_t i = 0; i < byColour.size(); ++i)
+            if (!byColour[i].empty())
+                m_axisLines.emplace_back(byColour[i].body(), int(i));
+    }
     const auto put = [](render::Drawing &drawing, const SketchState &sketch, const std::vector<render::Vec2> &line) {
         std::vector<render::Vec3> points;
         for (const auto &point : line)
@@ -349,19 +411,22 @@ void ShapeMode::outline() {
         if (!lit.empty())
             m_hovered = lit.body();
     }
+    if (!litAxis.empty())
+        m_hovered = litAxis.body();
     // The ghost: the turned profile of a revolve, or the line a loft goes along.
-    if (const auto *sketch = sketchOf(m_sketch); m_kind == Kind::Revolve && sketch && !m_regions.isEmpty() && !m_axis.isEmpty()) {
-        const auto line = entityOf(*sketch, m_axis);
-        const auto from = pointOf(line[QLatin1String("start")]), to = pointOf(line[QLatin1String("end")]);
+    const auto *profile = sketchOf(m_sketch);
+    const auto ends = m_kind == Kind::Revolve && profile && !m_regions.isEmpty() && !m_axis.isEmpty() ? axisEnds(*profile) : std::nullopt;
+    if (ends) {
+        const auto &[from, to] = *ends;
         Outlines outlines;
         for (const auto &name : m_regions)
-            if (const auto *region = regionOf(*sketch, name)) {
+            if (const auto *region = regionOf(*profile, name)) {
                 m_wrong = m_wrong || crossesAxis(region->outlines, from, to);
                 outlines.insert(outlines.end(), region->outlines.begin(), region->outlines.end());
             }
         // The angle is that of the panel: the ghost turns as it is typed.
         const double angle = m_panel->arguments(false)[QLatin1String("angle")].toDouble(360);
-        for (const auto &points : revolveGhost(sketch->place, outlines, from, to, angle))
+        for (const auto &points : revolveGhost(profile->place, outlines, from, to, angle))
             ghost.line_in_space(points);
     }
     if (m_kind == Kind::Loft && m_panel->profiles().size() >= 2) {
@@ -390,6 +455,8 @@ void ShapeMode::draw(render::View &view, const ViewColours &colours) {
         return;
     if (m_lit)
         view.hovered.reset(); // what the tool would pick is lit, not the face under it
+    for (const auto &[line, axis] : m_axisLines)
+        view.layers.push_back({.body = line, .fill = {}, .line = colour(colours.axes.at(std::size_t(axis)).strong, 0.8F), .width = 1.5, .over = false});
     for (const auto &all : m_all)
         view.layers.push_back({.body = all, .fill = colour(colours.accentFace, 0.35F), .line = colour(colours.planeEdge, 1), .width = 1, .over = true});
     if (m_hovered)
@@ -426,6 +493,8 @@ QString ShapeMode::missing() const {
 std::optional<QString> ShapeMode::hint() const {
     if (!isOn())
         return {};
+    if (!m_note.isEmpty())
+        return m_note;
     if (const auto what = missing(); !what.isEmpty())
         return what;
     if (m_wrong)
@@ -436,7 +505,7 @@ std::optional<QString> ShapeMode::hint() const {
     return tr("Click more to add them · Enter adds the step · Esc cancels");
 }
 
-bool ShapeMode::hintIsNeeded() const { return isOn() && (!missing().isEmpty() || m_wrong); }
+bool ShapeMode::hintIsNeeded() const { return isOn() && (!missing().isEmpty() || m_wrong || !m_note.isEmpty()); }
 
 /** Adds the step: Enter or OK. */
 bool ShapeMode::readFields() { return m_panel->read(); }

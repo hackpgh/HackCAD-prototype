@@ -118,8 +118,18 @@ void take_face(Step &step, const json::Object &params, const Plan &plan, const s
     model_steps::use(step, plan, face->feature);
 }
 
-/** A line of a sketch, or its x or y axis, as [x0, y0, x1, y1]; the only construction line when none is named. */
+/**
+ * A line of a sketch, or its x or y axis, as [x0, y0, x1, y1]; the only construction line when none is named. An axis of the origin,
+ * "origin-x", "origin-y" or "origin-z", is a line in space through the origin, [0, 0, 0, dx, dy, dz]: the kernel refuses it where
+ * it does not lie in the plane of the profile.
+ */
 std::optional<json::Value> axis_json(Step &step, const core::Feature &drawing, const std::string *named) {
+    if (named && *named == "origin-x")
+        return numbers({0, 0, 0, 1, 0, 0});
+    if (named && *named == "origin-y")
+        return numbers({0, 0, 0, 0, 1, 0});
+    if (named && *named == "origin-z")
+        return numbers({0, 0, 0, 0, 0, 1});
     if (named && *named == "x")
         return numbers({0, 0, 1, 0});
     if (named && *named == "y")
@@ -143,7 +153,7 @@ std::optional<json::Value> axis_json(Step &step, const core::Feature &drawing, c
             if (entity.kind == sketch::Kind::line && entity.construction && ++found == 1)
                 line = &entity;
         if (found != 1) {
-            refuse(step, kernel::Error::bad_input, "It has no axis: name a line of the sketch, or x or y.");
+            refuse(step, kernel::Error::bad_input, "It has no axis: name a line of the sketch, x or y, or an axis of the origin.");
             return std::nullopt;
         }
     }

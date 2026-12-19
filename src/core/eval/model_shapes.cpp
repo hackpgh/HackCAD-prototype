@@ -115,10 +115,16 @@ kernel::Result<Solid> revolve(const Inputs &inputs) {
     const auto plane = model_steps::plane_of(inputs);
     const auto line = json::parse(reference(step, "axis"));
     const auto ends = numbers_of(line ? &*line : nullptr, 4);
-    if (ends.empty())
+    const auto through = numbers_of(line ? &*line : nullptr, 6); // an axis of the origin, in space
+    kernel::Axis axis;
+    if (!ends.empty()) {
+        const auto from = in_space(*plane, ends[0], ends[1]), to = in_space(*plane, ends[2], ends[3]);
+        axis = {from, {to.x - from.x, to.y - from.y, to.z - from.z}};
+    } else if (!through.empty()) {
+        axis = {{through[0], through[1], through[2]}, {through[3], through[4], through[5]}};
+    } else {
         return Failure{Error::bad_input, "It has no axis."};
-    const auto from = in_space(*plane, ends[0], ends[1]), to = in_space(*plane, ends[2], ends[3]);
-    const kernel::Axis axis{from, {to.x - from.x, to.y - from.y, to.z - from.z}};
+    }
     const double angle = value(step, "angle", 360);
     const auto tool = joined(*regions, step.id, [&](const kernel::Profile &profile) { return kernel::revolve_traced(profile, axis, angle); });
     if (!tool)

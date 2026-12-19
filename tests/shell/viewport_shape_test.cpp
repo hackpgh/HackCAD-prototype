@@ -8,6 +8,7 @@
 #include "value_field.h"
 
 #include <QComboBox>
+#include <QLabel>
 #include <QDoubleSpinBox>
 #include <QLineEdit>
 #include <QListWidget>
@@ -24,6 +25,8 @@ private slots:
     void oneConstructionLineIsTheAxis();
     void aProfileAcrossTheAxisIsRed();
     void aRevolveIsAdded();
+    void theOriginLinesAreAxes();
+    void theSketchAxesAreAxes();
     void aPipeAlongTwoLines();
     void loftProfilesAreReordered();
 };
@@ -91,6 +94,13 @@ struct Tool : Opened {
         QApplication::processEvents();
     }
     QPointF on(const QString &id, double x, double y) { return seen(readSketch(project, id)->place.at({x, y})); }
+    // What the panel shows as the axis of a revolve (E2).
+    static QString axisShown(ShapeMode &revolve) {
+        for (const auto *label : revolve.panel().findChildren<QLabel *>())
+            if (label->accessibleName() == u"Axis"_s)
+                return label->text();
+        return {};
+    }
     QStringList features() {
         QStringList ids;
         for (const auto &part : project.parts())
@@ -172,6 +182,74 @@ void ViewportShapeTest::aRevolveIsAdded() {
     QVERIFY(on.features().contains(u"revolve-1"_s));
     QCOMPARE(revolve.said(), u"Revolve 1 added"_s);
     QCOMPARE(on.selected(), (std::vector<Item>{{"revolve-1", Kind::body, 0}}));
+}
+
+// #254, R-FEAT-005 C1, E2: once the profile is picked, the X and Y lines of the origin are axes; hovering one lights it, a click takes it
+// and the panel names it, and a click on nothing says what can be clicked. A square 10 mm from the X line, turned about it, is a ring
+// 40 mm high.
+void ViewportShapeTest::theOriginLinesAreAxes() {
+    Tool on;
+    QVERIFY(runCommand(on.project, "add_sketch", sketch(rectangle(1, 10, 10, 20, 20))));
+    on.look(StandardView::top, {10, 10, 0}, 60, false);
+    auto &revolve = on.mode(ShapeMode::Kind::Revolve);
+    on.pressR();
+    const auto onY = on.seen({0, 25, 0}), onX = on.seen({25, 0, 0}), nothing = on.seen({30, 30, 0});
+    on.click(on.on(u"sketch-1"_s, 15, 15));
+    QCOMPARE(revolve.regions().size(), 1);
+    QVERIFY(revolve.axis().isEmpty());
+    QCOMPARE(Tool::axisShown(revolve), u"Click a line or an axis"_s);
+
+    on.click(nothing);
+    QVERIFY(revolve.axis().isEmpty());
+    QCOMPARE(revolve.hint().value_or(QString()), u"That is not an axis. Click a line of the sketch, its x or y, or the X, Y or Z line of the origin"_s);
+    QVERIFY(revolve.hintIsNeeded());
+
+    on.move(onY);
+    QCOMPARE(revolve.lit().value_or(QString()), u"axis:origin-y"_s); // the axis is lit
+    on.click(onY);
+    QCOMPARE(revolve.axis(), u"origin-y"_s);
+    QCOMPARE(Tool::axisShown(revolve), u"Y"_s);
+    QVERIFY(revolve.hasGhost());
+    QVERIFY(!revolve.ghostIsWrong());
+    QCOMPARE(revolve.hint().value_or(QString()), u"Enter adds the step · Esc cancels"_s);
+
+    on.click(onX);
+    QCOMPARE(revolve.axis(), u"origin-x"_s);
+    QCOMPARE(Tool::axisShown(revolve), u"X"_s);
+    on.enter();
+    QVERIFY2(!revolve.isOn(), qPrintable(revolve.panel().problem()));
+    const auto *body = on.view.scene().find("revolve-1");
+    QVERIFY(body);
+    QVERIFY(std::abs(body->bounds.high.z - 20) < 0.1 && std::abs(body->bounds.low.z + 20) < 0.1); // drawn as triangles
+    QVERIFY(std::abs(body->bounds.low.x - 10) < 1e-3 && std::abs(body->bounds.high.x - 20) < 1e-3);
+}
+
+// #254, R-FEAT-005 C1 and C3: a sketch 30 mm above the Top plane offers its own x and y, named in the panel; the X and Z lines of the
+// origin do not lie in its plane, so a click on them takes nothing and the hint bar says why.
+void ViewportShapeTest::theSketchAxesAreAxes() {
+    Tool on;
+    QVERIFY(runCommand(on.project, "add_sketch", sketch(rectangle(1, 10, 10, 20, 20), 30)));
+    on.look(StandardView::isometric, {10, 10, 15}, 120, false);
+    auto &revolve = on.mode(ShapeMode::Kind::Revolve);
+    on.pressR();
+    on.click(on.on(u"sketch-1"_s, 15, 15));
+    QCOMPARE(revolve.regions().size(), 1);
+    on.click(on.on(u"sketch-1"_s, 0, 25)); // the sketch's own y, 30 mm up
+    QCOMPARE(revolve.axis(), u"y"_s);
+    QCOMPARE(Tool::axisShown(revolve), u"Sketch y"_s);
+    QVERIFY(revolve.hasGhost());
+
+    on.click(on.seen({0, 0, 50})); // the Z line of the origin
+    QCOMPARE(revolve.axis(), u"y"_s);
+    QCOMPARE(revolve.hint().value_or(QString()), u"Z does not lie in the plane of Sketch 1. Click an axis in it"_s);
+    on.click(on.seen({-25, 0, 0})); // the X line of the origin, below the sketch
+    QCOMPARE(revolve.axis(), u"y"_s);
+    QCOMPARE(revolve.hint().value_or(QString()), u"X does not lie in the plane of Sketch 1. Click an axis in it"_s);
+    on.click(on.on(u"sketch-1"_s, 25, 0)); // the sketch's own x
+    QCOMPARE(revolve.axis(), u"x"_s);
+    QCOMPARE(Tool::axisShown(revolve), u"Sketch x"_s);
+    QCOMPARE(revolve.hint().value_or(QString()), u"Enter adds the step · Esc cancels"_s);
+    on.escape();
 }
 
 // E4 and E7: a round profile of 4 mm along two connected lines, without a profile of a sketch.
