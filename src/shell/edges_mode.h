@@ -57,7 +57,6 @@ private:
     void begin() override;
     void pick(const QString &body, std::uint32_t edge);
     void takeInside();
-    void readSketches() override {}
     void show() override;
     void forget() override;
     bool load(const QJsonObject &step) override;

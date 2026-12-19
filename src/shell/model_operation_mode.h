@@ -114,8 +114,8 @@ protected:
     virtual void forget() = 0;
     /** Says in the panel what is picked, and draws it. */
     virtual void show() = 0;
-    /** Reads the sketches of the project again; called while the tool is on and the features changed. */
-    virtual void readSketches() = 0;
+    /** Reads the sketches of the project again; called while the tool is on and the features changed. Does nothing unless a tool reads sketches. */
+    virtual void readSketches() {}
     /** Puts the reason why the step cannot be added under the fields of the panel; empty takes it away. */
     virtual void refuse(const QString &reason) = 0;
     /** The step that was added could not be built and is taken back: says why. */

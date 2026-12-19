@@ -50,15 +50,14 @@ public:
 
 private:
     void begin() override;
+    void added(const QString &step) override;
     void forget() override;
     void show() override;
-    void readSketches() override {}
+    bool load(const QJsonObject &step) override;
     void refuse(const QString &reason) override;
     QString saying(const QString &name) const override;
     bool readFields() override;
     std::optional<Command> command(QString *why) const override;
-    void added(const QString &step) override;
-    bool load(const QJsonObject &step) override;
     void pickBody(const QString &body);
     void clear();
     void offerIdler();

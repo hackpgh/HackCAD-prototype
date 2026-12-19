@@ -40,7 +40,6 @@ private:
     void begin() override;
     void forget() override;
     void show() override;
-    void readSketches() override {}
     void refuse(const QString &reason) override;
     QString saying(const QString &name) const override;
     bool readFields() override;
