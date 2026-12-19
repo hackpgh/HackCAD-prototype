@@ -346,6 +346,10 @@ a body, so a face, edge or vertex seen through it is still selected. Of two rect
   (#251), also one within the sketch's label or drawing. A box that holds parts selects them. Esc, another pick, Shift+click on the drawing and the
   lists still change it.
 - A double-click (`press()` with `twice`) takes the press and emits `openWanted()`, on the next turn of the event loop; `SketchPart` opens the sketch as for the model tree.
+- Leaving a sketch selects it (#256, C13): `SketchMode::finish()`, which Finish sketch, Esc with nothing picked and `SketchPart::workspaceLeft()`
+  all end in, sets the selection to the sketch just left, unless it was empty and is removed. `ModelTree::showSketches()`, which lists the cards again
+  to mark or unmark "(open)", sets the current card with `QItemSelectionModel::NoUpdate`: it used to select it, and so select that sketch in the
+  model, whichever card was current. Opening a sketch from the Sketches tab therefore no longer leaves it selected, and Esc finishes it.
 
 ## Selecting
 
@@ -391,7 +395,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_bodies_test` | A graphics device, no display. The bodies hidden in a sketch (R-SKT-048); a second time at 200 % |
 | `viewport_label_test` | A graphics device; no display, and with a display as `shell.viewport_label_test_in_window` (`QT_QPA_PLATFORM` naming the window system). The label of a sketch drawn in place read from the picture over the origin planes, from four sides, in three themes (R-SKT-047 TC-7), and that no widget Qt paints covers it; a second time at 200 % |
-| `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5), and clicks on that drawing (TC-6); TC-2 to TC-5 a second time at 200 % |
+| `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5), clicks and boxes on that drawing (TC-6, TC-8, TC-9), and the sketch just left kept selected (TC-10); TC-2 to TC-5 a second time at 200 % |
 | `viewport_ghost_test` | A graphics device, no display. The ghost and the arrow of the model tools (R-FEAT-009); a second time at 200 % |
 | `viewport_grid_test` | A graphics device, no display. The ground grid (R-VIEW-016 TC-1 to TC-4): its layers and colours, that a board hides it, the steps and the status bar at four zooms, the fade near the plane and in a sketch, and the member's setting across a restart; TC-1 and TC-2 a second time at 200 %. The window of `viewport_fixture.h`, which the other viewport tests share, turns the grid off, as they read the bodies from the picture |
 | `viewport_window_test` | A graphics device and a display. Opens windows for two seconds; with the ground grid on, its orbit at 60 pictures per second covers R-VIEW-016 C9 |

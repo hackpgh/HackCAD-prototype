@@ -12,6 +12,8 @@
 
 **A stray click keeps it (#257, SRC-40).** A click on empty space, or on anything that is not a part, used to deselect the sketch and hide it, which the developer found confusing and expected to happen often. A selected sketch now stays until something else is picked, it is Shift-clicked, Esc is pressed or the lists choose otherwise. With no sketch selected, a click on empty space still clears the selection (R-VIEW-003 C4). A box drag follows the same rule (#251): one that encloses or, from right to left, crosses no part of a body keeps the sketch, wherever it lies, within the sketch's drawing or beside it; one that holds parts selects them, as any other pick does, and so does a box from right to left over the label that crosses a face behind it.
 
+**Leaving a sketch (#256).** Finishing a sketch used to leave nothing selected, and the Sketches tab, listed again to drop the "(open)" mark, could select whichever card was current, so the first sketch showed up selected instead of the one just edited. Leaving a sketch by Finish sketch, Esc or another workspace now selects that sketch, so the member sees at once where it lies (C13); a sketch left empty is removed as before. Listing the sketches only remembers the current card and never selects it.
+
 **Verification.** A sketch on the side face of a box is selected from the model tree and from the Sketches tab; the drawn rectangle, curves, arrows and label are read from the view, the camera is compared before and after, and the normal arrow is compared with the direction of an extrude of the sketch.
 
 - TC-1 (Qt Test): Select a sketch from the tree and the Sketches tab.
@@ -23,3 +25,4 @@
 - TC-7 (Qt Test): The label can be read over the planes, from every side.
 - TC-8 (Qt Test): A click where no part is keeps a selected sketch.
 - TC-9 (Qt Test): A box that holds no part keeps a selected sketch.
+- TC-10 (Qt Test): The sketch just left stays selected.

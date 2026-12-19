@@ -317,10 +317,10 @@ flowchart LR
   Once the top row could be that narrow, the status bar set the window's least width, and it kept the one for the letters before
   for a round of events: `QStatusBar` keeps its parts in a layout inside its own, which Qt does not tell of a part's new size.
   `StatusBar::changeEvent` asks every layout of the bar again when the letters change (as #172 did for the bars).
-- **Sentences go on in a second line** (#219). With letters twice as wide, three screens kept their words only by wrapping them. On the conflict card
 - **The selection summary** (SCR-SHELL-04.E3, R-APP-011 C2, #252). `StatusBar::showSelection()` counts faces, edges, corners and bodies, with the
   area or length where every item has one. A sketch selected outside sketch mode is held as an item of kind body named by the sketch, so it was counted as
   "1 body"; only the solid bodies of `Project::bodies()` count now, and a sketch alone leaves E3 blank and hidden, as with no selection.
+- **Sentences go on in a second line** (#219). With letters twice as wide, three screens kept their words only by wrapping them. On the conflict card
   (DLG-SKETCH-03) "Remove another rule instead" is a `SentenceButton` like the three buttons above it, which takes the menu arrow out of the room of its
   text (`arrowRoom()`): with such letters it is 326 × 40 px at 100 % in two lines, and with normal letters 326 × 26, one pixel higher than the
   `QPushButton` it was, as high as its neighbours. The two lines of the tutorial card on the start screen (SCR-SHELL-01.E10) wrap, since the card is

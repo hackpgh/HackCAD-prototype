@@ -2,15 +2,15 @@
 id: SCR-MODEL-01
 title: Model workspace
 status: active
-version: 0.13.0
-rev: 9
+version: 0.13.3
+rev: 10
 area: MODEL
 maturity: draft
 serves: [F-TYPE-1 (E3), F-HIST-2 (E5 S3 S4), F-FEAT-6 (E1 E2), F-SKT-1 (E7 S5 I4 I5)]
 satisfies: [F-HIST-2.AC4, F-HIST-2.AC7, F-SKT-1.AC7, F-SKT-1.AC10]
 source: [SRC-40, SRC-38, SRC-15#p34, SRC-15#p35, SRC-16#p4, SRC-16#p5, SRC-16#p14, SRC-37]
-hash: 597fe389518a
-pins: [definition@0.7.1]
+hash: 3f96dde89119
+pins: [definition@0.8.0]
 refs: [DLG-MODEL-01, SCR-SHELL-05]
 ---
 
@@ -29,6 +29,6 @@ S5: a sketch selected: a sketch row in E1 or a card in the Sketches tab is selec
 I1: entry: the Model tab, or Ctrl/Cmd+1.
 I2: selecting a face, a body or a step selects it everywhere: tree, viewport and History bar.
 I3: Fix in E5 opens DLG-MODEL-01 for the first failed step.
-I4: a click on a sketch row of E1 or a sketch card of the Sketches tab selects that sketch (S5), and Shift+click adds another or takes a selected one out again, each with its own E7, in the model tree or the Sketches tab; at most two selected sketches are drawn at a time, a third is left out; it ends only on Esc, on another selection (a click on a part, or a box that encloses or crosses one), on Shift+click on it, or from E1 and the Sketches tab; a click or a box on empty space or on anything that is not a part keeps it, including a click or a box on E7 itself (I5); a double-click opens the sketch, which ends it.
+I4: a click on a sketch row of E1 or a sketch card of the Sketches tab selects that sketch (S5), and Shift+click adds another or takes a selected one out again, each with its own E7, in the model tree or the Sketches tab; at most two selected sketches are drawn at a time, a third is left out; it ends only on Esc, on another selection (a click on a part, or a box that encloses or crosses one), on Shift+click on it, or from E1 and the Sketches tab; a click or a box on empty space or on anything that is not a part keeps it, including a click or a box on E7 itself (I5); a double-click opens the sketch, which ends it; leaving a sketch (Finish sketch, Esc, another workspace) selects that sketch again, so it is marked in E1 and the Sketches tab and drawn as E7.
 I5: in the viewport, E7 of a selected sketch takes the pointer: its curves within 6 px, its filled regions and its label everywhere, its plane rectangle only where no body is under the pointer; hovering them draws the sketch's curves 3 px wide in the hover colour; a click selects that sketch alone and keeps it drawn, Shift+click takes it out of the selection, a double-click opens it; a body face that hides them (drawn dashed) takes the pointer first.
 A1: in the viewport, arrow keys step through faces and edges of the hovered body, and each is named ("Top face of Extrude 1").

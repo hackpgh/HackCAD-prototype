@@ -2,8 +2,8 @@
 id: R-SKT-047
 title: A selected sketch is drawn in place in the 3D view
 status: active
-version: 0.15.1
-rev: 6
+version: 0.17.0
+rev: 7
 page: REQ.SKT
 slot: reqs
 order: 47
@@ -11,7 +11,7 @@ source: [F-SKT-1.C7, F-SKT-1.AC7, F-SKT-1.AC10, SRC-38, SRC-40]
 constrained_by: [A-REND-1, A-UI-1]
 requires: [R-SKT-005, R-SKT-006, R-VIEW-003]
 design: [SCR-MODEL-01.E7, SCR-MODEL-01.S5, SCR-MODEL-01.I4, SCR-MODEL-01.I5]
-hash: d70b59acc622
+hash: 2459839e6636
 refs: [A-REND-1, A-UI-1]
 ---
 
@@ -27,4 +27,5 @@ C9: A-REND-1 MUST draw a sketch that has lost its face where it last lay, and la
 C10: A-REND-1 MUST find under the pointer the drawing of a selected sketch: its curves within 6 px, its filled regions and its label anywhere, and its plane rectangle only where no face of a body, and no edge or vertex of a body within 6 px, is under the pointer; a body face that hides them, as in C5, is found first.
 C11: A-UI-1 MUST, on a click on the drawing of C10, select that sketch alone and keep it drawn in place, take it out of the selection on Shift+click, and open it on a double-click.
 C12: A-UI-1 MUST draw the curves of a sketch whose drawing (C10) is under the pointer 3 px wide in the hover colour, within 50 ms of the pointer stopping.
+C13: A-UI-1 MUST, when a sketch is left by Finish sketch, Esc or a switch to another workspace, select that sketch alone, a new one as well as one opened again, so that it is marked in the model tree and the Sketches tab and drawn in place; listing the sketches again MUST NOT change the selection.
 V1: A sketch on the side face of a box is selected from the model tree and from the Sketches tab; the drawn rectangle, curves, arrows and label are read from the view, the camera is compared before and after, and the normal arrow is compared with the direction of an extrude of the sketch; clicks on its curves, region, label and bare plane keep it selected, a click on empty space keeps it selected, and Esc or a click on the box replaces it.
