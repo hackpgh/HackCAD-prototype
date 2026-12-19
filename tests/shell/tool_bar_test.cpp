@@ -395,10 +395,16 @@ void ToolBarTest::unusableToolsAreReadable() {
     auto &tools = app.window.tools();
     tools.build(u"sketch"_s, [] {}, [] {});
     tools.build(u"edges"_s, [] {}, [] {}); // works, but with nothing selected it asks for an edge
-    if (all)
+    if (all) {
         app.showAll();
+        QStringList others; // only the common tools open, so that Fillet and Hole are on the row
+        for (const auto &[name, ids] : tools.groups())
+            if (!ids.isEmpty() && !ids.contains(u"hole"_s))
+                others << name;
+        app.settings.setShrunkGroups(others);
+    }
     font.set(24);
-    app.window.resize(3000, 1000);
+    app.window.resize(6000, 1000); // room for the common tools with the wider letters of Linux too (#243)
     useTheme(dark ? Theme::Dark : Theme::Light);
     QApplication::processEvents();
     const auto palette = QApplication::palette();
