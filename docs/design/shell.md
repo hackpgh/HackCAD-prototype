@@ -841,13 +841,15 @@ VBoxLayout(spacing: 14) {
 
 ### DLG-SHELL-03 Settings { #dlg-shell-03 }
 
-**Kind:** — · **Use cases:** [UC-SHELL-08](#uc-shell-08) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-SHELL-08](#uc-shell-08), [UC-MODEL-14](model.md#uc-model-14) · **Status:** draft
 
 **Purpose.**
 
 One place for choices that follow the member (appearance, navigation, learning) or the computer (folders, network). A command search result for a setting opens its page with the control focused.
 
 The Navigation page also tells members what scrolling does with each modifier, because the modifiers cannot be discovered by looking at the viewport, and warns Mac users about the one system setting that can take Control + scroll away from the app (SRC-34).
+
+**Bring a chosen step into view (SRC-42).** E7 switches off the glide of SCR-SHELL-06.I17 for members who prefer the view to stay exactly where they left it. It is on at first, as the other newcomer aids are, and the line under it names Shift+F, which works either way.
 
 **Mockup.**
 
@@ -901,6 +903,7 @@ HStack(alignment: .top, spacing: 16) {
 | Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live |
 | Page "Tester reports" | DLG-HELP-02 | — |
 | Page "Network": "Check for updates" switch | the member's settings | off at first; a line says "HackCAD sends nothing unless you ask it to" |
+| Checkbox "Bring a chosen step into view" on page "Navigation", under the table "Mouse and trackpad" | the member's setting | checked at first; below it the line "When you choose a step, the view moves to it without zooming in. Shift+F does it any time."; unchecked, choosing a step leaves the view where it is |
 
 </div>
 
@@ -1443,7 +1446,7 @@ VStack(alignment: .leading, spacing: 8) {
 
 ### SCR-SHELL-06 View controls { #scr-shell-06 }
 
-**Kind:** — · **Use cases:** [UC-SHELL-04](#uc-shell-04), [UC-SHELL-07](#uc-shell-07) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-SHELL-04](#uc-shell-04), [UC-SHELL-07](#uc-shell-07), [UC-MODEL-14](model.md#uc-model-14) · **Status:** draft
 
 **Purpose.**
 
@@ -1466,6 +1469,8 @@ If macOS Accessibility zoom is set to use Control with scroll (it is off by defa
 **The ground grid (SRC-38).** A grid on the Top plane gives a newcomer the size of things at a glance; the status bar names its step, so a square reads as an inch or ten millimetres. It is on at first, like the other newcomer aids, and is turned off in the View menu rather than with another button in the view, which keeps the controls inside the view few and small. Its lines are thin and fade at the edge and when the view looks along the ground, so it never competes with the model.
 
 **Drag to orbit (SRC-41).** After testing, the developer found Option + drag as orbit backwards: members expect a plain drag on the view to turn it, and Option + drag to move it, as in other 3D tools, and a sideways two-finger drag on a trackpad to move the view while up and down zooms. A plain left drag now orbits, Option (Alt) + drag pans in both styles, and the selection box, which a plain drag drew before, moves to Shift + drag. The developer chose to try this and decide further with testers, so the box gesture is provisional. A two-finger drag is one or the other by the way it begins, mostly up and down or mostly sideways, so a slightly slanted zoom does not drift. The middle button, the Fusion style setting and scrolling with keys are unchanged.
+
+**The chosen step comes to the middle (SRC-42).** Choosing a step changes the shape in the view; before, the camera stayed where it was, and the step could end up at the edge of the view. Now the view glides to what the step drew or changed (S8, I17), keeping the member's angle. It never zooms in by itself, since a sudden zoom loses the member as much as an off-centre part does, and it holds still when the step is already near the middle, so that small steps do not make the view twitch. The thresholds (15 % of the width and height from the middle; a margin of 7.5 % of the smaller side, the same room Zoom to fit leaves) are recommended defaults that testers' feedback may tune. Shift+F asks for the same at any time (F is Fillet); there is no new button in the view, since controls inside it stay few and small. The automatic move is a newcomer aid, so it is on at first, with a switch in Settings.
 
 **Mockup.**
 
@@ -1548,6 +1553,7 @@ ZStack(alignment: .topLeading) {
 - state axes chosen: → E7 shows in place of E1, and E8 shows the cube's picture
 - state tilted: a drag on E7 left the model's up direction off the vertical of the screen, or turned the model over → E7 shows the tilt; a standard view, a ball or cube click, or the next orbit of any other kind (I2, I8, I9, E10) first turns the model upright again
 - state grid off: E13 unchecked → E12 is not drawn and the status bar shows no grid step; while a sketch is open E12 is not drawn either, as the sketch has its own grid
+- state bringing into view: what the chosen step drew or changed is off the middle of the viewport, or does not fit in it with room around it → the camera glides for about 200 ms (cuts at once in S3) until the middle of that area is at the middle of the viewport, looking from the same direction, with the same tilt and projection; it moves back only as far as the area needs to fit with a margin of 7.5 % of the viewport's smaller side on every edge, and never comes closer
 - state Pan or Orbit on: E9 or E10 is checked → the pointer over the viewport is an open hand or turning arrows; a left drag pans or orbits; a left click selects nothing; the hint bar says "Drag to pan · Esc to stop" or "Drag to orbit · Esc to stop"
 
 **Elements.**
@@ -1569,6 +1575,7 @@ ZStack(alignment: .topLeading) {
 | Ground grid | the camera and the project's units | on the Top plane (XY) behind the bodies, 1 px lines in the grid colour, the lines through the origin in the axis red (X) and green (Y) at half strength; the step is the smallest of the project's unit steps that keeps lines at least 20 px apart where the view looks at the plane, as the sketch grid does; it fades out over the outer quarter of its extent and while the view looks within 10° of along the plane |
 | View menu item "Show grid" | the member's setting | checked at first; no button in the viewport |
 | View menu items "Realistic", "Show print colours", "Show materials" | the body appearances | one look at a time; the current one is checked |
+| View menu item "Bring into view", key Shift+F | the chosen steps, else the selection, else the whole model | right after "Zoom to fit"; no button in the viewport |
 
 </div>
 
@@ -1580,7 +1587,7 @@ ZStack(alignment: .topLeading) {
 - O switches perspective and orthographic; in a sketch O is the Offset tool
 - hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; Shift + drag draws the selection box (I16): left to right it selects what is inside the box, right to left also what it crosses, replacing the selection; the box gesture is provisional, to be decided again with testers (SRC-41)
 - choosing a display mode or look keeps the camera and the selection
-- Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, or the whole model when nothing is selected; the menu also lists the seven views and "Perspective"
+- Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, for a chosen step what it drew or changed (I17), or the whole model when nothing is selected, filling the viewport; the menu also lists the seven views, "Perspective" and "Bring into view" (E14)
 - scrolling, the same in both styles: a plain wheel notch up or down, or a two-finger drag that begins mostly up or down, zooms at the pointer; a two-finger drag that begins mostly sideways pans, following the fingers in both directions until it and its momentum end, and a sideways wheel notch (a tilt wheel, or Shift + wheel on macOS) pans sideways; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
 - Option (Alt) + left-drag pans, in both styles, keeping the point under the pointer under it; Option + left click without a drag selects as a plain click does
 - dragging E7 turns the model freely like a ball in the hand, about the point in the middle of the view: any direction, the horizon may tilt and the model may turn over (S5); along the ring only the horizon tilts; a drag that begins on a ball turns the model too, once the pointer has moved 4 px, so a shaking hand still clicks (I11)
@@ -1590,6 +1597,8 @@ ZStack(alignment: .topLeading) {
 - resting the pointer on a button of E11, or reaching it with Tab, shows its tooltip: what it does and its key or gesture; a key that means something else at the moment, as O in a sketch, is left out
 - View ▸ Show grid turns E12 off and on at once; the choice is saved for the member and holds in every project they open
 - a left drag with no key held turns the view as the orbit of I2 does, in both styles, once the pointer has moved the system's drag distance; a press that moves less is a click (I5); it starts wherever the pointer is, over the model or empty space, except on what takes the press first: the corner widget and E11, a tool's handle, and in an open sketch its shapes, which a drag moves; with nothing selected and no tool on, the hint bar says "Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box", with Alt on Windows and Linux
+- choosing a step — a click or the arrow keys in the history bar (SCR-MODEL-02.I1), Roll back to here in its menu, its row in the model tree (SCR-MODEL-01.I2), or dragging the rollback bar to just after it — brings what the step drew or changed into view (S8) once its shape shows: a sketch's curves, the faces a feature made or changed; the part's bodies when the step has none (failed, not built, suppressed); all of them for several steps chosen together, the part for a part's row, the finished part after Roll to end; nothing moves when the middle of that area is already within 15 % of the viewport's width and height of the middle and the area fits with the margin; hovering a step, or a click that only changes the Split view's left side, moves nothing; a drag, scroll or key that moves the view stops the glide where it is; "Bring a chosen step into view" in Settings (DLG-SHELL-03.E7), on at first, turns it off
+- Shift+F, or View ▸ Bring into view (E14) → S8 for the chosen steps, else for the selection, else for the whole model, even when the area is already near the middle
 
 ### SCR-SHELL-07 Section view panel { #scr-shell-07 }
 

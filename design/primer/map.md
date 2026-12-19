@@ -42,7 +42,7 @@ DLG-PARAM-04 | screens | active | 0.4.0 r1 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.4.0 r1 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
 DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
-DLG-SHELL-03 | screens | active | 0.14.0 r4 | - | Settings
+DLG-SHELL-03 | screens | active | 0.15.0 r5 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.10.8 r5 | - | Conflict card
@@ -123,7 +123,7 @@ SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
 SCR-MODEL-01 | screens | active | 0.14.0 r11 | - | Model workspace
-SCR-MODEL-02 | screens | active | 0.13.4 r6 | - | History bar
+SCR-MODEL-02 | screens | active | 0.15.0 r7 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.13.0 r2 | - | Editing banner and Used by strip
 SCR-MODEL-05 | screens | active | 0.11.0 r4 | - | Extrude and Push-pull
@@ -150,7 +150,7 @@ SCR-SHELL-02 | screens | active | 0.8.13 r7 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.13.1 r5 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.12.9 r12 | - | Toolbar: tool-set switcher and pictures
-SCR-SHELL-06 | screens | active | 0.14.0 r11 | - | View controls
+SCR-SHELL-06 | screens | active | 0.15.0 r12 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
@@ -224,6 +224,7 @@ UC-MODEL-10 | usecases | active | 0.1.0 r0 | - | Run a profile around edges
 UC-MODEL-11 | usecases | active | 0.1.0 r0 | - | Put lettering, artwork or a scale on a part
 UC-MODEL-12 | usecases | active | 0.1.0 r0 | - | Add a clip, hinge, spring or light window
 UC-MODEL-13 | usecases | active | 0.14.0 r0 | - | Name a sketch or a part
+UC-MODEL-14 | usecases | active | 0.15.0 r0 | - | Step through a part's history
 UC-MOTION-01 | usecases | active | 0.1.0 r0 | - | Make a matched gear pair
 UC-MOTION-02 | usecases | active | 0.1.0 r0 | - | Lay out a belt drive
 UC-MOTION-03 | usecases | active | 0.1.0 r0 | - | Test and tune a mechanism

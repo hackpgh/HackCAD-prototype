@@ -1,6 +1,6 @@
 ---
 title: "Features: Viewport and display"
-def_version: 0.9.0
+def_version: 0.10.0
 status: draft
 updated: 2026-12-19
 page_id: FEAT.VIEW
@@ -26,6 +26,8 @@ page_id: FEAT.VIEW
 
 **Drag to orbit, sideways to pan (SRC-41).** Testers expected a plain drag on the view to turn it and Option + drag to move it, as in other 3D tools, and a sideways two-finger drag on a trackpad to move the view while up and down zooms. The selection box, which a plain drag drew before, moves to Shift + drag. The developer chose to try this and decide further with testers' feedback, so the box gesture is provisional.
 
+**The chosen step comes to the middle (SRC-42).** Stepping back and forth through a part's history changed the shape under a camera that stayed where it was, so the step a member had just chosen could end up at the edge of the view. Now the view glides to what the chosen step drew or changed: a sketch's curves, the faces a feature made or changed. It keeps the direction the member chose and never comes closer by itself, because a sudden zoom is as disorienting as a part at the edge; it moves back only when the step does not fit, and does not move at all when the step is already near the middle, so that small steps do not make the view twitch. The same move is one key away at any time. Like the other newcomer aids it is on at first and can be turned off.
+
 **F-VIEW-1.UC-1 — Look around a part and pick a face**
 
 **Actor:** Member. **Precondition:** A project with a body is open.
@@ -49,6 +51,14 @@ page_id: FEAT.VIEW
 **Goal:** Look at the part from a direction no standard view gives, tilting or turning it over as if holding it in the hand, then go back to working upright.
 
 **Outcome:** The member has seen the hidden features from the angle they needed, and the view is upright again on a standard view.
+
+**F-VIEW-1.UC-4 — Step through a part's history**
+
+**Actor:** Member checking or changing how a part was built, such as a woodworker going back to the second extrude of a board. **Precondition:** A project with a part of several steps is open, and the member has turned and zoomed the view to their liking.
+
+**Goal:** Go from one step of the part to another and see, each time, what that step drew or changed, without hunting for it in the view or losing the angle they chose.
+
+**Outcome:** What the chosen step drew or changed is in the middle of the view, seen from the same direction, and no part of it is cut off by the edge of the view.
 
 ### F-VIEW-2 — Display modes
 
@@ -180,6 +190,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.0 | 2026-12-19 | SRC-42 (#271, #272): the chosen step comes to the middle of the view, never closer; on demand and can be turned off (C12, C13, AC17-AC19, UC-4) |
 | 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.1 | 2026-12-19 | audit (#258): Measure is built (#144); note brought in line |
 | 0.6.0 | 2026-12-18 | SRC-38 (#242): a grid on the ground plane in the project's units, on at first, can be turned off (C10, AC15) |
@@ -190,6 +201,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 | 0.3.2 | 2026-12-14 | original wording restored: the audit's measure could not be met by an ordinary image, or was weaker than the intent (#146) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.1 | 2026-12-19 | audit (#258): Measure is built (#144); note brought in line |
 | 0.6.0 | 2026-12-18 | SRC-38 (#242): a grid on the ground plane in the project's units, on at first, can be turned off (C10, AC15) |
 | 0.4.3 | 2026-12-15 | AC13 measures the buttons for the view, not the cube or the axis widget (#168) |

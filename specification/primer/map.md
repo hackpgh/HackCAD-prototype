@@ -404,7 +404,7 @@ R-TYPE-015 | requirements | active | 0.17.2 r3 | REQ.TYPE | Shrink groups of the
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-TYPE-017 | requirements | active | 0.14.9 r3 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
-R-VIEW-002 | requirements | active | 0.18.0 r6 | REQ.VIEW | Move the camera
+R-VIEW-002 | requirements | active | 0.19.0 r7 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.18.0 r2 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.10.12 r1 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | 0.2.0 r0 | REQ.VIEW | Status block
@@ -419,6 +419,8 @@ R-VIEW-013 | requirements | active | 0.9.0 r2 | REQ.VIEW | Pan and Orbit buttons
 R-VIEW-014 | requirements | active | 0.9.0 r2 | REQ.VIEW | Axis widget and free rotation
 R-VIEW-015 | requirements | active | 0.10.1 r3 | REQ.VIEW | Icon buttons under the corner widget
 R-VIEW-016 | requirements | active | 0.14.6 r1 | REQ.VIEW | A grid on the ground plane shows the size of things
+R-VIEW-017 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring a chosen step into view
+R-VIEW-018 | requirements | active | 0.19.0 r0 | REQ.VIEW | Bring into view on demand, and turn the automatic move off
 R-WOOD-001 | requirements | active | 0.2.0 r0 | REQ.WOOD | Lumber and sheet stock with true sizes
 R-WOOD-002 | requirements | active | 0.2.0 r0 | REQ.WOOD | Use a stock in a project
 R-WOOD-003 | requirements | active | 0.2.0 r0 | REQ.WOOD | Cut a part from stock

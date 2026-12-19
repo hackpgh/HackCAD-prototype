@@ -2,16 +2,16 @@
 id: SCR-MODEL-02
 title: History bar
 status: active
-version: 0.13.4
-rev: 6
+version: 0.15.0
+rev: 7
 area: MODEL
 maturity: draft
-serves: [F-HIST-1, F-HIST-2 (S3 S4 S5 I7), F-HIST-3 (E2 E6 E7 S7 I2), F-HIST-4 (S6 I4)]
-satisfies: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC3, F-HIST-3.AC5, F-HIST-2.AC4]
-source: [SRC-16#p5, SRC-16#p14, SRC-16#p28, SRC-18#p20, SRC-18#p21, SRC-28#p5, SRC-28#p6]
-hash: 6f436c3afe82
-pins: [definition@0.8.1]
-refs: [DLG-MODEL-01, SCR-MODEL-03, SCR-MODEL-04, SCR-PARAM-04]
+serves: [F-HIST-1, F-HIST-2 (S3 S4 S5 I7), F-HIST-3 (E2 E6 E7 S7 I2), F-HIST-4 (S6 I4), F-VIEW-1 (I1)]
+satisfies: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC3, F-HIST-3.AC5, F-HIST-2.AC4, F-VIEW-1.AC17]
+source: [SRC-42, SRC-16#p5, SRC-16#p14, SRC-16#p28, SRC-18#p20, SRC-18#p21, SRC-28#p5, SRC-28#p6]
+hash: d25cddfc24cd
+pins: [definition@0.10.0]
+refs: [DLG-MODEL-01, SCR-MODEL-03, SCR-MODEL-04, SCR-PARAM-04, SCR-SHELL-06]
 ---
 
 E1: Step item | one per step of the active part, left to right in build order | shows the tool icon, the name ("Fillet 2") and the key value ("r_top = 12"); Rename in its menu (E9) puts a field over the name, where Enter keeps the new name, and Esc or a click elsewhere keeps the old one.
@@ -31,7 +31,7 @@ S5: likely match: amber exclamation circle; tooltip "Check: an edge was matched 
 S6: being edited: the step has an amber frame while the banner is shown.
 S7: pictures pending: the old picture stays with a small spinner until the new one is ready.
 S8: too many steps to fit: the bar scrolls sideways and keeps the selected step in view.
-I1: click a step → the history rolls back to it; click Roll to end → the finished part.
+I1: click a step → the history rolls back to it, and the 3D view brings what the step drew or changed to its middle (SCR-SHELL-06.I17); click Roll to end → the finished part, brought into view the same way.
 I2: hover a step for half a second → E6; moving away hides it; the model in the viewport does not change.
 I3: double-click a step → its panel or sketch opens for editing (SCR-MODEL-04); a step no tool's panel can show (an extrude of a box without a sketch, a pattern of steps, a mirror no longer linked, an idler end) is selected and shown.
 I4: right-click a face in the viewport ▸ Edit → a list of the steps that made the face, newest first, each with its key value ("Fillet 2 — r_top", "Extrude 1 — height", "Sketch 1"); a click opens one.

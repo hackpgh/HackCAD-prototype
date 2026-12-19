@@ -11,3 +11,5 @@ Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p
 **Rationale.** Members arrive from both SketchUp and Fusion, and navigation is the first thing that feels wrong. Scrolling means zooming in nearly every application, and many laptops and mice have no middle button (SRC-34).
 
 **Verification.** Qt Test with simulated input, reading the camera.
+
+**Choosing a step ends the first framing (SRC-42).** A new project keeps its whole model framed until the member moves the camera; choosing a step now ends it too, because from then on the view follows the chosen step (R-VIEW-017) and must not jump back to the whole model at the next rebuild.

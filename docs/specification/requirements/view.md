@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.18.0
+spec_version: 0.19.0
 status: draft
 updated: 2026-12-19
 page_id: REQ.VIEW
@@ -39,6 +39,8 @@ Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p
 **Rationale.** Members arrive from both SketchUp and Fusion, and navigation is the first thing that feels wrong. Scrolling means zooming in nearly every application, and many laptops and mice have no middle button (SRC-34).
 
 **Verification.** Qt Test with simulated input, reading the camera.
+
+**Choosing a step ends the first framing (SRC-42).** A new project keeps its whole model framed until the member moves the camera; choosing a step now ends it too, because from then on the view follows the chosen step (R-VIEW-017) and must not jump back to the whole model at the next rebuild.
 
 ---
 
@@ -242,10 +244,49 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 - TC-3 (Qt Test): Looking along the ground, and in a sketch.
 - TC-4 (Qt Test): Show grid is kept for the member.
 
+---
+
+### R-VIEW-017 — Bring a chosen step into view
+
+**Requires:** R-VIEW-002, R-HIST-008, R-HIST-011
+
+**Requirement.** When the member chooses a step, the 3D view brings what that step drew or changed to its middle (SRC-42): a sketch's curves, the faces a feature made or changed, or the part when the step has nothing of its own to show. It keeps the direction the member looks from, never comes closer by itself, moves back only when the area does not fit with a margin, and holds still when the area is already near the middle. The move is the short eased turn of the standard views, and instant when the system asks for less motion. Choosing a step also ends the framing of the whole model that a new project starts with (R-VIEW-002 C9).
+
+**Rationale.** Before, choosing a step changed the shape under a camera that stayed where it was, or, in a view the member had never moved, refitted the whole model at once, zooming in and out: either way the result was unpredictable, and a step could land at the edge of the view. The thresholds are recommended defaults: 15 % of the width and height around the middle counts as "near the middle", so small steps do not make the view twitch; the margin of 7.5 % of the smaller side is the room Zoom to fit already leaves (it fills 85 %). Not zooming in keeps the member's sense of scale; a member who wants the step to fill the view has Zoom to fit.
+
+**Notes for the builder.** Today nothing moves the camera when a step is chosen: `Timeline::choose` selects the step's body and rolls back, `ModelTree::select` only selects, and `Viewport::bodiesChanged` refits the whole model only while `m_untouched`. The changed faces of each step are in the view `step_shapes` (`StepShape::Body::changed`), which `StepPictures` already reads with meshes; a sketch's drawing is what the step pictures draw for a sketch (R-HIST-011 C9). `Camera::fit` gives the zoom of C6 when its result is farther back than the current camera; `CameraTurn::goTo` gives the eased turn and the reduced-motion cut of C7. The rectangle of C4 is that of the projected points; in perspective its centre is brought to the middle at the depth of the area's centre.
+
+**Verification.** A part of four steps is stepped through in the history bar and the model tree after the view was turned and zoomed; the camera is read after each move.
+
+- TC-1 (Qt Test): Stepping between steps 3 and 4 centres each.
+- TC-2 (Qt Test): A step near the middle does not move the view.
+- TC-3 (Qt Test): Back out for a large step, never in for a small one.
+- TC-4 (Qt Test): What counts as a step's area.
+- TC-5 (Qt Test): Less motion, the member's own move, hover and the Split view.
+
+---
+
+### R-VIEW-018 — Bring into view on demand, and turn the automatic move off
+
+**Requires:** R-VIEW-017
+
+**Requirement.** The move of R-VIEW-017 can be asked for at any time with Shift+F or View ▸ Bring into view: for the chosen steps, else for what is selected, else for the whole model, and even when the area is already near the middle. Zoom to fit, which fills the view, takes a chosen step's area too, rather than the whole model. A checkbox on the Navigation page of Settings turns the automatic move off; it is on at first and kept for the member.
+
+**Rationale.** F, the key the developer suggested, is Fillet in HackCAD, so the recommended key is Shift+F, beside Shift+Z for Zoom to fit; the choice of key is the developer's and can change. There is no button in the view, as controls inside the 3D view stay few and small. The automatic move is a newcomer aid, and newcomer aids are on by default. Zoom to fit had fallen back to the whole model for a step that made no body of its own, such as an extrude joined into an earlier body, because the selection names the step's ID as a body.
+
+**Notes for the builder.** `Viewport::zoomToFit` and `pointsToFit` take the selection; a step's selection item is the body of the step's ID (`bodyOf`), which the scene lacks for a joining step, so the area comes from R-VIEW-017 instead. The setting belongs with `navigation()` in `Settings`.
+
+**Verification.** Shift+F, the menu item and Zoom to fit are tried with a step, faces and nothing selected; the checkbox is unchecked, a step chosen, and the setting read back after a restart.
+
+- TC-1 (Qt Test): Bring into view on demand.
+- TC-2 (Qt Test): Zoom to fit frames a joining step.
+- TC-3 (Qt Test): The setting turns the automatic move off.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.19.0 | 2026-12-19 | New R-VIEW-018: Bring into view on demand, and turn the automatic move off; New R-VIEW-017: Bring a chosen step into view; SRC-42 (#271): choosing a step ends the first framing of the whole model (C9, TC-4), as the view now follows the chosen step (R-VIEW-017) |
 | 0.18.0 | 2026-12-19 | SRC-41 (#269): rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038 C6 TC-2); polygon keeps sides and width (R-SKT-052); fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways two-finger drag and wheel pan, hint (R-VIEW-002 C3 C10 C12 C13 C16-C18, TC-2 TC-5 TC-6 TC-8 TC-9); Shift+drag box, provisional (R-VIEW-003 C6 TC-3, R-SKT-047 C8 TC-9) |
 | 0.14.6 | 2026-12-18 | as built (#242): the grid square is about the nearest crossing, rounded up to whole steps, and fades in four bands; the axis lines fade with it; the tests are named |
 | 0.14.2 | 2026-12-18 | as built (#144): TC-5 measures the rim of a cut 8 mm hole and deletes the cut, as HackCAD has no fillet yet; the test is named |
@@ -261,6 +302,7 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 | 0.7.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): scroll and two-finger drag zoom, Option (Alt) orbits, Control pans (C3, C10, C11); Option (Alt) + left drag as the middle button (C12); Navigation page lists the gestures (C13); TC-2 changed, TC-5 and TC-6 added |
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.18.0 | 2026-12-19 | SRC-41 (#269): rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038 C6 TC-2); polygon keeps sides and width (R-SKT-052); fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways two-finger drag and wheel pan, hint (R-VIEW-002 C3 C10 C12 C13 C16-C18, TC-2 TC-5 TC-6 TC-8 TC-9); Shift+drag box, provisional (R-VIEW-003 C6 TC-3, R-SKT-047 C8 TC-9) |
 | 0.14.6 | 2026-12-18 | as built (#242): the grid square is about the nearest crossing, rounded up to whole steps, and fades in four bands; the axis lines fade with it; the tests are named |
 | 0.14.2 | 2026-12-18 | as built (#144): TC-5 measures the rim of a cut 8 mm hole and deletes the cut, as HackCAD has no fillet yet; the test is named |
 | 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |

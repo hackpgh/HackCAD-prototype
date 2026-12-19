@@ -492,6 +492,46 @@
 
 **UX requirements.** _To link._ · **Sources.** _To cite._
 
+### UC-MODEL-14 Step through a part's history { #uc-model-14 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-MODEL-02](#scr-model-02), [SCR-MODEL-01](#scr-model-01), [SCR-SHELL-06](shell.md#scr-shell-06), [DLG-SHELL-03](shell.md#dlg-shell-03) | — |
+
+**Serves.** [F-VIEW-1](../definition/features/view.md#f-view-1-3d-viewport-view-cube-standard-views) · **Satisfies.** F-VIEW-1.AC17, F-VIEW-1.AC18, F-VIEW-1.AC19
+
+**Goal.** Go from one step of a part to another and see, each time, what that step drew or changed, from the angle the member chose.
+
+**Preconditions.**
+
+1. A part of several steps is open in the Model workspace, and the member has turned and zoomed the 3D view to their liking.
+
+**Trigger.** The member clicks a step in the history bar (SCR-MODEL-02.E1), or moves to it with the arrow keys there.
+
+**Main success scenario.**
+
+1. The history rolls back to the step and its shape shows (SCR-MODEL-02.I1).
+2. The view glides, in about a fifth of a second, until what the step drew or changed is in the middle of the 3D view, seen from the same direction (SCR-SHELL-06.I17, SCR-SHELL-06.S8).
+3. The member clicks the next step; its shape shows and the view glides to it in the same way.
+
+**Alternatives and exceptions.**
+
+- **2a** what the step drew or changed is already near the middle and inside the view with room around it → the view does not move.
+- **2b** it is too large to fit with room around it → the view also moves back, just far enough; it never comes closer by itself.
+- **2c** the system asks for less motion → the view jumps there at once (SCR-SHELL-06.S3).
+- T1 — the member picks the step's row in the model tree instead (SCR-MODEL-01.I2), drags the rollback bar after it, or chooses Roll to end → the same glide, to the step, or to the finished part after Roll to end.
+- **2d** the member starts turning or moving the view during the glide → the glide stops where it is and the member's move goes on.
+- **2e** the member turned the automatic move off (DLG-SHELL-03.E7) → the view stays where it is; Shift+F brings the step into view when wanted (SCR-SHELL-06.I18).
+- **3a** the step is already chosen and the member wants it centred again, or the view was moved since → Shift+F, or View ▸ Bring into view, centres it even when it is near the middle (SCR-SHELL-06.I18).
+
+**Postconditions and record.** What the chosen step drew or changed is in the middle of the view, nothing of it is cut off by the edge, and the direction of view is the member's own; nothing is recorded in the project.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
 ## Flows
 
 ### FL-MODEL-01 Select, preview, commit { #fl-model-01 }
@@ -775,7 +815,7 @@ WindowWithStates(title: "parts-tray — HackCAD") window: {
 
 ### SCR-MODEL-01 Model workspace { #scr-model-01 }
 
-**Kind:** — · **Use cases:** [UC-MODEL-02](#uc-model-02), [UC-MODEL-13](#uc-model-13) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-MODEL-02](#uc-model-02), [UC-MODEL-13](#uc-model-13), [UC-MODEL-14](#uc-model-14) · **Status:** draft
 
 **Purpose.**
 
@@ -901,7 +941,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 ### SCR-MODEL-02 History bar { #scr-model-02 }
 
-**Kind:** — · **Use cases:** [UC-MODEL-01](#uc-model-01), [UC-MODEL-02](#uc-model-02), [UC-MODEL-03](#uc-model-03), [UC-MODEL-04](#uc-model-04), [UC-MODEL-05](#uc-model-05), [UC-MODEL-13](#uc-model-13) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-MODEL-01](#uc-model-01), [UC-MODEL-02](#uc-model-02), [UC-MODEL-03](#uc-model-03), [UC-MODEL-04](#uc-model-04), [UC-MODEL-05](#uc-model-05), [UC-MODEL-13](#uc-model-13), [UC-MODEL-14](#uc-model-14) · **Status:** draft
 
 **Purpose.**
 
@@ -910,6 +950,8 @@ The History bar runs along the bottom of the window and lists every step that bu
 A single click rolls back and a double-click edits, as in Fusion. Hovering only looks.
 
 As built, a step opened again by a double-click or Edit fills its tool's panel; the model changes when OK or Back to latest is clicked, not while the values are typed. The fillet's edges show without the letter badges they have while being picked.
+
+**The view follows the chosen step (SRC-42).** A click on a step rolls the history back and, once the shape shows, the 3D view glides to what the step drew or changed (SCR-SHELL-06.I17), so stepping through a part never leaves it at the edge of the view.
 
 **Mockup.**
 
@@ -1007,7 +1049,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **Entry and exit.**
 
-- click a step → the history rolls back to it; click Roll to end → the finished part.
+- click a step → the history rolls back to it, and the 3D view brings what the step drew or changed to its middle (SCR-SHELL-06.I17); click Roll to end → the finished part, brought into view the same way.
 - hover a step for half a second → E6; moving away hides it; the model in the viewport does not change.
 - double-click a step → its panel or sketch opens for editing (SCR-MODEL-04); a step no tool's panel can show (an extrude of a box without a sketch, a pattern of steps, a mirror no longer linked, an idler end) is selected and shown.
 - right-click a face in the viewport ▸ Edit → a list of the steps that made the face, newest first, each with its key value ("Fillet 2 — r_top", "Extrude 1 — height", "Sketch 1"); a click opens one.

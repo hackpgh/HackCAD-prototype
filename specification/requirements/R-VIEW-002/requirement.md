@@ -2,17 +2,17 @@
 id: R-VIEW-002
 title: Move the camera
 status: active
-version: 0.18.0
-rev: 6
+version: 0.19.0
+rev: 7
 page: REQ.VIEW
 slot: reqs
 order: 2
-source: [SRC-41, F-VIEW-1.AC16, F-VIEW-1.C11, F-VIEW-1.AC1, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.C1, F-VIEW-1.C2, F-VIEW-1.C6, F-VIEW-1.C7, SRC-15#p18, SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-34]
+source: [SRC-42, SRC-41, F-VIEW-1.AC16, F-VIEW-1.C11, F-VIEW-1.AC1, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.C1, F-VIEW-1.C2, F-VIEW-1.C6, F-VIEW-1.C7, SRC-15#p18, SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-34]
 constrained_by: [A-REND-1, A-UI-1, A-HELP-1]
 design: [SCR-SHELL-06.E1, SCR-SHELL-06.E2, SCR-SHELL-06.S3, SCR-SHELL-06.I2, SCR-SHELL-06.I3, SCR-SHELL-06.I4, SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I16, DLG-SHELL-03.E2]
 requires: [R-VIEW-001]
-hash: 25a8944f89c5
-refs: [A-HELP-1, A-REND-1, A-UI-1, R-VIEW-003, R-VIEW-015]
+hash: cf1f19fada81
+refs: [A-HELP-1, A-REND-1, A-UI-1, R-VIEW-003, R-VIEW-015, R-VIEW-017]
 pins: [specification@0.17.2]
 ---
 
@@ -24,7 +24,7 @@ C5: A-UI-1 MUST turn to front, top, right, isometric, back, bottom and left with
 C6: A-UI-1 MUST switch between perspective and orthographic with O and the projection button of R-VIEW-015, keeping the direction and the size of the model on screen at the orbit point.
 C7: A-REND-1 MUST animate a jump to a view for at most 300 ms.
 C8: A-UI-1 MUST frame the selection, or the whole model when nothing is selected, with "Zoom to fit".
-C9: A-UI-1 MUST keep the whole model framed while it changes and the window is resized, until the member moves the camera for the first time in that project.
+C9: A-UI-1 MUST keep the whole model framed while it changes and the window is resized, until the member moves the camera or chooses a step (R-VIEW-017 C1) for the first time in that project.
 C10: A-UI-1 MUST, with a mouse wheel and in both styles, zoom at the pointer on a notch up or down and pan sideways by a tenth of the viewport's width on a sideways notch with no modifier, turn the view about the vertical by 15° per notch while Option (Alt) is held and move it by a tenth of the viewport's height per notch while Control is held, taking the turn from whichever axis of the wheel moved and the move along the axis that moved, each in the direction that the same two-finger drag has.
 C11: A-UI-1 MUST read Option as Qt::AltModifier and the Control key as Qt::MetaModifier on macOS, and Alt as Qt::AltModifier and Ctrl as Qt::ControlModifier on Windows and Linux.
 C12: A-UI-1 MUST pan with a left drag while Option (Alt) is held, in both styles, keeping the point under the pointer under it, and treat a left click with Option (Alt) held that moves less than the drag distance as a plain left click.
