@@ -322,7 +322,10 @@ its features, bodies or units change:
   only the dashes show, and elsewhere they lie on the solid lines.
 - **The label**: the sketch's name and what it lies on, the face in the core's words (`face_words` of the view `sketch`, from `naming::words`), centred 4 units under the
   corner lowest in the view, above it where there is no room, kept inside the view. It is a picture in the frame (`render::Label`, painted with Qt and handed over by `renderImage()`); a hidden `QLabel`
-  named `SCR-MODEL-01.E7` with the same text, where the picture is, is for screen readers and tests.
+  named `SCR-MODEL-01.E7` with the same text, where the picture is, is for screen readers and tests. The renderer draws labels last, over
+  the planes and bodies, so the label can be read from every side. Where the renderer draws into the window (`drawsIntoWindow()`), Qt would
+  paint the place of that widget as an empty box over the picture, a moment behind the camera; `Viewport::keepUnseen()` gives it a window of
+  its own that stays unseen, as the view corner has, and the labels of the [view from below](#the-view-from-below) get the same (#250).
 
 A sketch takes 11 of the renderer's 32 layers (one fewer with no closed region), so at most two are drawn at a time. The camera does not move. A sketch
 whose face is lost is drawn where it last lay, labelled "· lost its face".
@@ -381,6 +384,7 @@ This is not the hardware floor of R-APP-024; that computer has not been tried.
 | `view_layer_test` | Nothing. The rules of the [layers](#layers): order, keeping a press, and either side deleted first |
 | `viewport_sketch_test` | A graphics device, no display. [Sketches](sketches.md) in the whole window |
 | `viewport_bodies_test` | A graphics device, no display. The bodies hidden in a sketch (R-SKT-048); a second time at 200 % |
+| `viewport_label_test` | A graphics device; no display, and with a display as `shell.viewport_label_test_in_window` (`QT_QPA_PLATFORM` naming the window system). The label of a sketch drawn in place read from the picture over the origin planes, from four sides, in three themes (R-SKT-047 TC-7), and that no widget Qt paints covers it; a second time at 200 % |
 | `viewport_sketch_place_test` | A graphics device, no display. A selected sketch drawn in place (R-SKT-047 TC-1 to TC-5), and clicks on that drawing (TC-6); TC-2 to TC-5 a second time at 200 % |
 | `viewport_ghost_test` | A graphics device, no display. The ghost and the arrow of the model tools (R-FEAT-009); a second time at 200 % |
 | `viewport_grid_test` | A graphics device, no display. The ground grid (R-VIEW-016 TC-1 to TC-4): its layers and colours, that a board hides it, the steps and the status bar at four zooms, the fade near the plane and in a sketch, and the member's setting across a restart; TC-1 and TC-2 a second time at 200 %. The window of `viewport_fixture.h`, which the other viewport tests share, turns the grid off, as they read the bodies from the picture |

@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.14.11 | 2026-12-18 | `REQ.HIST`, `REQ.SKT`, `REQ.TYPE` | The in-place sketch label can be read over the planes from every side (R-SKT-047 C6, #250): its screen-reader widget no longer shows as an empty box where the renderer draws into the window. |
 | 0.14.10 | 2026-12-18 | `REQ.FEAT` | as built (#254): Revolve takes the axes of the origin and of the sketch |
 | 0.14.9 | 2026-12-18 | `REQ.FEAT`, `REQ.TYPE` | As built (#249): a selected sketch can be made a part with Extrude, Revolve, Sweep and Loft |
 | 0.14.8 | 2026-12-18 | `REQ.TYPE` | As built (#243): R-TYPE-017 has eleven common tools with Mirror; added tools such as Parameters come last and go into More first |

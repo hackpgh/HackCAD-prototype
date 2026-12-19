@@ -8,6 +8,8 @@
 
 **Picking the drawn sketch (#240).** The drawing answers the pointer like the things of the model: a click on its curves, its filled regions or its label keeps the sketch selected, Shift+click takes it out, a double-click opens it, and hovering draws its curves thicker in the hover colour. The bare plane rectangle takes the pointer only where nothing of a body is under it (a face, or an edge or vertex within 6 px, as the view would pick it), and a body face in front of the sketch is found first, so the model can still be picked around and in front of a selected sketch. Only a click where nothing is, neither a body nor the drawing, is a click on empty space (C8).
 
+**The label in the window (#250).** The renderer draws the label's box and text last, over everything. The view also keeps a label widget at the same place for screen readers; where the renderer draws into the window itself (macOS, Windows, Linux with X11), Qt painted that widget's place as an empty white box over the picture, and as the widget follows the camera a moment late, part of the text showed beside the box while the view turned. The widget now has a window of its own that stays unseen, as the view corner has, and the bottom view's labels likewise.
+
 **Verification.** A sketch on the side face of a box is selected from the model tree and from the Sketches tab; the drawn rectangle, curves, arrows and label are read from the view, the camera is compared before and after, and the normal arrow is compared with the direction of an extrude of the sketch.
 
 - TC-1 (Qt Test): Select a sketch from the tree and the Sketches tab.
@@ -16,3 +18,4 @@
 - TC-4 (Qt Test): What a body hides is dashed.
 - TC-5 (Qt Test): The label, also for a lost face.
 - TC-6 (Qt Test): A click on the drawn sketch keeps it selected.
+- TC-7 (Qt Test): The label can be read over the planes, from every side.
