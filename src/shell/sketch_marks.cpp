@@ -8,6 +8,7 @@
 #include "view_modes.h"
 
 #include <QHash>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QMouseEvent>
@@ -46,6 +47,27 @@ Vec2 meetingOf(const QJsonObject &a, const QJsonObject &b) {
     if (points.empty() || other.empty())
         return middleOf(b);
     return *std::min_element(points.begin(), points.end(), [&](const Vec2 &p, const Vec2 &q) { return distanceTo(other, p) < distanceTo(other, q); });
+}
+
+constexpr double TIED = 4;         ///< How wide the shapes that the rule under the pointer ties are drawn, in units of the desktop at 100 %,
+constexpr double TIED_HALO = 12;   ///< the halo under them,
+constexpr double TIED_POINT = 9;   ///< across the dots at the points that it ties,
+constexpr double TIED_RING = 1.5;  ///< and the ring around each dot, in the colour of the background (R-SKT-050 C1, C2).
+
+/** The points that a rule ties: those it names, and the ends of the shapes that it ties as a whole (R-SKT-050 C2). */
+std::vector<Vec2> pointsOf(const SketchRow &row, const QJsonArray &entities) {
+    std::vector<Vec2> all;
+    for (const auto &item : row.items) {
+        if (!item.at.isEmpty()) {
+            if (const auto at = placeOf(entities, item.entity, item.at))
+                all.push_back(*at);
+            continue;
+        }
+        for (const auto &spot : spotsOf(entityOf(entities, item.entity)))
+            if (spot.at != QLatin1String("center"))
+                all.push_back(spot.place);
+    }
+    return all;
 }
 
 } // namespace
@@ -179,13 +201,35 @@ void SketchMarks::draw(render::View &view, const ViewColours &colours) {
         emit hiddenChanged(m_told = m_hidden);
     if (!m_sketch)
         return;
-    render::Drawing lit(m_sketch->place);
-    for (const auto &value : std::as_const(m_sketch->entities))
-        if (const auto entity = value.toObject(); m_rules.isLit(entity[QLatin1String("id")].toString()))
-            lit.line(outlineOf(entity));
+    const auto *hovered = m_rules.hovered();
+    const auto ties = [&](const QString &entity) {
+        return hovered && std::any_of(hovered->items.begin(), hovered->items.end(), [&](const SketchItem &item) { return item.entity == entity; });
+    };
+    render::Drawing lit(m_sketch->place), tied(m_sketch->place), points(m_sketch->place);
+    for (const auto &value : std::as_const(m_sketch->entities)) {
+        const auto entity = value.toObject();
+        const auto id = entity[QLatin1String("id")].toString();
+        if (m_rules.isLit(id))
+            (ties(id) ? tied : lit).line(outlineOf(entity));
+    }
+    if (hovered)
+        for (const auto &point : pointsOf(*hovered, m_sketch->entities))
+            points.line({point, point}); // which is round, and as large as the line is wide
     drawSizes(view, colours);
-    if (auto body = lit.empty() ? nullptr : lit.body())
-        view.layers.push_back({.body = std::move(body), .fill = {}, .line = colour(colours.hoverEdge), .width = 3.5, .over = true});
+    const auto hover = colour(colours.hoverEdge);
+    const auto add = [&](const render::Drawing &drawing, const std::vector<std::pair<render::Colour, double>> &pens) {
+        if (drawing.empty())
+            return;
+        const auto body = drawing.body();
+        for (const auto &[line, width] : pens)
+            view.layers.push_back({.body = body, .fill = {}, .line = line, .width = width, .over = true});
+    };
+    add(lit, {{hover, 3.5}}); // what a chosen rule ties (R-SKT-017 C4)
+    auto halo = hover;
+    halo.alpha *= DIMMED;
+    // What the rule under the pointer ties stands out from the rest (R-SKT-050 C1, C2).
+    add(tied, {{halo, TIED_HALO}, {hover, TIED}});
+    add(points, {{colour(colours.background), TIED_POINT + 2 * TIED_RING}, {hover, TIED_POINT}});
 }
 
 void SketchMarks::layOut() {
@@ -272,6 +316,7 @@ void SketchMarks::layOut(render::View &view) {
 
 void SketchMarks::giveWay(render::View &view, const SketchSight &sight) {
     const auto &question = m_rules.question();
+    const bool isDimmed = m_rules.hovered();
     QHash<QString, bool> isOut; // by the rule, or by the shape of a link (R-SKT-046 C1, C3)
     std::vector<Mark> marks;
     std::vector<SketchSign> signs;
@@ -292,6 +337,7 @@ void SketchMarks::giveWay(render::View &view, const SketchSight &sight) {
                 continue;
             }
         }
+        mark.sign.faded = isDimmed && mark.sign.tone == SketchSign::Tone::plain; // the rule under the pointer stands out (R-SKT-050 C3)
         signs.push_back(mark.sign);
         mayGiveWay.push_back(gives);
         marks.push_back(std::move(mark));
@@ -407,7 +453,7 @@ void SketchMarks::drawSizes(render::View &view, const ViewColours &colours) cons
             if (size.tone == tone)
                 drawDimension(lines, size.shape, size.line, sight);
         auto quiet = colours.sketchDefined;
-        quiet.setAlphaF(0.7F);
+        quiet.setAlphaF(m_rules.hovered() ? 0.7F * DIMMED : 0.7F);
         const auto ink = colour(tone == SketchSign::Tone::plain ? quiet : tone == SketchSign::Tone::lit ? colours.accent : colours.sketchConflict);
         if (auto body = lines.empty() ? nullptr : lines.body())
             view.layers.push_back({.body = std::move(body), .fill = ink, .line = ink, .width = 1, .over = true});

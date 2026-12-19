@@ -244,6 +244,11 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(viewport_rules_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_rules_test.cpp)
     target_link_libraries(viewport_rules_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_rules_test)
+    add_executable(viewport_rule_hover_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_rule_hover_test.cpp)
+    target_link_libraries(viewport_rule_hover_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_rule_hover_test)
+    add_test(NAME shell.viewport_rule_hover_test_at_200_percent COMMAND viewport_rule_hover_test aRowLightsItsShapes aGlyphLightsItsRow)
+    hackcad_set_shell_environment(shell.viewport_rule_hover_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_freedom_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_freedom_test.cpp)
     target_link_libraries(viewport_freedom_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_freedom_test)
@@ -355,6 +360,7 @@ hackcad_add_shell_test(focus_order_test)
     set_tests_properties(shell.viewport_render_test shell.viewport_render_test_at_200_percent shell.viewport_camera_test
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
+        shell.viewport_rule_hover_test shell.viewport_rule_hover_test_at_200_percent
         shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_family_test
         shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent shell.viewport_grid_test shell.viewport_grid_test_at_200_percent

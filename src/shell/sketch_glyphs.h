@@ -15,6 +15,9 @@
 
 class QPainter;
 
+/** How strongly the rest of a sketch is drawn while the pointer is on a rule: its shapes, marks and sizes (R-SKT-050 C3). */
+inline constexpr float DIMMED = 0.35F;
+
 /** A rule, and where its sign stands in the sketch. */
 struct SketchMark {
     QString rule; ///< Such as `horizontal`, as the core calls it.
@@ -39,6 +42,7 @@ struct SketchSign {
     bool measured = false; ///< Whether the size only measures (R-SKT-031 C3).
     bool centred = false;  ///< Stands right on its place, where room was made for it.
     bool drafted = false;  ///< A size as on a drawing: plain text on a halo, without a pill (R-SKT-033 C2).
+    bool faded = false;    ///< Drawn at DIMMED, as the pointer is on another rule (R-SKT-050 C3).
 };
 
 /** How large a sign is in the view. `pixels` is how many pixels of the screen one of the window has. */

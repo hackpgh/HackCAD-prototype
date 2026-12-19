@@ -1,6 +1,7 @@
 #include "sketch_canvas.h"
 
 #include "sketch_geometry.h"
+#include "sketch_glyphs.h"
 #include "theme.h"
 
 #include <QJsonDocument>
@@ -195,12 +196,12 @@ void SketchCanvas::offer(std::optional<render::Plane> plane) {
     m_offered.reset();
 }
 
-void SketchCanvas::draw(render::View &view, const ViewColours &colours, render::GridSteps steps) {
+void SketchCanvas::draw(render::View &view, const ViewColours &colours, render::GridSteps steps, bool dimmed) {
     if (m_sketch) {
         drawGrid(view, colours, steps);
         if (m_fills) {
             auto fill = colour(colours.accent);
-            fill.alpha = 0.16F;
+            fill.alpha = dimmed ? 0.16F * DIMMED : 0.16F;
             view.layers.push_back({.body = m_fills, .fill = fill, .line = {}, .width = 0, .over = true});
         }
         const double pixel = view.camera.pixel(m_sketch->place.origin, view.size) * view.scale;
@@ -214,7 +215,7 @@ void SketchCanvas::draw(render::View &view, const ViewColours &colours, render::
             m_origin = origin.body();
         }
         view.layers.push_back({.body = m_origin, .fill = {}, .line = colour(colours.planeEdge), .width = 1.25, .over = true});
-        drawShapes(view, colours, pixel);
+        drawShapes(view, colours, pixel, dimmed);
         if (m_outline)
             view.layers.push_back({.body = m_outline, .fill = {}, .line = colour(colours.hoverEdge), .width = 3.5, .over = true});
         if (!m_sketch->crossings.isEmpty())
@@ -238,7 +239,7 @@ void SketchCanvas::draw(render::View &view, const ViewColours &colours, render::
 }
 
 /** Adds the shapes by how they are held, R-SKT-016, and the handles over them. */
-void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, double pixel) {
+void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, double pixel, bool dimmed) {
     constexpr ShapeState STATES[] = {ShapeState::Lost, ShapeState::Projected, ShapeState::Free, ShapeState::Defined, ShapeState::Conflict};
     if (m_shapes.empty() || pixel != m_shapesPixel) { // dashes are as long at every zoom
         m_shapesPixel = pixel;
@@ -267,10 +268,12 @@ void SketchCanvas::drawShapes(render::View &view, const ViewColours &colours, do
         }
     }
     for (const auto &shapes : m_shapes) {
-        const auto line = colour(shapes.state == ShapeState::Defined    ? colours.sketchDefined
-                                 : shapes.state == ShapeState::Conflict ? colours.sketchConflict
-                                 : shapes.state == ShapeState::Lost     ? colours.planeEdge
-                                                                        : colours.sketchFree);
+        auto line = colour(shapes.state == ShapeState::Defined    ? colours.sketchDefined
+                           : shapes.state == ShapeState::Conflict ? colours.sketchConflict
+                           : shapes.state == ShapeState::Lost     ? colours.planeEdge
+                                                                  : colours.sketchFree);
+        if (dimmed && shapes.state != ShapeState::Conflict)
+            line.alpha *= DIMMED;
         const auto layer = [&](const render::Colour &of, double width) {
             view.layers.push_back({.body = shapes.body, .fill = {}, .line = of, .width = width, .over = true});
         };

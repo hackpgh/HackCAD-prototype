@@ -81,12 +81,12 @@ public:
     void offer(std::optional<render::Plane> plane);
     /** Draws the outline of a region thicker, as the pointer is in it, or none. */
     void hover(std::optional<std::size_t> region);
-    /** Adds them to a picture. */
-    void draw(render::View &view, const ViewColours &colours, render::GridSteps steps);
+    /** Adds them to a picture; dimmed while the pointer is on a rule, but for the shapes in conflict (R-SKT-050 C3). */
+    void draw(render::View &view, const ViewColours &colours, render::GridSteps steps, bool dimmed = false);
 
 private:
     void drawGrid(render::View &view, const ViewColours &colours, render::GridSteps steps);
-    void drawShapes(render::View &view, const ViewColours &colours, double pixel);
+    void drawShapes(render::View &view, const ViewColours &colours, double pixel, bool dimmed);
     void drawCrossings(render::View &view, double pixel);
 
     std::optional<SketchState> m_sketch;

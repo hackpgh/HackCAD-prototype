@@ -150,6 +150,8 @@ public:
     const QString &lit() const { return m_lit; }
     const QString &chosen() const { return m_chosen; }
     void light(const QString &rule);
+    /** The row that the pointer is on, in the list or at its mark; null for none. The rest of the sketch is dimmed meanwhile (R-SKT-050). */
+    const SketchRow *hovered() const { return m_lit.isEmpty() ? nullptr : row(m_lit); }
     /** Chooses this row alone, or none. */
     void choose(const QString &rule);
     /** Chooses one more row, or one less. */

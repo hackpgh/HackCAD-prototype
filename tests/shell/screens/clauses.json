@@ -358,7 +358,7 @@
       "E2": "Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch",
       "E3": "Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection",
       "E4": "Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas",
-      "E5": "Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together; click selects the rule; while the sketch is small on screen some give way (S9)",
+      "E5": "Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together (S11); click selects the rule; while the sketch is small on screen some give way (S9)",
       "E6": "Show all / Show dimensions / Show none | three-way toggle in the hint bar, the chosen one with a bar at its foot | filters glyphs and dimension labels in the canvas, never the rules themselves; the marks of rules that fight stay; where the hint bar has no room for these words beside its other parts at their smallest, once E14 has its short form, the buttons say All / Dimensions / None and their tooltips start with their words, which screen readers still hear",
       "E7": "Free-motion arrows | the remaining directions of the selected item, one arrow with two heads for each and a curved one for a turn, and none for a size | appear on selecting blue geometry, at most 12 at once with the last selected first; they are not handles and stand clear of marks and size labels",
       "E8": "Status bar text | \"2 things free: height, position\", \"Fully defined\" or \"Two rules disagree\" | underlined while something is free; click selects and highlights the free items",
@@ -379,7 +379,7 @@
     "clauses": {
       "E1": "Panel title | \"Constraints\" with the number of rules | in the right panel while a sketch is open",
       "E2": "Group heading | the selected item in plain words, such as \"Top edge\" | with nothing selected, groups follow the sketch's shapes",
-      "E3": "Rule row | a sentence such as \"Top edge is horizontal\" or \"Corners A are equal\" with the rule's glyph | hover highlights the geometry it ties together; click selects the rule",
+      "E3": "Rule row | a sentence such as \"Top edge is horizontal\" or \"Corners A are equal\" with the rule's glyph | hover highlights the geometry it ties together as SCR-SKETCH-01.S11 shows it, and the row takes the hover background; click selects the rule",
       "E4": "Eye button | per row | hides or shows the rule's glyph; the rule stays in force",
       "E5": "Bin button | per row | removes the rule; the freed geometry turns blue",
       "E6": "Reference row | a measured value in grey brackets, such as \"Rear height (4.96)\" | listed last in its group"
