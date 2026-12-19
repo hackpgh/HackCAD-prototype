@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.19.7 | 2026-12-19 | `REQ.SKT` | R-SKT-006 C3 as built (#277): a later step that fails does not lose the sketch's face |
 | 0.19.6 | 2026-12-19 | `REQ.SKT` | R-SKT-006 C1 as built (#276): the sketch plane is found on its face as the body stood before the sketch |
 | 0.19.5 | 2026-12-19 | `REQ.VIEW` | As built (#268): R-VIEW-002 C18, the plain-drag hint shows once the project has a step |
 | 0.19.4 | 2026-12-19 | `REQ.VIEW` | As built (#267): Shift + wheel on macOS pans sideways; how a plain two-finger drag or wheel notch chooses between zoom and pan (R-VIEW-002) |

@@ -111,8 +111,9 @@ stateDiagram-v2
 
 - **The face is found as it was before the sketch.** `place_of()` and `settle()` look for it on `before_sketch()`, the model with the sketch's part built only up to the sketch,
   as the steps built from the sketch do ([Rebuilding the model](rebuilding.md#steps-keys-and-the-cache)). A later feature that joins a boss to that face or cuts into it moves neither
-  the sketch nor what was built from it (#276). Before, the place was found on the body at the end of the history: a join moved the drawn sketch by the shift of the face's
-  centroid (4.6 mm in the report of #276).
+  the sketch nor what was built from it (#276), and a later step that fails leaves it on its face and not `face lost`: `settle()` and `mark_lost()` look on the same model (#277).
+  Before, the place was found on the body at the end of the history: a join moved the drawn sketch by the shift of the face's centroid (4.6 mm in the report of #276), and a failed
+  later step left the body without a shape, so the sketch was drawn on the Top plane at the origin and could be marked lost.
 - **The face moves or changes its size:** the sketch moves with it. Its numbers are relative to its origin and do not change. Because the origin is the centroid, a face that
   grows on one side moves the sketch by half of that.
 - **The face disappears**, because its feature, part or datum plane was deleted or a formula leaves no body: the sketch keeps all its geometry and stays where it was. `lastPlane` in its
