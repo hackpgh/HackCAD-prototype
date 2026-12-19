@@ -51,6 +51,8 @@ double value(const Step &step, const std::string &name, double otherwise = 0);
 std::vector<double> numbers_of(const json::Value *value, std::size_t count);
 /** The shape of a body that the step names: the one it works on, or one of those it uses; null when it has none. */
 const Solid *solid_of(const Inputs &inputs, const std::string &body);
+/** A body as a step of Step::after left it; null when the step does not name it. */
+const Solid *left_by(const Inputs &inputs, const std::string &step);
 /** The numbers of a face of a body by its name. */
 kernel::Result<std::vector<std::uint32_t>> face_of(const Solid &solid, const std::string &path, naming::Takes takes);
 /** The plane of the sketch of the step: of the face it lies on, or the one it was given. */
@@ -83,8 +85,11 @@ std::shared_ptr<const core::Feature> take_drawing_regions(Step &step, const core
 std::string take_body(Step &step, const json::Object &params, const Plan &plan, std::string_view part);
 /** The last body of a part in the plan; empty when it has none yet. */
 std::string last_body(const Plan &plan, std::string_view part);
-/** Where the sketch lies, into references: `plane`, or `sketchFace` and `sketchBody`. */
-void take_plane(Step &step, const core::Model &model, const core::Feature &drawing);
+/**
+ * Where the sketch lies, into references: `plane`, or `sketchFace` and `sketchBody`, with `sketchAfter`, the last step of
+ * that body before the sketch, which goes into Step::after too: the face is found as that step left it (R-SKT-006 C1).
+ */
+void take_plane(Step &step, const core::Model &model, const Plan &plan, const core::Feature &drawing);
 /** Adds a body that the step takes a face from to `uses`, unless it is the one it works on. */
 void use(Step &step, const Plan &plan, const std::string &body);
 

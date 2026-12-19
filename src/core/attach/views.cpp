@@ -76,7 +76,7 @@ json::Value read_sketch_face(const Session &session, const json::Value &args) {
 }
 
 std::vector<NamedView> views() {
-    // `sketch` gives the attachment of its sketch as it is written, and the place as the bodies on the screen have it.
+    // `sketch` gives the attachment of its sketch as it is written, and the place as its face was before the sketch (R-SKT-006 C1).
     return {{"sketch", &read_sketch},
             {"sketch_face", &read_sketch_face, true},
             {"sketch_projection", &read_projection, true},

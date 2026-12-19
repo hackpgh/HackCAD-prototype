@@ -33,6 +33,11 @@ struct Step {
     std::optional<kernel::Failure> problem = {};    ///< Why it cannot be computed, such as a formula without a value.
     /** Steps before it on its body that it makes again elsewhere, as a pattern does: it gets what each changed. */
     std::vector<std::string> repeats = {};
+    /**
+     * Steps before it, on any body, whose result it reads as that step left the body: the last one before a sketch whose
+     * face it lies on, so the sketch is found where it was drawn whatever came after (R-SKT-006 C1).
+     */
+    std::vector<std::string> after = {};
 
     friend bool operator==(const Step &, const Step &) = default;
 };
@@ -46,6 +51,7 @@ struct Inputs {
     const naming::Index *names = nullptr;    ///< Of the body; null when the step picks nothing.
     /** For each of `repeats`: the body before that step (null for the first) and after it. */
     std::vector<std::pair<const Solid *, const Solid *>> repeated = {};
+    std::vector<const Solid *> left = {}; ///< For each of `after`: the body as that step left it.
 };
 
 struct Plan;

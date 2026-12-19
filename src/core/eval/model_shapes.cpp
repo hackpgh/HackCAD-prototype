@@ -30,12 +30,12 @@ kernel::Result<kernel::Plane> plane_at(const Inputs &inputs, const std::string &
     if (prefix.empty())
         return model_steps::plane_of(inputs);
     Step step = inputs.step;
-    for (const char *key : {"plane", "sketchFace", "sketchBody", "sketchAt"}) {
+    for (const char *key : {"plane", "sketchFace", "sketchBody", "sketchAt", "sketchAfter"}) {
         step.references.erase(key);
         if (const auto found = inputs.step.references.find(prefix + key); found != inputs.step.references.end())
             step.references[key] = found->second;
     }
-    return model_steps::plane_of({step, inputs.body, inputs.others});
+    return model_steps::plane_of({step, inputs.body, inputs.others, {}, nullptr, {}, inputs.left});
 }
 
 /** A point of a sketch in space. */

@@ -54,8 +54,17 @@ struct Place {
     bool lost = false;     ///< What it was attached to is gone; the plane is the last one it had (R-SKT-006 C3).
 };
 
-/** Where a sketch of the model lies now; worked out anew from what it is attached to (R-SKT-006 C1). */
+/**
+ * Where a sketch of the model lies now; worked out anew from what it is attached to (R-SKT-006 C1), on the model as it stood
+ * before the sketch, as the steps built from it find it: a later step that changes the face, or fails, does not move it.
+ */
 Place place_of(const Model &model, const Feature &sketch);
+
+/**
+ * The model as it stood before a sketch: its part built only up to it, unless the rollback bar stands earlier. The same model
+ * when it has no such sketch.
+ */
+Model before_sketch(const Model &model, const Feature &sketch);
 
 /** The feature with an ID, in any part; null when there is none. */
 std::shared_ptr<const Feature> feature_of(const Model &model, std::string_view id);

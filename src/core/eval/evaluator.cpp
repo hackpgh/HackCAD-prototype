@@ -36,13 +36,16 @@ class Run {
     std::map<std::string, std::string> off_; ///< Steps that gave nothing, by ID, with that in words.
     /** Of the body being computed, by the ID of each step that was built: the body before it and after it. */
     std::map<std::string, std::pair<std::shared_ptr<const Solid>, std::shared_ptr<const Solid>>> done_;
+    /** Of every body so far, by the ID of each step that was built: the body as it left it, and its key. */
+    std::map<std::string, std::pair<std::shared_ptr<const Solid>, Key>> after_;
 
     bool stopped() const { return how_.stop && how_.stop->load(); }
 
     /** What a step gets from other bodies. */
     struct Others {
         std::vector<std::shared_ptr<const Solid>> solids;
-        std::vector<Key> keys;
+        std::vector<std::shared_ptr<const Solid>> left; ///< Of Step::after.
+        std::vector<Key> keys;                          ///< Of `solids`, then of `left`.
         std::string outdated;                   ///< The step that failed in one of them.
         bool missing = false;                   ///< One has no shape at all.
         std::optional<kernel::Failure> unknown; ///< One does not exist.
@@ -65,7 +68,27 @@ class Run {
             others.solids.push_back(other->solid);
             others.keys.push_back(*other->key);
         }
+        for (const auto &id : step.after) {
+            const auto found = after_.find(id);
+            if (found == after_.end()) {
+                others.missing = true;
+                if (others.outdated.empty())
+                    others.outdated = name_of(id);
+                return others;
+            }
+            others.left.push_back(found->second.first);
+            others.keys.push_back(found->second.second);
+        }
         return others;
+    }
+
+    /** The name of a step of the plan, as people read it; its ID when there is none. */
+    std::string name_of(const std::string &id) const {
+        for (const auto &body : plan_.bodies)
+            for (const auto &step : body.steps)
+                if (step.id == id)
+                    return step.name;
+        return id;
     }
 
     /** Finds the parts that a step works on; why it cannot be computed when one is lost. */
@@ -158,6 +181,8 @@ class Run {
         Inputs inputs{step, body.get(), {}, std::move(picks), names ? &*names : nullptr};
         for (const auto &other : others.solids)
             inputs.others.push_back(other.get());
+        for (const auto &left : others.left)
+            inputs.left.push_back(left.get());
         for (const auto &id : step.repeats) {
             const auto found = done_.find(id);
             if (found == done_.end())
@@ -227,6 +252,7 @@ class Run {
                     done_[step.id] = {solid, *result};
                     solid = *result;
                     key = its;
+                    after_[step.id] = {solid, its};
                     now.tolerance = solid->tolerance;
                     if (now.check.empty())
                         now.check = solid->check;

@@ -128,8 +128,31 @@ std::string last_body(const Plan &plan, std::string_view part) {
     return {};
 }
 
+/**
+ * The last step of a body that comes before a sketch in their part: the body as the sketch found its face. Empty when the
+ * body is in another part, or has no such step.
+ */
+std::string last_before(const Plan &plan, const core::Model &model, const std::string &body, const core::Feature &drawing) {
+    const auto *on = body_in(plan, body);
+    if (!on)
+        return {};
+    for (const auto &part : model.parts) {
+        if (part->id != on->part)
+            continue;
+        const auto &features = part->features;
+        const auto sketch = std::find_if(features.begin(), features.end(), [&](const auto &one) { return one->id == drawing.id; });
+        if (sketch == features.end())
+            return {};
+        for (auto step = on->steps.rbegin(); step != on->steps.rend(); ++step)
+            if (!step->suppressed &&
+                std::any_of(features.begin(), sketch, [&](const auto &one) { return one->id == step->id; }))
+                return step->id;
+    }
+    return {};
+}
+
 /** Where the sketch lies: a plane now, or the face of a body that is found when the step is computed. */
-void take_plane(Step &step, const core::Model &model, const core::Feature &drawing) {
+void take_plane(Step &step, const core::Model &model, const Plan &plan, const core::Feature &drawing) {
     const auto attachment = drawing.params.find("attachment");
     if (attachment == drawing.params.end()) {
         step.references["plane"] = json::write(core::attach::to_json(core::attach::origin_plane("top")));
@@ -142,6 +165,12 @@ void take_plane(Step &step, const core::Model &model, const core::Feature &drawi
         step.references["sketchFace"] = face->path;
         if (const auto *at = attachment->second.member("at"))
             step.references["sketchAt"] = json::write(*at);
+        // Found as the body was when the sketch was drawn, not as later steps left it (R-SKT-006 C1, #276).
+        if (auto after = last_before(plan, model, face->feature, drawing); !after.empty()) {
+            step.references["sketchAfter"] = after;
+            if (std::find(step.after.begin(), step.after.end(), after) == step.after.end())
+                step.after.push_back(std::move(after));
+        }
         return;
     }
     const auto now = core::attach::resolve(model, attachment->second);
@@ -181,9 +210,12 @@ std::shared_ptr<const core::Feature> drawing_of(Step &step, const core::Model &m
 
 void take_plane_as(Step &step, const core::Model &model, const Plan &plan, const core::Feature &drawing, const std::string &prefix) {
     Step alone{step.id, step.name, step.type, {}, {}};
-    take_plane(alone, model, drawing);
+    take_plane(alone, model, plan, drawing);
     if (alone.problem)
         refuse(step, alone.problem->error, alone.problem->reason);
+    for (auto &after : alone.after)
+        if (std::find(step.after.begin(), step.after.end(), after) == step.after.end())
+            step.after.push_back(std::move(after));
     for (const auto &[key, text] : alone.references)
         step.references[prefix + key] = text;
     if (const auto body = alone.references.find("sketchBody"); body != alone.references.end())
@@ -231,7 +263,7 @@ void read_extrude(Step &step, const core::Feature &feature, const core::Model &m
     if (!drawing)
         return;
     take_regions(step, feature, *drawing);
-    take_plane(step, model, *drawing);
+    take_plane(step, model, plan, *drawing);
     if (step.references["operation"] != "new_body")
         take_body(step, params, plan, part);
     if (const auto to = params.find("toFace"); to != params.end()) {

@@ -138,11 +138,27 @@ std::variant<kernel::FlatFace, std::string> resolve(const Model &model, const js
     return on_face(find_face(model, attachment), attachment.member("at"));
 }
 
+Model before_sketch(const Model &model, const Feature &sketch) {
+    auto cut = model;
+    for (auto &part : cut.parts)
+        for (std::size_t i = 0; i < part->features.size(); ++i) {
+            if (part->features[i]->id != sketch.id)
+                continue;
+            if (part->marker && *part->marker <= i)
+                return cut;
+            auto shorter = std::make_shared<Part>(*part);
+            shorter->marker = i;
+            part = std::move(shorter);
+            return cut;
+        }
+    return cut;
+}
+
 Place place_of(const Model &model, const Feature &sketch) {
     const auto attachment = sketch.params.find("attachment");
     if (attachment == sketch.params.end())
         return {{origin_plane("top"), 0, 0}, false};
-    const auto now = resolve(model, attachment->second);
+    const auto now = resolve(before_sketch(model, sketch), attachment->second);
     if (const auto *face = std::get_if<kernel::FlatFace>(&now))
         return {*face, false};
     const auto last = sketch.params.find("lastPlane");
