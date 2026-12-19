@@ -75,7 +75,9 @@ function with a version, the settings of its feature that are lengths (`sizes`, 
 faces, the body it goes onto and the bodies it `uses`) and where its step goes in the plan (`place`). A feature makes a step when its type is in the
 registry: `plan_of()` works out each of those lengths from its formula into the step's values in mm (when several cannot be, the step tells of the first) and hands the step to
 `place`; `own_body()` makes it a body of its own, `onto_body()` a step after those of the body it names, and the extrude's own place picks one of the two by its operation. The
-keys of the bodies a step uses are part of its key, so a cut is computed again when the tool body changes. `params::size_of()` reads the same `sizes`, so a parameter or an edit in place can give each of them, and
+keys of the bodies a step uses are part of its key, so a cut is computed again when the tool body changes. A step built from a sketch on a face finds that face on the body as the
+last step before the sketch left it (`Step::after`, `references["sketchAfter"]`): the run keeps every built step's shape and key for that, across bodies, so a second extrude of the
+same sketch lies where the first one does even when the first changed the face, and the key of that shape is part of the step's key (R-SKT-006 C1, #276). `params::size_of()` reads the same `sizes`, so a parameter or an edit in place can give each of them, and
 the extrude's commands take formulas for them (#224). To add a type, write the function and register it with its sizes and its place; neither `plan.cpp` nor `sizes.cpp`
 names a type. `eval_plan.every_type_states_its_sizes_and_where_its_step_goes` fails by the type's name when an entry has no `place`, or when its function reads a setting
 that `sizes` leaves out. It returns a `Solid`: the shape and [the names of its faces](naming.md#what-a-new-type-of-step-supplies).
