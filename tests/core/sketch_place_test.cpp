@@ -1,4 +1,4 @@
-// Where a sketch on a face lies when later steps change that face: R-SKT-006 TC-6 (#276).
+// Where a sketch on a face lies when later steps change or break that face: R-SKT-006 TC-6 (#276) and TC-7 (#277).
 #include "core/attach/attachment.h"
 #include "core/bodies.h"
 #include "core/commands.h"
@@ -77,4 +77,39 @@ TEST(sketch_place, stays_where_it_was_drawn_when_a_later_step_changes_its_face) 
     shelf.good(shelf.join(15));
     expect_near(shelf.place().face.plane.origin, {50, 30, 10});
     EXPECT_NEAR(shelf.body().volume, 100 * 60 * 10 + 10 * 10 * 15, 1e-3);
+}
+
+// R-SKT-006 TC-7. A later step that fails leaves the sketch on its face, not on the Top plane, and not lost.
+TEST(sketch_place, stays_on_its_face_when_a_later_step_fails) {
+    Shelf shelf;
+    shelf.good(shelf.join(25.4));
+    const auto whole = shelf.model(); // before anything failed
+    shelf.good(commands::make("edit_extrude", R"({"feature":"extrude-3","offset":500})"));
+    const auto made = core::shape(shelf.model(), "extrude-1");
+    ASSERT_TRUE(made);
+    ASSERT_FALSE(*made); // extrude-3 failed
+    const auto place = shelf.place();
+    EXPECT_FALSE(place.lost);
+    expect_near(place.face.plane.origin, {50, 30, 10});
+    EXPECT_FALSE(attach::feature_of(shelf.model(), "sketch-1")->params.contains("lastPlane"));
+
+    // The block grows to 12 mm while extrude-3 still fails: the sketch follows its face and is not marked lost.
+    shelf.good(commands::make("edit_extrude", R"({"feature":"extrude-1","distance":12})"));
+    ASSERT_FALSE(*core::shape(shelf.model(), "extrude-1"));
+    EXPECT_FALSE(shelf.place().lost);
+    expect_near(shelf.place().face.plane.origin, {50, 30, 12});
+    EXPECT_FALSE(attach::feature_of(shelf.model(), "sketch-1")->params.contains("lastPlane"));
+
+    // Both changes in one: the block changed and a later step failed. Settling does not put the sketch at a last plane.
+    auto settled = shelf.model();
+    attach::settle(whole, settled);
+    EXPECT_FALSE(attach::feature_of(settled, "sketch-1")->params.contains("lastPlane"));
+
+    // Opened again, as another HackCAD might have saved it, it is not marked lost either.
+    auto opened = std::get<Model>(core::read(core::write(shelf.model())));
+    attach::mark_lost(opened);
+    EXPECT_FALSE(attach::feature_of(opened, "sketch-1")->params.contains("lastPlane"));
+    const auto again = attach::place_of(opened, *attach::feature_of(opened, "sketch-1"));
+    EXPECT_FALSE(again.lost);
+    expect_near(again.face.plane.origin, {50, 30, 12});
 }

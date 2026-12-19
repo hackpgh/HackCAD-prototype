@@ -209,15 +209,17 @@ std::shared_ptr<const Feature> settled(const Model &before, const Model &after, 
     const bool is_new = face && !face->member("seen") && feature_of(before, sketch->id) != sketch;
     if (!is_new && !has_changed(before, after, source))
         return nullptr;
-    const auto found = face ? find_face(after, attachment->second) : Found{};
-    const auto now = face ? on_face(found, attachment->second.member("at")) : resolve(after, attachment->second);
+    // Each model as it stood before the sketch: a later step on the body neither moves nor loses its face (R-SKT-006 C1).
+    const auto now_cut = before_sketch(after, *sketch), then_cut = before_sketch(before, *sketch);
+    const auto found = face ? find_face(now_cut, attachment->second) : Found{};
+    const auto now = face ? on_face(found, attachment->second.member("at")) : resolve(now_cut, attachment->second);
     const bool lost = std::holds_alternative<std::string>(now), knew = sketch->params.contains("lastPlane");
     auto copy = std::make_shared<Feature>(*sketch);
     bool changed = false;
     if (lost && !knew) {
         // What it looked like is that of the model before, when nobody has noted it yet.
-        const auto there = face ? find_face(before, attachment->second) : Found{};
-        const auto was = face ? on_face(there, attachment->second.member("at")) : resolve(before, attachment->second);
+        const auto there = face ? find_face(then_cut, attachment->second) : Found{};
+        const auto was = face ? on_face(there, attachment->second.member("at")) : resolve(then_cut, attachment->second);
         if (const auto *last = std::get_if<kernel::FlatFace>(&was)) {
             copy->params.insert_or_assign("lastPlane", to_json(last->plane));
             if (face && !face->member("seen"))
@@ -275,9 +277,10 @@ void mark_lost(Model &model) {
             const auto attachment = sketch.params.find("attachment");
             if (sketch.type != "sketch" || attachment == sketch.params.end() || sketch.params.contains("lastPlane"))
                 continue;
-            if (!std::holds_alternative<std::string>(resolve(model, attachment->second)))
+            const auto cut = before_sketch(model, sketch);
+            if (!std::holds_alternative<std::string>(resolve(cut, attachment->second)))
                 continue;
-            const auto found = attachment->second.member("face") ? find_face(model, attachment->second) : Found{};
+            const auto found = attachment->second.member("face") ? find_face(cut, attachment->second) : Found{};
             auto copy = std::make_shared<Feature>(sketch);
             copy->params.emplace("lastPlane", to_json(plane_then(found, attachment->second).value_or(origin_plane("top"))));
             if (!part)
