@@ -2,16 +2,16 @@
 id: SCR-SHELL-06
 title: View controls
 status: active
-version: 0.11.0
-rev: 10
+version: 0.14.0
+rev: 11
 maturity: draft
 area: SHELL
-serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 E11 E12 E13 S1 S2 S4 S5 S6 S7 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 I14 I15 A3 A4), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
-satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-1.AC13, F-VIEW-1.AC14, F-VIEW-1.AC15, F-VIEW-2.AC2, F-VIEW-6.AC3]
+serves: [F-VIEW-1 (E1 E2 E4 E5 E7 E8 E9 E10 E11 E12 E13 S1 S2 S4 S5 S6 S7 I2 I3 I4 I5 I8 I9 I10 I11 I12 I13 I14 I15 I16 A3 A4), F-VIEW-2 (E3 I6), F-VIEW-6 (E6)]
+satisfies: [F-VIEW-1.AC1, F-VIEW-1.AC2, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC6, F-VIEW-1.AC7, F-VIEW-1.AC8, F-VIEW-1.AC13, F-VIEW-1.AC14, F-VIEW-1.AC15, F-VIEW-1.AC16, F-VIEW-2.AC2, F-VIEW-6.AC3]
 over: SCR-SHELL-02
-source: [SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34, SRC-35, SRC-36, SRC-38]
-hash: 98fda2af35a1
-pins: [definition@0.8.1, design@0.13.4]
+source: [SRC-41, SRC-16#p5, SRC-16#p34, SRC-16#p35, SRC-15#p18, SRC-15#p25, SRC-15#p30, SRC-20#p13, SRC-26#p16, SRC-34, SRC-35, SRC-36, SRC-38]
+hash: e15207fcca8f
+pins: [definition@0.9.0]
 refs: [DLG-SHELL-03]
 ---
 
@@ -22,8 +22,8 @@ E4: View label "Bottom (flipped on X)" | the camera | top centre of the viewport
 E5: Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, small letters without a box, only in the bottom view
 E7: Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others
 E8: Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip "Show axes: drag them to turn the model freely" or "Show view cube: click a side to look at it"; one of E1 and E7 shows at a time; the choice follows the member to every project
-E9: Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Control + scroll)"
-E10: Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view (Option + scroll)", with Alt on Windows and Linux
+E9: Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Option + drag, Control + scroll)", with Alt and Ctrl on Windows and Linux
+E10: Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view, also over the model; clicks select nothing (Option + scroll)", with Alt on Windows and Linux
 E11: Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on
 E12: Ground grid | the camera and the project's units | on the Top plane (XY) behind the bodies, 1 px lines in the grid colour, the lines through the origin in the axis red (X) and green (Y) at half strength; the step is the smallest of the project's unit steps that keeps lines at least 20 px apart where the view looks at the plane, as the sketch grid does; it fades out over the outer quarter of its extent and while the view looks within 10° of along the plane
 E13: View menu item "Show grid" | the member's setting | checked at first; no button in the viewport
@@ -39,17 +39,18 @@ I1: entry: always visible in the viewport
 I2: middle-drag orbits, Shift+middle-drag pans; "Navigation" in DLG-SHELL-03 offers Fusion style instead, where middle-drag pans and Shift+middle-drag orbits
 I3: 1 front, 2 top, 3 right, 4 isometric, 5 back, 6 bottom, 7 left
 I4: O switches perspective and orthographic; in a sketch O is the Offset tool
-I5: hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; dragging left to right selects what is inside the box, and right to left also what it crosses
+I5: hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; Shift + drag draws the selection box (I16): left to right it selects what is inside the box, right to left also what it crosses, replacing the selection; the box gesture is provisional, to be decided again with testers (SRC-41)
 I6: choosing a display mode or look keeps the camera and the selection
 I7: Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, or the whole model when nothing is selected; the menu also lists the seven views and "Perspective"
-I8: scrolling, the same in both styles: a plain wheel or a two-finger drag zooms at the pointer; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
-I9: Option (Alt) + left-drag acts as the middle button: it orbits in SketchUp style and pans in Fusion style, and with Shift as well it does the other; Option + left click without a drag selects as a plain click does
+I8: scrolling, the same in both styles: a plain wheel notch up or down, or a two-finger drag that begins mostly up or down, zooms at the pointer; a two-finger drag that begins mostly sideways pans, following the fingers in both directions until it and its momentum end, and a sideways wheel notch (a tilt wheel, or Shift + wheel on macOS) pans sideways; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
+I9: Option (Alt) + left-drag pans, in both styles, keeping the point under the pointer under it; Option + left click without a drag selects as a plain click does
 I10: dragging E7 turns the model freely like a ball in the hand, about the point in the middle of the view: any direction, the horizon may tilt and the model may turn over (S5); along the ring only the horizon tilts; a drag that begins on a ball turns the model too, once the pointer has moved 4 px, so a shaking hand still clicks (I11)
 I11: clicking a ball of E7 turns to the view from that side, upright, as the cube faces do: X right, −X left, −Y front, Y back, Z top, −Z bottom
 I12: clicking E8 swaps E1 and E7; the choice is saved for the member at once
 I13: clicking E9 or E10 turns its mode on and the other off (S6); clicking it again, Esc, or starting a tool ends it
 I14: resting the pointer on a button of E11, or reaching it with Tab, shows its tooltip: what it does and its key or gesture; a key that means something else at the moment, as O in a sketch, is left out
 I15: View ▸ Show grid turns E12 off and on at once; the choice is saved for the member and holds in every project they open
+I16: a left drag with no key held turns the view as the orbit of I2 does, in both styles, once the pointer has moved the system's drag distance; a press that moves less is a click (I5); it starts wherever the pointer is, over the model or empty space, except on what takes the press first: the corner widget and E11, a tool's handle, and in an open sketch its shapes, which a drag moves; with nothing selected and no tool on, the hint bar says "Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box", with Alt on Windows and Linux
 A1: arrow keys step through the faces and edges of the hovered body, and each is announced, such as "Top face of Extrude 1"
 A2: the direction is announced after a standard view, such as "Top view"
 A3: each ball of E7 is a button announced with its view, such as "X: Right view"; E8, E9 and E10 come after E1 or E7 in the tab order and are announced with their names and whether E9 or E10 is on

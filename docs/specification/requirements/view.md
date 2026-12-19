@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.14.6
+spec_version: 0.18.0
 status: draft
-updated: 2026-12-18
+updated: 2026-12-19
 page_id: REQ.VIEW
 ---
 
@@ -34,6 +34,8 @@ A two-finger drag goes on by itself after the fingers lift. C14 keeps it from ch
 
 Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p35); the order of keys 5 to 7; the 0.3 seconds; 15° and a tenth of the height per wheel notch. The scroll mapping is the developer's (SRC-34). Support for a 3D mouse is also an open question and is not included.
 
+**Drag to orbit (SRC-41).** After testing, a plain left drag orbits, Option (Alt) + left drag pans, and the selection box moves to Shift + left drag (R-VIEW-003.C6); on a trackpad a two-finger drag that begins sideways pans, one that begins up or down zooms, and a mouse wheel's sideways notch pans. Option + left drag no longer copies the middle button: it pans in both styles, so Option + Shift + drag has no meaning of its own. The box gesture is provisional: the developer will decide again with testers' feedback.
+
 **Rationale.** Members arrive from both SketchUp and Fusion, and navigation is the first thing that feels wrong. Scrolling means zooming in nearly every application, and many laptops and mice have no middle button (SRC-34).
 
 **Verification.** Qt Test with simulated input, reading the camera.
@@ -49,6 +51,8 @@ Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p
 **Rationale.** Every tool starts with a selection, so members must see what they are about to pick (SRC-16#p1).
 
 **Verification.** Qt Test with simulated pointer moves.
+
+**The box moves to Shift + drag (SRC-41).** A plain left drag now orbits (R-VIEW-002.C16), so the selection box is drawn with Shift held. It replaces the selection, as the plain box did, rather than adding to it; a selected sketch is kept by a box that holds no part (R-SKT-047.C8). The developer chose to try this gesture and decide further with testers' feedback.
 
 ---
 
@@ -242,6 +246,7 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.18.0 | 2026-12-19 | SRC-41 (#269): rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038 C6 TC-2); polygon keeps sides and width (R-SKT-052); fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways two-finger drag and wheel pan, hint (R-VIEW-002 C3 C10 C12 C13 C16-C18, TC-2 TC-5 TC-6 TC-8 TC-9); Shift+drag box, provisional (R-VIEW-003 C6 TC-3, R-SKT-047 C8 TC-9) |
 | 0.14.6 | 2026-12-18 | as built (#242): the grid square is about the nearest crossing, rounded up to whole steps, and fades in four bands; the axis lines fade with it; the tests are named |
 | 0.14.2 | 2026-12-18 | as built (#144): TC-5 measures the rim of a cut 8 mm hole and deletes the cut, as HackCAD has no fillet yet; the test is named |
 | 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
@@ -256,6 +261,7 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 | 0.7.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): scroll and two-finger drag zoom, Option (Alt) orbits, Control pans (C3, C10, C11); Option (Alt) + left drag as the middle button (C12); Navigation page lists the gestures (C13); TC-2 changed, TC-5 and TC-6 added |
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.14.6 | 2026-12-18 | as built (#242): the grid square is about the nearest crossing, rounded up to whole steps, and fades in four bands; the axis lines fade with it; the tests are named |
 | 0.14.2 | 2026-12-18 | as built (#144): TC-5 measures the rim of a cut 8 mm hole and deletes the cut, as HackCAD has no fillet yet; the test is named |
 | 0.10.12 | 2026-12-16 | as built (#36): the bottom view has the front at its upper side, dotted outlines and dashed pockets, and no ghosts of an outdated model |
 | 0.10.1 | 2026-12-15 | audit (#168): items brought in line with what is built; R-VIEW-015 gains C11 (size of the row, F-VIEW-1.AC13) and TC-3, R-SKT-012 TC-8 for C8 |

@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.17.2
+spec_version: 0.18.0
 status: draft
 updated: 2026-12-19
 page_id: REQ.SKT
@@ -1141,10 +1141,35 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 - TC-2 (Qt Test): The plane buttons.
 - TC-3 (Qt Test): The planes reach around the model.
 
+---
+
+### R-SKT-052 — A polygon keeps its number of sides and width
+
+**Requires:** R-SKT-009, R-SKT-017, R-APP-029
+
+**Requirement.** A polygon remembers that it is one. Selecting it in an open sketch shows its number of sides and width in the panel, and changing the count redraws it in place as one undo step; rules on sides that are gone go with them, and the panel says how many.
+
+**Rationale.** Testers found the number of sides hard to set while drawing and could not change it afterwards without drawing again (SRC-41). Until now the core made a polygon from a construction circle, lines and rules, and kept no count (Draft::polygon), so C1 adds a record of it. C9 lets polygons in existing projects be found from their shape.
+
+**Verification.** Qt Test on an open sketch, reading the entities and rules of the core.
+
+---
+
+### R-SKT-053 — The value fields show that they take typing
+
+**Requires:** R-SKT-008, R-SKT-009
+
+**Requirement.** The fields beside the pointer look like fields and a line under them says how to use them, until the member has used them on three shapes. A polygon's number of sides steps with Up and Down or small − and + buttons, so no typing is needed.
+
+**Rationale.** Testers did not see that the fields took typing (SRC-41). Like the other newcomer aids the line is on at first and goes away by itself once the member has shown they know; Reset hints brings it back.
+
+**Verification.** Qt Test with the Polygon and Rectangle tools, reading the fields and the profile.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.18.0 | 2026-12-19 | SRC-41 (#269): rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038 C6 TC-2); polygon keeps sides and width (R-SKT-052); fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways two-finger drag and wheel pan, hint (R-VIEW-002 C3 C10 C12 C13 C16-C18, TC-2 TC-5 TC-6 TC-8 TC-9); Shift+drag box, provisional (R-VIEW-003 C6 TC-3, R-SKT-047 C8 TC-9); SRC-41 (#269): keep TC-2 (filters), the rename test is TC-5; TC-4 opens with Enter; New R-SKT-053: The value fields show that they take typing; New R-SKT-052: A polygon keeps its number of sides and width |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.17.0 | 2026-12-18 | as built (#256): leaving a sketch by Finish sketch, Esc or another workspace selects that sketch alone, marked in both lists and drawn in place; listing the sketches again does not change the selection (C13); TC-10 |
@@ -1179,6 +1204,7 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.17.0 | 2026-12-18 | as built (#256): leaving a sketch by Finish sketch, Esc or another workspace selects that sketch alone, marked in both lists and drawn in place; listing the sketches again does not change the selection (C13); TC-10 |
 | 0.15.1 | 2026-12-18 | as built (#251): a box drag that encloses or crosses no part of a body keeps a selected sketch, within its drawing or beside it; a box that holds parts selects them (C8); TC-9 |

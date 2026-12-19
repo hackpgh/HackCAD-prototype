@@ -82,6 +82,8 @@ R-APP-024 | requirements | active | 0.2.0 r0 | REQ.APP | Speed on the hardware f
 R-APP-025 | requirements | active | 0.2.0 r0 | REQ.APP | Everything from the keyboard, announced to screen readers
 R-APP-026 | requirements | active | 0.12.5 r3 | REQ.APP | Scale, themes, contrast and motion
 R-APP-027 | requirements | active | 0.2.0 r0 | REQ.APP | All wording can be translated
+R-APP-028 | requirements | active | 0.18.0 r0 | REQ.APP | Rename a part, a sketch or a step in place
+R-APP-029 | requirements | active | 0.18.0 r0 | REQ.APP | A Name field in Properties
 R-APP-901 | requirements | active | 0.3.1 r1 | REQ.APP | One build description with pinned libraries
 R-APP-902 | requirements | active | 0.2.0 r0 | REQ.APP | Core tests run with GoogleTest
 R-APP-903 | requirements | active | 0.3.1 r1 | REQ.APP | Libraries are evaluated, recorded and licence-checked
@@ -368,7 +370,7 @@ R-SKT-034 | requirements | active | 0.10.36 r1 | REQ.SKT | Corner groups: one va
 R-SKT-035 | requirements | active | 0.10.36 r1 | REQ.SKT | The Corners panel and the corner badges
 R-SKT-036 | requirements | active | 0.10.36 r1 | REQ.SKT | A corner that is too large names the largest that fits
 R-SKT-037 | requirements | active | 0.17.2 r2 | REQ.SKT | Pick a part's named features to project
-R-SKT-038 | requirements | active | 0.2.0 r0 | REQ.SKT | The Sketches panel lists every sketch
+R-SKT-038 | requirements | active | 0.18.0 r2 | REQ.SKT | The Sketches panel lists every sketch
 R-SKT-039 | requirements | active | 0.2.0 r0 | REQ.SKT | Use a sketch again as an independent copy
 R-SKT-040 | requirements | active | 0.2.0 r0 | REQ.SKT | Add to this sketch, or show as reference: always asked
 R-SKT-041 | requirements | active | 0.2.0 r0 | REQ.SKT | Reference overlays line up but never join in
@@ -377,11 +379,13 @@ R-SKT-043 | requirements | active | 0.2.0 r0 | REQ.SKT | Linked sketches follow 
 R-SKT-044 | requirements | active | 0.2.0 r0 | REQ.SKT | Links cannot loop, and shared sketches are not deleted by accident
 R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch shapes both sides of a join
 R-SKT-046 | requirements | active | 0.12.7 r2 | REQ.SKT | Marks and size labels give way where the sketch is too small to read
-R-SKT-047 | requirements | active | 0.17.0 r7 | REQ.SKT | A selected sketch is drawn in place in the 3D view
+R-SKT-047 | requirements | active | 0.18.0 r8 | REQ.SKT | A selected sketch is drawn in place in the 3D view
 R-SKT-048 | requirements | active | 0.12.1 r1 | REQ.SKT | Bodies can be hidden while a sketch is open
 R-SKT-049 | requirements | active | 0.14.7 r1 | REQ.SKT | The Dimension tool never places a size twice
 R-SKT-050 | requirements | active | 0.13.0 r0 | REQ.SKT | A hovered rule stands out from the rest of the sketch
 R-SKT-051 | requirements | active | 0.13.0 r0 | REQ.SKT | Sketch on an origin plane without selecting one first
+R-SKT-052 | requirements | active | 0.18.0 r0 | REQ.SKT | A polygon keeps its number of sides and width
+R-SKT-053 | requirements | active | 0.18.0 r0 | REQ.SKT | The value fields show that they take typing
 R-TYPE-001 | requirements | active | 0.13.0 r2 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
@@ -400,8 +404,8 @@ R-TYPE-015 | requirements | active | 0.17.2 r3 | REQ.TYPE | Shrink groups of the
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-TYPE-017 | requirements | active | 0.14.9 r3 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
-R-VIEW-002 | requirements | active | 0.9.0 r5 | REQ.VIEW | Move the camera
-R-VIEW-003 | requirements | active | 0.4.3 r1 | REQ.VIEW | Highlight and select
+R-VIEW-002 | requirements | active | 0.18.0 r6 | REQ.VIEW | Move the camera
+R-VIEW-003 | requirements | active | 0.18.0 r2 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.10.12 r1 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | 0.2.0 r0 | REQ.VIEW | Status block
 R-VIEW-006 | requirements | active | 0.2.0 r0 | REQ.VIEW | Section view in the viewport

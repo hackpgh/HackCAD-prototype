@@ -119,7 +119,7 @@
 |---|---|---|---|---|
 | All personas | — | — | [SCR-SHELL-06](#scr-shell-06), [SCR-SHELL-07](#scr-shell-07) | [FL-SHELL-04](#fl-shell-04) |
 
-**Serves.** [F-VIEW-1](../definition/features/view.md#f-view-1-3d-viewport-view-cube-standard-views), [F-VIEW-2](../definition/features/view.md#f-view-2-display-modes), [F-VIEW-3](../definition/features/view.md#f-view-3-section-view) · **Satisfies.** F-VIEW-1.AC1, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC7, F-VIEW-2.AC1, F-VIEW-3.AC2
+**Serves.** [F-VIEW-1](../definition/features/view.md#f-view-1-3d-viewport-view-cube-standard-views), [F-VIEW-2](../definition/features/view.md#f-view-2-display-modes), [F-VIEW-3](../definition/features/view.md#f-view-3-section-view) · **Satisfies.** F-VIEW-1.AC1, F-VIEW-1.AC3, F-VIEW-1.AC5, F-VIEW-1.AC7, F-VIEW-1.AC16, F-VIEW-2.AC1, F-VIEW-3.AC2
 
 **Goal.** See and select the right place, outside, underneath or inside.
 
@@ -142,7 +142,7 @@
 - **4a** the plane misses the model → the panel says so and the model stays whole
 - **4b** the picked face is curved → the panel asks for a flat one
 - **1a** the part has features on many sides → the member shows the axis widget with the switch under the cube, drags it to turn the part over or tilt it, and clicks an axis ball to go back to an upright view (SCR-SHELL-06.I10, SCR-SHELL-06.I11)
-- **1b** no middle button, such as on a trackpad → the member scrolls with Option (Alt) to orbit and with Control to pan, drags with Option (Alt), or turns on "Orbit" or "Pan" and drags (SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I13)
+- **1b** no middle button, such as on a trackpad → the member drags to orbit and drags with Option (Alt) to pan, moves two fingers sideways to pan and up or down to zoom, scrolls with Option (Alt) to orbit, or turns on "Orbit" or "Pan" and drags (SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I13, SCR-SHELL-06.I16)
 - **5a** the grid on the ground plane is in the way → View ▸ Show grid turns it off (SCR-SHELL-06.E13, SCR-SHELL-06.I15); its step in the project's units shows in the status bar (SCR-SHELL-04.E2).
 
 **Postconditions and record.** The wanted geometry is selected or has been inspected; the model and its history are unchanged.
@@ -896,7 +896,7 @@ HStack(alignment: .top, spacing: 16) {
 | Element | Content source | Behaviour |
 |---|---|---|
 | Page "Appearance": "Theme" (System, Light, Dark, High contrast), "Interface scale" (100 % to 200 % in steps of 25 %), "Language" | the member's settings | a change shows at once |
-| Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings | a picture shows the mouse buttons for each; below them, a table "Scroll and trackpad" lists what plain scrolling, Option (Alt) + scrolling, Control + scrolling, a pinch and Option (Alt) + left drag do (SCR-SHELL-06.I8, SCR-SHELL-06.I9), the same in both styles; on macOS a last line says "If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in System Settings › Accessibility › Zoom, or pan with the Pan button." |
+| Page "Navigation": "SketchUp style" / "Fusion style" | the member's settings | a picture shows the mouse buttons for each; below them, a table "Mouse and trackpad" lists, the same in both styles, what a left drag (Orbit), Option (Alt) + left drag (Pan), Shift + left drag (Select with a box), scrolling up and down (Zoom at the pointer), scrolling sideways (Pan), Option (Alt) + scrolling (Orbit), Control + scrolling (Pan) and a pinch (Zoom at the pointer) do (SCR-SHELL-06.I5, SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I16); on macOS a last line says "If macOS Zoom is set to use Control with scrolling, macOS takes that gesture first. Change it in System Settings › Accessibility › Zoom, or pan with the Pan button." |
 | Page "Learning": "Guided mode" switch, "Show pictures on the toolbar" switch, "Reset hints" button | the member's settings | — |
 | Page "Files": "Space folder", "Member profile folder" with "Choose…" | the computer's settings | where shared profiles, libraries and member settings live |
 | Page "Tester reports" | DLG-HELP-02 | — |
@@ -1465,6 +1465,8 @@ If macOS Accessibility zoom is set to use Control with scroll (it is off by defa
 
 **The ground grid (SRC-38).** A grid on the Top plane gives a newcomer the size of things at a glance; the status bar names its step, so a square reads as an inch or ten millimetres. It is on at first, like the other newcomer aids, and is turned off in the View menu rather than with another button in the view, which keeps the controls inside the view few and small. Its lines are thin and fade at the edge and when the view looks along the ground, so it never competes with the model.
 
+**Drag to orbit (SRC-41).** After testing, the developer found Option + drag as orbit backwards: members expect a plain drag on the view to turn it, and Option + drag to move it, as in other 3D tools, and a sideways two-finger drag on a trackpad to move the view while up and down zooms. A plain left drag now orbits, Option (Alt) + drag pans in both styles, and the selection box, which a plain drag drew before, moves to Shift + drag. The developer chose to try this and decide further with testers, so the box gesture is provisional. A two-finger drag is one or the other by the way it begins, mostly up and down or mostly sideways, so a slightly slanted zoom does not drift. The middle button, the Fusion style setting and scrolling with keys are unchanged.
+
 **Mockup.**
 
 ```mockitdown
@@ -1561,8 +1563,8 @@ ZStack(alignment: .topLeading) {
 | Front/back marker | the model's front direction | "FRONT" and "BACK" at the matching edges of the part, small letters without a box, only in the bottom view |
 | Axis widget: a ring about 80 px across with balls on the axes, X red, Y green and Z blue, larger and lettered on the positive ends, smaller and paler on the negative ends | the camera, including any tilt | in place of E1 when the member chose it; turns with the model, the balls nearer the member drawn over the others |
 | Corner widget switch, showing the other widget's picture | the member's setting | first in E11; tooltip "Show axes: drag them to turn the model freely" or "Show view cube: click a side to look at it"; one of E1 and E7 shows at a time; the choice follows the member to every project |
-| Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Control + scroll)" |
-| Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view (Option + scroll)", with Alt on Windows and Linux |
+| Pan button, a hand | the navigation mode | second in E11; checked while on; tooltip "Pan: drag to move the view (Option + drag, Control + scroll)", with Alt and Ctrl on Windows and Linux |
+| Orbit button, turning arrows | the navigation mode | third in E11; checked while on; tooltip "Orbit: drag to turn the view, also over the model; clicks select nothing (Option + scroll)", with Alt on Windows and Linux |
 | Icon row: E8, E9, E10 and E2 side by side in one row, pictures without words | - | directly under E1 or E7 and centred on it; each button 24 × 24 px at 100 % (larger with the interface scale); no frame or background until it is pointed at, focused or on |
 | Ground grid | the camera and the project's units | on the Top plane (XY) behind the bodies, 1 px lines in the grid colour, the lines through the origin in the axis red (X) and green (Y) at half strength; the step is the smallest of the project's unit steps that keeps lines at least 20 px apart where the view looks at the plane, as the sketch grid does; it fades out over the outer quarter of its extent and while the view looks within 10° of along the plane |
 | View menu item "Show grid" | the member's setting | checked at first; no button in the viewport |
@@ -1576,17 +1578,18 @@ ZStack(alignment: .topLeading) {
 - middle-drag orbits, Shift+middle-drag pans; "Navigation" in DLG-SHELL-03 offers Fusion style instead, where middle-drag pans and Shift+middle-drag orbits
 - 1 front, 2 top, 3 right, 4 isometric, 5 back, 6 bottom, 7 left
 - O switches perspective and orthographic; in a sketch O is the Offset tool
-- hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; dragging left to right selects what is inside the box, and right to left also what it crosses
+- hovering highlights in light blue with a thin outline; a click selects with a blue, thicker outline; Shift adds; double-click takes the tangent chain or the whole body; Shift + drag draws the selection box (I16): left to right it selects what is inside the box, right to left also what it crosses, replacing the selection; the box gesture is provisional, to be decided again with testers (SRC-41)
 - choosing a display mode or look keeps the camera and the selection
 - Shift+Z, or "Zoom to fit" in the "View" menu → frames the selection, or the whole model when nothing is selected; the menu also lists the seven views and "Perspective"
-- scrolling, the same in both styles: a plain wheel or a two-finger drag zooms at the pointer; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
-- Option (Alt) + left-drag acts as the middle button: it orbits in SketchUp style and pans in Fusion style, and with Shift as well it does the other; Option + left click without a drag selects as a plain click does
+- scrolling, the same in both styles: a plain wheel notch up or down, or a two-finger drag that begins mostly up or down, zooms at the pointer; a two-finger drag that begins mostly sideways pans, following the fingers in both directions until it and its momentum end, and a sideways wheel notch (a tilt wheel, or Shift + wheel on macOS) pans sideways; with Option (Alt on Windows and Linux) held it orbits, keeping the model upright; with Control held it pans; a pinch zooms at the pointer
+- Option (Alt) + left-drag pans, in both styles, keeping the point under the pointer under it; Option + left click without a drag selects as a plain click does
 - dragging E7 turns the model freely like a ball in the hand, about the point in the middle of the view: any direction, the horizon may tilt and the model may turn over (S5); along the ring only the horizon tilts; a drag that begins on a ball turns the model too, once the pointer has moved 4 px, so a shaking hand still clicks (I11)
 - clicking a ball of E7 turns to the view from that side, upright, as the cube faces do: X right, −X left, −Y front, Y back, Z top, −Z bottom
 - clicking E8 swaps E1 and E7; the choice is saved for the member at once
 - clicking E9 or E10 turns its mode on and the other off (S6); clicking it again, Esc, or starting a tool ends it
 - resting the pointer on a button of E11, or reaching it with Tab, shows its tooltip: what it does and its key or gesture; a key that means something else at the moment, as O in a sketch, is left out
 - View ▸ Show grid turns E12 off and on at once; the choice is saved for the member and holds in every project they open
+- a left drag with no key held turns the view as the orbit of I2 does, in both styles, once the pointer has moved the system's drag distance; a press that moves less is a click (I5); it starts wherever the pointer is, over the model or empty space, except on what takes the press first: the corner widget and E11, a tool's handle, and in an open sketch its shapes, which a drag moves; with nothing selected and no tool on, the hint bar says "Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box", with Alt on Windows and Linux
 
 ### SCR-SHELL-07 Section view panel { #scr-shell-07 }
 

@@ -6,6 +6,8 @@ A two-finger drag goes on by itself after the fingers lift. C14 keeps it from ch
 
 Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p35); the order of keys 5 to 7; the 0.3 seconds; 15° and a tenth of the height per wheel notch. The scroll mapping is the developer's (SRC-34). Support for a 3D mouse is also an open question and is not included.
 
+**Drag to orbit (SRC-41).** After testing, a plain left drag orbits, Option (Alt) + left drag pans, and the selection box moves to Shift + left drag (R-VIEW-003.C6); on a trackpad a two-finger drag that begins sideways pans, one that begins up or down zooms, and a mouse wheel's sideways notch pans. Option + left drag no longer copies the middle button: it pans in both styles, so Option + Shift + drag has no meaning of its own. The box gesture is provisional: the developer will decide again with testers' feedback.
+
 **Rationale.** Members arrive from both SketchUp and Fusion, and navigation is the first thing that feels wrong. Scrolling means zooming in nearly every application, and many laptops and mice have no middle button (SRC-34).
 
 **Verification.** Qt Test with simulated input, reading the camera.

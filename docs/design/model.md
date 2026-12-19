@@ -453,6 +453,45 @@
 
 **UX requirements.** _To link._ · **Sources.** _To cite._
 
+### UC-MODEL-13 Name a sketch or a part { #uc-model-13 }
+
+| Primary persona | Other actors | Release | Screens | Flow |
+|---|---|---|---|---|
+| All personas | — | — | [SCR-MODEL-01](#scr-model-01), [SCR-SKETCH-06](sketch.md#scr-sketch-06), [SCR-SKETCH-02](sketch.md#scr-sketch-02), [SCR-MODEL-02](#scr-model-02) | — |
+
+**Serves.** [F-APP-6](../definition/features/app.md#f-app-6-names-for-parts-sketches-and-steps) · **Satisfies.** F-APP-6.AC1, F-APP-6.AC2, F-APP-6.AC3, F-APP-6.AC4, F-APP-6.AC5, F-APP-6.AC6
+
+**Goal.** Call a sketch or a part by what it is, such as "Hinge holes" or "Lid", and find it again by that name.
+
+**Preconditions.**
+
+1. The project has a part or a sketch, with the name HackCAD gave it ("Part 1", "Sketch 4").
+
+**Trigger.** The member double-clicks the name of the sketch or part in the model tree or the Sketches tab (SCR-MODEL-01.E1, SCR-SKETCH-06.E3).
+
+**Main success scenario.**
+
+1. The name turns into a field with the whole name selected (SCR-MODEL-01.I6).
+2. The member types the new name and presses Enter; the field closes and the row shows the new name.
+3. The new name stands at once in the Sketches tab, the history bar (SCR-MODEL-02.E1), the sketch's label in the 3D view (SCR-MODEL-01.E7) and the Name field of Properties.
+
+**Alternatives and exceptions.**
+
+- **2a** the name is empty, or another part (for a part) or another sketch or step of the project already has it → the field stays open with the reason under it, such as "Another sketch is called Hinge holes", and Enter does nothing until it is changed; Esc keeps the old name.
+- **2b** the member presses Esc or clicks elsewhere → the old name stays.
+- T1 — the member clicks the part's arrow instead → the part opens or closes as before, and no field appears.
+- T1 — the sketch is open, or selected → the member types the name into the Name field at the top of Properties, above its constraints (SCR-SKETCH-02.E7), and Enter or leaving the field keeps it.
+- **3a** the member undoes → the old name comes back everywhere in one step.
+- T1 — the member wants to edit the sketch, not rename it → Enter on its row, or Edit sketch in the row's right-click menu, opens it (SCR-MODEL-01.I4).
+
+**Postconditions and record.** The sketch or part has the member's name everywhere it is named; the rename is one undo step.
+
+**Gate.** _None, or: who decides, the evidence required first, what is recorded._
+
+**Without the app.** _The equivalent `sio` command, skill or agent._
+
+**UX requirements.** _To link._ · **Sources.** _To cite._
+
 ## Flows
 
 ### FL-MODEL-01 Select, preview, commit { #fl-model-01 }
@@ -736,7 +775,7 @@ WindowWithStates(title: "parts-tray — HackCAD") window: {
 
 ### SCR-MODEL-01 Model workspace { #scr-model-01 }
 
-**Kind:** — · **Use cases:** [UC-MODEL-02](#uc-model-02) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-MODEL-02](#uc-model-02), [UC-MODEL-13](#uc-model-13) · **Status:** draft
 
 **Purpose.**
 
@@ -749,6 +788,8 @@ A sketch is flat and has no body, so nothing in the view used to show where it i
 The drawn sketch answers the pointer (I5, SRC-38): a click on it used to fall through to the empty space behind and deselect it, which confused the developer. It takes only its own lines, fills and label, and the rest of its plane only where no body is, so the faces of the model can still be picked around and in front of it. A click or a box on empty space no longer ends the selection either (SRC-40): the developer found losing the sketch on a stray click confusing and expected it to happen often. Only Esc, picking something else, Shift+click on it or the lists let it go.
 
 Leaving a sketch selects it again (#256): the developer finished a sketch and found the first sketch of the list selected instead of the one just edited, so the view showed the wrong sketch in place. The sketch just left is the one the member is thinking of, so it is the one marked in both lists and drawn.
+
+**Renaming in place (SRC-41).** A double-click on a name in the model tree or the Sketches tab renames it, as testers expected; the arrow still opens and closes a part with one click, and a sketch is opened from the lists with Enter or Edit sketch in the row's menu. The Properties panel has a Name field for the selected part, sketch or step.
 
 **Mockup.**
 
@@ -831,6 +872,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - a step failed: E5; the tree marks the part and the step with a warning triangle, and the steps that wait for it with a dashed circle; the tooltips give the reason.
 - a step was matched by likeness: no banner; the tree marks the part with an amber exclamation circle and the status bar says "1 step to check", which opens DLG-MODEL-01; while another step has failed it is not said.
 - a sketch selected: a sketch row in E1 or a card in the Sketches tab is selected → E7 shows; the camera does not move.
+- renaming: a name field over the row of E1 or the Sketches tab, the whole name selected → while the name is empty, or another part (for a part) or another sketch or step of the project has it, a line under the field says why, such as "A name can't be empty" or "Another sketch is called Hinge holes", and Enter keeps the field open
 
 **Elements.**
 
@@ -838,12 +880,12 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide. |
-| Body row menu | right-click a body | Rename, Hide, Make a copy, Combine…, Split…, Delete. |
+| Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide; a part row has the usual arrow that opens and closes it on a single click; a double-click on a row's name renames it in place (I6). |
+| Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Edit sketch, Rename (F2), Delete; for a part or a body: Rename (F2), Hide, Make a copy, Combine…, Split…, Delete; for a step: Edit, Rename (F2), Delete; an entry that cannot be used yet is greyed. |
 | Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own tools. |
 | Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds. |
 | Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | "Showing the last good model · Shell 1 needs attention", under it the reason and what to do, with Fix; for several failed steps "Shell 1 and 2 more need attention"; without a last good model only "Shell 1 needs attention". |
-| Properties panel | the active tool or the selected step | fields, then OK and Cancel. |
+| Properties panel | the active tool, or the selected part, sketch or step | for the active tool its fields, then OK and Cancel; for one selected part, sketch or step a "Name" field at the top, which renames it as I6 does when Enter is pressed or the field is left, and Esc puts the old name back; with several selected the field is not shown. |
 | Sketch in place | the selected sketch, while no sketch is open | its plane as a rectangle in the plane colour, filled at 12 % with a 1 px border, reaching beyond the sketch's shapes by 15 % of their larger side on every side (an empty sketch: the size of the origin planes, about its origin); its shapes in the accent colour, closed regions lightly filled; at its origin a red X and a green Y arrow and a blue arrow along its normal, on the side a positive extrude goes, each 40 px long; under the rectangle's corner nearest the bottom of the screen (above it where there is no room), centred, the label in the small font on a rounded box of the background colour, such as "Sketch 1 · on Side 1 of Extrude 1", in the words the core gives the face; what a body hides of it is drawn dashed at half strength. |
 
 </div>
@@ -853,12 +895,13 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 - entry: the Model tab, or Ctrl/Cmd+1.
 - selecting a face, a body or a step selects it everywhere: tree, viewport and History bar.
 - Fix in E5 opens DLG-MODEL-01 for the first failed step.
-- a click on a sketch row of E1 or a sketch card of the Sketches tab selects that sketch (S5), and Shift+click adds another or takes a selected one out again, each with its own E7, in the model tree or the Sketches tab; at most two selected sketches are drawn at a time, a third is left out; it ends only on Esc, on another selection (a click on a part, or a box that encloses or crosses one), on Shift+click on it, or from E1 and the Sketches tab; a click or a box on empty space or on anything that is not a part keeps it, including a click or a box on E7 itself (I5); a double-click opens the sketch, which ends it; leaving a sketch (Finish sketch, Esc, another workspace) selects that sketch again, so it is marked in E1 and the Sketches tab and drawn as E7.
+- a click on a sketch row of E1 or a sketch card of the Sketches tab selects that sketch (S5), and Shift+click adds another or takes a selected one out again, each with its own E7, in the model tree or the Sketches tab; at most two selected sketches are drawn at a time, a third is left out; it ends only on Esc, on another selection (a click on a part, or a box that encloses or crosses one), on Shift+click on it, or from E1 and the Sketches tab; a click or a box on empty space or on anything that is not a part keeps it, including a click or a box on E7 itself (I5); in E1 and the Sketches tab a double-click on the name renames it (I6), and Enter on the row or Edit sketch in E2 opens the sketch, which ends it; a double-click on E7 opens it (I5); leaving a sketch (Finish sketch, Esc, another workspace) selects that sketch again, so it is marked in E1 and the Sketches tab and drawn as E7.
 - in the viewport, E7 of a selected sketch takes the pointer: its curves within 6 px, its filled regions and its label everywhere, its plane rectangle only where no body is under the pointer; hovering them draws the sketch's curves 3 px wide in the hover colour; a click selects that sketch alone and keeps it drawn, Shift+click takes it out of the selection, a double-click opens it; a body face that hides them (drawn dashed) takes the pointer first.
+- a double-click on the name of a row of E1 or the Sketches tab, F2 on the selected row, or Rename in E2 → S6; Enter keeps a valid new name as one undo step, Esc or a click elsewhere keeps the old one; the new name shows at once in E1, the Sketches tab, the history bar, E7's label and E6; a single click on a part's arrow only opens or closes it
 
 ### SCR-MODEL-02 History bar { #scr-model-02 }
 
-**Kind:** — · **Use cases:** [UC-MODEL-01](#uc-model-01), [UC-MODEL-02](#uc-model-02), [UC-MODEL-03](#uc-model-03), [UC-MODEL-04](#uc-model-04), [UC-MODEL-05](#uc-model-05) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-MODEL-01](#uc-model-01), [UC-MODEL-02](#uc-model-02), [UC-MODEL-03](#uc-model-03), [UC-MODEL-04](#uc-model-04), [UC-MODEL-05](#uc-model-05), [UC-MODEL-13](#uc-model-13) · **Status:** draft
 
 **Purpose.**
 

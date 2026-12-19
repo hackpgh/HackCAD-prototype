@@ -3,3 +3,5 @@
 **Rationale.** Every tool starts with a selection, so members must see what they are about to pick (SRC-16#p1).
 
 **Verification.** Qt Test with simulated pointer moves.
+
+**The box moves to Shift + drag (SRC-41).** A plain left drag now orbits (R-VIEW-002.C16), so the selection box is drawn with Shift held. It replaces the selection, as the plain box did, rather than adding to it; a selected sketch is kept by a box that holds no part (R-SKT-047.C8). The developer chose to try this gesture and decide further with testers' feedback.

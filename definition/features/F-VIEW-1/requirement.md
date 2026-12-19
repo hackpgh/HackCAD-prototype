@@ -2,14 +2,14 @@
 id: F-VIEW-1
 title: 3D viewport, view cube, standard views
 status: active
-version: 0.6.0
-rev: 5
+version: 0.9.0
+rev: 6
 page: FEAT.VIEW
 slot: features
 order: 1
-source: [SRC-38, SRC-15#p18, SRC-15#p25, SRC-16#p5, SRC-16#p6, SRC-16#p34, SRC-20#p13, SRC-34, SRC-35, SRC-36]
+source: [SRC-41, SRC-38, SRC-15#p18, SRC-15#p25, SRC-16#p5, SRC-16#p6, SRC-16#p34, SRC-20#p13, SRC-34, SRC-35, SRC-36]
 requires: [F-APP-1]
-hash: 2cbfcb3385fc
+hash: 1ab1427687ab
 refs: [UC-1, UC-2, UC-3]
 ---
 
@@ -19,7 +19,8 @@ C2: The view can be perspective or orthographic, and can jump to standard views 
 C3: What is under the pointer is highlighted, and a click selects it; more can be added to the selection. Must.
 C4: Looking from below is labelled as flipped, shows which edge is the front, and shows the top's features faintly (UF-25). Must.
 C5: A member can turn the model freely to any orientation, tilted or upside down, to inspect a complex part, and get back to an upright standard view in one action. Must.
-C6: Scrolling zooms by default, as in most applications; orbiting and panning are reached with a modifier key, on a mouse wheel and on a trackpad. Must.
+C6: Scrolling up and down zooms by default, as in most applications, and scrolling sideways pans; orbiting and panning are also reached with a modifier key, on a mouse wheel and on a trackpad (SRC-41). Must.
+C11: Dragging on the view with the left button turns it, and the same drag with a modifier key moves it sideways, as members expect from other 3D tools (SRC-41). Must.
 C7: Orbiting and panning work without a middle mouse button, on a trackpad or a two-button mouse. Must.
 C9: The controls of the view take up as little of it as possible, and a member can find out what each does without trying it. Must.
 C10: A grid on the ground plane gives a sense of the size of things at a glance, in the project's units, and can be turned off (SRC-38). Must.
@@ -28,8 +29,9 @@ AC2: Pointing at a face, edge or body highlights it before the click, and the cl
 AC3: Choosing the bottom view shows "Bottom (flipped on X)", a front/back marker and faint top features (SRC-20#p13, step 11) (UC-2).
 AC4: Orbiting a model of 500,000 triangles stays at 60 frames per second on the hardware floor (UC-1).
 AC5: A part can be turned so that its top faces down and its horizon tilts, and one action brings back an upright standard view (SRC-34) (UC-3).
-AC6: With no key held, scrolling on a mouse wheel or a trackpad zooms at the pointer; with Option (Alt on Windows and Linux) it orbits; with Control it pans (SRC-34) (UC-1).
+AC6: With no key held, scrolling up or down on a mouse wheel or a trackpad zooms at the pointer, and a two-finger drag sideways on a trackpad pans; with Option (Alt on Windows and Linux) scrolling orbits; with Control it pans (SRC-34, SRC-41) (UC-1).
 AC7: On a Mac trackpad, and with a mouse that has no middle button, a member can orbit and pan the view without any middle click (SRC-34) (UC-1).
+AC16: A left drag that starts on empty space turns the view, an Option (Alt) + left drag moves it sideways, and a Shift + left drag draws a selection box; a click without a drag selects as before (SRC-41) (UC-1).
 AC8: The member's choice between the view cube and the free-rotation widget is the same in every project they open (SRC-34) (UC-3).
 AC13: In a window of 1280 × 800 at 100 % scale, the buttons for the view, not counting the cube or the axis widget, cover no more than 10 % of the width of the 3D view and 5 % of its height (SRC-35) (UC-1).
 AC14: Each view control tells in plain words what it does and its shortcut, when the pointer rests on it and when the keyboard reaches it, before it is used (SRC-35, SRC-36) (UC-1).

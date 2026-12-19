@@ -9,3 +9,5 @@
 **View controls (SRC-35, SRC-36).** Words on the view controls were large and distracting, so they take little room; but a picture alone does not explain itself to a beginner, so each one says in plain words what it does.
 
 **A grid on the ground (SRC-38).** Without a reference, a newcomer cannot tell whether a sketch is the size of a coin or of a table. A light grid on the ground plane, spaced in the project's units, gives that at a glance. Like the other newcomer aids it is on at first and can be turned off.
+
+**Drag to orbit, sideways to pan (SRC-41).** Testers expected a plain drag on the view to turn it and Option + drag to move it, as in other 3D tools, and a sideways two-finger drag on a trackpad to move the view while up and down zooms. The selection box, which a plain drag drew before, moves to Shift + drag. The developer chose to try this and decide further with testers' feedback, so the box gesture is provisional.

@@ -1,8 +1,8 @@
 ---
 title: "Features: App and documents"
-def_version: 0.4.6
+def_version: 0.9.0
 status: draft
-updated: 2026-12-17
+updated: 2026-12-19
 page_id: FEAT.APP
 ---
 
@@ -168,14 +168,36 @@ Releases 0.1 to 0.3 are unsigned test builds. Signed installers come with the be
 
 **Outcome:** A genuine package is installed; a changed one is refused and nothing is altered.
 
+### F-APP-6 — Names for parts, sketches and steps
+
+**Requires:** F-APP-2, F-HIST-1
+
+**Problem.** Every part and sketch got a number for a name ("Part 1", "Sketch 4") and there was no way to change it outside the history bar, so in a project of a dozen sketches a member could not tell which one held the hinge holes. Testers expected a double-click on the name in the list to rename it, and the name to be editable in the sketch's properties beside its rules (SRC-41).
+
+**Change.** A double-click on a name in the list of parts and sketches turns it into a field; Enter keeps the new name and Esc keeps the old one. The arrow that opens and closes a part does what it always did. The properties of a selected part, sketch or step, and of the open sketch above its rules, have a Name field too. A name cannot be empty and cannot repeat another part's, or another sketch's or step's of the project; the reason is said in a few words. The new name shows at once in the lists, the history and the sketch's label in the 3D view, and one undo brings the old name back.
+
+**Done when.** A sketch and a part are renamed from the list and from their properties, the names show everywhere, a bad name is refused with its reason, undo restores the old name, and the renamed sketch still opens for editing.
+
+**F-APP-6.UC-1 — Give a sketch or a part a name that says what it is**
+
+**Actor.** A member working in a project with several parts and sketches.
+
+**Precondition.** The project has at least one part or sketch with the name HackCAD gave it.
+
+**Goal.** Call the sketch or part by what it is, such as "Hinge holes" or "Lid", so it can be found again.
+
+**Outcome.** The new name stands everywhere the sketch or part is named, and the old name can be brought back with one undo.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9.0 | 2026-12-19 | New F-APP-6: Names for parts, sketches and steps |
 | 0.4.6 | 2026-12-17 | definition audit: F-SKT-5 AC5 and AC8 as built (first way at once, others beside; slowest clash 4.7 s), F-APP-5 AC5 at wide letters, F-APP-2 AC4 measured (#221) |
 | 0.4.1 | 2026-12-15 | audit (#168): F-VIEW-1 cites SRC-35 and SRC-36, gains the icon row (C8, AC9-AC12) as built; smoothness and typical part replaced by 60 fps at 500,000 triangles; F-APP-5 AC5 gets the 1280 x 800 window; F-HIST-5 C2 and C4 get 150 ms and 1 second |
 | 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): text readable on high-density screens at 100 %, never below the system's standard sizes, unusable tools still legible (C8, AC7) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.4.6 | 2026-12-17 | definition audit: F-SKT-5 AC5 and AC8 as built (first way at once, others beside; slowest clash 4.7 s), F-APP-5 AC5 at wide letters, F-APP-2 AC4 measured (#221) |
 | 0.4.1 | 2026-12-15 | audit (#168): F-VIEW-1 cites SRC-35 and SRC-36, gains the icon row (C8, AC9-AC12) as built; smoothness and typical part replaced by 60 fps at 500,000 triangles; F-APP-5 AC5 gets the 1280 x 800 window; F-HIST-5 C2 and C4 get 150 ms and 1 second |
 | 0.4.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): text readable on high-density screens at 100 %, never below the system's standard sizes, unusable tools still legible (C8, AC7) |
 | 0.2.0 | 2026-12-14 | Page created |

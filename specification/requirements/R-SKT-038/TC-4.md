@@ -8,6 +8,6 @@ Framework: Qt Test.
 
 **Given** the project, and then a new one.
 
-**When** a card is double-clicked; the new project's tab is opened.
+**When** Enter is pressed on a card; the new project's tab is opened.
 
 **Then** sketch mode opens for that sketch; the new project reads "No sketches yet · Click a face and press S to draw one".

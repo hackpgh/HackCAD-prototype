@@ -1000,6 +1000,8 @@ A hovered rule must be seen at a glance (S11, SRC-38). The thin highlight that w
 
 **A base plane without a selection (SRC-38).** The origin planes were drawn 100 mm across and a face was taken before a plane, so in a woodworking project the boards hid them, and with a body selected Sketch was greyed. Now Sketch always starts, the planes reach around the model, and the hint bar names them (E15), so a plane can be chosen even when it cannot be clicked.
 
+**Fields that look like fields (SRC-41).** That the sizes beside the pointer take typing was not obvious to testers. The fields now have frames and labels, a short line under them says what to do until the member has used them a few times, and a polygon's number of sides can be stepped with Up and Down or small − and + buttons. A double-click on a sketch's name in the lists now renames it, so the lists open a sketch with Enter or Edit sketch instead.
+
 **Mockup.**
 
 ```mockitdown
@@ -1074,7 +1076,7 @@ SketchWindow() tools: {
 | Sketch toolbar | fixed order: Line, Rectangle, Circle, Arc, Slot, Polygon, Ellipse, Spline, Text, then Project, Offset, Trim, Fillet, Mirror, Sketch pattern, Construction, then Dimension and Constrain ▾ | replaces the Model toolbar while a sketch is open; the active tool is highlighted; Text and Sketch pattern are greyed and say "‹tool› comes in a later version"; every other tool has a tooltip with its name, its key and what it does |
 | Finish sketch button | fixed label with a check mark and a green border | at the right end of the toolbar, apart from the tools; ends the sketch |
 | Sketch canvas | the open sketch, seen straight on, with a grid in project units and the origin marked | click selects, drag moves geometry within its rules, Shift-click adds to the selection |
-| Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas |
+| Value field at the cursor | the sizes of the shape being drawn | typing replaces the value, and digits go into the first field that nothing was typed into; Tab moves to the next; Enter accepts; the reason a value cannot be is shown below the fields; they stay clear of the buttons over the canvas; each field is drawn as a field, with a frame, its label before it ("Width", "Sides") and its value selected while the pointer sets it, so that it plainly takes typing; a count such as Sides has small − and + buttons after it, and Up and Down step it by one while the pointer draws (I20) |
 | Constraint glyphs | one per rule, beside its geometry, with the reference guide's symbols, such as — for horizontal, ⊥ for perpendicular and = for equal | hover highlights everything the rule ties together (S11); click selects the rule; while the sketch is small on screen some give way (S9) |
 | Show all / Show dimensions / Show none | three-way toggle in the hint bar, the chosen one with a bar at its foot | filters glyphs and dimension labels in the canvas, never the rules themselves; the marks of rules that fight stay; where the hint bar has no room for these words beside its other parts at their smallest, once E14 has its short form, the buttons say All / Dimensions / None and their tooltips start with their words, which screen readers still hear |
 | Free-motion arrows | the remaining directions of the selected item, one arrow with two heads for each and a curved one for a turn, and none for a size | appear on selecting blue geometry, at most 12 at once with the last selected first; they are not handles and stand clear of marks and size labels |
@@ -1086,12 +1088,13 @@ SketchWindow() tools: {
 | Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown, with neither while hidden, also under the pointer (a press fills it); tooltip "Hide bodies: see only the sketch" or "Show bodies: see the sketch on the model"; no key, as plain letters start tools in a sketch |
 | Plane buttons "Top (XY)", "Front (XZ)", "Right (YZ)" | the origin planes | three small buttons in the hint bar after its sentence, only while Sketch waits for a face or plane (I9); hovering or focusing one lights that plane in the view as a face does under the pointer; a click or Enter starts the sketch on it; tooltips "Sketch on the Top plane (XY)" and so on |
 | Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks"; where the hint bar has no room for the words it says "14 hidden" and the tooltip starts with the words, so it never takes the room of E6 |
+| Typing hint | how to use E4 | one line in the small font under the fields of E4: "Type a value · Tab for the next · Enter to place"; shown while a shape with fields is drawn, until the member has typed into E4 on three shapes, and again after Reset hints (DLG-SHELL-03.E3); in guided mode always |
 
 </div>
 
 **Entry and exit.**
 
-- entry: S, or Sketch, whatever is selected: with one face selected the sketch starts there or offers a plane (DLG-SKETCH-01), otherwise a selection Sketch cannot use (a body, an edge, a corner, a sketch, several faces) is dropped and I9 follows; or double-click a sketch in the history or the model tree
+- entry: S, or Sketch, whatever is selected: with one face selected the sketch starts there or offers a plane (DLG-SKETCH-01), otherwise a selection Sketch cannot use (a body, an edge, a corner, a sketch, several faces) is dropped and I9 follows; or double-click a sketch step in the history bar or a sketch drawn in place in the 3D view, or press Enter on a sketch's row, or choose Edit sketch in its right-click menu, in the model tree or the Sketches tab (a double-click on a name there renames it, SCR-MODEL-01.I6)
 - exit: Finish sketch, or Enter when no tool or field is active; Esc undoes one thing at a time: the typed value, the unfinished shape, the tool, the selection, and then it finishes the sketch; Enter ends a chain of lines, accepts an unfinished shape where the pointer is, or ends the tool, before it finishes the sketch
 - drawing keys: L Line, R or Q Rectangle, C Circle, A Arc, O Offset, hold T Trim, X Construction, D Dimension
 - Line: click point to point, and stop with a double-click, Enter, Esc or a click on the first point; drag from the end of a line or arc for a tangent arc
@@ -1110,12 +1113,17 @@ SketchWindow() tools: {
 - Project: click an edge, or a face for all its edges, of any part; what would come is shown first, and what cannot be projected says why; the tool stays on until Esc
 - right-click a projected edge ▸ Break link: makes it an ordinary shape that is locked in place; for one that lost its source also ▸ Pick a new source, then click the edge it follows from now on
 - click E13 → hides or shows the bodies at once (S10), keeping the camera, the tool and the selection; the choice is saved for the member and holds for every sketch and project, starting at shown; the Model workspace always shows the bodies
+- Polygon: click the centre, then a corner; while the corner follows the pointer, Up and Down, or the − and + buttons of E4, change the number of sides by one within 3 to 64 without moving the pointer, and the tool keeps the last count for the next polygon; after drawing, the number of sides and the width stay changeable in the Polygon section of the panel (SCR-SKETCH-02.E8)
 
 ### SCR-SKETCH-02 Constraints list { #scr-sketch-02 }
 
-**Kind:** — · **Use cases:** [UC-SKETCH-02](#uc-sketch-02) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-MODEL-13](model.md#uc-model-13), [UC-SKETCH-02](#uc-sketch-02) · **Status:** draft
 
-**Purpose.** The list in the right panel that says, in sentences, which rules hold the sketch together. It is where a rule is read, hidden or removed.
+**Purpose.**
+
+The list in the right panel that says, in sentences, which rules hold the sketch together. It is where a rule is read, hidden or removed.
+
+**Name and shape sections (SRC-41).** Testers looked for the sketch's name in its properties, beside its rules, so the panel now starts with a Name field. A polygon also keeps its number of sides and width there: selecting it shows a small Polygon section, so a count typed wrong while drawing is fixed without drawing again.
 
 **Mockup.**
 
@@ -1180,6 +1188,8 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 - state no rules for the selection: → "Nothing holds this yet" and the button Show valid constraints, which opens DLG-SKETCH-02
 - state conflict: a row clashes → the row is red with a warning triangle and opens DLG-SKETCH-03 on click
 - state derived: an automatic or corner rule → the row names its source, such as "Corners A (top) equal · R = r_corner", and its bin asks in the Corners panel instead
+- state sides refused: a number of sides outside 3 to 64, or not whole → "A polygon has 3 to 64 sides" under the field; the polygon does not change
+- state rules dropped: a smaller number of sides took away sides that had rules → a line under the fields says "2 rules on the removed sides were removed" until the next selection
 
 **Elements.**
 
@@ -1193,6 +1203,8 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 | Eye button | per row | hides or shows the rule's glyph; the rule stays in force |
 | Bin button | per row | removes the rule; the freed geometry turns blue |
 | Reference row | a measured value in grey brackets, such as "Rear height (4.96)" | listed last in its group |
+| Name field | the open sketch's name | at the top of the right panel, above E1 and any shape section (E8), labelled "Name"; renames the sketch as SCR-MODEL-01.I6 does (I3) |
+| Polygon section | the selected polygon's number of sides and width | between E7 and E1, only while one polygon is selected (a side, or all of its sides) and no tool is on: heading "Polygon", then "Sides" (3 to 64, with − and + buttons) and "Width" (corner to corner, a number, a parameter or a formula as SCR-PARAM-02 takes it) (I4) |
 
 </div>
 
@@ -1200,6 +1212,8 @@ SketchWindow(type: "Woodworking", tabs: ["Model", "Assembly", "Drawing", "CAM"],
 
 - selecting geometry in the canvas filters the list; clicking a row selects in the canvas
 - Delete removes the selected rule; undo brings it back
+- in E7, Enter or leaving the field keeps a valid name as one undo step, Esc puts the old name back; an empty or taken name shows its reason under the field (SCR-MODEL-01.S6)
+- in E8, Enter, leaving the field or a − or + click redraws the polygon at once with the new number of sides or width, around the same centre and with its first corner at the same angle, as one undo step; rules on the sides that remain stay (S6)
 
 ### SCR-SKETCH-03 Corners panel { #scr-sketch-03 }
 
@@ -1476,7 +1490,7 @@ SketchWindow() tools: {
 
 ### SCR-SKETCH-06 Sketches panel { #scr-sketch-06 }
 
-**Kind:** — · **Use cases:** [UC-SKETCH-08](#uc-sketch-08), [UC-SKETCH-09](#uc-sketch-09) · **Status:** draft
+**Kind:** — · **Use cases:** [UC-MODEL-13](model.md#uc-model-13), [UC-SKETCH-08](#uc-sketch-08), [UC-SKETCH-09](#uc-sketch-09) · **Status:** draft
 
 **Purpose.** A picture list of every sketch in the project, and the starting point for using one again.
 
@@ -1570,7 +1584,8 @@ SketchWindow() tools: {
 **Entry and exit.**
 
 - entry: the Sketches tab, or the search box
-- double-click a card to edit the sketch
+- double-click the name on a card to rename the sketch in place, as SCR-MODEL-01.I6 says; F2 or Rename in the card's right-click menu (SCR-MODEL-01.E2) does the same
+- Enter on the selected card, or Edit sketch in its right-click menu, opens the sketch for editing
 - during placement R rotates by 90°, M mirrors, Enter accepts and Esc cancels
 
 ### SCR-SKETCH-07 Linked sketch chip and banner { #scr-sketch-07 }

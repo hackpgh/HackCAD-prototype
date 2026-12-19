@@ -42,7 +42,7 @@ DLG-PARAM-04 | screens | active | 0.4.0 r1 | - | Batch export
 DLG-PRINT-01 | screens | active | 0.4.0 r1 | - | Printer picker and printer profile
 DLG-SHELL-01 | screens | active | 0.4.7 r2 | - | Project type and tool sets
 DLG-SHELL-02 | screens | active | 0.4.1 r2 | - | Restore your work
-DLG-SHELL-03 | screens | active | 0.5.0 r3 | - | Settings
+DLG-SHELL-03 | screens | active | 0.14.0 r4 | - | Settings
 DLG-SKETCH-01 | screens | active | 0.4.0 r1 | - | Sketch on a plane through this
 DLG-SKETCH-02 | screens | active | 0.8.2 r2 | - | Constraints that fit the selection
 DLG-SKETCH-03 | screens | active | 0.10.8 r5 | - | Conflict card
@@ -122,7 +122,7 @@ SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.13.3 r10 | - | Model workspace
+SCR-MODEL-01 | screens | active | 0.14.0 r11 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.13.4 r6 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.13.0 r2 | - | Editing banner and Used by strip
@@ -150,17 +150,17 @@ SCR-SHELL-02 | screens | active | 0.8.13 r7 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.13.1 r5 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.12.9 r12 | - | Toolbar: tool-set switcher and pictures
-SCR-SHELL-06 | screens | active | 0.11.0 r10 | - | View controls
+SCR-SHELL-06 | screens | active | 0.14.0 r11 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.12.1 r2 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.11.0 r15 | - | Sketch mode
-SCR-SKETCH-02 | screens | active | 0.11.0 r3 | - | Constraints list
+SCR-SKETCH-01 | screens | active | 0.14.0 r16 | - | Sketch mode
+SCR-SKETCH-02 | screens | active | 0.14.0 r4 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.12.5 r6 | - | Dimension tool and labels
 SCR-SKETCH-05 | screens | active | 0.4.0 r1 | - | Text panel
-SCR-SKETCH-06 | screens | active | 0.4.0 r1 | - | Sketches panel
+SCR-SKETCH-06 | screens | active | 0.14.0 r2 | - | Sketches panel
 SCR-SKETCH-07 | screens | active | 0.4.0 r1 | - | Linked sketch chip and banner
 SCR-SKETCH-08 | screens | active | 0.4.0 r1 | - | Interface sketch panel
 SCR-WOOD-01 | screens | active | 0.4.0 r1 | - | Lumber and sheet shelves, and the Stock list
@@ -223,6 +223,7 @@ UC-MODEL-09 | usecases | active | 0.1.0 r0 | - | Repeat, mirror and combine
 UC-MODEL-10 | usecases | active | 0.1.0 r0 | - | Run a profile around edges
 UC-MODEL-11 | usecases | active | 0.1.0 r0 | - | Put lettering, artwork or a scale on a part
 UC-MODEL-12 | usecases | active | 0.1.0 r0 | - | Add a clip, hinge, spring or light window
+UC-MODEL-13 | usecases | active | 0.14.0 r0 | - | Name a sketch or a part
 UC-MOTION-01 | usecases | active | 0.1.0 r0 | - | Make a matched gear pair
 UC-MOTION-02 | usecases | active | 0.1.0 r0 | - | Lay out a belt drive
 UC-MOTION-03 | usecases | active | 0.1.0 r0 | - | Test and tune a mechanism
@@ -238,7 +239,7 @@ UC-PRINT-02 | usecases | active | 0.8.11 r1 | - | Choose a printer and keep the 
 UC-SHELL-01 | usecases | active | 0.1.0 r0 | - | Start a project for my craft
 UC-SHELL-02 | usecases | active | 0.1.0 r0 | - | Get work back after a crash
 UC-SHELL-03 | usecases | active | 0.13.4 r1 | - | Find a tool, switch workspace or change the type
-UC-SHELL-04 | usecases | active | 0.13.4 r2 | - | Look around and inside a model
+UC-SHELL-04 | usecases | active | 0.14.0 r3 | - | Look around and inside a model
 UC-SHELL-05 | usecases | active | 0.1.0 r0 | - | Keep the working part visible in an assembly
 UC-SHELL-06 | usecases | active | 0.10.0 r1 | - | Learn the toolbar from its pictures
 UC-SHELL-07 | usecases | active | 0.1.0 r0 | - | Preview a finish

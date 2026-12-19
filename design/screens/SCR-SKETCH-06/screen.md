@@ -2,15 +2,16 @@
 id: SCR-SKETCH-06
 title: Sketches panel
 status: active
-version: 0.4.0
-rev: 1
+version: 0.14.0
+rev: 2
 area: SKETCH
-serves: [F-SKT-10, F-SKT-11 (E5 S3 S4)]
-satisfies: [F-SKT-10.AC1, F-SKT-10.AC2, F-SKT-11.AC3, F-SKT-11.AC4]
-source: [SRC-15#p30, SRC-18#p21, SRC-28#p8, SRC-28#p9]
+serves: [F-SKT-10, F-SKT-11 (E5 S3 S4), F-APP-6 (I2 I4)]
+satisfies: [F-SKT-10.AC1, F-SKT-10.AC2, F-SKT-11.AC3, F-SKT-11.AC4, F-APP-6.AC1, F-APP-6.AC6]
+source: [SRC-41, SRC-15#p30, SRC-18#p21, SRC-28#p8, SRC-28#p9]
 maturity: draft
-hash: dd48c7ad59e7
-pins: [definition@0.3.0]
+hash: fefb5b8eeff1
+pins: [definition@0.9.0]
+refs: [SCR-MODEL-01]
 ---
 
 E1: Sketches tab | beside the Model tree tab | shows every sketch in the project
@@ -24,6 +25,7 @@ S2: state no match: filters hide everything → "No sketch matches" and the butt
 S3: state would loop: a link would point back to its own part's later steps → the card is grey for Linked, with the hover text "This would make a loop: Sketch 4 is built from Plate"
 S4: state linked elsewhere: deleting a sketch that others link to → "3 parts link to this sketch", with Unlink all and delete, and Cancel
 I1: entry: the Sketches tab, or the search box
-I2: double-click a card to edit the sketch
+I2: double-click the name on a card to rename the sketch in place, as SCR-MODEL-01.I6 says; F2 or Rename in the card's right-click menu (SCR-MODEL-01.E2) does the same
+I4: Enter on the selected card, or Edit sketch in its right-click menu, opens the sketch for editing
 I3: during placement R rotates by 90°, M mirrors, Enter accepts and Esc cancels
 A1: cards are a list read as "Case openings, sketch in Case, used 3 times"

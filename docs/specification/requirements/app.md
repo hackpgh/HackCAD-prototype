@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.17.1
+spec_version: 0.18.0
 status: draft
 updated: 2026-12-19
 page_id: REQ.APP
@@ -378,6 +378,30 @@ The 30 frames, half second and 1.5 GB are assumed. The sources give the 3 second
 
 ---
 
+### R-APP-028 — Rename a part, a sketch or a step in place
+
+**Requires:** R-APP-002, R-SKT-038
+
+**Requirement.** A double-click on a name in the model tree or the Sketches tab renames it in place, as F2 and Rename in the row's menu do; Enter keeps it, Esc keeps the old one. An empty or taken name is refused with its reason under the field. One undo takes a rename back, and the name changes everywhere at once. A sketch opens from the lists with Enter or Edit sketch; the history bar and the sketch drawn in the 3D view still open it on a double-click.
+
+**Rationale.** Testers expected a double-click on the name to rename it, as in a file browser, and could not tell their sketches apart (SRC-41). The core already had rename_part and rename_feature; only the history bar used them. Names are compared without letter case, so "Lid" and "lid" do not stand side by side in a list; parts and steps have separate name spaces because a step's name is used inside its part's history and a part's name in parameters and exports.
+
+**Verification.** Qt Test on the model tree and the Sketches tab with simulated double-clicks and keys, reading the names in each place.
+
+---
+
+### R-APP-029 — A Name field in Properties
+
+**Requires:** R-APP-028
+
+**Requirement.** The Properties panel shows a Name field for the one selected part, sketch or step, and the open sketch's panel has it above its constraints. Editing it renames with the rules of R-APP-028.
+
+**Rationale.** Testers looked for the name in the sketch's properties beside its rules (SRC-41). Leaving the field keeps a valid name, as other fields of the panel do, so a name is not lost by clicking into the view.
+
+**Verification.** Qt Test on the panel with the model tree beside it.
+
+---
+
 ### R-APP-901 — One build description with pinned libraries
 
 **Requirement.** One set of CMake files builds HackCAD on macOS, Linux and Windows. Libraries come from a vcpkg manifest with one pinned baseline. Three presets exist from the start: `mac-arm64`, `linux-x64` and `win-x64`; each uses the Ninja generator and a vcpkg triplet that builds shared libraries (`arm64-osx-dynamic`, `x64-linux-dynamic`, `x64-windows`). The build makes a core library, `hackcad_core`, that knows nothing of Qt, and the app `HackCAD` that links it. Anything that needs Qt sits behind the option `HACKCAD_BUILD_SHELL` (on by default), so the core can be built on its own. The project template's plain commands keep working: if `VCPKG_ROOT` is set, the build uses vcpkg by itself; if not, it uses the libraries installed on the machine; and if one is missing or too old, it stops and says which, and which preset to use instead.
@@ -590,6 +614,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.18.0 | 2026-12-19 | New R-APP-028: Rename a part, a sketch or a step in place; New R-APP-029: A Name field in Properties |
 | 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.15.2 | 2026-12-18 | as built (#252): the summary counts solid bodies only; a selected sketch alone leaves it blank (C2); TC-5 |
 | 0.12.5 | 2026-12-18 | as built (#219): the three screens keep their text with letters twice as wide; the hint bar and the split label still lose some |
@@ -610,6 +635,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.17.1 | 2026-12-19 | as built (#39): benchmarks compared with the version before on one runner, in two runs, budgets scaled to the runner |
 | 0.15.2 | 2026-12-18 | as built (#252): the summary counts solid bodies only; a selected sketch alone leaves it blank (C2); TC-5 |
 | 0.12.5 | 2026-12-18 | as built (#219): the three screens keep their text with letters twice as wide; the hint bar and the split label still lose some |
 | 0.10.33 | 2026-12-17 | as built (#218): a copy goes over the space of the copy before the last, so the journal line of a change is no longer held while the system frees an old copy; the developer's decision and the measured outcome |

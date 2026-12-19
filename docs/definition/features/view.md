@@ -1,6 +1,6 @@
 ---
 title: "Features: Viewport and display"
-def_version: 0.8.1
+def_version: 0.9.0
 status: draft
 updated: 2026-12-19
 page_id: FEAT.VIEW
@@ -23,6 +23,8 @@ page_id: FEAT.VIEW
 **View controls (SRC-35, SRC-36).** Words on the view controls were large and distracting, so they take little room; but a picture alone does not explain itself to a beginner, so each one says in plain words what it does.
 
 **A grid on the ground (SRC-38).** Without a reference, a newcomer cannot tell whether a sketch is the size of a coin or of a table. A light grid on the ground plane, spaced in the project's units, gives that at a glance. Like the other newcomer aids it is on at first and can be turned off.
+
+**Drag to orbit, sideways to pan (SRC-41).** Testers expected a plain drag on the view to turn it and Option + drag to move it, as in other 3D tools, and a sideways two-finger drag on a trackpad to move the view while up and down zooms. The selection box, which a plain drag drew before, moves to Shift + drag. The developer chose to try this and decide further with testers' feedback, so the box gesture is provisional.
 
 **F-VIEW-1.UC-1 — Look around a part and pick a face**
 
@@ -178,6 +180,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.1 | 2026-12-19 | audit (#258): Measure is built (#144); note brought in line |
 | 0.6.0 | 2026-12-18 | SRC-38 (#242): a grid on the ground plane in the project's units, on at first, can be turned off (C10, AC15) |
 | 0.4.3 | 2026-12-15 | AC13 measures the buttons for the view, not the cube or the axis widget (#168) |
@@ -187,6 +190,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 | 0.3.2 | 2026-12-14 | original wording restored: the audit's measure could not be met by an ordinary image, or was weaker than the intent (#146) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.8.1 | 2026-12-19 | audit (#258): Measure is built (#144); note brought in line |
 | 0.6.0 | 2026-12-18 | SRC-38 (#242): a grid on the ground plane in the project's units, on at first, can be turned off (C10, AC15) |
 | 0.4.3 | 2026-12-15 | AC13 measures the buttons for the view, not the cube or the axis widget (#168) |
 | 0.4.2 | 2026-12-15 | audit (#168): F-VIEW-1 names no control: C8 and AC9-AC12 retired for C9, AC13, AC14 (little room, says what each does) |
