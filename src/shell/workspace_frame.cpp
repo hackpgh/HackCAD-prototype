@@ -97,6 +97,8 @@ WorkspaceFrame::WorkspaceFrame(Project &project, Settings &settings, const Proje
     m_timeline = new Timeline(project, selection);
     layout->addWidget(m_timeline);
     connect(m_tree, &ModelTree::partChosen, m_timeline, &Timeline::showPart); // the timeline shows the part chosen in the tree
+    connect(m_tree, &ModelTree::editWanted, m_timeline, &Timeline::edit);     // Edit and Delete in a row's menu do what those of the
+    connect(m_tree, &ModelTree::removeWanted, m_timeline, &Timeline::remove); // history bar do (R-APP-028 C10)
 
     makeKeys();
     m_aboveView = middle;

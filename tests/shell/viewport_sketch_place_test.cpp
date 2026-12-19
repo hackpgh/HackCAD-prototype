@@ -186,7 +186,8 @@ void ViewportSketchPlaceTest::selectFromTheLists() {
     QVERIFY(rebuilt(on.project));
     QCOMPARE(on.selectedIds(), QStringList{on.side});
 
-    emit on.parts().itemDoubleClicked(on.row(on.parts(), on.side), 0);
+    on.parts().setCurrentItem(on.row(on.parts(), on.side), 0, QItemSelectionModel::NoUpdate);
+    QTest::keyClick(&on.parts(), Qt::Key_Return); // Enter opens it (R-APP-028 C9)
     QTRY_VERIFY(on.mode().sketch());
     QVERIFY(on.drawn().isEmpty());
     on.mode().finish();
@@ -518,7 +519,8 @@ void ViewportSketchPlaceTest::theEditedSketchStaysSelected() {
     auto &frame = *on.window.findChild<WorkspaceFrame *>();
     const auto reopen = [&](QTreeWidget &list) {
         on.clickRow(list, on.top);
-        emit list.itemDoubleClicked(on.row(list, on.top), 0);
+        list.setCurrentItem(on.row(list, on.top), 0, QItemSelectionModel::NoUpdate);
+        QTest::keyClick(&list, Qt::Key_Return);
         QTRY_VERIFY(on.mode().sketch());
         QCOMPARE(on.mode().sketch()->id, on.top);
     };

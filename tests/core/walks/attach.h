@@ -43,7 +43,7 @@ inline std::string change_of_projection(const core::Model &model, const core::Fe
                     if (linked != drawn.entities.end() && core::attach::relink(drawn, plane, linked->id, edge, bodies).index() == 0)
                         return commands::make("relink_edge", feature + R"(,"entity":")" + linked->id + R"(","edge":)" + named + "}");
                 }
-    return commands::make("rename_feature", feature + R"(,"name":"Nothing to project"})");
+    return commands::make("rename_feature", feature + R"(,"name":"Nothing to project in )" + sketch.id + "\"}");
 }
 
 // Projects a named feature into a sketch (R-SKT-037); with none named yet, names the first extrude that has edges of its own.

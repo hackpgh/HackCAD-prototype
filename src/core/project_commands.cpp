@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -18,6 +19,38 @@ namespace {
 using sketch_args::Outcome;
 using sketch_args::text;
 
+/** A name without the spaces at its ends (R-APP-028 C7). */
+std::string trimmed(const std::string &name) {
+    constexpr std::string_view spaces = " \t\r\n";
+    const auto first = name.find_first_not_of(spaces);
+    if (first == std::string::npos)
+        return {};
+    return name.substr(first, name.find_last_not_of(spaces) - first + 1);
+}
+
+/** Whether two names are the same once their ends are trimmed, ignoring the case of ASCII letters (R-APP-028 C5). */
+bool sameName(const std::string &a, const std::string &b) {
+    const auto left = trimmed(a);
+    const auto right = trimmed(b);
+    const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
+    return left.size() == right.size() &&
+           std::equal(left.begin(), left.end(), right.begin(), [&](char x, char y) { return lower(x) == lower(y); });
+}
+
+/** Why a part or feature may not have a name: it is empty, or another of `others` has it; none when it may. */
+template <typename Named>
+std::optional<Refusal> refuseName(const std::string &name, const std::string &id, const std::vector<std::shared_ptr<const Named>> &others) {
+    if (name.empty())
+        return Refusal{"A name can't be empty"};
+    const auto other = std::find_if(others.begin(), others.end(), [&](const auto &one) { return one->id != id && sameName(one->name, name); });
+    if (other == others.end())
+        return std::nullopt;
+    if constexpr (std::is_same_v<Named, Part>)
+        return Refusal{"Another part is called " + (*other)->name};
+    else
+        return Refusal{"Another " + std::string((*other)->type == "sketch" ? "sketch" : "step") + " is called " + (*other)->name};
+}
+
 /** Adds an empty part. */
 Outcome create_part(const Model &before, const json::Value &args) {
     Applied result{before, text(args, "name")};
@@ -26,11 +59,14 @@ Outcome create_part(const Model &before, const json::Value &args) {
     return result;
 }
 
-/** Gives a part another name. */
+/** Gives a part another name, which no other part has (R-APP-028 C5, C7). */
 Outcome rename_part(const Model &before, const json::Value &args) {
+    const auto name = trimmed(text(args, "name"));
+    if (auto refused = refuseName(name, text(args, "part"), before.parts))
+        return *refused;
     std::optional<Refusal> refused;
     auto outcome = with_part(before, text(args, "part"), [&](Applied &result, std::size_t i) {
-        result.name = text(args, "name");
+        result.name = name;
         replace(result.model.parts[i], [&](Part &part) { part.name = result.name; });
         refused = params::rename_part(before, result.model, text(args, "part"));
     });
@@ -47,10 +83,16 @@ Outcome delete_part(const Model &before, const json::Value &args) {
     return refused ? Outcome{*refused} : outcome;
 }
 
-/** Gives a feature another name. */
+/** Gives a feature another name, which no other feature of the project has (R-APP-028 C5, C7). */
 Outcome rename_feature(const Model &before, const json::Value &args) {
+    const auto name = trimmed(text(args, "name"));
+    std::vector<std::shared_ptr<const Feature>> all; // of the whole project: sketches and steps share one name space
+    for (const auto &part : before.parts)
+        all.insert(all.end(), part->features.begin(), part->features.end());
+    if (auto refused = refuseName(name, text(args, "feature"), all))
+        return *refused;
     return with_feature(before, text(args, "feature"), [&](Applied &result, auto &features, std::size_t i) {
-        result.name = text(args, "name");
+        result.name = name;
         replace(features[i], [&](Feature &feature) { feature.name = result.name; });
     });
 }

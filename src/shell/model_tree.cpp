@@ -1,19 +1,28 @@
 #include "model_tree.h"
 
 #include "interface_scale.h"
+#include "name_field.h"
 #include "screen_part.h"
+#include "sketch_command.h"
 
 #include <QEvent>
-#include <QMouseEvent>
+#include <QJsonObject>
+#include <QKeyEvent>
+#include <QKeySequence>
 #include <QLabel>
+#include <QMenu>
+#include <QMouseEvent>
 #include <QScopedValueRollback>
+#include <QScrollBar>
 #include <QSet>
 #include <QSignalBlocker>
 #include <QTimer>
+#include <QToolTip>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <memory>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -70,9 +79,20 @@ ModelTree::ModelTree(Project &project, Selection &selection, QWidget *parent)
     sketchesLayout->addWidget(m_noSketches);
     addTab(sketches, tr("Sketches"));
     whenScaled(*m_tree, [this] { m_tree->setIconSize(scaled(QSize(14, 14))); });
+    m_tree->setExpandsOnDoubleClick(false); // only the arrow opens and closes a part (R-APP-028 C3)
     for (auto *list : {m_tree, m_sketches}) {
-        connect(list, &QTreeWidget::itemDoubleClicked, this, [this](const QTreeWidgetItem *row) { openRow(row); });
-        connect(list, &QTreeWidget::itemActivated, this, [this](const QTreeWidgetItem *row) { openRow(row); }); // Enter
+        // A double-click on a name renames it (C1, C2); Enter and the menu open a sketch (C9).
+        connect(list, &QTreeWidget::itemDoubleClicked, this,
+                [this](const QTreeWidgetItem *row) { QTimer::singleShot(0, this, [this, id = row->data(0, FEATURE).toString()] { rename(id); }); });
+        list->installEventFilter(this);
+        list->setContextMenuPolicy(Qt::CustomContextMenu);
+        connect(list, &QWidget::customContextMenuRequested, this, [this, list](const QPoint &at) {
+            if (const auto *row = list->itemAt(at)) {
+                const std::unique_ptr<QMenu> menu(rowMenu(row->data(0, FEATURE).toString()));
+                menu->exec(list->viewport()->mapToGlobal(at));
+            }
+        });
+        connect(list->verticalScrollBar(), &QScrollBar::valueChanged, this, &ModelTree::placeField);
     }
     connect(&project, &Project::changed, this, &ModelTree::showParts);
     connect(&selection, &Selection::changed, this, &ModelTree::showSelection);
@@ -116,6 +136,7 @@ void ModelTree::showParts() {
     m_empty->setVisible(m_tree->topLevelItemCount() == 0);
     showSketches();
     showSelection();
+    placeField();
 }
 
 /** Lists the sketches of all parts, and marks the open one in both lists. */
@@ -220,6 +241,9 @@ void ModelTree::showSelection() {
 }
 
 bool ModelTree::eventFilter(QObject *watched, QEvent *event) {
+    for (auto *list : {m_tree, m_sketches})
+        if (watched == list && event->type() == QEvent::KeyPress && keyOfList(*list, static_cast<const QKeyEvent &>(*event)))
+            return true;
     if (event->type() != QEvent::MouseButtonPress && event->type() != QEvent::MouseButtonDblClick)
         return QTabWidget::eventFilter(watched, event);
     const auto &press = static_cast<const QMouseEvent &>(*event);
@@ -257,4 +281,106 @@ void ModelTree::select(const QTreeWidget &list) {
         m_selection.set(std::move(items));
     }
     showSelection(); // in the other list too
+}
+
+/** Enter opens the sketch of the current row (C9); F2 renames the row (C1). True when the key did that. */
+bool ModelTree::keyOfList(QTreeWidget &list, const QKeyEvent &key) {
+    const auto *row = list.currentItem();
+    if (!row || (key.modifiers() & ~Qt::KeypadModifier).toInt() != 0)
+        return false;
+    if (key.key() == Qt::Key_Return || key.key() == Qt::Key_Enter) {
+        openRow(row);
+        return row->data(0, TYPE).toString() == QLatin1String("sketch");
+    }
+    if (key.key() == Qt::Key_F2) {
+        rename(row->data(0, FEATURE).toString());
+        return true;
+    }
+    return false;
+}
+
+/** The row of a part, step or sketch in the list that is shown; in the other list when that one has none (a part). */
+QTreeWidgetItem *ModelTree::rowOf(const QString &id) const {
+    if (auto *card = m_cards.value(id); card && currentWidget() && currentWidget()->isAncestorOf(m_sketches))
+        return card;
+    if (auto *step = m_rows.value(id))
+        return step;
+    for (int i = 0; i < m_tree->topLevelItemCount(); ++i)
+        if (auto *part = m_tree->topLevelItem(i); part->data(0, FEATURE).toString() == id)
+            return part;
+    return nullptr;
+}
+
+void ModelTree::rename(const QString &id) {
+    auto *row = rowOf(id);
+    if (!row)
+        return;
+    if (m_field)
+        m_field->cancel();
+    auto *list = row->treeWidget();
+    list->scrollToItem(row);
+    const auto name = row->data(0, TYPE).isNull() ? row->text(0) : [&] {
+        for (const auto &part : m_project.parts())
+            for (const auto &feature : part.features)
+                if (feature.id == id)
+                    return feature.name; // without "(open)"
+        return row->text(0);
+    }();
+    m_renaming = id;
+    m_field = new NameField(name, list->visualItemRect(row), [this, id](const QString &newName) { return renamed(id, newName); }, list->viewport());
+    connect(m_field, &NameField::closed, this, [this, list] {
+        m_renaming.clear();
+        if (list->isVisible())
+            list->setFocus(Qt::OtherFocusReason);
+    });
+}
+
+/** Renames a part or a feature as one step of undo (C7); why not, when the core refuses the name (C5). */
+QString ModelTree::renamed(const QString &id, const QString &name) {
+    const bool isPart = std::any_of(m_project.parts().begin(), m_project.parts().end(), [&](const auto &part) { return part.id == id; });
+    const QJsonObject args{{isPart ? QStringLiteral("part") : QStringLiteral("feature"), id}, {QStringLiteral("name"), name}};
+    if (m_project.execute(commandText(isPart ? QStringLiteral("rename_part") : QStringLiteral("rename_feature"), args, newId())))
+        return {};
+    return m_project.problem();
+}
+
+/** Keeps the name field over its row when the rows are listed again or scroll; closes it when the row went. */
+void ModelTree::placeField() {
+    if (!m_field)
+        return;
+    if (const auto *row = rowOf(m_renaming))
+        m_field->place(row->treeWidget()->visualItemRect(row));
+    else
+        m_field->cancel();
+}
+
+QMenu *ModelTree::rowMenu(const QString &id) {
+    auto *menu = new QMenu(this);
+    menu->setObjectName(QStringLiteral("SCR-MODEL-01.E2"));
+    const auto *row = rowOf(id);
+    if (!row)
+        return menu;
+    const auto type = row->data(0, TYPE).toString();
+    if (type == QLatin1String("sketch"))
+        menu->addAction(tr("Edit sketch"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit openWanted(id); }); })
+            ->setObjectName(QStringLiteral("editSketch"));
+    else if (!type.isEmpty())
+        menu->addAction(tr("Edit"), this, [this, id] { emit editWanted(id); })->setObjectName(QStringLiteral("edit"));
+    auto *rename = menu->addAction(tr("Rename"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { this->rename(id); }); });
+    rename->setObjectName(QStringLiteral("rename"));
+    rename->setShortcut(QKeySequence(Qt::Key_F2)); // shown in the menu; F2 itself is a key of the lists
+    rename->setShortcutContext(Qt::WidgetShortcut);
+    menu->addSeparator();
+    menu->addAction(tr("Delete"), this, [this, id, type] {
+            QTimer::singleShot(0, this, [this, id, type] { // not while the menu closes
+                if (!type.isEmpty()) {
+                    emit removeWanted(id); // as Delete in the history bar: it asks when other steps use it
+                    return;
+                }
+                if (!m_project.execute(commandText(QStringLiteral("delete_part"), {{QStringLiteral("part"), id}}, newId())))
+                    QToolTip::showText(m_tree->viewport()->mapToGlobal(m_tree->viewport()->rect().center()), m_project.problem(), m_tree);
+            });
+        })
+        ->setObjectName(QStringLiteral("delete"));
+    return menu;
 }

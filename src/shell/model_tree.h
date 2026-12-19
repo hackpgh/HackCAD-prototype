@@ -9,12 +9,16 @@
 #include "selection.h"
 
 #include <QHash>
+#include <QPointer>
 #include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QTabWidget>
 
+class NameField;
+class QKeyEvent;
 class QLabel;
+class QMenu;
 class QTreeWidget;
 class QTreeWidgetItem;
 
@@ -31,9 +35,18 @@ public:
     /** Shows how the steps and parts stand after a rebuild. */
     void showMarks(const StepMarks &marks);
 
+    /** Puts a name field over the row of a part, step or sketch, in the list that is shown (R-APP-028 C1). */
+    void rename(const QString &id);
+    /** The right-click menu of the row of a part, step or sketch (SCR-MODEL-01.E2); the caller owns it. */
+    QMenu *rowMenu(const QString &id);
+
 signals:
-    /** A sketch was double-clicked. */
+    /** A sketch is to be opened: Enter on its row, or Edit sketch in its menu (R-APP-028 C9). */
     void openWanted(const QString &sketch);
+    /** Edit in the menu of a step that is not a sketch. */
+    void editWanted(const QString &step);
+    /** Delete in the menu of a step or a sketch. */
+    void removeWanted(const QString &step);
     /** A part or something in it was chosen here. */
     void partChosen(const QString &part);
 
@@ -48,6 +61,10 @@ private:
     void showSelection();
     void openRow(const QTreeWidgetItem *row);
     void select(const QTreeWidget &list);
+    bool keyOfList(QTreeWidget &list, const QKeyEvent &key);
+    QTreeWidgetItem *rowOf(const QString &id) const;
+    QString renamed(const QString &id, const QString &name);
+    void placeField();
 
     Project &m_project;
     Selection &m_selection;
@@ -60,4 +77,6 @@ private:
     QHash<QString, QTreeWidgetItem *> m_rows;  ///< By the ID of the feature.
     QHash<QString, QTreeWidgetItem *> m_cards; ///< Of the Sketches tab, by the ID of the sketch.
     bool m_showing = false;
+    QPointer<NameField> m_field; ///< Over the row that is renamed, while it is.
+    QString m_renaming;          ///< The ID of that row.
 };

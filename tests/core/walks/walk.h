@@ -100,7 +100,7 @@ class Walker {
                 take((*document_[document_.size() == 1 ? 0 : below(document_.size())])(step));
         } else if (!model.parts.empty() && !wheel_.empty()) {
             const auto &part = *model.parts[below(model.parts.size())];
-            Part chosen{part, R"({"part":")" + part.id + "\"", R"(,"name":"Name )" + std::to_string(below(1000)) + "\"}", "", ""};
+            Part chosen{part, R"({"part":")" + part.id + "\"", R"(,"name":"Name )" + std::to_string(below(1000)) + " of step " + std::to_string(number) + "\"}", "", ""};
             const auto &place = *wheel_[below(wheel_.size())];
             chosen.length = std::to_string(1 + below(100));
             chosen.source = R"({"id":"x","name":"X","values":{"slip":)" + chosen.length + "}}";

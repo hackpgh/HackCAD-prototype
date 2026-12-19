@@ -448,7 +448,7 @@ void ViewportSketchTest::toolsWaitForTheSketch() {
     QVERIFY(tools.whyNot(u"sketch"_s).isEmpty());
 }
 
-// SCR-SKETCH-01.I1: a double-click in the tree or the timeline opens a sketch, also from another workspace.
+// SCR-SKETCH-01.I1: a double-click in the timeline, or Enter in the tree (R-APP-028 C9), opens a sketch, also from another workspace.
 void ViewportSketchTest::opensFromTheLists() {
     Sketching on;
     QVERIFY(runCommand(on.project, "add_sketch",
@@ -466,11 +466,13 @@ void ViewportSketchTest::opensFromTheLists() {
     frame->setWorkspace(WorkspaceFrame::Assembly); // which ends it
     QVERIFY(!on.mode().sketch());
     QCOMPARE(list->topLevelItem(0)->text(0), u"Sketch 1"_s);
-    emit list->itemDoubleClicked(list->topLevelItem(0), 0);
+    list->setCurrentItem(list->topLevelItem(0), 0, QItemSelectionModel::NoUpdate);
+    QTest::keyClick(list, Qt::Key_Return);
     QTRY_VERIFY(on.mode().sketch());
     on.mode().finish();
     auto *parts = on.window.findChild<QTreeWidget *>(u"parts"_s);
-    emit parts->itemDoubleClicked(parts->topLevelItem(0)->child(0), 0); // the block is no sketch
+    parts->setCurrentItem(parts->topLevelItem(0)->child(0), 0, QItemSelectionModel::NoUpdate);
+    QTest::keyClick(parts, Qt::Key_Return); // the block is no sketch
     QTest::qWait(20);
     QVERIFY(!on.mode().sketch());
 
