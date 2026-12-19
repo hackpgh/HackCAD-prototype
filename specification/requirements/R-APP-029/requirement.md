@@ -2,8 +2,8 @@
 id: R-APP-029
 title: A Name field in Properties
 status: active
-version: 0.18.0
-rev: 0
+version: 0.19.2
+rev: 1
 page: REQ.APP
 slot: reqs
 order: 29
@@ -11,7 +11,8 @@ source: [F-APP-6.C2, F-APP-6.AC3, SRC-41]
 constrained_by: [A-UI-1]
 requires: [R-APP-028]
 design: [SCR-MODEL-01.E6, SCR-SKETCH-02.E7, SCR-SKETCH-02.I3]
-hash: 4b188cb9b92f
+hash: a8fb6a2b9b84
+refs: [A-UI-1, R-APP-028]
 ---
 
 C1: A-UI-1 MUST show a field labelled "Name" at the top of the Properties panel with the name of the one part, sketch or step selected in the Model workspace, and none when several or none are selected.

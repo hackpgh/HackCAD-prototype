@@ -82,8 +82,8 @@ R-APP-024 | requirements | active | 0.2.0 r0 | REQ.APP | Speed on the hardware f
 R-APP-025 | requirements | active | 0.2.0 r0 | REQ.APP | Everything from the keyboard, announced to screen readers
 R-APP-026 | requirements | active | 0.12.5 r3 | REQ.APP | Scale, themes, contrast and motion
 R-APP-027 | requirements | active | 0.2.0 r0 | REQ.APP | All wording can be translated
-R-APP-028 | requirements | active | 0.19.1 r1 | REQ.APP | Rename a part, a sketch or a step in place
-R-APP-029 | requirements | active | 0.18.0 r0 | REQ.APP | A Name field in Properties
+R-APP-028 | requirements | active | 0.19.2 r2 | REQ.APP | Rename a part, a sketch or a step in place
+R-APP-029 | requirements | active | 0.19.2 r1 | REQ.APP | A Name field in Properties
 R-APP-901 | requirements | active | 0.3.1 r1 | REQ.APP | One build description with pinned libraries
 R-APP-902 | requirements | active | 0.2.0 r0 | REQ.APP | Core tests run with GoogleTest
 R-APP-903 | requirements | active | 0.3.1 r1 | REQ.APP | Libraries are evaluated, recorded and licence-checked

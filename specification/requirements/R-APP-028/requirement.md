@@ -2,8 +2,8 @@
 id: R-APP-028
 title: Rename a part, a sketch or a step in place
 status: active
-version: 0.19.1
-rev: 1
+version: 0.19.2
+rev: 2
 page: REQ.APP
 slot: reqs
 order: 28
@@ -11,7 +11,7 @@ source: [F-APP-6.C1, F-APP-6.C3, F-APP-6.C4, F-APP-6.AC1, F-APP-6.AC2, F-APP-6.A
 constrained_by: [A-DOC-1, A-UI-1]
 requires: [R-APP-002, R-SKT-038]
 design: [SCR-MODEL-01.E1, SCR-MODEL-01.E2, SCR-MODEL-01.S6, SCR-MODEL-01.I4, SCR-MODEL-01.I6, SCR-SKETCH-06.I2, SCR-SKETCH-06.I4, SCR-SKETCH-01.I1, UC-MODEL-13]
-hash: e113a2b2fbdc
+hash: c860cc46168d
 refs: [A-DOC-1, A-UI-1, R-APP-029]
 ---
 

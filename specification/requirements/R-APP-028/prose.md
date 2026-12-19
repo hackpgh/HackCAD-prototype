@@ -4,4 +4,4 @@
 
 **Verification.** Qt Test on the model tree and the Sketches tab with simulated double-clicks and keys, reading the names in each place.
 
-**As built (#269).** The shell compares the field with the old name and sends no command when they are the same, so no empty undo step is made; the commands themselves still accept the same name. The Name field of R-APP-029 named in C8 is not built yet.
+**As built (#269).** The shell compares the field with the old name and sends no command when they are the same, so no empty undo step is made; the commands themselves still accept the same name. The Name field of R-APP-029 named in C8 is built by #264 and renames with the same command and reasons.

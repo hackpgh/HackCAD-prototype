@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.19.2 | 2026-12-19 | `REQ.APP` | as built (#264): the Name field of Properties (R-APP-029) and C8 of R-APP-028 |
 | 0.19.1 | 2026-12-19 | `REQ.APP` | as built (#269): R-APP-028 C7, no command for the same name |
 | 0.19.0 | 2026-12-19 | `REQ.VIEW` | SRC-42: a chosen step comes to the middle of the 3D view (R-VIEW-017), on demand with Shift+F, Zoom to fit on a step and a setting (R-VIEW-018); choosing a step ends the first framing (R-VIEW-002 C9) |
 | 0.18.0 | 2026-12-19 | `REQ.APP`, `REQ.SKT`, `REQ.VIEW` | SRC-41: rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038); a polygon keeps its sides and width (R-SKT-052); value fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways scroll pans, Shift+drag box, provisional (R-VIEW-002, R-VIEW-003, R-SKT-047) |
