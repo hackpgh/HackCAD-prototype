@@ -79,7 +79,7 @@ its row of buttons, the keys and gestures and the selection by click and box are
 - The picture is smoothed with four samples per pixel. The depth runs from 1 near to 0 far, which keeps far things exact.
 - Lines are as many times thicker as the [interface scale](window.md#interface-scale) says, and the picture still has every pixel of the screen, so they stay sharp.
 - Colours come from `viewColours()` in `theme.h`. Tests measure their contrast (UXR-SHELL-002.C3).
-- A project without bodies shows the three origin planes, 100 mm wide, in grey. While [Sketch](sketches.md) asks for a place they are shown in every project, and the one under the pointer lights up.
+- A project without bodies shows the three origin planes, 100 mm wide, in grey. While [Sketch](sketches.md) asks for a place they are shown in every project, reaching 10 % of the model beyond it on every side (`View::plane_half` from `render::origin_plane_half()`; `origin_planes(half)` keeps the last mesh), and the one under the pointer or a plane button lights up.
 - A `Layer` is a body that is not part of the model, such as the grid and the shapes of an open sketch: not found by `pick()`, with its own colour and width, and on top of
   everything if it has to be. `drawing.h` makes them. A picture has at most 24 (`render::LAYERS`).
 

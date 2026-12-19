@@ -76,7 +76,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (261)
+## Not started (259)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -298,11 +298,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
-| R-SKT-051 | Sketch on an origin plane without selecting one first | — | 0.13.0 |  |  |
 | R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |
 | R-TYPE-014 | Hints fade with success | — | 0.2.0 |  |  |
-| R-TYPE-017 | Common tools in every project type | — | 0.14.0 |  |  |
 | R-VIEW-005 | Status block | — | 0.2.0 |  |  |
 | R-VIEW-006 | Section view in the viewport | — | 0.2.0 |  |  |
 | R-VIEW-007 | Display modes | — | 0.9.0 |  |  |
@@ -342,7 +340,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (69)
+## Implemented (71)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -403,12 +401,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.14.1 | 0.14.1 | 2026-12-18 | #240 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
 | R-SKT-050 | A hovered rule stands out from the rest of the sketch | 0.13.0 | 0.13.0 | 2026-12-18 | #241 |
+| R-SKT-051 | Sketch on an origin plane without selecting one first | 0.13.0 | 0.13.0 | 2026-12-18 | #244 |
 | R-TYPE-002 | Space profiles override built-in ones | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-TYPE-003 | Create a project on the start screen | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.8.9 | 0.8.9 | 2026-12-15 | #156 |
+| R-TYPE-017 | Common tools in every project type | 0.14.8 | 0.14.8 | 2026-12-18 | #243 |
 | R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |

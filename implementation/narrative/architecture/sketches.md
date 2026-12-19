@@ -5,16 +5,16 @@ title: Sketches on planes and faces
 # Sketches on planes and faces
 
 How a sketch gets its place, how it keeps it when the model changes, and how it is opened. It realizes part of A-DOC-1, A-KERN-1 and A-NAME-1, implements
-R-SKT-005, R-SKT-006 and R-SKT-007, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
+R-SKT-005, R-SKT-006, R-SKT-007 and R-SKT-051, and builds DLG-SKETCH-01 and the frame of SCR-SKETCH-01. How shapes get into a sketch is on [Drawing in a sketch](sketch-drawing.md), how they are solved on [Sketch solver](sketch-solver.md), and what holds them on [Rules of a sketch](sketch-rules.md).
 
 ## From a click to a sketch
 
 ```mermaid
 flowchart TD
-  start["S, or the tool Sketch"] --> selected{"Is one face selected?"}
+  start["S, or the tool Sketch<br/><small>whatever is selected</small>"] --> selected{"Is one face selected?"}
   selected -->|yes| ask
-  selected -->|no| pick["The next click picks<br/><small>origin planes are shown</small>"]
-  pick -->|"an origin plane"| add
+  selected -->|"no: the selection is dropped"| pick["The next click picks<br/><small>origin planes around the model, plane buttons</small>"]
+  pick -->|"an origin plane, or Top (XY), Front (XZ), Right (YZ)"| add
   pick -->|"a face of the model"| ask["sketch_face<br/><small>view of hc_query</small>"]
   ask -->|flat| add["add_sketch"]
   ask -->|"narrow, turned away, curved"| offer["SketchOfferPopup<br/><small>DLG-SKETCH-01</small>"]
@@ -32,6 +32,7 @@ flowchart TD
 | `src/core/kernel/face.h` | `flat_face()` with origin and axes, `tangent_plane()` |
 | `src/render/drawing.h` | `Drawing`: lines, arcs and filled shapes on a plane, as a layer of the 3D view; the grid |
 | `src/shell/sketch_placement.h` | `SketchPlacement`: [choosing a place](#choosing-a-place) for a new sketch or the open one, the offer, and `Target`/`targetAt()` for what a click lands on |
+| `src/shell/plane_buttons.h` | `PlaneButtons`: Top (XY), Front (XZ) and Right (YZ) in the hint bar while a new sketch waits, SCR-SKETCH-01.E15 |
 | `src/shell/sketch_mode.h` | `SketchMode`: the open sketch, the camera, and the way out |
 | `src/shell/sketch_helpers.h` | `SketchHelpers`: all that the mode keeps in the view, and [the rule](#who-deletes-what) for what joins it |
 | `src/shell/sketch_tool.h` | `SketchTool`: what every [family of tools](#families-of-tools) offers to the mode |
@@ -49,7 +50,7 @@ without parts gets one together with the sketch, in the same undo step.
 | `SketchMode` asks | `SketchPlacement` does |
 |---|---|
 | `isPicking()`, `isAttaching()` | Says whether a click is awaited, and whether for the open sketch |
-| `begin()`, `end()` | The tool Sketch starts (on the selected face, or it asks) and ends |
+| `begin()`, `end()` | The tool Sketch starts (on the one selected face, or it drops the selection and asks) and ends |
 | `pickFace(sketch)` | Asks for another face for the open sketch |
 | `stop()` | Asks for nothing more and closes the pop-over, when a sketch is opened or left, and for Esc |
 | `hint()`, `describe(attachment)` | The hint while it asks; where a sketch lies, for the properties |
@@ -60,6 +61,12 @@ without parts gets one together with the sketch, in the same undo step.
 | `placed(sketch, at)` | Opens the sketch it made, with the clicked point in sight |
 | `attached()` | Shares the moved sketch with its helpers and takes the keys |
 | `changed()` | Tells the window, which reads the hint again |
+
+Sketch can be started whatever is selected (`ANYTHING` in `tool_words.cpp`, as Measure): a body, a step, an edge, a corner or several faces are dropped in `begin()` before it asks, so nothing greys the button after an extrude (R-SKT-051 C1).
+
+While a new sketch waits, `SketchPart` shows `PlaneButtons` in the hint bar after the sentence; the mode hands out its `placement()` for them. A button under the pointer or with the focus (by Tab only) calls `lightPlane()`, which lights that plane as the pointer would; a click or Enter (taken from the window's shortcuts in the button's event filter) calls `choosePlane()`, as a click on the plane does. They hide for Pick another face and once a sketch is open.
+
+The origin planes reach around the model: `render::origin_plane_half(bounds)` is the largest distance of the bodies' bounds from the origin along an axis plus 10 % of their largest extent, never under 50 mm. `targetAt()`, the lit plane and the drawn planes (`View::plane_half`) all use it, so a click beside a board lands on a plane (C5, C6). Without bodies the view's own planes stay 100 mm across.
 
 It writes to the mode's `SketchNote` and shows the offered plane on the mode's `SketchCanvas`. `Target` and `targetAt()`, the face of the model or else the nearest origin plane under a place, are public, so that the next tools that ask for a face use them too.
 
