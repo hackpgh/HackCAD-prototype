@@ -165,6 +165,7 @@ private:
     void showTools();
     void choose(const QString &set);
     void toggle(const QString &group, bool alone);
+    void makeRoomFor(const QString &group, QStringList &wanted);
 
     Project &m_project;
     const ProjectTypes &m_types;

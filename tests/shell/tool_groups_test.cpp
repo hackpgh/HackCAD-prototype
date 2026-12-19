@@ -184,6 +184,7 @@ private slots:
     void headersAreText();
     void keptForTheMember();
     void otherNamesInTheProfile();
+    void aClickOpensTheGroup();
 };
 
 // TC-1
@@ -467,6 +468,43 @@ void ToolGroupsTest::otherNamesInTheProfile() {
     QCOMPARE(settings.shrunkGroups(), QStringList({u"Motion"_s}));
     profile.set(u"shrunkGroups"_s, u"all"_s);
     QCOMPARE(settings.shrunkGroups(), QStringList());
+}
+
+// #255, SCR-SHELL-05 I6 and S4: a click on a shrunk group shows its tools in the row, whatever else is open: the open groups before it
+// that take its room shrink, the nearest first, so that All crafts goes last. Its count goes only when its tools show.
+void ToolGroupsTest::aClickOpensTheGroup() {
+    App app;
+    for (const int width : {1280, 1600, 1920}) {
+        app.window.resize(width, 900);
+        for (const bool pictures : {false, true}) {
+            app.settings.setShowsPictures(pictures);
+            QApplication::processEvents();
+            for (const auto &group : app.groups()) {
+                if (group == app.groups().first())
+                    continue;
+                auto others = app.groups();
+                others.removeFirst(); // All crafts is open, as in a new project
+                app.settings.setShrunkGroups(others);
+                QApplication::processEvents();
+                const auto what = u"%1 px, pictures %2, %3: "_s.arg(width).arg(pictures).arg(group);
+                app.click(group);
+                QApplication::processEvents();
+                QVERIFY2(!app.header(group)->isShrunk(), qPrintable(what + app.header(group)->text()));
+                QCOMPARE(app.header(group)->text(), u"▾ "_s + group);
+                const auto row = app.row();
+                const auto tools = app.tools(group);
+                QVERIFY2(row.contains(tools.first()), qPrintable(what + row.join(u", ")));
+                bool under = false;
+                for (const auto &[title, names] : app.menus())
+                    under |= title == group;
+                if (under) // only when it does not fit even alone before the others
+                    for (const auto &before : app.groups().mid(0, app.groups().indexOf(group)))
+                        QVERIFY2(app.header(before)->isShrunk(), qPrintable(what + before + u" takes its room"_s));
+                QVERIFY2(app.fault().isEmpty(), qPrintable(what + app.fault()));
+            }
+        }
+    }
+    app.settings.setShowsPictures(false);
 }
 
 QTEST_MAIN(ToolGroupsTest)

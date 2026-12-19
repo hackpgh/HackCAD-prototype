@@ -474,6 +474,8 @@ void ToolBar::toggle(const QString &group, bool alone) {
     if (!alone) {
         if (wanted.removeAll(group) == 0)
             wanted << group;
+        else
+            makeRoomFor(group, wanted);
         emit shrunkWanted(wanted);
         return;
     }
@@ -485,6 +487,38 @@ void ToolBar::toggle(const QString &group, bool alone) {
                          && std::all_of(others.begin(), others.end(), [&](const QString &name) { return m_shrunk.contains(name); });
     wanted.removeIf([&](const QString &name) { return name == group || others.contains(name); });
     emit shrunkWanted(isAlone ? wanted : wanted + others);
+}
+
+/**
+ * A group just opened shows its tools in the row (#255): while one of them would be under "More", the open groups before it, which
+ * take its room, are shrunk too, the nearest first, so that All crafts with the common tools goes last.
+ */
+void ToolBar::makeRoomFor(const QString &group, QStringList &wanted) {
+    QStringList before; // the groups before it, the nearest first
+    for (const auto &[name, tools] : m_tools.groups()) {
+        if (name == group)
+            break;
+        if (!tools.isEmpty())
+            before.prepend(name);
+    }
+    const auto kept = m_shrunk;
+    const auto fits = [&] {
+        m_shrunk = wanted;
+        showTools();
+        const auto shown = m_strip->shownActions();
+        for (const auto &[name, tools] : m_tools.groups())
+            if (name == group)
+                return std::all_of(tools.begin(), tools.end(), [&](const QString &tool) { return shown.contains(m_tools.action(tool)); });
+        return true;
+    };
+    for (const auto &other : std::as_const(before)) {
+        if (fits())
+            break;
+        if (!wanted.contains(other))
+            wanted << other;
+    }
+    m_shrunk = kept; // the member's choice comes back through setShrunk()
+    showTools();
 }
 
 /** Shows a segment for "Model" and for each tool set that was added, or no switcher when there is none. */

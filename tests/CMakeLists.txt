@@ -141,7 +141,7 @@ if(HACKCAD_BUILD_SHELL)
     add_test(NAME shell.tool_groups_test_at_200_percent COMMAND tool_groups_test)
     hackcad_set_shell_environment(shell.tool_groups_test_at_200_percent "QT_SCALE_FACTOR=2")
     if(APPLE) # the Mac's letters made as wide as Linux's; on Linux they are already
-        add_test(NAME shell.tool_groups_test_with_wide_letters COMMAND tool_groups_test onlyOneGroup everyWidthAndFont)
+        add_test(NAME shell.tool_groups_test_with_wide_letters COMMAND tool_groups_test onlyOneGroup everyWidthAndFont aClickOpensTheGroup)
         hackcad_set_shell_environment(shell.tool_groups_test_with_wide_letters "HACKCAD_TEST_LETTERS=112")
     endif()
     add_executable(type_change_test shell/model.h shell/type_change_test.cpp)
