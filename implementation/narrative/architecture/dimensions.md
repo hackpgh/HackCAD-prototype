@@ -106,6 +106,7 @@ R-SKT-049 (#239): the tool knows before the click whether the size it would plac
 - The controls of the view lie above the labels, as their own windows do.
 - **Pieces.** `piecesOf()` in `dimension_lines.cpp` gives the lines, dashes and arrows of one size; drawing and tests use the same. A radius has a centre mark, two dashed lines from the centre to the ends of its arc (when the arc is less than a full turn) and a leader through the arc; a diameter a leader through the centre. `besideLine()` puts the label of an upright size beside its line, half its width and 4 px clear, on the far side from the shape; the ghost uses it too.
 - **Quiet lines.** The lines are drawn 1 px wide in `sketchDefined` at 70 % opacity, thinner than the sketch's own lines (R-SKT-032 C9).
+- **Where a click finds a label.** `SketchMarks` lays out the boxes of the labels and glyphs when the view is drawn. `find()` and `covers()` lay them out again first when the camera, the size of the view, the interface scale or the device pixels changed since (`keepUp()`), so a click that comes before the next picture, as after a turn of the camera on a slow machine, finds a label where it is now; a click beside the place where a label was drawn still picks the shape for the Dimension tool (#270).
 
 ## Two styles
 
@@ -138,6 +139,7 @@ D switches the tool on. With labels: Tab and Shift+Tab go from one to the next i
 | `viewport_dimension_once_test`, partly also at 200 % | R-SKT-049 TC-1, TC-2 and TC-4: the size that is there lit and opened, the reference ghost and its click, the card for a typed 80 on a triangle |
 | `viewport_dimension_test`, also at 200 % | The tool and the labels in the window: clicks, keys, field, menu, drag, clash, projected edges, the time with 200 sizes; the note of a size the others give, "The other sizes give (4.964 in) already, so it only measures" (#191). Needs a graphics device, no display |
 | `dimension_styles_test`, partly also at 200 % | R-SKT-032 TC-1 to TC-5 and R-SKT-033 TC-1 to TC-5: tiers and extension lines, level text, radius, diameter and angle, a case of twenty sizes at three zooms without overlaps, a dragged label and the quiet looks; both styles, nothing moving, the setting per member, the group lit together, Standard for drawings |
+| `viewport_marks_zoom_test` `aClickFindsTheMarkWhereItIsNow` | A label is found where the camera has it now, before the view is drawn again (#270) |
 | `screens_test` | SCR-SKETCH-04 while pointing, with four angles, and with a placed size |
 | `dimension_pictures` | No test. With `HACKCAD_DIMENSION_PICTURES` set to a folder it saves pictures of every kind of size there |
 
