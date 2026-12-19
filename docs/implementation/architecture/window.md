@@ -233,6 +233,7 @@ flowchart LR
 3. The names of shrunk groups in full. Before a tool goes into the menu they get shorter, to about six letters (`readableWidth()`), and only as far as it helps.
 4. In a row narrower than that, all headers get shorter by one common limit, down to `smallestWidth()`.
 
+- A group opened by its header shows its tools (R-TYPE-015 C8, #255). Since the common tools come first, "All crafts" alone fills a row of 1280 px, and the tools of a craft opened after it all went into "More ▾". `ToolBar::makeRoomFor()` lays the bar out with the wanted list and, while one of the group's tools is not shown, adds the open groups before it to the shrunk ones, the nearest first; the result goes out by `shrunkWanted()` as for a click, so it is stored for the member.
 - `makeButtons()` makes new buttons only when the tools differ. A header that is used must stay the same widget, or it loses the focus.
 - Names that no group has stay in the list of shrunk groups: another version of the app, or a space, may have them.
 - The tool-set switcher shows one set at a time, so nothing has a header there. `ToolStrip::Section` would take one: it needs only a title.
@@ -466,7 +467,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `focus_order_test` | The order of Tab through the regions with no sketch, with a sketch, with the parameters panel, and after rules or groups of tools are added |
 | `workspace_modes_test` | The registered modes: who wins, Esc, menu items, and what is left of a mode or of the list when the other is deleted first |
 | `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline; `wholeNamesWhileThereIsRoom`: every name whole on a tab bar as wide as it asks for, at 8 to 30 pt in steps of 0.1 pt, and the first letter and "…" at the least width (#189) |
-| `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice. Runs a second time at 200% |
+| `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice, a group opened after "All crafts" (1280 to 1920 px, with and without pictures; also with wide letters). Runs a second time at 200% |
 | `sketch_tools_test` | A selected finished sketch in every project type: Extrude, Revolve, Sweep and Loft are enabled, and Extrude starts on its material regions (#249) |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |

@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.14.9
+spec_version: 0.14.11
 status: draft
 updated: 2026-12-18
 page_id: REQ.TYPE
@@ -215,6 +215,8 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 **As built.** "Show all tools" shows eight groups, whichever tool sets are on. Their headers alone take about 840 px of a window of 1280 px, so shrinking three groups is not enough to show all of Electronics there, as TC-1 first asked: 3D print comes before it. Option + click on Electronics shows it in full, also with the letters of a Mac, because the names "Woodworking" and "CNC toolpaths" get shorter.
 
+Opening a craft group while "All crafts" is open first showed only its header: the eleven common tools of All crafts come first and took the row, so every tool of the group went into "More ▾" (#255). A group opened by its header now shrinks the open groups before it, the nearest first, until its tools are on the bar (C8).
+
 **Verification.** Qt Test with the shipped tools in a narrow window, in every width with usual and large text.
 
 ---
@@ -253,6 +255,7 @@ A finished sketch that is selected counts as a sketch, not as a body (C7): the t
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.11 | 2026-12-18 | as built (#255): a group opened by its header shows its tools; the open groups before it shrink too, the nearest first (C8); TC-3 |
 | 0.14.9 | 2026-12-18 | as built (#249): a selected finished sketch counts as a sketch, which Sketch, Extrude, Revolve, Sweep, Loft and Measure use (R-TYPE-017 C7); Extrude starts on its material regions (R-FEAT-002 C10) |
 | 0.14.8 | 2026-12-18 | as built (#243): Mirror is common beside Pattern (SCR-MODEL-11 I1), eleven tools; Parameters, which the app adds, follows the type's own tools and goes into More first; TC-2 with tool pictures hidden; no separator between common and own tools |
 | 0.14.0 | 2026-12-18 | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths) as well as 3D print; not common to every type; Shell stays with 3D print |
@@ -268,6 +271,7 @@ A finished sketch that is selected counts as a sketch, not as a body (C7): the t
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.14.9 | 2026-12-18 | as built (#249): a selected finished sketch counts as a sketch, which Sketch, Extrude, Revolve, Sweep, Loft and Measure use (R-TYPE-017 C7); Extrude starts on its material regions (R-FEAT-002 C10) |
 | 0.14.8 | 2026-12-18 | as built (#243): Mirror is common beside Pattern (SCR-MODEL-11 I1), eleven tools; Parameters, which the app adds, follows the type's own tools and goes into More first; TC-2 with tool pictures hidden; no separator between common and own tools |
 | 0.14.0 | 2026-12-18 | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths) as well as 3D print; not common to every type; Shell stays with 3D print |
 | 0.13.0 | 2026-12-18 | SRC-38 (#243): a profile lists only its own toolbar tools, not the common ones (C2) |

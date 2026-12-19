@@ -1437,7 +1437,7 @@ VStack(alignment: .leading, spacing: 8) {
 - pausing for half a second on E4 shows E3 as a larger card (112 × 80 px picture) under the button, or above it where there is no room, with the shortcut and why the tool cannot be used; it replaces the tooltip and goes when the pointer leaves or presses
 - "Keep them" ends the offer for good; E5 still works at any time
 - with "Show all tools" on, the first group, All crafts, begins with the common tools in the order of E2
-- clicking E7 shrinks or opens its group; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
+- clicking E7 shrinks or opens its group; a group opened so shows its tools on the bar, the open groups before it shrinking too, the nearest first, while one of its tools would be under "More ▾"; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
 - Option (Alt) + click on E7 opens that group and shrinks every other; doing it again on the same header opens them all; Option (Alt) + Enter does the same
 
 ### SCR-SHELL-06 View controls { #scr-shell-06 }

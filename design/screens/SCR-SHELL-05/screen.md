@@ -2,16 +2,16 @@
 id: SCR-SHELL-05
 title: "Toolbar: tool-set switcher and pictures"
 status: active
-version: 0.12.7
-rev: 11
+version: 0.12.9
+rev: 12
 maturity: draft
 area: SHELL
 serves: [F-TYPE-1 (E2 S4), F-TYPE-3 (E1 E2 E7 S4 S5 I2 I3 I6 I7 A3), F-TYPE-5 (E3 E4 E5 E6 S2 S3 I4 I5), F-APP-5 (A4)]
 satisfies: [F-TYPE-1.AC6, F-TYPE-3.AC2, F-TYPE-3.AC4, F-TYPE-3.AC6, F-TYPE-5.AC1, F-TYPE-5.AC2, F-TYPE-5.AC3, F-APP-5.AC7]
 over: SCR-SHELL-02
 source: [SRC-16#p33, SRC-16#p8, SRC-28#p21, SRC-28#p22, SRC-15#p23, SRC-15#p33, SRC-34, SRC-38]
-hash: bd9de1754370
-pins: [definition@0.7.0]
+hash: d39d4ec5f6f3
+pins: [definition@0.7.1]
 refs: [SCR-SHELL-02, UXR-SHELL-004]
 ---
 
@@ -33,7 +33,7 @@ I3: a change of selection changes E2; an active tool stays visible until it ends
 I4: pausing for half a second on E4 shows E3 as a larger card (112 × 80 px picture) under the button, or above it where there is no room, with the shortcut and why the tool cannot be used; it replaces the tooltip and goes when the pointer leaves or presses
 I5: "Keep them" ends the offer for good; E5 still works at any time
 I8: with "Show all tools" on, the first group, All crafts, begins with the common tools in the order of E2
-I6: clicking E7 shrinks or opens its group; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
+I6: clicking E7 shrinks or opens its group; a group opened so shows its tools on the bar, the open groups before it shrinking too, the nearest first, while one of its tools would be under "More ▾"; the choice is saved for the member at once and holds in every project they open, and when "Show all tools" is next turned on
 I7: Option (Alt) + click on E7 opens that group and shrinks every other; doing it again on the same header opens them all; Option (Alt) + Enter does the same
 A1: the switcher is a radio group; each tool is announced with its name, description and shortcut
 A2: hit targets are at least 24 × 24 px

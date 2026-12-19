@@ -396,7 +396,7 @@ R-TYPE-011 | requirements | active | 0.12.0 r2 | REQ.TYPE | Show or hide toolbar
 R-TYPE-012 | requirements | active | 0.11.1 r1 | REQ.TYPE | One picture per tool
 R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
-R-TYPE-015 | requirements | active | 0.8.9 r1 | REQ.TYPE | Shrink groups of the Show all tools bar
+R-TYPE-015 | requirements | active | 0.14.11 r2 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-TYPE-017 | requirements | active | 0.14.9 r3 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window

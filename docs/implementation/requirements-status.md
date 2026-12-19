@@ -407,8 +407,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
-| R-TYPE-015 | Shrink groups of the Show all tools bar | 0.8.9 | 0.8.9 | 2026-12-15 | #156 |
-| R-TYPE-017 | Common tools in every project type | 0.14.8 | 0.14.8 | 2026-12-18 | #243 |
+| R-TYPE-015 | Shrink groups of the Show all tools bar | 0.14.11 | 0.14.11 | 2026-12-18 | #255 |
+| R-TYPE-017 | Common tools in every project type | 0.14.9 | 0.14.9 | 2026-12-18 | #249 |
 | R-VIEW-003 | Highlight and select | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-15 | #163 |

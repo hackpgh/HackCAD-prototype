@@ -2,8 +2,8 @@
 id: R-TYPE-015
 title: Shrink groups of the Show all tools bar
 status: active
-version: 0.8.9
-rev: 1
+version: 0.14.11
+rev: 2
 page: REQ.TYPE
 slot: reqs
 order: 15
@@ -11,7 +11,7 @@ source: [F-TYPE-3.AC6, F-TYPE-3.C6, SRC-34]
 constrained_by: [A-UI-1]
 design: [SCR-SHELL-05.E7, SCR-SHELL-05.S4, SCR-SHELL-05.S5, SCR-SHELL-05.I6, SCR-SHELL-05.I7, SCR-SHELL-05.A3]
 requires: [R-TYPE-007, R-TYPE-009]
-hash: 6c27e916f222
+hash: c74de1d1f58f
 refs: [A-UI-1, R-TYPE-009]
 pins: [specification@0.12.6]
 ---
@@ -23,4 +23,5 @@ C4: A-UI-1 MUST NOT show the tools of a shrunk group on the bar or in "More ▾"
 C5: A-UI-1 MUST move only tools of open groups into "More ▾", the last group's first, in a submenu per group, and MUST keep the headers of all groups on the bar. The names of shrunk groups MUST get shorter, down to about six letters, before a tool of an open group moves.
 C6: A-UI-1 MUST store the shrunk groups by name in the member's profile at once (R-TYPE-009), apply them in every project and when "Show all tools" is next turned on, and ignore stored names that no group has.
 C7: A-UI-1 MUST announce a header with its group, whether it is open or shrunk, and its number of tools.
+C8: A-UI-1 MUST show on the bar the tools of a group opened by its header: while one of them would move into "More ▾", the open groups before it MUST shrink too, the nearest first, and the shrunk groups are stored as for a click (C6).
 V1: Shrinking a group frees no room on the bar, or a shrunk group's tools appear in "More ▾".
