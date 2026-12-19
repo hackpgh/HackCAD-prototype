@@ -123,9 +123,9 @@ SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
 SCR-MODEL-01 | screens | active | 0.13.0 r9 | - | Model workspace
-SCR-MODEL-02 | screens | active | 0.10.0 r4 | - | History bar
+SCR-MODEL-02 | screens | active | 0.13.0 r5 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
-SCR-MODEL-04 | screens | active | 0.4.0 r1 | - | Editing banner and Used by strip
+SCR-MODEL-04 | screens | active | 0.13.0 r2 | - | Editing banner and Used by strip
 SCR-MODEL-05 | screens | active | 0.11.0 r4 | - | Extrude and Push-pull
 SCR-MODEL-06 | screens | active | 0.12.3 r2 | - | Fillet and Chamfer
 SCR-MODEL-07 | screens | active | 0.4.0 r1 | - | Shell and Draft

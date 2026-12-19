@@ -116,6 +116,39 @@ layer that marks the step's changed faces in orange and takes every click, so no
 opens the step that made it with `Timeline::edit()` (C8). While it is open, a click on a step of the bar goes to `Timeline::setClickHandler()` and changes the
 left pane only, with no roll back (C7). `WorkspaceFrame::arrangeFocus()` looks into nested layouts, so the order of the focus reaches both panes.
 
+## Editing an earlier step
+
+Built in #34 (R-HIST-013, R-HIST-014, R-HIST-015, SCR-MODEL-04, SCR-MODEL-02 S6, I3, I4).
+
+**In the core** (`src/core/history/face_steps.cpp`, `replace_step.cpp`):
+
+| Name | Kind | What |
+|---|---|---|
+| `step_settings` | view, `feature` | The step as its panel shows it again: `id`, `type`, `name`, `part`, `settings` (the arguments of its `add_` command) and `formulas` |
+| `face_steps` | view, `body`, `face` | The steps behind a face, newest first, each once, its sketch last; a copy of a pattern or mirror lists that step and then the steps of the original (R-HIST-015 C1, C2). Each entry has its key value as the timeline shows it |
+| `replace_step` | command, `feature`, `type`, `settings` | Gives a step all the settings its panel shows, in one undo step: it clears the step's settings and formulas and applies `edit_<type>`, so it works for every type that has an `edit_` command |
+
+**In the window** (`src/shell/step_edit.h/.cpp`, `face_menu.h/.cpp`, `used_by.h/.cpp`):
+
+- `StepEdit` is the workspace mode that opens a step again, from a double-click in the timeline (`Timeline::editWanted`), Edit in the timeline's menu or
+  Edit on a face. A sketch opens as a sketch; another step opens in the panel of the tool that says it can (`ModelOperationMode::opens(type, tool)`).
+  A step no panel opens is selected and shown, as before.
+- `EditBanner` is the amber band over the view, "Editing step 3 of 9 · Sketch 1" with Back to latest, and the step's button in the timeline gets an
+  amber frame (`TimelineStep::isEdited()`). Neither shows for the last step of the part. The banner is announced once when it comes.
+- `ModelOperationMode::editStep()` reads `step_settings`, starts the tool and calls the tool's `load()`, which fills the panel and the picks; what the
+  panel then shows is kept as the settings it was opened with. OK or Back to latest sends `replace_step` only when the panel shows something else, so one
+  opening is one undo step whatever was typed in between. While a step is open again the ghost is not drawn: the model shows the step as it was until
+  OK. When the rebuild says the step cannot be built, the question "Keep the changes to Extrude 2?" offers Keep (the step stays red, the last good
+  model shows), Discard (undo) and Cancel (undo, the panel stays open with the reason).
+- The tools that open their steps: Extrude (of regions), Revolve, Sweep, Loft, Hole, Fillet, Chamfer, Pattern, Mirror and Combine. They do not open,
+  and select the step instead: an extrude of a box without a sketch, a pattern of steps, a mirror that is no longer linked, and an idler end.
+- `FaceMenu` adds Edit to the right-click on a face: the steps of `face_steps` as "Fillet 1 — r_top", newest first; pointing at an entry lights the faces
+  that step made, a click opens it with the banner.
+- `UsedByStrip` stands under the toolbar while an open sketch has steps built on it, directly or through others (`builtOn()` from the `needs` of the
+  view `history`): a chip per step in build order. A chip of a failed step is red with ⚠ and the reason after the chips, one of a step not built is
+  grey, and every chip turns a small wheel while the model is built. Chips that do not fit are behind "+n", whose menu lists them. A chip finishes the
+  sketch, opens the step's panel and opens the sketch again when that panel closes.
+
 ## Tests
 
 | Test | What |
@@ -126,13 +159,19 @@ left pane only, with no roll back (C7). `WorkspaceFrame::arrangeFocus()` looks i
 | `tests/shell/rebuild_test.cpp`, `workspaces_test.cpp` | The marks and the selection on the timeline, which shows one part at a time |
 | `tests/core/step_shapes_test.cpp` | The view `step_shapes`: steps after the bar, changed faces, the makers of faces, keys that change only with the picture, `hc_fetch_shape_mesh` |
 | `tests/shell/viewport_step_views_test.cpp` | R-HIST-011 and R-HIST-012 in the window: only changed steps drawn again (V1), one camera and the orange in the right place, nothing drawn during a rebuild and those in sight first, failed and not built steps, hiding the pictures, the preview after half a second, Split view (labels, linked cameras, another step, V and Esc, rolled back) and that its left pane cannot be edited; three of them a second time at 200 % |
+| `tests/core/face_steps_test.cpp` | The views `face_steps` (R-HIST-015 TC-1) and `step_settings`, and `replace_step` with its undo |
+| `tests/shell/viewport_step_edit_test.cpp` | R-HIST-013 TC-1 to TC-3 (with a pocket in place of Shell), R-HIST-015 TC-2, and every tool opening its step again |
+| `tests/shell/viewport_used_by_test.cpp` | R-HIST-014 TC-1 to TC-3 (a Pattern and a pocket in place of Shell) |
 | Screen SCR-MODEL-03 (`tests/shell/screens/model_split.cpp`) | Split view on a block with three pockets, in the themes and scales of the screens test |
+| Screen SCR-MODEL-04 (`tests/shell/screens/model_edit.cpp`) | The sketch of the first of two pockets open again: the banner, Back to latest and the Used by strip, in the themes and scales of the screens test |
 
 ## Known limits
 
-- **Not built from SCR-MODEL-02:** the tool icons of the steps (E1), editing an earlier step with its amber frame (S6, I3 for steps other than sketches, I4, #34); a double-click on a step other than a sketch only shows where
-  it is.
-- **Fillet, pattern, shell and hole do not exist**, so the tests use sketches, extrudes and push-pulls where the test cases name them.
+- **Not built from SCR-MODEL-02:** the tool icons of the steps (E1).
+- **Shell does not exist**, so the tests use pockets and patterns where the test cases name it.
+- **Editing an earlier step (#34):** the model does not follow the panel while a step is open again; it changes at OK or Back to latest. A chip of the
+  Used by strip finishes the sketch and opens it again after the panel, rather than keeping it open behind it. Hovering a red chip gives the reason as
+  a tooltip, without Fix (SCR-MODEL-04 I4). A face in the left pane of Split view still only opens sketches.
 - **R-HIST-006:** a picked part is not checked to exist before the step, and while picking the view shows the whole model, not the part just before the step.
 - **R-HIST-010:** no search for a working value, no chamfer in place of a fillet; Edit in the card stays disabled.
 - **R-HIST-011:** there are no preview jobs yet, so C5 waits only for a rebuild. A sketch is read again for its picture after every change of the project,
@@ -151,3 +190,4 @@ left pane only, with no roll back (C7). `WorkspaceFrame::arrangeFocus()` looks i
 | 2 | 2026-12-17 | As built (#33): pictures of the steps, the preview and Split view |
 | 3 | 2026-12-17 | The button of the pictures is "Show step pictures" / "Hide step pictures" (#38); C8 and E7 now say what a low window does |
 | 4 | 2026-12-18 | The timeline hears the window's resize through `WindowWatch`, as the toolbar does; nothing visible changed (#238) |
+| 5 | 2026-12-18 | As built (#34): editing an earlier step, Edit on a face and the Used by strip |

@@ -2,15 +2,15 @@
 id: SCR-MODEL-04
 title: Editing banner and Used by strip
 status: active
-version: 0.4.0
-rev: 1
+version: 0.13.0
+rev: 2
 area: MODEL
 maturity: draft
 serves: [F-HIST-4, F-HIST-5 (E3 S3 S4 S5 I3)]
 satisfies: [F-HIST-4.AC1, F-HIST-4.AC2, F-HIST-4.AC3, F-HIST-5.AC1, F-HIST-5.AC3, F-HIST-5.AC4]
 source: [SRC-16#p7, SRC-16#p28, SRC-16#p29, SRC-28#p5, SRC-28#p7, SRC-28#p8]
-hash: 1d1bd7e0f103
-pins: [definition@0.4.5, design@0.8.10]
+hash: eb18ec0d6654
+pins: [definition@0.7.1]
 refs: [DLG-MODEL-01, SCR-MODEL-02]
 ---
 
@@ -18,7 +18,7 @@ E1: Amber banner | above the viewport while a step before the end is edited | "E
 E2: Back to latest | button in the banner | finishes the edit and returns to the end of the history.
 E3: Result / At this step | two-way switch in the banner, only for a sketch that feeds later steps | Result is the default.
 E4: Used by strip | under the toolbar while such a sketch is open | chips of the steps built on the sketch, in build order: "Extrude 1 › Fillet 2 › Shell 1".
-E5: Chip | one step | its name; a click opens the step's panel and the sketch stays open behind it.
+E5: Chip | one step | its name; a click finishes the sketch, opens the step's panel and opens the sketch again when the panel closes.
 E6: Old outline | dashed lines of the faces that changed since the sketch was opened | visible until the sketch is finished.
 S1: nothing after it: the last step is edited → no banner and no strip.
 S2: broken step: its chip is red with a warning triangle and the reason beside it ("wall thicker than the part"); steps after it are grey.

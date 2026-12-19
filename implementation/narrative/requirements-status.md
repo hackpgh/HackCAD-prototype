@@ -29,16 +29,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
 | R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 
-## Partly implemented (42)
+## Partly implemented (40)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
 | R-APP-007 | Autosave | 0.10.33 | 0.10.33 | 2026-12-17 | #218 |
 | R-APP-009 | Project units and how values are shown | 0.4.4 | 0.4.4 | 2026-12-14 | #7 |
-| R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-003 | Push or pull a face and record it as a step | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-FEAT-004 | Offer to take the matching regions too | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
-| R-FEAT-005 | Revolve a profile | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-006 | Sweep a profile along a path, also on a curved face | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-007 | Blend two or more profiles with a loft | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-008 | Compute previews fast against cached results | 0.2.0 | 0.2.0 | 2026-12-18 | #247 |
@@ -76,7 +74,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (259)
+## Not started (256)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -228,9 +226,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-032 | Print a zigzag spring in place | — | 0.2.0 |  |  |
 | R-FEAT-033 | Close an opening with a light diffuser | — | 0.2.0 |  |  |
 | R-FEAT-034 | Add a lip and groove to halves that are already split | — | 0.2.0 |  |  |
-| R-HIST-013 | Say which step is being edited and offer the way back | — | 0.2.0 |  |  |
-| R-HIST-014 | List the steps built on an open sketch | — | 0.2.0 |  |  |
-| R-HIST-015 | List the steps that made a face | — | 0.2.0 |  |  |
 | R-HIST-016 | Show the finished part while its sketch is edited | — | 0.10.15 |  |  |
 | R-HIST-017 | Rebuild on release when a part is heavy | — | 0.2.0 |  |  |
 | R-LIB-001 | Store library parts as data only | — | 0.2.0 |  |  |
@@ -340,7 +335,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (71)
+## Implemented (76)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -352,7 +347,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-006 | Old and newer files open | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
 | R-APP-008 | Crash recovery by replay | 0.4.2 | 0.4.2 | 2026-12-15 | #168 |
 | R-APP-010 | Type a length in any unit | 0.2.0 | 0.2.0 | 2026-12-14 | #7 |
-| R-APP-011 | Save, close and the status bar | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
+| R-APP-011 | Save, close and the status bar | 0.15.2 | 0.15.2 | 2026-12-18 | #252 |
 | R-APP-012 | Build a problem report | 0.2.0 | 0.2.0 | 2026-12-14 | #11 |
 | R-APP-013 | Send the report to GitHub | 0.8.6 | 0.8.6 | 2026-12-15 | #161 |
 | R-APP-014 | Tester token and the report form | 0.2.0 | 0.2.0 | 2026-12-14 | #151 |
@@ -366,11 +361,16 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
+| R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.14.9 | 0.14.9 | 2026-12-18 | #249 |
+| R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |
 | R-FEAT-020 | Make an idler end from a mirrored motor mount | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-FEAT-035 | Combine bodies in a part | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-HIST-004 | Name faces and edges by how they were made | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
+| R-HIST-013 | Say which step is being edited and offer the way back | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
+| R-HIST-014 | List the steps built on an open sketch | 0.14.11 | 0.14.11 | 2026-12-18 | #34 |
+| R-HIST-015 | List the steps that made a face | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |
@@ -398,7 +398,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-030 | Distances to a slot go to its centre line | 0.2.0 | 0.2.0 | 2026-12-16 | #24 |
 | R-SKT-031 | Driving and reference dimensions | 0.10.27 | 0.10.27 | 2026-12-17 | #191 |
 | R-SKT-032 | Dimensions are laid out like a technical drawing | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
-| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.14.1 | 0.14.1 | 2026-12-18 | #240 |
+| R-SKT-047 | A selected sketch is drawn in place in the 3D view | 0.15.1 | 0.15.1 | 2026-12-18 | #251 |
 | R-SKT-048 | Bodies can be hidden while a sketch is open | 0.12.1 | 0.12.1 | 2026-12-17 | #230 |
 | R-SKT-050 | A hovered rule stands out from the rest of the sketch | 0.13.0 | 0.13.0 | 2026-12-18 | #241 |
 | R-SKT-051 | Sketch on an origin plane without selecting one first | 0.13.0 | 0.13.0 | 2026-12-18 | #244 |

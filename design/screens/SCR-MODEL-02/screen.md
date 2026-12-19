@@ -2,15 +2,15 @@
 id: SCR-MODEL-02
 title: History bar
 status: active
-version: 0.10.0
-rev: 4
+version: 0.13.0
+rev: 5
 area: MODEL
 maturity: draft
 serves: [F-HIST-1, F-HIST-2 (S3 S4 S5 I7), F-HIST-3 (E2 E6 E7 S7 I2), F-HIST-4 (S6 I4)]
 satisfies: [F-HIST-1.AC1, F-HIST-1.AC2, F-HIST-1.AC3, F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-3.AC1, F-HIST-3.AC2, F-HIST-3.AC3, F-HIST-3.AC5, F-HIST-2.AC4]
 source: [SRC-16#p5, SRC-16#p14, SRC-16#p28, SRC-18#p20, SRC-18#p21, SRC-28#p5, SRC-28#p6]
-hash: 1334a05863e6
-pins: [definition@0.5.1, design@0.10.8]
+hash: c065b12dedfb
+pins: [definition@0.7.1]
 refs: [DLG-MODEL-01, SCR-MODEL-03, SCR-MODEL-04, SCR-PARAM-04]
 ---
 
@@ -33,7 +33,7 @@ S7: pictures pending: the old picture stays with a small spinner until the new o
 S8: too many steps to fit: the bar scrolls sideways and keeps the selected step in view.
 I1: click a step → the history rolls back to it; click Roll to end → the finished part.
 I2: hover a step for half a second → E6; moving away hides it; the model in the viewport does not change.
-I3: double-click a step → its panel or sketch opens for editing (SCR-MODEL-04).
+I3: double-click a step → its panel or sketch opens for editing (SCR-MODEL-04); a step no tool's panel can show (an extrude of a box without a sketch, a pattern of steps, a mirror no longer linked, an idler end) is selected and shown.
 I4: right-click a face in the viewport ▸ Edit → a list of the steps that made the face, newest first, each with its key value ("Fillet 2 — r_top", "Extrude 1 — height", "Sketch 1"); a click opens one.
 I5: drag a step → an insertion bar follows; it is red where the step cannot go, and releasing there does nothing; the hint bar names the dependency.
 I6: V with a step hovered or selected → Split view (SCR-MODEL-03).

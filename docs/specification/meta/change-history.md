@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.16.1 | 2026-12-18 |  | as built (#34): a Used by chip finishes the sketch, opens the step's panel and opens the sketch again when it closes (R-HIST-014 CR-1) |
 | 0.16.0 | 2026-12-18 | `REQ.HIST` | A sketch step's picture shows its drawing (R-HIST-011 C2, C9, TC-5; #253) |
 | 0.15.2 | 2026-12-18 | `REQ.APP` | The status bar counts solid bodies only: a selected sketch alone leaves the selection summary blank (#252) (R-APP-011 C2, TC-5). |
 | 0.15.1 | 2026-12-18 | `REQ.SKT` | A box drag that holds no part keeps a selected sketch, within its drawing or beside it (R-SKT-047 C8, TC-9, #251). |

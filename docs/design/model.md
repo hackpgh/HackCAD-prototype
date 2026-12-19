@@ -864,6 +864,8 @@ The History bar runs along the bottom of the window and lists every step that bu
 
 A single click rolls back and a double-click edits, as in Fusion. Hovering only looks.
 
+As built, a step opened again by a double-click or Edit fills its tool's panel; the model changes when OK or Back to latest is clicked, not while the values are typed. The fillet's edges show without the letter badges they have while being picked.
+
 **Mockup.**
 
 ```mockitdown
@@ -962,7 +964,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 - click a step → the history rolls back to it; click Roll to end → the finished part.
 - hover a step for half a second → E6; moving away hides it; the model in the viewport does not change.
-- double-click a step → its panel or sketch opens for editing (SCR-MODEL-04).
+- double-click a step → its panel or sketch opens for editing (SCR-MODEL-04); a step no tool's panel can show (an extrude of a box without a sketch, a pattern of steps, a mirror no longer linked, an idler end) is selected and shown.
 - right-click a face in the viewport ▸ Edit → a list of the steps that made the face, newest first, each with its key value ("Fillet 2 — r_top", "Extrude 1 — height", "Sketch 1"); a click opens one.
 - drag a step → an insertion bar follows; it is red where the step cannot go, and releasing there does nothing; the hint bar names the dependency.
 - V with a step hovered or selected → Split view (SCR-MODEL-03).
@@ -1067,7 +1069,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **Kind:** — · **Use cases:** [UC-MODEL-03](#uc-model-03), [UC-MODEL-04](#uc-model-04) · **Status:** draft
 
-**Purpose.** The amber banner is the one sign that the member is in the past. The strip under the toolbar shows what is built on the open sketch, so that no one has to search the history for it.
+**Purpose.**
+
+The amber banner is the one sign that the member is in the past. The strip under the toolbar shows what is built on the open sketch, so that no one has to search the history for it.
+
+As built, the strip stands above the banner, and a chip finishes the sketch before the step's panel opens, because one tool works at a time; the sketch opens again when the panel closes. A red chip gives the reason beside the chips and in its tooltip, without Fix yet (I4).
 
 **Mockup.**
 
@@ -1140,7 +1146,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Back to latest | button in the banner | finishes the edit and returns to the end of the history. |
 | Result / At this step | two-way switch in the banner, only for a sketch that feeds later steps | Result is the default. |
 | Used by strip | under the toolbar while such a sketch is open | chips of the steps built on the sketch, in build order: "Extrude 1 › Fillet 2 › Shell 1". |
-| Chip | one step | its name; a click opens the step's panel and the sketch stays open behind it. |
+| Chip | one step | its name; a click finishes the sketch, opens the step's panel and opens the sketch again when the panel closes. |
 | Old outline | dashed lines of the faces that changed since the sketch was opened | visible until the sketch is finished. |
 
 </div>

@@ -67,10 +67,11 @@ meet `/corner`.
   one), so the extrude, its edges and the fillet on them lose their names: R-FEAT-010 TC-3's last part is not met.
 - A double-click on an edge does not take its whole loop yet, and Shift is not needed: every click adds (SCR-MODEL-06 I1).
 - When a size is too large, all picked edges turn red, not only the one that fails; the panel names that one.
-- A step is changed with its command (`edit_fillet`, `edit_chamfer`); the panel does not open on a step that exists yet.
+- A step that exists opens again in the panel with its edges and sizes (#34, [history](history.md#editing-an-earlier-step)); its edges show without the letter badges and outlines that picking gives them.
 
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-18 | The page: Fillet and Chamfer with edge groups, their badges, the core module `rounds` (#40) |
+| 2 | 2026-12-18 | A step that exists opens again in the panel (#34) |
