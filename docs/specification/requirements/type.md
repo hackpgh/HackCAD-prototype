@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.14.0
+spec_version: 0.14.8
 status: draft
 updated: 2026-12-18
 page_id: REQ.TYPE
@@ -235,7 +235,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 **Requires:** R-TYPE-001, R-TYPE-006, R-TYPE-007
 
-**Requirement.** Ten modelling tools are common to every project type: Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Combine and Measure. They are one shared list in the data, and the Model toolbar of every type shows them first, then the type's own tools. Where the toolbar is too narrow, the type's own tools go into "More ▾" before any of them.
+**Requirement.** Eleven modelling tools are common to every project type: Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine and Measure. Mirror shares its tool with Pattern and Combine (SCR-MODEL-11 I1), so it stands beside them. They are one shared list in the data, and the Model toolbar of every type shows them first, then the type's own tools. Where the toolbar is too narrow, the type's own tools go into "More ▾" before any of them.
 
 **Rationale.** The developer found Extrude, Sketch, Fillet and Pattern ("repeat") only behind Show all tools in a Woodworking project (SRC-38). Each profile listed its own idea of the basic tools: Revolve, Sweep and Loft were in no woodworking list, and the woodworking tools came first, so in a narrow window the basic tools were the ones moved into More. One shared list puts them in every type in the same place.
 
@@ -251,6 +251,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.8 | 2026-12-18 | as built (#243): Mirror is common beside Pattern (SCR-MODEL-11 I1), eleven tools; Parameters, which the app adds, follows the type's own tools and goes into More first; TC-2 with tool pictures hidden; no separator between common and own tools |
 | 0.14.0 | 2026-12-18 | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths) as well as 3D print; not common to every type; Shell stays with 3D print |
 | 0.13.0 | 2026-12-18 | SRC-38 (#243): a profile lists only its own toolbar tools, not the common ones (C2) |
 | 0.12.0 | 2026-12-17 | The two picture buttons are named for what they show: Hide/Show tool pictures on the toolbar, Hide/Show step pictures on the history bar; a low window hides the step pictures and their button (developer's decision of 2026-12-17, #38) |
@@ -264,6 +265,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.14.0 | 2026-12-18 | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths) as well as 3D print; not common to every type; Shell stays with 3D print |
 | 0.13.0 | 2026-12-18 | SRC-38 (#243): a profile lists only its own toolbar tools, not the common ones (C2) |
 | 0.12.0 | 2026-12-17 | The two picture buttons are named for what they show: Hide/Show tool pictures on the toolbar, Hide/Show step pictures on the history bar; a low window hides the step pictures and their button (developer's decision of 2026-12-17, #38) |
 | 0.11.1 | 2026-12-17 | as built (#38): picture cards 56 x 40 px, the bar 65 px taller (70 px on macOS); compact buttons show the name; hover card under the button; toggle at the right end, hidden below 640 px; sketch bar stays compact; the offer counts the built tools on the bar; a test, not the build, checks pictures and descriptions |

@@ -2,21 +2,21 @@
 id: SCR-SHELL-05
 title: "Toolbar: tool-set switcher and pictures"
 status: active
-version: 0.12.0
-rev: 9
+version: 0.12.7
+rev: 11
 maturity: draft
 area: SHELL
 serves: [F-TYPE-1 (E2 S4), F-TYPE-3 (E1 E2 E7 S4 S5 I2 I3 I6 I7 A3), F-TYPE-5 (E3 E4 E5 E6 S2 S3 I4 I5), F-APP-5 (A4)]
 satisfies: [F-TYPE-1.AC6, F-TYPE-3.AC2, F-TYPE-3.AC4, F-TYPE-3.AC6, F-TYPE-5.AC1, F-TYPE-5.AC2, F-TYPE-5.AC3, F-APP-5.AC7]
 over: SCR-SHELL-02
 source: [SRC-16#p33, SRC-16#p8, SRC-28#p21, SRC-28#p22, SRC-15#p23, SRC-15#p33, SRC-34, SRC-38]
-hash: ef7b77730b13
-pins: [definition@0.6.0]
+hash: bd9de1754370
+pins: [definition@0.7.0]
 refs: [SCR-SHELL-02, UXR-SHELL-004]
 ---
 
 E1: Tool-set switcher, such as "Model · Motion · Electronics" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled
-E2: Tools of the current set | the selection, the common tools and the type profile | only those that apply; in the Model set first the common tools, Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Combine, Measure, then the type's own, such as Cut from stock, Joinery, Arrange, Exploded view and Text in Woodworking (Text also in 3D print), each once; a separator between groups
+E2: Tools of the current set | the selection, the common tools and the type profile | only those that apply; in the Model set first the common tools, Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own, such as Cut from stock, Joinery, Arrange, Exploded view and Text in Woodworking (Text also in 3D print), then those the app adds, such as Parameters, each once and without a separator; with Show all tools on, each group under its header (E7)
 E3: Picture card | the tool's picture, name and description | a 56 × 40 px picture, the name ("Fillet") and three to five words ("Round an edge") in two lines at most; the toolbar is 65 px taller (34 to 99 px at 100 %; 70 px, 34 to 104 px, in the macOS window); a tool that cannot be used keeps its picture and has a grey name
 E4: Compact button | the tool's name | used when pictures are hidden, and always on the sketch toolbar
 E5: "Show tool pictures" / "Hide tool pictures" toggle | the member's setting | a small flat button at the right end of the Model toolbar; hidden in a window lower than 640 px at 100 %, where the toolbar shows compact buttons without changing the setting; where the row has no room for every tool beside its words, a 24 px wide picture of a card whose words lead its tooltip and name it for screen readers

@@ -191,13 +191,18 @@ one that is there.
    `tool_words.cpp`. Toolbar cards, the hover card, menus, tooltips and the command search follow.
 3. A tool that is in no project type is added with `add()`. Better, give it a place in `data/`.
 
+The Model set of every type begins with the common tools of `data/common_tools.json` (Sketch, Extrude, Revolve, Sweep, Loft, Fillet and
+chamfer, Hole, Pattern, Mirror, Combine, Measure), then the type's own tools from its profile, then those added with `add()`, such as
+Parameters: `ToolRegister::tools()` keeps that order, and `ToolStrip` moves the last ones into "More ▾" first, so a narrow window keeps the
+common tools on the bar (R-TYPE-017). A profile never lists a common tool; the core drops one that a space's profile lists.
+
 Tools that no issue has built are shown as in the mockup, disabled, and their tooltip says that they come in a later version. The menus Insert and
 Project show the same actions. A built tool that cannot use the selection says what to select, as in "Select an edge first".
 
 A tool that needs a selection and is started without one, from the command search or by its key, is active at once, and the hint bar asks for what it needs.
 The keys of tools are single letters. They work while a project is open, and not while somebody types.
 
-"Show all tools" in the menu of the project type puts every registered tool on the toolbar, by craft: first those that several crafts share. What
+"Show all tools" in the menu of the project type puts every registered tool on the toolbar, by craft: first, in All crafts, the common tools, then those that several crafts share. What
 does not fit is in a menu for each craft under "More ▾". The choice belongs to the member, not to the project.
 
 While a sketch is open, `ToolRegister::hold(why)` disables every tool, and each gives `why` as its reason. `hold({})` lets them go. A [mode](sketches.md) of its own toolbar works the same way.

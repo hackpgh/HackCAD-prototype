@@ -10,4 +10,4 @@ Framework: GoogleTest.
 
 **When** the profiles are read.
 
-**Then** the common list is exactly `sketch`, `extrude`, `revolve`, `sweep`, `loft`, `edges`, `hole`, `pattern`, `combine`, `measure`; no built-in profile lists any of them, and each lists exactly the tools of C2; the space profile's tools are `sketch` once, among the common tools, and then `joinery`.
+**Then** the common list is exactly `sketch`, `extrude`, `revolve`, `sweep`, `loft`, `edges`, `hole`, `pattern`, `mirror`, `combine`, `measure`; no built-in profile lists any of them, and each lists exactly the tools of C2; the space profile's tools are `sketch` once, among the common tools, and then `joinery`.

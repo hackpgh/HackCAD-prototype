@@ -122,7 +122,7 @@ SCR-MACH-02 | screens | active | 0.4.0 r1 | - | Tolerance and fit
 SCR-MACH-03 | screens | active | 0.4.0 r1 | - | Hole wizard: threads and screws
 SCR-MACH-04 | screens | active | 0.4.0 r1 | - | Mark as machined
 SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
-SCR-MODEL-01 | screens | active | 0.11.0 r7 | - | Model workspace
+SCR-MODEL-01 | screens | active | 0.12.6 r8 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.10.0 r4 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.4.0 r1 | - | Editing banner and Used by strip
@@ -149,7 +149,7 @@ SCR-SHELL-01 | screens | active | 0.10.8 r3 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.8.13 r7 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
 SCR-SHELL-04 | screens | active | 0.11.0 r4 | - | Status bar
-SCR-SHELL-05 | screens | active | 0.12.0 r9 | - | Toolbar: tool-set switcher and pictures
+SCR-SHELL-05 | screens | active | 0.12.7 r11 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.11.0 r10 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block

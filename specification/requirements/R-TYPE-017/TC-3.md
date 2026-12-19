@@ -10,4 +10,4 @@ Framework: Qt Test.
 
 **When** the window is narrowed until the toolbar cannot hold every tool, and then further, step by step.
 
-**Then** Exploded view, then Arrange, then Joinery, then Cut from stock move into "More ▾" before any common tool does; only when all four are there does Measure follow, then Combine.
+**Then** Parameters, then Text, Exploded view, Arrange, Joinery and Cut from stock move into "More ▾" before any common tool does; only when all of them are there does Measure follow, then Combine.

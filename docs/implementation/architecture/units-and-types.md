@@ -32,7 +32,7 @@ flowchart TD
 |---|---|
 | `src/core/units.h` | From millimetres to text and back |
 | `src/core/profiles.h` | Project types and tool sets: the built-in ones, changed and extended by a space's files |
-| `data/` | `profiles/` with the four types, `tool_sets.json`, and `catalogue.json` with every tool group and shelf this version knows |
+| `data/` | `common_tools.json` with the tools of every type, `profiles/` with the four types and their own tools, `tool_sets.json`, and `catalogue.json` with every tool group and shelf this version knows |
 | `cmake/HackCADData.cmake` | Builds these files and the schema into the core |
 | `src/shell/project_types.h` | `ProjectTypes`: reads the types on a thread and keeps what was wrong |
 | `src/shell/settings.h` | `Settings`: what a member or a computer chose |
