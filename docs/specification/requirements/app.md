@@ -1,6 +1,6 @@
 ---
 title: "Requirements: App and documents"
-spec_version: 0.12.5
+spec_version: 0.15.2
 status: draft
 updated: 2026-12-18
 page_id: REQ.APP
@@ -169,6 +169,8 @@ This requirement covers single values. Formulas and parameter names belong to th
 The same question comes before another project is created or opened. If that project cannot be opened, the old one stays open with its changes, even after "Don't save". A failed save says why and offers another place. When the app adds the ending `.hackcad` to a typed name and a file of that name is there already, it asks for the place again instead of replacing that file.
 
 Undoing back to the saved state counts as saved, so the app does not ask needlessly.
+
+**The summary counts solids (#252).** A sketch selected outside sketch mode is not a body: the summary counts it as nothing, so a sketch alone leaves it blank, as an empty selection does.
 
 **Rationale.** Members should never wonder whether their work is safe.
 
@@ -588,6 +590,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 
 | Version | Date | Change |
 |---|---|---|
+| 0.15.2 | 2026-12-18 | as built (#252): the summary counts solid bodies only; a selected sketch alone leaves it blank (C2); TC-5 |
 | 0.12.5 | 2026-12-18 | as built (#219): the three screens keep their text with letters twice as wide; the hint bar and the split label still lose some |
 | 0.10.33 | 2026-12-17 | as built (#218): a copy goes over the space of the copy before the last, so the journal line of a change is no longer held while the system frees an old copy; the developer's decision and the measured outcome |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
@@ -606,6 +609,7 @@ Place, order, grouping and the kind of control are not checked by a program: a p
 | 0.3.2 | 2026-12-14 | as built (#2): presets choose Clang, actions pinned and recorded, read-only workflow; warnings tested by ctest instead of trial branches |
 | 0.3.1 | 2026-12-14 | as built (#1): an installed Qt is used before vcpkg's, oldest accepted versions, choice kept per build folder, fuller messages; as built (#1): the allowed licences are a clause, and a static LGPL library found by the build is refused too |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.12.5 | 2026-12-18 | as built (#219): the three screens keep their text with letters twice as wide; the hint bar and the split label still lose some |
 | 0.10.33 | 2026-12-17 | as built (#218): a copy goes over the space of the copy before the last, so the journal line of a change is no longer held while the system frees an old copy; the developer's decision and the measured outcome |
 | 0.10.28 | 2026-12-17 | as built (#221): audit of the clean-ups #179-#189, #177, #191, #217 and the known gaps #218-#220 |
 | 0.10.25 | 2026-12-17 | as built (#217): TC-2 judges the 5 ms in optimised builds; builds with sanitizers or without optimisation and WebAssembly are held to half of a change that waits for its copy |

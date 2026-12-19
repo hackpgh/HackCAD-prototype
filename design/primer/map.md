@@ -148,7 +148,7 @@ SCR-PRINT-02 | screens | active | 0.4.0 r1 | - | Compare orientations
 SCR-SHELL-01 | screens | active | 0.10.8 r3 | - | Start screen
 SCR-SHELL-02 | screens | active | 0.8.13 r7 | - | Main window
 SCR-SHELL-03 | screens | active | 0.4.7 r2 | - | Command search
-SCR-SHELL-04 | screens | active | 0.11.0 r4 | - | Status bar
+SCR-SHELL-04 | screens | active | 0.13.1 r5 | - | Status bar
 SCR-SHELL-05 | screens | active | 0.12.7 r11 | - | Toolbar: tool-set switcher and pictures
 SCR-SHELL-06 | screens | active | 0.11.0 r10 | - | View controls
 SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel

@@ -1295,7 +1295,7 @@ VStack(alignment: .leading, spacing: 0) {
 |---|---|---|
 | Save state | the document | "Saved", "Unsaved changes" or "Saving…" |
 | Units and precision, such as "mm · 0.01" or "in · 1/32", followed while the ground grid shows by its step, such as "mm · 0.01 · grid 10 mm" or "in · 1/32 · grid 1 in" (SCR-SHELL-06.E12) | the document and the camera | the step changes with the zoom; a click opens a menu: "Millimetres", "Inches (fractions)", "Inches (decimals)" |
-| Selection summary | the selection | such as "1 face · 1,600 mm²", "3 bodies"; blank with no selection |
+| Selection summary | the selection | such as "1 face · 1,600 mm²", "3 bodies", counting solid bodies only; blank with no selection and with only sketches selected |
 | Message area | the active workspace | what is still free in a sketch ("2 things free: height, position"), and for a few seconds the time of the last rebuild, after it or alone; where a click does something the text is underlined and its tooltip says what |
 | Printer and bed check | the chosen printer profile | such as "Prusa MK4 · fits"; only in projects with a printer |
 

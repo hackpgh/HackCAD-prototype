@@ -65,7 +65,7 @@ R-APP-007 | requirements | active | 0.10.33 r5 | REQ.APP | Autosave
 R-APP-008 | requirements | active | 0.4.2 r1 | REQ.APP | Crash recovery by replay
 R-APP-009 | requirements | active | 0.4.4 r1 | REQ.APP | Project units and how values are shown
 R-APP-010 | requirements | active | 0.2.0 r0 | REQ.APP | Type a length in any unit
-R-APP-011 | requirements | active | 0.4.5 r1 | REQ.APP | Save, close and the status bar
+R-APP-011 | requirements | active | 0.15.2 r2 | REQ.APP | Save, close and the status bar
 R-APP-012 | requirements | active | 0.2.0 r0 | REQ.APP | Build a problem report
 R-APP-013 | requirements | active | 0.8.6 r1 | REQ.APP | Send the report to GitHub
 R-APP-014 | requirements | active | 0.2.0 r0 | REQ.APP | Tester token and the report form

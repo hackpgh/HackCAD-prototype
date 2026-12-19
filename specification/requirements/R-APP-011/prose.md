@@ -4,6 +4,8 @@ The same question comes before another project is created or opened. If that pro
 
 Undoing back to the saved state counts as saved, so the app does not ask needlessly.
 
+**The summary counts solids (#252).** A sketch selected outside sketch mode is not a body: the summary counts it as nothing, so a sketch alone leaves it blank, as an empty selection does.
+
 **Rationale.** Members should never wonder whether their work is safe.
 
 **Verification.** Qt Test on the real window.

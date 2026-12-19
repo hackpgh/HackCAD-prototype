@@ -2,8 +2,8 @@
 id: R-APP-011
 title: Save, close and the status bar
 status: active
-version: 0.4.5
-rev: 1
+version: 0.15.2
+rev: 2
 page: REQ.APP
 slot: reqs
 order: 11
@@ -11,13 +11,13 @@ source: [F-APP-2.C3, F-APP-1.C1, SRC-16#p5, SRC-16#p13]
 constrained_by: [A-UI-1]
 design: [SCR-SHELL-04, SCR-SHELL-02.S6, SCR-SHELL-02.S7, UC-SHELL-10]
 requires: [R-APP-005, R-APP-009]
-hash: 9091d28de5ca
+hash: 34cf236cf7c8
 refs: [A-UI-1]
 pins: [specification@0.12.6]
 ---
 
 C1: A-UI-1 MUST show in the status bar, at all times, the save state ("Saved", "Unsaved changes" or "Saving…") and the units with their precision.
-C2: A-UI-1 MUST show a summary of the selection: the number and kind of items, with the area of faces and the length of edges.
+C2: A-UI-1 MUST show a summary of the selection: the number and kind of items, with the area of faces and the length of edges, counting as bodies only solid bodies, so that a selection of sketches alone leaves the summary blank.
 C3: A-UI-1 MUST save with Ctrl/Cmd+S, and ask for a place, suggesting the project name, only when the project has no file yet.
 C4: A-UI-1 MUST ask "Save changes to ‹name›?" with "Save", "Don't save" and "Cancel" when a project with unsaved changes is closed, and keep it open on "Cancel" or when saving fails.
 C5: A-UI-1 MUST offer "Save as…" when the project file is read-only or locked.
