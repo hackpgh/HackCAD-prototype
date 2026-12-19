@@ -65,11 +65,11 @@ public:
      */
     void build(const QString &id, std::function<void()> start, std::function<void()> end, const QObject *owner = nullptr);
 
-    /** All tools of a group, in the order of the project type: a tool set, or "Model" when that is empty. */
+    /** All tools of a group: a tool set in its order, or for "Model", when that is empty, the common tools and then the type's own. */
     QStringList tools(const QString &set) const;
     /** Those of them that can use the selection, and the active one. */
     QStringList usableTools(const QString &set) const;
-    /** All tools of all types and tool sets, each once: those of several crafts first, then those of each craft. */
+    /** All tools of all types and tool sets, each once: the common tools and those of several crafts first, then those of each craft. */
     QList<Group> groups() const;
     /** The action that starts a tool, for any button or menu; null for an unknown one. */
     QAction *action(const QString &id) const;

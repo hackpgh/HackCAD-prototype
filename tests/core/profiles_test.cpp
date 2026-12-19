@@ -142,6 +142,36 @@ TEST(profiles, tool_sets_and_tools_of_the_future) {
               1);
 }
 
+// R-TYPE-017 TC-1: one list of common tools, and each type with only its own.
+TEST(profiles, common_tools_and_the_own_tools_of_each_type) {
+    const auto built_in = core::make_profiles({});
+    const std::vector<std::string> common{"sketch", "extrude", "revolve", "sweep", "loft", "edges",
+                                          "hole",   "pattern", "mirror", "combine", "measure"};
+    EXPECT_EQ(ids(built_in.common), common);
+    EXPECT_EQ(names(built_in.common).front(), "Sketch");
+    const struct {
+        const char *id;
+        std::vector<std::string> own;
+    } table[] = {
+        {"woodworking", {"cut_from_stock", "joinery", "arrange", "exploded_view", "text"}},
+        {"print3d", {"split", "shell", "fits", "colour", "orient", "text"}},
+        {"electronics", {"board", "place_part", "route", "enclosure", "design_check"}},
+        {"machining", {"hole_wizard", "thread", "pocket", "chamfer", "tolerance"}},
+    };
+    for (const auto &row : table)
+        EXPECT_EQ(ids(type(built_in, row.id).toolbar), row.own) << row.id;
+    EXPECT_EQ(std::count(common.begin(), common.end(), "text"), 0) << "Text is the own tool of two types (F-TYPE-1 N1)";
+
+    // C6: a space's profile that names a common tool gets it once, among the common ones.
+    const auto space = with(R"({"id":"woodworking","toolbar":["sketch","joinery"]})");
+    EXPECT_TRUE(space.faulty.empty());
+    EXPECT_EQ(ids(type(space, "woodworking").toolbar), std::vector<std::string>{"joinery"});
+    EXPECT_EQ(ids(space.common), common);
+    const auto json = core::to_json(space);
+    EXPECT_EQ(json.member("common")->as<json::Array>()->size(), common.size());
+    EXPECT_EQ(schema::check(json, *schema::definition("profiles")).value_or(""), "");
+}
+
 // R-TYPE-002 TC-1
 TEST(profiles, a_space_changes_and_adds_types) {
     Space space;

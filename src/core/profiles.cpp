@@ -38,7 +38,7 @@ std::string_view built_in_file(std::size_t number) {
         start += std::string_view(start).size() + 1;
     return start;
 }
-constexpr std::size_t CATALOGUE = 0, TOOL_SETS = 1, FIRST_TYPE = 2, TYPES = 4;
+constexpr std::size_t CATALOGUE = 0, TOOL_SETS = 1, FIRST_TYPE = 2, TYPES = 4, COMMON = FIRST_TYPE + TYPES;
 
 /** A space's profile has a few hundred bytes. This keeps a wrong file from filling the memory. */
 constexpr std::uintmax_t LARGEST_FILE = 1'000'000;
@@ -117,6 +117,10 @@ void change(ProjectType &type, const json::Value &file, const std::string &where
                              List{"exports", "exports", "file format", &ProjectType::exports}})
         if (const auto *ids = file.member(list.key))
             type.*list.member = named(*ids, list.part, list.what, where, profiles);
+    // A common tool has its place before the type's own, once (R-TYPE-017 C6).
+    std::erase_if(type.toolbar, [&](const Named &tool) {
+        return std::any_of(profiles.common.begin(), profiles.common.end(), [&](const Named &common) { return common.id == tool.id; });
+    });
 
     if (const auto *ids = file.member("toolSets"))
         type.tool_sets = known_ids(
@@ -139,6 +143,7 @@ void change(ProjectType &type, const json::Value &file, const std::string &where
 Profiles only_built_in() {
     static const Profiles loaded = [] {
         Profiles result;
+        result.common = named(*built_in(COMMON, "common_tools").member("toolbar"), "toolbar", "toolbar group", "common_tools", result);
         const auto sets = built_in(TOOL_SETS, "tool_sets");
         for (const auto &set : *sets.as<json::Array>())
             result.tool_sets.push_back(
@@ -348,7 +353,8 @@ json::Value to_json(const Profiles &profiles) {
                                           {"shelves", with_names(set.shelves)}}});
     for (const auto &faulty : profiles.faulty)
         problems.push_back({json::Object{{"file", {faulty.file}}, {"reason", {faulty.reason}}}});
-    return {json::Object{{"types", {std::move(types)}},
+    return {json::Object{{"common", with_names(profiles.common)},
+                         {"types", {std::move(types)}},
                          {"toolSets", {std::move(tool_sets)}},
                          {"reached", {profiles.reached}},
                          {"problems", {std::move(problems)}},

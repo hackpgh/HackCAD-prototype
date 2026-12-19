@@ -19,4 +19,5 @@ endfunction()
 hackcad_embed(hc_schema.inc "${PROJECT_SOURCE_DIR}/include/hackcad/hc_schema.json")
 hackcad_embed(profiles.inc "${PROJECT_SOURCE_DIR}/data/catalogue.json" "${PROJECT_SOURCE_DIR}/data/tool_sets.json"
     "${PROJECT_SOURCE_DIR}/data/profiles/woodworking.json" "${PROJECT_SOURCE_DIR}/data/profiles/print3d.json"
-    "${PROJECT_SOURCE_DIR}/data/profiles/electronics.json" "${PROJECT_SOURCE_DIR}/data/profiles/machining.json")
+    "${PROJECT_SOURCE_DIR}/data/profiles/electronics.json" "${PROJECT_SOURCE_DIR}/data/profiles/machining.json"
+    "${PROJECT_SOURCE_DIR}/data/common_tools.json")

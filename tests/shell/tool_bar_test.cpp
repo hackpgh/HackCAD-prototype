@@ -165,7 +165,7 @@ void ToolBarTest::toolsFollowTheSelection() {
     for (const auto &tool : all())
         if (QStringList{u"Sketch"_s, u"Push-pull"_s, u"Hole"_s, u"Fillet and chamfer"_s, u"Test tool"_s}.contains(tool))
             face << tool;
-    QCOMPARE(face, QStringList({u"Sketch"_s, u"Push-pull"_s, u"Hole"_s, u"Fillet and chamfer"_s}));
+    QCOMPARE(face, QStringList({u"Sketch"_s, u"Push-pull"_s, u"Fillet and chamfer"_s, u"Hole"_s})); // in the order of the common tools (R-TYPE-017 C1)
     QCOMPARE(tools.whyNot(u"test"_s), u"Select an edge first"_s);
     QVERIFY(!tools.action(u"test"_s)->isEnabled());
     QCOMPARE(tools.action(u"test"_s)->toolTip(), u"Select an edge first"_s);

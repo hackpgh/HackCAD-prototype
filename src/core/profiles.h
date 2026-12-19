@@ -62,6 +62,8 @@ struct FaultyFile {
 
 /** All project types and tool sets, and what was wrong with the files of the space. */
 struct Profiles {
+    /** The tools of every type, before its own (R-TYPE-017 C1); no type's `toolbar` has them (C6). */
+    std::vector<Named> common;
     std::vector<ProjectType> types; ///< The built-in ones first, then the space's in the order of their file names.
     std::vector<ToolSet> tool_sets;
     bool reached = true; ///< False when the space folder is not there or did not answer in time.

@@ -4,7 +4,7 @@
   "summary": "Walls, fits and print checks, in mm",
   "templates": ["storage_bin", "box", "enclosure", "bracket"],
   "units": "mm",
-  "toolbar": ["split", "shell", "fits", "colour", "orient", "sketch", "extrude", "revolve", "hole", "edges", "pattern", "mirror", "combine", "text", "measure"],
+  "toolbar": ["split", "shell", "fits", "colour", "orient", "text"],
   "shelves": ["printer_profiles", "hardware"],
   "toolSets": ["print3d"],
   "drawingTemplate": "part_sheet",

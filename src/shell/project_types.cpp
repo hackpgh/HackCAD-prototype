@@ -49,6 +49,7 @@ void ProjectTypes::readTypes(const QJsonObject &json) {
             result << Named{value[QStringLiteral("id")].toString(), value[QStringLiteral("name")].toString()};
         return result;
     };
+    m_common = named(json[QStringLiteral("common")]);
     m_types.clear();
     for (const auto &value : json[QStringLiteral("types")].toArray()) {
         const auto type = value.toObject();

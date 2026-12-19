@@ -150,7 +150,7 @@
     "clauses": {
       "E1": "Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide.",
       "E2": "Body row menu | right-click a body | Rename, Hide, Make a copy, Combine…, Split…, Delete.",
-      "E3": "Toolbar | tools that fit the selection, in the order of the project type | with nothing selected it shows Sketch, Extrude, Revolve, Fillet, Hole, Shell, Pattern, Mirror, Insert part.",
+      "E3": "Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own tools.",
       "E4": "Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds.",
       "E5": "Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | \"Showing the last good model · Shell 1 needs attention\", under it the reason and what to do, with Fix; for several failed steps \"Shell 1 and 2 more need attention\"; without a last good model only \"Shell 1 needs attention\".",
       "E6": "Properties panel | the active tool or the selected step | fields, then OK and Cancel.",
@@ -186,6 +186,21 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MODEL-06": {
+    "title": "Fillet and Chamfer",
+    "clauses": {
+      "E1": "Group row | letter badge in the group's colour, number of edges, value | \"A · 8 edges ·\" and the size field, \"r_top = 12\"; a click on the badge makes it the active group. Above the rows, Fillet and Chamfer switch the kind of the step.",
+      "E2": "Add group | button | starts the next letter; edges picked next go to it.",
+      "E3": "Same as | per group: \"—\" or another group | shows \"= A\" in place of the size field; a parameter is typed by its name in the size field.",
+      "E4": "Tangent chain | switch, on by default | picks edges that meet smoothly together.",
+      "E5": "Inside corners | button | picks every inside edge of the body into the active group.",
+      "E6": "Corners | Standard or Smooth blend | Fillet only.",
+      "E7": "Type | Equal distance, Two distances, Distance + angle | Chamfer only; the second and third add a field.",
+      "E8": "Flip side | button | Chamfer only; swaps which face gets the first value.",
+      "E9": "Edge badges | group letter beside the middle of each picked edge in the viewport, the edge drawn in the group's colour | drag a badge to move its edge to another group."
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-08": {
     "title": "Hole",
     "clauses": {
@@ -201,6 +216,24 @@
     "not_in_mockup": [
       "E8"
     ]
+  },
+  "SCR-MODEL-11": {
+    "title": "Pattern, Mirror and Combine",
+    "clauses": {
+      "E1": "Items | the picked body | \"Cell (body)\"; steps are picked through the API only.",
+      "E2": "Kind | Linear, Circular, Along path | changes the fields below; Along path is grey, \"Along path comes in a later version; the API can do it already\".",
+      "E3": "Linear | Direction 1 and 2, each with Count and Spacing | the second direction is off by default.",
+      "E4": "Circular | Axis (X, Y or Z through the origin, Z by default), Count, Angle (360° by default) | equal spacing over the angle.",
+      "E5": "Along path | Path, Count, Keep upright or follow the path | —",
+      "E6": "Spacing | a value, or Fit evenly | with Fit evenly the field becomes Over: the length, from the origin, that the copies share.",
+      "E7": "Merge into one body | tick box | for bodies.",
+      "E8": "Mirror plane | Right, Front or Top plane with an offset, Mid-plane across X, Y or Z of the body, or A flat face | Mirror only.",
+      "E9": "Keep linked | switch, on by default | Mirror only.",
+      "E10": "Combine | Body, Other bodies, Join / Cut / Intersect, Keep the other bodies | Combine only.",
+      "E11": "Make this an idler end… | item of the Insert menu in the Model workspace, on a mirrored copy | asks for the slot length in the panel, default 10 mm.",
+      "E12": "Mirror help | on the tool | the card says \"Copy to the other side\"; the command search says \"Makes a matching copy on the other side\"."
+    },
+    "not_in_mockup": []
   },
   "SCR-MODEL-13": {
     "title": "Revolve, Sweep and Loft",
@@ -308,7 +341,7 @@
     "title": "\"Toolbar: tool-set switcher and pictures\"",
     "clauses": {
       "E1": "Tool-set switcher, such as \"Model · Motion · Electronics\" | the tool sets turned on | at the left of the Model toolbar, before the first tool; one segment per set; the current one is filled",
-      "E2": "Tools of the current set | the selection and the type profile | only those that apply; a separator between groups",
+      "E2": "Tools of the current set | the selection, the common tools and the type profile | only those that apply; in the Model set first the common tools, Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own, such as Cut from stock, Joinery, Arrange, Exploded view and Text in Woodworking (Text also in 3D print), then those the app adds, such as Parameters, each once and without a separator; with Show all tools on, each group under its header (E7)",
       "E3": "Picture card | the tool's picture, name and description | a 56 × 40 px picture, the name (\"Fillet\") and three to five words (\"Round an edge\") in two lines at most; the toolbar is 65 px taller (34 to 99 px at 100 %; 70 px, 34 to 104 px, in the macOS window); a tool that cannot be used keeps its picture and has a grey name",
       "E4": "Compact button | the tool's name | used when pictures are hidden, and always on the sketch toolbar",
       "E5": "\"Show tool pictures\" / \"Hide tool pictures\" toggle | the member's setting | a small flat button at the right end of the Model toolbar; hidden in a window lower than 640 px at 100 %, where the toolbar shows compact buttons without changing the setting; where the row has no room for every tool beside its words, a 24 px wide picture of a card whose words lead its tooltip and name it for screen readers",
@@ -409,39 +442,6 @@
       "E5": "= A tag | on the other members of an equal group, Guided only | hovering it highlights the group's dimension and all its tags, and the other way round",
       "E6": "Dimensions switch | Guided · Standard, two small buttons in the hint bar after the switch of the marks, while a sketch is open | changes every label at once, and the sketches opened afterwards; saved for this member",
       "E7": "Context menu on a label | Make parameter…, Use one parameter ▸, Change r_corner…, Change size…, Show uses ▸, Flip to 75°, Flip to 255°, Switch R / Ø, Make reference or Make driving, Remove | Flip, Switch and Change r_corner only where they apply; another entry that cannot be used is greyed and says why; each is one undo step"
-    },
-    "not_in_mockup": []
-  },
-  "SCR-MODEL-06": {
-    "title": "Fillet and Chamfer",
-    "clauses": {
-      "E1": "Group row | letter badge in the group's colour, number of edges, value | \"A · 8 edges ·\" and the size field, \"r_top = 12\"; a click on the badge makes it the active group. Above the rows, Fillet and Chamfer switch the kind of the step.",
-      "E2": "Add group | button | starts the next letter; edges picked next go to it.",
-      "E3": "Same as | per group: \"—\" or another group | shows \"= A\" in place of the size field; a parameter is typed by its name in the size field.",
-      "E4": "Tangent chain | switch, on by default | picks edges that meet smoothly together.",
-      "E5": "Inside corners | button | picks every inside edge of the body into the active group.",
-      "E6": "Corners | Standard or Smooth blend | Fillet only.",
-      "E7": "Type | Equal distance, Two distances, Distance + angle | Chamfer only; the second and third add a field.",
-      "E8": "Flip side | button | Chamfer only; swaps which face gets the first value.",
-      "E9": "Edge badges | group letter beside the middle of each picked edge in the viewport, the edge drawn in the group's colour | drag a badge to move its edge to another group."
-    },
-    "not_in_mockup": []
-  },
-  "SCR-MODEL-11": {
-    "title": "Pattern, Mirror and Combine",
-    "clauses": {
-      "E1": "Items | the picked body | \"Cell (body)\"; steps are picked through the API only.",
-      "E2": "Kind | Linear, Circular, Along path | changes the fields below; Along path is grey, \"Along path comes in a later version; the API can do it already\".",
-      "E3": "Linear | Direction 1 and 2, each with Count and Spacing | the second direction is off by default.",
-      "E4": "Circular | Axis (X, Y or Z through the origin, Z by default), Count, Angle (360° by default) | equal spacing over the angle.",
-      "E5": "Along path | Path, Count, Keep upright or follow the path | —",
-      "E6": "Spacing | a value, or Fit evenly | with Fit evenly the field becomes Over: the length, from the origin, that the copies share.",
-      "E7": "Merge into one body | tick box | for bodies.",
-      "E8": "Mirror plane | Right, Front or Top plane with an offset, Mid-plane across X, Y or Z of the body, or A flat face | Mirror only.",
-      "E9": "Keep linked | switch, on by default | Mirror only.",
-      "E10": "Combine | Body, Other bodies, Join / Cut / Intersect, Keep the other bodies | Combine only.",
-      "E11": "Make this an idler end… | item of the Insert menu in the Model workspace, on a mirrored copy | asks for the slot length in the panel, default 10 mm.",
-      "E12": "Mirror help | on the tool | the card says \"Copy to the other side\"; the command search says \"Makes a matching copy on the other side\"."
     },
     "not_in_mockup": []
   }

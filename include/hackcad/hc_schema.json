@@ -3359,6 +3359,15 @@
         }
       }
     },
+    "common_tools": {
+      "description": "The app's file of the tools that every project type has, before its own (R-TYPE-017).",
+      "type": "object",
+      "required": ["toolbar"],
+      "additionalProperties": false,
+      "properties": {
+        "toolbar": { "description": "IDs of toolbar groups, in order.", "$ref": "#/$defs/ids" }
+      }
+    },
     "catalogue": {
       "description": "The app's file of what profiles can name: the ID and the name of everything this version provides or has planned for its first release.",
       "type": "object",
@@ -3368,9 +3377,10 @@
     "profiles": {
       "description": "What hc_profiles_text() gives.",
       "type": "object",
-      "required": ["types", "toolSets", "reached", "problems", "notes"],
+      "required": ["common", "types", "toolSets", "reached", "problems", "notes"],
       "additionalProperties": false,
       "properties": {
+        "common": { "description": "The tools of every type, before the type's own; no type lists them in `toolbar`.", "$ref": "#/$defs/named" },
         "types": {
           "description": "The project types, the built-in ones first.",
           "type": "array",

@@ -73,6 +73,7 @@ void ToolRegister::readTypes() {
                 tool.action->setIcon(pictureIcon(words.picture)); // for menus; the toolbar draws its own (R-TYPE-012 C1)
         }
     };
+    take(m_types.common());
     for (const auto &type : m_types.types())
         take(type.tools);
     for (const auto &set : m_types.toolSets())
@@ -166,6 +167,7 @@ QStringList ToolRegister::tools(const QString &set) const {
             take(found->tools);
         return ids;
     }
+    take(m_types.common()); // first in every type (R-TYPE-017 C3); its own come after, so a narrow bar moves those into "More" first (C4)
     if (const auto *type = m_types.type(m_project.usedType(m_types.profiles())))
         take(type->tools);
     return ids + m_added;
@@ -227,6 +229,10 @@ QList<ToolRegister::Group> ToolRegister::groups() const {
     Group common{tr("All crafts"), {}};
     QList<Group> crafts;
     QSet<QString> listed;
+    for (const auto &tool : m_types.common()) { // they begin All crafts (R-TYPE-017 C5)
+        common.tools << tool.id;
+        listed << tool.id;
+    }
     const auto take = [&](const QString &name, const QList<ProjectTypes::Named> &tools) {
         Group craft{name, {}};
         for (const auto &tool : tools) {

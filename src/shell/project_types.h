@@ -37,7 +37,7 @@ public:
     /** A project type, as the screens need it. */
     struct Type {
         QString id, name, summary, units;
-        QList<Named> tools, shelves, templates;
+        QList<Named> tools, shelves, templates; ///< `tools` are its own, without the common ones.
         QStringList toolSets; ///< Those that it includes.
         QStringList addable;  ///< Those that can be added to it.
         QString basedOn;      ///< The built-in type that is used where this one is missing; the type itself for a built-in one.
@@ -56,6 +56,8 @@ public:
 
     /** The types for the functions of the core. Valid until changed(). */
     const hc_profiles *profiles() const { return m_profiles.get(); }
+    /** The tools of every type, which come before its own (R-TYPE-017); Type::tools has none of them. */
+    const QList<Named> &common() const { return m_common; }
     /** The types in the order of the start screen: the four built-in ones first. */
     const QList<Type> &types() const { return m_types; }
     /** A type by its ID; null when there is none. */
@@ -97,6 +99,7 @@ private:
     QString m_unreachable;
     QList<Faulty> m_faulty;
     QSet<QString> m_logged;
+    QList<Named> m_common;
     QList<Type> m_types;
     QList<ToolSet> m_toolSets;
     int m_reading = 0, m_read = 0;
