@@ -198,9 +198,9 @@ On the model with 50 steps of the [rebuild benchmark](rebuilding.md#tests-and-ti
 | Test | What it checks |
 |---|---|
 | `tests/naming/names_test.cpp` | R-HIST-004: each kind of name, other orders, every step of the tests names every face |
-| `tests/naming/resolver_test.cpp` | R-HIST-005: found, likely, lost, divided, two alike |
+| `tests/naming/resolver_test.cpp` | R-HIST-005: found, likely, lost, divided, two alike; lost with no candidates when no fingerprint is stored (C14) |
 | `tests/naming/corpus_test.cpp` | R-HIST-007, and that a resolver that is made to answer wrongly is caught |
-| `tests/core/repair_test.cpp`, `files_test.cpp` | R-HIST-006: guesses, opening, saving, undo; files of the older form |
+| `tests/core/repair_test.cpp`, `files_test.cpp` | R-HIST-005 C15 and R-HIST-006: guesses, a sketch and a projected edge that stay through rebuilds, opening (kept where it was, to check, no change of the file, C11), saving, undo; files of the older form |
 | `tests/shell/viewport_repair_test.cpp` | The card, the marks, the keyboard, three themes; also at 200 % |
 
 ## Known limits
