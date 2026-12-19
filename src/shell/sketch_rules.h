@@ -221,6 +221,8 @@ signals:
     void waysFound();
     /** Somebody wants the menu of a size, which stands in this place on the screen. */
     void menuWanted(const QString &rule, const QRect &place, const QPoint &at);
+    /** Somebody wants to type a new value for a size that is there, as the Dimension tool would add it again (R-SKT-049 C2). */
+    void sizeWanted(const QString &rule);
     /** The bin of the rule of a group of corners was used: the Corners panel asks what to do with them (SCR-SKETCH-02 S4). */
     void cornersWanted(const SketchRow &row);
 

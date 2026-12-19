@@ -40,7 +40,7 @@ SketchDimension::SketchDimension(Project &project, SketchRules &rules, SketchMar
     connect(&viewport.modes(), &ViewModes::changed, this, [this] { m_pressed.reset(); });
     connect(&field, &ValueInPlace::closed, this, [this](bool used) {
         if (!m_place)
-            return; // it was about a size that is there
+            return look(); // it was about a size that is there
         m_place.reset();
         if (used)
             clear(); // the next one
@@ -86,6 +86,7 @@ void SketchDimension::use(bool wanted, const QList<SketchItem> &selected) {
     m_viewport.modes().set(ViewMode::Select);
     m_viewport.setFocus();
     emit changed();
+    showThere();
 }
 
 void SketchDimension::clear() {
@@ -109,14 +110,15 @@ void SketchDimension::end() {
 bool SketchDimension::escape() {
     if (!m_on)
         return false;
-    if (m_place)
-        return m_field.escape(); // which says that it is closed
+    if (m_field.isOpen())
+        return m_field.escape(); // which says that it is closed, also on a size that is there
     if (m_picks.isEmpty()) {
         end();
         return true;
     }
     clear();
     emit changed();
+    showThere();
     return true;
 }
 
@@ -164,6 +166,10 @@ QString SketchDimension::kind() const { return m_picks.isEmpty() ? QString() : e
 QString SketchDimension::hint() const {
     if (m_place)
         return tr("Type the size or a name, then Enter · Enter alone keeps %1 · Esc goes back").arg(m_offer[QLatin1String("said")].toString());
+    if (m_field.isOpen()) // on a size that is there
+        return tr("Type the size or a name, then Enter · Esc goes back");
+    if (const auto says = m_offer.value(QLatin1String("says")).toString(); !says.isEmpty())
+        return says; // it is there already, or the others give it (R-SKT-049 C1, C5)
     if (m_picks.isEmpty())
         return m_over && m_offer.isEmpty() && !m_hint.isEmpty() && !isPoint(m_over->item) ? m_hint : tr("Click a line, a circle, or two points · Esc ends the tool");
     if (m_offer.isEmpty())
@@ -235,7 +241,7 @@ void SketchDimension::look() {
     if (!m_on || !m_sketch) {
         m_over.reset();
         m_viewport.update();
-        return;
+        return showThere();
     }
     if (m_place)
         m_over.reset();
@@ -262,10 +268,21 @@ void SketchDimension::look() {
     m_viewport.update();
     if (before != hint())
         emit changed();
+    showThere();
+}
+
+/** Lights the size that is there, which a click would change, and no longer one that it lit before (R-SKT-049 C1). */
+void SketchDimension::showThere() {
+    const auto there = m_offer.value(QLatin1String("there")).toString();
+    const auto was = std::exchange(m_lit, there);
+    if (!there.isEmpty())
+        m_rules.light(there);
+    else if (!was.isEmpty() && m_rules.lit() == was)
+        m_rules.light({});
 }
 
 void SketchDimension::hover(const std::optional<QPointF> &at) {
-    if (!m_on || !isShown() || m_place)
+    if (!m_on || !isShown() || m_field.isOpen())
         return;
     if (at || m_picks.isEmpty()) // the ghost stays where it was when the pointer goes to the hint or a button
         m_pointer = at;
@@ -281,7 +298,7 @@ bool SketchDimension::press(const QMouseEvent &event, bool) {
         return false;
     if (isLeft && m_picks.isEmpty() && m_marks.covers(at))
         return false; // a size that is there can be changed at once
-    if (m_place && !m_field.finish())
+    if (m_field.isOpen() && !m_field.finish())
         return true; // the field says what is wrong with it
     if (m_rules.question())
         return true; // the size that was typed fights others
@@ -327,6 +344,7 @@ void SketchDimension::take(const Pick &pick) {
     m_other = false;
     look();
     emit changed();
+    showThere();
 }
 
 /** Where the label is in the view. */
@@ -335,8 +353,25 @@ QRect SketchDimension::labelBox() const {
     return QRectF(at - QPointF(1, 1), QSizeF(2, 2)).toAlignedRect();
 }
 
-/** Puts the label down and asks for the size. */
+/**
+ * Puts the label down and asks for the size. A size that is there is opened for a new value instead, and one that the others give is
+ * placed as it is, as it only measures (R-SKT-049 C2, C6).
+ */
 void SketchDimension::place() {
+    if (const auto there = m_offer.value(QLatin1String("there")).toString(); !there.isEmpty()) {
+        clear();
+        emit changed();
+        emit m_rules.sizeWanted(there);
+        return emit changed(); // for the hint of the field
+    }
+    if (m_offer.value(QLatin1String("measure")).toBool()) {
+        const auto offer = m_offer;
+        clear();
+        if (const auto why = m_rules.addOffered(offer, {}, {}); !why.isEmpty())
+            emit said(why);
+        emit changed();
+        return showThere();
+    }
     m_place = sight().under(m_pointer.value_or(QRectF(m_viewport.rect()).center()));
     if (!m_place)
         return;
@@ -413,8 +448,9 @@ void SketchDimension::draw(render::View &view, const ViewColours &colours) {
     const auto accent = colour(colours.accent);
     if (!spots.empty())
         view.layers.push_back({.body = spots.body(), .fill = accent, .line = accent, .width = 1, .over = true});
-    if (m_offer.isEmpty())
-        return;
+    if (m_offer.isEmpty() || !m_offer.value(QLatin1String("there")).toString().isEmpty())
+        return; // no ghost where the size is there already (R-SKT-049 C1)
+    const bool measures = m_offer.value(QLatin1String("measure")).toBool();
     render::Drawing lines(m_sketch->place);
     for (const auto &middle : m_offer[QLatin1String("middles")].toArray()) {
         const auto ends = middle.toArray();
@@ -423,7 +459,7 @@ void SketchDimension::draw(render::View &view, const ViewColours &colours) {
     const auto add = [&](const QJsonValue &drawn, SketchSign::Tone tone) {
         const auto shape = readDimension(drawn);
         const auto at = shape.at.value_or(Vec2{});
-        SketchSign sign{.rule = {}, .at = seen.seen(at), .text = shape.text, .tone = tone, .centred = true};
+        SketchSign sign{.rule = {}, .at = seen.seen(at), .text = shape.text, .tone = tone, .measured = measures, .centred = true};
         if (tone == SketchSign::Tone::ghost)
             drawDimension(lines, shape, at - besideLine(shape, at, sizeOf(sign, m_viewport.devicePixelRatio()), seen), seen, true);
         m_signs.push_back(std::move(sign));
@@ -438,7 +474,8 @@ void SketchDimension::draw(render::View &view, const ViewColours &colours) {
                 add(turn, SketchSign::Tone::quiet);
         }
     }
+    const auto ink = measures ? colour(QColor(0x5f6670)) : accent; // grey, as it would only measure (R-SKT-049 C5)
     if (!lines.empty())
-        view.layers.push_back({.body = lines.body(), .fill = accent, .line = accent, .width = 1.5, .over = true});
+        view.layers.push_back({.body = lines.body(), .fill = ink, .line = ink, .width = 1.5, .over = true});
     addSigns(view, m_signs, m_viewport.devicePixelRatio());
 }

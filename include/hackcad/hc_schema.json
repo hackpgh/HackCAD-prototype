@@ -2629,7 +2629,10 @@
         "said": { "description": "The size with its unit.", "type": "string" },
         "drawn": { "description": "Beside the pointer.", "$ref": "#/$defs/drawn_dimension" },
         "turns": { "description": "All four angles at two lines.", "type": "array", "items": { "$ref": "#/$defs/drawn_dimension" } },
-        "middles": { "description": "The centre lines of slots that it measures to: x and y of both ends.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } }
+        "middles": { "description": "The centre lines of slots that it measures to: x and y of both ends.", "type": "array", "items": { "$ref": "#/$defs/coordinates" } },
+        "there": { "description": "The ID of the dimension of this kind that the items have already, which a click changes instead; nothing is drawn for it (R-SKT-049 C1, C2).", "type": "string" },
+        "measure": { "description": "The other sizes and rules decide its value already: it is drawn and added as a reference, which only measures (R-SKT-049 C5, C6).", "type": "boolean" },
+        "says": { "description": "With `there` or `measure`: the sentence for the hint bar.", "type": "string" }
       }
     },
     "query:sketch_fits": {

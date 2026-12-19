@@ -219,7 +219,7 @@ QString SketchRules::change(const QString &rule, const QString &formula, const Q
 
 QString SketchRules::addOffered(const QJsonObject &offer, const QString &formula, const QList<NewParameter> &create) {
     QJsonObject args;
-    for (const auto *name : {"type", "items", "turned", "label"})
+    for (const auto *name : {"type", "items", "turned", "label", "measure"})
         if (const auto value = offer[QLatin1String(name)]; !value.isUndefined())
             args.insert(QLatin1String(name), value);
     if (!formula.isEmpty())

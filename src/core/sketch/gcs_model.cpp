@@ -313,7 +313,7 @@ std::vector<std::string> Model::contradicting() {
 }
 
 
-Eigen::MatrixXd Model::motions() {
+Eigen::ColPivHouseholderQR<Eigen::MatrixXd> Model::gradients() const {
     const auto columns = static_cast<Eigen::Index>(unknowns_.size());
     std::unordered_map<const double *, Eigen::Index> column;
     for (Eigen::Index j = 0; j < columns; ++j)
@@ -323,7 +323,7 @@ Eigen::MatrixXd Model::motions() {
         if (rule->getTag() >= 0)
             rows.push_back(rule);
     if (rows.empty())
-        return Eigen::MatrixXd::Identity(columns, columns);
+        return {};
     Eigen::MatrixXd transposed = Eigen::MatrixXd::Zero(columns, static_cast<Eigen::Index>(rows.size()));
     for (std::size_t r = 0; r < rows.size(); ++r)
         for (double *param : rows[r]->params()) {
@@ -333,9 +333,23 @@ Eigen::MatrixXd Model::motions() {
         }
     Eigen::ColPivHouseholderQR<Eigen::MatrixXd> qr(transposed);
     qr.setThreshold(1e-9);
-    const Eigen::Index rank = qr.rank();
+    return qr;
+}
+
+
+Eigen::MatrixXd Model::motions() {
+    const auto columns = static_cast<Eigen::Index>(unknowns_.size());
+    const auto qr = gradients();
+    if (qr.cols() == 0)
+        return Eigen::MatrixXd::Identity(columns, columns);
     const Eigen::MatrixXd q = qr.householderQ();
-    return q.rightCols(columns - rank);
+    return q.rightCols(columns - qr.rank());
+}
+
+
+int Model::freedoms() const {
+    const auto qr = gradients();
+    return static_cast<int>(static_cast<Eigen::Index>(unknowns_.size()) - (qr.cols() == 0 ? 0 : qr.rank()));
 }
 
 

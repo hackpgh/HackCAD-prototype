@@ -121,7 +121,8 @@ Rules build(const Sketch &sketch, const std::string &type, const Items &items) {
     return fixed || std::any_of(rule.begin(), rule.end(), [&](const Constraint &one) { return problem(sketch, one).has_value(); }) ? Rules{} : rule;
 }
 
-/** Whether the others say it already: it is true now, and takes no freedom. */
+} // namespace
+
 bool in_force(const Sketch &sketch, Constraint rule) {
     auto with = sketch;
     rule.id = new_rule(with);
@@ -131,8 +132,10 @@ bool in_force(const Sketch &sketch, Constraint rule) {
     const auto after = hanging_on(with, entities_of({rule}));
     auto before = after;
     std::erase_if(before.constraints, [&](const Constraint &one) { return one.id == rule.id; });
-    return analyse(after).freedoms >= analyse(before).freedoms;
+    return freedoms(after) >= freedoms(before);
 }
+
+namespace {
 
 /** How far the geometry is from meeting a rule: 0 when it does, about 1 when it takes a large change. */
 double away_from(const Sketch &sketch, const std::string &type, const Items &items) {

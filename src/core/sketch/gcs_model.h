@@ -124,6 +124,8 @@ class Model {
      * Jacobian. One row an unknown; the column count is the freedoms left.
      */
     Eigen::MatrixXd motions();
+    /** The column count of motions() alone, which is quicker: the freedoms left. It needs no start(). */
+    int freedoms() const;
 
     /** The rows of `motions` that belong to the numbers of entity i; none for reference geometry. */
     std::optional<Eigen::MatrixXd> motions_of(std::size_t i, const Eigen::MatrixXd &all) const;
@@ -169,6 +171,8 @@ class Model {
 
   private:
     std::size_t index_of(const std::string &id) const;
+    /** The QR decomposition of the transposed Jacobian of the constraints (tags of 0 and above), for motions() and freedoms(). */
+    Eigen::ColPivHouseholderQR<Eigen::MatrixXd> gradients() const;
     void add_entity(const Entity &e);
     /** PlaneGCS points the rules at its own copies while it solves; this points them back at the numbers. */
     void revert();

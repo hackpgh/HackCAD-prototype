@@ -84,6 +84,13 @@ struct Offer {
 /** What the picks give, or what to pick, as the key of a sentence in words.h. */
 std::variant<Offer, std::string> offered(const Sketch &sketch, const Pointing &pointing);
 
+/**
+ * The dimension that the sketch has already of the kind of a rule, on the same items in either order: the same type, a radius for
+ * a diameter and the other way round, and an angle between the same two lines whichever of the four (R-SKT-049 C1). None when
+ * there is no such one.
+ */
+const Constraint *sized_already(const Sketch &sketch, const Constraint &rule);
+
 /** A slot: two long sides and what closes them. */
 struct Slot {
     Vec from, to;                     ///< The ends of its centre line.

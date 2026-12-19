@@ -88,6 +88,9 @@ struct Analysis {
 /** Analyses a sketch. Reference geometry is fixed, and construction geometry counts as any other (R-SKT-002 C5). */
 Analysis analyse(const Sketch &sketch);
 
+/** The freedoms that analyse() counts, alone and so quicker; 0 for a sketch that analyse() gives a reason for. */
+int freedoms(const Sketch &sketch);
+
 /**
  * The IDs of the driving constraints that the geometry does not meet where it is. None after a solve; a source of projected
  * geometry can move to where the constraints cannot follow, which analyse() does not tell (R-SKT-026 C4).

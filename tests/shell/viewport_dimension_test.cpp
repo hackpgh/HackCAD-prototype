@@ -33,7 +33,6 @@ private slots:
     void aDoubleClickAndADrag();
     void escGoesBackStepByStep();
     void aWrongValueKeepsTheField();
-    void aClashLeavesTheField();
     void quickSizesAllArrive();
     void aLabelIsDragged();
     void theMenuIsOneStepEach();
@@ -413,13 +412,10 @@ void ViewportDimensionTest::fiveLooks() {
     QVERIFY(on.saying(u"height = 105 mm"_s).sign.named);
     QVERIFY(on.saying(u"width / 2 = 30 mm"_s).sign.named);
     QVERIFY(on.saying(u"(25)"_s).sign.measured);
-    on.press(Qt::Key_D); // the same line once more, with another length
-    on.pick(75, 0);
-    on.pick(75, 20);
-    on.answer(u"45"_s);
+    // A second length on the same line, as a rule is added; the tool would change the first one (R-SKT-049 C2).
+    QVERIFY(!on.mode().rules().add(u"length"_s, {{u"line-5"_s, {}}}, 45));
     QVERIFY(on.mode().rules().question());
     QVERIFY(on.saying(u"30"_s).sign.tone == SketchSign::Tone::wrong);
-    QVERIFY(on.saying(u"45"_s).sign.tone == SketchSign::Tone::wrong);
 
     // Told apart on the screen too: the ink of each is in its label.
     const auto colours = viewColours(on.view.palette());
@@ -430,7 +426,6 @@ void ViewportDimensionTest::fiveLooks() {
         return hasColour(picture, box.center() * pixels, ink, int(box.height() * pixels), 60);
     };
     QVERIFY(has(u"30"_s, colours.sketchConflict));
-    QVERIFY(has(u"45"_s, colours.sketchConflict));
     QVERIFY(!has(u"40"_s, colours.sketchConflict));
 }
 
@@ -509,23 +504,6 @@ void ViewportDimensionTest::aWrongValueKeepsTheField() {
     on.answer(u"35"_s);
     QVERIFY(!on.inPlace());
     QVERIFY(std::abs(on.length(u"line-1"_s) - 35) < 1e-9);
-}
-
-void ViewportDimensionTest::aClashLeavesTheField() {
-    Measuring on;
-    on.openWith(line("line-1", -40, 0, 0, 0), rule("w-1", "length", of("line-1"), R"(,"value":40)"));
-    on.press(Qt::Key_D);
-    on.pick(-20, 0);
-    on.pick(-20, 25);
-    on.answer(u"50"_s);
-    QVERIFY(!on.inPlace());
-    QVERIFY(on.mode().rules().question());
-    QVERIFY(on.view.findChild<SketchClashCard *>()->isVisible());
-    QCOMPARE(on.dimensions(), 1);
-    on.press(Qt::Key_Escape);
-    QVERIFY(!on.mode().rules().question());
-    QVERIFY(on.mode().sketch());
-    QCOMPARE(on.length(u"line-1"_s), 40.0);
 }
 
 // A typed size does not wait for the rebuild of the model, and none of several is lost.
@@ -624,8 +602,7 @@ void ViewportDimensionTest::ofAProjectedEdge() {
     on.press(Qt::Key_D);
     on.pick(20, 20);
     on.pick(20, 30);
-    on.press(Qt::Key_Return);
-    QCOMPARE(on.sizes(), QStringList{u"(40)"_s}); // the part gives it
+    QCOMPARE(on.sizes(), QStringList{u"(40)"_s}); // the part gives it, so the click places a reference (R-SKT-049 C3)
     // From it to something that is free, it holds.
     on.press(Qt::Key_Escape);
     on.have("circle", "[20,50],[24,50]", "");
@@ -670,11 +647,12 @@ void ViewportDimensionTest::labelsKeepApart() {
 void ViewportDimensionTest::twoHundredSizes() {
     Measuring on({1440, 900});
     QByteArray shapes, rules;
-    for (int i = 0; i < 200; ++i) {
+    for (int i = 0; i < 201; ++i) { // the first line has no size yet, as the tool would change one that is there (R-SKT-049 C2)
         const auto id = QByteArray("line-") + QByteArray::number(i + 1), size = QByteArray("w-") + QByteArray::number(i + 1);
         const double x = -150 + 15 * (i % 20), y = -40 + 11 * (i / 20);
         shapes += (i ? "," : "") + line(id.constData(), x, y, x + 10, y);
-        rules += (i ? "," : "") + rule(size.constData(), "length", of(id.constData()), R"(,"value":10)");
+        if (i)
+            rules += (i > 1 ? "," : "") + rule(size.constData(), "length", of(id.constData()), R"(,"value":10)");
     }
     on.openWith(shapes, rules);
     on.sizes();

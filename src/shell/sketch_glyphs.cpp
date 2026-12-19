@@ -137,6 +137,7 @@ std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixe
     } else {
         // On white in every theme, as it lies over the model; what is lit has the colours the other way round.
         const QColor ink = sign.tone == SketchSign::Tone::wrong ? QColor(0xc62828)
+                           : isGhost && sign.measured           ? QColor(0x5f6670) // it would only measure (R-SKT-049 C5)
                            : isGhost                            ? QColor(0x1a5fb4)
                            : sign.tone == SketchSign::Tone::quiet ? QColor(0x5f6670)
                            : sign.named                         ? QColor(0x7a2a9c)
@@ -144,7 +145,7 @@ std::shared_ptr<const render::Image> picture(const SketchSign &sign, double pixe
                            : isSize                             ? QColor(0x26292d)
                                                                 : QColor(0x1a5fb4);
         painter.setPen(QPen(isLit ? QColor(Qt::white) : isSize && sign.tone == SketchSign::Tone::plain && !sign.named ? QColor(0x8a929a) : ink, 1));
-        painter.setBrush(isLit ? ink : isGhost ? QColor(0xeef5ff) : QColor(Qt::white));
+        painter.setBrush(isLit ? ink : isGhost && !sign.measured ? QColor(0xeef5ff) : isGhost ? QColor(0xf1f2f4) : QColor(Qt::white));
         if (isGhost) {
             auto dashes = painter.pen();
             dashes.setDashPattern({4, 2});

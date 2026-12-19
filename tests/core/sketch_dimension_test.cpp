@@ -11,6 +11,8 @@
 #include "core/sketch/views.h"
 
 #include <algorithm>
+#include <chrono>
+#include <cstdio>
 #include <cmath>
 #include <cstddef>
 #include <numbers>
@@ -23,6 +25,7 @@
 
 #include "params_fixtures.h"
 #include "sketch_fixtures.h"
+#include "timing.h"
 
 namespace {
 
@@ -433,4 +436,71 @@ TEST(sketch_dimension, a_trim_and_the_sizes_of_the_line) {
         EXPECT_NEAR(*size->value, 10, 1e-6);
         EXPECT_EQ(*size->label, (std::array<double, 2>{0, -12}));
     }
+}
+
+// R-SKT-049 TC-3: whether the others decide a size, without changing the sketch, in time on 200 entities.
+TEST(sketch_dimension, what_the_others_decide_already) {
+    const auto told = [](const Sketch &s, const std::string &type, const std::vector<Ref> &refs, int turned = 0) {
+        const auto before = json::write(json::Value{sketch::to_json(s)});
+        Constraint candidate{.id = {}, .type = type, .refs = refs, .value = {}, .locked = {}, .driving = true, .hidden = false, .position = {}, .turned = turned, .label = {}};
+        candidate.value = sketch::measured(s, candidate);
+        const auto from = std::chrono::steady_clock::now();
+        const bool decided = sketch::in_force(s, candidate);
+        const auto took = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
+        EXPECT_EQ(json::write(json::Value{sketch::to_json(s)}), before) << type;
+        return std::pair{decided, took};
+    };
+    auto box = rectangle(0, 0, 100, 60);
+    rule(box, "length", {whole("line-3")}, 100);
+    rule(box, "length", {whole("line-4")}, 60);
+    EXPECT_TRUE(told(box, "length", {whole("line-1")}).first);
+
+    Sketch triangle;
+    triangle.entities = {line("line-1", 0, 0, 40, 0), line("line-2", 40, 0, 0, 30), line("line-3", 0, 30, 0, 0)};
+    for (int i = 1; i <= 3; ++i) {
+        rule(triangle, "coincident", {end("line-" + std::to_string(i)), start("line-" + std::to_string(i % 3 + 1))});
+        rule(triangle, "length", {whole("line-" + std::to_string(i))}, i == 1 ? 40 : i == 2 ? 50 : 30);
+    }
+    EXPECT_TRUE(told(triangle, "angle", {whole("line-3"), whole("line-1")}).first);
+
+    auto large = chain(20, 0);
+    std::erase_if(large.constraints, [](const Constraint &one) { return one.type == "length" && one.refs[0].entity == "line-192"; });
+    ASSERT_EQ(large.entities.size(), 200u);
+    const auto [free, took] = told(large, "length", {whole("line-192")});
+    EXPECT_FALSE(free);
+    sketch::Drag drag(large, end("line-192"));
+    ASSERT_EQ(drag.to(588, 25).status, sketch::Status::solved);
+    const auto [moved, after] = told(drag.sketch(), "length", {whole("line-192")});
+    EXPECT_FALSE(moved);
+    std::printf("whether 200 entities decide a size: %.1f ms, after a drag %.1f ms\n", took, after);
+    if (!timing::SIMULATOR && timing::SLOW_BUILD.empty()) { // C4, on the computer of the limits
+        const double slower = timing::slower();
+        EXPECT_LT(took, 100 * slower);
+        EXPECT_LT(after, 100 * slower);
+    }
+}
+
+// R-SKT-049 C1, C3, C5: what the view says of a size that is there, and of one that the others decide.
+TEST(sketch_dimension, a_size_is_offered_once) {
+    auto box = rectangle(0, 0, 100, 60);
+    rule(box, "length", {whole("line-3")}, 100);
+    rule(box, "length", {whole("line-4")}, 60);
+    box.entities.push_back(circle("circle-6", 50, 30, 10));
+    rule(box, "diameter", {whole("circle-6")}, 20);
+    Bench bench(box);
+    const auto there = bench.ask(R"("items":[{"entity":"line-3"}],"at":[50,70])");
+    EXPECT_EQ(word(there, "there"), "c-9");
+    EXPECT_EQ(word(there, "says"), "Top edge already has a size, 100. Click to change it");
+    const auto round = bench.ask(R"("items":[{"entity":"circle-6"}],"at":[70,40],"other":true)");
+    EXPECT_EQ(word(round, "type"), "radius");
+    EXPECT_EQ(word(round, "there"), "c-11");
+    const auto given = bench.ask(R"("items":[{"entity":"line-1"}],"at":[50,-10])");
+    EXPECT_FALSE(given.member("there"));
+    EXPECT_TRUE(given.member("measure"));
+    EXPECT_EQ(word(*given.member("drawn"), "text"), "(100)");
+    EXPECT_EQ(word(given, "says"), "The other sizes give 100 already, so this one would only measure");
+    const auto free = bench.ask(R"("items":[{"entity":"line-1"},{"entity":"circle-6"}],"at":[50,-10])");
+    EXPECT_FALSE(free.member("measure"));
+    EXPECT_FALSE(free.member("there"));
+    EXPECT_EQ(bench.sketch().constraints.size(), 11u);
 }

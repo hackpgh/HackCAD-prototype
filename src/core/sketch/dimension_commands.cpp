@@ -4,6 +4,7 @@
 #include "core/sketch/args.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/dimensions.h"
+#include "core/sketch/fits.h"
 #include "core/sketch/words.h"
 #include "core/units.h"
 
@@ -11,6 +12,8 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <functional>
+#include <map>
 #include <numbers>
 #include <optional>
 #include <string>
@@ -235,12 +238,30 @@ json::Value read_dimension(const Session &session, const json::Value &args) {
     const auto face = attach::place_of(*model, *attach::feature_of(*model, text(args, "feature"))).face;
     pointing.face = {face.width, face.height};
 
-    const auto found = sketch::offered(sketch, pointing);
+    auto found = sketch::offered(sketch, pointing);
     if (const auto *hint = std::get_if<std::string>(&found))
         return {json::Object{{"hint", {sketch::fill(sketch::english(), *hint, {})}}}};
-    const auto &offer = std::get<sketch::Offer>(found);
+    auto &offer = std::get<sketch::Offer>(found);
     const auto display = display_of(*model);
     json::Object out{{"type", {offer.rule.type}}};
+    // A size that is there is changed instead, and one that the others decide only measures (R-SKT-049).
+    if (const auto *there = sketch::sized_already(offer.sketch, offer.rule)) {
+        const sketch::Names names(offer.sketch);
+        std::vector<std::string> named;
+        for (const auto &ref : there->refs)
+            if (std::find(named.begin(), named.end(), names.of(ref)) == named.end())
+                named.push_back(names.of(ref));
+        const auto key = there->type == "angle" || named.size() < 2 ? "dimension.there" : "dimension.there.two";
+        std::map<std::string, std::string, std::less<>> values{{"a", named.front()}, {"size", label_of(*there, display)}};
+        if (named.size() > 1)
+            values.emplace("b", named[1]);
+        out.emplace("there", there->id);
+        out.emplace("says", sketch::fill(sketch::english(), key, values));
+    } else if (sketch::in_force(offer.sketch, offer.rule)) {
+        out.emplace("measure", true);
+        out.emplace("says", sketch::fill(sketch::english(), "dimension.given", {{"size", label_of(offer.rule, display)}}));
+        offer.rule.driving = false;
+    }
     if (auto one = drawn(offer.sketch, offer.rule, display))
         out.emplace("drawn", std::move(*one));
     out.emplace("said", offer.rule.type == "angle" ? sketch::degrees(std::abs(*offer.rule.value)) : sketch_commands::length_of(*model)(std::abs(*offer.rule.value)));

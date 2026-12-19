@@ -101,6 +101,7 @@ void SketchMarks::setActive(bool active) {
     if (std::exchange(m_active, active) == active)
         return;
     m_pressed.clear();
+    m_hovered.clear();
     m_rules.light({});
 }
 
@@ -479,7 +480,12 @@ void SketchMarks::hover(const std::optional<QPointF> &at) {
     if (!m_active)
         return;
     const auto *mark = at ? find(*at) : nullptr;
-    m_rules.light(mark ? mark->rule : QString());
+    const auto rule = mark ? mark->rule : QString();
+    const auto was = std::exchange(m_hovered, rule);
+    if (!rule.isEmpty())
+        m_rules.light(rule);
+    else if (!was.isEmpty() && m_rules.lit() == was) // what another lit stays, such as the size that the Dimension tool would change
+        m_rules.light({});
 }
 
 bool SketchMarks::press(const QMouseEvent &event, bool) {

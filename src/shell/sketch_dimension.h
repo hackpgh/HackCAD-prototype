@@ -84,6 +84,7 @@ private:
     bool isPoint(const SketchItem &item) const;
     QJsonObject ask(const QList<Pick> &picks) const;
     void look();
+    void showThere();
     void act();
     void take(const Pick &pick);
     void place();
@@ -112,5 +113,6 @@ private:
     std::optional<render::Vec2> m_place; ///< Where the label stands, from the click on.
     QJsonObject m_offer;        ///< What the core would make of it; empty when nothing.
     QString m_hint;             ///< What to click instead.
+    QString m_lit;              ///< The size that is there, which a click would change, lit (R-SKT-049 C1).
     std::vector<SketchSign> m_signs;
 };

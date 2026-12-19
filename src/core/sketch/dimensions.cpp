@@ -408,6 +408,25 @@ std::vector<Constraint> other_angles(const Sketch &sketch, const Constraint &rul
     return out;
 }
 
+const Constraint *sized_already(const Sketch &sketch, const Constraint &rule) {
+    const auto round = [](const std::string &type) { return type == "radius" || type == "diameter"; };
+    const bool isAngle = rule.type == "angle";
+    // What a rule is on, in an order of its own; of an angle only its lines, as each of the four is between them.
+    const auto on = [&](const Constraint &one) {
+        std::vector<std::pair<std::string, int>> all;
+        for (const auto &ref : one.refs)
+            all.emplace_back(ref.entity, isAngle ? 0 : static_cast<int>(ref.spot));
+        std::sort(all.begin(), all.end());
+        return all;
+    };
+    const auto items = on(rule);
+    const auto found = std::find_if(sketch.constraints.begin(), sketch.constraints.end(), [&](const Constraint &one) {
+        const bool isKind = one.type == rule.type || (round(one.type) && round(rule.type));
+        return one.value && isKind && on(one) == items;
+    });
+    return found == sketch.constraints.end() ? nullptr : &*found;
+}
+
 std::variant<Offer, std::string> offered(const Sketch &sketch, const Pointing &pointing) {
     Chooser chosen(sketch, pointing);
     chosen.choose();

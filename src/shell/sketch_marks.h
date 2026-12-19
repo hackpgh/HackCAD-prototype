@@ -147,6 +147,7 @@ private:
     render::Vec2 m_place; ///< and where that is.
     QString m_pressed;
     bool m_active = false;
+    QString m_hovered; ///< The rule whose mark the pointer is on, which this lit.
     std::function<bool(const QString &)> m_isHeld;
     MarkRoom m_room;
     QSet<QString> m_gone; ///< The dimensions that are left out.

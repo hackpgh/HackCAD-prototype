@@ -129,10 +129,8 @@ void ViewportClashTest::aWidthAgainstItsHalves() {
     Asked on;
     on.openWith(HALVES, LEVEL + PARTS);
     const auto before = on.saved();
-    on.press(Qt::Key_D);
-    on.pick(10, -15);
-    on.pick(0, -35);
-    on.answer(u"50"_s);
+    // The Dimension tool places the width the halves decide as a reference (R-SKT-049 C3), so it comes as a rule.
+    QVERIFY(!on.width(50));
     QVERIFY(on.card().isVisible());
     QCOMPARE(on.why(), u"Width is 50, but the two halves are 30 + 30 = 60"_s);
     QCOMPARE(on.keepNew()->text(), u"Keep 50 · removes: right half is 30"_s);

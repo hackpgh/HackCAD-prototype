@@ -76,6 +76,11 @@ std::vector<std::string> contradicting(const Sketch &sketch) {
 
 Analysis analyse(const Sketch &sketch) { return analyse(sketch, {}).analysis; }
 
+int freedoms(const Sketch &sketch) {
+    count(sketch, true);
+    return problem(sketch) ? 0 : Model(sketch, 0).freedoms();
+}
+
 Report analyse(const Sketch &sketch, const std::vector<Figure> &figures) {
     count(sketch, true);
     Report report;

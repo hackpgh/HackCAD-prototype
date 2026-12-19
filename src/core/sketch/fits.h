@@ -65,6 +65,12 @@ std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const Wish &wish, cons
 std::variant<Ruled, Clash> add_rule(const Sketch &sketch, const std::string &type, const std::vector<Ref> &items, const Length &length,
                                     const Words &words = english());
 
+/**
+ * Whether the others say a rule already: it is true now and takes no freedom. Of a dimension: whether the other sizes and rules
+ * decide its value, so that it can only measure (R-SKT-049 C3). The sketch is not changed.
+ */
+bool in_force(const Sketch &sketch, Constraint rule);
+
 /** Takes rules out, with those that make no sense without them; the reason when an ID names no rule. */
 std::optional<std::string> remove_rules(Sketch &sketch, const std::vector<std::string> &ids);
 

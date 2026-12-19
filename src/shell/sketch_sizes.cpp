@@ -75,6 +75,7 @@ SketchSizes::SketchSizes(Project &project, SketchRules &rules, SketchMarks &mark
     });
     connect(&field, &ValueInPlace::closed, this, [this] { m_edited.clear(); });
     connect(&rules, &SketchRules::menuWanted, this, &SketchSizes::openMenu);
+    connect(&rules, &SketchRules::sizeWanted, this, &SketchSizes::change);
 }
 
 SketchSizes::~SketchSizes() { delete m_popup.data(); }
