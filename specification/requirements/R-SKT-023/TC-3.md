@@ -8,6 +8,6 @@ Framework: Qt Test.
 
 **Given** the two halves in an open sketch.
 
-**When** 50 is typed for the width; the view is zoomed; Esc is pressed.
+**When** a width of 50 is added as a rule (the Dimension tool places the width the halves decide as a reference, R-SKT-049 C6); the view is zoomed; Esc is pressed.
 
 **Then** three dimensions have the conflict style, the card is within 200 pixels of them and stays through the zoom; after Esc the card is closed and the width is not dimensioned.

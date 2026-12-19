@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (18)
+## Changes pending (20)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -16,6 +16,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
 | R-HIST-011 | Draw a picture of every step | 0.2.0 | 0.12.0 | 2026-12-17 | #33 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.2.0 | 0.10.38 | 2026-12-17 | #33 |
+| R-SKT-023 | A clash is explained before anything changes | 0.10.29 | 0.14.7 | 2026-12-18 | #239 |
 | R-SKT-025 | Rules that are already implied are dropped | 0.10.8 | 0.10.15 | 2026-12-16 | #19 |
 | R-SKT-028 | One Dimension tool picks the kind from the clicks | 0.2.0 | 0.10.15 | 2026-12-16 | #24 |
 | R-SKT-034 | Corner groups: one value for many corners | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
@@ -23,11 +24,12 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-036 | A corner that is too large names the largest that fits | 0.2.0 | 0.10.36 | 2026-12-17 | #26 |
 | R-SKT-037 | Pick a part's named features to project | 0.2.0 | 0.10.37 | 2026-12-17 | #37 |
 | R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.3 | 0.12.7 | 2026-12-18 | #228 |
+| R-SKT-049 | The Dimension tool never places a size twice | 0.13.0 | 0.14.7 | 2026-12-18 | #239 |
 | R-TYPE-001 | The four built-in project types | 0.4.4 | 0.13.0 | 2026-12-14 | #7 |
 | R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
 | R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 
-## Partly implemented (43)
+## Partly implemented (42)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -63,7 +65,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-015 | Enter and leave sketch mode | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-017 | Every rule is listed in plain words | 0.2.0 | 0.2.0 | 2026-12-16 | #17 |
 | R-SKT-021 | The status bar names what is missing | 0.2.0 | 0.2.0 | 2026-12-16 | #18 |
-| R-SKT-023 | A clash is explained before anything changes | 0.10.29 | 0.10.29 | 2026-12-17 | #191 |
 | R-SKT-024 | Three ways out of a clash | 0.12.6 | 0.12.6 | 2026-12-18 | #220 |
 | R-SKT-033 | Guided and Standard dimension labels | 0.10.34 | 0.10.34 | 2026-12-17 | #25 |
 | R-TYPE-007 | Change the type, add tool sets, show all tools | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
@@ -75,7 +76,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (262)
+## Not started (261)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -297,7 +298,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-043 | Linked sketches follow their source | — | 0.2.0 |  |  |
 | R-SKT-044 | Links cannot loop, and shared sketches are not deleted by accident | — | 0.2.0 |  |  |
 | R-SKT-045 | One interface sketch shapes both sides of a join | — | 0.2.0 |  |  |
-| R-SKT-049 | The Dimension tool never places a size twice | — | 0.13.0 |  |  |
 | R-SKT-051 | Sketch on an origin plane without selecting one first | — | 0.13.0 |  |  |
 | R-TYPE-010 | When the Print tab appears | — | 0.2.0 |  |  |
 | R-TYPE-013 | Step cards | — | 0.2.0 |  |  |

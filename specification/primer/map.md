@@ -353,7 +353,7 @@ R-SKT-019 | requirements | active | 0.2.0 r0 | REQ.SKT | Only the rules that fit
 R-SKT-020 | requirements | active | 0.2.0 r0 | REQ.SKT | Arrows show how free geometry can move
 R-SKT-021 | requirements | active | 0.2.0 r0 | REQ.SKT | The status bar names what is missing
 R-SKT-022 | requirements | active | 0.2.0 r0 | REQ.SKT | Lock position in one step
-R-SKT-023 | requirements | active | 0.10.29 r6 | REQ.SKT | A clash is explained before anything changes
+R-SKT-023 | requirements | active | 0.14.7 r7 | REQ.SKT | A clash is explained before anything changes
 R-SKT-024 | requirements | active | 0.12.6 r5 | REQ.SKT | Three ways out of a clash
 R-SKT-025 | requirements | active | 0.10.15 r2 | REQ.SKT | Rules that are already implied are dropped
 R-SKT-026 | requirements | active | 0.10.9 r1 | REQ.SKT | Project edges and faces into a sketch, linked
@@ -379,7 +379,7 @@ R-SKT-045 | requirements | active | 0.2.0 r0 | REQ.SKT | One interface sketch sh
 R-SKT-046 | requirements | active | 0.12.7 r2 | REQ.SKT | Marks and size labels give way where the sketch is too small to read
 R-SKT-047 | requirements | active | 0.14.1 r3 | REQ.SKT | A selected sketch is drawn in place in the 3D view
 R-SKT-048 | requirements | active | 0.12.1 r1 | REQ.SKT | Bodies can be hidden while a sketch is open
-R-SKT-049 | requirements | active | 0.13.0 r0 | REQ.SKT | The Dimension tool never places a size twice
+R-SKT-049 | requirements | active | 0.14.7 r1 | REQ.SKT | The Dimension tool never places a size twice
 R-SKT-050 | requirements | active | 0.13.0 r0 | REQ.SKT | A hovered rule stands out from the rest of the sketch
 R-SKT-051 | requirements | active | 0.13.0 r0 | REQ.SKT | Sketch on an origin plane without selecting one first
 R-TYPE-001 | requirements | active | 0.13.0 r2 | REQ.TYPE | The four built-in project types

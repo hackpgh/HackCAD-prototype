@@ -5,7 +5,7 @@ title: Dimensions of a sketch
 # Dimensions of a sketch
 
 How the one Dimension tool finds out which size somebody means, how a size is typed on its label, how it is drawn, and what its menu does. It realizes part of
-A-SOLV-1 and A-UI-1, implements R-SKT-028 to R-SKT-033, and builds SCR-SKETCH-04 (E5, E6 and I4 since #25).
+A-SOLV-1 and A-UI-1, implements R-SKT-028 to R-SKT-033 and R-SKT-049, and builds SCR-SKETCH-04 (E5, E6 and I4 since #25, S6, S7 and I7 since #239).
 How a size clashes, is listed and is marked as a rule is on [Rules of a sketch](sketch-rules.md); names and formulas are on [Parameters and formulas](parameters.md).
 
 ## From the clicks to a size
@@ -82,6 +82,15 @@ Enter never ends the sketch while the field is open: `SketchMode::enter()` asks 
 - A new size that the others give already is kept as a reference in brackets, and the hint bar says so.
 - When a trim cuts the line of a driving size, the size goes. A reference stays and measures what is left.
 
+## Never the same size twice
+
+R-SKT-049 (#239): the tool knows before the click whether the size it would place is there already, or decided by the others, so placing a size never opens the conflict card.
+
+- **There already.** `sketch::sized_already()` looks for a rule with a value of the same type on the same items, in any order (each item with its point); a radius and a diameter count as one kind, and of an angle only the two lines count, as each of the four angles is between them. The view `sketch_dimension` then answers `"there": <rule>` and a sentence in `"says"` ("Line 1 already has a size, 105. Click to change it"). `SketchDimension` draws no ghost, lights that rule (`showThere()`, as a hover does) and on the placing click asks `SketchRules::sizeWanted`, which `SketchSizes` answers by opening the field on the label: `change()`, the same as a double-click, so a reference says it is measured.
+- **Decided by the others.** `sketch::in_force()` adds the candidate to a copy and compares the degrees of freedom (`sketch::freedoms()`, the rank of the solver's equations by QR in `GcsModel::gradients()`): when none goes, the value is decided. The view then answers `"measure": true`, the offer's rule is not driving, and the hint is "The other sizes give 105 already, so this one would only measure". The ghost is drawn grey in brackets (`SketchSign::measured`, a grey fill), and the click adds the reference without opening the field.
+- **The card** stays for a typed value the shape cannot take, a rule added later, Make driving and a changed parameter.
+- The first click on a shape still picks it; the light and the hint come while the mouse chooses the kind. `SketchMarks::hover()` leaves a light it did not set, so the tool's light stays while the pointer moves.
+
 ## Drawing
 
 | State | Label | Colour |
@@ -125,6 +134,8 @@ D switches the tool on. With labels: Tab and Shift+Tab go from one to the next i
 | Test | What it checks |
 |---|---|
 | `sketch_dimension.*` in `tests/core/sketch_dimension_test.cpp` | Every kind from its picks, the hints, four angles, flips, formulas that are restated, slots, references, the kept place, trim |
+| `sketch_dimension.what_the_others_decide_already`, `sketch_dimension.a_size_is_offered_once` | R-SKT-049 TC-3: a decided rectangle bottom and triangle angle, a free length, the sketch unchanged, 200 entities in time; the same kind found in any order |
+| `viewport_dimension_once_test`, partly also at 200 % | R-SKT-049 TC-1, TC-2 and TC-4: the size that is there lit and opened, the reference ghost and its click, the card for a typed 80 on a triangle |
 | `viewport_dimension_test`, also at 200 % | The tool and the labels in the window: clicks, keys, field, menu, drag, clash, projected edges, the time with 200 sizes; the note of a size the others give, "The other sizes give (4.964 in) already, so it only measures" (#191). Needs a graphics device, no display |
 | `dimension_styles_test`, partly also at 200 % | R-SKT-032 TC-1 to TC-5 and R-SKT-033 TC-1 to TC-5: tiers and extension lines, level text, radius, diameter and angle, a case of twenty sizes at three zooms without overlaps, a dragged label and the quiet looks; both styles, nothing moving, the setting per member, the group lit together, Standard for drawings |
 | `screens_test` | SCR-SKETCH-04 while pointing, with four angles, and with a placed size |

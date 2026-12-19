@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Sketching"
-spec_version: 0.14.1
+spec_version: 0.14.7
 status: draft
 updated: 2026-12-18
 page_id: REQ.SKT
@@ -1086,6 +1086,8 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 **Notes for the builder.** C3 asks the solver about a candidate constraint without adding it: the redundancy test that already turns a placed size into a reference (R-SKT-031 C8) can run on a copy, or on the Jacobian rank with and without the candidate. "The same kind" compares the constraint type and the entities, in either order. C4 is checked when the kind or the items change, not on every mouse move.
 
+**As built (#239).** The first click on a shape picks it as before; the state of C1 or C5 shows while the mouse chooses the kind, and the click that would place the size does what C2 or C6 says. A radius and a diameter of the same circle count as one kind, so a circle with a radius is not given a diameter beside it; a size that is there as a reference counts too, and its click says that it is measured. C3 counts the sketch's degrees of freedom with and without the candidate (the rank of the solver's equations, `sketch::freedoms`): a candidate that takes none away is already decided. On a sketch of 200 entities the answer takes about 25 ms in an optimised build.
+
 **Verification.** For a line with a length, a rectangle with its width on the top edge, a circle with a diameter and two lines with an angle, each second pick is read for its ghost, hint and what the click adds; the conflict card never opens.
 
 - TC-1 (Qt Test): A size that is there is offered to change.
@@ -1133,8 +1135,9 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.7 | 2026-12-18 | as built (#239): a radius and a diameter of one circle are one kind and a reference that is there counts too, its click saying it is measured; the two-item hint; R-SKT-023 TC-3 adds the clashing width as a rule, since the Dimension tool places a width the halves decide as a reference |
 | 0.14.1 | 2026-12-18 | as built (#240): the bare rectangle yields to anything of a body the view would pick, a face or an edge or vertex within 6 px (C10); TC-6 clicks Sketch 3's rectangle beside and behind the box, as Sketch 2's lies wholly on its face |
-| 0.13.0 | 2026-12-18 | SRC-38 (#240): a click on the drawn sketch keeps it selected (C10-C12, C8 empty space), TC-6; New R-SKT-049: The Dimension tool never places a size twice; New R-SKT-050: A hovered rule stands out from the rest of the sketch; New R-SKT-051: Sketch on an origin plane without selecting one first |
+| 0.13.0 | 2026-12-18 | SRC-38 (#240): a click on the drawn sketch keeps it selected (C10-C12, C8 empty space), TC-6; New R-SKT-050: A hovered rule stands out from the rest of the sketch; New R-SKT-051: Sketch on an origin plane without selecting one first |
 | 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.12.6 | 2026-12-18 | as built (#220): a clash that names its rules and finds no way out tries each rule alone again with the patient solver; 3/24 offers two ways and wishes::NO_WAY is empty |
 | 0.12.3 | 2026-12-18 | as built (#228): a closed curve counts by its widest extent on screen, a taken-over shape's mark by that shape, a rule that ties no curve does not give way by C1; TC-3, TC-5 and V1 start where every mark is drawn (5 px/mm for the test sketch) and TC-5 checks the count of one |
@@ -1160,7 +1163,8 @@ Leaving a mark out is only drawing: the rules, the marks hidden in the rule list
 | 0.8.4 | 2026-12-15 | as built (#160): TC says how the time is measured, in batches, the best judged |
 | 0.8.0 | 2026-12-15 | as built (#13): the benchmark comparison is a Python build test, build.benchmarks; the timing test is skipped in sanitizer and unoptimised builds |
 | 0.2.0 | 2026-12-14 | Page created |
-| 0.13.0 | 2026-12-18 | SRC-38 (#240): a click on the drawn sketch keeps it selected (C10-C12, C8 empty space), TC-6; New R-SKT-049: The Dimension tool never places a size twice; New R-SKT-050: A hovered rule stands out from the rest of the sketch; New R-SKT-051: Sketch on an origin plane without selecting one first |
+| 0.14.1 | 2026-12-18 | as built (#240): the bare rectangle yields to anything of a body the view would pick, a face or an edge or vertex within 6 px (C10); TC-6 clicks Sketch 3's rectangle beside and behind the box, as Sketch 2's lies wholly on its face |
+| 0.13.0 | 2026-12-18 | SRC-38 (#240): a click on the drawn sketch keeps it selected (C10-C12, C8 empty space), TC-6; New R-SKT-050: A hovered rule stands out from the rest of the sketch; New R-SKT-051: Sketch on an origin plane without selecting one first |
 | 0.12.7 | 2026-12-18 | as built (#232): audit: A-BLD-1 P7 K6 the kernel's inline functions are hidden (#30); R-SKT-046 C9 TC-6 the count and the filter's words shorten (#228) |
 | 0.12.6 | 2026-12-18 | as built (#220): a clash that names its rules and finds no way out tries each rule alone again with the patient solver; 3/24 offers two ways and wishes::NO_WAY is empty |
 | 0.12.3 | 2026-12-18 | as built (#228): a closed curve counts by its widest extent on screen, a taken-over shape's mark by that shape, a rule that ties no curve does not give way by C1; TC-3, TC-5 and V1 start where every mark is drawn (5 px/mm for the test sketch) and TC-5 checks the count of one |

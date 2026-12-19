@@ -2,15 +2,15 @@
 id: SCR-SKETCH-04
 title: Dimension tool and labels
 status: active
-version: 0.11.0
-rev: 5
+version: 0.12.5
+rev: 6
 area: SKETCH
 serves: [F-SKT-8]
 satisfies: [F-SKT-8.AC10, F-SKT-8.AC11, F-SKT-8.AC1, F-SKT-8.AC2, F-SKT-8.AC3, F-SKT-8.AC5, F-SKT-8.AC6, F-SKT-8.AC7]
 source: [SRC-38, SRC-15#p40, SRC-15#p41, SRC-16#p33, SRC-18#p9, SRC-18#p10, SRC-18#p11, SRC-18#p12, SRC-18#p13, SRC-18#p33]
 maturity: draft
-hash: 2f6922674a34
-pins: [definition@0.5.1]
+hash: dfe77813c442
+pins: [definition@0.7.0]
 refs: [DLG-SKETCH-03, SCR-PARAM-02]
 ---
 
@@ -26,7 +26,7 @@ S2: state parameter or formula: → purple "height = 105 mm", or purple "width /
 S3: state reference: → grey value in brackets, "(42.5)"; not editable
 S4: state conflict: → red with a warning triangle and DLG-SKETCH-03
 S5: state invalid pick: the two items have no dimension → the hint bar says what to click instead
-S6: state already sized: the picked items already have a size of the kind the mouse points at (the same length, distance, diameter or radius, or the angle between the same two lines) → no ghost; that size's label is lit as on hover and the hint bar says "Width already has a size, 105. Click to change it"
+S6: state already sized: the picked items already have a size of the kind the mouse points at (the same length, distance, diameter or radius of the same circle, or the angle between the same two lines), driving or reference → no ghost; that size's label is lit as on hover and the hint bar says "Width already has a size, 105. Click to change it"
 S7: state already given: the other sizes and rules already decide the value the ghost would set → the ghost is grey with its value in brackets, "(105)", and the hint bar says "The other sizes give 105 already, so this one would only measure"
 I1: entry: D or Dimension; click one or two items, move the mouse to choose the kind, click to place, type the value
 I2: while placing: A after one line measures the angle to the horizontal; L after an arc measures its length; a right-click switches R and Ø
@@ -34,5 +34,5 @@ I3: a distance to a slot goes to its centre line; Ctrl and a click on an edge of
 I4: first use: Guided when guided mode is on, Standard when it is off
 I5: Esc goes back one step at a time: the value field, what was clicked, the tool; a press elsewhere uses what is typed as Enter does, and a wrong value keeps the field open
 I6: by keyboard: Tab goes from label to label, F2 types, Alt with an arrow key moves the label, the menu key opens its menu, Delete removes the dimension
-I7: a click in S6 opens E3 on the size that is there and adds none; a click in S7 places a reference, S3, with no value field; neither opens DLG-SKETCH-03, which stays for a typed value the shape cannot take, a rule added later, Make driving and a changed parameter
+I7: a click in S6 opens E3 on the size that is there and adds none, or says "This size is measured, so it can't be typed" when that size is a reference; a click in S7 places a reference, S3, with no value field; neither opens DLG-SKETCH-03, which stays for a typed value the shape cannot take, a rule added later, Make driving and a changed parameter
 A1: labels are focusable in reading order and announce "Width, 105 millimetres, from parameter height"
