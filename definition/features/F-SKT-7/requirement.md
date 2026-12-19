@@ -10,7 +10,7 @@ order: 7
 source: [SRC-15#p15, SRC-15#p40, SRC-18#p12, SRC-18#p14, SRC-18#p15, SRC-18#p16, SRC-22#p6, SRC-24#p4, SRC-25#p4]
 requires: [F-SKT-3, F-SKT-8, F-PRM-1]
 hash: 3452c777f915
-pins: [definition@0.4.4]
+pins: [definition@0.8.0]
 refs: [F-FEAT-3, UC-1]
 ---
 

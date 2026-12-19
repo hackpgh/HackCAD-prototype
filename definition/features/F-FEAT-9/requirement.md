@@ -10,7 +10,7 @@ order: 9
 requires: [F-FEAT-1, F-FEAT-8]
 source: [SRC-15#p21, SRC-15#p22, SRC-15#p29, SRC-18#p31, SRC-18#p32, SRC-25#p5, SRC-25#p7, SRC-25#p9]
 hash: e0c3e6da8116
-pins: [definition@0.5.1]
+pins: [definition@0.8.0]
 ---
 
 G1: A member runs one drawn profile around any edges, without setting up a sweep path.

@@ -10,7 +10,7 @@ order: 4
 source: [SRC-15#p32, SRC-15#p46, SRC-15#p48, SRC-16#p8, SRC-18#p37, SRC-28#p19]
 requires: [F-ASM-1, F-SKT-3]
 hash: f3390663b96c
-pins: [definition@0.5.1]
+pins: [definition@0.8.0]
 ---
 
 G1: A member can position whole parts with the same plain words used in sketches, and can see which parts are still free.

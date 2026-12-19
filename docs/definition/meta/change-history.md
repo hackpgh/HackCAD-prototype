@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.8.1 | 2026-12-19 | `FEAT.VIEW` | audit (#258): Measure note brought in line with the build (#144); 35 suspect requires citations reviewed and re-pinned |
 | 0.8.0 | 2026-12-18 | `FEAT.SKT` | A selected sketch stays selected and shown on a click on empty space or on anything that is not a part; only another pick, Shift+click, Esc or the sketch lists end it (SRC-40, #257). (F-SKT-1 AC10) |
 | 0.7.1 | 2026-12-18 | `FEAT.FEAT` | as built (#254): Revolve takes the axes of the origin and of the sketch |
 | 0.7.0 | 2026-12-18 | `FEAT.TYPE` | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths), not common to every type; Shell stays with 3D print |

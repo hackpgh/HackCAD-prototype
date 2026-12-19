@@ -10,7 +10,7 @@ order: 10
 source: [SRC-15#p30, SRC-15#p33, SRC-15#p46, SRC-16#p7, SRC-16#p30, SRC-18#p21, SRC-18#p22, SRC-28#p8]
 requires: [F-SKT-1, F-SKT-3, F-HIST-3]
 hash: 5111f973ff94
-pins: [definition@0.5.1]
+pins: [definition@0.8.0]
 ---
 
 G1: A member can find any sketch in the project and use it again, without it silently becoming part of something.

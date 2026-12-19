@@ -10,7 +10,7 @@ order: 2
 source: [SRC-15#p14, SRC-16#p12, SRC-18#p18, SRC-18#p19, SRC-18#p33, SRC-20#p7, SRC-20#p8, SRC-22#p7, SRC-24#p8, SRC-24#p10, SRC-24#p11, SRC-25#p4, SRC-27#p10]
 requires: [F-SKT-1]
 hash: 4a416186f8b8
-pins: [definition@0.5.1]
+pins: [definition@0.8.0]
 ---
 
 G1: A member can draw the flat outline of a real part quickly, with the shapes that makers use.

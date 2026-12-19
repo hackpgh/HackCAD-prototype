@@ -10,6 +10,7 @@ order: 4
 source: [SRC-15#p4, SRC-15#p5, SRC-15#p19, SRC-15#p35, SRC-16#p1, SRC-16#p10, SRC-16#p11]
 requires: [F-TYPE-1]
 hash: 9098befaac61
+pins: [definition@0.8.0]
 ---
 
 G1: Each tool is taught at the moment it is used, and the teaching fades as the member succeeds.

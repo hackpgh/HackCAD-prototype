@@ -10,7 +10,7 @@ order: 2
 source: [SRC-15#p7, SRC-15#p19, SRC-15#p29, SRC-19#p23, SRC-24#p22, SRC-24#p23]
 requires: [F-FEAT-1]
 hash: 5716d12fa5cc
-pins: [definition@0.5.1]
+pins: [definition@0.8.0]
 ---
 
 G1: Multicolour printing today means assigning colours again in the slicer every time the model changes; colour should be part of the design.

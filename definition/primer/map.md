@@ -90,7 +90,7 @@ F-VIEW-3 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Section view
 F-VIEW-4 | requirements | active | 0.2.0 r0 | FEAT.VIEW | See-through occluders
 F-VIEW-5 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Status block
 F-VIEW-6 | requirements | active | 0.3.2 r3 | FEAT.VIEW | Appearance materials
-F-VIEW-7 | requirements | active | 0.3.0 r0 | FEAT.VIEW | Measure
+F-VIEW-7 | requirements | active | 0.8.1 r1 | FEAT.VIEW | Measure
 F-WOOD-1 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Stock library
 F-WOOD-2 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Cut parts from stock with grain
 F-WOOD-3 | requirements | active | 0.2.0 r0 | FEAT.WOOD | Joinery

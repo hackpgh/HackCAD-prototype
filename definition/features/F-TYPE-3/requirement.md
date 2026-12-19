@@ -11,6 +11,7 @@ source: [SRC-15#p21, SRC-15#p23, SRC-15#p34, SRC-15#p35, SRC-16#p2, SRC-16#p3, S
 requires: [F-TYPE-1]
 hash: 8f261c012c1f
 refs: [UC-1, UC-2]
+pins: [definition@0.8.0]
 ---
 
 G1: Members always know where they are and which tools are showing, in one window that never rearranges itself.

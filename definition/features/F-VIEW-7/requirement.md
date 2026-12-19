@@ -2,15 +2,16 @@
 id: F-VIEW-7
 title: Measure
 status: active
-version: 0.3.0
-rev: 0
+version: 0.8.1
+rev: 1
 page: FEAT.VIEW
 slot: features
 order: 7
 source: [SRC-32, SRC-18#p28]
 requires: [F-VIEW-1]
-hash: dce49fed345f
-pins: [definition@0.4.3]
+hash: 5222893045ef
+pins: [definition@0.8.0]
+refs: [UC-1, UC-2]
 ---
 
 G1: A member can check a size in the model at any time, without drawing or changing anything.
@@ -24,4 +25,4 @@ AC2: A single click on the edge of an 8 mm hole shows a diameter of 8 mm and a r
 AC3: Two holes show the distance between their centres as well as the gap between their edges (UC-1).
 AC4: The gap between two parts of an assembly can be measured where they stand (UC-2).
 AC5: After any number of measurements the project has no new history step and no unsaved change (UC-1).
-N1: The reference guide lists this tool (SRC-18#p28), but no iteration of the V1 plan built it. The developer added it as necessary (SRC-32).
+N1: The reference guide lists this tool (SRC-18#p28); no iteration of the V1 plan had it, the developer added it as necessary (SRC-32), and it is built (#144).
