@@ -134,6 +134,7 @@ private slots:
     void theLabel();
     void clickTheDrawing();
     void emptySpaceKeepsIt();
+    void aBoxKeepsIt();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportSketchPlaceTest)
@@ -472,6 +473,33 @@ void ViewportSketchPlaceTest::emptySpaceKeepsIt() {
     on.clickRow(on.parts(), on.top); // the lists change it
     QCOMPARE(on.drawn(), QStringList{on.top});
     QVERIFY(sameCamera(on.view.camera(), camera));
+}
+
+// R-SKT-047 TC-9, SCR-MODEL-01.I4 (#251): a box that encloses no part keeps a selected sketch, wherever it is drawn; one that encloses parts
+// selects them instead.
+void ViewportSketchPlaceTest::aBoxKeepsIt() {
+    Placed on;
+    on.clickRow(on.parts(), on.side);
+    const auto label = on.shownOf(on.side).labelPlace;
+    QVERIFY(!label.isEmpty());
+    const struct {
+        QPointF from, to;
+        const char *what;
+    } boxes[] = {{label.topLeft() + QPointF(2, 2), label.bottomRight() - QPointF(2, 2), "within the label"},
+                 {{60, 60}, {8, 8}, "on empty space, from the right"},
+                 {{8, 8}, {60, 60}, "on empty space"}};
+    for (const auto &box : boxes) {
+        on.drag(Qt::LeftButton, box.from, box.to);
+        QVERIFY2(on.selectedIds() == QStringList{on.side}, box.what);
+        QVERIFY2(on.drawn() == QStringList{on.side}, box.what);
+    }
+
+    on.drag(Qt::LeftButton, {4, 4}, {double(on.view.width() - 4), double(on.view.height() - 4)}); // the whole box
+    QVERIFY(!on.selected().empty());
+    QVERIFY(!on.selectedIds().contains(on.side));
+    QVERIFY(on.drawn().isEmpty());
+    on.drag(Qt::LeftButton, {8, 8}, {60, 60}); // with no sketch selected, a box of nothing selects nothing as before
+    QVERIFY(on.selected().empty());
 }
 
 QTEST_MAIN(ViewportSketchPlaceTest)

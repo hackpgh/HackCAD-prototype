@@ -570,7 +570,9 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
     if (drag == Drag::Box) {
         const render::Rectangle area{{std::min(m_pressed.x(), at.x()), std::min(m_pressed.y(), at.y())},
                                      {std::max(m_pressed.x(), at.x()), std::max(m_pressed.y(), at.y())}};
-        select(scene().inside(m_camera, viewSize(), area, at.x() < m_pressed.x()));
+        const auto items = scene().inside(m_camera, viewSize(), area, at.x() < m_pressed.x());
+        if (!items.empty() || !m_layers.keepsSelection())
+            select(items);
         update(); // without the box
     }
     hoverAt(at);
