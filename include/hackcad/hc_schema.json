@@ -66,6 +66,7 @@
         { "$ref": "#/$defs/command:roll_back" },
         { "$ref": "#/$defs/command:set_construction" },
         { "$ref": "#/$defs/command:set_corners" },
+        { "$ref": "#/$defs/command:set_polygon_sides" },
         { "$ref": "#/$defs/command:set_printer" },
         { "$ref": "#/$defs/command:set_stock" },
         { "$ref": "#/$defs/command:set_type" },
@@ -880,6 +881,22 @@
             "feature": { "$ref": "#/$defs/id" },
             "rule": { "$ref": "#/$defs/id" },
             "at": { "$ref": "#/$defs/coordinates" }
+          }
+        }
+      }
+    },
+    "command:set_polygon_sides": {
+      "description": "Redraws a polygon with another number of sides, from 3 to 64, around the same centre with the same construction circle and its first corner at the same angle (R-SKT-052 C4). `entity` is one of its sides or its construction circle. Rules on the centre, the circle and the sides that remain stay; those on removed sides go (C5). Refused for a number that is not whole or is outside 3 to 64, and for a polygon whose corners are set in the Corners panel.",
+      "properties": {
+        "type": { "const": "set_polygon_sides" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "entity", "sides"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "entity": { "$ref": "#/$defs/id" },
+            "sides": { "type": "number" }
           }
         }
       }
@@ -1856,7 +1873,8 @@
             "lastPlane": { "description": "Where it was when its face was lost; only while it is.", "$ref": "#/$defs/place" },
             "lastEntity": { "description": "The highest number in the ID of an entity that was ever there, when that one is gone: no number is given twice.", "type": "number", "minimum": 1 },
             "lastConstraint": { "description": "The same of the constraints.", "type": "number", "minimum": 1 },
-            "corners": { "$ref": "#/$defs/sketch_corners" }
+            "corners": { "$ref": "#/$defs/sketch_corners" },
+            "polygons": { "$ref": "#/$defs/sketch_polygons" }
           }
         }
       }
@@ -2008,6 +2026,19 @@
         "properties": {
           "kind": { "enum": ["move", "turn", "size"] },
           "at": { "$ref": "#/$defs/coordinates" }
+        }
+      }
+    },
+    "sketch_polygons": {
+      "description": "The polygons that the Polygon tool drew, which keep their number of sides (R-SKT-052): each with its construction `circle`, whose centre is the polygon's, and its `sides`, the lines in order from the first corner.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["circle", "sides"],
+        "additionalProperties": false,
+        "properties": {
+          "circle": { "$ref": "#/$defs/id" },
+          "sides": { "$ref": "#/$defs/ids" }
         }
       }
     },
@@ -2599,6 +2630,17 @@
         "at": { "$ref": "#/$defs/coordinates" }
       }
     },
+    "query:sketch_polygon": {
+      "description": "The arguments of the view `sketch_polygon` of hc_query(): the selected `entities` of the sketch `feature`; with `sides` also how many rules a change to that number of sides would remove.",
+      "type": "object",
+      "required": ["feature", "entities"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "$ref": "#/$defs/id" },
+        "entities": { "$ref": "#/$defs/ids" },
+        "sides": { "type": "number" }
+      }
+    },
     "query:sketch_corners": {
       "description": "The arguments of the view `sketch_corners` of hc_query(): the shape of `entity` in the sketch `feature`; with `group` and `value` also whether that size would fit.",
       "type": "object",
@@ -2634,6 +2676,23 @@
         "at": { "$ref": "#/$defs/coordinates" },
         "other": { "type": "boolean" },
         "want": { "enum": ["angle", "arc_length"] }
+      }
+    },
+    "view:sketch_polygon": {
+      "description": "What hc_query() gives for `sketch_polygon` (R-SKT-052): nothing when the entities are not all of one polygon; else its number of `sides`, its corner-to-corner `width`, its construction `circle`, its `centre`, the `lines` in order from the first corner, whether it was `kept` as a polygon (false for one found from its shape, C9), the `rule` that holds the circle's diameter and its `formula` when there is one, and with `sides` of the query the number of rules that change `removes`, or `problem` when it cannot be made. Or only `problem`.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "sides": { "type": "number" },
+        "width": { "type": "number" },
+        "circle": { "$ref": "#/$defs/id" },
+        "centre": { "$ref": "#/$defs/coordinates" },
+        "lines": { "$ref": "#/$defs/ids" },
+        "kept": { "type": "boolean" },
+        "rule": { "$ref": "#/$defs/id" },
+        "formula": { "type": "string" },
+        "removes": { "type": "number" }
       }
     },
     "view:sketch_corners": {

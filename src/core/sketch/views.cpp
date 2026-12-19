@@ -7,6 +7,7 @@
 #include "core/sketch/corner_commands.h"
 #include "core/sketch/dimension_commands.h"
 #include "core/sketch/dimensions.h"
+#include "core/sketch/polygons.h"
 #include "core/sketch/regions.h"
 #include "core/sketch/solver.h"
 #include "core/sketch/spline.h"
@@ -416,7 +417,7 @@ std::vector<NamedView> views() {
     return {{"sketch_shape", &read_shape}, {"sketch_edit", &read_edit},   {"sketch_state", &read_state},
             {"sketch_rules", &read_rules}, {"sketch_fits", &read_fits},   {"sketch_rule", &read_rule},
             {"sketch_clash", &read_clash}, {"sketch_clash_ways", &read_clash_ways}, {"sketch_dimension", &read_dimension},
-            {"sketch_corners", &read_corners}};
+            {"sketch_corners", &read_corners}, {"sketch_polygon", &read_polygon}};
 }
 
 } // namespace core::sketch_views

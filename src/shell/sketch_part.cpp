@@ -5,6 +5,7 @@
 #include "mark_toggle.h"
 #include "model_tree.h"
 #include "plane_buttons.h"
+#include "polygon_panel.h"
 #include "timeline.h"
 #include "rule_list.h"
 #include "settings.h"
@@ -46,6 +47,8 @@ SketchPart::SketchPart(const ModeHost &host)
     host.properties.insertWidget(host.properties.count() - 1, m_rules, 1); // above the free space
     m_corners = new CornersPanel(m_mode->corners(), host.properties.parentWidget());
     host.properties.insertWidget(host.properties.indexOf(m_rules), m_corners); // above the rules, SCR-SKETCH-03
+    m_polygon = new PolygonPanel(host.project, m_mode->rules(), host.properties.parentWidget());
+    host.properties.insertWidget(host.properties.indexOf(m_corners), m_polygon); // below the Name field, SCR-SKETCH-02.E8
 
     const auto open = [this, show = host.showModel](const QString &sketch) {
         show();
@@ -109,6 +112,7 @@ SketchPart::~SketchPart() {
     delete m_bodies.data();
     delete m_rules.data();
     delete m_corners.data();
+    delete m_polygon.data();
 }
 
 /** Shows the controls of the open sketch, or of none, and says so to the window. */
@@ -133,6 +137,7 @@ void SketchPart::refresh() {
         if (!shapes.contains(item.entity))
             shapes << item.entity;
     m_rules->setSelection(shapes);
+    m_polygon->select(sketch ? sketch->id : QString(), shapes, !m_mode->tool().isEmpty());
     m_tree.showOpen(sketch ? sketch->id : QString());
     m_timeline.showOpen(sketch ? sketch->id : QString());
     announce();

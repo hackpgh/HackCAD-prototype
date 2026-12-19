@@ -399,6 +399,7 @@ class Draft {
         stands(0, centre_of(circle));
         stands(1, start_of(lines[0]));
         size(0, 2 * radius, "diameter", whole(circle));
+        drawn_.sketch.polygons.push_back({circle, lines}); // keeps its sides (R-SKT-052 C1)
     }
 
     void ellipse() {

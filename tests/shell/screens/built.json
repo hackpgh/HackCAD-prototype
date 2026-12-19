@@ -414,6 +414,9 @@
       "except": {
         "Rear height (4.96)": "an example; sketch_rules_test checks the brackets"
       }
+    },
+    "E8": {
+      "state": "a polygon"
     }
   },
   "SCR-SKETCH-03": {

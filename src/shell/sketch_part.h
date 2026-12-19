@@ -15,6 +15,7 @@ class LostFaceBanner;
 class HiddenMarks;
 class MarkToggle;
 class PlaneButtons;
+class PolygonPanel;
 class StyleToggle;
 class RuleList;
 class SketchBar;
@@ -66,6 +67,7 @@ private:
     QPointer<SketchInPlace> m_inPlace; ///< The selected sketches in the view, R-SKT-047.
     QPointer<RuleList> m_rules;
     QPointer<CornersPanel> m_corners;
+    QPointer<PolygonPanel> m_polygon; ///< SCR-SKETCH-02.E8
     ToolRegister &m_tools;
     ModelTree &m_tree;
     Timeline &m_timeline;

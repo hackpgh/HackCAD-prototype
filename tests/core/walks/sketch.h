@@ -8,6 +8,7 @@
 
 #include "walk.h"
 
+#include <algorithm>
 #include <cstddef>
 #include <memory>
 #include <optional>
@@ -68,6 +69,23 @@ inline std::string change_of_corners(const core::Feature &sketch, std::size_t nu
     return commands::make("draw_shape", feature + R"(,"shape":"rectangle","points":[[200,200],[230,220]],"values":[30,20],"automatic":false})");
 }
 
+// Gives the first polygon of the sketch another number of sides, in turn; draws a hexagon when the sketch has none (R-SKT-052).
+inline std::string change_of_polygon(const core::Feature &sketch, std::size_t number) {
+    const auto feature = R"({"feature":")" + sketch.id + "\"";
+    const auto read = ::sketch::from_json(sketch.params);
+    if (const auto *drawing = std::get_if<::sketch::Sketch>(&read))
+        for (const auto &polygon : drawing->polygons) {
+            bool cornered = false; // a polygon whose corners are set keeps its sides
+            for (const auto &shape : drawing->corners)
+                for (const auto &corner : shape.corners)
+                    cornered = cornered || std::find(polygon.sides.begin(), polygon.sides.end(), corner.in.entity) != polygon.sides.end();
+            if (!cornered && drawing->find(polygon.circle))
+                return commands::make("set_polygon_sides", feature + R"(,"entity":")" + polygon.circle + R"(","sides":)" +
+                                                               std::to_string(3 + number % 6) + "}");
+        }
+    return commands::make("draw_shape", feature + R"(,"shape":"polygon","points":[[300,0],[315,0]],"sides":6,"automatic":false})");
+}
+
 inline std::string change_of_sketch(const core::Feature &sketch, std::size_t choice, const std::string &length, bool either, const std::string &top) {
     const auto feature = R"({"feature":")" + sketch.id + "\"";
     switch (choice) {
@@ -114,6 +132,10 @@ inline Walk sketch() {
         [](const Step &step) {
             return of_sketches(step, [](std::size_t number) { return number % 25 == 17; },
                                [&](const core::Feature &feature) { return change_of_corners(feature, step.number / 25); });
+        },
+        [](const Step &step) {
+            return of_sketches(step, [](std::size_t number) { return number % 25 == 23; },
+                               [&](const core::Feature &feature) { return change_of_polygon(feature, step.number / 25); });
         },
     };
     return walk;

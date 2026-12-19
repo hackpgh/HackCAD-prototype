@@ -7,6 +7,7 @@
 #include "core/sketch/dimensions.h"
 #include "core/sketch/lock_position.h"
 #include "core/sketch/measure.h"
+#include "core/sketch/polygons.h"
 #include "core/sketch/solver.h"
 #include "core/units.h"
 
@@ -181,7 +182,7 @@ Outcome hide_rules(const Model &before, const json::Value &args) {
 
 Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing) {
     auto changed = feature;
-    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners"})
+    for (const char *only_sometimes : {"lastEntity", "lastConstraint", "corners", "polygons"})
         changed.params.erase(only_sometimes);
     for (auto &[name, value] : sketch::to_json(drawing))
         changed.params.insert_or_assign(name, std::move(value));
@@ -276,7 +277,8 @@ std::vector<Command> commands() {
             {"remove_rules", &remove_rules},
             {"restate_rule", &restate_rule},
             {"set_construction", &set_construction},
-            {"set_corners", &set_corners}};
+            {"set_corners", &set_corners},
+            {"set_polygon_sides", &set_polygon_sides}};
 }
 
 std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string &id) {

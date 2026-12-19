@@ -146,6 +146,15 @@ struct Corners {
     std::vector<CornerGroup> groups;
 };
 
+/**
+ * A polygon that the Polygon tool drew (R-SKT-052 C1): its construction circle, whose centre is the polygon's, and its lines in
+ * order, the first one from the first corner.
+ */
+struct Polygon {
+    std::string circle;
+    std::vector<std::string> sides;
+};
+
 /** Entities and constraints. */
 struct Sketch {
     std::vector<Entity> entities;
@@ -154,6 +163,8 @@ struct Sketch {
     long last_entity = 0, last_rule = 0;
     /** The shapes whose corners are set in groups. */
     std::vector<Corners> corners = {};
+    /** The polygons that keep their number of sides. One whose entities are gone is no polygon any more. */
+    std::vector<Polygon> polygons = {};
 
     /** The entity with an ID; null when there is none. */
     const Entity *find(std::string_view id) const;

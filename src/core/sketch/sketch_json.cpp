@@ -330,6 +330,36 @@ json::Value corners_json(const std::vector<Corners> &all) {
     return {std::move(shapes)};
 }
 
+json::Value polygons_json(const std::vector<Polygon> &all) {
+    json::Array out;
+    for (const auto &polygon : all) {
+        json::Array sides;
+        for (const auto &side : polygon.sides)
+            sides.push_back({side});
+        out.push_back({json::Object{{"circle", {polygon.circle}}, {"sides", {std::move(sides)}}}});
+    }
+    return {std::move(out)};
+}
+
+/** The polygons as the file has them; one that cannot be read is left out, and is found again from its shape (R-SKT-052 C9). */
+std::vector<Polygon> polygons_from(const json::Value *value) {
+    std::vector<Polygon> all;
+    const auto *list = value ? value->as<json::Array>() : nullptr;
+    for (const auto &one : list ? *list : json::Array{}) {
+        const auto *circle = one.member("circle") ? one.member("circle")->as<std::string>() : nullptr;
+        const auto *sides = one.member("sides") ? one.member("sides")->as<json::Array>() : nullptr;
+        if (!circle || !sides || sides->size() < 3)
+            continue;
+        Polygon polygon{*circle, {}};
+        for (const auto &side : *sides)
+            if (const auto *id = side.as<std::string>())
+                polygon.sides.push_back(*id);
+        if (polygon.sides.size() == sides->size())
+            all.push_back(std::move(polygon));
+    }
+    return all;
+}
+
 /** The corners as the file has them; what cannot be read is left out, and the panel finds that shape again. */
 std::vector<Corners> corners_from(const json::Value *value) {
     std::vector<Corners> all;
@@ -385,6 +415,8 @@ json::Object to_json(const Sketch &sketch) {
     keep("lastConstraint", sketch.last_rule, sketch.constraints);
     if (!sketch.corners.empty())
         out.emplace("corners", corners_json(sketch.corners));
+    if (!sketch.polygons.empty())
+        out.emplace("polygons", polygons_json(sketch.polygons));
     return out;
 }
 
@@ -427,6 +459,8 @@ std::variant<Sketch, std::string> from_json(const json::Object &params) {
     sketch.last_rule = last("lastConstraint", sketch.constraints);
     const auto corners = params.find("corners");
     sketch.corners = corners_from(corners == params.end() ? nullptr : &corners->second);
+    const auto polygons = params.find("polygons");
+    sketch.polygons = polygons_from(polygons == params.end() ? nullptr : &polygons->second);
     return sketch;
 }
 

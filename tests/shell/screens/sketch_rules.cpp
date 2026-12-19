@@ -61,6 +61,10 @@ void openRules(Opened &opened, const QString &state, bool picking) {
     };
     if (state == u"nothing for the selection")
         pick(-13, 12);
+    if (state == u"a polygon") { // a hexagon in the pod, selected by its sides (E8)
+        runCommand(project, "draw_shape", R"({"feature":"sketch-1","shape":"polygon","points":[[25,5],[35,5]],"sides":6})");
+        mode.corners().selectShape({u"line-6"_s});
+    }
     if (!picking && state.isEmpty()) // as in the mockup: one mark is hidden
         runCommand(project, "hide_rules", R"({"feature":"sketch-1","rules":["v-4"],"hidden":true})");
     if (picking && state != u"the menu") {
@@ -91,7 +95,7 @@ const ScreenRegistration list([] {
     ScreenSetup screen;
     screen.id = u"SCR-SKETCH-02"_s;
     screen.needsGraphics = true;
-    screen.states = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s};
+    screen.states = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s, u"a polygon"_s};
     screen.pictureStates = QStringList{u"no rules"_s, u"nothing for the selection"_s, u"everything is held"_s, u"rules that disagree"_s};
     screen.open = [](Opened &opened, const QString &state) { openRules(opened, state, false); };
     return screen;

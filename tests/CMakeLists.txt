@@ -18,7 +18,7 @@ add_executable(core_tests core/attach_test.cpp core/document_events_test.cpp cor
     core/clash_wishes.h core/sketch_clash_wishes_test.cpp
     core/sketch_corners_test.cpp core/sketch_fillet_test.cpp core/sketch_ids_test.cpp core/sketch_mirror_test.cpp core/sketch_offset_test.cpp
     core/sketch_spline_test.cpp core/sketch_trim_test.cpp
-    core/sketch_commands_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_test.cpp
+    core/sketch_commands_test.cpp core/sketch_polygon_test.cpp core/sketch_shapes_test.cpp core/sketch_solve_test.cpp core/sketch_suggest_test.cpp core/small_stack.cpp core/title_test.cpp
     core/units_test.cpp core/zip_test.cpp)
 add_dependencies(core_tests crash_child)
 target_compile_definitions(core_tests PRIVATE
@@ -293,6 +293,9 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(viewport_family_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/viewport_family_test.cpp)
     target_link_libraries(viewport_family_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_family_test)
+    add_executable(viewport_polygon_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/dimension_fixture.h shell/viewport_polygon_test.cpp)
+    target_link_libraries(viewport_polygon_test PRIVATE hackcad_shell hackcad_warnings)
+    hackcad_add_shell_test(viewport_polygon_test)
     add_executable(viewport_names_test shell/graphics.h shell/viewport_fixture.h shell/drawn_fixture.h shell/value_form.h shell/viewport_names_test.cpp)
     target_link_libraries(viewport_names_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_names_test)
@@ -387,7 +390,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_pick_test shell.viewport_buttons_test shell.viewport_row_test shell.viewport_row_test_at_200_percent
         shell.viewport_sketch_test shell.viewport_drawing_test shell.viewport_typing_test shell.viewport_edit_test shell.viewport_order_test shell.viewport_rules_test
         shell.viewport_rule_hover_test shell.viewport_rule_hover_test_at_200_percent
-        shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_family_test
+        shell.viewport_freedom_test shell.viewport_clash_test shell.viewport_clash_test_at_200_percent shell.viewport_names_test shell.viewport_polygon_test shell.viewport_family_test
         shell.viewport_project_test shell.viewport_project_test_at_200_percent shell.viewport_rebuild_test shell.viewport_axes_test
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent shell.viewport_grid_test shell.viewport_grid_test_at_200_percent
         shell.viewport_repair_test shell.viewport_repair_test_at_200_percent shell.viewport_extrude_test
