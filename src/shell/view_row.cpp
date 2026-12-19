@@ -135,11 +135,13 @@ ViewRow::ViewRow(QWidget &view, QWidget *parent)
       m_orbit(add(QLatin1StringView("SCR-SHELL-06.E10"))), m_projection(add(QLatin1StringView("SCR-SHELL-06.E2"))) {
     nameScreenPart(*this, QLatin1StringView("SCR-SHELL-06.E11"), tr("View buttons"));
 #ifdef Q_OS_MACOS
-    const auto orbitTip = tr("Orbit: drag to turn the view (Option + scroll)");
+    const auto orbitTip = tr("Orbit: drag to turn the view, also over the model; clicks select nothing (Option + scroll)");
+    const auto panTip = tr("Pan: drag to move the view (Option + drag, Control + scroll)");
 #else
-    const auto orbitTip = tr("Orbit: drag to turn the view (Alt + scroll)");
+    const auto orbitTip = tr("Orbit: drag to turn the view, also over the model; clicks select nothing (Alt + scroll)");
+    const auto panTip = tr("Pan: drag to move the view (Alt + drag, Ctrl + scroll)");
 #endif
-    m_pan->setLook(&drawHand, tr("Pan"), tr("Pan: drag to move the view (Control + scroll)"));
+    m_pan->setLook(&drawHand, tr("Pan"), panTip);
     m_orbit->setLook([](QPainter &painter, const QPalette &palette) { drawTurning(painter, palette); }, tr("Orbit"), orbitTip);
     offerWidget(CornerWidget::Axes);
     describeProjection();

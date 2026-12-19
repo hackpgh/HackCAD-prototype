@@ -492,10 +492,10 @@ void Viewport::mousePressEvent(QMouseEvent *event) {
             return;
         const bool alt = event->modifiers().testFlag(Qt::AltModifier);
         if (m_modes->isOn()) // there are no clicks then, so the drag begins at once
-            return startDrag(alt ? middle : m_modes->mode() == ViewMode::Pan ? Drag::Pan : Drag::Orbit);
+            return startDrag(alt || m_modes->mode() == ViewMode::Pan ? Drag::Pan : Drag::Orbit);
         hoverAt(m_pressed); // so that what is selected is what is lit
-        m_drag = Drag::Click;
-        m_clickBecomes = alt ? middle : Drag::Box;
+        m_drag = Drag::Click; // Option pans, also with Shift; Shift draws a box; a plain drag orbits
+        m_clickBecomes = alt ? Drag::Pan : event->modifiers().testFlag(Qt::ShiftModifier) ? Drag::Box : Drag::Orbit;
     } else {
         QWidget::mousePressEvent(event);
     }
@@ -572,7 +572,7 @@ void Viewport::mouseReleaseEvent(QMouseEvent *event) {
                                      {std::max(m_pressed.x(), at.x()), std::max(m_pressed.y(), at.y())}};
         const auto items = scene().inside(m_camera, viewSize(), area, at.x() < m_pressed.x());
         if (!items.empty() || !m_layers.keepsSelection())
-            select(items);
+            m_selection.set(items); // Shift draws the box, so it replaces the selection
         update(); // without the box
     }
     hoverAt(at);

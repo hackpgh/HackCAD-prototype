@@ -17,6 +17,13 @@ using namespace Qt::StringLiterals;
 
 namespace {
 
+// What the hint bar says with nothing selected and no tool on (SCR-SHELL-06.I16).
+#ifdef Q_OS_MACOS
+const QString HINT = u"Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box"_s;
+#else
+const QString HINT = u"Click to select · Drag to turn the view · Alt + drag to move it · Shift + drag for a box"_s;
+#endif
+
 struct Texts : Opened {
     Texts() {
         if (!QTest::qWaitForWindowActive(&window))
@@ -63,7 +70,7 @@ private slots:
 void FrameTextsTest::idleAndSelected() {
     Texts on;
     on.want = {
-        u"Click a face, an edge or a corner to select it|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
+        HINT + u"|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
         u"Shift-click selects more \u00B7 Esc selects nothing|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
         u"|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
         u"|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s};
@@ -96,7 +103,7 @@ void FrameTextsTest::aSketchBeatsTheTool() {
         u"Pick a tool and draw your first shape|-Sketch 1|On the Top plane|tools 0, sketch 1, marks 1, rules 0"_s,
         u"Pick a tool and draw your first shape|-Sketch 1|On the Top plane|tools 0, sketch 1, marks 1, rules 0"_s,
         u"Click where the line starts, or drag from the end of a line for an arc|-Sketch 1|On the Top plane|tools 0, sketch 1, marks 1, rules 0"_s,
-        u"Click a face, an edge or a corner to select it|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
+        HINT + u"|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
         u"|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
         u"|-Extrude|No settings to change here yet|tools 1, sketch 0, marks 0, rules 0"_s,
         u"|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
@@ -138,7 +145,7 @@ void FrameTextsTest::pickingAPlaceIsSaid() {
     Texts on;
     on.want = {
         u"Click a flat face or a plane to sketch on \u00B7 Esc ends it|-Sketch|No settings to change here yet|tools 1, sketch 0, marks 0, rules 0"_s,
-        u"Click a face, an edge or a corner to select it|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
+        HINT + u"|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s,
         u"Click a flat face or a plane to sketch on \u00B7 Esc ends it|-Sketch|No settings to change here yet|tools 1, sketch 0, marks 0, rules 0"_s,
         u"|-|Select something to see its settings|tools 1, sketch 0, marks 0, rules 0"_s};
     for (const bool guided : {true, false}) {

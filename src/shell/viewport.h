@@ -204,7 +204,7 @@ private:
     bool m_untouched = true; // the member has not moved the camera, so it goes on framing the model
     Navigation m_navigation = Navigation::SketchUp;
 
-    Drag m_drag = Drag::None, m_clickBecomes = Drag::Box; // once the pointer has moved far enough
+    Drag m_drag = Drag::None, m_clickBecomes = Drag::Orbit; // once the pointer has moved far enough
     bool m_holdsRim = false; // of the axis widget
     QPointF m_pressed, m_last;
     render::Vec3 m_pivot;

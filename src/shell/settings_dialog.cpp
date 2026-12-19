@@ -287,12 +287,14 @@ QWidget *SettingsDialog::navigationPage() {
     });
     rows->setColumnStretch(1, 1);
     const std::pair<QString, QString> gestures[] = {
+        {tr("Left drag"), tr("Orbit")},
+        {MAC_KEYS ? tr("Option + left drag") : tr("Alt + left drag"), tr("Pan")},
+        {tr("Shift + left drag"), tr("Select with a box")},
         {tr("Scroll up and down"), tr("Zoom at the pointer")},
         {tr("Scroll sideways"), tr("Pan")},
         {MAC_KEYS ? tr("Option + scroll") : tr("Alt + scroll"), tr("Orbit")},
         {MAC_KEYS ? tr("Control + scroll") : tr("Ctrl + scroll"), tr("Pan")},
         {tr("Pinch"), tr("Zoom at the pointer")},
-        {MAC_KEYS ? tr("Option + left drag") : tr("Alt + left drag"), tr("Same as the middle button")},
     };
     for (int row = 0; const auto &[gesture, effect] : gestures) {
         rows->addWidget(new QLabel(gesture), row, 0);

@@ -4,12 +4,15 @@
 #include "left_behind.h"
 #include "theme.h"
 #include "view_cube.h"
+#include "workspace_frame.h"
+#include "sketch_mode.h"
 
 #include "../core/timing.h"
 
 #include <QAction>
 #include <QClipboard>
 #include <QLabel>
+#include <QLineF>
 #include <QMenu>
 #include <QMenuBar>
 #include <QAbstractButton>
@@ -60,9 +63,10 @@ private slots:
     void oneGestureKeepsItsMove();
     void wheelWithKeys();
     void altScrollOpensNoMenu();
-    void optionDragIsTheMiddleButton();
+    void optionDragPans();
     void optionClickSelects();
-    void leftDragAsBefore();
+    void plainDragOrbits();
+    void plainDragInASketch();
     void keysOfEachSystem();
     void projection();
     void zoomToFit();
@@ -384,26 +388,23 @@ void ViewportCameraTest::altScrollOpensNoMenu() {
     bar.setStyle(nullptr);
 }
 
-// R-VIEW-002 TC-5, the left button
-void ViewportCameraTest::optionDragIsTheMiddleButton() {
+// R-VIEW-002 TC-5, the left button: Option + drag pans in both styles, with Shift too, and keeps the point under the pointer under it.
+void ViewportCameraTest::optionDragPans() {
     for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
         Cube opened(navigation);
         auto &view = opened.view;
         opened.lookAtTheFront();
         const auto start = view.camera();
-        const auto at = opened.seen({50, 0, 50}), to = at + QPointF(90, -40);
+        const Vec3 point{50, 0, 50};
+        const auto at = opened.seen(point), to = at + QPointF(90, -40);
         const std::vector<Item> chosen{{"extrude-1", Kind::body, 0}};
         opened.window.selection().set(chosen);
         for (const bool shift : {false, true}) {
             const Qt::KeyboardModifiers keys = shift ? Qt::ShiftModifier : Qt::NoModifier;
             view.setCamera(start);
-            opened.drag(Qt::MiddleButton, at, to, keys);
-            const auto wanted = view.camera();
-            QCOMPARE(wanted.azimuth != start.azimuth, shift == (navigation == Navigation::Fusion));
-            view.setCamera(start);
             opened.drag(Qt::LeftButton, at, to, keys | Qt::AltModifier);
-            QVERIFY(turned(wanted, view.camera(), 0, 0));
-            QVERIFY(length(view.camera().centre - wanted.centre) < 1e-6);
+            QVERIFY(turned(start, view.camera(), 0, 0));
+            QVERIFY2(QLineF(to, opened.seen(point)).length() < 1, "the point stays under the pointer");
             QCOMPARE(opened.selected(), chosen);
 
             // Released before the button, the key changes nothing.
@@ -413,7 +414,8 @@ void ViewportCameraTest::optionDragIsTheMiddleButton() {
             QVERIFY(!view.hovered());
             opened.mouse(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
             opened.mouse(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
-            QVERIFY(turned(wanted, view.camera(), 0, 0));
+            QVERIFY(turned(start, view.camera(), 0, 0));
+            QVERIFY(QLineF(to, opened.seen(point)).length() < 1);
             QCOMPARE(opened.selected(), chosen);
         }
     }
@@ -438,15 +440,85 @@ void ViewportCameraTest::optionClickSelects() {
     }
 }
 
-void ViewportCameraTest::leftDragAsBefore() {
+// R-VIEW-002 TC-9: a plain left drag turns the view, from empty space or from the model, also in an open sketch (#268).
+void ViewportCameraTest::plainDragOrbits() {
+    const auto option = MAC_KEYS ? QStringLiteral("Option") : QStringLiteral("Alt");
+    for (const auto navigation : {Navigation::SketchUp, Navigation::Fusion}) {
+        Cube opened(navigation);
+        auto &view = opened.view;
+        QCOMPARE(opened.window.findChild<QLabel *>(QStringLiteral("hint"))->text(),
+                 QStringLiteral("Click to select · Drag to turn the view · %1 + drag to move it · Shift + drag for a box").arg(option));
+        const auto orbits = [&](const QPointF &from, const Vec3 &pivot) {
+            opened.lookAtTheFront();
+            view.setCamera({view.camera().centre, 0, 0, 300, false}); // without perspective, upright edges are exactly upright
+            const auto start = view.camera();
+            const auto stays = opened.seen(pivot);
+            opened.drag(Qt::LeftButton, from, from + QPointF(40, -30));
+            QVERIFY(std::abs(view.camera().azimuth - start.azimuth) > 5);
+            QVERIFY(std::abs(view.camera().elevation - start.elevation) > 5);
+            QVERIFY2(QLineF(stays, opened.seen(pivot)).length() < 1, "the point it turns about stays");
+            QVERIFY(view.camera().is_upright());
+            QVERIFY(opened.selected().empty());
+        };
+        orbits({40, 40}, {50, 50, 50}); // from empty space, about the middle of the model
+        opened.lookAtTheFront();
+        orbits(opened.seen({50, 0, 50}), {50, 0, 50}); // from the front face, about the point under the pointer
+
+        // A press that moves less than the drag distance is a click.
+        opened.lookAtTheFront();
+        const auto start = view.camera();
+        const auto face = opened.seen({50, 0, 50});
+        opened.move(face);
+        const auto lit = view.hovered();
+        QVERIFY(lit && lit->kind == Kind::face);
+        opened.drag(Qt::LeftButton, face, face + QPointF(1, 0));
+        QCOMPARE(opened.selected(), std::vector<Item>{*lit});
+        QCOMPARE(view.camera(), start);
+        opened.window.selection().clear();
+
+        // A drag that starts on the view cube does what a press on the cube does.
+        auto &cube = *view.findChild<ViewCube *>(QStringLiteral("SCR-SHELL-06.E1"));
+        const auto front = render::direction(StandardView::front);
+        view.setCamera({{50, 50, 50}, front.azimuth + 30, 20, 300});
+        const auto place = cube.placeOf(front);
+        QVERIFY(place);
+        const auto pressed = cube.mapTo(&view, *place);
+        opened.drag(Qt::LeftButton, pressed, pressed + QPointF(40, -30));
+        QTRY_VERIFY(!view.isMoving());
+        QVERIFY(degrees(view.camera().back(), Vec3{0, -1, 0}) < 0.01);
+        QVERIFY(opened.selected().empty());
+    }
+}
+
+// R-VIEW-002 TC-9 in a sketch on the top of the block: a drag from empty space turns the view, a drag on a line moves the line.
+void ViewportCameraTest::plainDragInASketch() {
     Cube opened;
     auto &view = opened.view;
-    opened.lookAtTheFront();
+    QVERIFY2(runCommand(opened.project, "add_sketch", R"({"part":"part-1","constraints":[],
+        "attachment":{"face":{"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"}},
+        "entities":[{"id":"line-1","kind":"line","start":[-30,0],"end":[30,0]}]})"),
+             qPrintable(opened.project.problem()));
+    auto &mode = opened.window.findChild<WorkspaceFrame *>()->sketchMode();
+    mode.open(QStringLiteral("sketch-1"));
+    QTRY_VERIFY(!view.isMoving());
     const auto start = view.camera();
-    const auto low = opened.seen({0, 0, 0}), high = opened.seen({100, 0, 100});
-    opened.drag(Qt::LeftButton, {low.x() - 40, high.y() - 40}, {high.x() + 40, low.y() + 40});
-    QVERIFY(!opened.selected().empty());
+    const auto line = [&] { return mode.sketch()->entities[0].toObject(); };
+    const auto before = line();
+    const auto middle = opened.seen(mode.sketch()->place.at({0, 0}));
+
+    opened.drag(Qt::LeftButton, middle, middle + QPointF(0, 40)); // on the line
     QCOMPARE(view.camera(), start);
+    QVERIFY(line() != before);
+    opened.project.undo();
+    QCOMPARE(line(), before);
+
+    const QPointF empty{20, view.height() - 20.0};
+    opened.move(empty);
+    QVERIFY(!view.hovered());
+    opened.drag(Qt::LeftButton, empty, empty + QPointF(40, -30));
+    QVERIFY(std::abs(view.camera().azimuth - start.azimuth) > 5);
+    QCOMPARE(line(), before);
+    QVERIFY(mode.sketch());
 }
 
 // R-VIEW-002.C11: what Qt calls the keys on each system.

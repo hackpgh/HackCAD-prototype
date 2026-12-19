@@ -228,7 +228,7 @@ void ViewportAxesTest::freeRotation() {
 void ViewportAxesTest::theOtherOrbitsStandItUpFirst_data() {
     QTest::addColumn<int>("how");
     QTest::newRow("middle button") << 0;
-    QTest::newRow("Alt and left button") << 1;
+    QTest::newRow("left button") << 1; // a plain drag orbits (SCR-SHELL-06.I16)
     QTest::newRow("button Orbit") << 2;
     QTest::newRow("Alt and wheel") << 3;
     QTest::newRow("Alt and two fingers") << 4;
@@ -249,7 +249,7 @@ void ViewportAxesTest::theOtherOrbitsStandItUpFirst() {
     if (how == 0)
         on.drag(Qt::MiddleButton, at, at + QPointF(1, 0));
     else if (how == 1)
-        on.drag(Qt::LeftButton, at, at + QPointF(10, 0), Qt::AltModifier);
+        on.drag(Qt::LeftButton, at, at + QPointF(10, 0));
     else if (how == 2)
         on.drag(Qt::LeftButton, at, at + QPointF(10, 0));
     else if (how == 3)

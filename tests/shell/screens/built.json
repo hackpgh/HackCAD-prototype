@@ -307,10 +307,14 @@
         "Show view cube: click a side to look at it": "while the axis widget shows; viewport_row_test checks it"
       }
     },
-    "E9": {},
+    "E9": {
+      "except": {
+        "Pan: drag to move the view (Option + drag, Control + scroll)": "with Alt and Ctrl on Windows and Linux; viewport_row_test checks both"
+      }
+    },
     "E10": {
       "except": {
-        "Orbit: drag to turn the view (Option + scroll)": "with Alt on Windows and Linux; viewport_row_test checks both"
+        "Orbit: drag to turn the view, also over the model; clicks select nothing (Option + scroll)": "with Alt on Windows and Linux; viewport_row_test checks both"
       }
     },
     "E11": {},

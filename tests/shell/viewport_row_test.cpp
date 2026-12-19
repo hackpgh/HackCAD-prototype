@@ -24,11 +24,12 @@ using namespace Qt::StringLiterals;
 namespace {
 
 #ifdef Q_OS_MACOS
-const QString ORBIT_TIP = u"Orbit: drag to turn the view (Option + scroll)"_s;
+const QString ORBIT_TIP = u"Orbit: drag to turn the view, also over the model; clicks select nothing (Option + scroll)"_s;
+const QString PAN_TIP = u"Pan: drag to move the view (Option + drag, Control + scroll)"_s;
 #else
-const QString ORBIT_TIP = u"Orbit: drag to turn the view (Alt + scroll)"_s;
+const QString ORBIT_TIP = u"Orbit: drag to turn the view, also over the model; clicks select nothing (Alt + scroll)"_s;
+const QString PAN_TIP = u"Pan: drag to move the view (Alt + drag, Ctrl + scroll)"_s;
 #endif
-const QString PAN_TIP = u"Pan: drag to move the view (Control + scroll)"_s;
 const QString AXES_TIP = u"Show axes: drag them to turn the model freely"_s;
 const QString CUBE_TIP = u"Show view cube: click a side to look at it"_s;
 const QString PERSPECTIVE_TIP = u"Perspective: far things look smaller.\nClick for a flat view (O)"_s;

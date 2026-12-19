@@ -1,5 +1,6 @@
 #include "model_selection_mode.h"
 
+#include "camera_keys.h"
 #include "project.h"
 #include "selection.h"
 #include "tool_register.h"
@@ -20,7 +21,9 @@ std::optional<QString> ModelSelectionMode::hint() const {
         return needs.isEmpty() ? tr("%1 is on · Esc ends it").arg(tool->iconText()) : tr("%1 · Esc ends %2").arg(needs, tool->iconText());
     }
     if (!m_project.features().isEmpty())
-        return m_selection.items().empty() ? tr("Click a face, an edge or a corner to select it") : tr("Shift-click selects more · Esc selects nothing");
+        return m_selection.items().empty() ? (MAC_KEYS ? tr("Click to select · Drag to turn the view · Option + drag to move it · Shift + drag for a box")
+                                                          : tr("Click to select · Drag to turn the view · Alt + drag to move it · Shift + drag for a box"))
+                                       : tr("Shift-click selects more · Esc selects nothing");
     return QString();
 }
 

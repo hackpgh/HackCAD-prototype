@@ -492,16 +492,16 @@ void ViewportSketchPlaceTest::aBoxKeepsIt() {
                  {{60, 60}, {8, 8}, "on empty space, from the right"},
                  {{8, 8}, {60, 60}, "on empty space"}};
     for (const auto &box : boxes) {
-        on.drag(Qt::LeftButton, box.from, box.to);
+        on.drag(Qt::LeftButton, box.from, box.to, Qt::ShiftModifier);
         QVERIFY2(on.selectedIds() == QStringList{on.side}, box.what);
         QVERIFY2(on.drawn() == QStringList{on.side}, box.what);
     }
 
-    on.drag(Qt::LeftButton, {4, 4}, {double(on.view.width() - 4), double(on.view.height() - 4)}); // the whole box
+    on.drag(Qt::LeftButton, {4, 4}, {double(on.view.width() - 4), double(on.view.height() - 4)}, Qt::ShiftModifier); // the whole box
     QVERIFY(!on.selected().empty());
     QVERIFY(!on.selectedIds().contains(on.side));
     QVERIFY(on.drawn().isEmpty());
-    on.drag(Qt::LeftButton, {8, 8}, {60, 60}); // with no sketch selected, a box of nothing selects nothing as before
+    on.drag(Qt::LeftButton, {8, 8}, {60, 60}, Qt::ShiftModifier); // with no sketch selected, a box of nothing selects nothing as before
     QVERIFY(on.selected().empty());
 }
 

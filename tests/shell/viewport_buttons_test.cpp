@@ -187,7 +187,9 @@ void ViewportButtonsTest::nothingIsSelected() {
         on.front();
         const auto before = on.view.camera();
         on.drag(Qt::LeftButton, on.seen({50, 0, 50}), on.seen({50, 0, 50}) + QPointF(40, 0), Qt::AltModifier);
-        QVERIFY(on.view.camera().azimuth != before.azimuth); // orbits as the middle button does, also with Pan on
+        QCOMPARE(on.view.camera().azimuth, before.azimuth); // pans, also with Orbit on (SCR-SHELL-06.I9)
+        QCOMPARE(on.view.camera().elevation, before.elevation);
+        QVERIFY(length(on.view.camera().centre - before.centre) > 1e-6);
         QCOMPARE(on.selected(), on.top);
 
         (orbit ? on.orbit : on.pan)->click();

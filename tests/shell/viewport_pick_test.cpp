@@ -126,12 +126,21 @@ void ViewportPickTest::dragBoxes() {
     opened.look(StandardView::front, {50, 20, 20}, 100);
     const QPointF from = opened.seen({-5, 0, 50}), to = opened.seen({80, 0, -5});
     const Item a{"left", Kind::body, 0}, b{"right", Kind::body, 0};
-    opened.drag(Qt::LeftButton, from, to);
+    opened.drag(Qt::LeftButton, from, to, Qt::ShiftModifier);
     QCOMPARE(opened.selected(), std::vector<Item>{a});
-    opened.drag(Qt::LeftButton, to, from);
+    opened.drag(Qt::LeftButton, to, from, Qt::ShiftModifier);
     QCOMPARE(opened.selected(), (std::vector<Item>{a, b}));
-    opened.drag(Qt::LeftButton, from, to, Qt::ShiftModifier); // takes the left one out again
-    QCOMPARE(opened.selected(), std::vector<Item>{b});
+    opened.drag(Qt::LeftButton, from, to, Qt::ShiftModifier); // a box replaces the selection
+    QCOMPARE(opened.selected(), std::vector<Item>{a});
+    opened.drag(Qt::LeftButton, to, from, Qt::ShiftModifier);
+    const auto camera = view.camera();
+    opened.mouse(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton); // without Shift: no box, the view turns
+    opened.mouse(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
+    QVERIFY(!hasColour(view.offScreen(), {(from.x() + to.x()) / 2, from.y()}, viewColours(view.palette()).accent));
+    opened.mouse(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
+    QVERIFY(view.camera().azimuth != camera.azimuth);
+    QCOMPARE(opened.selected(), (std::vector<Item>{a, b}));
+    opened.look(StandardView::front, {50, 20, 20}, 100);
     opened.window.selection().set({a}); // as the tree will
     const auto colours = viewColours(view.palette());
     QVERIFY(hasColour(view.offScreen(), opened.seen({20, 0, 40}), colours.accent));
@@ -140,8 +149,8 @@ void ViewportPickTest::dragBoxes() {
     // The box's outline has its full colour wherever the pointer is, also between two pixels.
     for (const double part : {0.0, 0.25, 0.5, 0.75}) {
         const QPointF start(200 + part, 150 + part), end(500 + part, 400 + part);
-        opened.mouse(QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton);
-        opened.mouse(QEvent::MouseMove, end, Qt::NoButton, Qt::LeftButton);
+        opened.mouse(QEvent::MouseButtonPress, start, Qt::LeftButton, Qt::LeftButton, Qt::ShiftModifier);
+        opened.mouse(QEvent::MouseMove, end, Qt::NoButton, Qt::LeftButton, Qt::ShiftModifier);
         const auto image = view.offScreen();
         const double scale = view.devicePixelRatio();
         for (const QPointF &middle : {QPointF(350, start.y()), QPointF(350, end.y()), QPointF(start.x(), 160), QPointF(end.x(), 160)})
@@ -151,8 +160,8 @@ void ViewportPickTest::dragBoxes() {
     }
 
     // The box itself, and Esc in the middle of it.
-    opened.mouse(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton);
-    opened.mouse(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton);
+    opened.mouse(QEvent::MouseButtonPress, from, Qt::LeftButton, Qt::LeftButton, Qt::ShiftModifier);
+    opened.mouse(QEvent::MouseMove, to, Qt::NoButton, Qt::LeftButton, Qt::ShiftModifier);
     QVERIFY(hasColour(view.offScreen(), {(from.x() + to.x()) / 2, from.y()}, colours.accent));
     QTest::keyClick(&view, Qt::Key_Escape);
     opened.mouse(QEvent::MouseButtonRelease, to, Qt::LeftButton, Qt::NoButton);
@@ -200,9 +209,9 @@ void ViewportPickTest::atEveryScale() {
     QCOMPARE(opened.selected().front().kind, Kind::face);
     const Item a{"left", Kind::body, 0}, b{"right", Kind::body, 0};
     const QPointF from = opened.seen({-5, 0, 45}), to = opened.seen({80, 0, -5});
-    opened.drag(Qt::LeftButton, from, to);
+    opened.drag(Qt::LeftButton, from, to, Qt::ShiftModifier);
     QCOMPARE(opened.selected(), std::vector<Item>{a});
-    opened.drag(Qt::LeftButton, to, from);
+    opened.drag(Qt::LeftButton, to, from, Qt::ShiftModifier);
     QCOMPARE(opened.selected(), (std::vector<Item>{a, b}));
 
     // What is drawn is where it is picked, and a thicker line still has its full colour.
