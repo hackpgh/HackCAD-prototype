@@ -35,6 +35,18 @@ always stay inside the view, and never lie under the pointer while there is anot
 the formula for its dimension, so it follows the parameter. Only the number of sides of a polygon is a plain number.
 While a question is open the points of the shape stay as they are.
 
+**Fields that look like fields (R-SKT-053).** Each `SizeField` draws its own 1 px frame, in the theme's mid colour and in the highlight colour while it
+has the focus, with its own label before it whose buddy it is. While nothing is typed its value stays selected, so the first digit replaces it. The last
+line of the fields, under the reason line, says "Type a value · Tab for the next · Enter to place". `SketchTools` sends `typedShape()` when a shape is
+placed with a typed value; `Settings::addTypedShape()` counts these in the member's profile up to `Settings::ENOUGH_TYPED` (3), and `sketch_part.cpp`
+turns the line off with `SketchValues::setTeaching()` once three are counted, unless guided mode is on. Reset hints on the Learning page of Settings
+sets the count back to 0.
+
+**Stepping a count.** A size marked as a count (`Size::isCount`, with `least` and `most`: the polygon's sides, 3 to 64) gets small − and + buttons after
+its field; they never take the focus. Up and Down step it too, both from the field and from the view while the tool draws. `SketchValues::stepCount()`
+starts from the typed value, else from the one the pointer gives, keeps it within its limits and sends `stepped()`; the polygon tool keeps the count in
+`m_sides` for the next polygon, until another sketch is opened, when it goes back to 6.
+
 | File | What it does |
 |---|---|
 | `src/core/sketch/shapes.h` | `draw()`: the entities, rules and dimensions of each shape; what cannot be, with the reason |
@@ -130,6 +142,7 @@ A double-click on a spline adds a point there. Delete or Backspace takes selecte
 | `SketchRegions.*` | Holes, names, cuts, crossings, ends that nearly meet (R-SKT-011) |
 | `sketch_commands.*` | The same through `hc_execute` and `hc_query`; undo; a large sketch |
 | `viewport_drawing_test` | All of it in the window with clicks and keys: tools, fields, moving the view, undo, the reach at 200 %. Needs a graphics device, no display |
+| `viewport_typing_test` | Frames, labels and the typing line of the fields, the count in the profile, Reset hints, guided mode; stepping the polygon's sides (R-SKT-053) |
 | `screens_test`, `appearance_test` | SCR-SKETCH-01 while a rectangle is drawn, with a shape that cannot be, and with a crossing, at every scale and in every theme |
 
 ## Known limits

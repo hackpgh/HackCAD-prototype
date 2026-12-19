@@ -155,7 +155,7 @@ SCR-SHELL-07 | screens | active | 0.4.0 r1 | - | Section view panel
 SCR-SHELL-08 | screens | active | 0.4.0 r1 | - | Status block
 SCR-SHELL-09 | screens | active | 0.4.0 r1 | - | Appearance panel
 SCR-SHELL-10 | screens | active | 0.12.1 r2 | - | Measure panel
-SCR-SKETCH-01 | screens | active | 0.14.0 r16 | - | Sketch mode
+SCR-SKETCH-01 | screens | active | 0.15.2 r17 | - | Sketch mode
 SCR-SKETCH-02 | screens | active | 0.14.0 r4 | - | Constraints list
 SCR-SKETCH-03 | screens | active | 0.8.18 r2 | - | Corners panel
 SCR-SKETCH-04 | screens | active | 0.12.5 r6 | - | Dimension tool and labels

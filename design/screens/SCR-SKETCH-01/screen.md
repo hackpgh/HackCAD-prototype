@@ -2,15 +2,15 @@
 id: SCR-SKETCH-01
 title: Sketch mode
 status: active
-version: 0.14.0
-rev: 16
+version: 0.15.2
+rev: 17
 area: SKETCH
 serves: [F-SKT-1, F-SKT-2, F-APP-6 (I1), F-SKT-3 (E5 E6 E14 S2 S9 S11 I5), F-SKT-4 (E7 E8 S3 I6), F-SKT-6 (E9 S6)]
 satisfies: [F-SKT-1.AC1, F-SKT-2.AC6, F-SKT-3.AC1, F-SKT-3.AC5, F-SKT-3.AC6, F-SKT-4.AC1, F-SKT-4.AC2, F-SKT-4.AC3, F-SKT-6.AC4, F-SKT-3.AC7, F-SKT-1.AC8, F-SKT-3.AC8, F-SKT-1.AC9, F-SKT-2.AC9]
 source: [SRC-41, SRC-38, SRC-16#p3, SRC-16#p9, SRC-16#p12, SRC-16#p33, SRC-18#p6, SRC-18#p7, SRC-18#p18, SRC-18#p19, SRC-20#p7, SRC-37]
 maturity: draft
-hash: a1113777f059
-pins: [definition@0.9.0]
+hash: 14a1cb09b23a
+pins: [definition@0.10.0]
 refs: [DLG-SHELL-03, DLG-SKETCH-01, DLG-SKETCH-03, SCR-MODEL-01, SCR-SKETCH-02, SCR-SKETCH-03]
 ---
 
@@ -29,7 +29,7 @@ E12: From the centre | checkbox in the upper left corner of the canvas, only whi
 E13: Bodies switch, a small solid box | the member's setting | a 24 × 24 px icon button at the right end of the hint bar, after E6 and the Guided · Standard switch; framed and filled while the bodies are shown, with neither while hidden, also under the pointer (a press fills it); tooltip "Hide bodies: see only the sketch" or "Show bodies: see the sketch on the model"; no key, as plain letters start tools in a sketch
 E15: Plane buttons "Top (XY)", "Front (XZ)", "Right (YZ)" | the origin planes | three small buttons in the hint bar after its sentence, only while Sketch waits for a face or plane (I9); hovering or focusing one lights that plane in the view as a face does under the pointer; a click or Enter starts the sketch on it; tooltips "Sketch on the Top plane (XY)" and so on
 E14: Hidden marks count | how many marks the zoom leaves out | in the hint bar left of E6, only in S9: "14 marks hidden at this zoom"; tooltip "Zoom in to see them, or select a shape to see its marks"; where the hint bar has no room for the words it says "14 hidden" and the tooltip starts with the words, so it never takes the room of E6
-E16: Typing hint | how to use E4 | one line in the small font under the fields of E4: "Type a value · Tab for the next · Enter to place"; shown while a shape with fields is drawn, until the member has typed into E4 on three shapes, and again after Reset hints (DLG-SHELL-03.E3); in guided mode always
+E16: Typing hint | how to use E4 | one line in the small font, the last line of E4 under its fields and the reason line: "Type a value · Tab for the next · Enter to place"; shown whenever E4 shows, until the member has placed three shapes with a typed value, and again after Reset hints (DLG-SHELL-03.E3); in guided mode always
 S1: state empty: the sketch has no geometry → grid and origin only; the hint bar reads "Pick a tool and draw your first shape"
 S2: state free or defined: while editing → free geometry is blue with open handles, fully defined geometry is ink with solid handles
 S3: state fully defined: nothing can move → all geometry is ink and the status bar reads "Fully defined"
@@ -59,7 +59,7 @@ I16: Mirror: begin with a selection, or click the shapes and press Enter; then c
 I17: Project: click an edge, or a face for all its edges, of any part; what would come is shown first, and what cannot be projected says why; the tool stays on until Esc
 I18: right-click a projected edge ▸ Break link: makes it an ordinary shape that is locked in place; for one that lost its source also ▸ Pick a new source, then click the edge it follows from now on
 I19: click E13 → hides or shows the bodies at once (S10), keeping the camera, the tool and the selection; the choice is saved for the member and holds for every sketch and project, starting at shown; the Model workspace always shows the bodies
-I20: Polygon: click the centre, then a corner; while the corner follows the pointer, Up and Down, or the − and + buttons of E4, change the number of sides by one within 3 to 64 without moving the pointer, and the tool keeps the last count for the next polygon; after drawing, the number of sides and the width stay changeable in the Polygon section of the panel (SCR-SKETCH-02.E8)
+I20: Polygon: click the centre, then a corner; while the corner follows the pointer, Up and Down, or the − and + buttons of E4, change the number of sides by one within 3 to 64 without moving the pointer, and the tool keeps the last count for the next polygon of the same open sketch; after drawing, the number of sides and the width stay changeable in the Polygon section of the panel (SCR-SKETCH-02.E8)
 S11: state rule hovered: the pointer rests on a glyph (E5) or a row of SCR-SKETCH-02 → the geometry the rule ties together is drawn 4 px wide in the hover colour over a 12 px halo of the hover colour at 35 % opacity, each point it ties is a 9 px dot of the hover colour ringed in the background colour, and the rest of the sketch, its glyphs and its size labels are drawn at 35 % opacity, except the marks of rules that fight; the rule's glyph and its row are lit together; it ends when the pointer leaves
 A1: free and defined geometry differ by handle shape (open or solid), conflicts by a triangle, and projected geometry by its dashes, so no state relies on colour
 A2: every toolbar tool is reachable by Tab and arrow keys and announces its name and key; the status bar text is a live region
