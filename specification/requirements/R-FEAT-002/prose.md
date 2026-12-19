@@ -3,3 +3,5 @@
 **Rationale.** These options are those of the reference guide (SRC-18#p23). The tutorials use the offset start (carriage), the taper (case) and New body, Join and Cut.
 
 **Verification.** Volumes and bounding boxes against hand calculations.
+
+With a finished sketch selected, Extrude starts on it at once (C10): the regions that make material are picked, as an even-odd fill would show them, and the member can still click regions to add or take them out (#249).

@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.14.5
+spec_version: 0.14.9
 status: draft
 updated: 2026-12-18
 page_id: REQ.FEAT
@@ -27,6 +27,8 @@ page_id: REQ.FEAT
 **Rationale.** These options are those of the reference guide (SRC-18#p23). The tutorials use the offset start (carriage), the taper (case) and New body, Join and Cut.
 
 **Verification.** Volumes and bounding boxes against hand calculations.
+
+With a finished sketch selected, Extrude starts on it at once (C10): the regions that make material are picked, as an even-odd fill would show them, and the member can still click regions to add or take them out (#249).
 
 ---
 
@@ -441,6 +443,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.9 | 2026-12-18 | as built (#249): a selected finished sketch counts as a sketch, which Sketch, Extrude, Revolve, Sweep, Loft and Measure use (R-TYPE-017 C7); Extrude starts on its material regions (R-FEAT-002 C10) |
 | 0.14.5 | 2026-12-18 | as built (#43): the middle plane is a body's; Mirror's words are its description and card; the notices are quoted; TC-2 of R-FEAT-035 uses blocks; the tests are named |
 | 0.14.4 | 2026-12-18 | as built (#40): badges beside the middle of each edge; Flip side per group; a size that fits is offered; Same as takes a group, a parameter is typed in the size; all picked edges turn red; the tests are named; R-FEAT-010 TC-3's last part is not met |
 | 0.14.3 | 2026-12-18 | as built (#42): the fine-thread warning marks the step and the hole is still made; the tests are named; as built (#42): insert and slot holes end flat; X and Y are measured from the project's origin as seen on the face; refusals are C9 and TC-7; TC-5 names the M4 head of 7.5 mm; the tests are named |
@@ -448,6 +451,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.14.5 | 2026-12-18 | as built (#43): the middle plane is a body's; Mirror's words are its description and card; the notices are quoted; TC-2 of R-FEAT-035 uses blocks; the tests are named |
 | 0.14.4 | 2026-12-18 | as built (#40): badges beside the middle of each edge; Flip side per group; a size that fits is offered; Same as takes a group, a parameter is typed in the size; all picked edges turn red; the tests are named; R-FEAT-010 TC-3's last part is not met |
 | 0.14.3 | 2026-12-18 | as built (#42): the fine-thread warning marks the step and the hole is still made; the tests are named; as built (#42): insert and slot holes end flat; X and Y are measured from the project's origin as seen on the face; refusals are C9 and TC-7; TC-5 names the M4 head of 7.5 mm; the tests are named |
 | 0.12.4 | 2026-12-18 | as built (#30): Revolve turns about a line of its sketch or one of the sketch's axes, not an edge; Sweep follows curves of one sketch, not edges, and Follow face starts on a flat face; a loft's matches cannot be moved; the Revolve, Sweep and Loft panels as built (no angle arrow, Follow face or guide curves in the panel, Operation as a list, hints and the loft order line); pictures of the three tools |

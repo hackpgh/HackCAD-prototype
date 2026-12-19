@@ -198,6 +198,9 @@ common tools on the bar (R-TYPE-017). A profile never lists a common tool; the c
 
 Tools that no issue has built are shown as in the mockup, disabled, and their tooltip says that they come in a later version. The menus Insert and
 Project show the same actions. A built tool that cannot use the selection says what to select, as in "Select an edge first".
+A finished sketch in the selection (a `Kind::body` item whose id is a sketch feature) is the use `Sketch`, not `Body` (#249, R-TYPE-017 C7):
+Sketch, Extrude, Revolve, Sweep, Loft and Measure take it; Pattern, Mirror, Combine, Hole and Fillet ask for something else ("Select a sketch
+first" is the hint of a tool that needs one).
 
 A tool that needs a selection and is started without one, from the command search or by its key, is active at once, and the hint bar asks for what it needs.
 The keys of tools are single letters. They work while a project is open, and not while somebody types.
@@ -461,6 +464,7 @@ A group "Help" is ready in `SearchEntry::Help`. It shows as soon as there are en
 | `workspace_modes_test` | The registered modes: who wins, Esc, menu items, and what is left of a mode or of the list when the other is deleted first |
 | `workspaces_test` | Places of the regions, rails, widths, tabs, shortcuts, the tree and the timeline; `wholeNamesWhileThereIsRoom`: every name whole on a tab bar as wide as it asks for, at 8 to 30 pt in steps of 0.1 pt, and the first letter and "…" at the least width (#189) |
 | `tool_groups_test` | Headers with the pointer, keys and for screen readers, what shows in every width and with large text, the active tool, the member's choice. Runs a second time at 200% |
+| `sketch_tools_test` | A selected finished sketch in every project type: Extrude, Revolve, Sweep and Loft are enabled, and Extrude starts on its material regions (#249) |
 | `tool_bar_test` | The switcher, which tools show, the active tool, "More ▾"; sizes and drawn colours of the text in both themes, larger fonts. Runs a second time at 200% |
 | `command_search_test` | Every tool by its name in every type, the order, the time, keys and focus, settings, windows and fonts of several sizes |
 | `appearance_test` | Every built screen at each scale on a screen of 1280 × 800, changed live, up and down, and opened so: nothing cut off or overlapping, dialogs the same to the pixel; what scrolls, made larger and smaller to the same size, over a range of widths; the choices in the profile, damaged ones, the way back from 200 %, high contrast, less motion. Runs a second time with letters 30 % further apart, as other systems have wider ones, and the conflict card, the parameters panel and the start screen with letters twice as wide (`shell.three_screens_with_wider_letters`); the card is checked on its own there, without the sketch's hint bar |

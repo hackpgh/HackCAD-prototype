@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.14.8
+spec_version: 0.14.9
 status: draft
 updated: 2026-12-18
 page_id: REQ.TYPE
@@ -247,10 +247,13 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 - TC-2 (Qt Test): Common tools first in every type.
 - TC-3 (Qt Test): A narrow window keeps the common tools.
 
+A finished sketch that is selected counts as a sketch, not as a body (C7): the tools that turn a sketch into a part stay on offer, while those that work on bodies, such as Pattern, Mirror and Combine, are left out until a body is selected (#249).
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14.9 | 2026-12-18 | as built (#249): a selected finished sketch counts as a sketch, which Sketch, Extrude, Revolve, Sweep, Loft and Measure use (R-TYPE-017 C7); Extrude starts on its material regions (R-FEAT-002 C10) |
 | 0.14.8 | 2026-12-18 | as built (#243): Mirror is common beside Pattern (SCR-MODEL-11 I1), eleven tools; Parameters, which the app adds, follows the type's own tools and goes into More first; TC-2 with tool pictures hidden; no separator between common and own tools |
 | 0.14.0 | 2026-12-18 | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths) as well as 3D print; not common to every type; Shell stays with 3D print |
 | 0.13.0 | 2026-12-18 | SRC-38 (#243): a profile lists only its own toolbar tools, not the common ones (C2) |
@@ -265,6 +268,7 @@ With tool sets on and "Show all tools" off, the switcher already shows one set a
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.14.8 | 2026-12-18 | as built (#243): Mirror is common beside Pattern (SCR-MODEL-11 I1), eleven tools; Parameters, which the app adds, follows the type's own tools and goes into More first; TC-2 with tool pictures hidden; no separator between common and own tools |
 | 0.14.0 | 2026-12-18 | SRC-39 (#243): Text is a woodworking tool too (CNC toolpaths) as well as 3D print; not common to every type; Shell stays with 3D print |
 | 0.13.0 | 2026-12-18 | SRC-38 (#243): a profile lists only its own toolbar tools, not the common ones (C2) |
 | 0.12.0 | 2026-12-17 | The two picture buttons are named for what they show: Hide/Show tool pictures on the toolbar, Hide/Show step pictures on the history bar; a low window hides the step pictures and their button (developer's decision of 2026-12-17, #38) |

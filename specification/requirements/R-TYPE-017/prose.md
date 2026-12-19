@@ -9,3 +9,5 @@
 - TC-1 (GoogleTest): The common list and the profiles.
 - TC-2 (Qt Test): Common tools first in every type.
 - TC-3 (Qt Test): A narrow window keeps the common tools.
+
+A finished sketch that is selected counts as a sketch, not as a body (C7): the tools that turn a sketch into a part stay on offer, while those that work on bodies, such as Pattern, Mirror and Combine, are left out until a body is selected (#249).

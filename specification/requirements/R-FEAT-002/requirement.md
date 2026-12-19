@@ -2,8 +2,8 @@
 id: R-FEAT-002
 title: Extrude regions with direction, start, taper and operation
 status: active
-version: 0.10.35
-rev: 1
+version: 0.14.9
+rev: 2
 page: REQ.FEAT
 slot: reqs
 order: 2
@@ -11,7 +11,7 @@ requires: [R-FEAT-001, R-HIST-004]
 source: [F-FEAT-1.AC1, F-FEAT-1.AC3, F-FEAT-1.AC4, F-FEAT-1.AC8]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, A-PRM-1, M-FEAT-1, M-BODY-1]
 design: [SCR-MODEL-05.E1, SCR-MODEL-05.E2, SCR-MODEL-05.E3, SCR-MODEL-05.E4, SCR-MODEL-05.E5, SCR-MODEL-05.E6, SCR-MODEL-05.S1, SCR-MODEL-05.S6]
-hash: ca0ccb172eb4
+hash: 41b075ecb522
 pins: [specification@0.10.28]
 refs: [A-EVAL-1, A-UI-1]
 ---
@@ -25,4 +25,5 @@ C6: A-EVAL-1 MUST return an error when a Join, Cut or Intersect touches no body,
 C7: A-EVAL-1 MUST remove zero-thickness remains and merge faces that lie in one surface after Join.
 C8: A-UI-1 MUST let every distance and offset of the panel be a number with unit, an expression or =name; the taper is a number of degrees.
 C9: A-UI-1 MUST read a negative distance on One side as that distance in the other direction.
+C10: A-UI-1 MUST start Extrude, when a finished sketch with closed regions is selected, with that sketch's regions picked that lie inside an even number of its other regions' outer outlines, so that a plate with holes is picked without the discs that fill them.
 V1: The tutorial extrudes are rebuilt and measured.

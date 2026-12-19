@@ -212,7 +212,7 @@ R-FAB-002 | requirements | active | 0.2.0 r0 | REQ.FAB | Reference bodies stay o
 R-FAB-003 | requirements | active | 0.2.0 r0 | REQ.FAB | Export by process
 R-FAB-004 | requirements | active | 0.2.0 r0 | REQ.FAB | Filter the model tree by process
 R-FEAT-001 | requirements | active | 0.3.3 r1 | REQ.FEAT | Extrude a profile and make its mesh
-R-FEAT-002 | requirements | active | 0.10.35 r1 | REQ.FEAT | Extrude regions with direction, start, taper and operation
+R-FEAT-002 | requirements | active | 0.14.9 r2 | REQ.FEAT | Extrude regions with direction, start, taper and operation
 R-FEAT-003 | requirements | active | 0.10.35 r1 | REQ.FEAT | Push or pull a face and record it as a step
 R-FEAT-004 | requirements | active | 0.10.35 r1 | REQ.FEAT | Offer to take the matching regions too
 R-FEAT-005 | requirements | active | 0.12.4 r1 | REQ.FEAT | Revolve a profile
@@ -398,7 +398,7 @@ R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
 R-TYPE-015 | requirements | active | 0.8.9 r1 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
-R-TYPE-017 | requirements | active | 0.14.8 r2 | REQ.TYPE | Common tools in every project type
+R-TYPE-017 | requirements | active | 0.14.9 r3 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.9.0 r5 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.4.3 r1 | REQ.VIEW | Highlight and select
