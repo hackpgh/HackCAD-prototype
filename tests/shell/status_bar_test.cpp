@@ -19,6 +19,7 @@ class StatusBarTest : public QObject {
 private slots:
     void init();
     void countsWhatIsSelected();
+    void aSketchIsNoBody();
     void measuresInTheUnitsOfTheProject();
     void theStepOfTheGrid();
     void theTimeOfARebuild();
@@ -61,6 +62,22 @@ void StatusBarTest::countsWhatIsSelected() {
     QCOMPARE(text(u"E3"_s), u"1 face, 1 edge, 1 corner"_s);
     m_selection->clear();
     QCOMPARE(text(u"E3"_s), QString());
+}
+
+// TC-5 (#252): a selected sketch is held as an item of kind body, but it is not a solid; the summary counts solid bodies only, and says
+// nothing where nothing else is selected (SCR-SHELL-04.E3).
+void StatusBarTest::aSketchIsNoBody() {
+    QVERIFY2(runCommand(*m_project, "add_sketch", R"({"part":"part-1","constraints":[],"attachment":{"plane":"top"},"entities":[
+        {"id":"circle-1","kind":"circle","center":[0,0],"radius":15}]})"), qPrintable(m_project->problem()));
+    const auto sketch = m_project->parts().front().features.back().id.toStdString();
+    QVERIFY(!m_project->bodies().contains(QString::fromStdString(sketch)));
+    m_selection->set({{sketch, render::Kind::body, 0}});
+    QCOMPARE(text(u"E3"_s), QString());
+    QVERIFY(!m_bar->findChild<QLabel *>(u"SCR-SHELL-04.E3"_s)->isVisibleTo(m_bar.get()));
+    m_selection->toggle({{"extrude-1", render::Kind::body, 0}});
+    QCOMPARE(text(u"E3"_s), u"1 body"_s);
+    m_selection->set({{sketch, render::Kind::body, 0}, faceOf(*m_project, "extrude-1", 1600)});
+    QCOMPARE(text(u"E3"_s), u"1 face · 1,600 mm²"_s);
 }
 
 void StatusBarTest::measuresInTheUnitsOfTheProject() {

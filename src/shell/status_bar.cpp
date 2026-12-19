@@ -150,7 +150,7 @@ void StatusBar::showMessage() {
     m_announced = news;
 }
 
-/** Counts what is selected, with its size where every item has one. */
+/** Counts what is selected, with its size where every item has one; solid bodies only, not the sketches. */
 void StatusBar::showSelection() {
     QString text;
     if (m_selection && !m_selection->items().empty()) {
@@ -171,8 +171,10 @@ void StatusBar::showSelection() {
                 const auto edge = m_project.measureEdge(body, item.number);
                 length += edge.value_or(0);
                 measured = measured && edge;
-            } else {
-                ++counts[item.kind == Kind::vertex ? 2 : 3];
+            } else if (item.kind == Kind::vertex) {
+                ++counts[2];
+            } else if (m_project.bodies().contains(body)) {
+                ++counts[3]; // a selected sketch is an item of kind body too, but no solid (#252)
             }
         }
         const std::array names{counts[0] == 1 ? tr("1 face") : tr("%1 faces").arg(counts[0]),
