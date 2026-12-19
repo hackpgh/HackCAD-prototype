@@ -14,6 +14,7 @@
 #include <QJsonObject>
 #include <QString>
 
+#include <array>
 #include <cstddef>
 #include <functional>
 #include <memory>
@@ -52,6 +53,18 @@ std::vector<SketchHandle> handlesOf(const SketchState &sketch, const std::functi
 
 /** The surfaces of all regions of a sketch, in its plane; null when it has none. */
 std::shared_ptr<const render::Body> regionFills(const SketchState &sketch);
+
+/** A sketch as the model shows it in its place, R-SKT-047 C2 and R-HIST-011 C9. */
+struct SketchDrawing {
+    std::array<render::Vec2, 4> corners; ///< Of the rectangle of its plane: low x low y, high x low y, high x high y, low x high y.
+    std::shared_ptr<const render::Body> plane, fills, curves; ///< The rectangle, the regions and the shapes; null where there are none.
+    std::vector<std::vector<render::Vec3>> border, lines;    ///< The rectangle and the shapes in space.
+};
+/**
+ * Draws a sketch in its plane: its shapes without those only there to help, its regions, and a rectangle 15 % of their larger side
+ * around them; around the origin as large as the origin planes for one without shapes.
+ */
+SketchDrawing drawSketch(const SketchState &sketch);
 
 /** A plane as the core writes it. */
 render::Plane readPlane(const QJsonObject &plane);

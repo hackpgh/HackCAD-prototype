@@ -30,8 +30,6 @@
 
 namespace {
 
-constexpr double MARGIN = 0.15;              // of the larger side of the shapes, on every side (C2)
-constexpr double EMPTY_HALF = render::ORIGIN_PLANES.high.x; // mm: half of the origin planes, for a sketch without shapes
 constexpr double ARROW = 40, HEAD = 8;       // units of the view: the length of an arrow, and of its head (C4)
 constexpr double HEAD_HALF = 3.5;            // units of the view: half the width of a head
 constexpr double DASH = 6, DASH_GAP = 4;     // units of the view, of what a body hides (C5)
@@ -142,43 +140,13 @@ SketchInPlace::Built *SketchInPlace::built(const QString &id) {
         if (auto sketch = readSketch(m_project, id)) {
             made.emplace();
             made->sketch = std::move(*sketch);
-            const auto &place = made->sketch.place;
-            render::Drawing curves(place);
-            render::Vec2 low{std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity()}, high{-low.x, -low.y};
-            for (const auto &value : std::as_const(made->sketch.entities)) {
-                const auto entity = value.toObject();
-                if (entity[QLatin1String("construction")].toBool())
-                    continue; // only there to help (C3 names the curves)
-                const auto outline = outlineOf(entity);
-                if (outline.size() < 2)
-                    continue; // a point
-                curves.line(outline);
-                auto &line = made->lines.emplace_back();
-                for (const auto &point : outline) {
-                    line.push_back(place.at(point));
-                    low = {std::min(low.x, point.x), std::min(low.y, point.y)};
-                    high = {std::max(high.x, point.x), std::max(high.y, point.y)};
-                }
-            }
-            const double side = made->lines.empty() ? 0 : std::max(high.x - low.x, high.y - low.y);
-            if (side > 0) {
-                const double margin = MARGIN * side;
-                low = {low.x - margin, low.y - margin};
-                high = {high.x + margin, high.y + margin};
-            } else {
-                low = {-EMPTY_HALF, -EMPTY_HALF};
-                high = {EMPTY_HALF, EMPTY_HALF};
-            }
-            made->corners = {render::Vec2{low.x, low.y}, render::Vec2{high.x, low.y}, render::Vec2{high.x, high.y}, render::Vec2{low.x, high.y}};
-            render::Drawing plane(place);
-            plane.rectangle(low, high);
-            made->plane = plane.body();
-            made->fills = regionFills(made->sketch);
-            made->curves = curves.body();
-            auto &border = made->border.emplace_back();
-            for (const auto &corner : made->corners)
-                border.push_back(place.at(corner));
-            border.push_back(border.front());
+            auto drawing = drawSketch(made->sketch);
+            made->corners = drawing.corners;
+            made->plane = std::move(drawing.plane);
+            made->fills = std::move(drawing.fills);
+            made->curves = std::move(drawing.curves);
+            made->border = std::move(drawing.border);
+            made->lines = std::move(drawing.lines);
             made->label = labelOf(made->sketch);
         }
         found = m_built.insert(id, std::move(made));

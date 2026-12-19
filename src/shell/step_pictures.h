@@ -9,6 +9,7 @@
 #include "project.h"
 #include "renderer.h"
 #include "scene.h"
+#include "sketch_canvas.h"
 
 #include <QByteArray>
 #include <QCache>
@@ -56,7 +57,7 @@ StepShapes readStepShapes(const QByteArray &view);
 /**
  * Reads the shapes of the steps of one part beside the window, and draws their pictures one at a time when nothing else is going on:
  * after a rebuild, while pictures are wanted, those in sight first (R-HIST-011 C4, C5). A picture is drawn again only when its step,
- * the camera or the theme are different.
+ * the camera or the theme are different. A sketch shows its drawing in its plane over what the step before it shows (C9).
  */
 class StepPictures : public QObject {
     Q_OBJECT
@@ -127,6 +128,15 @@ private:
     QByteArray cacheKey(const StepShape &step, const QSize &pixels) const;
     std::optional<QImage> render(const StepShape &step, const QSize &pixels, qreal ratio);
     QSize pixels() const;
+    /** Whether a step has a picture: a built step with a body, or a sketch that can be read. */
+    bool drawable(const StepShape &step) const;
+    void readSketches();
+
+    /** A sketch step as its picture shows it (C9). */
+    struct Sketched {
+        SketchDrawing drawing;
+        QByteArray hash; ///< Of what is drawn, for the key of the picture.
+    };
 
     Project &m_project;
     QString m_part;
@@ -134,6 +144,7 @@ private:
     StepShapes m_shapes;
     QStringList m_first;
     QCache<QByteArray, QPixmap> m_cache{600};
+    QHash<QString, Sketched> m_sketches; ///< By step.
     QHash<QString, QPixmap> m_last; ///< The last picture of each step, kept while a new one is pending.
     int m_drawn = 0;
     QStringList m_order;

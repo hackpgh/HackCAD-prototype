@@ -1,4 +1,4 @@
-// The pictures of the steps in the timeline, their hover preview and the Split view (R-HIST-011 TC-1 to TC-4, R-HIST-012 TC-1 to
+// The pictures of the steps in the timeline, their hover preview and the Split view (R-HIST-011 TC-1 to TC-5, R-HIST-012 TC-1 to
 // TC-3, SCR-MODEL-02 E2, E6, E7, S3, S4, S7, SCR-MODEL-03).
 #include "../core/timing.h"
 #include "settings.h"
@@ -24,6 +24,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 
 using namespace Qt::StringLiterals;
 
@@ -148,9 +149,62 @@ private slots:
     void thePreviewComesAfterHalfASecond();
     void splitView();
     void theLeftPaneCannotBeEdited();
+    void aSketchShowsItsDrawing();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportStepViewsTest)
+
+// R-HIST-011 TC-5 (#253): a sketch step shows its drawing on its plane: before any body, on a face, and an empty one its plane alone.
+void ViewportStepViewsTest::aSketchShowsItsDrawing() {
+    Opened app("", {1400, 900});
+    app.settings.setShowsPictures(true);
+    auto &pictures = app.window.findChild<WorkspaceFrame *>()->modes().find<StepViews>()->pictures();
+    const auto add = [&](const QByteArray &rest) {
+        QVERIFY2(runCommand(app.project, "add_sketch", R"({"part":"part-1","constraints":[],)" + rest + "}"), qPrintable(app.project.problem()));
+    };
+    QVERIFY(runCommand(app.project, "create_part", R"({"name":"Board"})"));
+    add(R"("entities":[)" + rectangle(0, 0, 40, 20) + R"(,{"id":"circle-1","kind":"circle","center":[10,10],"radius":4}])"); // sketch-1, Top
+    add(R"("entities":[],"attachment":{"plane":"front"})");                                                                    // sketch-2
+    QVERIFY(rebuilt(app.project));
+    const auto colours = viewColours(qApp->palette());
+    const auto alike = [](QRgb pixel, const QColor &to) {
+        const QColor c(pixel);
+        return std::abs(c.red() - to.red()) + std::abs(c.green() - to.green()) + std::abs(c.blue() - to.blue()) < 60;
+    };
+    const auto count = [&](const QImage &image, const std::function<bool(QRgb)> &is) {
+        int n = 0;
+        for (int y = 0; y < image.height(); ++y)
+            for (int x = 0; x < image.width(); ++x)
+                n += is(image.pixel(x, y));
+        return n;
+    };
+    const auto image = [&](const QString &step) {
+        const auto picture = pictures.picture(step);
+        return picture.pending ? QImage() : picture.image.toImage().convertToFormat(QImage::Format_RGB32);
+    };
+    const auto accents = [&](const QImage &shot) { return count(shot, [&](QRgb p) { return alike(p, colours.accent); }); };
+    const auto drawn = [&](const QImage &shot) {
+        return count(shot, [&](QRgb p) { return QColor(p) != colours.background; });
+    };
+    // Before any body: the curves of the first sketch in the accent colour, and the empty sketch's plane.
+    QTRY_VERIFY_WITH_TIMEOUT(!image(u"sketch-1"_s).isNull() && !image(u"sketch-2"_s).isNull(), 10000);
+    const auto first = image(u"sketch-1"_s), empty = image(u"sketch-2"_s);
+    const double ratio = first.devicePixelRatio(); // lines are as many pixels wider
+    QVERIFY2(accents(first) > 40 * ratio, qPrintable(QString::number(accents(first))));
+    QVERIFY2(drawn(empty) > first.width() * first.height() / 20, qPrintable(QString::number(drawn(empty))));
+    QCOMPARE(accents(empty), 0);
+    // On a face of a block: the block of the step before, and the circle on its side.
+    QVERIFY(runCommand(app.project, "add_extrude", R"({"part":"part-1","width":40,"depth":20,"distance":10})")); // extrude-1
+    add(R"("entities":[{"id":"circle-1","kind":"circle","center":[0,0],"radius":3}],"attachment":{"face":{"feature":"extrude-1","path":"extrude-1/line-1/side"}})"); // sketch-3
+    QVERIFY(rebuilt(app.project));
+    QTRY_VERIFY_WITH_TIMEOUT(!image(u"sketch-3"_s).isNull() && !image(u"extrude-1"_s).isNull() && !image(u"sketch-1"_s).isNull(), 10000);
+    const auto block = image(u"extrude-1"_s), onFace = image(u"sketch-3"_s);
+    QVERIFY2(accents(onFace) > 10 * ratio, qPrintable(QString::number(accents(onFace))));
+    QVERIFY2(accents(onFace) > accents(block) + 10 * ratio, qPrintable(QString::number(accents(onFace)) + u" against "_s + QString::number(accents(block))));
+    QVERIFY(accents(image(u"sketch-1"_s)) > 20 * ratio);
+    // The hover card draws it too.
+    QVERIFY(!pictures.draw(u"sketch-1"_s, {320, 220}, 1).isNull());
+}
 
 // R-HIST-011 TC-1 and V1: a change of step 4 draws steps 4 to 7 again and no other; until then they keep their old picture as pending.
 void ViewportStepViewsTest::onlyChangedStepsAreDrawnAgain() {
@@ -245,17 +299,22 @@ void ViewportStepViewsTest::nothingIsDrawnDuringARebuild() {
     QTest::qWait(5);
     QVERIFY(sendCommand(app.project, "edit_extrude", R"({"feature":"extrude-1","distance":22})"));
     QVERIFY(rebuilt(app.project));
-    // The first step changed, so all are drawn again but sketch-2, which shows what sketch-1 shows and takes its picture.
-    QTRY_VERIFY_WITH_TIMEOUT(app.pictures().drawn() >= before + 6, 10000);
+    // The first step changed, so all are drawn again; each sketch shows its own drawing (C9).
+    QTRY_VERIFY_WITH_TIMEOUT(app.pictures().drawn() >= before + 7, 10000);
     QVERIFY(!duringRebuild);
     const auto order = app.pictures().drawOrder().mid(before);
-    QCOMPARE(order.size(), 6);
+    QCOMPARE(order.size(), 7);
     bool outOfSight = false; // the steps in sight are drawn before all others
     for (const auto &step : order) {
         QVERIFY2(!outOfSight || !seen.contains(step), qPrintable(order.join(u' ')));
         outOfSight = outOfSight || !seen.contains(step);
     }
-    QCOMPARE(order.last(), u"extrude-1"_s);
+    QStringList hidden; // then those out of sight, from the first step on
+    for (const auto &step : app.order())
+        if (!seen.contains(step))
+            hidden << step;
+    QCOMPARE(order.mid(order.size() - hidden.size()), hidden);
+    QCOMPARE(hidden.first(), u"extrude-1"_s);
 }
 
 // R-HIST-011 TC-4, C7, C8, SCR-MODEL-02 S3 and S4: a failed step has a cross and a triangle in red, those after it a dashed frame;

@@ -343,7 +343,7 @@ hackcad_add_shell_test(focus_order_test)
     add_executable(viewport_step_views_test shell/graphics.h shell/viewport_fixture.h shell/waiting.h shell/viewport_step_views_test.cpp)
     target_link_libraries(viewport_step_views_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_step_views_test)
-    add_test(NAME shell.viewport_step_views_test_at_200_percent COMMAND viewport_step_views_test picturesShareOneCamera failedAndNotBuiltSteps
+    add_test(NAME shell.viewport_step_views_test_at_200_percent COMMAND viewport_step_views_test picturesShareOneCamera failedAndNotBuiltSteps aSketchShowsItsDrawing
         splitView)
     hackcad_set_shell_environment(shell.viewport_step_views_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_rebuild_test shell/graphics.h shell/viewport_fixture.h core/eval_fixtures.h shell/viewport_rebuild_test.cpp)

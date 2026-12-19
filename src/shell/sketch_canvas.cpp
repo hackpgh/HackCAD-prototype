@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstddef>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <numbers>
 #include <optional>
@@ -98,6 +99,50 @@ std::shared_ptr<const render::Body> regionFills(const SketchState &sketch) {
             drawing.fill(region.outlines[0]);
     }
     return drawing.body();
+}
+
+SketchDrawing drawSketch(const SketchState &sketch) {
+    constexpr double MARGIN = 0.15;                             // of the larger side of the shapes, on every side
+    constexpr double EMPTY_HALF = render::ORIGIN_PLANES.high.x; // mm: half of the origin planes, for a sketch without shapes
+    SketchDrawing made;
+    const auto &place = sketch.place;
+    render::Drawing curves(place);
+    render::Vec2 low{std::numeric_limits<double>::infinity(), std::numeric_limits<double>::infinity()}, high{-low.x, -low.y};
+    for (const auto &value : sketch.entities) {
+        const auto entity = value.toObject();
+        if (entity[QLatin1String("construction")].toBool())
+            continue; // only there to help
+        const auto outline = outlineOf(entity);
+        if (outline.size() < 2)
+            continue; // a point
+        curves.line(outline);
+        auto &line = made.lines.emplace_back();
+        for (const auto &point : outline) {
+            line.push_back(place.at(point));
+            low = {std::min(low.x, point.x), std::min(low.y, point.y)};
+            high = {std::max(high.x, point.x), std::max(high.y, point.y)};
+        }
+    }
+    const double side = made.lines.empty() ? 0 : std::max(high.x - low.x, high.y - low.y);
+    if (side > 0) {
+        const double margin = MARGIN * side;
+        low = {low.x - margin, low.y - margin};
+        high = {high.x + margin, high.y + margin};
+    } else {
+        low = {-EMPTY_HALF, -EMPTY_HALF};
+        high = {EMPTY_HALF, EMPTY_HALF};
+    }
+    made.corners = {render::Vec2{low.x, low.y}, render::Vec2{high.x, low.y}, render::Vec2{high.x, high.y}, render::Vec2{low.x, high.y}};
+    render::Drawing plane(place);
+    plane.rectangle(low, high);
+    made.plane = plane.body();
+    made.fills = regionFills(sketch);
+    made.curves = curves.body();
+    auto &border = made.border.emplace_back();
+    for (const auto &corner : made.corners)
+        border.push_back(place.at(corner));
+    border.push_back(border.front());
+    return made;
 }
 
 render::GridSteps gridSteps(const Project &project) {

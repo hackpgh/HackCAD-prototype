@@ -4,6 +4,7 @@
 #include "theme.h"
 
 #include <QApplication>
+#include <QCryptographicHash>
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -23,6 +24,9 @@ using namespace Qt::StringLiterals;
 namespace {
 
 render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF(), c.alphaF()}; }
+
+constexpr float SKETCH_PLANE = 0.12F, SKETCH_FILL = 0.15F; // as a selected sketch in the model (R-SKT-047 C2)
+constexpr double SKETCH_LINE = 1.5;                         // units of the desktop: its shapes in a picture
 
 QImage toQt(const render::Image &image) {
     return QImage(image.pixels.data(), int(image.width), int(image.height), int(image.width * 4), QImage::Format_RGBX8888).copy();
@@ -160,10 +164,38 @@ void StepPictures::take(StepShapes shapes) {
             m_last.insert(step.id, *shown);
     m_shapes = std::move(shapes);
     m_shapes.part = m_part;
+    readSketches();
     emit shapesChanged();
     for (const auto &step : m_shapes.steps)
         emit pictureChanged(step.id);
     drawSoon();
+}
+
+/** Reads the drawing of each sketch step; the shapes of the steps do not hold it, and their key does not change with it. */
+void StepPictures::readSketches() {
+    m_sketches.clear();
+    for (const auto &one : std::as_const(m_shapes.steps)) {
+        if (one.type != u"sketch")
+            continue;
+        const auto sketch = readSketch(m_project, one.id);
+        if (!sketch)
+            continue;
+        Sketched made{.drawing = drawSketch(*sketch), .hash = {}};
+        QCryptographicHash hash(QCryptographicHash::Sha1);
+        for (const auto &line : made.drawing.border)
+            for (const auto &point : line)
+                for (const double value : {point.x, point.y, point.z})
+                    hash.addData(QByteArray::number(value, 'g', 12) + ',');
+        hash.addData(QJsonDocument(sketch->entities).toJson(QJsonDocument::Compact));
+        for (const auto &region : sketch->regions)
+            hash.addData(region.name.toUtf8() + ';');
+        made.hash = hash.result().toHex().left(16);
+        m_sketches.insert(one.id, std::move(made));
+    }
+}
+
+bool StepPictures::drawable(const StepShape &one) const {
+    return one.state != u"not_built" && (!one.bodies.isEmpty() || m_sketches.contains(one.id));
 }
 
 const StepShape *StepPictures::step(const QString &id) const {
@@ -189,6 +221,15 @@ std::vector<render::Vec3> StepPictures::corners() const {
                 box->low = {std::min(box->low.x, low.x), std::min(box->low.y, low.y), std::min(box->low.z, low.z)};
                 box->high = {std::max(box->high.x, high.x), std::max(box->high.y, high.y), std::max(box->high.z, high.z)};
             }
+    if (!box) // no body yet: the sketches
+        for (const auto &sketched : m_sketches)
+            for (const auto &line : sketched.drawing.border)
+                for (const auto &point : line) {
+                    if (!box)
+                        box = render::Bounds{point, point};
+                    box->low = {std::min(box->low.x, point.x), std::min(box->low.y, point.y), std::min(box->low.z, point.z)};
+                    box->high = {std::max(box->high.x, point.x), std::max(box->high.y, point.y), std::max(box->high.z, point.z)};
+                }
     if (!box)
         return {};
     std::vector<render::Vec3> points;
@@ -215,6 +256,11 @@ QByteArray StepPictures::cacheKey(const StepShape &step, const QSize &pixels) co
         key += '/' + QByteArray::number(point.x) + ',' + QByteArray::number(point.y) + ',' + QByteArray::number(point.z);
     for (const auto &one : {colours.background, colours.face, colours.edge, colours.changedFace, colours.changed})
         key += '/' + one.name(QColor::HexArgb).toLatin1();
+    if (const auto sketched = m_sketches.constFind(step.id); sketched != m_sketches.cend()) {
+        key += '/' + sketched->hash;
+        for (const auto &one : {colours.accent, colours.plane, colours.planeEdge})
+            key += '/' + one.name(QColor::HexArgb).toLatin1();
+    }
     return key;
 }
 
@@ -259,6 +305,22 @@ std::optional<QImage> StepPictures::render(const StepShape &one, const QSize &pi
                   colour(colours.face),       colour(colours.edge),       colour(colours.changedFace),
                   colour(colours.changed),    colour(colours.plane),      colour(colours.planeEdge)};
     view.selected = changedOf(one.id);
+    if (const auto sketched = m_sketches.constFind(one.id); sketched != m_sketches.cend()) {
+        // Its plane lightly, its regions more lightly in the accent colour, its shapes in the accent colour, as in the model (C9).
+        const auto layer = [&view](const std::shared_ptr<const render::Body> &body, render::Colour fill, render::Colour line, double width) {
+            if (body)
+                view.layers.push_back({.body = body, .fill = fill, .line = line, .width = width, .over = false});
+        };
+        const auto faint = [](QColor c, float alpha) {
+            c.setAlphaF(alpha);
+            return colour(c);
+        };
+        const render::Colour none{.red = 0, .green = 0, .blue = 0, .alpha = 0};
+        const auto &drawing = sketched->drawing;
+        layer(drawing.plane, faint(colours.plane, SKETCH_PLANE), colour(colours.planeEdge), 1);
+        layer(drawing.fills, faint(colours.accent, SKETCH_FILL), none, 1);
+        layer(drawing.curves, none, colour(colours.accent), SKETCH_LINE);
+    }
     const auto image = m_renderer.picture(sceneOf(one.id), view);
     if (!image)
         return std::nullopt;
@@ -273,12 +335,12 @@ StepPictures::Picture StepPictures::picture(const QString &id) const {
         return {};
     if (const auto *drawn = m_cache.object(cacheKey(*one, pixels())))
         return {.image = *drawn, .pending = false};
-    return {.image = m_last.value(id), .pending = m_shown && m_canDraw.value_or(true) && !one->bodies.isEmpty()};
+    return {.image = m_last.value(id), .pending = m_shown && m_canDraw.value_or(true) && drawable(*one)};
 }
 
 QPixmap StepPictures::draw(const QString &id, const QSize &size, qreal ratio) {
     const auto *one = step(id);
-    if (!one || one->bodies.isEmpty())
+    if (!one || !drawable(*one))
         return {};
     const QSize pixels(qRound(size.width() * ratio), qRound(size.height() * ratio));
     const auto key = cacheKey(*one, pixels);
@@ -304,7 +366,7 @@ void StepPictures::drawNext() {
     const auto size = pixels();
     const StepShape *next = nullptr;
     const auto isMissing = [&](const StepShape *one) {
-        return one && one->state != u"not_built" && !one->bodies.isEmpty() && !m_cache.contains(cacheKey(*one, size));
+        return one && drawable(*one) && !m_cache.contains(cacheKey(*one, size));
     };
     for (const auto &id : m_first)
         if (const auto *one = step(id); isMissing(one)) {
@@ -324,9 +386,9 @@ void StepPictures::drawNext() {
     m_cache.insert(key, new QPixmap(QPixmap::fromImage(*image)));
     ++m_drawn;
     m_order << id;
-    QStringList same; // a sketch shows what the step before it shows, and takes its picture
+    QStringList same; // steps whose picture is the same one
     for (const auto &one : std::as_const(m_shapes.steps))
-        if (one.state != u"not_built" && !one.bodies.isEmpty() && cacheKey(one, size) == key)
+        if (drawable(one) && cacheKey(one, size) == key)
             same << one.id;
     for (const auto &one : std::as_const(same)) {
         m_last.remove(one);
