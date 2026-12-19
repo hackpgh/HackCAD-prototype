@@ -388,7 +388,10 @@ TEST(projection, another_part_and_the_view) {
     run(commands::extrude("part-1", 40, 20, 10));
     run(commands::part("Lid"));
     run(commands::extrude("part-2", 60, 30, 5));
+    // The sketch names a face of the block: wait for the rebuild, or the command is refused as busy (A-API-1 K5).
+    ASSERT_EQ(hc_wait_rebuild(context.get(), 60000), HC_OK) << hc_last_error();
     run(add_sketch(top_of("extrude-1")));
+    ASSERT_EQ(hc_wait_rebuild(context.get(), 60000), HC_OK) << hc_last_error();
     std::size_t edges = 0, faces = 0;
     for (int i = 1; i <= 12; ++i) {
         const auto is = view("sketch_projection", R"({"feature":"sketch-1","body":"extrude-2","edge":)" + std::to_string(i) + "}");

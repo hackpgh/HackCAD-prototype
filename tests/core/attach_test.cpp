@@ -416,8 +416,12 @@ TEST(sketch_views, give_the_plane_and_the_offers) {
     const hc_start start{"print3d", nullptr, "box", nullptr, 0};
     ASSERT_EQ(hc_new_project(context.get(), nullptr, &start), HC_OK) << hc_last_error();
     for (const auto &command : {commands::part("Box"), commands::extrude("part-1", 533, 51, 400),
-                                add_sketch("part-1", on_face("extrude-1", "line-2/side"), four_lines())})
+                                add_sketch("part-1", on_face("extrude-1", "line-2/side"), four_lines())}) {
+        // A sketch on a face of the block waits for the rebuild only briefly and is then refused as busy (A-API-1 K5).
+        ASSERT_EQ(hc_wait_rebuild(context.get(), 60000), HC_OK) << hc_last_error();
         ASSERT_EQ(hc_execute(context.get(), command.c_str(), nullptr), HC_OK) << hc_last_error();
+    }
+    ASSERT_EQ(hc_wait_rebuild(context.get(), 60000), HC_OK) << hc_last_error();
     const auto read = [&](const std::string &view, const std::string &args) {
         const char *text = nullptr;
         EXPECT_EQ(hc_query(context.get(), view.c_str(), args.c_str(), &text), HC_OK) << hc_last_error();

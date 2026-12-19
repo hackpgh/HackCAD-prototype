@@ -195,6 +195,8 @@ TEST(hole, thread_shown_only) {
     ASSERT_EQ(hc_new(context.get()), HC_OK) << hc_last_error();
     ASSERT_EQ(hc_execute(context.get(), commands::part("Box").c_str(), nullptr), HC_OK) << hc_last_error();
     ASSERT_EQ(hc_execute(context.get(), commands::extrude("part-1", 80, 40, 20).c_str(), nullptr), HC_OK) << hc_last_error();
+    // The hole names a face of the block: wait for its rebuild, or the command is refused as busy (A-API-1 K5).
+    ASSERT_EQ(hc_wait_rebuild(context.get(), 60000), HC_OK) << hc_last_error();
     ASSERT_EQ(hc_execute(context.get(),
                          commands::make("add_hole", R"({"part":"part-1","face":)" + TOP +
                                                         R"(,"kind":"tapped","size":"M5","depth":10,"positions":[{"x":40,"y":20}]})")
