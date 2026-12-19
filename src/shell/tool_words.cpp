@@ -22,7 +22,8 @@ constexpr auto NOTHING = ToolRegister::Nothing;
 constexpr auto FLAT = ToolRegister::FlatFace;
 constexpr auto FACE = ToolRegister::Face;
 constexpr auto EDGE = ToolRegister::Edge;
-constexpr auto ANYTHING = NOTHING | FACE | EDGE | ToolRegister::Vertex | ToolRegister::Body; ///< It starts whatever is selected.
+constexpr auto SKETCH = ToolRegister::Sketch; ///< The tools that turn a sketch into a part take a finished one (#249).
+constexpr auto ANYTHING = NOTHING | FACE | EDGE | ToolRegister::Vertex | ToolRegister::Body | SKETCH; ///< It starts whatever is selected.
 
 // The other names are searched for and never shown. A translation may have more or fewer of them.
 const Entry ENTRIES[] = {
@@ -31,17 +32,17 @@ const Entry ENTRIES[] = {
      QT_TRANSLATE_NOOP("ToolWords", "draw, 2D, profile, outline"), Qt::Key_S, "tool-sketch", ANYTHING}, // a selection it cannot use is dropped (R-SKT-051 C1)
     {"extrude", QT_TRANSLATE_NOOP("ToolWords", "Give a sketch or a flat face a height"),
      QT_TRANSLATE_NOOP("ToolWords", "Give a sketch height"),
-     QT_TRANSLATE_NOOP("ToolWords", "push, pull, push-pull, pad, boss, thicken, raise"), Qt::Key_E, "tool-extrude", NOTHING | FLAT, {},
+     QT_TRANSLATE_NOOP("ToolWords", "push, pull, push-pull, pad, boss, thicken, raise"), Qt::Key_E, "tool-extrude", NOTHING | FLAT | SKETCH, {},
      QT_TRANSLATE_NOOP("ToolWords", "Push-pull")},
     {"revolve", QT_TRANSLATE_NOOP("ToolWords", "Turn a sketch around an axis"),
      QT_TRANSLATE_NOOP("ToolWords", "Spin a sketch around"),
-     QT_TRANSLATE_NOOP("ToolWords", "lathe, turn, rotate, spin"), Qt::Key_R, "tool-revolve"},
+     QT_TRANSLATE_NOOP("ToolWords", "lathe, turn, rotate, spin"), Qt::Key_R, "tool-revolve", NOTHING | ToolRegister::Body | SKETCH},
     {"sweep", QT_TRANSLATE_NOOP("ToolWords", "Move a sketch along a path, as a pipe or a handle"),
      QT_TRANSLATE_NOOP("ToolWords", "Move a sketch along curves"),
-     QT_TRANSLATE_NOOP("ToolWords", "pipe, tube, path, rail, handle, wire"), 0, "tool-sweep"},
+     QT_TRANSLATE_NOOP("ToolWords", "pipe, tube, path, rail, handle, wire"), 0, "tool-sweep", NOTHING | ToolRegister::Body | SKETCH},
     {"loft", QT_TRANSLATE_NOOP("ToolWords", "Blend from one sketch to the next, as a funnel or a spout"),
      QT_TRANSLATE_NOOP("ToolWords", "Blend between sketches"),
-     QT_TRANSLATE_NOOP("ToolWords", "blend, transition, funnel, spout, morph"), 0, "tool-loft"},
+     QT_TRANSLATE_NOOP("ToolWords", "blend, transition, funnel, spout, morph"), 0, "tool-loft", NOTHING | ToolRegister::Body | SKETCH},
     {"hole", QT_TRANSLATE_NOOP("ToolWords", "Drill a hole into a flat face"),
      QT_TRANSLATE_NOOP("ToolWords", "Drill a hole"),
      QT_TRANSLATE_NOOP("ToolWords", "drill, bore, countersink, screw hole"), Qt::Key_H, "tool-hole", NOTHING | FLAT, FLAT},

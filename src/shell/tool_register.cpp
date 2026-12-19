@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <string>
 #include <utility>
 
 namespace {
@@ -22,9 +23,20 @@ QString askFor(ToolRegister::Uses uses) {
         return ToolRegister::tr("Select a round face first");
     if (uses & ToolRegister::Body)
         return ToolRegister::tr("Select a body first");
+    if (uses & ToolRegister::Sketch)
+        return ToolRegister::tr("Select a sketch first");
     if (uses & ToolRegister::Vertex)
         return ToolRegister::tr("Select a corner first");
     return ToolRegister::tr("Click beside the model first, so that nothing is selected");
+}
+
+/** Whether the item of a body in the selection is a sketch: the selection holds a sketch as a body with its ID (R-SKT-047 C1). */
+bool isSketch(const Project &project, const std::string &id) {
+    return std::ranges::any_of(project.parts(), [&](const Project::Part &part) {
+        return std::ranges::any_of(part.features, [&](const Project::Feature &feature) {
+            return feature.type == QLatin1String("sketch") && feature.id.toStdString() == id;
+        });
+    });
 }
 
 } // namespace
@@ -42,7 +54,7 @@ ToolRegister::ToolRegister(Project &project, const ProjectTypes &types, Selectio
             }
             case render::Kind::edge: selected |= Edge; break;
             case render::Kind::vertex: selected |= Vertex; break;
-            case render::Kind::body: selected |= Body; break;
+            case render::Kind::body: selected |= isSketch(m_project, item.body) ? Sketch : Body; break; // R-SKT-047 C1
             }
         }
         m_selected = selected ? selected : Uses(Nothing);

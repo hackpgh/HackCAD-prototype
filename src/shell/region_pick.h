@@ -52,5 +52,10 @@ std::optional<RegionHit> visibleRegionAt(const Viewport &viewport, const std::ve
  */
 std::optional<CurveHit> curveAt(const Viewport &viewport, const std::vector<SketchState> &sketches, const QPointF &at, double reach,
                                 const QString &only = {});
+/**
+ * The regions of a sketch that make a part when all are extruded: those inside an even number of the others' outer outlines, so that
+ * a plate with holes is picked without the discs that fill them, and an island in a hole is picked again (#249).
+ */
+QStringList materialRegions(const SketchState &sketch);
 /** The construction lines of a sketch: lines, not arcs or circles. */
 QStringList constructionLines(const SketchState &sketch);

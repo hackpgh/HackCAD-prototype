@@ -83,10 +83,28 @@ void ExtrudeMode::begin() {
     m_part.clear();
     m_asked.clear();
     readSketches();
+    pickSelectedSketch();
     m_panel->show();
     show();
-    if (std::ranges::any_of(m_selection.items(), isFace))
+    if (!m_regions.isEmpty() || std::ranges::any_of(m_selection.items(), isFace))
         m_panel->enter();
+}
+
+/** With a finished sketch selected, starts on the regions of the first one that has some, as a part (#249). */
+void ExtrudeMode::pickSelectedSketch() {
+    for (const auto &item : m_selection.items()) {
+        if (item.kind != render::Kind::body)
+            continue;
+        const auto found = std::ranges::find(m_sketches, QString::fromStdString(item.body), &SketchState::id);
+        if (found == m_sketches.end())
+            continue;
+        if (auto regions = materialRegions(*found); !regions.isEmpty()) {
+            m_sketch = found->id;
+            m_part = found->part;
+            m_regions = std::move(regions);
+            return;
+        }
+    }
 }
 
 void ExtrudeMode::forget() {

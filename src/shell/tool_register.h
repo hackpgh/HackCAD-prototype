@@ -37,6 +37,7 @@ public:
         Edge = 8,
         Vertex = 16,
         Body = 32,
+        Sketch = 64, ///< A finished sketch, selected in the tree, the Sketches tab or the view (R-SKT-047).
         Face = FlatFace | RoundFace,
     };
     Q_DECLARE_FLAGS(Uses, Use)

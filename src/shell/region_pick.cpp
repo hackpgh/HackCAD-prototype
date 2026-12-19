@@ -39,6 +39,52 @@ bool isInRegion(const SketchState::Region &region, const render::Vec2 &point) {
     return std::none_of(region.outlines.begin() + 1, region.outlines.end(), [&](const auto &hole) { return isInside(hole, point); });
 }
 
+namespace {
+
+/** A point inside a region, not on its outlines: the middle of its outer outline, else one just inside an edge of it. */
+std::optional<render::Vec2> pointIn(const SketchState::Region &region) {
+    if (region.outlines.empty() || region.outlines[0].size() < 3)
+        return std::nullopt;
+    const auto &outer = region.outlines[0];
+    render::Vec2 middle{0, 0};
+    for (const auto &point : outer)
+        middle = middle + point;
+    middle = middle * (1.0 / double(outer.size()));
+    if (isInRegion(region, middle))
+        return middle;
+    for (std::size_t i = 0; i < outer.size(); ++i) {
+        const auto &a = outer[i];
+        const auto &b = outer[(i + 1) % outer.size()];
+        const auto along = b - a;
+        const double size = std::hypot(along.x, along.y);
+        if (size <= 0)
+            continue;
+        const render::Vec2 across{-along.y / size, along.x / size};
+        const auto mid = (a + b) * 0.5;
+        for (const double side : {1e-3 * size, -1e-3 * size})
+            if (const auto point = mid + across * side; isInRegion(region, point))
+                return point;
+    }
+    return std::nullopt;
+}
+
+} // namespace
+
+QStringList materialRegions(const SketchState &sketch) {
+    QStringList names;
+    for (const auto &region : sketch.regions) {
+        const auto point = pointIn(region);
+        if (!point)
+            continue;
+        const auto around = std::ranges::count_if(sketch.regions, [&](const SketchState::Region &other) {
+            return &other != &region && !other.outlines.empty() && isInside(other.outlines[0], *point);
+        });
+        if (around % 2 == 0)
+            names << region.name;
+    }
+    return names;
+}
+
 void addOutlines(render::Drawing &drawing, const SketchState::Region &region) {
     for (auto line : region.outlines) {
         line.push_back(line.front());

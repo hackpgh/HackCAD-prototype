@@ -78,6 +78,7 @@ private:
     QString saying(const QString &name) const override;
     bool readFields() override;
     std::optional<Command> command(QString *why) const override;
+    void pickSelectedSketch();
     void placeArrow();
     double arrowDistance() const;
     void drag(const QPointF &at);
