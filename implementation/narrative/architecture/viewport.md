@@ -142,18 +142,22 @@ view. Pan, zoom and "Zoom to fit" keep a tilt; a standard view ends it.
 
 | Input | Does |
 |---|---|
-| Wheel or two fingers | Zooms at the pointer, 1.2 times per notch |
+| Wheel up or down, or two fingers that begin up or down | Zooms at the pointer, 1.2 times per notch |
+| Wheel sideways (a tilt wheel, or Shift + wheel on macOS), or two fingers that begin sideways | Pans; a wheel notch moves the picture by a tenth of the view's width, two fingers carry the point under the pointer along in both directions |
 | With Option (Alt) | Orbits; a wheel notch turns 15° about the vertical |
 | With Control | Pans; a wheel notch moves the picture by a tenth of the view's height |
 | Pinch | Zooms at the pointer |
 | Option (Alt) and left drag | The same as the middle button, with Shift too |
 
-`scrollMove()` and `middleDragMove()` choose the move. On a Mac Qt calls the Control key `MetaModifier`, because Command is `ControlModifier`.
+`scrollMove()`, `plainScrollMove()` and `middleDragMove()` choose the move. On a Mac Qt calls the Control key `MetaModifier`, because Command is `ControlModifier`.
 
 - **One gesture, one move.** `wheelEvent()` chooses when the fingers begin and keeps the move, and the point it turns around, until the momentum
   has run out. Qt may report an end before the momentum, so an event after an end starts a new gesture only when it is not momentum.
-- **Either axis.** macOS turns the wheel sideways while Shift is held, Windows and Linux while Alt is held. A wheel takes the axis that moved.
-  Two fingers zoom by their vertical movement only, so a slanted drag does not zoom by accident.
+- **Up or sideways.** With no key held, `m_scrollPlain` says the move is still open: the first event that moves chooses with
+  `plainScrollMove()`, zoom when it is more up or down than sideways, pan otherwise (a tie pans). Two fingers keep that choice to the end of
+  their momentum, so a zoom that drifts sideways does not pan, and a pan follows the fingers up and down too. A wheel chooses again at every notch.
+- **Either axis.** macOS turns the wheel sideways while Shift is held, Windows and Linux while Alt is held. With Alt a wheel turns by the axis
+  that moved; with no key a sideways notch pans, which is what Shift + wheel does on macOS. A zoom follows the vertical movement only.
 - **Left button.** A press is a click until the pointer has moved the drag distance. `m_clickBecomes`, set at the press, says what it is then: a
   selection box, or with Option (Alt) an orbit or a pan. `startDrag()` is the one place where any of them begins.
 - **Alt and the menu bar.** `QMenuBar` takes the keyboard when Alt is released, unless the mouse was used meanwhile, and a wheel does not count.
