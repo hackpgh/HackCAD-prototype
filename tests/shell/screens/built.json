@@ -524,7 +524,12 @@
   "SCR-MODEL-13": {
     "E1": {},
     "E2": {
-      "state": "revolve"
+      "state": "revolve",
+      "except": {
+        "Sketch x": "an example; the axis is named by what was clicked (viewport_shape_test theSketchAxesAreAxes)",
+        "Y": "an example; the axis is named by what was clicked (viewport_shape_test theOriginLinesAreAxes)",
+        "Click a line or an axis": "while no axis is picked; this state has Line 5 (viewport_shape_test)"
+      }
     },
     "E3": {
       "state": "revolve"
