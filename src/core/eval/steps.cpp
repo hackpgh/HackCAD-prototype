@@ -9,6 +9,7 @@
 #include "core/eval/model_patterns.h"
 #include "core/eval/model_rounds.h"
 #include "core/eval/model_shapes.h"
+#include "core/eval/model_shells.h"
 #include "core/eval/model_steps.h"
 
 #include <exception>
@@ -84,6 +85,22 @@ const Registry &registry() {
           .place = &onto_body,
           .read = &model_rounds::read_rounds,
           .either_way = {}}},
+        {"shell",
+         {.version = 1,
+          .evaluate = &model_shells::shell,
+          .sizes = {"wall", "gap", "liner"},
+          .place = &onto_body,
+          .read = &model_shells::read_shell,
+          .either_way = {},
+          .numbers = {"ribs"}}},
+        {"draft",
+         {.version = 1,
+          .evaluate = &model_shells::draft,
+          .sizes = {},
+          .place = &onto_body,
+          .read = &model_shells::read_draft,
+          .either_way = {},
+          .numbers = {"angle"}}},
         {"pattern",
          {.version = 1,
           .evaluate = &model_patterns::pattern,

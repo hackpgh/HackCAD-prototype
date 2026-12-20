@@ -84,8 +84,8 @@ protected:
     void drawGhost(render::View &view, const ViewColours &colours) const;
     /** The ghost of the step. */
     const PreviewGhost &ghost() const { return *m_preview; }
-    /** The name of a flat face as the commands take it, `{feature, path}`; nothing, with `why`, when it is not flat or has no name. */
-    std::optional<QJsonObject> faceName(const render::Item &face, QString *why) const;
+    /** The name of a face as the commands take it, `{feature, path}`; nothing, with `why`, when it has no name, or is not flat and `flat`. */
+    std::optional<QJsonObject> faceName(const render::Item &face, QString *why, bool flat = true) const;
     /** The step was added and built, just before the tool ends: what a tool still has to send about it. */
     virtual void added(const QString &step) { static_cast<void>(step); }
     /** Says that this tool opens steps of the type again, with editStep(), from the timeline or a face (StepEdit). */

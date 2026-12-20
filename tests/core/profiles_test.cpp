@@ -91,7 +91,7 @@ TEST(profiles, the_four_built_in_types) {
         {"woodworking", "Woodworking", Units::inch_fractions, {"Lumber", "Sheet goods", "Hardware"}, {"PDF", "CSV", "DXF"},
          {"cut_from_stock", "joinery", "arrange", "exploded_view"}},
         {"print3d", "3D print", Units::mm, {"Printer profiles", "Hardware"}, {"STL", "3MF"},
-         {"split", "shell", "fits", "colour", "orient"}},
+         {"split", "shell", "draft", "fits", "colour", "orient"}},
         {"electronics", "Electronics", Units::mm, {"Boards", "Controls", "Power", "Motion"}, {"G-code", "STL"},
          {"board", "place_part", "route", "enclosure"}},
         {"machining", "Machining", Units::inch_decimals, {"Metal stock", "Profiles", "Motion", "Hardware"}, {"PDF", "DXF", "STEP"},
@@ -154,7 +154,7 @@ TEST(profiles, common_tools_and_the_own_tools_of_each_type) {
         std::vector<std::string> own;
     } table[] = {
         {"woodworking", {"cut_from_stock", "joinery", "arrange", "exploded_view", "text"}},
-        {"print3d", {"split", "shell", "fits", "colour", "orient", "text"}},
+        {"print3d", {"split", "shell", "draft", "fits", "colour", "orient", "text"}},
         {"electronics", {"board", "place_part", "route", "enclosure", "design_check"}},
         {"machining", {"hole_wizard", "thread", "pocket", "chamfer", "tolerance"}},
     };

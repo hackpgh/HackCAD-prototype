@@ -11,6 +11,7 @@
       "oneOf": [
         { "$ref": "#/$defs/command:add_chamfer" },
         { "$ref": "#/$defs/command:add_combine" },
+        { "$ref": "#/$defs/command:add_draft" },
         { "$ref": "#/$defs/command:add_extrude" },
         { "$ref": "#/$defs/command:add_fillet" },
         { "$ref": "#/$defs/command:add_hole" },
@@ -23,6 +24,7 @@
         { "$ref": "#/$defs/command:add_push_pull" },
         { "$ref": "#/$defs/command:add_revolve" },
         { "$ref": "#/$defs/command:add_rule" },
+        { "$ref": "#/$defs/command:add_shell" },
         { "$ref": "#/$defs/command:add_sketch" },
         { "$ref": "#/$defs/command:add_sweep" },
         { "$ref": "#/$defs/command:arrange_parameters" },
@@ -37,6 +39,7 @@
         { "$ref": "#/$defs/command:draw_shape" },
         { "$ref": "#/$defs/command:edit_chamfer" },
         { "$ref": "#/$defs/command:edit_combine" },
+        { "$ref": "#/$defs/command:edit_draft" },
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:edit_fillet" },
         { "$ref": "#/$defs/command:edit_hole" },
@@ -47,6 +50,7 @@
         { "$ref": "#/$defs/command:edit_pattern" },
         { "$ref": "#/$defs/command:edit_push_pull" },
         { "$ref": "#/$defs/command:edit_revolve" },
+        { "$ref": "#/$defs/command:edit_shell" },
         { "$ref": "#/$defs/command:edit_sketch" },
         { "$ref": "#/$defs/command:edit_sweep" },
         { "$ref": "#/$defs/command:hide_rules" },
@@ -152,6 +156,7 @@
             "operation": { "description": "New body (the default), or what it does to `body` (C5).", "enum": ["new_body", "join", "cut", "intersect"] },
             "body": { "description": "The body it joins, cuts or intersects; by default the one the sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
             "toFace": { "description": "Ends in this flat face, wherever it moves; `distance` is then the last length it had (C6).", "$ref": "#/$defs/face_name" },
+            "extent": { "description": "Through all layers: a cut as deep as wall, gap and liner of the last shell of two layers on `body`, which `distance` then follows (R-FEAT-014 C4).", "enum": ["layers"] },
             "create": { "$ref": "#/$defs/create" }
           }
         }
@@ -236,6 +241,98 @@
             "groups": { "description": "The groups of edges, each with its letter, its edges and its size or the group it takes them from (R-FEAT-010 C1, C3, C6). An edge is in one group only.", "type": "array", "items": { "$ref": "#/$defs/edge_group" } },
             "chain": { "description": "Tangent chain: whether a picked edge stands for all edges that go on from it smoothly, after every rebuild too (C4). On when not given.", "type": "boolean" },
             "type": { "description": "Equal distance (the default), two distances, or a distance and an angle (R-FEAT-011 C1).", "enum": ["equal", "two", "angle"] },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_shell": {
+      "description": "Adds a shell that hollows a body to a wall (R-FEAT-013), or makes a wall, a gap and a liner (R-FEAT-014). Its ID is shell-1, shell-2 and so on. A wall that does not fit is reported when it is computed (wall_too_thick, with the largest that fits), as are layers that do not fit (layers_do_not_fit).",
+      "properties": {
+        "type": { "const": "add_shell" },
+        "args": {
+          "type": "object",
+          "required": ["part", "wall"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "body": { "description": "The body it hollows; by default the body of the open faces.", "$ref": "#/$defs/id" },
+            "faces": { "description": "The faces it leaves open; none for a closed hollow space (R-FEAT-013 C1, C2).", "type": "array", "items": { "$ref": "#/$defs/face_name" } },
+            "wall": { "description": "The wall, at right angles to each face (C1); of two layers the outer wall.", "$ref": "#/$defs/length_or_formula" },
+            "side": { "description": "Inwards (the default) or outwards from the faces (C1).", "enum": ["inside", "outside"] },
+            "layers": { "description": "1 (the default), or 2: a wall, a gap and a liner (R-FEAT-014 C1), only inwards.", "enum": [1, 2] },
+            "gap": { "description": "Of two layers: the gap between wall and liner.", "$ref": "#/$defs/length_or_formula" },
+            "liner": { "description": "Of two layers: the liner, and the thickness of the ribs.", "$ref": "#/$defs/length_or_formula" },
+            "ribs": { "description": "Of two layers: the ribs that join wall and liner, from 0 to 12, under the face opposite the opening (C2, C3); none leaves two solids.", "$ref": "#/$defs/pattern_count" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_shell": {
+      "description": "Changes the settings of a shell that are given and keeps the others; `faces` replaces all open faces.",
+      "properties": {
+        "type": { "const": "edit_shell" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "body": { "description": "The body it hollows; by default the body of the open faces.", "$ref": "#/$defs/id" },
+            "faces": { "description": "The faces it leaves open; none for a closed hollow space (R-FEAT-013 C1, C2).", "type": "array", "items": { "$ref": "#/$defs/face_name" } },
+            "wall": { "description": "The wall, at right angles to each face (C1); of two layers the outer wall.", "$ref": "#/$defs/length_or_formula" },
+            "side": { "description": "Inwards (the default) or outwards from the faces (C1).", "enum": ["inside", "outside"] },
+            "layers": { "description": "1 (the default), or 2: a wall, a gap and a liner (R-FEAT-014 C1), only inwards.", "enum": [1, 2] },
+            "gap": { "description": "Of two layers: the gap between wall and liner.", "$ref": "#/$defs/length_or_formula" },
+            "liner": { "description": "Of two layers: the liner, and the thickness of the ribs.", "$ref": "#/$defs/length_or_formula" },
+            "ribs": { "description": "Of two layers: the ribs that join wall and liner, from 0 to 12, under the face opposite the opening (C2, C3); none leaves two solids.", "$ref": "#/$defs/pattern_count" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_draft": {
+      "description": "Adds a draft that leans faces of one body by an angle against the pull direction, about their line in the neutral plane (R-FEAT-015). Its ID is draft-1, draft-2 and so on. A face that cannot lean is reported when it is computed (cannot_draft), each by name.",
+      "properties": {
+        "type": { "const": "add_draft" },
+        "args": {
+          "type": "object",
+          "required": ["part", "faces", "angle"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "faces": { "description": "The faces that lean (R-FEAT-015 C1).", "type": "array", "items": { "$ref": "#/$defs/face_name" } },
+            "angle": { "description": "Degrees, more than 0 and at most 45, or a formula (C1).", "type": ["number", "string"], "minLength": 1 },
+            "pull": { "description": "A flat face: the pull direction goes into the body from it, and its plane is the neutral plane (C2).", "$ref": "#/$defs/face_name" },
+            "plane": { "description": "In place of `pull`: an origin plane, whose normal is the pull direction.", "enum": ["top", "front", "right"] },
+            "offset": { "description": "Of `plane`: how far it is moved along its normal, in mm.", "type": "number" },
+            "neutral": { "description": "A flat face whose plane the faces lean about, in place of that of `pull` (C2).", "$ref": "#/$defs/face_name" },
+            "flip": { "description": "The pull direction turned: the body gets larger the way it pointed (C3).", "type": "boolean" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_draft": {
+      "description": "Changes the settings of a draft that are given and keeps the others; `faces` replaces all faces.",
+      "properties": {
+        "type": { "const": "edit_draft" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "faces": { "description": "The faces that lean (R-FEAT-015 C1).", "type": "array", "items": { "$ref": "#/$defs/face_name" } },
+            "angle": { "description": "Degrees, more than 0 and at most 45, or a formula (C1).", "type": ["number", "string"], "minLength": 1 },
+            "pull": { "description": "A flat face: the pull direction goes into the body from it, and its plane is the neutral plane (C2).", "$ref": "#/$defs/face_name" },
+            "plane": { "description": "In place of `pull`: an origin plane, whose normal is the pull direction.", "enum": ["top", "front", "right"] },
+            "offset": { "description": "Of `plane`: how far it is moved along its normal, in mm.", "type": "number" },
+            "neutral": { "description": "A flat face whose plane the faces lean about, in place of that of `pull` (C2).", "$ref": "#/$defs/face_name" },
+            "flip": { "description": "The pull direction turned: the body gets larger the way it pointed (C3).", "type": "boolean" },
             "create": { "$ref": "#/$defs/create" }
           }
         }
@@ -1013,6 +1110,7 @@
             "operation": { "description": "New body (the default), or what it does to `body` (C5).", "enum": ["new_body", "join", "cut", "intersect"] },
             "body": { "description": "The body it joins, cuts or intersects; by default the one the sketch lies on, else the last of the part.", "$ref": "#/$defs/id" },
             "toFace": { "description": "Ends in this flat face, wherever it moves; `distance` is then the last length it had (C6).", "$ref": "#/$defs/face_name" },
+            "extent": { "description": "Through all layers: a cut as deep as wall, gap and liner of the last shell of two layers on `body`, which `distance` then follows (R-FEAT-014 C4).", "enum": ["layers"] },
             "create": { "$ref": "#/$defs/create" }
           }
         }
@@ -1444,6 +1542,7 @@
         "check": { "description": "Of a step that can be built but is worth a look: what to look at, as a hole that breaks through the other side.", "type": "string" },
         "reason": { "type": "string" },
         "advice": { "type": "string" },
+        "element": { "description": "Of a step that failed at one face or edge of the body before it: its number in the mesh, from 1, as the thinnest place of a wall or a face that cannot lean.", "type": "integer", "minimum": 1 },
         "evaluated": { "description": "Steps that were computed for it; the others came from the cache.", "type": "integer", "minimum": 0 },
         "milliseconds": { "description": "From the request to the end.", "type": "integer", "minimum": 0 }
       }

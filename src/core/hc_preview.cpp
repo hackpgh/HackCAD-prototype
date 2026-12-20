@@ -41,6 +41,8 @@ json::Value describe(const eval::Ghost &ghost) {
     if (ghost.failure) {
         result.emplace("reason", json::Value{ghost.failure->reason});
         result.emplace("advice", json::Value{eval::advice(*ghost.failure)});
+        if (ghost.failure->part != 0) // SCR-MODEL-07 S2, S3: the tool marks it
+            result.emplace("element", number(ghost.failure->part));
     }
     return {std::move(result)};
 }

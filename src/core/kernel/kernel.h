@@ -50,6 +50,9 @@ enum class Error {
     bodies_do_not_touch,  ///< Bodies that are to be joined do not touch.
     touches_on_edge_only, ///< Bodies that are to be joined touch only along an edge or at a point.
     nothing_left,         ///< A cut or an intersection of bodies leaves nothing.
+    wall_too_thick,       ///< A shell wall does not fit the body; Failure::value is the largest that does, Failure::part the face.
+    layers_do_not_fit,    ///< Wall, gap and liner of a shell need more room than the body has; Failure::value is their sum.
+    cannot_draft,         ///< A face cannot lean at the draft angle; Failure::part is the face.
     kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
 };
 

@@ -216,6 +216,20 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MODEL-07": {
+    "title": "Shell and Draft",
+    "clauses": {
+      "E1": "Wall | value | accepts =name.",
+      "E2": "Faces to open | picked faces | \"1 face\".",
+      "E3": "Side | Inside or Outside | Inside by default.",
+      "E4": "Layers | 1, or \"2: outer + liner\" | 2 adds Gap, Liner and Ribs (number).",
+      "E5": "Section preview | drawing in the panel of the body cut through its middle, seen from the front | shows the wall, the gap and the liner with their sizes; the 3D view is not changed.",
+      "E6": "Draft faces | picked faces | Draft only.",
+      "E7": "Angle | value, default 2° | Draft only.",
+      "E8": "Pull direction | arrow on a picked face or plane | Draft only; click it to turn it round."
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-08": {
     "title": "Hole",
     "clauses": {

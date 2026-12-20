@@ -696,5 +696,26 @@
         "Extrude 1 › Fillet 2 › Shell 1": "an example: one chip per step built on the sketch; viewport_used_by_test checks them"
       }
     }
+  },
+  "SCR-MODEL-07": {
+    "E1": {},
+    "E2": {},
+    "E3": {
+      "words": [
+        "Inside",
+        "Outside"
+      ]
+    },
+    "E4": {},
+    "E5": {},
+    "E6": {
+      "state": "draft"
+    },
+    "E7": {
+      "state": "draft"
+    },
+    "E8": {
+      "state": "draft"
+    }
   }
 }

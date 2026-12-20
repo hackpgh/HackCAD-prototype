@@ -199,3 +199,17 @@ TEST(preview, a_thread_that_cannot_start_is_announced_with_its_failure) {
     ASSERT_TRUE(ghost->failure);
     EXPECT_FALSE(previewer.take());
 }
+
+// SCR-MODEL-07 S2: a wall that does not fit names the face of the thinnest place, so that the tool can mark it.
+TEST(preview, a_wall_too_thick_names_the_thinnest_place) {
+    hc_context *context = tower_of(1);
+    const auto ghost = preview_of(context, commands::make("add_shell", R"({"part":"part-1","body":"extrude-1","wall":6})"));
+    ASSERT_TRUE(ghost);
+    EXPECT_EQ(*ghost->member("state")->as<std::string>(), "failed") << json::write(*ghost);
+    ASSERT_NE(ghost->member("element"), nullptr) << json::write(*ghost);
+    EXPECT_GE(*ghost->member("element")->as<double>(), 1.0);
+    const auto fits = preview_of(context, commands::make("add_shell", R"({"part":"part-1","body":"extrude-1","wall":2})"));
+    ASSERT_TRUE(fits);
+    EXPECT_EQ(fits->member("element"), nullptr);
+    hc_destroy(context);
+}

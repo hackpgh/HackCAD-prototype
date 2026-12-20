@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -41,6 +42,7 @@ void PreviewGhost::request(const QString &type, const QJsonObject &args) {
     m_failed = true;
     m_reason = m_project.problem();
     m_check.clear();
+    m_element = 0;
     emit changed();
 }
 
@@ -48,6 +50,7 @@ void PreviewGhost::clear() {
     m_project.cancelPreview();
     m_asked = m_shown = 0;
     m_failed = m_removes = false;
+    m_element = 0;
     m_reason.clear();
     m_check.clear();
     m_body.reset();
@@ -68,6 +71,7 @@ void PreviewGhost::take(quint64 number) {
     if (m_failed && m_reason.isEmpty())
         m_reason = tr("This step cannot be built.");
     m_check = m_failed ? QString() : preview->result[QLatin1String("check")].toString();
+    m_element = m_failed ? std::uint32_t(preview->result[QLatin1String("element")].toInteger()) : 0;
     if (!m_failed) {
         m_removes = preview->result[QLatin1String("removes")].toBool();
         show(preview->mesh ? std::make_shared<const render::Body>(*preview->mesh) : nullptr);

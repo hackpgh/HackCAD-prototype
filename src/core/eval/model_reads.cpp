@@ -8,6 +8,7 @@
 
 #include "core/attach/attachment.h"
 #include "core/attach/body.h"
+#include "core/eval/model_shells.h"
 #include "core/naming/names.h"
 #include "core/sketch/regions.h"
 #include "core/sketch/sketch.h"
@@ -274,6 +275,12 @@ void read_extrude(Step &step, const core::Feature &feature, const core::Model &m
     take_plane(step, model, plan, *drawing);
     if (step.references["operation"] != "new_body")
         take_body(step, params, plan, part);
+    if (const auto *extent = text_of(params, "extent"); extent && *extent == "layers") { // R-FEAT-014 C4
+        const auto depth = step.references["operation"] == "cut" ? model_shells::through_layers(plan, step.references["body"]) : std::nullopt;
+        if (!depth)
+            return refuse(step, kernel::Error::bad_input, "Through all layers cuts a body with a shell of two layers.");
+        step.values["distance"] = *depth;
+    }
     if (const auto to = params.find("toFace"); to != params.end()) {
         const auto face = core::attach::part_name_from(&to->second);
         if (!face)

@@ -11,6 +11,7 @@
 #include <QObject>
 #include <QString>
 
+#include <cstdint>
 #include <memory>
 
 struct ViewColours;
@@ -42,6 +43,8 @@ public:
     const QString &reason() const { return m_reason; }
     /** Of a ghost that can be built but is worth a look, what to look at, as "Breaks through the other side."; empty otherwise. */
     const QString &check() const { return m_check; }
+    /** Of a red ghost: the face or edge of the body before it where the step failed, as the thinnest place of a wall (SCR-MODEL-07 S2); 0 when it names none. */
+    std::uint32_t failedElement() const { return m_element; }
     /** Whether the ghost is what a cut takes away. */
     bool removes() const { return m_removes; }
     /** The shape of the ghost; null before the first one is ready. */
@@ -61,6 +64,7 @@ private:
     Project &m_project;
     quint64 m_asked = 0, m_shown = 0; ///< The numbers of the last request and of the ghost that is shown; 0 for a refused request.
     bool m_failed = false, m_removes = false;
+    std::uint32_t m_element = 0;
     QString m_reason, m_check;
     std::shared_ptr<const render::Body> m_body, m_edges;
 };

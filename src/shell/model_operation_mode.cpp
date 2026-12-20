@@ -105,13 +105,13 @@ void ModelOperationMode::end() {
     announce();
 }
 
-std::optional<QJsonObject> ModelOperationMode::faceName(const render::Item &face, QString *why) const {
+std::optional<QJsonObject> ModelOperationMode::faceName(const render::Item &face, QString *why, bool flat) const {
     const QJsonObject args{{QStringLiteral("body"), QString::fromStdString(face.body)}, {QStringLiteral("face"), double(face.number)}};
     const auto text = m_project.query(QStringLiteral("face_name"), QJsonDocument(args).toJson(), why);
     if (!text)
         return {};
     const auto answer = QJsonDocument::fromJson(*text).object();
-    if (!answer[QLatin1String("flat")].toBool()) {
+    if (flat && !answer[QLatin1String("flat")].toBool()) {
         *why = tr("This face is not flat. Click a flat one");
         return {};
     }

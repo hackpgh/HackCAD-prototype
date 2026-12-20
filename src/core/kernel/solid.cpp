@@ -75,6 +75,9 @@ const char *kernel::name(Error error) {
     case Error::bodies_do_not_touch: return "bodies_do_not_touch";
     case Error::touches_on_edge_only: return "touches_on_edge_only";
     case Error::nothing_left: return "nothing_left";
+    case Error::wall_too_thick: return "wall_too_thick";
+    case Error::layers_do_not_fit: return "layers_do_not_fit";
+    case Error::cannot_draft: return "cannot_draft";
     case Error::kernel_failure: break;
     }
     return "kernel_failure";

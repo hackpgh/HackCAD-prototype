@@ -233,7 +233,7 @@ TEST(kernel_errors, every_error_has_its_own_name) {
     std::set<std::string> names;
     for (int i = 0; i <= static_cast<int>(Error::kernel_failure); ++i)
         names.insert(name(static_cast<Error>(i)));
-    EXPECT_EQ(names.size(), 27u); // six more for revolve, sweep and loft (#30), three for fillets (#40), four for patterns and bodies (#43)
+    EXPECT_EQ(names.size(), 30u); // six more for revolve, sweep and loft (#30), three for fillets (#40), four for patterns and bodies (#43), three for shells and drafts (#41)
 }
 
 // Create and combine

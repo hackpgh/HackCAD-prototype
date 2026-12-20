@@ -212,6 +212,18 @@ TEST(names, every_step_names_every_face) {
         {"idler_end", {plate(), steps::hole(2, 40, 20, 10, 11, 10), steps::hole(3, 24.5, 4.5, 10, 1.6, 10),
                        steps::hole(4, 55.5, 4.5, 10, 1.6, 10), steps::hole(5, 24.5, 35.5, 10, 1.6, 10),
                        steps::hole(6, 55.5, 35.5, 10, 1.6, 10), steps::picking("idler_end", 7, {})}},
+        // A shell open at the top, and a draft of one side from the top plane (#41); their names are in shell_test and draft_test.
+        {"shell", {plate(), [] {
+             auto hollowed = steps::picking("shell", 2, {steps::face(TOP)});
+             hollowed.values = {{"wall", 2}};
+             return hollowed;
+         }()}},
+        {"draft", {plate(), [] {
+             auto leaned = steps::picking("draft", 2, {steps::face(side(1))});
+             leaned.references = {{"faces", "1"}, {"pull", "top"}};
+             leaned.values = {{"angle", 2}};
+             return leaned;
+         }()}},
         {"push_pull", {plate(), [] {
              auto pushed = steps::picking("push_pull", 2, {steps::face(TOP, naming::Takes::several)});
              pushed.values = {{"distance", 3}};

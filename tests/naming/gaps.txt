@@ -5,6 +5,12 @@ combine: merge
 combine: draw again
 combine: reorder
 combine: suppress
+draft: resize
+draft: divide
+draft: merge
+draft: draw again
+draft: reorder
+draft: suppress
 extrude: draw again
 extrude: reorder
 extrude: suppress
@@ -31,3 +37,9 @@ push_pull: merge
 push_pull: draw again
 push_pull: reorder
 push_pull: suppress
+shell: resize
+shell: divide
+shell: merge
+shell: draw again
+shell: reorder
+shell: suppress
