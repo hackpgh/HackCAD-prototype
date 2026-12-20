@@ -65,6 +65,8 @@ slow step of a project that was closed also delays the first rebuild of the next
 | The views `sketch_face` and `sketch_projection` | `HC_BUSY` at once: they are asked while the pointer moves. The window tries again when the rebuild has ended |
 | Scripts, the command line, tests | `hc_wait_rebuild(context, ms)` waits for the newest job and takes it over; in the window's tests `Project::waitForRebuild` |
 
+The core tests that name a face of a block wait for the rebuild first with `hc_wait_rebuild` (`sketch_views.give_the_plane_and_the_offers`, `hole.thread_shown_only`, `projection.another_part_and_the_view`, #270), or they would get `HC_BUSY`.
+
 No test sleeps. `evals::Gate` holds a step until the test opens it, and `set_probe` counts the steps that are really computed.
 
 ## Steps, keys and the cache
@@ -76,7 +78,7 @@ faces, the body it goes onto and the bodies it `uses`) and where its step goes i
 registry: `plan_of()` works out each of those lengths from its formula into the step's values in mm (when several cannot be, the step tells of the first) and hands the step to
 `place`; `own_body()` makes it a body of its own, `onto_body()` a step after those of the body it names, and the extrude's own place picks one of the two by its operation. The
 keys of the bodies a step uses are part of its key, so a cut is computed again when the tool body changes. A step built from a sketch on a face finds that face on the body as the
-last step before the sketch left it (`Step::after`, `references["sketchAfter"]`): the run keeps every built step's shape and key for that, across bodies, so a second extrude of the
+last step before the sketch left it (`Step::after`, `references["sketchAfter"]`): the run keeps every built step's shape and key for that, across bodies (a shape's step reads it with `left_by()` in `src/core/eval/model_steps.h`), so a second extrude of the
 same sketch lies where the first one does even when the first changed the face, and the key of that shape is part of the step's key (R-SKT-006 C1, #276). `params::size_of()` reads the same `sizes`, so a parameter or an edit in place can give each of them, and
 the extrude's commands take formulas for them (#224). To add a type, write the function and register it with its sizes and its place; neither `plan.cpp` nor `sizes.cpp`
 names a type. `eval_plan.every_type_states_its_sizes_and_where_its_step_goes` fails by the type's name when an entry has no `place`, or when its function reads a setting
@@ -143,7 +145,7 @@ A tool that is being set asks for the shape of the step it would add before it a
 takes the command, applies it to a copy of the document and gives the plan of the part up to that step to `eval::Previewer` (`src/core/eval/preview.h`),
 a thread of its own beside the rebuild. Only the newest request counts: a waiting one is replaced, and what an older one made is dropped. The
 previewer evaluates against the shared cache, so it computes only the new step, and keeps nothing it made (`evaluate()` with `unkept`). The event
-`preview_ready` says that a ghost is ready; `hc_take_preview` hands it over, `hc_cancel_preview` drops it.
+`preview_ready` says that a ghost is ready (also when the previewer's thread cannot start: `request()` calls the listener, and `start_thread()` is a protected seam that a test replaces with one that fails, `preview.a_thread_that_cannot_start_is_announced_with_its_failure`, so that the red ghost shows); `hc_take_preview` hands it over, `hc_cancel_preview` drops it.
 
 `ghost_of()` makes the ghost from the body before and after the step: `kernel::changed_faces()` (`tessellate.cpp`) takes the faces that are new,
 and the faces of the body before that are gone whole (the top of a slab that is cut off); two faces are the same when they share their surface

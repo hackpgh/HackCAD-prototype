@@ -31,6 +31,7 @@ flowchart TD
 | `src/core/modules.h` | The modules of the core, each with its commands and views, and how they are joined |
 | `src/core/model.h` | What a document says: `Model`, `Part`, `Feature`; as text and back; the comparison of two models |
 | `src/core/queries.h` | The views of `hc_query`, and the facts of a project that `hc_get_project` also gives |
+| `src/core/hc_support.h` | What the files of the C interface (`hc_api.cpp`, `hc_preview.cpp`) share: `hc_support::fail()` and `run()`, so that no exception gets out, the answer for a closed document, `preview_events()`, and meshes that own their arrays |
 | `src/core/schema.h` | Checks a JSON value against the schema |
 | `src/core/json.h` | Reads and writes JSON |
 | `src/core/attach/` | Where [a sketch lies](sketches.md), worked out again after every command, and the views `sketch` and `sketch_face` |
