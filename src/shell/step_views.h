@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "final_result.h"
 #include "split_view.h"
 #include "step_framing.h"
 #include "step_pictures.h"
@@ -40,6 +41,8 @@ public:
     SplitView &split() { return m_split; }
     /** What brings a chosen step into view (R-VIEW-017). */
     StepFraming &framing() { return m_framing; }
+    /** The finished part while a sketch is open (R-HIST-016). */
+    FinalResult &result() { return m_result; }
     /** The hover preview; null before it is first shown. */
     QWidget *preview() const;
     /** The step whose preview shows; empty when none does. */
@@ -69,6 +72,7 @@ private:
     StepPictures m_pictures;
     SplitView m_split;
     StepFraming m_framing;
+    FinalResult m_result; ///< After the pictures, which it uses.
     QAction *m_splitAction;
     QPointer<FloatingCard> m_card;
     QLabel *m_picture = nullptr, *m_place = nullptr, *m_value = nullptr;

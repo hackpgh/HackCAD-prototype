@@ -34,6 +34,7 @@ SketchMode::SketchMode(Project &project, Selection &selection, ToolRegister &too
     });
     connect(&m_helpers->enter, &QAction::triggered, this, &SketchMode::enter);
     connect(&m_note, &SketchNote::changed, this, &SketchMode::changed);
+    connect(&m_helpers->pace, &SketchPace::changed, this, &SketchMode::changed);
     connect(m_helpers, &SketchHelpers::toolSaid, this, &SketchMode::say);
     connect(m_helpers, &SketchHelpers::toolChanged, this, [this] {
         share();
@@ -100,6 +101,14 @@ QString SketchMode::tool() const {
 }
 
 QString SketchMode::hint() const {
+    const auto said = shapesHint();
+    if (!isLarge())
+        return said;
+    const auto large = tr("Large part: it rebuilds when you let go"); // R-HIST-017 C2, SCR-MODEL-04.S4
+    return said.isEmpty() ? large : tr("%1 · %2").arg(large, said);
+}
+
+QString SketchMode::shapesHint() const {
     if (m_rules->question())
         return m_rules->conflict(); // until there is an answer
     if (!m_note.text().isEmpty())
@@ -309,6 +318,7 @@ void SketchMode::open(const QString &sketch) {
         m_before = m_helpers->view.place();
     m_sketch = std::move(found);
     m_last.clear();
+    m_helpers->pace.reset(); // drags rebuild at pauses again (R-HIST-017 C4)
     m_rules->read(sketch);
     m_tools.hold(tr("Finish the sketch first")); // which ends the active one
     m_selection.clear();

@@ -122,6 +122,15 @@ public:
 
     /** Runs one command, JSON as in hc_schema.json; false when it was refused. */
     bool execute(const QByteArray &command);
+    /**
+     * Runs one command as execute() does, but its rebuild waits for requestRebuild() or the next change (hc_execute_later()): for the
+     * moves of a drag, which are drawn at once while the model is rebuilt when the pointer rests (R-HIST-016 C3, C4).
+     */
+    bool executeLater(const QByteArray &command);
+    /** Asks for the rebuild that executeLater() left waiting; does nothing when none waits. */
+    void requestRebuild();
+    /** executeLater() changed the document, and its rebuild was not asked for yet. */
+    bool rebuildWaits() const { return m_rebuildWaits; }
 
     /**
      * Puts a new, empty project of a type in the place of this one; false when there is no such type.
@@ -296,5 +305,6 @@ private:
     Rebuild m_rebuild;
     std::atomic<bool> m_isWoken = false; ///< While a poll() is on its way, which the thread of the core asked for.
     bool m_closed = true;
+    bool m_rebuildWaits = false; ///< As rebuildWaits().
     bool m_isOpening = true; ///< Until the first change: what is built until then is no news for rebuilt().
 };

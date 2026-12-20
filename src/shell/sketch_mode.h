@@ -44,7 +44,9 @@ public:
     /** What the hint bar says now; empty when neither of both is going on. */
     QString hint() const;
     /** Whether the hint is for everybody, as it says how to go on or what is wrong. */
-    bool hintIsNeeded() const { return isPicking() || !m_note.text().isEmpty() || m_rules->question() || isCrossing() || !lostHint().isEmpty(); }
+    bool hintIsNeeded() const {
+        return isPicking() || !m_note.text().isEmpty() || m_rules->question() || isCrossing() || !lostHint().isEmpty() || isLarge();
+    }
     /** The drawing tool that is on; empty for none. */
     QString tool() const;
     /** The tools, and what is selected in the sketch. These and the marks are there as long as the view is. */
@@ -102,6 +104,9 @@ private:
     void shareKeys();
     void showStates();
     bool isCrossing() const;
+    /** Whether a drag waits for its end to rebuild the part, which is large (R-HIST-017 C2). */
+    bool isLarge() const { return m_sketch && m_helpers && m_helpers->pace.isOnRelease(); }
+    QString shapesHint() const;
     QString lostHint() const;
     QString linkHint() const;
     void say(const QString &note);

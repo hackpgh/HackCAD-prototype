@@ -690,6 +690,7 @@
       }
     },
     "E2": {},
+    "E3": {},
     "E4": {
       "except": {
         "Extrude 1 › Fillet 2 › Shell 1": "an example: one chip per step built on the sketch; viewport_used_by_test checks them"

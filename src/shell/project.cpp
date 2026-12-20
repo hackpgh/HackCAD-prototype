@@ -66,6 +66,21 @@ bool Project::execute(const QByteArray &command) {
     return finishChange(hc_execute(m_context, command.constData(), nullptr));
 }
 
+bool Project::executeLater(const QByteArray &command) {
+    const auto status = hc_execute_later(m_context, command.constData(), nullptr);
+    const bool done = finishChange(status);
+    m_rebuildWaits = m_rebuildWaits || done;
+    return done;
+}
+
+void Project::requestRebuild() {
+    if (!std::exchange(m_rebuildWaits, false))
+        return;
+    if (hc_request_rebuild(m_context) != HC_OK)
+        qWarning() << "The core did not rebuild:" << hc_last_error();
+    readEvents();
+}
+
 bool Project::create(const QString &type, const hc_profiles *profiles, const QString &units) {
     return create(Start{.type = type, .name = {}, .units = units, .toolSets = {}}, profiles);
 }
@@ -94,6 +109,7 @@ bool Project::openNewer(const QString &path) { return finishOpening(hc_open_newe
 
 void Project::close() {
     const bool before = std::exchange(m_closed, true);
+    m_rebuildWaits = false;
     if (!finish(hc_new(m_context)))
         m_closed = before;
 }
@@ -245,6 +261,7 @@ std::pair<QString, QString> Project::typeIn(const hc_profiles *profiles) const {
 
 /** finish() for what puts another project in the place of this one. */
 bool Project::finishOpening(int status) {
+    m_rebuildWaits = m_rebuildWaits && status != HC_OK;
     const bool before = m_closed;
     m_closed = before && status != HC_OK; // those who hear of the project ask for this
     return finish(status);
@@ -252,6 +269,7 @@ bool Project::finishOpening(int status) {
 
 /** finish() for what changes the project. The shapes follow when they are ready. */
 bool Project::finishChange(int status) {
+    m_rebuildWaits = m_rebuildWaits && status != HC_OK; // every change but executeLater() rebuilds what waited
     m_closed = m_closed && status != HC_OK;
     return finish(status);
 }
@@ -263,6 +281,7 @@ void Project::poll() {
 }
 
 bool Project::waitForRebuild(int milliseconds) {
+    m_rebuildWaits = false; // hc_wait_rebuild() asks for it first
     const bool isReady = hc_wait_rebuild(m_context, milliseconds) == HC_OK;
     readEvents();
     return isReady;

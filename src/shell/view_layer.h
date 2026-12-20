@@ -41,6 +41,7 @@ public:
         BottomView,      ///< What is said and hinted at while the model is seen from below (BottomView).
         SketchInPlace,   ///< The selected sketches where they lie, while none is open (SketchInPlace).
         SketchPlacement, ///< The question what a sketch lies on, lit under the shapes (SketchPlacement).
+        FinalResult,     ///< The outline of the part as it was when the open sketch was opened, under the sketch (FinalResult).
         Sketch,          ///< The open sketch itself (SketchMode).
         SketchPicks,     ///< Selecting and dragging shapes.
         SketchMarks,     ///< The marks of the rules, which lie over the shapes.

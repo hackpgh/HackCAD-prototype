@@ -170,6 +170,39 @@ TEST(hc_api, undo_and_redo) {
     hc_destroy(context);
 }
 
+// R-HIST-016 C3: the moves of a drag change the document at once, and the model is rebuilt only when that is asked for.
+TEST(hc_api, a_rebuild_that_waits) {
+    hc_context *context = with_part();
+    wait(context);
+    poll(context);
+    const hc_mesh *mesh = nullptr;
+    ASSERT_EQ(hc_execute_later(context, block().c_str(), nullptr), HC_OK) << hc_last_error();
+    ASSERT_TRUE(context->worker.wait(std::chrono::seconds(60)));
+    EXPECT_EQ(types(poll(context)), std::vector<std::string>{"document_changed"}); // nothing was rebuilt
+    EXPECT_EQ(hc_fetch_mesh(context, "extrude-1", 0.1, 15, &mesh), HC_NO_SHAPE); // in the document, not built yet
+    ASSERT_EQ(hc_request_rebuild(context), HC_OK) << hc_last_error();
+    wait(context);
+    EXPECT_EQ(types(poll(context)), (std::vector<std::string>{"rebuild_started", "rebuild_ended"}));
+    ASSERT_EQ(hc_fetch_mesh(context, "extrude-1", 0.1, 15, &mesh), HC_OK);
+    hc_free_mesh(mesh);
+    EXPECT_EQ(hc_request_rebuild(context), HC_OK); // none waits: nothing happens
+    ASSERT_TRUE(context->worker.wait(std::chrono::seconds(60)));
+    EXPECT_TRUE(poll(context).empty());
+
+    // Waiting for the bodies, and an ordinary command, rebuild what waits.
+    ASSERT_EQ(hc_execute_later(context, commands::extrude("part-1", 10, 10, 5).c_str(), nullptr), HC_OK) << hc_last_error();
+    wait(context);
+    EXPECT_EQ(hc_fetch_mesh(context, "extrude-2", 0.1, 15, &mesh), HC_OK);
+    hc_free_mesh(mesh);
+    ASSERT_EQ(hc_execute_later(context, commands::extrude("part-1", 10, 10, 6).c_str(), nullptr), HC_OK);
+    ASSERT_EQ(hc_undo(context, nullptr), HC_OK);
+    wait(context);
+    EXPECT_EQ(hc_fetch_mesh(context, "extrude-3", 0.1, 15, &mesh), HC_NOT_FOUND);
+    EXPECT_EQ(hc_request_rebuild(nullptr), HC_BAD_ARGUMENT);
+    EXPECT_EQ(hc_execute_later(context, nullptr, nullptr), HC_BAD_ARGUMENT);
+    hc_destroy(context);
+}
+
 // R-APP-003 TC-3
 TEST(hc_api, a_closed_document_and_a_command_that_throws_give_errors) {
     hc_context *closed = hc_create(), *open = with_part();

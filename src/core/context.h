@@ -20,6 +20,7 @@ struct hc_context {
     std::unique_ptr<core::Session> session = std::make_unique<core::Session>(); ///< Null after hc_close().
     eval::Worker worker;                ///< Rebuilds the model of `session`. One for all documents, one after the other.
     json::Array rebuild_events;         ///< What the worker told and hc_poll_events() has not given yet.
+    bool rebuild_waits = false;          ///< hc_execute_later() changed the document, and its rebuild was not asked for yet.
     eval::Previewer previewer;          ///< Computes the ghosts of hc_request_preview() (R-FEAT-008).
     std::optional<eval::Ghost> ghost;   ///< The one that hc_poll_events() told of and hc_take_preview() has not given yet.
     std::string preview;                ///< What hc_take_preview() gave last.

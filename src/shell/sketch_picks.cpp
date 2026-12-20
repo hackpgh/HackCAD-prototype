@@ -33,7 +33,8 @@ render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF()
 
 } // namespace
 
-SketchPicks::SketchPicks(Project &project, Viewport &viewport, QObject *parent) : QObject(parent), m_project(project), m_viewport(viewport) {
+SketchPicks::SketchPicks(Project &project, SketchPace &pace, Viewport &viewport, QObject *parent)
+    : QObject(parent), m_project(project), m_pace(pace), m_viewport(viewport) {
     viewport.addLayer(*this, Rank::SketchPicks);
 }
 
@@ -43,8 +44,10 @@ void SketchPicks::setSketch(const std::optional<SketchState> &sketch) {
     const auto isGone = [this](const QString &entity) { return !m_sketch || entityOf(m_sketch->entities, entity).isEmpty(); };
     if (m_lit && isGone(m_lit->entity))
         m_lit.reset();
-    if (m_drag && isGone(m_drag->pick.entity))
+    if (m_drag && isGone(m_drag->pick.entity)) {
         m_drag.reset();
+        m_pace.release();
+    }
     if (m_items.removeIf([&](const SketchItem &item) { return isGone(item.entity); }) > 0)
         emit changed();
 }
@@ -55,6 +58,7 @@ void SketchPicks::setActive(bool active) {
     m_lit.reset();
     m_region.reset();
     m_drag.reset();
+    m_pace.release();
     m_viewport.update();
 }
 
@@ -106,6 +110,7 @@ bool SketchPicks::cancelDrag() {
         m_project.undo();
         emit dropped();
     }
+    m_pace.release(); // after the undo, which rebuilt the model
     return true;
 }
 
@@ -171,6 +176,7 @@ bool SketchPicks::move(const QMouseEvent &event) {
 bool SketchPicks::release(const QMouseEvent &event) {
     if (!m_drag)
         return false;
+    m_pace.release(); // the model is rebuilt when the drag ends (R-HIST-016 C3)
     if (m_drag->isStep && isHeld()) {
         cancelDrag(); // nothing moved, so there is nothing to undo either
     } else if (const auto drag = *std::exchange(m_drag, {}); drag.group.isEmpty()) {
@@ -304,7 +310,7 @@ void SketchPicks::drag(const QPointF &at) {
         if (!spot.at.isEmpty())
             args.insert(QStringLiteral("at"), spot.at);
         const auto group = m_drag->group;
-        if (!m_project.execute(commandText(QStringLiteral("drag_sketch"), args, group)))
+        if (!m_pace.move(commandText(QStringLiteral("drag_sketch"), args, group)))
             return emit said(tr("That move isn't possible with the rules you have"));
         if (m_drag)
             m_drag->isStep = true;

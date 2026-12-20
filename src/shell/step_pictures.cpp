@@ -131,12 +131,12 @@ void StepPictures::setFirst(const QStringList &steps) {
 
 void StepPictures::readSoon() {
     m_due = true;
-    if (!m_project.rebuild().isRunning)
+    if (!m_project.rebuild().isRunning && !m_project.rebuildWaits()) // a drag changes the sketch many times a second (R-HIST-016 C3)
         m_reader.start();
 }
 
 void StepPictures::read() {
-    if (m_project.rebuild().isRunning)
+    if (m_project.rebuild().isRunning || m_project.rebuildWaits())
         return; // again when it has ended
     m_due = false;
     if (m_part.isEmpty()) {

@@ -42,6 +42,7 @@ using hc_support::run;
 
 /** Has the model of the document rebuilt, when a shape may be different now. Returns at once. */
 void rebuild(hc_context &context) {
+    context.rebuild_waits = false;
     const auto &document = context.session->document();
     context.worker.request(eval::plan_of(*document.snapshot()), document.revision());
 }
@@ -53,6 +54,7 @@ void replace(hc_context &context, std::unique_ptr<core::Session> session) {
     context.rebuild_events.clear();
     context.previewer.cancel();
     context.ghost.reset();
+    context.rebuild_waits = false;
     if (context.session)
         rebuild(context);
 }
@@ -299,7 +301,7 @@ hc_status hc_query(hc_context *context, const char *view, const char *arguments,
         if (const auto problem = schema::check(*args, *found->second.arguments, "args"))
             return fail(HC_BAD_ARGUMENT, problem->c_str());
         if (found->second.needs_bodies &&
-            (context->worker.busy() || names_replaced(context->worker, *args))) // no waiting: asked while a pointer moves
+            (context->worker.busy() || context->rebuild_waits || names_replaced(context->worker, *args))) // no waiting: asked while a pointer moves
             return fail(HC_BUSY, BUSY);
         context->view = json::write(found->second.read(*context->session, *args));
         *result = context->view.c_str();
@@ -413,24 +415,51 @@ hc_status hc_close(hc_context *context) {
     });
 }
 
-hc_status hc_execute(hc_context *context, const char *command, uint64_t *revision) {
+namespace {
+
+/** Runs a command, and has the model rebuilt now or, `later`, when somebody asks for it. */
+hc_status execute(hc_context *context, const char *command, uint64_t *revision, bool later) {
     if (!context || !command)
-        return fail(HC_BAD_ARGUMENT, "hc_execute needs a context and a command.");
+        return fail(HC_BAD_ARGUMENT, "Running a command needs a context and a command.");
     if (!context->session)
         return no_document();
     return run([&] {
-        if (context->worker.has_news()) // only then is it worth reading the command twice
+        if (context->worker.has_news() || context->rebuild_waits) // only then is it worth reading the command twice
             if (const auto read = json::parse(command))
                 if (const auto *type = read->member("type"), *args = read->member("args");
-                    type && args && type->as<std::string>() && needs_bodies(*type->as<std::string>(), *args) &&
-                    (!context->worker.wait(PATIENCE) || names_replaced(context->worker, *args)))
-                    return fail(HC_BUSY, BUSY);
+                    type && args && type->as<std::string>() && needs_bodies(*type->as<std::string>(), *args)) {
+                    if (context->rebuild_waits) // it names faces or edges of the model as it is now
+                        rebuild(*context);
+                    if (!context->worker.wait(PATIENCE) || names_replaced(context->worker, *args))
+                        return fail(HC_BUSY, BUSY);
+                }
         const auto result = context->session->execute(command);
         if (const auto *refusal = std::get_if<core::Refusal>(&result))
             return fail(HC_BAD_COMMAND, refusal->reason.c_str());
-        rebuild(*context);
+        if (later)
+            context->rebuild_waits = true;
+        else
+            rebuild(*context);
         if (revision)
             *revision = std::get<std::uint64_t>(result);
+        return HC_OK;
+    });
+}
+
+} // namespace
+
+hc_status hc_execute(hc_context *context, const char *command, uint64_t *revision) { return execute(context, command, revision, false); }
+
+hc_status hc_execute_later(hc_context *context, const char *command, uint64_t *revision) { return execute(context, command, revision, true); }
+
+hc_status hc_request_rebuild(hc_context *context) {
+    if (!context)
+        return fail(HC_BAD_ARGUMENT, "hc_request_rebuild needs a context.");
+    if (!context->session)
+        return no_document();
+    return run([&] {
+        if (context->rebuild_waits)
+            rebuild(*context);
         return HC_OK;
     });
 }
@@ -469,6 +498,8 @@ hc_status hc_wait_rebuild(hc_context *context, int milliseconds) {
     if (!context->session)
         return no_document();
     return run([&] {
+        if (context->rebuild_waits)
+            rebuild(*context);
         if (!context->worker.wait(std::chrono::milliseconds(milliseconds)))
             return fail(HC_BUSY, BUSY);
         take(*context);

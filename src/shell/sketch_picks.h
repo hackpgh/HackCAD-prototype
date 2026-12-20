@@ -7,6 +7,7 @@
 #include "project.h"
 #include "sketch_canvas.h"
 #include "sketch_geometry.h"
+#include "sketch_pace.h"
 #include "viewport.h"
 #include "view_layer.h"
 
@@ -35,8 +36,8 @@ class QMouseEvent;
 class SketchPicks : public QObject, public ViewLayer {
     Q_OBJECT
 public:
-    /** Picks in a view. */
-    SketchPicks(Project &project, Viewport &viewport, QObject *parent);
+    /** Picks in a view; a drag runs its moves at the pace of `pace`. */
+    SketchPicks(Project &project, SketchPace &pace, Viewport &viewport, QObject *parent);
 
     /** Works in a sketch as it is now, or in none. */
     void setSketch(const std::optional<SketchState> &sketch);
@@ -116,6 +117,7 @@ private:
     void select(const SketchItem &item, bool add);
 
     Project &m_project;
+    SketchPace &m_pace;
     Viewport &m_viewport;
     std::optional<SketchState> m_sketch;
     bool m_active = false;

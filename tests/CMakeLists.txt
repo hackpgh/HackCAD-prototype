@@ -195,6 +195,12 @@ hackcad_add_shell_test(focus_order_test)
     hackcad_add_shell_test(viewport_used_by_test)
     add_test(NAME shell.viewport_used_by_test_at_200_percent COMMAND viewport_used_by_test)
     hackcad_set_shell_environment(shell.viewport_used_by_test_at_200_percent "QT_SCALE_FACTOR=2")
+    add_executable(viewport_final_result_test shell/graphics.h shell/viewport_fixture.h core/eval_fixtures.h shell/viewport_final_result_test.cpp)
+    target_include_directories(viewport_final_result_test PRIVATE "${PROJECT_SOURCE_DIR}/src")
+    target_link_libraries(viewport_final_result_test PRIVATE hackcad_shell hackcad_core hackcad_warnings)
+    hackcad_add_shell_test(viewport_final_result_test)
+    add_test(NAME shell.viewport_final_result_test_at_200_percent COMMAND viewport_final_result_test)
+    hackcad_set_shell_environment(shell.viewport_final_result_test_at_200_percent "QT_SCALE_FACTOR=2")
     add_executable(viewport_extrude_test shell/graphics.h shell/viewport_fixture.h shell/dialogs.h shell/viewport_extrude_test.cpp)
     target_link_libraries(viewport_extrude_test PRIVATE hackcad_shell hackcad_warnings)
     hackcad_add_shell_test(viewport_extrude_test)
@@ -398,6 +404,7 @@ hackcad_add_shell_test(focus_order_test)
         shell.viewport_bottom_test shell.viewport_bottom_test_at_200_percent shell.viewport_grid_test shell.viewport_grid_test_at_200_percent
         shell.viewport_repair_test shell.viewport_repair_test_at_200_percent shell.viewport_extrude_test
         shell.viewport_extrude_test_at_200_percent shell.viewport_ghost_test shell.viewport_ghost_test_at_200_percent shell.viewport_fillet_test shell.viewport_fillet_test_at_200_percent shell.viewport_hole_test shell.viewport_hole_test_at_200_percent shell.viewport_pattern_test shell.viewport_pattern_test_at_200_percent shell.viewport_measure_test shell.viewport_measure_test_at_200_percent shell.viewport_shape_test shell.viewport_shape_test_at_200_percent shell.viewport_step_views_test shell.viewport_step_views_test_at_200_percent shell.viewport_step_edit_test shell.viewport_step_edit_test_at_200_percent shell.viewport_used_by_test shell.viewport_used_by_test_at_200_percent
+        shell.viewport_final_result_test shell.viewport_final_result_test_at_200_percent
         shell.viewport_bodies_test shell.viewport_bodies_test_at_200_percent shell.viewport_sketch_place_test
         shell.viewport_sketch_place_test_at_200_percent shell.model_tree_rename_test shell.viewport_marks_zoom_test shell.viewport_marks_zoom_test_at_200_percent
         shell.viewport_window_test shell.viewport_label_test shell.viewport_label_test_at_200_percent shell.viewport_label_test_in_window PROPERTIES

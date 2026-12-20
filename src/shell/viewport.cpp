@@ -266,6 +266,17 @@ void Viewport::setShowsBodies(bool shows) {
     update();
 }
 
+void Viewport::setStandIn(std::optional<render::Scene> scene) {
+    m_standIn = std::move(scene);
+    m_hit.reset();
+    m_clicked.reset();
+    if (m_hovered && !this->scene().has(*m_hovered)) {
+        m_hovered.reset();
+        emit hoverChanged();
+    }
+    update();
+}
+
 Vec3 Viewport::modelCentre() const {
     const auto bounds = m_scene.bounds().value_or(render::ORIGIN_PLANES);
     return (bounds.low + bounds.high) * 0.5;

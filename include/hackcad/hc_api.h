@@ -200,7 +200,8 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  *   between centres or axes and the angle, worked out on the exact shapes.
  *
  * `sketch_face`, `sketch_projection`, `repair` and `measure` give HC_BUSY while a rebuild runs, and when the body they name has another shape
- * than the one that was taken over last. They do not wait, because a window asks them while the pointer moves.
+ * than the one that was taken over last, or while a rebuild that hc_execute_later() left waits. They do not wait, because a window asks
+ * them while the pointer moves.
  *
  * In the schema, `query:<view>` is what a view takes and `view:<view>` what it gives. A new view does not change the
  * version of the schema; another shape of a view that was there before does.
@@ -323,6 +324,17 @@ hc_status hc_close(hc_context *context);
  * @param revision receives the new revision of the document; may be null
  */
 hc_status hc_execute(hc_context *context, const char *command, uint64_t *revision);
+
+/**
+ * Runs one command as hc_execute() does, but the rebuild that it calls for waits: until hc_request_rebuild(), the next call that changes
+ * the document, or hc_wait_rebuild(). For the moves of a drag, which change the document many times a second: the model is then rebuilt
+ * when the pointer rests or the drag ends (R-HIST-016 C3), and every move is drawn at once (C4).
+ * @param revision receives the new revision of the document; may be null
+ */
+hc_status hc_execute_later(hc_context *context, const char *command, uint64_t *revision);
+
+/** Asks for the rebuild that hc_execute_later() left waiting; does nothing when none waits. */
+hc_status hc_request_rebuild(hc_context *context);
 
 /** Takes back the last step: a command, or commands that followed each other with the same `group`. */
 hc_status hc_undo(hc_context *context, uint64_t *revision);

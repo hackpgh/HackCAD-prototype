@@ -31,6 +31,8 @@ public:
     void showStep(int number, int count, const QString &name);
     QString text() const;
     QPushButton &back() const { return *m_back; }
+    /** Puts a control before Back to latest, which comes after it in the order of Tab too. */
+    void addControl(QWidget &control);
 
 signals:
     void backWanted();

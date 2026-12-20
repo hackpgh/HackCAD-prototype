@@ -53,6 +53,12 @@ void EditBanner::showStep(int number, int count, const QString &name) {
 
 QString EditBanner::text() const { return m_text->text(); }
 
+void EditBanner::addControl(QWidget &control) {
+    auto *row = static_cast<QHBoxLayout *>(layout());
+    row->insertWidget(row->indexOf(m_back), &control);
+    setTabOrder(&control, m_back);
+}
+
 /** An amber frame of 2 px round the band, in the colour of the step in the timeline (SCR-MODEL-02 S6). */
 void EditBanner::paintEvent(QPaintEvent *event) {
     QFrame::paintEvent(event);

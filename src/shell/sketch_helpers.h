@@ -12,6 +12,7 @@
 #include "sketch_edits.h"
 #include "sketch_from_part.h"
 #include "sketch_marks.h"
+#include "sketch_pace.h"
 #include "sketch_picks.h"
 #include "sketch_project.h"
 #include "sketch_sizes.h"
@@ -47,6 +48,7 @@ public:
     SketchValues values; ///< The fields at the pointer, for the tools that draw and for those that change.
     ValueInPlace field;  ///< The field on the label of a size.
     SketchTools drawing;
+    SketchPace pace; ///< When a drag is rebuilt (R-HIST-016 C3, R-HIST-017).
     SketchPicks picks;
     SketchMarks marks;
     SketchCorners corners; ///< The badges of the corners of the selected shape, and what the Corners panel changes.

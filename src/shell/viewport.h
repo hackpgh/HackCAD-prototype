@@ -119,8 +119,18 @@ public:
     const std::optional<render::Hit> &clicked() const { return m_clicked; }
     /** Ends a box or a click that has begun; false when there was none. */
     bool cancelDrag();
-    /** The bodies in the view: none while they are hidden, though they go on changing (R-SKT-048 C3, C5). */
-    const render::Scene &scene() const { return m_showsBodies ? m_scene : m_none; }
+    /**
+     * The bodies in the view: none while they are hidden, though they go on changing (R-SKT-048 C3, C5), and those of setStandIn() while
+     * it gives some.
+     */
+    const render::Scene &scene() const { return !m_showsBodies ? m_none : m_standIn ? *m_standIn : m_scene; }
+    /** The bodies of the project, whatever the view shows instead. */
+    const render::Scene &bodies() const { return m_scene; }
+    /**
+     * Shows these bodies instead of those of the project, which go on changing behind them, or the project's again with none, as the
+     * part at a step of its history while a sketch is open (R-HIST-016 C2).
+     */
+    void setStandIn(std::optional<render::Scene> scene);
     /** Shows the bodies, or leaves them out so that nothing of them is drawn, hovered or picked; the camera and the selection stay. */
     void setShowsBodies(bool shows);
     /** Whether the bodies show. */
@@ -210,6 +220,7 @@ private:
     render::Window m_window;
     render::Scene m_scene;
     render::Scene m_none;       ///< What is shown of it while the bodies are hidden.
+    std::optional<render::Scene> m_standIn; ///< What is shown instead of it, when anything is.
     bool m_showsBodies = true;
 
     render::Camera m_camera;

@@ -20,8 +20,10 @@
 
 StepViews::StepViews(const ModeHost &host)
     : m_settings(host.settings), m_timeline(host.timeline), m_viewport(host.viewport), m_pictures(host.project),
-      m_split(host, m_pictures), m_framing(host.project, host.viewport, m_pictures, host.settings, host.selection), m_splitAction(new QAction(tr("Split view"), this)) {
+      m_split(host, m_pictures), m_framing(host.project, host.viewport, m_pictures, host.settings, host.selection),
+      m_result(host, m_pictures), m_splitAction(new QAction(tr("Split view"), this)) {
     setParent(&host.owner);
+    m_result.setParent(this); // found by tests
     m_splitAction->setObjectName(QStringLiteral("viewSplit"));
     m_splitAction->setShortcut(QKeySequence(Qt::Key_V));
     m_splitAction->setToolTip(tr("The part after the step under the pointer beside the finished part"));
