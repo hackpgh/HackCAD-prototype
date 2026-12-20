@@ -12,7 +12,7 @@ constrained_by: [A-API-1, A-DOC-1, ADR-2]
 requires: [R-APP-001]
 hash: f382c211c409
 refs: [A-API-1]
-pins: [specification@0.17.2]
+pins: [specification@0.19.8]
 ---
 
 C1: A-API-1 MUST offer plain C functions, prefixed `hc_`, to create, open, save and close a document, execute a command, undo and redo, poll events, and fetch a body's mesh.

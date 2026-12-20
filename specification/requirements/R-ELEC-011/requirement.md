@@ -12,7 +12,7 @@ requires: [R-ELEC-008]
 constrained_by: [A-ELEC-1, A-EVAL-1, A-KERN-1, A-UI-1]
 design: [SCR-ELEC-02.E16, SCR-ELEC-02.S8]
 hash: 66d9541cdaa6
-pins: [specification@0.17.2]
+pins: [specification@0.19.8]
 ---
 
 C1: A-ELEC-1 MUST describe any board (drawn, linked, proto or reference) in one common form: outline, thickness, holes, and per component its body, position, side, height, ports and whether it runs warm.

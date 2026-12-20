@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Viewport and display"
-spec_version: 0.19.5
+spec_version: 0.19.8
 status: draft
 updated: 2026-12-19
 page_id: REQ.VIEW
@@ -41,6 +41,8 @@ Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p
 **Verification.** Qt Test with simulated input, reading the camera.
 
 **Choosing a step ends the first framing (SRC-42).** A new project keeps its whole model framed until the member moves the camera; choosing a step now ends it too, because from then on the view follows the chosen step (R-VIEW-017) and must not jump back to the whole model at the next rebuild.
+
+The change of C3, C10, C12, C13 and C16 to C18 was recorded in CR-6 under #269 and released in specification 0.18.0, one release for #264 to #269; the code of the two-finger drag and the wheel (C3, C10, C14, C17) is of #267, and that of the left drag, its hint and the Navigation page (C12, C13, C16, C18) of #268.
 
 ---
 
@@ -286,6 +288,7 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 
 | Version | Date | Change |
 |---|---|---|
+| 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
 | 0.19.5 | 2026-12-19 | as built (#268): the plain-drag hint shows once the project has a step; Option + drag pans also with Shift and while Pan or Orbit is on |
 | 0.19.4 | 2026-12-19 | as built (#267): Shift + wheel on macOS pans sideways like a tilt wheel; a tie pans, a zoom follows only the vertical movement, a wheel decides per notch |
 | 0.19.0 | 2026-12-19 | New R-VIEW-018: Bring into view on demand, and turn the automatic move off; New R-VIEW-017: Bring a chosen step into view; SRC-42 (#271): choosing a step ends the first framing of the whole model (C9, TC-4), as the view now follows the chosen step (R-VIEW-017) |
@@ -304,6 +307,7 @@ C11 is the size of the row as built: four buttons of 24 px with 2 px between the
 | 0.7.0 | 2026-12-14 | SRC-34 (developer prompt 2026-12-14): scroll and two-finger drag zoom, Option (Alt) orbits, Control pans (C3, C10, C11); Option (Alt) + left drag as the middle button (C12); Navigation page lists the gestures (C13); TC-2 changed, TC-5 and TC-6 added |
 | 0.4.3 | 2026-12-14 | as built (#6): where Qt gives no native window to draw into, as under Wayland, the viewport shows the off-screen image (C8); as built (#6): a dragged box takes whole bodies (C6), and what is gone leaves the selection (C8); as built (#6): a model stays framed until the member moves the camera (C9) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.19.5 | 2026-12-19 | as built (#268): the plain-drag hint shows once the project has a step; Option + drag pans also with Shift and while Pan or Orbit is on |
 | 0.19.4 | 2026-12-19 | as built (#267): Shift + wheel on macOS pans sideways like a tilt wheel; a tie pans, a zoom follows only the vertical movement, a wheel decides per notch |
 | 0.19.0 | 2026-12-19 | New R-VIEW-018: Bring into view on demand, and turn the automatic move off; New R-VIEW-017: Bring a chosen step into view; SRC-42 (#271): choosing a step ends the first framing of the whole model (C9, TC-4), as the view now follows the chosen step (R-VIEW-017) |
 | 0.18.0 | 2026-12-19 | SRC-41 (#269): rename in place and in Properties (R-APP-028, R-APP-029, R-SKT-038 C6 TC-2); polygon keeps sides and width (R-SKT-052); fields that say they take typing (R-SKT-053); drag orbits, Option+drag pans, sideways two-finger drag and wheel pan, hint (R-VIEW-002 C3 C10 C12 C13 C16-C18, TC-2 TC-5 TC-6 TC-8 TC-9); Shift+drag box, provisional (R-VIEW-003 C6 TC-3, R-SKT-047 C8 TC-9) |

@@ -2,8 +2,8 @@
 id: R-VIEW-002
 title: Move the camera
 status: active
-version: 0.19.5
-rev: 9
+version: 0.19.8
+rev: 10
 page: REQ.VIEW
 slot: reqs
 order: 2
@@ -11,7 +11,7 @@ source: [SRC-42, SRC-41, F-VIEW-1.AC16, F-VIEW-1.C11, F-VIEW-1.AC1, F-VIEW-1.AC6
 constrained_by: [A-REND-1, A-UI-1, A-HELP-1]
 design: [SCR-SHELL-06.E1, SCR-SHELL-06.E2, SCR-SHELL-06.S3, SCR-SHELL-06.I2, SCR-SHELL-06.I3, SCR-SHELL-06.I4, SCR-SHELL-06.I8, SCR-SHELL-06.I9, SCR-SHELL-06.I16, DLG-SHELL-03.E2]
 requires: [R-VIEW-001]
-hash: 369297a2bf1a
+hash: 952b4c779026
 refs: [A-HELP-1, A-REND-1, A-UI-1, R-VIEW-003, R-VIEW-015, R-VIEW-017]
 pins: [specification@0.17.2]
 ---

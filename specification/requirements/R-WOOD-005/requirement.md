@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-KERN-1, M-FEAT-1]
 design: [SCR-WOOD-03.E1, SCR-WOOD-03.E2, SCR-WOOD-03.E3, SCR-WOOD-03.S1, SCR-WOOD-03.S2, SCR-WOOD-03.I2, SCR-WOOD-03.I3, SCR-WOOD-03.I4, SCR-WOOD-03.I1]
 requires: [R-WOOD-003]
 hash: b915f81deb99
-pins: [specification@0.17.2]
+pins: [specification@0.19.8]
 ---
 
 C1: A-EVAL-1 MUST evaluate a joint as one history feature that changes both parts, and remove it from both when it is undone, suppressed or deleted.

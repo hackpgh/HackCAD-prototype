@@ -13,3 +13,5 @@ Assumed: SketchUp style as the default (the UX design leaves this open, SRC-16#p
 **Verification.** Qt Test with simulated input, reading the camera.
 
 **Choosing a step ends the first framing (SRC-42).** A new project keeps its whole model framed until the member moves the camera; choosing a step now ends it too, because from then on the view follows the chosen step (R-VIEW-017) and must not jump back to the whole model at the next rebuild.
+
+The change of C3, C10, C12, C13 and C16 to C18 was recorded in CR-6 under #269 and released in specification 0.18.0, one release for #264 to #269; the code of the two-finger drag and the wheel (C3, C10, C14, C17) is of #267, and that of the left drag, its hint and the Navigation page (C12, C13, C16, C18) of #268.

@@ -2,7 +2,7 @@
 
 id | kind | status | version r# | page | title
 ---|---|---|---|---|---
-A-API-1 | architecture | active | 0.17.2 r14 | ARCH.1 | C interface
+A-API-1 | architecture | active | 0.19.8 r15 | ARCH.1 | C interface
 A-ASM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Assembly and joint solver
 A-BLD-1 | architecture | active | 0.12.7 r2 | ARCH.1 | Build, CI and packaging
 A-CAM-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Toolpath engine
@@ -12,7 +12,7 @@ A-DOC-1 | architecture | active | 0.10.30 r5 | ARCH.1 | Document store and comma
 A-DRW-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Drawing engine
 A-ELEC-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Netlist and board model
 A-ELEC-2 | architecture | active | 0.2.0 r0 | ARCH.1 | Automatic layout and routing
-A-EVAL-1 | architecture | active | 0.17.2 r3 | ARCH.1 | Feature evaluator and cache
+A-EVAL-1 | architecture | active | 0.19.8 r4 | ARCH.1 | Feature evaluator and cache
 A-FILE-1 | architecture | active | 0.10.15 r2 | ARCH.1 | Project file format
 A-HELP-1 | architecture | active | 0.2.0 r0 | ARCH.1 | Hints, error coach and tutorial engine
 A-KERN-1 | architecture | active | 0.3.3 r1 | ARCH.1 | Kernel adapter
@@ -214,7 +214,7 @@ R-FAB-002 | requirements | active | 0.2.0 r0 | REQ.FAB | Reference bodies stay o
 R-FAB-003 | requirements | active | 0.2.0 r0 | REQ.FAB | Export by process
 R-FAB-004 | requirements | active | 0.2.0 r0 | REQ.FAB | Filter the model tree by process
 R-FEAT-001 | requirements | active | 0.3.3 r1 | REQ.FEAT | Extrude a profile and make its mesh
-R-FEAT-002 | requirements | active | 0.14.9 r2 | REQ.FEAT | Extrude regions with direction, start, taper and operation
+R-FEAT-002 | requirements | active | 0.19.8 r3 | REQ.FEAT | Extrude regions with direction, start, taper and operation
 R-FEAT-003 | requirements | active | 0.10.35 r1 | REQ.FEAT | Push or pull a face and record it as a step
 R-FEAT-004 | requirements | active | 0.10.35 r1 | REQ.FEAT | Offer to take the matching regions too
 R-FEAT-005 | requirements | active | 0.14.10 r2 | REQ.FEAT | Revolve a profile
@@ -252,8 +252,8 @@ R-HIST-001 | requirements | active | 0.10.11 r1 | REQ.HIST | Rebuild from the fi
 R-HIST-002 | requirements | active | 0.10.15 r2 | REQ.HIST | Rebuild in the background and drop outdated jobs
 R-HIST-003 | requirements | active | 0.10.11 r1 | REQ.HIST | Contain failures and keep the last good model
 R-HIST-004 | requirements | active | 0.17.2 r2 | REQ.HIST | Name faces and edges by how they were made
-R-HIST-005 | requirements | active | 0.10.14 r1 | REQ.HIST | Find each reference again after a rebuild, or say that it is a guess
-R-HIST-006 | requirements | active | 0.10.15 r2 | REQ.HIST | Repair a lost or likely reference
+R-HIST-005 | requirements | active | 0.19.8 r2 | REQ.HIST | Find each reference again after a rebuild, or say that it is a guess
+R-HIST-006 | requirements | active | 0.19.8 r3 | REQ.HIST | Repair a lost or likely reference
 R-HIST-007 | requirements | active | 0.10.14 r1 | REQ.HIST | Test naming on a corpus of real models
 R-HIST-008 | requirements | active | 0.2.0 r0 | REQ.HIST | Show the history and roll it back
 R-HIST-009 | requirements | active | 0.2.0 r0 | REQ.HIST | Reorder and suppress steps
@@ -404,7 +404,7 @@ R-TYPE-015 | requirements | active | 0.17.2 r3 | REQ.TYPE | Shrink groups of the
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
 R-TYPE-017 | requirements | active | 0.14.9 r3 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
-R-VIEW-002 | requirements | active | 0.19.5 r9 | REQ.VIEW | Move the camera
+R-VIEW-002 | requirements | active | 0.19.8 r10 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.18.0 r2 | REQ.VIEW | Highlight and select
 R-VIEW-004 | requirements | active | 0.10.12 r1 | REQ.VIEW | Labelled bottom view
 R-VIEW-005 | requirements | active | 0.2.0 r0 | REQ.VIEW | Status block

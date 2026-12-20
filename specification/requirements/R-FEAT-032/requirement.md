@@ -12,7 +12,7 @@ source: [F-FEAT-12.AC1, F-FEAT-12.C3, F-FEAT-12.C6]
 constrained_by: [A-EVAL-1, A-KERN-1, A-PROF-1, A-UI-1]
 design: [SCR-MODEL-15.E3, SCR-MODEL-15.S3]
 hash: ec3375f8aaf6
-pins: [specification@0.17.2]
+pins: [specification@0.19.8]
 ---
 
 C1: A-EVAL-1 MUST connect a moving and a fixed body by a zigzag strip with the given number of turns, along the direction of travel.

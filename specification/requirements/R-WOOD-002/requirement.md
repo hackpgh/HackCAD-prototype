@@ -12,7 +12,7 @@ constrained_by: [A-DOC-1, A-PRM-1, A-EVAL-1, A-UI-1, M-STOCK-1]
 design: [SCR-WOOD-01.E2, SCR-WOOD-01.E3, SCR-WOOD-01.E4, SCR-WOOD-01.E5, SCR-WOOD-01.S1, SCR-WOOD-01.I1, SCR-WOOD-01.I2]
 requires: [R-WOOD-001]
 hash: 52d2cc059249
-pins: [specification@0.17.2]
+pins: [specification@0.19.8]
 ---
 
 C1: A-DOC-1 MUST keep a copy of every stock used in the document, with its rough and milled sizes, so the project opens without the library.

@@ -2,8 +2,8 @@
 id: R-FEAT-002
 title: Extrude regions with direction, start, taper and operation
 status: active
-version: 0.14.9
-rev: 2
+version: 0.19.8
+rev: 3
 page: REQ.FEAT
 slot: reqs
 order: 2
@@ -11,7 +11,7 @@ requires: [R-FEAT-001, R-HIST-004]
 source: [F-FEAT-1.AC1, F-FEAT-1.AC3, F-FEAT-1.AC4, F-FEAT-1.AC8]
 constrained_by: [A-EVAL-1, A-KERN-1, A-UI-1, A-PRM-1, M-FEAT-1, M-BODY-1]
 design: [SCR-MODEL-05.E1, SCR-MODEL-05.E2, SCR-MODEL-05.E3, SCR-MODEL-05.E4, SCR-MODEL-05.E5, SCR-MODEL-05.E6, SCR-MODEL-05.S1, SCR-MODEL-05.S6]
-hash: 41b075ecb522
+hash: cee3b3014a36
 pins: [specification@0.17.2]
 refs: [A-EVAL-1, A-UI-1]
 ---

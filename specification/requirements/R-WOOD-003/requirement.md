@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-DOC-1, A-UI-1, M-STOCK-1, M-PART-1]
 design: [SCR-WOOD-02.E1, SCR-WOOD-02.E4, SCR-WOOD-02.S1, SCR-WOOD-02.S2, SCR-WOOD-02.I1, SCR-WOOD-02.I2, SCR-WOOD-02.I3]
 requires: [R-WOOD-002, R-FAB-001]
 hash: abfa73735465
-pins: [specification@0.17.2]
+pins: [specification@0.19.8]
 ---
 
 C1: A-EVAL-1 MUST make from a stock, a length and a width a body as thick as the stock, as a history feature whose sizes accept expressions.

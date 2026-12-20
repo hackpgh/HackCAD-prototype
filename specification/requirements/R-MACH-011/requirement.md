@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-UI-1]
 design: [SCR-MACH-05.E5, SCR-MACH-05.E7, SCR-MACH-05.I2]
 requires: [R-MACH-007]
 hash: af9ff67637eb
-pins: [specification@0.17.2]
+pins: [specification@0.19.8]
 ---
 
 C1: A-EVAL-1 MUST offset every face marked as machined outwards by the allowance, 2 mm by default, on the pattern and the as-cast body; a bore becomes smaller by twice the allowance.

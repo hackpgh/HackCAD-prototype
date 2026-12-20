@@ -12,7 +12,7 @@ constrained_by: [A-EVAL-1, A-UI-1, A-WOOD-1]
 design: [SCR-WOOD-03.E5, SCR-WOOD-03.A1, SCR-WOOD-08.E2]
 requires: [R-WOOD-006]
 hash: eb7b0a2c53fe
-pins: [specification@0.17.2]
+pins: [specification@0.19.8]
 ---
 
 C1: A-EVAL-1 MUST report with each joint the parts whose length changed, the amount at each end, and whether it is a tenon or goes into a groove.

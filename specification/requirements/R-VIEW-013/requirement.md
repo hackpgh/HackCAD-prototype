@@ -13,7 +13,7 @@ design: [SCR-SHELL-06.E9, SCR-SHELL-06.E10, SCR-SHELL-06.S6, SCR-SHELL-06.I13]
 requires: [R-VIEW-002]
 hash: be9612466c8b
 refs: [A-UI-1, R-VIEW-002, R-VIEW-015]
-pins: [specification@0.17.2]
+pins: [specification@0.19.8]
 ---
 
 C1: A-UI-1 MUST show checkable "Pan" and "Orbit" buttons in the icon row of R-VIEW-015, with at most one of them on.
