@@ -224,6 +224,24 @@ TEST(names, every_step_names_every_face) {
              leaned.values = {{"angle", 2}};
              return leaned;
          }()}},
+        // The back half of a plate split in the middle with two pins, and the lip of a closed shell split at half its height
+        // (#44); the front halves, the groove and the names both halves keep are in split_test.
+        {"split", {plate(), [] {
+             auto halved = steps::picking("split", 2, {});
+             halved.references = {{"plane", "right"}, {"side", "back"}};
+             halved.values = {{"offset", 40}, {"clearance", 0.2}, {"pinDiameter", 4}, {"pinLength", 5}, {"pins", 2}};
+             return halved;
+         }()}},
+        {"lip", {plate(), [] {
+             auto hollowed = steps::picking("shell", 2, {});
+             hollowed.values = {{"wall", 2}};
+             return hollowed;
+         }(), [] {
+             auto lip = steps::picking("lip", 3, {});
+             lip.references = {{"plane", "top"}, {"side", "lip"}};
+             lip.values = {{"offset", 5}, {"wall", 2}, {"clearance", 0.2}, {"nozzle", 0.4}};
+             return lip;
+         }()}},
         {"push_pull", {plate(), [] {
              auto pushed = steps::picking("push_pull", 2, {steps::face(TOP, naming::Takes::several)});
              pushed.values = {{"distance", 3}};

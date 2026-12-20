@@ -9,6 +9,7 @@
 #include "core/features/round_commands.h"
 #include "core/features/shape_commands.h"
 #include "core/features/shell_commands.h"
+#include "core/features/split_commands.h"
 #include "core/history/history.h"
 #include "core/measure_views.h"
 #include "core/params/commands.h"
@@ -53,6 +54,7 @@ const std::vector<Module> &modules() {
         {"patterns", pattern_commands::commands(), pattern_commands::views(), {}},
         {"rounds", round_commands::commands(), round_commands::views(), {}},
         {"shells", shell_commands::commands(), {}, {}},
+        {"splits", split_commands::commands(), {}, {}},
         {"attach", attach::commands(), attach::views(), {}},
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},
         {"params", params::commands(), params::views(), {}},

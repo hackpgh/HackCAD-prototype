@@ -129,6 +129,18 @@ std::string last_body(const Plan &plan, std::string_view part) {
     return {};
 }
 
+namespace {
+
+/** Whether a step's ID stands on more than one body, as a split's does (R-FEAT-021). */
+bool on_several(const Plan &plan, const std::string &id) {
+    int bodies = 0;
+    for (const auto &body : plan.bodies)
+        bodies += std::any_of(body.steps.begin(), body.steps.end(), [&](const Step &step) { return step.id == id; }) ? 1 : 0;
+    return bodies > 1;
+}
+
+} // namespace
+
 /**
  * The last step of a body that comes before a sketch in their part: the body as the sketch found its face. Empty when the
  * body is in another part, or has no such step.
@@ -147,7 +159,7 @@ std::string last_before(const Plan &plan, const core::Model &model, const std::s
         for (auto step = on->steps.rbegin(); step != on->steps.rend(); ++step)
             if (!step->suppressed &&
                 std::any_of(features.begin(), sketch, [&](const auto &one) { return one->id == step->id; }))
-                return step->id;
+                return on_several(plan, step->id) ? step->id + "@" + body : step->id;
     }
     return {};
 }

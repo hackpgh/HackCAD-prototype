@@ -35,7 +35,8 @@ struct Step {
     std::vector<std::string> repeats = {};
     /**
      * Steps before it, on any body, whose result it reads as that step left the body: the last one before a sketch whose
-     * face it lies on, so the sketch is found where it was drawn whatever came after (R-SKT-006 C1).
+     * face it lies on, so the sketch is found where it was drawn whatever came after (R-SKT-006 C1). A step whose feature
+     * stands on two bodies, as a split does, is named `id@body`.
      */
     std::vector<std::string> after = {};
 

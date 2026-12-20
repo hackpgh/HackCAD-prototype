@@ -64,6 +64,7 @@ struct BodyReport {
     std::shared_ptr<const kernel::Mesh> mesh; ///< For the screen; null as `solid`, or when no meshes were asked for.
     std::optional<Key> key;                   ///< Of `solid`.
     std::string merged_into = {};             ///< As in Body: it is then not shown.
+    std::string name = {};                    ///< As in Body.
 };
 
 /** The bodies of a document at one revision. */

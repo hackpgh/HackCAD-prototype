@@ -717,5 +717,34 @@
     "E8": {
       "state": "draft"
     }
+  },
+  "SCR-MODEL-10": {
+    "E2": {},
+    "E3": {
+      "words": [
+        "None",
+        "Alignment pins",
+        "Dovetails",
+        "Screw bosses"
+      ]
+    },
+    "E4": {},
+    "E5": {
+      "except": {
+        "Slip fit of the printer": "the special text of the number field at 0; viewport_split_test checks it"
+      }
+    },
+    "E6": {
+      "state": "enclosure"
+    },
+    "E7": {
+      "state": "enclosure"
+    },
+    "E8": {
+      "state": "enclosure"
+    },
+    "E9": {
+      "state": "lip"
+    }
   }
 }

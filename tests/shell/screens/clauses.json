@@ -246,6 +246,21 @@
       "E8"
     ]
   },
+  "SCR-MODEL-10": {
+    "title": "Split, Lip and Two-part enclosure",
+    "clauses": {
+      "E1": "Bodies | picked bodies | bodies that share a shell are offered together: \"Outer + liner, both\".",
+      "E2": "Split at | plane or flat face, with an offset | the plane starts in the middle of the body and can be dragged.",
+      "E3": "Join with | None, Alignment pins, Dovetails, Screw bosses | one of them is chosen in the panel (the core takes pins and bosses together).",
+      "E4": "Number and size | of pins, dovetails or bosses; screw size for bosses | defaults 3 pins and M2 bosses.",
+      "E5": "Clearance | value, or \"Slip fit of the printer\" | from the printer unless a value is set.",
+      "E6": "Enclosure: Wall | value | Two-part enclosure only.",
+      "E7": "Enclosure: Split at | height | Two-part enclosure only.",
+      "E8": "Enclosure: Lip | which half carries the lip, Back half or Front half, with Clearance | Two-part enclosure only; the other half gets the groove.",
+      "E9": "Lip tool | the split, its wall, which half carries the lip, Clearance | for two bodies that are already split; the other half gets the groove."
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-11": {
     "title": "Pattern, Mirror and Combine",
     "clauses": {

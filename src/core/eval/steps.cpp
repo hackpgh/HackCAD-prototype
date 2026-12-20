@@ -10,6 +10,7 @@
 #include "core/eval/model_rounds.h"
 #include "core/eval/model_shapes.h"
 #include "core/eval/model_shells.h"
+#include "core/eval/model_splits.h"
 #include "core/eval/model_steps.h"
 
 #include <exception>
@@ -101,6 +102,21 @@ const Registry &registry() {
           .read = &model_shells::read_draft,
           .either_way = {},
           .numbers = {"angle"}}},
+        {"split",
+         {.version = 1,
+          .evaluate = &model_splits::split,
+          .sizes = {"offset", "clearance", "pinDiameter", "pinLength"},
+          .place = &model_splits::place_split,
+          .read = &model_splits::read_split,
+          .either_way = {"offset"},
+          .numbers = {"pins", "dovetails", "bosses"}}},
+        {"lip",
+         {.version = 1,
+          .evaluate = &model_splits::lip,
+          .sizes = {"wall", "clearance"},
+          .place = &model_splits::place_lip,
+          .read = &model_splits::read_lip,
+          .either_way = {}}},
         {"pattern",
          {.version = 1,
           .evaluate = &model_patterns::pattern,

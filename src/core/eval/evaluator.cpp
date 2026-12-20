@@ -50,6 +50,9 @@ class Run {
      * come in the order plan_of() gives them, and a step that names a step of another body in `after` uses that
      * body too (model_steps::use()), which puts it before. If bodies were ever computed in parallel, a step must still be
      * entered here before any step that names it runs, which that order and that link would have to keep guaranteeing.
+     *
+     * A feature that makes a step on two bodies, as a split does (R-FEAT-021), is kept twice: as `id@body` for each body,
+     * and as `id` for the first body that built it. model_steps::last_before() names such a step with its body.
      */
     std::map<std::string, Built> after_;
 
@@ -102,7 +105,7 @@ class Run {
             if (found == after_.end()) {
                 others.missing = true;
                 if (others.outdated.empty())
-                    others.outdated = name_of(id);
+                    others.outdated = name_of(id.substr(0, id.find('@')));
                 return others;
             }
             others.left.push_back({id, found->second.solid, found->second.key});
@@ -212,7 +215,9 @@ class Run {
         for (const auto &left : others.left)
             inputs.left.emplace(left.id, left.solid.get());
         for (const auto &id : step.repeats) {
-            const auto found = after_.find(id);
+            auto found = after_.find(id + "@" + body_id);
+            if (found == after_.end())
+                found = after_.find(id);
             if (found == after_.end() || found->second.body != body_id)
                 return kernel::Failure{kernel::Error::lost_reference, "A step that it repeats, " + id + ", is not built before it."};
             inputs.repeated.emplace_back(found->second.before.get(), found->second.solid.get());
@@ -248,7 +253,7 @@ class Run {
 
     /** Computes a body; false when the run was stopped. */
     bool one(const Body &body) {
-        BodyReport report{body.id, body.part, {}, true, {}, {}, {}, {}, body.merged_into};
+        BodyReport report{body.id, body.part, {}, true, {}, {}, {}, {}, body.merged_into, body.name};
         const auto fail = [&](const std::string &step) {
             if (report.up_to_date)
                 report.failed = step;
@@ -276,7 +281,8 @@ class Run {
                 Key its;
                 const auto result = made(body.id, step, solid, key, others, its, now);
                 if (result) {
-                    after_[step.id] = {body.id, solid, *result, its};
+                    after_[step.id + "@" + body.id] = {body.id, solid, *result, its};
+                    after_.try_emplace(step.id, Built{body.id, solid, *result, its});
                     solid = *result;
                     key = its;
                     now.tolerance = solid->tolerance;

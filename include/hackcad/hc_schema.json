@@ -12,10 +12,12 @@
         { "$ref": "#/$defs/command:add_chamfer" },
         { "$ref": "#/$defs/command:add_combine" },
         { "$ref": "#/$defs/command:add_draft" },
+        { "$ref": "#/$defs/command:add_enclosure" },
         { "$ref": "#/$defs/command:add_extrude" },
         { "$ref": "#/$defs/command:add_fillet" },
         { "$ref": "#/$defs/command:add_hole" },
         { "$ref": "#/$defs/command:add_idler_end" },
+        { "$ref": "#/$defs/command:add_lip" },
         { "$ref": "#/$defs/command:add_loft" },
         { "$ref": "#/$defs/command:add_mirror" },
         { "$ref": "#/$defs/command:add_parameter" },
@@ -26,6 +28,7 @@
         { "$ref": "#/$defs/command:add_rule" },
         { "$ref": "#/$defs/command:add_shell" },
         { "$ref": "#/$defs/command:add_sketch" },
+        { "$ref": "#/$defs/command:add_split" },
         { "$ref": "#/$defs/command:add_sweep" },
         { "$ref": "#/$defs/command:arrange_parameters" },
         { "$ref": "#/$defs/command:attach_sketch" },
@@ -44,6 +47,7 @@
         { "$ref": "#/$defs/command:edit_fillet" },
         { "$ref": "#/$defs/command:edit_hole" },
         { "$ref": "#/$defs/command:edit_idler_end" },
+        { "$ref": "#/$defs/command:edit_lip" },
         { "$ref": "#/$defs/command:edit_loft" },
         { "$ref": "#/$defs/command:edit_mirror" },
         { "$ref": "#/$defs/command:edit_parameter" },
@@ -52,6 +56,7 @@
         { "$ref": "#/$defs/command:edit_revolve" },
         { "$ref": "#/$defs/command:edit_shell" },
         { "$ref": "#/$defs/command:edit_sketch" },
+        { "$ref": "#/$defs/command:edit_split" },
         { "$ref": "#/$defs/command:edit_sweep" },
         { "$ref": "#/$defs/command:hide_rules" },
         { "$ref": "#/$defs/command:lock_position" },
@@ -242,6 +247,126 @@
             "chain": { "description": "Tangent chain: whether a picked edge stands for all edges that go on from it smoothly, after every rebuild too (C4). On when not given.", "type": "boolean" },
             "type": { "description": "Equal distance (the default), two distances, or a distance and an angle (R-FEAT-011 C1).", "enum": ["equal", "two", "angle"] },
             "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_split": {
+      "description": "Adds a split that cuts a body on a plane or a flat face into two halves (R-FEAT-021): the body keeps the half behind it, the half in front of it becomes a body of its own with the ID of the split. Pins, dovetails and screw bosses join the halves. Its ID is split-1, split-2 and so on. A plane that misses the body, and pins or bosses without room, are reported when it is computed.",
+      "properties": {
+        "type": { "const": "add_split" },
+        "args": {
+          "type": "object",
+          "required": ["part"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "body": { "description": "The body it splits; by default the last body of the part (R-FEAT-021 C1).", "$ref": "#/$defs/id" },
+            "plane": { "description": "The origin plane it splits on, moved by `offset` (C1).", "$ref": "#/$defs/origin_plane" },
+            "face": { "description": "A flat face it splits along, moved by `offset` along its normal (C1).", "$ref": "#/$defs/face_name" },
+            "offset": { "description": "How far the plane or face is moved, in mm, either way.", "$ref": "#/$defs/number_or_formula" },
+            "clearance": { "description": "The gap of every fit, each side and at the tip; by default the printer's slip fit, else 0.2 mm (C2, C4, C6).", "$ref": "#/$defs/length_or_formula" },
+            "pins": { "description": "How many pins the back half gets, with matching holes in the front half (C2).", "$ref": "#/$defs/pattern_count" },
+            "pinDiameter": { "description": "The diameter of the pins; 4 mm when not given (C3).", "$ref": "#/$defs/length_or_formula" },
+            "pinLength": { "description": "How far the pins stand out; 5 mm when not given (C3).", "$ref": "#/$defs/length_or_formula" },
+            "places": { "description": "Where the pins go: for each pin a place in the box of the cut face, from 0 to 1 across and up, or null where it is found (C8).", "type": "array", "items": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/coordinates" }] } },
+            "dovetails": { "description": "How many dovetails run across the cut, sides at 15 degrees (C4).", "$ref": "#/$defs/pattern_count" },
+            "bosses": { "description": "How many screw bosses: a clearance hole and a seat for the head in the front half, a tap drill or insert hole in the back half (C5).", "$ref": "#/$defs/pattern_count" },
+            "screw": { "description": "The screw of the bosses, as hole sizes name it, such as M2 (the default) or M3.", "type": "string", "minLength": 1 },
+            "insert": { "description": "Whether the back half takes a heat-set insert instead of a tapped hole.", "type": "boolean" },
+            "bossPlaces": { "description": "Where the bosses go, as `places`.", "type": "array", "items": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/coordinates" }] } },
+            "front": { "description": "The name of the body of the front half.", "type": "string", "minLength": 1 },
+            "back": { "description": "The new name of the body of the back half.", "type": "string", "minLength": 1 },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_split": {
+      "description": "Changes the settings of a split that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_split" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "body": { "description": "The body it splits; by default the last body of the part (R-FEAT-021 C1).", "$ref": "#/$defs/id" },
+            "plane": { "description": "The origin plane it splits on, moved by `offset` (C1).", "$ref": "#/$defs/origin_plane" },
+            "face": { "description": "A flat face it splits along, moved by `offset` along its normal (C1).", "$ref": "#/$defs/face_name" },
+            "offset": { "description": "How far the plane or face is moved, in mm, either way.", "$ref": "#/$defs/number_or_formula" },
+            "clearance": { "description": "The gap of every fit, each side and at the tip; by default the printer's slip fit, else 0.2 mm (C2, C4, C6).", "$ref": "#/$defs/length_or_formula" },
+            "pins": { "description": "How many pins the back half gets, with matching holes in the front half (C2).", "$ref": "#/$defs/pattern_count" },
+            "pinDiameter": { "description": "The diameter of the pins; 4 mm when not given (C3).", "$ref": "#/$defs/length_or_formula" },
+            "pinLength": { "description": "How far the pins stand out; 5 mm when not given (C3).", "$ref": "#/$defs/length_or_formula" },
+            "places": { "description": "Where the pins go: for each pin a place in the box of the cut face, from 0 to 1 across and up, or null where it is found (C8).", "type": "array", "items": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/coordinates" }] } },
+            "dovetails": { "description": "How many dovetails run across the cut, sides at 15 degrees (C4).", "$ref": "#/$defs/pattern_count" },
+            "bosses": { "description": "How many screw bosses: a clearance hole and a seat for the head in the front half, a tap drill or insert hole in the back half (C5).", "$ref": "#/$defs/pattern_count" },
+            "screw": { "description": "The screw of the bosses, as hole sizes name it, such as M2 (the default) or M3.", "type": "string", "minLength": 1 },
+            "insert": { "description": "Whether the back half takes a heat-set insert instead of a tapped hole.", "type": "boolean" },
+            "bossPlaces": { "description": "Where the bosses go, as `places`.", "type": "array", "items": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/coordinates" }] } },
+            "front": { "description": "The name of the body of the front half.", "type": "string", "minLength": 1 },
+            "back": { "description": "The new name of the body of the back half.", "type": "string", "minLength": 1 },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_lip": {
+      "description": "Adds a lip on the inner side of the wall of one half of a split and the groove for it in the other half (R-FEAT-022 C3). Its ID is lip-1, lip-2 and so on. A lip thinner than the nozzle is reported when it is computed, with the smallest wall.",
+      "properties": {
+        "type": { "const": "add_lip" },
+        "args": {
+          "type": "object",
+          "required": ["part", "split", "wall"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "split": { "description": "The split whose halves get the lip and the groove (R-FEAT-022 C3).", "$ref": "#/$defs/id" },
+            "on": { "description": "The half with the lip: back (the default) or front (C4).", "enum": ["back", "front"] },
+            "wall": { "description": "The wall of the shell; the lip is (wall - clearance) / 2 thick and as high as the wall (C3).", "$ref": "#/$defs/length_or_formula" },
+            "clearance": { "description": "The gap beside and above the lip; by default the printer's slip fit, else 0.2 mm (C4).", "$ref": "#/$defs/length_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_lip": {
+      "description": "Changes the settings of a lip that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_lip" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "on": { "description": "The half with the lip: back (the default) or front (C4).", "enum": ["back", "front"] },
+            "wall": { "description": "The wall of the shell; the lip is (wall - clearance) / 2 thick and as high as the wall (C3).", "$ref": "#/$defs/length_or_formula" },
+            "clearance": { "description": "The gap beside and above the lip; by default the printer's slip fit, else 0.2 mm (C4).", "$ref": "#/$defs/length_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_enclosure": {
+      "description": "Adds a two-part enclosure in one step of undo (R-FEAT-022 C1, C2): a shell without an opening, a split on the top plane at a height into Front shell and Back shell, and a lip, all three in the group Two-part enclosure.",
+      "properties": {
+        "type": { "const": "add_enclosure" },
+        "args": {
+          "type": "object",
+          "required": ["part", "body", "wall", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "body": { "description": "The body it makes an enclosure of.", "$ref": "#/$defs/id" },
+            "wall": { "description": "The wall of the shell, without an opening (R-FEAT-022 C2).", "$ref": "#/$defs/length_or_formula" },
+            "at": { "description": "The height of the split, on the top plane (C2).", "$ref": "#/$defs/number_or_formula" },
+            "clearance": { "description": "The gap of the lip; by default the printer's slip fit (C4).", "$ref": "#/$defs/length_or_formula" },
+            "lipOn": { "description": "The half with the lip: back (the default) or front (C4).", "enum": ["back", "front"] }
           }
         }
       }

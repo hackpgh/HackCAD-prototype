@@ -8,6 +8,7 @@
 #include "hole_mode.h"
 #include "shape_mode.h"
 #include "shell_mode.h"
+#include "split_mode.h"
 #include "history_mode.h"
 #include "measure_mode.h"
 #include "model_selection_mode.h"
@@ -35,6 +36,7 @@ void buildModes(const ModeHost &host) {
     new ShapeMode(ShapeMode::Kind::Loft, host);
     new HoleMode(host);
     new ShellMode(host);
+    new SplitMode(host);
     new EdgesMode(host);
     new PatternMode(host);
     new BottomView(host.viewport);
