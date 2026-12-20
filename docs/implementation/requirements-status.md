@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (28)
+## Changes pending (29)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -31,13 +31,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-046 | Marks and size labels give way where the sketch is too small to read | 0.12.3 | 0.12.7 | 2026-12-18 | #228 |
 | R-SKT-049 | The Dimension tool never places a size twice | 0.13.0 | 0.14.7 | 2026-12-18 | #239 |
 | R-SKT-052 | A polygon keeps its number of sides and width | 0.18.0 | 0.19.3 | 2026-12-19 | #265 |
-| R-TYPE-001 | The four built-in project types | 0.4.4 | 0.13.0 | 2026-12-14 | #7 |
+| R-TYPE-001 | The four built-in project types | 0.4.4 | 0.19.12 | 2026-12-14 | #7 |
 | R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
 | R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.14.11 | 0.17.2 | 2026-12-18 | #255 |
+| R-TYPE-017 | Common tools in every project type | 0.14.9 | 0.19.12 | 2026-12-18 | #249 |
 | R-VIEW-002 | Move the camera | 0.19.5 | 0.19.8 | 2026-12-19 | #271 |
 
-## Partly implemented (40)
+## Partly implemented (42)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -54,6 +55,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-017 | Show or model threads | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-FEAT-019 | Mirror a step or body and keep it linked | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
+| R-FEAT-021 | Split a body with pins, dovetails or screw bosses | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
+| R-FEAT-022 | Make a two-part enclosure in one go | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
@@ -82,7 +85,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (249)
+## Not started (247)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -216,8 +219,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FAB-002 | Reference bodies stay out of everything that is made | — | 0.2.0 |  |  |
 | R-FAB-003 | Export by process | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
-| R-FEAT-021 | Split a body with pins, dovetails or screw bosses | — | 0.2.0 |  |  |
-| R-FEAT-022 | Make a two-part enclosure in one go | — | 0.2.0 |  |  |
 | R-FEAT-023 | Size a hole from the part and a named fit | — | 0.2.0 |  |  |
 | R-FEAT-024 | Cut a socket shaped like the part it holds | — | 0.2.0 |  |  |
 | R-FEAT-025 | Show the gap and test a fit before the long print | — | 0.2.0 |  |  |
@@ -336,7 +337,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (81)
+## Implemented (80)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -412,7 +413,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-004 | Main window with fixed regions | 0.10.11 | 0.10.11 | 2026-12-16 | #27 |
 | R-TYPE-005 | Workspace tabs keep everything | 0.2.0 | 0.2.0 | 2026-12-14 | #8 |
 | R-TYPE-006 | Toolbar: tool sets and selection | 0.4.5 | 0.4.5 | 2026-12-14 | #8 |
-| R-TYPE-017 | Common tools in every project type | 0.14.9 | 0.14.9 | 2026-12-18 | #249 |
 | R-VIEW-003 | Highlight and select | 0.18.0 | 0.18.0 | 2026-12-19 | #268 |
 | R-VIEW-004 | Labelled bottom view | 0.10.12 | 0.10.12 | 2026-12-16 | #36 |
 | R-VIEW-013 | Pan and Orbit buttons | 0.9.0 | 0.9.0 | 2026-12-19 | #268 |

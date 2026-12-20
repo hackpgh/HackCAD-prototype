@@ -1800,6 +1800,9 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
     Label("Split").bold().padding(.horizontal, 6)
     VBoxLayout(spacing: 11) {
       FormLayout {
+        FormRow("Make:") { ComboBox(items: ["Split a body", "Two-part enclosure", "Lip on a split"], currentText: "Split a body") }
+      }
+      FormLayout {
         FormRow("Bodies:") { LineEdit("Outer + liner, both"); Callout(1) }.id("E1")
       }
       HStack(spacing: 6) {
@@ -1810,20 +1813,11 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
         .id("E2")
         Callout(2)
       }
-      VStack(alignment: .leading, spacing: 5) {
-        HStack(spacing: 6) { Text("Join with:"); Callout(3) }
-        CheckBox("None"); CheckBox("Alignment pins", checked: true); CheckBox("Dovetails"); CheckBox("Screw bosses", checked: true)
+      FormLayout {
+        FormRow("Join with:") { ComboBox(items: ["None", "Alignment pins", "Dovetails", "Screw bosses"], currentText: "Alignment pins"); Callout(3) }.id("E3")
+        FormRow("How many:") { SpinBox(value: 3).frame(width: 60); Callout(4) }.id("E4")
+        FormRow("Clearance:") { LineEdit("Slip fit of the printer"); Callout(5) }.id("E5")
       }
-      .id("E3")
-      HStack(spacing: 6) {
-        FormLayout {
-          FormRow("Pins:") { SpinBox(value: 3).frame(width: 60); LineEdit("Ø3 mm") }
-          FormRow("Bosses:") { SpinBox(value: 2).frame(width: 60); ComboBox(items: ["M2", "M3"], currentText: "M2") }
-        }
-        .id("E4")
-        Callout(4)
-      }
-      FormLayout { FormRow("Clearance:") { ComboBox(items: ["Slip · 0.2 mm"], currentText: "Slip · 0.2 mm"); Callout(5) }.id("E5") }
       Spacer()
       OkCancel()
     }
@@ -1840,13 +1834,12 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
         Label("Two-part enclosure").bold()
         FormLayout {
           FormRow("Wall:") { LineEdit("2 mm"); Callout(6) }.id("E6")
-          FormRow("Split at:") { LineEdit("11 mm"); Callout(7) }.id("E7")
+          FormRow("Split at height:") { LineEdit("11 mm"); Callout(7) }.id("E7")
         }
         HStack(spacing: 6) {
           FormLayout {
-            FormRow("Lip:") { ComboBox(items: ["Lip and groove"], currentText: "Lip and groove") }
+            FormRow("Lip on:") { ComboBox(items: ["Back half", "Front half"], currentText: "Back half") }
             FormRow("Clearance:") { LineEdit("0.2 mm") }
-            FormRow("Lip on:") { ComboBox(items: ["Back shell", "Front shell"], currentText: "Back shell") }
           }
           .id("E8")
           Callout(8)
@@ -1863,8 +1856,9 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
         Label("Lip").bold()
         HStack(spacing: 6) {
           FormLayout {
-            FormRow("Body with lip:") { LineEdit("Back shell") }
-            FormRow("Body with groove:") { LineEdit("Front shell") }
+            FormRow("Split:") { ComboBox(items: ["Split 1"], currentText: "Split 1") }
+            FormRow("Wall:") { LineEdit("2 mm") }
+            FormRow("Lip on:") { ComboBox(items: ["Back half", "Front half"], currentText: "Back half") }
             FormRow("Clearance:") { LineEdit("0.2 mm") }
           }
           .id("E9")
@@ -1880,8 +1874,8 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 **States.**
 
-- the plane misses the body: red plane, "The plane does not cross this body".
-- no room for pins: the pins concerned are red, "Not enough material for this pin · Move it or use a smaller one".
+- the plane misses the body: the ghost is red and the panel says "The plane does not cross this body".
+- no room for pins: the ghost is red and the panel names each pin or boss concerned, "Not enough material for pin 1 and pin 2. Move them, use smaller pins or screws, or fewer."
 - enclosure preview: the upper half is lifted so that the lip can be seen.
 
 **Elements.**
@@ -1892,19 +1886,19 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 |---|---|---|
 | Bodies | picked bodies | bodies that share a shell are offered together: "Outer + liner, both". |
 | Split at | plane or flat face, with an offset | the plane starts in the middle of the body and can be dragged. |
-| Join with | None, Alignment pins, Dovetails, Screw bosses | pins and bosses can be used together. |
+| Join with | None, Alignment pins, Dovetails, Screw bosses | one of them is chosen in the panel (the core takes pins and bosses together). |
 | Number and size | of pins, dovetails or bosses; screw size for bosses | defaults 3 pins and M2 bosses. |
-| Clearance | fit name and value | from the printer. |
+| Clearance | value, or "Slip fit of the printer" | from the printer unless a value is set. |
 | Enclosure: Wall | value | Two-part enclosure only. |
 | Enclosure: Split at | height | Two-part enclosure only. |
-| Enclosure: Lip | Lip and groove with Clearance; which half carries the lip | Two-part enclosure only. |
-| Lip tool | Body with lip, Body with groove, Clearance | for two bodies that are already split. |
+| Enclosure: Lip | which half carries the lip, Back half or Front half, with Clearance | Two-part enclosure only; the other half gets the groove. |
+| Lip tool | the split, its wall, which half carries the lip, Clearance | for two bodies that are already split; the other half gets the groove. |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Split, Lip or Two-part enclosure on the toolbar.
+- entry: Split on the toolbar; its panel offers Split a body, Two-part enclosure or Lip on a split.
 - pins and bosses can be dragged along the cut face.
 - committing the enclosure adds a group "Two-part enclosure" to the history with Shell, Split and Lip inside it.
 

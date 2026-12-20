@@ -15,6 +15,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Fillets and chamfers](architecture/rounds.md)
 - [Patterns, mirror and combine](architecture/patterns.md)
 - [Shell and draft](architecture/shells.md)
+- [Split and two-part enclosure](architecture/splits.md)
 - [The history of a part](architecture/history.md)
 - [Names of faces and edges](architecture/naming.md)
 - [Parameters and formulas](architecture/parameters.md)
