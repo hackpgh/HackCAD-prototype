@@ -21,6 +21,14 @@
 
 namespace core {
 
+/** When a feature is built (R-PRM-012): only while a yes/no parameter has a value. */
+struct Condition {
+    std::string parameter; ///< The ID of the yes/no parameter.
+    bool value = true;     ///< Built while it is yes, or while it is no.
+
+    bool operator==(const Condition &) const = default;
+};
+
 /**
  * One step in the making of a part (M-FEAT-1). The type may be one that only a newer HackCAD knows; such a feature is
  * kept, but has no shape.
@@ -38,6 +46,8 @@ struct Feature {
     json::Object formulas = {};
     /** Switched off: kept with all its settings, and passes on what it is given (R-HIST-009 C3). */
     bool suppressed = false;
+    /** Built only while it is met; otherwise passed over as if suppressed, with all its settings kept (R-PRM-012 C2, C3). */
+    std::optional<Condition> condition = {};
 };
 
 /** A value with a name, which formulas use (M-PARAM-1, R-PRM-001). */

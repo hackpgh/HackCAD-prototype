@@ -265,6 +265,8 @@ std::map<std::string, std::vector<Use>, std::less<>> all_uses(const Model &model
             {"parameter", parameter->id, "", parameter->name, "", parameter->scope == PROJECT ? "" : parameter->scope});
     for (const auto &part : model.parts)
         for (const auto &feature : part->features) {
+            if (feature->condition) // a use too (R-PRM-012 C7)
+                result[feature->condition->parameter].push_back({"feature", feature->id, "condition", feature->name, "condition", part->id});
             if (feature->formulas.empty())
                 continue;
             const Labels labels(*feature);

@@ -19,7 +19,9 @@ inline Walk params() {
         const auto &model = step.model;
         const auto &below = step.below;
         auto all = model.parameters;
-        std::erase_if(all, [](const auto &parameter) { return parameter->scope != "document"; });
+        std::erase_if(all, [](const auto &parameter) { // the yes/no parameters are for the conditions of the schedule below
+            return parameter->scope != "document" || parameter->kind == core::params::Kind::yes_no;
+        });
         const auto name = "p" + std::to_string(step.number);
         const auto which = all.empty() ? "" : R"({"parameter":")" + all[below(all.size())]->id + "\"";
         switch (all.empty() ? 0 : below(7)) {
@@ -51,8 +53,18 @@ inline Walk params() {
              return commands::make("set_stock", part.arg + R"(,"stock":)" + part.source + "}");
          }, .feature = {}},
     };
-    // What chance could leave out comes now and then whatever it says: groups, and sizes that share a parameter.
+    // What chance could leave out comes now and then whatever it says: groups, sizes that share a parameter, and conditions.
     walk.scheduled = {
+        [](const Step &step) -> std::optional<std::string> {
+            if (step.number % 50 != 30 || step.model.parts.empty() || step.model.parts.front()->features.empty())
+                return std::nullopt;
+            // A condition that is met, so that the bodies stay for what comes later.
+            for (const auto &parameter : step.model.parameters)
+                if (parameter->kind == core::params::Kind::yes_no && parameter->scope == "document")
+                    return commands::make("set_condition", R"({"feature":")" + step.model.parts.front()->features.back()->id +
+                                                               R"(","parameter":")" + parameter->id + R"(","value":true})");
+            return commands::make("add_parameter", R"({"name":"c)" + std::to_string(step.number) + R"(","formula":"yes"})");
+        },
         [](const Step &step) -> std::optional<std::string> {
             if (step.number % 50 == 20 && !step.model.parameters.empty())
                 return commands::make("arrange_parameters", R"({"parameters":[")" + step.model.parameters.back()->id + R"("],"group":"G","before":""})");

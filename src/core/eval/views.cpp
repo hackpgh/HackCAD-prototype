@@ -39,6 +39,10 @@ json::Value to_json(const StepReport &step) {
         result.emplace("reason", json::Value{step.check});
     if (!step.waits_for.empty())
         result.emplace("waitsFor", json::Value{step.waits_for});
+    if (!step.off.empty())
+        result.emplace("off", json::Value{step.off});
+    if (!step.because.empty())
+        result.emplace("because", json::Value{step.because});
     json::Array parts;
     for (const auto &pick : step.picks) {
         json::Array candidates;

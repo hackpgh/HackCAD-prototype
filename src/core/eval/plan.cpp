@@ -4,6 +4,7 @@
  */
 #include "core/eval/plan.h"
 
+#include "core/params/conditions.h"
 #include "core/params/parameters.h"
 
 #include <algorithm>
@@ -150,6 +151,10 @@ Plan plan_of(const core::Model &model, std::string_view only) {
             const auto &how = type->second;
             Step step{feature->id, feature->name, feature->type, {}, {}};
             step.suppressed = feature->suppressed;
+            if (!feature->suppressed && core::params::is_off(model, *feature)) { // R-PRM-012 C2
+                step.suppressed = true;
+                step.off = core::params::condition_text(model, *feature).value_or("");
+            }
             for (const auto &name : how.sizes)
                 add_length(step, *feature, *part, names_of, name,
                            std::find(how.either_way.begin(), how.either_way.end(), name) != how.either_way.end());

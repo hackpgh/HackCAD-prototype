@@ -18,9 +18,10 @@ class QPainter;
 
 /** A mark beside the name of a step or a part. A step that is as it should be has none. */
 struct StepMark {
-    enum class Kind { Check, Failed, NotBuilt, Suppressed };
+    enum class Kind { Check, Failed, NotBuilt, Suppressed, Off };
     Kind kind;
-    QString text; ///< What it means, for the tooltip and for screen readers.
+    QString text;      ///< What it means, for the tooltip and for screen readers.
+    QString said = {}; ///< What screen readers say after the name instead of the kind, such as "off, only when magnets is yes".
     bool operator==(const StepMark &) const = default;
 };
 
@@ -46,6 +47,9 @@ struct RebuildState {
     int unnamed = 0;           ///< How many faces no step could give a name of their own (R-HIST-004 C9).
     bool operator==(const RebuildState &) const = default;
 };
+
+/** The mark of a step that is off by its condition, such as "magnets = yes" (R-PRM-013 C5, C7; SCR-PARAM-04.A1). */
+StepMark offMark(const QString &condition);
 
 /** Reads the view `rebuild` of the core. */
 RebuildState readRebuildState(const QByteArray &view);

@@ -50,35 +50,6 @@ bool isFormula(const QString &typed) {
 
 } // namespace
 
-QList<HistoryPart> readHistory(const QByteArray &view) {
-    QList<HistoryPart> parts;
-    for (const auto &partValue : QJsonDocument::fromJson(view).object().value(u"parts").toArray()) {
-        const auto part = partValue.toObject();
-        HistoryPart read{.id = part.value(u"id").toString(), .marker = part.value(u"marker").toInt(), .steps = {}};
-        for (const auto &stepValue : part.value(u"steps").toArray()) {
-            const auto step = stepValue.toObject();
-            const auto value = step.value(u"value").toObject();
-            HistoryStep one{.id = step.value(u"id").toString(),
-                            .type = step.value(u"type").toString(),
-                            .name = step.value(u"name").toString(),
-                            .suppressed = step.value(u"suppressed").toBool(),
-                            .free = step.value(u"free").toBool(),
-                            .field = value.value(u"name").toString(),
-                            .mm = value.value(u"mm").toDouble(),
-                            .formula = value.value(u"formula").toString(),
-                            .needs = {},
-                            .needed = {}};
-            for (const auto &need : step.value(u"needs").toArray()) {
-                one.needs << need.toObject().value(u"id").toString();
-                one.needed << need.toObject().value(u"what").toString();
-            }
-            read.steps << one;
-        }
-        parts << read;
-    }
-    return parts;
-}
-
 Timeline::Timeline(Project &project, Selection &selection, QWidget *parent)
     : QWidget(parent), m_project(project), m_selection(selection), m_view(new QScrollArea), m_steps(new QWidget), m_bar(new QWidget),
       m_toEnd(new QToolButton), m_pictureToggle(new QToolButton), m_empty(new QLabel(tr("No steps yet · Click a plane and press S to sketch"))), m_insert(new QWidget) {
@@ -324,6 +295,8 @@ void Timeline::showMarks(const StepMarks &marks) {
             it.value()->setMark(*mark);
         else if (step && step->suppressed) // also after the bar, where nothing is built
             it.value()->setMark(StepMark{StepMark::Kind::Suppressed, tr("Suppressed · right-click to switch on")});
+        else if (step && !step->off.isEmpty()) // off by its condition (R-PRM-013 C4, C5)
+            it.value()->setMark(offMark(step->off));
         else
             it.value()->setMark(std::nullopt);
         if (mark != marks.constEnd() && part) { // the state is said last: "Shell 1, wall 2 mm, step 4 of 7, failed" (A2)
@@ -332,7 +305,7 @@ void Timeline::showMarks(const StepMarks &marks) {
                                                              {StepMark::Kind::NotBuilt, tr("not built")},
                                                              {StepMark::Kind::Check, tr("to check")},
                                                              {StepMark::Kind::Suppressed, tr("suppressed")}};
-            if (const auto state = said.value(mark->kind); !name.endsWith(u", "_s + state))
+            if (const auto state = mark->said.isEmpty() ? said.value(mark->kind) : mark->said; !name.endsWith(u", "_s + state))
                 it.value()->setAccessibleName(name + u", "_s + state);
         }
     }
@@ -487,10 +460,18 @@ QMenu *Timeline::menu(const QString &step) {
     menu->addAction(tr("Edit"), this, [this, step] { edit(step); })->setObjectName(u"edit"_s);
     menu->addAction(tr("Rename"), this, [this, step] { rename(step); })->setObjectName(u"rename"_s);
     menu->addAction(one->suppressed ? tr("Switch on") : tr("Suppress"), this, [this, step] { suppress(step); })->setObjectName(u"suppress"_s);
-    auto *when = menu->addAction(tr("Only when…"));
+    auto *when = menu->addAction(tr("Only when…"), this, [this, step] { QTimer::singleShot(0, this, [this, step] { emit onlyWhenWanted(step); }); });
     when->setObjectName(u"onlyWhen"_s);
-    when->setEnabled(false);
-    when->setToolTip(tr("Not built yet: a condition for a step"));
+    if (one->type == u"sketch") { // R-PRM-013 C2: the panel of the step, at its Condition row
+        when->setEnabled(false);
+        when->setToolTip(tr("A sketch has no condition: give one to the step that uses it"));
+    } else if (m_hasPanel && !m_hasPanel(one->type)) {
+        when->setEnabled(false);
+        when->setToolTip(tr("This step has no panel to choose a condition in"));
+    } else {
+        when->setToolTip(one->condition.isEmpty() ? tr("Build this step only while a yes/no parameter has a value")
+                                                  : tr("Only when %1").arg(one->condition));
+    }
     menu->setToolTipsVisible(true);
     menu->addAction(tr("Roll back to here"), this, [this, step] { rollBackTo(step); })->setObjectName(u"rollBack"_s);
     menu->addSeparator();

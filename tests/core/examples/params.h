@@ -15,6 +15,8 @@ inline Set params() {
                      {"rename_parameter", R"({"parameter":"parameter-1","name":"shell_t"})"},
                      {"arrange_parameters", R"({"parameters":["parameter-1"],"group":"Bin","before":""})"},
                      {"use_parameter", R"({"places":[{"feature":"extrude-1","field":"width"}],"name":"box_w"})"},
+                     {"add_parameter", R"({"name":"lid","formula":"yes"})"},
+                     {"set_condition", R"({"feature":"extrude-1","parameter":"parameter-3","value":false})"},
                      {"move_parameter", R"({"parameter":"parameter-1","part":"part-1"})"},
                      {"delete_parameter", R"({"parameter":"parameter-1"})"},
                      {"paste_parameters", R"({"text":"{\"hackcadParameters\":1,\"name\":\"Set\",\"needs\":[],\"parameters\":[{\"name\":\"grid\",)"

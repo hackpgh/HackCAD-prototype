@@ -78,6 +78,7 @@
         { "$ref": "#/$defs/command:rename_part" },
         { "$ref": "#/$defs/command:restate_rule" },
         { "$ref": "#/$defs/command:roll_back" },
+        { "$ref": "#/$defs/command:set_condition" },
         { "$ref": "#/$defs/command:set_construction" },
         { "$ref": "#/$defs/command:set_corners" },
         { "$ref": "#/$defs/command:set_polygon_sides" },
@@ -1346,6 +1347,22 @@
         }
       }
     },
+    "command:set_condition": {
+      "description": "Gives a feature a condition, a yes/no parameter and its value, or none when `parameter` is missing (Always). Refused for a parameter that is not yes/no, or one that the feature's part cannot see (R-PRM-012 C1, C5).",
+      "properties": {
+        "type": { "const": "set_condition" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "parameter": { "description": "The ID of a yes/no parameter of the project or of the feature's part.", "$ref": "#/$defs/id" },
+            "value": { "description": "Built while the parameter is yes (true, the default) or no (false).", "type": "boolean" }
+          }
+        }
+      }
+    },
     "command:delete_feature": {
       "properties": {
         "type": { "const": "delete_feature" },
@@ -1825,6 +1842,8 @@
                     "reason": { "description": "Why it failed, or should be looked at, in plain words.", "type": "string" },
                     "advice": { "description": "What to do about it.", "type": "string" },
                     "waitsFor": { "description": "The name of the step that failed and that this one needs.", "type": "string" },
+                    "off": { "description": "Of a step passed over because its condition is not met: the condition, such as `magnets = yes` (R-PRM-012 C2).", "type": "string" },
+                    "because": { "description": "Of one not built because a step it needs is off by its condition: the name of that step (R-PRM-012 C4).", "type": "string" },
                     "references": {
                       "description": "The faces, edges and corners that it works on, and what became of them (R-HIST-005).",
                       "type": "array",
@@ -1937,8 +1956,16 @@
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/typed_formula" }
         },
-        "suppressed": { "description": "Switched off: kept, and not built. Missing when it is on.", "type": "boolean" }
+        "suppressed": { "description": "Switched off: kept, and not built. Missing when it is on.", "type": "boolean" },
+        "condition": { "$ref": "#/$defs/condition" }
       }
+    },
+    "condition": {
+      "description": "Built only while a yes/no parameter has this value; otherwise passed over as if suppressed, its settings kept (R-PRM-012). Missing for one that is always built.",
+      "type": "object",
+      "required": ["parameter", "value"],
+      "additionalProperties": false,
+      "properties": { "parameter": { "description": "The ID of a yes/no parameter.", "$ref": "#/$defs/id" }, "value": { "description": "True: built while it is yes; false: while it is no.", "type": "boolean" } }
     },
     "typed_formula": {
       "type": "object",
@@ -2627,6 +2654,18 @@
                     "type": { "type": "string" },
                     "name": { "type": "string" },
                     "suppressed": { "description": "Present and true when it is switched off.", "type": "boolean" },
+                    "condition": {
+                      "description": "When it is built (R-PRM-013); missing for one that is always built.",
+                      "type": "object",
+                      "required": ["parameter", "value", "text"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "parameter": { "$ref": "#/$defs/id" },
+                        "value": { "type": "boolean" },
+                        "text": { "description": "As people read it, such as `magnets = yes`.", "type": "string" },
+                        "off": { "description": "Present and true while it is not met.", "type": "boolean" }
+                      }
+                    },
                     "free": { "description": "Present and true for a sketch that is not fully defined (R-HIST-008 C7).", "type": "boolean" },
                     "value": {
                       "description": "Its key value; missing for a step without one.",
@@ -2751,6 +2790,8 @@
               "state": { "description": "As in the events of a rebuild; `built` for a feature that makes no step, such as a sketch.", "enum": ["built", "check", "failed", "not_built", "suppressed"] },
               "reason": { "description": "Why it failed.", "type": "string" },
               "waitsFor": { "description": "Of one not built: the name of the step that failed.", "type": "string" },
+              "off": { "description": "As in the events of a rebuild.", "type": "string" },
+              "because": { "description": "As in the events of a rebuild.", "type": "string" },
               "key": { "description": "Changes only when the picture of the step would: its state, the shapes and the changed faces (C4).", "type": "string" },
               "bodies": {
                 "description": "The bodies of the part after it; of a failed step those as they were last built.",

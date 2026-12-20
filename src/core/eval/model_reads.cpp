@@ -10,6 +10,7 @@
 #include "core/attach/body.h"
 #include "core/eval/model_shells.h"
 #include "core/naming/names.h"
+#include "core/params/conditions.h"
 #include "core/sketch/regions.h"
 #include "core/sketch/sketch.h"
 
@@ -225,6 +226,10 @@ std::shared_ptr<const core::Feature> drawing_of(Step &step, const core::Model &m
     }
     if (drawing->suppressed) {
         refuse(step, kernel::Error::lost_reference, drawing->name + " is suppressed."); // R-HIST-009 C3
+        return nullptr;
+    }
+    if (core::params::is_off(model, *drawing)) { // not built, and no failure (R-PRM-012 C4)
+        step.because = drawing->name;
         return nullptr;
     }
     return drawing;

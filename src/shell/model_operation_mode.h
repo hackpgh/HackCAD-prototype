@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "condition_row.h"
 #include "scene.h"
 #include "view_layer.h"
 #include "workspace_mode.h"
@@ -15,6 +16,7 @@
 #include <functional>
 #include <optional>
 
+class ConditionRow;
 class PreviewGhost;
 class Project;
 class QWidget;
@@ -29,7 +31,9 @@ class Viewport;
  * properties over a narrow window while something is picked and closes only what it opened, shows a ghost of the step from the first
  * valid input and renews it with every change (R-FEAT-009 C1), ignores Enter while the ghost is red (C6), sends the command and waits for the rebuild:
  * a step the core takes but cannot build is taken back and its reason stands in the panel; a step that could be built is said to
- * screen readers, ends the tool and is selected. What a tool picks in the 3D view, its panel and its command are its own.
+ * screen readers, ends the tool and is selected. What a tool picks in the 3D view, its panel and its command are its own. Every panel
+ * ends with the Condition row (R-PRM-013 C1): a new step gets its condition in the same step of undo; for a step opened again the
+ * condition changes the model at once, as the preview (C3), and Cancel takes it back.
  */
 class ModelOperationMode : public QObject, public WorkspaceMode, public ViewLayer {
     Q_OBJECT
@@ -135,7 +139,9 @@ private:
     void finish(const QString &step);
     void change();
     std::optional<Command> wanted();
-    bool run(const QString &type, const QJsonObject &args);
+    bool run(const QString &type, const QJsonObject &args, const QString &group = {});
+    void conditionChanged();
+    bool conditionDiffers() const;
     void waitFor(const QString &step);
     void notChanged(const QString &step, const QString &reason);
 
@@ -150,4 +156,8 @@ private:
     QString m_edited, m_editType; ///< The step opened again, and its type.
     QJsonObject m_loaded;         ///< What the panel showed of it when it opened: no change, no command.
     QMessageBox *m_question = nullptr;
+    ConditionRow *m_condition = nullptr;
+    QString m_conditionGroup; ///< One step of undo for the condition and the settings of a step opened again.
+    std::optional<ConditionChoice> m_loadedCondition; ///< The condition of the step opened again when it opened.
+    bool m_conditionSent = false, m_conditionKept = false;
 };

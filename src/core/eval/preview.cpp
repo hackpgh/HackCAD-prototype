@@ -34,6 +34,8 @@ double diagonal(const kernel::Measures &measures) {
 
 /** A failure in the words of a step that waits for another one. */
 kernel::Failure waiting_for(const StepReport &step) {
+    if (!step.because.empty())
+        return {kernel::Error::bad_input, "It needs " + step.because + ", which is off."};
     return {kernel::Error::bad_input, "It needs " + step.waits_for + ", which cannot be built."};
 }
 

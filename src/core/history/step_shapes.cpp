@@ -163,6 +163,10 @@ json::Value read_apart(const Model &model, const json::Value &args, const std::f
             step.emplace("reason", own->failure->reason);
         if (own && !own->waits_for.empty())
             step.emplace("waitsFor", own->waits_for);
+        if (own && !own->off.empty())
+            step.emplace("off", own->off);
+        if (own && !own->because.empty())
+            step.emplace("because", own->because);
         eval::Hasher key;
         key.add("picture").add(state);
         json::Array shown;

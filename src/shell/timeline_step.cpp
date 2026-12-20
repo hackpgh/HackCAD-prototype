@@ -123,7 +123,7 @@ void TimelineStep::paintPicture(QPainter &painter) {
         painter.drawRoundedRect(QRectF(at).adjusted(0.5, 0.5, -0.5, -0.5), scaled(2.0), scaled(2.0));
     } else {
         painter.drawPixmap(at, m_picture);
-        if (kind == StepMark::Kind::Suppressed) { // switched off: the shape before it, faded
+        if (kind == StepMark::Kind::Suppressed || kind == StepMark::Kind::Off) { // switched off: the shape before it, faded
             auto ground = palette().color(QPalette::Window);
             ground.setAlphaF(0.5);
             painter.fillRect(at, ground);

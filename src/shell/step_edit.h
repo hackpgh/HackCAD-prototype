@@ -65,6 +65,8 @@ public:
     void offer(const QString &type, Opener opener);
     /** Opens the step: a sketch as a sketch, another in its panel, and a step that no panel opens is selected and shown. */
     void edit(const QString &step);
+    /** Opens the step as edit() does, with the focus in the Condition row of its panel (R-PRM-013 C2). */
+    void onlyWhen(const QString &step);
     /** The panel of this step is open: shows the banner unless it is the last step; `back` is what Back to latest does. */
     void opened(const QString &step, std::function<void()> back);
     /** The step that was open is closed. */

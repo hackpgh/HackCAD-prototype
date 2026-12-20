@@ -787,5 +787,14 @@
         "Built-in default": "only with a printer that has no such gap"
       }
     }
+  },
+  "SCR-PARAM-04": {
+    "E1": {
+      "words": [
+        "Always",
+        "magnets = yes",
+        "magnets = no"
+      ]
+    }
   }
 }

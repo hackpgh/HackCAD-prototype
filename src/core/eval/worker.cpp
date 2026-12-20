@@ -27,7 +27,8 @@ bool differs(const BodyReport &was, const BodyReport &is) {
     return was.key != is.key || was.mesh != is.mesh || was.up_to_date != is.up_to_date || was.failed != is.failed ||
            !std::equal(was.steps.begin(), was.steps.end(), is.steps.begin(), is.steps.end(), [](const auto &a, const auto &b) {
                return a.id == b.id && a.name == b.name && a.state == b.state && a.failure == b.failure &&
-                      a.waits_for == b.waits_for && a.check == b.check;
+                      a.waits_for == b.waits_for && a.check == b.check &&
+                      a.off == b.off && a.because == b.because;
            });
 }
 

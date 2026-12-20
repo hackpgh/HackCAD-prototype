@@ -201,7 +201,8 @@ void ModelTree::markRows() {
         row->setIcon(0, isMarked ? markIcon(mark->kind) : QIcon());
         row->setToolTip(0, isMarked ? mark->text : QString());
         row->setData(0, Qt::AccessibleDescriptionRole, isMarked ? mark->text : QString());
-        const bool isOut = isMarked && (mark->kind == StepMark::Kind::NotBuilt || mark->kind == StepMark::Kind::Suppressed);
+        const bool isOut = isMarked && (mark->kind == StepMark::Kind::NotBuilt || mark->kind == StepMark::Kind::Suppressed ||
+                                          mark->kind == StepMark::Kind::Off); // grey, in its place (R-PRM-013 C4)
         row->setData(0, Qt::ForegroundRole, isOut ? QVariant(m_tree->palette().placeholderText()) : QVariant());
         auto letters = row->font(0);
         letters.setStrikeOut(isMarked && mark->kind == StepMark::Kind::Suppressed);

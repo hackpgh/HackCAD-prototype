@@ -1,5 +1,6 @@
 #include "model_operation_mode.h"
 
+#include "condition_row.h"
 #include "preview_ghost.h"
 #include "project.h"
 #include "rebuild_state.h"
@@ -12,6 +13,8 @@
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
 #include <QBoxLayout>
+#include <QComboBox>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QMessageBox>
 #include <QPushButton>
@@ -33,6 +36,29 @@ QSet<QString> featureIds(const Project &project) {
         for (const auto &feature : part.features)
             ids.insert(feature.id);
     return ids;
+}
+
+/** The condition of a step, from the view `history`; none for Always. */
+std::optional<ConditionChoice> conditionOf(const Project &project, const QString &step) {
+    const auto view = QJsonDocument::fromJson(project.query(u"history"_s).value_or(QByteArray())).object();
+    for (const auto &part : view[QLatin1StringView("parts")].toArray())
+        for (const auto &one : part.toObject()[QLatin1StringView("steps")].toArray())
+            if (const auto read = one.toObject(); read[QLatin1StringView("id")].toString() == step && read.contains(u"condition"_s)) {
+                const auto condition = read[QLatin1StringView("condition")].toObject();
+                return ConditionChoice{.parameter = condition[QLatin1StringView("parameter")].toString(),
+                                       .value = condition[QLatin1StringView("value")].toBool()};
+            }
+    return std::nullopt;
+}
+
+/** The arguments of set_condition for a feature: Always without a parameter. */
+QJsonObject conditionArgs(const QString &feature, const std::optional<ConditionChoice> &condition) {
+    QJsonObject args{{u"feature"_s, feature}};
+    if (condition) {
+        args[u"parameter"_s] = condition->parameter;
+        args[u"value"_s] = condition->value;
+    }
+    return args;
 }
 
 } // namespace
@@ -57,6 +83,11 @@ void ModelOperationMode::setUp(const QString &tool, QWidget &panel, const ModeHo
     m_panel = &panel;
     host.properties.insertWidget(host.properties.count() - 1, &panel, 1);
     panel.hide();
+    // The Condition row is the last row of every panel, before OK and Cancel (R-PRM-013 C1).
+    m_condition = new ConditionRow(m_project, &panel);
+    if (auto *layout = qobject_cast<QBoxLayout *>(panel.layout()))
+        layout->insertWidget(std::max(0, int(layout->count()) - 1), m_condition);
+    connect(m_condition, &ConditionRow::changed, this, &ModelOperationMode::conditionChanged);
     m_tools.build(tool, [this] { start(); }, [this] { end(); }, this);
     m_viewport.addLayer(*this, Rank::ModelTool);
     m_viewport.keep(*this);
@@ -87,12 +118,18 @@ QString ModelOperationMode::partOf(const QString &body) const {
 void ModelOperationMode::start() {
     m_on = true;
     m_waiting.clear();
+    m_conditionGroup = newId();
+    m_conditionSent = m_conditionKept = false;
+    m_loadedCondition.reset();
+    m_condition->showCondition(std::nullopt, {});
     begin();
 }
 
 void ModelOperationMode::end() {
     m_on = false;
     delete std::exchange(m_question, nullptr);
+    if (!m_edited.isEmpty() && std::exchange(m_conditionSent, false) && !m_conditionKept)
+        m_project.undo(); // Cancel: the condition that was tried goes back
     if (!std::exchange(m_edited, {}).isEmpty() && m_hub)
         m_hub->closed();
     if (m_opened)
@@ -141,12 +178,20 @@ void ModelOperationMode::commit() {
         return;
     }
     const auto before = featureIds(m_project);
-    if (!run(step->type, step->args))
+    const auto &condition = m_condition->chosen();
+    const auto group = condition ? newId() : QString(); // the step and its condition are one step of undo
+    if (!run(step->type, step->args, group))
         return;
     QString added;
     for (const auto &id : featureIds(m_project))
         if (!before.contains(id))
             added = id;
+    if (condition && !added.isEmpty() && !run(u"set_condition"_s, conditionArgs(added, condition), group)) {
+        const auto reason = m_project.problem();
+        m_project.undo();
+        refuse(reason);
+        return;
+    }
     waitFor(added);
 }
 
@@ -160,8 +205,8 @@ std::optional<ModelOperationMode::Command> ModelOperationMode::wanted() {
 }
 
 /** Runs a command on the project; the project's reason goes into the panel when it refuses. */
-bool ModelOperationMode::run(const QString &type, const QJsonObject &args) {
-    if (!m_project.execute(commandText(type, args, {}))) {
+bool ModelOperationMode::run(const QString &type, const QJsonObject &args, const QString &group) {
+    if (!m_project.execute(commandText(type, args, group))) {
         refuse(m_project.problem());
         return false;
     }
@@ -179,7 +224,13 @@ void ModelOperationMode::waitFor(const QString &step) {
 void ModelOperationMode::preview() {
     if (!m_on || !m_waiting.isEmpty() || !m_edited.isEmpty()) // a step opened again shows in the model itself
         return;
-    if (const auto step = command(nullptr))
+    const auto step = command(nullptr);
+    if (step)
+        m_condition->setPart(step->args[QLatin1StringView("part")].toString());
+    if (step && !m_condition->isMet()) { // it would be off: the model stays as it is (R-PRM-013 C3)
+        m_preview->clear();
+        m_viewport.update();
+    } else if (step)
         m_preview->request(step->type, step->args);
     else if (m_preview->body() || m_preview->isFailed())
         m_preview->clear();
@@ -219,6 +270,7 @@ void ModelOperationMode::finish(const QString &step) {
                 name = feature.name;
     if (m_edited.isEmpty())
         added(step);
+    m_conditionKept = true;
     m_said = m_edited.isEmpty() ? saying(name) : tr("%1 changed").arg(name);
     QAccessibleAnnouncementEvent event(&m_viewport, m_said);
     QAccessible::updateAccessibility(&event);
@@ -248,6 +300,8 @@ bool ModelOperationMode::editStep(const QString &step, const QString &type, cons
         m_edited.clear();
         return false;
     }
+    m_loadedCondition = conditionOf(m_project, step);
+    m_condition->showCondition(m_loadedCondition, partOf(step));
     const auto shown = command(nullptr);
     m_loaded = shown ? shown->args : QJsonObject();
     m_loaded.remove(u"part"_s);
@@ -270,12 +324,13 @@ void ModelOperationMode::change() {
     }
     auto settings = step->args;
     settings.remove(u"part"_s);
-    if (settings == m_loaded) {
+    if (settings == m_loaded) { // the condition alone, or nothing, changed
+        m_conditionKept = true;
         m_tools.endActive();
         return;
     }
     const QJsonObject args{{u"feature"_s, m_edited}, {u"type"_s, m_editType}, {u"settings"_s, settings}};
-    if (run(QStringLiteral("replace_step"), args))
+    if (run(QStringLiteral("replace_step"), args, m_conditionGroup))
         waitFor(m_edited);
 }
 
@@ -306,17 +361,40 @@ void ModelOperationMode::notChanged(const QString &step, const QString &reason) 
         m_question->deleteLater();
         m_question = nullptr;
         if (chosen == keep) {
+            m_conditionKept = true;
             m_tools.endActive(); // the step stays red, and the last model that was built shows
         } else if (chosen == discard) {
-            m_project.undo();
+            m_project.undo(); // the settings and the condition, which are one step of undo
+            m_conditionSent = false;
             m_tools.endActive();
         } else {
             m_project.undo();
+            m_conditionSent = false;
+            if (conditionDiffers()) // the panel still shows the condition that was picked, and so does the model
+                conditionChanged();
             notBuilt(reason);
         }
     });
     m_question->open();
 }
+
+/** Another condition was picked: a step opened again gets it at once, which shows in the model; a new one shows its ghost or none. */
+void ModelOperationMode::conditionChanged() {
+    if (!m_on)
+        return;
+    if (m_edited.isEmpty()) {
+        preview();
+        return;
+    }
+    if (!m_waiting.isEmpty() || m_question)
+        return;
+    if (!m_conditionSent && !conditionDiffers())
+        return;
+    if (run(u"set_condition"_s, conditionArgs(m_edited, m_condition->chosen()), m_conditionGroup))
+        m_conditionSent = true;
+}
+
+bool ModelOperationMode::conditionDiffers() const { return m_condition->chosen() != m_loadedCondition; }
 
 std::optional<QString> ModelOperationMode::properties() const {
     if (!m_on)

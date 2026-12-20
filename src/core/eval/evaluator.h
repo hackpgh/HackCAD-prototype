@@ -24,7 +24,7 @@ enum class State {
     built,
     check,      ///< Built, but someone should look at it.
     failed,     ///< Cannot be computed.
-    not_built,  ///< Waits for a step that failed.
+    not_built,  ///< Waits for a step that failed, or needs one that is off because of its condition.
     suppressed,
 };
 
@@ -52,6 +52,12 @@ struct StepReport {
     std::map<std::string, double> values = {};   ///< What it was computed with.
     std::shared_ptr<const Solid> solid = {};     ///< With How::steps: the body after it, or before it when it made nothing.
     std::optional<Key> key = {};                 ///< Of `solid`.
+    std::string off = {};     ///< Of a suppressed one that is off because of its condition: the condition (R-PRM-012 C2).
+    /**
+     * Of one not built because it needs a step, or the shape of a step, that is off because of its condition: the name of that
+     * step (R-PRM-012 C4). It passes on what it is given and is no failure; it is built again once that step is on.
+     */
+    std::string because = {};
 };
 
 /** What became of a body. */

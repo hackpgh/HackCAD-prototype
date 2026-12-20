@@ -76,6 +76,11 @@ public:
             painter->drawEllipse(QPointF(), 6, 6);
             painter->drawLine(QPointF(-4.2, 4.2), QPointF(4.2, -4.2));
             break;
+        case Kind::Off: // a switch that is off: a rounded bar with its knob on the left
+            painter->drawRoundedRect(QRectF(-7, -4, 14, 8), 4, 4);
+            painter->setBrush(colour);
+            painter->drawEllipse(QPointF(-3, 0), 2.2, 2.2);
+            break;
         }
         if (m_kind == Kind::Failed || m_kind == Kind::Check) { // an exclamation mark
             const double down = m_kind == Kind::Failed ? 1 : 0;
@@ -91,6 +96,12 @@ private:
 };
 
 } // namespace
+
+StepMark offMark(const QString &condition) {
+    auto spoken = condition;
+    spoken.replace(QLatin1String(" = "), text(" is "));
+    return {.kind = Kind::Off, .text = text("Off: only when %1").arg(condition), .said = text("off, only when %1").arg(spoken)};
+}
 
 RebuildState readRebuildState(const QByteArray &view) {
     RebuildState result;
@@ -130,8 +141,12 @@ RebuildState readRebuildState(const QByteArray &view) {
                 result.toFix << StepToFix{.id = id, .name = name, .failed = true, .reason = why, .advice = advice};
                 mark(id, Kind::Failed, text("Not built: %1").arg(why) + u' ' + advice);
                 mark(part, Kind::Failed, text("%1 needs attention").arg(name));
+            } else if (state == QLatin1String("not_built") && step.contains(QLatin1String("because"))) {
+                mark(id, Kind::NotBuilt, text("Not built, because %1 is off").arg(step[QLatin1String("because")].toString()));
             } else if (state == QLatin1String("not_built")) {
                 mark(id, Kind::NotBuilt, text("Not built: waiting for %1").arg(step[QLatin1String("waitsFor")].toString()));
+            } else if (state == QLatin1String("suppressed") && step.contains(QLatin1String("off"))) {
+                result.marks.insert(id, offMark(step[QLatin1String("off")].toString()));
             } else if (state == QLatin1String("check")) {
                 check(part, {.id = id, .name = name, .reason = sentence(reason), .advice = {}});
             } else if (state == QLatin1String("suppressed")) {
@@ -172,6 +187,14 @@ void StepButton::setMark(const std::optional<StepMark> &mark) {
     auto letters = font();
     letters.setStrikeOut(mark && mark->kind == Kind::Suppressed);
     setFont(letters);
+    if (mark && mark->kind == Kind::Off) { // off by its condition: the name in grey, not struck out (R-PRM-013 C4, C7)
+        auto colours = palette();
+        colours.setColor(QPalette::ButtonText, colours.color(QPalette::PlaceholderText));
+        colours.setColor(QPalette::Text, colours.color(QPalette::PlaceholderText));
+        setPalette(colours);
+    } else {
+        setPalette(QPalette()); // the colours of the window again, which follow the theme
+    }
     update();
 }
 

@@ -28,6 +28,8 @@ struct Step {
     std::map<std::string, std::string> references;  ///< What else is set: a name of a face, a choice.
     std::vector<std::string> uses = {};             ///< The bodies it takes shapes from, beside the one it changes.
     bool suppressed = false;                        ///< Passes on what it is given; also when its condition is off.
+    std::string off = {};     ///< When it is off because of its condition: that condition, such as `magnets = yes` (R-PRM-012 C2).
+    std::string because = {}; ///< The name of a sketch that it needs and that is off because of its condition (C4).
     /** The parts of the body before it that it works on, such as the edges of a fillet. Found again before it is computed. */
     std::vector<naming::Reference> picks = {};
     std::optional<kernel::Failure> problem = {};    ///< Why it cannot be computed, such as a formula without a value.

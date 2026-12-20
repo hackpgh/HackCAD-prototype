@@ -39,6 +39,8 @@ struct HistoryStep {
     QString formula;    ///< What was typed for it, when that was a formula.
     QStringList needs;  ///< The IDs of the steps that it needs.
     QStringList needed; ///< What it needs of each, in words: "a face made by Extrude 1".
+    QString condition;  ///< When it is built, such as "magnets = yes"; empty when always (R-PRM-012).
+    QString off;        ///< The same while it is not met, so that the step is off; otherwise empty.
 };
 
 /** A part with its steps and where its rollback bar stands. */
@@ -121,12 +123,16 @@ public:
      * is open, a click only changes its left side (R-HIST-012 C7).
      */
     void setClickHandler(std::function<bool(const QString &)> handler) { m_clickHandler = std::move(handler); }
+    /** Says which types of step a panel opens, so that Only when… is offered for them alone. */
+    void setPanelTypes(std::function<bool(const QString &type)> hasPanel) { m_hasPanel = std::move(hasPanel); }
 
 signals:
     /** A sketch was double-clicked. */
     void openWanted(const QString &sketch);
     /** Another step was double-clicked, or Edit chosen for it: its panel is wanted. */
     void editWanted(const QString &step);
+    /** Only when… in its menu: its panel, at the Condition row (R-PRM-013 C2). */
+    void onlyWhenWanted(const QString &step);
     /** A step of this part was chosen here. */
     void partChosen(const QString &part);
     /**
@@ -185,6 +191,7 @@ private:
     WindowWatch m_window;           // the window whose height decides it
     QString m_hovered, m_chosen;
     std::function<bool(const QString &)> m_clickHandler;
+    std::function<bool(const QString &)> m_hasPanel;
     QLabel *m_empty;
     QWidget *m_insert;
     QList<HistoryPart> m_parts;

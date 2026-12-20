@@ -1,5 +1,6 @@
 #include "core/history/history.h"
 
+#include "core/params/conditions.h"
 #include "core/session.h"
 #include "core/sketch/commands.h"
 #include "core/sketch/solver.h"
@@ -34,6 +35,14 @@ json::Value read_history(const Session &session, const json::Value &) {
             json::Object step{{"id", {feature->id}}, {"type", {feature->type}}, {"name", {feature->name}}};
             if (feature->suppressed)
                 step.emplace("suppressed", json::Value{true});
+            if (const auto text = params::condition_text(*model, *feature)) {
+                json::Object condition{{"parameter", {feature->condition->parameter}},
+                                       {"value", json::Value{feature->condition->value}},
+                                       {"text", {*text}}};
+                if (params::is_off(*model, *feature))
+                    condition.emplace("off", json::Value{true});
+                step.emplace("condition", json::Value{std::move(condition)});
+            }
             if (free_sketch(*model, *feature))
                 step.emplace("free", json::Value{true});
             if (auto value = key_value(*feature); value.as<json::Object>())

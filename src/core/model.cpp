@@ -163,6 +163,9 @@ json::Value to_json(const Model &model) {
                 known.emplace("formulas", json::Value{feature->formulas});
             if (feature->suppressed)
                 known.emplace("suppressed", json::Value{true});
+            if (feature->condition)
+                known.emplace("condition", json::Value{json::Object{{"parameter", {feature->condition->parameter}},
+                                                                    {"value", json::Value{feature->condition->value}}}});
             features.push_back(with(feature->unknown, std::move(known)));
         }
         json::Object known{{"id", {part->id}}, {"name", {part->name}}, {"features", {std::move(features)}}};
@@ -243,11 +246,13 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         for (const auto &value : *part_value.member("features")->as<json::Array>()) {
             Feature feature{text(value, "id"), text(value, "type"), text(value, "name"),
                             *value.member("params")->as<json::Object>(),
-                            without(value, {"id", "type", "name", "params", "formulas", "suppressed"})};
+                            without(value, {"id", "type", "name", "params", "formulas", "suppressed", "condition"})};
             if (const auto *formulas = value.member("formulas"))
                 feature.formulas = *formulas->as<json::Object>();
             if (const auto *suppressed = value.member("suppressed"))
                 feature.suppressed = *suppressed->as<bool>();
+            if (const auto *condition = value.member("condition"))
+                feature.condition = Condition{text(*condition, "parameter"), *condition->member("value")->as<bool>()};
             const auto *rule = schema::definition("feature:" + feature.type); // none for a type from a newer HackCAD
             if (rule)
                 if (auto problem = schema::check(value, *rule, "parts[" + std::to_string(place) + "]." + feature.id))

@@ -7,10 +7,12 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -34,6 +36,11 @@ class Run {
     const How &how_;
     Results results_;
     std::map<std::string, std::string> off_; ///< Steps that gave nothing, by ID, with that in words.
+    /**
+     * Steps that are off because of their condition, and those not built because they need one, by ID, with the name of the
+     * step whose condition it is (R-PRM-012 C4); and the same for bodies that have no shape because of one.
+     */
+    std::map<std::string, std::string, std::less<>> gone_, gone_bodies_;
     /** A step that was built: on which body, the body before it and as it left it, and its key. */
     struct Built {
         std::string body;
@@ -176,6 +183,30 @@ class Run {
         return {};
     }
 
+    /** The name of the step off by its condition that `step` needs, through what it is given or what it picks; empty for none. */
+    std::string gone_for(const Step &step, const std::string &body_gone) const {
+        if (!step.because.empty())
+            return step.because;
+        const auto in = [](const auto &map, std::string_view id) {
+            const auto found = map.find(id);
+            return found == map.end() ? std::string() : found->second;
+        };
+        for (const auto &reference : step.picks)
+            for (const auto &id : naming::ids_in(reference.path))
+                if (auto root = in(gone_, id); !root.empty())
+                    return root;
+        for (const auto &id : step.repeats)
+            if (auto root = in(gone_, id); !root.empty())
+                return root;
+        for (const auto &id : step.after)
+            if (auto root = in(gone_, std::string_view(id).substr(0, id.find('@'))); !root.empty())
+                return root;
+        for (const auto &id : step.uses)
+            if (auto root = in(gone_bodies_, id); !root.empty())
+                return root;
+        return body_gone;
+    }
+
     /** The first step that made a part, or something that it was made from, and is not built: its ID, and that in words. */
     std::pair<std::string, std::string> off(const std::string &path) const {
         for (const auto &id : naming::ids_in(path))
@@ -260,6 +291,7 @@ class Run {
             report.up_to_date = false;
         };
         bool waiting = false; // for a step that failed
+        std::string body_gone; // the step off by its condition that left the body without a shape so far
         std::shared_ptr<const Solid> solid;
         std::optional<Key> key;
         for (const auto &step : body.steps) {
@@ -269,9 +301,19 @@ class Run {
             now.values = step.values;
             if (step.suppressed) {
                 now.state = State::suppressed;
+                now.off = step.off;
+                if (!step.off.empty()) {
+                    gone_[step.id] = step.name;
+                    if (!solid && body_gone.empty())
+                        body_gone = step.name;
+                }
             } else if (waiting) {
                 now.state = State::not_built;
                 now.waits_for = report.failed;
+            } else if (auto root = gone_for(step, solid ? std::string() : body_gone); !root.empty()) {
+                now.state = State::not_built; // passes on what it is given, and is no failure (R-PRM-012 C4)
+                now.because = root;
+                gone_[step.id] = std::move(root);
             } else if (const auto others = others_of(step); others.missing) {
                 fail(others.outdated);
                 waiting = true;
@@ -311,6 +353,8 @@ class Run {
                 how_.finished(body, now);
             report.steps.push_back(std::move(now));
         }
+        if (!waiting && !solid && !body_gone.empty())
+            gone_bodies_[body.id] = body_gone;
         if (!waiting && solid && how_.meshes && body.merged_into.empty()) {
             if (stopped())
                 return false;

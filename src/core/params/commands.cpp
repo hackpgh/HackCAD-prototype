@@ -1,5 +1,6 @@
 #include "core/params/commands.h"
 
+#include "core/params/conditions.h"
 #include "core/params/edits.h"
 #include "core/params/reuse.h"
 #include "core/params/sets.h"
@@ -183,6 +184,7 @@ Outcome delete_parameter(const Model &before, const json::Value &args) {
     const Names names(before);
     const auto values = all_values(before, gone.id);
     model.parameters.erase(model.parameters.begin() + static_cast<std::ptrdiff_t>(i));
+    replace_conditions(model, gone, other);
     if (used.empty())
         return result;
     for (const auto &value : texts) {
@@ -242,6 +244,10 @@ Outcome move_parameter(const Model &before, const json::Value &args) {
                                                          ? " of the part " + names.part_name(needed->scope) + ". Move that to the project first."
                                                          : ", which is something else in " + where)};
     }
+    if (scope != PROJECT)
+        for (const auto &use : uses(before, old.id))
+            if (use.field == "condition" && use.part != scope) // a condition sees the project and its own part
+                return Refusal{old.name + " is the condition of " + use.name + ". It can be moved when it is used only in " + where + "."};
     auto changed = follow_names(before, model, {old.id});
     if (const auto places = misread(before, model); !places.empty())
         return Refusal{old.name + " is used in " + in_short(places) + ", which would lose " + (places.size() == 1 ? "its" : "their") +
@@ -315,7 +321,8 @@ std::vector<Command> commands() {
             {"set_stock", &set_stock},
             {"paste_parameters", &paste_parameters},
             {"use_parameter", &use_parameter},
-            {"arrange_parameters", &arrange_parameters}};
+            {"arrange_parameters", &arrange_parameters},
+            condition_commands().front()};
 }
 
 std::optional<Refusal> rename_part(const Model &before, Model &model, const std::string &part) {

@@ -14,6 +14,7 @@
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
 #include <QBoxLayout>
+#include <QComboBox>
 #include <QLabel>
 #include <QPainter>
 #include <QPushButton>
@@ -81,6 +82,8 @@ StepEdit::StepEdit(const ModeHost &host)
     });
     connect(m_sketch, &SketchMode::changed, this, &StepEdit::sketchChanged);
     connect(&host.timeline, &Timeline::editWanted, this, &StepEdit::edit);
+    connect(&host.timeline, &Timeline::onlyWhenWanted, this, &StepEdit::onlyWhen);
+    host.timeline.setPanelTypes([this](const QString &type) { return m_openers.contains(type); });
     connect(&m_project, &Project::featuresChanged, this, [this] {
         if (!m_edited.isEmpty())
             opened(m_edited, m_back); // renamed, or steps added or taken away before it
@@ -107,6 +110,17 @@ void StepEdit::edit(const QString &step) {
     if (const auto opener = m_openers.constFind(type); opener != m_openers.constEnd() && (*opener)(step))
         return;
     m_project.showPlace(step, {}); // no panel opens it yet: it is selected and shown
+}
+
+void StepEdit::onlyWhen(const QString &step) {
+    edit(step);
+    if (m_edited != step)
+        return;
+    for (auto *condition : m_banner->window()->findChildren<QComboBox *>(QStringLiteral("condition")))
+        if (condition->isVisible()) { // the panel that opened: its Condition row (R-PRM-013 C2, SCR-PARAM-04.E4)
+            condition->setFocus(Qt::OtherFocusReason);
+            return;
+        }
 }
 
 void StepEdit::opened(const QString &step, std::function<void()> back) {
