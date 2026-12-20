@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.19.11
+spec_version: 0.19.13
 status: draft
 updated: 2026-12-20
 page_id: REQ.FEAT
@@ -443,6 +443,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.19.13 | 2026-12-20 | as built (#45): Fit panel with a fit drop-down, the gap section in the panel, Test fit as OK and five gap buttons; the Part it holds field of Extrude makes a socket; held parts are bodies made before; milled corners get reliefs; test pieces in a part of their own with the gap on a tab; values saved to the project's printer |
 | 0.19.11 | 2026-12-20 | as built (#41): the shell's section is drawn in the panel and the 3D view is left as it was (SCR-MODEL-07 E5, I2, R-FEAT-013 C4, TC-4); a closed hollow ghost needs a selected body (S1); the thinnest place and a face that cannot lean are outlined in red with the core's reason (S2, S3); ribs lie along the longest side (R-FEAT-014 C2) |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
 | 0.14.10 | 2026-12-18 | as built (#254): Revolve takes the X, Y or Z line of the origin in the profile's plane and the sketch's own x and y as its axis; they are drawn while Revolve is open, lit under the pointer and named in the panel, and a click that takes nothing says why in the hint bar |
@@ -454,6 +455,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.19.11 | 2026-12-20 | as built (#41): the shell's section is drawn in the panel and the 3D view is left as it was (SCR-MODEL-07 E5, I2, R-FEAT-013 C4, TC-4); a closed hollow ghost needs a selected body (S1); the thinnest place and a face that cannot lean are outlined in red with the core's reason (S2, S3); ribs lie along the longest side (R-FEAT-014 C2) |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
 | 0.14.10 | 2026-12-18 | as built (#254): Revolve takes the X, Y or Z line of the origin in the profile's plane and the sketch's own x and y as its axis; they are drawn while Revolve is open, lit under the pointer and named in the panel, and a click that takes nothing says why in the hint bar |
 | 0.14.9 | 2026-12-18 | as built (#249): a selected finished sketch counts as a sketch, which Sketch, Extrude, Revolve, Sweep, Loft and Measure use (R-TYPE-017 C7); Extrude starts on its material regions (R-FEAT-002 C10) |

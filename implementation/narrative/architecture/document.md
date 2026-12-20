@@ -88,6 +88,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `hole_place` | `body`, `face`, `at` | The name of the face as `add_hole` takes it, and where the click is on it; or a `problem` for a face that is not flat |
 | `threads` | `part` | The thread each tapped hole of the part records: standard, size, pitch, hand, modelled or not, depth or `through` |
 | `idler_offer` | `mirror` | Whether Make idler end can be used on the mirror, and why not ([Patterns, mirror and combine](patterns.md)) |
+| `fit` | `holds` (the body that goes in), `fit`, `part` | Its size as `part` text, the gap with its name and source (`from`, `source`, `tested`), the `result` and the `sum` as text, how many `uses` the fit has, the four `fits`, or a `problem` ([Fits and sockets](fits.md)) |
 | `measure` | `picks`: one or two | The size of each pick and, for two, what lies between them, in mm and degrees; `gone` when a picked part no longer exists ([Measure](measure.md)) |
 | `rebuild` | `{}` | The steps and sketches of the [rebuild](rebuilding.md) that need someone: the only view that is read from the worker of the rebuild and not from the document |
 
@@ -200,6 +201,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `patterns` | `features/pattern_commands.cpp`: `add_`/`edit_` `pattern`, `mirror`, `combine`, `idler_end` ([Patterns, mirror and combine](patterns.md)) | `idler_offer` | `tests/core/examples/patterns.h` |
 | `shells` | `features/shell_commands.cpp`: `add_`/`edit_` `shell`, `draft` ([Shell and draft](shells.md)) | none | `tests/core/examples/shells.h` |
 | `splits` | `features/split_commands.cpp`: `add_`/`edit_` `split`, `lip`; `add_enclosure` ([Split and two-part enclosure](splits.md)) | none | `tests/core/examples/splits.h` |
+| `fits` | `features/fit_commands.cpp`: `add_`/`edit_` `socket`, `add_fit_test`, `save_fit`, `set_machine`; the view `fit` ([Fits and sockets](fits.md)) | `fit` | `tests/core/examples/fits.h` |
 | `rounds` | `features/round_commands.cpp`: `add_`/`edit_` `fillet`, `chamfer` ([Fillets and chamfers](rounds.md)) | `edge_pick`, `inside_edges` | `tests/core/examples/rounds.h` |
 | `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp`, `attach/named_features.cpp` | `attach/views.cpp`, `attach/named_features.cpp` | `tests/core/examples/attach.h` |
 | `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |

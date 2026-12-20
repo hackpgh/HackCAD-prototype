@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.19.13 | 2026-12-20 | `REQ.FEAT` | As built (#45): named fits, sockets and test fits corrected to the build |
 | 0.19.12 | 2026-12-20 | `REQ.TYPE` | As built (#41): Draft is an own tool of 3D print, after Shell (R-TYPE-017 C2, R-TYPE-001 notes) |
 | 0.19.11 | 2026-12-20 | `REQ.FEAT` | R-FEAT-013 C4 and TC-4, R-FEAT-014 C2 as built (#41) |
 | 0.19.10 | 2026-12-20 | `REQ.HIST` | As built (#35): R-HIST-016 and R-HIST-017 match the rebuild while sketching |

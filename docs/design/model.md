@@ -1291,15 +1291,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     FormLayout {
       FormRow("Operation:") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "New body"); Callout(6) }.id("E6")
     }
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 8) { Text("Socket").bold(); Callout(7) }
-      FormLayout {
-        FormRow("Part it holds:") { LineEdit("Rail · 2040") }
-        FormRow("Depth:") { LineEdit("10 mm") }
-        FormRow("Fit:") { ComboBox(items: ["Clearance", "Running", "Slip", "Press"], currentText: "Slip") }
-      }
+    FormLayout {
+      FormRow("Part it holds:") { ComboBox(items: ["None", "Pin · Rail"], currentText: "None"); Callout(7) }.id("E7")
     }
-    .padding(8).border(.separator).cornerRadius(3).id("E7")
     Spacer()
     HBoxLayout(spacing: 8) { Callout(10); Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }.id("E10")
   }
@@ -1331,7 +1325,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face. |
 | Taper | angle, default 0° | + leans the sides in, − leans them out. |
 | Operation | New body, Join, Cut, Intersect, in a drop-down | on a sketch that lies on a face of a body, preselected from the side the extrude goes to (Join out of the body, Cut into it) until one is chosen in the list; a cut shows its icon on the value. |
-| Socket | section with "Part it holds", Depth and Fit | empty by default; not built yet, the panel has no Socket section. |
+| Part it holds | drop-down: None, or a body of the project ("Extrude 2 · Pin") | shown only when one flat face is picked; when a body is chosen a Fit row (Clearance, Running, Slip, Press; Slip by default) appears and Distance reads Depth: OK makes a socket of that part in the face, sized with the printer's gap for the fit (SCR-MODEL-09). |
 | Arrow and floating value | a small arrow at the middle of the picked regions, along the normal of their sketch, with the distance in a small box beside its tip | drag the arrow, or type to replace the value; none on picked faces, and an arrow seen end on cannot be grabbed, so a click there picks. |
 | Ghost | translucent blue faces with dashed edges: the faces the step makes, and those it takes away whole | follows every input from the first valid one; also shown by Revolve, Sweep and Loft. |
 | OK and Cancel | at the bottom of the panel, always in the same place | Enter and Esc. |
@@ -1683,7 +1677,7 @@ import "hackcad/shell"
 import "hackcad/model"
 @Screen(title: "cam-slider — HackCAD", id: "SCR-MODEL-09", device: .wide)
 
-AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Pan gear bore", hint: "Click the part that goes in") tools: {
+AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D print", units: "mm · 0.01", selected: "Pan gear bore", hint: "Choose the fit · Test fit makes five pieces to print · pick the one that fitted") tools: {
   PrintTools(active: "Fit")
 } left: {
   LeftPanel(shelves: ["Hardware", "Printer parts", "Motion"]) {
@@ -1695,47 +1689,34 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     TreeWidgetItem("Pinion 20T") { ProcessChip(process: "print") }
   }
 } viewport: {
-  ZStack(alignment: .topLeading) {
-    Viewport(picture: "SCR-MODEL-09/viewport.svg", cube: "shared/cube-iso.svg")
-    VStack {
-      FloatCard(width: 272) {
-        HStack(spacing: 6) { Text("Gap section").bold(); Callout(4); Spacer(); Text("✕") }
-        Image("SCR-MODEL-09/gap.svg").resizable().frame(width: 250, height: 130)
-        Text("Gap −0.05 mm").foregroundStyle(.secondary)
-      }
-      .id("E4")
-    }
-    .padding(12)
-  }
+  Viewport(picture: "SCR-MODEL-09/viewport.svg", cube: "shared/cube-iso.svg")
 } right: {
   Label("Fit").bold().padding(.horizontal, 6)
   VBoxLayout(spacing: 10) {
-    VStack(alignment: .leading, spacing: 5) {
-      HStack(spacing: 6) { Text("Part that goes in:"); Callout(1) }
-      LineEdit("608 bearing · Ø22", clearButtonEnabled: true)
+    FormLayout {
+      FormRow("Part:") { Text("Ø22"); Spacer(); Callout(1) }.id("E1")
+      FormRow("Fit:") {
+        VStack(alignment: .leading, spacing: 4) {
+          HStack(spacing: 6) { ComboBox(items: ["Clearance · Falls in freely", "Running · Turns or slides", "Slip · Slides in by hand", "Press · Pressed in, holds"], currentText: "Press · Pressed in, holds"); Callout(2) }
+          Text("printer.press = 0.05").font(.caption).foregroundStyle(.secondary)
+        }
+      }.id("E2")
+      FormRow("Result:") { Text("Ø22 − 0.05 = Ø21.95").bold(); Spacer(); Callout(3) }.id("E3")
     }
-    .id("E1")
     VStack(alignment: .leading, spacing: 5) {
-      HStack(spacing: 6) { Text("Fit:"); Callout(2) }
-      VStack(alignment: .leading, spacing: 4) {
-        RadioButton("Clearance"); Text("Drops in, rattles a little · printer.clear = 0.4").font(.caption).foregroundStyle(.secondary)
-        RadioButton("Running"); Text("Turns freely without wobble · printer.run = 0.25").font(.caption).foregroundStyle(.secondary)
-        RadioButton("Slip"); Text("Slides in by hand · printer.slip = 0.2").font(.caption).foregroundStyle(.secondary)
-        RadioButton("Press", checked: true); Text("Needs a push or a vice · printer.press = −0.05").font(.caption).foregroundStyle(.secondary)
-      }
+      HStack(spacing: 6) { ToolButton("Gap section", checked: true); Callout(4) }
+      Image("SCR-MODEL-09/gap.svg").resizable().frame(width: 250, height: 130)
+      Text("gap 0.05 mm per side · drawn 100:1").foregroundStyle(.secondary)
     }
-    .id("E2")
-    FormLayout { FormRow("Result:") { Text("Ø21.95").bold(); Spacer(); Callout(3) }.id("E3") }
-    HStack(spacing: 6) { Text("From Prusa MK4 · tested 3 May").foregroundStyle(.secondary).id("E7"); Callout(7) }
-    Divider()
-    HBoxLayout(spacing: 6) { PushButton("Test fit").id("E5"); Callout(5); Spacer() }
+    .id("E4")
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 6) { Text("Which one fitted?").bold(); Callout(6) }
-      SegmentedControl(items: ["21.90", "21.95", "22.00", "22.05"], selection: "21.95")
+      HBoxLayout(spacing: 4) { PushButton("0.15"); PushButton("0.1"); PushButton("0.05"); PushButton("0"); PushButton("−0.05") }
     }
     .id("E6")
+    FormLayout { FormRow("From:") { Text("From Prusa MK4 · tested 2026-05-03").foregroundStyle(.secondary); Callout(7) }.id("E7") }
     Spacer()
-    OkCancel()
+    HBoxLayout(spacing: 6) { Spacer(); PushButton("Cancel"); PushButton("Test fit").id("E5"); Callout(5) }
   }
   .padding(6).frame(maxHeight: .infinity)
 } history: {
@@ -1747,8 +1728,8 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **States.**
 
 - no printer chosen: E7 reads "Built-in default · Choose a printer".
-- no part picked: "Click the part that goes in".
-- shared printer profile that the member may not change: E6 offers "Save for this project only".
+- no part picked: E1 reads "Click the part that goes in"; Result, the source line and E6 stay empty and Test fit is off.
+- shared printer profile that the member may not change: not built (the printer is the project's own copy).
 
 **Elements.**
 
@@ -1756,20 +1737,20 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Part that goes in | picked part or body | its size is shown: "608 bearing · Ø22". |
-| Fit | Clearance, Running, Slip, Press | each with its feel ("Slides in by hand") and its value ("printer.slip = 0.2"). |
-| Result | the size that will be made | "Ø21.95". |
-| Gap section | magnified section of the gap with its size | opens by itself when a fit is chosen; can be closed. |
-| Test fit | button | makes a ring or peg with the same fit and opens it for printing. |
-| "Which one fitted?" | row of the test sizes after printing | saves the picked value to the printer. |
-| Source line | where the value comes from | "From Prusa MK4 · tested 3 May" or "Default, not tested on this printer". |
+| Part that goes in | the picked part or body | its size only: "Ø8" for a round part, "40 × 20" for another. |
+| Fit | drop-down: Clearance, Running, Slip, Press, each with its feel ("Slip · Slides in by hand") | under it the value: "printer.slip = 0.2", or "built-in slip = 0.2" when no printer has one. |
+| Result | the size that will be made, as a sum | "Ø8 + 0.2 per side = Ø8.4"; a press fit subtracts: "Ø8 − 0.05 = Ø7.95". |
+| Gap section | a toggle button in the panel and, under it, a magnified section of the part, the wall and the gap, with its size and scale ("gap 0.2 mm per side · drawn 50:1") | opens by itself when a fit is chosen; the button closes it. |
+| Test fit | the panel's OK button | adds five test pieces of this fit, with gaps 0.05 mm apart around the current one, as a part of their own ("Test fit · Slip"), ready to print. |
+| "Which one fitted?" | a row of five gap buttons: the gaps of the last test pieces of this fit, else the five around the current gap | the picked gap is saved to the project's printer with today's date. |
+| Source line | where the value comes from | "From Prusa MK4 · tested 2026-12-20", "From Prusa MK4 · not tested on it", or "Built-in default". |
 
 </div>
 
 **Entry and exit.**
 
-- entry: Fit on the toolbar or on the menu of a hole, socket or inserted part; also the Fit field of Extrude ▸ Socket and Edge profile.
-- saving a test result updates every use of that fit in the project, and the hint bar says how many ("6 places updated").
+- entry: Fit on the toolbar (3D print), with a body or a face of it selected or picked in the view; also the Part it holds field of Extrude (SCR-MODEL-05 E7), which makes a socket. No hole or inserted-part menu and no Edge profile yet.
+- saving a test result updates every use of that fit in the project, and the hint bar says how many ("Saved 0.25 mm · 6 places updated").
 
 ### SCR-MODEL-10 Split, Lip and Two-part enclosure { #scr-model-10 }
 

@@ -10,4 +10,4 @@ GoogleTest.
 
 **When** a socket is cut in each.
 
-**Then** the milled pocket has corners of 1.5875 mm radius that the bar clears; the other two are refused with the wall's place and with "The part does not reach this face".
+**Then** the milled pocket has a relief of 1.5875 mm radius in each corner, so the bar clears it; the other two are refused with the wall's place and with "The part does not reach this face".

@@ -27,15 +27,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     FormLayout {
       FormRow("Operation:") { ComboBox(items: ["New body", "Join", "Cut", "Intersect"], currentText: "New body"); Callout(6) }.id("E6")
     }
-    VStack(alignment: .leading, spacing: 8) {
-      HStack(spacing: 8) { Text("Socket").bold(); Callout(7) }
-      FormLayout {
-        FormRow("Part it holds:") { LineEdit("Rail · 2040") }
-        FormRow("Depth:") { LineEdit("10 mm") }
-        FormRow("Fit:") { ComboBox(items: ["Clearance", "Running", "Slip", "Press"], currentText: "Slip") }
-      }
+    FormLayout {
+      FormRow("Part it holds:") { ComboBox(items: ["None", "Pin · Rail"], currentText: "None"); Callout(7) }.id("E7")
     }
-    .padding(8).border(.separator).cornerRadius(3).id("E7")
     Spacer()
     HBoxLayout(spacing: 8) { Callout(10); Spacer(); PushButton("Cancel"); PushButton("OK", default: true) }.id("E10")
   }

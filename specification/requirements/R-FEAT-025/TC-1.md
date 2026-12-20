@@ -6,8 +6,8 @@ verifies: [C1]
 
 Qt Test.
 
-**Given** the bin's foot in its cell.
+**Given** a Ø8 pin standing in a block.
 
-**When** Clearance is chosen.
+**When** the Fit tool picks the pin with Slip, and then Press is chosen.
 
-**Then** the section opens by itself, the gap is at least 20 px wide, and "0.25 mm" and the scale are readable as text.
+**Then** the section is open, the gap is at least 20 px wide for both, and "0.2 mm" and the scale are readable as text.
