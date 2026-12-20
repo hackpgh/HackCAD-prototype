@@ -1,6 +1,6 @@
 ---
 title: "Features: Viewport and display"
-def_version: 0.10.0
+def_version: 0.10.1
 status: draft
 updated: 2026-12-19
 page_id: FEAT.VIEW
@@ -190,6 +190,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.1 | 2026-12-19 | definition audit (#278): AC16 as built, a left drag turns the view wherever it starts, not only from empty space (R-VIEW-002 C16) |
 | 0.10.0 | 2026-12-19 | SRC-42 (#271, #272): the chosen step comes to the middle of the view, never closer; on demand and can be turned off (C12, C13, AC17-AC19, UC-4) |
 | 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.1 | 2026-12-19 | audit (#258): Measure is built (#144); note brought in line |
@@ -201,6 +202,7 @@ The value is for reading only. Nothing joins the history, nothing needs saving, 
 | 0.3.2 | 2026-12-14 | original wording restored: the audit's measure could not be met by an ordinary image, or was weaker than the intent (#146) |
 | 0.3.1 | 2026-12-14 | Measurable acceptance criteria for F-TYPE-2 AC3, F-VIEW-6 AC1, F-CAM-7 AC1; F-FEAT-1 requires F-SKT-1 (audit, #146); Prose of F-VIEW-6 and F-CAM-7 follows the measurable AC1 (audit, #146) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.10.0 | 2026-12-19 | SRC-42 (#271, #272): the chosen step comes to the middle of the view, never closer; on demand and can be turned off (C12, C13, AC17-AC19, UC-4) |
 | 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.1 | 2026-12-19 | audit (#258): Measure is built (#144); note brought in line |
 | 0.6.0 | 2026-12-18 | SRC-38 (#242): a grid on the ground plane in the project's units, on at first, can be turned off (C10, AC15) |

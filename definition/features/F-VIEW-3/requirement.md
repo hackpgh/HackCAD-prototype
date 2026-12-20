@@ -10,7 +10,7 @@ order: 3
 source: [SRC-15#p18, SRC-18#p28, SRC-16#p28, SRC-20#p16]
 requires: [F-VIEW-1]
 hash: dde6b65c24db
-pins: [definition@0.8.0]
+pins: [definition@0.10.1]
 ---
 
 G1: A member can look inside a part or assembly at any depth, to check walls, lips and clearances.

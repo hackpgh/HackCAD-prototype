@@ -10,7 +10,7 @@ order: 2
 source: [SRC-41, SRC-15#p14, SRC-16#p12, SRC-18#p18, SRC-18#p19, SRC-18#p33, SRC-20#p7, SRC-20#p8, SRC-22#p7, SRC-24#p8, SRC-24#p10, SRC-24#p11, SRC-25#p4, SRC-27#p10]
 requires: [F-SKT-1]
 hash: 4d0f4718c96f
-pins: [definition@0.8.0]
+pins: [definition@0.10.1]
 refs: [UC-1, UC-2]
 ---
 

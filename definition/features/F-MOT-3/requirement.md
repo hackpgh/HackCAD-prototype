@@ -10,6 +10,7 @@ order: 3
 source: [SRC-15#p20, SRC-15#p21, SRC-15#p22, SRC-15#p29, SRC-18#p31, SRC-24#p14, SRC-24#p15, SRC-24#p17]
 requires: [F-MOT-2, F-SKT-2]
 hash: f74a5431e0f1
+pins: [definition@0.10.1]
 ---
 
 G1: A member can design a linkage by its motion and turn it into parts.

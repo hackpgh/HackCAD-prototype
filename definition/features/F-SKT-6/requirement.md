@@ -11,7 +11,7 @@ source: [SRC-15#p14, SRC-15#p15, SRC-15#p26, SRC-18#p18, SRC-18#p32, SRC-22#p6, 
 requires: [F-SKT-1, F-SKT-3, F-HIST-2]
 hash: dc576d04ce63
 refs: [UC-1, UC-2]
-pins: [definition@0.8.0]
+pins: [definition@0.10.1]
 ---
 
 G1: New geometry lines up with real parts because it is taken from them, not measured.

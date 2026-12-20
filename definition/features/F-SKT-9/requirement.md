@@ -10,6 +10,7 @@ order: 9
 source: [SRC-15#p14, SRC-15#p15, SRC-18#p18, SRC-18#p25, SRC-23#p12, SRC-24#p22]
 requires: [F-SKT-2]
 hash: 7fb03cebffd4
+pins: [definition@0.10.1]
 ---
 
 G1: A member can put words on a part, such as button labels, and cut or raise them like any other shape.

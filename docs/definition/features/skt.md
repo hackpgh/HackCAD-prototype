@@ -1,6 +1,6 @@
 ---
 title: "Features: Sketching"
-def_version: 0.9.0
+def_version: 0.10.1
 status: draft
 updated: 2026-12-19
 page_id: FEAT.SKT
@@ -314,6 +314,7 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10.1 | 2026-12-19 | definition audit (#278): AC10 names the selection box as Shift + drag, as SRC-41 built it |
 | 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.0 | 2026-12-18 | SRC-40 (#257): a click or a box beside a selected sketch, on anything that is not a part, keeps it selected and shown; only another pick, Shift+click, Esc or the lists end it (AC10) |
 | 0.6.0 | 2026-12-18 | SRC-38 (#240): clicking a sketch where the view shows it keeps it selected (AC10); SRC-38 (#244): an origin plane is offered by name when nothing, or a body, is selected (AC9); SRC-38 (#239): never a second size where the sketch has one or its other sizes give it (C8, AC10, AC11, N3); SRC-38 (#241): a hovered rule's geometry stands out at a glance, in every theme and without colour (AC8) |
@@ -323,6 +324,7 @@ For a join between two parts, such as a dovetail, a peg and socket or a lid lip,
 | 0.4.5 | 2026-12-16 | F-SKT-5 C5: only the 3 s bar, no claim about the window while it waits (#178) |
 | 0.4.4 | 2026-12-16 | built since #168 (#18 #19 #22 #24 #27 #28 #177): measurable bars for the conflict card, naming, background rebuild and dimension values; F-SKT-6 requires F-HIST-2 (#178) |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.9.0 | 2026-12-19 | SRC-41 (#269): names for parts and sketches (F-APP-6); a polygon keeps its sides as a property and typed fields are plain (F-SKT-2 C6 C7 AC8 AC9); sideways scroll pans, plain drag orbits, Option+drag pans, Shift+drag boxes (F-VIEW-1 C6 C11 AC6 AC16) |
 | 0.8.0 | 2026-12-18 | SRC-40 (#257): a click or a box beside a selected sketch, on anything that is not a part, keeps it selected and shown; only another pick, Shift+click, Esc or the lists end it (AC10) |
 | 0.6.0 | 2026-12-18 | SRC-38 (#240): clicking a sketch where the view shows it keeps it selected (AC10); SRC-38 (#244): an origin plane is offered by name when nothing, or a body, is selected (AC9); SRC-38 (#239): never a second size where the sketch has one or its other sizes give it (C8, AC10, AC11, N3); SRC-38 (#241): a hovered rule's geometry stands out at a glance, in every theme and without colour (AC8) |
 | 0.5.1 | 2026-12-18 | definition audit: criteria brought in line with what is built (#232) |

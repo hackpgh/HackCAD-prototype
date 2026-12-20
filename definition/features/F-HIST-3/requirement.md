@@ -10,7 +10,7 @@ order: 3
 requires: [F-HIST-1, F-VIEW-1]
 source: [SRC-15#p33, SRC-15#p45, SRC-16#p9, SRC-16#p28, SRC-18#p20, SRC-28#p5, SRC-28#p6, SRC-28#p7]
 hash: e13ee0d0983a
-pins: [definition@0.8.0]
+pins: [definition@0.10.1]
 refs: [UC-1, UC-2]
 ---
 

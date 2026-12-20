@@ -69,7 +69,7 @@ F-PRM-4 | requirements | active | 0.2.0 r0 | FEAT.PRM | Conditional features
 F-PRT-1 | requirements | active | 0.2.0 r0 | FEAT.PRT | Printer profiles, clearances, bed check
 F-PRT-2 | requirements | active | 0.2.0 r0 | FEAT.PRT | Colour and filament slot per body and face
 F-PRT-3 | requirements | active | 0.2.0 r0 | FEAT.PRT | Print prep: orient, supports, plate packing
-F-SKT-1 | requirements | active | 0.8.0 r4 | FEAT.SKT | Sketch on any face or plane
+F-SKT-1 | requirements | active | 0.10.1 r5 | FEAT.SKT | Sketch on any face or plane
 F-SKT-10 | requirements | active | 0.2.0 r0 | FEAT.SKT | Sketch reuse: Sketches panel, Copy, reference overlays
 F-SKT-11 | requirements | active | 0.2.0 r0 | FEAT.SKT | Linked and interface sketches
 F-SKT-2 | requirements | active | 0.9.0 r1 | FEAT.SKT | Sketch tools
@@ -85,7 +85,7 @@ F-TYPE-2 | requirements | active | 0.3.1 r1 | FEAT.TYPE | Type profiles as data 
 F-TYPE-3 | requirements | active | 0.4.0 r1 | FEAT.TYPE | Workspace tabs and tool sets
 F-TYPE-4 | requirements | active | 0.2.0 r0 | FEAT.TYPE | Guided mode
 F-TYPE-5 | requirements | active | 0.5.1 r1 | FEAT.TYPE | Picture toolbar
-F-VIEW-1 | requirements | active | 0.10.0 r7 | FEAT.VIEW | 3D viewport, view cube, standard views
+F-VIEW-1 | requirements | active | 0.10.1 r8 | FEAT.VIEW | 3D viewport, view cube, standard views
 F-VIEW-2 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Display modes
 F-VIEW-3 | requirements | active | 0.2.0 r0 | FEAT.VIEW | Section view
 F-VIEW-4 | requirements | active | 0.2.0 r0 | FEAT.VIEW | See-through occluders
