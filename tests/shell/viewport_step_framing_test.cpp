@@ -286,8 +286,12 @@ void ViewportStepFramingTest::stepsThreeAndFourAreCentred() {
         QTest::mouseClick(on.button(u"extrude-2"_s), Qt::LeftButton); // back to the end
         on.settle();
     }
-    if (timing::SLOW_BUILD.empty())
-        QVERIFY2(longest <= 300, qPrintable(u"the longest move took %1 ms"_s.arg(longest))); // C7
+    // C7: at most 300 ms here (the glide itself is 200 ms); frames come later on a slower computer such as GitHub's shared
+    // Mac, which took 312 ms, so the limit is multiplied by timing::slower() there, and stays 300 ms on a normal machine.
+    if (timing::SLOW_BUILD.empty()) {
+        const auto limit = std::lround(300 * timing::slower());
+        QVERIFY2(longest <= limit, qPrintable(u"the longest move took %1 ms (limit %2 ms)"_s.arg(longest).arg(limit))); // C7
+    }
 }
 
 // R-VIEW-017 TC-2: an area near the middle that fits leaves the camera where it is; one 200 px off comes to the middle.
