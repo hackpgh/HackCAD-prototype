@@ -125,7 +125,7 @@ SCR-MACH-05 | screens | active | 0.4.0 r1 | - | Casting
 SCR-MODEL-01 | screens | active | 0.15.1 r12 | - | Model workspace
 SCR-MODEL-02 | screens | active | 0.15.4 r8 | - | History bar
 SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
-SCR-MODEL-04 | screens | active | 0.13.0 r2 | - | Editing banner and Used by strip
+SCR-MODEL-04 | screens | active | 0.15.5 r3 | - | Editing banner and Used by strip
 SCR-MODEL-05 | screens | active | 0.11.0 r4 | - | Extrude and Push-pull
 SCR-MODEL-06 | screens | active | 0.12.3 r2 | - | Fillet and Chamfer
 SCR-MODEL-07 | screens | active | 0.4.0 r1 | - | Shell and Draft

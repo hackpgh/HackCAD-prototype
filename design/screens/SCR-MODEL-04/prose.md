@@ -1,3 +1,5 @@
 The amber banner is the one sign that the member is in the past. The strip under the toolbar shows what is built on the open sketch, so that no one has to search the history for it.
 
 As built, the strip stands above the banner, and a chip finishes the sketch before the step's panel opens, because one tool works at a time; the sketch opens again when the panel closes. A red chip gives the reason beside the chips and in its tooltip, without Fix yet (I4).
+
+As built (#35), the switch is two small buttons, Result and At this step, in the banner before Back to latest, named "Which part shows" for screen readers; each button explains itself in a tooltip. It shows only while the open sketch has steps built on it, and each opening starts at Result. At this step shows the bodies after the step just before the first one built on the sketch, from the pictures of the history, and hides the old outline; the history itself does not move. The old outline is drawn through the part in the colour of the edges and is hidden with the bodies. The spinner on the chips being rebuilt (S3) came with the step editing of #34.

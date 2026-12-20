@@ -4,7 +4,7 @@
 
 Specification .. A requirement is **outdated** when the specification changed it after the version recorded here; `vio-docs ledger diff <ID>` shows the clauses to apply.
 
-## Changes pending (24)
+## Changes pending (28)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -12,11 +12,14 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-028 | Rename a part, a sketch or a step in place | 0.19.1 | 0.19.2 | 2026-12-19 | #264 |
 | R-APP-029 | A Name field in Properties | 0.18.0 | 0.19.2 | 2026-12-19 | #264 |
 | R-APP-908 | The core also builds for iPadOS and WebAssembly | 0.2.0 | 0.10.15 | 2026-12-16 | #158 |
+| R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.14.9 | 0.19.8 | 2026-12-19 | #263 |
 | R-FEAT-010 | Fillet edges in groups | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
 | R-FEAT-011 | Chamfer by distance, two distances or angle | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
 | R-FEAT-012 | Blend corners smoothly | 0.2.0 | 0.14.4 | 2026-12-18 | #40 |
 | R-HIST-002 | Rebuild in the background and drop outdated jobs | 0.10.11 | 0.10.15 | 2026-12-16 | #27 |
 | R-HIST-004 | Name faces and edges by how they were made | 0.10.14 | 0.17.2 | 2026-12-16 | #28 |
+| R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.10.14 | 0.19.8 | 2026-12-19 | #263 |
+| R-HIST-006 | Repair a lost or likely reference | 0.10.15 | 0.19.8 | 2026-12-19 | #263 |
 | R-HIST-012 | Enlarge a step and compare it side by side | 0.2.0 | 0.10.38 | 2026-12-17 | #33 |
 | R-HIST-014 | List the steps built on an open sketch | 0.14.11 | 0.17.2 | 2026-12-18 | #34 |
 | R-SKT-023 | A clash is explained before anything changes | 0.10.29 | 0.14.7 | 2026-12-18 | #239 |
@@ -32,8 +35,9 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-011 | Show or hide toolbar pictures | 0.2.0 | 0.12.0 | 2026-12-17 | #38 |
 | R-TYPE-012 | One picture per tool | 0.2.0 | 0.11.1 | 2026-12-17 | #38 |
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.14.11 | 0.17.2 | 2026-12-18 | #255 |
+| R-VIEW-002 | Move the camera | 0.19.5 | 0.19.8 | 2026-12-19 | #271 |
 
-## Partly implemented (41)
+## Partly implemented (39)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -51,7 +55,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-019 | Mirror a step or body and keep it linked | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
-| R-HIST-006 | Repair a lost or likely reference | 0.10.15 | 0.10.15 | 2026-12-17 | #32 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-008 | Show the history and roll it back | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-HIST-010 | Explain a failed step and offer fixes that work | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
@@ -75,11 +78,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-009 | Guided mode belongs to the member | 0.2.0 | 0.2.0 | 2026-12-14 | #9 |
 | R-TYPE-016 | Readable toolbar text | 0.8.3 | 0.8.3 | 2026-12-15 | #156 |
 | R-VIEW-001 | Draw the model in the window | 0.4.3 | 0.4.3 | 2026-12-14 | #8 |
-| R-VIEW-002 | Move the camera | 0.19.5 | 0.19.5 | 2026-12-19 | #271 |
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (254)
+## Not started (252)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -230,8 +232,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-032 | Print a zigzag spring in place | — | 0.2.0 |  |  |
 | R-FEAT-033 | Close an opening with a light diffuser | — | 0.2.0 |  |  |
 | R-FEAT-034 | Add a lip and groove to halves that are already split | — | 0.2.0 |  |  |
-| R-HIST-016 | Show the finished part while its sketch is edited | — | 0.10.15 |  |  |
-| R-HIST-017 | Rebuild on release when a part is heavy | — | 0.2.0 |  |  |
 | R-LIB-001 | Store library parts as data only | — | 0.2.0 |  |  |
 | R-LIB-002 | Find parts in the Library rail | — | 0.2.0 |  |  |
 | R-LIB-003 | Ship a starter set for 3D printing | — | 0.2.0 |  |  |
@@ -365,15 +365,15 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-915 | Screens match their mockups | 0.4.1 | 0.4.1 | 2026-12-14 | #145 |
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
-| R-FEAT-002 | Extrude regions with direction, start, taper and operation | 0.14.9 | 0.14.9 | 2026-12-18 | #249 |
 | R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |
 | R-FEAT-020 | Make an idler end from a mirrored motor mount | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-FEAT-035 | Combine bodies in a part | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
-| R-HIST-005 | Find each reference again after a rebuild, or say that it is a guess | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-HIST-011 | Draw a picture of every step | 0.16.0 | 0.16.0 | 2026-12-18 | #253 |
 | R-HIST-013 | Say which step is being edited and offer the way back | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
 | R-HIST-015 | List the steps that made a face | 0.2.0 | 0.2.0 | 2026-12-18 | #34 |
+| R-HIST-016 | Show the finished part while its sketch is edited | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
+| R-HIST-017 | Rebuild on release when a part is heavy | 0.19.10 | 0.19.10 | 2026-12-20 | #35 |
 | R-PRM-001 | Names, values and formulas | 0.10.35 | 0.10.35 | 2026-12-17 | #29 |
 | R-PRM-002 | Units mix freely | 0.2.0 | 0.2.0 | 2026-12-15 | #21 |
 | R-PRM-003 | Values follow each other, and loops are refused | 0.8.6 | 0.8.6 | 2026-12-16 | #27 |
@@ -383,7 +383,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-002 | The solver reports what is still free | 0.8.0 | 0.8.0 | 2026-12-15 | #168 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
-| R-SKT-006 | A sketch follows its face and survives losing it | 0.19.6 | 0.19.6 | 2026-12-19 | #276 |
+| R-SKT-006 | A sketch follows its face and survives losing it | 0.19.7 | 0.19.7 | 2026-12-19 | #277 |
 | R-SKT-007 | Unsuitable faces lead to an offer, not a refusal | 0.2.0 | 0.2.0 | 2026-12-15 | #14 |
 | R-SKT-008 | Draw lines, arcs, circles and rectangles | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |
 | R-SKT-009 | Draw slots, polygons and ellipses | 0.8.12 | 0.8.12 | 2026-12-15 | #15 |

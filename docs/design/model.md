@@ -1164,6 +1164,8 @@ The amber banner is the one sign that the member is in the past. The strip under
 
 As built, the strip stands above the banner, and a chip finishes the sketch before the step's panel opens, because one tool works at a time; the sketch opens again when the panel closes. A red chip gives the reason beside the chips and in its tooltip, without Fix yet (I4).
 
+As built (#35), the switch is two small buttons, Result and At this step, in the banner before Back to latest, named "Which part shows" for screen readers; each button explains itself in a tooltip. It shows only while the open sketch has steps built on it, and each opening starts at Result. At this step shows the bodies after the step just before the first one built on the sketch, from the pictures of the history, and hides the old outline; the history itself does not move. The old outline is drawn through the part in the colour of the edges and is hidden with the bodies. The spinner on the chips being rebuilt (S3) came with the step editing of #34.
+
 **Mockup.**
 
 ```mockitdown
@@ -1236,7 +1238,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 | Result / At this step | two-way switch in the banner, only for a sketch that feeds later steps | Result is the default. |
 | Used by strip | under the toolbar while such a sketch is open | chips of the steps built on the sketch, in build order: "Extrude 1 › Fillet 2 › Shell 1". |
 | Chip | one step | its name; a click finishes the sketch, opens the step's panel and opens the sketch again when the panel closes. |
-| Old outline | dashed lines of the faces that changed since the sketch was opened | visible until the sketch is finished. |
+| Old outline | dashed lines of the edges the part had when the sketch was opened and no longer has | visible until the sketch is finished. |
 
 </div>
 

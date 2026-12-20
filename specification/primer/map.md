@@ -263,8 +263,8 @@ R-HIST-012 | requirements | active | 0.10.38 r1 | REQ.HIST | Enlarge a step and 
 R-HIST-013 | requirements | active | 0.2.0 r0 | REQ.HIST | Say which step is being edited and offer the way back
 R-HIST-014 | requirements | active | 0.17.2 r2 | REQ.HIST | List the steps built on an open sketch
 R-HIST-015 | requirements | active | 0.2.0 r0 | REQ.HIST | List the steps that made a face
-R-HIST-016 | requirements | active | 0.10.15 r1 | REQ.HIST | Show the finished part while its sketch is edited
-R-HIST-017 | requirements | active | 0.2.0 r0 | REQ.HIST | Rebuild on release when a part is heavy
+R-HIST-016 | requirements | active | 0.19.10 r2 | REQ.HIST | Show the finished part while its sketch is edited
+R-HIST-017 | requirements | active | 0.19.10 r1 | REQ.HIST | Rebuild on release when a part is heavy
 R-LIB-001 | requirements | active | 0.2.0 r0 | REQ.LIB | Store library parts as data only
 R-LIB-002 | requirements | active | 0.2.0 r0 | REQ.LIB | Find parts in the Library rail
 R-LIB-003 | requirements | active | 0.2.0 r0 | REQ.LIB | Ship a starter set for 3D printing

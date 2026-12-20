@@ -5,7 +5,7 @@ title: The history of a part
 # The history of a part
 
 How the steps of a part are listed, rolled back, switched off, moved and deleted, and how each is pictured and compared, as the code on `main` is
-built (#32, #33). It realizes R-HIST-008, R-HIST-009, R-HIST-011, R-HIST-012 and parts of R-HIST-006 and R-HIST-010 on the screens SCR-MODEL-02 (the
+built (#32 to #35). It realizes R-HIST-008, R-HIST-009, R-HIST-011, R-HIST-012, R-HIST-016, R-HIST-017 and parts of R-HIST-006 and R-HIST-010 on the screens SCR-MODEL-02 (the
 history bar), SCR-MODEL-03 (Split view) and DLG-MODEL-01 (Suppress in the card); what is not met is listed at the end.
 
 ## In the document
@@ -149,6 +149,33 @@ Built in #34 (R-HIST-013, R-HIST-014, R-HIST-015, SCR-MODEL-04, SCR-MODEL-02 S6,
   grey, and every chip turns a small wheel while the model is built. Chips that do not fit are behind "+n", whose menu lists them. A chip finishes the
   sketch, opens the step's panel and opens the sketch again when that panel closes.
 
+## The finished part while sketching
+
+Built in #35 (R-HIST-016, R-HIST-017, SCR-MODEL-04 E3, E6, S3 to S5, I3).
+
+**A drag never waits for the model.** `SketchPace` (`src/shell/sketch_pace.h/.cpp`, a member of `SketchHelpers`) runs each move of a drag in a
+sketch through `Project::executeLater` (`hc_execute_later`): the document changes and the sketch is drawn at once, but the rebuild waits. It is asked
+for (`hc_request_rebuild`) 150 ms after the last move and when the drag ends or is given up; every other change of the document (a typed value, an
+undo) rebuilds at once, as before. While a rebuild waits, the views that need the shapes of the bodies answer `HC_BUSY` and the pictures of the
+history are not read (`StepPictures`), see [Rebuilding the model](rebuilding.md#who-may-wait).
+
+**A large part waits for the end of the drag (R-HIST-017).** `Project::rebuilt(ms)` gives the time from the request to the bodies in the view (the
+rebuild in the core and the fetch of the meshes). `SketchPace` counts only the rebuilds it asked for: one over 1,000 ms switches it to rebuilding on
+release, two in a row under 500 ms or an opening of a sketch (`reset()`) switch it back. While on release, `SketchMode::hint()` puts "Large part: it
+rebuilds when you let go" before the hint of the shapes, for everyone, whether or not the hints are on.
+
+**Result / At this step.** `FinalResult` (`src/shell/final_result.h/.cpp`, owned by `StepViews`) puts the switch, two small buttons, into the amber
+banner before Back to latest (`EditBanner::addControl`). It shows while the open sketch has steps built on it (`StepEdit::usedBy()`), and each opening
+starts at Result. At this step gives the view a stand-in (`Viewport::setStandIn`): the bodies after the step just before the first one built on the
+sketch, from `StepPictures`, in place of the bodies of the part; the model, the rollback and picking are untouched, and `Viewport::bodies()` still
+gives the model. Until the pictures are read the view keeps the part.
+
+**The old outline.** When a sketch opens, `FinalResult` keeps the scene of the bodies. After each rebuild it takes the edges of that scene that the
+bodies no longer have (endpoints compared at a thousandth of a millimetre, in either order) and draws them as dashes (`render::dashes`, a dash of a
+sixtieth of the part, 0.2 to 5 mm) through the part, in the colour of the edges, at the rank `FinalResult` of the view's layers. At this step, hiding
+the bodies and finishing the sketch hide it. A step that fails leaves the last good bodies in the view, so the part stays as it was and its chip in
+the Used by strip turns red.
+
 ## Tests
 
 | Test | What |
@@ -162,8 +189,10 @@ Built in #34 (R-HIST-013, R-HIST-014, R-HIST-015, SCR-MODEL-04, SCR-MODEL-02 S6,
 | `tests/core/face_steps_test.cpp` | The views `face_steps` (R-HIST-015 TC-1) and `step_settings`, and `replace_step` with its undo |
 | `tests/shell/viewport_step_edit_test.cpp` | R-HIST-013 TC-1 to TC-3 (with a pocket in place of Shell), R-HIST-015 TC-2, and every tool opening its step again |
 | `tests/shell/viewport_used_by_test.cpp` | R-HIST-014 TC-1 to TC-3 (a Pattern and a pocket in place of Shell) |
+| `tests/shell/viewport_final_result_test.cpp` | R-HIST-016 TC-1 to TC-3 and R-HIST-017 TC-1 (a pocket cut by a second sketch in place of Shell, slowed by a probe of the core); also at 200 % |
+| `tests/core/hc_api_test.cpp` | `a_rebuild_that_waits`: `hc_execute_later`, `hc_request_rebuild`, the busy views |
 | Screen SCR-MODEL-03 (`tests/shell/screens/model_split.cpp`) | Split view on a block with three pockets, in the themes and scales of the screens test |
-| Screen SCR-MODEL-04 (`tests/shell/screens/model_edit.cpp`) | The sketch of the first of two pockets open again: the banner, Back to latest and the Used by strip, in the themes and scales of the screens test |
+| Screen SCR-MODEL-04 (`tests/shell/screens/model_edit.cpp`) | The sketch of the first of two pockets open again: the banner, the switch Result / At this step, Back to latest and the Used by strip, in the themes and scales of the screens test |
 
 ## Known limits
 
@@ -179,8 +208,8 @@ Built in #34 (R-HIST-013, R-HIST-014, R-HIST-015, SCR-MODEL-04, SCR-MODEL-02 S6,
 - **R-HIST-012:** section and measure are not built in either pane (C6); a face in the left pane opens a sketch for editing, but another step is only
   shown where it is, as a double-click on it does (#34). SCR-MODEL-02 has no screen in the screens test, so its pictures are checked only by
   `viewport_step_views_test`.
-- **R-HIST-016 and R-HIST-017** (the pause before a rebuild, a rebuild when the pointer is let go in a large part, Result / At this step, the dashed outline)
-  belong to #35.
+- **R-HIST-016 (#35):** no frame times are measured (V1); the test checks that each move is drawn before the next. The old outline compares edges, so an edge that only moved along itself is not dashed.
+- **R-HIST-017 (#35):** checked with a slowed pocket, not with the toaster model.
 
 ## Revision history
 
@@ -191,3 +220,4 @@ Built in #34 (R-HIST-013, R-HIST-014, R-HIST-015, SCR-MODEL-04, SCR-MODEL-02 S6,
 | 3 | 2026-12-17 | The button of the pictures is "Show step pictures" / "Hide step pictures" (#38); C8 and E7 now say what a low window does |
 | 4 | 2026-12-18 | The timeline hears the window's resize through `WindowWatch`, as the toolbar does; nothing visible changed (#238) |
 | 5 | 2026-12-18 | As built (#34): editing an earlier step, Edit on a face and the Used by strip |
+| 6 | 2026-12-20 | As built (#35): the rebuild after a pause, on release for a large part, Result / At this step and the old outline |

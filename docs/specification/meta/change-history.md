@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.19.10 | 2026-12-20 | `REQ.HIST` | As built (#35): R-HIST-016 and R-HIST-017 match the rebuild while sketching |
 | 0.19.9 | 2026-12-19 | `ARCH.1` | as built (#282): A-EVAL-1 names Inputs::left by step ID and solid_of() in place of left_by() |
 | 0.19.8 | 2026-12-19 | `ARCH.1`, `REQ.FEAT`, `REQ.HIST`, `REQ.VIEW` | audit (#278): test cases for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11; A-EVAL-1 and A-API-1 as built; R-VIEW-002 release attribution |
 | 0.19.7 | 2026-12-19 | `REQ.SKT` | R-SKT-006 C3 as built (#277): a later step that fails does not lose the sketch's face |

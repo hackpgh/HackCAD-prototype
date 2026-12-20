@@ -63,6 +63,7 @@ slow step of a project that was closed also delays the first rebuild of the next
 | Edits, undo, redo, save, open, close, most views | Go on. A save writes the document, which is complete at every moment, and never a result |
 | Commands that name a face or an edge: a sketch on a face, `project_edges`, `relink_edge` | Wait at most 100 ms, then `HC_BUSY` with "The model is still being rebuilt. Try again when that is done.". The same when the body was replaced since the caller last took results over, because its faces may have other numbers |
 | The views `sketch_face` and `sketch_projection` | `HC_BUSY` at once: they are asked while the pointer moves. The window tries again when the rebuild has ended |
+| The views `sketch_face`, `sketch_projection`, `repair` and `measure` while a rebuild waits | `HC_BUSY` too. A move of a drag in a sketch runs with `hc_execute_later`, whose rebuild waits for `hc_request_rebuild`, the next change of the document or `hc_wait_rebuild` (#35, [The history of a part](history.md#the-finished-part-while-sketching)) |
 | Scripts, the command line, tests | `hc_wait_rebuild(context, ms)` waits for the newest job and takes it over; in the window's tests `Project::waitForRebuild` |
 
 The core tests that name a face of a block wait for the rebuild first with `hc_wait_rebuild` (`sketch_views.give_the_plane_and_the_offers`, `hole.thread_shown_only`, `projection.another_part_and_the_view`, #270), or they would get `HC_BUSY`.

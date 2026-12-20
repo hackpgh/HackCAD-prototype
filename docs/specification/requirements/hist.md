@@ -1,8 +1,8 @@
 ---
 title: "Requirements: History and rebuild"
-spec_version: 0.19.8
+spec_version: 0.19.10
 status: draft
-updated: 2026-12-19
+updated: 2026-12-20
 page_id: REQ.HIST
 ---
 
@@ -254,7 +254,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 **Verification.** A recorded drag in the app, with the number of rebuilds and the frame times.
 
-**As built.** Nothing of this requirement is built (#27 builds the background rebuild of R-HIST-002 under it). A drag now sends a command at each move, each of which stops the rebuild before it; there is no pause of 150 ms, no switch Result / At this step and no dashed outline. It comes with the Extrude tool and the history of the model (#29, #32).
+**As built.** The switch stands in the amber banner, before Back to latest, and only while the open sketch has steps built on it; each opening starts at Result. At this step shows, in place of the bodies of the part, those after the step just before the first step built on the sketch, from the pictures of the history; the rollback and the model stay as they are, and while those pictures are still being read the view keeps the finished part. A drag runs each move at once and leaves its rebuild waiting (`hc_execute_later`); the rebuild is asked for 150 ms after the last move and when the drag ends, and any other change, such as a typed value, rebuilds at once. While a rebuild waits, the views of the core that read the shapes of the bodies answer busy and the pictures of the history are not read. The old outline is made of the edges of the bodies at the opening that are no longer there, compared at a thousandth of a millimetre, cut into dashes in the colour of the edges and drawn through the part; it is hidden with At this step and the bodies switch. The view shows the bodies of the last rebuild that ended, so a running rebuild and a step that fails leave the last good solid, and the Used by chips turn red (R-HIST-014). Until Shell exists, the tests use a pocket cut by a second sketch in its place (TC-1, TC-3), and no frame times are measured (V1): TC-2 checks instead that the sketch shows each move before the next one.
 
 ---
 
@@ -268,10 +268,13 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 
 **Verification.** A delay is added to one step in a test build; the toaster model is used for the performance check.
 
+**As built.** The time of a rebuild runs from the moment the open sketch asks for it until its bodies are in the view: the rebuild in the core and the fetch of its meshes. Only the rebuilds the sketch asked for count; a typed value or an undo does not change the pace. While on release, the hint bar starts with "Large part: it rebuilds when you let go", before the hint of the shapes, for every member whether or not the hints are on. The test slows a pocket cut by a second sketch with a probe of the core rather than a toaster model.
+
 ## Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.19.10 | 2026-12-20 | as built (#35): the Result / At this step switch in the banner reads the history pictures; the old outline is the lost edges; drags leave the rebuild waiting in the core; tests use a pocket in place of Shell; on release counts only the sketch's own rebuilds |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.16.0 | 2026-12-18 | A sketch step's picture shows its drawing on its plane over the shape of the step before it (C9, TC-5); while the part has no body the camera fits its sketches (C2). Was: a sketch took the picture of the step before it, an empty grey box for a first sketch (developer's bug report, #253) |
@@ -282,6 +285,7 @@ After each edit every reference is right, marked as a guess, lost, or wrong. A w
 | 0.10.14 | 2026-12-16 | as built (#28): names, references, their repair and the corpus as they are made; the dialog shows one missing item at a time |
 | 0.10.11 | 2026-12-16 | as built (#27): a worker thread rebuilds only what changed and keeps the last good model |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.16.0 | 2026-12-18 | A sketch step's picture shows its drawing on its plane over the shape of the step before it (C9, TC-5); while the part has no body the camera fits its sketches (C2). Was: a sketch took the picture of the step before it, an empty grey box for a first sketch (developer's bug report, #253) |
 | 0.14.11 | 2026-12-18 | as built (#34): a Used by chip finishes the sketch, opens the step's panel and opens the sketch again when it closes (R-HIST-014 C2, SCR-MODEL-04 E5); no Fix on a red chip yet; a step no tool's panel can show is selected and shown (SCR-MODEL-02 I3); the model changes at OK or Back to latest |
