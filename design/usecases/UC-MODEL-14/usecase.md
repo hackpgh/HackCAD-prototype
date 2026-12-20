@@ -13,7 +13,7 @@ satisfies: [F-VIEW-1.AC17, F-VIEW-1.AC18, F-VIEW-1.AC19]
 screens: [SCR-MODEL-02, SCR-MODEL-01, SCR-SHELL-06, DLG-SHELL-03]
 source: [SRC-42]
 hash: aa05dcc6d0b6
-pins: [definition@0.10.0]
+pins: [definition@0.10.1, design@0.15.4]
 ---
 
 G1: Go from one step of a part to another and see, each time, what that step drew or changed, from the angle the member chose.

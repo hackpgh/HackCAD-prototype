@@ -14,7 +14,7 @@ flow: FL-SKETCH-03
 source: [SRC-15#p31, SRC-18#p21, SRC-18#p22, SRC-28#p8, SRC-28#p9]
 maturity: draft
 hash: 37d0106e05e5
-pins: [definition@0.3.0, design@0.4.8]
+pins: [definition@0.10.1, design@0.15.4]
 ---
 
 G1: Keep one shape in step across parts, or make two parts that fit each other.

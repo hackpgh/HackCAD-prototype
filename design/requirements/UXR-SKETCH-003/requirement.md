@@ -10,7 +10,7 @@ applies_to: [SCR-SKETCH-01, DLG-SKETCH-03, DLG-SKETCH-05]
 source: [SRC-15#p40, SRC-16#p7, SRC-16#p31]
 maturity: draft
 hash: b87be01325f2
-pins: [definition@0.8.1, design@0.13.4]
+pins: [definition@0.10.1, design@0.15.4]
 ---
 
 C1: A rule added, dropped or refused by HackCAD MUST be shown: a glyph when added, a note in the hint bar when dropped, a card when it clashes.

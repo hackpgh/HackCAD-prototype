@@ -13,7 +13,7 @@ satisfies: [F-HIST-1.AC4, F-HIST-1.AC5, F-HIST-1.AC7]
 screens: [SCR-MODEL-02]
 source: [SRC-15#p35, SRC-16#p14, SRC-18#p20]
 hash: acfe4741579f
-pins: [definition@0.8.1, design@0.13.4]
+pins: [definition@0.10.1, design@0.15.4]
 ---
 
 G1: Try the part without a step, or with two steps in another order.

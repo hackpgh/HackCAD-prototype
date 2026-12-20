@@ -13,7 +13,7 @@ satisfies: [F-APP-6.AC1, F-APP-6.AC2, F-APP-6.AC3, F-APP-6.AC4, F-APP-6.AC5, F-A
 screens: [SCR-MODEL-01, SCR-SKETCH-06, SCR-SKETCH-02, SCR-MODEL-02]
 source: [SRC-41]
 hash: 84b596e38d89
-pins: [definition@0.9.0]
+pins: [definition@0.10.1, design@0.15.4]
 ---
 
 G1: Call a sketch or a part by what it is, such as "Hinge holes" or "Lid", and find it again by that name.
