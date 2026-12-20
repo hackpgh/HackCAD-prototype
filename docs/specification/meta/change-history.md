@@ -12,6 +12,7 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.19.15 | 2026-12-20 | `REQ.FEAT` | R-FEAT-026 as built (#47): the profile in the sketch's own X and Y; the gap grows a cut and shrinks a join or new body; C7 the edges of another body read as it was at the step; TC-2 and TC-3 givens as built |
 | 0.19.14 | 2026-12-20 | `REQ.PRM` | Conditional features as built (#46): the condition on the Magnet holes cut, replacement by another parameter, Only when on the history menu |
 | 0.19.13 | 2026-12-20 | `REQ.FEAT` | As built (#45): named fits, sockets and test fits corrected to the build |
 | 0.19.12 | 2026-12-20 | `REQ.TYPE` | As built (#41): Draft is an own tool of 3D print, after Shell (R-TYPE-017 C2, R-TYPE-001 notes) |

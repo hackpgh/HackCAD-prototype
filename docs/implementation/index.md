@@ -17,6 +17,7 @@ decisions taken in code and known debt. Pages cite the A- and R- items they real
 - [Shell and draft](architecture/shells.md)
 - [Split and two-part enclosure](architecture/splits.md)
 - [Fits and sockets](architecture/fits.md)
+- [Edge profile](architecture/edge-profiles.md)
 - [Conditions on features](architecture/conditions.md)
 - [The history of a part](architecture/history.md)
 - [Names of faces and edges](architecture/naming.md)

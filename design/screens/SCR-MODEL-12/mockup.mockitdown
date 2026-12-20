@@ -10,7 +10,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
     TreeWidgetItem("Bin", expanded: true) {
       TreeWidgetItem("Bin body") { ProcessChip(process: "print", on: true) }.selected()
-      TreeWidgetItem("Sketch: edge profile")
+      TreeWidgetItem("Sketch 3")
     }
   }
 } viewport: {
@@ -18,27 +18,15 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 } right: {
   Label("Edge profile").bold().padding(.horizontal, 6)
   VBoxLayout(spacing: 11) {
-    VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 6) { Text("Profile:"); Callout(1) }
-      HStack(spacing: 6) {
-        VStack(spacing: 3) { Image("SCR-MODEL-12/lip.svg").resizable().frame(width: 72, height: 48).border(.blue, width: 2); Text("Edge sketch").font(.caption).bold() }
-        VStack(spacing: 3) { Image("SCR-MODEL-12/round.svg").resizable().frame(width: 72, height: 48).border(.separator); Text("Roundover").font(.caption) }
-        VStack(spacing: 3) { Image("SCR-MODEL-12/ogee.svg").resizable().frame(width: 72, height: 48).border(.separator); Text("Ogee").font(.caption) }
-      }
-      PushButton("Sketch a new one")
-    }
-    .id("E1")
-    FormLayout { FormRow("Edges:") { LineEdit("8 edges", clearButtonEnabled: true); Callout(2) }.id("E2") }
+    FormLayout { FormRow("Profile:") { ComboBox(items: ["Sketch 3", "Sketch 2"], currentText: "Sketch 3"); Callout(1) }.id("E1") }
+    FormLayout { FormRow("Edges:") { Text("8 edges"); ToolButton("×"); Callout(2) }.id("E2") }
     VStack(alignment: .leading, spacing: 5) {
       HStack(spacing: 6) { Text("Operation:"); Callout(3) }
       SegmentedControl(items: ["Cut", "Join", "New body"], selection: "Join")
     }
     .id("E3")
     FormLayout { FormRow("Fit:") { ComboBox(items: ["None", "Clearance", "Running", "Slip", "Press"], currentText: "None"); Callout(4) }.id("E4") }
-    HStack(spacing: 6) {
-      HStack(spacing: 6) { PushButton("Upside down", checked: true); PushButton("Other side") }.id("E5")
-      Callout(5)
-    }
+    FormLayout { FormRow("Turn:") { PushButton("Upside down", checked: true); PushButton("Other side"); Callout(5) }.id("E5") }
     FormLayout { FormRow("Inset:") { LineEdit("0 mm").state(.focused); Callout(6) }.id("E6") }
     Spacer()
     OkCancel()

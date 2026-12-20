@@ -238,7 +238,7 @@ R-FEAT-022 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make a two-part enclo
 R-FEAT-023 | requirements | active | 0.19.13 r1 | REQ.FEAT | Size a hole from the part and a named fit
 R-FEAT-024 | requirements | active | 0.19.13 r1 | REQ.FEAT | Cut a socket shaped like the part it holds
 R-FEAT-025 | requirements | active | 0.19.13 r1 | REQ.FEAT | Show the gap and test a fit before the long print
-R-FEAT-026 | requirements | active | 0.2.0 r0 | REQ.FEAT | Run a profile around picked edges
+R-FEAT-026 | requirements | active | 0.19.15 r1 | REQ.FEAT | Run a profile around picked edges
 R-FEAT-027 | requirements | active | 0.2.0 r0 | REQ.FEAT | Put a drawing on a face at an exact size
 R-FEAT-028 | requirements | active | 0.2.0 r0 | REQ.FEAT | Raise or engrave text and artwork
 R-FEAT-029 | requirements | active | 0.2.0 r0 | REQ.FEAT | Engrave scales and the router-table fence scale

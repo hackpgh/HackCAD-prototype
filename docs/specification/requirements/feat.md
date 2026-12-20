@@ -1,6 +1,6 @@
 ---
 title: "Requirements: Modelling features"
-spec_version: 0.19.13
+spec_version: 0.19.15
 status: draft
 updated: 2026-12-20
 page_id: REQ.FEAT
@@ -331,6 +331,8 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 **Verification.** Sections through the sides and corners.
 
+**As built (#47).** The step is `add_edge_profile` (IDs `edge_profile-1`, `edge_profile-2`, …) with the sketch, the picked edges, the operation, the fit, Upside down, Other side and the inset. The fit's gap comes from the named fits (R-FEAT-023): a cut grows by it, a lip or a foot shrinks by it. When the edges belong to another body that later steps change, as the cell cut after its foot, they are read as that body was at this step (C7). A corner that is too tight names the edge, as in "Profile too wide for this corner: Edge between Top face and Side 11".
+
 ---
 
 ### R-FEAT-027 — Put a drawing on a face at an exact size
@@ -443,6 +445,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 
 | Version | Date | Change |
 |---|---|---|
+| 0.19.15 | 2026-12-20 | as built (#47): Edge profile picks a sketch from a drop-down and tangent chains of edges; fits grow a cut and shrink a join; Turn row; red in the panel; edges of another body read at the step; no thumbnails or Sketch a new one |
 | 0.19.13 | 2026-12-20 | as built (#45): Fit panel with a fit drop-down, the gap section in the panel, Test fit as OK and five gap buttons; the Part it holds field of Extrude makes a socket; held parts are bodies made before; milled corners get reliefs; test pieces in a part of their own with the gap on a tab; values saved to the project's printer |
 | 0.19.11 | 2026-12-20 | as built (#41): the shell's section is drawn in the panel and the 3D view is left as it was (SCR-MODEL-07 E5, I2, R-FEAT-013 C4, TC-4); a closed hollow ghost needs a selected body (S1); the thinnest place and a face that cannot lean are outlined in red with the core's reason (S2, S3); ribs lie along the longest side (R-FEAT-014 C2) |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
@@ -455,6 +458,7 @@ The project stores "Press, 608 bearing" and not 21.95, so another bearing, anoth
 | 0.10.35 | 2026-12-17 | as built (#29): extrude and push-pull work on one body; a minus on One side turns the direction round; =name makes a parameter in the field; a fraction with a unit is one number; the operation is a drop-down; Esc closes the properties over the view first |
 | 0.3.3 | 2026-12-14 | as built (#4): the mesh tolerances are certain for round faces extruded square to the profile; more faulty input is refused; the seam of a round face is an edge |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.19.13 | 2026-12-20 | as built (#45): Fit panel with a fit drop-down, the gap section in the panel, Test fit as OK and five gap buttons; the Part it holds field of Extrude makes a socket; held parts are bodies made before; milled corners get reliefs; test pieces in a part of their own with the gap on a tab; values saved to the project's printer |
 | 0.19.11 | 2026-12-20 | as built (#41): the shell's section is drawn in the panel and the 3D view is left as it was (SCR-MODEL-07 E5, I2, R-FEAT-013 C4, TC-4); a closed hollow ghost needs a selected body (S1); the thinnest place and a face that cannot lean are outlined in red with the core's reason (S2, S3); ribs lie along the longest side (R-FEAT-014 C2) |
 | 0.19.8 | 2026-12-19 | audit (#278): test cases backfilled for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11 (tests of #263); A-EVAL-1 as built (Step::after, left_by, preview thread start), A-API-1 hc_wait_rebuild in tests, R-VIEW-002 release attribution |
 | 0.14.10 | 2026-12-18 | as built (#254): Revolve takes the X, Y or Z line of the origin in the profile's plane and the sketch's own x and y as its axis; they are drawn while Revolve is open, lit under the pointer and named in the panel, and a click that takes nothing says why in the hint bar |

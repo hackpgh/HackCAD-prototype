@@ -1749,7 +1749,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **Entry and exit.**
 
-- entry: Fit on the toolbar (3D print), with a body or a face of it selected or picked in the view; also the Part it holds field of Extrude (SCR-MODEL-05 E7), which makes a socket. No hole or inserted-part menu and no Edge profile yet.
+- entry: Fit on the toolbar (3D print), with a body or a face of it selected or picked in the view; also the Part it holds field of Extrude (SCR-MODEL-05 E7), which makes a socket; and the Fit row of Edge profile (SCR-MODEL-12 E4). No hole or inserted-part menu yet.
 - saving a test result updates every use of that fit in the project, and the hint bar says how many ("Saved 0.25 mm · 6 places updated").
 
 ### SCR-MODEL-10 Split, Lip and Two-part enclosure { #scr-model-10 }
@@ -2043,7 +2043,11 @@ WindowWithStates(title: "bit-bins — HackCAD") window: {
 
 **Kind:** — · **Use cases:** [UC-MODEL-10](#uc-model-10) · **Status:** draft
 
-**Purpose.** Pick a profile, pick the edges. The path and the corners are worked out by the tool.
+**Purpose.**
+
+Pick a profile, pick the edges. The path and the corners are worked out by the tool.
+
+**As built (#47).** The profile is chosen from the part's sketches in a drop-down; the pictures of recent profiles and a "Sketch a new one" button that opens a sketch across the first edge are not built yet, so a new profile is drawn with the Sketch tool first. The sketch can lie on any plane: its own X runs into the face the edge bounds and its Y up the other face. While the tool is on, a new sketch appears in the list.
 
 **Mockup.**
 
@@ -2060,7 +2064,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
     TreeWidgetItem("Baseplate") { ProcessChip(process: "print") }
     TreeWidgetItem("Bin", expanded: true) {
       TreeWidgetItem("Bin body") { ProcessChip(process: "print", on: true) }.selected()
-      TreeWidgetItem("Sketch: edge profile")
+      TreeWidgetItem("Sketch 3")
     }
   }
 } viewport: {
@@ -2068,27 +2072,15 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 } right: {
   Label("Edge profile").bold().padding(.horizontal, 6)
   VBoxLayout(spacing: 11) {
-    VStack(alignment: .leading, spacing: 6) {
-      HStack(spacing: 6) { Text("Profile:"); Callout(1) }
-      HStack(spacing: 6) {
-        VStack(spacing: 3) { Image("SCR-MODEL-12/lip.svg").resizable().frame(width: 72, height: 48).border(.blue, width: 2); Text("Edge sketch").font(.caption).bold() }
-        VStack(spacing: 3) { Image("SCR-MODEL-12/round.svg").resizable().frame(width: 72, height: 48).border(.separator); Text("Roundover").font(.caption) }
-        VStack(spacing: 3) { Image("SCR-MODEL-12/ogee.svg").resizable().frame(width: 72, height: 48).border(.separator); Text("Ogee").font(.caption) }
-      }
-      PushButton("Sketch a new one")
-    }
-    .id("E1")
-    FormLayout { FormRow("Edges:") { LineEdit("8 edges", clearButtonEnabled: true); Callout(2) }.id("E2") }
+    FormLayout { FormRow("Profile:") { ComboBox(items: ["Sketch 3", "Sketch 2"], currentText: "Sketch 3"); Callout(1) }.id("E1") }
+    FormLayout { FormRow("Edges:") { Text("8 edges"); ToolButton("×"); Callout(2) }.id("E2") }
     VStack(alignment: .leading, spacing: 5) {
       HStack(spacing: 6) { Text("Operation:"); Callout(3) }
       SegmentedControl(items: ["Cut", "Join", "New body"], selection: "Join")
     }
     .id("E3")
     FormLayout { FormRow("Fit:") { ComboBox(items: ["None", "Clearance", "Running", "Slip", "Press"], currentText: "None"); Callout(4) }.id("E4") }
-    HStack(spacing: 6) {
-      HStack(spacing: 6) { PushButton("Upside down", checked: true); PushButton("Other side") }.id("E5")
-      Callout(5)
-    }
+    FormLayout { FormRow("Turn:") { PushButton("Upside down", checked: true); PushButton("Other side"); Callout(5) }.id("E5") }
     FormLayout { FormRow("Inset:") { LineEdit("0 mm").state(.focused); Callout(6) }.id("E6") }
     Spacer()
     OkCancel()
@@ -2102,9 +2094,9 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 **States.**
 
-- no profile yet: "Pick a profile sketch, or sketch a new one".
+- no profile yet: "Pick a profile sketch, or sketch a new one" in the status bar; with a profile and no edge, "Click the edges to run the profile along".
 - open profile: "This profile is open: close it or use Sweep".
-- profile too wide for a corner: the corner is red, "Profile too wide for this corner".
+- profile too wide for a corner: the corner is red, "Profile too wide for this corner: <the corner's name>" in red in the panel, and OK is off.
 
 **Elements.**
 
@@ -2112,11 +2104,11 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Profile | a sketch, or one of the recent profiles with a picture | "Sketch a new one" opens a sketch across the first edge. |
-| Edges | picked edges | a tangent chain is picked together. |
-| Operation | Cut, Join, New body | Cut by default. |
-| Fit | None, Clearance, Running, Slip, Press | for shapes that must match another. |
-| Upside down and Other side | two buttons | turn the profile over or to the other side of the edge. |
+| Profile | drop-down of the sketches of the part, newest first, "Pick a sketch" while none is chosen | the profile is read in the sketch's own X and Y, whatever plane it lies on. |
+| Edges | the number of picked edges ("8 edges"), with a cross that takes them all away | a click on an edge picks its tangent chain; a click on a picked edge takes its chain out. |
+| Operation | three toggle buttons Cut, Join, New body | Cut by default. |
+| Fit | None, Clearance, Running, Slip, Press, each with what it does ("Slip · Slides in by hand") | the gap makes a cut larger and a join or a new body smaller. |
+| Upside down and Other side | two toggle buttons in the row Turn | turn the profile over or to the other side of the edge. |
 | Inset | value, default 0 | moves the profile away from the edge. |
 
 </div>

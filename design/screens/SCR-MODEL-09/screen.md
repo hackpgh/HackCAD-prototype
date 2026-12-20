@@ -2,16 +2,16 @@
 id: SCR-MODEL-09
 title: Fit
 status: active
-version: 0.15.8
-rev: 2
+version: 0.15.10
+rev: 3
 area: MODEL
 maturity: draft
 serves: [F-FEAT-8]
 satisfies: [F-FEAT-8.AC1, F-FEAT-8.AC2, F-FEAT-8.AC3, F-FEAT-8.AC4]
 source: [SRC-18#p26, SRC-18#p40, SRC-25#p7, SRC-27#p7, SRC-27#p15]
-hash: a385658a7acf
+hash: a707a85213c5
 pins: [definition@0.10.1]
-refs: [SCR-MODEL-05]
+refs: [SCR-MODEL-05, SCR-MODEL-12]
 ---
 
 E1: Part that goes in | the picked part or body | its size only: "Ø8" for a round part, "40 × 20" for another.
@@ -24,6 +24,6 @@ E7: Source line | where the value comes from | "From Prusa MK4 · tested 2026-12
 S1: no printer chosen: E7 reads "Built-in default · Choose a printer".
 S2: no part picked: E1 reads "Click the part that goes in"; Result, the source line and E6 stay empty and Test fit is off.
 S3: shared printer profile that the member may not change: not built (the printer is the project's own copy).
-I1: entry: Fit on the toolbar (3D print), with a body or a face of it selected or picked in the view; also the Part it holds field of Extrude (SCR-MODEL-05 E7), which makes a socket. No hole or inserted-part menu and no Edge profile yet.
+I1: entry: Fit on the toolbar (3D print), with a body or a face of it selected or picked in the view; also the Part it holds field of Extrude (SCR-MODEL-05 E7), which makes a socket; and the Fit row of Edge profile (SCR-MODEL-12 E4). No hole or inserted-part menu yet.
 I2: saving a test result updates every use of that fit in the project, and the hint bar says how many ("Saved 0.25 mm · 6 places updated").
 A1: the size of the gap is given as text, not only in the picture.

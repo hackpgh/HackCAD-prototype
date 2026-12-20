@@ -80,7 +80,7 @@ so the source line reads "From MK4 · tested 2026-12-20".
 ## Known limits
 
 - No "Save for this project only" for a shared printer profile (R-FEAT-025 C5, TC-4, SCR-MODEL-09 S3): the gap is saved to the project's copy of the printer, never to a profile in the library.
-- The Fit tool is reached from the toolbar and command search and through Extrude's Part it holds; holes, inserted parts and Edge profile have no Fit menu yet (SCR-MODEL-09 I1), and profiles are not sized by a fit.
+- The Fit tool is reached from the toolbar and command search and through Extrude's Part it holds; holes and inserted parts have no Fit menu yet (SCR-MODEL-09 I1); [Edge profile](edge-profiles.md) has a Fit row of its own (SCR-MODEL-12 E4).
 - The gap section is a drawing of part, wall and gap, not a cut through the model.
 - The pieces of a test fit are not opened for printing; they are a part of the project to export.
 
@@ -89,3 +89,4 @@ so the source line reads "From MK4 · tested 2026-12-20".
 | Version | Date | Change |
 |---|---|---|
 | 1 | 2026-12-20 | The page: named fits, sockets, test fits (#45) |
+| 2 | 2026-12-20 | Known limits: Edge profile has its Fit row (#47) |
