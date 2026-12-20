@@ -225,8 +225,8 @@ R-FEAT-009 | requirements | active | 0.2.0 r0 | REQ.FEAT | Show a ghost while dr
 R-FEAT-010 | requirements | active | 0.14.4 r1 | REQ.FEAT | Fillet edges in groups
 R-FEAT-011 | requirements | active | 0.14.4 r1 | REQ.FEAT | Chamfer by distance, two distances or angle
 R-FEAT-012 | requirements | active | 0.14.4 r1 | REQ.FEAT | Blend corners smoothly
-R-FEAT-013 | requirements | active | 0.2.0 r0 | REQ.FEAT | Hollow a body
-R-FEAT-014 | requirements | active | 0.2.0 r0 | REQ.FEAT | Make a shell with two layers
+R-FEAT-013 | requirements | active | 0.19.11 r1 | REQ.FEAT | Hollow a body
+R-FEAT-014 | requirements | active | 0.19.11 r1 | REQ.FEAT | Make a shell with two layers
 R-FEAT-015 | requirements | active | 0.2.0 r0 | REQ.FEAT | Add draft to faces
 R-FEAT-016 | requirements | active | 0.14.3 r1 | REQ.FEAT | Make holes by screw or insert
 R-FEAT-017 | requirements | active | 0.14.3 r1 | REQ.FEAT | Show or model threads
@@ -386,7 +386,7 @@ R-SKT-050 | requirements | active | 0.13.0 r0 | REQ.SKT | A hovered rule stands 
 R-SKT-051 | requirements | active | 0.13.0 r0 | REQ.SKT | Sketch on an origin plane without selecting one first
 R-SKT-052 | requirements | active | 0.19.3 r1 | REQ.SKT | A polygon keeps its number of sides and width
 R-SKT-053 | requirements | active | 0.18.0 r0 | REQ.SKT | The value fields show that they take typing
-R-TYPE-001 | requirements | active | 0.13.0 r2 | REQ.TYPE | The four built-in project types
+R-TYPE-001 | requirements | active | 0.19.12 r3 | REQ.TYPE | The four built-in project types
 R-TYPE-002 | requirements | active | 0.8.6 r3 | REQ.TYPE | Space profiles override built-in ones
 R-TYPE-003 | requirements | active | 0.2.0 r0 | REQ.TYPE | Create a project on the start screen
 R-TYPE-004 | requirements | active | 0.10.11 r2 | REQ.TYPE | Main window with fixed regions
@@ -402,7 +402,7 @@ R-TYPE-013 | requirements | active | 0.2.0 r0 | REQ.TYPE | Step cards
 R-TYPE-014 | requirements | active | 0.2.0 r0 | REQ.TYPE | Hints fade with success
 R-TYPE-015 | requirements | active | 0.17.2 r3 | REQ.TYPE | Shrink groups of the Show all tools bar
 R-TYPE-016 | requirements | active | 0.8.3 r1 | REQ.TYPE | Readable toolbar text
-R-TYPE-017 | requirements | active | 0.14.9 r3 | REQ.TYPE | Common tools in every project type
+R-TYPE-017 | requirements | active | 0.19.12 r4 | REQ.TYPE | Common tools in every project type
 R-VIEW-001 | requirements | active | 0.4.3 r1 | REQ.VIEW | Draw the model in the window
 R-VIEW-002 | requirements | active | 0.19.8 r10 | REQ.VIEW | Move the camera
 R-VIEW-003 | requirements | active | 0.18.0 r2 | REQ.VIEW | Highlight and select

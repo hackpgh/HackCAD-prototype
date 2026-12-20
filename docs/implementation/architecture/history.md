@@ -134,7 +134,8 @@ Built in #34 (R-HIST-013, R-HIST-014, R-HIST-015, SCR-MODEL-04, SCR-MODEL-02 S6,
   Edit on a face. A sketch opens as a sketch; another step opens in the panel of the tool that says it can (`ModelOperationMode::opens(type, tool)`).
   A step no panel opens is selected and shown, as before.
 - `EditBanner` is the amber band over the view, "Editing step 3 of 9 · Sketch 1" with Back to latest, and the step's button in the timeline gets an
-  amber frame (`TimelineStep::isEdited()`). Neither shows for the last step of the part. The banner is announced once when it comes.
+  amber frame (`TimelineStep::isEdited()`). Neither shows for the last step of the part. The banner is announced once when it comes. Its text is a `ShortLabel`: where the window is too narrow for it
+  (200 %, wide letters, the two switches of a sketch beside it) it ends in "…" and the tooltip has all of it (#285).
 - `ModelOperationMode::editStep()` reads `step_settings`, starts the tool and calls the tool's `load()`, which fills the panel and the picks; what the
   panel then shows is kept as the settings it was opened with. OK or Back to latest sends `replace_step` only when the panel shows something else, so one
   opening is one undo step whatever was typed in between. While a step is open again the ghost is not drawn: the model shows the step as it was until

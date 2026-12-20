@@ -1517,9 +1517,9 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 
 **States.**
 
-- nothing picked for Shell: the ghost is a closed hollow body, with the hint "Click the faces to leave open".
-- wall too thick: red ghost, the thinnest place marked, "Wall too thick here · Try 2.4 mm".
-- draft not possible on a face: that face is red, "This face cannot lean this way".
+- no face picked for Shell: with a body selected the ghost is a closed hollow body; the hint is "Click the faces to leave open".
+- wall too thick: red ghost, the face of the thinnest place outlined in red, and the panel says why, as "Wall too thick here: 3 mm on both sides needs 6 mm, where the body is 5 mm across. Try 2.4 mm."
+- draft not possible on a face: that face is outlined in red, and the panel says "This face cannot lean against the pull direction: <face>".
 
 **Elements.**
 
@@ -1531,7 +1531,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 | Faces to open | picked faces | "1 face". |
 | Side | Inside or Outside | Inside by default. |
 | Layers | 1, or "2: outer + liner" | 2 adds Gap, Liner and Ribs (number). |
-| Section preview | cut view that opens by itself | shows the wall, the gap and the liner with their sizes. |
+| Section preview | drawing in the panel of the body cut through its middle, seen from the front | shows the wall, the gap and the liner with their sizes; the 3D view is not changed. |
 | Draft faces | picked faces | Draft only. |
 | Angle | value, default 2° | Draft only. |
 | Pull direction | arrow on a picked face or plane | Draft only; click it to turn it round. |
@@ -1541,7 +1541,7 @@ WindowWithStates(title: "flying-toaster — HackCAD") window: {
 **Entry and exit.**
 
 - entry: Shell or Draft on the toolbar with a body or faces selected.
-- closing the panel restores the view that was there before the section opened.
+- closing the panel leaves the view as it was: the section is drawn in the panel, not in the view.
 
 ### SCR-MODEL-08 Hole { #scr-model-08 }
 

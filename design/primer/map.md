@@ -128,7 +128,7 @@ SCR-MODEL-03 | screens | active | 0.10.1 r3 | - | Split view
 SCR-MODEL-04 | screens | active | 0.15.5 r3 | - | Editing banner and Used by strip
 SCR-MODEL-05 | screens | active | 0.11.0 r4 | - | Extrude and Push-pull
 SCR-MODEL-06 | screens | active | 0.12.3 r2 | - | Fillet and Chamfer
-SCR-MODEL-07 | screens | active | 0.4.0 r1 | - | Shell and Draft
+SCR-MODEL-07 | screens | active | 0.15.6 r2 | - | Shell and Draft
 SCR-MODEL-08 | screens | active | 0.12.2 r2 | - | Hole
 SCR-MODEL-09 | screens | active | 0.4.0 r1 | - | Fit
 SCR-MODEL-10 | screens | active | 0.4.0 r1 | - | Split, Lip and Two-part enclosure

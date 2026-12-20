@@ -37,7 +37,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-015 | Shrink groups of the Show all tools bar | 0.14.11 | 0.17.2 | 2026-12-18 | #255 |
 | R-VIEW-002 | Move the camera | 0.19.5 | 0.19.8 | 2026-12-19 | #271 |
 
-## Partly implemented (39)
+## Partly implemented (40)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -49,6 +49,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-007 | Blend two or more profiles with a loft | 0.12.4 | 0.12.4 | 2026-12-18 | #30 |
 | R-FEAT-008 | Compute previews fast against cached results | 0.2.0 | 0.2.0 | 2026-12-18 | #247 |
 | R-FEAT-009 | Show a ghost while dragging or typing | 0.2.0 | 0.2.0 | 2026-12-18 | #31 |
+| R-FEAT-014 | Make a shell with two layers | 0.19.11 | 0.19.11 | 2026-12-20 | #41 |
 | R-FEAT-016 | Make holes by screw or insert | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-017 | Show or model threads | 0.14.3 | 0.14.3 | 2026-12-18 | #42 |
 | R-FEAT-018 | Repeat steps or bodies in a line, a circle or along a path | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
@@ -81,7 +82,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (252)
+## Not started (249)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -215,9 +216,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FAB-002 | Reference bodies stay out of everything that is made | — | 0.2.0 |  |  |
 | R-FAB-003 | Export by process | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
-| R-FEAT-013 | Hollow a body | — | 0.2.0 |  |  |
-| R-FEAT-014 | Make a shell with two layers | — | 0.2.0 |  |  |
-| R-FEAT-015 | Add draft to faces | — | 0.2.0 |  |  |
 | R-FEAT-021 | Split a body with pins, dovetails or screw bosses | — | 0.2.0 |  |  |
 | R-FEAT-022 | Make a two-part enclosure in one go | — | 0.2.0 |  |  |
 | R-FEAT-023 | Size a hole from the part and a named fit | — | 0.2.0 |  |  |
@@ -338,7 +336,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (79)
+## Implemented (81)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -366,6 +364,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-APP-916 | Test programs read the model with one read-only query | 0.6.0 | 0.6.0 | 2026-12-15 | #168 |
 | R-FEAT-001 | Extrude a profile and make its mesh | 0.3.3 | 0.3.3 | 2026-12-14 | #4 |
 | R-FEAT-005 | Revolve a profile | 0.14.10 | 0.14.10 | 2026-12-18 | #254 |
+| R-FEAT-013 | Hollow a body | 0.19.11 | 0.19.11 | 2026-12-20 | #41 |
+| R-FEAT-015 | Add draft to faces | 0.2.0 | 0.2.0 | 2026-12-20 | #41 |
 | R-FEAT-020 | Make an idler end from a mirrored motor mount | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-FEAT-035 | Combine bodies in a part | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |

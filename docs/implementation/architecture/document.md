@@ -198,6 +198,7 @@ Each module of the core owns its commands and views as tables, and `src/core/mod
 | `shapes` | `features/shape_commands.cpp`: `add_`/`edit_` `revolve`, `sweep`, `loft` ([Extrude, Revolve, Sweep and Loft](model-tools.md)) | none | `tests/core/examples/shapes.h` |
 | `holes` | `features/hole_commands.cpp`: `add_hole`, `edit_hole` ([Holes and threads](holes.md)) | `hole_sizes`, `threads`, `hole_place` | `tests/core/examples/holes.h` |
 | `patterns` | `features/pattern_commands.cpp`: `add_`/`edit_` `pattern`, `mirror`, `combine`, `idler_end` ([Patterns, mirror and combine](patterns.md)) | `idler_offer` | `tests/core/examples/patterns.h` |
+| `shells` | `features/shell_commands.cpp`: `add_`/`edit_` `shell`, `draft` ([Shell and draft](shells.md)) | none | `tests/core/examples/shells.h` |
 | `rounds` | `features/round_commands.cpp`: `add_`/`edit_` `fillet`, `chamfer` ([Fillets and chamfers](rounds.md)) | `edge_pick`, `inside_edges` | `tests/core/examples/rounds.h` |
 | `attach` | `attach/commands.cpp`, `attach/projection_commands.cpp`, `attach/named_features.cpp` | `attach/views.cpp`, `attach/named_features.cpp` | `tests/core/examples/attach.h` |
 | `sketch` | `sketch/commands.cpp`, `sketch/dimension_commands.cpp` | `sketch/views.cpp` | `tests/core/examples/sketch.h` |

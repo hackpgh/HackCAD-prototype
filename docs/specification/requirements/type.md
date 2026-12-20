@@ -1,8 +1,8 @@
 ---
 title: "Requirements: Project types and workspaces"
-spec_version: 0.17.2
+spec_version: 0.19.12
 status: draft
-updated: 2026-12-19
+updated: 2026-12-20
 page_id: REQ.TYPE
 ---
 
@@ -19,7 +19,7 @@ page_id: REQ.TYPE
 | Units | inch fractions | mm | mm | decimal inches |
 | Shelves | Lumber, Sheet goods, Hardware | Printer profiles, Hardware | Boards, Controls, Power, Motion | Metal stock, Profiles, Motion, Hardware |
 | Exports | PDF, CSV, DXF | STL, 3MF | G-code, STL | PDF, DXF, STEP |
-| Tools first | cut from stock, joinery, arrange, exploded view | split with pins, shell, fits, colour, orient | board, place part, route, enclosure | hole wizard, thread, pocket, chamfer, tolerance |
+| Tools first | cut from stock, joinery, arrange, exploded view | split with pins, shell, draft, fits, colour, orient | board, place part, route, enclosure | hole wizard, thread, pocket, chamfer, tolerance |
 
 Five tool sets can be added to any type: Motion, Electronics, CNC toolpaths, 3D print and Casting. Electronics is already part of the electronics type, and 3D print of the 3D print type. IDs of tools or shelves that do not exist yet are ignored and logged once, so a profile can be complete before every tool is built.
 
@@ -255,6 +255,7 @@ A finished sketch that is selected counts as a sketch, not as a body (C7): the t
 
 | Version | Date | Change |
 |---|---|---|
+| 0.19.12 | 2026-12-20 | As built (#41): Draft is an own tool of 3D print, after Shell (print3d split, shell, draft, fits, colour, orient, text), so that moulds and printed parts that come out of a mould find it beside Shell |
 | 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.14.11 | 2026-12-18 | as built (#255): a group opened by its header shows its tools; the open groups before it shrink too, the nearest first (C8); TC-3 |
 | 0.14.9 | 2026-12-18 | as built (#249): a selected finished sketch counts as a sketch, which Sketch, Extrude, Revolve, Sweep, Loft and Measure use (R-TYPE-017 C7); Extrude starts on its material regions (R-FEAT-002 C10) |
@@ -272,6 +273,7 @@ A finished sketch that is selected counts as a sketch, not as a body (C7): the t
 | 0.4.5 | 2026-12-14 | as built (#8): the notice is tested in the app; as built (#8): the tools in the order and with the names of the project type |
 | 0.4.4 | 2026-12-14 | as built (#7): what a new type takes from the built-in type it is based on, and which files are read; as built (#7): a type has a line that describes it |
 | 0.2.0 | 2026-12-14 | Page created |
+| 0.17.2 | 2026-12-19 | audit (#258): as built — preview built in A-EVAL-1, A-API-1 (P21), A-REND-1; test cases backfilled for R-HIST-004 C12 and R-SKT-037 C1; release attribution of R-TYPE-015 CR-2 and R-HIST-014 CR-1 (released in 0.14.11 with #250) |
 | 0.14.11 | 2026-12-18 | as built (#255): a group opened by its header shows its tools; the open groups before it shrink too, the nearest first (C8); TC-3 |
 | 0.14.9 | 2026-12-18 | as built (#249): a selected finished sketch counts as a sketch, which Sketch, Extrude, Revolve, Sweep, Loft and Measure use (R-TYPE-017 C7); Extrude starts on its material regions (R-FEAT-002 C10) |
 | 0.14.8 | 2026-12-18 | as built (#243): Mirror is common beside Pattern (SCR-MODEL-11 I1), eleven tools; Parameters, which the app adds, follows the type's own tools and goes into More first; TC-2 with tool pictures hidden; no separator between common and own tools |

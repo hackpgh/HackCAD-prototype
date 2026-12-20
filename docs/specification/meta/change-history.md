@@ -12,6 +12,8 @@ Every version, newest first, with every page it changed. Generated from `changes
 
 | Version | Date | Pages | Summary |
 |---|---|---|---|
+| 0.19.12 | 2026-12-20 | `REQ.TYPE` | As built (#41): Draft is an own tool of 3D print, after Shell (R-TYPE-017 C2, R-TYPE-001 notes) |
+| 0.19.11 | 2026-12-20 | `REQ.FEAT` | R-FEAT-013 C4 and TC-4, R-FEAT-014 C2 as built (#41) |
 | 0.19.10 | 2026-12-20 | `REQ.HIST` | As built (#35): R-HIST-016 and R-HIST-017 match the rebuild while sketching |
 | 0.19.9 | 2026-12-19 | `ARCH.1` | as built (#282): A-EVAL-1 names Inputs::left by step ID and solid_of() in place of left_by() |
 | 0.19.8 | 2026-12-19 | `ARCH.1`, `REQ.FEAT`, `REQ.HIST`, `REQ.VIEW` | audit (#278): test cases for R-FEAT-002 C9, R-HIST-005 C14 C15, R-HIST-006 C11; A-EVAL-1 and A-API-1 as built; R-VIEW-002 release attribution |

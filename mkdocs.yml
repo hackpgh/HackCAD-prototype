@@ -125,6 +125,7 @@ nav:
       - Holes and threads: implementation/architecture/holes.md
       - Fillets and chamfers: implementation/architecture/rounds.md
       - Patterns, mirror and combine: implementation/architecture/patterns.md
+      - Shell and draft: implementation/architecture/shells.md
       - The history of a part: implementation/architecture/history.md
       - Names of faces and edges: implementation/architecture/naming.md
       - Sketch solver: implementation/architecture/sketch-solver.md
