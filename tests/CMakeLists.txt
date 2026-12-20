@@ -479,6 +479,12 @@ hackcad_add_shell_test(focus_order_test)
     add_test(NAME shell.extrude_panel_with_wider_letters COMMAND appearance_test "everyScreen:SCR-MODEL-05 ")
     hackcad_set_shell_environment(shell.extrude_panel_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
         "HACKCAD_TEST_LETTERS=200")
+    # The Split panel with letters twice as wide (#288): its Make list and the clearance did not shrink, so the panel was wider than
+    # its place and lay where it was put, not where the layout of the window put it, by whether the size changed while it was open.
+    add_test(NAME shell.split_panel_with_wider_letters COMMAND appearance_test "everyScreen:SCR-MODEL-10 enclosure"
+        "everyScreen:SCR-MODEL-10 lip")
+    hackcad_set_shell_environment(shell.split_panel_with_wider_letters "QT_QPA_PLATFORM=offscreen:configfile=smallest_screen.json"
+        "HACKCAD_TEST_LETTERS=200")
     # The conflict card, the parameters panel and the start screen with letters twice as wide, up to 200 % (#219): the button of the
     # other ways wraps its sentence, the tabs of the panel go above the search instead of scrolling, and the tutorial card wraps its
     # lines. The card is checked on its own: the hint bar of the sketch around it (SCR-SKETCH-01) is made to fit such letters apart.

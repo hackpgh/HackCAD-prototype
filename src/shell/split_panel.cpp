@@ -50,6 +50,9 @@ SplitPanel::SplitPanel(Project &project, QWidget *parent)
     };
     const auto combo = [&](QComboBox *box, const QString &name) {
         box->setAccessibleName(name);
+        // A name that is wider than the panel ends in "…" and does not make the panel wider than the window (wide letters).
+        box->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        box->setMinimumContentsLength(8);
         box->installEventFilter(this);
         connect(box, &QComboBox::currentIndexChanged, this, edits);
     };
@@ -131,6 +134,7 @@ SplitPanel::SplitPanel(Project &project, QWidget *parent)
     m_clearance->setSpecialValueText(tr("Slip fit of the printer"));
     m_clearance->setAccessibleName(tr("Clearance"));
     m_clearance->setToolTip(tr("The gap on each side of a pin, a dovetail or the lip"));
+    m_clearance->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed); // its words may not make the panel wider than the window
     m_clearance->installEventFilter(this);
     connect(m_clearance, &QDoubleSpinBox::valueChanged, this, edits);
     named(tr("Clearance"), m_clearance, rowOf(m_clearance), "SCR-MODEL-10.E5");
