@@ -124,6 +124,7 @@ struct Toaster : Opened {
     }
     double pressed = 20;
     // Presses the first corner of Sketch 2, where it is.
+    QElapsedTimer sinceMove; ///< Started just before the last move was sent.
     void press() {
         pressed = std::round(cornerX());
         mouse(QEvent::MouseButtonPress, at(pressed, 15), Qt::LeftButton, Qt::LeftButton);
@@ -135,6 +136,7 @@ struct Toaster : Opened {
         const int steps = int(std::abs(x - from));
         for (int i = 1; i <= steps; ++i) {
             const double there = from + (x > from ? i : -i);
+            sinceMove.start(); // before the move reaches SketchPace, so the wait it starts is never measured short
             mouse(QEvent::MouseMove, at(there, 15), Qt::NoButton, Qt::LeftButton);
             const bool drags = QLineF(at(there, 15), at(pressed, 15)).length() >= QApplication::startDragDistance();
             QVERIFY2(!drags || std::abs(cornerX() - there) < 0.5, qPrintable(u"the corner is at %1, not %2"_s.arg(cornerX()).arg(there)));
@@ -211,17 +213,15 @@ void ViewportFinalResultTest::theModelIsRebuiltWhenThePointerRests() {
     const SlowPocket slow(60);
     on.open(u"sketch-2"_s);
     QTRY_VERIFY(on.button(u"atThisStep"_s).isVisible());
-    QElapsedTimer sinceMove;
     std::optional<qint64> requestedAfter;
     connect(&on.pace(), &SketchPace::requested, &on.pace(), [&] {
         if (!requestedAfter)
-            requestedAfter = sinceMove.elapsed();
+            requestedAfter = on.sinceMove.elapsed();
     });
     const Rebuilds rebuilds(on.project);
 
     on.press();
     on.moveTo(10, 10);
-    sinceMove.start();
     QCOMPARE(on.pace().requests(), 0); // not while it moves
     QVERIFY(on.project.rebuildWaits());
     QTest::qWait(400);
