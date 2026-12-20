@@ -4,6 +4,7 @@
 #include "interface_scale.h"
 #include "project.h"
 #include "screen_part.h"
+#include "short_label.h"
 #include "sketch_mode.h"
 #include "sketch_part.h"
 #include "theme.h"
@@ -21,12 +22,12 @@
 #include <functional>
 #include <utility>
 
-EditBanner::EditBanner(QWidget *parent) : QFrame(parent), m_text(new QLabel), m_back(new QPushButton(tr("Back to latest"))) {
+EditBanner::EditBanner(QWidget *parent) : QFrame(parent),
+      m_text(new ShortLabel(ShortLabel::Takes)), m_back(new QPushButton(tr("Back to latest"))) {
     nameScreenPart(*this, QLatin1StringView("SCR-MODEL-04.E1"), tr("Editing an earlier step"));
     setBackgroundRole(QPalette::Base);
     setAutoFillBackground(true);
     m_text->setObjectName(QStringLiteral("editedStep"));
-    m_text->setTextFormat(Qt::PlainText); // the names of steps are typed by people
     auto bold = m_text->font();
     bold.setBold(true);
     m_text->setFont(bold);
@@ -42,7 +43,7 @@ EditBanner::EditBanner(QWidget *parent) : QFrame(parent), m_text(new QLabel), m_
 }
 
 void EditBanner::showStep(int number, int count, const QString &name) {
-    m_text->setText(tr("Editing step %1 of %2 · %3").arg(number).arg(count).arg(name));
+    m_text->showText(tr("Editing step %1 of %2 · %3").arg(number).arg(count).arg(name)); // "…" and a tooltip when there is no room
     setAccessibleDescription(m_text->text());
     if (!isVisible()) { // said once when it comes (A1)
         show();

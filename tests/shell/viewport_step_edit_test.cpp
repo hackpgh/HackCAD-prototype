@@ -26,6 +26,9 @@
 #include <QLineEdit>
 #include <QMenu>
 #include <QMessageBox>
+#include <QLabel>
+#include <QApplication>
+#include <QLayout>
 #include <QPushButton>
 
 #include <algorithm>
@@ -41,6 +44,7 @@ private slots:
     void aChangeThatCannotBeBuiltAsks();
     void aFaceListsItsSteps();
     void everyToolOpensItsStep();
+    void theBannerGivesWayWhenThereIsNoRoom();
 };
 
 VIEWPORT_INIT_TEST_CASE(ViewportStepEditTest)
@@ -331,6 +335,38 @@ void ViewportStepEditTest::everyToolOpensItsStep() {
     on.back();
     QCOMPARE(on.settingsOf(u"revolve-1"_s)["angle"_L1].toDouble(), 90.0);
     QCOMPARE(on.settingsOf(u"revolve-1"_s)["axis"_L1].toString(), u"line-5"_s);
+}
+
+// SCR-MODEL-04 E1 (#285): the banner with Result and At this step beside Back to latest, in a window too narrow for its text with wide
+// letters at 200 %: the text gives way with "…" and says all of it in its tooltip, instead of running out of its label.
+void ViewportStepEditTest::theBannerGivesWayWhenThereIsNoRoom() {
+    auto letters = QApplication::font();
+    const auto before = letters;
+    letters.setLetterSpacing(QFont::PercentageSpacing, 130);
+    QApplication::setFont(letters);
+    {
+        QWidget host;
+        EditBanner banner(&host);
+        QPushButton result(u"Result"_s);
+        QPushButton atThisStep(u"At this step"_s);
+        banner.addControl(result);
+        banner.addControl(atThisStep);
+        const QString name = u"A long name that people typed for this step of the history"_s;
+        banner.showStep(2, 9, name);
+        host.show();
+        banner.show();
+        auto *text = banner.findChild<QLabel *>(u"editedStep"_s);
+        QVERIFY(text);
+        for (const int width : {1280, 900, 700, 500, 360}) {
+            host.resize(width, banner.sizeHint().height());
+            banner.setGeometry(0, 0, width, banner.sizeHint().height());
+            banner.layout()->activate();
+            const bool fits = text->fontMetrics().horizontalAdvance(text->text()) <= text->contentsRect().width();
+            QVERIFY2(fits || text->toolTip() == text->text(), qPrintable(u"at %1 px the text has %2 px"_s.arg(width).arg(text->width())));
+            QCOMPARE(banner.text(), u"Editing step 2 of 9 · "_s + name);
+        }
+    }
+    QApplication::setFont(before);
 }
 
 QTEST_MAIN(ViewportStepEditTest)

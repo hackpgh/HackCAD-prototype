@@ -14,7 +14,7 @@
 
 #include <functional>
 
-class QLabel;
+class ShortLabel;
 class QPushButton;
 class SketchMode;
 class UsedByStrip;
@@ -41,7 +41,7 @@ protected:
     void paintEvent(QPaintEvent *event) override;
 
 private:
-    QLabel *m_text;
+    ShortLabel *m_text;
     QPushButton *m_back;
 };
 
