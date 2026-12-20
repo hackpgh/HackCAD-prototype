@@ -2218,8 +2218,8 @@ entries:
   - seq: 247
     issue: 284
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-20T16:18:43Z
     queued-by: agent:claude
     started:
@@ -2227,8 +2227,8 @@ entries:
   - seq: 248
     issue: 285
     action: implement
-    state: planned
-    run:
+    state: waiting
+    run: vibe-20261214-013149
     queued: 2026-12-20T16:18:43Z
     queued-by: agent:claude
     started:
