@@ -58,7 +58,7 @@ std::vector<Vec2> surfaceOf(const QJsonArray &entities) {
 } // namespace
 
 SketchTools::SketchTools(Project &project, Viewport &viewport, SketchValues &values, QObject *parent)
-    : QObject(parent), m_project(project), m_viewport(viewport), m_values(values),
+    : SketchToolObject(parent), m_project(project), m_viewport(viewport), m_values(values),
       m_option(new QCheckBox(tr("From the centre"), &viewport)) {
     nameScreenPart(*m_option, QLatin1StringView("SCR-SKETCH-01.E12"), tr("From the centre"));
     m_option->setToolTip(tr("The first click is the centre. %1 does the same while it is held.")

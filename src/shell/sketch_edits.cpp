@@ -50,7 +50,7 @@ std::optional<double> crossing(const Vec2 &a, const Vec2 &b, const std::vector<V
 } // namespace
 
 SketchEdits::SketchEdits(Project &project, Viewport &viewport, SketchValues &values, QObject *parent)
-    : QObject(parent), m_project(project), m_viewport(viewport), m_values(values) {
+    : SketchToolObject(parent), m_project(project), m_viewport(viewport), m_values(values) {
     connect(&values, &SketchValues::changed, this, [this] {
         if (hasBegun())
             refresh();

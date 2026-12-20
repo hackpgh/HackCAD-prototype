@@ -9,6 +9,7 @@
 #include "view_layer.h"
 
 #include <QList>
+#include <QObject>
 #include <QString>
 #include <QStringList>
 
@@ -55,4 +56,20 @@ public:
     virtual bool isOnTop() const { return false; }
     /** Whether the sizes in the sketch can still be changed while a tool of it is on and nothing is begun. */
     virtual bool letsSizesChange() const { return false; }
+};
+
+/**
+ * A family of tools that is a QObject: it carries the two signals that SketchMode connects to, so a family that derives from it
+ * cannot leave them out.
+ */
+class SketchToolObject : public QObject, public SketchTool {
+    Q_OBJECT
+public:
+    explicit SketchToolObject(QObject *parent = nullptr) : QObject(parent) {}
+
+signals:
+    /** A tool was switched on or off, or has another hint, or something was clicked for it. */
+    void changed();
+    /** Something that the hint bar should say for a while. */
+    void said(const QString &note);
 };

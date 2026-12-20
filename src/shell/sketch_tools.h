@@ -32,7 +32,7 @@ class QMouseEvent;
  * shows the rules that each gets before it has them (R-SKT-010). While a tool is on, it takes the clicks and some keys of the view;
  * panning, orbiting and zooming go on as before and leave the shape alone.
  */
-class SketchTools : public QObject, public SketchTool {
+class SketchTools : public SketchToolObject {
     Q_OBJECT
 public:
     /** Tools for a view, which deletes the controls that they put into it; `values` are the fields at the pointer, shared with others. */
@@ -77,10 +77,6 @@ public:
     void draw(render::View &view, const ViewColours &colours) override;
 
 signals:
-    /** Another tool, or another hint. */
-    void changed();
-    /** Something that the hint bar should say for a while. */
-    void said(const QString &note);
     /** A shape was added. */
     void drew();
     /** The shape that was added had a size typed into the fields at the pointer (R-SKT-053 C3). */

@@ -31,7 +31,7 @@ class Viewport;
  * pointer is say which size it is (R-SKT-028). Before that last click the dimension is there as a ghost, for an angle with all four
  * values. Then a field on the label asks for the size. The tool stays on until Esc.
  */
-class SketchDimension : public QObject, public SketchTool {
+class SketchDimension : public SketchToolObject {
     Q_OBJECT
 public:
     /** Works in a view. All of these must live longer. */
@@ -62,16 +62,15 @@ public:
     /** The labels of the ghost as it was drawn last, the one that a click places first. */
     const std::vector<SketchSign> &signs() const { return m_signs; }
 
+    /** Adds the ghost of the dimension and the labels. */
     void draw(render::View &view, const ViewColours &colours) override;
+    /** The ghost follows the pointer. */
     void hover(const std::optional<QPointF> &at) override;
+    /** Picks what the dimension is of, or places it. */
     bool press(const QMouseEvent &event, bool twice) override;
     bool release(const QMouseEvent &event) override;
+    /** Keys for the field on a label. */
     bool key(QKeyEvent &event) override;
-
-signals:
-    /** It was switched on or off, or something was clicked for it. */
-    void changed();
-    void said(const QString &note);
 
 private:
     struct Pick {

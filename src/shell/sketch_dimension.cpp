@@ -35,7 +35,7 @@ render::Colour colour(const QColor &c) { return {c.redF(), c.greenF(), c.blueF()
 } // namespace
 
 SketchDimension::SketchDimension(Project &project, SketchRules &rules, SketchMarks &marks, SketchPicks &picks, ValueInPlace &field, Viewport &viewport, QObject *parent)
-    : QObject(parent), m_project(project), m_rules(rules), m_marks(marks), m_under(picks), m_field(field), m_viewport(viewport) {
+    : SketchToolObject(parent), m_project(project), m_rules(rules), m_marks(marks), m_under(picks), m_field(field), m_viewport(viewport) {
     viewport.addLayer(*this, Rank::SketchTools);
     connect(&viewport.modes(), &ViewModes::changed, this, [this] { m_pressed.reset(); });
     connect(&field, &ValueInPlace::closed, this, [this](bool used) {

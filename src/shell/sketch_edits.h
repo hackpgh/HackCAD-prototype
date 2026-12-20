@@ -30,7 +30,7 @@ class SketchValues;
  * each change would be, which is shown until it is made; every change is one step of undo. While T is held, Trim is on top of
  * whatever tool there is.
  */
-class SketchEdits : public QObject, public SketchTool {
+class SketchEdits : public SketchToolObject {
     Q_OBJECT
 public:
     /** Works in a view. The fields are shared with the tools that draw; one of both uses them at a time. */
@@ -75,12 +75,6 @@ public:
     QString hint() const override;
     /** Adds what would be changed. */
     void draw(render::View &view, const ViewColours &colours) override;
-
-signals:
-    /** Another tool, or another hint. */
-    void changed();
-    /** Something that the hint bar should say for a while. */
-    void said(const QString &note);
 
 private:
     /** A press that trims, and the drag after it. */
