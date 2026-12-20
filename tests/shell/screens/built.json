@@ -788,6 +788,26 @@
       }
     }
   },
+  "SCR-MODEL-12": {
+    "E1": {
+      "except": {
+        "Pick a sketch": "only while no sketch is chosen; viewport_edge_profile_test checks it"
+      }
+    },
+    "E2": {
+      "except": {
+        "8 edges": "an example; viewport_edge_profile_test checks \"2 edges\""
+      }
+    },
+    "E3": {},
+    "E4": {
+      "except": {
+        "Slip · Slides in by hand": "only when Slip is chosen; viewport_edge_profile_test checks it"
+      }
+    },
+    "E5": {},
+    "E6": {}
+  },
   "SCR-PARAM-04": {
     "E1": {
       "words": [

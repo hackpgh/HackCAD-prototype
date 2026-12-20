@@ -55,6 +55,9 @@ eval::Step sweep(int number, double diameter, const std::vector<Corner> &path, d
 /** HackCAD's loft (#30) through closed outlines, each on the top plane at its height. */
 eval::Step loft(int number, const std::vector<std::pair<std::vector<Corner>, double>> &profiles, const std::string &how = "new_body");
 
+/** HackCAD's edge profile (#47) of a closed outline run round edges of `extrude-1`, named by their paths. */
+eval::Step edge_profile(int number, const std::vector<Corner> &corners, const std::vector<std::string> &edges, const std::string &how = "cut");
+
 naming::Reference face(const std::string &path, naming::Takes takes = naming::Takes::plane);
 naming::Reference edge(const std::string &a, const std::string &b, naming::Takes takes = naming::Takes::several);
 naming::Reference corner(const std::string &a, const std::string &b, const std::string &c);

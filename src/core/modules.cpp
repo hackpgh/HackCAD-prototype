@@ -2,6 +2,7 @@
 
 #include "core/attach/commands.h"
 #include "core/attach/views.h"
+#include "core/features/edge_profile_commands.h"
 #include "core/features/extrude_commands.h"
 #include "core/features/extrude_views.h"
 #include "core/features/fit_commands.h"
@@ -56,6 +57,7 @@ const std::vector<Module> &modules() {
         {"rounds", round_commands::commands(), round_commands::views(), {}},
         {"shells", shell_commands::commands(), {}, {}},
         {"splits", split_commands::commands(), {}, {}},
+        {"edge_profiles", edge_profile_commands::commands(), {}, {}},
         {"fits", fit_commands::commands(), fit_commands::views(), {}},
         {"attach", attach::commands(), attach::views(), {}},
         {"sketch", sketch_commands::commands(), sketch_views::views(), sketch_views::apart_views()},

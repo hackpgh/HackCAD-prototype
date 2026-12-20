@@ -11,6 +11,12 @@ draft: merge
 draft: draw again
 draft: reorder
 draft: suppress
+edge_profile: resize
+edge_profile: divide
+edge_profile: merge
+edge_profile: draw again
+edge_profile: reorder
+edge_profile: suppress
 extrude: draw again
 extrude: reorder
 extrude: suppress

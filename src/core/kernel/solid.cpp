@@ -78,6 +78,7 @@ const char *kernel::name(Error error) {
     case Error::wall_too_thick: return "wall_too_thick";
     case Error::layers_do_not_fit: return "layers_do_not_fit";
     case Error::cannot_draft: return "cannot_draft";
+    case Error::corner_too_tight: return "corner_too_tight";
     case Error::kernel_failure: break;
     }
     return "kernel_failure";

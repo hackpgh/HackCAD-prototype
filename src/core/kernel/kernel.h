@@ -53,6 +53,7 @@ enum class Error {
     wall_too_thick,       ///< A shell wall does not fit the body; Failure::value is the largest that does, Failure::part the face.
     layers_do_not_fit,    ///< Wall, gap and liner of a shell need more room than the body has; Failure::value is their sum.
     cannot_draft,         ///< A face cannot lean at the draft angle; Failure::part is the face.
+    corner_too_tight,     ///< A profile run round edges reaches the axis of a curved one; Failure::part is that edge, value its radius.
     kernel_failure,     ///< Open CASCADE failed, or made a shape that fails its own check.
 };
 

@@ -18,6 +18,7 @@
         { "$ref": "#/$defs/command:add_fit_test" },
         { "$ref": "#/$defs/command:save_fit" },
         { "$ref": "#/$defs/command:set_machine" },
+        { "$ref": "#/$defs/command:add_edge_profile" },
         { "$ref": "#/$defs/command:add_extrude" },
         { "$ref": "#/$defs/command:add_fillet" },
         { "$ref": "#/$defs/command:add_hole" },
@@ -48,6 +49,7 @@
         { "$ref": "#/$defs/command:edit_chamfer" },
         { "$ref": "#/$defs/command:edit_combine" },
         { "$ref": "#/$defs/command:edit_draft" },
+        { "$ref": "#/$defs/command:edit_edge_profile" },
         { "$ref": "#/$defs/command:edit_extrude" },
         { "$ref": "#/$defs/command:edit_fillet" },
         { "$ref": "#/$defs/command:edit_hole" },
@@ -459,6 +461,55 @@
           "type": "object",
           "additionalProperties": false,
           "properties": { "machine": { "$ref": "#/$defs/source" } }
+        }
+      }
+    },
+    "command:add_edge_profile": {
+      "description": "Adds an edge profile (R-FEAT-026): a closed profile of a sketch run round picked edges, mitred at sharp corners and turned round arcs. Its ID is edge_profile-1, edge_profile-2 and so on. A profile that reaches the axis of a curved edge is refused when it is computed (corner_too_tight, with that edge).",
+      "properties": {
+        "type": { "const": "add_edge_profile" },
+        "args": {
+          "type": "object",
+          "required": ["part", "sketch", "edges"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "sketch": { "description": "The sketch of the profile: x runs into the face the edge bounds, y along the other face (C2). Every step that names it follows its changes (C5).", "$ref": "#/$defs/id" },
+            "regions": { "description": "Names of regions of the sketch, as its view gives them; by default all of them. A sketch without a closed region is refused when it is computed (open_profile).", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "edges": { "description": "The edges it runs round, all on one body, in one chain or several (C1).", "type": "array", "items": { "$ref": "#/$defs/edge_name" } },
+            "operation": { "description": "New body (the default), or what it does to `body`.", "enum": ["new_body", "join", "cut"] },
+            "body": { "description": "The body it joins or cuts; by default the body of the edges.", "$ref": "#/$defs/id" },
+            "fit": { "description": "A named fit: the profile grows by its gap for a cut and shrinks by it otherwise (C4); none by default.", "enum": ["none", "clearance", "running", "slip", "press"] },
+            "upsideDown": { "description": "The profile's y axis points away from the other face (C2).", "type": "boolean" },
+            "otherSide": { "description": "The profile's x axis points out of the face the edge bounds (C2).", "type": "boolean" },
+            "inset": { "description": "How far the profile is moved along its x axis, away from the edge, in mm; below 0 the other way (C4).", "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_edge_profile": {
+      "description": "Changes the settings of an edge profile that are given and keeps the others; `edges` replaces all edges.",
+      "properties": {
+        "type": { "const": "edit_edge_profile" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "sketch": { "description": "The sketch of the profile: x runs into the face the edge bounds, y along the other face (C2). Every step that names it follows its changes (C5).", "$ref": "#/$defs/id" },
+            "regions": { "description": "Names of regions of the sketch, as its view gives them; by default all of them. A sketch without a closed region is refused when it is computed (open_profile).", "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "edges": { "description": "The edges it runs round, all on one body, in one chain or several (C1).", "type": "array", "items": { "$ref": "#/$defs/edge_name" } },
+            "operation": { "description": "New body (the default), or what it does to `body`.", "enum": ["new_body", "join", "cut"] },
+            "body": { "description": "The body it joins or cuts; by default the body of the edges.", "$ref": "#/$defs/id" },
+            "fit": { "description": "A named fit: the profile grows by its gap for a cut and shrinks by it otherwise (C4); none by default.", "enum": ["none", "clearance", "running", "slip", "press"] },
+            "upsideDown": { "description": "The profile's y axis points away from the other face (C2).", "type": "boolean" },
+            "otherSide": { "description": "The profile's x axis points out of the face the edge bounds (C2).", "type": "boolean" },
+            "inset": { "description": "How far the profile is moved along its x axis, away from the edge, in mm; below 0 the other way (C4).", "$ref": "#/$defs/number_or_formula" },
+            "create": { "$ref": "#/$defs/create" }
+          }
         }
       }
     },

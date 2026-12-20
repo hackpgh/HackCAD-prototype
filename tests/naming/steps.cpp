@@ -293,6 +293,17 @@ eval::Step loft(int number, const std::vector<std::pair<std::vector<Corner>, dou
     return result;
 }
 
+eval::Step edge_profile(int number, const std::vector<Corner> &corners, const std::vector<std::string> &edges, const std::string &how) {
+    auto result = step("edge_profile", "edge_profile", number);
+    std::string paths;
+    for (const auto &edge : edges)
+        paths += (paths.empty() ? "[\"" : ",\"") + edge + "\"";
+    result.references = {{"operation", how}, {"edgesBody", "extrude-1"}, {"edges", paths + "]"}, {"regions", region_of(corners)}};
+    if (how != "new_body")
+        result.references["body"] = "extrude-1";
+    return result;
+}
+
 naming::Reference face(const std::string &path, naming::Takes takes) { return {kernel::Part::face, path, {}, takes}; }
 
 naming::Reference edge(const std::string &a, const std::string &b, naming::Takes takes) {

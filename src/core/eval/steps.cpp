@@ -5,6 +5,7 @@
 #include "core/eval/steps.h"
 
 #include "core/eval/plan.h"
+#include "core/eval/model_edge_profiles.h"
 #include "core/eval/model_fits.h"
 #include "core/eval/model_holes.h"
 #include "core/eval/model_patterns.h"
@@ -66,6 +67,13 @@ const Registry &registry() {
           .place = &model_steps::place_extrude,
           .read = &model_shapes::read_loft,
           .either_way = {}}},
+        {"edge_profile",
+         {.version = 1,
+          .evaluate = &model_edge_profiles::edge_profile,
+          .sizes = {"inset"},
+          .place = &model_steps::place_extrude,
+          .read = &model_edge_profiles::read_edge_profile,
+          .either_way = {"inset"}}},
         {"hole",
          {.version = 1,
           .evaluate = &model_holes::hole,

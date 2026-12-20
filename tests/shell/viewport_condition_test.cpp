@@ -110,9 +110,9 @@ struct Bin : Opened {
 void ViewportConditionTest::onEveryPanel() {
     Bin on;
     const QStringList tools{u"extrude"_s, u"edges"_s,   u"chamfer"_s, u"hole"_s,  u"pattern"_s, u"mirror"_s, u"combine"_s, u"shell"_s,
-                            u"draft"_s,   u"split"_s,   u"fits"_s,    u"revolve"_s, u"sweep"_s, u"loft"_s};
+                            u"draft"_s,   u"split"_s,   u"fits"_s,    u"revolve"_s, u"sweep"_s, u"loft"_s, u"edge_profile"_s};
     const auto rows = on.window.findChildren<ConditionRow *>();
-    QCOMPARE(rows.size(), 10); // one per panel: some panels serve several tools
+    QCOMPARE(rows.size(), 11); // one per panel: some panels serve several tools
     const QStringList all{u"Always"_s, u"magnets = yes"_s, u"magnets = no"_s, u"lid = yes"_s, u"lid = no"_s, u"New yes/no parameter…"_s};
     for (auto *row : rows) { // every panel, also those that open only on a selection
         auto *layout = qobject_cast<QBoxLayout *>(row->parentWidget()->layout());

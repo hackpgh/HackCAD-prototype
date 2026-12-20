@@ -464,6 +464,7 @@ std::string advice(const kernel::Failure &failure) {
     case Error::wall_too_thick: return "Make the wall thinner, or open another face.";
     case Error::layers_do_not_fit: return "Make the wall, the gap or the liner thinner.";
     case Error::cannot_draft: return "Leave out the faces it names, or choose another pull direction.";
+    case Error::corner_too_tight: return "Make the profile narrower, round the corner more, or move the profile with Inset.";
     case Error::out_of_memory: return "Close other projects or programs, then change a size.";
     case Error::kernel_failure: break;
     }

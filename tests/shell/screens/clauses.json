@@ -292,6 +292,18 @@
     },
     "not_in_mockup": []
   },
+  "SCR-MODEL-12": {
+    "title": "Edge profile",
+    "clauses": {
+      "E1": "Profile | drop-down of the sketches of the part, newest first, \"Pick a sketch\" while none is chosen | the profile is read in the sketch's own X and Y, whatever plane it lies on.",
+      "E2": "Edges | the number of picked edges (\"8 edges\"), with a cross that takes them all away | a click on an edge picks its tangent chain; a click on a picked edge takes its chain out.",
+      "E3": "Operation | three toggle buttons Cut, Join, New body | Cut by default.",
+      "E4": "Fit | None, Clearance, Running, Slip, Press, each with what it does (\"Slip · Slides in by hand\") | the gap makes a cut larger and a join or a new body smaller.",
+      "E5": "Upside down and Other side | two toggle buttons in the row Turn | turn the profile over or to the other side of the edge.",
+      "E6": "Inset | value, default 0 | moves the profile away from the edge."
+    },
+    "not_in_mockup": []
+  },
   "SCR-MODEL-13": {
     "title": "Revolve, Sweep and Loft",
     "clauses": {

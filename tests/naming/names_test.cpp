@@ -257,6 +257,8 @@ TEST(names, every_step_names_every_face) {
              piece.values = {{"gap", 0.1}, {"index", 0}};
              return piece;
          }()}},
+        // A square groove round two top edges of the plate that meet at a corner (#47); its names are in edge_profile_test.
+        {"edge_profile", {plate(), steps::edge_profile(2, steps::rectangle(0, 0, 2, 2), {naming::join({side(1), TOP}), naming::join({side(2), TOP})})}},
         {"push_pull", {plate(), [] {
              auto pushed = steps::picking("push_pull", 2, {steps::face(TOP, naming::Takes::several)});
              pushed.values = {{"distance", 3}};

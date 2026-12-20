@@ -91,6 +91,11 @@ std::string last_body(const Plan &plan, std::string_view part);
  * that body before the sketch, which goes into Step::after too: the face is found as that step left it (R-SKT-006 C1).
  */
 void take_plane(Step &step, const core::Model &model, const Plan &plan, const core::Feature &drawing);
+/**
+ * The last step of a body that comes before a feature in their part: the body as the feature found its faces or edges. Empty
+ * when the body is in another part, or has no such step.
+ */
+std::string last_before(const Plan &plan, const core::Model &model, const std::string &body, const core::Feature &drawing);
 /** Adds a body that the step takes a face from to `uses`, unless it is the one it works on. */
 void use(Step &step, const Plan &plan, const std::string &body);
 
