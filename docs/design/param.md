@@ -886,7 +886,7 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 **States.**
 
 - state always: no condition → the row reads "Always"
-- state off now: the condition is not met → the panel shows "Off at the moment" beside the row and the fields stay editable
+- state off now: the condition is not met → the panel shows "Off at the moment" above the row and the fields stay editable
 - state parameter deleted: → DLG-PARAM-02 lists the condition as a use; replacing it by its value leaves the feature always on, or suppressed
 
 **Elements.**
@@ -895,10 +895,10 @@ AppWindow(tabs: ["Model", "Assembly", "Drawing", "CAM", "Print"], type: "3D prin
 
 | Element | Content source | Behaviour |
 |---|---|---|
-| Condition row | "Only when" with a dropdown: Always, then each yes/no parameter as "magnets = yes" and "magnets = no" | the last row of every feature's panel |
-| New yes/no parameter | the last entry of the dropdown | opens DLG-PARAM-01 with Yes as the value |
-| Greyed history step | the feature's name and picture in grey | the hover text reads "Off: only when magnets = yes" |
-| Only when entry | on a feature's right-click menu | opens the panel with the row focused |
+| Condition row | below a line, "Only when:" with a dropdown: Always, then each yes/no parameter of the project or the part as "magnets = yes" and "magnets = no" | the last row of every feature's panel, before OK and Cancel |
+| New yes/no parameter | the last entry of the dropdown, after a separator | opens DLG-PARAM-01 with Yes as the value; the new parameter is added to the project at once and picked |
+| Greyed history step | the feature's name and picture in grey, not struck through, with a switch mark; the model tree row in grey | the hover text reads "Off: only when magnets = yes"; a dependent step reads "Not built, because Magnet holes is off" |
+| Only when entry | on a step's right-click menu in the history | opens the panel with the row focused; disabled, with the reason as its tooltip, on a sketch and on a step that has no panel |
 
 </div>
 

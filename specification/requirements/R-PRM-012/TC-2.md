@@ -6,7 +6,7 @@ verifies: [C4]
 
 Framework: GoogleTest.
 
-**Given** a chamfer on the edges of those holes.
+**Given** a chamfer on the rim of the first hole.
 
 **When** magnets becomes no.
 

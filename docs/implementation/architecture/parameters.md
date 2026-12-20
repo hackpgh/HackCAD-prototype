@@ -14,7 +14,8 @@ SCR-PARAM-02, DLG-PARAM-01, DLG-PARAM-02 and DLG-PARAM-03.
 | File | What it does |
 |---|---|
 | `src/core/params/expression.h` | Reads a formula and works it out: numbers with or without a unit, names, `+ - * /`, a leading minus, parentheses. Says what is wrong and at which character. Written for this project, so there is no library. |
-| `src/core/params/parameters.h` | All parameters of a model: their order, loops, uses, and `settle()`, which works out what a change reaches |
+| `src/core/params/parameters.h` | All parameters of a model: their order, loops, uses (also the [conditions](conditions.md) of features), and `settle()`, which works out what a change reaches |
+| `src/core/params/conditions.h` | `set_condition`, `is_off`, and what a deleted parameter does to the conditions on it ([Conditions on features](conditions.md)) |
 | `src/core/params/names.h` | Scopes: what a name in a formula means, and the values from outside |
 | `src/core/params/commands.h` | The commands for parameters, the printer and the stock, and formulas in the settings of features |
 | `src/core/params/edits.h` | What these commands share: names that are allowed, rewriting formulas, and finding places that a change would misread |

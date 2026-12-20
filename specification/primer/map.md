@@ -319,8 +319,8 @@ R-PRM-008 | requirements | active | 0.2.0 r0 | REQ.PRM | A named value shows its
 R-PRM-009 | requirements | active | 0.9.1 r1 | REQ.PRM | Project and part scopes
 R-PRM-010 | requirements | active | 0.9.1 r1 | REQ.PRM | Printer, material and library values
 R-PRM-011 | requirements | active | 0.9.1 r1 | REQ.PRM | Copy a set of parameters between projects
-R-PRM-012 | requirements | active | 0.2.0 r0 | REQ.PRM | A condition switches a feature on and off
-R-PRM-013 | requirements | active | 0.2.0 r0 | REQ.PRM | The Condition row and the greyed step
+R-PRM-012 | requirements | active | 0.19.14 r1 | REQ.PRM | A condition switches a feature on and off
+R-PRM-013 | requirements | active | 0.19.14 r1 | REQ.PRM | The Condition row and the greyed step
 R-PRM-014 | requirements | active | 0.2.0 r0 | REQ.PRM | A table of variants
 R-PRM-015 | requirements | active | 0.2.0 r0 | REQ.PRM | See a variant, or all of them
 R-PRM-016 | requirements | active | 0.2.0 r0 | REQ.PRM | Export every variant with names built from its values

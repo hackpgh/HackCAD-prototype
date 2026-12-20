@@ -96,7 +96,7 @@ memory is not kept.
 
 ## When a step fails
 
-A step is built, to check, failed, not built (it waits for a failed one) or suppressed. Every exception of Open CASCADE and of HackCAD's own code, and every shape that is empty or not
+A step is built, to check, failed, not built (it waits for a failed one, or for a step that is off by its [condition](conditions.md), which is no error) or suppressed (by hand, or by its condition). Every exception of Open CASCADE and of HackCAD's own code, and every shape that is empty or not
 closed, becomes a `Failure`. So does a step that [cannot find](naming.md#finding-a-part-again) a face or edge it works on; a step that found only a likely one is built and is to check. Joining, cutting and intersecting are tried again with 0.00001 and 0.0001 mm first. Then:
 
 - later steps of the same body wait, all other bodies go on, also those of the same part;

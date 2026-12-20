@@ -142,7 +142,7 @@ SCR-MOTION-02 | screens | active | 0.4.0 r1 | - | Links and drive
 SCR-PARAM-01 | screens | active | 0.10.8 r5 | - | Parameters panel
 SCR-PARAM-02 | screens | active | 0.8.6 r2 | - | Value field
 SCR-PARAM-03 | screens | active | 0.4.0 r1 | - | Variant table
-SCR-PARAM-04 | screens | active | 0.4.0 r1 | - | Condition row
+SCR-PARAM-04 | screens | active | 0.15.9 r2 | - | Condition row
 SCR-PRINT-01 | screens | active | 0.4.0 r1 | - | Print tab
 SCR-PRINT-02 | screens | active | 0.4.0 r1 | - | Compare orientations
 SCR-SHELL-01 | screens | active | 0.10.8 r3 | - | Start screen

@@ -6,8 +6,8 @@ verifies: [C1]
 
 Framework: Qt Test.
 
-**Given** one feature of each registered type, and the yes/no parameters magnets and lid.
+**Given** a block with a body selected, and the yes/no parameters magnets and lid.
 
-**When** each panel is opened.
+**When** every feature panel of the window is shown, and each tool (Extrude, Fillet, Chamfer, Hole, Pattern, Mirror, Combine, Shell, Draft, Split, Fits, Revolve, Sweep, Loft) is started.
 
-**Then** its last row is Condition on Always, and the choices are Always, magnets = yes, magnets = no, lid = yes, lid = no and New yes/no parameter.
+**Then** the last row before OK and Cancel is Condition on Always, and the choices are Always, magnets = yes, magnets = no, lid = yes, lid = no and New yes/no parameter.

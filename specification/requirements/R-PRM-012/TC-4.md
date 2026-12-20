@@ -10,4 +10,4 @@ Framework: GoogleTest.
 
 **When** wall is set as a condition; then magnets is deleted and replaced by its value.
 
-**Then** the first is refused with "A condition needs a yes/no parameter"; afterwards the pattern has no condition and is suppressed.
+**Then** the first is refused with "A condition needs a yes/no parameter"; afterwards Magnet holes has no condition and is suppressed. Replaced while met, the condition goes and the holes stay on; replaced by lid, lid is the condition.

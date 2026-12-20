@@ -37,7 +37,7 @@ A part keeps where its rollback bar stands, and a feature whether it is switched
 
 | View | Arguments | Answer |
 |---|---|---|
-| `history` | none | The parts, each with its `marker` and its steps: `id`, `type`, `name`, `suppressed`, `free` (a sketch that is not fully defined, and the first step built on it), its key value (`field`, `mm`, `formula`), and `needs`: the steps it needs and what it takes from each, in words |
+| `history` | none | The parts, each with its `marker` and its steps: `id`, `type`, `name`, `suppressed`, `condition` (`parameter`, `value`, `text`, `off` while it is off; [Conditions on features](conditions.md)), `free` (a sketch that is not fully defined, and the first step built on it), its key value (`field`, `mm`, `formula`), and `needs`: the steps it needs and what it takes from each, in words |
 | `history_move` | as `move_steps` | Whether `move_steps` would take the move, and why not; the timeline asks it while a step is dragged |
 | `step_shapes` | `part` | The shape after each step, also after the bar; [below](#pictures-of-the-steps-and-split-view). Read apart |
 
@@ -222,3 +222,4 @@ the Used by strip turns red.
 | 4 | 2026-12-18 | The timeline hears the window's resize through `WindowWatch`, as the toolbar does; nothing visible changed (#238) |
 | 5 | 2026-12-18 | As built (#34): editing an earlier step, Edit on a face and the Used by strip |
 | 6 | 2026-12-20 | As built (#35): the rebuild after a pause, on release for a large part, Result / At this step and the old outline |
+| 7 | 2026-12-20 | A step off by its condition is grey with the Off mark, and Only when… on the menu opens its panel at the Condition row ([Conditions on features](conditions.md), #46) |

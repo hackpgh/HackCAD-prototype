@@ -8,6 +8,6 @@ Framework: Qt Test.
 
 **Given** the bin with its magnet pattern.
 
-**When** Only when is chosen on the pattern and magnets = no is picked, and then magnets = yes; OK; magnets is set to no in the Parameters panel; the step is hovered.
+**When** Only when is chosen on the pattern and magnets = no is picked, and then magnets = yes; OK; magnets is set to no (edit_parameter, the command of the Parameters panel); the step is hovered.
 
-**Then** the preview loses the holes and gets them back; afterwards the step is grey in its place, and the hover text is "Off: only when magnets = yes".
+**Then** the preview loses the holes and gets them back; afterwards the step is grey in its place, and the hover text is "Off: only when magnets = yes", in the history and in the model tree.
