@@ -18,6 +18,7 @@
 #include <string_view>
 #include <utility>
 #include <variant>
+#include <vector>
 
 namespace eval {
 namespace {
@@ -93,6 +94,33 @@ void onto_body(Plan &plan, Step step, std::string_view part) {
                                            ? std::string("It names no body to work on.")
                                            : "The body " + wanted->second + " that it works on is not before it in this part."};
     own_body(plan, std::move(step), part);
+}
+
+void put_before(Plan &plan, const std::string &into, const std::vector<std::string> &others) {
+    const auto at = [&](const std::string &id) {
+        return std::find_if(plan.bodies.begin(), plan.bodies.end(), [&](const Body &body) { return body.id == id; });
+    };
+    for (const auto &id : others) {
+        auto other = at(id), first = at(into);
+        if (other == plan.bodies.end() || first == plan.bodies.end() || other < first)
+            continue;
+        const bool uses_it = std::any_of(other->steps.begin(), other->steps.end(), [&](const Step &one) {
+            return std::find(one.uses.begin(), one.uses.end(), into) != one.uses.end();
+        });
+        if (uses_it)
+            continue;
+        auto moved = std::move(*other);
+        plan.bodies.erase(other);
+        plan.bodies.insert(at(into), std::move(moved));
+    }
+}
+
+void onto_body_after_uses(Plan &plan, Step step, std::string_view part) {
+    const auto found = step.references.find("body");
+    const auto into = found == step.references.end() ? std::string() : found->second;
+    const auto others = step.uses;
+    onto_body(plan, std::move(step), part);
+    put_before(plan, into, others);
 }
 
 const Body *body_in(const Plan &plan, std::string_view id) {

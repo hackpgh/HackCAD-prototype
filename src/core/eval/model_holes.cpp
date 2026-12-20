@@ -8,6 +8,7 @@
 #include "core/eval/model_holes.h"
 
 #include "core/attach/attachment.h"
+#include "core/eval/model_fits.h"
 #include "core/eval/model_steps.h"
 #include "core/features/hole.h"
 #include "core/features/hole_sizes.h"
@@ -165,7 +166,13 @@ kernel::Result<Solid> hole(const Inputs &inputs) {
     const auto reach = kernel::diagonal(inputs.body->shape);
     if (!reach)
         return reach.failure();
-    const auto form = form_of(inputs.step);
+    auto form = form_of(inputs.step);
+    if (!reference(inputs.step, "fit").empty()) { // R-FEAT-023: the size of the part that goes in, with the gap of its fit
+        const auto diameter = model_fits::fitted_diameter(inputs);
+        if (!diameter)
+            return diameter.failure();
+        form.diameter = *diameter;
+    }
     const bool thread = form.kind == features::HoleKind::tapped && reference(inputs.step, "thread") == "modelled";
     const double bottom = form.depth + (features::is_drilled(form.kind) ? features::tip_length(form.diameter) : 0);
     Solid body = *inputs.body;
@@ -202,7 +209,7 @@ kernel::Result<Solid> hole(const Inputs &inputs) {
     return body;
 }
 
-void read_hole(Step &step, const core::Feature &feature, const core::Model &model, const Plan &, std::string_view) {
+void read_hole(Step &step, const core::Feature &feature, const core::Model &model, const Plan &plan, std::string_view part) {
     const auto &params = feature.params;
     const auto *kind_name = text_of(params, "kind");
     const auto kind = features::hole_kind(kind_name ? *kind_name : "simple");
@@ -255,6 +262,8 @@ void read_hole(Step &step, const core::Feature &feature, const core::Model &mode
         return refuse(step, Error::bad_input, "It has no position.");
     if (const auto positions = positions_json(step, given->second))
         step.references["positions"] = json::write(*positions);
+    if (size == "custom")
+        model_fits::take_fit(step, feature, model, plan, part); // R-FEAT-023 C4: the fit and the part, never the number
 }
 
 } // namespace eval::model_holes

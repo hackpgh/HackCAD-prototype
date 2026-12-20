@@ -3,6 +3,7 @@
 // is built here too. The last word on the hint and the properties, when no other mode has a say, is the model's selection.
 #include "bottom_view.h"
 #include "extrude_mode.h"
+#include "fit_mode.h"
 #include "edges_mode.h"
 #include "ground_grid.h"
 #include "hole_mode.h"
@@ -37,6 +38,7 @@ void buildModes(const ModeHost &host) {
     new HoleMode(host);
     new ShellMode(host);
     new SplitMode(host);
+    new FitMode(host);
     new EdgesMode(host);
     new PatternMode(host);
     new BottomView(host.viewport);

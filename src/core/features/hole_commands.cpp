@@ -5,6 +5,7 @@
 #include "core/features/hole_commands.h"
 
 #include "core/attach/body.h"
+#include "core/features/fits.h"
 #include "core/features/hole.h"
 #include "core/features/hole_sizes.h"
 #include "core/features/shape_commands.h"
@@ -41,7 +42,10 @@ std::optional<Refusal> refused(const Model &, const std::string &, const json::O
     const auto *found = size == "custom" ? nullptr : features::matching_size(size, *kind == features::HoleKind::insert);
     if (size != "custom" && !found)
         return Refusal{"The library has no size " + size + "."};
-    if (size == "custom" && !params.contains("diameter"))
+    const auto fit = text_in(params, "fit");
+    if (!fit.empty() && (size != "custom" || !features::fit_named(fit) || text_in(params, "holds").empty()))
+        return Refusal{"A hole with a `fit` is of custom size and names the body it `holds`; the fit is clearance, running, slip or press."};
+    if (size == "custom" && fit.empty() && !params.contains("diameter"))
         return Refusal{"A hole of custom size takes a `diameter`."};
     const auto through = params.find("through");
     const auto *goes = through == params.end() ? nullptr : through->second.as<bool>();

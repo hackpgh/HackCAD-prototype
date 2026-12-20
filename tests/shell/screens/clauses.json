@@ -194,7 +194,7 @@
       "E4": "Start | On the sketch, or Offset with a value | offset from the sketch plane or the picked face.",
       "E5": "Taper | angle, default 0° | + leans the sides in, − leans them out.",
       "E6": "Operation | New body, Join, Cut, Intersect, in a drop-down | on a sketch that lies on a face of a body, preselected from the side the extrude goes to (Join out of the body, Cut into it) until one is chosen in the list; a cut shows its icon on the value.",
-      "E7": "Socket | section with \"Part it holds\", Depth and Fit | empty by default; not built yet, the panel has no Socket section.",
+      "E7": "Part it holds | drop-down: None, or a body of the project (\"Extrude 2 · Pin\") | shown only when one flat face is picked; when a body is chosen a Fit row (Clearance, Running, Slip, Press; Slip by default) appears and Distance reads Depth: OK makes a socket of that part in the face, sized with the printer's gap for the fit (SCR-MODEL-09).",
       "E8": "Arrow and floating value | a small arrow at the middle of the picked regions, along the normal of their sketch, with the distance in a small box beside its tip | drag the arrow, or type to replace the value; none on picked faces, and an arrow seen end on cannot be grabbed, so a click there picks.",
       "E9": "Ghost | translucent blue faces with dashed edges: the faces the step makes, and those it takes away whole | follows every input from the first valid one; also shown by Revolve, Sweep and Loft.",
       "E10": "OK and Cancel | at the bottom of the panel, always in the same place | Enter and Esc."
@@ -245,6 +245,19 @@
     "not_in_mockup": [
       "E8"
     ]
+  },
+  "SCR-MODEL-09": {
+    "title": "Fit",
+    "clauses": {
+      "E1": "Part that goes in | the picked part or body | its size only: \"Ø8\" for a round part, \"40 × 20\" for another.",
+      "E2": "Fit | drop-down: Clearance, Running, Slip, Press, each with its feel (\"Slip · Slides in by hand\") | under it the value: \"printer.slip = 0.2\", or \"built-in slip = 0.2\" when no printer has one.",
+      "E3": "Result | the size that will be made, as a sum | \"Ø8 + 0.2 per side = Ø8.4\"; a press fit subtracts: \"Ø8 − 0.05 = Ø7.95\".",
+      "E4": "Gap section | a toggle button in the panel and, under it, a magnified section of the part, the wall and the gap, with its size and scale (\"gap 0.2 mm per side · drawn 50:1\") | opens by itself when a fit is chosen; the button closes it.",
+      "E5": "Test fit | the panel's OK button | adds five test pieces of this fit, with gaps 0.05 mm apart around the current one, as a part of their own (\"Test fit · Slip\"), ready to print.",
+      "E6": "\"Which one fitted?\" | a row of five gap buttons: the gaps of the last test pieces of this fit, else the five around the current gap | the picked gap is saved to the project's printer with today's date.",
+      "E7": "Source line | where the value comes from | \"From Prusa MK4 · tested 2026-12-20\", \"From Prusa MK4 · not tested on it\", or \"Built-in default\"."
+    },
+    "not_in_mockup": []
   },
   "SCR-MODEL-10": {
     "title": "Split, Lip and Two-part enclosure",

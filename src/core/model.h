@@ -95,6 +95,7 @@ struct Model {
     std::vector<std::shared_ptr<const Parameter>> parameters; ///< In their order (R-PRM-001 C9).
     json::Object unknown = {}; ///< As in Feature.
     std::shared_ptr<const Source> printer = {}; ///< The chosen one; null when there is none.
+    std::shared_ptr<const Source> machine = {}; ///< The machine that parts of a machining project are made on (R-FEAT-023 C6); null for none.
 };
 
 /** A part, a feature, a parameter or one of the settings `units`, `type`, `toolSets` and `printer`, as events name them. */

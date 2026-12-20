@@ -24,7 +24,7 @@ class ValueField;
 /**
  * The panel of SCR-MODEL-05: what is picked (E1), the distance and "To face" (E2), the direction (E3), where it starts (E4), the taper
  * (E5), the operation (E6), and OK and Cancel at its bottom (E10). One panel serves both tools: on sketch regions it shows them all, on
- * faces of a body only the distance. It changes nothing in the project; whoever has it sends the command with arguments().
+ * faces of a body the distance and the socket (E7): the part it holds and the fit, while the distance is the depth of the socket. It changes nothing in the project; whoever has it sends the command with arguments().
  */
 class ExtrudePanel : public ToolPanel {
     Q_OBJECT
@@ -58,6 +58,11 @@ public:
     void setDistance(double millimetres);
     /** Whether an extrude of regions goes one side, as the arrow of the view drags it. */
     bool goesOneSide() const;
+    /** The body a socket on the picked face holds (E7); empty for none, the default. */
+    QString holds() const;
+    void setHolds(const QString &body);
+    /** The fit of the socket: clearance, running, slip or press. */
+    QString socketFit() const;
     /** The operation, as `new_body`, `join`, `cut` or `intersect`. */
     QString operation() const;
     /** Whether somebody chose the operation in the list, which dragging then leaves as it is (R-FEAT-009 C5). */
@@ -76,6 +81,7 @@ protected:
 
 private:
     void showRows();
+    void fillHolds();
     std::optional<QString> turnedRound(const QString &formula) const;
 
     Project &m_project;
@@ -85,10 +91,10 @@ private:
     QLabel *m_picked, *m_problem;
     QToolButton *m_clear, *m_toFaceButton;
     ValueField *m_distance, *m_distance2, *m_offset;
-    QComboBox *m_direction, *m_start, *m_operation;
+    QComboBox *m_direction, *m_start, *m_operation, *m_holds, *m_socketFit;
     QDoubleSpinBox *m_taper;
     bool m_operationChosen = false;
     QWidget *m_fields;
     QList<QWidget *> m_regionRows; ///< What only an extrude of regions has.
-    QWidget *m_secondRow, *m_offsetRow;
+    QWidget *m_secondRow, *m_offsetRow, *m_distanceRow, *m_holdsRow, *m_socketFitRow;
 };

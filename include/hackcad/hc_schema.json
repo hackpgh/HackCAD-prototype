@@ -13,6 +13,11 @@
         { "$ref": "#/$defs/command:add_combine" },
         { "$ref": "#/$defs/command:add_draft" },
         { "$ref": "#/$defs/command:add_enclosure" },
+        { "$ref": "#/$defs/command:add_socket" },
+        { "$ref": "#/$defs/command:edit_socket" },
+        { "$ref": "#/$defs/command:add_fit_test" },
+        { "$ref": "#/$defs/command:save_fit" },
+        { "$ref": "#/$defs/command:set_machine" },
         { "$ref": "#/$defs/command:add_extrude" },
         { "$ref": "#/$defs/command:add_fillet" },
         { "$ref": "#/$defs/command:add_hole" },
@@ -368,6 +373,91 @@
             "clearance": { "description": "The gap of the lip; by default the printer's slip fit (C4).", "$ref": "#/$defs/length_or_formula" },
             "lipOn": { "description": "The half with the lip: back (the default) or front (C4).", "enum": ["back", "front"] }
           }
+        }
+      }
+    },
+    "command:add_socket": {
+      "description": "Adds a socket: a pocket in a flat face shaped by where a part meets it, grown by the gap of a named fit (R-FEAT-024). Its ID is socket-1, socket-2 and so on. In a machining project with a machine its corners take the radius of the tool and relief cuts (C3). A part that does not reach the face (touches_nothing) and a wall thinner than 0.4 mm beside it (bad_input, with the place) are reported when it is computed.",
+      "properties": {
+        "type": { "const": "add_socket" },
+        "args": {
+          "type": "object",
+          "required": ["part", "face", "holds", "fit", "depth"],
+          "additionalProperties": false,
+          "properties": {
+            "part": { "$ref": "#/$defs/id" },
+            "face": { "description": "The flat face the pocket goes into; its body is the one it is cut into.", "$ref": "#/$defs/face_name" },
+            "holds": { "description": "The body of the part the socket holds; its outline where it meets the face gives the pocket (R-FEAT-024 C1).", "$ref": "#/$defs/id" },
+            "fit": { "description": "The named fit; the outline grows by its gap all round, or shrinks by half the gap of press (C1).", "enum": ["clearance", "running", "slip", "press"] },
+            "depth": { "description": "How deep the pocket goes into the face.", "$ref": "#/$defs/length_or_formula" },
+            "keepHoles": { "description": "Whether holes of the part stay as cores in the pocket, a gap smaller (C2).", "type": "boolean" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:edit_socket": {
+      "description": "Changes the settings of a socket that are given and keeps the others.",
+      "properties": {
+        "type": { "const": "edit_socket" },
+        "args": {
+          "type": "object",
+          "required": ["feature"],
+          "minProperties": 2,
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "face": { "description": "The flat face the pocket goes into; its body is the one it is cut into.", "$ref": "#/$defs/face_name" },
+            "holds": { "description": "The body of the part the socket holds; its outline where it meets the face gives the pocket (R-FEAT-024 C1).", "$ref": "#/$defs/id" },
+            "fit": { "description": "The named fit; the outline grows by its gap all round, or shrinks by half the gap of press (C1).", "enum": ["clearance", "running", "slip", "press"] },
+            "depth": { "description": "How deep the pocket goes into the face.", "$ref": "#/$defs/length_or_formula" },
+            "keepHoles": { "description": "Whether holes of the part stay as cores in the pocket, a gap smaller (C2).", "type": "boolean" },
+            "create": { "$ref": "#/$defs/create" }
+          }
+        }
+      }
+    },
+    "command:add_fit_test": {
+      "description": "Adds a part `Test fit - <fit>` with five test pieces for the body `holds` (R-FEAT-025 C1 to C3): the gap of the fit from 0.10 mm below to 0.10 mm above the one in use, in steps of 0.05, each with its gap engraved on a tab. The parts of the project are left as they are.",
+      "properties": {
+        "type": { "const": "add_fit_test" },
+        "args": {
+          "type": "object",
+          "required": ["holds", "fit"],
+          "additionalProperties": false,
+          "properties": {
+            "holds": { "description": "The body of the part to test the fit of.", "$ref": "#/$defs/id" },
+            "fit": { "enum": ["clearance", "running", "slip", "press"] },
+            "part": { "description": "The part whose gap is the middle one: its stock or the machine may give it (R-FEAT-023 C6).", "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    "command:save_fit": {
+      "description": "Keeps the gap of the test piece that fitted best (R-FEAT-025 C4): in the machine when the project's parts are made on one, else in the printer (one named This project is made when none is chosen), marked as a test fit with its date; every use of the fit follows.",
+      "properties": {
+        "type": { "const": "save_fit" },
+        "args": {
+          "type": "object",
+          "required": ["fit", "gap"],
+          "additionalProperties": false,
+          "properties": {
+            "fit": { "enum": ["clearance", "running", "slip", "press"] },
+            "gap": { "description": "In mm.", "type": "number" },
+            "date": { "description": "Of the test, as YYYY-MM-DD.", "type": "string" },
+            "scope": { "description": "printer (the default) or project; both change the project's copy, there being no shared profile library yet.", "enum": ["printer", "project"] }
+          }
+        }
+      }
+    },
+    "command:set_machine": {
+      "description": "Chooses the machine of a machining project, whose gaps (`machine.slip`) and tool (`machine.tool`, its diameter) the fits of its parts take (R-FEAT-023 C6), or none without `machine`. The project keeps a copy of the values.",
+      "properties": {
+        "type": { "const": "set_machine" },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "machine": { "$ref": "#/$defs/source" } }
         }
       }
     },
@@ -754,6 +844,8 @@
             "face": { "description": "The flat face the holes start on; its body is the one they are cut into.", "$ref": "#/$defs/face_name" },
             "positions": { "type": "array", "items": { "$ref": "#/$defs/hole_position" } },
             "diameter": { "description": "Of the bore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "fit": { "description": "A named fit for the body `holds`: clearance, running, slip or press (R-FEAT-023). The bore is then worked out from the round part and the gap whenever the plan is made, never kept as a number (C4); `diameter` is not needed.", "enum": ["clearance", "running", "slip", "press"] },
+            "holds": { "description": "The body of the part that goes into a hole with a `fit`; its largest round face gives the size (R-FEAT-023 C1).", "$ref": "#/$defs/id" },
             "head": { "description": "Of the counterbore or of the countersunk head at the surface, for `custom`.", "$ref": "#/$defs/length_or_formula" },
             "headDepth": { "description": "Of the counterbore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
             "sinkAngle": { "description": "Of the countersink in degrees, for `custom`; 90 when not given.", "type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179 },
@@ -784,6 +876,8 @@
             "face": { "description": "The flat face the holes start on; its body is the one they are cut into.", "$ref": "#/$defs/face_name" },
             "positions": { "type": "array", "items": { "$ref": "#/$defs/hole_position" } },
             "diameter": { "description": "Of the bore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
+            "fit": { "description": "A named fit for the body `holds`: clearance, running, slip or press (R-FEAT-023). The bore is then worked out from the round part and the gap whenever the plan is made, never kept as a number (C4); `diameter` is not needed.", "enum": ["clearance", "running", "slip", "press"] },
+            "holds": { "description": "The body of the part that goes into a hole with a `fit`; its largest round face gives the size (R-FEAT-023 C1).", "$ref": "#/$defs/id" },
             "head": { "description": "Of the counterbore or of the countersunk head at the surface, for `custom`.", "$ref": "#/$defs/length_or_formula" },
             "headDepth": { "description": "Of the counterbore, for `custom`.", "$ref": "#/$defs/length_or_formula" },
             "sinkAngle": { "description": "Of the countersink in degrees, for `custom`; 90 when not given.", "type": "number", "exclusiveMinimum": 1, "exclusiveMaximum": 179 },
@@ -1528,7 +1622,12 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "name": { "$ref": "#/$defs/name" },
-        "values": { "type": "object", "additionalProperties": { "type": "number" } }
+        "values": { "type": "object", "additionalProperties": { "type": "number" } },
+        "testFit": {
+          "description": "The gaps that a test fit set (R-FEAT-025 C4): by the name of the value, such as `slip`, the date it was saved.",
+          "type": "object",
+          "additionalProperties": { "type": "object", "required": ["date"], "properties": { "date": { "type": "string" } } }
+        }
       }
     },
 
@@ -1768,7 +1867,7 @@
         "required": ["kind", "id"],
         "additionalProperties": false,
         "properties": {
-          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets` or `printer` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting"] },
+          "kind": { "description": "A setting has the ID `units`, `type`, `toolSets`, `printer` or `machine` and is only ever changed.", "enum": ["part", "feature", "parameter", "setting"] },
           "id": { "$ref": "#/$defs/id" }
         }
       }
@@ -1820,7 +1919,8 @@
           }
         },
         "parameters": { "description": "In the order in which people see them. Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/parameter" } },
-        "printer": { "description": "The printer that was chosen. Missing when there is none.", "$ref": "#/$defs/source" }
+        "printer": { "description": "The printer that was chosen. Missing when there is none.", "$ref": "#/$defs/source" },
+        "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" }
       }
     },
     "feature": {
@@ -3397,6 +3497,36 @@
               "feature": { "$ref": "#/$defs/id" }, "standard": { "enum": ["ISO metric", "Unified"] }, "size": { "type": "string" },
               "pitch": { "type": "number" }, "hand": { "enum": ["right", "left"] }, "modelled": { "type": "boolean" },
               "through": { "type": "boolean" }, "depth": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "query:fit": {
+      "description": "The arguments of the view `fit` of hc_query(): the body that goes in, the fit and the part the opening is in.",
+      "type": "object",
+      "required": ["holds", "fit"],
+      "additionalProperties": false,
+      "properties": { "holds": { "$ref": "#/$defs/id" }, "fit": { "enum": ["clearance", "running", "slip", "press"] }, "part": { "$ref": "#/$defs/id" } }
+    },
+    "view:fit": {
+      "description": "What hc_query() gives for `fit` (SCR-MODEL-09): the size of the part (`part` as people read it, with a diameter sign for a round one), the gap and where it comes from, the size of the opening and the sum that gives it, the date of the test fit that set the gap, how many places use the fit, and the four fits with theirs; `problem` is empty, or the only member.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "problem": { "type": "string" },
+        "part": { "type": "string" }, "size": { "type": "number" }, "round": { "type": "boolean" },
+        "fit": { "enum": ["clearance", "running", "slip", "press"] }, "gapName": { "type": "string" },
+        "gap": { "type": "number" }, "from": { "enum": ["default", "printer", "machine", "stock"] }, "result": { "type": "number" },
+        "source": { "type": "string" }, "sum": { "type": "string" }, "tested": { "type": "string" }, "uses": { "type": "number" },
+        "fits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "fit": { "enum": ["clearance", "running", "slip", "press"] }, "label": { "type": "string" }, "feel": { "type": "string" },
+              "gap": { "type": "number" }, "result": { "type": "number" }
             }
           }
         }

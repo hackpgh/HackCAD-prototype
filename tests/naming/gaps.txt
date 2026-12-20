@@ -16,6 +16,12 @@ extrude: reorder
 extrude: suppress
 fillet: merge
 fillet: draw again
+fit_piece: resize
+fit_piece: divide
+fit_piece: merge
+fit_piece: draw again
+fit_piece: reorder
+fit_piece: suppress
 hole: merge
 hole: draw again
 idler_end: resize
@@ -49,6 +55,12 @@ shell: merge
 shell: draw again
 shell: reorder
 shell: suppress
+socket: resize
+socket: divide
+socket: merge
+socket: draw again
+socket: reorder
+socket: suppress
 split: resize
 split: divide
 split: merge

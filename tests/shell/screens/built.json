@@ -545,6 +545,12 @@
     "E4": {},
     "E5": {},
     "E6": {},
+    "E7": {
+      "state": "socket",
+      "except": {
+        "Extrude 2 · Pin": "an example; viewport_fit_test picks the pin"
+      }
+    },
     "E10": {}
   },
   "SCR-MODEL-13": {
@@ -745,6 +751,41 @@
     },
     "E9": {
       "state": "lip"
+    }
+  },
+  "SCR-MODEL-09": {
+    "E1": {
+      "except": {
+        "40 × 20": "only for a part that is not round"
+      }
+    },
+    "E2": {
+      "except": {
+        "printer.slip = 0.2": "only when the printer has a slip gap; viewport_fit_test checks the value"
+      }
+    },
+    "E3": {
+      "except": {
+        "Ø8 − 0.05 = Ø7.95": "only for a press fit; fit_test and viewport_fit_test check it"
+      }
+    },
+    "E4": {
+      "except": {
+        "gap 0.2 mm per side · drawn 50:1": "drawn in the section, not a label; viewport_fit_test checks its text"
+      }
+    },
+    "E5": {
+      "except": {
+        "Test fit · Slip": "the name of the part Test fit makes; fit_test checks it (\"Test fit · Press\")"
+      }
+    },
+    "E6": {},
+    "E7": {
+      "except": {
+        "From Prusa MK4 · tested 2026-12-20": "only after a test fit; viewport_fit_test checks it",
+        "From Prusa MK4 · not tested on it": "only with a printer whose gap was not tested",
+        "Built-in default": "only with a printer that has no such gap"
+      }
     }
   }
 }

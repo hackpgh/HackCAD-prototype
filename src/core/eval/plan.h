@@ -40,6 +40,15 @@ void own_body(Plan &plan, Step step, std::string_view part);
  */
 void onto_body(Plan &plan, Step step, std::string_view part);
 
+/**
+ * Moves the bodies that a step on `into` uses before it, where they come after it and do not use it themselves: they are
+ * computed first, as a combine (R-FEAT-035) and a socket or a hole for a part (R-FEAT-023, R-FEAT-024) need.
+ */
+void put_before(Plan &plan, const std::string &into, const std::vector<std::string> &others);
+
+/** onto_body(), then put_before() with the bodies the step uses: a Place for StepType. */
+void onto_body_after_uses(Plan &plan, Step step, std::string_view part);
+
 /** The body of a plan with an ID; null when there is none. */
 const Body *body_in(const Plan &plan, std::string_view id);
 

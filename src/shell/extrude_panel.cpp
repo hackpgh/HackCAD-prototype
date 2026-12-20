@@ -14,11 +14,13 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QToolButton>
 #include <QVBoxLayout>
 
 #include <cmath>
 #include <optional>
+#include <utility>
 
 namespace {
 
@@ -39,7 +41,7 @@ ExtrudePanel::ExtrudePanel(Project &project, QWidget *parent)
     : ToolPanel(parent), m_project(project), m_picked(new QLabel), m_problem(new QLabel), m_clear(crossOf(tr("Pick nothing"))),
       m_toFaceButton(new QToolButton), m_distance(valueField(project, tr("distance"))), m_distance2(valueField(project, tr("second distance"))),
       m_offset(valueField(project, tr("start offset"))), m_direction(new QComboBox), m_start(new QComboBox), m_operation(new QComboBox),
-      m_taper(new QDoubleSpinBox), m_fields(new QWidget) {
+      m_holds(new QComboBox), m_socketFit(new QComboBox), m_taper(new QDoubleSpinBox), m_fields(new QWidget) {
     auto *layout = panelLayout(*this);
 
     auto *form = formOf(*m_fields);
@@ -57,7 +59,7 @@ ExtrudePanel::ExtrudePanel(Project &project, QWidget *parent)
     m_toFaceButton->setCheckable(true);
     m_toFaceButton->setToolTip(tr("Ends at a face that you click, and follows it when it moves"));
     m_toFaceButton->setAccessibleName(tr("To face"));
-    add(tr("Distance"), m_distance->line(), rowOf(m_distance, m_toFaceButton), QLatin1StringView("SCR-MODEL-05.E2"));
+    m_distanceRow = add(tr("Distance"), m_distance->line(), rowOf(m_distance, m_toFaceButton), QLatin1StringView("SCR-MODEL-05.E2"));
     m_problem->setWordWrap(true);
     m_problem->setObjectName(u"extrudeProblem"_s);
     m_problem->hide();
@@ -111,6 +113,20 @@ ExtrudePanel::ExtrudePanel(Project &project, QWidget *parent)
     // E6: what it does to the body it touches.
     fillOperations(*m_operation);
     m_regionRows << add(tr("Operation"), m_operation, rowOf(m_operation), QLatin1StringView("SCR-MODEL-05.E6"));
+    // E7: a socket on a picked face, which holds a part with a fit; none by default. The distance is then its depth.
+    m_holds->setAccessibleName(tr("Part it holds"));
+    m_holds->setToolTip(tr("Makes the face a socket shaped to hold this part, with the gap of the fit round it"));
+    m_holdsRow = add(tr("Part it holds"), m_holds, rowOf(m_holds), QLatin1StringView("SCR-MODEL-05.E7"));
+    for (const auto &[fit, label] : {std::pair{"clearance", tr("Clearance · Falls in freely")}, std::pair{"running", tr("Running · Turns or slides")},
+                                     std::pair{"slip", tr("Slip · Slides in by hand")}, std::pair{"press", tr("Press · Pressed in, holds")}})
+        m_socketFit->addItem(label, QString::fromLatin1(fit));
+    m_socketFit->setAccessibleName(tr("Fit of the socket"));
+    form->addRow(tr("Fit"), m_socketFitRow = rowOf(m_socketFit));
+    connect(m_holds, &QComboBox::currentIndexChanged, this, [this] {
+        showRows();
+        emit edited();
+    });
+    connect(m_socketFit, &QComboBox::currentIndexChanged, this, &ExtrudePanel::edited);
     // The fields scroll when the window is low, as at 200 % in 1280 x 800; OK and Cancel stay at the bottom.
     addScrolled(*layout, m_fields);
 
@@ -125,7 +141,7 @@ ExtrudePanel::ExtrudePanel(Project &project, QWidget *parent)
         connect(field->line(), &QLineEdit::textEdited, this, &ExtrudePanel::edited);
     }
     for (QWidget *each : {static_cast<QWidget *>(m_direction), static_cast<QWidget *>(m_start), static_cast<QWidget *>(m_operation),
-                          static_cast<QWidget *>(m_taper)})
+                          static_cast<QWidget *>(m_taper), static_cast<QWidget *>(m_holds), static_cast<QWidget *>(m_socketFit)})
         each->installEventFilter(this);
     connect(m_operation, &QComboBox::currentIndexChanged, this, &ExtrudePanel::edited);
     connect(m_operation, &QComboBox::activated, this, [this] { m_operationChosen = true; });
@@ -146,6 +162,11 @@ void ExtrudePanel::reset() {
     m_taper->setValue(0);
     m_operation->setCurrentIndex(0);
     m_operationChosen = false;
+    {
+        const QSignalBlocker quiet(m_holds); // filled again with the bodies of now when faces are picked
+        m_holds->clear();
+    }
+    m_socketFit->setCurrentIndex(m_socketFit->findData(u"slip"_s));
     refuse({});
     showPicked(Kind::Regions, 0);
 }
@@ -188,6 +209,14 @@ void ExtrudePanel::showRows() {
     m_fields->setVisible(m_count > 0);
     const bool regions = m_kind == Kind::Regions;
     auto *form = static_cast<QFormLayout *>(m_fields->layout());
+    if (!regions && m_holds->count() == 0)
+        fillHolds();
+    // E7: one face can become a socket; its depth is the distance.
+    const bool socket = !regions && m_count == 1;
+    form->setRowVisible(m_holdsRow, socket);
+    form->setRowVisible(m_socketFitRow, socket && !holds().isEmpty());
+    if (auto *label = qobject_cast<QLabel *>(form->labelForField(m_distanceRow)))
+        label->setText(socket && !holds().isEmpty() ? tr("Depth") : tr("Distance"));
     for (auto *row : m_regionRows)
         form->setRowVisible(row, regions);
     form->setRowVisible(m_secondRow, regions && m_direction->currentData().toString() == u"two_distances");
@@ -263,6 +292,8 @@ QJsonObject ExtrudePanel::arguments() const {
         if (!m_toFace.isEmpty())
             args.insert(u"toFace"_s, m_toFace);
     }
+    if (const auto held = holds(); !held.isEmpty()) // E7: the distance is the depth of the socket
+        args = QJsonObject{{u"depth"_s, distance}, {u"holds"_s, held}, {u"fit"_s, socketFit()}};
     if (!create.isEmpty())
         args.insert(u"create"_s, createArgument(create));
     return args;
@@ -288,6 +319,28 @@ void ExtrudePanel::setDistance(double millimetres) {
 }
 
 bool ExtrudePanel::goesOneSide() const { return m_kind == Kind::Regions && m_direction->currentData().toString() == u"one_side"; }
+
+/** None, then the bodies of the project by the names of the steps that made them (E7). */
+void ExtrudePanel::fillHolds() {
+    const QSignalBlocker quiet(m_holds);
+    m_holds->clear();
+    m_holds->addItem(tr("None"), QString());
+    for (const auto &part : m_project.parts())
+        for (const auto &feature : part.features)
+            if (m_project.bodies().contains(feature.id))
+                m_holds->addItem(u"%1 · %2"_s.arg(feature.name, part.name), feature.id);
+}
+
+QString ExtrudePanel::holds() const { return m_kind == Kind::Faces && m_count == 1 ? m_holds->currentData().toString() : QString(); }
+
+void ExtrudePanel::setHolds(const QString &body) {
+    if (m_holds->count() == 0)
+        fillHolds();
+    if (const auto index = m_holds->findData(body); index >= 0)
+        m_holds->setCurrentIndex(index);
+}
+
+QString ExtrudePanel::socketFit() const { return m_socketFit->currentData().toString(); }
 
 QString ExtrudePanel::operation() const { return m_operation->currentData().toString(); }
 

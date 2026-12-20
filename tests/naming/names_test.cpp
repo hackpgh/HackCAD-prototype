@@ -242,6 +242,21 @@ TEST(names, every_step_names_every_face) {
              lip.values = {{"offset", 5}, {"wall", 2}, {"clearance", 0.2}, {"nozzle", 0.4}};
              return lip;
          }()}},
+        // A socket in the top of the plate for a block of a body before it, and a test piece of the plate's slip fit (#45); the
+        // block is the first body of the socket's part, built below. Their names are in fit_test.
+        {"socket", {plate(), [] {
+             auto pocket = steps::picking("socket", 3, {steps::face(TOP)});
+             pocket.references = {{"body", "extrude-1"}, {"holds", "extrude-2"}, {"fit", "slip"}};
+             pocket.values = {{"gap", 0.1}, {"depth", 5}};
+             pocket.uses = {"extrude-2"};
+             return pocket;
+         }()}},
+        {"fit_piece", {plate(), [] {
+             auto piece = steps::picking("fit_piece", 2, {});
+             piece.references = {{"body", "extrude-1"}, {"holds", "extrude-1"}, {"fit", "slip"}};
+             piece.values = {{"gap", 0.1}, {"index", 0}};
+             return piece;
+         }()}},
         {"push_pull", {plate(), [] {
              auto pushed = steps::picking("push_pull", 2, {steps::face(TOP, naming::Takes::several)});
              pushed.values = {{"distance", 3}};
@@ -253,7 +268,15 @@ TEST(names, every_step_names_every_face) {
             continue;
         ASSERT_TRUE(parts.contains(type)) << "Give the type " << type << " a small part in this test.";
         eval::Cache cache;
-        const auto body = steps::build(parts.at(type), cache);
+        auto body = steps::build(parts.at(type), cache);
+        if (type == "socket") {
+            const eval::How how{cache, steps::types()};
+            const auto both = eval::evaluate({{{"extrude-2", "part-1", {steps::outline(2, steps::rectangle(30, 10, 20, 20), 5, 10)}},
+                                               {"extrude-1", "part-1", parts.at(type)}}},
+                                             how);
+            ASSERT_TRUE(both);
+            body = both->bodies.back();
+        }
         ASSERT_TRUE(body.up_to_date) << type << ": " << (body.steps.back().failure ? body.steps.back().failure->reason : "");
         EXPECT_EQ(body.steps.back().unnamed, 0u) << type;
         for (const auto &face : body.solid->faces) {

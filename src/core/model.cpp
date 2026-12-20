@@ -145,6 +145,8 @@ Changes compare(const Model &before, const Model &after) {
         result.changed.push_back({"setting", "toolSets"});
     if (before.printer != after.printer)
         result.changed.push_back({"setting", "printer"});
+    if (before.machine != after.machine)
+        result.changed.push_back({"setting", "machine"});
     return result;
 }
 
@@ -192,6 +194,8 @@ json::Value to_json(const Model &model) {
     }
     if (model.printer)
         known.emplace("printer", source_to_json(*model.printer));
+    if (model.machine)
+        known.emplace("machine", source_to_json(*model.machine));
     return with(model.unknown, std::move(known));
 }
 
@@ -221,11 +225,13 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         return Refusal{*problem};
 
     Model model;
-    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer"});
+    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))
         model.printer = read_source(*printer);
+    if (const auto *machine = document.member("machine"))
+        model.machine = read_source(*machine);
     std::set<std::string> seen;
     std::size_t place = 0;
     for (const auto &part_value : *document.member("parts")->as<json::Array>()) {

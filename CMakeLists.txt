@@ -42,7 +42,7 @@ add_library(hackcad_core STATIC src/core/attach/attachment.cpp src/core/attach/b
     src/core/attach/commands.cpp src/core/attach/named_features.cpp src/core/attach/projection.cpp src/core/attach/projection_commands.cpp
     src/core/attach/views.cpp src/core/bodies.cpp src/core/commands.cpp src/core/disk.cpp
     src/core/document.cpp src/core/eval/cache.cpp src/core/eval/evaluator.cpp src/core/eval/key.cpp
-    src/core/eval/model_holes.cpp src/core/eval/model_mirrors.cpp src/core/eval/model_patterns.cpp src/core/eval/model_reads.cpp src/core/eval/model_rounds.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_lips.cpp src/core/eval/model_shells.cpp src/core/eval/model_splits.cpp src/core/eval/model_steps.cpp src/core/eval/split_layout.cpp src/core/eval/plan.cpp src/core/eval/preview.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp src/core/features/hole.cpp src/core/features/hole_commands.cpp src/core/features/hole_sizes.cpp src/core/features/pattern_commands.cpp src/core/features/round_commands.cpp src/core/features/shell_commands.cpp src/core/features/split_commands.cpp
+    src/core/eval/model_fits.cpp src/core/eval/model_holes.cpp src/core/eval/model_mirrors.cpp src/core/eval/model_patterns.cpp src/core/eval/model_reads.cpp src/core/eval/model_rounds.cpp src/core/eval/model_shape_reads.cpp src/core/eval/model_shapes.cpp src/core/eval/model_lips.cpp src/core/eval/model_shells.cpp src/core/eval/model_splits.cpp src/core/eval/model_steps.cpp src/core/eval/split_layout.cpp src/core/eval/plan.cpp src/core/eval/preview.cpp src/core/eval/steps.cpp src/core/eval/views.cpp src/core/eval/worker.cpp src/core/features/extrude.cpp src/core/features/extrude_commands.cpp src/core/features/fit_commands.cpp src/core/features/fits.cpp src/core/features/hole.cpp src/core/features/hole_commands.cpp src/core/features/hole_sizes.cpp src/core/features/pattern_commands.cpp src/core/features/round_commands.cpp src/core/features/shell_commands.cpp src/core/features/split_commands.cpp
     src/core/features/extrude_views.cpp src/core/features/shape_commands.cpp src/core/files.cpp src/core/hc_api.cpp src/core/hc_preview.cpp src/core/history/face_steps.cpp src/core/history/replace_step.cpp src/core/history/history.cpp src/core/history/step_shapes.cpp src/core/history/views.cpp src/core/json.cpp src/core/model.cpp
     src/core/naming/names.cpp src/core/naming/reference.cpp
     src/core/naming/scheme.cpp src/core/naming/stored.cpp src/core/naming/words.cpp src/core/attach/repair.cpp
@@ -137,6 +137,7 @@ if(HACKCAD_BUILD_SHELL)
         src/shell/hole_mode.cpp src/shell/hole_mode.h src/shell/hole_panel.cpp src/shell/hole_panel.h
         src/shell/section_view.cpp src/shell/section_view.h src/shell/shell_mode.cpp src/shell/shell_mode.h src/shell/shell_panel.cpp src/shell/shell_panel.h
         src/shell/split_mode.cpp src/shell/split_mode.h src/shell/split_panel.cpp src/shell/split_panel.h
+        src/shell/fit_mode.cpp src/shell/fit_mode.h src/shell/fit_panel.cpp src/shell/fit_panel.h
         src/shell/pattern_mode.cpp src/shell/pattern_mode.h src/shell/pattern_panel.cpp src/shell/pattern_panel.h
         src/shell/preview_ghost.cpp src/shell/preview_ghost.h)
     if(APPLE)

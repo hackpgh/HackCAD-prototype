@@ -259,27 +259,14 @@ void place_combine(Plan &plan, Step step, std::string_view part) {
     const bool keep = reference(step, "keep") == "yes";
     const auto others = step.uses;
     onto_body(plan, std::move(step), part);
-    const auto at = [&](const std::string &id) {
-        return std::find_if(plan.bodies.begin(), plan.bodies.end(), [&](const Body &body) { return body.id == id; });
-    };
-    for (const auto &id : others) {
-        // A body that comes after the one it is combined into is computed before it, unless it uses it.
-        auto other = at(id), first = at(into);
-        if (other == plan.bodies.end() || first == plan.bodies.end())
-            continue;
-        if (other > first) {
-            const bool uses_it = std::any_of(other->steps.begin(), other->steps.end(), [&](const Step &one) {
-                return std::find(one.uses.begin(), one.uses.end(), into) != one.uses.end();
-            });
-            if (!uses_it) {
-                auto moved = std::move(*other);
-                plan.bodies.erase(other);
-                plan.bodies.insert(at(into), std::move(moved));
-            }
-        }
-        if (!keep)
-            at(id)->merged_into = into;
-    }
+    // A body that comes after the one it is combined into is computed before it, unless it uses it.
+    put_before(plan, into, others);
+    if (keep || !body_in(plan, into))
+        return;
+    for (const auto &id : others)
+        for (auto &body : plan.bodies)
+            if (body.id == id)
+                body.merged_into = into;
 }
 
 kernel::Result<bool> motor_footprint(const kernel::Shape &shape, Footprint *found) {

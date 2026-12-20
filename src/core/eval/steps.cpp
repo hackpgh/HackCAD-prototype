@@ -5,6 +5,7 @@
 #include "core/eval/steps.h"
 
 #include "core/eval/plan.h"
+#include "core/eval/model_fits.h"
 #include "core/eval/model_holes.h"
 #include "core/eval/model_patterns.h"
 #include "core/eval/model_rounds.h"
@@ -69,9 +70,24 @@ const Registry &registry() {
          {.version = 1,
           .evaluate = &model_holes::hole,
           .sizes = {"diameter", "head", "headDepth", "depth", "length"},
-          .place = &onto_body,
+          .place = &onto_body_after_uses,
           .read = &model_holes::read_hole,
           .either_way = {}}},
+        {"socket",
+         {.version = 1,
+          .evaluate = &model_fits::socket,
+          .sizes = {"depth"},
+          .place = &onto_body_after_uses,
+          .read = &model_fits::read_socket,
+          .either_way = {}}},
+        {"fit_piece",
+         {.version = 1,
+          .evaluate = &model_fits::fit_piece,
+          .sizes = {"gap"},
+          .place = &own_body,
+          .read = &model_fits::read_fit_piece,
+          .either_way = {"gap"},
+          .numbers = {"index"}}},
         {"fillet",
          {.version = 1,
           .evaluate = &model_rounds::fillet,

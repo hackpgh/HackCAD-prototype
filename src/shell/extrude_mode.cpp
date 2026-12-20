@@ -426,6 +426,15 @@ std::optional<ModelOperationMode::Command> ExtrudeMode::command(QString *why) co
             *why = tr("Click a closed region or a flat face first");
         return std::nullopt;
     }
+    if (const auto holds = m_panel->holds(); !holds.isEmpty() && faces.size() == 1) { // E7: a socket that holds a part
+        QString part;
+        for (const auto &item : m_selection.items())
+            if (isFace(item))
+                part = partOf(QString::fromStdString(item.body));
+        args.insert(QStringLiteral("part"), part);
+        args.insert(QStringLiteral("face"), faces.first());
+        return Command{.type = QStringLiteral("add_socket"), .args = args};
+    }
     args.insert(QStringLiteral("faces"), faces);
     return Command{.type = QStringLiteral("add_push_pull"), .args = args};
 }
