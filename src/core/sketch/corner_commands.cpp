@@ -350,75 +350,68 @@ std::optional<sketch::Sketch> resized_corners(const sketch::Sketch &sketch, cons
 namespace sketch_views {
 
 json::Value read_corners(const Session &session, const json::Value &given) {
-    const auto ready = sketch_commands::worked(*session.document().snapshot(), given);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return problem(refused->reason);
-    const auto &model = std::get<sketch_commands::Worked>(ready).model;
-    const auto &args = std::get<sketch_commands::Worked>(ready).args;
-    const auto read = sketch_commands::read(model, text(args, "feature"));
-    if (const auto *refused = std::get_if<Refusal>(&read))
-        return problem(refused->reason);
-    const auto &sketch = std::get<sketch::Sketch>(read);
-    const auto found = sketch::find_corners(sketch, text(args, "entity"));
-    const char *states[] = {"none", "open", "closed"};
-    json::Object out{{"state", {std::string(states[static_cast<int>(found.outline)])}}};
-    if (found.outline != sketch::Outline::closed)
+    return sketch_commands::with_sketch_view(session, given, [](const Model &model, const json::Value &args, const sketch::Sketch &sketch) -> json::Value {
+        const auto found = sketch::find_corners(sketch, text(args, "entity"));
+        const char *states[] = {"none", "open", "closed"};
+        json::Object out{{"state", {std::string(states[static_cast<int>(found.outline)])}}};
+        if (found.outline != sketch::Outline::closed)
+            return {std::move(out)};
+        const auto &shape = found.shape;
+        const auto names = sketch::corner_names(sketch, shape);
+        const auto [part, feature] = place_of(model, text(args, "feature"));
+        json::Array corners, groups, presets;
+        for (std::size_t i = 0; i < shape.corners.size(); ++i) {
+            const auto &corner = shape.corners[i];
+            const auto &group = *sketch::group_of(shape, corner.group);
+            json::Object one{{"name", {names[i]}}, {"letter", {corner.group}}, {"value", {sketch::applied(group)}},
+                             {"point", pair(sketch::corner_place(sketch, corner))}};
+            if (!corner.piece.empty())
+                one.emplace("piece", corner.piece);
+            corners.push_back({std::move(one)});
+        }
+        for (const auto &group : shape.groups) {
+            json::Array members;
+            for (std::size_t i = 0; i < shape.corners.size(); ++i)
+                if (shape.corners[i].group == group.letter)
+                    members.push_back({static_cast<double>(i)});
+            json::Object one{{"letter", {group.letter}}, {"finish", {std::string(name_of(group.finish))}}, {"value", {group.size}},
+                             {"corners", {std::move(members)}}, {"where", {sketch::where(sketch, shape, group.letter)}}};
+            if (!group.rule.empty()) {
+                one.emplace("rule", group.rule);
+                if (const auto formula = feature->formulas.find(group.rule); formula != feature->formulas.end())
+                    one.emplace("formula", params::shown_formula(model, formula->second, part->id, {params::Kind::length, group.size}));
+            }
+            if (group.largest) {
+                one.emplace("error", sketch::largest_text(*group.largest));
+                one.emplace("largest", *group.largest);
+            }
+            groups.push_back({std::move(one)});
+        }
+        for (const auto &preset : sketch::presets(sketch, shape))
+            presets.push_back({preset});
+        out.emplace("corners", std::move(corners));
+        out.emplace("groups", std::move(groups));
+        out.emplace("presets", std::move(presets));
+        const auto *letter = args.member("group");
+        const auto *value = args.member("value");
+        if (letter && value && sketch::group_of(shape, *letter->as<std::string>())) {
+            const auto &group = *sketch::group_of(shape, *letter->as<std::string>());
+            const double size = *value->as<double>();
+            const auto finish = group.finish == sketch::Finish::sharp ? sketch::Finish::round : group.finish;
+            if (const auto wrong = sketch::misfit(sketch, shape, group.letter, finish, size, corner_step(display_of(model)))) {
+                json::Array at, sides;
+                for (const auto corner : wrong->corners)
+                    at.push_back({static_cast<double>(corner)});
+                for (const auto &side : wrong->sides)
+                    sides.push_back({side});
+                out.emplace("proposed", json::Object{{"error", {sketch::largest_text(wrong->largest)}},
+                                                     {"largest", {wrong->largest}},
+                                                     {"corners", {std::move(at)}},
+                                                     {"sides", {std::move(sides)}}});
+            }
+        }
         return {std::move(out)};
-    const auto &shape = found.shape;
-    const auto names = sketch::corner_names(sketch, shape);
-    const auto [part, feature] = place_of(model, text(args, "feature"));
-    json::Array corners, groups, presets;
-    for (std::size_t i = 0; i < shape.corners.size(); ++i) {
-        const auto &corner = shape.corners[i];
-        const auto &group = *sketch::group_of(shape, corner.group);
-        json::Object one{{"name", {names[i]}}, {"letter", {corner.group}}, {"value", {sketch::applied(group)}},
-                         {"point", pair(sketch::corner_place(sketch, corner))}};
-        if (!corner.piece.empty())
-            one.emplace("piece", corner.piece);
-        corners.push_back({std::move(one)});
-    }
-    for (const auto &group : shape.groups) {
-        json::Array members;
-        for (std::size_t i = 0; i < shape.corners.size(); ++i)
-            if (shape.corners[i].group == group.letter)
-                members.push_back({static_cast<double>(i)});
-        json::Object one{{"letter", {group.letter}}, {"finish", {std::string(name_of(group.finish))}}, {"value", {group.size}},
-                         {"corners", {std::move(members)}}, {"where", {sketch::where(sketch, shape, group.letter)}}};
-        if (!group.rule.empty()) {
-            one.emplace("rule", group.rule);
-            if (const auto formula = feature->formulas.find(group.rule); formula != feature->formulas.end())
-                one.emplace("formula", params::shown_formula(model, formula->second, part->id, {params::Kind::length, group.size}));
-        }
-        if (group.largest) {
-            one.emplace("error", sketch::largest_text(*group.largest));
-            one.emplace("largest", *group.largest);
-        }
-        groups.push_back({std::move(one)});
-    }
-    for (const auto &preset : sketch::presets(sketch, shape))
-        presets.push_back({preset});
-    out.emplace("corners", std::move(corners));
-    out.emplace("groups", std::move(groups));
-    out.emplace("presets", std::move(presets));
-    const auto *letter = args.member("group");
-    const auto *value = args.member("value");
-    if (letter && value && sketch::group_of(shape, *letter->as<std::string>())) {
-        const auto &group = *sketch::group_of(shape, *letter->as<std::string>());
-        const double size = *value->as<double>();
-        const auto finish = group.finish == sketch::Finish::sharp ? sketch::Finish::round : group.finish;
-        if (const auto wrong = sketch::misfit(sketch, shape, group.letter, finish, size, corner_step(display_of(model)))) {
-            json::Array at, sides;
-            for (const auto corner : wrong->corners)
-                at.push_back({static_cast<double>(corner)});
-            for (const auto &side : wrong->sides)
-                sides.push_back({side});
-            out.emplace("proposed", json::Object{{"error", {sketch::largest_text(wrong->largest)}},
-                                                 {"largest", {wrong->largest}},
-                                                 {"corners", {std::move(at)}},
-                                                 {"sides", {std::move(sides)}}});
-        }
-    }
-    return {std::move(out)};
+    });
 }
 
 } // namespace sketch_views

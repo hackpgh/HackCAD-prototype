@@ -140,26 +140,10 @@ std::pair<std::shared_ptr<const Part>, std::shared_ptr<const Feature>> place_of(
     return {};
 }
 
-/**
- * Works the formulas of the arguments out and reads the sketch that `args.feature` names, then gives what `look(model, args,
- * sketch)` makes of them; the problem when either cannot be done.
- */
-template <typename Look> json::Value with_sketch_view(const Session &session, const json::Value &given, Look look) {
-    const auto ready = sketch_commands::worked(*session.document().snapshot(), given);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return problem(refused->reason);
-    const auto &model = std::get<sketch_commands::Worked>(ready).model;
-    const auto &args = std::get<sketch_commands::Worked>(ready).args;
-    auto read = sketch_commands::read(model, *args.member("feature")->as<std::string>());
-    if (const auto *refused = std::get_if<Refusal>(&read))
-        return problem(refused->reason);
-    return look(model, args, std::get<sketch::Sketch>(read));
-}
-
 } // namespace
 
 json::Value read_shape(const Session &session, const json::Value &given) {
-    return with_sketch_view(session, given, [](const Model &model, const json::Value &args, sketch::Sketch &was) -> json::Value {
+    return sketch_commands::with_sketch_view(session, given, [](const Model &model, const json::Value &args, sketch::Sketch &was) -> json::Value {
         const auto request = sketch_commands::request_of(model, args);
         if (const auto *refused = std::get_if<Refusal>(&request))
             return problem(refused->reason);
@@ -204,7 +188,7 @@ json::Value drawn(const sketch::Sketch &sketch, const std::vector<std::string> *
 }
 
 json::Value read_edit(const Session &session, const json::Value &given) {
-    return with_sketch_view(session, given, [](const Model &, const json::Value &args, sketch::Sketch &was) -> json::Value {
+    return sketch_commands::with_sketch_view(session, given, [](const Model &, const json::Value &args, sketch::Sketch &was) -> json::Value {
         const auto ask = sketch_commands::ask_of(args);
         if (const auto *refused = std::get_if<Refusal>(&ask))
             return problem(refused->reason);
@@ -315,7 +299,7 @@ json::Value read_fits(const Session &session, const json::Value &args) {
 }
 
 json::Value read_rule(const Session &session, const json::Value &given) {
-    return with_sketch_view(session, given, [](const Model &model, const json::Value &args, sketch::Sketch &was) -> json::Value {
+    return sketch_commands::with_sketch_view(session, given, [](const Model &model, const json::Value &args, sketch::Sketch &was) -> json::Value {
         auto wish = sketch_commands::wish_of(args, was);
         wish.ways = false; // only why
         const auto made = sketch::add_rule(was, wish, sketch_commands::length_of(model));

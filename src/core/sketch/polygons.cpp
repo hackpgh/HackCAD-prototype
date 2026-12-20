@@ -273,44 +273,37 @@ std::variant<Applied, Refusal> set_polygon_sides(const Model &before, const json
 namespace sketch_views {
 
 json::Value read_polygon(const Session &session, const json::Value &given) {
-    const auto ready = sketch_commands::worked(*session.document().snapshot(), given);
-    if (const auto *refused = std::get_if<Refusal>(&ready))
-        return problem(refused->reason);
-    const auto &model = std::get<sketch_commands::Worked>(ready).model;
-    const auto &args = std::get<sketch_commands::Worked>(ready).args;
-    const auto read = sketch_commands::read(model, text(args, "feature"));
-    if (const auto *refused = std::get_if<Refusal>(&read))
-        return problem(refused->reason);
-    const auto &sketch = std::get<sketch::Sketch>(read);
-    const auto found = sketch::polygon_of(sketch, ids_of(args));
-    if (!found)
-        return {json::Object{}};
-    const auto &polygon = found->polygon;
-    const auto &circle = *sketch.find(polygon.circle);
-    json::Array lines;
-    for (const auto &side : polygon.sides)
-        lines.push_back({side});
-    json::Object out{{"sides", {static_cast<double>(polygon.sides.size())}},
-                     {"width", {2 * circle.numbers[2]}},
-                     {"circle", {polygon.circle}},
-                     {"centre", sketch_args::pair({circle.numbers[0], circle.numbers[1]})},
-                     {"lines", {std::move(lines)}},
-                     {"kept", {found->kept}}};
-    if (const auto *rule = diameter_of(sketch, polygon.circle)) {
-        out.emplace("rule", rule->id);
-        const auto found_sketch = sketch_args::find_sketch(model, text(args, "feature"));
-        if (const auto formula = found_sketch.feature->formulas.find(rule->id); formula != found_sketch.feature->formulas.end())
-            out.emplace("formula", params::shown_formula(model, formula->second, found_sketch.part->id,
-                                                         {params::Kind::length, rule->value.value_or(2 * circle.numbers[2])}));
-    }
-    if (const auto *sides = args.member("sides")) {
-        auto made = sketch::with_sides(sketch, *found, *sides->as<double>());
-        if (const auto *why = std::get_if<std::string>(&made))
-            out.emplace("problem", *why);
-        else
-            out.emplace("removes", static_cast<double>(std::get<sketch::Resided>(made).removed));
-    }
-    return {std::move(out)};
+    return sketch_commands::with_sketch_view(session, given, [](const Model &model, const json::Value &args, const sketch::Sketch &sketch) -> json::Value {
+        const auto found = sketch::polygon_of(sketch, ids_of(args));
+        if (!found)
+            return {json::Object{}};
+        const auto &polygon = found->polygon;
+        const auto &circle = *sketch.find(polygon.circle);
+        json::Array lines;
+        for (const auto &side : polygon.sides)
+            lines.push_back({side});
+        json::Object out{{"sides", {static_cast<double>(polygon.sides.size())}},
+                         {"width", {2 * circle.numbers[2]}},
+                         {"circle", {polygon.circle}},
+                         {"centre", sketch_args::pair({circle.numbers[0], circle.numbers[1]})},
+                         {"lines", {std::move(lines)}},
+                         {"kept", {found->kept}}};
+        if (const auto *rule = diameter_of(sketch, polygon.circle)) {
+            out.emplace("rule", rule->id);
+            const auto found_sketch = sketch_args::find_sketch(model, text(args, "feature"));
+            if (const auto formula = found_sketch.feature->formulas.find(rule->id); formula != found_sketch.feature->formulas.end())
+                out.emplace("formula", params::shown_formula(model, formula->second, found_sketch.part->id,
+                                                             {params::Kind::length, rule->value.value_or(2 * circle.numbers[2])}));
+        }
+        if (const auto *sides = args.member("sides")) {
+            auto made = sketch::with_sides(sketch, *found, *sides->as<double>());
+            if (const auto *why = std::get_if<std::string>(&made))
+                out.emplace("problem", *why);
+            else
+                out.emplace("removes", static_cast<double>(std::get<sketch::Resided>(made).removed));
+        }
+        return {std::move(out)};
+    });
 }
 
 } // namespace sketch_views

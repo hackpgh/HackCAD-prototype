@@ -5,6 +5,8 @@
 #pragma once
 
 #include "core/commands.h"
+#include "core/session.h"
+#include "core/sketch/args.h"
 #include "core/sketch/edit.h"
 #include "core/sketch/fits.h"
 #include "core/sketch/shapes.h"
@@ -22,6 +24,22 @@ std::vector<Command> commands();
 
 /** The sketch with an ID; the refusal when there is none, or it cannot be read. */
 std::variant<sketch::Sketch, Refusal> read(const Model &model, const std::string &id);
+
+/**
+ * Works the formulas of the arguments out and reads the sketch that `args.feature` names, then gives what `look(model, args,
+ * sketch)` makes of them; the problem when either cannot be done. Every view of one sketch opens with it.
+ */
+template <typename Look> json::Value with_sketch_view(const Session &session, const json::Value &given, Look look) {
+    const auto ready = worked(*session.document().snapshot(), given);
+    if (const auto *refused = std::get_if<Refusal>(&ready))
+        return sketch_args::problem(refused->reason);
+    const auto &model = std::get<Worked>(ready).model;
+    const auto &args = std::get<Worked>(ready).args;
+    auto read = sketch_commands::read(model, sketch_args::text(args, "feature"));
+    if (const auto *refused = std::get_if<Refusal>(&read))
+        return sketch_args::problem(refused->reason);
+    return look(model, args, std::get<sketch::Sketch>(read));
+}
 
 /** A sketch feature with another drawing. */
 Feature with_drawing(const Feature &feature, const sketch::Sketch &drawing);
