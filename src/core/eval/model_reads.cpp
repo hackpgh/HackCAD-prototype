@@ -151,6 +151,16 @@ std::string last_before(const Plan &plan, const core::Model &model, const std::s
     return {};
 }
 
+namespace {
+
+/** Adds a step to Step::after, unless it is there. */
+void add_after(Step &step, std::string id) {
+    if (std::find(step.after.begin(), step.after.end(), id) == step.after.end())
+        step.after.push_back(std::move(id));
+}
+
+} // namespace
+
 /** Where the sketch lies: a plane now, or the face of a body that is found when the step is computed. */
 void take_plane(Step &step, const core::Model &model, const Plan &plan, const core::Feature &drawing) {
     const auto attachment = drawing.params.find("attachment");
@@ -168,8 +178,7 @@ void take_plane(Step &step, const core::Model &model, const Plan &plan, const co
         // Found as the body was when the sketch was drawn, not as later steps left it (R-SKT-006 C1, #276).
         if (auto after = last_before(plan, model, face->feature, drawing); !after.empty()) {
             step.references["sketchAfter"] = after;
-            if (std::find(step.after.begin(), step.after.end(), after) == step.after.end())
-                step.after.push_back(std::move(after));
+            add_after(step, std::move(after));
         }
         return;
     }
@@ -214,8 +223,7 @@ void take_plane_as(Step &step, const core::Model &model, const Plan &plan, const
     if (alone.problem)
         refuse(step, alone.problem->error, alone.problem->reason);
     for (auto &after : alone.after)
-        if (std::find(step.after.begin(), step.after.end(), after) == step.after.end())
-            step.after.push_back(std::move(after));
+        add_after(step, std::move(after));
     for (const auto &[key, text] : alone.references)
         step.references[prefix + key] = text;
     if (const auto body = alone.references.find("sketchBody"); body != alone.references.end())

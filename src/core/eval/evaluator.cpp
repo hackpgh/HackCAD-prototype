@@ -34,21 +34,50 @@ class Run {
     const How &how_;
     Results results_;
     std::map<std::string, std::string> off_; ///< Steps that gave nothing, by ID, with that in words.
-    /** Of the body being computed, by the ID of each step that was built: the body before it and after it. */
-    std::map<std::string, std::pair<std::shared_ptr<const Solid>, std::shared_ptr<const Solid>>> done_;
-    /** Of every body so far, by the ID of each step that was built: the body as it left it, and its key. */
-    std::map<std::string, std::pair<std::shared_ptr<const Solid>, Key>> after_;
+    /** A step that was built: on which body, the body before it and as it left it, and its key. */
+    struct Built {
+        std::string body;
+        std::shared_ptr<const Solid> before; ///< Null for the first step of its body.
+        std::shared_ptr<const Solid> solid;
+        Key key;
+    };
+    /**
+     * Of every body so far, by the ID of each step that was built. Step::repeats reads the steps of its own body from it,
+     * Step::after those of any body. The shapes are shared with the results, so keeping them all costs no copy.
+     *
+     * A Run computes one plan on one thread (the only state shared with other threads is how_.stop, which is atomic), so
+     * writing this across bodies needs no lock. It holds a step only once that step was built: the bodies of the plan
+     * come in the order plan_of() gives them, and a step that names a step of another body in `after` uses that
+     * body too (model_steps::use()), which puts it before. If bodies were ever computed in parallel, a step must still be
+     * entered here before any step that names it runs, which that order and that link would have to keep guaranteeing.
+     */
+    std::map<std::string, Built> after_;
 
     bool stopped() const { return how_.stop && how_.stop->load(); }
 
+    /** A body as a step of Step::after left it, with the key of that step. */
+    struct Left {
+        std::string id; ///< Of the step.
+        std::shared_ptr<const Solid> solid;
+        Key key;
+    };
+
     /** What a step gets from other bodies. */
     struct Others {
-        std::vector<std::shared_ptr<const Solid>> solids;
-        std::vector<std::shared_ptr<const Solid>> left; ///< Of Step::after.
-        std::vector<Key> keys;                          ///< Of `solids`, then of `left`.
+        std::vector<std::shared_ptr<const Solid>> solids; ///< Of Step::uses, in its order.
+        std::vector<Key> keys;                            ///< Of `solids`.
+        std::vector<Left> left;                           ///< Of Step::after, in its order.
         std::string outdated;                   ///< The step that failed in one of them.
         bool missing = false;                   ///< One has no shape at all.
         std::optional<kernel::Failure> unknown; ///< One does not exist.
+
+        /** What the key of the step takes from them: the keys of `solids`, then those of `left`. */
+        std::vector<Key> all_keys() const {
+            auto all = keys;
+            for (const auto &one : left)
+                all.push_back(one.key);
+            return all;
+        }
     };
 
     Others others_of(const Step &step) const {
@@ -76,8 +105,7 @@ class Run {
                     others.outdated = name_of(id);
                 return others;
             }
-            others.left.push_back(found->second.first);
-            others.keys.push_back(found->second.second);
+            others.left.push_back({id, found->second.solid, found->second.key});
         }
         return others;
     }
@@ -153,8 +181,8 @@ class Run {
         return {};
     }
 
-    /** The result of a step, from the cache or computed. */
-    kernel::Result<std::shared_ptr<const Solid>> made(const Step &step, const std::shared_ptr<const Solid> &body,
+    /** The result of a step of the body `body_id`, from the cache or computed. */
+    kernel::Result<std::shared_ptr<const Solid>> made(const std::string &body_id, const Step &step, const std::shared_ptr<const Solid> &body,
                                                       const std::optional<Key> &body_key, const Others &others, Key &key, StepReport &now) {
         if (step.problem)
             return *step.problem;
@@ -171,7 +199,7 @@ class Run {
             for (const auto &pick : now.picks)
                 picks.push_back(pick.outcome);
         }
-        key = key_of(step, type->second, body_key, others.keys, picks);
+        key = key_of(step, type->second, body_key, others.all_keys(), picks);
         const bool keep = step.id != how_.unkept;
         if (const auto known = keep ? how_.cache.find(key) : Kept{}; known.solid)
             return known.solid;
@@ -182,12 +210,12 @@ class Run {
         for (const auto &other : others.solids)
             inputs.others.push_back(other.get());
         for (const auto &left : others.left)
-            inputs.left.push_back(left.get());
+            inputs.left.emplace(left.id, left.solid.get());
         for (const auto &id : step.repeats) {
-            const auto found = done_.find(id);
-            if (found == done_.end())
+            const auto found = after_.find(id);
+            if (found == after_.end() || found->second.body != body_id)
                 return kernel::Failure{kernel::Error::lost_reference, "A step that it repeats, " + id + ", is not built before it."};
-            inputs.repeated.emplace_back(found->second.first.get(), found->second.second.get());
+            inputs.repeated.emplace_back(found->second.before.get(), found->second.solid.get());
         }
         ++results_.evaluated;
         bool probed = false;
@@ -227,7 +255,6 @@ class Run {
             report.up_to_date = false;
         };
         bool waiting = false; // for a step that failed
-        done_.clear();
         std::shared_ptr<const Solid> solid;
         std::optional<Key> key;
         for (const auto &step : body.steps) {
@@ -247,12 +274,11 @@ class Run {
                 now.waits_for = others.outdated;
             } else {
                 Key its;
-                const auto result = made(step, solid, key, others, its, now);
+                const auto result = made(body.id, step, solid, key, others, its, now);
                 if (result) {
-                    done_[step.id] = {solid, *result};
+                    after_[step.id] = {body.id, solid, *result, its};
                     solid = *result;
                     key = its;
-                    after_[step.id] = {solid, its};
                     now.tolerance = solid->tolerance;
                     if (now.check.empty())
                         now.check = solid->check;

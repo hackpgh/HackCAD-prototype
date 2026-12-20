@@ -51,7 +51,8 @@ struct Inputs {
     const naming::Index *names = nullptr;    ///< Of the body; null when the step picks nothing.
     /** For each of `repeats`: the body before that step (null for the first) and after it. */
     std::vector<std::pair<const Solid *, const Solid *>> repeated = {};
-    std::vector<const Solid *> left = {}; ///< For each of `after`: the body as that step left it.
+    /** By the ID of each step of `after`: the body as that step left it. Read it with model_steps::solid_of(). */
+    std::map<std::string, const Solid *, std::less<>> left = {};
 };
 
 struct Plan;

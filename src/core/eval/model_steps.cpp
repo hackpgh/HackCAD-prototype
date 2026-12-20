@@ -69,8 +69,15 @@ kernel::Result<Solid> block(const Inputs &inputs) {
 
 } // namespace
 
-/** The shape of a body that the step names: the one it works on, or one of those it uses; null when it has none. */
-const Solid *solid_of(const Inputs &inputs, const std::string &body) {
+/**
+ * The shape of a body that the step names: the one it works on, or one of those it uses; null when it has none. With
+ * `after`, a step of Step::after, the body as that step left it instead, whatever came after it.
+ */
+const Solid *solid_of(const Inputs &inputs, const std::string &body, const std::string &after) {
+    if (!after.empty()) {
+        const auto left = inputs.left.find(after);
+        return left == inputs.left.end() ? nullptr : left->second;
+    }
     if (body == reference(inputs.step, "body"))
         return inputs.body;
     const auto &uses = inputs.step.uses;
@@ -78,15 +85,6 @@ const Solid *solid_of(const Inputs &inputs, const std::string &body) {
     if (at == uses.end() || static_cast<std::size_t>(at - uses.begin()) >= inputs.others.size())
         return nullptr;
     return inputs.others[static_cast<std::size_t>(at - uses.begin())];
-}
-
-/** A body as a step of Step::after left it; null when the step does not name it. */
-const Solid *left_by(const Inputs &inputs, const std::string &step) {
-    const auto &after = inputs.step.after;
-    const auto at = std::find(after.begin(), after.end(), step);
-    if (at == after.end() || static_cast<std::size_t>(at - after.begin()) >= inputs.left.size())
-        return nullptr;
-    return inputs.left[static_cast<std::size_t>(at - after.begin())];
 }
 
 /** The numbers of a face of a body by its name. */
@@ -120,8 +118,7 @@ kernel::Result<kernel::Plane> plane_of(const Inputs &inputs) {
         return Failure{Error::bad_input, "It has no plane."};
     }
     // As the body was when the sketch was drawn, before what came after it changed the face (R-SKT-006 C1).
-    const auto after = reference(step, "sketchAfter");
-    const auto *solid = after.empty() ? solid_of(inputs, reference(step, "sketchBody")) : left_by(inputs, after);
+    const auto *solid = solid_of(inputs, reference(step, "sketchBody"), reference(step, "sketchAfter"));
     const auto at = json::parse(reference(step, "sketchAt"));
     const auto numbers = solid ? face_of(*solid, face, at ? naming::Takes::one : naming::Takes::plane)
                                : kernel::Result<std::vector<std::uint32_t>>(Failure{Error::lost_reference, "There is no body."});

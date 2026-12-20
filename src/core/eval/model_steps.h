@@ -49,10 +49,11 @@ std::string reference(const Step &step, const std::string &name);
 double value(const Step &step, const std::string &name, double otherwise = 0);
 /** The numbers of a list in JSON, as many as wanted; empty when it is not that. */
 std::vector<double> numbers_of(const json::Value *value, std::size_t count);
-/** The shape of a body that the step names: the one it works on, or one of those it uses; null when it has none. */
-const Solid *solid_of(const Inputs &inputs, const std::string &body);
-/** A body as a step of Step::after left it; null when the step does not name it. */
-const Solid *left_by(const Inputs &inputs, const std::string &step);
+/**
+ * The shape of a body that the step names: the one it works on, or one of those it uses; null when it has none. With
+ * `after`, a step of Step::after, the body as that step left it (Inputs::left) instead; null when the step does not name it.
+ */
+const Solid *solid_of(const Inputs &inputs, const std::string &body, const std::string &after = {});
 /** The numbers of a face of a body by its name. */
 kernel::Result<std::vector<std::uint32_t>> face_of(const Solid &solid, const std::string &path, naming::Takes takes);
 /** The plane of the sketch of the step: of the face it lies on, or the one it was given. */

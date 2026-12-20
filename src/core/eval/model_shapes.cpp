@@ -35,7 +35,13 @@ kernel::Result<kernel::Plane> plane_at(const Inputs &inputs, const std::string &
         if (const auto found = inputs.step.references.find(prefix + key); found != inputs.step.references.end())
             step.references[key] = found->second;
     }
-    return model_steps::plane_of({step, inputs.body, inputs.others, {}, nullptr, {}, inputs.left});
+    return model_steps::plane_of({.step = step,
+                                  .body = inputs.body,
+                                  .others = inputs.others,
+                                  .picks = {},
+                                  .names = nullptr,
+                                  .repeated = {},
+                                  .left = inputs.left});
 }
 
 /** A point of a sketch in space. */
