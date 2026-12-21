@@ -275,6 +275,10 @@ with 2 glyphs and one size still drawn.
 With 200 shapes, `rows()` takes under a millisecond and the states with sentence and directions about 42 ms on an Apple M-series Mac in a release build, and Lock position of everything 0.2 to 0.6 s. A drag step of the whole window took 8.5 to 8.7 ms (median), with and without arrows. Therefore the rules are read once after a change and never while the pointer moves, and `sketch_fits` runs only
 when it is asked for. `RuleList` gives 60 lines their widgets and makes more when somebody scrolls to them. Widgets of rows that stay are kept, with the focus.
 
+A row (`RuleRow`) takes its colours again after a theme change, once and when the window has its own. It ignores the `PaletteChange` that its own
+`mark()` causes: `QWidget::setBackgroundRole()` sends one even when the role stays, so a row that answered it marked itself without end and kept a
+processor core busy (#303). `idle_test` watches for this.
+
 ## To add a kind of rule
 
 1. The solver: [Adding a kind of constraint](sketch-solver.md#adding-a-kind-of-constraint). `every_type_reaches_the_solver` fails when `types()` and the solver disagree.
@@ -296,6 +300,7 @@ when it is asked for. `RuleList` gives 60 lines their widgets and makes more whe
 | `viewport_marks_zoom_test`, also at 200 % | R-SKT-046: glyphs of short curves and short dimensions give way and come back later (TC-1 also at 200 % interface scale), no glyph over another or far from its place from 5 px/mm out to 150 px across, conflicts, selection and hover stay, the filter goes first, the count in the hint bar and its short form, nothing saved changes. Needs a graphics device, no display |
 | `viewport_sketch_test` | Entering and leaving, also from Pan, Orbit and a tilted view; an empty sketch |
 | `screens_test`, `appearance_test` | SCR-SKETCH-02, DLG-SKETCH-02 and DLG-SKETCH-03 in all their states, at every scale and in every theme |
+| `idle_test` | `theRulesFollowTheAppearance`: each row marks itself once per theme, looks as in a window opened so, also at 150 %, and then rests |
 
 ## Known limits
 

@@ -31,6 +31,7 @@ flowchart TD
 | `tests/shell/screens/<screen>.cpp` | One file per screen (or per group that shares its set-up): a static `ScreenRegistration` with the states, whether it shows the model, and the function that opens it |
 | `tests/shell/screens_test.cpp` | Checks every screen and takes its picture; also tests the check itself. Has no list of screens or states |
 | `tests/shell/appearance_test.cpp` | Looks at every screen at each [interface scale](window.md#interface-scale) and in high contrast, with pictures |
+| `tests/shell/idle_test.cpp` | Leaves every screen alone in every state, as opened, and in another theme at another scale: within 10 s come 200 ms in which nothing is painted, laid out or given other colours. Counts events, not processor time (#303) |
 | `tools/screen_clauses.py` | Copies the clauses, or with `--check` compares them |
 
 ## Building a screen, or a part of one
@@ -42,7 +43,7 @@ flowchart TD
    screens describe the same thing, put one in the other: the container for the main window, the content for the detailed screen.
 3. Add the clause to `built.json`, for a new screen also the screen, and run `python3 tools/screen_clauses.py`.
 4. For a new screen, add one file, `tests/shell/screens/<screen>.cpp`; for a new state, add it to the file of its screen. Nothing else
-   changes: not `screens_test.cpp`, not `appearance_test.cpp`, not `CMakeLists.txt`, which finds the files by itself. The file is:
+   changes: not `screens_test.cpp`, `appearance_test.cpp` or `idle_test.cpp`, not `CMakeLists.txt`, which finds the files by itself. The file is:
 
    ```cpp
    #include "screen_states.h"
@@ -135,7 +136,7 @@ A new palette reaches open windows only while the event loop runs. A test that c
 ## How the registrations get into the tests
 
 The files of `tests/shell/screens/` are an object library (`hackcad_screens`, with `screen_check.cpp` and `screen_states.cpp`), and
-the objects themselves are linked into `screens_test` and `appearance_test`. A static library would let the linker drop a file that
+the objects themselves are linked into `screens_test`, `appearance_test` and `idle_test`. A static library would let the linker drop a file that
 nothing refers to, on any system; objects are never dropped. The registry is a static inside a function, so which file registers
 first does not matter, and nothing is read from it before `main()`. CMake lists the folder with `CONFIGURE_DEPENDS`, so a new file is
 found by the next build without a change of any list.
