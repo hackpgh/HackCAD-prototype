@@ -96,6 +96,10 @@ Ghost ghost_of(const Results &results, const PreviewPlan &plan, Measured *before
         return ghost;
     if (it->state == State::check)
         ghost.check = it->check;
+    if (it->solid->mesh) { // a mesh from a file: it is drawn as it is
+        ghost.mesh = it->solid->mesh;
+        return ghost;
+    }
     const auto before = it == body->steps.begin() ? nullptr : std::prev(it)->solid;
     const auto &after = it->solid->shape;
     // Only the volume and the box: the area and the counts of measure() are of no use here.

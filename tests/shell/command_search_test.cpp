@@ -349,8 +349,8 @@ void CommandSearchTest::theKeysOfTheList() {
         app.press(Qt::Key_Down);
     }
     QCOMPARE(app.list()->currentRow(), app.list()->count() - 1);
-    app.press(Qt::Key_PageUp);
-    app.press(Qt::Key_PageUp);
+    for (int i = 0; i < rows; ++i) // more pages than there are, however many tools the word finds
+        app.press(Qt::Key_PageUp);
     QCOMPARE(app.list()->currentRow(), 1);
     app.press(Qt::Key_Up);
     QCOMPARE(app.list()->currentRow(), 1);

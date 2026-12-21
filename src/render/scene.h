@@ -123,6 +123,11 @@ public:
     std::optional<Vec3> surface(const Camera &camera, const Size &size, const Vec2 &at) const;
     /** How far along a ray the first face is, when one is nearer than `limit`. Any thread may ask it of its own copy of the scene. */
     std::optional<double> first_along(const Ray &ray, double limit) const;
+    /**
+     * The point of a body's triangles that is seen nearest to a pixel, at most `reach` pixels away; of two at the same place, the one in
+     * front. Points behind a face count too: it is for bodies that one looks through, and it compares every point.
+     */
+    std::optional<Vec3> nearest_point(std::string_view id, const Camera &camera, const Size &size, const Vec2 &at, double reach = REACH) const;
     /** The bodies that are entirely in a rectangle or, with `crossed`, also those partly in it. */
     std::vector<Item> inside(const Camera &camera, const Size &size, const Rectangle &area, bool crossed) const;
     /** An edge and all that continue it without a corner, in the order of their numbers. */

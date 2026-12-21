@@ -10,7 +10,9 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -27,6 +29,18 @@ Refusal unknown(const std::string &field, const std::string &id);
 
 /** Gives out the next number for a sort of ID, such as `extrude` for `extrude-3`. */
 std::string next_number(Model &model, const std::string &sort);
+
+/** Gives out names for new parts, which no other part has (R-APP-028 C5): one that is taken gets a number. */
+class PartNames {
+  public:
+    explicit PartNames(const Model &model);
+    /** The name without spaces at its ends and on one line, or `Part` for an empty one; with ` 2`, ` 3` and so on when it is taken. */
+    std::string take(const std::string &wanted);
+
+  private:
+    std::set<std::string> taken_;
+    std::map<std::string, std::size_t> last_; ///< The last number that was tried for a name.
+};
 
 /** Puts every argument but `target`, the one that names a part or feature, into the settings. */
 void take_params(json::Object &params, const json::Value &args, std::string_view target);

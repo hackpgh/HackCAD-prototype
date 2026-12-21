@@ -619,11 +619,11 @@ hc_status hc_fetch_mesh(hc_context *context, const char *body, double chord, dou
             *mesh = new OwnedMesh(*found.mesh);
             return HC_OK;
         }
-        const auto made = kernel::tessellate(found.solid->shape, chord, angle);
+        const auto made = eval::triangles_of(*found.solid, chord, angle);
         if (!made)
             return fail(made.failure().error == kernel::Error::bad_input ? HC_BAD_ARGUMENT : HC_NO_SHAPE,
                         made.failure().reason.c_str());
-        *mesh = new OwnedMesh(*made);
+        *mesh = new OwnedMesh(**made);
         return HC_OK;
     });
 }
@@ -646,12 +646,12 @@ hc_status hc_fetch_shape_mesh(const char *shape, double chord, double angle, con
         const auto found = cache.find(*key);
         if (!found.solid)
             return fail(HC_NOT_FOUND, "The shape is no longer kept.");
-        const auto made = kernel::tessellate(found.solid->shape, chord, angle);
+        const auto made = eval::triangles_of(*found.solid, chord, angle);
         if (!made)
             return fail(made.failure().error == kernel::Error::bad_input ? HC_BAD_ARGUMENT : HC_NO_SHAPE, made.failure().reason.c_str());
-        auto kept = std::make_shared<const kernel::Mesh>(*made);
-        cache.keep(mesh_key, {{}, kept, {}});
-        *mesh = new OwnedMesh(*kept);
+        if (!found.solid->mesh)
+            cache.keep(mesh_key, {{}, *made, {}});
+        *mesh = new OwnedMesh(**made);
         return HC_OK;
     });
 }

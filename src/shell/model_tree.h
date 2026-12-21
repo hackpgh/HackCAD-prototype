@@ -16,6 +16,7 @@
 #include <QTabWidget>
 
 class NameField;
+class QIcon;
 class QKeyEvent;
 class QLabel;
 class QMenu;
@@ -35,6 +36,15 @@ public:
     /** Shows how the steps and parts stand after a rebuild. */
     void showMarks(const StepMarks &marks);
 
+    /** What the tree says of a step that is a reference (R-XCH-008 C4, C5). */
+    struct Reference {
+        QString file; ///< The file that it came from.
+        bool isHidden = false;
+        bool operator==(const Reference &) const = default;
+    };
+    /** Marks these steps, by ID, as references: with a padlock, and with moving and hiding in their menus. */
+    void showReferences(const QHash<QString, Reference> &references);
+
     /** Puts a name field over the row of a part, step or sketch, in the list that is shown (R-APP-028 C1). */
     void rename(const QString &id);
     /** The right-click menu of the row of a part, step or sketch (SCR-MODEL-01.E2); the caller owns it. */
@@ -47,6 +57,10 @@ signals:
     void openWanted(const QString &sketch);
     /** Edit in the menu of a step that is not a sketch. */
     void editWanted(const QString &step);
+    /** Move… in the menu of a reference. */
+    void moveWanted(const QString &step);
+    /** Hide or Show in the menu of a reference. */
+    void hideWanted(const QString &step, bool hidden);
     /** Delete in the menu of a step or a sketch. */
     void removeWanted(const QString &step);
     /** A part or something in it was chosen here. */
@@ -64,6 +78,7 @@ private:
     void showParts();
     void showSketches();
     void markRows();
+    void markReference(QTreeWidgetItem &row, const QIcon &lock);
     void showSelection();
     void openRow(const QTreeWidgetItem *row);
     void select(const QTreeWidget &list);
@@ -79,6 +94,7 @@ private:
     QLabel *m_noSketches;
     QString m_open;
     StepMarks m_marks;
+    QHash<QString, Reference> m_references;
     QHash<QString, QTreeWidgetItem *> m_rows;  ///< By the ID of the feature.
     QHash<QString, QTreeWidgetItem *> m_cards; ///< Of the Sketches tab, by the ID of the sketch.
     bool m_showing = false;

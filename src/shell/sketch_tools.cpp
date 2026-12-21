@@ -232,7 +232,17 @@ SketchSight SketchTools::sight() const {
 
 double SketchTools::reach(const Vec2 &at) const { return scaled(REACH) * sight().pixel(at); }
 
+/** The point of a mesh that a place in the view snaps to (R-XCH-008 C6), as Alt does not ask for: where it is over the sketch. */
+std::optional<Vec2> SketchTools::meshPointAt(const QPointF &at) const {
+    if (m_modifiers.testFlag(Qt::AltModifier) || !m_sketch)
+        return {};
+    const auto point = m_viewport.meshPointAt(at);
+    return point ? std::optional(m_sketch->place.from(*point)) : std::nullopt;
+}
+
 std::optional<Vec2> SketchTools::under(const QPointF &at) {
+    if (const auto point = meshPointAt(at))
+        return point;
     auto point = sight().under(at);
     if (!point)
         emit said(tr("The sketch is seen from the side. Turn the view to draw in it"));
@@ -508,7 +518,8 @@ void SketchTools::modifiersAre(Qt::KeyboardModifiers modifiers) {
 void SketchTools::hover(const std::optional<QPointF> &at) {
     if (active().isEmpty() || !m_sketch || !at)
         return;
-    const auto point = sight().under(*at);
+    const auto corner = meshPointAt(*at);
+    const auto point = corner ? corner : sight().under(*at);
     if (!point)
         return;
     if (m_pointer && m_shape.points.size() == 2) { // an arc goes around its centre the way that the pointer went
@@ -517,7 +528,7 @@ void SketchTools::hover(const std::optional<QPointF> &at) {
     }
     m_pointer = point;
     const auto end = m_dragged && m_down ? std::nullopt : endNear(*at);
-    m_near = end ? std::optional(end->place) : std::nullopt;
+    m_near = end ? std::optional(end->place) : corner;
     if (isDrawing())
         m_values.follow(*at);
     refresh();

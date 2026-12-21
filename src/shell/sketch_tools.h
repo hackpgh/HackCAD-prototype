@@ -109,6 +109,7 @@ private:
     SketchShape shape() const;
     double reach(const render::Vec2 &at) const;
     SketchSight sight() const;
+    std::optional<render::Vec2> meshPointAt(const QPointF &at) const;
     std::optional<render::Vec2> under(const QPointF &at);
     std::optional<End> endNear(const QPointF &at) const;
     QJsonObject arguments(const std::vector<render::Vec2> &points) const;
@@ -135,5 +136,5 @@ private:
 
     QJsonArray m_preview;
     std::vector<SketchMark> m_marks;
-    std::optional<render::Vec2> m_near; ///< The end that a press would go on from.
+    std::optional<render::Vec2> m_near; ///< The end that a press would go on from, or the point of a mesh that it takes.
 };

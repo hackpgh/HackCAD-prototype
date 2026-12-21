@@ -4,6 +4,7 @@
  */
 #include "credential_store.h"
 #include "github_sink.h"
+#include "import_reader.h"
 #include "project.h"
 #include "restore_dialog.h"
 #include "settings.h"
@@ -16,7 +17,11 @@
 #include <QApplication>
 #include <QStandardPaths>
 
+#include <string_view>
+
 int main(int argc, char *argv[]) {
+    if (argc == 2 && std::string_view(argv[1]) == IMPORT_ARGUMENT)
+        return serveImport(); // the app started itself to read a file, and shows nothing
     QApplication::setAttribute(Qt::AA_DontCreateNativeWidgetSiblings); // only the 3D view has a window of its own
     QApplication app(argc, argv);
     QApplication::setApplicationName(QString::fromUtf8(hc_app_name())); // also names the folder for its data

@@ -1,11 +1,13 @@
 #include "model_tree.h"
 
 #include "interface_scale.h"
+#include "lock.h"
 #include "name_field.h"
 #include "screen_part.h"
 #include "sketch_command.h"
 
 #include <QEvent>
+#include <QIcon>
 #include <QJsonObject>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -187,6 +189,13 @@ void ModelTree::showMarks(const StepMarks &marks) {
     markRows();
 }
 
+void ModelTree::showReferences(const QHash<QString, Reference> &references) {
+    if (references == m_references)
+        return;
+    m_references = references;
+    markRows();
+}
+
 void ModelTree::changeEvent(QEvent *event) {
     QTabWidget::changeEvent(event);
     if (event->type() == QEvent::PaletteChange && m_tree)
@@ -208,12 +217,32 @@ void ModelTree::markRows() {
         letters.setStrikeOut(isMarked && mark->kind == StepMark::Kind::Suppressed);
         row->setFont(0, letters);
     };
+    const auto lock = m_references.isEmpty() ? QIcon() : lockIcon(*m_tree);
     for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
         auto *part = m_tree->topLevelItem(i);
         show(part);
-        for (int k = 0; k < part->childCount(); ++k)
+        for (int k = 0; k < part->childCount(); ++k) {
             show(part->child(k));
+            markReference(*part->child(k), lock);
+        }
     }
+}
+
+/** Gives the row of a reference a padlock, unless a mark says something more urgent there, and greys it while it is hidden. */
+void ModelTree::markReference(QTreeWidgetItem &row, const QIcon &lock) {
+    const auto id = row.data(0, FEATURE).toString();
+    const auto reference = m_references.constFind(id);
+    if (reference == m_references.constEnd())
+        return;
+    if (reference->isHidden)
+        row.setData(0, Qt::ForegroundRole, m_tree->palette().placeholderText());
+    if (m_marks.contains(id))
+        return;
+    row.setIcon(0, lock);
+    const auto text = reference->isHidden ? tr("Hidden reference from %1").arg(reference->file)
+                                          : tr("Reference from %1: it can be moved and hidden, not changed").arg(reference->file);
+    row.setToolTip(0, text.toHtmlEscaped()); // or a file named "<b>" would be a format
+    row.setData(0, Qt::AccessibleDescriptionRole, text);
 }
 
 void ModelTree::showOpen(const QString &sketch) {
@@ -374,7 +403,13 @@ QMenu *ModelTree::rowMenu(const QString &id) {
     if (type == QLatin1String("sketch"))
         menu->addAction(tr("Edit sketch"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit openWanted(id); }); })
             ->setObjectName(QStringLiteral("editSketch"));
-    else if (!type.isEmpty())
+    else if (const auto reference = m_references.constFind(id); reference != m_references.constEnd()) {
+        const bool hides = !reference->isHidden;
+        menu->addAction(tr("Move…"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { emit moveWanted(id); }); })
+            ->setObjectName(QStringLiteral("move"));
+        menu->addAction(hides ? tr("Hide") : tr("Show"), this, [this, id, hides] { emit hideWanted(id, hides); })
+            ->setObjectName(QStringLiteral("hide"));
+    } else if (!type.isEmpty())
         menu->addAction(tr("Edit"), this, [this, id] { emit editWanted(id); })->setObjectName(QStringLiteral("edit"));
     auto *rename = menu->addAction(tr("Rename"), this, [this, id] { QTimer::singleShot(0, this, [this, id] { this->rename(id); }); });
     rename->setObjectName(QStringLiteral("rename"));

@@ -30,6 +30,9 @@ struct Value {
     const Value *member(std::string_view name) const;
 };
 
+/** Whether the bytes are UTF-8: no stray or missing bytes, no longer form than needed, no halves of pairs. */
+bool is_utf8(std::string_view text);
+
 /** Reads one JSON value; nothing for text that is not JSON in UTF-8, repeats a member name or nests over 64 deep. */
 std::optional<Value> parse(std::string_view text);
 

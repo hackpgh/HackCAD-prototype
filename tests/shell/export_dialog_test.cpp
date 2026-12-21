@@ -3,6 +3,7 @@
 #include "export_dialog.h"
 #include "export_mode.h"
 #include "export_preview.h"
+#include "imported.h"
 #include "model.h"
 #include "printer_profiles.h"
 #include "settings.h"
@@ -14,6 +15,7 @@
 
 #include <QAbstractButton>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -71,7 +73,7 @@ struct Arcade {
         return QDir(folder.path()).filePath(name.isEmpty() ? u"models"_s : u"models/"_s + name);
     }
     QStringList files() const {
-        return QDir(path()).entryList({u"*.stl"_s, u"*.part"_s, u"*.tmp"_s}, QDir::Files | QDir::Hidden, QDir::Name);
+        return QDir(path()).entryList({u"*.stl"_s, u"*.step"_s, u"*.part"_s, u"*.tmp"_s}, QDir::Files | QDir::Hidden, QDir::Name);
     }
     ExportMode &mode() const { return *window->findChild<ExportMode *>(); }
     // Presses the shortcut, does this in the dialog and closes it when it is still there.
@@ -133,6 +135,8 @@ class ExportDialogTest : public QObject {
     void choicesAreRemembered();
     void openEdgesAreShown();
     void nothingToExport();
+    void stepFiles();
+    void threadsAndReferencesOfAStepFile();
 };
 
 // R-XCH-003 TC-1: one file per body beside the project, with equal names numbered and "/" replaced.
@@ -223,7 +227,7 @@ void ExportDialogTest::previewFollowsTheChoices() {
     QVERIFY(at.withDialog([&](ExportDialog &dialog) {
         QVERIFY(triangles(dialog));
         QVERIFY(button(dialog, u"format-stl"_s).isChecked());
-        for (const auto &later : {u"format-3mf"_s, u"format-step"_s, u"saveAndOpen"_s}) {
+        for (const auto &later : {u"format-3mf"_s, u"saveAndOpen"_s}) {
             QVERIFY(!button(dialog, later).isEnabled());
             QCOMPARE(button(dialog, later).toolTip(), u"Comes in a later version"_s);
         }
@@ -433,6 +437,65 @@ void ExportDialogTest::nothingToExport() {
         QCOMPARE(textOf(dialog, u"nothingToExport"_s), u"There's nothing to export yet. Reference parts are left out"_s);
         QVERIFY(!button(dialog, u"exportFiles"_s).isEnabled());
         QVERIFY(!button(dialog, u"changeBodies"_s).isEnabled());
+    }));
+}
+
+// R-XCH-007 C1, C2: a STEP file is AP242 unless AP214 is chosen, has all bodies in one file at first, and is exact and in millimetres.
+void ExportDialogTest::stepFiles() {
+    const Arcade at({"Front", "Back"});
+    QVERIFY(at.withDialog([&](ExportDialog &dialog) {
+        QVERIFY(triangles(dialog));
+        QVERIFY(!in(dialog, u"stepForm"_s).isVisible());
+        press(dialog, u"inches"_s);
+        press(dialog, u"format-step"_s);
+        QCOMPARE(namesIn(dialog), QStringList{u"pocket-arcade.step"_s});
+        QCOMPARE(textOf(dialog, u"exportCount"_s), u"12 faces · exact, in millimetres"_s);
+        QVERIFY(in(dialog, u"stepForm"_s).isVisible());
+        for (const auto &rests : {u"quality-normal"_s, u"millimetres"_s, u"inches"_s}) {
+            QVERIFY(!button(dialog, rests).isEnabled());
+            QVERIFY(!button(dialog, rests).toolTip().isEmpty());
+        }
+        QVERIFY(button(dialog, u"millimetres"_s).isChecked());
+        QVERIFY(exported(dialog));
+        QVERIFY(contentsOf(at.path(u"pocket-arcade.step"_s)).contains("AP242"));
+        press(dialog, u"DLG-EXPORT-01.E4"_s);
+        in<QComboBox>(dialog, u"stepForm"_s).setCurrentIndex(1);
+        QCOMPARE(namesIn(dialog), (QStringList{u"pocket-arcade-Front.step"_s, u"pocket-arcade-Back.step"_s}));
+        auto &first = in<QLineEdit>(dialog, u"file-0"_s);
+        first.setFocus();
+        first.selectAll();
+        QTest::keyClicks(&first, u"lid.step"_s);
+        QVERIFY(exported(dialog));
+        QVERIFY(contentsOf(at.path(u"lid.step"_s)).contains("AUTOMOTIVE_DESIGN"));
+        press(dialog, u"format-stl"_s); // what was chosen for it is still so
+        QVERIFY(button(dialog, u"inches"_s).isChecked());
+        QVERIFY(button(dialog, u"quality-normal"_s).isEnabled());
+        QCOMPARE(namesIn(dialog), (QStringList{u"lid.stl"_s, u"pocket-arcade-Back.stl"_s}));
+    }));
+    QVERIFY(at.withDialog([&](ExportDialog &dialog) { // I3
+        QVERIFY(button(dialog, u"format-step"_s).isChecked());
+        QCOMPARE(in<QComboBox>(dialog, u"stepForm"_s).currentText(), u"AP214"_s);
+        QVERIFY(in(dialog, u"stepForm"_s).isVisible());
+    }));
+}
+
+// R-XCH-007 C4, C5: threads that are only shown are plain holes in the file, and references are not in it; both are said.
+void ExportDialogTest::threadsAndReferencesOfAStepFile() {
+    Arcade at({"Plate"});
+    const QByteArray top = R"({"feature":"extrude-1","path":"extrude-1/region(line-1,line-2,line-3,line-4)/end"})";
+    QVERIFY(runCommand(at.project, "add_hole",
+                       R"({"part":"part-1","kind":"tapped","size":"M5","through":true,"positions":[{"x":10,"y":10}],"face":)" + top + "}"));
+    QVERIFY(putFile(at.path(u"bracket.stl"_s), cubeStl(20)));
+    QVERIFY(bringIn(at.project, at.path(u"bracket.stl"_s), true));
+    QVERIFY(at.project.waitForRebuild());
+    QVERIFY(at.withDialog([&](ExportDialog &dialog) {
+        QVERIFY(triangles(dialog));
+        QVERIFY(textOf(dialog, u"plainThreads"_s).isEmpty());
+        QCOMPARE(namesIn(dialog), QStringList{u"pocket-arcade-Plate.stl"_s});
+        QCOMPARE(textOf(dialog, u"referencesLeftOut"_s), u"Reference parts are left out"_s);
+        press(dialog, u"format-step"_s);
+        QCOMPARE(textOf(dialog, u"plainThreads"_s), u"1 thread is a plain hole in the file"_s);
+        QCOMPARE(textOf(dialog, u"exportCount"_s), u"7 faces · exact, in millimetres"_s);
     }));
 }
 

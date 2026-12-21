@@ -225,6 +225,7 @@ hc_status hc_get_project(hc_context *context, const hc_profiles *profiles, hc_pr
  * - `rebuild`: how each step of the model on the screen stands: built, failed and why, or waiting for one that failed.
  * - `step_shapes`: the shape of a part after each of its steps, also those after the rollback bar, with the faces each step made
  *   or changed, for the pictures of the timeline. It builds what is not built yet: read it with hc_query_apart().
+ * - `imports`: the bodies that came from files, and which of them are references.
  * - `export`: the bodies that can be exported, and how exact the qualities `draft`, `normal` and `fine` are.
  * - `measure`: the size of a picked face, edge or corner, and for two picks the distance, the nearest points, the distance
  *   between centres or axes and the angle, worked out on the exact shapes.
@@ -453,7 +454,7 @@ hc_status hc_show_area(hc_context *context, double area, const char **text);
 /** Frees a mesh; null does nothing. */
 void hc_free_mesh(const hc_mesh *mesh);
 
-/** Bodies to write as STL files (R-XCH-001 to R-XCH-003): their shapes as they were when it was taken, and then their triangles. */
+/** Bodies to write as STL files (R-XCH-001 to R-XCH-003) or STEP files (R-XCH-007): their shapes as they were when it was taken, and then their triangles. */
 typedef struct hc_export hc_export;
 
 /**
@@ -478,7 +479,7 @@ hc_status hc_export_mesh(const hc_export *taken, const char *body, const hc_mesh
 
 /**
  * Tells the files that hc_write_export() would write, with their sizes and whether the folder has one of that name; writes nothing. Bodies
- * that do not close are in none.
+ * whose triangles do not close are in no STL file.
  * @param options JSON as `export_options`
  * @param files receives JSON as `export_files`. It belongs to the export until the next call
  */
@@ -489,7 +490,8 @@ typedef int (*hc_export_progress)(void *user, size_t file, double done);
 
 /**
  * Writes the files, all or none: after an error or a stop the folder is as it was. HC_BAD_FILE with the reason when a file cannot be
- * written, or is there already and `existing` is `ask`; HC_STOPPED when `progress` said so.
+ * written, or is there already and `existing` is `ask`; HC_NO_SHAPE when the kernel cannot make a STEP file of the bodies; HC_STOPPED when
+ * `progress` said so.
  * @param options as for hc_plan_export()
  * @param files receives what was written, as hc_plan_export() gives it
  */
@@ -497,6 +499,50 @@ hc_status hc_write_export(hc_export *taken, const char *options, hc_export_progr
 
 /** Frees an export; null does nothing. */
 void hc_free_export(hc_export *taken);
+
+/** What was read from a STEP, STL, OBJ or 3MF file (R-XCH-006, R-XCH-008), before it is brought into a project. */
+typedef struct hc_import hc_import;
+
+/** Told how much is read, from 0 to 1. Not 0 stops the reading. */
+typedef int (*hc_import_progress)(void *user, double done);
+
+/**
+ * Reads a file; on the calling thread, without a context, changing nothing. The ending of its name says what it is.
+ *
+ * A damaged STEP file can end the process: the kernel does not check all that it reads. An application calls this in a process of its
+ * own, hands the result over with hc_pack_import() and hc_open_import(), and ends that process to stop it at once.
+ * @param path in UTF-8
+ * @param progress may be null
+ * @param import receives what was read, or null when the call fails: HC_BAD_FILE with the reason, or HC_STOPPED when `progress` said so.
+ * Free it with hc_free_import()
+ */
+hc_status hc_read_import(const char *path, hc_import_progress progress, void *user, hc_import **import);
+
+/** Gives an import as a text for hc_open_import(). It belongs to the import until the next call. */
+hc_status hc_pack_import(hc_import *import, const char **text);
+
+/** Makes an import from the text of hc_pack_import(). Free it with hc_free_import(). */
+hc_status hc_open_import(const char *text, hc_import **import);
+
+/** Tells what the file has: JSON as `import_report` in hc_schema.json. It belongs to the import until the next call. */
+hc_status hc_report_import(hc_import *import, const char **report);
+
+/**
+ * Gives the triangles of all that the file has, to draw them. Free the mesh with hc_free_mesh().
+ * @param scale how many mm the number 1 of a mesh file is: `unit` of the report when it has one, otherwise what the member says
+ */
+hc_status hc_import_mesh(const hc_import *import, double scale, const hc_mesh **mesh);
+
+/**
+ * Gives the arguments of the command `import`, which brings the file in.
+ * @param as_reference not 0 for a reference, which a mesh always is
+ * @param scale as for hc_import_mesh()
+ * @param args receives JSON. It belongs to the import until the next call
+ */
+hc_status hc_import_command(hc_import *import, int as_reference, double scale, const char **args);
+
+/** Frees an import; null does nothing. */
+void hc_free_import(hc_import *import);
 
 #ifdef __cplusplus
 }

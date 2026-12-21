@@ -206,29 +206,6 @@ class Reader {
     std::size_t at_ = 0;
 };
 
-/** Whether the bytes are UTF-8: no stray or missing bytes, no longer form than needed, no halves of pairs. */
-bool is_utf8(std::string_view text) {
-    for (std::size_t i = 0; i < text.size();) {
-        const std::uint32_t first = static_cast<unsigned char>(text[i++]);
-        if (first < 0x80)
-            continue;
-        const int extra = first >= 0xC2 && first < 0xE0 ? 1 : first >= 0xE0 && first < 0xF0 ? 2 : first >= 0xF0 ? 3 : 0;
-        if (extra == 0 || first > 0xF4)
-            return false;
-        std::uint32_t code = first & (0x3Fu >> extra);
-        for (int n = 0; n < extra; ++n, ++i) {
-            const std::uint32_t next = i < text.size() ? static_cast<unsigned char>(text[i]) : 0;
-            if ((next & 0xC0) != 0x80)
-                return false;
-            code = code << 6 | (next & 0x3F);
-        }
-        if ((extra == 2 && code < 0x800) || (extra == 3 && code < 0x10000) || code > 0x10FFFF ||
-            (code >= 0xD800 && code < 0xE000))
-            return false;
-    }
-    return true;
-}
-
 /** Adds each kind of value to a text. */
 class Writer {
   public:
@@ -323,6 +300,28 @@ const Value *Value::member(std::string_view name) const {
     const auto *object = as<Object>();
     const auto found = object ? object->find(name) : Object::const_iterator();
     return object && found != object->end() ? &found->second : nullptr;
+}
+
+bool is_utf8(std::string_view text) {
+    for (std::size_t i = 0; i < text.size();) {
+        const std::uint32_t first = static_cast<unsigned char>(text[i++]);
+        if (first < 0x80)
+            continue;
+        const int extra = first >= 0xC2 && first < 0xE0 ? 1 : first >= 0xE0 && first < 0xF0 ? 2 : first >= 0xF0 ? 3 : 0;
+        if (extra == 0 || first > 0xF4)
+            return false;
+        std::uint32_t code = first & (0x3Fu >> extra);
+        for (int n = 0; n < extra; ++n, ++i) {
+            const std::uint32_t next = i < text.size() ? static_cast<unsigned char>(text[i]) : 0;
+            if ((next & 0xC0) != 0x80)
+                return false;
+            code = code << 6 | (next & 0x3F);
+        }
+        if ((extra == 2 && code < 0x800) || (extra == 3 && code < 0x10000) || code > 0x10FFFF ||
+            (code >= 0xD800 && code < 0xE000))
+            return false;
+    }
+    return true;
 }
 
 std::optional<Value> parse(std::string_view text) {

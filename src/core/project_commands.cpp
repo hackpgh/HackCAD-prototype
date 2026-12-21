@@ -28,14 +28,15 @@ std::string trimmed(const std::string &name) {
     return name.substr(first, name.find_last_not_of(spaces) - first + 1);
 }
 
-/** Whether two names are the same once their ends are trimmed, ignoring the case of ASCII letters (R-APP-028 C5). */
-bool sameName(const std::string &a, const std::string &b) {
-    const auto left = trimmed(a);
-    const auto right = trimmed(b);
-    const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
-    return left.size() == right.size() &&
-           std::equal(left.begin(), left.end(), right.begin(), [&](char x, char y) { return lower(x) == lower(y); });
+/** A name as it is compared with others: its ends trimmed and its ASCII letters small (R-APP-028 C5). */
+std::string compared(const std::string &name) {
+    auto result = trimmed(name);
+    std::transform(result.begin(), result.end(), result.begin(), [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; });
+    return result;
 }
+
+/** Whether two names are the same (R-APP-028 C5). */
+bool sameName(const std::string &a, const std::string &b) { return compared(a) == compared(b); }
 
 /** Why a part or feature may not have a name: it is empty, or another of `others` has it; none when it may. */
 template <typename Named>
@@ -170,6 +171,25 @@ void take_params(json::Object &params, const json::Value &args, std::string_view
     for (const auto &[name, value] : *args.as<json::Object>())
         if (name != target)
             params[name] = value;
+}
+
+PartNames::PartNames(const Model &model) {
+    for (const auto &part : model.parts)
+        taken_.insert(compared(part->name));
+}
+
+std::string PartNames::take(const std::string &wanted) {
+    auto name = wanted;
+    std::replace_if(name.begin(), name.end(), [](char c) { return static_cast<unsigned char>(c) < ' ' || c == 0x7f; }, ' ');
+    name = trimmed(name);
+    if (name.empty())
+        name = "Part";
+    auto result = name;
+    for (auto &last = last_[compared(name)]; !taken_.insert(compared(result)).second;) {
+        last = last < 2 ? 2 : last + 1;
+        result = name + " " + std::to_string(last);
+    }
+    return result;
 }
 
 } // namespace core::project_commands

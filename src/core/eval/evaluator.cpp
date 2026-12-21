@@ -257,8 +257,8 @@ class Run {
         bool probed = false;
         auto result = run(type->second, inputs, &probed);
         if (!result) {
-            // The same inputs fail again, except when there was no memory.
-            if (keep && !probed && result.failure().error != kernel::Error::out_of_memory)
+            // The same inputs fail again, except when there was no memory, or when a kept shape is not what its hash says.
+            if (keep && !probed && !step.data && result.failure().error != kernel::Error::out_of_memory)
                 how_.cache.keep(key, {{}, {}, std::make_shared<const kernel::Failure>(result.failure())});
             return result.failure();
         }
@@ -270,15 +270,15 @@ class Run {
 
     /** The triangles of a body for the screen. */
     kernel::Result<std::shared_ptr<const kernel::Mesh>> mesh_of(const Solid &solid, const Key &of) {
+        if (solid.mesh)
+            return solid.mesh;
         const auto key = Hasher().add("mesh").add(of).add(SCREEN_CHORD).add(SCREEN_ANGLE).key();
         if (const auto known = how_.cache.find(key); known.mesh)
             return known.mesh;
         ++results_.meshed;
-        const auto made = kernel::tessellate(solid.shape, SCREEN_CHORD, SCREEN_ANGLE);
-        if (!made)
-            return made.failure();
-        auto mesh = std::make_shared<const kernel::Mesh>(*made);
-        how_.cache.keep(key, {{}, mesh, {}});
+        auto mesh = triangles_of(solid, SCREEN_CHORD, SCREEN_ANGLE);
+        if (mesh)
+            how_.cache.keep(key, {{}, *mesh, {}});
         return mesh;
     }
 
@@ -383,6 +383,15 @@ class Run {
 };
 
 } // namespace
+
+kernel::Result<std::shared_ptr<const kernel::Mesh>> triangles_of(const Solid &solid, double chord, double angle) {
+    if (solid.mesh)
+        return solid.mesh;
+    auto made = kernel::tessellate(solid.shape, chord, angle);
+    if (!made)
+        return made.failure();
+    return std::make_shared<const kernel::Mesh>(std::move(*made));
+}
 
 const char *name(State state) {
     switch (state) {

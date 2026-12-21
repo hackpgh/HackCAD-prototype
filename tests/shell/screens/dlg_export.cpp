@@ -21,7 +21,7 @@ namespace {
 using Qt::StringLiterals::operator""_s;
 
 const QString NOTHING = u"nothing to export"_s, LIST = u"bodies listed"_s, LARGE = u"larger than the bed"_s, OPEN = u"not closed"_s,
-              WORKING = u"working"_s, REFUSED = u"cannot save"_s, SAVED = u"saved"_s;
+              WORKING = u"working"_s, REFUSED = u"cannot save"_s, SAVED = u"saved"_s, STEP = u"STEP file"_s;
 
 // Work that touches no file, for the picture to be the same everywhere.
 ExportDialog::Work workFor(const QString &state) {
@@ -86,6 +86,8 @@ void openState(Opened &opened, const QString &state) {
         return;
     if (state == LIST)
         dialog->findChild<QAbstractButton *>(u"changeBodies"_s)->click();
+    if (state == STEP)
+        dialog->findChild<QAbstractButton *>(u"format-step"_s)->click();
     if (state == WORKING || state == REFUSED || state == SAVED)
         dialog->findChild<QAbstractButton *>(u"exportFiles"_s)->click();
     if ((state == REFUSED && !wait(u"cannotSave"_s, {})) || (state == SAVED && !wait(u"exportSaved"_s, {})))
@@ -96,7 +98,7 @@ void openState(Opened &opened, const QString &state) {
 const ScreenRegistration registration([] {
     ScreenSetup screen;
     screen.id = u"DLG-EXPORT-01"_s;
-    screen.states = QStringList{NOTHING, LIST, LARGE, OPEN, WORKING, REFUSED, SAVED};
+    screen.states = QStringList{NOTHING, LIST, LARGE, OPEN, WORKING, REFUSED, SAVED, STEP};
     screen.pictureStates = screen.states;
     screen.open = openState;
     return screen;

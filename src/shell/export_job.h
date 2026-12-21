@@ -1,6 +1,6 @@
 /**
  * @file
- * The work of an export beside the window: the triangles of the bodies, and the files (R-XCH-001 to R-XCH-003).
+ * The work of an export beside the window: the triangles of the bodies, and the files (R-XCH-001 to R-XCH-003, R-XCH-007).
  */
 #pragma once
 
@@ -46,6 +46,7 @@ struct ExportOptions {
     enum class Existing { Ask, Replace, KeepBoth };
 
     QString project; ///< The names of the files begin with it.
+    QString format; ///< `stl`, or a STEP file as `ap242` or `ap214`.
     QString folder;
     bool onePerBody = true;
     bool inInches = false;
@@ -57,7 +58,8 @@ struct ExportOptions {
 struct ExportFile {
     QString name;
     QStringList bodies;
-    qint64 triangles = 0, size = 0;
+    qint64 triangles = 0, size = 0; ///< Of a file of triangles.
+    qint64 faces = 0, plainThreads = 0; ///< Of a STEP file; the threads are only shown, and plain holes in it.
     bool exists = false; ///< The folder has one with this name.
 };
 

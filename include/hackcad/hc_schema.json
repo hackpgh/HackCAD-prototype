@@ -66,7 +66,9 @@
         { "$ref": "#/$defs/command:edit_split" },
         { "$ref": "#/$defs/command:edit_sweep" },
         { "$ref": "#/$defs/command:hide_rules" },
+        { "$ref": "#/$defs/command:import" },
         { "$ref": "#/$defs/command:lock_position" },
+        { "$ref": "#/$defs/command:move_reference" },
         { "$ref": "#/$defs/command:move_parameter" },
         { "$ref": "#/$defs/command:move_steps" },
         { "$ref": "#/$defs/command:paste_parameters" },
@@ -121,6 +123,38 @@
           "required": ["name"],
           "additionalProperties": false,
           "properties": { "name": { "$ref": "#/$defs/name" } }
+        }
+      }
+    },
+    "command:import": {
+      "description": "Brings in what a file has (R-XCH-006, R-XCH-008): each of its parts, with a step `import` for each of its bodies. hc_import_command() writes it. The parts are part-1, part-2 and so on, the steps import-1, import-2 and so on. A mesh is always a reference.",
+      "properties": {
+        "type": { "const": "import" },
+        "args": {
+          "type": "object",
+          "required": ["file", "as", "parts", "shapes"],
+          "additionalProperties": false,
+          "properties": {
+            "file": { "description": "The name of the file, for people: without its folders.", "$ref": "#/$defs/name" },
+            "as": { "$ref": "#/$defs/import_as" },
+            "parts": { "$ref": "#/$defs/import_parts" },
+            "shapes": { "description": "The shapes of the bodies as text, by their SHA-256.", "$ref": "#/$defs/geometry" }
+          }
+        }
+      }
+    },
+    "command:move_reference": {
+      "description": "Puts a reference at another place (R-XCH-008 C5). `feature` is its step `import`.",
+      "properties": {
+        "type": { "const": "move_reference" },
+        "args": {
+          "type": "object",
+          "required": ["feature", "at"],
+          "additionalProperties": false,
+          "properties": {
+            "feature": { "$ref": "#/$defs/id" },
+            "at": { "description": "Where it is: the nine numbers of a turn, by rows, and the three of a shift in mm.", "$ref": "#/$defs/import_place" }
+          }
         }
       }
     },
@@ -2017,7 +2051,59 @@
         },
         "parameters": { "description": "In the order in which people see them. Missing when there are none.", "type": "array", "items": { "$ref": "#/$defs/parameter" } },
         "printer": { "description": "The printer that was chosen. Missing when there is none.", "$ref": "#/$defs/source" },
-        "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" }
+        "machine": { "description": "The machine that the parts of a machining project are made on; its gaps size their fits (R-FEAT-023 C6). Missing when there is none.", "$ref": "#/$defs/source" },
+        "geometry": { "description": "The shapes that came from files (R-XCH-006 C4), for the steps `import`. Missing when there are none.", "$ref": "#/$defs/geometry" }
+      }
+    },
+    "geometry": { "description": "Shapes as text, by the SHA-256 of the text.", "type": "object", "additionalProperties": { "type": "string" } },
+    "import_hash": { "type": "string", "minLength": 1 },
+    "import_as": { "description": "`part`: it can be changed. `reference`: it is looked at, measured and moved, but not changed or exported.", "enum": ["part", "reference"] },
+    "import_scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000000 },
+    "import_colour": { "description": "Such as #1f6fd6.", "type": "string", "minLength": 7 },
+    "import_place": { "type": "array", "items": { "type": "number" } },
+    "import_parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "bodies"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "description": "As the file calls it. A name that a part has already gets a number.", "type": "string" },
+          "bodies": { "type": "array", "items": { "$ref": "#/$defs/import_body" } }
+        }
+      }
+    },
+    "import_body": {
+      "description": "One body of a file at its place.",
+      "type": "object",
+      "required": ["kind", "data", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "description": "`solid` closes, `surface` does not, `mesh` has triangles only.", "enum": ["solid", "surface", "mesh"] },
+        "data": { "description": "The SHA-256 of its shape, which `shapes` has.", "$ref": "#/$defs/import_hash" },
+        "name": { "description": "As the file calls this place of the part, such as `Left`. Missing when it has no name of its own.", "$ref": "#/$defs/name" },
+        "colour": { "description": "As the file has it. Missing when it gives none.", "$ref": "#/$defs/import_colour" },
+        "scale": { "description": "How many mm the number 1 of a mesh is. Missing for 1.", "$ref": "#/$defs/import_scale" },
+        "at": { "description": "Where it is: the nine numbers of a turn, by rows, and the three of a shift in mm.", "$ref": "#/$defs/import_place" }
+      }
+    },
+    "feature:import": {
+      "properties": {
+        "type": { "const": "import" },
+        "params": {
+          "type": "object",
+          "required": ["file", "as", "kind", "data", "at"],
+          "properties": {
+            "file": { "description": "The name of the file it came from.", "$ref": "#/$defs/name" },
+            "as": { "$ref": "#/$defs/import_as" },
+            "kind": { "description": "`solid` closes, `surface` does not, `mesh` has triangles only.", "enum": ["solid", "surface", "mesh"] },
+            "data": { "description": "The SHA-256 of its shape, which `geometry` has.", "$ref": "#/$defs/import_hash" },
+            "name": { "description": "As the file calls this place of the part, such as `Left`. Missing when it has no name of its own.", "$ref": "#/$defs/name" },
+            "colour": { "description": "As the file has it. Missing when it gives none.", "$ref": "#/$defs/import_colour" },
+            "scale": { "description": "How many mm the number 1 of a mesh is. Missing for 1.", "$ref": "#/$defs/import_scale" },
+            "at": { "description": "Where it is: the nine numbers of a turn, by rows, and the three of a shift in mm.", "$ref": "#/$defs/import_place" }
+          }
+        }
       }
     },
     "feature": {
@@ -2949,6 +3035,68 @@
         }
       }
     },
+    "query:imports": { "description": "The arguments of the view `imports` of hc_query(): none.", "$ref": "#/$defs/no_arguments" },
+    "view:imports": {
+      "description": "What hc_query() gives for `imports`: each body that came from a file.",
+      "type": "object",
+      "required": ["bodies"],
+      "additionalProperties": false,
+      "properties": {
+        "bodies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "part", "file", "reference", "mesh", "at"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "description": "Also that of its step `import`.", "$ref": "#/$defs/id" },
+              "part": { "$ref": "#/$defs/id" },
+              "file": { "$ref": "#/$defs/name" },
+              "reference": { "type": "boolean" },
+              "mesh": { "description": "Whether it has triangles and no exact faces.", "type": "boolean" },
+              "colour": { "$ref": "#/$defs/import_colour" },
+              "at": { "$ref": "#/$defs/import_place" }
+            }
+          }
+        }
+      }
+    },
+    "import_file": {
+      "description": "The text of hc_pack_import(): the parts and shapes as the command `import` takes them, and the triangles of a STEP file to draw.",
+      "type": "object",
+      "required": ["file", "format", "parts", "shapes", "size", "faces", "failed", "triangles"],
+      "additionalProperties": false,
+      "properties": {
+        "parts": { "$ref": "#/$defs/import_parts" },
+        "shapes": { "$ref": "#/$defs/geometry" },
+        "preview": { "type": "string" },
+        "file": { "description": "The name of the file, without its folders.", "$ref": "#/$defs/name" },
+        "format": { "enum": ["step", "stl", "obj", "3mf"] },
+        "size": { "description": "Of the box round everything: in mm for a STEP file, otherwise in the numbers of the file.", "type": "object", "required": ["x", "y", "z"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } } },
+        "unit": { "description": "How many mm the number 1 of `size` is. Missing when the file does not say.", "$ref": "#/$defs/import_scale" },
+        "faces": { "description": "The faces that a STEP file describes.", "type": "integer", "minimum": 0 },
+        "failed": { "description": "Those of them that could not be read.", "type": "integer", "minimum": 0 },
+        "triangles": { "description": "Of a mesh; 0 for a STEP file.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "import_report": {
+      "description": "What hc_report_import() gives.",
+      "type": "object",
+      "required": ["file", "format", "parts", "bodies", "surfaces", "size", "faces", "failed", "triangles"],
+      "additionalProperties": false,
+      "properties": {
+        "parts": { "description": "The different parts.", "type": "integer", "minimum": 0 },
+        "bodies": { "description": "Each at its place.", "type": "integer", "minimum": 0 },
+        "surfaces": { "description": "Those of the bodies that do not enclose a volume.", "type": "integer", "minimum": 0 },
+        "file": { "description": "The name of the file, without its folders.", "$ref": "#/$defs/name" },
+        "format": { "enum": ["step", "stl", "obj", "3mf"] },
+        "size": { "description": "Of the box round everything: in mm for a STEP file, otherwise in the numbers of the file.", "type": "object", "required": ["x", "y", "z"], "additionalProperties": false, "properties": { "x": { "type": "number" }, "y": { "type": "number" }, "z": { "type": "number" } } },
+        "unit": { "description": "How many mm the number 1 of `size` is. Missing when the file does not say.", "$ref": "#/$defs/import_scale" },
+        "faces": { "description": "The faces that a STEP file describes.", "type": "integer", "minimum": 0 },
+        "failed": { "description": "Those of them that could not be read.", "type": "integer", "minimum": 0 },
+        "triangles": { "description": "Of a mesh; 0 for a STEP file.", "type": "integer", "minimum": 0 }
+      }
+    },
     "export_quality": { "enum": ["draft", "normal", "fine"] },
     "export_request": {
       "description": "What hc_take_export() takes.",
@@ -2981,12 +3129,13 @@
       }
     },
     "export_options": {
-      "description": "What hc_plan_export() and hc_write_export() take. The files are `<project>-<body>.stl`, or `<project>.stl` with all bodies in one; `names` are others instead, one for each file, with or without a character that a file name cannot hold but without `.stl`. `existing` is what happens to files with the same names.",
+      "description": "What hc_plan_export() and hc_write_export() take. `format` is `stl` when not given, or a STEP file in the form `ap242` or `ap214` (R-XCH-007), which has exact shapes in millimetres whatever `units` and `encoding` say. The files are `<project>-<body>.stl`, or `<project>.stl` with all bodies in one, and `.step` for STEP; `names` are others instead, one for each file, with or without a character that a file name cannot hold but without the ending. `existing` is what happens to files with the same names.",
       "type": "object",
       "required": ["project", "folder", "onePerBody", "units", "encoding", "existing"],
       "additionalProperties": false,
       "properties": {
         "project": { "type": "string" },
+        "format": { "enum": ["stl", "ap242", "ap214"] },
         "folder": { "type": "string", "minLength": 1 },
         "onePerBody": { "type": "boolean" },
         "units": { "enum": ["mm", "in"] },
@@ -2996,7 +3145,7 @@
       }
     },
     "export_files": {
-      "description": "What hc_plan_export() and hc_write_export() give: each file with the bodies in it, its triangles and its size in bytes. `exists` tells that the folder had one with this name.",
+      "description": "What hc_plan_export() and hc_write_export() give: each file with the bodies in it. One of triangles has their number and its size in bytes; a STEP file has the number of its faces, and how many threads are plain holes in it because they are only shown (R-XCH-007 C5). `exists` tells that the folder had one with this name.",
       "type": "object",
       "required": ["files"],
       "additionalProperties": false,
@@ -3005,9 +3154,9 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["name", "bodies", "triangles", "size", "exists"],
+            "required": ["name", "bodies", "exists"],
             "additionalProperties": false,
-            "properties": { "name": { "$ref": "#/$defs/name" }, "bodies": { "$ref": "#/$defs/ids" }, "triangles": { "type": "number" }, "size": { "type": "number" }, "exists": { "type": "boolean" } }
+            "properties": { "name": { "$ref": "#/$defs/name" }, "bodies": { "$ref": "#/$defs/ids" }, "triangles": { "type": "number" }, "size": { "type": "number" }, "faces": { "type": "number" }, "plainThreads": { "type": "number" }, "exists": { "type": "boolean" } }
           }
         }
       }

@@ -158,7 +158,7 @@ bool EdgesMode::click(const QPointF &at) {
         else
             pick(hit.body, hit.number);
         show();
-    });
+    }, [this](const QString &why) { refuse(why); });
 }
 
 /** The edge whose badge is under a point, other than `besides`; 0 when there is none. */

@@ -16,6 +16,11 @@ namespace {
 /** About how much memory a result takes. */
 std::size_t bytes_of(const Kept &result) {
     std::size_t bytes = 512; // the entry, its key and its place
+    const auto add_mesh = [&bytes](const kernel::Mesh &mesh) {
+        bytes += mesh.points.capacity() * sizeof(kernel::MeshPoint) + mesh.triangles.capacity() * sizeof(kernel::Triangle);
+        for (const auto &line : mesh.edges)
+            bytes += sizeof line + line.points.capacity() * sizeof(kernel::Vec3);
+    };
     if (result.solid) {
         bytes += kernel::bytes_of(result.solid->shape);
         for (const auto &face : result.solid->faces) {
@@ -23,13 +28,11 @@ std::size_t bytes_of(const Kept &result) {
             for (const auto &name : face)
                 bytes += sizeof name + name.capacity();
         }
+        if (result.solid->mesh)
+            add_mesh(*result.solid->mesh);
     }
-    if (result.mesh) {
-        bytes += result.mesh->points.capacity() * sizeof(kernel::MeshPoint) +
-                 result.mesh->triangles.capacity() * sizeof(kernel::Triangle);
-        for (const auto &line : result.mesh->edges)
-            bytes += sizeof line + line.points.capacity() * sizeof(kernel::Vec3);
-    }
+    if (result.mesh)
+        add_mesh(*result.mesh);
     if (result.failure)
         bytes += result.failure->reason.capacity();
     return bytes;

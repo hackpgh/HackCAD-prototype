@@ -86,6 +86,9 @@ struct Results {
 /** How far the triangles for the screen may be from the surface, and the largest angle between two of them. */
 inline constexpr double SCREEN_CHORD = 0.05, SCREEN_ANGLE = 12;
 
+/** The triangles of a solid; those of a reference that has only triangles are as they are, whatever is asked for. */
+kernel::Result<std::shared_ptr<const kernel::Mesh>> triangles_of(const Solid &solid, double chord, double angle);
+
 /** With what, and for whom, a plan is computed. */
 struct How {
     Cache &cache;

@@ -1,8 +1,9 @@
 #include "export_dialog.h"
 
 #include "cards.h"
-#include "choice_button.h"
+#include "export_choices.h"
 #include "export_preview.h"
+#include "form_rows.h"
 #include "interface_scale.h"
 #include "printer_profiles.h"
 #include "project.h"
@@ -15,7 +16,6 @@
 
 #include <QAccessible>
 #include <QAccessibleAnnouncementEvent>
-#include <QButtonGroup>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDesktopServices>
@@ -33,7 +33,7 @@
 #include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
-#include <QRadioButton>
+#include <QSet>
 #include <QUrl>
 #include <QVBoxLayout>
 
@@ -46,7 +46,6 @@
 
 namespace {
 
-const QString STL = QStringLiteral("stl");
 constexpr int LOOK_EVERY = 50;  ///< Milliseconds between two looks at the progress.
 constexpr int WHOLE_FILE = 100; ///< The progress of a file that is written.
 constexpr qsizetype NOTES = 4;  ///< So many bodies have a line of their own for one reason.
@@ -84,24 +83,6 @@ QHash<QString, QString> tooLarge(const Project &project) {
     return found;
 }
 
-/** Adds a row with its word, which belongs to a part and stands beside the first line of it: `top` is that when it has several. */
-void addRow(QGridLayout &form, const QString &word, QWidget &part, QLayout *row, const QWidget *top = nullptr) {
-    const int line = form.rowCount();
-    auto *label = new QLabel(word);
-    label->setBuddy(&part);
-    if (top)
-        whenScaled(*label, [label, top] { label->setMinimumHeight(top->sizeHint().height()); });
-    form.addWidget(label, line, 0, Qt::AlignRight | (top ? Qt::AlignTop : Qt::AlignVCenter));
-    form.addLayout(row, line, 1);
-}
-
-QHBoxLayout *newRow() {
-    auto *row = new QHBoxLayout;
-    row->setContentsMargins(0, 0, 0, 0);
-    setScaledSpacing(*row, 8);
-    return row;
-}
-
 } // namespace
 
 ExportDialog::Work ExportDialog::systemWork() {
@@ -114,7 +95,7 @@ ExportDialog::Work ExportDialog::systemWork() {
 ExportDialog::ExportDialog(Project &project, Settings &settings, const QList<Choice> &bodies, bool isEverything, Work work, QWidget *parent)
     : QDialog(parent), m_project(project), m_settings(settings), m_work(std::move(work)), m_choices(bodies), m_isEverything(isEverything),
       m_making([make = m_work.make](const Making &making, const JobToken &token) { return make(making.taken, token.flag()); },
-               [this](const Making &making) { return making.key == chosenBodies().join(QLatin1Char('/')) + QLatin1Char('/') + quality(); },
+               [this](const Making &making) { return making.key == keyOf(chosenBodies()); },
                [this](const Making &making, ExportReport report) {
                    m_reports[making.key] = std::move(report);
                    m_shown = making.key;
@@ -138,7 +119,7 @@ ExportDialog::ExportDialog(Project &project, Settings &settings, const QList<Cho
     setScaledSpacing(*column, 14);
     auto *whatPart = new QWidget;
     nameScreenPart(*whatPart, QLatin1StringView("DLG-EXPORT-01.E1"), tr("What to export"));
-    auto *what = newRow();
+    auto *what = newFormRow();
     whatPart->setLayout(what);
     m_what = new ShortLabel(ShortLabel::Takes);
     m_what->setObjectName(QStringLiteral("whatToExport"));
@@ -228,14 +209,6 @@ QWidget *ExportDialog::makeBodyList() {
     return list;
 }
 
-ChoiceButton *ExportDialog::addChoice(QHBoxLayout &row, const QString &text, const QString &name) {
-    auto *button = new ChoiceButton(text);
-    button->setObjectName(name);
-    button->setAutoDefault(false);
-    row.addWidget(button);
-    return button;
-}
-
 /** E2 to E5, E7 and E8. */
 QWidget *ExportDialog::makeForm() {
     auto *parts = new QWidget;
@@ -243,86 +216,35 @@ QWidget *ExportDialog::makeForm() {
     form->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*form, 10);
     form->setColumnStretch(1, 1);
-
-    const auto view = m_project.query(QStringLiteral("export"));
-    for (const auto &value : (view ? QJsonDocument::fromJson(*view).object() : QJsonObject())[QLatin1String("qualities")].toArray())
-        m_distances[value.toObject()[QLatin1String("id")].toString()] =
-            QLocale().toString(value.toObject()[QLatin1String("distance")].toDouble(), 'g', 6);
     const auto last = m_settings.lastExport(m_project.path());
+    m_wanted = new ExportChoices(*form, m_project, last, this);
+    connect(m_wanted, &ExportChoices::changed, this, &ExportDialog::choicesChanged);
 
-    // What one row of choices is about, as one part with the name of its clause.
-    const auto choices = [&](QLatin1StringView clause, const QString &word) {
-        auto *part = new QWidget;
-        nameScreenPart(*part, clause, word);
-        auto *row = newRow();
-        part->setLayout(row);
-        auto *line = newRow();
-        line->addWidget(part);
-        addRow(*form, word, *part, line);
-        return std::pair{row, line};
-    };
-    auto *formats = choices(QLatin1StringView("DLG-EXPORT-01.E2"), tr("Format")).first;
-    auto *stl = addChoice(*formats, tr("STL"), QStringLiteral("format-stl"));
-    stl->setChecked(true);
-    auto *oneFormat = new QButtonGroup(this);
-    oneFormat->addButton(stl);
-    for (const auto &[text, name] : {std::pair{tr("3MF"), QStringLiteral("format-3mf")}, {tr("STEP"), QStringLiteral("format-step")}}) {
-        auto *later = addChoice(*formats, text, name);
-        later->setEnabled(false);
-        later->setToolTip(laterText());
-        oneFormat->addButton(later);
-    }
-    formats->addStretch();
+    auto *place = makePlace(last);
+    auto *placeRow = newFormRow();
+    placeRow->addWidget(place);
+    addFormRow(*form, tr("Save to"), *place, placeRow, m_folder);
 
-    const auto [row, line] = choices(QLatin1StringView("DLG-EXPORT-01.E3"), tr("Quality"));
-    auto *oneQuality = new QButtonGroup(this);
-    for (const auto &[id, text] : {std::pair{QStringLiteral("draft"), tr("Draft")},
-                                   {QStringLiteral("normal"), tr("Normal")},
-                                   {QStringLiteral("fine"), tr("Fine")}}) {
-        auto *button = addChoice(*row, text, QStringLiteral("quality-") + id);
-        button->setProperty("quality", id);
-        button->setChecked(id == QLatin1String("normal"));
-        oneQuality->addButton(button);
-        m_qualities << button;
-        connect(button, &QAbstractButton::clicked, this, &ExportDialog::choicesChanged);
-    }
-    for (auto *button : std::as_const(m_qualities))
-        if (last && button->property("quality").toString() == last->quality)
-            button->setChecked(true);
-    m_tolerance = quietLabel({});
-    m_tolerance->setObjectName(QStringLiteral("tolerance"));
-    m_tolerance->setToolTip(tr("The largest distance between the triangles and the shape"));
-    row->addWidget(m_tolerance);
-    row->addStretch();
+    auto *slicers = new QComboBox;
+    nameScreenPart(*slicers, QLatin1StringView("DLG-EXPORT-01.E8"), tr("Open with"));
+    slicers->addItem(laterText());
+    slicers->setEnabled(false);
+    auto *slicerRow = newFormRow();
+    slicerRow->addWidget(slicers);
+    slicerRow->addStretch();
+    addFormRow(*form, tr("Open with"), *slicers, slicerRow);
+    form->setRowStretch(form->rowCount(), 1);
+    return parts;
+}
 
-    m_onePerBody = new QCheckBox(tr("One file per body"));
-    nameScreenPart(*m_onePerBody, QLatin1StringView("DLG-EXPORT-01.E4"), tr("One file per body"));
-    m_onePerBody->setChecked(true);
-    m_onePerBody->setToolTip(tr("Off, all bodies go into one file, where they are in the project"));
-    connect(m_onePerBody, &QCheckBox::toggled, this, &ExportDialog::choicesChanged);
-    auto *one = newRow();
-    one->addWidget(m_onePerBody);
-    one->addStretch();
-    form->addLayout(one, form->rowCount(), 1);
-
-    auto *units = choices(QLatin1StringView("DLG-EXPORT-01.E5"), tr("Units")).first;
-    auto *millimetres = new QRadioButton(tr("Millimetres"));
-    millimetres->setObjectName(QStringLiteral("millimetres"));
-    millimetres->setChecked(true);
-    m_inches = new QRadioButton(tr("Inches"));
-    m_inches->setObjectName(QStringLiteral("inches"));
-    m_inches->setToolTip(tr("An STL file does not say its unit: choose inches only for a program that reads it so"));
-    connect(m_inches, &QRadioButton::toggled, this, &ExportDialog::choicesChanged);
-    units->addWidget(millimetres);
-    units->addWidget(m_inches);
-    units->addStretch();
-
+/** E7: the folder, and a row for each file. */
+QWidget *ExportDialog::makePlace(const std::optional<Settings::Export> &last) {
     auto *place = new QWidget;
     nameScreenPart(*place, QLatin1StringView("DLG-EXPORT-01.E7"), tr("Save to"));
     auto *places = new QVBoxLayout(place);
     places->setContentsMargins(0, 0, 0, 0);
     setScaledSpacing(*places, 6);
-    auto *folder = newRow();
+    auto *folder = newFormRow();
     const bool keeps = last && QFileInfo(last->folder).isDir();
     m_folder = new QLineEdit(QDir::toNativeSeparators(keeps ? last->folder : ProjectFiles::folderOf(m_project, m_settings)));
     m_folder->setObjectName(QStringLiteral("exportFolder"));
@@ -345,20 +267,7 @@ QWidget *ExportDialog::makeForm() {
     setScaledSpacing(*m_fileRows, 6);
     m_fileRows->setColumnStretch(0, 1);
     places->addLayout(m_fileRows);
-    auto *placeRow = newRow();
-    placeRow->addWidget(place);
-    addRow(*form, tr("Save to"), *place, placeRow, m_folder);
-
-    auto *slicers = new QComboBox;
-    nameScreenPart(*slicers, QLatin1StringView("DLG-EXPORT-01.E8"), tr("Open with"));
-    slicers->addItem(laterText());
-    slicers->setEnabled(false);
-    auto *slicerRow = newRow();
-    slicerRow->addWidget(slicers);
-    slicerRow->addStretch();
-    addRow(*form, tr("Open with"), *slicers, slicerRow);
-    form->setRowStretch(form->rowCount(), 1);
-    return parts;
+    return place;
 }
 
 /** E6. */
@@ -387,7 +296,7 @@ QHBoxLayout *ExportDialog::makeButtons() {
     connect(m_cancel, &QPushButton::clicked, this, &ExportDialog::reject);
     auto *actions = new QWidget;
     nameScreenPart(*actions, QLatin1StringView("DLG-EXPORT-01.E9"), tr("Export"));
-    auto *both = newRow();
+    auto *both = newFormRow();
     actions->setLayout(both);
     auto *open = new QPushButton(tr("Save and open"));
     open->setObjectName(QStringLiteral("saveAndOpen"));
@@ -400,18 +309,11 @@ QHBoxLayout *ExportDialog::makeButtons() {
     connect(m_export, &QPushButton::clicked, this, &ExportDialog::exportFiles);
     both->addWidget(open);
     both->addWidget(m_export);
-    auto *buttons = newRow();
+    auto *buttons = newFormRow();
     buttons->addStretch();
     buttons->addWidget(m_cancel);
     buttons->addWidget(actions);
     return buttons;
-}
-
-QString ExportDialog::quality() const {
-    for (const auto *button : m_qualities)
-        if (button->isChecked())
-            return button->property("quality").toString();
-    return QStringLiteral("normal");
 }
 
 QStringList ExportDialog::chosenBodies() const {
@@ -424,9 +326,10 @@ QStringList ExportDialog::chosenBodies() const {
 
 ExportOptions ExportDialog::options() const {
     ExportOptions options{.project = nameOr(m_project.name()),
+                          .format = m_wanted->format(),
                           .folder = QDir::fromNativeSeparators(m_folder->text().trimmed()),
-                          .onePerBody = m_onePerBody->isChecked(),
-                          .inInches = m_inches->isChecked(),
+                          .onePerBody = m_wanted->onePerBody(),
+                          .inInches = m_wanted->inInches(),
                           .names = {},
                           .existing = ExportOptions::Existing::Ask};
     return options;
@@ -440,7 +343,7 @@ void ExportDialog::choicesChanged() {
     make();
 }
 
-/** E1, and the distance of the quality. */
+/** E1. */
 void ExportDialog::showWhat() {
     QStringList names;
     for (qsizetype i = 0; i < m_choices.size(); ++i)
@@ -455,21 +358,25 @@ void ExportDialog::showWhat() {
     else
         m_what->showText(tr("%1 bodies · %2").arg(names.size()).arg(names.join(QStringLiteral(", "))));
     m_what->setAccessibleName(tr("What to export: %1").arg(m_what->text()));
-    m_tolerance->setText(tr("%1 mm").arg(m_distances.value(quality())));
+}
+
+/** Of a report: the bodies and the quality, for the triangles of the picture are the same in every format. */
+QString ExportDialog::keyOf(const QStringList &bodies) const {
+    return bodies.join(QLatin1Char('/')) + QLatin1Char('/') + m_wanted->quality();
 }
 
 /** Makes the triangles of what is chosen, unless they are there from before. */
 void ExportDialog::make() {
     m_waitsFor.clear();
     const auto bodies = chosenBodies();
-    const auto key = bodies.join(QLatin1Char('/')) + QLatin1Char('/') + quality();
+    const auto key = keyOf(bodies);
     m_making.cancel();
     if (bodies.isEmpty() || m_reports.contains(key)) {
         m_shown = bodies.isEmpty() ? QString() : key;
         return showReport();
     }
     m_shown.clear();
-    if (auto taken = m_project.takeExport(exportRequest(bodies, quality()), &m_waitsFor))
+    if (auto taken = m_project.takeExport(exportRequest(bodies, m_wanted->quality()), &m_waitsFor))
         m_making.start({.key = key, .taken = std::move(taken)});
     else if (m_waitsFor.isEmpty())
         m_waitsFor = tr("The bodies cannot be read now");
@@ -507,21 +414,29 @@ void ExportDialog::showFiles() {
             m_files = planExport(*made, wanted, &refused).value_or(QList<ExportFile>());
     }
     showRows(m_files);
-    qint64 triangles = 0, size = 0;
-    for (const auto &file : std::as_const(m_files)) {
-        triangles += file.triangles;
-        size += file.size;
-    }
     if (!m_shown.isEmpty()) {
-        const auto text = tr("%1 triangles · %2")
-                              .arg(QLocale().toString(triangles),
-                                   QLocale().formattedDataSize(size, size < 1024 * 1024 ? 0 : 1, QLocale::DataSizeTraditionalFormat));
+        const auto text = countText();
         if (std::exchange(m_said, text) != text)
             say(text);
         m_count->setText(refused.isEmpty() ? text : refused);
     } else if (chosenBodies().isEmpty())
         m_count->clear();
     showNotes();
+}
+
+/** What the files come to (E6). */
+QString ExportDialog::countText() const {
+    qint64 triangles = 0, size = 0, faces = 0;
+    for (const auto &file : m_files) {
+        triangles += file.triangles;
+        size += file.size;
+        faces += file.faces;
+    }
+    if (m_wanted->isStep())
+        return faces == 1 ? tr("1 face · exact, in millimetres") : tr("%1 faces · exact, in millimetres").arg(QLocale().toString(faces));
+    return tr("%1 triangles · %2")
+        .arg(QLocale().toString(triangles),
+             QLocale().formattedDataSize(size, size < 1024 * 1024 ? 0 : 1, QLocale::DataSizeTraditionalFormat));
 }
 
 /** A field for each file; the one that is typed in keeps what is typed. */
@@ -545,8 +460,8 @@ void ExportDialog::showRows(const QList<ExportFile> &files) {
         row.name->show(); // now, for the dialog to know its size
         connect(row.name, &QLineEdit::textEdited, this, [this, number](const QString &text) {
             auto name = text.trimmed();
-            if (name.endsWith(QLatin1Char('.') + STL, Qt::CaseInsensitive))
-                name.chop(STL.size() + 1);
+            if (name.endsWith(QLatin1Char('.') + m_wanted->ending(), Qt::CaseInsensitive))
+                name.chop(m_wanted->ending().size() + 1);
             m_names[m_files[number].bodies.join(QLatin1Char('/'))] = name;
             m_hasEnd = false;
             showFiles();
@@ -564,7 +479,7 @@ void ExportDialog::showRows(const QList<ExportFile> &files) {
 
 QPushButton *ExportDialog::addNote(const QString &name, const QString &text, const QColor &colour, const QString &button) {
     auto *note = new QWidget;
-    auto *row = newRow();
+    auto *row = newFormRow();
     note->setLayout(row);
     auto *label = new QLabel(text);
     label->setObjectName(name);
@@ -602,9 +517,42 @@ void ExportDialog::showNotes() {
     const auto report = m_reports.value(m_shown);
     if (!report.problem.isEmpty())
         addNote(QStringLiteral("exportProblem"), report.problem, wrong);
+    showBodyNotes(report);
+    showFileNotes();
+
+    if (!QDir::isAbsolutePath(QDir::fromNativeSeparators(m_folder->text().trimmed())))
+        connect(addNote(QStringLiteral("noFolder"), tr("Choose the folder for the files"), wrong, tr("Choose a folder")),
+                &QPushButton::clicked, this, &ExportDialog::chooseFolder);
+    if (m_hasEnd) {
+        const auto folder = QDir::toNativeSeparators(m_endFolder);
+        if (m_end.stopped)
+            addNote(QStringLiteral("exportStopped"), tr("Cancelled. No file was written"), check);
+        else if (!m_end.problem.isEmpty())
+            connect(addNote(QStringLiteral("cannotSave"), tr("Can't save to %1: %2").arg(folder, m_end.problem), wrong,
+                            tr("Choose another folder")),
+                    &QPushButton::clicked, this, &ExportDialog::chooseFolder);
+        else
+            connect(addNote(QStringLiteral("exportSaved"),
+                            m_end.files.size() == 1 ? tr("%1 saved").arg(m_end.files.first().name)
+                                                    : tr("%1 files saved").arg(m_end.files.size()),
+                            rightColour(palette()), tr("Show in folder")),
+                    &QPushButton::clicked, this, [this] { m_work.showFolder(m_endFolder); });
+    }
+    showButtons();
+    makeRoomToHit(*this);
+    makeRoom();
+}
+
+/** What is wrong with a body (S2, S3). */
+void ExportDialog::showBodyNotes(const ExportReport &report) {
+    const auto wrong = wrongColour(palette()), check = checkColour(palette());
+    QSet<QString> written; // a STEP file takes a body whose triangles do not close
+    if (m_wanted->isStep())
+        for (const auto &file : std::as_const(m_files))
+            written.unite(QSet<QString>(file.bodies.cbegin(), file.bodies.cend()));
     qsizetype open = 0;
     for (const auto &body : report.bodies) {
-        if ((body.problem.isEmpty() && body.openEdges.empty()) || ++open > NOTES)
+        if ((body.problem.isEmpty() && body.openEdges.empty()) || written.contains(body.id) || ++open > NOTES)
             continue;
         if (body.openEdges.empty()) { // nothing to look at: a step of it failed
             addNote(QStringLiteral("cannotExport-") + body.id, tr("%1 is left out: %2").arg(body.name, body.problem), wrong);
@@ -635,28 +583,22 @@ void ExportDialog::showNotes() {
         if (large > NOTES)
             addNote(QStringLiteral("moreTooLarge"), tr("%1 more are larger than the bed").arg(large - NOTES), check);
     }
+}
 
-    if (!QDir::isAbsolutePath(QDir::fromNativeSeparators(m_folder->text().trimmed())))
-        connect(addNote(QStringLiteral("noFolder"), tr("Choose the folder for the files"), wrong, tr("Choose a folder")),
-                &QPushButton::clicked, this, &ExportDialog::chooseFolder);
-    if (m_hasEnd) {
-        const auto folder = QDir::toNativeSeparators(m_endFolder);
-        if (m_end.stopped)
-            addNote(QStringLiteral("exportStopped"), tr("Cancelled. No file was written"), check);
-        else if (!m_end.problem.isEmpty())
-            connect(addNote(QStringLiteral("cannotSave"), tr("Can't save to %1: %2").arg(folder, m_end.problem), wrong,
-                            tr("Choose another folder")),
-                    &QPushButton::clicked, this, &ExportDialog::chooseFolder);
-        else
-            connect(addNote(QStringLiteral("exportSaved"),
-                            m_end.files.size() == 1 ? tr("%1 saved").arg(m_end.files.first().name)
-                                                    : tr("%1 files saved").arg(m_end.files.size()),
-                            rightColour(palette()), tr("Show in folder")),
-                    &QPushButton::clicked, this, [this] { m_work.showFolder(m_endFolder); });
-    }
-    showButtons();
-    makeRoomToHit(*this);
-    makeRoom();
+/** What the files do not have. */
+void ExportDialog::showFileNotes() {
+    qint64 threads = 0;
+    for (const auto &file : std::as_const(m_files))
+        threads += file.plainThreads;
+    if (threads > 0)
+        addNote(QStringLiteral("plainThreads"),
+                threads == 1 ? tr("1 thread is a plain hole in the file") : tr("%1 threads are plain holes in the file").arg(threads),
+                checkColour(palette()));
+    const auto view = m_project.query(QStringLiteral("imports"));
+    const auto bodies = (view ? QJsonDocument::fromJson(*view).object() : QJsonObject())[QLatin1String("bodies")].toArray();
+    if (!m_choices.isEmpty() &&
+        std::any_of(bodies.cbegin(), bodies.cend(), [](const auto &body) { return body.toObject()[QLatin1String("reference")].toBool(); }))
+        addNote(QStringLiteral("referencesLeftOut"), tr("Reference parts are left out"), palette().color(QPalette::WindowText));
 }
 
 void ExportDialog::showButtons() {
@@ -742,7 +684,7 @@ void ExportDialog::wrote(const Writing &writing, const ExportEnd &end) {
     m_hasEnd = true;
     const bool saved = !end.files.isEmpty();
     if (saved)
-        m_settings.setLastExport(m_project.path(), {.format = STL, .quality = quality(), .folder = m_endFolder});
+        m_settings.setLastExport(m_project.path(), {.format = m_wanted->format(), .quality = m_wanted->quality(), .folder = m_endFolder});
     showFiles();
     (saved ? m_cancel : m_export)->setFocus();
     m_scroll->ensureVisible(0, m_content->sizeHint().height()); // how it ended stands at the foot

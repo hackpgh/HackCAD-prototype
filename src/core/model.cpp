@@ -101,6 +101,17 @@ std::optional<Refusal> read_parameter(const json::Value &value, Model &model, st
     return std::nullopt;
 }
 
+/** The shapes that a feature needs, by their hashes: what was imported and deleted is not saved again. */
+std::set<std::string> shapes_used(const Model &model) {
+    std::set<std::string> used;
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features)
+            if (const auto data = feature->type == "import" ? feature->params.find("data") : feature->params.end(); data != feature->params.end())
+                if (const auto *hash = data->second.as<std::string>())
+                    used.insert(*hash);
+    return used;
+}
+
 } // namespace
 
 Changes compare(const Model &before, const Model &after) {
@@ -199,6 +210,12 @@ json::Value to_json(const Model &model) {
         known.emplace("printer", source_to_json(*model.printer));
     if (model.machine)
         known.emplace("machine", source_to_json(*model.machine));
+    json::Object geometry;
+    for (const auto &hash : shapes_used(model))
+        if (const auto kept = model.geometry.find(hash); kept != model.geometry.end())
+            geometry.emplace(hash, json::Value{*kept->second});
+    if (!geometry.empty())
+        known.emplace("geometry", json::Value{std::move(geometry)});
     return with(model.unknown, std::move(known));
 }
 
@@ -228,13 +245,16 @@ std::variant<Model, Refusal> from_json(const json::Value &document) {
         return Refusal{*problem};
 
     Model model;
-    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine"});
+    model.unknown = without(document, {"lastNumbers", "parts", "parameters", "printer", "machine", "geometry"});
     for (const auto &[sort, number] : *document.member("lastNumbers")->as<json::Object>())
         model.last_numbers.emplace(sort, static_cast<std::uint64_t>(*number.as<double>()));
     if (const auto *printer = document.member("printer"))
         model.printer = read_source(*printer);
     if (const auto *machine = document.member("machine"))
         model.machine = read_source(*machine);
+    if (const auto *geometry = document.member("geometry")) // the step that uses one checks it
+        for (const auto &[hash, kept] : *geometry->as<json::Object>())
+            model.geometry.emplace(hash, std::make_shared<const std::string>(*kept.as<std::string>()));
     std::set<std::string> seen;
     std::size_t place = 0;
     for (const auto &part_value : *document.member("parts")->as<json::Array>()) {

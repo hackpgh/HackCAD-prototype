@@ -253,7 +253,7 @@ void Renderer::Inside::make_pipelines() {
     wgpu::BindGroupLayoutDescriptor layout_settings;
     layout_settings.entryCount = entries.size();
     layout_settings.entries = entries.data();
-    const wgpu::BindGroupLayout paint_layout = device.CreateBindGroupLayout(&layout_settings);
+    paint_layout = device.CreateBindGroupLayout(&layout_settings);
 
     wgpu::BindGroupLayoutEntry image_entry;
     image_entry.visibility = wgpu::ShaderStage::Vertex | wgpu::ShaderStage::Fragment;
@@ -320,15 +320,20 @@ void Renderer::Inside::make_pipelines() {
     const std::array two_fours{attribute(wgpu::VertexFormat::Float32x4, 0, 0), attribute(wgpu::VertexFormat::Float32x4, 16, 1)};
     surfaces = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), true, 1);
     glass = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), false, 1);
+    target.blend = nullptr;
+    target.writeMask = wgpu::ColorWriteMask::None;
+    depths = make("surface_points", "surface_colour", plain, false, two_points, sizeof(Body::Vertex), true, 1);
+    target.blend = &blend;
+    target.writeMask = wgpu::ColorWriteMask::All;
     lines = make("line_points", "line_colour", plain, true, two_points, sizeof(Body::Segment), false, 0);
     over = make("line_points", "line_colour", plain, true, two_points, sizeof(Body::Segment), false, 0, wgpu::CompareFunction::Always);
     flats = make("flat_points", "flat_colour", with_image, true, two_fours, sizeof(FlatData), false, 0);
 
-    make_buffers(paint_layout);
+    make_buffers();
 }
 
 /** Makes the buffers that the shaders read, and what binds them. */
-void Renderer::Inside::make_buffers(const wgpu::BindGroupLayout &paint_layout) {
+void Renderer::Inside::make_buffers() {
     const auto room = [&](std::uint64_t size) {
         wgpu::BufferDescriptor settings;
         settings.usage = wgpu::BufferUsage::Uniform | wgpu::BufferUsage::CopyDst;
@@ -336,7 +341,7 @@ void Renderer::Inside::make_buffers(const wgpu::BindGroupLayout &paint_layout) {
         return device.CreateBuffer(&settings);
     };
     view_buffer = room(sizeof(ViewData));
-    paint_buffer = room(sizeof(PaintData) * (PAINTS + 2 * LAYERS));
+    paint_buffer = room(sizeof(PaintData) * paint_room);
     std::array<wgpu::BindGroupEntry, 2> bound;
     bound[0].binding = 0;
     bound[0].buffer = view_buffer;
@@ -449,10 +454,14 @@ void Renderer::Inside::resize_canvas(std::uint32_t width, std::uint32_t height) 
 
 /** Writes the view and the paints, which the shaders read. */
 void Renderer::Inside::write_tables(const Scene &scene, const View &view) {
+    const auto paint = paint_table(view);
+    if (paint.size() > paint_room) { // more bodies with a colour of their own than before
+        paint_room = 2 * paint.size();
+        make_buffers();
+    }
     const ViewData data = view_data(scene, view);
     queue.WriteBuffer(view_buffer, 0, &data, sizeof data);
-    const auto paint = paint_table(view);
-    queue.WriteBuffer(paint_buffer, 0, paint.data(), sizeof paint);
+    queue.WriteBuffer(paint_buffer, 0, paint.data(), paint.size() * sizeof(PaintData));
 }
 
 /** Records one render pass, into the canvas and from there into the target, and submits it. */

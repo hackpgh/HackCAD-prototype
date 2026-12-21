@@ -3,42 +3,38 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <memory>
+#include <string>
 
 namespace render {
 
-void Renderer::Inside::Pen::faces() const {
-    pass.SetPipeline(in.surfaces);
-    use(FACE);
-    for (const auto &[id, body] : scene.bodies())
-        triangles(in.upload(body), all_triangles(*body));
-    for (const auto &[item, selected] : marked) {
-        const auto &body = scene.bodies().at(item->body);
-        use(selected ? SELECTED_FACE : HOVER_FACE);
-        if (item->kind == Kind::face)
-            triangles(in.upload(body), body->faces[item->number]);
-        else if (item->kind == Kind::body)
-            triangles(in.upload(body), all_triangles(*body));
+Renderer::Inside::Pen::Look Renderer::Inside::Pen::look(const std::string &body) const {
+    const auto own = view.colours.find(body);
+    if (own == view.colours.end())
+        return {};
+    const auto before = static_cast<std::size_t>(std::distance(view.colours.begin(), own));
+    return {LOOKS + BODY_PAINTS * before, own->second.alpha < 1};
+}
+
+/** What is marked of a body, over its faces. */
+void Renderer::Inside::Pen::mark_faces(const std::string &id, std::size_t hovered, std::size_t selected) const {
+    for (const auto &[item, is_selected] : marked) {
+        if (item->body != id || (item->kind != Kind::face && item->kind != Kind::body))
+            continue;
+        const auto &body = scene.bodies().at(id);
+        use(is_selected ? selected : hovered);
+        triangles(in.upload(body), item->kind == Kind::face ? body->faces[item->number] : all_triangles(*body));
     }
 }
 
-void Renderer::Inside::Pen::edges() const {
-    pass.SetPipeline(in.lines);
-    use(EDGE);
-    for (const auto &[id, body] : scene.bodies())
-        segments(in.upload(body), all_segments(*body));
-    if (view.origin_planes) {
-        const auto planes = origin_planes(view.plane_half);
-        use(PLANE_EDGE);
-        segments(in.upload(planes), all_segments(*planes));
-        pass.SetPipeline(in.glass);
-        use(PLANE);
-        triangles(in.upload(planes), all_triangles(*planes));
-        pass.SetPipeline(in.lines);
-    }
-    for (const auto &[item, selected] : marked) {
-        const auto &body = scene.bodies().at(item->body);
-        use(selected ? SELECTED_EDGE : HOVER_EDGE);
+/** What is marked of a body, over its edges. */
+void Renderer::Inside::Pen::mark_edges(const std::string &id, std::size_t hovered, std::size_t selected) const {
+    for (const auto &[item, is_selected] : marked) {
+        if (item->body != id)
+            continue;
+        const auto &body = scene.bodies().at(id);
+        use(is_selected ? selected : hovered);
         if (item->kind == Kind::edge)
             segments(in.upload(body), body->edges[item->number]);
         else if (item->kind == Kind::body)
@@ -49,9 +45,81 @@ void Renderer::Inside::Pen::edges() const {
     }
 }
 
+void Renderer::Inside::Pen::faces() const {
+    pass.SetPipeline(in.surfaces);
+    for (const auto &[id, body] : scene.bodies()) {
+        const auto own = look(id);
+        if (own.clear)
+            continue; // clear_bodies()
+        use(own.paints + (own.paints ? std::size_t{OWN_FACE} : std::size_t{FACE}));
+        triangles(in.upload(body), all_triangles(*body));
+    }
+    for (const auto &[id, body] : scene.bodies())
+        if (!look(id).clear)
+            mark_faces(id, HOVER_FACE, SELECTED_FACE);
+}
+
+void Renderer::Inside::Pen::edges() const {
+    pass.SetPipeline(in.lines);
+    use(EDGE);
+    for (const auto &[id, body] : scene.bodies())
+        if (!look(id).clear)
+            segments(in.upload(body), all_segments(*body));
+    if (view.origin_planes) {
+        const auto planes = origin_planes(view.plane_half);
+        use(PLANE_EDGE);
+        segments(in.upload(planes), all_segments(*planes));
+        pass.SetPipeline(in.glass);
+        use(PLANE);
+        triangles(in.upload(planes), all_triangles(*planes));
+        pass.SetPipeline(in.lines);
+    }
+    for (const auto &[id, body] : scene.bodies())
+        if (!look(id).clear)
+            mark_edges(id, HOVER_EDGE, SELECTED_EDGE);
+}
+
+/**
+ * The bodies that show what is behind them. First how near they are, then their colour only where they are nearest: so each lies over
+ * the picture once, however many of its faces are behind one another, and its opacity is the same everywhere.
+ */
+void Renderer::Inside::Pen::clear_bodies() const {
+    if (std::ranges::none_of(view.colours, [](const auto &entry) { return entry.second.alpha < 1; }))
+        return;
+    const auto each = [&](const auto &draw) {
+        for (const auto &[id, body] : scene.bodies())
+            if (const auto own = look(id); own.clear)
+                draw(id, body, own.paints);
+    };
+    using Shape = std::shared_ptr<const Body>;
+    pass.SetPipeline(in.depths);
+    each([&](const std::string &, const Shape &body, std::size_t paints) {
+        use(paints + OWN_FACE);
+        triangles(in.upload(body), all_triangles(*body));
+    });
+    pass.SetPipeline(in.glass);
+    each([&](const std::string &id, const Shape &body, std::size_t paints) {
+        const auto whole = std::ranges::find_if(marked.rbegin(), marked.rend(), [&](const Marked &m) {
+            return m.item->body == id && m.item->kind == Kind::body; // its colour then takes the place of the body's own
+        });
+        use(paints + (whole == marked.rend() ? OWN_FACE : whole->selected ? OWN_SELECTED_FACE : OWN_HOVER_FACE));
+        triangles(in.upload(body), all_triangles(*body));
+        if (whole == marked.rend())
+            mark_faces(id, paints + OWN_HOVER_FACE, paints + OWN_SELECTED_FACE);
+    });
+    pass.SetPipeline(in.lines);
+    each([&](const std::string &id, const Shape &body, std::size_t paints) {
+        use(paints + OWN_EDGE);
+        segments(in.upload(body), all_segments(*body));
+        mark_edges(id, paints + OWN_HOVER_EDGE, paints + OWN_SELECTED_EDGE);
+    });
+}
+
 void Renderer::Inside::Pen::layers() const {
     std::size_t under = 0; // the labels under the layers before this one are there
     for (const bool over : {false, true}) {
+        if (over)
+            clear_bodies(); // what lies among the bodies shows through them
         for (std::size_t i = 0; i < std::min(view.layers.size(), LAYERS); ++i) {
             const Layer &layer = view.layers[i];
             if (layer.over != over)

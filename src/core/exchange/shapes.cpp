@@ -1,9 +1,15 @@
 #include "core/exchange/shapes.h"
 
+#include "core/attach/attachment.h"
 #include "core/bodies.h"
+#include "core/eval/model_imports.h"
+#include "core/eval/plan.h"
+#include "core/exchange/references.h"
+#include "core/naming/names.h"
 
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -23,15 +29,76 @@ const Quality *find_quality(std::string_view id) {
     return found == all.data() + all.size() ? nullptr : found;
 }
 
+namespace {
+
+const std::string &text_in(const Feature &feature, const char *name) {
+    static const std::string NONE;
+    const auto found = feature.params.find(name);
+    const auto *text = found == feature.params.end() ? nullptr : found->second.as<std::string>();
+    return text ? *text : NONE;
+}
+
+/** The colour that the file gave a body. */
+std::string colour_of(const Model &model, const std::string &body) {
+    const auto feature = attach::feature_of(model, body);
+    return feature && feature->type == "import" ? text_in(*feature, "colour") : std::string();
+}
+
+/** The tapped holes whose thread is recorded and not cut (R-FEAT-017). */
+std::vector<std::string> shown_only(const Model &model) {
+    std::vector<std::string> result;
+    for (const auto &part : model.parts)
+        for (const auto &feature : part->features)
+            if (feature->type == "hole" && text_in(*feature, "kind") == "tapped" && text_in(*feature, "thread") != "modelled")
+                result.push_back(feature->id);
+    return result;
+}
+
+/** The walls of these holes that a body still has, copies of them too, each once. */
+std::vector<std::string> shown_threads(const eval::Solid &solid, const std::vector<std::string> &tapped) {
+    std::vector<std::string> result;
+    for (const auto &names : solid.faces)
+        for (const auto &name : names) {
+            if (!name.ends_with("/bore"))
+                continue;
+            const auto ids = naming::ids_in(name);
+            if (std::any_of(tapped.begin(), tapped.end(), [&](const auto &id) { return std::find(ids.begin(), ids.end(), id) != ids.end(); }))
+                result.push_back(name);
+        }
+    std::sort(result.begin(), result.end());
+    result.erase(std::unique(result.begin(), result.end()), result.end());
+    return result;
+}
+
+} // namespace
+
 std::vector<Source> sources(const Model &model, const eval::Results &built, const std::vector<std::string> &ids) {
     std::vector<Source> result;
+    const auto left_out = references(model); // R-XCH-008 C7
+    const auto plan = eval::plan_of(model);
+    const auto tapped = shown_only(model);
+    const auto named = [](const std::vector<std::string> &list, const std::string &id) { return std::find(list.begin(), list.end(), id) != list.end(); };
     for (const auto &body : built.bodies) {
-        if (!body.merged_into.empty() || std::find(ids.begin(), ids.end(), body.id) == ids.end())
+        if (!body.merged_into.empty() || !named(ids, body.id) || named(left_out, body.id))
             continue;
-        Source one{.id = body.id, .name = body_name(model, body.id, body.name, body.part), .solid = {}, .problem = {}};
-        if (body.up_to_date && body.solid)
+        Source one{.id = body.id,
+                   .name = body_name(model, body.id, body.name, body.part),
+                   .solid = {},
+                   .problem = {},
+                   .part = body_name(model, body.id, {}, body.part),
+                   .colour = colour_of(model, body.id),
+                   .data = {},
+                   .at = {},
+                   .threads = {}};
+        const auto *planned = eval::body_in(plan, body.id);
+        if (const auto same = planned ? eval::model_imports::unchanged(*planned) : std::nullopt) {
+            one.data = same->data;
+            one.at = same->at;
+        }
+        if (body.up_to_date && body.solid) {
             one.solid = body.solid;
-        else
+            one.threads = shown_threads(*body.solid, tapped);
+        } else
             one.problem = body.failed.empty() ? "It has no shape." : "The step " + body.failed + " failed.";
         result.push_back(one);
     }

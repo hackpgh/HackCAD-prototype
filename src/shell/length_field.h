@@ -24,6 +24,8 @@ public:
     void setLength(double length);
     /** Why the text in the field is no length; empty when it is one. */
     const QString &problem() const { return m_problem; }
+    /** Takes what was typed, as leaving the field does; for a button that is pressed while the field has the keys. */
+    void read();
 
 signals:
     /** Somebody typed another length. */
@@ -33,7 +35,6 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
 
 private:
-    void read();
     void showLength();
     void showProblem(const QString &problem);
 

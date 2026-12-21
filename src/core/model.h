@@ -11,6 +11,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -106,6 +107,8 @@ struct Model {
     json::Object unknown = {}; ///< As in Feature.
     std::shared_ptr<const Source> printer = {}; ///< The chosen one; null when there is none.
     std::shared_ptr<const Source> machine = {}; ///< The machine that parts of a machining project are made on (R-FEAT-023 C6); null for none.
+    /** The shapes that came from files, as text, by their SHA-256 (R-XCH-006 C4). A feature `import` names the one it needs. */
+    std::map<std::string, std::shared_ptr<const std::string>, std::less<>> geometry = {};
 };
 
 /** A part, a feature, a parameter or one of the settings `units`, `type`, `toolSets` and `printer`, as events name them. */

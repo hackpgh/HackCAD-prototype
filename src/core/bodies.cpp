@@ -21,6 +21,8 @@ std::optional<kernel::Result<std::shared_ptr<const eval::Solid>>> core::solid(co
     for (const auto &step : made->steps)
         if (step.failure)
             return Made(*step.failure);
+    if (made->solid && made->solid->mesh)
+        return Made(kernel::Failure{kernel::Error::bad_input, NO_EXACT_FACES});
     return made->solid ? std::optional(Made(made->solid)) : std::nullopt;
 }
 

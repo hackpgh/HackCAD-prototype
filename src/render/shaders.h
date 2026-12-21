@@ -29,7 +29,7 @@ fn to_eye(place: vec3f) -> vec3f {
 }
 
 struct Surface {
-    @builtin(position) at: vec4f,
+    @invariant @builtin(position) at: vec4f,
     @location(0) normal: vec3f,
     @location(1) place: vec3f,
 };

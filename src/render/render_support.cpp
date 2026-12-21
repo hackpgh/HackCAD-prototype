@@ -1,7 +1,6 @@
 #include "render_support.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -69,8 +68,8 @@ ViewData view_data(const Scene &scene, const View &view) {
     return data;
 }
 
-std::array<PaintData, PAINTS + 2 * LAYERS> paint_table(const View &view) {
-    std::array<PaintData, PAINTS + 2 * LAYERS> paint{};
+std::vector<PaintData> paint_table(const View &view) {
+    std::vector<PaintData> paint(LOOKS + BODY_PAINTS * view.colours.size());
     const auto mix = [&](std::size_t which, const Colour &c, double line_width, double towards_eye, bool lit) {
         paint[which] = {{c.red, c.green, c.blue, c.alpha},
                         {static_cast<float>(line_width * view.scale), static_cast<float>(towards_eye * view.scale), lit ? 1.0F : 0.0F, 0}};
@@ -79,9 +78,16 @@ std::array<PaintData, PAINTS + 2 * LAYERS> paint_table(const View &view) {
     mix(FACE, style.face, 0, 0, true);
     mix(HOVER_FACE, style.hover_face, 0, 0, true);
     mix(SELECTED_FACE, style.selected_face, 0, 0, true);
-    mix(EDGE, style.edge, 1.3, 1, false);
-    mix(HOVER_EDGE, style.hover_edge, 2, 1.5, false);
-    mix(SELECTED_EDGE, style.selected_edge, 3.5, 1.5, false);
+    const auto edges = [&](std::size_t plain, std::size_t hovered, std::size_t selected, float alpha) {
+        const auto seen = [alpha](Colour c) {
+            c.alpha *= alpha;
+            return c;
+        };
+        mix(plain, seen(style.edge), 1.3, 1, false);
+        mix(hovered, style.hover_edge, 2, 1.5, false);
+        mix(selected, style.selected_edge, 3.5, 1.5, false);
+    };
+    edges(EDGE, HOVER_EDGE, SELECTED_EDGE, 1);
     mix(HOVER_DOT, style.hover_edge, 7, 3, false);
     mix(SELECTED_DOT, style.selected_edge, 9, 3, false);
     mix(PLANE, style.plane, 0, 0, false);
@@ -90,6 +96,18 @@ std::array<PaintData, PAINTS + 2 * LAYERS> paint_table(const View &view) {
         const Layer &layer = view.layers[i];
         mix(PAINTS + 2 * i, layer.fill, 0, 0, false);
         mix(PAINTS + 2 * i + 1, layer.line, layer.width, 1.5, false); // over a face that they lie in
+    }
+    std::size_t own = LOOKS;
+    for (const auto &[body, colour] : view.colours) {
+        const auto as_clear = [alpha = colour.alpha](Colour c) {
+            c.alpha = alpha;
+            return c;
+        };
+        mix(own + OWN_FACE, colour, 0, 0, true);
+        mix(own + OWN_HOVER_FACE, as_clear(style.hover_face), 0, 0, true);
+        mix(own + OWN_SELECTED_FACE, as_clear(style.selected_face), 0, 0, true);
+        edges(own + OWN_EDGE, own + OWN_HOVER_EDGE, own + OWN_SELECTED_EDGE, colour.alpha);
+        own += BODY_PAINTS;
     }
     return paint;
 }

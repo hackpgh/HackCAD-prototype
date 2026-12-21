@@ -14,6 +14,7 @@
 #include "shell_mode.h"
 #include "split_mode.h"
 #include "history_mode.h"
+#include "import_mode.h"
 #include "measure_mode.h"
 #include "model_selection_mode.h"
 #include "parameters_mode.h"
@@ -48,6 +49,7 @@ void buildModes(const ModeHost &host) {
     new BottomView(host.viewport);
     new BedLine(host);
     new ExportMode(host);
+    new ImportMode(host); // after StepEdit, which opens its steps
     new GroundGrid(host); // after SketchPart, whose open sketch hides it
     new HistoryMode(host);
     new StepViews(host);

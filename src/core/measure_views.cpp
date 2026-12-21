@@ -204,6 +204,9 @@ json::Value read_measure(const Session &session, const json::Value &args) {
     std::vector<Found> all;
     json::Array sizes;
     for (std::size_t i = 0; i < picks.size(); ++i) {
+        const auto made = shape(*model, sketch_args::text(picks[i], "body"));
+        if (made && !*made && made->failure().reason == NO_EXACT_FACES)
+            return problem(NO_EXACT_FACES);
         auto one = found(bodies, picks[i]);
         if (const auto *missing = std::get_if<Missing>(&one)) {
             json::Object out{{"problem", {missing->reason}}};

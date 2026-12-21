@@ -36,6 +36,12 @@ idler_end: merge
 idler_end: draw again
 idler_end: reorder
 idler_end: suppress
+import: resize
+import: divide
+import: merge
+import: draw again
+import: reorder
+import: suppress
 lip: resize
 lip: divide
 lip: merge

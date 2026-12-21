@@ -6,6 +6,7 @@
 
 #include "core/eval/evaluator.h"
 #include "core/exchange/facets.h"
+#include "core/kernel/motion.h"
 #include "core/model.h"
 
 #include <array>
@@ -31,7 +32,12 @@ const Quality *find_quality(std::string_view id);
 struct Source {
     std::string id, name;
     std::shared_ptr<const eval::Solid> solid;
-    std::string problem; ///< In plain words, when there is no solid to use.
+    std::string problem;                 ///< In plain words, when there is no solid to use.
+    std::string part = {};               ///< The name of its part.
+    std::string colour = {};             ///< Such as `#1f6fd6`, as the file gave it that it came from; empty for none.
+    std::string data = {};               ///< Bodies with the same are one shape at several places; empty for one that is its own.
+    kernel::Motion at = {};              ///< Where `data` stands.
+    std::vector<std::string> threads = {}; ///< Its holes whose thread is only shown, by the names of their walls.
 };
 
 /**
@@ -49,7 +55,7 @@ struct Ready {
 /** Makes and checks the triangles of a body. */
 Ready make_ready(const Source &source, const Quality &quality);
 
-/** Those that may be written: what does not close is left out, and the others are written still (R-XCH-002 C3, C4). */
+/** Those that a file of triangles may have: what does not close is left out, and the others are written still (R-XCH-002 C3, C4). */
 std::vector<const Ready *> closed(const std::vector<Ready> &bodies);
 
 } // namespace core::exchange

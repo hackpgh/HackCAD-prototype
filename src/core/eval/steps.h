@@ -11,6 +11,7 @@
 
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -41,6 +42,8 @@ struct Step {
      * stands on two bodies, as a split does, is named `id@body`.
      */
     std::vector<std::string> after = {};
+    /** A shape that the project keeps, for a body that came from a file. The key has its hash, which `references` gives. */
+    std::shared_ptr<const std::string> data = {};
 
     friend bool operator==(const Step &, const Step &) = default;
 };

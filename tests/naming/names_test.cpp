@@ -1,11 +1,14 @@
 // What parts are called: R-HIST-004 TC-1 to TC-6. Golden names are in corpus_test.cpp.
 #include "steps.h"
 
+#include "core/eval/key.h"
+#include "core/kernel/motion.h"
 #include "core/naming/scheme.h"
 #include "core/naming/words.h"
 
 #include <algorithm>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <vector>
@@ -263,6 +266,14 @@ TEST(names, every_step_names_every_face) {
              auto pushed = steps::picking("push_pull", 2, {steps::face(TOP, naming::Takes::several)});
              pushed.values = {{"distance", 3}};
              return pushed;
+         }()}},
+        // A block that came from a file (#53); that its names stay is in import_test.
+        {"import", {[] {
+             eval::Cache cache;
+             auto imported = steps::picking("import", 1, {});
+             imported.data = std::make_shared<const std::string>(*kernel::shape_text(steps::build({plate()}, cache).solid->shape));
+             imported.references = {{"kind", "shape"}, {"data", eval::text_of(eval::sha256(*imported.data))}};
+             return imported;
          }()}},
     };
     for (const auto &[type, code] : steps::types()) {

@@ -67,8 +67,10 @@ struct Renderer::Inside {
 
     wgpu::Buffer view_buffer, paint_buffer, extra_buffer, flat_buffer;
     wgpu::BindGroup paints;
-    wgpu::BindGroupLayout image_layout;
+    wgpu::BindGroupLayout paint_layout, image_layout;
+    std::size_t paint_room = LOOKS + 16 * BODY_PAINTS; ///< How many Paints the buffer has room for.
     wgpu::RenderPipeline surfaces, glass, lines, over, flats;
+    wgpu::RenderPipeline depths; ///< Draws no colour, only how near a surface is.
     std::map<const Body *, Uploaded> bodies;
     std::map<const Image *, Pasted> images;
     std::shared_ptr<const Image> white = std::make_shared<Image>(Image{1, 1, {255, 255, 255, 255}});
@@ -88,9 +90,9 @@ struct Renderer::Inside {
             surface.Unconfigure();
         bodies.clear();
         images.clear();
-        surfaces = glass = lines = over = flats = nullptr;
+        surfaces = glass = depths = lines = over = flats = nullptr;
         paints = nullptr;
-        image_layout = nullptr;
+        paint_layout = image_layout = nullptr;
         view_buffer = paint_buffer = extra_buffer = flat_buffer = nullptr;
         canvas = {};
         surface_width = surface_height = 0;
@@ -103,7 +105,7 @@ struct Renderer::Inside {
     bool start();
     wgpu::Device request_device(const wgpu::Adapter &adapter, std::string &said);
     bool choose_format(const wgpu::Adapter &adapter, const std::string &name, const std::string &driver);
-    void make_buffers(const wgpu::BindGroupLayout &paint_layout);
+    void make_buffers();
     void make_surface();
     void make_pipelines();
     wgpu::Buffer buffer(wgpu::BufferUsage usage, const void *data, std::size_t size);
@@ -149,8 +151,18 @@ struct Renderer::Inside::Pen {
     static Range all_triangles(const Body &b) { return Range{0, static_cast<std::uint32_t>(b.triangles.size())}; }
     static Range all_segments(const Body &b) { return Range{0, static_cast<std::uint32_t>(b.segments.size())}; }
 
+    /** Which Paints a body has instead of those of the style, or 0; and whether what is behind it shows through it. */
+    struct Look {
+        std::size_t paints = 0;
+        bool clear = false;
+    };
+    Look look(const std::string &body) const;
+    void mark_faces(const std::string &id, std::size_t hovered, std::size_t selected) const;
+    void mark_edges(const std::string &id, std::size_t hovered, std::size_t selected) const;
+
     void faces() const;
     void edges() const;
+    void clear_bodies() const;
     void layers() const;
     void labels(std::size_t from, std::size_t to) const;
     void dots(const Dots &found) const;

@@ -1,7 +1,9 @@
 #include "core/exchange/views.h"
 
 #include "core/bodies.h"
+#include "core/eval/model_imports.h"
 #include "core/eval/plan.h"
+#include "core/exchange/import_commands.h"
 #include "core/exchange/shapes.h"
 
 #include <string>
@@ -15,7 +17,7 @@ json::Value read_export(const Session &session, const json::Value & /*args*/) {
     const auto model = session.document().snapshot();
     json::Array bodies, exact;
     for (const auto &body : eval::plan_of(*model).bodies)
-        if (body.merged_into.empty())
+        if (body.merged_into.empty() && !eval::model_imports::is_reference(body)) // R-XCH-008 C7
             bodies.push_back({json::Object{{"id", {body.id}}, {"name", {body_name(*model, body.id, body.name, body.part)}}}});
     for (const auto &one : qualities())
         exact.push_back({json::Object{{"id", {std::string(one.id)}}, {"distance", {one.distance}}, {"angle", {one.angle}}}});
@@ -24,6 +26,6 @@ json::Value read_export(const Session &session, const json::Value & /*args*/) {
 
 } // namespace
 
-std::vector<NamedView> views() { return {{"export", &read_export}}; }
+std::vector<NamedView> views() { return {{"export", &read_export}, {"imports", &read_imports}}; }
 
 } // namespace core::exchange

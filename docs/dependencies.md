@@ -35,7 +35,13 @@ hash in the workflow, because the owner of an action can move a tag to other cod
   `opengl-registry`). The optional parts FreeType, FreeImage, RapidJSON, TBB and VTK are off. FreeType will be
   needed when text in sketches arrives.
 - **Share used:** The modelling toolkits for solids (`TKPrim`, `TKTopAlgo`), booleans (`TKBO`, `TKBool`), rounded
-  edges (`TKFillet`), pushed faces and tapers (`TKFeat`, `TKOffset`, since #29) and meshes (`TKMesh`), and the eight that these load, such as `TKernel` and `TKMath` (16 in all, counted with `otool -L` on the app). More follows with STEP. Its viewer and its Draw test shell are not used.
+  edges (`TKFillet`), pushed faces and tapers (`TKFeat`, `TKOffset`, since #29) and meshes (`TKMesh`); since #53 also those
+  for STEP files (`TKDESTEP`, `TKXSBase`), their names, colours and assemblies (`TKXCAF`, `TKLCAF`) and the repair of read
+  shapes (`TKShHealing`). With what these load it is 27 libraries (counted with `otool -L` on the app), 16 before STEP. All are in
+  the port as it is; the manifest did not change. **Three modules of its viewer are loaded and not used:** `TKDESTEP` itself
+  links `TKVCAF`, `TKV3d` and `TKService` for the colours and views of an assembly. HackCAD calls nothing of them, and
+  the part that draws (`TKOpenGl`) and the Draw test shell are neither loaded nor used. On Linux `TKService` also loads the
+  system's `libX11`, which Qt's X11 platform needs as well (from the kernel's build files, not yet seen on a Linux machine).
 - **Licence:** `LGPL-2.1-only` with the
   [Open CASCADE exception 1.0](https://github.com/Open-Cascade-SAS/OCCT/blob/V8_0_1/OCCT_LGPL_EXCEPTION.txt),
   which lets code compiled from its headers be distributed on our terms if the documentation says that Open

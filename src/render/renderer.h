@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <functional>
 #include <limits>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -96,6 +97,7 @@ struct View {
     Size size;        ///< In pixels of the screen.
     double scale = 1; ///< Pixels per unit of the desktop: 2 makes lines twice as many pixels wide.
     Style style;
+    std::map<std::string, Colour> colours; ///< Of single bodies by their ID, instead of that of the style; see-through with an alpha below 1.
     std::optional<Item> hovered;
     std::vector<Item> selected;
     bool origin_planes = false;

@@ -35,9 +35,11 @@ std::optional<Hit> edgeAt(const Viewport &viewport, const QPointF &at);
 
 /**
  * A click while a tool that picks edges is on: the faces are not picked, so the click is always taken; `then` is called with the edge
- * under it when there is one. Returns true.
+ * under it when there is one. On a mesh, which has no edges and is always a reference, `refuse` is called with the reason
+ * (R-XCH-008 C5). Returns true.
  */
-bool takeClick(const Viewport &viewport, const QPointF &at, const std::function<void(const Hit &)> &then);
+bool takeClick(const Viewport &viewport, const QPointF &at, const std::function<void(const Hit &)> &then,
+               const std::function<void(const QString &)> &refuse);
 
 /**
  * Asks a view of the core for edges (`edge_pick`, `inside_edges`); nothing when it has none, and `problem` then says why, as the core

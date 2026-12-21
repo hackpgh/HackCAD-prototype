@@ -278,6 +278,28 @@ const Body::Tree &Body::tree() const {
     return *tree_;
 }
 
+std::optional<Vec3> Scene::nearest_point(std::string_view id, const Camera &camera, const Size &size, const Vec2 &at, double reach) const {
+    const Body *body = find(id);
+    if (!body)
+        return std::nullopt;
+    constexpr double SAME = 1e-6; // of a pixel, squared
+    std::optional<Vec3> found;
+    double nearest = reach * reach, depth = 0;
+    for (const auto &vertex : body->vertices) {
+        const Vec3 point = vec(vertex.position);
+        const auto seen = camera.project(point, size);
+        if (camera.perspective && seen.depth <= 0)
+            continue; // behind the eye
+        const double x = seen.at.x - at.x, y = seen.at.y - at.y, away = x * x + y * y;
+        if (away > nearest + SAME || (found && away > nearest - SAME && seen.depth >= depth))
+            continue;
+        found = point;
+        nearest = std::min(nearest, away);
+        depth = seen.depth;
+    }
+    return found;
+}
+
 const Body *Scene::find(std::string_view id) const {
     const auto found = bodies_.find(std::string(id));
     return found == bodies_.end() ? nullptr : found->second.get();

@@ -23,6 +23,8 @@
 #include <cmath>
 #include <memory>
 #include <optional>
+#include <set>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -235,17 +237,30 @@ void Viewport::bodiesChanged(bool wasEmpty) {
     };
     std::erase_if(items, [&](const Item &item) { return !m_scene.has(item) && !isStep(item); });
     m_selection.set(std::move(items));
-    if (m_hovered && !m_scene.has(*m_hovered)) {
-        m_hovered.reset();
-        emit hoverChanged();
-    }
-    m_hit.reset(); // where it was may be gone
-    m_clicked.reset();
+    filter();
+    forgetPicks();
     if (wasEmpty && !m_scene.bodies().empty())
         m_untouched = true;
     if (m_untouched)
         fitAtOnce();
     update();
+}
+
+std::optional<render::Vec3> Viewport::meshPointAt(const QPointF &at) const {
+    std::optional<render::Vec3> best;
+    double nearest = 0;
+    for (const auto &id : m_snapBodies) {
+        const auto point = scene().nearest_point(id, m_camera, viewSize(), vec(at), scaled(render::Scene::REACH));
+        if (!point)
+            continue;
+        const auto seen = m_camera.project(*point, viewSize()).at;
+        const double away = std::hypot(seen.x - at.x(), seen.y - at.y());
+        if (best && away >= nearest)
+            continue;
+        best = point;
+        nearest = away;
+    }
+    return best;
 }
 
 void Viewport::setShowsBodies(bool shows) {
@@ -260,13 +275,38 @@ void Viewport::setShowsBodies(bool shows) {
 
 void Viewport::setStandIn(std::optional<render::Scene> scene) {
     m_standIn = std::move(scene);
+    filter();
+    forgetPicks();
+    update();
+}
+
+void Viewport::setHidden(std::set<std::string> bodies) {
+    if (bodies == m_hidden)
+        return;
+    m_hidden = std::move(bodies);
+    filter();
+    forgetPicks();
+    update();
+}
+
+/** Makes the scene without what is hidden again. */
+void Viewport::filter() {
+    m_shown.clear();
+    if (m_hidden.empty())
+        return;
+    m_shown = unfiltered();
+    for (const auto &id : m_hidden)
+        m_shown.remove(id);
+}
+
+/** Forgets where the pointer was on the model, which may be gone, and what it was on when that is no longer shown. */
+void Viewport::forgetPicks() {
     m_hit.reset();
     m_clicked.reset();
-    if (m_hovered && !this->scene().has(*m_hovered)) {
+    if (m_hovered && !scene().has(*m_hovered)) {
         m_hovered.reset();
         emit hoverChanged();
     }
-    update();
 }
 
 Vec3 Viewport::modelCentre() const {
@@ -316,7 +356,8 @@ std::vector<Vec3> Viewport::pointsToFit() const {
     if (!points.empty())
         return points;
     for (const auto &[id, body] : m_scene.bodies())
-        add_body(*body);
+        if (!m_hidden.contains(id))
+            add_body(*body);
     if (points.empty()) {
         constexpr double R = render::ORIGIN_PLANES.high.x;
         for (const double a : {-R, R})

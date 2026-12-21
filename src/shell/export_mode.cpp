@@ -79,8 +79,8 @@ QList<SearchEntry> ExportMode::searchEntries() const {
         return {};
     return {SearchEntry{.id = EXPORT_ENTRY,
                         .name = tr("Export"),
-                        .line = tr("Save bodies as STL files for a slicer"),
-                        .otherNames = {tr("STL"), tr("Save as STL"), tr("Slicer")},
+                        .line = tr("Save bodies as STL files for a slicer, or as STEP for other CAD"),
+                        .otherNames = {tr("STL"), tr("STEP"), tr("Save as STL"), tr("Slicer")},
                         .key = m_action->shortcut().toString(QKeySequence::NativeText),
                         .place = tr("File"),
                         .picture = {},

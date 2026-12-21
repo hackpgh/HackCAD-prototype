@@ -64,13 +64,23 @@
         "DXF": "not built yet: a face or a sketch comes with its own issue",
         "SVG": "the same",
         "PDF": "the same",
-        "Comes in a later version": "the tooltip of 3MF and STEP; export_dialog_test checks it"
+        "Comes in a later version": "the tooltip of 3MF; export_dialog_test checks it",
+        "AP242": "with STEP; export_dialog_test checks it",
+        "AP214": "the same"
       }
     },
-    "E3": {},
+    "E3": {
+      "except": {
+        "exact": "with STEP; export_dialog_test checks it"
+      }
+    },
     "E4": {},
     "E5": {},
-    "E6": {},
+    "E6": {
+      "except": {
+        "12 faces · exact, in millimetres": "with STEP; export_dialog_test checks it"
+      }
+    },
     "E7": {},
     "E8": {
       "except": {
@@ -80,6 +90,27 @@
       }
     },
     "E9": {}
+  },
+  "DLG-EXPORT-04": {
+    "E1": {
+      "state": "a STEP file",
+      "except": {
+        "2 parts, 5 bodies": "a part that comes more than once; import_dialog_test checks it",
+        "1 mesh": "a mesh; import_dialog_test checks it"
+      }
+    },
+    "E2": {},
+    "E3": {},
+    "E4": {},
+    "E5": {
+      "except": {
+        "Cancel": "a part of its own left of it; import_dialog_test presses it"
+      }
+    }
+  },
+  "DLG-EXPORT-05": {
+    "E1": {},
+    "E2": {}
   },
   "DLG-PRINT-01": {
     "E1": {},

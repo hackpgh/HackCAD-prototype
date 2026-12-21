@@ -31,6 +31,9 @@ enum Paint : std::uint32_t {
     FACE, HOVER_FACE, SELECTED_FACE, EDGE, HOVER_EDGE, SELECTED_EDGE, HOVER_DOT, SELECTED_DOT, PLANE, PLANE_EDGE, PAINTS
 };
 
+/** The Paints of a body with a colour of its own (View::colours): as it is, hovered and selected; of its edges the same if it is see-through. */
+enum BodyPaint : std::uint32_t { OWN_FACE, OWN_HOVER_FACE, OWN_SELECTED_FACE, OWN_EDGE, OWN_HOVER_EDGE, OWN_SELECTED_EDGE, BODY_PAINTS };
+
 /** One rectangle over the model. */
 struct FlatData {
     float place[4], colour[4];
@@ -51,8 +54,14 @@ struct Dots {
 /** The View of the shaders for a view of a scene. */
 ViewData view_data(const Scene &scene, const View &view);
 
-/** All Paints of a style, at a scale, and after them two for each layer: its fill and its lines. */
-std::array<PaintData, PAINTS + 2 * LAYERS> paint_table(const View &view);
+/**
+ * All Paints of a style, at a scale; from PAINTS on two for each layer, its fill and its lines; and from LOOKS on the BodyPaints of each
+ * of View::colours, in their order.
+ */
+std::vector<PaintData> paint_table(const View &view);
+
+/** Where the Paints of single bodies begin in the table. */
+inline constexpr std::size_t LOOKS = PAINTS + 2 * LAYERS;
 
 /** What is marked, hovered before selected. */
 std::vector<Marked> marked_items(const Scene &scene, const View &view);

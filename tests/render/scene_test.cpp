@@ -156,6 +156,23 @@ TEST(scene, a_rectangle_takes_bodies) {
     EXPECT_TRUE(ids({{490, 100}, {510, 700}}, true).empty());                          // between the two
 }
 
+TEST(scene, the_nearest_point_of_one_body) {
+    Scene scene = with(meshes::block(0, 0, 0, 40, 40, 40));
+    scene.set("other", body(meshes::block(60, 0, 0, 40, 40, 40)));
+    const Camera camera{{20, 20, 20}, 0, 0, 120, false}; // from the front, so that two corners lie at each place
+    const auto corner = camera.project({40, 0, 40}, VIEW).at;
+    const auto found = scene.nearest_point("block", camera, VIEW, {corner.x + 3, corner.y - 2});
+    ASSERT_TRUE(found);
+    EXPECT_NEAR(length(*found - Vec3{40, 0, 40}), 0, 1e-6); // the front one of the two
+    EXPECT_FALSE(scene.nearest_point("block", camera, VIEW, {corner.x + 30, corner.y}));
+    EXPECT_TRUE(scene.nearest_point("block", camera, VIEW, {corner.x + 30, corner.y}, 40));
+    EXPECT_FALSE(scene.nearest_point("other", camera, VIEW, corner));
+    EXPECT_FALSE(scene.nearest_point("gone", camera, VIEW, corner));
+    const Camera inside{{20, 20, 20}, 0, 0, 1, true}; // the front corners are behind the eye
+    for (const Vec3 &hidden : {Vec3{40, 0, 40}, Vec3{0, 0, 0}})
+        EXPECT_FALSE(scene.nearest_point("block", inside, VIEW, inside.project(hidden, VIEW).at, 1));
+}
+
 TEST(scene, numbers_that_are_not_there) {
     const Scene scene = with(meshes::block(0, 0, 0, 1, 1, 1));
     EXPECT_FALSE(scene.has({"block", Kind::face, 0}));

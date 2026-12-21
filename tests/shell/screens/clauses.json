@@ -3,14 +3,33 @@
     "title": "Export sheet",
     "clauses": {
       "E1": "\"What to export\" line, such as \"3 bodies · Front, Back, Lid\" | the selection | with nothing selected, \"Every visible body\"; the \"Change\" button at the right folds out a list of the visible and selected bodies with check boxes under the line; a long line of names is shortened, with all of them in its tooltip",
-      "E2": "\"Format\" choice: \"STL\", \"3MF\", \"STEP\", \"DXF\", \"SVG\", \"PDF\" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03; a format that is not built yet is disabled with \"Comes in a later version\", today 3MF and STEP, and DXF, SVG and PDF are not shown until a face, a sketch or a sheet can be exported",
-      "E3": "\"Quality\" choice \"Draft\", \"Normal\", \"Fine\" | — | STL and 3MF; the tolerance is shown beside it, always in millimetres",
-      "E4": "\"One file per body\" check box | — | STL; on at first; off merges everything into one file",
-      "E5": "\"Units\" choice \"Millimetres\" / \"Inches\" | — | STL only; millimetres at first",
-      "E6": "Preview with visible facets, triangle count and file size | the meshes | updates with E1, E3 and E4; the bodies from the front, right and above, each triangle flat with its sides as lines; the size is that of all files together",
+      "E2": "\"Format\" choice: \"STL\", \"3MF\", \"STEP\", \"DXF\", \"SVG\", \"PDF\" | the selection | only the formats valid for it; DXF and SVG continue in DLG-EXPORT-02, PDF in DLG-EXPORT-03; a format that is not built yet is disabled with \"Comes in a later version\", today 3MF, and DXF, SVG and PDF are not shown until a face, a sketch or a sheet can be exported; with \"STEP\" a second choice stands beside it, \"AP242\" at first or \"AP214\"",
+      "E3": "\"Quality\" choice \"Draft\", \"Normal\", \"Fine\" | — | STL and 3MF; the tolerance is shown beside it, always in millimetres; with STEP it is disabled and reads \"exact\"",
+      "E4": "\"One file per body\" check box | — | STL and STEP; on at first for STL and off for STEP, whose one file has every part once and each body at its place; off merges everything into one file; remembered for each format",
+      "E5": "\"Units\" choice \"Millimetres\" / \"Inches\" | — | STL only; millimetres at first; with STEP it is disabled, since that file is always in millimetres and says so",
+      "E6": "Preview with visible facets, triangle count and file size | the meshes | updates with E1, E3 and E4; the bodies from the front, right and above, each triangle flat with its sides as lines; the size is that of all files together; for STEP the line reads \"12 faces · exact, in millimetres\" and the picture shows the bodies as triangles all the same",
       "E7": "\"Save to\" folder and file names | the project's folder and body names | names can be edited and keep what was typed; the folder has a \"…\" button; one row per file, or one for the merged file",
       "E8": "\"Open with\" choice \"Bambu Studio\", \"PrusaSlicer\" or \"Don't open\" | slicers found on this computer | the printer profile's slicer at first; until the slicers are built it is disabled and reads \"Comes in a later version\"",
       "E9": "\"Export\" and \"Save and open\" buttons | — | \"Save and open\" when E8 names a slicer, disabled until then; Cancel stands left of them, and \"Export\" is the default button"
+    },
+    "not_in_mockup": []
+  },
+  "DLG-EXPORT-04": {
+    "title": "Import",
+    "clauses": {
+      "E1": "File name and kind, such as \"bracket.step · 1 part\" | the file | with the size it will have, such as \"80 × 40 × 12 mm\", in the project's units; \"2 parts, 5 bodies\" when a part comes more than once, \"1 mesh\" for a mesh",
+      "E2": "\"Bring in as\": \"Part\" or \"Reference\" | the kind of file | STEP can be either; \"Part\" at first; a tooltip on each says what it is for; meshes are always \"Reference\", with the reason below it: \"A mesh has no exact faces to change\"",
+      "E3": "\"The file's units\" choice | the file | only for a mesh with no units, STL and OBJ; \"Millimetres\" at first, or \"Inches\"; E1's size and E4 update",
+      "E4": "Preview | the file | the bodies from the front, right and above, beside a 100 mm scale bar in the same scale; the bar takes at most four fifths of the width, so a small part is drawn small",
+      "E5": "\"Import\" and \"Cancel\" buttons | — | at the right; \"Import\" is the default button, disabled until the file is read"
+    },
+    "not_in_mockup": []
+  },
+  "DLG-EXPORT-05": {
+    "title": "Move a reference",
+    "clauses": {
+      "E1": "Position group | the reference's place | three fields with the letters X, Y and Z at their left: where the zero point of the file is in the project, in the project's units; the caption above says so",
+      "E2": "\"Move\" button | fixed label | the default button, at the right, with a Cancel button left of it"
     },
     "not_in_mockup": []
   },
@@ -187,8 +206,8 @@
   "SCR-MODEL-01": {
     "title": "Model workspace",
     "clauses": {
-      "E1": "Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide; a part row has the usual arrow that opens and closes it on a single click; a double-click on a row's name renames it in place (I6).",
-      "E2": "Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Edit sketch, Rename (F2), Delete; for a part: Rename (F2), Delete; for a step: Edit, Rename (F2), Delete; Edit and Delete of a step and of a sketch do what they do in the history bar's menu, and Delete of a part takes it away at once as one undo step, or shows why not.",
+      "E1": "Model tree | the project's parts, bodies and sketches | each body row has its name, process chip, and show/hide; a part row has the usual arrow that opens and closes it on a single click; a double-click on a row's name renames it in place (I6); a reference has a lock icon, its file's name in the tooltip, and grey letters while it is hidden.",
+      "E2": "Row menu | right-click a row of E1 or of the Sketches tab | for a sketch: Edit sketch, Rename (F2), Delete; for a part: Rename (F2), Delete; for a step: Edit, Rename (F2), Delete; for a reference: Move… (DLG-EXPORT-05), Hide or Show, Rename (F2), Delete, where Hide is for the view only: it is not saved and no undo step; Edit and Delete of a step and of a sketch do what they do in the history bar's menu, and Delete of a part takes it away at once as one undo step, or shows why not.",
       "E3": "Toolbar | tools that fit the selection: the common tools, then the project type's own (SCR-SHELL-05.E2) | with nothing selected it shows Sketch, Extrude, Revolve, Sweep, Loft, Fillet and chamfer, Hole, Pattern, Mirror, Combine, Measure, then the type's own tools.",
       "E4": "Viewport | the active part | hover highlights, click selects, double-click takes the smooth chain or the whole body, Shift adds.",
       "E5": "Last good model banner | a strip above the viewport, which gets that much lower, while a step of any part is not built | \"Showing the last good model · Shell 1 needs attention\", under it the reason and what to do, with Fix; for several failed steps \"Shell 1 and 2 more need attention\"; without a last good model only \"Shell 1 needs attention\".",

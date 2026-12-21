@@ -1,4 +1,4 @@
-"""Open CASCADE stays inside the kernel adapter, as a shared library and without its viewer (A-KERN-1 K1, K4)."""
+"""Open CASCADE stays inside the kernel adapter, as a shared library and without a drawing viewer (A-KERN-1 K1, K4)."""
 import os
 import re
 import subprocess
@@ -9,7 +9,10 @@ from no_qt import loaded_libraries
 
 ROOT = Path(__file__).resolve().parents[2]
 ADAPTER = ROOT / "src" / "core" / "kernel"
-VIEWER = re.compile(r"TK(?:Service|V3d|OpenGl\w*|MeshVS|D3DHost|VCAF)\b")
+# TKDESTEP, which reads STEP files, loads TKVCAF, TKV3d and TKService; nothing of HackCAD may use them, and nothing draws.
+DRAWS = re.compile(r"TK(?:OpenGl\w*|MeshVS|D3DHost)\b")
+VIEWER_MODULE = re.compile(r"\bTK(?:Service|V3d|OpenGl\w*|MeshVS|D3DHost|VCAF)\b")
+VIEWER_HEADER = re.compile(r"#\s*include\s*<(?:V3d|AIS|Graphic3d|OpenGl|Aspect|Prs3d|PrsMgr|StdPrs|XCAFPrs|TPrsStd|MeshVS)\w*\.hxx>")
 
 
 class KernelBoundary(unittest.TestCase):
@@ -36,7 +39,13 @@ class KernelBoundary(unittest.TestCase):
     def test_shared_and_without_viewer(self):
         libraries = "\n".join(loaded_libraries(os.environ["CORE_TESTS"]))
         self.assertIn("TKMesh", libraries)
-        self.assertNotRegex(libraries, VIEWER)
+        self.assertNotRegex(libraries, DRAWS)
+
+    def test_nothing_uses_the_viewer(self):
+        for path in ADAPTER.rglob("*.*"):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), VIEWER_HEADER, str(path))
+        build = re.sub(r"#.*", "", (ROOT / "CMakeLists.txt").read_text(encoding="utf-8"))
+        self.assertNotRegex(build, VIEWER_MODULE)
 
 
 if __name__ == "__main__":

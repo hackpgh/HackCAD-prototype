@@ -135,7 +135,7 @@ bool EdgeProfileMode::click(const QPointF &at) {
             pick(hit.body, hit.number);
         }
         show();
-    });
+    }, [this](const QString &why) { refuse(why); });
 }
 
 /** Opens the panel over a narrow window once an edge is picked, and shows the ghost (I2). */

@@ -8,6 +8,7 @@
 #include "core/eval/model_edge_profiles.h"
 #include "core/eval/model_fits.h"
 #include "core/eval/model_holes.h"
+#include "core/eval/model_imports.h"
 #include "core/eval/model_patterns.h"
 #include "core/eval/model_rounds.h"
 #include "core/eval/model_shapes.h"
@@ -169,6 +170,13 @@ const Registry &registry() {
           .sizes = {"length"},
           .place = &onto_body,
           .read = &model_patterns::read_idler_end,
+          .either_way = {}}},
+        {"import",
+         {.version = 1,
+          .evaluate = &model_imports::import,
+          .sizes = {},
+          .place = &model_imports::place_import,
+          .read = &model_imports::read_import,
           .either_way = {}}}};
     return types;
 }

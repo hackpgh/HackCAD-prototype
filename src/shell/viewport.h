@@ -23,6 +23,8 @@
 
 #include <functional>
 #include <optional>
+#include <set>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -131,9 +133,9 @@ public:
     bool cancelDrag();
     /**
      * The bodies in the view: none while they are hidden, though they go on changing (R-SKT-048 C3, C5), and those of setStandIn() while
-     * it gives some.
+     * it gives some, without those of setHidden().
      */
-    const render::Scene &scene() const { return !m_showsBodies ? m_none : m_standIn ? *m_standIn : m_scene; }
+    const render::Scene &scene() const { return !m_showsBodies ? m_none : m_hidden.empty() ? unfiltered() : m_shown; }
     /** The bodies of the project, whatever the view shows instead. */
     const render::Scene &bodies() const { return m_scene; }
     /**
@@ -143,6 +145,15 @@ public:
     void setStandIn(std::optional<render::Scene> scene);
     /** Shows the bodies, or leaves them out so that nothing of them is drawn, hovered or picked; the camera and the selection stay. */
     void setShowsBodies(bool shows);
+    /** Leaves out the bodies with these IDs, and shows every other one: for the reference parts that the member has hidden. */
+    void setHidden(std::set<std::string> bodies);
+    /** The bodies that setHidden() leaves out. */
+    const std::set<std::string> &hidden() const { return m_hidden; }
+    /** The meshes whose points a sketch snaps to (R-XCH-008 C6). */
+    void setSnapBodies(std::set<std::string> meshes) { m_snapBodies = std::move(meshes); }
+    const std::set<std::string> &snapBodies() const { return m_snapBodies; }
+    /** The point of such a mesh, of those that show, that is in reach of a place in the view. */
+    std::optional<render::Vec3> meshPointAt(const QPointF &at) const;
     /** Whether the bodies show. */
     bool showsBodies() const { return m_showsBodies; }
     /** What draws the view. */
@@ -206,6 +217,10 @@ private:
     void showProblem();
     void takeBodies(const QStringList &changed, const QStringList &removed);
     void bodiesChanged(bool wasEmpty);
+    /** What there is to show, before anything of it is hidden. */
+    const render::Scene &unfiltered() const { return m_standIn ? *m_standIn : m_scene; }
+    void filter();
+    void forgetPicks();
     render::Size viewSize() const { return {double(width()), double(height())}; }
     render::Vec3 modelCentre() const;
     render::Vec3 pivotAt(const QPointF &at) const;
@@ -231,6 +246,8 @@ private:
     render::Scene m_scene;
     render::Scene m_none;       ///< What is shown of it while the bodies are hidden.
     std::optional<render::Scene> m_standIn; ///< What is shown instead of it, when anything is.
+    std::set<std::string> m_hidden, m_snapBodies;
+    render::Scene m_shown; ///< unfiltered() without m_hidden; empty while nothing is hidden.
     bool m_showsBodies = true;
 
     render::Camera m_camera;

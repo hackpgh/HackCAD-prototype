@@ -26,6 +26,7 @@ struct Solid {
     double tolerance = 0;         ///< The one the kernel needed, in mm; 0 for its standard one (R-HIST-003 C3).
     std::string check = {};       ///< Why someone should look at it, in plain words; empty when all is certain.
     std::size_t unnamed = 0;      ///< Faces that the step gave no name: a fault of HackCAD, which the log has.
+    std::shared_ptr<const kernel::Mesh> mesh = {}; ///< The body itself, of a reference that has only triangles; its shape is then empty.
 };
 
 /** A result: a solid, the triangles of one, or why there is none. Nothing in it changes. */

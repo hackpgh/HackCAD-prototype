@@ -1,6 +1,7 @@
 #include "core/print/bed_check.h"
 
 #include "core/bodies.h"
+#include "core/eval/model_imports.h"
 #include "core/eval/plan.h"
 
 #include <algorithm>
@@ -110,7 +111,7 @@ json::Value read_bed_check(const Session &session, const json::Value & /*args*/)
         return {json::Object{{"message", {std::string("Pick a printer to check the bed")}}, {"bodies", {json::Array{}}}}};
     json::Array bodies;
     for (const auto &body : eval::plan_of(*model).bodies)
-        if (body.merged_into.empty())
+        if (body.merged_into.empty() && !eval::model_imports::is_reference(body)) // a reference is not printed
             if (auto one = body_json(*model, body, *bed))
                 bodies.push_back(*std::move(one));
     return {json::Object{

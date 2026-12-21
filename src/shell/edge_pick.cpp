@@ -4,6 +4,7 @@
 #include "project.h"
 #include "viewport.h"
 
+#include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 
@@ -23,9 +24,15 @@ std::optional<Hit> edgeAt(const Viewport &viewport, const QPointF &at) {
     return Hit{.body = QString::fromStdString(hit->item.body), .number = hit->item.number};
 }
 
-bool takeClick(const Viewport &viewport, const QPointF &at, const std::function<void(const Hit &)> &then) {
-    if (const auto hit = edgeAt(viewport, at))
-        then(*hit);
+bool takeClick(const Viewport &viewport, const QPointF &at, const std::function<void(const Hit &)> &then,
+               const std::function<void(const QString &)> &refuse) {
+    if (const auto edge = edgeAt(viewport, at)) {
+        then(*edge);
+    } else if (!viewport.snapBodies().empty()) {
+        const auto hit = viewport.scene().pick(viewport.camera(), {double(viewport.width()), double(viewport.height())}, {at.x(), at.y()});
+        if (hit && viewport.snapBodies().contains(hit->item.body))
+            refuse(QCoreApplication::translate("EdgePick", "References can't be changed. Click an edge of another body"));
+    }
     return true;
 }
 

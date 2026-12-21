@@ -1,6 +1,6 @@
 /**
  * @file
- * Export the bodies as files, DLG-EXPORT-01 (R-XCH-001 to R-XCH-003).
+ * Export the bodies as files, DLG-EXPORT-01 (R-XCH-001 to R-XCH-003, R-XCH-007).
  */
 #pragma once
 
@@ -22,7 +22,7 @@
 #include <memory>
 #include <optional>
 
-class ChoiceButton;
+class ExportChoices;
 class ExportPreview;
 class Project;
 class QColor;
@@ -33,7 +33,6 @@ class QLabel;
 class QLineEdit;
 class QProgressBar;
 class QPushButton;
-class QRadioButton;
 class QVBoxLayout;
 class ShortLabel;
 class SteadyScrollArea;
@@ -110,18 +109,22 @@ private:
     QWidget *makePreview();
     QWidget *makeBodyList();
     QHBoxLayout *makeButtons();
-    ChoiceButton *addChoice(QHBoxLayout &row, const QString &text, const QString &name);
 
-    QString quality() const;
+    QWidget *makePlace(const std::optional<Settings::Export> &last);
+
     QStringList chosenBodies() const;
     ExportOptions options() const;
     void choicesChanged();
     void showWhat();
+    QString keyOf(const QStringList &bodies) const;
     void make();
     void showReport();
     void showFiles();
     void showRows(const QList<ExportFile> &files);
     void showNotes();
+    void showBodyNotes(const ExportReport &report);
+    void showFileNotes();
+    QString countText() const;
     QPushButton *addNote(const QString &name, const QString &text, const QColor &colour, const QString &button = {});
     void showButtons();
     void chooseFolder();
@@ -153,11 +156,8 @@ private:
     ShortLabel *m_what;
     QPushButton *m_change;
     QList<QCheckBox *> m_bodyBoxes;
-    QList<ChoiceButton *> m_qualities;
-    QHash<QString, QString> m_distances; ///< The largest distance of each quality, as text.
-    QLabel *m_tolerance, *m_count;
-    QCheckBox *m_onePerBody;
-    QRadioButton *m_inches;
+    ExportChoices *m_wanted; ///< The format, the quality, the files and the units.
+    QLabel *m_count;
     QLineEdit *m_folder;
     QGridLayout *m_fileRows;
     QList<FileRow> m_rows;

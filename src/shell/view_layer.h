@@ -37,6 +37,7 @@ public:
      * same rank the one that was added later is the higher one.
      */
     enum class Rank {
+        ImportedBodies,  ///< The colours of the bodies that came from files; it draws nothing itself (ImportedBodies).
         Ground,          ///< The grid on the ground plane, under everything else (GroundGrid).
         BottomView,      ///< What is said and hinted at while the model is seen from below (BottomView).
         BedCheck,        ///< The red outline of the bodies that do not fit on the printer's bed (BedLine).

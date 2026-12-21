@@ -17,6 +17,7 @@ QByteArray compact(const QJsonObject &object) { return QJsonDocument(object).toJ
 
 QByteArray optionsText(const ExportOptions &options) {
     QJsonObject object{{QStringLiteral("project"), options.project},
+                       {QStringLiteral("format"), options.format},
                        {QStringLiteral("folder"), options.folder},
                        {QStringLiteral("onePerBody"), options.onePerBody},
                        {QStringLiteral("units"), options.inInches ? QStringLiteral("in") : QStringLiteral("mm")},
@@ -45,6 +46,8 @@ QList<ExportFile> filesOf(const char *text) {
                         .bodies = {},
                         .triangles = file[QLatin1String("triangles")].toInteger(),
                         .size = file[QLatin1String("size")].toInteger(),
+                        .faces = file[QLatin1String("faces")].toInteger(),
+                        .plainThreads = file[QLatin1String("plainThreads")].toInteger(),
                         .exists = file[QLatin1String("exists")].toBool()};
         for (const auto &body : file[QLatin1String("bodies")].toArray())
             read.bodies << body.toString();
