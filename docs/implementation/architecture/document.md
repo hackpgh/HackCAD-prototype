@@ -70,6 +70,7 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `sketch_rule` | The same as the command `add_rule` | [Where the shapes would go](sketch-rules.md#adding-a-rule), or why it cannot and which `rules` it would fight |
 | `sketch_dimension` | `feature`, `items` that were clicked, `at` the pointer; optional `other`, `want` | [Which size it would be](dimensions.md#which-size-it-is), or a `hint` what to click |
 | `sketch_corners` | `feature`, `entity`; optional `group` and `value` | The `outline` (`none`, `open`, `closed`) and of a closed one its `corners`, `groups` and `presets`; with a group and a value, what would be `proposed` when it does not fit ([Corners of a shape](corners.md)) |
+| `sketch_polygon` | `feature`, `entity` | The number of sides and the width of a polygon, for its section in Properties ([A polygon after it is drawn](polygons.md)) |
 | `sketch_clash` | The same as the command `add_rule` or `change_rule` | [Which rules it fights](sketch-rules.md#when-a-rule-clashes), in words, the first way out that holds, and `more` when there may be others |
 | `sketch_clash_ways` | The same | The same with all the ways out, in the order of before; in a large sketch it takes seconds, so it is read [apart](#reading-apart) |
 | `sketch_projection` | `feature`, `body`, and `edge` or `face`, numbered from 1 | What an edge or a face [becomes in a sketch](projected-edges.md), with the names of the edges, or why it cannot |
@@ -77,6 +78,8 @@ no event, no new revision (R-APP-916). The answer belongs to the context until t
 | `repair` | `feature` (a sketch) | What the sketch [is missing](naming.md), in words, with the candidates for each reference |
 | `named_features` | `sketch`, and `part` or `body` | The parts of the project, the one listed, and its [named features](projected-edges.md#by-name-project-from-part) with whether the sketch has them; or `problem` |
 | `feature_edges` | `feature` | The edges that feature made, per body, by their numbers from 1, to light them up |
+| `face_name` | `body`, `face` (its number in the mesh, from 1) | The name of the clicked face as `add_extrude` and `add_push_pull` take it, and whether it is `flat`; or a `problem` |
+| `matching_regions` | `sketch`, `region` | The names of the other regions of the sketch that have the shape of that one, largest first (R-FEAT-004 C1) |
 | `history` | `{}` | The steps of each part in their order, where the rollback bar stands, and what each step needs ([The history of a part](history.md)) |
 | `history_move` | The same as the command `move_steps` | Whether that move would be taken, and why not |
 | `step_shapes` | `part` | The shape of the part after each of its steps, also those after the rollback bar, with the faces each step made or changed and the step that made each face, for the [pictures of the steps](history.md#pictures-of-the-steps-and-split-view); it builds what is not built yet, so it is read [apart](#reading-apart) |
@@ -317,8 +320,8 @@ through `core::Session`, which runs it in the `Document` and then writes it to t
 
 ## Known limits
 
-- **Views.** `hc_query` reads the views of the table above, 38 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
-- **Commands without a tool.** The schema has 64 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
+- **Views.** `hc_query` reads the views of the table above, 40 in all. Warnings, tables and toolpaths come with the features that own them (R-APP-916.C6).
+- **Commands without a tool.** The schema has 82 commands and 6 events. Each tool of the window sends its own; the tests send the rest.
 - **Workspaces.** The tabs and their shortcuts (Ctrl+1 and on) exist in the [window](window.md), and `workspaces_test` covers them.
   R-APP-002.C6 asks for the shortcuts in every workspace; most workspaces have no tools yet, so that is not shown.
 - **Refusals** are written to the program's log, not shown.

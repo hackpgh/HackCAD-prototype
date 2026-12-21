@@ -38,7 +38,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-TYPE-017 | Common tools in every project type | 0.14.9 | 0.19.12 | 2026-12-18 | #249 |
 | R-VIEW-002 | Move the camera | 0.19.5 | 0.19.8 | 2026-12-19 | #271 |
 
-## Partly implemented (43)
+## Partly implemented (42)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -57,7 +57,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-019 | Mirror a step or body and keep it linked | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-FEAT-021 | Split a body with pins, dovetails or screw bosses | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
 | R-FEAT-022 | Make a two-part enclosure in one go | 0.2.0 | 0.2.0 | 2026-12-20 | #44 |
-| R-FEAT-025 | Show the gap and test a fit before the long print | 0.2.0 | 0.2.0 | 2026-12-20 | #45 |
 | R-HIST-001 | Rebuild from the first changed step, reusing cached results | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-003 | Contain failures and keep the last good model | 0.10.11 | 0.10.11 | 2026-12-16 | #28 |
 | R-HIST-007 | Test naming on a corpus of real models | 0.10.14 | 0.10.14 | 2026-12-16 | #28 |
@@ -86,7 +85,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-VIEW-011 | Exact measurements between picked geometry | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 | R-VIEW-012 | Measure tool | 0.14.2 | 0.14.2 | 2026-12-18 | #144 |
 
-## Not started (244)
+## Not started (241)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -220,7 +219,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FAB-002 | Reference bodies stay out of everything that is made | — | 0.2.0 |  |  |
 | R-FAB-003 | Export by process | — | 0.2.0 |  |  |
 | R-FAB-004 | Filter the model tree by process | — | 0.2.0 |  |  |
-| R-FEAT-026 | Run a profile around picked edges | — | 0.2.0 |  |  |
 | R-FEAT-027 | Put a drawing on a face at an exact size | — | 0.2.0 |  |  |
 | R-FEAT-028 | Raise or engrave text and artwork | — | 0.2.0 |  |  |
 | R-FEAT-029 | Engrave scales and the router-table fence scale | — | 0.2.0 |  |  |
@@ -272,8 +270,6 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-MOT-013 | Mirror a mechanism | — | 0.2.0 |  |  |
 | R-MOT-014 | Cam, bevel and worm generators | — | 0.2.0 |  |  |
 | R-MOT-015 | Moving weight against the spring range | — | 0.2.0 |  |  |
-| R-PRM-012 | A condition switches a feature on and off | — | 0.2.0 |  |  |
-| R-PRM-013 | The Condition row and the greyed step | — | 0.2.0 |  |  |
 | R-PRM-014 | A table of variants | — | 0.2.0 |  |  |
 | R-PRM-015 | See a variant, or all of them | — | 0.2.0 |  |  |
 | R-PRM-016 | Export every variant with names built from its values | — | 0.2.0 |  |  |
@@ -335,7 +331,7 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-XCH-012 | Check outlines and allow for the cut | — | 0.2.0 |  |  |
 | R-XCH-013 | HackPGH laser profile | — | 0.2.0 |  |  |
 
-## Implemented (82)
+## Implemented (86)
 
 | Requirement | Title | Implemented | Specification | Date | Issue |
 |---|---|---|---|---|---|
@@ -366,8 +362,10 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-FEAT-013 | Hollow a body | 0.19.11 | 0.19.11 | 2026-12-20 | #41 |
 | R-FEAT-015 | Add draft to faces | 0.2.0 | 0.2.0 | 2026-12-20 | #41 |
 | R-FEAT-020 | Make an idler end from a mirrored motor mount | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
-| R-FEAT-023 | Size a hole from the part and a named fit | 0.2.0 | 0.2.0 | 2026-12-20 | #45 |
-| R-FEAT-024 | Cut a socket shaped like the part it holds | 0.2.0 | 0.2.0 | 2026-12-20 | #45 |
+| R-FEAT-023 | Size a hole from the part and a named fit | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
+| R-FEAT-024 | Cut a socket shaped like the part it holds | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
+| R-FEAT-025 | Show the gap and test a fit before the long print | 0.19.13 | 0.19.13 | 2026-12-20 | #45 |
+| R-FEAT-026 | Run a profile around picked edges | 0.19.15 | 0.19.15 | 2026-12-20 | #47 |
 | R-FEAT-035 | Combine bodies in a part | 0.14.5 | 0.14.5 | 2026-12-18 | #43 |
 | R-HIST-009 | Reorder and suppress steps | 0.2.0 | 0.2.0 | 2026-12-17 | #32 |
 | R-HIST-011 | Draw a picture of every step | 0.16.0 | 0.16.0 | 2026-12-18 | #253 |
@@ -381,6 +379,8 @@ Specification .. A requirement is **outdated** when the specification changed it
 | R-PRM-005 | The Parameters panel | 0.10.10 | 0.10.10 | 2026-12-16 | #22 |
 | R-PRM-007 | Make a parameter from sizes that exist already | 0.2.0 | 0.2.0 | 2026-12-16 | #22 |
 | R-PRM-011 | Copy a set of parameters between projects | 0.9.1 | 0.9.1 | 2026-12-15 | #23 |
+| R-PRM-012 | A condition switches a feature on and off | 0.19.14 | 0.19.14 | 2026-12-20 | #46 |
+| R-PRM-013 | The Condition row and the greyed step | 0.19.14 | 0.19.14 | 2026-12-20 | #46 |
 | R-SKT-001 | Sketch entities and geometric rules are solved | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
 | R-SKT-002 | The solver reports what is still free | 0.8.0 | 0.8.0 | 2026-12-15 | #168 |
 | R-SKT-003 | Dragging moves geometry only where its rules allow | 0.2.0 | 0.2.0 | 2026-12-15 | #13 |
